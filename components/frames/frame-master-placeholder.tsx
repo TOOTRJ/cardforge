@@ -1,4 +1,5 @@
 import { frameImageUrl } from "@/components/cards/frame-layer";
+import { uprightRect } from "@/components/cards/upright-card";
 import { cardCornersClass } from "@/lib/cards/card-orientation";
 import { artLayersFor, getFrameProfile, type Rect } from "@/lib/cards/template-layout";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,9 @@ export function FrameMasterPlaceholder({
     // The tile is 5:7 like every gallery tile; a landscape frame (split,
     // battle) stands UPRIGHT in it, turned as print turns it — as the example
     // tiles beside it stand their cards (owner 2026-11-30,
-    // components/cards/upright-card.tsx) — its words turned back to read.
+    // components/cards/upright-card.tsx). Its words are not turned with it:
+    // they sit level over the art window's place on the turned card
+    // (uprightRect), wrapping inside it.
     <div
       className={cn(
         "aspect-[5/7] w-full",
@@ -99,17 +102,20 @@ export function FrameMasterPlaceholder({
           decoding="async"
           className="absolute inset-0 h-full w-full"
         />
-        <div className="absolute flex items-center justify-center p-2" style={rectStyle(slot)}>
-          <span
-            className={cn(
-              "rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-center text-[11px] font-medium leading-tight text-white backdrop-blur-sm",
-              landscape && "shrink-0 rotate-90 whitespace-nowrap",
-            )}
-          >
-            {label}
-          </span>
-        </div>
+        {landscape ? null : <WindowLabel rect={slot} label={label} />}
       </div>
+      {landscape ? <WindowLabel rect={uprightRect(slot)} label={label} /> : null}
+    </div>
+  );
+}
+
+/** "No example yet" over the art window, inside it (it wraps). */
+function WindowLabel({ rect, label }: { rect: Rect; label: string }) {
+  return (
+    <div className="absolute flex items-center justify-center p-2" style={rectStyle(rect)} data-window-label="">
+      <span className="max-w-full rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-center text-[11px] font-medium leading-tight text-white backdrop-blur-sm">
+        {label}
+      </span>
     </div>
   );
 }

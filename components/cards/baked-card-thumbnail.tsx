@@ -2,7 +2,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
 import { BakedCardFlip } from "@/components/cards/baked-card-flip";
-import { UprightCard } from "@/components/cards/upright-card";
+import { UprightCard, uprightSizes } from "@/components/cards/upright-card";
 import { EagerImage } from "@/components/ui/eager-image";
 import { WINDOW_GRID_SIZES } from "@/components/cards/card-grid";
 import { isLandscapeFrame } from "@/lib/cards/card-orientation";
@@ -239,7 +239,8 @@ export function BakedCardThumbnail({
       src={pngUrl}
       alt={label}
       fill
-      sizes={sizes}
+      // Turned, the picture is drawn 1.4× as wide as the tile.
+      sizes={turned ? uprightSizes(sizes) : sizes}
       priority={priority}
       className={cn("object-cover", backdrop)}
     />

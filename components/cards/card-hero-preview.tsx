@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react";
 import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
 import { Button } from "@/components/ui/button";
 import { FACE_PARAM, parseCardFace, type CardFace } from "@/lib/cards/card-face";
-import { isLandscapeFrame } from "@/lib/cards/card-orientation";
+import { isLandscapeFrame, shownFaceIsLandscape } from "@/lib/cards/card-orientation";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -35,11 +35,16 @@ import { cn } from "@/lib/utils";
 // (90° anticlockwise, as every tile stands it — components/cards/
 // upright-card.tsx), at the same scale, and back. It is the hero's display
 // alone: never the stored bake, never the OG image, never the URL. It
-// turns the landscape face only — a battle's back is a PORTRAIT card (TODO
-// 5.5), so while the back is shown there is nothing to rotate and the
-// toggle is not offered (the flip stays the corner button's, separate).
-// The turn animates only where motion is allowed (`.card-hero-turn` /
-// `.card-hero-unturn`, app/globals.css).
+// turns a landscape face only, read from the face the preview really SHOWS
+// (shownFaceIsLandscape, lib/cards/card-orientation.ts) — never from the
+// URL: `?face=back` on a card with no back to flip to shows the front, and
+// the toggle is there. A battle's own back is a PORTRAIT card (TODO 5.5):
+// while it is shown there is nothing to rotate and the toggle is not offered
+// (the flip stays the corner button's, separate). The turn animates only
+// where motion is allowed (`.card-hero-turn` / `.card-hero-unturn`,
+// app/globals.css), and shrinks the card a little on its way round so its
+// turning corners never pass the column's edges (a 320 px page never
+// scrolls sideways mid-turn).
 // ---------------------------------------------------------------------------
 
 type CardHeroPreviewProps = CardPreviewData & { className?: string };
@@ -64,7 +69,8 @@ function HeroCard({ initialFace, ...props }: CardHeroPreviewProps & { initialFac
   // Every card that is not 7:5 is the bare preview, as before this toggle.
   if (!isLandscapeFrame(props.frameStyle)) return preview();
 
-  const rotatable = face === "front";
+  // The face the preview really draws, in its real shape.
+  const rotatable = shownFaceIsLandscape(props, face);
   const turned = upright && rotatable;
   return (
     <div className="flex flex-col items-center gap-3" data-card-hero-landscape="">
@@ -80,7 +86,7 @@ function HeroCard({ initialFace, ...props }: CardHeroPreviewProps & { initialFac
         )}
         data-card-hero-upright={turned ? "" : undefined}
       >
-        <span
+        <div
           className={cn(
             "block",
             turned && "card-upright overflow-hidden card-corners-landscape",
@@ -90,7 +96,7 @@ function HeroCard({ initialFace, ...props }: CardHeroPreviewProps & { initialFac
           {/* Turned, the box carries the shadow and the lift: the preview's
               own would point sideways. */}
           {preview(turned ? "shadow-none hover:translate-y-0 hover:shadow-none" : undefined)}
-        </span>
+        </div>
       </div>
       {rotatable ? (
         <Button

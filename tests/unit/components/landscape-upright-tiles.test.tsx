@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -35,8 +35,10 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("next/image", () => ({
   // eslint-disable-next-line @next/next/no-img-element
-  default: ({ src, alt }: { src: string; alt: string }) => <img data-next-image src={src} alt={alt} />,
+  default: ({ src, alt, sizes }: { src: string; alt: string; sizes?: string }) => <img data-next-image src={src} alt={alt} data-sizes={sizes} />,
 }));
+const featured = vi.hoisted(() => ({ creators: [] as unknown[] }));
+vi.mock("@/lib/featured/queries", () => ({ listFeaturedCreators: async () => featured.creators }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/components/creator/card-glossary", () => ({ CardGlossary: () => null }));
 vi.mock("@/lib/decks/card-actions", () => ({
@@ -71,7 +73,12 @@ vi.mock("@/components/cards/card-preview", () => ({
 import { BakedCardThumbnail } from "@/components/cards/baked-card-thumbnail";
 import { CardHeroPreview } from "@/components/cards/card-hero-preview";
 import type { CardPreviewData } from "@/components/cards/card-preview";
-import { RowCardImage } from "@/components/cards/upright-card";
+import { RowCardImage, uprightRect, uprightSizes } from "@/components/cards/upright-card";
+import { FrameMasterPlaceholder } from "@/components/frames/frame-master-placeholder";
+import { FeaturedCreators } from "@/components/marketing/featured-creators";
+import { MarketingHero } from "@/components/marketing/marketing-hero";
+import { artLayersFor, getFrameProfile } from "@/lib/cards/template-layout";
+import { WINDOW_GRID_SIZES } from "@/components/cards/card-grid";
 import { DeckCardFan } from "@/components/decks/deck-card-fan";
 import { DeckCardList } from "@/components/decks/deck-card-list";
 import { createPreviewStore, DeckPreviewPane } from "@/components/decks/deck-preview-pane";
@@ -190,9 +197,15 @@ describe("BakedCardThumbnail `upright`", () => {
     expect(img.classList.contains("object-cover")).toBe(true);
   });
 
-  it("a bake older than thumbnails turns its PNG (next/image) the same way", () => {
+  it("a bake older than thumbnails turns its PNG (next/image) the same way, its `sizes` 1.4× (the picture is drawn that much wider)", () => {
     const tile = thumbnail("split", { thumb: null });
-    expect(turnedIn(tile)?.querySelector("img[data-next-image]")).toBeTruthy();
+    const png = turnedIn(tile)?.querySelector("img[data-next-image]");
+    expect(png).toBeTruthy();
+    expect(png!.getAttribute("data-sizes")).toBe(uprightSizes(WINDOW_GRID_SIZES));
+    cleanup();
+    // A portrait card's keeps the tile's own.
+    const portrait = thumbnail("m15", { thumb: null });
+    expect(portrait.querySelector("img[data-next-image]")!.getAttribute("data-sizes")).toBe(WINDOW_GRID_SIZES);
   });
 
   it("no bake yet: the live preview is turned in the tile", () => {
@@ -383,45 +396,333 @@ describe("the card page's Rotate toggle (owner 2026-11-30)", () => {
     expect(screen.queryByRole("button", { name: "Rotate upright, as printed" })).toBeNull();
   });
 
+  it("the toggle follows the face SHOWN, not the URL: `?face=back` on a card with no back to flip to shows the front — and the toggle", async () => {
+    search.params = new URLSearchParams("face=back");
+    // A split: a two-part frame never flips.
+    const { container } = render(<CardHeroPreview {...props("split")} />);
+    const toggle = screen.getByRole("button", { name: "Rotate upright, as printed" });
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector("[data-card-hero-upright] .card-upright [data-testid=live-preview]")).toBeTruthy();
+    cleanup();
+    // A battle with no back at all.
+    render(<CardHeroPreview {...props("battle")} />);
+    expect(screen.getByRole("button", { name: "Rotate upright, as printed" })).toBeTruthy();
+    cleanup();
+    // A battle with a LEGACY back (no body): the back is drawn in the
+    // front's landscape box, so it rotates too.
+    render(<CardHeroPreview {...props("battle", { backFace: { title: "Old back" } } as Partial<CardPreviewData>)} />);
+    expect(screen.getByTestId("live-preview").getAttribute("data-face")).toBe("back");
+    expect(screen.getByRole("button", { name: "Rotate upright, as printed" })).toBeTruthy();
+  });
+
   it("a portrait card has no toggle and no wrapper: the bare preview, as before", () => {
     const { container } = render(<CardHeroPreview {...props("m15")} />);
     expect(screen.queryByRole("button", { name: /Rotate/ })).toBeNull();
     expect(container.firstElementChild?.getAttribute("data-testid")).toBe("live-preview");
   });
+
+  it("the turn's keyframes shrink the card on its way round, so its corners never pass the column (no sideways scroll mid-turn at 320 px)", () => {
+    const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+    const frames = (name: string) => {
+      const start = css.indexOf(`@keyframes ${name} {`);
+      const body = css.slice(start, css.indexOf("\n}\n", start));
+      return [...body.matchAll(/rotate\((-?[\d.]+)deg\) scale\(([\d.]+)\)|rotate: (-?[\d.]+)deg;\s*scale: ([\d.]+);/g)].map((m) => ({
+        angle: Math.abs(Number(m[1] ?? m[3])),
+        scale: Number(m[2] ?? m[4]),
+      }));
+    };
+    for (const name of ["card-hero-turn", "card-hero-unturn"]) {
+      const steps = frames(name);
+      expect(steps.length, name).toBeGreaterThanOrEqual(7);
+      // The bounding width of a 7:5 card as wide as the column, turned θ
+      // and scaled s, is s (cos θ + sin θ / 1.4) columns — between the
+      // keyframes too (both move linearly together).
+      const ordered = [...steps].sort((a, b) => a.angle - b.angle);
+      for (let i = 0; i + 1 < ordered.length; i += 1) {
+        for (let k = 0; k <= 20; k += 1) {
+          const f = k / 20;
+          const angle = ordered[i].angle + (ordered[i + 1].angle - ordered[i].angle) * f;
+          const scale = ordered[i].scale + (ordered[i + 1].scale - ordered[i].scale) * f;
+          const rad = (angle * Math.PI) / 180;
+          expect(scale * (Math.cos(rad) + Math.sin(rad) / 1.4), `${name} at ${angle.toFixed(1)}°`).toBeLessThanOrEqual(1);
+        }
+      }
+      // Whole again at rest.
+      expect(steps.find((s) => s.angle === 0)?.scale).toBe(1);
+      expect(steps.find((s) => s.angle === 90)?.scale).toBe(1);
+    }
+  });
 });
 
-describe("every tile surface asks for `upright`; the reading surfaces never do (source scan)", () => {
-  const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
-
-  it("the tiles outside CardTile pass it; the list rows' pictures go through RowCardImage", () => {
-    for (const file of [
-      "components/decks/deck-card-fan.tsx",
-      "components/decks/deck-sample-hand.tsx",
-      "components/creator/my-cards-list-row.tsx",
-      "components/creators/creator-card.tsx",
-      "components/auth/pinned-cards-picker.tsx",
-    ]) {
-      expect(read(file), file).toMatch(/<BakedCardThumbnail[^>]*\n(?:[^>]*\n)*?\s*upright\n/);
-    }
-    // CardTile: every tile, both nestings.
-    expect(read("components/cards/card-tile.tsx").match(/\bupright\b(?=\s*(?:\/>|\n))/g)?.length).toBeGreaterThanOrEqual(2);
-    // The add box's results and the pop-up's link picker.
-    const addBox = read("components/decks/deck-add-box.tsx");
-    expect(addBox).toContain("upright={Boolean(option.pictureLandscape)}");
-    expect(addBox).toContain("isLandscapeFrame(card.frame_style) ? { pictureLandscape: true as const } : {}");
-    const modal = read("components/decks/deck-card-modal.tsx");
-    expect(modal).toContain("const upright = isLandscapeFrame(card.frame_style);");
-    expect(modal).toContain("<RowCardImage src={thumb} upright");
-    expect(read("lib/decks/card-actions.ts")).toContain('.select("id, title, slug, rendered_image_url, rendered_thumb_url, frame_style")');
+describe("the home page's hero pair and the featured creators' fan stand a split upright (owner 2026-11-30)", () => {
+  const owner = { username: "kesh", displayName: "Kesh" };
+  const hero = (landscape: boolean, slug: string, title: string) => ({
+    slug,
+    title,
+    imageUrl: `${RENDERS}/${slug}.png?v=1`,
+    landscape,
+    owner,
   });
 
-  it("the reading surfaces stay sideways: the pop-up's picture and the creator's preview are never turned", () => {
+  it("the hero pair: the split's picture turned in its 5:7 box (sizes ×1.4), the portrait card as before", () => {
+    render(<MarketingHero featured={[hero(true, "fire-ice", "Fire // Ice"), hero(false, "bolt", "Lightning Bolt")]} />);
+    const split = screen.getByRole("img", { name: "Fire // Ice" });
+    const turned = split.closest("[data-card-upright]")!;
+    expect(turned).toBeTruthy();
+    const box = turned.parentElement!;
+    for (const cls of ["aspect-[5/7]", "w-full", "overflow-hidden", "card-corners"]) expect(box.classList.contains(cls), cls).toBe(true);
+    expect(split.getAttribute("data-sizes")).toBe(uprightSizes("(max-width: 640px) 45vw, 280px"));
+    const bolt = screen.getByRole("img", { name: "Lightning Bolt" });
+    expect(bolt.closest("[data-card-upright]")).toBeNull();
+    expect(bolt.getAttribute("data-sizes")).toBe("(max-width: 640px) 45vw, 280px");
+  });
+
+  it("the featured creators' fan: the split turned in a 5:7 box the fan's height", async () => {
+    featured.creators = [
+      {
+        username: "kesh",
+        displayName: "Kesh",
+        avatarUrl: null,
+        bannerUrl: null,
+        accentColor: null,
+        bio: null,
+        socials: [],
+        cards: [
+          { slug: "fire-ice", title: "Fire // Ice", imageUrl: `${RENDERS}/fire.thumb.webp?v=1`, landscape: true },
+          { slug: "bolt", title: "Lightning Bolt", imageUrl: `${RENDERS}/bolt.thumb.webp?v=1`, landscape: false },
+        ],
+      },
+    ];
+    render(await FeaturedCreators());
+    const split = screen.getByRole("img", { name: "Fire // Ice" });
+    const box = split.closest("[data-card-upright]")!.parentElement!;
+    for (const cls of ["h-40", "w-[7.1429rem]", "sm:h-48", "sm:w-[8.5714rem]", "card-corners", "overflow-hidden"]) {
+      expect(box.classList.contains(cls), cls).toBe(true);
+    }
+    // 7.1429rem : 10rem and 8.5714rem : 12rem are 5:7.
+    expect(7.1429 / 10).toBeCloseTo(5 / 7, 4);
+    expect(8.5714 / 12).toBeCloseTo(5 / 7, 4);
+    expect(screen.getByRole("img", { name: "Lightning Bolt" }).closest("[data-card-upright]")).toBeNull();
+  });
+});
+
+describe("the /frames placeholder of a landscape frame", () => {
+  it("stands upright, its words LEVEL and inside the art window's place on the turned card", () => {
+    const { container } = render(<FrameMasterPlaceholder template="split" colorKey="r" label="No example yet" />);
+    const turned = container.querySelector("[data-frame-placeholder=split]")!;
+    expect(turned.classList.contains("card-upright")).toBe(true);
+    const label = container.querySelector("[data-window-label]") as HTMLElement;
+    // Outside the turned box (not turned with it), never rotated.
+    expect(turned.contains(label)).toBe(false);
+    expect(label.querySelector("span")!.className).not.toMatch(/rotate|whitespace-nowrap/);
+    const slot = artLayersFor(getFrameProfile("split"), "r", true).slot;
+    const want = uprightRect(slot);
+    expect(label.style.left).toBe(`${want.leftPct}%`);
+    expect(label.style.top).toBe(`${want.topPct}%`);
+    expect(label.style.width).toBe(`${want.widthPct}%`);
+    expect(label.style.height).toBe(`${want.heightPct}%`);
+    for (const edge of [want.leftPct, want.topPct, want.leftPct + want.widthPct, want.topPct + want.heightPct]) {
+      expect(edge).toBeGreaterThanOrEqual(0);
+      expect(edge).toBeLessThanOrEqual(100);
+    }
+  });
+});
+
+describe("the turn's arithmetic", () => {
+  it("uprightRect: the card's top-left corner lands at the box's bottom-left (anticlockwise)", () => {
+    // A rect hugging the card's top-left corner…
+    expect(uprightRect({ leftPct: 0, topPct: 0, widthPct: 10, heightPct: 20 })).toEqual({
+      leftPct: 0,
+      topPct: 90,
+      widthPct: 20,
+      heightPct: 10,
+    });
+    // …and one hugging its top-right corner lands at the top-left.
+    expect(uprightRect({ leftPct: 90, topPct: 0, widthPct: 10, heightPct: 20 })).toEqual({
+      leftPct: 0,
+      topPct: 0,
+      widthPct: 20,
+      heightPct: 10,
+    });
+  });
+
+  it("uprightSizes scales every length by 1.4", () => {
+    expect(uprightSizes("192px")).toBe("269px");
+    expect(uprightSizes("(min-width: 640px) 120px, 30vw")).toBe("(min-width: 640px) 168px, 42vw");
+    expect(uprightSizes("(min-width: 1594px) calc((100vw - 206px) / 8), 25vw")).toBe(
+      "(min-width: 1594px) calc((100vw - 206px) / 8 * 1.4), 35vw",
+    );
+  });
+});
+
+describe("the turn itself (app/globals.css)", () => {
+  const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
+  const rule = (selector: string) => {
+    const start = css.indexOf(`\n${selector} {`);
+    expect(start, selector).toBeGreaterThanOrEqual(0);
+    return css.slice(start, css.indexOf("}", start) + 1);
+  };
+
+  it("`.card-upright` turns ANTICLOCKWISE, as print does: rotate(-90deg) on a centred 7:5 box 140 % of the tile's width", () => {
+    const upright = rule(".card-upright");
+    expect(upright).toMatch(/transform: translate\(-50%, -50%\) rotate\(-90deg\);/);
+    // A clockwise turn (rotate(90deg)) would put the title down the right
+    // edge and a split's first half at the top — never.
+    expect(upright).not.toMatch(/rotate\((?!-90deg)/);
+    expect(upright).toMatch(/position: absolute;/);
+    expect(upright).toMatch(/left: 50%;/);
+    expect(upright).toMatch(/top: 50%;/);
+    expect(upright).toMatch(/width: 140%;/);
+    expect(upright).toMatch(/aspect-ratio: 7 \/ 5;/);
+    // ONE definition.
+    expect(css.match(/\n\.card-upright \{/g)).toHaveLength(1);
+    // Its corner: the landscape pair on the 7:5 box (circular), landing on
+    // the tile's portrait pair.
+    expect(rule(".card-corners-landscape")).toMatch(/border-radius: 3\.0714% \/ 4\.3%;/);
+    expect(rule(".card-corners")).toMatch(/border-radius: 4\.3% \/ 3\.0714%;/);
+  });
+
+  it("the card page's turn ends where `.card-upright` stands (rotate(-90deg)), and its unturn starts there", () => {
+    const turn = css.slice(css.indexOf("@keyframes card-hero-turn {"), css.indexOf("@keyframes card-hero-unturn {"));
+    expect(turn).toMatch(/100% \{\s*transform: translate\(-50%, -50%\) rotate\(-90deg\) scale\(1\);/);
+    expect(turn).toMatch(/0% \{\s*transform: translate\(-50%, -50%\) rotate\(0deg\) scale\(1\);/);
+    const unturn = css.slice(css.indexOf("@keyframes card-hero-unturn {"));
+    expect(unturn).toMatch(/0% \{\s*rotate: -90deg;/);
+  });
+});
+
+// Every place in app/ and components/ that draws a PipGlyph card's stored
+// picture (its bake, its thumb), each with its answer to the owner's rule
+// (2026-11-30): UPRIGHT where it is not a reading surface; SIDEWAYS and
+// whole on a reading surface; nothing to turn where nothing is drawn; and
+// the explicit exceptions. A new file that draws one fails until it is
+// listed here; a listed file that stops matching fails too.
+describe("every caller that draws a card's picture is accounted for (source scan)", () => {
+  const ROOT = process.cwd();
+  const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
+  const DRAWS =
+    /rendered_thumb_url|renderedThumbUrl|rendered_back_thumb_url|toRenderCdnUrl\(|entryRowPictures|featuredImageOf|<BakedCardThumbnail|<CardTile\b|HeroFeaturedCard|FeaturedCardImage|RowCardImage|UprightCard/;
+  const TURNS = /\bupright\b|UprightCard|RowCardImage|<CardTile\b/;
+
+  type Verdict =
+    | { kind: "upright"; proof?: RegExp }
+    | { kind: "reading"; proof: RegExp }
+    | { kind: "component" }
+    | { kind: "data"; why: string }
+    | { kind: "exception"; why: string };
+
+  const SURFACES: Record<string, Verdict> = {
+    // Tiles, through CardTile (always upright).
+    "app/(marketing)/profile/[username]/page.tsx": { kind: "upright" },
+    "components/admin/profile-unlisted-cards.tsx": { kind: "upright" },
+    "components/cards/gallery-card-tile.tsx": { kind: "upright" },
+    "components/creator/dashboard-card-tile.tsx": { kind: "upright" },
+    "components/creator/liked-card-tile.tsx": { kind: "upright" },
+    "components/decks/commander-row.tsx": { kind: "upright" },
+    "components/decks/deck-entry-tile.tsx": { kind: "upright" },
+    "components/frames/frame-gallery-tile.tsx": { kind: "upright" },
+    "components/gallery/trending-cards-section.tsx": { kind: "upright" },
+    "components/tools/re-art/reart-card-grid.tsx": { kind: "upright" },
+    // Tiles outside CardTile.
+    "components/auth/pinned-cards-picker.tsx": { kind: "upright" },
+    "components/creator/my-cards-list-row.tsx": { kind: "upright" },
+    "components/creators/creator-card.tsx": { kind: "upright" },
+    "components/decks/deck-card-fan.tsx": { kind: "upright" },
+    "components/decks/deck-sample-hand.tsx": { kind: "upright" },
+    "components/decks/deck-card-views.tsx": { kind: "upright", proof: /upright=\{thumb === pictures\.proxy && pictures\.proxyLandscape\}/ },
+    "components/decks/deck-add-box.tsx": { kind: "upright", proof: /upright=\{Boolean\(option\.pictureLandscape\)\}/ },
+    "components/marketing/featured-creators.tsx": { kind: "upright", proof: /card\.landscape \?[\s\S]*<UprightCard>/ },
+    "components/marketing/marketing-hero.tsx": { kind: "upright", proof: /if \(card\.landscape\)[\s\S]*<UprightCard>/ },
+    "app/(marketing)/deck/[slug]/opengraph-image.tsx": { kind: "upright", proof: /fetchImageAsDataUri\([^)]*\{ portrait: true \}\)/ },
+    // The pop-up: the card whole and sideways; its link picker's tiles upright.
+    "components/decks/deck-card-modal.tsx": {
+      kind: "reading",
+      proof: /<span className="block aspect-\[7\/5\] w-full overflow-hidden card-corners-landscape">[\s\S]*<RowCardImage src=\{thumb\} upright/,
+    },
+    // Reading surfaces: sideways and whole.
+    "components/decks/deck-preview-pane.tsx": { kind: "reading", proof: /isLandscapeFrame\(card\?\.frame_style\)/ },
+    "components/cards/card-detail-content.tsx": { kind: "reading", proof: /<CardHeroPreview/ },
+    // The pieces themselves.
+    "components/cards/upright-card.tsx": { kind: "component" },
+    "components/cards/baked-card-thumbnail.tsx": { kind: "component" },
+    "components/cards/baked-card-flip.tsx": { kind: "component" },
+    "components/cards/card-tile.tsx": { kind: "component" },
+    // Reads a picture's address, draws nothing.
+    "app/sitemap.ts": { kind: "data", why: "the image sitemap lists the stored picture's URL" },
+    // Exceptions.
+    "app/(app)/admin/moderation/page.tsx": { kind: "exception", why: "the moderation queue reviews a card as it is drawn" },
+    "app/(app)/admin/featured/page.tsx": { kind: "exception", why: "the admin hero pool's 40 px suggestion rows (hero-pool-manager.tsx)" },
+  };
+
+  const files = (dir: string): string[] =>
+    readdirSync(join(ROOT, dir)).flatMap((name) => {
+      const rel = `${dir}/${name}`;
+      if (statSync(join(ROOT, rel)).isDirectory()) return files(rel);
+      return /\.tsx?$/.test(name) ? [rel] : [];
+    });
+  const drawing = [...files("app"), ...files("components")].filter((rel) => DRAWS.test(read(rel))).sort();
+
+  it("every file that draws a card's picture is listed, and every listed file still draws one", () => {
+    expect(drawing).toEqual(Object.keys(SURFACES).sort());
+  });
+
+  it.each(Object.entries(SURFACES))("%s", (rel, verdict) => {
+    const src = read(rel);
+    if (verdict.kind === "upright") {
+      expect(src, rel).toMatch(TURNS);
+      if (verdict.proof) expect(src, rel).toMatch(verdict.proof);
+    } else if (verdict.kind === "reading") {
+      expect(src, rel).toMatch(verdict.proof);
+    } else if (verdict.kind === "exception" || verdict.kind === "data") {
+      expect(src, rel).not.toMatch(/\bupright\b|UprightCard|RowCardImage/);
+    }
+  });
+
+  it("every <BakedCardThumbnail> passes `upright` — but the exceptions' (moderation)", () => {
+    const seen: string[] = [];
+    for (const rel of drawing) {
+      const src = read(rel);
+      // An element with props (a comment's `<BakedCardThumbnail/>` is none).
+      for (const match of src.matchAll(/<BakedCardThumbnail\s[\s\S]*?\/>/g)) {
+        const element = match[0];
+        seen.push(rel);
+        if (SURFACES[rel]?.kind === "exception") {
+          expect(element, rel).not.toMatch(/\bupright\b/);
+        } else {
+          expect(element, `${rel}: ${element.slice(0, 80)}…`).toMatch(/\bupright\b/);
+        }
+      }
+    }
+    // The scan saw the callers (CardTile twice, moderation twice, the rest).
+    expect(seen.filter((rel) => rel === "app/(app)/admin/moderation/page.tsx")).toHaveLength(2);
+    expect(seen.filter((rel) => rel === "components/cards/card-tile.tsx")).toHaveLength(2);
+    expect([...new Set(seen)].sort()).toEqual([
+      "app/(app)/admin/moderation/page.tsx",
+      "components/auth/pinned-cards-picker.tsx",
+      "components/cards/card-tile.tsx",
+      "components/creator/my-cards-list-row.tsx",
+      "components/creators/creator-card.tsx",
+      "components/decks/deck-card-fan.tsx",
+      "components/decks/deck-sample-hand.tsx",
+    ]);
+  });
+
+  it("the reading surfaces never turn the card: the pop-up's picture, the preview pane, the creator", () => {
     const modal = read("components/decks/deck-card-modal.tsx");
-    // The pop-up's card: whole in its own 7:5 box (TODO 3.26 review).
     expect(modal).toContain('<span className="block aspect-[7/5] w-full overflow-hidden card-corners-landscape">');
     expect(read("components/decks/deck-preview-pane.tsx")).not.toMatch(/UprightCard|card-upright|upright=/);
     for (const file of ["components/creator/card-creator-form.tsx", "components/cards/card-preview.tsx"]) {
       expect(read(file), file).not.toMatch(/UprightCard|card-upright|\bupright\b/);
     }
+  });
+
+  it("the link picker reads the template alone, not the whole frame_style", () => {
+    expect(read("lib/decks/card-actions.ts")).toContain(
+      '.select("id, title, slug, rendered_image_url, rendered_thumb_url, template:frame_style->>template")',
+    );
+    expect(read("components/decks/deck-card-modal.tsx")).toContain("const upright = isLandscapeFrame({ template: card.template });");
   });
 });

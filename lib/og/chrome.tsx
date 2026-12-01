@@ -267,7 +267,7 @@ export function OgBody({
 
 /** One card of the deck share image's fan: its bake thumb as a PORTRAIT data
  *  URI — a landscape card's (Battle, Split) already turned upright by the
- *  route (fetchImageAsDataUri `upright`, lib/og/shell.tsx), as the deck
+ *  route (fetchImageAsDataUri `portrait`, lib/og/shell.tsx), as the deck
  *  page's fan stands it (owner 2026-11-30). */
 export type OgFanCard = { src: string };
 

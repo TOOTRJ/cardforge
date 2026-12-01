@@ -25,7 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ManaCostGlyphs } from "@/components/cards/mana-cost-glyphs";
-import { RowCardImage, UprightCard } from "@/components/cards/upright-card";
+import { RowCardImage, UprightCard, uprightSizes } from "@/components/cards/upright-card";
 import { CardGlossary } from "@/components/creator/card-glossary";
 import {
   linkDeckCardAction,
@@ -728,7 +728,7 @@ function LinkCardPicker({
           const thumb = pickerThumbOf(card);
           // A split or battle stands upright, as on every tile (owner
           // 2026-11-30).
-          const upright = isLandscapeFrame(card.frame_style);
+          const upright = isLandscapeFrame({ template: card.template });
           return (
             <li key={card.id}>
               <button
@@ -754,8 +754,15 @@ function LinkCardPicker({
                   // ~3 MB file itself.
                   <span className="relative block aspect-[5/7] w-full overflow-hidden card-corners bg-[#101015]">
                     {upright ? (
-                      <UprightCard>
-                        <Image src={card.rendered_image_url} alt="" fill sizes="(min-width: 640px) 168px, 42vw" className="object-cover" />
+                      // Spans: the picker's tile is a <button>.
+                      <UprightCard as="span">
+                        <Image
+                          src={card.rendered_image_url}
+                          alt=""
+                          fill
+                          sizes={uprightSizes("(min-width: 640px) 120px, 30vw")}
+                          className="object-cover"
+                        />
                       </UprightCard>
                     ) : (
                       <Image
