@@ -2551,7 +2551,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: { family: "borderless" },
       onceVerified: "m15borderlesslight",
-      reason: "this printing sets the light type bar and text box under a title bar in its colour, and PipGlyph's borderless frames are dark from the title down or light from the title down",
+      reason: "this printing sets its light type bar and text box under a title bar in its colour, and each of PipGlyph's borderless frames is dark or light from the title bar down",
       blockedBy: "4.37",
     },
   },
