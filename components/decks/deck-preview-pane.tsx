@@ -8,7 +8,7 @@ import { TwoFacesMark } from "@/components/cards/two-faces-mark";
 import { HOVER_REST_MS } from "@/components/cards/baked-card-flip";
 import { DeckEntryStatusBadge } from "@/components/decks/deck-entry-status-badge";
 import type { ViewRow } from "@/components/decks/deck-row-ui";
-import { cardCornersClass } from "@/lib/cards/card-orientation";
+import { cardCornersClass, isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { hasBackPicture } from "@/lib/cards/tile-faces";
 import { entryPrintingImage } from "@/lib/decks/entry-image";
@@ -120,7 +120,12 @@ export function createPreviewStore(restMs: number = HOVER_REST_MS): PreviewStore
   };
 }
 
-function pictureOf(row: ViewRow, showProxies: boolean): string | null {
+/** The picture the pane shows, and whether it is a LANDSCAPE card's bake (a
+ *  split or battle): the pane is a reading surface, so that one is shown
+ *  sideways and WHOLE in its own 7:5 box — never cropped to its middle by the
+ *  5:7 frame, never turned as the tiles turn it (owner 2026-11-30). A
+ *  printing is Scryfall's portrait scan. */
+function pictureOf(row: ViewRow, showProxies: boolean): { src: string; landscape: boolean } | null {
   if (row.isPrivate) return null;
   const { entry, card } = row.item;
   const thumb =
@@ -128,7 +133,9 @@ function pictureOf(row: ViewRow, showProxies: boolean): string | null {
       ? (toRenderCdnUrl(card.rendered_thumb_url) ?? card.rendered_thumb_url)
       : null;
   const printing = entryPrintingImage(entry.image_url, "normal");
-  return (showProxies ? thumb : printing) ?? thumb ?? printing;
+  const src = (showProxies ? thumb : printing) ?? thumb ?? printing;
+  if (!src) return null;
+  return { src, landscape: src === thumb && isLandscapeFrame(card?.frame_style) };
 }
 
 export function DeckPreviewPane({
@@ -154,28 +161,39 @@ export function DeckPreviewPane({
   if (!row) return null;
   const picture = pictureOf(row, showProxies);
   const maker = row.item.cardOwner?.username ?? null;
-  const twoFaces = Boolean(row.item.card && hasBackPicture(row.item.card)) && picture !== entryPrintingImage(row.item.entry.image_url, "normal");
+  const twoFaces = Boolean(row.item.card && hasBackPicture(row.item.card)) && (picture?.src ?? null) !== entryPrintingImage(row.item.entry.image_url, "normal");
 
   return (
     <section aria-label="Card preview" className={cn("sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col gap-3 overflow-y-auto", className)}>
-      <div className={cn("relative aspect-[5/7] w-full overflow-hidden border border-border/60 bg-elevated", cardCornersClass(false))}>
-        {picture ? (
-          // eslint-disable-next-line @next/next/no-img-element -- our 600 px thumb or Scryfall's sized picture
-          <img key={picture} src={picture} alt={row.name} decoding="async" className="absolute inset-0 h-full w-full bg-[#101015] object-cover" />
-        ) : (
-          <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted">
-            {row.isGone ? (
-              <Ban className="h-5 w-5" aria-hidden />
-            ) : row.isPrivate ? (
-              <Lock className="h-5 w-5" aria-hidden />
-            ) : (
-              <HelpCircle className="h-5 w-5" aria-hidden />
-            )}
-            {/* A visitor's deleted card (0153) is gone, not private. */}
-            {row.isPrivate ? (row.isGone ? GONE_CARD_NAME : PRIVATE_CARD_NAME) : "No picture"}
-          </span>
-        )}
-      </div>
+      {picture?.landscape ? (
+        // The pane keeps its 5:7 height (nothing below it moves from card to
+        // card); the card sits whole and sideways in the middle of it.
+        <div className="relative flex aspect-[5/7] w-full items-center" data-testid="deck-preview-landscape">
+          <div className={cn("relative aspect-[7/5] w-full overflow-hidden border border-border/60 bg-[#101015]", cardCornersClass(true))}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- our 600 px thumb */}
+            <img key={picture.src} src={picture.src} alt={row.name} decoding="async" className="absolute inset-0 h-full w-full bg-[#101015] object-cover" />
+          </div>
+        </div>
+      ) : (
+        <div className={cn("relative aspect-[5/7] w-full overflow-hidden border border-border/60 bg-elevated", cardCornersClass(false))}>
+          {picture ? (
+            // eslint-disable-next-line @next/next/no-img-element -- our 600 px thumb or Scryfall's sized picture
+            <img key={picture.src} src={picture.src} alt={row.name} decoding="async" className="absolute inset-0 h-full w-full bg-[#101015] object-cover" />
+          ) : (
+            <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted">
+              {row.isGone ? (
+                <Ban className="h-5 w-5" aria-hidden />
+              ) : row.isPrivate ? (
+                <Lock className="h-5 w-5" aria-hidden />
+              ) : (
+                <HelpCircle className="h-5 w-5" aria-hidden />
+              )}
+              {/* A visitor's deleted card (0153) is gone, not private. */}
+              {row.isPrivate ? (row.isGone ? GONE_CARD_NAME : PRIVATE_CARD_NAME) : "No picture"}
+            </span>
+          )}
+        </div>
+      )}
       <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="min-w-0 truncate font-display text-base font-semibold text-foreground">{row.name}</h3>

@@ -17,8 +17,9 @@ import { EagerImage } from "@/components/ui/eager-image";
 // the fan has no link or button of its own (and so no CardTile: nothing
 // here is clicked, and no tile with a back face is drawn — the front alone).
 // A PipGlyph card is its 600 px bake thumb through BakedCardThumbnail (never
-// the HD PNG); a real printing is Scryfall's image on its own 5:7 tile with
-// the one card corner.
+// the HD PNG) — a split or battle UPRIGHT, as every tile (owner 2026-11-30;
+// the share image's fan pre-turns it the same way); a real printing is
+// Scryfall's image on its own 5:7 tile with the one card corner.
 //
 // Sizes are CSS variables per breakpoint, so five cards fit a 390 px phone
 // (84 px cards, 46 px apart: 268 px wide before the turn) and the fan never
@@ -89,6 +90,7 @@ export function DeckCardFan({
                 renderedThumbUrl={featured.card.rendered_thumb_url}
                 title={featured.title}
                 previewData={cardToPreviewData(featured.card)}
+                upright
                 sizes={tile ? "104px" : "150px"}
                 priority={!tile && index === 0}
                 // The hero is dark in both themes: the card's own dark rim

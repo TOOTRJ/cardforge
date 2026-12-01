@@ -25,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ManaCostGlyphs } from "@/components/cards/mana-cost-glyphs";
+import { RowCardImage, UprightCard } from "@/components/cards/upright-card";
 import { CardGlossary } from "@/components/creator/card-glossary";
 import {
   linkDeckCardAction,
@@ -725,6 +726,9 @@ function LinkCardPicker({
       <ul className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
         {filtered.map((card) => {
           const thumb = pickerThumbOf(card);
+          // A split or battle stands upright, as on every tile (owner
+          // 2026-11-30).
+          const upright = isLandscapeFrame(card.frame_style);
           return (
             <li key={card.id}>
               <button
@@ -733,7 +737,9 @@ function LinkCardPicker({
                 onClick={() => onPick(card.id, card.title)}
                 className="group flex w-full flex-col gap-1 rounded-md border border-border/60 p-1.5 text-left transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/50"
               >
-                {thumb ? (
+                {thumb && upright ? (
+                  <RowCardImage src={thumb} upright className="aspect-[5/7] w-full card-corners" />
+                ) : thumb ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={thumb}
@@ -747,13 +753,19 @@ function LinkCardPicker({
                   // next/image, as BakedCardThumbnail draws it — never the
                   // ~3 MB file itself.
                   <span className="relative block aspect-[5/7] w-full overflow-hidden card-corners bg-[#101015]">
-                    <Image
-                      src={card.rendered_image_url}
-                      alt=""
-                      fill
-                      sizes="(min-width: 640px) 120px, 30vw"
-                      className="object-cover"
-                    />
+                    {upright ? (
+                      <UprightCard>
+                        <Image src={card.rendered_image_url} alt="" fill sizes="(min-width: 640px) 168px, 42vw" className="object-cover" />
+                      </UprightCard>
+                    ) : (
+                      <Image
+                        src={card.rendered_image_url}
+                        alt=""
+                        fill
+                        sizes="(min-width: 640px) 120px, 30vw"
+                        className="object-cover"
+                      />
+                    )}
                   </span>
                 ) : (
                   <span className="flex aspect-[5/7] w-full items-center justify-center card-corners bg-elevated px-1 text-center text-[9px] text-subtle">

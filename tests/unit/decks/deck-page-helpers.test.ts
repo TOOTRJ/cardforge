@@ -53,6 +53,7 @@ describe("a printing's picture at a size (DK5.11)", () => {
         proxy: `/render-cdn/owner-1/${ID}.thumb.webp?v=1`,
         printing: normal.replace("/normal/", "/small/"),
         twoFaces: true,
+        proxyLandscape: false,
       });
       // A bake older than thumbnails: the PNG. Not ours: nothing.
       expect(entryRowPictures({ image_url: null }, { ...card, rendered_thumb_url: null }).proxy).toBe(`${RENDERS}/${ID}.png?v=1`);
@@ -60,8 +61,24 @@ describe("a printing's picture at a size (DK5.11)", () => {
         proxy: null,
         printing: null,
         twoFaces: false,
+        proxyLandscape: false,
       });
       expect(entryRowPictures({ image_url: normal }, null).proxy).toBeNull();
+    });
+
+    it("says when the bake is a landscape card's (split, battle) — the row draws it upright (owner 2026-11-30)", () => {
+      const bake = {
+        rendered_image_url: `${RENDERS}/${ID}.png?v=1`,
+        rendered_thumb_url: `${RENDERS}/${ID}.thumb.webp?v=1`,
+      };
+      expect(entryRowPictures({ image_url: normal }, { ...bake, frame_style: { template: "split" } }).proxyLandscape).toBe(true);
+      expect(entryRowPictures({ image_url: normal }, { ...bake, frame_style: { template: "battle" } }).proxyLandscape).toBe(true);
+      expect(entryRowPictures({ image_url: normal }, { ...bake, frame_style: { template: "m15" } }).proxyLandscape).toBe(false);
+      // No bake of ours: no proxy to turn.
+      expect(
+        entryRowPictures({ image_url: normal }, { rendered_image_url: null, rendered_thumb_url: null, frame_style: { template: "split" } })
+          .proxyLandscape,
+      ).toBe(false);
     });
   });
 });

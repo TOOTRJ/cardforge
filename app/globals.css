@@ -407,6 +407,55 @@ body {
   border-radius: 3.0714% / 4.3%;
 }
 
+/* A LANDSCAPE card (7:5 — split, battle) drawn UPRIGHT inside a 5:7 box
+   (owner 2026-11-30: every tile surface, so a grid or a deck reads as one
+   shape; reading surfaces keep it sideways and whole). Turned the way print
+   turns it — 90° ANTICLOCKWISE: the title runs up the left edge, a split's
+   first half is at the bottom — the direction of the PDFs
+   (lib/render/card-pdf.ts cardSlotPlacement) and card-print's MPC file.
+   The box is the card in its own shape, as WIDE as the 5:7 box is TALL
+   (140 % of its width), centred and turned, so after the turn it covers the
+   box and its own round corners (.card-corners-landscape, circular on a 7:5
+   box) land on the box's .card-corners. Put it only inside an exact 5:7
+   box, on an element holding the picture (components/cards/upright-card.tsx). */
+.card-upright {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  max-width: none;
+  aspect-ratio: 7 / 5;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+/* The card page's Rotate toggle (components/cards/card-hero-preview.tsx):
+   the quarter turn is SHOWN only where motion is allowed — under
+   prefers-reduced-motion the card is simply drawn the other way round. */
+@keyframes card-hero-turn {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+}
+@keyframes card-hero-unturn {
+  from {
+    rotate: -90deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-hero-turn {
+    animation: card-hero-turn 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card-hero-unturn {
+    animation: card-hero-unturn 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
 .card-hover-glare {
   pointer-events: none;
   position: absolute;

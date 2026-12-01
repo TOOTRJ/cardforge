@@ -66,13 +66,20 @@ export function FrameMasterPlaceholder({
   const landscape = profile.orientation === "landscape";
   const { slot, under } = artLayersFor(profile, colorKey, true);
   return (
-    // The tile is 5:7 like every gallery tile; a landscape frame sits
-    // centred in it, as BakedCardThumbnail letterboxes a battle.
-    <div className="flex aspect-[5/7] w-full items-center">
+    // The tile is 5:7 like every gallery tile; a landscape frame (split,
+    // battle) stands UPRIGHT in it, turned as print turns it — as the example
+    // tiles beside it stand their cards (owner 2026-11-30,
+    // components/cards/upright-card.tsx) — its words turned back to read.
+    <div
+      className={cn(
+        "aspect-[5/7] w-full",
+        landscape ? "relative overflow-hidden bg-[#101015] card-corners" : "flex items-center",
+      )}
+    >
       <div
         className={cn(
-          "relative w-full overflow-hidden bg-[#101015]",
-          landscape ? "aspect-[7/5]" : "aspect-[5/7]",
+          "overflow-hidden bg-[#101015]",
+          landscape ? "card-upright" : "relative aspect-[5/7] w-full",
           cardCornersClass(landscape),
         )}
         data-frame-placeholder={template}
@@ -93,7 +100,12 @@ export function FrameMasterPlaceholder({
           className="absolute inset-0 h-full w-full"
         />
         <div className="absolute flex items-center justify-center p-2" style={rectStyle(slot)}>
-          <span className="rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-center text-[11px] font-medium leading-tight text-white backdrop-blur-sm">
+          <span
+            className={cn(
+              "rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-center text-[11px] font-medium leading-tight text-white backdrop-blur-sm",
+              landscape && "shrink-0 rotate-90 whitespace-nowrap",
+            )}
+          >
             {label}
           </span>
         </div>

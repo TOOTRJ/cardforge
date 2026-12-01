@@ -6,7 +6,7 @@ import { GONE_CARD_NAME } from "@/lib/decks/private-card-name";
 import { CardTile } from "@/components/cards/card-tile";
 import { DeckEntryStatusBadge } from "@/components/decks/deck-entry-status-badge";
 import type { OpenerProps } from "@/components/decks/deck-row-ui";
-import { cardCornersClass } from "@/lib/cards/card-orientation";
+import { cardCornersClass, isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { cardToPreviewData } from "@/lib/cards/preview-data";
 import { isStoredRenderUrl } from "@/lib/cards/render-cdn";
 import { entryPrintingImage } from "@/lib/decks/entry-image";
@@ -42,6 +42,12 @@ import { cn } from "@/lib/utils";
 // keys and selection. The quantity and the status ride on the picture as a
 // strip of chips, hidden from assistive tech (the name already says them)
 // and from the pointer.
+//
+// A split or battle stands UPRIGHT on its tile, as on every tile (CardTile,
+// owner 2026-11-30). In a Stacks pile only the top strip of a card shows —
+// a portrait card's title bar, but a turned card's sideways edge, which
+// reads as nothing — so there a turned card carries its NAME on that strip:
+// a picture-only label (aria-hidden: the opener's name already says it).
 // ---------------------------------------------------------------------------
 
 type TileItem = DeckItem<DeckPageCard>;
@@ -172,9 +178,23 @@ export function DeckEntryTile({
       </div>
     );
   }
+  // A turned card (CardTile stands a split or battle upright) shows no title
+  // bar on the pile's strip: its name goes there instead.
+  const turned = Boolean(card && useCard && !row.isPrivate && isLandscapeFrame(card.frame_style));
   return (
     <div className="relative">
       {picture}
+      {turned ? (
+        <div
+          aria-hidden
+          data-stack-name=""
+          className="pointer-events-none absolute inset-x-1.5 top-[calc(var(--stack-title)_/_2)] z-10 flex -translate-y-1/2"
+        >
+          <span className="min-w-0 truncate rounded-[3px] border border-white/15 bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold leading-tight text-white">
+            {row.name}
+          </span>
+        </div>
+      ) : null}
       {/* Just under the card's title bar: the part of a stacked card on show. */}
       <div className="pointer-events-none absolute inset-x-1.5 top-[calc(var(--stack-title)_+_0.15rem)] z-10 flex">{chipStrip}</div>
     </div>

@@ -47,6 +47,12 @@ import { cn } from "@/lib/utils";
 //
 // Never put a BakedCardThumbnail with a back thumb inside a link or a button
 // by hand: without `backFaceButton` (set here alone) it draws no button.
+//
+// Every CardTile is a TILE: a landscape card (split, battle) stands UPRIGHT in
+// it, turned as print turns it (owner 2026-11-30 — BakedCardThumbnail
+// `upright`, components/cards/upright-card.tsx), so every grid and deck reads
+// as one shape. The tile's box, its corner, its focus ring, the tilt's glare
+// and the "2 faces" button are the portrait tile's as on any other card.
 // ---------------------------------------------------------------------------
 
 /** What the wrapper's `body` must spread on its element. */
@@ -92,7 +98,7 @@ export function CardTile({
       style,
       children: (
         <CardHoverEffect>
-          <BakedCardThumbnail {...thumbnail} />
+          <BakedCardThumbnail {...thumbnail} upright />
         </CardHoverEffect>
       ),
     });
@@ -108,6 +114,7 @@ export function CardTile({
       >
         <BakedCardThumbnail
           {...thumbnail}
+          upright
           backFaceButton
           className={cn(thumbnail.className, "pointer-events-none")}
         />

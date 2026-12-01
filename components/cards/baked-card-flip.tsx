@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
+import { UprightCard } from "@/components/cards/upright-card";
 import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
@@ -108,6 +109,7 @@ export function BakedCardFlip({
   title,
   priority = false,
   frontLandscape = false,
+  frontUpright = false,
 }: {
   frontSrc: string;
   backSrc: string;
@@ -116,6 +118,11 @@ export function BakedCardFlip({
    *  the front sits letterboxed in it — centred in its own 7:5 card box,
    *  rounded at the card's corner — as a one-faced battle's tile does. */
   frontLandscape?: boolean;
+  /** With `frontLandscape`: the tile is UPRIGHT (owner 2026-11-30, every
+   *  tile surface) — the landscape front is turned 90° anticlockwise to fill
+   *  the portrait tile as print turns it (components/cards/upright-card.tsx),
+   *  and the portrait back fills it as before. The turn over is the same. */
+  frontUpright?: boolean;
   /** The front image's alt text; the back is "<label> (back face)". */
   label: string;
   /** The card's title, for the button's name ("Show back face of <title>"). */
@@ -217,10 +224,25 @@ export function BakedCardFlip({
       <div className="tile-flip-stage absolute inset-0" style={{ perspective: "1400px" }}>
         <div className="tile-flip-rotor relative h-full w-full">
           <div
-            className={cn("tile-flip-face tile-flip-front absolute inset-0", frontLandscape && "flex items-center")}
+            className={cn(
+              "tile-flip-face tile-flip-front absolute inset-0",
+              frontLandscape && !frontUpright && "flex items-center",
+            )}
             aria-hidden={showingBack}
           >
-            {frontLandscape ? (
+            {frontLandscape && frontUpright ? (
+              <UprightCard>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={frontSrc}
+                  alt={label}
+                  loading={priority ? "eager" : "lazy"}
+                  fetchPriority={priority ? "high" : "auto"}
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full bg-[#101015] object-cover"
+                />
+              </UprightCard>
+            ) : frontLandscape ? (
               <div className="relative aspect-[7/5] w-full overflow-hidden card-corners-landscape" data-testid="baked-card-flip-landscape">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

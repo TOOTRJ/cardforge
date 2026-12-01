@@ -152,6 +152,7 @@ export function PinnedCardsPicker({
                   renderedThumbUrl={card.rendered_thumb_url}
                   title={card.title}
                   previewData={cardToPreviewData(card, profileOverrides)}
+                  upright
                 />
                 {isPinned ? (
                   <span className="absolute right-2 top-2 flex h-7 min-w-7 items-center justify-center gap-1 rounded-full bg-primary px-2 text-xs font-semibold text-primary-foreground shadow">
