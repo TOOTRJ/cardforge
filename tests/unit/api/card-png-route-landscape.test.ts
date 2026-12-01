@@ -282,6 +282,27 @@ describe.each([
     expect((await download("preset=default&corners=round", { "if-none-match": before })).status).toBe(200);
     expect((await download("preset=default&corners=round", { "if-none-match": tag })).status).toBe(304);
   });
+
+  it("MakePlayingCards' file was upright already: the same bytes keep main's tag", async () => {
+    state.paid = true;
+    const c = state.card as Record<string, unknown>;
+    // origin/main's inputs for ?ppi=600&corners=square&bleed=mpc (no preset
+    // named: hd), verbatim.
+    const mainMpcTag = `W/"${createHash("sha1")
+      .update([c.id, c.updated_at, c.rendered_at, c.layout_version, "hd", "square", "print:600:mpc", "clean", "", CARD_LAYOUT_VERSION, "null", "null"].join("|"))
+      .digest("hex")
+      .slice(0, 27)}"`;
+    const res = await download("ppi=600&corners=square&bleed=mpc");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("etag")).toBe(mainMpcTag);
+    expect((await download("ppi=600&corners=square&bleed=mpc", { "if-none-match": mainMpcTag })).status).toBe(304);
+    // Every other print file of it is new bytes: a new tag.
+    const mainBleedTag = `W/"${createHash("sha1")
+      .update([c.id, c.updated_at, c.rendered_at, c.layout_version, "hd", "square", "print:600:bleed", "clean", "", CARD_LAYOUT_VERSION, "null", "null"].join("|"))
+      .digest("hex")
+      .slice(0, 27)}"`;
+    expect((await download("ppi=600&corners=square&bleed=1")).headers.get("etag")).not.toBe(mainBleedTag);
+  });
 });
 
 describe("a battle's two faces", () => {

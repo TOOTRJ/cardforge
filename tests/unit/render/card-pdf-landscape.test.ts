@@ -318,17 +318,20 @@ describe("card PDF — a landscape render is turned into the portrait slot (TODO
       // card's own landscape layout (held to the square bake below: turned
       // back the other way, it would be a different picture).
       const before = new Uint8Array(await sharp(upright).rotate(90).png().toBuffer());
-      if (!bleed) {
-        const { renderCardImage } = await import("@/lib/render/card-image");
-        const res = await renderCardImage(card, "hd", { brandMark: false, watermarkText: null, corners: "square" });
-        const [a, b] = await Promise.all(
-          [before, new Uint8Array(await res.arrayBuffer())].map((png) => sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true })),
-        );
-        expect([a.info.width, a.info.height]).toEqual([b.info.width, b.info.height]);
-        let close = 0;
-        for (let i = 0; i < a.data.length; i += 1) if (Math.abs(a.data[i] - b.data[i]) <= 2) close += 1;
-        expect(close / a.data.length).toBeGreaterThan(0.995);
-      }
+      // Its trim box (the whole image, or inside the 75 px bleed) is the
+      // square landscape bake — with or without the bleed, so a turn the
+      // wrong way fails here.
+      const { renderCardImage } = await import("@/lib/render/card-image");
+      const res = await renderCardImage(card, "hd", { brandMark: false, watermarkText: null, corners: "square" });
+      const trimOfBefore = bleed ? sharp(before).extract({ left: 75, top: 75, width: 2100, height: 1500 }) : sharp(before);
+      const [a, b] = await Promise.all([
+        trimOfBefore.removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+        sharp(new Uint8Array(await res.arrayBuffer())).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+      ]);
+      expect([a.info.width, a.info.height]).toEqual([b.info.width, b.info.height]);
+      let close = 0;
+      for (let i = 0; i < a.data.length; i += 1) if (Math.abs(a.data[i] - b.data[i]) <= 2) close += 1;
+      expect(close / a.data.length).toBeGreaterThan(0.995);
       const after = new Uint8Array(upright);
       const [was, is] = await Promise.all(
         ([before, after] as const).map(async (png) => (await inspect(await buildCardPdf(png, "card", "Probe", { bleed })))[0]),

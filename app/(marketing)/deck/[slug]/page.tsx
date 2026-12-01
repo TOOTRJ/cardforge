@@ -24,6 +24,7 @@ import { isModerationLocked } from "@/lib/moderation/lock";
 import { DeckExportMenu } from "@/components/decks/deck-export-menu";
 import { DeckCopyDecklist } from "@/components/decks/deck-copy-decklist";
 import { rowHasBakedBack } from "@/lib/cards/faces";
+import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { DeckGuideComingSoon, DeckGuideSection } from "@/components/decks/deck-guide-section";
 import { readShownDeckGuide, type DeckGuideRead } from "@/lib/decks/guides";
 import { areDeckGuidesEnabled } from "@/lib/ai/deck-ai-pause";
@@ -326,6 +327,9 @@ export default async function DeckDetailPage({
         hasCover
         doubleFacedCount={
           new Set(items.filter((i) => i.card && i.entry.board !== "maybe" && rowHasBakedBack(i.card)).map((i) => i.card!.id)).size
+        }
+        landscapeCount={
+          new Set(items.filter((i) => i.card && i.entry.board !== "maybe" && isLandscapeFrame(i.card.frame_style)).map((i) => i.card!.id)).size
         }
       />
     ) : null;

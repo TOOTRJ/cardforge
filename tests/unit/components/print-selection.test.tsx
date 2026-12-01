@@ -165,6 +165,24 @@ describe("PrintSelectionDialog", () => {
   const chip = (group: string, label: RegExp) =>
     within(screen.getByRole("radiogroup", { name: group })).getByRole("radio", { name: label });
 
+  it("a selection holding a Battle or Split says, once, that they come out upright — in either output; none says nothing", async () => {
+    render(
+      <PrintSelectionDialog
+        open
+        onOpenChange={vi.fn()}
+        cards={[...cards, { id: id(3), slug: "siege", title: "Invasion of Probe", landscape: true }]}
+      />,
+    );
+    const line = () => screen.getAllByTestId("print-selection-upright");
+    expect(line()).toHaveLength(1);
+    expect(line()[0].textContent).toMatch(/^Battle and split cards come out upright, like the printed card: the design on its side/);
+    await click(chip("Output", /images/i));
+    expect(line()).toHaveLength(1);
+    cleanup();
+    dialog();
+    expect(screen.queryByTestId("print-selection-upright")).toBeNull();
+  });
+
   it("starts from the defaults: Letter sheets, no gap, corner marks, 2.5 × 3.5 in, nine to a sheet", () => {
     dialog();
     expect(chip("Layout", /letter/i).getAttribute("aria-checked")).toBe("true");
@@ -251,13 +269,10 @@ describe("PrintSelectionDialog", () => {
     expect(bleed.checked).toBe(false);
     expect(screen.getByText("MakePlayingCards files carry MPC's own bleed.")).toBeTruthy();
     expect(screen.getByTestId("print-selection-mpc").textContent).toContain("822 × 1122 at 300 dpi");
-    // Every ZIP image of a Battle or Split is upright now — one line under
-    // the image size, whichever size (owner 2026-11-30).
+    // MPC's note no longer speaks of battles: every file of one is upright
+    // (owner 2026-11-30), said only when the selection holds one (below).
     expect(screen.getByTestId("print-selection-mpc").textContent).not.toContain("Battle");
-    expect(screen.getByTestId("print-selection-upright").textContent).toMatch(/^Battle and split cards come out upright, like the printed card/);
-    await click(chip("Image size", /^hd/i));
-    expect(screen.getByTestId("print-selection-upright")).toBeTruthy();
-    await click(chip("Image size", /makeplayingcards/i));
+    expect(screen.queryByTestId("print-selection-upright")).toBeNull();
     await click(screen.getByRole("button", { name: /build zip/i }));
     expect(exporter.start).toHaveBeenCalledWith(expect.objectContaining({ kind: "zip", quality: "mpc", bleed: false }));
     expect(JSON.parse(localStorage.getItem(PRINT_SELECTION_SETTINGS_KEY)!)).toMatchObject({ quality: "mpc" });

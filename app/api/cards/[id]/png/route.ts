@@ -156,8 +156,9 @@ function overrideKeyOf(face: CardPreviewData): string {
 // (lib/render/card-print.ts); every other face is turned at the end of
 // renderFace — after its corners, before two faces are composed and before
 // a JPEG is encoded. Both faces of a battle are two portrait cards. The turn
-// joins the ETag only for a landscape face, so every other download keeps
-// the tag it had. Display (the stored bake, /render-cdn, the share image)
+// joins the ETag only for a landscape face whose bytes it changed (not MPC's
+// file, upright since TODO 6.1), so every other download keeps the tag it
+// had. Display (the stored bake, /render-cdn, the share image)
 // stays landscape.
 //
 // Every viewer may pick either corner. A FREE viewer's square PNG is the
@@ -340,11 +341,13 @@ export async function GET(
   const cacheControl = "private, max-age=0, must-revalidate";
 
   // A landscape face's download is turned upright (the header): the face
-  // asked for, or either of both.
+  // asked for, or either of both. MakePlayingCards' file was upright before
+  // (TODO 6.1) — the same bytes, so it keeps the tag it had.
   const turnsUpright =
-    faces === "both" && backData
+    print.bleed !== "mpc" &&
+    (faces === "both" && backData
       ? downloadTurnsUpright(frontData) || downloadTurnsUpright(backData)
-      : downloadTurnsUpright(previewData);
+      : downloadTurnsUpright(previewData));
 
   // The render is fully determined by the card row (updated_at), the
   // owner's pip overrides, the renderer version, the requested corner and
@@ -378,8 +381,8 @@ export async function GET(
         ...(face === "back" ? ["face:back"] : faces === "both" ? ["faces:both"] : []),
         // …and a landscape face turned upright (owner 2026-11-30): new bytes
         // for a Battle or Split, so a file saved before the turn never
-        // answers 304; folded in only for one, so every other card keeps its
-        // tag.
+        // answers 304; folded in only for one (never MPC's file, upright
+        // already), so every other download keeps its tag.
         ...(turnsUpright ? ["turn:portrait"] : []),
         watermark ? "wm" : "clean",
         // The owner's custom footer mark prints into the render — fold it in
