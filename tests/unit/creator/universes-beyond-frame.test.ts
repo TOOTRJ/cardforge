@@ -372,7 +372,8 @@ describe("the three tones onto print (Round 57)", () => {
   const MASK = { title: "img/frames/m15/new/title.png", type: "img/frames/m15/new/type.png", rules: "img/frames/m15/new/rules.png" };
 
   it("tones five files of the pack and no other: green and gold with their land twins, and the land grey", () => {
-    expect(Object.keys(CC_SOURCE_TONES).sort()).toEqual([`${UBP}/g.png`, `${UBP}/l.png`, `${UBP}/lg.png`, `${UBP}/lm.png`, `${UBP}/m.png`]);
+    // (The pack's own files: the textured saga's tones, TODO 4.5d, are its own.)
+    expect(Object.keys(CC_SOURCE_TONES).filter((file) => file.startsWith(`${UBP}/`)).sort()).toEqual([`${UBP}/g.png`, `${UBP}/l.png`, `${UBP}/lg.png`, `${UBP}/lm.png`, `${UBP}/m.png`]);
     // The tinted lands carry their colour's own bars (and lm the gold box).
     expect(CC_SOURCE_TONES[`${UBP}/lg.png`].tones).toBe(UB_PRINT_TONES.g);
     expect(CC_SOURCE_TONES[`${UBP}/lm.png`].tones).toBe(UB_PRINT_TONES.m);
@@ -380,7 +381,7 @@ describe("the three tones onto print (Round 57)", () => {
     expect(Object.keys(UB_PRINT_TONES.m)).toEqual(["title", "type", "rules"]);
     expect(Object.keys(UB_PRINT_TONES.l)).toEqual(["title", "type", "rules"]);
     // Each region goes through the pack's own mask of that name.
-    for (const tone of Object.values(CC_SOURCE_TONES)) {
+    for (const tone of Object.entries(CC_SOURCE_TONES).filter(([file]) => file.startsWith(`${UBP}/`)).map(([, t]) => t)) {
       for (const region of Object.keys(tone.tones)) expect(tone.masks[region as "title"]).toBe(MASK[region as "title"]);
     }
     // White, blue, black, red and the artifact frame stay as drawn.

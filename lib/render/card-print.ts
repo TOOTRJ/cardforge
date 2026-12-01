@@ -7,7 +7,6 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import {
   bleedPxPerAxis,
   printScale,
-  printTurnsPortrait,
   type BleedInches,
   type PrintBleed,
   type PrintPpi,
@@ -23,6 +22,7 @@ import {
   squareCornerFillsOf,
   type PrintArtBox,
 } from "@/lib/render/card-image";
+import { downloadTurnsUpright, UPRIGHT_TURN_DEGREES } from "@/lib/render/portrait-download";
 
 // ---------------------------------------------------------------------------
 // PRINT renders of one card (TODO 6.10 full-resolution art, 6.1a bleed,
@@ -79,11 +79,14 @@ import {
 // both, MakePlayingCards' is MPC_BLEED_IN (lib/cards/print-export.ts), and
 // any other per-axis bleed is drawn the same way. A landscape render
 // (Battle, Split) IS the portrait card turned, so its left and right edges
-// take `y` and its top and bottom `x`. MPC's file is always PORTRAIT: the
+// take `y` and its top and bottom `x`.
+//
+// Every print file is PORTRAIT (owner 2026-11-30; MPC's since TODO 6.1): a
 // landscape card is drawn with its bleed, then turned 90° anticlockwise into
-// the portrait card — as every print turns it (lib/render/card-pdf.ts
-// cardSlotPlacement: its top edge up the card's left side, the title reading
-// bottom to top).
+// the portrait card — as it is printed (lib/render/portrait-download.ts; the
+// PDF's cardSlotPlacement makes the same turn: its top edge up the card's
+// left side, the title reading bottom to top). The PDF routes therefore get
+// a portrait image for every card and place it upright.
 // ---------------------------------------------------------------------------
 
 /** CardImage's root background (the ring colour of a see-through edge). */
@@ -102,8 +105,8 @@ const ALL_BORDER: EdgeContract = {
 
 export type PrintRenderOptions = {
   ppi: PrintPpi;
-  /** None (false), the 1/8 in bleed (true), MakePlayingCards' ("mpc" — also
-   *  turns a landscape card portrait), or a bleed per axis in inches. */
+  /** None (false), the 1/8 in bleed (true), MakePlayingCards' ("mpc"), or a
+   *  bleed per axis in inches. */
   bleed: PrintBleed | BleedInches;
   /** The free-tier brand mark (downloadBrandMark — the VIEWER's plan). */
   brandMark: boolean;
@@ -327,9 +330,9 @@ function copyRect(from: Buffer, to: Buffer, width: number, rect: { x0: number; y
 /**
  * Render a card for print: square corners, the art at full resolution, at
  * `ppi` (600 = the HD layout's 1500 × 2100, 800 = 2000 × 2800), with an
- * optional bleed — 1/8 in on every side, MakePlayingCards' (turned portrait),
- * or any bleed per axis. Returns opaque RGB PNG bytes tagged with the
- * resolution (pHYs = ppi, sRGB).
+ * optional bleed — 1/8 in on every side, MakePlayingCards', or any bleed per
+ * axis — always PORTRAIT (a Battle or Split turned upright). Returns opaque
+ * RGB PNG bytes tagged with the resolution (pHYs = ppi, sRGB).
  *
  * Art sharp can't decode in full (a truncated or corrupt file whose header
  * reads fine) is drawn the way the bake draws it — Satori's inlined copy in
@@ -413,12 +416,12 @@ async function renderPrint(card: CardPreviewData, opts: PrintRenderOptions, art:
 
   // Opaque (squared) → RGB, no alpha channel for print software to guess
   // about; tagged sRGB with the resolution (pHYs), so 2000 px reads as
-  // 2.5 in. A file that is always portrait (MPC) turns a landscape card 90°
-  // anticlockwise into it.
-  const turn = landscape && printTurnsPortrait(opts.bleed);
+  // 2.5 in. A landscape card is turned upright into the portrait file, 90°
+  // anticlockwise, as every download of it is.
+  const turn = downloadTurnsUpright(card);
   const encode = (data: Buffer, width: number, height: number) => {
     const rgb = sharp(data, { raw: { width, height, channels: 4 } }).removeAlpha();
-    return (turn ? rgb.rotate(270) : rgb).withMetadata({ density: opts.ppi }).png().toBuffer();
+    return (turn ? rgb.rotate(UPRIGHT_TURN_DEGREES) : rgb).withMetadata({ density: opts.ppi }).png().toBuffer();
   };
 
   // The bleed per side in the RENDER's orientation: a landscape render is

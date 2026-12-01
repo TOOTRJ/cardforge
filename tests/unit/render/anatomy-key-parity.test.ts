@@ -92,7 +92,8 @@ describe("bake path = preview path", () => {
     // …and the adventure's 20 (4.6f: both dresses, each storybook page split).
     // …and the saga's 10 (4.6f: the gold-split, the ribbon in its two colours).
     // …and the Innistrad: Double Feature land's 10 (TODO 5.9: the duals' split pinline).
-    expect(pairKeys).toBe(550);
+    // …and the textured saga's 10 (TODO 4.5d: the saga's gold-split over its masters).
+    expect(pairKeys).toBe(560);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's

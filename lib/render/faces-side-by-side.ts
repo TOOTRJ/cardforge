@@ -34,10 +34,12 @@ export function faceGutterPx(faceWidth: number): number {
 /** The composite's size for two faces: the widths plus the gutter, the
  *  taller face's height, and where each face's top row goes. Every DFC body
  *  is the same size on both faces (both tops 0, the gutter 1/25 of the
- *  face's width); a BATTLE (TODO 5.5) is a landscape front beside a
- *  portrait back — the shorter face is centred on the taller one's height
- *  (whole px) and the gutter is 1/25 of the NARROWER face's width, the
- *  portrait card's: the same 60 / 30 px as every other two-faced card. */
+ *  face's width) — a BATTLE's too, since its landscape front downloads
+ *  turned upright (owner 2026-11-30, lib/render/portrait-download.ts). Two
+ *  faces of different shapes (a landscape face handed in as it is) still
+ *  compose: the shorter face is centred on the taller one's height (whole
+ *  px) and the gutter is 1/25 of the NARROWER face's width, the portrait
+ *  card's: the same 60 / 30 px as every other two-faced card. */
 export function sideBySideSize(
   front: { width: number; height: number },
   back: { width: number; height: number },

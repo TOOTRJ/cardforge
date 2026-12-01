@@ -99,6 +99,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   alphaland: ["1136x912", "4:3", 1.240],
   battle: ["1184x864", "4:3", 1.360],
   saga: ["656x1584", "9:21", 0.417],
+  saganyx: ["656x1584", "9:21", 0.417],
   sagadfcfront: ["656x1584", "9:21", 0.417],
   sagadfcback: ["656x1584", "9:21", 0.417],
   sagacreature: ["752x1360", "9:16", 0.552],
