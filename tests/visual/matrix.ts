@@ -2365,7 +2365,7 @@ export function visualCases(): VisualCase[] {
   add("m15borderlesslight", "creature", "wub", "short", { suffix: "@stamp-m", row: stampRow("m15borderlesslight", "auto", { rarity: "rare" }) });
   add("m15borderlesslight", "creature", "b", "long", { suffix: "@stamp-arch", row: stampRow("m15borderlesslight", "auto", { rarity: "rare", rules_text: STAMP_ARCH_RULES, flavor_text: null }) });
   add("m15borderlesslight", "creature", "r", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlesslight", "auto", { rarity: "mythic" }) });
-  add("m15borderlesslight", "creature", "g", "short", { suffix: "@stamp-square", corners: "square", row: stampRow("m15borderlesslight", "auto", { rarity: "rare" }) });
+  add("m15borderlesslight", "creature", "u", "short", { suffix: "@stamp-square", corners: "square", row: stampRow("m15borderlesslight", "auto", { rarity: "rare" }) });
   add("m15borderlesslight", "instant", "w", "short", {
     suffix: "@stamp-collector-2015",
     row: collectorRow("m15borderlesslight", "2015", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
