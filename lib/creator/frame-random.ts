@@ -19,6 +19,7 @@ import {
   followsTokenNyxDressIn,
   isEnchantmentDress,
   isPickOnlyDress,
+  sagaCreatureFrameFits,
   sagaCreatureFrameFor,
   subtypeFrameFits,
   subtypeFrameFor,
@@ -42,6 +43,7 @@ import { pickFrameColorKey } from "@/components/cards/frame-layer";
 import { printsPowerToughness, supertypeHasWord } from "@/lib/cards/card-display";
 import { resolveSagaChapters } from "@/lib/cards/face-content";
 import { defaultTokenFrameIn, tokenFrameText } from "@/lib/creator/token-frame-auto";
+import { newSagaFrame } from "@/lib/creator/saga-frame-auto";
 import { archTallStandIn, isM20TokenTemplate } from "@/lib/cards/token-height";
 import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
@@ -356,8 +358,10 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
  *   - a SAGA (an enchantment whose subtypes say Saga and whose text has at
  *     least one chapter line, read as the renderers read it) → the `saga`
  *     frame — a saga whose words say Creature the saga creature body
- *     (TODO 4.5d) where that is verified too. A text with no chapter would
- *     leave its rail empty: it keeps the standard's landing.
+ *     (TODO 4.5d) where that is verified too, any other the TEXTURED saga
+ *     (`saganyx`, 4.5d) where IT is, as the creator's new saga. A text with
+ *     no chapter would leave its rail empty: it keeps the standard's
+ *     landing.
  *   - a SNOW card (a Snow word in its type line) → `m15snow`, or
  *     `m15snowland` for a land — only where the standard's landing is the
  *     plain frame the snow skin re-dresses (m15, m15land, and the artifact
@@ -382,23 +386,30 @@ export function resolveDeckCardFrame(
   if (
     cardType === "enchantment" &&
     subtypesSay(face?.subtypes, "Saga") &&
-    resolveSagaChapters(null, face?.rulesText).chapters.length > 0 &&
-    framesForKind("saga", verifiedKeys).some(
-      (choice) => choice.template === "saga" && choice.availableColorKeys.includes(colorKey as never),
-    )
+    resolveSagaChapters(null, face?.rulesText).chapters.length > 0
   ) {
+    const sagaFrames = framesForKind("saga", verifiedKeys);
+    const published = (template: FrameTemplate) =>
+      sagaFrames.some((choice) => choice.template === template && choice.availableColorKeys.includes(colorKey as never));
+    const words = { cardType, supertype: face?.supertype };
     // …a saga whose words say Creature (TODO 4.5d) on the saga creature body
-    // where IT is verified in the card's colour (sagaCreatureFrameFor).
-    const creature = sagaCreatureFrameFor("saga", "saga", { cardType, supertype: face?.supertype });
-    if (
-      creature !== "saga" &&
-      framesForKind("saga", verifiedKeys).some(
-        (choice) => choice.template === creature && choice.availableColorKeys.includes(colorKey as never),
-      )
-    ) {
-      return creature;
+    // where IT is verified in the card's colour (sagaCreatureFrameFor) —
+    // never the textured look, which the kind gate refuses it
+    // (sagaCreatureFrameFits) — else the saga frame.
+    const creature = sagaCreatureFrameFor("saga", "saga", words);
+    if (creature !== "saga") {
+      if (published(creature)) return creature;
+      if (published("saga")) return "saga";
+    } else {
+      // …any other saga on the default switch's answer (TODO 4.5d, the
+      // creator's new saga, lib/creator/saga-frame-auto.ts): the textured
+      // saga where IT is verified in the card's colour — on its own
+      // verification, whatever the saga frame's — but never for a Legendary
+      // or a colourless saga; else the saga frame where that is.
+      const look = newSagaFrame(colorKey, verifiedKeys, words);
+      if (published(look) && sagaCreatureFrameFits(look, words)) return look;
+      if (published("saga")) return "saga";
     }
-    return "saga";
   }
 
   if (cardType === "token") {
