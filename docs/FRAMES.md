@@ -5312,6 +5312,18 @@ M15's plate box: the prints' light plates read one silver on every colour
 (SLD #722 / #1155–1157), their ink 1160–1415 × 1862–1987 px at HD against
 M15's 1157–1416 × 1865–1990.
 
+**The fill's tone against print** (measured 2026-12-01 for the owner's
+close-up sheet; an open question, the masters unchanged): over a flat
+picture in each print's own art colour, our box reads +22 / +10–15 / ±2 on
+red / green / blue against Delver SLD #722 and Avacyn SLD #1156 (about
++30 / +25 / +17 against Bloodline Keeper SLD #1157 and Esika SLD #1155),
+the type bar about +35–41 on red and green — lighter and warmer than
+print. A fit over the four (box = α × tint + (1 − α) × the art beside it)
+puts print's fill at α 0.85–0.92 and a cool light grey-lavender of about
+206 / 212 / 229. Four prints of one artist's drop, from scans, with the
+art beside the box standing in for the art under it: a tone pass onto
+print would be a master change, the owner's call.
+
 **The profile** is `m15borderless`'s, slot for slot, with M15's inks
 (`INK_DARK` on the name and the rules, `INK_DARK_SOFT` on the type line,
 `INK_DARK` digits), no set-symbol keyline (a light bar, as on M15) and
