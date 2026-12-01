@@ -2674,6 +2674,15 @@ export function visualCases(): VisualCase[] {
     if (!twoFaced) add(template, primary, colour, "long", { suffix: "@centred", row: centredStyle(template) });
   }
   add("split", "split", "r", "short", { suffix: "@centred-hd", preset: "hd", row: centredStyle("split") });
+  // Layout v77: an 80-character artist credit on the landscape pair is cut
+  // with its "…" 24 px before the turned © slot can start (LANDSCAPE_FOOTER
+  // ends at 879 px) — never running down into the mark — at the 1050 px
+  // default and at the stored bake's size. NEW cases.
+  for (const [template, colour] of [["split", "r"], ["battle", "g"]] as const) {
+    const row = { artist_credit: "Anastasia Wilhelmina Featherstonehaugh-Cholmondeley and the Extraordinary Studio" };
+    add(template, template, colour, "long", { suffix: "@long-artist", row });
+    add(template, template, colour, "long", { suffix: "@long-artist-hd", preset: "hd", row });
+  }
   // TODO 5.5 (a): the battle's back — NEW cases (an addition: no stored
   // battle has a back with a body, and the plain battle cases above, one
   // face, stay byte-identical). The front with a back of its own prints the

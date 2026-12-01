@@ -598,6 +598,50 @@ function expectLegalLineMark(mark: Box | null, preset: RenderPreset, what: strin
   return m;
 }
 
+/** An 80-character credit (the database allows 120): longer than the
+ *  turned band holds. */
+const LONG_CREDIT = "Anastasia Wilhelmina Featherstonehaugh-Cholmondeley and the Extraordinary Studio";
+/** A clean download's footer text longer than the prints' © line. */
+const LONG_FOOTER = "Proxy print for the kitchen table only, not for sale or any sanctioned tournament play";
+
+describe("layout v77 — a long artist credit stops before the turned © slot (HD and the 1050 px default)", () => {
+  let frames: StandInFrames;
+  beforeAll(async () => {
+    toneArt = toneArt || (await flatArt([TONE, TONE, TONE]));
+    frames = await serveStandInFrames([
+      { template: "split", keys: ["r"], tone: TONE },
+      { template: "battle", keys: ["r"], tone: TONE },
+    ]);
+  }, 60_000);
+  afterAll(() => frames.restore());
+
+  const cardOf = (template: "split" | "battle", artistCredit: string) =>
+    template === "split" ? splitCard({ artistCredit }) : battleCard({ artistCredit });
+
+  it.each(["split", "battle"] as const)("%s: an 80-character credit is cut with its … 24 px before the slot can start — clear of the mark and of a long clean-download text, at both sizes", async (template) => {
+    for (const preset of PRESETS) {
+      const bare = await bake(cardOf(template, LONG_CREDIT), preset, false, null);
+      // The credit: the light ink in its column (x < 92 px).
+      const credit = inkBox(bare, hd(bare, 0, 92, 0, 1500), isLight)!;
+      expect(credit, `${template} @${preset}`).not.toBeNull();
+      // Cut at the band's end (879.1 px), not before it: it fills the band.
+      expect(credit.y1, `${template} @${preset}: the credit's end`).toBeLessThanOrEqual(879.1 + tol(preset, 1));
+      expect(credit.y1, `${template} @${preset}: the credit's end`).toBeGreaterThan(820);
+      // Display: the mark starts far below it.
+      const mark = diffBox(bare, await bake(cardOf(template, LONG_CREDIT), preset, true, null))!;
+      expect(mark.y0 - credit.y1, `${template} @${preset}: credit → mark`).toBeGreaterThanOrEqual(150);
+      // A paid clean download: the longest text the slot takes (500 px)
+      // still starts after the credit's end, with the air between.
+      const text = diffBox(bare, await bake(cardOf(template, LONG_CREDIT), preset, false, LONG_FOOTER))!;
+      expect(text, `${template} @${preset}: the slot's text`).not.toBeNull();
+      expect(text.x0, `${template} @${preset}: the text's column`).toBeGreaterThanOrEqual(92 - tol(preset, 2));
+      expect(text.y0 - credit.y1, `${template} @${preset}: credit → text`).toBeGreaterThanOrEqual(preset === "hd" ? 20 : 16);
+      // No row holds both.
+      expect(text.y0).toBeGreaterThan(credit.y1);
+    }
+  }, 240_000);
+});
+
 // ---------------------------------------------------------------------------
 // What only the REAL masters can show.
 // ---------------------------------------------------------------------------

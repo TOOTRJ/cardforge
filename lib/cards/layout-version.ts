@@ -1820,7 +1820,11 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            3.5 %, bottom 0.57 %; battle: right 11 %, bottom 0.47 %).
 //            `copyrightSlot: LANDSCAPE_COPYRIGHT` (CopyrightSlot.turn) on
 //            both, so a paid clean download's footer text moves there too
-//            (it followed the artist name down the border). A CORRECTION
+//            (it followed the artist name down the border; now cut at the
+//            prints' © line's 500 px). The turned artist credit's band ends
+//            24 px before the slot can start (879.1 px; it ran to 1402.5),
+//            so a long credit is cut there, never beside the mark; a credit
+//            that fits draws as before. A CORRECTION
 //            ("sweep"), never a badge; template-scoped to the two
 //            (V77_LANDSCAPE_TEMPLATES): every stored bake on them carries
 //            the mark. Verification-neutral: no slot, master, plate or text

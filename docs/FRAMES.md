@@ -1911,7 +1911,9 @@ print − ours, + = right or down.
   97.5 px down; MH2 #123, TSR #186 and MOM #149 print their second border
   line 75–79 px in, from 97–99 px), and `FrameProfile.footerTurn: 90` has
   both renderers lay the line out in `unturnedRect(rect, …)` and turn it in
-  place. Code-owned: not an override field.
+  place. Code-owned: not an override field. Since layout v77 the band ENDS
+  879.1 px down, 24 px before the turned © slot can start: [The legal line
+  on split and battle](#the-legal-line-on-split-and-battle-layout-v77).
 - **The brand mark** — v43 centred it in the new bottom borders (battle's
   54 px: ink 1454–1492, ending at 1865 px, 16 px short of the shield's left
   point; split's 57 px: 1452–1490, under the right half's text box). Since
@@ -2208,8 +2210,21 @@ turned in place about its centre, as the footer is turned
   the edge), y 1107–1398 at HD;
 - **a paid clean download** — the card's footer text as the collector
   line's © slot sets it: MPlantin at 34 px, the footer's ink, ending on the
-  slot, cut with ONE "…" past 45 % of the portrait width (675 px). Until v77
-  it followed the artist name down the credit's line in the credit's face.
+  slot, cut with ONE "…" past the prints' © line's length
+  (`LANDSCAPE_COPYRIGHT_TEXT_MAX_PX`, 500 px: so the slot never starts above
+  903 px down). Until v77 it followed the artist name down the credit's
+  line in the credit's face.
+
+**The credit stops before the slot.** Print ends its second line well before
+the © line (its longest, DMR #215's set, language and two names, ends 815 px
+down; the © starts at 898). 4.21b's turned credit band ran to 1402.5 px and
+cut a long credit only at its end, so an 80-character credit (the database
+allows 120) ran down beside the mark — 3 px clear at HD, touching at the
+1050 px bake. Since v77 `LANDSCAPE_FOOTER` ENDS `LANDSCAPE_CREDIT_AIR_PX`
+(24 px) before the slot's farthest start (`turnedCopyrightStartPx`: 903.1 px
+→ the band 97.5–879.1 px, 781.6 px of credit, about 47 capitals), so the
+credit is cut with its "…" there in both renderers, whatever the slot holds;
+its start and column are unchanged, and a credit that fits draws as before.
 
 **Rollout.** `LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION` (77), template-scoped to
 split and battle (`V77_LANDSCAPE_TEMPLATES`: every stored bake carries the
@@ -2221,8 +2236,10 @@ the frame's — no slot, master, plate or text box moves. Held by
 the preview), `tests/unit/cards/layout-v77.test.ts` (the bump) and
 `tests/unit/render/landscape-v43-bake.test.tsx` (real bakes at HD and the
 1050 px default: the mark and a clean download's text in the column, nothing
-left in the bottom border, every pixel under the mark border black on every
-real master).
+left in the bottom border, an 80-character credit cut before the slot with
+the air kept to the mark and to the longest clean text, every pixel under
+the mark border black on every real master); the visual matrix's
+`split/r/split-long@long-artist(-hd)` and `battle/g/battle-long@long-artist(-hd)`.
 
 ### The saga (4.21c)
 

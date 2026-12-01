@@ -3717,8 +3717,9 @@ function footerTurnedWithCard(footer: TextSlot): TextSlot {
 //     57–58 px tall on nine prints, ours 56–59). The drawn disc and its
 //     outline are gone (owner 2026-09-29).
 //   • The artist credit — M15's footer line turned with the card, down the
-//     left border (footerTurnedWithCard). The collector number, set and
-//     language beside it are TODO 4.9d's.
+//     left border (footerTurnedWithCard), ending 24 px before the turned ©
+//     slot can start (layout v77, LANDSCAPE_FOOTER). The collector number,
+//     set and language beside it are TODO 4.9d's.
 //   • The brand mark — in the legal line's place on print, down the left
 //     border in the collector line's first column (LANDSCAPE_COPYRIGHT,
 //     layout v77; until then in the 54 px bottom border, its right end
@@ -3745,14 +3746,17 @@ const battleShieldPct = (packPx: number) => (packPx + BATTLE_RIGHT_RECUT_PX.shie
  *  set 12 px right (scripts/lib/cc-frames.mjs BATTLE_SHIELD.box — a unit
  *  test keeps the two in step). */
 export const BATTLE_SHIELD_RECT: Rect = { topPct: battleLowerPct(1300), leftPct: battleShieldPct(1881), widthPct: 164 / 21, heightPct: 166 / 15 };
-const LANDSCAPE_FOOTER: TextSlot = footerTurnedWithCard({
-  rect: { topPct: 94.6, leftPct: 6.5, widthPct: 87, heightPct: 3.2 },
-  sizePct: 0.019,
-  colorHex: INK_LIGHT,
-  uppercase: true,
-  letterSpacingEm: 0.06,
-  font: "display",
-});
+/** The turned © slot's reach (layout v77): a paid clean download's footer
+ *  text is at most as long as the prints' © line — "™ & © … Wizards of the
+ *  Coast" runs 898–1401 px down MH2 #123 and MOM #149: 500 HD px — so the
+ *  slot never starts above 1403 − 500 = 903 px. The mark is shorter (291
+ *  px; 298 at the 1050 px bake, whose em rounds up). */
+export const LANDSCAPE_COPYRIGHT_TEXT_MAX_PX = 500;
+/** The air, HD px, between the turned artist credit's end and the turned ©
+ *  slot's farthest start (layout v77): print ends its second line well
+ *  before the © line (the artist's ink to 815 px at most — DMR #215's two
+ *  names — the © from 898). */
+export const LANDSCAPE_CREDIT_AIR_PX = 24;
 /** The legal line on a LANDSCAPE card (layout v77, split and battle; owner
  *  2026-11-30): the © slot TURNED with the card (CopyrightSlot.turn). The
  *  2018+ prints set the collector block down the left border — the portrait
@@ -3768,8 +3772,9 @@ const LANDSCAPE_FOOTER: TextSlot = footerTurnedWithCard({
  *  prints no Wizards line: the slot carries the pipglyph.com mark on
  *  display, at its normal size (`markSizePct`: the border mark's 0.026 of a
  *  portrait card's width), and a paid clean download's footer text as the
- *  collector line's © slot sets it (MPlantin at 34 px of the portrait card,
- *  cut at 45 % of its width), both ENDING where M15's © slot ends
+ *  collector line's © slot sets it (MPlantin at 34 px of the portrait card),
+ *  cut with one "…" at the prints' © line's length
+ *  (LANDSCAPE_COPYRIGHT_TEXT_MAX_PX), both ENDING where M15's © slot ends
  *  (M15_COLLECTOR.rightPct, 93.54 % of the portrait width: 1403 px down —
  *  restated here, as this module defines M15_COLLECTOR after the landscape
  *  profiles; a unit test holds the two together). Until v77 the mark lay
@@ -3788,8 +3793,39 @@ export const LANDSCAPE_COPYRIGHT: CopyrightSlot = {
   font: "body",
   // The footer's ink: the prints' legal line is the credit's white.
   colorHex: INK_LIGHT,
-  maxWidthPct: displayPct(0.45, "landscape"),
+  maxWidthPct: displayPct(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX / 1500, "landscape"),
 };
+/** How far down a landscape card (HD px) a TURNED © slot starts at its
+ *  longest: its end less its widest footer text (the mark is shorter). */
+export function turnedCopyrightStartPx(slot: Pick<CopyrightSlot, "endPct" | "maxWidthPct">): number {
+  return ((slot.endPct ?? 100) / 100) * 1500 - slot.maxWidthPct * 2100;
+}
+/** A turned footer band (footerTurnedWithCard) ended `airPx` before a turned
+ *  © slot's farthest start, so a long credit is cut with its "…" there in
+ *  both renderers (layout v77) — never running down into the mark or a
+ *  clean download's text, as print never does. Its start and column stay. */
+function creditEndingBefore(footer: TextSlot, slot: CopyrightSlot, airPx: number): TextSlot {
+  const endPct = ((turnedCopyrightStartPx(slot) - airPx) / 1500) * 100;
+  return { ...footer, rect: { ...footer.rect, heightPct: endPct - footer.rect.topPct } };
+}
+/** The artist credit turned down a landscape card's left border (4.21b):
+ *  M15's footer line turned with the card — the band from 97.5 px down —
+ *  ENDING (layout v77) LANDSCAPE_CREDIT_AIR_PX before the turned © slot's
+ *  farthest start: 879.1 px down, 781.6 px of credit (about 47 capitals;
+ *  print's longest second line — DMR #215's set, language and two names —
+ *  ends 815 px down). */
+const LANDSCAPE_FOOTER: TextSlot = creditEndingBefore(
+  footerTurnedWithCard({
+    rect: { topPct: 94.6, leftPct: 6.5, widthPct: 87, heightPct: 3.2 },
+    sizePct: 0.019,
+    colorHex: INK_LIGHT,
+    uppercase: true,
+    letterSpacingEm: 0.06,
+    font: "display",
+  }),
+  LANDSCAPE_COPYRIGHT,
+  LANDSCAPE_CREDIT_AIR_PX,
+);
 const BATTLE: FrameProfile = {
   label: "Battle (Siege)",
   orientation: "landscape",

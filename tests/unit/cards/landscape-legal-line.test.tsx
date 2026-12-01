@@ -3,10 +3,17 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { CardPreview } from "@/components/cards/card-preview";
-import { BRAND_MARK_GEOMETRY, MARK_TEXT_MAX_WIDTH_PCT, brandMarkWidthPct } from "@/lib/cards/collector-layout";
+import { BRAND_MARK_GEOMETRY, brandMarkWidthPct } from "@/lib/cards/collector-layout";
 import { copyrightSlotBox, copyrightSlotLayout } from "@/lib/cards/copyright-slot";
 import { rulesTextWidthEm } from "@/lib/cards/rules-metrics";
-import { LANDSCAPE_COPYRIGHT, M15_COLLECTOR, getFrameProfile } from "@/lib/cards/template-layout";
+import {
+  LANDSCAPE_COPYRIGHT,
+  LANDSCAPE_COPYRIGHT_TEXT_MAX_PX,
+  LANDSCAPE_CREDIT_AIR_PX,
+  M15_COLLECTOR,
+  getFrameProfile,
+  turnedCopyrightStartPx,
+} from "@/lib/cards/template-layout";
 import { TYPE_FACES } from "@/lib/cards/type-faces";
 import { displayPct } from "@/lib/cards/typography";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
@@ -54,10 +61,12 @@ describe("LANDSCAPE_COPYRIGHT — the slot's numbers", () => {
     expect(LANDSCAPE_COPYRIGHT.turn).toBe(90);
   });
 
-  it("ends where M15's © slot ends and sets a clean download's text as the collector line's © slot does — the numbers restated, held together here", () => {
+  it("ends where M15's © slot ends and sets a clean download's text as the collector line's © slot does — the numbers restated, held together here — never longer than the prints' © line", () => {
     expect(LANDSCAPE_COPYRIGHT.endPct).toBe(M15_COLLECTOR.rightPct);
     expect(LANDSCAPE_COPYRIGHT.sizePct).toBeCloseTo(displayPct(M15_COLLECTOR.markTextSizePct, "landscape"), 12);
-    expect(LANDSCAPE_COPYRIGHT.maxWidthPct).toBeCloseTo(displayPct(MARK_TEXT_MAX_WIDTH_PCT, "landscape"), 12);
+    // The prints' "™ & © … Wizards of the Coast" runs 898–1401 px: 500 px.
+    expect(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX).toBe(500);
+    expect(LANDSCAPE_COPYRIGHT.maxWidthPct * W).toBeCloseTo(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX, 9);
     expect(LANDSCAPE_COPYRIGHT.font).toBe("body");
     // The mark at its normal size: the border mark's em, short-side scaled.
     expect(LANDSCAPE_COPYRIGHT.markSizePct! * W).toBeCloseTo(BRAND_MARK_GEOMETRY.fontPct * H, 9);
@@ -67,6 +76,23 @@ describe("LANDSCAPE_COPYRIGHT — the slot's numbers", () => {
     const end = onCard(LANDSCAPE_COPYRIGHT.endPct!, LANDSCAPE_COPYRIGHT.baselinePct);
     expect(end.x).toBeCloseTo(102.5, 9);
     expect(end.y).toBeCloseTo(1403.1, 9);
+  });
+
+  it("ends the turned artist credit 24 px before the slot can start, so a long credit is cut there — its start and column as before", () => {
+    // The slot at its longest starts 903.1 px down; the mark is shorter.
+    expect(turnedCopyrightStartPx(LANDSCAPE_COPYRIGHT)).toBeCloseTo(903.1, 6);
+    expect((brandMarkWidthPct(5 / 7) / 100) * W).toBeLessThan(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX);
+    expect(LANDSCAPE_CREDIT_AIR_PX).toBe(24);
+    for (const t of LANDSCAPE) {
+      const band = getFrameProfile(t).footer!.rect;
+      // From 97.5 px down (4.21b's start, M15's slot turned) …
+      expect((band.topPct / 100) * H).toBeCloseTo(97.5, 9);
+      // … to 879.1 px: the slot's farthest start less the air.
+      expect(((band.topPct + band.heightPct) / 100) * H).toBeCloseTo(903.1 - 24, 6);
+      // The column is the credit's own (x 46–113 px), left of the slot's.
+      expect((band.leftPct / 100) * W).toBeCloseTo(46.2, 6);
+      expect(((band.leftPct + band.widthPct) / 100) * W).toBeCloseTo(113.4, 6);
+    }
   });
 });
 
@@ -93,7 +119,7 @@ describe("copyrightSlotLayout — the turned slot", () => {
     }
   });
 
-  it("a clean download: the footer text in MPlantin at 34 px, in the footer's ink, ending on the slot; a long one cut at 675 px with ONE …", () => {
+  it("a clean download: the footer text in MPlantin at 34 px, in the footer's ink, ending on the slot; a long one cut at 500 px with ONE …", () => {
     for (const t of LANDSCAPE) {
       const profile = getFrameProfile(t);
       const layout = copyrightSlotLayout(profile, "r", { kind: "download", footerText: "  Proxy — not for sale  " });
@@ -106,9 +132,10 @@ describe("copyrightSlotLayout — the turned slot", () => {
       const long = copyrightSlotLayout(profile, "r", { kind: "download", footerText: "Printed for the kitchen table ".repeat(8) });
       if (long?.kind !== "text") throw new Error("unreachable");
       expect(long.text.endsWith("…")).toBe(true);
-      expect((long.widthPct / 100) * H).toBeLessThanOrEqual(0.45 * H + 1e-6);
+      // Never longer than the prints' © line, so never above the credit's end.
+      expect((long.widthPct / 100) * H).toBeLessThanOrEqual(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX + 1e-6);
       // (cut at a word: within a word of the cap)
-      expect((long.widthPct / 100) * H).toBeGreaterThan(0.4 * H);
+      expect((long.widthPct / 100) * H).toBeGreaterThan(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX - 60);
       expect(copyrightSlotLayout(profile, "r", { kind: "download", footerText: "  " })).toEqual({ kind: "none" });
     }
   });
