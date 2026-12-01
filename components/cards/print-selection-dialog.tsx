@@ -48,8 +48,11 @@ import {
 //               bleed, and the grid makes room for it).
 //   ZIP       — one clean image per card (HD or standard; HD may carry the
 //               bleed), square like every print file — or MakePlayingCards'
-//               poker-size file (TODO 6.1: MPC's own bleed, 1644 × 2244,
-//               a Battle or Split turned portrait; never the 1/8″ on top).
+//               poker-size file (TODO 6.1: MPC's own bleed, 1644 × 2244;
+//               never the 1/8″ on top). Every image is portrait: a Battle
+//               or Split comes out upright (lib/render/portrait-download.ts),
+//               which one line under Output says when the selection holds
+//               one.
 //
 // Pro, like the deck export (the caller opens the upgrade modal instead of
 // this dialog for anyone else; POST /api/cards/export checks it again). The
@@ -64,6 +67,10 @@ export type PrintSelectionCard = {
   /** A double-faced card with a back of its own (TODO 5.3): the "Include
    *  back faces" option shows when the selection has one. */
   hasBack?: boolean;
+  /** A Battle or Split (lib/cards/card-orientation isLandscapeFrame): its
+   *  files come out upright, which the dialog says when the selection holds
+   *  one. */
+  landscape?: boolean;
 };
 
 type PrintSelectionDialogProps = {
@@ -151,6 +158,7 @@ function PrintSelectionBody({
   const sheets = plan ? Math.ceil(physical / plan.perPage) : 0;
 
   const doubleFaced = included.filter((card) => card.hasBack).length;
+  const anyLandscape = included.some((card) => card.landscape);
 
   const start = () => {
     savePrintSelectionSettings(settings);
@@ -199,6 +207,12 @@ function PrintSelectionBody({
 
         <Field label="Output">
           <ChipGroup ariaLabel="Output" options={KIND_OPTIONS} value={settings.kind} onChange={(kind) => patch({ kind })} />
+          {anyLandscape ? (
+            <p className="text-xs leading-5 text-subtle" data-testid="print-selection-upright">
+              Battle and split cards come out upright, like the printed card: the design on its side, its name
+              up the left edge.
+            </p>
+          ) : null}
         </Field>
 
         {isPdf ? (
@@ -224,7 +238,7 @@ function PrintSelectionBody({
             {mpc ? (
               <p className="text-xs leading-5 text-subtle" data-testid="print-selection-mpc">
                 MakePlayingCards&apos; poker-size upload: 822 × 1122 at 300 dpi, here at 600 — the card plus
-                MPC&apos;s bleed, square corners. A Battle or Split is turned onto MPC&apos;s portrait card, its title up the left edge.
+                MPC&apos;s bleed, square corners.
               </p>
             ) : null}
           </Field>

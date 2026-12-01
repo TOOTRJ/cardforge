@@ -21,7 +21,6 @@ import {
   printBleedInches,
   printPixelSize,
   printScale,
-  printTurnsPortrait,
 } from "@/lib/cards/print-export";
 
 // ---------------------------------------------------------------------------
@@ -33,18 +32,21 @@ import {
 // MakePlayingCards (TODO 6.1): MPC's own upload page asks a poker-size card
 // (2.5 × 3.5 in) for 822 × 1122 px at 300 dpi — 36 px of bleed a side on
 // both axes, scaling with the dpi — so 1644 × 2244 at 600 ppi and 2192 ×
-// 2992 at 800, always portrait (makeplayingcards.com/pops/faq-photo.html).
+// 2992 at 800 (makeplayingcards.com/pops/faq-photo.html).
+//
+// Every print file is PORTRAIT (owner 2026-11-30): a Battle or Split is
+// turned upright into it (lib/render/card-print.ts), so there is one size per
+// request, whatever the card's orientation.
 // ---------------------------------------------------------------------------
 
 describe("print sizes", () => {
   it.each([
-    [600, false, false, 1500, 2100],
-    [600, true, false, 1650, 2250],
-    [800, false, false, 2000, 2800],
-    [800, true, false, 2200, 3000],
-    [800, true, true, 3000, 2200],
-  ] as const)("%s ppi, bleed %s, landscape %s → %s × %s", (ppi, bleed, landscape, w, h) => {
-    const size = printPixelSize(ppi, { bleed, landscape });
+    [600, false, 1500, 2100],
+    [600, true, 1650, 2250],
+    [800, false, 2000, 2800],
+    [800, true, 2200, 3000],
+  ] as const)("%s ppi, bleed %s → %s × %s, portrait for every card", (ppi, bleed, w, h) => {
+    const size = printPixelSize(ppi, { bleed });
     expect([size.width, size.height]).toEqual([w, h]);
     expect([size.bleedX, size.bleedY]).toEqual(bleed ? [bleedPx(ppi), bleedPx(ppi)] : [0, 0]);
   });
@@ -62,15 +64,13 @@ describe("print sizes", () => {
     expect(printPixelSize(600, { bleed: true })).toMatchObject({ width: 1650, height: 2250 });
   });
 
-  it("MakePlayingCards' file is always PORTRAIT: a landscape card (Battle, Split) is turned into it", () => {
-    expect(printTurnsPortrait("mpc")).toBe(true);
-    for (const bleed of [false, true, { x: 0.11, y: 0.1 }] as const) expect(printTurnsPortrait(bleed)).toBe(false);
-    expect(printPixelSize(600, { bleed: "mpc", landscape: true })).toEqual({ width: 1644, height: 2244, bleedX: 72, bleedY: 72 });
-    // The 1/8 in bleed keeps the landscape render landscape (the PDF turns it).
-    expect(printPixelSize(600, { bleed: true, landscape: true })).toMatchObject({ width: 2250, height: 1650 });
+  it("a print file has no landscape size: the size takes no orientation (a Battle or Split is turned upright into it)", () => {
+    // @ts-expect-error — `landscape` is gone: every print file is portrait.
+    expect(printPixelSize(600, { bleed: true, landscape: true })).toEqual(printPixelSize(600, { bleed: true }));
+    expect(printPixelSize(600, { bleed: "mpc" })).toEqual({ width: 1644, height: 2244, bleedX: 72, bleedY: 72 });
   });
 
-  it("a bleed per axis: x on the portrait card's left and right, y on its top and bottom — swapped on a landscape render", () => {
+  it("a bleed per axis: x on the portrait card's left and right, y on its top and bottom", () => {
     // Card Conjurer's margin geometry (816 × 1110 at 300 dpi: 33 × 30 px).
     const cc = { x: 0.11, y: 0.1 };
     expect(printBleedInches(cc)).toBe(cc);
@@ -78,8 +78,6 @@ describe("print sizes", () => {
     expect(printBleedInches(false)).toEqual({ x: 0, y: 0 });
     expect(printPixelSize(300, { bleed: cc })).toEqual({ width: 816, height: 1110, bleedX: 33, bleedY: 30 });
     expect(printPixelSize(600, { bleed: cc })).toEqual({ width: 1632, height: 2220, bleedX: 66, bleedY: 60 });
-    // Landscape: the card turned — its long side across, its y bleed there.
-    expect(printPixelSize(600, { bleed: cc, landscape: true })).toEqual({ width: 2220, height: 1632, bleedX: 60, bleedY: 66 });
     expect(CARD_TRIM_IN).toEqual({ width: 2.5, height: 3.5 });
   });
 

@@ -27,9 +27,11 @@ import { imageNaturalSize, toSatoriDataUrl } from "@/lib/render/art-source";
 //     where the cover crop left them, mirrored where the source runs out),
 //     `bar` copies the bar out (borderless M15, whose fins continue too).
 //   * MakePlayingCards (TODO 6.1): MPC's bleed (72 px a side at 600 ppi,
-//     96 at 800) around the same trim box, and a landscape card turned 90°
-//     anticlockwise into the portrait card; a bleed PER AXIS keeps the trim
+//     96 at 800) around the same trim box; a bleed PER AXIS keeps the trim
 //     and the `art` edge's trim transform on each axis.
+//   * Upright (owner 2026-11-30): EVERY print file of a landscape card
+//     (Battle, Split) is the portrait card — the layout turned 90°
+//     anticlockwise (lib/render/portrait-download.ts), never clockwise.
 //
 // Bucket masters (m15, fullartland, m15borderless) are stand-ins served by a
 // stubbed bucket, as in edge-to-edge-bake.test.tsx; git masters (extended
@@ -264,6 +266,12 @@ async function bake(c: CardPreviewData): Promise<Image> {
   return decode(Buffer.from(await res.arrayBuffer()));
 }
 
+/** An image turned a quarter turn: sharp's 270 is ANTICLOCKWISE (a
+ *  landscape card stood up as it is printed), 90 clockwise (the wrong way). */
+async function turned(img: Image, degrees: 90 | 270): Promise<Image> {
+  return decode(await sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } }).rotate(degrees).png().toBuffer());
+}
+
 /** The art slot of `template` in px on a width × height canvas, inset by
  *  `inset` px (keeps a test off the frame's anti-aliased edge). */
 function slotPx(template: string, width: number, height: number, inset = 0) {
@@ -344,8 +352,10 @@ describe("TODO 6.10 — full-resolution art", () => {
       colorIdentity: ["red"],
     } as unknown as Partial<CardPreviewData>);
     const [printed, baked] = await Promise.all([print(split, { ppi: 600, bleed: false }, "split-600ppi"), bake(split)]);
-    expect([printed.width, printed.height]).toEqual([2100, 1500]);
-    expect(diff(printed, baked, { x0: 0, y0: 0, x1: 2100, y1: 1500 }, 12).within).toBeGreaterThan(0.99);
+    // The print file is the card upright (owner 2026-11-30): the landscape
+    // bake turned a quarter turn anticlockwise.
+    expect([printed.width, printed.height]).toEqual([1500, 2100]);
+    expect(diff(printed, await turned(baked, 270), { x0: 0, y0: 0, x1: 1500, y1: 2100 }, 12).within).toBeGreaterThan(0.99);
 
     const foil = card("m15", { artUrl: await smoothArt(1200, 900), frameStyle: { template: "m15", finish: "foil" } } as Partial<CardPreviewData>);
     const [foilPrinted, foilBaked] = await Promise.all([print(foil, { ppi: 600, bleed: false }), bake(foil)]);
@@ -412,13 +422,13 @@ describe("TODO 6.1b — 800 ppi", () => {
     expect(d.within).toBeGreaterThan(0.99);
   }, 60_000);
 
-  it("turns a landscape frame the other way round (Battle at 800 ppi with the bleed: 3000 × 2200)", async () => {
+  it("stands a landscape frame upright (Battle at 800 ppi with the bleed: 2200 × 3000, tagged 800 ppi)", async () => {
     const img = await print(
       card("battle", { artUrl: await smoothArt(1200, 900), cardType: "battle", defense: "5" } as Partial<CardPreviewData>),
       { ppi: 800, bleed: true },
       "battle-800ppi-bleed",
     );
-    expect([img.width, img.height]).toEqual([3000, 2200]);
+    expect([img.width, img.height, img.density]).toEqual([2200, 3000, 800]);
   }, 60_000);
 });
 
@@ -560,24 +570,17 @@ describe("TODO 6.1 — MakePlayingCards and a bleed per axis", () => {
     }
   }, 120_000);
 
-  it("MPC turns a landscape card (Battle) upright: 1644 × 2244, the landscape card turned 90° anticlockwise", async () => {
+  it("MPC stands a landscape card (Battle) upright: 1644 × 2244, its trim box the upright print file", async () => {
     const battle = card("battle", { artUrl: await smoothArt(1200, 900), cardType: "battle", defense: "5" } as Partial<CardPreviewData>);
     const [mpc, plain] = await Promise.all([
       print(battle, { ppi: 600, bleed: "mpc" }, "battle-mpc-600ppi"),
       print(battle, { ppi: 600, bleed: false }),
     ]);
-    expect([plain.width, plain.height]).toEqual([2100, 1500]);
+    // Every print file of it is upright (owner 2026-11-30), the plain one too.
+    expect([plain.width, plain.height]).toEqual([1500, 2100]);
     expect([mpc.width, mpc.height, mpc.density]).toEqual([1644, 2244, 600]);
-    // The trim box is the landscape card turned anticlockwise: its top edge
-    // up the left side, its top-left corner at the bottom left — the way
-    // the PDF turns it (card-pdf.ts cardSlotPlacement).
-    const turned = await decode(
-      await sharp(plain.data, { raw: { width: 2100, height: 1500, channels: 4 } }).rotate(270).png().toBuffer(),
-    );
-    expect([turned.width, turned.height]).toEqual([1500, 2100]);
-    expect(at(turned, 0, 2099)).toEqual(at(plain, 0, 0));
     const trim = await crop(mpc, 72, 72, 1500, 2100);
-    expect(trim.data.equals(turned.data)).toBe(true);
+    expect(trim.data.equals(plain.data)).toBe(true);
   }, 120_000);
 
   it("a bleed per axis: the trim box stays the card, each axis extends by its own bleed", async () => {
@@ -587,12 +590,14 @@ describe("TODO 6.1 — MakePlayingCards and a bleed per axis", () => {
     expect([bled.width, bled.height]).toEqual([1650, 2220]);
     expect((await crop(bled, 75, 60, 1500, 2100)).data.equals(plain.data)).toBe(true);
 
-    // A landscape render is the card turned: its left and right edges take
-    // the card's y bleed, its top and bottom the x.
+    // A landscape render is the card turned: drawn, its left and right
+    // edges take the card's y bleed and its top and bottom the x — and stood
+    // upright, the file is the portrait card's: x at the sides, y above and
+    // below, around the upright trim.
     const battle = card("battle", { artUrl: await smoothArt(1200, 900), cardType: "battle", defense: "5" } as Partial<CardPreviewData>);
-    const [wide, widePlain] = await Promise.all([print(battle, { ppi: 600, bleed: perAxis }), print(battle, { ppi: 600, bleed: false })]);
-    expect([wide.width, wide.height]).toEqual([2220, 1650]);
-    expect((await crop(wide, 60, 75, 2100, 1500)).data.equals(widePlain.data)).toBe(true);
+    const [tall, tallPlain] = await Promise.all([print(battle, { ppi: 600, bleed: perAxis }), print(battle, { ppi: 600, bleed: false })]);
+    expect([tall.width, tall.height]).toEqual([1650, 2220]);
+    expect((await crop(tall, 75, 60, 1500, 2100)).data.equals(tallPlain.data)).toBe(true);
   }, 120_000);
 
   it("`art` with a bleed per axis: the art keeps the TRIM transform on each axis — source pixels at the side, mirrored above", async () => {
@@ -618,4 +623,68 @@ describe("TODO 6.1 — MakePlayingCards and a bleed per axis", () => {
     }
     expect(wrong).toBe(0);
   }, 60_000);
+});
+
+describe("upright: every print file of a landscape card is the portrait card (owner 2026-11-30)", () => {
+  const battle = async () =>
+    card("battle", {
+      title: "Invasion of Probe",
+      artUrl: await smoothArt(1200, 900),
+      cardType: "battle",
+      subtypes: ["Siege"],
+      defense: "5",
+      rulesText: "When this enters, search your library for a basic land card.",
+    } as Partial<CardPreviewData>);
+  const split = async () =>
+    card("split", {
+      title: "Fire",
+      artUrl: await smoothArt(1200, 900),
+      rulesText: "Fire deals 2 damage divided as you choose.",
+      colorIdentity: ["red"],
+      backFace: { title: "Ice", cost: "{1}{U}", card_type: "instant", art_url: await smoothArt(900, 1200), rules_text: "Tap target permanent." },
+    } as unknown as Partial<CardPreviewData>);
+
+  it.each([
+    ["battle", battle],
+    ["split", split],
+  ] as const)("a %s: the layout turned 90° ANTICLOCKWISE (title up the left edge), never clockwise", async (_label, make) => {
+    const c = await make();
+    const [printed, baked] = await Promise.all([print(c, { ppi: 600, bleed: false }, `${_label}-upright-600ppi`), bake(c)]);
+    expect([baked.width, baked.height]).toEqual([2100, 1500]);
+    expect([printed.width, printed.height, printed.density]).toEqual([1500, 2100, 600]);
+    const whole = { x0: 0, y0: 0, x1: 1500, y1: 2100 };
+    const anticlockwise = diff(printed, await turned(baked, 270), whole, 12);
+    const clockwise = diff(printed, await turned(baked, 90), whole, 12);
+    expect(anticlockwise.within).toBeGreaterThan(0.99);
+    // The wrong way round is a different picture, not a near miss. (Turned
+    // anticlockwise, the landscape card's top-left — where its title starts
+    // — is the file's bottom-left: the title reads bottom to top up the left
+    // edge; a battle's defense shield, bottom-right, is the top-right.)
+    expect(clockwise.within).toBeLessThan(0.9);
+  }, 120_000);
+
+  it.each([
+    ["battle", battle],
+    ["split", split],
+  ] as const)("a %s: every print request is portrait — 600 / 800 ppi, the 1/8 in bleed, MPC — around the upright trim", async (_label, make) => {
+    const c = await make();
+    const [plain600, plain800, bled600, bled800, mpc600] = await Promise.all([
+      print(c, { ppi: 600, bleed: false }),
+      print(c, { ppi: 800, bleed: false }),
+      print(c, { ppi: 600, bleed: true }),
+      print(c, { ppi: 800, bleed: true }),
+      print(c, { ppi: 600, bleed: "mpc" }),
+    ]);
+    expect([plain600.width, plain600.height, plain600.density]).toEqual([1500, 2100, 600]);
+    expect([plain800.width, plain800.height, plain800.density]).toEqual([2000, 2800, 800]);
+    expect([bled600.width, bled600.height]).toEqual([1650, 2250]);
+    expect([bled800.width, bled800.height]).toEqual([2200, 3000]);
+    expect([mpc600.width, mpc600.height]).toEqual([1644, 2244]);
+    const cropOf = async (img: Image, b: number, w: number, h: number) =>
+      decode(await sharp(img.data, { raw: { width: img.width, height: img.height, channels: 4 } }).extract({ left: b, top: b, width: w, height: h }).png().toBuffer());
+    // The trim box of each bleed file is the upright card, byte for byte.
+    expect((await cropOf(bled600, 75, 1500, 2100)).data.equals(plain600.data)).toBe(true);
+    expect((await cropOf(bled800, 100, 2000, 2800)).data.equals(plain800.data)).toBe(true);
+    expect((await cropOf(mpc600, 72, 1500, 2100)).data.equals(plain600.data)).toBe(true);
+  }, 180_000);
 });
