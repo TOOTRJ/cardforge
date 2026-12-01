@@ -84,6 +84,9 @@ describe("where the pieces are declared", () => {
       // The double-faced saga front (TODO 5.5 (b)): the same — its back
       // draws the crown through the card's switch, the front none.
       "sagadfcfront",
+      // The saga creature's back (TODO 4.5d, part B): the Nyx crown cut round
+      // the ▼ well.
+      "sagacreaturedfcback",
       // The saga frame (TODO 4.6f, owner 2026-11-25): M15's band with its
       // arms faded onto the masters' pinline (sagacrown), and its pairs.
       "saga",
