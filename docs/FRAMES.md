@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 76 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 77 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -321,6 +321,11 @@ into `.frames-build/` — 76 templates today (`CC_TEMPLATES` in
   plates — and, since 4.6f (wave 2a), their pinline-split pair masters and
   the crowned twin of every master (CC's floating crown, `<key>-legendary`;
   [The borderless crown and pair pinline](#the-borderless-crown-and-pair-pinline-46f-wave-2a));
+- the borderless LIGHT box (4.37): m15borderlesslight, the 'Borderless'
+  pack (packGenericShowcase.js) — its white frame whole, the key's
+  pinline of the same pack on top, CC's regular silver plate under every
+  key and its own lifted stamp notch ([The borderless light
+  box](#the-borderless-light-box-437));
 - the borderless nonbasic land (4.34): m15borderlessland, a composite of
   the same pack's pixels (below), on m15borderless's plates — and, since
   4.56, its ten two-colour pair masters from the same function
@@ -5228,6 +5233,120 @@ artifact frame's silver field with the colour's bars and box, ~80
 printings — an `extendedartubartifact` like `m15ubartifact`), the
 see-through colourless frame (3 printings), the Vehicle frame (the pack's
 `v.png`, 14 printings), the Nyx starfield (13 FIC printings).
+
+### The borderless light box (4.37)
+
+TODO 4.37's "Light box, dark ink" (owner approval 2026-11-30): a NEW
+template, `m15borderlesslight` ("Borderless Light Box"), a skin of the M15
+standard in the Borderless set beside `m15borderless` — a Variations pick,
+never a new card's default. An ADDITION: no bump, no sweep, no badge; no
+stored card sits on it.
+
+**What print shows** (Scryfall 2026-11-30, every borderless `frame:2015`
+paper printing without `inverted`, read by eye; `inverted` is the dark box
+— 617 cards, one to three of every set and collector run of the 3,470
+inverted printings the standard rule holds, measured on their text box,
+found no light box among them):
+
+- **The light look on the dark frame's geometry** — a light title bar,
+  type bar and text box, dark ink on the name, the type line and the rules,
+  the colour on the pinline alone, a light silver P/T plate at M15's place —
+  prints on the light borderless DOUBLE-FACED fronts: Delver of Secrets SLD
+  #722 / #2367 (u), Esika / Archangel Avacyn / Bloodline Keeper SLD
+  #1155–1157 and their thick twins #1208–1210 (g / w / b), Westvale Abbey
+  SLD #1159 / #1212, and the ZNR / KHM / SLU pathways (lands). The light
+  fill is the same on every colour (the boxes read 185–231 over art of
+  62–207; the black card's as light as the white one's). No ONE-FACED
+  print sets it.
+- **The one-faced light box** is Secret Lair's 2026 run alone: SLD #2387
+  Duty Beyond Death (w), #2388 Spell Pierce (u), #2389 Zombify (b), #2390
+  Abrade (r), #2391 Shared Roots (g) and the bonus #7080 Return the Favor
+  (r) — the light type bar and box with dark ink, under the DARK frame's
+  coloured title bar (a white name), the type bar narrower, the box
+  standing apart from it, and no fins. Six printings: no gold, colourless,
+  artifact, creature (no P/T), legend or two-colour card.
+- The rest of the 84 printings the registry's `light-box` gap held are not
+  a light box: Secret Lair / MSH / SLC one-off designs Scryfall flags as
+  neither poster nor showcase (comic covers, Garfield, the TMNT club,
+  Stardew Valley, sketches, Japanese text-on-art, the treefolk psychedelia)
+  and FRC #2 Nissa, a dark box without the flag. TODO 4.37's "519" counted
+  every non-`inverted` borderless spell, posters and showcases included.
+
+**The masters** (`borderlessLightLayers`, `scripts/lib/cc-frames.mjs`):
+Card Conjurer's 'Borderless' pack (packGenericShowcase.js,
+groupShowcase-5.js:48; frames bucket only) is 'Borderless (Alt)''s
+geometry pixel for pixel — the same outlines, bevels, bottom bar, fins and
+Pinline mask — with the title and type bars a translucent fill at α 230
+and the box at α 191 (its shadow under the type bar, its light bottom
+bevel), in each frame's tint. Its per-colour tints match no light print (a
+saturated blue, a dark black), so each master is the pack's WHITE frame
+whole with the key's frame of the same pack drawn through the Pinline mask
+on top (W U B R G M draw every ring row on the white frame's rows; its
+'Artifact Frame' is one row lower and is not used). `w` is the white frame
+as it is. Red is the pack's own pinline (201/71/37; 'Borderless (Alt)''s
+is 239/56/39): the light red pathways (ZNR #287 / #288, SLU #16 / #19) read
+204–245 / 67–88 / 42–60 on the title bar's ring, nearer the pack's; every
+other key's pinline is the same in both packs. `c` is a documented stand-in — the pack has no colourless frame
+and no light colourless print exists: the white structure with 'Borderless
+(Alt)''s colourless grey pinline (192/191/188, the same rows); `m` the
+pack's gold pinline — no light gold print either. The plate is CC's
+regular silver 'Artifact Power/Toughness' (`m15PTA`, the bytes of
+`m15artifact/pt/c`) under every key (`m15borderlesslight/pt/<key>`), at
+M15's plate box: the prints' light plates read one silver on every colour
+(SLD #722 / #1155–1157), their ink 1160–1415 × 1862–1987 px at HD against
+M15's 1157–1416 × 1865–1990.
+
+**The profile** is `m15borderless`'s, slot for slot, with M15's inks
+(`INK_DARK` on the name and the rules, `INK_DARK_SOFT` on the type line,
+`INK_DARK` digits), no set-symbol keyline (a light bar, as on M15) and
+M15's P/T slot (`BORDERLESS_LIGHT_PT`). Neither renderer changed: dark ink
+on a borderless frame is profile data (parity
+`m15borderlesslight/r/creature-long@stamp-hd` and
+`m15borderlesslight/w/instant-short@stamp-collector-2015`). Its kinds are
+the dark frame's (creature, instant, sorcery, enchantment, artifact).
+
+**Pieces.** The holofoil stamp's notch is the borderless arch lifted from
+its own masters (`m15borderlesslightholostamp/<key>`,
+`scripts/lib/borderless-stamp.mjs`: the light bevel and the colour's
+pinline arched over the oval, as SLD #722 / #1156 / #1157 print it; the
+same keep-out as the dark frame) and the collector line sits in the black
+bottom bar (`COLLECTOR_TEMPLATES`). No crowned twins and no pair masters:
+no light print wears a crown (the light legends SLD #1155 / #1156 print
+none) or a two-colour pinline — a Legendary card on the frame has no crown
+switch, and a two-colour card wears the gold `m`.
+
+**Import** (`borderless/light-box`, `lib/scryfall/frame-signatures.ts`):
+the six one-faced light-box printings are pinned
+(`BORDERLESS_LIGHT_BOX_PINS`; no Scryfall field tells them apart) and stay
+`nearest` on the borderless frame — today's answer and landing — until
+`m15borderlesslight` is verified in the card's colour; then the match names
+it (`onceVerified`), still `nearest` (its title bar is light where theirs
+is coloured). As every edge-to-edge frame both land on the bordered frame
+(1.18); the creator then offers "Use Borderless Light Box" instead of
+"Use Borderless" (`printingTreatmentOffer` reads the finalized match).
+`resolveFrameSignature` lets `onceVerified` name an edge-to-edge frame
+only in place of another that lands on the same bordered frame
+(`BORDERED_EQUIVALENT`: `m15borderlesslight` → `m15`). Over the 1,440
+non-`inverted` and 3,894 `inverted` borderless printings: with no light
+combo ticked, 0 answers and 0 landings change; with every combo ticked
+the six name the light box and no landing changes. Every other
+non-`inverted` printing keeps the `light-box` gap. The light double-faced
+fronts stay `borderless/dfc/light` (5.7).
+
+**Verification** (`lib/cards/frame-references.json`): w u b g against the
+light fronts first (Avacyn SLD #1156, Delver SLD #722, Bloodline Keeper
+SLD #1157, Esika SLD #1155 — allowlisted in
+`frame-reference-signatures.test.ts`: the registry sends them to the
+double-faced bodies), the 2026 run's card second; r against SLD #2390 and
+#7080 (read the type bar, the box and the bottom bar there — their title
+bar is the dark frame's); `m` and `c` have no reference (documented nulls)
+and are the owner's call by eye.
+
+*Not built* (gaps, in 4.37): the 2026 run's own look (the coloured title
+bar with a white name, the narrower type bar, the box apart, no fins — six
+printings, a geometry of its own, no Card Conjurer source); the light
+double-faced bodies (5.7: 13 SLD fronts, 22 pathway faces); a light crown,
+pairs and artifact dress (no print).
 
 ### The Expeditions (4.11 wave 1, layout v64)
 
@@ -12405,12 +12524,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 97 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 98 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

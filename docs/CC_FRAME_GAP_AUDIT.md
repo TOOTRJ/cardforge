@@ -95,7 +95,7 @@ Conjurer packs draw it.
 | 4 | Playtest cards | `Playtest` | 952 (`is:playtest`) | 4.15 |
 | 5 | Borderless flavour-name ("Godzilla") | `M15Nickname`, `PromoNickname` | about 550 (TODO 6.3a) | 6.3a |
 | 6 | Double Feature (DBL) | `DoubleFeature`, `DoubleFeatureTransform` | 535 (`set:dbl`) | 5.9 |
-| 7 | Borderless light box | `GenericShowcase` | 519 (TODO 4.37) | 4.37 |
+| 7 | Borderless light box — built 2026-11-30 (`m15borderlesslight`) | `GenericShowcase` | 519 (TODO 4.37's count; read by eye 2026-11-30: 6 one-faced light-box printings, SLD #2387–2391 / #7080, on a geometry of their own; the light look itself prints on the light double-faced fronts) | 4.37 |
 | 8 | Old-frame tokens | `TokenOld` | 405 (`is:token (frame:1993 or frame:1997 or frame:2003)`) | 4.43 |
 | 9 | Fourth Edition | `Fourth` | 380 (`set:4ed`) | 4.30b, 4.10h (ask first) |
 | 10 | Planechase planes and phenomena | `Planechase` | 329 (`t:plane or t:phenomenon`) | 4.15 |
@@ -335,7 +335,7 @@ a new layout end to end; ? = not sized until 4.70 maps it.
 | Card Conjurer pack (its name) | File | PipGlyph | Status | Printed cards | Size | TODO |
 | --- | --- | --- | --- | --- | --- | --- |
 | Borderless (Alt) | `packBorderless.js` | `m15borderless`, `m15borderlessartifact`, `m15borderlessland` (+ station) | built | the 2019+ dark-box borderless |  | 4.32, 4.34 |
-| Borderless | `packGenericShowcase.js` | its box only | built-partially | the light-box borderless: 519 | S | 4.37 |
+| Borderless | `packGenericShowcase.js` | `m15borderlesslight`, `m15borderlesslightholostamp` (and its box in `m15borderlessland`) | built (2026-11-30: the white frame with the key's pinline; no crown, pairs or artifact dress — no print) | the light-box borderless: 6 one-faced (SLD 2026), the light double-faced fronts |  | 4.37 |
 | Extended Art Frames | `packM15ExtendedArtNew.js` | `extendedart`, `extendedartland`, `extendedartstation` | built | extended art: 4,238 (`frame:extendedart`) |  | 4.7 |
 | Extended Art (Regular) | `packM15BoxTopper.js` | as above (regular) | built-partially | its Nyx and snow extended art are not built: 127 Nyx (`frame:extendedart frame:nyxtouched`), 10 snow | S | **4.72** |
 | Extended Art (Shorter Textbox) | `packM15ExtendedArtShort.js` | — | not built | not mapped to a printing yet | ? | **4.70** |
