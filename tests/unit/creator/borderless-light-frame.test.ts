@@ -11,7 +11,8 @@ import { CARD_KIND_VALUES, templateRefusesKind, templateSupportsKind } from "@/l
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { finalizeImportMatch, withVerification } from "@/lib/creator/frame-resolve";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
-import { BORDERLESS_LIGHT_BOX_PINS, FRAME_SIGNATURE_KEYS, borderedLandingOf } from "@/lib/scryfall/frame-signatures";
+import { BORDERLESS_LIGHT_BOX_PINS, BORDERLESS_ONE_OFF_PINS, FRAME_SIGNATURE_KEYS, UNFLAGGED_DARK_BOX_PINS, borderedLandingOf } from "@/lib/scryfall/frame-signatures";
+import { publicFrameLabel } from "@/lib/frames/requested-frames";
 import { frameMatchFromScryfall, mapScryfallToFormPatch, printingTreatmentOffer } from "@/lib/scryfall/import-mapper";
 import { frameAssetPathsFor } from "@/lib/render/card-image";
 import type { CardPreviewData } from "@/components/cards/card-preview";
@@ -171,11 +172,8 @@ describe("imports (the registry's borderless/light-box rule)", () => {
     expect(printingTreatmentOffer(after, EVERY)).toMatchObject({ template: "m15borderlesslight", actionLabel: "Use Borderless Light Box" });
   });
 
-  it("every other borderless printing is untouched: the one-off designs keep the light-box gap, the dark box its rule, a light front its double-faced bodies", () => {
+  it("every other borderless printing is untouched: the dark box keeps its rule, a light front its double-faced bodies", () => {
     for (const [key, signature] of [
-      ["sld-2663", "borderless/standard+light-box"],
-      ["sld-2765", "borderless/standard+light-box"],
-      ["frc-2", "borderless/standard+light-box"],
       ["inr-301", "borderless/standard"],
       ["sld-722", "borderless/dfc/light"],
     ] as const) {
@@ -186,5 +184,52 @@ describe("imports (the registry's borderless/light-box rule)", () => {
       expect(finalizeImportMatch(patch, EVERY), key).toEqual(finalizeImportMatch(patch, NO_LIGHT));
       expect(printingTreatmentOffer(finalizeImportMatch(patch, EVERY), EVERY)?.template ?? null, key).not.toBe("m15borderlesslight");
     }
+  });
+});
+
+describe("the light-box gap names light-box printings only (owner decision 2026-12-01, #845)", () => {
+  it("the one-off designs are their own rule: 77 pins, before the borderless frame's rules, off the public request list", () => {
+    expect(FRAME_SIGNATURE_KEYS).toContain("borderless/one-off");
+    expect(FRAME_SIGNATURE_KEYS.indexOf("borderless/one-off")).toBeLessThan(FRAME_SIGNATURE_KEYS.indexOf("borderless/land"));
+    expect(FRAME_SIGNATURE_KEYS.indexOf("borderless/one-off")).toBeLessThan(FRAME_SIGNATURE_KEYS.indexOf("borderless/standard"));
+    expect(Object.values(BORDERLESS_ONE_OFF_PINS).flat()).toHaveLength(77);
+    expect(Object.keys(BORDERLESS_ONE_OFF_PINS).sort()).toEqual(["ltr", "msh", "slc", "sld"]);
+    // No pin is a light-box printing, nor the unflagged dark box.
+    for (const [set, ids] of Object.entries(BORDERLESS_LIGHT_BOX_PINS)) {
+      for (const id of ids) expect(BORDERLESS_ONE_OFF_PINS[set] ?? [], `${set} ${id}`).not.toContain(id);
+    }
+    expect(UNFLAGGED_DARK_BOX_PINS).toEqual({ frc: ["2"] });
+    expect(publicFrameLabel("borderless/one-off")).toBeNull();
+  });
+
+  it.each([
+    // A Garfield card, a TMNT club card with a flavour name, the treefolk
+    // drop, a Stardew Valley land, a comic-book cover, the serialized ring
+    // and a Garfield Sol Ring (the artifact dress).
+    ["sld-2663", "m15borderless", "m15"],
+    ["sld-2370", "m15borderless", "m15"],
+    ["sld-2765", "m15borderless", "m15"],
+    ["sld-2801", "m15borderlessland", "m15land"],
+    ["msh-389", "m15borderless", "m15"],
+    ["ltr-0", "m15borderlessartifact", "m15artifact"],
+    ["sld-2672", "m15borderlessartifact", "m15artifact"],
+  ] as const)("%s: a one-off design, nearest on %s and landing on %s — where it always landed, whatever is ticked", (key, template, landOn) => {
+    const match = frameMatchFromScryfall(printing(key));
+    expect(match).toMatchObject({ signature: "borderless/one-off", status: "nearest", template, landOn, reason: "this printing is a one-off design PipGlyph doesn't have" });
+    expect(match.gaps).toBeUndefined();
+    expect(match.blockedBy).toBeUndefined();
+    expect(match.onceVerified).toBeUndefined();
+    const patch = mapScryfallToFormPatch(printing(key));
+    expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe(landOn);
+    expect(finalizeImportMatch(patch, NO_LIGHT).frame_template, key).toBe(landOn);
+  });
+
+  it("FRC #2, a dark box Scryfall doesn't flag inverted, is the borderless frame's own — exact, landing where it always did", () => {
+    const match = frameMatchFromScryfall(printing("frc-2"));
+    expect(match).toMatchObject({ signature: "borderless/standard", status: "exact", template: "m15borderless", landOn: "m15", reason: null });
+    expect(match.gaps).toBeUndefined();
+    const patch = mapScryfallToFormPatch(printing("frc-2"));
+    expect(finalizeImportMatch(patch, EVERY).frame_template).toBe("m15");
+    expect(finalizeImportMatch(patch, new Set()).frame_template).toBe("m15");
   });
 });

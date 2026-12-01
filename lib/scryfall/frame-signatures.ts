@@ -414,6 +414,50 @@ const UNFLAGGED_POSTER_PINS: Readonly<Record<string, readonly string[]>> = {
   hob: ["284"],
 };
 
+/** The borderless printings that are ONE-OFF DESIGNS (owner decision
+ *  2026-12-01, #845): Secret Lair drops, Marvel's comic-book covers and a
+ *  serialized card, each a design of its own on no frame PipGlyph draws or
+ *  plans — Scryfall flags them neither `poster` nor `showcase`, and none
+ *  `inverted`, so until this pin the registry read them as the light text
+ *  box (`light-box`, or the nickname gap before it). Read by eye on the
+ *  Scryfall scans, 2026-11-30 (every borderless, non-`inverted`, one-faced
+ *  printing the `light-box` gap held, TODO 4.37):
+ *    • LTR #0 The One Ring (the serialized Elvish card);
+ *    • MSH #389–401 — the Marvel comic-book covers;
+ *    • SLC #56–114 — the Secret Lair Countdown comic, poster and
+ *      text-on-art drops;
+ *    • SLD — the Zndrsplt / Okaun thick cards, Arcane Signet's sketch,
+ *      the TMNT club (#2368–2376), the black-and-white sketch run
+ *      (#2562–2571), Garfield (#2663–2672, #7164 / #7165), the treefolk
+ *      drop (#2763–2767), Stardew Valley (#2801–2807, #923, #7188 / #7189),
+ *      the Japanese text-on-art bonus cards (#7023–7026) and the parchment
+ *      Slip Out the Back (#7115).
+ *  They import where they always did — the borderless frame named, the
+ *  bordered frame landed on (1.18) — under an honest name. FRC #2 is not
+ *  here: it prints the dark box (UNFLAGGED_DARK_BOX_PINS). */
+export const BORDERLESS_ONE_OFF_PINS: Readonly<Record<string, readonly string[]>> = {
+  ltr: ["0"],
+  msh: ["389", "393", "395", "396", "397", "398", "400", "401"],
+  slc: ["56", "57", "70", "73", "75", "78", "83", "87", "88", "101", "104", "106", "109", "114"],
+  sld: [
+    "379★", "380★", "820", "820★", "923",
+    "2368", "2369", "2370", "2371", "2372", "2373", "2374", "2375", "2376",
+    "2562", "2563", "2564", "2565", "2566", "2567", "2568", "2569", "2570", "2571",
+    "2663", "2664", "2665", "2666", "2667", "2668", "2669", "2670", "2671", "2672",
+    "2763", "2764", "2765", "2766", "2767",
+    "2801", "2802", "2803", "2804", "2805", "2806", "2807",
+    "7023", "7025", "7026", "7115", "7164", "7165", "7188", "7189",
+  ],
+};
+
+/** Borderless printings that print the DARK box though Scryfall doesn't
+ *  flag them `inverted` (read by eye, 2026-11-30, TODO 4.37): FRC #2 Nissa,
+ *  Leyline Tamer — the dark translucent box with white ink, the borderless
+ *  frame's own look. The `light-box` gap holds on none of them. */
+export const UNFLAGGED_DARK_BOX_PINS: Readonly<Record<string, readonly string[]>> = {
+  frc: ["2"],
+};
+
 /** The one-faced borderless spells that print a LIGHT type bar and text box
  *  with dark ink (TODO 4.37; read by eye on every borderless, non-`inverted`
  *  one-faced spell Scryfall lists, 2026-11-30 — the 84 the `light-box` gap
@@ -1605,8 +1649,14 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "this printing has a Nyx frame of its own colour, and PipGlyph's Nyx frame draws the silver one for a colourless card",
     blockedBy: "4.7",
   },
+  // The light box (TODO 4.37): a borderless printing Scryfall doesn't flag
+  // `inverted` — but a one-off design (BORDERLESS_ONE_OFF_PINS, its own
+  // rule before) or a dark box Scryfall left unflagged
+  // (UNFLAGGED_DARK_BOX_PINS). The six one-faced light-box printings print
+  // their own look (borderless/light-box); this gap is for a light-box
+  // printing the registry hasn't pinned yet.
   "light-box": {
-    match: { effectsNone: ["inverted"] },
+    match: { effectsNone: ["inverted"], notCollectorIds: UNFLAGGED_DARK_BOX_PINS },
     reason: "this printing has the light text box, and PipGlyph's has the dark one",
     blockedBy: "4.37",
   },
@@ -2067,6 +2117,22 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: { family: "borderless" },
       reason: "an artist-lettered poster is a one-off design",
       forGood: true,
+    },
+  },
+  // A one-off borderless design (owner decision 2026-12-01, #845;
+  // BORDERLESS_ONE_OFF_PINS: Secret Lair drops, Marvel's comic-book covers,
+  // a serialized card): no frame PipGlyph draws or plans. It imports where
+  // it always did — `nearest` on the borderless frame its kind picks,
+  // landing on the bordered frame (1.18) — under its own name, never the
+  // light-box gap it used to be read as.
+  {
+    key: "borderless/one-off",
+    exactLabel: "One-off borderless design (a Secret Lair drop, a comic-book cover, a serialized card)",
+    match: { borders: ["borderless"], collectorIds: BORDERLESS_ONE_OFF_PINS },
+    outcome: {
+      status: "nearest",
+      template: { family: "borderless" },
+      reason: "this printing is a one-off design PipGlyph doesn't have",
     },
   },
   {

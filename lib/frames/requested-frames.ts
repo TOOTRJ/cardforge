@@ -81,6 +81,9 @@ const NOT_ON_THE_LIST: ReadonlySet<string> = new Set([
   "no-card-type",
   // The one-off emblems are 4.52's "not planned".
   "emblem/one-off",
+  // …and the one-off borderless designs (Secret Lair drops, comic-book
+  // covers, a serialized card; owner decision 2026-12-01): no frame to make.
+  "borderless/one-off",
   // A frame Scryfall names that the registry doesn't know: no label to give.
   "unknown-frame",
 ]);
