@@ -5270,12 +5270,14 @@ found no light box among them):
   coloured title bar (a white name), the type bar narrower, the box
   standing apart from it, and no fins. Six printings: no gold, colourless,
   artifact, creature (no P/T), legend or two-colour card.
-- The rest of the 84 printings the registry's `light-box` gap held are not
-  a light box: Secret Lair / MSH / SLC one-off designs Scryfall flags as
-  neither poster nor showcase (comic covers, Garfield, the TMNT club,
-  Stardew Valley, sketches, Japanese text-on-art, the treefolk psychedelia)
-  and FRC #2 Nissa, a dark box without the flag. TODO 4.37's "519" counted
-  every non-`inverted` borderless spell, posters and showcases included.
+- The rest of the 84 printings the registry's `light-box` gap held were
+  not a light box: 77 one-off designs Scryfall flags as neither poster nor
+  showcase (LTR #0 The One Ring, MSH's comic covers, SLC's Countdown drops,
+  Garfield, the TMNT club, Stardew Valley, sketches, Japanese text-on-art,
+  the treefolk drop) and FRC #2 Nissa, a dark box without the flag. TODO
+  4.37's "519" counted every non-`inverted` borderless spell, posters and
+  showcases included. Since the owner's decision of 2026-12-01 they are
+  named for what they are (**Import**, below).
 
 **The masters** (`borderlessLightLayers`, `scripts/lib/cc-frames.mjs`):
 Card Conjurer's 'Borderless' pack (packGenericShowcase.js,
@@ -5334,9 +5336,28 @@ only in place of another that lands on the same bordered frame
 (`BORDERED_EQUIVALENT`: `m15borderlesslight` → `m15`). Over the 1,440
 non-`inverted` and 3,894 `inverted` borderless printings: with no light
 combo ticked, 0 answers and 0 landings change; with every combo ticked
-the six name the light box and no landing changes. Every other
-non-`inverted` printing keeps the `light-box` gap. The light double-faced
-fronts stay `borderless/dfc/light` (5.7).
+the six name the light box and no landing changes. The light
+double-faced fronts stay `borderless/dfc/light` (5.7).
+
+**The light-box gap names light-box printings only** (owner decision
+2026-12-01, #845). The 77 one-off designs are their own rule,
+`borderless/one-off` (`BORDERLESS_ONE_OFF_PINS`, after
+`borderless/poster`): `nearest` on the borderless frame their kind picks,
+landing on the bordered frame as before, "this printing is a one-off
+design PipGlyph doesn't have", no item, off the public request list
+(`NOT_ON_THE_LIST` in `lib/frames/requested-frames.ts`, as the one-off
+emblems). FRC #2 is pinned as a dark box (`UNFLAGGED_DARK_BOX_PINS`, read
+by the `light-box` gap's match): it is the borderless frame's own,
+`borderless/standard` — exact once verified in gold, where it was
+`nearest` on the light-box gap. Over the 5,334 borderless printings, main
+against this branch: the landing is identical for every printing with no
+combo ticked, with every combo but the light box's and with every combo;
+84 rows change their wording — 61 `borderless/standard+light-box`, 15
+`borderless/standard+nickname` and 1 `borderless/land+light-box` → the
+one-off rule, the six → `borderless/light-box`, FRC #2 →
+`borderless/standard` (its status the one change beyond the wording). No
+printing holds the `light-box` gap today; it stays for a light-box
+printing the registry hasn't pinned yet.
 
 **Verification** (`lib/cards/frame-references.json`): w u b g against the
 light fronts first (Avacyn SLD #1156, Delver SLD #722, Bloodline Keeper
