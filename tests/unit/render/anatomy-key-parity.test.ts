@@ -89,7 +89,9 @@ describe("bake path = preview path", () => {
     // …and the extended-art Prepare dress's 20 (4.27b: the Prepare pairs' lower half).
     // …and the Universes Beyond extended-art dress's 30 (4.25: the spell
     // frame's two dresses, the land's split).
-    expect(pairKeys).toBe(510);
+    // …and the adventure's 20 (4.6f: both dresses, each storybook page split).
+    // …and the saga's 10 (4.6f: the gold-split, the ribbon in its two colours).
+    expect(pairKeys).toBe(540);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -232,9 +234,15 @@ describe("bake path = preview path", () => {
                 : template === "m15nyx"
                   ? // The Nyx dress's crown (4.7): the band with the starfield strip.
                     "m15nyxcrown"
+                  : template === "sagacreaturedfcback"
+                    ? // …cut round the ▼ well on the saga creature's back (4.5d part B).
+                      "m15nyxdfccrownright"
                   : template === "nyx"
                     ? // The Nyx Constellation frame's crown: that band, its arms faded.
                       "nyxcrown"
+                  : template === "adventure"
+                    ? // The adventure's crown (4.6f): the m15crown band, its arms faded.
+                      "adventurecrown"
                     : template.startsWith("m20token")
                       ? // The full-art token's floating crown band (4.48).
                         "m20tokencrown"
@@ -262,6 +270,9 @@ describe("bake path = preview path", () => {
                                 : template === "breakingnews"
                                   ? // …and the OTJ Breaking News' notched rule (4.11 wave 2).
                                     "breakingnewscrown"
+                                : template === "saga"
+                                  ? // …and the saga's (4.6f): the m15crown band, its arms faded.
+                                    "sagacrown"
                                   : (dfcCrown ?? "m15crown");
         for (const key of slot.keys) {
           expect(slot.assetPathTemplate.replace("{key}", key), `${template} ${slot.anatomy}`).toBe(`/frames/${folder}/${key}.png`);

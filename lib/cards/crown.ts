@@ -217,6 +217,16 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
   m15snowland: {
     c: ref("Dark Depths", "dmr", "244", "3a8b11ad-d077-40b6-988c-0462e118fe3d"),
   },
+  // The saga frame (TODO 4.6f, owner 2026-11-25): the only crowned plain
+  // sagas (Scryfall `layout:saga frame:legendary`, 2026-11-25: four
+  // printings) — DSK #75 The Tale of Tamiyo, blue (its prerelease and
+  // promo-pack stamps aside), and PH18 #4 The Legend of Arena, a
+  // three-colour saga on the gold frame. No other colour, no pair and no
+  // colourless saga was printed crowned, so those keys have none.
+  saga: {
+    u: ref("The Tale of Tamiyo", "dsk", "75", "aaeba193-05d3-4c2d-a304-bbe7114c2eef"),
+    m: ref("The Legend of Arena", "ph18", "4", "9acbbb54-f08d-4926-acdb-db376d4b46cd"),
+  },
   // The Nyx Constellation frame (owner 2026-10-13): the Theros Beyond Death
   // showcase's five gods — every printing of the frame is legendary — and
   // its one two-colour card for the gold key (#268 prints red | green over a
@@ -228,6 +238,24 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
     r: ref("Purphoros, Bronze-Blooded", "thb", "265", "176596fd-fc6d-46ae-a64d-d9147430fe0f"),
     g: ref("Nylea, Keen-Eyed", "thb", "266", "2a022e36-5074-4875-ac30-aaa09b7ef421"),
     m: ref("Klothys, God of Destiny", "thb", "268", "4d747889-04db-4e7a-ad4c-7549514b5112"),
+  },
+  // The adventure frame (TODO 4.6f, owner 2026-11-22): a crowned plain
+  // 2015-frame adventure per colour (Scryfall `layout:adventure frame:2015
+  // frame:legendary`, 2026-11-22: 58 printings, the showcase, borderless and
+  // extended-art ones aside), the gold WOE #220 Beluna, the colourless
+  // artifact HOB #170 (keyed `c`, the frame colour key: the crown drawn is
+  // the artifact silver `a`, the slot's keyMap) and the one crowned gold
+  // pair, MKM #212 (G|U over the gold-split pair master; HOB #166 prints the
+  // same crown over the hybrid one).
+  adventure: {
+    w: ref("Kellan, Daring Traveler", "lci", "231", "01739030-c280-492b-a5c9-b3e9f6debc6d"),
+    u: ref("Bilbo Baggins, Burglar", "hob", "34", "6a109b3e-9f5b-4625-abb7-6b992c10530b"),
+    b: ref("Gollum, Silent Slinker", "hob", "71", "6cfaa182-3fec-4907-8814-b4d29c33cec3"),
+    r: ref("Kellan, the Fae-Blooded", "woe", "230", "ec5e2680-8b42-4571-ab45-4936aec51901"),
+    g: ref("Beorn, Reluctant Host", "hob", "118", "804589b7-3ef9-473d-97cc-c61a2d41f70d"),
+    m: ref("Beluna Grandsquall", "woe", "220", "3f5acc0d-33a6-476f-95ca-a1ad788334dd"),
+    c: ref("The Arkenstone", "hob", "170", "a56a88ba-fcfa-4b56-bdae-a080b297b871"),
+    gu: ref("Kellan, Inquisitive Prodigy", "mkm", "212", "c49690c7-c282-4eb4-8da3-5e0c46a80fc4"),
   },
   // The artifact dress: a crowned borderless artifact per colour where one
   // was printed; its colourless crown is CC's artifact crown (2XM #362).
@@ -303,6 +331,16 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
     c: ref("Balamb Garden, Airborne", "fin", "272", "001e9f20-5b15-41cb-bf82-46172decc235"),
     gw: ref("Polukranos, Engine of Ruin", "mom", "200", "47f7d313-8333-41fe-8bfa-c96774dac228"),
     ub: ref("Rona, Tolarian Obliterator", "mom", "75", "f487b582-e73f-4325-939f-95fc5a9aba49"),
+  },
+  // The saga creature's back (TODO 4.5d, part B): FIN's legendary summon
+  // backs wear the Nyx crown cut round the ▼ well — w, u, b and r (no green,
+  // gold or colourless legendary one: FIN #185's back is not legendary, #229
+  // and #245 are two-colour).
+  sagacreaturedfcback: {
+    w: ref("Bahamut, Warden of Light", "fin", "16", "8c0f9306-2058-476d-a711-bd37a6e15e42"),
+    u: ref("Shiva, Warden of Ice", "fin", "58", "1f163763-4802-4a96-a5bc-f3c381db7b5c"),
+    b: ref("Braska's Final Aeon", "fin", "104", "4ec91fe8-b3da-47fa-b45e-94b62a260aba"),
+    r: ref("Ifrit, Warden of Inferno", "fin", "133", "9a069e96-2786-493d-aca8-f70611435dbe"),
   },
   m15dfclandfront: {
     c: ref("Havengul Laboratory", "slx", "9", "823b019e-10c0-4712-8167-d4f37a71e782"),

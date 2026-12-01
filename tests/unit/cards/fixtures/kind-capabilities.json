@@ -106,7 +106,8 @@
   { "template":  "sagacreature", "change":  "new-template", "capabilities":  ["pt", "chapters"], "reason":  "TODO 4.5d: a NEW template — the saga creature (FIN / FIC / PFIN's \"Summon:\" cards; PipGlyph's own composite of Card Conjurer's textured saga and the published m15nyx masters, frames bucket only): the saga's chapter rail with the type bar raised 173 px, a second box under it and M15's P/T plate — the saga's capabilities plus the P/T. The Saga kind's alone (TREATMENT_KINDS), and only for a saga whose type words say Creature (sagaCreatureFrameFits). An addition: no stored card sits on it." },
   { "template": "extendedartprepare", "change": "new-template", "capabilities": ["pt", "adventure"], "reason": "TODO 4.27b: a NEW template — the Prepare frame's extended-art dress (PipGlyph's merge of the published extendedart and prepare masters, frames bucket only): the Prepare frame's slots — the P/T plate and the spell's page on the RIGHT (the `adventure` anatomy) — under the extended-art top. The Prepare kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS). An addition: a Variations pick; no stored card sits on it." },
   { "template": "extendedartub", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 (owner 2026-11-25): a NEW template — the Universes Beyond extended-art frame (Card Conjurer's 'Universes Beyond (Extended art)' pack, frames bucket only): extendedart's slots on the pack's streaked masters with m15ub's plates, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import once verified." },
-  { "template": "extendedartubland", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 (owner 2026-11-25): a NEW template — the Universes Beyond extended-art frame's land dress (the same pack's land files), as extendedartland is extended art's: its slots, so it draws a P/T (a land creature). An addition: no stored card sits on it; a card wears it only by its maker's pick or an import once verified." }
+  { "template": "extendedartubland", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 (owner 2026-11-25): a NEW template — the Universes Beyond extended-art frame's land dress (the same pack's land files), as extendedartland is extended art's: its slots, so it draws a P/T (a land creature). An addition: no stored card sits on it; a card wears it only by its maker's pick or an import once verified." },
+  { "template": "sagacreaturedfcback", "change": "new-template", "capabilities": ["pt", "chapters"], "reason": "TODO 4.5d, part B: a NEW template — the saga creature's double-faced BACK (FIN's Dominants' summons; PipGlyph's own composite of the published sagacreature and m15dfcback masters, frames bucket only): the saga creature's slots (its chapter rail, its second box, the P/T on the dark back's plate) with the ▼ back's white ink, no cost and the colour dot on its raised type row — the saga creature's capabilities. Never a card's own template (templateRefusesKind refuses every kind on a back body). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -169,6 +170,7 @@
   "sagadfcfront": ["chapters"],
   "sagadfcback": ["chapters"],
   "sagacreature": ["pt", "chapters"],
+  "sagacreaturedfcback": ["pt", "chapters"],
   "adventure": ["pt", "adventure"],
   "prepare": ["pt", "adventure"],
   "extendedartprepare": ["pt", "adventure"],

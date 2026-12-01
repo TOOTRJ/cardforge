@@ -1689,12 +1689,36 @@ export function visualCases(): VisualCase[] {
   add("m15textless", "creature", "r", "long", { crown: true, preset: "hd", suffix: "@crown-hd" });
   // The snow band at the stored bake's size (4.6f, wave 2c).
   add("m15snow", "creature", "u", "long", { crown: true, preset: "hd", suffix: "@crown-hd" });
+  // TODO 4.6f (owner 2026-11-25): the saga frame's crown — the m15crown band
+  // with its arms faded onto the masters' pinline (sagacrown), in every
+  // colour that picks a different band: w u b r g, c (the land crown: the
+  // frame maps c → l), wu (gold: a pair with its two-colour switch off; the
+  // split crown is "@pair-crown") and wub; at the stored bake's size and on
+  // foil. The saga's rows print no supertype (its stored cases), so these
+  // name the word.
+  for (const colour of ["w", "u", "b", "r", "g", "c", "wu", "wub"] as const) {
+    add("saga", "saga", colour, "long", { crown: true, suffix: "@crown", row: { supertype: "Legendary" } });
+  }
+  add("saga", "saga", "u", "long", { crown: true, preset: "hd", suffix: "@crown-hd", row: { supertype: "Legendary" } });
+  add("saga", "saga", "g", "long", { crown: true, finish: "foil", suffix: "@crown-foil", row: { supertype: "Legendary" } });
   // The constellation band at the stored bake's size and on foil (the
   // faded arms inside the finish mask).
   add("nyx", "creature", "g", "long", { crown: true, preset: "hd", suffix: "@crown-hd" });
   add("nyx", "creature", "u", "long", { crown: true, finish: "foil", suffix: "@crown-foil" });
   // The ZNR hedron crown at the stored bake's size (TODO 4.11).
   add("fullart", "creature", "r", "long", { crown: true, preset: "hd", suffix: "@crown-hd" });
+  // TODO 4.6f (owner 2026-11-22): the adventure frame's crown — the m15crown
+  // band with its arms faded onto the masters' pinline (adventurecrown), in
+  // every colour that picks a different band: w u b r g, c (the artifact
+  // silver: the frame maps c → a), wu (gold: a pair with its two-colour
+  // switch off; the split crown is "@pair-crown") and wub; at the stored
+  // bake's size and on foil. The adventure's long row prints no supertype
+  // (its stored cases), so these name the word.
+  for (const colour of ["w", "u", "b", "r", "g", "c", "wu", "wub"] as const) {
+    add("adventure", "adventure", colour, "long", { crown: true, suffix: "@crown", row: { supertype: "Legendary" } });
+  }
+  add("adventure", "adventure", "g", "long", { crown: true, preset: "hd", suffix: "@crown-hd", row: { supertype: "Legendary" } });
+  add("adventure", "adventure", "r", "long", { crown: true, finish: "foil", suffix: "@crown-foil", row: { supertype: "Legendary" } });
   // TODO 4.48's last pieces: the full-art token's floating crown round its
   // name pill (m20tokencrown/<key>), opt-in per card — NEW cases, no stored
   // token names the switch. A Legendary token on each height, the artifact
@@ -1788,14 +1812,35 @@ export function visualCases(): VisualCase[] {
     // crown at all (the borderless land draws its pairs and none: 4.56).
     // (The token's long row is a Treasure: an Artifact, made Legendary here —
     // the full-art token's crown, 4.48.)
-    const legend = template.startsWith("m20token") ? { supertype: "Legendary Artifact" } : {};
+    // (The adventure's long row and the saga's rows are not Legendary — their
+    // stored cases print no supertype — so their pair crown names the word
+    // here, TODO 4.6f.)
+    const legend = template.startsWith("m20token") ? { supertype: "Legendary Artifact" } : template === "adventure" || template === "saga" ? { supertype: "Legendary" } : {};
     if (frameAnatomyOf(template).crown) add(template, primary, "wu", "long", { suffix: "@pair-crown", row: { ...pairStyle(template, "regular", true), ...legend } });
   }
   add("m15", "creature", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("m15"), cost: "{W/U}{W/U}" } });
+  // TODO 4.6f: the adventure's hybrid dress (ELD #212 Oakhame Ranger: the two
+  // frames split, grey bars and a grey spell page, the grey plate), its
+  // legend's split crown over it (HOB #166 Thranduil), and the gold-split
+  // pair at the stored bake's size.
+  add("adventure", "adventure", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("adventure"), cost: "{W/U}{W/U}" } });
+  add("adventure", "adventure", "wu", "long", {
+    suffix: "@pair-hybrid-crown",
+    row: { ...pairStyle("adventure", "regular", true), supertype: "Legendary", cost: "{2}{W/U}{W/U}" },
+  });
+  add("adventure", "adventure", "wu", "short", { suffix: "@pair-hd", preset: "hd", row: pairStyle("adventure") });
   // TODO 4.11 wave 2: the Strixhaven Mystical Archive's pair on an instant,
   // as STA #59–63 print it (the long row: a Keyrune set symbol, its rules
   // and flavour).
   add("mysticalarchive", "instant", "wu", "long", { suffix: "@pair", row: pairStyle("mysticalarchive") });
+  // TODO 4.6f (owner 2026-11-25): the saga's gold-split pair (KHM #201–234:
+  // the gold frame, the pinline and the paper split, the ribbon in its two
+  // colours with the pinstripe on the seam) at the stored bake's size and on
+  // foil, and an all-hybrid cost, which draws the same master (no hybrid
+  // saga was printed).
+  add("saga", "saga", "wu", "short", { suffix: "@pair-hd", preset: "hd", row: pairStyle("saga") });
+  add("saga", "saga", "wu", "short", { suffix: "@pair-foil", finish: "foil", row: pairStyle("saga", "foil") });
+  add("saga", "saga", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("saga"), cost: "{1}{W/U}{W/U}" } });
   // TODO 4.26: each part in its own colour (frame_style.partColor, opt-in
   // per card — no stored card has the switch, so these are NEW cases, no
   // bump): the second part's colour on back_face.color_identity, its cost
@@ -1877,6 +1922,12 @@ export function visualCases(): VisualCase[] {
   partCase("adventure", "adventure", "g", "short", "@part-ub", { colors: ["blue", "black"], cost: "{U}{B}" });
   partCase("adventure", "adventure", "b", "short", "@part-r-foil", { colors: ["red"], cost: "{R}" }, { finish: "foil" });
   partCase("adventure", "adventure", "w", "long", "@part-u-etched", { colors: ["blue"], cost: "{2}{U}" }, { finish: "etched" });
+  // TODO 4.6f: the two-colour adventure (its pair master) beside its spell's
+  // page — a mono spell's page over the pair master's split pages, and a
+  // spell of the creature's own pair, which draws no page (MKM #212: the
+  // pair master paints the pair's pages).
+  partCase("adventure", "adventure", "wu", "short", "@pair-part-w", { colors: ["white"], cost: "{W}" }, { style: { twoColor: true } });
+  partCase("adventure", "adventure", "wu", "short", "@pair-part-wu", { colors: ["white", "blue"], cost: "{W}{U}" }, { style: { twoColor: true } });
   // The borderless hybrid dress (grey bars, the split pinline) and its
   // crowned twin (4.6f).
   add("m15borderless", "creature", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("m15borderless"), cost: "{W/U}{W/U}" } });
@@ -2006,8 +2057,12 @@ export function visualCases(): VisualCase[] {
     if (isDfcBackBody(template)) {
       const front: FrameTemplate = template === "m15dfclandback" ? "m15dfclandfront" : "m15dfcfront";
       const back = { frontTemplate: front };
-      add(template, "transform", "g", "long", { suffix: "@collector", back, row: { ...dfcBodyRow(template, "g", "long"), ...collectorRow(front, "2023", dfcBodyRow(template, "g", "long")) } });
-      add(template, "transform", "u", "short", { suffix: "@collector-2015", back, row: { ...dfcBodyRow(template, "u"), ...collectorRow(front, "2015", dfcBodyRow(template, "u")) } });
+      // (The saga creature's back, TODO 4.5d part B: its own back face — a
+      // saga creature, the only back the gate puts on it.)
+      const bodyRow = (colour: VisualColour, shape: VisualShape) =>
+        template === "sagacreaturedfcback" ? sagaCreatureBackRow(colour, shape) : dfcBodyRow(template, colour, shape);
+      add(template, "transform", "g", "long", { suffix: "@collector", back, row: { ...bodyRow("g", "long"), ...collectorRow(front, "2023", bodyRow("g", "long")) } });
+      add(template, "transform", "u", "short", { suffix: "@collector-2015", back, row: { ...bodyRow("u", "short"), ...collectorRow(front, "2015", bodyRow("u", "short")) } });
       continue;
     }
     const primary = (hosted.get(template) ?? ["creature"])[0];
@@ -2648,6 +2703,29 @@ export function visualCases(): VisualCase[] {
   }
   add("sagadfcback", "transform", "g", "long", { preset: "hd", suffix: "@hd", back: { frontTemplate: "m15dfcfront" }, row: sagaBackRow("g", "long") });
   add("sagadfcback", "transform", "r", "short", { finish: "foil", suffix: "@foil", back: { frontTemplate: "m15dfcfront" }, row: sagaBackRow("r", "short", "foil") });
+  // TODO 4.5d, part B: the saga creature's BACK (FIN's Dominants' summons —
+  // a transform card whose back is a saga creature): baked as the back face
+  // of a creature front, every key short and long (the two-colour and
+  // three-colour rows wear gold, as the body has no pairs), the HD size, a
+  // foil back, and the crown — the Nyx crown cut round the ▼ well — on the
+  // legendary back in every key, at HD, in both finishes and squared; and
+  // the FRONT that carries it (the back's P/T in the front's tab). NEW
+  // cases: a new template, no stored card.
+  const sagaCreatureFront = { frontTemplate: "m15dfcfront" as FrameTemplate };
+  for (const colour of VISUAL_COLOURS) {
+    add("sagacreaturedfcback", "transform", colour, "short", { back: sagaCreatureFront, row: sagaCreatureBackRow(colour, "short") });
+    add("sagacreaturedfcback", "transform", colour, "long", { back: sagaCreatureFront, row: sagaCreatureBackRow(colour, "long") });
+  }
+  for (const colour of ["w", "u", "b", "r", "g", "c", "wu"] as const) {
+    add("sagacreaturedfcback", "transform", colour, "short", { suffix: "@crown", back: sagaCreatureFront, row: sagaCreatureBackRow(colour, "short", "regular", true) });
+  }
+  add("sagacreaturedfcback", "transform", "g", "long", { preset: "hd", suffix: "@hd", back: sagaCreatureFront, row: sagaCreatureBackRow("g", "long") });
+  add("sagacreaturedfcback", "transform", "w", "short", { preset: "hd", suffix: "@crown-hd", back: sagaCreatureFront, row: sagaCreatureBackRow("w", "short", "regular", true) });
+  add("sagacreaturedfcback", "transform", "r", "short", { finish: "foil", suffix: "@foil", back: sagaCreatureFront, row: sagaCreatureBackRow("r", "short", "foil") });
+  add("sagacreaturedfcback", "transform", "u", "short", { finish: "foil", suffix: "@crown-foil", back: sagaCreatureFront, row: sagaCreatureBackRow("u", "short", "foil", true) });
+  add("sagacreaturedfcback", "transform", "b", "short", { finish: "etched", suffix: "@crown-etched", back: sagaCreatureFront, row: sagaCreatureBackRow("b", "short", "etched", true) });
+  add("sagacreaturedfcback", "transform", "r", "short", { corners: "square", suffix: "@crown-square", back: sagaCreatureFront, row: sagaCreatureBackRow("r", "short", "regular", true) });
+  add("m15dfcfront", "transform", "w", "short", { suffix: "@saga-creature", row: sagaCreatureBackRow("w", "short") });
   add("m15", "creature", "w", "long", { suffix: "@centred-hd", preset: "hd", row: centredStyle("m15") });
   // TODO 4.30: the white border (frame_style.border — an ADDITION, opt-in
   // per card; no stored card has the key, so these are NEW cases and every
@@ -3056,6 +3134,58 @@ function sagaBackRow(colour: VisualColour, shape: VisualShape, finish: VisualCas
   } as Partial<CardRowForBake>;
 }
 
+/** A transform card whose BACK is a saga CREATURE (TODO 4.5d, part B: FIN
+ *  #16 Dion, Bahamut's Dominant // Bahamut, Warden of Light's shape) — the
+ *  front a legendary creature on the transform front, the back the creature
+ *  card type with "Legendary Enchantment" in front and Saga in its subtypes
+ *  (the import's reading of "Legendary Enchantment Creature — Saga Dragon")
+ *  on the saga creature back: its chapters as PLAIN text (a back face has
+ *  no structured rows), the lines after the last chapter its second box, a
+ *  P/T on the plate. The long one: FIN #245 Esper Terra's four chapters
+ *  (one a three-badge row), two abilities and a flavour in the box (part
+ *  A's long box), an 8/8 (no kerned pair: the centred plates draw one
+ *  apart, hd-kerned-pt-centre). `crown`
+ *  switches the card's crown on (both faces are legendary). */
+function sagaCreatureBackRow(
+  colour: VisualColour,
+  shape: VisualShape,
+  finish: VisualCase["finish"] = "regular",
+  crown = false,
+): Partial<CardRowForBake> {
+  const long = shape === "long";
+  return {
+    title: long ? "Terra, Magical Adept of the Returning Esper" : "Dion, Bahamut's Dominant",
+    cost: `{3}${pips(colour, 0, 1)}`,
+    card_type: "creature",
+    supertype: "Legendary",
+    subtypes: long ? ["Human", "Wizard", "Warrior"] : ["Human", "Noble", "Knight"],
+    rules_text: long
+      ? "When Terra enters, mill five cards. Put up to one enchantment milled this way into your hand.\nTrance — {4}{R}{G}, {T}: Exile Terra, then return it to the battlefield transformed under its owner's control. Activate only as a sorcery."
+      : "Dragonfire Dive — During your turn, Dion and other Knights you control have flying.\nWhen Dion enters, create a 2/2 white Knight creature token.",
+    power: long ? "4" : "3",
+    toughness: long ? "2" : "3",
+    frame_style: { template: "m15dfcfront", finish, ...(crown ? { crown: true } : {}) } as CardRowForBake["frame_style"],
+    face_content: null,
+    back_face: {
+      title: long ? "Esper Terra, Child of Maduin" : "Bahamut, Warden of Light",
+      cost: "",
+      card_type: "creature",
+      supertype: "Legendary Enchantment",
+      subtypes: long ? ["Saga", "Wizard"] : ["Saga", "Dragon"],
+      rules_text: long
+        ? "(As this Saga enters and after your draw step, add a lore counter.)\nI, II, III — Create a token that's a copy of target nonlegendary enchantment you control. It gains haste. If it's a Saga, put up to three lore counters on it. Sacrifice it at the beginning of your next end step.\nIV — Add {W}{W}, {U}{U}, {B}{B}, {R}{R}, and {G}{G}. Exile Esper Terra, then return it to the battlefield (front face up).\nFlying, vigilance\nWard {2}"
+        : "(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Wings of Light — Put a +1/+1 counter on each other creature you control. Those creatures gain flying until end of turn.\nIII — Gigaflare — Destroy target permanent. Exile Bahamut, then return it to the battlefield (front face up).\nFlying",
+      flavor_text: long ? "Summoned from the far reaches of the crystal's light." : null,
+      power: long ? "8" : "5",
+      toughness: long ? "8" : "5",
+      art_url: "ART2",
+      artist_credit: "Visual Regression",
+      frame_style: { template: "sagacreaturedfcback" },
+      color_identity: IDENTITY[colour],
+    } as CardRowForBake["back_face"],
+  } as Partial<CardRowForBake>;
+}
+
 /** A saga's back with no P/T (an Aura): the front's tab prints empty. */
 const SAGA_AURA_BACK: Partial<NonNullable<CardRowForBake["back_face"]>> = {
   title: "Imperial Oath",
@@ -3213,6 +3343,8 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15vehicle",
   // The Nyx dress (TODO 4.7): m15's split and hybrid over the starfield.
   "m15nyx",
+  // The adventure frame (TODO 4.6f): each storybook page split, both dresses.
+  "adventure",
   // The Universes Beyond frames (TODO 4.25): their M15 twins' dresses.
   "m15ub", "m15ubartifact", "m15ubland",
   // The extended-art frame and its land dress (TODO 4.7 follow-up, owner
@@ -3251,6 +3383,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The OTJ Breaking News (TODO 4.11 wave 2): the same across print's
   // split, and its crown's pairs.
   "breakingnews",
+  // The saga frame (TODO 4.6f): the gold-split dress (the ribbon in its two
+  // colours, the paper and the pinline split).
+  "saga",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

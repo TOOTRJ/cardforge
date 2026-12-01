@@ -203,6 +203,9 @@ describe("frame reference registry", () => {
       "sagadfcback/c",
       // The saga creature (TODO 4.5d): no multicolour one-faced summon.
       "sagacreature/m",
+      // …and its back (part B): no colourless or gold summon back.
+      "sagacreaturedfcback/c",
+      "sagacreaturedfcback/m",
       // The Universes Beyond extended-art land (TODO 4.25): no land that
       // makes red or green mana alone printed it.
       "extendedartubland/r",
@@ -234,8 +237,9 @@ describe("frame reference registry", () => {
     // + 4.27's Prepare frame.
     // + 4.5d's saga creature.
     // + 4.27b's extended-art Prepare dress.
+    // + 4.5d part B's saga creature back.
     // + 4.25's two Universes Beyond extended-art frames.
-    expect(m15Templates.length).toBe(75);
+    expect(m15Templates.length).toBe(76);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

@@ -249,6 +249,15 @@ describe("the deck feedback dialog", () => {
 });
 
 describe("the deck builder beta banner (DK10.2)", () => {
+  // The banner draws only before DECK_BETA_BANNER_ENDS_AT (deckBetaBannerLive),
+  // so these tests pin the clock to the day before it — they went red when
+  // the real date passed it (2026-11-28). The two end-date tests below set
+  // their own time; the file's afterEach puts the real clock back.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(Date.parse(DECK_BETA_BANNER_ENDS_AT) - 24 * 60 * 60 * 1000));
+  });
+
   it("says what it is and opens the feedback dialog", async () => {
     render(<DeckBetaBanner deckId={DECK} signedIn />);
     const banner = screen.getByRole("region", { name: "Deck builder beta" });
