@@ -1,3 +1,4 @@
+import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { hasBackPicture, type TileRenderPointers } from "@/lib/cards/tile-faces";
 import { drawableMediaUrl } from "@/lib/media/media-urls";
@@ -34,17 +35,21 @@ export function entryPrintingImage(imageUrl: string | null | undefined, size: En
 }
 
 /** A list row's pictures: the card's bake (the thumb, else the PNG of a
- *  bake older than thumbnails), the printing at "small", and whether the
- *  card turns — the ONE answer (lib/cards/tile-faces.ts), the row's mark. */
+ *  bake older than thumbnails), the printing at "small", whether the card
+ *  turns — the ONE answer (lib/cards/tile-faces.ts), the row's mark — and
+ *  whether the bake is a LANDSCAPE card's (split, battle), which the row
+ *  draws upright as every tile does (owner 2026-11-30; a printing is
+ *  Scryfall's portrait scan already). */
 export function entryRowPictures(
   entry: { image_url: string | null },
   card: TileRenderPointers | null,
-): { proxy: string | null; printing: string | null; twoFaces: boolean } {
+): { proxy: string | null; printing: string | null; twoFaces: boolean; proxyLandscape: boolean } {
   const proxyPng = card && isStoredRenderUrl(card.rendered_image_url) ? card.rendered_image_url : null;
   const proxyThumb = proxyPng && card && isStoredRenderUrl(card.rendered_thumb_url) ? card.rendered_thumb_url : null;
   return {
     proxy: proxyThumb ? (toRenderCdnUrl(proxyThumb) ?? proxyThumb) : proxyPng,
     printing: entryPrintingImage(entry.image_url, "small"),
     twoFaces: Boolean(card && hasBackPicture(card)),
+    proxyLandscape: Boolean(proxyPng && card && isLandscapeFrame(card.frame_style)),
   };
 }

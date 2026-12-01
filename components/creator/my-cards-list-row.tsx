@@ -49,6 +49,9 @@ function RowThumb({
       renderedThumbUrl={card.rendered_thumb_url}
       title={card.title}
       previewData={cardToPreviewData(card, profileOverrides)}
+      // A split or battle stands upright, as on the grid's tiles (owner
+      // 2026-11-30).
+      upright
       sizes="48px"
       className="shadow-none"
     />

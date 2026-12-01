@@ -96,6 +96,7 @@ export function CreatorCard({
               alt=""
               sizes={STRIP_SIZES}
               previewData={cardToPreviewData(card, profileOverrides)}
+              upright
             />
           ))}
         </div>

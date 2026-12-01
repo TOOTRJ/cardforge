@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { cardCornersClass } from "@/lib/cards/card-orientation";
+import { UprightCard } from "@/components/cards/upright-card";
 import { Crown } from "lucide-react";
 import { listFeaturedCreators } from "@/lib/featured/queries";
 import { SocialIcon } from "@/components/profile/social-icon";
@@ -124,17 +125,36 @@ export async function FeaturedCreators() {
                           transform: `rotate(${(i - (c.cards.length - 1) / 2) * 6}deg)`,
                         }}
                       >
-                        {/* The <img> box is the card (w-auto keeps its 5:7
-                            or 7:5 aspect), so it takes the card corner for
-                            its orientation, over the card's #101015 (never
-                            the page colour) behind a rounded bake. */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={toRenderCdnUrl(card.imageUrl) ?? card.imageUrl}
-                          alt={card.title}
-                          loading="lazy"
-                          className={`h-40 w-auto ${cardCornersClass(card.landscape)} border border-border/60 bg-[#101015] bg-clip-padding shadow-lg transition-shadow group-hover:shadow-[0_8px_30px_-8px_rgba(201,165,76,0.5)] sm:h-48`}
-                        />
+                        {card.landscape ? (
+                          // A split or battle stands UPRIGHT in the fan, as
+                          // on every tile (owner 2026-11-30): a 5:7 box the
+                          // fan's height, the card turned in it.
+                          <div
+                            className={`relative h-40 w-[7.1429rem] overflow-hidden ${cardCornersClass(false)} border border-border/60 bg-[#101015] shadow-lg transition-shadow group-hover:shadow-[0_8px_30px_-8px_rgba(201,165,76,0.5)] sm:h-48 sm:w-[8.5714rem]`}
+                          >
+                            <UprightCard>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={toRenderCdnUrl(card.imageUrl) ?? card.imageUrl}
+                                alt={card.title}
+                                loading="lazy"
+                                className="absolute inset-0 h-full w-full object-cover"
+                              />
+                            </UprightCard>
+                          </div>
+                        ) : (
+                          // The <img> box is the card (w-auto keeps its 5:7
+                          // aspect), so it takes the card corner, over the
+                          // card's #101015 (never the page colour) behind a
+                          // rounded bake.
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={toRenderCdnUrl(card.imageUrl) ?? card.imageUrl}
+                            alt={card.title}
+                            loading="lazy"
+                            className={`h-40 w-auto ${cardCornersClass(false)} border border-border/60 bg-[#101015] bg-clip-padding shadow-lg transition-shadow group-hover:shadow-[0_8px_30px_-8px_rgba(201,165,76,0.5)] sm:h-48`}
+                          />
+                        )}
                       </Link>
                     ))}
                   </div>
