@@ -1019,12 +1019,15 @@ async function updateCard(
 
     // Kind gate on the card as it will be saved (the patch over the stored
     // row); a card that already broke it and keeps its frame stays editable.
+    // (…its colours too: a frame whose colourless `c` is an artifact frame
+    // only dresses a colourless card that says Artifact, TODO 4.25.)
     const nextFace = cardFieldsFace({
       card_type: data.card_type !== undefined ? data.card_type : existing.card_type,
       supertype: data.supertype !== undefined ? data.supertype : existing.supertype,
       subtypes: data.subtypes !== undefined ? data.subtypes : existing.subtypes,
       title: data.title !== undefined ? data.title : existing.title,
       rules_text: data.rules_text !== undefined ? data.rules_text : existing.rules_text,
+      color_identity: data.color_identity !== undefined ? data.color_identity : existing.color_identity,
     });
     const kindError = frameKindUpdateGateError({
       existingTemplate,

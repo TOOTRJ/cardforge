@@ -94,6 +94,9 @@ describe("where the pieces are declared", () => {
       "prepare",
       // …and its extended-art dress (TODO 4.27b): the extended-art band.
       "extendedartprepare",
+      // …and the Universes Beyond extended-art frames (TODO 4.25): the
+      // floating Universes Beyond crown band and their twins' pairs.
+      "extendedartub", "extendedartubland",
       // The adventure frame (TODO 4.6f, owner 2026-11-22): M15's band with
       // its arms faded onto the masters' pinline (adventurecrown).
       "adventure",
