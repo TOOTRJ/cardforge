@@ -18,9 +18,9 @@
 //                  6.1, lib/cards/print-export.ts): Resolution 600 ppi (1500
 //                  × 2100) or 800 ppi (2000 × 2800), and the Bleed — None,
 //                  1/8″ (2.75″ × 3.75″), or MakePlayingCards (MPC's poker-
-//                  size upload: its own bleed, 1644 × 2244 at 600 ppi, a
-//                  Battle or Split turned portrait). Any of them is a PRINT
-//                  render: square, PNG only (the JPEG chip and Rounded are
+//                  size upload: its own bleed, 1644 × 2244 at 600 ppi). Any
+//                  of them is a PRINT render: square, PNG only (the JPEG
+//                  chip and Rounded are
 //                  disabled while one is on, and the print options while
 //                  JPEG is), ?ppi=…&bleed=1|mpc.
 //                  800 ppi says when the frame is upscaled
@@ -37,6 +37,10 @@
 //                  browser used last (lib/cards/print-selection.ts — shared
 //                  with those exports) and are saved on download; the layout
 //                  always opens on One card. Links: lib/cards/card-pdf-link.ts.
+//   Upright      — a Battle or Split (a landscape frame) downloads PORTRAIT
+//                  in every format, the card as it is printed (owner
+//                  2026-11-30, lib/render/portrait-download.ts); one line
+//                  under the tabs says so, and only on such a card.
 //   Both faces   — a double-faced card (TODO 5.3; `hasBackFace`: a back with
 //                  a body of its own, the one the bake writes): the Image
 //                  tab gets a Face switch — Both faces / Front / Back (TODO
@@ -123,6 +127,7 @@ import {
   type PrintSelectionSettings,
 } from "@/lib/cards/print-selection";
 import { planSheet } from "@/lib/render/sheet-layout";
+import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { PrintBacksCheckbox, PrintBleedCheckbox, SheetOptionsFields } from "@/components/cards/print-sheet-options";
 import {
   LiveDownloadLink,
@@ -342,6 +347,9 @@ function DownloadDialog({
   const preset = isPaid ? "hd" : "default";
   // Free users start on the Image tab — the one format they can actually use.
   const initialTab: DownloadTab = isPaid ? defaultTab : "png";
+  // A Battle or Split: every file of it comes out upright (the note below
+  // the tabs; the routes turn it).
+  const landscape = isLandscapeFrame({ template: frameTemplate });
   // The Image tab's ONE face: the back only on a card that has one (TODO
   // 5.3) — its files are named <slug>-back…, its links carry &face=back.
   const imageFace: CardFace = hasBackFace && face !== "both" ? face : "front";
@@ -413,6 +421,12 @@ function DownloadDialog({
               >
                 Downloads are drawn with the current card layout, so they can
                 look slightly different from this card&apos;s gallery image.
+              </p>
+            ) : null}
+            {landscape ? (
+              <p className="mt-2 text-[11px] leading-4 text-subtle" data-testid="download-upright-note">
+                Every file of this card comes out upright, like the printed card: the design on its side, its
+                name running up the left edge.
               </p>
             ) : null}
             {!isPaid ? (
@@ -702,7 +716,7 @@ function printDescription(opts: { ppi: PrintPpi; bleed: PrintBleed }, frameUpsca
   const parts = [
     `Clean ${size} render with square corners, the art at full resolution.`,
     opts.bleed === "mpc"
-      ? `MakePlayingCards' poker-size upload (822 × 1122 at 300 dpi, here at ${opts.ppi}): the card (${trim} at the trim) plus MPC's bleed, ${out.bleedX} px on every side. A Battle or Split is turned onto MPC's portrait card, its title up the left edge.`
+      ? `MakePlayingCards' poker-size upload (822 × 1122 at 300 dpi, here at ${opts.ppi}): the card (${trim} at the trim) plus MPC's bleed, ${out.bleedX} px on every side.`
       : opts.bleed
         ? `The card (${trim} at the trim) runs 1/8″ past the trim line on every side (2.75″ × 3.75″) — cut along the card's edge.`
         : null,
@@ -765,7 +779,7 @@ function PrintOptions({
           />
           <p className="text-[11px] leading-4 text-subtle">
             {choice === "mpc"
-              ? "Sized for MakePlayingCards' poker-size cards: MPC's own bleed, always portrait."
+              ? "Sized for MakePlayingCards' poker-size cards, with MPC's own bleed."
               : "1/8″ extends the card past the trim on every side (2.75″ × 3.75″) for print shops."}
           </p>
         </div>

@@ -175,6 +175,9 @@ const DOCUMENTED_NULLS = new Set([
   "prepare/m", "prepare/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
+  // The textured saga (TODO 4.5d): no colourless one printed with a black
+  // border (SLC's Urza's Saga posters are borderless).
+  "saganyx/c",
   // …and its extended-art dress (TODO 4.27b): the same — SOC #93–98 are
   // two-colour (judged with the gold key's tick), none is colourless.
   "extendedartprepare/m", "extendedartprepare/c",

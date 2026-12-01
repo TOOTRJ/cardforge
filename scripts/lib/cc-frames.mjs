@@ -498,7 +498,62 @@ const ubSourceTone = (letter) =>
     tones: UB_PRINT_TONES[letter],
     table: `UB_PRINT_TONES.${letter}`,
   });
+/**
+ * The TEXTURED saga's bars and paper (TODO 4.5d, `saganyx`), toned onto the
+ * prints before the first tick as the Universes Beyond pack's were (owner
+ * Round 57). Read 2026-11-30 at 1500 × 2100 through the pack's own Title
+ * (m15MaskTitle), Type (sagaMaskType) and Text (sagaMaskText) masks, each
+ * region shrunk 6 px off its rims, ink left out (only the pixels at or above
+ * the region's 40th luma percentile), the median per channel — on Card
+ * Conjurer's file (`from`) and on the prints (`to`, their centre: every
+ * print reads within 2 levels of it):
+ *   u  SPM #28, HOB #50, TRK #86, TLE #94
+ *   b  SPM #54, HOB #65, TRK #117, TMT #60
+ *   g  SPM #105, HOB #124, TRK #183, TLA #185
+ *   m  TDM #170, #215, #218, #220, #231 (the three-colour gold)
+ * A region is toned only where a channel is off by 5 levels or more: w
+ * (SPM #9, HOB #22 / #25, TRK #23) and r (FDC #156, SPM #83, HOB #90, TRK
+ * #159, TLA #126) read within 4 of the file everywhere and are drawn as
+ * Card Conjurer drew them, as are the frame field (the starfield), the
+ * pinline, the ribbon, the border and the artifact file `a` (the colourless
+ * stand-in: no print).
+ */
+export const SAGA_NYX_PRINT_TONES = Object.freeze({
+  u: Object.freeze({
+    title: Object.freeze({ from: [192, 216, 232], to: [183, 214, 230] }),
+    type: Object.freeze({ from: [191, 216, 232], to: [183, 215, 231] }),
+  }),
+  b: Object.freeze({
+    title: Object.freeze({ from: [191, 183, 181], to: [184, 178, 177] }),
+    type: Object.freeze({ from: [198, 191, 189], to: [192, 185, 185] }),
+    text: Object.freeze({ from: [236, 238, 237], to: [245, 245, 244] }),
+  }),
+  g: Object.freeze({
+    text: Object.freeze({ from: [243, 246, 243], to: [235, 242, 238] }),
+  }),
+  m: Object.freeze({
+    title: Object.freeze({ from: [218, 194, 134], to: [211, 188, 131] }),
+    type: Object.freeze({ from: [217, 193, 131], to: [211, 188, 129] }),
+    text: Object.freeze({ from: [251, 248, 240], to: [249, 246, 235] }),
+  }),
+});
+/** The saga pack's masks the textured tones read through (the paths are
+ *  SAGA_MASK_INPUTS' Title, Type and Text, spelled out: this table is read
+ *  before that one is defined). */
+const SAGA_NYX_TONE_MASKS = Object.freeze({
+  title: "img/frames/m15/regular/m15MaskTitle.png",
+  type: "img/frames/saga/sagaMaskType.png",
+  text: "img/frames/saga/sagaMaskText.png",
+});
+const sagaNyxSourceTone = (letter) =>
+  Object.freeze({
+    masks: Object.freeze(Object.fromEntries(Object.keys(SAGA_NYX_PRINT_TONES[letter]).map((region) => [region, SAGA_NYX_TONE_MASKS[region]]))),
+    tones: SAGA_NYX_PRINT_TONES[letter],
+    table: `SAGA_NYX_PRINT_TONES.${letter}`,
+  });
+
 export const CC_SOURCE_TONES = Object.freeze({
+  ...Object.fromEntries(Object.keys(SAGA_NYX_PRINT_TONES).map((letter) => [`img/frames/saga/nyx/${letter}.png`, sagaNyxSourceTone(letter)])),
   [`${UB}/g.png`]: ubSourceTone("g"),
   [`${UB}/lg.png`]: ubSourceTone("g"),
   [`${UB}/m.png`]: ubSourceTone("m"),
@@ -2916,12 +2971,19 @@ export const SAGA_PAIR_MASK = Object.freeze({
   pinstripe: `${SAGA}/sagaMidStripe.png`,
 });
 
+/** The regular saga pack's master for a colour letter. */
+const sagaRegularFile = (k) => `${SAGA}/regular/sagaFrame${k.toUpperCase()}.png`;
+/** The TEXTURED saga pack's ('Nyx Frames', packSagaNyx.js) master for a
+ *  colour letter: the same masks, the frame field a starfield (TODO 4.5d). */
+export const sagaNyxFile = (k) => `${SAGA}/nyx/${k}.png`;
+
 /** The layers of one saga pair master (see above): `dress` "split" only (no
- *  hybrid saga was printed). */
-export function sagaPairLayers(pair, dress) {
+ *  hybrid saga was printed). `file` names the pack's master for a colour
+ *  letter — the regular pack's, or the textured pack's (`saganyx`, TODO
+ *  4.5d: the same masks and the same gold-split dress on print). */
+export function sagaPairLayers(pair, dress, file = sagaRegularFile) {
   const [a, b] = pairSides(pair);
   if (dress !== "split") throw new Error(`sagaPairLayers: no ${dress} dress (no hybrid saga was printed)`);
-  const file = (k) => `${SAGA}/regular/sagaFrame${k.toUpperCase()}.png`;
   const split = (mask, ramp) => ({ src: file(a), right: file(b), ramp: [...ramp], mask });
   return [
     layer(file("m")),
@@ -8443,6 +8505,31 @@ export const CC_TEMPLATES = {
       "the pack's masks (Pinline, Title, Type, Frame, Banner, Banner (Right), Text, Text (Right), Border) are importer inputs, recorded as maskInputs and never published — the two-colour pair masters (TODO 4.6f, below) draw through Pinline, Text, Banner and Banner (Right), and the pinstripe addon 'Banner Pinstripe (Multicolored)' (sagaMidStripe.png) on their ribbon's seam; its 'Holo Stamp' addon is not drawn (4.9d)",
       SAGA_PAIR_NOTE,
       "the legendary crown (TODO 4.6f): the sagacrown overlay — our m15crown band with its arms' last rows faded (scripts/build-saga-crown.mjs), the pack's title bar on M15's rows (its Title mask is m15MaskTitle) while its pinline is the regular pack's other tone (r 239,56,39, the adventure pack's) on w, b, r, g and m (u's is the band's; the land frame's, which the colourless key wears with the land crown l, within 9 levels)",
+    ],
+  },
+  // TODO 4.5d — the TEXTURED (Nyx) saga, the saga's print from Tarkir:
+  // Dragonstorm (2025-04) on: Card Conjurer's 'Nyx Frames' saga pack
+  // (packSagaNyx.js) — the regular pack's geometry and masks with the frame
+  // field a starfield — and the same gold-split pairs.
+  saganyx: {
+    colors: {
+      ...perColor((k) => [layer(sagaNyxFile(k))], WUBRGM),
+      // No colourless textured saga is printed black-bordered (SLC #21 /
+      // #48 Urza's Saga are borderless posters): the pack's 'Artifact
+      // Frame' stands in, as on sagacreature.
+      c: [layer(sagaNyxFile("a"))],
+      ...pairMasters("m15", ["split"], (pair, dress) => sagaPairLayers(pair, dress, sagaNyxFile)),
+    },
+    maskInputs: SAGA_MASK_INPUTS,
+    pack: "packSagaNyx.js 'Nyx Frames' (groupSaga-1.js; versionSaga.js draws the chapter badges and dividers)",
+    transforms: NATIVE_1500,
+    notes: [
+      "source: CC 'Nyx Frames' saga pack (packSagaNyx.js): the regular saga pack's geometry — the same nine masks, title bar, rail, ribbon, art column and type bar — with the frame field a starfield: the textured saga every black-bordered one-faced saga prints from Tarkir: Dragonstorm (2025-04) on (Scryfall's `enchantment` frame effect on `layout:saga`, 2025-04 → 2026-11)",
+      "colourless = the pack's 'Artifact Frame' (saga/nyx/a.png) STANDING IN: no colourless textured saga is printed with a black border (SLC #21 / #48 Urza's Saga are borderless posters, 4.38); the `saga` template's land frame has no textured twin",
+      "the chapter badge and the row divider are the saga's published pieces (saga/chapter/badge.png, saga/chapter/divider.png: the textured prints set the same gold hexagon); the pack's P/T plates and 'Holo Stamp' are not built (a plain saga prints no P/T; 4.9d)",
+      "two-colour pair masters (gold-split <pair>): the saga's recipe over the textured files (sagaPairLayers with sagaNyxFile) — 15 black-bordered two-colour textured sagas (EOC #52, ECC #120, TMT #154, MSH #203 / #205 / #212 / #231, TRC #83 / #104 / #107, TRK #226 / #228 / #241 / #257, PLST EOC-52; Scryfall 2026-11-30) print the gold bars, the ribbon in its two colours with the dark seam and the pinline split, as the regular saga's pairs; no hybrid (none printed)",
+      "no legendary crown: no legendary textured saga is printed (Scryfall 2026-11-30: 0 of the black-bordered one-faced textured sagas say Legendary)",
+      "toned onto the prints before the first tick (SAGA_NYX_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones): u's bars, b's bars and paper, g's paper and the gold m's bars and paper, multiplied by a per-channel gain through the pack's Title, Type and Text masks as the FILE is loaded — so the gold-split pairs' gold and their paper halves follow; w and r read within 4 levels of the prints and are as Card Conjurer drew them",
     ],
   },
   // 5.5 (b) — the double-faced saga's FRONT (NEO #141 Fable of the

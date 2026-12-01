@@ -90,7 +90,8 @@ const isMoved = (template: string) => (MOVED as readonly string[]).includes(temp
  *  frame is left out of every policy ("all verified" included) and out of
  *  the variations lists — its own decisions are its own PR's tests'
  *  (tests/unit/creator/older-fullart-basics.test.ts). */
-const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"];
+// …and the textured saga (TODO 4.5d), the saga frame's Variations skin.
+const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx"];
 const isAdded = (template: string) => (ADDED_SINCE as readonly string[]).includes(template);
 const TEMPLATES = FRAME_TEMPLATE_VALUES.filter((t) => !isAdded(t));
 /** Extended art's LAND dress (TODO 4.7, owner Round 63, 2026-10-14), made
@@ -184,6 +185,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/creator/saga-creature-back.test.ts and
   // tests/unit/scryfall/saga-creature-back-imports.test.ts.
   "sagacreaturedfcback",
+  // …and the textured saga (TODO 4.5d): a new template, the saga frame's
+  // Variations skin — pinned in tests/unit/creator/saga-textured.test.ts and
+  // tests/unit/scryfall/saga-textured-imports.test.ts.
+  "saganyx",
   // …and its extended-art dress (TODO 4.27b): a new template, the Prepare
   // kind's alone — pinned in tests/unit/creator/prepare-kind.test.ts and
   // tests/unit/scryfall/prepare-imports.test.ts.

@@ -207,6 +207,8 @@ describe("frame reference registry", () => {
       "sagadfcback/c",
       // The saga creature (TODO 4.5d): no multicolour one-faced summon.
       "sagacreature/m",
+      // The textured saga (TODO 4.5d): no colourless one with a black border.
+      "saganyx/c",
       // …and its back (part B): no colourless or gold summon back.
       "sagacreaturedfcback/c",
       "sagacreaturedfcback/m",
@@ -243,7 +245,8 @@ describe("frame reference registry", () => {
     // + 4.27b's extended-art Prepare dress.
     // + 4.5d part B's saga creature back.
     // + 4.25's two Universes Beyond extended-art frames.
-    expect(m15Templates.length).toBe(76);
+    // + 4.5d's textured saga.
+    expect(m15Templates.length).toBe(77);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

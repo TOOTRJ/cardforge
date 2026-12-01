@@ -32,6 +32,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "m15mdfclandback",
   "battle",
   "saga",
+  // The textured saga (TODO 4.5d): the saga's body, no P/T.
+  "saganyx",
   // The double-faced saga front (TODO 5.5 (b)): the saga's body — the back's
   // P/T is the tab's reverse P/T, not a slot of the front's.
   "sagadfcfront",
