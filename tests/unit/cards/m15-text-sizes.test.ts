@@ -111,7 +111,8 @@ describe("one M15-era display size (layout v32)", () => {
     // no bump).
     // …and TODO 5.9's Innistrad: Double Feature frame and its land dress
     // (new templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(97);
+    // …and TODO 4.5d's textured saga (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(98);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -226,6 +227,8 @@ describe("one M15-era display size (layout v32)", () => {
         t === "sagacreature" ||
         // …and its double-faced back (part B): the same row (no cost drawn).
         t === "sagacreaturedfcback" ||
+        // …and the textured saga (TODO 4.5d), a new template: the saga's row.
+        t === "saganyx" ||
         // …and the Prepare frame's extended-art dress (TODO 4.27b), a new
         // template on the Prepare frame's (CC M15) row.
         t === "extendedartprepare" ||
@@ -264,6 +267,8 @@ describe("one M15-era display size (layout v32)", () => {
       sagacreature: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and its double-faced back (part B): the same box.
       sagacreaturedfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and the textured saga (TODO 4.5d): the saga's box.
+      saganyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
     };
     expect(SET_SYMBOL_BOX_PCT_THIN_BAR).toBe(0.0533);
     for (const t of M15_FAMILY_TEMPLATES) {
@@ -546,6 +551,8 @@ describe("baselines (TextSlot.dy)", () => {
     ["sagacreature", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and its double-faced back (TODO 4.5d, part B): the same bars.
     ["sagacreaturedfcback", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    // …and the textured saga (TODO 4.5d): the saga's bars.
+    ["saganyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // Flip (layout v38, TODO 4.21a): packFlip.js's bars, the name and type
     // line set onto C18 #134 / CM2 #71's baselines from CC's box centres
     // (−9.2 px and −4.9 px at HD).

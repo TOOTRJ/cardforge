@@ -1899,6 +1899,19 @@ export function CardCreatorForm({
     if (!isFrameComboAvailable(next, colorKey, new Set(verifiedFrameKeys))) return;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, nyxWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+  // The saga kind's default switch (TODO 4.5d, owner 2026-09-29 /
+  // 2026-11-30; lib/creator/saga-frame-auto.ts): a NEW saga starts on the
+  // textured saga where it is verified in its colour, and while it wears the
+  // switch's pick a colour chosen after the type moves it on or off that
+  // look (handleColorIdentityChange) — the token's switch, for sagas. A
+  // frame the maker, an import or an AI fill picks ends it (the saga frame
+  // in Variations is the way back), as does leaving the saga kind.
+  const sagaDefaultFrameRef = useRef(false);
+  const [sagaDefaultFrame, setSagaDefaultFrameState] = useState(false);
+  const setSagaDefaultFrame = (on: boolean) => {
+    sagaDefaultFrameRef.current = on;
+    setSagaDefaultFrameState(on);
+  };
   // A NEW saga whose type words say Creature (TODO 4.5d: FIN's "Summon:"
   // cards) follows onto the saga creature body — the type bar raised, a box
   // for its abilities and a P/T — where it is verified in the card's colour,
@@ -2020,19 +2033,6 @@ export function CardCreatorForm({
     setTokenDefaultFrameState(on);
   };
   const verifiedFrameSet = useMemo(() => new Set(verifiedFrameKeys), [verifiedFrameKeys]);
-  // The saga kind's default switch (TODO 4.5d, owner 2026-09-29 /
-  // 2026-11-30; lib/creator/saga-frame-auto.ts): a NEW saga starts on the
-  // textured saga where it is verified in its colour, and while it wears the
-  // switch's pick a colour chosen after the type moves it on or off that
-  // look (handleColorIdentityChange) — the token's switch, for sagas. A
-  // frame the maker, an import or an AI fill picks ends it (the saga frame
-  // in Variations is the way back), as does leaving the saga kind.
-  const sagaDefaultFrameRef = useRef(false);
-  const [sagaDefaultFrame, setSagaDefaultFrameState] = useState(false);
-  const setSagaDefaultFrame = (on: boolean) => {
-    sagaDefaultFrameRef.current = on;
-    setSagaDefaultFrameState(on);
-  };
   useEffect(() => {
     const prev = lastTokenTextRef.current;
     if (prev.kind === kind && sameTokenFrameText(prev.text, tokenText)) return;

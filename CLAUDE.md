@@ -1148,6 +1148,18 @@ Rules and gotchas:
   keeps its frame; imports `saga/creature/2015`, exact once verified, the
   borderless printings nearest as before. The ▼-back variant and the
   colourless see-through are part B. `docs/FRAMES.md` "The saga creature".
+- The textured saga (`saganyx`; TODO 4.5d): every black-bordered one-faced
+  saga printed from Tarkir: Dragonstorm (2025-04) on — Card Conjurer's
+  'Nyx Frames' saga pack through the importer (bucket only; u b g m toned
+  onto print, `SAGA_NYX_PRINT_TONES`), the saga's profile with its
+  gold-split pairs and NO crown (no legendary one printed). The saga frame's
+  Variations skin, the Saga kind's alone and never a saga whose words say
+  Creature (the saga creature's). An ADDITION: a NEW saga starts on it where
+  it is verified in its colour (`lib/creator/saga-frame-auto.ts`: the
+  default switch, the colour follow, "Standard" the way back), the deck AI's
+  new sagas too; stored sagas keep theirs; imports `saga/nyx/2015` (nearest
+  on `saga` until verified, then exact). `docs/FRAMES.md` "The textured
+  saga (4.5d)".
 - The Universes Beyond frames (`m15ub`, `m15ubartifact`, `m15ubland`; TODO
   4.25): STORED templates of their own (owner 2026-10-13), skins of m15 /
   m15artifact / m15land under Variations — never a render-time pick, never
