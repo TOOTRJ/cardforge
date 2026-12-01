@@ -51,6 +51,12 @@ const ALLOWLIST: Record<string, string> = {
     "an edge-to-edge frame (borderless): EOC #2 resolves to the borderless artifact frame and lands on the bordered station frame; it is the printing the dress is verified against",
   "m15devoid/c#0":
     "verified default; no colourless devoid printing exists, so the row is referenced to BFZ's colourless Eldrazi frame (Kozilek's Channeler BFZ #10)",
+  // The 2022 design's one printed left-disc Wastes is FIN #309, in the
+  // Universes Beyond bars (TODO 4.25 / 4.39): since `m15fullartlandub` it
+  // resolves there (`fullart/basic/ub`), and it stays the verified default
+  // of `m15fullartland/c` (4.39: the owner signed the bar tone off on it).
+  "m15fullartland/c#0":
+    "verified default (4.39, the owner's tone sign-off); FIN #309 is the 2022 design's one printed left-disc Wastes, in the Universes Beyond bars, so it resolves to m15fullartlandub — whose c it references too",
 };
 
 type Row = { combo: string; template: FrameTemplate; colour: string; ref: Ref };
@@ -94,7 +100,8 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
       return;
     }
     if (row.combo in ALLOWLIST) {
-      expect(match.template, `${row.combo} is allowlisted but now resolves to its own template`).not.toBe(
+      // (Resolved as below: the frame named once verified, else the landing.)
+      expect(match.onceVerified ?? match.template, `${row.combo} is allowlisted but now resolves to its own template`).not.toBe(
         row.template,
       );
       return;

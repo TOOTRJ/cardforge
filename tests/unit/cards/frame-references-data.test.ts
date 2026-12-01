@@ -114,6 +114,8 @@ const DOCUMENTED_NULLS = new Set([
   "m15fullartlandzen/m",
   "m15fullartlandsnc/c", "m15fullartlandsnc/m",
   "m15fullartlandthb/c", "m15fullartlandthb/m",
+  // …and the Universes Beyond one (4.25 / 4.39): no basic is multicolour.
+  "m15fullartlandub/m",
   // No colourless borderless textless printing exists (TODO 1.4: the Aang
   // reference was multicolour).
   "m15textless/u", "m15textless/c",

@@ -52,6 +52,7 @@ describe("frame reference registry", () => {
       "m15fullartlandsnc/m",
       "m15fullartlandthb/c",
       "m15fullartlandthb/m",
+      "m15fullartlandub/m",
       "m15textless/u",
       "m15textless/c",
       "m15textlessland/c",
@@ -239,7 +240,8 @@ describe("frame reference registry", () => {
     // + 4.27b's extended-art Prepare dress.
     // + 4.5d part B's saga creature back.
     // + 4.25's two Universes Beyond extended-art frames.
-    expect(m15Templates.length).toBe(76);
+    // + 4.25 / 4.39's Universes Beyond full-art basic.
+    expect(m15Templates.length).toBe(77);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

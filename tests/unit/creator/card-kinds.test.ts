@@ -173,8 +173,9 @@ describe("framesForKind", () => {
       "m15snowland", "m15borderlessland", "m15stationland", "m15ubland",
       // …and extended art's Universes Beyond land dress (TODO 4.25).
       "extendedartland", "extendedartubland", "m15fullartland", "fullartland",
-      // …and the older full-art basic designs (TODO 4.40 / 4.41).
-      "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+      // …and the older full-art basic designs (TODO 4.40 / 4.41), and the
+      // Universes Beyond one (TODO 4.25 / 4.39).
+      "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub",
       "m15textless", "m15textlessland",
     ]);
     // The artifact dress, 4.49 (b)'s text-box variations and 4.48 / 4.50's
@@ -814,7 +815,7 @@ describe("the borderless land (4.34)", () => {
     expect(land.slice(0, 4)).toEqual(["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"]);
     expect(land.slice(4)).toEqual([
       "extendedartland", "extendedartubland", "m15fullartland", "fullartland",
-      "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+      "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub",
       "m15textless", "m15textlessland",
     ]);
     // Offered to no other kind.
