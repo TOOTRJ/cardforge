@@ -730,7 +730,7 @@ export function kindsByTemplate(): Map<FrameTemplate, CardKind[]> {
 // and its drawn pieces.
 // …and its two Spacecraft dresses (TODO 4.27a step 2): the sheen over the
 // extended-art one's see-through box and the borderless one's floating bars.
-const FINISH_TEMPLATES: readonly FrameTemplate[] = ["m15", "m15pw", "saga", "m15token", "agclassic", "lotr", "retro", "m15borderless", "m15nyx", "m15station", "extendedartstation", "m15borderlessstation"];
+const FINISH_TEMPLATES: readonly FrameTemplate[] = ["m15", "m15pw", "saga", "saganyx", "m15token", "agclassic", "lotr", "retro", "m15borderless", "m15nyx", "m15station", "extendedartstation", "m15borderlessstation"];
 /** The edge card (3.11's content cases) on one frame of each family. */
 const EDGE_TEMPLATES: readonly FrameTemplate[] = ["m15", "m15borderless", "agclassic", "retro", "lotr", "tarkirdragon"];
 /** The legendary crown switched on (TODO 4.6a): the long card (Legendary) on
@@ -1859,6 +1859,12 @@ export function visualCases(): VisualCase[] {
   add("saga", "saga", "wu", "short", { suffix: "@pair-hd", preset: "hd", row: pairStyle("saga") });
   add("saga", "saga", "wu", "short", { suffix: "@pair-foil", finish: "foil", row: pairStyle("saga", "foil") });
   add("saga", "saga", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("saga"), cost: "{1}{W/U}{W/U}" } });
+  // TODO 4.5d: the textured saga's gold-split pair (EOC #52, MSH #203, TRC
+  // #83 …) at the stored bake's size and on foil, and the saga rail's long
+  // three-colour row (TDM's gold sagas) at the stored bake's size.
+  add("saganyx", "saga", "wu", "short", { suffix: "@pair-hd", preset: "hd", row: pairStyle("saganyx") });
+  add("saganyx", "saga", "wu", "short", { suffix: "@pair-foil", finish: "foil", row: pairStyle("saganyx", "foil") });
+  add("saganyx", "saga", "wub", "long", { suffix: "@hd", preset: "hd" });
   // TODO 4.26: each part in its own colour (frame_style.partColor, opt-in
   // per card — no stored card has the switch, so these are NEW cases, no
   // bump): the second part's colour on back_face.color_identity, its cost
@@ -3429,6 +3435,8 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The saga frame (TODO 4.6f): the gold-split dress (the ribbon in its two
   // colours, the paper and the pinline split).
   "saga",
+  // …and its textured look (TODO 4.5d): the same dress over the starfield.
+  "saganyx",
   // The Innistrad: Double Feature land (TODO 5.9): the stone with the
   // pinline split between the two land tints.
   "doublefeatureland",

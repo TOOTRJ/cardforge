@@ -698,6 +698,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // the Saga kind's alone; SAGA_CREATURE_DRESS (below) is the per-card half:
   // the type words must say Creature.
   sagacreature: ["saga"],
+  // The textured saga (TODO 4.5d) is new as well — no stored card sits on
+  // it — and the Saga kind's alone, as the saga frame it re-dresses.
+  saganyx: ["saga"],
   // …and its extended-art dress (TODO 4.27b), the Prepare kind's alone too.
   extendedartprepare: ["prepare"],
 };
@@ -767,6 +770,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   prepare: LAYOUT_KIND_CARD_TYPES.prepare,
   extendedartprepare: LAYOUT_KIND_CARD_TYPES.prepare,
   sagacreature: [...LAYOUT_KIND_CARD_TYPES.saga, "creature"],
+  // The textured saga (TODO 4.5d): the saga's own types — a saga whose
+  // words say Creature prints on the saga creature body (FIN's summons).
+  saganyx: LAYOUT_KIND_CARD_TYPES.saga,
 };
 
 /** The card type a layout template judged by the kind gate refuses
@@ -1111,16 +1117,28 @@ export function isSagaCreatureDress(template: FrameTemplate): boolean {
   return template === SAGA_CREATURE_DRESS.template;
 }
 
-/** True when this card may wear the template as far as its type words go: a
- *  frame that is no saga creature body, or a card whose words say Creature
- *  — the card type or a supertype word (never `printed_types`). */
+/** The TEXTURED saga (TODO 4.5d): the saga's look, printed on plain sagas
+ *  only — every saga whose words say Creature prints the saga creature body
+ *  (FIN's summons), so it is the inverse half of the saga creature's rule. */
+const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
+
+/** True when this card may wear the template as far as its type words go —
+ *  the saga bodies' per-card half, both ways: the saga creature body only
+ *  for a card whose words say Creature, the textured saga (TODO 4.5d) only
+ *  for one whose words DON'T — the card type or a supertype word (never
+ *  `printed_types`); any other frame, any card. The server's kind gate, the
+ *  Frame chips, the import chooser, the reference validator and the deck
+ *  AI read it. */
 export function sagaCreatureFrameFits(template: FrameTemplate, type: TypeWordsFace): boolean {
   // (An emblem never says a word — its save drops them, withEmblemShape.)
-  return !isSagaCreatureDress(template) || (type.cardType !== "emblem" && typeLineHasWord(type, "Creature"));
+  const creature = type.cardType !== "emblem" && typeLineHasWord(type, "Creature");
+  if (template === TEXTURED_SAGA) return !creature;
+  return !isSagaCreatureDress(template) || creature;
 }
 
-/** Why the saga creature body is refused on any other card. */
+/** Why a saga body is refused on a card (sagaCreatureFrameFits). */
 export function sagaCreatureDressReason(template: FrameTemplate): string | null {
+  if (template === TEXTURED_SAGA) return `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are not creatures — a saga creature prints on the Saga creature frame`;
   return isSagaCreatureDress(template) ? `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are creatures` : null;
 }
 
@@ -1166,17 +1184,25 @@ export function colorlessFrameReason(template: FrameTemplate): string | null {
 
 /**
  * The frame the type words pick for a card of `kind` on `template`: a SAGA
- * on the saga frame takes the saga creature body when its words say
- * Creature, and a card on the body goes back to the saga frame when they no
- * longer do (the server refuses it there); any other kind or template as it
- * is (a saga on its two-faced front keeps it). What a NEW card follows; a
- * stored card is never moved by it.
+ * on the saga frame — or its textured look (TODO 4.5d, `saganyx`) — takes
+ * the saga creature body when its words say Creature, and a card on the
+ * body goes back to a saga look when they no longer do (the server refuses
+ * it there): `returnTo`, the look it came from (the creator passes the
+ * default switch's answer, or the look the maker picked —
+ * lib/creator/saga-frame-auto.ts sagaLookToReturnTo), else the saga frame;
+ * any other kind or template as it is (a saga on its two-faced front keeps
+ * it). What a NEW card follows; a stored card is never moved by it.
  */
-export function sagaCreatureFrameFor(kind: CardKind, template: FrameTemplate, type: TypeWordsFace): FrameTemplate {
+export function sagaCreatureFrameFor(
+  kind: CardKind,
+  template: FrameTemplate,
+  type: TypeWordsFace,
+  returnTo: FrameTemplate = SAGA_CREATURE_DRESS.base,
+): FrameTemplate {
   if (kind !== "saga") return template;
   const creature = typeLineHasWord(type, "Creature");
-  if (template === SAGA_CREATURE_DRESS.base && creature) return SAGA_CREATURE_DRESS.template;
-  if (template === SAGA_CREATURE_DRESS.template && !creature) return SAGA_CREATURE_DRESS.base;
+  if ((template === SAGA_CREATURE_DRESS.base || template === TEXTURED_SAGA) && creature) return SAGA_CREATURE_DRESS.template;
+  if (template === SAGA_CREATURE_DRESS.template && !creature) return returnTo;
   return template;
 }
 

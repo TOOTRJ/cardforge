@@ -35,9 +35,9 @@ afterEach(() => {
   flags.paidOnly = true;
 });
 
-async function open(isPaid: boolean, defaultTab: "png" | "single" = "png") {
+async function open(isPaid: boolean, defaultTab: "png" | "single" = "png", frameTemplate = "m15") {
   render(
-    <DownloadModal cardId="c1" cardSlug="grizzly" isPaid={isPaid} canBatch={isPaid} defaultTab={defaultTab} frameTemplate="m15" />,
+    <DownloadModal cardId="c1" cardSlug="grizzly" isPaid={isPaid} canBatch={isPaid} defaultTab={defaultTab} frameTemplate={frameTemplate} />,
   );
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: /download/i }));
@@ -120,7 +120,9 @@ describe("DownloadModal print options (paid)", () => {
     expect(screen.getByText("PNG for MakePlayingCards")).toBeTruthy();
     expect(screen.getByText(/^Clean 1644 × 2244 render/)).toBeTruthy();
     expect(screen.getByText(/822 × 1122 at 300 dpi, here at 600\): the card \(1500 × 2100 at the trim\) plus MPC's bleed, 72 px on every side/)).toBeTruthy();
-    expect(screen.getByText(/A Battle or Split is turned onto MPC's portrait card, its title up the left edge\./)).toBeTruthy();
+    // A Battle or Split is upright in EVERY file now (the note under the
+    // tabs), so MPC's description no longer says it.
+    expect(screen.queryByText(/turned onto MPC's portrait card/)).toBeNull();
     // Print: square, PNG only.
     expect(radio("download-corners", "Corners", "Square").getAttribute("aria-checked")).toBe("true");
     expect(chipOff(radio("download-format", "File type", "JPEG"))).toBe(true);
@@ -176,5 +178,24 @@ describe("DownloadModal print options — PRINT_800_PPI_PAID_ONLY off (the 6.1b 
     expect(a.getAttribute("download")).toBe("grizzly-800ppi.png");
     expect(screen.getByText(/^2000 × 2800 \(800 ppi\) with the PipGlyph mark/)).toBeTruthy();
     expect(screen.queryByText(/750 × 1050/)).toBeNull();
+  });
+});
+
+describe("DownloadModal — a landscape card downloads upright (owner 2026-11-30)", () => {
+  it.each(["battle", "split"])("a %s says, once, that every file comes out upright like the printed card — free and paid, on both tabs", async (template) => {
+    for (const isPaid of [false, true]) {
+      await open(isPaid, "png", template);
+      const note = screen.getByTestId("download-upright-note");
+      expect(note.textContent).toMatch(/Every file of this card comes out upright, like the printed card: the design on its side, its\s+name running up the left edge\./);
+      expect(screen.getAllByTestId("download-upright-note")).toHaveLength(1);
+      // The sizes it names are the portrait card's.
+      if (isPaid) expect(screen.getByText(/Clean, full-resolution \(1500 × 2100\) render/)).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it("a portrait card says nothing about it", async () => {
+    await open(true);
+    expect(screen.queryByTestId("download-upright-note")).toBeNull();
   });
 });

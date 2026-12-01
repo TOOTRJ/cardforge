@@ -117,7 +117,8 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   // 2026-10-28), an adventure's or Prepare's page is text on the card.
   {
     brief: "A tall storybook scene that captures the saga's tale in one moment: one strong subject composed for a tall, narrow panel.",
-    templates: ["saga"],
+    // …and its textured look (TODO 4.5d), the saga kind's Variations skin.
+    templates: ["saga", "saganyx"],
   },
   {
     brief: "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",

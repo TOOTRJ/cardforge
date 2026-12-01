@@ -184,7 +184,9 @@ describe("where it lives", () => {
   it("saga: its crown is drawn since TODO 4.6f (DSK #75) — the section shows, the entry offered", () => {
     render(<Harness template="saga" cardType="enchantment" kind="saga" verified={["saga/w", "saga/c"]} />);
     const section = screen.getByTestId("variations-section");
-    expect(within(section).queryByRole("radiogroup", { name: "Frame variations" })).toBeNull();
+    // (The frame chips: the saga frame and its textured look, TODO 4.5d.)
+    const frames = within(section).getByRole("radiogroup", { name: "Frame variations" });
+    expect(within(frames).getAllByRole("radio").map((r) => r.getAttribute("data-chip-value"))).toEqual(["saga", "saganyx"]);
     expect(chipOff(chip())).toBe(false);
   });
 

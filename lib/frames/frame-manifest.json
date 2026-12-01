@@ -31152,6 +31152,244 @@
       "width": 1500,
       "height": 2100
     },
+    "saganyx/b.png": {
+      "hash": "2911bfa3ac74",
+      "sha256": "2911bfa3ac74f65f742d4d2cd851520a64a01d895ef6b74b90e8d926d69f9c6d",
+      "bytes": 2151287,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/b.webp": {
+      "hash": "2950f17eb1c3",
+      "sha256": "2950f17eb1c338d43bf6268f03c89b3386d134e8beae9ddf4e3ebd50c1bc70be",
+      "bytes": 85188,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/bg.png": {
+      "hash": "87bc2418d260",
+      "sha256": "87bc2418d2606ff96a451a946b227c9c56568a879a3f6b7c70777e16cd25c8f5",
+      "bytes": 2232251,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/bg.webp": {
+      "hash": "2de2c816e410",
+      "sha256": "2de2c816e41038e05ae42487a01fa493933b0fc782b79c94b070e3fd7ca206a2",
+      "bytes": 85810,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/br.png": {
+      "hash": "72688a3688da",
+      "sha256": "72688a3688da2f8e6c3dbb9a798cd7426a2fa5f2d7f2260ddeadce002124a621",
+      "bytes": 2330029,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/br.webp": {
+      "hash": "e39e7825ff23",
+      "sha256": "e39e7825ff23acb13f3659a6e94ddb11cf262a57c2e59315ab41daf861bee2b1",
+      "bytes": 95990,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/c.png": {
+      "hash": "a10efd69b8a9",
+      "sha256": "a10efd69b8a91f65fbf2f6f52fab9f76db85a5d2a5e1a77c1d8f1fc2e4f70343",
+      "bytes": 2186086,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/c.webp": {
+      "hash": "40baa329468a",
+      "sha256": "40baa329468ab11c0f9e8eea17d124089f8979965b6f5d92bf4270ba57abc270",
+      "bytes": 112404,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/g.png": {
+      "hash": "ef480d359c48",
+      "sha256": "ef480d359c48f12d3d34d7d8dd0e5c6e23fd927ca7a67ba27b9f8fd596328925",
+      "bytes": 2244572,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/g.webp": {
+      "hash": "a55430f9ffd1",
+      "sha256": "a55430f9ffd142cf194ffc1e8d77b40442e131196639c0e2199b7531f438612b",
+      "bytes": 96598,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/gu.png": {
+      "hash": "376a28a9864f",
+      "sha256": "376a28a9864faba7ce4c6e6d083c85849f133342ce69b1a737d5213b8fe844d7",
+      "bytes": 1994924,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/gu.webp": {
+      "hash": "77cb1cd485df",
+      "sha256": "77cb1cd485df062b76f03b5ef8bc17fb81e111e6003f9a03897db18c9b11058c",
+      "bytes": 82242,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/gw.png": {
+      "hash": "3abdb029f70a",
+      "sha256": "3abdb029f70a53abb21b1c763e9fb6185ddc46949803131165484e0d562f6329",
+      "bytes": 2080380,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/gw.webp": {
+      "hash": "1c60b68caad0",
+      "sha256": "1c60b68caad0d0695635904a7328d169baab11d653c38aa5f57653c9b761c034",
+      "bytes": 81994,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/m.png": {
+      "hash": "bee4c54a1deb",
+      "sha256": "bee4c54a1debfefcabb1ff7b863392a832c4c79eddf1fb500a4767fc5bd75728",
+      "bytes": 2036145,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/m.webp": {
+      "hash": "35fa15608608",
+      "sha256": "35fa1560860846a39c5d81cab4c269fc48ac4f044d957484ffd097f263179b2d",
+      "bytes": 86596,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/r.png": {
+      "hash": "c3c45db622b8",
+      "sha256": "c3c45db622b822d5790920f0f271c935f657a54db509072d57fd20f579449e84",
+      "bytes": 2311793,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/r.webp": {
+      "hash": "4967b29aa866",
+      "sha256": "4967b29aa866a17fe611628db760b154ffec6c76d581d2b89ee5476cf4ba7d12",
+      "bytes": 120442,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/rg.png": {
+      "hash": "b38cedf7e1dc",
+      "sha256": "b38cedf7e1dc72c828f33819efb1d7495655372efb52e312bbebb0bd76556c52",
+      "bytes": 2412414,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/rg.webp": {
+      "hash": "31fa0b354afb",
+      "sha256": "31fa0b354afb2bca0f0d6edebaf7a7090aee65553aa509df8cb09e0e507d8b13",
+      "bytes": 97188,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/rw.png": {
+      "hash": "baa45dd958e3",
+      "sha256": "baa45dd958e3df2159115768be5b7d3e8d96f8dc6b5e141ec27a0a2ba442ee4b",
+      "bytes": 2115988,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/rw.webp": {
+      "hash": "2da1284ad024",
+      "sha256": "2da1284ad02465a8c2ebfcc8c5f6bbacf87ecb7eaab32d07175a4394ffbeda08",
+      "bytes": 89972,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/u.png": {
+      "hash": "ba1ca631fdca",
+      "sha256": "ba1ca631fdcaf5d8438ebad0260ca77dc49d7655c31441d315d789d07d5d36a6",
+      "bytes": 1449491,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/u.webp": {
+      "hash": "99b2a82ae689",
+      "sha256": "99b2a82ae689ddb56069ae8d7fec11be8ded8b94f9be93d043a9d2490403fbcf",
+      "bytes": 76686,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/ub.png": {
+      "hash": "5d873a92b920",
+      "sha256": "5d873a92b920e6b4f5d08f34195b6728bfe61a4f09289f019f17114f8fd5af52",
+      "bytes": 1998395,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/ub.webp": {
+      "hash": "876ac7bdc4bc",
+      "sha256": "876ac7bdc4bc8a384e6fa5bc28d2520424545333c01304946fd6fe40c44dfe22",
+      "bytes": 81614,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/ur.png": {
+      "hash": "5f40ae31cc25",
+      "sha256": "5f40ae31cc2527b66d8f558f3ffc70b2d0ce363b94bc718d10f5b810ef4ae82f",
+      "bytes": 2177773,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/ur.webp": {
+      "hash": "3150130258e9",
+      "sha256": "3150130258e9ea02a193194257561057b820f70e1f6428f43fbe71ef4649e09b",
+      "bytes": 93240,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/w.png": {
+      "hash": "a35def0c4ea4",
+      "sha256": "a35def0c4ea425694fa01acc61c2cac9c41fa175ac51a5dfae7f2eabfb03f532",
+      "bytes": 1627314,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/w.webp": {
+      "hash": "5b84641774ec",
+      "sha256": "5b84641774eca4edd6956a7c68671f3e91bf3600514f2491f509baa40f029ebd",
+      "bytes": 67856,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/wb.png": {
+      "hash": "c7f2fe8d8402",
+      "sha256": "c7f2fe8d84028dd01a3524834e3c98638b92268b348eb64f22eb8075d6ba987e",
+      "bytes": 2046757,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/wb.webp": {
+      "hash": "17f033f3050b",
+      "sha256": "17f033f3050bf2f2de23eee0d962ac22c421f61cdcb20171188f2f1b8d87a6b6",
+      "bytes": 82444,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/wu.png": {
+      "hash": "28d58fe2c4a3",
+      "sha256": "28d58fe2c4a39fd8b3985480fc2d6a5b51902807d79a8c8b8e42e005bf70c6c2",
+      "bytes": 1727255,
+      "width": 1500,
+      "height": 2100
+    },
+    "saganyx/wu.webp": {
+      "hash": "7e8c2365c297",
+      "sha256": "7e8c2365c29790a14d4a814e3438415761808c2ebfa236b808feb6ad801b5de4",
+      "bytes": 75290,
+      "width": 1500,
+      "height": 2100
+    },
     "sncartdeco/b-legendary.png": {
       "hash": "ddef6def2389",
       "sha256": "ddef6def23897ce74ffdfe84327eedad5aed3c56f4ccc078099a2f88a575838b",

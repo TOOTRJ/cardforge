@@ -111,6 +111,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // Landscape canvas (2100 × 1500).
   battle: { front: [1877, 1381] },
   saga: { front: [636, 1526] },
+  saganyx: { front: [636, 1526] },
   // The double-faced saga front (TODO 5.5 (b)): the saga's window.
   sagadfcfront: { front: [636, 1526] },
   sagadfcback: { front: [636, 1526] },
@@ -300,9 +301,11 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // Enchanting Tales showcase, TODO 4.11 wave 2: the art under its whole
     // frame, 1500 × 1821; 48 before the saga creature, TODO 4.5d: its art
     // column, 636 × 1152; 49 before its double-faced back, TODO 4.5d part B:
-    // the same column; 50 before the Universes Beyond full-art basic, TODO
-    // 4.25 / 4.39: the 2022 design's window, 1382 × 1876.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(51);
+    // the same column.)
+    // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
+    // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
+    // design's window, 1382 × 1876.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(52);
   });
 });
 

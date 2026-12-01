@@ -256,6 +256,8 @@ describe("Card Conjurer recipe", () => {
       // The saga (TODO 4.21c; its own describe below).
       "saga",
       "sagadfcfront",
+      // The textured saga (TODO 4.5d; tests/unit/frames/saga-textured-recipe.test.ts).
+      "saganyx",
       // The New Capenna Art Deco (TODO 4.11 wave 2; tests/unit/frames/snc-art-deco-importer.test.ts).
       "sncartdeco",
       "split",
@@ -1144,8 +1146,9 @@ describe("the saga (4.21c)", () => {
     const want = [...COLORS.map((k) => `saga/${k}`), ...TWO_COLOR_PAIRS.map((pair) => `saga/${pair}`), "saga/chapter/badge", "saga/chapter/divider"].flatMap((k) => [`${k}.png`, `${k}.webp`]).sort();
     expect(published).toEqual(want);
     expect(published.some((k) => /mask/i.test(k))).toBe(false);
-    // No other template records masks this way.
-    expect(Object.entries(templates).filter(([, d]) => d.maskInputs).map(([t]) => t)).toEqual(["saga"]);
+    // No other template records masks this way — but the textured saga, the
+    // same pack's masks (TODO 4.5d).
+    expect(Object.entries(templates).filter(([, d]) => d.maskInputs).map(([t]) => t)).toEqual(["saga", "saganyx"]);
   });
 });
 
