@@ -290,7 +290,10 @@ Rules and gotchas:
   render objects and THEN purges tag `card-<id>` (`purgeHiddenCard(s)` /
   `purgeCardCdnCache`: delete, never invalidate): the tag is on the share
   image AND the one-year immutable `/render-cdn` bake, which serves only a
-  bake's names, and on a CDN miss only while the card is public or
+  bake's names — and, with `&turn=upright` on a landscape card's FRONT, that
+  bake turned upright for the play exports (`uprightRenderCdnUrl`; never
+  stored, never a render name; the same read, tag, purge and busy rules) —
+  and on a CDN miss only while the card is public or
   unlisted under that owner (one read before storage: Supabase's CDN keeps
   a removed object up to 60 s, which could refill ours after the purge).
   Storage that is BUSY is not storage that lacks the bake: a 429, a 5xx or
