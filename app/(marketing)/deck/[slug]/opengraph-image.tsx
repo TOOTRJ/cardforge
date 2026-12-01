@@ -146,8 +146,12 @@ export default async function Image({
     deckCoverDataUri(cover.src),
     ...customs.map(async (featured) => {
       if (featured.kind !== "custom" || !featured.card.rendered_thumb_url) return null;
-      const src = await fetchImageAsDataUri(featured.card.rendered_thumb_url);
-      return src ? { src, landscape: isLandscapeFrame(featured.card.frame_style) } : null;
+      // A split or battle stands upright in the fan, as on the deck page
+      // (owner 2026-11-30): its thumb is turned before Satori draws it.
+      const src = await fetchImageAsDataUri(featured.card.rendered_thumb_url, {
+        upright: isLandscapeFrame(featured.card.frame_style),
+      });
+      return src ? { src } : null;
     }),
   ]);
   const byline = username ? `by @${username}` : "on PipGlyph";
