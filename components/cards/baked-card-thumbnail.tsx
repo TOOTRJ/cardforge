@@ -2,6 +2,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
 import { BakedCardFlip } from "@/components/cards/baked-card-flip";
+import { UprightCard, uprightSizes } from "@/components/cards/upright-card";
 import { EagerImage } from "@/components/ui/eager-image";
 import { WINDOW_GRID_SIZES } from "@/components/cards/card-grid";
 import { isLandscapeFrame } from "@/lib/cards/card-orientation";
@@ -35,18 +36,24 @@ import { tileBackThumbOf } from "@/lib/cards/tile-faces";
 // card-art (no watermark). Such a URL is treated as no render at all (the
 // live preview), and a thumb that isn't ours is skipped for the PNG.
 //
-// Landscape frames (Battle) are 7:5. Every gallery grid is a uniform 5:7
-// tile, so a landscape card is letterboxed — centered in the portrait tile
-// with breathing room above/below — rather than cropped (object-cover would
-// zoom into the middle of a Siege). This keeps every grid aligned while the
-// battle card stays whole and undistorted.
+// Landscape frames (Battle, Split) are 7:5. Every gallery grid is a uniform
+// 5:7 tile, so a TILE surface (`upright`: CardTile always, the deck fans,
+// the sample hand, My Cards' list picture — owner 2026-11-30) draws the card
+// UPRIGHT, turned 90° anticlockwise as print turns it, filling the tile
+// (components/cards/upright-card.tsx). Without `upright` — the admin queue
+// — it is letterboxed: centred in the portrait tile with breathing room
+// above/below, whole and sideways, never cropped (object-cover would zoom
+// into the middle of a Siege).
 //
 // Corners (TODO 3.26): the card is clipped at the ONE card corner — by the
 // tile itself for a portrait card (`.card-corners` on the 5:7 box), by a
-// centred 7:5 inner box for a landscape one (`.card-corners-landscape`), so
-// the battle's own corners round rather than the empty letterbox (and a
-// pre-v31 square bake rounds too). The image sits on the card's #101015 (the
-// live preview's root colour), never on the page colour: a v31 bake has
+// centred 7:5 inner box for a landscape one (`.card-corners-landscape`,
+// turned or not), so the battle's own corners round rather than the empty
+// letterbox (and a pre-v31 square bake rounds too). An upright tile sits on
+// the card's own colour as well: the turned box meets the tile's 1 px border
+// a hair inside it, and that sliver must never be the page colour. The image
+// sits on the card's #101015 (the live preview's root colour), never on the
+// page colour: a v31 bake has
 // transparent rounded corners, and the tile's clip inside its 1 px border is
 // a hair tighter than the image's own arc — over bg-background that sliver
 // showed as a pale rim on every dark-bordered card in LIGHT theme. A
@@ -92,6 +99,14 @@ export type BakedCardThumbnailProps = {
    *  two-faced tile is the front alone: its button would be a control
    *  nested in the caller's control. */
   backFaceButton?: boolean;
+  /** Draw a LANDSCAPE card (split, battle) UPRIGHT — turned 90°
+   *  anticlockwise, as print turns it — filling the 5:7 tile (owner
+   *  2026-11-30): every tile surface sets it (CardTile always), so a grid
+   *  reads as one shape. Left out, the card is shown sideways and whole,
+   *  letterboxed in the tile. A display choice only: the same stored thumb,
+   *  the same alt text, never viewer-dependent. No effect on a portrait
+   *  card. */
+  upright?: boolean;
   /** Card title — used as the <img>'s accessible label. */
   title: string | null | undefined;
   /** Image alt override — defaults to the card title. */
@@ -118,6 +133,7 @@ export function BakedCardThumbnail({
   renderedThumbUrl = null,
   renderedBackThumbUrl = null,
   backFaceButton = false,
+  upright = false,
   title,
   alt,
   previewData,
@@ -126,6 +142,8 @@ export function BakedCardThumbnail({
   priority = false,
 }: BakedCardThumbnailProps) {
   const isLandscape = isLandscapeFrame(previewData.frameStyle);
+  // A landscape card on a tile surface: turned upright, filling the tile.
+  const turned = upright && isLandscape;
   const pngUrl = isStoredRenderUrl(renderedImageUrl) ? renderedImageUrl : null;
   const thumbUrl = pngUrl && isStoredRenderUrl(renderedThumbUrl) ? renderedThumbUrl : null;
   // The back's thumb — only beside a front thumb, only portrait, only ours.
@@ -137,8 +155,25 @@ export function BakedCardThumbnail({
   });
 
   if (!pngUrl) {
-    // Live-preview fallback. Portrait cards fill the cell; landscape (Battle)
-    // cards are centered in a portrait tile so they don't break the grid.
+    // Live-preview fallback. Portrait cards fill the cell; landscape (Battle,
+    // Split) cards are turned upright in it on a tile surface, else centred
+    // in a portrait tile so they don't break the grid.
+    if (turned) {
+      return (
+        <div
+          className={cn(
+            "relative aspect-[5/7] w-full overflow-hidden card-corners bg-[#101015] shadow-[0_18px_60px_-30px_rgba(0,0,0,0.85)]",
+            className,
+          )}
+        >
+          <UprightCard>
+            {/* The tile carries the shadow: the preview's own shadow and
+                hover lift would point sideways once turned. */}
+            <CardPreview {...previewData} className="shadow-none hover:translate-y-0 hover:shadow-none" />
+          </UprightCard>
+        </div>
+      );
+    }
     if (isLandscape) {
       return (
         <div
@@ -171,6 +206,7 @@ export function BakedCardThumbnail({
       title={title?.trim() || "this card"}
       priority={priority}
       frontLandscape={isLandscape}
+      frontUpright={turned}
     />
   ) : thumbUrl ? (
     priority ? (
@@ -203,7 +239,8 @@ export function BakedCardThumbnail({
       src={pngUrl}
       alt={label}
       fill
-      sizes={sizes}
+      // Turned, the picture is drawn 1.4× as wide as the tile.
+      sizes={turned ? uprightSizes(sizes) : sizes}
       priority={priority}
       className={cn("object-cover", backdrop)}
     />
@@ -211,21 +248,29 @@ export function BakedCardThumbnail({
 
   // The wrapper mirrors the rounded-frame look so the thumbnail integrates with
   // the same hover effects and shadows the live preview gets. A portrait render
-  // is 5:7 and fills the tile; a landscape render is letterboxed in it, inside
-  // its own 7:5 card box.
-  // A two-faced battle (TODO 5.5) turns in the portrait tile itself — its
-  // portrait back fills it — so its landscape front is letterboxed by the
-  // flip (BakedCardFlip frontLandscape), not by the box below.
+  // is 5:7 and fills the tile; a landscape render is turned upright in it on a
+  // tile surface, else letterboxed in it — either way inside its own 7:5 card
+  // box.
+  // A two-faced battle (TODO 5.5) turns over in the portrait tile itself —
+  // its portrait back fills it — so its landscape front is turned or
+  // letterboxed by the flip (BakedCardFlip frontLandscape / frontUpright),
+  // not by the box below.
   const flipsInTile = isLandscape && flips;
+  const ownBox = isLandscape && !flipsInTile;
   return (
     <div
       className={cn(
-        "relative aspect-[5/7] w-full overflow-hidden card-corners border border-border/40 bg-background shadow-[0_18px_60px_-30px_rgba(0,0,0,0.85)]",
-        isLandscape && !flipsInTile && "flex items-center",
+        "relative aspect-[5/7] w-full overflow-hidden card-corners border border-border/40 shadow-[0_18px_60px_-30px_rgba(0,0,0,0.85)]",
+        // An upright tile is the card all over: its own colour behind it (the
+        // header says why), never the page's.
+        turned ? backdrop : "bg-background",
+        ownBox && !turned && "flex items-center",
         className,
       )}
     >
-      {isLandscape && !flipsInTile ? (
+      {ownBox && turned ? (
+        <UprightCard>{image}</UprightCard>
+      ) : ownBox ? (
         <div className="relative aspect-[7/5] w-full overflow-hidden card-corners-landscape">
           {image}
         </div>

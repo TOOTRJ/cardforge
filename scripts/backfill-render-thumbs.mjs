@@ -25,8 +25,10 @@ if (!SUPABASE_URL || !SECRET) {
 }
 const supabase = createClient(SUPABASE_URL, SECRET, { auth: { persistSession: false } });
 
-// Mirrors lib/cards/render-thumb.ts (ESM script — can't import the TS module).
-const WIDTH = 600;
+// Mirrors lib/cards/render-thumb.ts (ESM script — can't import the TS module):
+// 600 px on the SHORT side, so a landscape card's (split, battle) thumb is
+// 840×600 — tiles stand it upright — and a portrait one's 600×840.
+const SHORT_SIDE = 600;
 const QUALITY = 78;
 const thumbPathFor = (renderPath) => renderPath.replace(/\.png$/, "") + ".thumb.webp";
 
@@ -58,7 +60,10 @@ for (let from = 0; ; from += 500) {
       const { data: blob, error: dlErr } = await supabase.storage.from("card-renders").download(path);
       if (dlErr || !blob) throw new Error(dlErr?.message ?? "download failed");
       const png = Buffer.from(await blob.arrayBuffer());
-      const webp = await sharp(png).resize({ width: WIDTH, withoutEnlargement: true }).webp({ quality: QUALITY }).toBuffer();
+      const webp = await sharp(png)
+        .resize({ width: SHORT_SIDE, height: SHORT_SIDE, fit: "outside", withoutEnlargement: true })
+        .webp({ quality: QUALITY })
+        .toBuffer();
       const { error: upErr } = await supabase.storage
         .from("card-renders")
         .upload(thumbPath, webp, { cacheControl: "31536000", contentType: "image/webp", upsert: true });

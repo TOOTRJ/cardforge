@@ -7,6 +7,7 @@ import { CompassStar } from "@/components/ui/compass-star";
 import { StarfieldBackdrop } from "@/components/ui/starfield-backdrop";
 import { CardPreviewPlaceholder } from "@/components/cards/card-preview-placeholder";
 import { cardCornersClass } from "@/lib/cards/card-orientation";
+import { UprightCard, uprightSizes } from "@/components/cards/upright-card";
 import { PageContainer } from "@/components/layout/page-container";
 
 // WUBRG pips rendered with the Mana font — the same glyphs the card pips use,
@@ -30,7 +31,7 @@ export type HeroFeaturedCard = {
   slug: string;
   title: string;
   imageUrl: string;
-  /** A 7:5 (Battle/Split) render: sized and cornered as a landscape card. */
+  /** A 7:5 (Battle/Split) render: drawn UPRIGHT in the card's 5:7 box. */
   landscape?: boolean;
   owner: { username: string; displayName: string | null };
 };
@@ -49,15 +50,53 @@ function PhoneHeroCard({ card }: { card: HeroFeaturedCard }) {
       aria-hidden
       className="mt-1 w-[24vw] max-w-24 shrink-0 rotate-[4deg] sm:hidden"
     >
-      <Image
-        src={card.imageUrl}
+      <HeroCardPicture
+        card={card}
         alt=""
-        width={card.landscape ? 588 : 420}
-        height={card.landscape ? 420 : 588}
         sizes="(max-width: 400px) 24vw, 96px"
-        className={`h-auto w-full ${cardCornersClass(card.landscape ?? false)} border border-gold/30 bg-[#101015] bg-clip-padding shadow-xl`}
+        className="border border-gold/30 bg-[#101015] bg-clip-padding shadow-xl"
       />
     </div>
+  );
+}
+
+/** A hero card's picture: its 5:7 box. A split or battle (7:5) stands
+ *  UPRIGHT in it, as on every tile (owner 2026-11-30,
+ *  components/cards/upright-card.tsx) — the pair is two cards of one shape;
+ *  its `sizes` grows by 1.4 (the picture is drawn that much wider). */
+function HeroCardPicture({
+  card,
+  alt,
+  sizes,
+  priority = false,
+  className,
+}: {
+  card: HeroFeaturedCard;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  /** The box's own look (border, backdrop, shadow, hover). */
+  className: string;
+}) {
+  if (card.landscape) {
+    return (
+      <div className={`relative aspect-[5/7] w-full overflow-hidden ${cardCornersClass(false)} ${className}`}>
+        <UprightCard>
+          <Image src={card.imageUrl} alt={alt} fill priority={priority} sizes={uprightSizes(sizes)} className="object-cover" />
+        </UprightCard>
+      </div>
+    );
+  }
+  return (
+    <Image
+      src={card.imageUrl}
+      alt={alt}
+      width={420}
+      height={588}
+      priority={priority}
+      sizes={sizes}
+      className={`h-auto w-full ${cardCornersClass(false)} ${className}`}
+    />
   );
 }
 
@@ -184,18 +223,16 @@ export function MarketingHero({
                       {/* The homepage LCP element: next/image gives AVIF/WebP
                           + responsive sizing, and priority skips lazy-load so
                           the largest paint isn't queued behind the viewport
-                          observer. Dimensions are the card's 5:7 (or 7:5)
-                          ratio, and the <img> box IS the card, so it takes
-                          the card corner for its orientation over the card's
-                          #101015 behind a rounded bake. */}
-                      <Image
-                        src={card.imageUrl}
+                          observer. The box is the card's 5:7 (a split or
+                          battle stands upright in it), so it takes the card
+                          corner over the card's #101015 behind a rounded
+                          bake. */}
+                      <HeroCardPicture
+                        card={card}
                         alt={card.title}
-                        width={card.landscape ? 588 : 420}
-                        height={card.landscape ? 420 : 588}
                         priority
                         sizes="(max-width: 640px) 45vw, 280px"
-                        className={`h-auto w-full ${cardCornersClass(card.landscape ?? false)} border border-gold/30 bg-[#101015] bg-clip-padding shadow-xl transition-transform group-hover:-translate-y-1`}
+                        className="border border-gold/30 bg-[#101015] bg-clip-padding shadow-xl transition-transform group-hover:-translate-y-1"
                       />
                     </Link>
                     <p className="mt-2 text-center text-xs text-muted">

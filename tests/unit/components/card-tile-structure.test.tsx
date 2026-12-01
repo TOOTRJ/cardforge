@@ -228,6 +228,71 @@ describe.each([
   });
 });
 
+// Owner 2026-11-30: every tile surface stands a landscape card (split,
+// battle) UPRIGHT — CardTile always — so a grid reads as one shape. The
+// tile's box, body, focus ring and "2 faces" button are the portrait tile's.
+describe("a split or battle stands UPRIGHT in every tile wrapper (owner 2026-11-30)", () => {
+  beforeEach(() => media(true));
+
+  /** The picture's alt text the wrapper gives a portrait card. */
+  const portraitAlt = (draw: Wrapper["render"]) => {
+    render(<>{draw(oneFaced())}</>);
+    const alt = document.querySelector("img")!.getAttribute("alt");
+    cleanup();
+    return alt;
+  };
+
+  it.each(WRAPPERS)("a one-faced split — $name", ({ bodyRole, bodyName, render: draw }) => {
+    const alt = portraitAlt(draw);
+    const split = card({
+      frame_style: { template: "split" },
+      rendered_back_image_url: null,
+      rendered_back_thumb_url: null,
+    });
+    const { container } = render(<>{draw(split)}</>);
+    const body = screen.getByRole(bodyRole, { name: bodyName });
+    // The picture: turned in the 5:7 tile, its alt what the surface gives
+    // any card (the turn changes no word).
+    const turned = body.querySelector("[data-card-upright]")!;
+    expect(turned).toBeTruthy();
+    expect(turned.classList.contains("card-upright")).toBe(true);
+    expect(turned.classList.contains("card-corners-landscape")).toBe(true);
+    const img = turned.querySelector("img")!;
+    expect(img.getAttribute("alt")).toBe(alt);
+    expect(img.getAttribute("src")).toContain(".thumb.webp");
+    // …never letterboxed: the tile is not a flex centring box.
+    const tile = turned.parentElement!;
+    expect(tile.classList.contains("aspect-[5/7]")).toBe(true);
+    expect(tile.classList.contains("card-corners")).toBe(true);
+    expect(tile.classList.contains("flex")).toBe(false);
+    expect(container.querySelector(".aspect-\\[7\\/5\\]")).toBeNull();
+    // The body wraps the picture, as on any one-faced tile.
+    expect(body.classList.contains("card-corners")).toBe(true);
+    expectNoNestedControls(container);
+  });
+
+  it.each(WRAPPERS)("a two-faced battle: the FRONT turned, the portrait back not, the button outside the body — $name", async ({ bodyRole, bodyName, render: draw }) => {
+    const alt = portraitAlt(draw);
+    const { container } = render(<>{draw(card({ frame_style: { template: "battle" } }))}</>);
+    const body = screen.getByRole(bodyRole, { name: bodyName });
+    const button = screen.getByRole("button", { name: "Show back face of Village Elder" });
+    expect(body.contains(button)).toBe(false);
+    expectNoNestedControls(container);
+    const flip = within(container).getByTestId("baked-card-flip");
+    const front = flip.querySelector(".tile-flip-front")!;
+    expect(front.querySelector("[data-card-upright] img")?.getAttribute("alt")).toBe(alt);
+    expect(front.classList.contains("flex")).toBe(false);
+    expect(flip.querySelector("[data-testid=baked-card-flip-landscape]")).toBeNull();
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    expect(flip.getAttribute("data-face")).toBe("back");
+    const back = flip.querySelector(".tile-flip-back")!;
+    expect(back.querySelector("img")).toBeTruthy();
+    expect(back.querySelector("[data-card-upright]")).toBeNull();
+  });
+});
+
 describe("the dashboard tile's body still opens or selects (TODO 5.17)", () => {
   beforeEach(() => media(false));
 

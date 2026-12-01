@@ -84,12 +84,13 @@ describe("card-corner display surfaces", () => {
     );
     expect(deckModal).toContain("isLandscapeFrame(card?.frame_style)");
     expect(deckModal).toContain('<span className="block aspect-[7/5] w-full overflow-hidden card-corners-landscape">');
-    // An <img> whose box is the card itself, 5:7 or 7:5 by the render.
-    expect(read("components/marketing/featured-creators.tsx")).toContain(
-      "${cardCornersClass(card.landscape)}",
-    );
-    expect(read("components/marketing/marketing-hero.tsx")).toContain(
-      "${cardCornersClass(card.landscape ?? false)}",
-    );
+    // A box that is the card itself: 5:7 always — a split or battle stands
+    // upright in it (owner 2026-11-30, components/cards/upright-card.tsx).
+    for (const file of ["components/marketing/featured-creators.tsx", "components/marketing/marketing-hero.tsx"]) {
+      const src = read(file);
+      expect(src, file).toContain("${cardCornersClass(false)}");
+      expect(src, file).not.toContain("cardCornersClass(card.landscape");
+      expect(src, file).toContain("<UprightCard>");
+    }
   });
 });
