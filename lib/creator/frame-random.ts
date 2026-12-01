@@ -42,6 +42,7 @@ import { pickFrameColorKey } from "@/components/cards/frame-layer";
 import { printsPowerToughness, supertypeHasWord } from "@/lib/cards/card-display";
 import { resolveSagaChapters } from "@/lib/cards/face-content";
 import { defaultTokenFrameIn, tokenFrameText } from "@/lib/creator/token-frame-auto";
+import { newSagaFrame } from "@/lib/creator/saga-frame-auto";
 import { archTallStandIn, isM20TokenTemplate } from "@/lib/cards/token-height";
 import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
@@ -356,8 +357,10 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
  *   - a SAGA (an enchantment whose subtypes say Saga and whose text has at
  *     least one chapter line, read as the renderers read it) → the `saga`
  *     frame — a saga whose words say Creature the saga creature body
- *     (TODO 4.5d) where that is verified too. A text with no chapter would
- *     leave its rail empty: it keeps the standard's landing.
+ *     (TODO 4.5d) where that is verified too, any other the TEXTURED saga
+ *     (`saganyx`, 4.5d) where IT is, as the creator's new saga. A text with
+ *     no chapter would leave its rail empty: it keeps the standard's
+ *     landing.
  *   - a SNOW card (a Snow word in its type line) → `m15snow`, or
  *     `m15snowland` for a land — only where the standard's landing is the
  *     plain frame the snow skin re-dresses (m15, m15land, and the artifact
@@ -398,7 +401,10 @@ export function resolveDeckCardFrame(
     ) {
       return creature;
     }
-    return "saga";
+    // …any other saga on the textured saga where IT is verified in the
+    // card's colour (TODO 4.5d: the creator's default switch for a new saga,
+    // lib/creator/saga-frame-auto.ts), else the saga frame.
+    return newSagaFrame(colorKey, verifiedKeys);
   }
 
   if (cardType === "token") {

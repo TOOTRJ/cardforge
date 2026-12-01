@@ -696,6 +696,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // the Saga kind's alone; SAGA_CREATURE_DRESS (below) is the per-card half:
   // the type words must say Creature.
   sagacreature: ["saga"],
+  // The textured saga (TODO 4.5d) is new as well — no stored card sits on
+  // it — and the Saga kind's alone, as the saga frame it re-dresses.
+  saganyx: ["saga"],
   // …and its extended-art dress (TODO 4.27b), the Prepare kind's alone too.
   extendedartprepare: ["prepare"],
 };
@@ -765,6 +768,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   prepare: LAYOUT_KIND_CARD_TYPES.prepare,
   extendedartprepare: LAYOUT_KIND_CARD_TYPES.prepare,
   sagacreature: [...LAYOUT_KIND_CARD_TYPES.saga, "creature"],
+  // The textured saga (TODO 4.5d): the saga's own types — a saga whose
+  // words say Creature prints on the saga creature body (FIN's summons).
+  saganyx: LAYOUT_KIND_CARD_TYPES.saga,
 };
 
 /** The card type a layout template judged by the kind gate refuses
@@ -1163,16 +1169,18 @@ export function colorlessFrameReason(template: FrameTemplate): string | null {
 
 /**
  * The frame the type words pick for a card of `kind` on `template`: a SAGA
- * on the saga frame takes the saga creature body when its words say
- * Creature, and a card on the body goes back to the saga frame when they no
- * longer do (the server refuses it there); any other kind or template as it
- * is (a saga on its two-faced front keeps it). What a NEW card follows; a
- * stored card is never moved by it.
+ * on the saga frame — or its textured look (TODO 4.5d, `saganyx`) — takes
+ * the saga creature body when its words say Creature, and a card on the
+ * body goes back to the saga frame when they no longer do (the server
+ * refuses it there; the creator's default switch then puts a new saga on
+ * the textured look where it is verified, lib/creator/saga-frame-auto.ts);
+ * any other kind or template as it is (a saga on its two-faced front keeps
+ * it). What a NEW card follows; a stored card is never moved by it.
  */
 export function sagaCreatureFrameFor(kind: CardKind, template: FrameTemplate, type: TypeWordsFace): FrameTemplate {
   if (kind !== "saga") return template;
   const creature = typeLineHasWord(type, "Creature");
-  if (template === SAGA_CREATURE_DRESS.base && creature) return SAGA_CREATURE_DRESS.template;
+  if ((template === SAGA_CREATURE_DRESS.base || template === "saganyx") && creature) return SAGA_CREATURE_DRESS.template;
   if (template === SAGA_CREATURE_DRESS.template && !creature) return SAGA_CREATURE_DRESS.base;
   return template;
 }
