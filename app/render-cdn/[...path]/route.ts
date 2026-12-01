@@ -47,8 +47,27 @@ import { createPublicClient } from "@/lib/supabase/public";
 //   * an object that outlived its card (an account deletion's storage
 //     clean-up lists 1000 files per bucket; a remove that failed) must not
 //     be served either.
-// One primary-key read per miss, before the storage fetch; a CDN hit never
-// reaches this function. A failed read is a 503 nobody caches.
+//
+// Read again after storage (2026-11-30). One read before storage is not
+// enough on its own: a hide (lib/moderation/hide-card.ts: the visibility,
+// then the objects, then the reports, then the purge) that commits just
+// after that read, while storage is still answering, can run its purge
+// BEFORE this answer reaches Vercel's CDN — which then keeps the hidden
+// card's picture under that URL for a year (until the next deploy). So the
+// card is read once more after storage has answered and before the picture
+// goes out: gone by then → the short-cached 404, a database that can't say
+// → the 503 nobody caches; either way storage's body is read out under the
+// error bodies' cap (`dropBody`), never cancelled (below). What remains is
+// the body's own streaming after that read — a thumb's few KB, a PNG's few
+// MB — while the hide still has to remove the objects and mark the reports
+// between its commit and its purge. Buffering the body to read the card
+// after its last byte would close that too, at the cost of every 3 MB PNG
+// sitting in memory before its first byte goes out; a thumb's body is too
+// short for it to change anything. Not taken.
+//
+// Two primary-key reads per miss on the plain path (three when storage is
+// tried twice, below); a CDN hit never reaches this function. A failed read is a 503 nobody
+// caches.
 //
 // Storage that is BUSY is not storage that lacks the object (2026-11-10).
 // Supabase's storage API answers 429 when it cannot get a database
@@ -123,7 +142,8 @@ export const dynamic = "force-dynamic";
 // storage's headers AND a clocked body (5 s each), two capped error bodies,
 // the pause between them, three database reads and a turn of a bake-sized
 // picture (under a second) — about 22 s; the plain path's is two waits for
-// headers, two capped error bodies, the pause and two reads.
+// headers, two capped bodies (an error answer's, or a refused picture's),
+// the pause and three reads.
 export const maxDuration = 30;
 
 const SEGMENT = /^[A-Za-z0-9_\-.]+$/;
@@ -160,22 +180,36 @@ type StorageAnswer =
   /** Any other final refusal (a 401, a 403…). */
   | { kind: "refused"; status: string };
 
-/** An error answer's body, read OUT rather than cancelled (cancelling a
+/** A storage answer's body, read OUT rather than cancelled (cancelling a
  *  storage answer's body hung the request under Next's fetch) — and never
- *  waited on for long: "" when it does not come. */
-async function errorBody(response: Response): Promise<string> {
+ *  waited on for long: `fallback` when it does not come. */
+async function readOut<T>(reading: Promise<T>, fallback: T): Promise<T> {
   let clock: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      response.text().catch(() => ""),
-      new Promise<string>((resolve) => {
-        clock = setTimeout(() => resolve(""), ERROR_BODY_TIMEOUT_MS);
+      reading,
+      new Promise<T>((resolve) => {
+        clock = setTimeout(() => resolve(fallback), ERROR_BODY_TIMEOUT_MS);
       }),
     ]);
   } finally {
     clearTimeout(clock);
   }
 }
+
+/** An error answer's body (a line of JSON); "" when it does not come. */
+const errorBody = (response: Response) => readOut(response.text().catch(() => ""), "");
+
+/** An image answer this handler then refuses (the card left view while
+ *  storage answered): its body read out and dropped, under the same cap. */
+const dropBody = (response: Response) =>
+  readOut(
+    response.arrayBuffer().then(
+      () => undefined,
+      () => undefined,
+    ),
+    undefined,
+  );
 
 /** One request to storage for the bake, and what its answer means. */
 async function askStorage(target: string): Promise<StorageAnswer> {
@@ -410,6 +444,15 @@ export async function GET(request: NextRequest, context: { params: Promise<unkno
   const type = upstream.headers.get("content-type") ?? "application/octet-stream";
   if (!type.startsWith("image/")) {
     return new NextResponse("Not found", { status: 404 });
+  }
+  // The database ONCE MORE, now storage has answered and before the picture
+  // goes out (the header, "Read again after storage"): a hide that committed
+  // while storage was answering has purged, or is about to purge, the tag
+  // this answer would refill.
+  const stillShown = await cardIsShown(cardId, path[0].toLowerCase());
+  if (stillShown === false || stillShown === null) {
+    await dropBody(upstream);
+    return stillShown === false ? notFound() : unavailable();
   }
   const headers = new Headers({
     "Content-Type": type,
