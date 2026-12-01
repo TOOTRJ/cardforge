@@ -33,3 +33,8 @@ export function isLandscapeTemplateName(template: unknown): boolean {
  *  stored FRONT bake turned upright. */
 export const UPRIGHT_TURN_PARAM = "turn";
 export const UPRIGHT_TURN_VALUE = "upright";
+
+/** A stored object larger than this isn't one of our bakes (an HD PNG is
+ *  ~3 MB): the upright copy is never read, let alone turned, past it. Here,
+ *  not beside the turn, so /render-cdn can check it without loading sharp. */
+export const UPRIGHT_MAX_SOURCE_BYTES = 25 * 1024 * 1024;

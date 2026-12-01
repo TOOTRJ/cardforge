@@ -36,9 +36,9 @@ const NOT_FOUND_CACHE = "public, max-age=60";
 const RED = [0xe0, 0x10, 0x10];
 const BLUE = [0x10, 0x20, 0xd0];
 
-/** A landscape image with its TOP-LEFT quadrant red, the rest blue. */
-async function marked(format: "png" | "webp"): Promise<Buffer> {
-  const [width, height] = [70, 50];
+/** A landscape image with its TOP-LEFT quadrant red, the rest blue (or a
+ *  portrait one: the bake a card had on its frame before). */
+async function marked(format: "png" | "webp", [width, height]: [number, number] = [70, 50]): Promise<Buffer> {
   const data = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) data.set([...(x < width / 2 && y < height / 2 ? RED : BLUE), 255], (y * width + x) * 4);
@@ -211,13 +211,13 @@ describe("GET /render-cdn …&turn=upright — storage that is busy", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("a 5xx is tried once more — after reading the card again, template included — then served turned", async () => {
+  it("a 5xx is tried once more — after reading the card again, template included — then served turned (and read once more after the turn)", async () => {
     fetchMock.mockImplementationOnce(async () => new Response("", { status: 503 }));
     const res = await getThroughRetries();
     expect(res.status).toBe(200);
     expect(res.headers.get("Vercel-Cache-Tag")).toBe(`card-${CARD}`);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(db.calls).toHaveLength(2);
+    expect(db.calls).toHaveLength(3);
     const img = await pixels(res);
     expect([img.width, img.height]).toEqual([50, 70]);
   });
@@ -242,3 +242,197 @@ describe("GET /render-cdn …&turn=upright — storage that is busy", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("GET /render-cdn …&turn=upright — hardening (the independent check, 2026-11-30)", () => {
+  it("reads the card ONCE MORE after the turn: hidden meanwhile (a hide's purge ran) → the short-cached 404, untagged, never the picture", async () => {
+    let reads = 0;
+    db.answer = () => {
+      reads += 1;
+      return reads === 1 ? { data: { id: CARD, frame_style: { template: "battle" } } } : { data: null };
+    };
+    const res = await get(`${CARD}.png`);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe(NOT_FOUND_CACHE);
+    expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(reads).toBe(2);
+    // …and a database with no answer then is a 503 nobody caches.
+    reads = 0;
+    db.answer = () => {
+      reads += 1;
+      return reads === 1 ? { data: { id: CARD, frame_style: { template: "battle" } } } : { error: { message: "down" } };
+    };
+    const down = await get(`${CARD}.png`);
+    expect(down.status).toBe(503);
+    expect(down.headers.get("Cache-Control")).toBe("no-store");
+    expect(down.headers.get("Vercel-Cache-Tag")).toBeNull();
+  });
+
+  it("a PORTRAIT object under a landscape row (moved onto split, re-bake not landed) is never turned: 503 no-store, untagged", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const portrait = await marked("png", [50, 70]);
+      fetchMock.mockImplementation(async () => stored(portrait, "image/png"));
+      const res = await get(`${CARD}.png`);
+      expect(res.status).toBe(503);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/not a landscape picture \(50 × 70\)/));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it.each([
+    ["another key", "?v=1&turn=upright&x=1"],
+    ["a second v", "?v=1&v=2&turn=upright"],
+    ["a second turn", "?v=1&turn=upright&turn=upright"],
+    ["a cache-buster", "?turn=upright&cb=123"],
+  ])("%s on the upright path is the short-cached 404 — no read, no storage, no turn", async (_label, query) => {
+    const res = await get(`${CARD}.png`, query);
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Cache-Control")).toBe(NOT_FOUND_CACHE);
+    expect(db.calls).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("one v (or none) and one turn is the canonical query; the plain path's query is left as it was", async () => {
+    expect((await get(`${CARD}.png`, "?turn=upright")).status).toBe(200);
+    expect((await get(`${CARD}.png`, "?turn=upright&v=7")).status).toBe(200);
+    // The plain path still proxies whatever it is asked (a pre-existing
+    // hole, cheap there — the route's header says so).
+    expect((await get(`${CARD}.png`, "?v=1&x=1")).status).toBe(200);
+  });
+
+  it("the route never loads sharp or the frame profiles up front: the turn's module is imported on the upright path only", async () => {
+    const { readFileSync } = await import("node:fs");
+    const source = readFileSync(new URL("../../../app/render-cdn/[...path]/route.ts", import.meta.url), "utf8");
+    const staticImports = [...source.matchAll(/^import[^;]*from\s+"([^"]+)"/gm)].map((m) => m[1]);
+    expect(staticImports).not.toContain("sharp");
+    expect(staticImports).not.toContain("@/lib/render/upright-image");
+    expect(staticImports.some((spec) => /template-layout|card-orientation|card-image/.test(spec))).toBe(false);
+    expect(source).toContain('await import("@/lib/render/upright-image")');
+  });
+});
+
+describe("GET /render-cdn …&turn=upright — the object's body under the busy rules", () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    warn.mockRestore();
+  });
+  const getThroughRetries = async () => {
+    const pending = get(`${CARD}.png`);
+    await vi.runAllTimersAsync();
+    return pending;
+  };
+  /** An image answer whose body never finishes (`cancel` recorded). */
+  const stalled = (cancelled: { count: number }) =>
+    new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array([137, 80, 78, 71]));
+        },
+        cancel() {
+          cancelled.count += 1;
+        },
+      }),
+      { status: 200, headers: { "content-type": "image/png" } },
+    );
+  /** An image answer whose body breaks off. */
+  const dropped = () =>
+    new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.error(new TypeError("terminated"));
+        },
+      }),
+      { status: 200, headers: { "content-type": "image/png" } },
+    );
+
+  it("a body that stalls is busy storage: cancelled (not awaited), the card read again, one more try — served turned", async () => {
+    const cancelled = { count: 0 };
+    fetchMock.mockImplementationOnce(async () => stalled(cancelled));
+    const res = await getThroughRetries();
+    expect(res.status).toBe(200);
+    expect(cancelled.count).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // Before, before the second try, and after the turn.
+    expect(db.calls).toHaveLength(3);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("a body that breaks off is busy storage too; still broken on the second try → 503 no-store and ONE log line", async () => {
+    fetchMock.mockImplementation(async () => dropped());
+    const res = await getThroughRetries();
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Vercel-Cache-Tag")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(`[render-cdn] storage had no answer for ${OWNER}/${CARD}.png: body dropped`);
+  });
+
+  it("two stalls → 503 no-store, one log line naming the body timeout", async () => {
+    fetchMock.mockImplementation(async () => stalled({ count: 0 }));
+    const res = await getThroughRetries();
+    expect(res.status).toBe(503);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith(`[render-cdn] storage had no answer for ${OWNER}/${CARD}.png: body timeout`);
+  });
+
+  it("a declared length past the cap is cancelled unread: 503 no-store, no turn, no retry", async () => {
+    const cancelled = { count: 0 };
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            // Nothing ever arrives: an answer read would hang until the clock.
+            pull: () => new Promise<void>(() => {}),
+            cancel() {
+              cancelled.count += 1;
+            },
+          }),
+          { status: 200, headers: { "content-type": "image/png", "content-length": String(26 * 1024 * 1024) } },
+        ),
+    );
+    const res = await getThroughRetries();
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(cancelled.count).toBe(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/could not turn .* upright: source of 27262976 bytes/));
+  });
+
+  it("an undeclared body is cut off at the cap: cancelled there, 503 no-store", async () => {
+    const cancelled = { count: 0 };
+    let sent = 0;
+    const chunk = new Uint8Array(9 * 1024 * 1024);
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          new ReadableStream<Uint8Array>({
+            pull(controller) {
+              sent += 1;
+              controller.enqueue(chunk);
+            },
+            cancel() {
+              cancelled.count += 1;
+            },
+          }),
+          { status: 200, headers: { "content-type": "image/png" } },
+        ),
+    );
+    const res = await getThroughRetries();
+    expect(res.status).toBe(503);
+    expect(cancelled.count).toBe(1);
+    // Three 9 MB chunks pass 25 MB: it stops there, never reading on.
+    expect(sent).toBeLessThanOrEqual(4);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
