@@ -1934,16 +1934,21 @@ print − ours, + = right or down.
   gold `m` master doesn't: a loose reference, best left unticked until
   4.26. **Since 2026-11-30 split/m is verified against the GOLD HALF of a
   2018+ hybrid // gold split** (owner decision): no gold // gold split was
-  printed in the frame the masters draw — every two-colour split since
-  (GRN #221–230, RNA #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C,
-  PIP, TDC) prints a hybrid half beside a gold one, and MKM #246–250 two
-  hybrid halves — so C16 #239 left the registry for GRN #221 Assure //
-  Assemble (the cleanest scan), with GRN #227 Integrity // Intervention,
-  RNA #223 Collision // Colossus and CLU #198 as alternates. Only the gold
-  second half is compared: each reference carries a `note`
-  (`FrameReference.note`, the one per-printing note the registry has) that
-  the compare view prints in its reference line and chip hint and the
-  template sign-off under the colour's reference and its side-by-side tile.
+  printed in the frame the masters draw — C16 #239 is the PRE-2018
+  arrangement above, and every two-colour split since (GRN #221–230, RNA
+  #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C, PIP, TDC) prints a
+  hybrid half beside a gold one, and MKM #246–250 two hybrid halves — so
+  C16 #239 left the registry for GRN #221 Assure // Assemble (the cleanest
+  scan), with GRN #227 Integrity // Intervention, RNA #223 Collision //
+  Colossus and CLU #198 as alternates. Only the RIM and BARS of the gold
+  second half are compared: that half's pinline and box print its pair's
+  two-colour dress (Assemble G→W, Colossus R→G, Intervention R→W; 4.6f /
+  4.26), which the plain gold master doesn't draw. Each reference carries a
+  `note` (`FrameReference.note`, the one per-printing note the registry
+  has; an admin pin of a registry printing keeps it) that the compare view
+  prints in its reference line and chip hint, the template sign-off under
+  the colour's reference and its side-by-side tile, and the stepper walk in
+  its banner.
   The import of those printings stays `nearest` on the split frame
   (`layout/2015+two-colour-hybrid`: the hybrid half is undrawn, 4.26),
   verified or not. w, b, g and c have no reference: built, never offered
@@ -8382,10 +8387,11 @@ from.
   master: PF20 #1 11.3, PF24 #1 6.7, PF19 #1 13.0, PF26 #2 13.7) — the
   MagicFest PF19–PF27 promos, the Store Championships (SCH), PSPL, PL22,
   FDN #718 and SLD #2783; all promos or foils (tier 2). `c` is the
-  artifacts' silver rim (PF26 #1, SLD #2783); `m` the gold rim, three
-  colours and more first (SCH #12, SCH #6), then the two-colour prints, gold
-  with their pair's split crown (PF26 #15 / #16, PL22 #2 — the crown's
-  `pairCrownOnGold`; no `pairs` field: the template has no pair masters).
+  artifacts' silver rim (PF26 #1, SLD #2783); `m` the gold rim of three
+  colours and more (SCH #12, SCH #6). The two-colour promos (PF26 #15 Tana
+  R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U) print their pair's SPLIT
+  pinline, which the gold master doesn't draw (`pairCrownOnGold` splits the
+  crown alone): no references — the registry's two-colour gap below.
   `m15textlessland`'s w–m masters are m15textless's byte for byte; the one
   land printed in the design is SCH #29 Urza's Saga, its `c` (the brown
   land rim) — w / u / b / r / g / m are documented nulls.
@@ -8393,12 +8399,24 @@ from.
   until the textless frame is verified in the card's colour, then the
   import is EXACT on it (`onceVerified` + `exactOnceVerified`; the request
   log's "Not yet verified" meanwhile, /frames/requested's "Being checked").
-  A textless Saga whose type words say Land (Urza's Saga SCH #29) imports as
-  the LAND kind — the printing shows no chapter — so it lands on the
-  textless land frame (`kindFromScryfall`, as a textless Prepare printing
-  keeps the creature kind). A colourless card that is neither an artifact
+  A two-colour promo stays `nearest` there (`textless/2015+two-colour`,
+  4.6f: the split pinline; the rule names the pair gaps `undrawnGaps`, as
+  the stand-in draws them). A colourless card that is neither an artifact
   nor a land prints a GREY rim (SCH #32; SLP #52's is an Eldrazi pattern):
   `nearest` on the frame once verified, the `grey-rim` gap (4.42).
+- **Urza's Saga SCH #29**, a textless Saga whose type words say Land: the
+  registry reads the land it prints (`registryKindFromScryfall` — the
+  reference check too), named on the textless land frame once verified.
+  The IMPORT stays main's until `m15textlessland/c` is ticked — the saga
+  kind on the saga frame, its chapters drawn ("Land" in front of the
+  Enchantment card type) — and becomes that land once it is
+  (`finalizeImportMatch` → `textlessSagaLandLanding`: the land kind,
+  "Enchantment" in front, on the textless land frame, exact). The AI remix
+  follows the import, and after the tick keeps the saga (a Saga's chapters
+  are its rules, which the textless frame would hide: its stand-in is the
+  saga, of another card type, so it is the landing outright); the stepper
+  walk of `m15textlessland/c` seeds the land. Untouched, it saves
+  `import_unchanged` either way.
 - **The other black-bordered textless printings** are taken first and stay
   `nearest`: the serialized headliner FRA #402 (`textless/2015/headliner`,
   4.27c); SLD #758's pixel window (`textless/2015/one-off`); the textless
