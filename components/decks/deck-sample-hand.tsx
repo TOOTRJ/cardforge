@@ -34,7 +34,8 @@ import { cn } from "@/lib/utils";
 //
 // The deck's own pictures, as the list draws them (DeckEntryTile's rule): a
 // PipGlyph card through BakedCardThumbnail — its 600 px thumb, never the HD
-// PNG — a printing on its own 5:7 tile with the one card corner, a
+// PNG; a split or battle UPRIGHT, as every tile (owner 2026-11-30) — a
+// printing on its own 5:7 tile with the one card corner, a
 // visitor's private card the "Private card" face (the rows are the page's
 // publicDeckItems: never its title or art). Nothing is shuffled — no
 // picture loaded — until the reader asks for a hand. Every change is said
@@ -64,6 +65,7 @@ function HandCardPicture({ row }: { row: DeckRow<HandItem> }) {
         title={card.title}
         alt={row.name}
         previewData={cardToPreviewData(card)}
+        upright
         sizes="(min-width: 1280px) 170px, (min-width: 768px) 14vw, 25vw"
       />
     );

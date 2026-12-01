@@ -15,7 +15,6 @@ import { deckCoverColors, deckCoverOf } from "@/lib/decks/cover";
 import { featuredCardsOf, missingFeaturedRank, type FeaturableCard } from "@/lib/decks/featured";
 import { withDeckVisibleCards } from "@/lib/decks/entry-status";
 import { viaDeckLink } from "@/lib/decks/deck-link";
-import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import {
   DECK_SHARE_IMAGE_TYPE,
   deckCoverDataUri,
@@ -41,7 +40,7 @@ export const alt = "A custom card deck on PipGlyph";
 export const size = OG_SIZE;
 export const contentType = DECK_SHARE_IMAGE_TYPE;
 
-type OgCard = FeaturableCard & { color_identity: string[] | null; frame_style: unknown };
+type OgCard = FeaturableCard & { color_identity: string[] | null };
 
 type OgDeck = {
   id: string;
@@ -94,7 +93,7 @@ async function getDeck(
         supabase
           .from("deck_cards")
           .select(
-            `id, board, name, position, card_id, scryfall_id, source, image_url, type_line, color_identity, ${withRank ? "featured_rank, " : ""}card:cards(id, owner_id, title, visibility, rendered_image_url, rendered_thumb_url, color_identity, frame_style)`,
+            `id, board, name, position, card_id, scryfall_id, source, image_url, type_line, color_identity, ${withRank ? "featured_rank, " : ""}card:cards(id, owner_id, title, visibility, rendered_image_url, rendered_thumb_url, color_identity)`,
           )
           .eq("deck_id", deck.id)
           .order("position", { ascending: true }),
@@ -146,8 +145,11 @@ export default async function Image({
     deckCoverDataUri(cover.src),
     ...customs.map(async (featured) => {
       if (featured.kind !== "custom" || !featured.card.rendered_thumb_url) return null;
-      const src = await fetchImageAsDataUri(featured.card.rendered_thumb_url);
-      return src ? { src, landscape: isLandscapeFrame(featured.card.frame_style) } : null;
+      // A split or battle stands upright in the fan, as on the deck page
+      // (owner 2026-11-30): a thumb wider than tall is turned before Satori
+      // draws it — by the picture's shape, as the PDFs decide.
+      const src = await fetchImageAsDataUri(featured.card.rendered_thumb_url, { portrait: true });
+      return src ? { src } : null;
     }),
   ]);
   const byline = username ? `by @${username}` : "on PipGlyph";

@@ -407,6 +407,108 @@ body {
   border-radius: 3.0714% / 4.3%;
 }
 
+/* A LANDSCAPE card (7:5 — split, battle) drawn UPRIGHT inside a 5:7 box
+   (owner 2026-11-30: every tile surface, so a grid or a deck reads as one
+   shape; reading surfaces keep it sideways and whole). Turned the way print
+   turns it — 90° ANTICLOCKWISE: the title runs up the left edge, a split's
+   first half is at the bottom — the direction of the PDFs
+   (lib/render/card-pdf.ts cardSlotPlacement) and card-print's MPC file.
+   The box is the card in its own shape, as WIDE as the 5:7 box is TALL
+   (140 % of its width), centred and turned, so after the turn it covers the
+   box and its own round corners (.card-corners-landscape, circular on a 7:5
+   box) land on the box's .card-corners. Put it only inside an exact 5:7
+   box, on an element holding the picture (components/cards/upright-card.tsx). */
+.card-upright {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  max-width: none;
+  aspect-ratio: 7 / 5;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+/* The card page's Rotate toggle (components/cards/card-hero-preview.tsx):
+   the quarter turn is SHOWN only where motion is allowed — under
+   prefers-reduced-motion the card is simply drawn the other way round.
+
+   A 7:5 card as wide as its column, turning, is wider than the column on
+   its way round (1.21× at 45°: a 320 px page scrolled sideways). So it
+   SHRINKS while it turns, to 1 / (cos θ + sin θ / 1.4) of its size at each
+   angle θ, less 3 % — its turning corners never pass the column's edges —
+   and is whole again at rest. The keyframes are angles on an ease-out
+   (1 − (1 − t)³: 7.5° 15° 30° 45° 60° 75° at 2.9 / 5.9 / 12.6 / 20.6 /
+   30.7 / 45 %), linear between them, so the angle and its scale move
+   together. */
+@keyframes card-hero-turn {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  }
+  2.9% {
+    transform: translate(-50%, -50%) rotate(-7.5deg) scale(0.89);
+  }
+  5.9% {
+    transform: translate(-50%, -50%) rotate(-15deg) scale(0.843);
+  }
+  12.6% {
+    transform: translate(-50%, -50%) rotate(-30deg) scale(0.793);
+  }
+  20.6% {
+    transform: translate(-50%, -50%) rotate(-45deg) scale(0.8);
+  }
+  30.7% {
+    transform: translate(-50%, -50%) rotate(-60deg) scale(0.867);
+  }
+  45% {
+    transform: translate(-50%, -50%) rotate(-75deg) scale(0.97);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-90deg) scale(1);
+  }
+}
+@keyframes card-hero-unturn {
+  0% {
+    rotate: -90deg;
+    scale: 1;
+  }
+  5.9% {
+    rotate: -75deg;
+    scale: 1;
+  }
+  12.6% {
+    rotate: -60deg;
+    scale: 0.867;
+  }
+  20.6% {
+    rotate: -45deg;
+    scale: 0.8;
+  }
+  30.7% {
+    rotate: -30deg;
+    scale: 0.793;
+  }
+  45% {
+    rotate: -15deg;
+    scale: 0.843;
+  }
+  56.3% {
+    rotate: -7.5deg;
+    scale: 0.89;
+  }
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-hero-turn {
+    animation: card-hero-turn 480ms linear;
+  }
+  .card-hero-unturn {
+    animation: card-hero-unturn 480ms linear;
+  }
+}
+
 .card-hover-glare {
   pointer-events: none;
   position: absolute;
