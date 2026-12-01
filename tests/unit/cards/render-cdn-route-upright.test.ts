@@ -16,6 +16,49 @@ vi.mock("@/lib/supabase/public", () => ({
 }));
 
 import { GET } from "@/app/render-cdn/[...path]/route";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(__dirname, "../../..");
+const readRepo = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
+
+/** A module's STATIC import specifiers, in order: `import … from "x"`,
+ *  a bare `import "x"`, `export … from "x"` — never `import type`, never a
+ *  dynamic `import("x")`. */
+function staticSpecifiers(source: string): string[] {
+  return [...source.matchAll(/^\s*(?:import|export)\s+(?!type\b)(?:[^'";]*?\s+from\s+)?["']([^"']+)["']/gm)].map((m) => m[1]);
+}
+
+/** The repo file a specifier names, or null for a package. */
+function resolveInRepo(from: string, spec: string): string | null {
+  const base = spec.startsWith("@/") ? spec.slice(2) : spec.startsWith(".") ? path.join(path.dirname(from), spec) : null;
+  if (base === null) return null;
+  for (const ext of ["", ".ts", ".tsx", ".mjs", ".js", "/index.ts", "/index.tsx"]) {
+    const candidate = path.normalize(base + ext);
+    if (/\.(tsx?|mjs|js)$/.test(candidate) && existsSync(path.join(ROOT, candidate))) return candidate;
+  }
+  throw new Error(`unresolved import ${spec} in ${from}`);
+}
+
+/** Every repo module reachable from `entry` through static imports (each
+ *  with its specifiers), and every package they name. */
+function staticImportGraph(entry: string): { graph: Map<string, string[]>; external: Set<string> } {
+  const graph = new Map<string, string[]>();
+  const external = new Set<string>();
+  const queue = [entry];
+  while (queue.length > 0) {
+    const file = queue.pop()!;
+    if (graph.has(file)) continue;
+    const specs = staticSpecifiers(readRepo(file));
+    graph.set(file, specs);
+    for (const spec of specs) {
+      const next = resolveInRepo(file, spec);
+      if (next === null) external.add(spec);
+      else queue.push(next);
+    }
+  }
+  return { graph, external };
+}
 
 // ---------------------------------------------------------------------------
 // /render-cdn's UPRIGHT copy (owner 2026-11-30): `?v=…&turn=upright` on a
@@ -288,6 +331,13 @@ describe("GET /render-cdn …&turn=upright — hardening (the independent check,
     ["a second v", "?v=1&v=2&turn=upright"],
     ["a second turn", "?v=1&turn=upright&turn=upright"],
     ["a cache-buster", "?turn=upright&cb=123"],
+    // The same parameters spelt another way (compared as SENT, not parsed):
+    ["an encoded key", "?v=1&tur%6E=upright"],
+    ["an empty pair", "?v=1&&turn=upright"],
+    ["a trailing &", "?v=1&turn=upright&"],
+    ["an encoded stamp", "?v=%31&turn=upright"],
+    ["another order", "?turn=upright&v=1"],
+    ["an empty stamp", "?v=&turn=upright"],
   ])("%s on the upright path is the short-cached 404 — no read, no storage, no turn", async (_label, query) => {
     const res = await get(`${CARD}.png`, query);
     expect(res.status).toBe(404);
@@ -296,22 +346,36 @@ describe("GET /render-cdn …&turn=upright — hardening (the independent check,
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("one v (or none) and one turn is the canonical query; the plain path's query is left as it was", async () => {
+  it("the canonical spellings — `?v=<stamp>&turn=upright`, `?turn=upright` — are served, whatever the stamp; the plain path's query is left as it was", async () => {
     expect((await get(`${CARD}.png`, "?turn=upright")).status).toBe(200);
-    expect((await get(`${CARD}.png`, "?turn=upright&v=7")).status).toBe(200);
+    // Any stamp, not only the card's (an export's URL outlives a re-bake).
+    expect((await get(`${CARD}.png`, "?v=1764567890123&turn=upright")).status).toBe(200);
     // The plain path still proxies whatever it is asked (a pre-existing
     // hole, cheap there — the route's header says so).
     expect((await get(`${CARD}.png`, "?v=1&x=1")).status).toBe(200);
   });
 
-  it("the route never loads sharp or the frame profiles up front: the turn's module is imported on the upright path only", async () => {
-    const { readFileSync } = await import("node:fs");
-    const source = readFileSync(new URL("../../../app/render-cdn/[...path]/route.ts", import.meta.url), "utf8");
-    const staticImports = [...source.matchAll(/^import[^;]*from\s+"([^"]+)"/gm)].map((m) => m[1]);
-    expect(staticImports).not.toContain("sharp");
-    expect(staticImports).not.toContain("@/lib/render/upright-image");
-    expect(staticImports.some((spec) => /template-layout|card-orientation|card-image/.test(spec))).toBe(false);
-    expect(source).toContain('await import("@/lib/render/upright-image")');
+  it("the route never loads sharp or the frame profiles up front — walked through its whole STATIC import graph; the turn's module is imported on the upright path only", async () => {
+    const { graph, external } = staticImportGraph("app/render-cdn/[...path]/route.ts");
+    // No module that loads sharp: sharp itself, the turn, the thumb maker…
+    expect([...external]).not.toContain("sharp");
+    for (const forbidden of ["lib/render/upright-image.ts", "lib/cards/render-thumb.ts", "lib/cards/template-layout.ts", "lib/cards/card-orientation.ts", "lib/render/card-image.tsx"]) {
+      expect(graph.has(forbidden), forbidden).toBe(false);
+    }
+    // …and nothing in the graph that imports sharp itself.
+    for (const [file, specs] of graph) expect(specs.includes("sharp"), file).toBe(false);
+    expect(readRepo("app/render-cdn/[...path]/route.ts")).toContain('await import("@/lib/render/upright-image")');
+  });
+
+  it("the import walk sees a bare import and a transitive one (so a mutation that adds either fails the test above)", () => {
+    expect(staticSpecifiers('import "sharp";\nimport { x } from "@/lib/cards/render-thumb";\nconst y = await import("z");\nimport type { T } from "w";')).toEqual([
+      "sharp",
+      "@/lib/cards/render-thumb",
+    ]);
+    // render-thumb loads sharp: reached through it, the walk finds sharp.
+    const { graph, external } = staticImportGraph("lib/cards/render-thumb.ts");
+    expect(external.has("sharp")).toBe(true);
+    expect(graph.get("lib/cards/render-thumb.ts")).toContain("sharp");
   });
 });
 

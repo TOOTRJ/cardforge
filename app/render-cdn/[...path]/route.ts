@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cardCacheTag } from "@/lib/cards/cache-purge";
-import { bakeObjectCardId, isFrontBakeObject } from "@/lib/cards/render-cdn";
+import { bakeObjectCardId, isCanonicalUprightQuery, isFrontBakeObject } from "@/lib/cards/render-cdn";
 import {
   isLandscapeTemplateName,
   UPRIGHT_MAX_SOURCE_BYTES,
@@ -90,9 +90,13 @@ import { createPublicClient } from "@/lib/supabase/public";
 // keys", vercel.com/docs/caching/cdn-cache/purge, ignores the query only for
 // STATIC files — this is a function, force-dynamic), so the turned and the
 // plain copy are two entries that never collide. Any other `turn`,
-// `turn=upright` on a back face's name or a portrait card, or any query key
-// but one `v` and one `turn` (each new key would be a new cache entry, and
-// on this path a new turn's CPU) is the short-cached 404. What the copy is
+// `turn=upright` on a back face's name or a portrait card, or any query but
+// the exact `?v=<stamp>&turn=upright` / `?turn=upright` uprightRenderCdnUrl
+// builds — compared as SENT, so no encoded key or value, empty pair, other
+// order or other key (each would be a new cache entry, and on this path a
+// new turn's CPU) — is the short-cached 404. (The stamp's value is not the
+// card's to check: an export's URL must outlive a re-bake — the plain
+// path's hole of the same kind.) What the copy is
 // turned FROM must be landscape too: a card just moved onto a landscape
 // frame keeps its portrait bake until the re-bake lands, and those bytes are
 // a 503 `no-store` (lib/render/upright-image.ts), never cached sideways —
@@ -128,9 +132,11 @@ const NOT_FOUND_CACHE = "public, max-age=60";
 
 /** Storage may take this long to START answering (its headers). Storage
  *  gives up on its own database queue after about two seconds; past this a
- *  hung socket would hold the function for its whole budget. The BODY has
- *  no clock: it streams at the reader's pace, and a slow phone taking a
- *  3 MB PNG must not have it cut off. */
+ *  hung socket would hold the function for its whole budget. On the PLAIN
+ *  path the body has no clock: it streams at the reader's pace, and a slow
+ *  phone taking a 3 MB PNG must not have it cut off. The UPRIGHT path reads
+ *  the whole body itself before it turns it, on this same clock
+ *  (readSource): there a stall is busy storage, not a slow reader. */
 const UPSTREAM_TIMEOUT_MS = 5_000;
 /** An error answer's body (a line of JSON) may take this long to read. */
 const ERROR_BODY_TIMEOUT_MS = 1_000;
@@ -348,18 +354,6 @@ async function serveUpright(target: string, cardId: string, ownerId: string, lab
   });
 }
 
-/** True when an upright copy's query is one `v` (or none) and one `turn` —
- *  nothing else: every other key would be a cache entry of its own, and on
- *  this path a turn's worth of CPU. */
-function uprightQueryIsCanonical(params: URLSearchParams): boolean {
-  const keys = [...params.keys()];
-  return (
-    keys.every((key) => key === "v" || key === UPRIGHT_TURN_PARAM) &&
-    params.getAll("v").length <= 1 &&
-    params.getAll(UPRIGHT_TURN_PARAM).length === 1
-  );
-}
-
 export async function GET(request: NextRequest, context: { params: Promise<unknown> }) {
   const { path } = ((await context.params) ?? {}) as { path?: string[] };
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
@@ -375,7 +369,10 @@ export async function GET(request: NextRequest, context: { params: Promise<unkno
   const turn = request.nextUrl.searchParams.get(UPRIGHT_TURN_PARAM);
   if (turn !== null && (turn !== UPRIGHT_TURN_VALUE || !isFrontBakeObject(path.join("/")))) return notFound();
   const upright = turn === UPRIGHT_TURN_VALUE;
-  if (upright && !uprightQueryIsCanonical(request.nextUrl.searchParams)) return notFound();
+  // …asked in the ONE spelling uprightRenderCdnUrl builds, compared as sent
+  // (lib/cards/render-cdn.ts isCanonicalUprightQuery): any other spelling is
+  // another cache entry and another turn, so the short-cached 404, unread.
+  if (upright && !isCanonicalUprightQuery(request.nextUrl.search)) return notFound();
   const version = request.nextUrl.searchParams.get("v");
   const target = `${base}/storage/v1/object/public/card-renders/${path.join("/")}${
     version ? `?v=${encodeURIComponent(version)}` : ""

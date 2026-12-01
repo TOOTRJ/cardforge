@@ -120,3 +120,22 @@ export function uprightRenderCdnUrl(url: string | null | undefined): string | nu
   return `${RENDER_CDN_PREFIX}/${object}${search ? `${search}&` : "?"}${UPRIGHT_TURN_PARAM}=${UPRIGHT_TURN_VALUE}`;
 }
 
+/** The one query an upright copy is asked with, as uprightRenderCdnUrl
+ *  builds it: `?v=<stamp>&turn=upright` (the bake's stamp — `Date.now()`
+ *  digits, unreserved characters only) or `?turn=upright`. */
+const CANONICAL_UPRIGHT_QUERY = new RegExp(`^\\?(?:v=[0-9A-Za-z._~-]+&)?${UPRIGHT_TURN_PARAM}=${UPRIGHT_TURN_VALUE}$`);
+
+/**
+ * True when a request's RAW query (`URL.search`, as sent — never the parsed
+ * parameters) is exactly the canonical upright query. Every other spelling
+ * of the same parameters — an encoded key or value (`tur%6E`, `v=%31`), an
+ * empty pair (`&&`, a trailing `&`), another order, another key — would be
+ * a cache entry of its own and, on a miss, a turn's worth of CPU: the route
+ * answers them the short-cached 404 before any read. The stamp's VALUE is
+ * not checked against the card's (owner decision 2026-11-30: an export's
+ * URL must outlive a re-bake), the plain path's hole of the same kind.
+ */
+export function isCanonicalUprightQuery(search: string): boolean {
+  return CANONICAL_UPRIGHT_QUERY.test(search);
+}
+

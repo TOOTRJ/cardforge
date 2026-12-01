@@ -3,6 +3,7 @@ import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { allRenderObjectNames, renderObjectNames } from "@/lib/cards/bake-core";
 import {
   bakeObjectCardId,
+  isCanonicalUprightQuery,
   isFrontBakeObject,
   isStoredRenderUrl,
   RENDER_NAME_SUFFIXES,
@@ -53,13 +54,23 @@ describe("the landscape set is the profiles' answer", () => {
 
 describe("uprightRenderCdnUrl", () => {
   it("is the stored FRONT bake on /render-cdn, its ?v= verbatim, then &turn=upright", () => {
-    expect(uprightRenderCdnUrl(`${STORAGE}/${OWNER}/${CARD}.png?v=2026-11-30T01:00:00Z`)).toBe(
-      `/render-cdn/${OWNER}/${CARD}.png?v=2026-11-30T01:00:00Z&turn=upright`,
+    expect(uprightRenderCdnUrl(`${STORAGE}/${OWNER}/${CARD}.png?v=1764567890123`)).toBe(
+      `/render-cdn/${OWNER}/${CARD}.png?v=1764567890123&turn=upright`,
     );
     expect(uprightRenderCdnUrl(`${STORAGE}/${OWNER}/${CARD}.thumb.webp?v=1`)).toBe(`/render-cdn/${OWNER}/${CARD}.thumb.webp?v=1&turn=upright`);
     expect(uprightRenderCdnUrl(`${STORAGE}/${OWNER}/${CARD}.png`)).toBe(`/render-cdn/${OWNER}/${CARD}.png?turn=upright`);
     // The plain copy is another URL (the CDN keys on the query too).
     expect(toRenderCdnUrl(`${STORAGE}/${OWNER}/${CARD}.png?v=1`)).toBe(`/render-cdn/${OWNER}/${CARD}.png?v=1`);
+  });
+
+  it("builds exactly the one query /render-cdn accepts for an upright copy (isCanonicalUprightQuery), with the bake's real stamps", () => {
+    for (const url of [`${STORAGE}/${OWNER}/${CARD}.png?v=1764567890123`, `${STORAGE}/${OWNER}/${CARD}.thumb.webp?v=1764567890123`, `${STORAGE}/${OWNER}/${CARD}.png`]) {
+      const upright = uprightRenderCdnUrl(url)!;
+      expect(isCanonicalUprightQuery(upright.slice(upright.indexOf("?"))), upright).toBe(true);
+    }
+    for (const search of ["", "?v=1", "?v=1&turn=upright&", "?v=1&&turn=upright", "?v=%31&turn=upright", "?v=1&tur%6E=upright", "?turn=upright&v=1", "?v=&turn=upright", "?v=1&turn=Upright"]) {
+      expect(isCanonicalUprightQuery(search), search).toBe(false);
+    }
   });
 
   it("is null for a back face, another bucket or host, or anything else", () => {

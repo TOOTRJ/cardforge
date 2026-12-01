@@ -9437,9 +9437,13 @@ templates, new columns; 0 stored cards change, no bump, no sweep, no badge.
   object turned on a CDN miss (`lib/render/upright-image.ts`), never
   written, under the same read, busy-storage answers, immutable header and
   `card-<id>` tag — the CDN keys on the query, so the turned and plain
-  copies never collide; any other `turn`, a back's name or a portrait card
-  is the short-cached 404 (`tests/unit/cards/upright.test.ts` pins the
-  four names).
+  copies never collide; any other `turn`, a back's name, a portrait card or
+  any query but the exact `?v=<stamp>&turn=upright` / `?turn=upright` the
+  builder writes (compared as sent: an extra key, an encoded or empty pair,
+  another order — `isCanonicalUprightQuery`) is the short-cached 404, and
+  bytes that are not landscape (a card moved onto split before its re-bake
+  lands) a 503 `no-store`, never cached sideways
+  (`tests/unit/cards/upright.test.ts` pins the four names).
 - **The tools per face (5.0b):** [Verifying a frame](#verifying-a-frame)
   "Per face" — a back body is compared, scored, walked and ticked on its
   printing's back face by the template alone; any other template's compare
