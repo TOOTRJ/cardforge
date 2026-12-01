@@ -181,6 +181,9 @@ describe("Card Conjurer recipe", () => {
       "extendedart",
       "extendedartland",
       // …and their Universes Beyond dress (TODO 4.25; tests/unit/frames/ub-extended-art.test.ts).
+      // …and its Nyx and snow dresses (TODO 4.72; tests/unit/frames/extended-nyx-snow.test.ts).
+      "extendedartnyx",
+      "extendedartsnow",
       "extendedartub",
       "extendedartubland",
       "flip",

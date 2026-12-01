@@ -212,8 +212,8 @@ describe("the enchantment dress", () => {
   const typedArtifact = { cardType: "artifact", supertype: "Enchantment" };
   const ring = { cardType: "artifact", supertype: "" };
 
-  it("names the Nyx frame — and the full-art token's Nyx dress (TODO 4.51) — alone", () => {
-    expect(FRAME_TEMPLATE_VALUES.filter(isEnchantmentDress)).toEqual(["m15nyx", "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"]);
+  it("names the Nyx frame — and the full-art token's Nyx dress (TODO 4.51) and extended art's (TODO 4.72) — alone", () => {
+    expect(FRAME_TEMPLATE_VALUES.filter(isEnchantmentDress)).toEqual(["m15nyx", "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall", "extendedartnyx"]);
     expect(enchantmentDressReason("m15nyx")).toBe("The Nyx frame is for enchantments");
     expect(enchantmentDressReason("m15")).toBeNull();
   });
@@ -284,8 +284,11 @@ describe("the enchantment dress", () => {
     // A kind the dress doesn't dress, and every other frame, as they are.
     expect(enchantmentFrameFor("instant", "m15", { cardType: "instant", supertype: "Enchantment" })).toBe("m15");
     expect(enchantmentFrameFor("creature", "m15artifact", { cardType: "creature", supertype: "Enchantment Artifact" })).toBe("m15artifact");
+    // (Extended art and its Nyx dress, TODO 4.72, follow the same words —
+    // tests/unit/creator/extended-nyx-snow-frame.test.ts.)
+    expect(enchantmentFrameFor("creature", "extendedart", creature)).toBe("extendedartnyx");
     for (const t of FRAME_TEMPLATE_VALUES) {
-      if (t === "m15" || t === "m15nyx") continue;
+      if (t === "m15" || t === "m15nyx" || t === "extendedart") continue;
       expect(enchantmentFrameFor("creature", t, creature), t).toBe(t);
     }
   });
@@ -493,7 +496,8 @@ describe("imports follow the printing (the registry's era/2015+nyx rule)", () =>
 
   it("keeps its signature: no new rule key, the starfield gap named as before", () => {
     expect(FRAME_SIGNATURE_KEYS).toContain("era/2015+nyx");
-    expect(FRAME_SIGNATURE_KEYS.filter((key) => key.startsWith("nyx/"))).toEqual(["nyx/2003"]);
+    // (…and extended art's Nyx dress its own rule, TODO 4.72.)
+    expect(FRAME_SIGNATURE_KEYS.filter((key) => key.startsWith("nyx/"))).toEqual(["nyx/extendedart", "nyx/2003"]);
     const match = frameMatchFromScryfall(ENVOY);
     expect(match).toMatchObject({
       signature: "era/2015+nyx",
@@ -587,7 +591,9 @@ describe("imports follow the printing (the registry's era/2015+nyx rule)", () =>
     ]) {
       const match = frameMatchFromScryfall(synthetic(over));
       expect(match.signature.startsWith("era/2015"), JSON.stringify(over)).toBe(false);
-      expect(match.onceVerified, JSON.stringify(over)).toBeUndefined();
+      // Never the bordered Nyx frame — an extended-art printing names its own
+      // dress once THAT is verified (TODO 4.72), never m15nyx.
+      expect(match.onceVerified, JSON.stringify(over)).toBe(over.frame_effects.includes("extendedart") ? "extendedartnyx" : undefined);
       const patch = mapScryfallToFormPatch(synthetic(over));
       expect(finalizeImportMatch(patch, NYX_VERIFIED).frame_template, JSON.stringify(over)).toBe(finalizeImportMatch(patch, PROD_BEFORE_NYX).frame_template);
     }

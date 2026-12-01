@@ -112,7 +112,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 5.9's Innistrad: Double Feature frame and its land dress
     // (new templates: no bump).
     // …and TODO 4.5d's textured saga (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(98);
+    // …and TODO 4.72's extended-art Nyx and snow dresses (new templates: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(100);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -236,6 +237,9 @@ describe("one M15-era display size (layout v32)", () => {
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
         t === "extendedartubland" ||
+        // …and extended art's Nyx and snow dresses (TODO 4.72), the same row.
+        t === "extendedartnyx" ||
+        t === "extendedartsnow" ||
         ZNR_HEDRON_TEMPLATES.includes(t) ||
         NYX_GEOMETRY_TEMPLATES.includes(t)
           ? CC_M15_COST_DISC_PCT
@@ -452,6 +456,9 @@ describe("baselines (TextSlot.dy)", () => {
     // 'Universes Beyond (Extended art)' pack on the extended twins' slots.
     ["extendedartub", base.title, cc],
     ["extendedartubland", base.title, cc],
+    // Extended art's Nyx and snow dresses (TODO 4.72): extendedart's slots.
+    ["extendedartnyx", base.title, cc],
+    ["extendedartsnow", base.title, cc],
     // The Lord of the Rings scroll (layout v62, TODO 4.11): Card Conjurer's
     // 'Scroll' pack, the M15 pack's text layout — the CC type line.
     ["lotrscroll", base.title, cc],

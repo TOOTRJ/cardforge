@@ -467,6 +467,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland",
+  // TODO 4.72's extended-art Nyx and snow dresses.
+  "extendedartnyx", "extendedartsnow",
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
@@ -532,6 +534,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland",
+  // TODO 4.72's extended-art Nyx and snow dresses.
+  "extendedartnyx", "extendedartsnow",
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
@@ -938,6 +942,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "breakingnews",
       // …and TODO 4.25's Universes Beyond extended-art frames: the same, no bump.
       "extendedartub", "extendedartubland",
+      // …and TODO 4.72's extended-art Nyx and snow dresses: the same, no bump.
+      "extendedartnyx", "extendedartsnow",
       // …and TODO 5.9's Innistrad: Double Feature pair: the same, no bump.
       "doublefeature",
       "doublefeatureland",
@@ -3337,7 +3343,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // templates BORN on the extended frames' CC M15 row — no bump; and the
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow"];
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());

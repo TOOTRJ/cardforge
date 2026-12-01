@@ -1731,6 +1731,48 @@ const UB_EXTENDED_DRAWS: Match = {
   ],
 };
 
+/**
+ * The extended-art printings the extended-art NYX frame draws (TODO 4.72;
+ * Scryfall 2026-12-01: 140 printings carry `frame:extendedart
+ * frame:nyxtouched` — THB 2020 → TRC 2026): a plain black-bordered,
+ * one-faced creature, enchantment or artifact on the 2015 frame, the
+ * starfield in the extended frame's field (116 of the 140: DSK #368, FDN
+ * #449, MSC #301, CMM #772…). Never a Universes Beyond TRIANGLE printing —
+ * FIC's six print the streaked dress with the starfield, which neither the
+ * Nyx nor the Universes Beyond extended frame draws (they keep the
+ * extended-art rule and its `universes-beyond` gap) — nor a foil-etched or
+ * inverted dress, a Vehicle, a Station card, a layout (2 adventures) or a
+ * double-faced card (16): those keep the extended-art rule and its gaps.
+ */
+const EXTENDED_NYX_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAll: ["extendedart", "enchantment"],
+  effectsNone: ["etched", "inverted"],
+  kinds: ["creature", "enchantment", "artifact"],
+  layouts: ["normal"],
+  noneOf: [UB_DRESS, GAPS.vehicle.match, GAPS.station.match],
+};
+
+/**
+ * The extended-art printings the extended-art SNOW frame draws (TODO 4.72;
+ * Scryfall 2026-12-01: 9 printings carry `frame:extendedart frame:snow`, all
+ * Kaldheim 2021 — KHM #340 w, #341 / #344 / #345 u, #348 / #351 b, #361 r,
+ * #362 g and the snow land #371): a plain black-bordered, one-faced
+ * creature, instant, sorcery or enchantment on the 2015 frame in the snow
+ * dress. The snow LAND (KHM #371 Faceless Haven) has no frame of its own
+ * here (not built): it keeps the extended-art rule and its landing.
+ */
+const EXTENDED_SNOW_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAll: ["extendedart", "snow"],
+  effectsNone: ["etched", "inverted"],
+  kinds: ["creature", "instant", "sorcery", "enchantment"],
+  layouts: ["normal"],
+  noneOf: [UB_DRESS],
+};
+
 // Most visible first: the first gap that holds names the reason.
 const M15_ERA_GAPS: readonly GapKey[] = [
   "layout",
@@ -3223,6 +3265,44 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       exactOnceVerified: true,
       reason: "PipGlyph's Universes Beyond extended-art frame isn't verified yet",
       blockedBy: "4.25",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
+  // An extended-art Nyx or snow printing (TODO 4.72; EXTENDED_NYX_DRAWS,
+  // EXTENDED_SNOW_DRAWS) prints the starfield in the extended frame's field,
+  // or Kaldheim's frosted bars and box around its black type bar. Until the
+  // dress is verified in the card's colour the extended-art frame is the
+  // nearest — where the import always landed (as `exact`: the dress went
+  // unread); once it is, the rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`): the Nyx dress draws the crown (its starfield
+  // strip) and the gold-split pairs, the snow dress the crown; a hybrid
+  // Nyx card (none printed) and a two-colour snow card (none printed) stay
+  // `nearest` there for their gap.
+  {
+    key: "nyx/extendedart",
+    exactLabel: "Extended-art Nyx frame",
+    match: EXTENDED_NYX_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartnyx",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art Nyx frame isn't verified yet",
+      blockedBy: "4.72",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
+  {
+    key: "snow/extendedart",
+    exactLabel: "Extended-art snow frame",
+    match: EXTENDED_SNOW_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartsnow",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art snow frame isn't verified yet",
+      blockedBy: "4.72",
     },
     gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
   },

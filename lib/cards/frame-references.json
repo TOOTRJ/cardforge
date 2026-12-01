@@ -7924,5 +7924,155 @@
         }
       ]
     }
+  },
+  "extendedartnyx": {
+    "note": "The extended-art Nyx dress (TODO 4.72): plain black-bordered, non-legendary extended-art printings on the 2015 frame with the starfield in the extended frame's field — an enchantment creature (Duskmourn 2024, with its P/T plate), a plain enchantment or Aura from Foundations 2024 on, then another. m: three colours (a two-colour card prints the split box and pinline over the gold starfield: the pair masters ride this tick). c: no colourless extended Nyx card is printed (the master is the artifact starfield, as m15nyx's).",
+    "colors": {
+      "w": [
+        {
+          "name": "Enduring Innocence",
+          "set": "dsk",
+          "scryfallId": "6d908299-aac0-46a6-8fa5-780d5b3e0386"
+        },
+        {
+          "name": "Valkyrie's Call",
+          "set": "fdn",
+          "scryfallId": "650498aa-3fc1-47ac-b8d1-d13433640d57"
+        },
+        {
+          "name": "Divine Visitation",
+          "set": "msc",
+          "scryfallId": "aff6a7f9-9258-4247-9d17-09c9c2cf0c2e"
+        }
+      ],
+      "u": [
+        {
+          "name": "Overlord of the Floodpits",
+          "set": "dsk",
+          "scryfallId": "5b0d446b-75ac-49d8-911a-73d17419ff05"
+        },
+        {
+          "name": "Unstoppable Plan",
+          "set": "dft",
+          "scryfallId": "ce40ff0e-04ae-4786-ac0c-54a66ffb48a6"
+        },
+        {
+          "name": "Moonlit Meditation",
+          "set": "eoe",
+          "scryfallId": "9763f489-6b2b-4a19-84a4-1fc602124890"
+        }
+      ],
+      "b": [
+        {
+          "name": "Overlord of the Balemurk",
+          "set": "dsk",
+          "scryfallId": "6da8e15d-033e-41ab-9f95-656a5737bdac"
+        },
+        {
+          "name": "Jaws of Defeat",
+          "set": "tdc",
+          "scryfallId": "91db532f-6781-4240-9337-315efb54d631"
+        },
+        {
+          "name": "Demon of Fate's Design",
+          "set": "cmm",
+          "scryfallId": "7f04c242-cf50-4c0e-9ea9-ce6614be045e"
+        }
+      ],
+      "r": [
+        {
+          "name": "Overlord of the Boilerbilges",
+          "set": "dsk",
+          "scryfallId": "27266b27-3f16-4690-aaa0-07ea10b37bb6"
+        },
+        {
+          "name": "Rite of the Dragoncaller",
+          "set": "fdn",
+          "scryfallId": "3a99d9bc-da4e-488b-bc4a-90594c072b66"
+        },
+        {
+          "name": "Detective's Phoenix",
+          "set": "mh3",
+          "scryfallId": "db16e02b-1b7f-4976-b9eb-41350337616c"
+        }
+      ],
+      "g": [
+        {
+          "name": "Overlord of the Hauntwoods",
+          "set": "dsk",
+          "scryfallId": "3832d950-eb12-470f-9593-0f10d2a3a0f2"
+        },
+        {
+          "name": "Sylvan Scavenging",
+          "set": "fdn",
+          "scryfallId": "05b4b8c6-ded3-4f97-b5a4-346792a25991"
+        },
+        {
+          "name": "Nyxborn Behemoth",
+          "set": "cmm",
+          "scryfallId": "7c3b3e50-0292-47c8-940e-9cb5d47896f8"
+        }
+      ],
+      "c": null,
+      "m": [
+        {
+          "name": "Whirlwind of Thought",
+          "set": "msc",
+          "scryfallId": "5ed52b7d-de2d-4a32-8897-4a5f821c1994"
+        }
+      ]
+    }
+  },
+  "extendedartsnow": {
+    "note": "The extended-art snow dress (TODO 4.72): Kaldheim's extended-art snow spells (KHM #340–362, 2021) — the frosted title bar, box, pinline and field around the black type bar. r: Tundra Fumarole prints the SHORT text box (the extended frame's short-text look, 4.70) — its bars above the box, the field and the pinline are the dress's. c and m: no colourless or multicoloured extended snow card is printed.",
+    "colors": {
+      "w": [
+        {
+          "name": "Search for Glory",
+          "set": "khm",
+          "scryfallId": "bd06b52f-f14d-48f1-9eb8-b17b2af4689e"
+        }
+      ],
+      "u": [
+        {
+          "name": "Icebreaker Kraken",
+          "set": "khm",
+          "scryfallId": "0a91f3b0-70fa-48f6-901b-756790a26100"
+        },
+        {
+          "name": "Ascendant Spirit",
+          "set": "khm",
+          "scryfallId": "f336490d-5a97-49e9-b772-3435eeede65d"
+        }
+      ],
+      "b": [
+        {
+          "name": "Blood on the Snow",
+          "set": "khm",
+          "scryfallId": "5dd7d506-2f02-47a2-8786-fdccbb60f28c"
+        },
+        {
+          "name": "Draugr Necromancer",
+          "set": "khm",
+          "scryfallId": "14a6725d-7a76-40e6-ace3-e19d0ac8e817"
+        }
+      ],
+      "r": [
+        {
+          "name": "Tundra Fumarole",
+          "set": "khm",
+          "scryfallId": "50112dbc-275c-47ab-adb1-e9c4de002f40"
+        }
+      ],
+      "g": [
+        {
+          "name": "Blessing of Frost",
+          "set": "khm",
+          "scryfallId": "a8018046-568d-4550-863a-dbab6f5d2210"
+        }
+      ],
+      "c": null,
+      "m": null
+    }
   }
 }

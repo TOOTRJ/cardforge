@@ -199,7 +199,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Innistrad: Double Feature frame and its land dress (TODO 5.9:
     //   the M15 frame's opaque masters, no sample).
     // + the textured saga (TODO 4.5d: the saga's opaque master, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(105);
+    // + extended art's Nyx and snow dresses (TODO 4.72: extendedart's alpha,
+    //   no sample — as extended art).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(107);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

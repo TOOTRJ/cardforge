@@ -2981,6 +2981,266 @@
       "plates = M15's (a land creature: Dryad Arbor's kind)"
     ]
   },
+  "extendedartnyx": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packM15ExtendedArtNew.js 'Extended Art Frames' (the masters' geometry) + packM15BoxTopper.js 'Extended Art (Regular)' (its 'Nyx Frame' starfields)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/m15/new/extended/w.png",
+        "img/frames/extended/regular/nyx/w.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "u": [
+        "img/frames/m15/new/extended/u.png",
+        "img/frames/extended/regular/nyx/u.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "b": [
+        "img/frames/m15/new/extended/b.png",
+        "img/frames/extended/regular/nyx/b.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "r": [
+        "img/frames/m15/new/extended/r.png",
+        "img/frames/extended/regular/nyx/r.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "g": [
+        "img/frames/m15/new/extended/g.png",
+        "img/frames/extended/regular/nyx/g.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "c": [
+        "img/frames/m15/new/extended/a.png",
+        "img/frames/extended/regular/nyx/a.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "m": [
+        "img/frames/m15/new/extended/m.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "wu": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/w.png | img/frames/m15/new/extended/u.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/w.png | img/frames/m15/new/extended/u.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "wb": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/w.png | img/frames/m15/new/extended/b.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/w.png | img/frames/m15/new/extended/b.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "ub": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/u.png | img/frames/m15/new/extended/b.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/u.png | img/frames/m15/new/extended/b.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "ur": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/u.png | img/frames/m15/new/extended/r.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/u.png | img/frames/m15/new/extended/r.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "br": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/b.png | img/frames/m15/new/extended/r.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/b.png | img/frames/m15/new/extended/r.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "bg": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/b.png | img/frames/m15/new/extended/g.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/b.png | img/frames/m15/new/extended/g.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "rg": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/r.png | img/frames/m15/new/extended/g.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/r.png | img/frames/m15/new/extended/g.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "rw": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/r.png | img/frames/m15/new/extended/w.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/r.png | img/frames/m15/new/extended/w.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "gw": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/g.png | img/frames/m15/new/extended/w.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/g.png | img/frames/m15/new/extended/w.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ],
+      "gu": [
+        "img/frames/m15/new/extended/m.png",
+        "(img/frames/m15/new/extended/g.png | img/frames/m15/new/extended/u.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "(img/frames/m15/new/extended/g.png | img/frames/m15/new/extended/u.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/extended/pinline.png",
+        "img/frames/extended/regular/nyx/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)"
+      ]
+    },
+    "sourceFiles": [
+      "img/frames/extended/regular/nyx/a.png",
+      "img/frames/extended/regular/nyx/b.png",
+      "img/frames/extended/regular/nyx/g.png",
+      "img/frames/extended/regular/nyx/m.png",
+      "img/frames/extended/regular/nyx/r.png",
+      "img/frames/extended/regular/nyx/u.png",
+      "img/frames/extended/regular/nyx/w.png",
+      "img/frames/m15/new/extended/a.png",
+      "img/frames/m15/new/extended/b.png",
+      "img/frames/m15/new/extended/g.png",
+      "img/frames/m15/new/extended/m.png",
+      "img/frames/m15/new/extended/pinline.png",
+      "img/frames/m15/new/extended/r.png",
+      "img/frames/m15/new/extended/u.png",
+      "img/frames/m15/new/extended/w.png",
+      "img/frames/m15/new/frame.png",
+      "img/frames/m15/new/rules.png"
+    ],
+    "notes": [
+      "the extended-art Nyx dress (TODO 4.72, owner 2026-12-01): every key = the accurate extended pack's file (new/extended/<k>.png, extendedart's master, 2010x2814) RECOLOURED through the accurate pack's Frame mask by Card Conjurer's older 'Extended Art (Regular)' starfield of the same letter (extended/regular/nyx/<k>.png, 1500x2100, drawn at the base's size) — the frame field's colour only, the extended file's alpha kept, so the art still runs to the side edges; composited at 2010x2814, downscaled once",
+      "measured 2026-12-01 (Scryfall PNGs at 1500x2100, the median |ΔRGB| over the master's opaque, non-black pixels inside the accurate Frame mask, best of ±4 px; six prints a colour): w 8.7–9.0 (DSK #368, FDN #449, MSC #301, TRC #241, SPM #247, EOE #319), u 12.0–13.0 (DSK #371 / #373, DFT #382, EOE #327, MSC #334, TLE #179), b 9.3–10.0 (DSK #374 / #377, CMM #762, TDC #67, SPM #258, EOE #331), r 12.0–12.3 (DSK #378 / #380, FDN #467, MH3 #457, DFT #385, SPM #263), g 11.0–12.7 (DSK #381 / #383, CMM #772, FDN #475, EOE #340), gold 12.0 (MSC #424) — against the accurate Nyx pack's starfield (m15/new/nyx) 13.3–18.7, the extendedart master 34.0–58.0 and the older file whole 10.3–31.0 over the whole master (its bars and box are the regular geometry's)",
+      "colourless (c) = the extended pack's silver 'Artifact Frame' (new/extended/a.png) with the older pack's artifact starfield (nyx/a.png), as m15nyx's colourless key is the artifact starfield: no see-through master, no art under the frame; no colourless extended Nyx card is printed",
+      "two-colour: the gold-split dress only — extendedart's pair recipe (m.png whole, the text box 45→57 %W and the pinline 40→60 %W lerped between the two colour frames, EXTENDED_MASK) with the gold starfield (nyx/m.png) in the frame field: FDN #477, TRC #335 / #328 / #319, MSC #408 / #397 / #391, ECL #377, TRK #476, MSH #417, MAT #165 print the gold starfield with the split box; no hybrid extended Nyx card is printed (none built)",
+      "plates = M15's (the prints set the P/T on M15's own plate, as m15nyx's): no objects of its own"
+    ]
+  },
+  "extendedartnyxcrown": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "M15 'Legend Crowns (Floating)' (packM15LegendCrownsFloating.js) + the older 'Inner Crowns' Nyx strips (m15/innerCrowns/m15InnerCrown<L>Nyx.png), drawn as CC's autoExtendedArtFrame draws a legendary Nyx card (creator-23.js:1311–1362, makeExtendedArtFrameByLetter :2296–2385)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "1500x260 overlay band: rows 0–259 of a 1500x2100 card composited at 1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownWFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownWNyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "u": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownUFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownUNyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "b": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownBFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownBNyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "r": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownRFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownRNyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "g": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownGFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownGNyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "m": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownMFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownMNyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "a": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "img/frames/m15/crowns/m15CrownAFloating.png at 3.07/1.91/93.87×10.24 %",
+        "img/frames/m15/innerCrowns/m15InnerCrownANyx.png at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "wu": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownWFloating.png | img/frames/m15/crowns/m15CrownUFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownWNyx.png | img/frames/m15/innerCrowns/m15InnerCrownUNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "wb": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownWFloating.png | img/frames/m15/crowns/m15CrownBFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownWNyx.png | img/frames/m15/innerCrowns/m15InnerCrownBNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "ub": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownUFloating.png | img/frames/m15/crowns/m15CrownBFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownUNyx.png | img/frames/m15/innerCrowns/m15InnerCrownBNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "ur": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownUFloating.png | img/frames/m15/crowns/m15CrownRFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownUNyx.png | img/frames/m15/innerCrowns/m15InnerCrownRNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "br": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownBFloating.png | img/frames/m15/crowns/m15CrownRFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownBNyx.png | img/frames/m15/innerCrowns/m15InnerCrownRNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "bg": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownBFloating.png | img/frames/m15/crowns/m15CrownGFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownBNyx.png | img/frames/m15/innerCrowns/m15InnerCrownGNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "rg": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownRFloating.png | img/frames/m15/crowns/m15CrownGFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownRNyx.png | img/frames/m15/innerCrowns/m15InnerCrownGNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "rw": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownRFloating.png | img/frames/m15/crowns/m15CrownWFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownRNyx.png | img/frames/m15/innerCrowns/m15InnerCrownWNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "gw": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownGFloating.png | img/frames/m15/crowns/m15CrownWFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownGNyx.png | img/frames/m15/innerCrowns/m15InnerCrownWNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ],
+      "gu": [
+        "img/black.png at 3.94/2.77/92.14×1.77 %",
+        "(img/frames/m15/crowns/m15CrownGFloating.png | img/frames/m15/crowns/m15CrownUFloating.png across procedural:ramp(40→60 %W)) at 3.07/1.91/93.87×10.24 %",
+        "(img/frames/m15/innerCrowns/m15InnerCrownGNyx.png | img/frames/m15/innerCrowns/m15InnerCrownUNyx.png across procedural:ramp(40→60 %W)) at 16.4/2.39/67.2×2.39 %",
+        "img/frames/m15/crowns/m15CrownFloatingOutline.png at 2.8/1.72/94.4×10.62 %"
+      ]
+    },
+    "sourceFiles": [
+      "img/black.png",
+      "img/frames/m15/crowns/m15CrownAFloating.png",
+      "img/frames/m15/crowns/m15CrownBFloating.png",
+      "img/frames/m15/crowns/m15CrownFloatingOutline.png",
+      "img/frames/m15/crowns/m15CrownGFloating.png",
+      "img/frames/m15/crowns/m15CrownMFloating.png",
+      "img/frames/m15/crowns/m15CrownRFloating.png",
+      "img/frames/m15/crowns/m15CrownUFloating.png",
+      "img/frames/m15/crowns/m15CrownWFloating.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownANyx.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownBNyx.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownGNyx.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownMNyx.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownRNyx.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownUNyx.png",
+      "img/frames/m15/innerCrowns/m15InnerCrownWNyx.png"
+    ],
+    "notes": [
+      "the extended-art Nyx dress's legendary crown (TODO 4.72, owner 2026-12-01): extendedcrown's recipe and slot — the BLACK cover strip (3.94/2.77/92.14x1.77 %, drawn), CC's floating crown (3.07/1.91/93.87x10.24 %), then the Nyx inner crown (the starfield strip between the crown's arch and the title bar: m15/innerCrowns/m15InnerCrown<L>Nyx.png, 1008x50 at 16.4/2.39/67.2x2.39 %, 1:1) and the floating outline ON TOP (2.8/1.72/94.4x10.62 %), as CC's autoExtendedArtFrame draws a legendary Nyx card — composited 1:1 at 1500x2100 (every piece 1500-native) and cropped to rows 0–259; an overlay band over the extendedartnyx masters",
+      "measured 2026-12-01 on eight crowned extended Nyx prints (MSC #305 w, ECL #361 b, THB #311 b, NEO #480 g, THB #325 g, MAT #165 G|W, MSC #403 and CMM #773 gold; the band over the extended Nyx master of the print's colour, the median |ΔRGB| over the band's opaque pixels, best of ±4 px): with the strip 11.0–56.0, without it 14.3–57.0 — lower on seven, equal on one (MSC #305); the accurate pack's Nyx strip (innerCrowns/new/nyx, m15nyxcrown's) within 0.4 of the older one",
+      "keys = w u b r g, m (gold: a three-colour card, or a pair drawn gold), a (the artifact silver crown and strip: the template's colourless key is the artifact starfield, keyMap c → a) and the ten pairs — the two floating crowns and the two strips lerped across PAIR_RAMPS.crownFloating (40→60 %W, extendedcrown's), first canonical colour on the left (MAT #165 Calix G|W prints the green crown on the left)"
+    ]
+  },
   "extendedartprepare": {
     "source": "pipglyph",
     "converter": "scripts/build-prepare-frames.mjs --only extended",
@@ -3242,6 +3502,92 @@
       "The numbers are scripts/lib/prepare-2026.mjs PREPARE_EXTENDED (measured 2026-10-28 on the masters); no scan is read by the build.",
       "Below the type bar the dress holds the Prepare master's pixels wherever the holofoil stamp's notch, the page overlays (prepare/page/<key>) and the P/T plate read, so those serve it unchanged.",
       "c is the pack's silver artifact frame over prepare/c (m15artifact/c's): no colourless Prepare is printed, and the see-through Eldrazi frame has no box under it."
+    ]
+  },
+  "extendedartsnow": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packM15ExtendedArtNew.js 'Extended Art Frames' (the masters' geometry and black type bar) + packSnowNew.js 'Snow (Kaldheim)' (the frosted bars, box, pinline and field)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/m15/new/extended/w.png",
+        "img/frames/m15/new/snow/w.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/w.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/w.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/w.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ],
+      "u": [
+        "img/frames/m15/new/extended/u.png",
+        "img/frames/m15/new/snow/u.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/u.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/u.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/u.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ],
+      "b": [
+        "img/frames/m15/new/extended/b.png",
+        "img/frames/m15/new/snow/b.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/b.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/b.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/b.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ],
+      "r": [
+        "img/frames/m15/new/extended/r.png",
+        "img/frames/m15/new/snow/r.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/r.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/r.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/r.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ],
+      "g": [
+        "img/frames/m15/new/extended/g.png",
+        "img/frames/m15/new/snow/g.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/g.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/g.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/g.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ],
+      "c": [
+        "img/frames/m15/new/extended/a.png",
+        "img/frames/m15/new/snow/a.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/a.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/a.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/a.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ],
+      "m": [
+        "img/frames/m15/new/extended/m.png",
+        "img/frames/m15/new/snow/m.png through img/frames/m15/new/frame.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/m.png through img/frames/m15/new/rules.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/m.png through img/frames/m15/new/title.png recolouring the layers below (their alpha kept)",
+        "img/frames/m15/new/snow/m.png through img/frames/m15/new/extended/pinline.png recolouring the layers below (their alpha kept)"
+      ]
+    },
+    "sourceFiles": [
+      "img/frames/m15/new/extended/a.png",
+      "img/frames/m15/new/extended/b.png",
+      "img/frames/m15/new/extended/g.png",
+      "img/frames/m15/new/extended/m.png",
+      "img/frames/m15/new/extended/pinline.png",
+      "img/frames/m15/new/extended/r.png",
+      "img/frames/m15/new/extended/u.png",
+      "img/frames/m15/new/extended/w.png",
+      "img/frames/m15/new/frame.png",
+      "img/frames/m15/new/rules.png",
+      "img/frames/m15/new/snow/a.png",
+      "img/frames/m15/new/snow/b.png",
+      "img/frames/m15/new/snow/g.png",
+      "img/frames/m15/new/snow/m.png",
+      "img/frames/m15/new/snow/r.png",
+      "img/frames/m15/new/snow/u.png",
+      "img/frames/m15/new/snow/w.png",
+      "img/frames/m15/new/title.png"
+    ],
+    "notes": [
+      "the extended-art snow dress (TODO 4.72, owner 2026-12-01): every key = the accurate extended pack's file (new/extended/<k>.png, extendedart's master, 2010x2814) RECOLOURED by the accurate snow pack's file of the same letter (new/snow/<k>.png, m15snow's) through the accurate pack's Frame, Rules and Title masks and the extended pack's own Pinline, in Card Conjurer's draw order — colour only, the extended file's alpha kept; the BLACK type bar is the extended file's (KHM #340 / #341 / #345 / #348 / #351 / #362 print it, white type ink); composited at 2010x2814, downscaled once",
+      "measured 2026-12-01 (Scryfall PNGs at 1500x2100, best of ±4 px; KHM #340 w, #341 / #344 / #345 u, #348 / #351 b, #361 r, #362 g): over the whole master 11.3–23.0, as close as the older pack's 'Extended Art (Regular)' snow file whole (extended/regular/snow/<k>.png, 10.7–22.7 — the regular geometry), and closer than it in the frame field (11.3–18.7 against 11.7–21.7) and the pinline (b 13.7 / 15.7, g 14.7 against 23.3 / 17.7 / 33.0); the extendedart master 15.7–50.0, the m15snow master whole 14.0–28.7",
+      "colourless (c) = the extended 'Artifact Frame' recoloured by the snow ARTIFACT frame (snow/a.png), as m15snow's colourless key: colourless snow nonland cards are artifacts; gold m = m.png's; no colourless or gold extended snow card is printed",
+      "no pair masters: no two-colour extended snow card is printed",
+      "plates = m15snow's (the regular M15 plates, the colourless key the artifact plate): no objects of its own"
     ]
   },
   "extendedartstation": {

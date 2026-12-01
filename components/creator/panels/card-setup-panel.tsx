@@ -204,6 +204,9 @@ const FRAME_CHIP_HINTS: Partial<Record<FrameTemplate, string>> = {
   // The Universes Beyond extended-art frames (TODO 4.25).
   extendedartub: "Art to the side edges, Universes Beyond dress",
   extendedartubland: "Art to the side edges, Universes Beyond dress",
+  // Extended art's snow dress (TODO 4.72); its Nyx dress reads as every
+  // enchantment dress does (the starfield).
+  extendedartsnow: "Art to the side edges, Kaldheim's snow dress",
   m15textless: "Name and art only: no type line or text box",
   m15textlessland: "Name and art only: no type line or text box",
   nyx: "Theros Beyond Death showcase",

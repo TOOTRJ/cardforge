@@ -198,6 +198,11 @@ const PICKS: readonly Pick[] = [
   // under the extended frame's slots, its floating crown band and its own
   // triangle notch.
   { from: "extendedartub/wu/creature-long@stamp-pair-crown", why: "Universes Beyond extended art: the gold-split pair master, the split floating UB crown band and the pack's own triangle notch, white type ink on the black bar" },
+  // …and extended art's Nyx and snow dresses (TODO 4.72): extendedart's
+  // masters recoloured in the dress's regions, the Nyx crown band with its
+  // starfield strip.
+  { from: "extendedartnyx/wu/creature-long@pair-crown", why: "extended art's Nyx dress: the gold-starfield pair master under the split floating crown with the starfield strip, white type ink on the black bar" },
+  { from: "extendedartsnow/u/creature-short@wide", why: "extended art's snow dress: the frosted title bar and box around the black type bar, m15snow's plate under 12/12" },
   { from: "extendedartubland/c/land-long@crown", why: "Universes Beyond extended art: the grey land master (toned), no cost, the land grey floating crown" },
   // --- art away from its default position (a coded picture) ----------------
   {

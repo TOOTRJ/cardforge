@@ -93,7 +93,8 @@ describe("bake path = preview path", () => {
     // …and the saga's 10 (4.6f: the gold-split, the ribbon in its two colours).
     // …and the Innistrad: Double Feature land's 10 (TODO 5.9: the duals' split pinline).
     // …and the textured saga's 10 (TODO 4.5d: the saga's gold-split over its masters).
-    expect(pairKeys).toBe(560);
+    // …and extended art's Nyx dress's 10 (TODO 4.72: the gold-split).
+    expect(pairKeys).toBe(570);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -237,6 +238,12 @@ describe("bake path = preview path", () => {
                 : template === "extendedartub" || template === "extendedartubland"
                 ? // The Universes Beyond extended-art floating crown (4.25).
                   "extendedartubcrown"
+                : template === "extendedartnyx"
+                ? // Extended art's Nyx crown: the band with the starfield strip (4.72).
+                  "extendedartnyxcrown"
+                : template === "extendedartsnow"
+                ? // …and its snow dress: extended art's own band (4.72).
+                  "extendedcrown"
                 : ub
                   ? "m15ubcrown"
                 : template === "m15nyx"
