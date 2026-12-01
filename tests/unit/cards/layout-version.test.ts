@@ -465,6 +465,9 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland",
+  // TODO 5.9's Innistrad: Double Feature pair.
+  "doublefeature",
+  "doublefeatureland",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -525,6 +528,9 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland",
+  // TODO 5.9's Innistrad: Double Feature pair.
+  "doublefeature",
+  "doublefeatureland",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -926,6 +932,9 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "breakingnews",
       // …and TODO 4.25's Universes Beyond extended-art frames: the same, no bump.
       "extendedartub", "extendedartubland",
+      // …and TODO 5.9's Innistrad: Double Feature pair: the same, no bump.
+      "doublefeature",
+      "doublefeatureland",
     ];
     // An EXISTING template that joined brought its own bump: the battle
     // (TODO 4.21b), with layout v43 — its Card Conjurer master and the
@@ -3318,8 +3327,10 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // (…and the extended-art Prepare dress, TODO 4.27b: a new template BORN
     // on the Prepare frame's CC M15 row — no bump.)
     // (…and the Universes Beyond extended-art frames, TODO 4.25: new
-    // templates BORN on the extended frames' CC M15 row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland"];
+    // templates BORN on the extended frames' CC M15 row — no bump; and the
+    // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
+    // row — no bump.)
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature"];
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());

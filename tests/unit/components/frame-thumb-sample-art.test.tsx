@@ -151,7 +151,7 @@ describe("pickerSampleArt — the owner's six near-black tiles (and the full-art
 });
 
 describe("FrameThumb — art-first and opted-in tiles draw a sample art under the master", () => {
-  it("draws the sample on exactly 34 of the 98 templates, on every colour and type dress", () => {
+  it("draws the sample on exactly 34 of the 101 templates, on every colour and type dress", () => {
     const drawn = new Set<FrameTemplate>();
     for (const template of FRAME_TEMPLATE_VALUES) {
       const counts = { with: 0, without: 0 };
@@ -196,7 +196,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + its double-faced back (TODO 4.5d part B: the same, no sample).
     // + the Universes Beyond extended-art pair (TODO 4.25: opaque masters
     //   round the window, no sample — as extended art).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(102);
+    // + the Innistrad: Double Feature frame and its land dress (TODO 5.9:
+    //   the M15 frame's opaque masters, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(104);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

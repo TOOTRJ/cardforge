@@ -242,6 +242,13 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/ub-extended-art.test.ts.
   "extendedartub",
   "extendedartubland",
+  // …and the Innistrad: Double Feature frame and its land dress (TODO 5.9):
+  // new templates in a new showcase set — pinned in
+  // tests/unit/scryfall/dbl-double-feature-imports.test.ts (DBL's one-faced
+  // printings land there once verified) and
+  // tests/unit/frames/dbl-double-feature-importer.test.ts.
+  "doublefeature",
+  "doublefeatureland",
 ];
 function withoutStationDresses(dump: Dump): Dump {
   const named = (text: string) => STATION_DRESSES.some((t) => text === t || text.startsWith(`${t}|`));

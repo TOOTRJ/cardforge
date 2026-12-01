@@ -133,6 +133,10 @@ describe("the declared pair masters", () => {
       // masks, the ribbon in its two colours; no hybrid saga was printed
       // (tests/unit/frames/saga-crown-pairs.test.ts).
       saga: 10,
+      // …and the Innistrad: Double Feature land's ten (TODO 5.9): the stone
+      // with the pinline lerped between two land tints
+      // (tests/unit/frames/dbl-double-feature-importer.test.ts).
+      doublefeatureland: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);
