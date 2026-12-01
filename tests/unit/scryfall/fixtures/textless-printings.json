@@ -771,5 +771,31 @@
       "W"
     ],
     "oracle_text": "({T}: Add {W}.)"
+  },
+  "sld-2544": {
+    "id": "bc9f3d1b-bb3a-4a78-9031-ed439212a48b",
+    "name": "Forest",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2544",
+    "released_at": "2026-04-27",
+    "frame": "2015",
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": false,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Forest",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "G"
+    ],
+    "produced_mana": [
+      "G"
+    ],
+    "oracle_text": "({T}: Add {G}.)"
   }
 }

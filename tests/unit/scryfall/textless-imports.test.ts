@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import printingsData from "./fixtures/textless-printings.json";
+import signaturePrintings from "./fixtures/signature-printings.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import type { FrameMatchStatus } from "@/lib/scryfall/frame-signatures";
@@ -48,7 +51,7 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     // textless master doesn't draw (only its crown is split): nearest, the
     // two-colour gap (4.6f) — though the stand-in, the M15 standard, draws
     // the pairs (the rule's `undrawnGaps`).
-    ["pf26-15", "textless/2015+two-colour", "4.6f", ["nearest", "m15"], ["nearest", "m15textless"]],
+    ["pf26-15", "textless/2015+two-colour", "4.42", ["nearest", "m15"], ["nearest", "m15textless"]],
     // (Urza's Saga SCH #29, the design's one land: its own test below.)
     // A colourless card that isn't an artifact prints a grey rim: nearest on
     // the textless frame once verified, its gap named.
@@ -119,6 +122,16 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     });
     // Three colours and more print the gold rim: exact.
     expect(frameMatchFromScryfall(printing("sch-3")).signature).toBe("textless/2015");
+  });
+
+  it("…and before that, on the M15 standard (which draws the R | G split), says only that the textless frame isn't verified", () => {
+    for (const verified of [NONE, new Set([...ALL].filter((k) => k !== frameComboKey("m15textless", "m")))]) {
+      const patch = imported("pf26-15", verified);
+      expect(patch.frame_template).toBe("m15");
+      expect(patch.printed_two_color).toBe(true);
+      expect(patch.frame_match).toMatchObject({ status: "nearest", template: "m15", reason: "PipGlyph's textless promo frame isn't verified yet", blockedBy: "4.42" });
+      expect(importSubstitutionMessage(patch.frame_match, "m15", () => true, "m")).toBe("PipGlyph's textless promo frame isn't verified yet — using M15 (2015) Standard.");
+    }
   });
 
   describe("Urza's Saga SCH #29, the design's one land (an Enchantment Land — Urza's Saga)", () => {
@@ -194,6 +207,49 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     expect(importSubstitutionMessage(imported("eoe-262", ALL).frame_match, "m15land", () => true, "w")).toBe(
       "PipGlyph doesn't have the Edge of Eternities borderless textless basic land frame yet — using M15 (2015) Land.",
     );
+  });
+
+  it("every other borderless basic keeps the cropped-art message: FRA #382's two-bar basics ARE `fullartland`, SLD #2544 is `borderless/basic`", () => {
+    const fra = signaturePrintings["fra-382"];
+    for (const [raw, signature, label] of [
+      [fra, "borderless/basic/two-bar", "Borderless full-art basic land (title bar + type bar)"],
+      [printingsData["sld-2544"], "borderless/basic", "Borderless full-art basic land"],
+    ] as const) {
+      const patch = finalizeImportMatch(mapScryfallToFormPatch(scryfallCardSchema.parse(raw)), ALL);
+      expect(patch.frame_match).toMatchObject({ signature, status: "nearest", template: "fullartland", landOn: "m15land" });
+      expect(importSubstitutionMessage(patch.frame_match, "m15land", () => true, "w")).toBe(
+        `Scryfall's art for this printing is cropped to the bordered window — using M15 (2015) Land instead of the ${label} frame.`,
+      );
+    }
+  });
+
+  it("the import message's new wording is the borderless textless basics' alone: over every captured printing it equals main's rule (the match without its signature) elsewhere", () => {
+    const dir = join(process.cwd(), "tests/unit/scryfall/fixtures");
+    let compared = 0;
+    const changed = new Set<string>();
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".json")).sort()) {
+      const json = JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, unknown>;
+      for (const raw of Object.values(json)) {
+        const record = raw as { id?: unknown; layout?: unknown } | null;
+        if (!record || typeof record.id !== "string" || typeof record.layout !== "string") continue;
+        const parsed = scryfallCardSchema.safeParse(raw);
+        if (!parsed.success) continue;
+        for (const verified of [ALL, NONE]) {
+          const patch = finalizeImportMatch(mapScryfallToFormPatch(parsed.data), verified);
+          const match = patch.frame_match;
+          if (!match) continue;
+          const landed = patch.frame_template ?? match.landOn ?? match.template;
+          for (const available of [() => true, () => false]) {
+            const ours = importSubstitutionMessage(match, landed, available, "w");
+            const mains = importSubstitutionMessage({ ...match, signature: undefined }, landed, available, "w");
+            compared += 1;
+            if (ours !== mains) changed.add(match.signature);
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(1000);
+    expect([...changed].sort()).toEqual(["borderless/basic/textless", "borderless/basic/textless/eoe"]);
   });
 
   it("names the borderless textless basics' own designs", () => {

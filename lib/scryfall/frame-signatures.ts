@@ -3983,6 +3983,17 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  printing resolves to its front.) */
 export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback"];
 
+/** Signatures whose edge-to-edge frame is ANOTHER design than the
+ *  printing's own (2026-11-30): the borderless textless basics, nearest the
+ *  borderless full-art basic (which prints a name bar and a type bar they
+ *  don't) — their import lands on the land frame like every borderless
+ *  basic, but the import message says PipGlyph doesn't have the printing's
+ *  design, never that the art is "cropped to the bordered window" as if the
+ *  frame were there (lib/creator/import-frame-choice.ts
+ *  importSubstitutionMessage). Every other edge-to-edge family keeps the
+ *  cropped-art wording (FRA #382's two-bar basics ARE `fullartland`). */
+export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set(["borderless/basic/textless", "borderless/basic/textless/eoe"]);
+
 const textOf = (text: Text | undefined, ctx: Ctx): string | null =>
   text === undefined ? null : typeof text === "string" ? text : text(ctx);
 
@@ -4033,6 +4044,28 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   let reason = status === "exact" ? null : textOf(rule.outcome.reason, ctx);
   let blockedBy = blockedByOn(rule.outcome.blockedBy, template);
   let landOn: FrameTemplate | undefined;
+
+  // A gap rule whose own gap the rule names `undrawnGaps` for the frame it
+  // is judged on once verified, sitting on a stand-in that DOES draw it —
+  // textless/2015's two-colour gaps on the M15 standard, which draws the
+  // pairs (a two-colour promo lands there with its split on): no reason on
+  // the stand-in. The base rule's reason and item stand until the swap,
+  // which names the gap (onceVerifiedMatch).
+  const plus = rule.key.indexOf("+");
+  const ruleGap = plus < 0 ? null : (rule.key.slice(plus + 1) as GapKey);
+  if (
+    ruleGap &&
+    status !== "exact" &&
+    rule.outcome.onceVerified !== undefined &&
+    rule.undrawnGaps?.includes(ruleGap) &&
+    gapDrawnBy(ruleGap, template, ctx.border)
+  ) {
+    const base = FRAME_SIGNATURE_RULES.find((candidate) => candidate.key === rule.key.slice(0, plus));
+    if (base) {
+      reason = textOf(base.outcome.reason, ctx);
+      blockedBy = blockedByOn(base.outcome.blockedBy, template);
+    }
+  }
 
   const kind = facts.kind;
   const misfit = kind ? kindMisfit(template, kind, ctx) : null;
