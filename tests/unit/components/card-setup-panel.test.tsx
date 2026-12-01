@@ -503,14 +503,14 @@ describe("CardSetupPanel — the borderless M15 frame and the black-bordered ful
 
   it("offers Borderless under a creature's M15 frame, awaiting verification until verified", () => {
     render(<Harness verified={[frameComboKey("m15", "u")]} onColor={vi.fn()} />);
-    const chip = within(variations()).getByRole("radio", { name: /^Borderless(?! Artifact)/ }) as HTMLButtonElement;
+    const chip = within(variations()).getByRole("radio", { name: /^Borderless(?! Artifact| Light Box)/ }) as HTMLButtonElement;
     expect(chipOff(chip)).toBe(true);
     expect(chip.textContent).toContain("Awaiting verification");
     cleanup();
     render(
       <Harness verified={[frameComboKey("m15", "u"), frameComboKey("m15borderless", "u")]} onColor={vi.fn()} />,
     );
-    const live = within(variations()).getByRole("radio", { name: /^Borderless(?! Artifact)/ }) as HTMLButtonElement;
+    const live = within(variations()).getByRole("radio", { name: /^Borderless(?! Artifact| Light Box)/ }) as HTMLButtonElement;
     expect(chipOff(live)).toBe(false);
     fireEvent.click(live);
     expect(screen.getByTestId("template").textContent).toBe("m15borderless");

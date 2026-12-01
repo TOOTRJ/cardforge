@@ -90,6 +90,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m20tokenartifactnyxtall: { front: M20_TOKEN },
   m15borderless: { front: BORDERLESS },
   m15borderlessartifact: { front: BORDERLESS },
+  m15borderlesslight: { front: BORDERLESS },
   m15borderlessland: { front: BORDERLESS },
   m15borderlesspw: { front: [1500, 1922] },
   m15borderlesspwtall: { front: [1500, 1922] },
@@ -297,8 +298,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // Enchanting Tales showcase, TODO 4.11 wave 2: the art under its whole
     // frame, 1500 × 1821; 48 before the saga creature, TODO 4.5d: its art
     // column, 636 × 1152; 49 before its double-faced back, TODO 4.5d part B:
-    // the same column.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(50);
+    // the same column; 50 before the borderless light box, TODO 4.37: the
+    // dark frame's full-bleed window.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(51);
   });
 });
 

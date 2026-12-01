@@ -51,6 +51,15 @@ const ALLOWLIST: Record<string, string> = {
     "an edge-to-edge frame (borderless): EOC #2 resolves to the borderless artifact frame and lands on the bordered station frame; it is the printing the dress is verified against",
   "m15devoid/c#0":
     "verified default; no colourless devoid printing exists, so the row is referenced to BFZ's colourless Eldrazi frame (Kozilek's Channeler BFZ #10)",
+  // The borderless light box (TODO 4.37): no one-faced print sets its whole
+  // look; the light double-faced FRONTS do — the registry sends them to the
+  // double-faced bodies (borderless/dfc/light, 5.7), and each is the light
+  // look the frame is verified against (its second reference, Secret Lair's
+  // 2026 run, resolves to this frame once verified).
+  "m15borderlesslight/w#0": "a light double-faced front (Archangel Avacyn SLD #1156): borderless/dfc/light names the double-faced bodies; the one print of the whole light look in white",
+  "m15borderlesslight/u#0": "a light double-faced front (Delver of Secrets SLD #722): borderless/dfc/light names the double-faced bodies; the one print of the whole light look in blue",
+  "m15borderlesslight/b#0": "a light double-faced front (Bloodline Keeper SLD #1157): borderless/dfc/light names the double-faced bodies; the one print of the whole light look in black",
+  "m15borderlesslight/g#0": "a light double-faced front (Esika SLD #1155): borderless/dfc/light names the modal bodies; the one print of the whole light look in green",
 };
 
 type Row = { combo: string; template: FrameTemplate; colour: string; ref: Ref };

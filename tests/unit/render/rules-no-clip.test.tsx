@@ -345,6 +345,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "fullart/main",
       // 5.7's borderless double-faced bodies: m15borderless's box.
       "m15borderlessdfcfront/main", "m15borderlessdfcback/main", "m15borderlessmdfcfront/main", "m15borderlessmdfcback/main",
+      // 4.37's borderless light box: m15borderless's box.
+      "m15borderlesslight/main",
       // 4.11's Avatar elemental and Bloomburrow woodland showcases: M15's box (layout v69).
       "avatar/main", "bloomburrow/main",
       // 4.11 wave 2's New Capenna Art Deco: M15's box in its translucent one.

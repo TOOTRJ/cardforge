@@ -78,6 +78,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m20tokenartifactnyxtall: ["864x1184", "3:4", 0.735],
   m15borderless: ["896x1168", "3:4", 0.774],
   m15borderlessartifact: ["896x1168", "3:4", 0.774],
+  m15borderlesslight: ["896x1168", "3:4", 0.774],
   m15borderlessland: ["896x1168", "3:4", 0.774],
   m15borderlessstation: ["896x1168", "3:4", 0.774],
   m15borderlesspw: ["896x1152", "3:4", 0.780],

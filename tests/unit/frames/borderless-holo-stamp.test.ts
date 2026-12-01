@@ -263,9 +263,9 @@ describe("published to the frames bucket (dev; promoted by the owner)", () => {
         }
       }
     }
-    // 18 + 17 + 7 keys, PNG and WebP.
-    expect(n).toBe(84);
-    expect(Object.keys(files).filter((k) => /^m15borderless(land|station)?holostamp\//.test(k))).toHaveLength(84);
+    // 18 + 17 + 7 keys, and the light box's 7 (TODO 4.37), PNG and WebP.
+    expect(n).toBe(98);
+    expect(Object.keys(files).filter((k) => /^m15borderless(land|station|light)?holostamp\//.test(k))).toHaveLength(98);
   });
 
   it("provenance: PipGlyph's own build, every key's master named, no Card Conjurer piece", () => {
@@ -279,7 +279,7 @@ describe("published to the frames bucket (dev; promoted by the owner)", () => {
         expect(p.colors[key][0]).toContain(`${rel}.png (published, sha256 ${files[`${rel}.png`].sha256.slice(0, 12)})`);
         for (const other of (def.sharedBy as Record<string, string[]>)[key] ?? []) expect(p.colors[key].join(" ")).toContain(`${other}.png`);
       }
-      expect(p.sourceFiles.every((f) => /^m15borderless(artifact|land|station)?\/[a-z-]+\.png$/.test(f))).toBe(true);
+      expect(p.sourceFiles.every((f) => /^m15borderless(artifact|land|station|light)?\/[a-z-]+\.png$/.test(f))).toBe(true);
       expect(p.notes.join(" ")).toMatch(/no CC piece and no scan/);
     }
   });

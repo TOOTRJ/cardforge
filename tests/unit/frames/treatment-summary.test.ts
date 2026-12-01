@@ -62,6 +62,8 @@ describe("buildTreatmentView", () => {
     expect(view!.templates.map((t) => t.template)).toEqual([
       "m15borderless",
       "m15borderlessartifact",
+      // The light box (TODO 4.37).
+      "m15borderlesslight",
       "m15borderlessland",
       // The Spacecraft's borderless dress (TODO 4.27a step 2).
       "m15borderlessstation",
@@ -74,15 +76,16 @@ describe("buildTreatmentView", () => {
 
     // Every colour the five frames have a printing for (all seven, per the
     // registry) — and the Spacecraft's borderless dress's one (gold, 4.27a
-    // step 2).
-    expect(view!.combos).toHaveLength(36);
+    // step 2) — and the light box's five (w u b r g; TODO 4.37: no gold or
+    // colourless light print).
+    expect(view!.combos).toHaveLength(41);
 
     // The artifact kind and the land spread the borderless profile: title is
     // ONE slot, voted on by the three current colours of the scored frames
     // (the walkers' title is m15pw's, another rect).
     const title = view!.shared.find((row) => row.path === "title");
     expect(title).toMatchObject({
-      templates: ["m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlessstation"],
+      templates: ["m15borderless", "m15borderlessartifact", "m15borderlesslight", "m15borderlessland", "m15borderlessstation"],
       samples: 3,
       nudge: expect.objectContaining({ dyPct: 0.3, agree: 3, of: 3 }),
     });
@@ -106,7 +109,8 @@ describe("buildTreatmentView", () => {
     const titles = view!.shared.filter((row) => row.path === "title");
     expect(titles.map((row) => row.templates)).toEqual([
       // (…and the Spacecraft's borderless dress, 4.27a step 2: the same bars.)
-      ["m15borderless", "m15borderlessland", "m15borderlessstation"],
+      // (…and the light box, TODO 4.37: the same bars.)
+      ["m15borderless", "m15borderlesslight", "m15borderlessland", "m15borderlessstation"],
       ["m15borderlesspw", "m15borderlesspwtall"],
     ]);
     // The type bar stays one slot: the land's and the regular walker's share
@@ -114,6 +118,7 @@ describe("buildTreatmentView", () => {
     expect(view!.shared.find((row) => row.path === "type" && row.templates.includes("m15borderless"))?.templates).toEqual([
       "m15borderless",
       "m15borderlessartifact",
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlessstation",
       "m15borderlesspw",

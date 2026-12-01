@@ -196,6 +196,8 @@ describe("Card Conjurer recipe", () => {
       "m15borderless",
       "m15borderlessartifact",
       "m15borderlessland",
+      // The borderless light box (TODO 4.37; tests/unit/frames/borderless-light.test.ts).
+      "m15borderlesslight",
       "m15borderlesspw",
       "m15borderlesspwtall",
       "m15devoid",
@@ -2021,7 +2023,9 @@ describe("published to the frames bucket", () => {
     // 1500 × 2100, or 2100 × 1500 for a landscape recipe (split, battle).
     const master = outputSizeOf(def as never);
     const out: Array<[string, number, number]> = builtColors(def as never).map((k) => [`${template}/${k}.png`, master.width, master.height]);
-    const plateSize: [number, number] = template.startsWith("m15borderless") ? [274, 140] : [0, 0];
+    // (The borderless light box draws the REGULAR pack's silver plate,
+    // 377 × 206, at M15's box — TODO 4.37.)
+    const plateSize: [number, number] = template === "m15borderlesslight" ? [377, 206] : template.startsWith("m15borderless") ? [274, 140] : [0, 0];
     for (const k of Object.keys(def.plates ?? {})) out.push([`${template}/pt/${k}.png`, ...plateSize]);
     // The 2022 basics' discs are 168 px PNGs; the split-bar basics' medallion
     // symbols (TODO 4.40) are the ZEN pack's 600 × 600 SVGs, rasterised as drawn.

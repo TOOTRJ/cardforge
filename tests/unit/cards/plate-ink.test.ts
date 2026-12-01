@@ -46,6 +46,9 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/sagacreaturedfcback/pt/{color}.png": { w: "7063fe4a307b", u: "729438c6521b", b: "95b33d698d1c", r: "9eaff7c941df", g: "aa4b83a9bbca", c: "f7b8ebcc1537", m: "a25c3503c96b" },
   "/frames/m15borderless/pt/{color}.png": { w: "27f7c5b0b36d", u: "f5cfb86d08b1", b: "8aa1a934257b", r: "c04b88ddea3b", g: "22975809834a", c: "37051a7bc4ca", m: "d7d60b3cbd8e" },
   "/frames/m15borderlessartifact/pt/{color}.png": { w: "27f7c5b0b36d", u: "f5cfb86d08b1", b: "8aa1a934257b", r: "c04b88ddea3b", g: "22975809834a", c: "153362ead210", m: "d7d60b3cbd8e" },
+  // TODO 4.37: the borderless light box — CC's regular silver artifact plate
+  // (m15artifact's `c`, byte for byte) under every key.
+  "/frames/m15borderlesslight/pt/{color}.png": { w: "82954026d022", u: "82954026d022", b: "82954026d022", r: "82954026d022", g: "82954026d022", c: "82954026d022", m: "82954026d022" },
   "/frames/m15borderlesspw/loyalty/{color}.png": { w: "6af778da942a", u: "459f4b37f038", b: "5b45548e3899", r: "46f6a9e599dc", g: "d027941c7fd9", c: "ed5490591be4", m: "0d308c509dbb" },
   "/frames/m15borderlesspwtall/loyalty/{color}.png": { w: "bf0ed1b51e08", u: "be312d933019", b: "d8c4a3ac7a57", r: "9ef2fcdad11f", g: "c13aed5d332d", c: "44a3d3324658", m: "4ac3957dae04" },
   "/frames/modern/pt/{color}.png": { w: "0d2d382cd479", u: "025d9e131762", b: "a3f190659779", r: "262ca503885b", g: "4a0bbfa954d7", c: "5a54fa0ecc1e", m: "af991e2d5393" },

@@ -48,6 +48,8 @@ describe("scope", () => {
     expect(templatesForTreatment("borderless")).toEqual([
       "m15borderless",
       "m15borderlessartifact",
+      // The light box (TODO 4.37).
+      "m15borderlesslight",
       "m15borderlessland",
       // The Spacecraft's borderless dress (TODO 4.27a step 2).
       "m15borderlessstation",

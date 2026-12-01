@@ -111,7 +111,8 @@ describe("one M15-era display size (layout v32)", () => {
     // no bump).
     // …and TODO 5.9's Innistrad: Double Feature frame and its land dress
     // (new templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(97);
+    // …and TODO 4.37's borderless light box (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(98);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -233,6 +234,9 @@ describe("one M15-era display size (layout v32)", () => {
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
         t === "extendedartubland" ||
+        // …and the borderless light box (TODO 4.37), a new template on the
+        // dark borderless frame's (CC M15) row.
+        t === "m15borderlesslight" ||
         ZNR_HEDRON_TEMPLATES.includes(t) ||
         NYX_GEOMETRY_TEMPLATES.includes(t)
           ? CC_M15_COST_DISC_PCT
@@ -343,6 +347,8 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15devoid", base.title, cc],
     ["m15borderless", base.title, cc],
     ["m15borderlessartifact", base.title, cc],
+    // The borderless light box (TODO 4.37): the dark frame's slots.
+    ["m15borderlesslight", base.title, cc],
     // 4.34's land: the same pack, its type line on the same prints'
     // baseline (its bars sit where the spells' do, ±1 px, on 14 prints).
     ["m15borderlessland", base.title, cc],
@@ -645,6 +651,8 @@ describe("baselines (TextSlot.dy)", () => {
     const kept15 = getFrameProfile("nyx").type.dy!;
     for (const t of [
       "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15snow", "m15devoid", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15pw",
+      // The borderless light box (TODO 4.37): the dark frame's type slot.
+      "m15borderlesslight",
       // The station frame (TODO 4.27a): cut from the published m15artifact /
       // m15land masters, so their type bar.
       "m15station", "m15stationland",

@@ -66,6 +66,8 @@ describe("the switch values", () => {
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
+      // …and the light box (TODO 4.37).
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlessstation",
       // …and the borderless walkers (owner Round 70): the © on line 2.

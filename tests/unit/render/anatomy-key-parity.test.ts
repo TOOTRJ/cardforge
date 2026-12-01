@@ -174,6 +174,9 @@ describe("bake path = preview path", () => {
                       ? "m15borderlesspwholostamp"
                     : template === "m15borderlessland"
                       ? "m15borderlesslandholostamp"
+                    : template === "m15borderlesslight"
+                      ? // …and the light box's (4.37), over its own masters.
+                        "m15borderlesslightholostamp"
                       : template === "m15borderlessstation"
                         ? "m15borderlessstationholostamp"
                         : template === "lotrscroll"
@@ -351,7 +354,8 @@ describe("bake path = preview path", () => {
     // keys + 10 pairs on each of its two entries.
     // …and the Innistrad: Double Feature's (TODO 5.9): 8 spell keys, 7 land
     // keys + 10 pairs.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10));
+    // …and the borderless light box's (TODO 4.37): its 7 keys, no pair.
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

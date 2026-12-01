@@ -202,6 +202,10 @@ const DOCUMENTED_NULLS = new Set([
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.
   "extendedartubland/r", "extendedartubland/g",
+  // The borderless light box (TODO 4.37): no gold and no colourless print
+  // sets the light borderless look (Scryfall 2026-11-30: the light fronts
+  // are white, blue, black and green, the one-faced run w u b r g).
+  "m15borderlesslight/m", "m15borderlesslight/c",
 ]);
 
 describe("frame-references.json", () => {
