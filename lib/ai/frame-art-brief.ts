@@ -52,7 +52,7 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: BASIC_LANDSCAPE,
-    templates: ["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"],
+    templates: ["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub"],
   },
   {
     brief: "A dramatic landscape of ancient, monumental stone filling the whole card, with open sky at the top.",

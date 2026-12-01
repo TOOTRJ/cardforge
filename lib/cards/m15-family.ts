@@ -233,4 +233,7 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  // …and the Universes Beyond one (TODO 4.25 / 4.39): the 2022 design's
+  // slots (M15FULLARTLAND).
+  "m15fullartlandub",
 ];
