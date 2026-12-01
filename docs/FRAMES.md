@@ -7677,13 +7677,17 @@ Universes Beyond bars, with the triangle stamp under the type bar.
   #300). "auto" stamps every rarity on a triangle frame, so a basic's
   common draws the matte face — as every LTR / PIP / ACR / FIN basic
   prints it. Not drawn: the Secret Lair rares' GOLD hologram (SLD
-  #1939–1943, our silver face there) — the pack's 'Gold Holo Stamp' is a
-  capture and is not read.
-- **Imports.** Every black-bordered full-art basic the triangle stamps
-  (`UB_DRESS`) but the no-disc runs: on `m15fullartland` until
-  `m15fullartlandub` is verified in the card's colour — nearest, "not yet
-  verified" (it read exact before: the dress wasn't drawn) — then exact on
-  it. The Universes Beyond printings after Marvel's Spider-Man (TLA, TMT,
+  #1939–1943 and #795★, our silver face there: owner Round 57's silver
+  rule for the Universes Beyond frames, so no gap) — the pack's 'Gold Holo
+  Stamp' is a capture and is not read.
+- **Imports.** The 87 printings read, by name (`UB_BASIC_SETS`,
+  `UB_BASIC_SLD_RUNS`: an allow-list, triangle-stamped — a Secret Lair drop
+  not read yet keeps the generic rule's nearest landing): on
+  `m15fullartland` until `m15fullartlandub` is verified in the card's
+  colour — nearest, "not yet verified" (it read exact before: the dress
+  wasn't drawn), so the creator's import opens the frame chooser with the
+  2022 design preselected and logs a frame request, where it landed
+  silently; a deck's pre-fill stays silent — then exact on it. The Universes Beyond printings after Marvel's Spider-Man (TLA, TMT,
   MSH, HOB; no stamp) print the plain 2022 design and keep
   `fullart/basic/2022`. References: LTR / PIP / ACR / FIN per colour, the
   Wastes FIN #309 and SLD #795★.

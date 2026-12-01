@@ -1246,9 +1246,10 @@ Rules and gotchas:
   print (`UB_BASIC_PRINT_TONES`), and the triangle stamp under the type bar
   on the pack's one black notch piece (`m15fullartlandubholostamp`, the
   capture blacked out, `UB_STAMP_HOLE` cut). An ADDITION: no bump, no
-  sweep; imports `fullart/basic/ub` (every triangle-stamped black-bordered
-  full-art basic but SLD's no-disc runs) land on `m15fullartland` until it
-  is verified in the colour, then exact. `docs/FRAMES.md` "The Universes
+  sweep; imports `fullart/basic/ub` (an ALLOW-list of the 87 printings
+  read: LTR, PIP, ACR, FIN, FIC, REX, SLD #795★ / #1939–1943; a Secret Lair
+  drop not read yet keeps the generic landing) land on `m15fullartland`
+  until it is verified in the colour, then exact. `docs/FRAMES.md` "The Universes
   Beyond and snow full-art basics".
 - The 1997 frame (`retro`, `retroland`; TODO 4.10a, layout v46) is the
   ORIGINAL cards of 1996–2003, never the 2006 timeshifted redrawing or the
