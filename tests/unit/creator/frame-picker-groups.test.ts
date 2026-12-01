@@ -257,7 +257,8 @@ const STATION_DRESSES: readonly string[] = [
   // …and the Universes Beyond full-art basic (TODO 4.25 / 4.39): a new
   // template in the Full Art set, basic lands only — pinned in
   // tests/unit/creator/fullart-basics-ub-snow.test.ts (the kinds, the
-  // profile, the stamp, the import over 87 printings).
+  // profile, the stamp, and the import of eight of its printings and of
+  // the gaps beside it).
   "m15fullartlandub",
 ];
 function withoutStationDresses(dump: Dump): Dump {

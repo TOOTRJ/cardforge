@@ -224,6 +224,16 @@ const SPLIT_BAR_BASIC_2003_SETS = ["zen", "j14"] as const;
 const PLAIN_BAR_BASIC_SETS = ["thb", "2xm", "dmu", "spm", "sos", "plg25"] as const;
 /** Per-set full-art basic designs (4.11). */
 const PER_SET_BASIC_SETS = ["ugl", "unh", "und", "neo", "lci"] as const;
+/** The Universes Beyond full-art basics, by printing (`m15fullartlandub`'s
+ *  own: 87, each read 2026-11-30): every LTR, PIP, ACR, FIN, FIC and REX
+ *  full-art basic the triangle stamps, and the Secret Lair's that print the
+ *  disc — SLD #795★ (a Wastes) and #1939–1943. An ALLOW-list: a Secret Lair
+ *  drop not read yet keeps the generic rule's nearest landing until it is
+ *  read (#448–452, #704–706 and #1088–1092 print no disc). */
+const UB_BASIC_SETS = ["ltr", "pip", "acr", "fin", "fic", "rex"] as const;
+const UB_BASIC_SLD_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[795, 795], [1939, 1943]],
+};
 /** The Secret Lair Universes Beyond basics that print the Universes Beyond
  *  bars with NO symbol disc (2022: SLD #448–452, #704–706 the Wastes,
  *  #1088–1092 — 13 printings, checked by eye 2026-11-30): not the
@@ -2812,12 +2822,13 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   },
   // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
   // in the Universes Beyond bars with the triangle stamp under the type bar
-  // — every black-bordered full-art basic the triangle stamps (UB_DRESS; 87
-  // printings: LTR, PIP, ACR, FIN, FIC, REX and SLD #795★ / #1939–1943)
-  // but the Secret Lair runs that print those bars with no disc. Until
-  // `m15fullartlandub` is verified in the card's colour the 2022 design is
-  // its landing, as it always was — nearest now, the dress it doesn't draw
-  // (it read exact before); once it is, exact there.
+  // — the 87 printings read (UB_BASIC_SETS, UB_BASIC_SLD_RUNS: LTR, PIP,
+  // ACR, FIN, FIC, REX and SLD #795★ / #1939–1943), triangle-stamped
+  // (UB_DRESS). An allow-list: a Secret Lair drop not read yet keeps the
+  // generic rule's landing. Until `m15fullartlandub` is verified in the
+  // card's colour the 2022 design is its landing, as it always was —
+  // nearest now, the dress it doesn't draw (it read exact before); once it
+  // is, exact there.
   {
     key: "fullart/basic/ub",
     exactLabel: "Universes Beyond full-art basic land",
@@ -2826,7 +2837,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       singleBasic: true,
       borders: ["black"],
       allOf: [UB_DRESS],
-      noneOf: [{ collectors: UB_NO_DISC_BASIC_RUNS }],
+      anyOf: [{ sets: UB_BASIC_SETS }, { collectors: UB_BASIC_SLD_RUNS }],
     },
     outcome: {
       status: "nearest",

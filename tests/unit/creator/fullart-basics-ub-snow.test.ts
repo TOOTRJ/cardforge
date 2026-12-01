@@ -143,6 +143,22 @@ describe("the imports (frame-signatures)", () => {
     expect({ template: later.template, status: later.status }).toEqual({ template: UB, status: "exact" });
   });
 
+  it("is an allow-list: a Secret Lair Universes Beyond basic not read yet keeps the generic rule's landing", () => {
+    // A future drop (SLD #1939's data at another collector number): never
+    // the new frame until its printings are read.
+    for (const collector_number of ["2600", "1938", "1944", "796"]) {
+      const card = scryfallCardSchema.parse({ ...printingsData["sld-1939"], collector_number });
+      const match = frameMatchFromScryfall(card);
+      expect(match.signature, collector_number).toBe("fullart/basic");
+      expect(match.onceVerified, collector_number).toBeUndefined();
+      expect(verifiedFrameMatchFromScryfall(card, VERIFIED).template, collector_number).toBe("m15fullartland");
+    }
+    // …and a triangle-less printing of a listed set (a 2025-09+ reprint
+    // would carry none) stays on the 2022 design.
+    const unstamped = scryfallCardSchema.parse({ ...printingsData["ltr-272"], security_stamp: undefined });
+    expect(frameMatchFromScryfall(unstamped).onceVerified).toBeUndefined();
+  });
+
   it.each(["sld-448", "sld-704"] as Key[])("%s: the Universes Beyond bars with no disc stay nearest on the 2022 design", (key) => {
     const card = printing(key);
     const match = frameMatchFromScryfall(card);
@@ -218,11 +234,34 @@ describe("the manifest", () => {
 });
 
 const available = objects.every((rel) => published(rel) !== null);
-describe.skipIf(!available)("the published objects (set FRAMES_BUILD_DIR if skipped)", () => {
-  it.each(KEYS)("m15fullartlandub/%s: the 2022 design's alpha — the window clear, the bars and border opaque — its bars toned", async (key) => {
+/** The 2022 design's own masters, for the alpha comparison (never the new
+ *  master against itself: without them that test is skipped). */
+const baseAvailable = KEYS.every((key) => published(`m15fullartland/${key}.png`) !== null);
+
+/** The tone pass's reading (UB_PRINT_TONES' method): the per-channel median
+ *  of a region's paper, sampled every 2 px, the brightest 5 % and the darker
+ *  40 % (by luma) left out. */
+function paperOf(data: Buffer, [x0, y0, x1, y1]: readonly [number, number, number, number]): number[] {
+  const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const px: number[][] = [];
+  for (let y = y0; y < y1; y += 2) {
+    for (let x = x0; x < x1; x += 2) {
+      const o = (y * 1500 + x) * 4;
+      if (data[o + 3]! < 250) continue;
+      px.push([data[o]!, data[o + 1]!, data[o + 2]!, luma(data[o]!, data[o + 1]!, data[o + 2]!)]);
+    }
+  }
+  px.sort((a, b) => a[3]! - b[3]!);
+  const kept = px.slice(Math.floor(px.length * 0.4), Math.ceil(px.length * 0.95));
+  return [0, 1, 2].map((c) => kept.map((p) => p[c]!).sort((a, b) => a - b)[Math.floor(kept.length / 2)]!);
+}
+const PAPER_REGIONS = { title: [140, 118, 1360, 198], type: [260, 1775, 1360, 1895] } as const;
+
+describe.skipIf(!available || !baseAvailable)("the published masters against the 2022 design's (set FRAMES_BUILD_DIR if skipped)", () => {
+  it.each(KEYS)("m15fullartlandub/%s: the 2022 design's alpha value for value — the window clear, the bars and border opaque", async (key) => {
     const { data, info } = await sharp(published(`m15fullartlandub/${key}.png`)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     expect([info.width, info.height]).toEqual([1500, 2100]);
-    const base = await sharp(published(`m15fullartland/${key}.png`) ?? published(`m15fullartlandub/${key}.png`)!).ensureAlpha().raw().toBuffer();
+    const base = await sharp(published(`m15fullartland/${key}.png`)!).ensureAlpha().raw().toBuffer();
     let differ = 0;
     for (let p = 3; p < data.length; p += 4) if (data[p] !== base[p]) differ += 1;
     expect(differ, "alpha against m15fullartland's").toBe(0);
@@ -230,6 +269,21 @@ describe.skipIf(!available)("the published objects (set FRAMES_BUILD_DIR if skip
     expect(alpha(750, 1000)).toBe(0);
     expect(alpha(750, 150)).toBe(255);
     expect(alpha(750, 2050)).toBe(255);
+  });
+});
+
+describe.skipIf(!available)("the published objects (set FRAMES_BUILD_DIR if skipped)", () => {
+  it.each(KEYS.filter((k) => k !== "m"))("m15fullartlandub/%s: its toned bars read the prints' tone (UB_BASIC_PRINT_TONES)", async (key) => {
+    const { data } = await sharp(published(`m15fullartlandub/${key}.png`)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const tones = UB_BASIC_PRINT_TONES[(key === "c" ? "l" : key) as keyof typeof UB_BASIC_PRINT_TONES] as Partial<Record<"title" | "type", { to: readonly number[] }>>;
+    // Every key tones its type bar; blue, green and the Wastes their title too.
+    expect(tones.type, key).toBeDefined();
+    for (const [region, rect] of Object.entries(PAPER_REGIONS) as ["title" | "type", readonly [number, number, number, number]][]) {
+      const want = tones[region]?.to;
+      if (!want) continue;
+      const got = paperOf(data, rect);
+      for (let c = 0; c < 3; c += 1) expect(Math.abs(got[c]! - want[c]!), `${key} ${region} ${got.join(",")} vs ${want.join(",")}`).toBeLessThanOrEqual(3);
+    }
   });
 
   it.each(KEYS)("m15fullartlandubholostamp/%s: clear inside the hole, black round it — the same piece for every key", async (key) => {
