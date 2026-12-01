@@ -3488,6 +3488,39 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     ["omen", "dfc", "etched", "border", "crown", "two-colour", "two-colour-hybrid"],
   ),
 
+  // --- 4.5d: the TEXTURED saga ---------------------------------------------
+  // Every black-bordered one-faced saga printed from Tarkir: Dragonstorm
+  // (2025-04) on prints the textured (Nyx) saga — Scryfall's `enchantment`
+  // frame effect on `layout:saga` (2026-11-30: 72 black-bordered printings
+  // — 42 one-colour, 15 two-colour, TDM / PTDM's fifteen three-colour gold
+  // sagas; SPM / PSPM, TLA, TLE, MSC, MSH, HOB, TRC, TRK, TMT, EOC, ECC, FDC
+  // and PLST EOC-52; nothing before TDM carries the effect on a plain saga). Until `saganyx` is verified in the card's
+  // colour the saga frame is the nearest — where the import always landed;
+  // once it is, this rule names it (`onceVerified`) and is exact. Its gold-
+  // split pairs are drawn on both frames (15 two-colour printings: EOC #52
+  // …), so the two-colour dress is no gap here (a nearest rule's gap rules
+  // are not judged by the frame they land on); no legendary textured saga
+  // is printed, so the crown is a gap of the textured frame alone (none
+  // holds today), as is a hybrid dress (none printed). A saga creature (FIN's
+  // summons) is `saga/creature/2015`'s, above; the borderless and showcase
+  // printings are named by `borderless/*` (4.38) and stay.
+  ...withGaps(
+    {
+      key: "saga/nyx/2015",
+      exactLabel: "Saga (textured) frame",
+      match: { frames: ["2015"], borders: ["black"], kinds: ["saga"], layouts: ["saga"], effectsAny: ["enchantment"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "saganyx",
+        exactOnceVerified: true,
+        reason: "PipGlyph's textured saga frame isn't verified yet",
+        blockedBy: "4.5d",
+      },
+    },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour-hybrid"],
+  ),
+
   // --- 1.4: layout kinds ---------------------------------------------------
   ...withGaps(
     {

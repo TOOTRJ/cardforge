@@ -133,6 +133,9 @@ describe("the declared pair masters", () => {
       // masks, the ribbon in its two colours; no hybrid saga was printed
       // (tests/unit/frames/saga-crown-pairs.test.ts).
       saga: 10,
+      // …and the textured saga's ten (TODO 4.5d): the same dress over the
+      // textured files (tests/unit/frames/saga-textured-recipe.test.ts).
+      saganyx: 10,
       // …and the Innistrad: Double Feature land's ten (TODO 5.9): the stone
       // with the pinline lerped between two land tints
       // (tests/unit/frames/dbl-double-feature-importer.test.ts).

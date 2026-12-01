@@ -527,6 +527,13 @@ export const FRAME_TEMPLATE_VALUES = [
   "alphaland",
   "battle",
   "saga",
+  // The TEXTURED (Nyx) saga (TODO 4.5d, Card Conjurer 'Nyx Frames' saga pack,
+  // packSagaNyx.js): the saga's print from Tarkir: Dragonstorm (2025-04) on —
+  // the saga's geometry with the frame field a starfield. The saga frame's
+  // Variations skin (TEMPLATE_SKIN_VARIANTS.saga); a NEW saga starts on it
+  // where it is verified in its colour (lib/creator/saga-frame-auto.ts). An
+  // addition: no stored card changes.
+  "saganyx",
   // The double-faced saga's FRONT (TODO 5.5 (b), Card Conjurer 'Saga
   // (Transform)', packSagaDFC.js): Kamigawa: Neon Dynasty's transforming
   // Sagas — the saga body with the transform icon well in its title bar and
@@ -786,6 +793,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   alphaland: "Land",
   battle: "Battle (Siege)",
   saga: "Saga",
+  saganyx: "Saga (textured)",
   sagadfcfront: "Saga (transform front)",
   sagadfcback: "Saga (transform back)",
   sagacreature: "Saga creature",
@@ -981,6 +989,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15borderlessmdfcback: "m15",
   battle: "m15",
   saga: "m15",
+  saganyx: "m15",
   sagadfcfront: "m15",
   sagadfcback: "m15",
   sagacreature: "m15",
@@ -1217,6 +1226,10 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // one variation (its frame is its layout template — lib/creator/
   // card-kinds.ts framesForKind lists a layout template's skins).
   prepare: ["extendedartprepare"],
+  // The textured saga (TODO 4.5d): the Saga kind's one variation — a NEW
+  // saga starts on it where it is verified in its colour (lib/creator/
+  // saga-frame-auto.ts), and the saga frame is the way back.
+  saga: ["saganyx"],
   // The text-box variations (TODO 4.49 (b)); the artifact ones are dressed
   // by the Artifact type word (lib/creator/card-kinds.ts TYPE_WORD_DRESSES).
   // The full-art token design (TODO 4.48) and its heights, variations of the

@@ -3926,6 +3926,90 @@
       ]
     }
   },
+  "saganyx": {
+    "note": "The textured (Nyx) saga (TODO 4.5d): the saga's print from Tarkir: Dragonstorm (2025-04) on — the regular saga's title bar, rail, ribbon, art column and type bar with the frame field a starfield (Scryfall's `enchantment` frame effect on a plain saga). Two references a colour; every black-bordered one-colour textured saga is a Universes Beyond set's or a read-ahead reprint (FDC #156 The Elder Dragon War, whose reminder box is taller), so the Universes Beyond prints stand in — they print the plain textured frame with the oval stamp. Gold is TDM's three-colour sagas. Colourless: none printed with a black border (SLC #21 / #48 Urza's Saga are borderless posters) — the pack's artifact frame stands in, unreferenced. The two-colour pairs (EOC #52, MSH #203, TRC #83 …) ride the `m` tick (4.6b's V-A).",
+    "colors": {
+      "w": [
+        {
+          "name": "Origin of Spider-Man",
+          "set": "spm",
+          "scryfallId": "a10a7da7-d9cb-495a-9c9f-205d355c390d",
+          "curated": true
+        },
+        {
+          "name": "The Mountain-king's Return",
+          "set": "hob",
+          "scryfallId": "68f4893d-e9a5-4f89-ade3-9ab78a834ad5"
+        }
+      ],
+      "u": [
+        {
+          "name": "The Clone Saga",
+          "set": "spm",
+          "scryfallId": "976432b3-bc17-4edb-86d6-00fd1baf9670",
+          "curated": true
+        },
+        {
+          "name": "Nightmares and Daydreams",
+          "set": "tle",
+          "scryfallId": "1c2e1d6d-e7c3-4dd4-b8e1-cd89c28afa3a"
+        }
+      ],
+      "b": [
+        {
+          "name": "The Death of Gwen Stacy",
+          "set": "spm",
+          "scryfallId": "690f1f31-f8c5-4336-9ec9-72ff761e3adc",
+          "curated": true
+        },
+        {
+          "name": "Down, Down to Goblin-town",
+          "set": "hob",
+          "scryfallId": "b72e193c-e030-4936-9b79-c636eff750e1"
+        }
+      ],
+      "r": [
+        {
+          "name": "Maximum Carnage",
+          "set": "spm",
+          "scryfallId": "7d72d867-6ed2-4900-a8ae-9d86f581ce32",
+          "curated": true
+        },
+        {
+          "name": "Burn, Burn, Tree and Fern",
+          "set": "hob",
+          "scryfallId": "fceb1a2d-121e-49ad-acf2-1bb5aebec116"
+        }
+      ],
+      "g": [
+        {
+          "name": "Kraven's Last Hunt",
+          "set": "spm",
+          "scryfallId": "d0c18ffe-a2b9-40df-a6b4-a9381e6dc467",
+          "curated": true
+        },
+        {
+          "name": "Leaves from the Vine",
+          "set": "tla",
+          "scryfallId": "b18995c2-efe3-46ca-8204-e2dc0e42f6e3"
+        }
+      ],
+      "c": null,
+      "m": [
+        {
+          "name": "Awaken the Honored Dead",
+          "set": "tdm",
+          "scryfallId": "14078a49-2230-4ad7-aea0-0c253813c646",
+          "curated": true
+        },
+        {
+          "name": "Rediscover the Way",
+          "set": "tdm",
+          "scryfallId": "79d6decf-afd5-4e96-b87e-fd7ab7e3c068"
+        }
+      ]
+    }
+  },
   "sagadfcfront": {
     "note": "The double-faced saga's FRONT (TODO 5.5 (b)): Kamigawa: Neon Dynasty's transforming Sagas — the saga body with the transform icon well (the closed fan: the card's family, `fandfc`) and the back's P/T left-aligned in the tab at the rail's foot. Every colour is a NEO plain front (the back an Enchantment Creature on the 2016–22 back). Gold is The Kami War (five colours on the gold frame) with Hidetsugu Consumes All (BR) as the alternate. TLA's five transforming Sagas (#27 / #61 / #117 / #145 / #186) print the same body under the Nyx starfield (the `nyx-saga-front` gap) and are not references. Colourless: no colourless transforming saga was printed (the land frame stands in, as on the saga).",
     "colors": {

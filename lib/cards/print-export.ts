@@ -12,7 +12,10 @@ import { faceQuery, type CardFace } from "@/lib/cards/card-face";
 // (3.175 mm) on every side — 75 px at 600 ppi (1650 × 2250), 100 px at 800
 // (2200 × 3000) — extending the card past the trim line, never scaling it:
 // the trim box is the same card, pixel for pixel, as the export without
-// bleed. A landscape render (Battle, Split) swaps width and height.
+// bleed. Every print file is PORTRAIT, the physical card (owner
+// 2026-11-30): a landscape render (Battle, Split) is turned upright into it,
+// a quarter turn anticlockwise, as it is printed (lib/render/card-print.ts,
+// lib/render/portrait-download.ts) — so the sizes below are the only ones.
 //
 // Both are print outputs: always SQUARE corners (TODO 3.26 — a bleed can't
 // be round, and a print is cut along the rectangle) and always drawn live
@@ -30,10 +33,9 @@ import { faceQuery, type CardFace } from "@/lib/cards/card-face";
 // bleed: a watermarked viewer's image is capped at 750 px.
 //
 // MakePlayingCards (TODO 6.1, `bleed=mpc`): the image MPC's upload asks for
-// on a poker-size card — its own bleed PER AXIS (MPC_BLEED_IN), always
-// PORTRAIT (a Battle or Split is turned into the card the way every print
-// turns it, lib/render/card-pdf.ts). Otherwise the bleed's rules: square,
-// live, PNG only, clean-download only.
+// on a poker-size card — its own bleed PER AXIS (MPC_BLEED_IN), portrait as
+// every print file is. Otherwise the bleed's rules: square, live, PNG only,
+// clean-download only.
 // ---------------------------------------------------------------------------
 
 /** The print resolutions a card image comes in: 600 ppi is the HD render
@@ -53,7 +55,8 @@ export const BLEED_IN = 0.125;
 
 /** A bleed PER AXIS, in inches, on the PORTRAIT card: `x` on its left and
  *  right edges, `y` on its top and bottom (a landscape render is the card
- *  turned, so its horizontal edges take `y` — lib/render/card-print.ts). */
+ *  turned, so before it is stood up its horizontal edges take `y` —
+ *  lib/render/card-print.ts). */
 export type BleedInches = { x: number; y: number };
 
 /**
@@ -85,12 +88,6 @@ export function printBleedInches(bleed: PrintBleed | BleedInches): BleedInches {
   if (typeof bleed === "object") return bleed;
   if (bleed === "mpc") return MPC_BLEED_IN;
   return bleed ? { x: BLEED_IN, y: BLEED_IN } : { x: 0, y: 0 };
-}
-
-/** True when the print file is always PORTRAIT — MPC's card has one
- *  orientation, so a landscape render (Battle, Split) is turned into it. */
-export function printTurnsPortrait(bleed: PrintBleed | BleedInches): boolean {
-  return bleed === "mpc";
 }
 
 /**
@@ -138,20 +135,17 @@ export function bleedPxPerAxis(ppi: number, bleed: PrintBleed | BleedInches): { 
   return { x: Math.round(inches.x * ppi), y: Math.round(inches.y * ppi) };
 }
 
-/** The output's pixel size: the trim at `ppi` (landscape swapped — unless
- *  the file is always portrait, MPC), plus the bleed per axis when asked.
- *  `bleedX` / `bleedY` are the file's own left-right / top-bottom bleed. */
+/** The output's pixel size: the trim at `ppi`, plus the bleed per axis when
+ *  asked — portrait for every card, a Battle or Split included (it is turned
+ *  upright into the file). `bleedX` / `bleedY` are the file's own
+ *  left-right / top-bottom bleed. */
 export function printPixelSize(
   ppi: number,
-  opts: { bleed: PrintBleed | BleedInches; landscape?: boolean },
+  opts: { bleed: PrintBleed | BleedInches },
 ): { width: number; height: number; bleedX: number; bleedY: number } {
   const w = Math.round(CARD_TRIM_IN.width * ppi);
   const h = Math.round(CARD_TRIM_IN.height * ppi);
   const axis = bleedPxPerAxis(ppi, opts.bleed);
-  if (opts.landscape && !printTurnsPortrait(opts.bleed)) {
-    // The card turned: its long side runs across, its x bleed up and down.
-    return { width: h + 2 * axis.y, height: w + 2 * axis.x, bleedX: axis.y, bleedY: axis.x };
-  }
   return { width: w + 2 * axis.x, height: h + 2 * axis.y, bleedX: axis.x, bleedY: axis.y };
 }
 

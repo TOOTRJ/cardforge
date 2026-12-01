@@ -41,7 +41,7 @@ async function click(el: HTMLElement) {
   });
 }
 
-async function openMenu() {
+async function openMenu(landscapeCount?: number) {
   render(
     <DeckExportMenu
       deckId="d1"
@@ -50,6 +50,7 @@ async function openMenu() {
       customCardCount={12}
       realCardCount={0}
       hasCover={false}
+      landscapeCount={landscapeCount}
     />,
   );
   await click(screen.getByRole("button", { name: /export/i }));
@@ -144,5 +145,17 @@ describe("DeckExportMenu — the funnel (TODO DK3.8)", () => {
     );
     await click(screen.getByRole("button", { name: /export/i }));
     expect(funnel.track).toHaveBeenCalledWith("deck_export_clicked", { kind: "upgrade" });
+  });
+});
+
+describe("DeckExportMenu — a Battle or Split comes out upright (owner 2026-11-30)", () => {
+  it("says so once when the deck holds one, and not otherwise", async () => {
+    await openMenu(1);
+    const line = screen.getAllByTestId("deck-export-upright");
+    expect(line).toHaveLength(1);
+    expect(line[0].textContent).toMatch(/^Battle and split cards come out upright, like the printed card: the design on its side/);
+    cleanup();
+    await openMenu();
+    expect(screen.queryByTestId("deck-export-upright")).toBeNull();
   });
 });

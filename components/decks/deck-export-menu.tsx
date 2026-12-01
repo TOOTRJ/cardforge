@@ -46,7 +46,7 @@ import { areDeckGuidesEnabled } from "@/lib/ai/deck-ai-pause";
 // DeckExportMenu — the deck owner's export hub (Pro). Two builds, both run
 // in the background by DeckExportProvider with a progress card:
 //   Deck ZIP   — clean card images (HD, standard, or MakePlayingCards' poker-
-//                size files — TODO 6.1, MPC's bleed, always portrait), cover,
+//                size files — TODO 6.1, MPC's bleed), cover,
 //                deck.pdf report (stats, decklist, AI guide + combos),
 //                decklist.txt
 //   Print PDF  — one card per page, or proxy sheets (Letter / A4) with the
@@ -56,7 +56,9 @@ import { areDeckGuidesEnabled } from "@/lib/ai/deck-ai-pause";
 //                a bleed sheet makes room: Letter prints landscape); real
 //                cards land on a checklist page
 // Every PDF card and HD image is the card's 600 ppi print render, the art
-// at full resolution (lib/decks/export-client.ts exportCardHref). The
+// at full resolution (lib/decks/export-client.ts exportCardHref); every
+// image and page is portrait — a Battle or Split comes out upright, and one
+// line says so when the deck holds one. The
 // options start from the ones this browser used last — shared with the
 // selection export and the download modal (lib/cards/print-selection.ts) —
 // and are saved when a build starts.
@@ -79,6 +81,10 @@ type DeckExportMenuProps = {
   /** Custom cards with a back face of their own (TODO 5.3): the "Include
    *  back faces" option shows only when there is one. */
   doubleFacedCount?: number;
+  /** Custom cards on a landscape frame (Battle, Split): every file of them
+   *  comes out upright (lib/render/portrait-download.ts), which the dialog
+   *  says when there is one. */
+  landscapeCount?: number;
 };
 
 const QUALITY_OPTIONS: Array<{ value: DeckExportQuality; label: string; detail: string; wide?: boolean }> = [
@@ -120,6 +126,7 @@ export function DeckExportMenu({
   realCardCount,
   hasCover,
   doubleFacedCount = 0,
+  landscapeCount = 0,
 }: DeckExportMenuProps) {
   const [open, setOpen] = useState(false);
   // The print options this browser used last (loaded as the dialog opens).
@@ -207,6 +214,13 @@ export function DeckExportMenu({
             testId="deck-export-backs"
             hint={`${doubleFacedCount} double-faced card${doubleFacedCount === 1 ? "" : "s"}: the back as its own image in the ZIP, and its own page or beside its front on the PDF.`}
           />
+        ) : null}
+
+        {landscapeCount > 0 ? (
+          <p className="text-xs leading-5 text-subtle" data-testid="deck-export-upright">
+            Battle and split cards come out upright, like the printed card: the design on its side, its name up the
+            left edge.
+          </p>
         ) : null}
 
         <div className="grid gap-4 md:grid-cols-2">

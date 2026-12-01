@@ -176,7 +176,8 @@ const KINDS: Array<[string, ReturnType<typeof card>, string, string, string]> = 
   ["token (creature with text)", card({ card_type: "token", cost: "—", supertype: "Creature", subtypes: ["Soldier"], color_identity: ["white"], rules_text: "Vigilance", power: "1", toughness: "1" }), "creature", "m20tokentext", "m20tokentext"],
   ["token (Treasure)", card({ card_type: "token", cost: "—", supertype: "Artifact", subtypes: ["Treasure"], color_identity: ["colorless"], rules_text: "{T}, Sacrifice this artifact: Add one mana of any color." }), "noncreature", "m20tokenartifacttext", "m20tokenartifacttext"],
   ["planeswalker", card({ card_type: "planeswalker", supertype: "Legendary", subtypes: ["Veyra"], color_identity: ["blue"], rules_text: "+1: Draw a card.\n-3: Return target creature to its owner's hand.", loyalty: "4" }), "noncreature", "m15pw", "m15pw"],
-  ["saga (enchantment — Saga)", card({ card_type: "enchantment", subtypes: ["Saga"], color_identity: ["green"], rules_text: "I — Draw a card.\nII, III — Create a 2/2 Bear." }), "noncreature", "saga", "saga"],
+  // (…on the textured saga where IT is verified, TODO 4.5d: every combo.)
+  ["saga (enchantment — Saga)", card({ card_type: "enchantment", subtypes: ["Saga"], color_identity: ["green"], rules_text: "I — Draw a card.\nII, III — Create a 2/2 Bear." }), "noncreature", "saga", "saganyx"],
   ["saga with no chapter line", card({ card_type: "enchantment", subtypes: ["Saga"], color_identity: ["green"], rules_text: "Draw a card, then create a 2/2 Bear." }), "noncreature", "m15", "m15"],
   ["token (artifact creature, tall text)", card({ card_type: "token", cost: "—", supertype: "Artifact Creature", subtypes: ["Construct"], color_identity: ["colorless"], rules_text: "This creature gets +1/+1 for each artifact you control.\nWhenever another artifact you control enters, put a +1/+1 counter on target creature you control. Then if you control five or more artifacts, draw a card.\nWhen this creature dies, create a Treasure token.", power: "0", toughness: "0" }), "creature", "m20tokenartifacttall", "m20tokenartifacttall"],
   ["snow creature", card({ supertype: "Snow", subtypes: ["Troll"], color_identity: ["green"], power: "3", toughness: "3" }), "creature", "m15snow", "m15snow"],
@@ -295,6 +296,17 @@ describe("an AI deck card saves with its frame", () => {
     const [, designed, role] = KINDS.find(([name]) => name === kind)!;
     const saved = await deckStep(designed, role);
     expect((saved!.frame_style as { template?: string }).template).toBe(landing);
+  });
+
+  // TODO 4.5d: a new deck saga starts on the textured saga where it is
+  // verified in its colour — the creator's default switch — else the saga
+  // frame, as before.
+  it("a saga lands on the textured saga where it is verified in its colour, else the saga frame", async () => {
+    const [, designed, role] = KINDS.find(([name]) => name === "saga (enchantment — Saga)")!;
+    s.verified = [...SEED, frameComboKey("saganyx", "g")];
+    expect(((await deckStep(designed, role))!.frame_style as { template?: string }).template).toBe("saganyx");
+    s.verified = [...SEED, frameComboKey("saganyx", "r")];
+    expect(((await deckStep(designed, role))!.frame_style as { template?: string }).template).toBe("saga");
   });
 
   it.each([

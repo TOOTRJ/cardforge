@@ -9122,6 +9122,12 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // #201–234, WOE #200; no hybrid saga was printed) — each opt-in per card,
   // so no stored card changes by them.
   saga: { ...SAGA, twoColorMasters: ["split"], overlays: [SAGA_CROWN] },
+  // The TEXTURED saga (TODO 4.5d): the saga's profile on Card Conjurer's
+  // 'Nyx Frames' saga masters (the same geometry, the frame field a
+  // starfield) — the gold-split pairs as printed (EOC #52, MSH #203, TRC
+  // #83 …; opt-in per card), and NO crown: no legendary textured saga is
+  // printed (Scryfall 2026-11-30).
+  saganyx: { ...SAGA, label: "Saga (textured)", twoColorMasters: ["split"] },
   // The double-faced saga's front (TODO 5.5 (b)): see SAGADFCFRONT.
   sagadfcfront: SAGADFCFRONT,
   // …and its back (TODO 5.5 (b), PR 2): see SAGADFCBACK.
