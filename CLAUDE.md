@@ -998,7 +998,8 @@ Rules and gotchas:
   print); extended-art Nyx printings DO print the starfield in the frame
   field and the crown's strip, and have their own dress since TODO 4.72
   (`extendedartnyx`, followed as `m15nyx` is, with `extendedart` as its
-  base; `extendedartsnow` a pick only, as `m15snow`). `docs/FRAMES.md`
+  base; `extendedartsnow` not followed by the creator (no Snow follow), as
+  `m15snow`). `docs/FRAMES.md`
   "The Nyx dress".
 - The constellation crown (template `nyx`, owner 2026-10-13): every print of
   the Theros constellation showcase (THB #258–268, all legendary) wears the
