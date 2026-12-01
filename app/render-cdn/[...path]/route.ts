@@ -82,8 +82,10 @@ import { createPublicClient } from "@/lib/supabase/public";
 // to the profiles; never the frame profiles here) — the same busy-storage
 // answers, the same one-year immutable header and `card-<id>` tag, so
 // purgeCardCdnCache removes it with the stored copies. The CDN keys on the
-// whole URL, query included (every `?v=` bust relies on it), so the turned
-// and the plain copy are two entries that never collide. Any other `turn`,
+// whole URL, query included (every `?v=` bust relies on it; Vercel's "Cache
+// keys", vercel.com/docs/caching/cdn-cache/purge, ignores the query only for
+// STATIC files — this is a function, force-dynamic), so the turned and the
+// plain copy are two entries that never collide. Any other `turn`,
 // or `turn=upright` on a back face's name or a portrait card, is the
 // short-cached 404 — so a sideways portrait card is never cached. A turn
 // that fails (an unreadable object) is a 503 `no-store`.
