@@ -115,7 +115,7 @@ import {
 import { IdentityPanel } from "@/components/creator/panels/identity-panel";
 import { useTypesFieldSync } from "@/components/creator/types-field";
 import { BorrowedWordSeedsProvider, useBorrowedWordSeedsOwner } from "@/components/creator/borrowed-words";
-import { BackIsOwnFaceContext, DerivedBackBodyContext } from "@/components/creator/panels/legendary-variation";
+import { BackIsOwnFaceContext, DerivedBackBodyContext, LegendaryFrameContext } from "@/components/creator/panels/legendary-variation";
 import { PipsPanel } from "@/components/creator/panels/pips-panel";
 import { RarityPanel } from "@/components/creator/panels/rarity-panel";
 import { LoyaltyAbilitiesEditor } from "@/components/creator/panels/loyalty-editor";
@@ -224,6 +224,7 @@ import {
   showsDefense,
   showsLoyalty,
   showsPowerToughness,
+  supertypeHasWord,
 } from "@/lib/cards/card-display";
 import { cardCornersClass, isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
@@ -350,6 +351,7 @@ import {
   sameTokenFrameText,
   tokenFrameText,
 } from "@/lib/creator/token-frame-auto";
+import { defaultSagaFrameIn, isSagaLookFrame, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
 import { archTallStandIn, m20TokenHeightOf, m20TokenTwinWithoutNyx, tokenHeightOf, tokenTemplate } from "@/lib/cards/token-height";
 import {
@@ -1898,6 +1900,66 @@ export function CardCreatorForm({
     if (!isFrameComboAvailable(next, colorKey, new Set(verifiedFrameKeys))) return;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, nyxWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+  // The saga kind's default switch (TODO 4.5d, owner 2026-09-29 /
+  // 2026-11-30; lib/creator/saga-frame-auto.ts): a NEW saga starts on the
+  // textured saga where it is verified in its colour, and while it wears the
+  // switch's pick a colour chosen after the type moves it on or off that
+  // look (handleColorIdentityChange) — the token's switch, for sagas. A
+  // frame the maker, an import or an AI fill picks ends it (the saga frame
+  // in Variations is the way back), as does leaving the saga kind.
+  const sagaDefaultFrameRef = useRef(false);
+  const [sagaDefaultFrame, setSagaDefaultFrameState] = useState(false);
+  const setSagaDefaultFrame = (on: boolean) => {
+    sagaDefaultFrameRef.current = on;
+    setSagaDefaultFrameState(on);
+  };
+  // The saga look the card last wore (the saga frame or its textured look):
+  // what a saga comes back to from the saga creature body or the
+  // double-faced saga front when the switch is off — the maker's pick sticks
+  // (sagaLookToReturnTo; the #838 check).
+  const sagaLookRef = useRef<FrameTemplate | null>(isSagaLookFrame(watched.frame_style?.template) ? normalizeFrameTemplate(watched.frame_style?.template) : null);
+  // A textured saga whose Creature word came while the saga creature body
+  // isn't verified in its colour sits on the saga frame for the while (the
+  // textured look refuses a Creature saga): that is no look the maker
+  // picked, so the memory keeps the textured look meanwhile (the #838
+  // re-check).
+  const sagaCreatureFallbackRef = useRef(false);
+  const sagaLookNow = isSagaLookFrame(watched.frame_style?.template) ? normalizeFrameTemplate(watched.frame_style?.template) : null;
+  useEffect(() => {
+    if (sagaLookNow && !sagaCreatureFallbackRef.current) sagaLookRef.current = sagaLookNow;
+  }, [sagaLookNow]);
+  // Another card loaded (the form's reset key): its own look, none held.
+  useEffect(() => {
+    const loaded = getValues("frame_style.template");
+    sagaLookRef.current = isSagaLookFrame(loaded) ? normalizeFrameTemplate(loaded) : null;
+    sagaCreatureFallbackRef.current = false;
+  }, [resetKey, getValues]);
+  /** Another card starts (Start over, an import, an AI fill or an idea that
+   *  names its frame, another card loaded): the look memory is the new
+   *  card's own frame, never the card before it's. */
+  const resetSagaLook = (template: FrameTemplate | string | null | undefined) => {
+    sagaLookRef.current = isSagaLookFrame(template) ? normalizeFrameTemplate(template) : null;
+    sagaCreatureFallbackRef.current = false;
+  };
+  // The frame the Legendary entry judges the card on (TODO 4.5d, the #838
+  // re-check): a NEW saga the switch put on the textured look goes to the
+  // saga frame, crown on, when it becomes Legendary (the word-follow below),
+  // so the chip is judged there and picking it does what typing the word
+  // does. A textured look the maker picked, an edit and a remix keep the
+  // chip's own rules (undefined: the card's frame).
+  const legendaryFrame: FrameTemplate | undefined =
+    kind === "saga" && sagaDefaultFrame && !isRevise && normalizeFrameTemplate(watched.frame_style?.template) === "saganyx" ? "saga" : undefined;
+  /** The type words the switch reads (Legendary, Creature). */
+  const sagaWordsNow = () => ({ cardType: getValues("card_type"), supertype: getValues("supertype") });
+  /** The saga look to come back to in `colorKey` (see sagaLookRef). */
+  const sagaLookBack = (colorKey: string) =>
+    sagaLookToReturnTo({
+      switchOn: sagaDefaultFrameRef.current,
+      lastLook: sagaLookRef.current,
+      colorKey,
+      verifiedKeys: new Set(verifiedFrameKeys),
+      words: sagaWordsNow(),
+    });
   // A NEW saga whose type words say Creature (TODO 4.5d: FIN's "Summon:"
   // cards) follows onto the saga creature body — the type bar raised, a box
   // for its abilities and a P/T — where it is verified in the card's colour,
@@ -1913,11 +1975,54 @@ export function CardCreatorForm({
     lastSagaCreatureRef.current = sagaCreatureWords;
     if (isRevise || !isDirty || vehicleFramePinned) return;
     const current = normalizeFrameTemplate(getValues("frame_style.template"));
-    const next = sagaCreatureFrameFor(kind, current, { cardType: getValues("card_type"), supertype: getValues("supertype") });
+    const colorKey = pickFrameColorKey(getValues("color_identity"));
+    // Off the body, back to the saga look it came from (TODO 4.5d, the #838
+    // check): the default switch's answer while it is on, else the look the
+    // maker picked — never always the saga frame.
+    const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+    const back = sagaLookToReturnTo({
+      switchOn: sagaDefaultFrameRef.current,
+      lastLook: sagaLookRef.current,
+      colorKey,
+      verifiedKeys: new Set(verifiedFrameKeys),
+      words,
+    });
+    const verified = new Set(verifiedFrameKeys);
+    let next = sagaCreatureFrameFor(kind, current, words, back);
+    // The saga creature body unverified in the colour: a saga on the
+    // textured look — which refuses a Creature saga (sagaCreatureFrameFits)
+    // — goes to the saga frame meanwhile, as the server would have it (the
+    // #838 re-check), and comes back to its look when the word goes.
+    if (kind === "saga" && current === "saganyx" && next === "sagacreature" && !isFrameComboAvailable(next, colorKey, verified)) {
+      next = "saga";
+      sagaCreatureFallbackRef.current = true;
+    } else if (kind === "saga" && current === "saga" && sagaCreatureFallbackRef.current && !typeLineHasWord(words, "Creature")) {
+      sagaCreatureFallbackRef.current = false;
+      next = back;
+    }
     if (next === current) return;
-    if (!isFrameComboAvailable(next, pickFrameColorKey(getValues("color_identity")), new Set(verifiedFrameKeys))) return;
+    if (!isFrameComboAvailable(next, colorKey, verified)) return;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, sagaCreatureWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+  // A NEW saga still on the default switch whose words come to say LEGENDARY
+  // goes to the saga frame, its crown on (as the Legendary chip sets it): no
+  // legendary textured saga is printed, and the saga frame draws the crown
+  // (TODO 4.6f) — and back to the textured look where it is verified when
+  // the word goes (TODO 4.5d, the #838 check; saga-frame-auto.ts). The
+  // Creature follow's rules: real edits only, only when the word changes.
+  const sagaLegendWords = `${kind}|${supertypeHasWord(watched.supertype, "Legendary")}`;
+  const lastSagaLegendRef = useRef(sagaLegendWords);
+  useEffect(() => {
+    if (lastSagaLegendRef.current === sagaLegendWords) return;
+    lastSagaLegendRef.current = sagaLegendWords;
+    if (isRevise || !isDirty || vehicleFramePinned || kind !== "saga" || !sagaDefaultFrameRef.current) return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+    const next = defaultSagaFrameIn(current, pickFrameColorKey(getValues("color_identity")), new Set(verifiedFrameKeys), words);
+    if (!next || next === current) return;
+    setValue("frame_style.template", next, { shouldDirty: true });
+    if (next === "saga" && supertypeHasWord(words.supertype, "Legendary")) setValue("frame_style.crown", true, { shouldDirty: true });
+  }, [kind, sagaLegendWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // A saga moved on or off the saga creature frame (TODO 4.5d) reads its
   // rows again from its TEXT for the new frame: a text with no stored rows
   // splits the lines after its last chapter into the box there, and joins
@@ -2146,6 +2251,9 @@ export function CardCreatorForm({
       TALL_WALKER_MIN_ROWS;
     walkerRowsPinnedRef.current = manual;
     setTokenDefaultFrame(false);
+    setSagaDefaultFrame(false);
+    // …and its saga look is its own frame (TODO 4.5d).
+    resetSagaLook(getValues("frame_style.template"));
     // …and its type words are its own: nothing a borrowed frame wrote on
     // the card before it is remembered.
     forgetBorrowedWords();
@@ -2657,6 +2765,19 @@ export function CardCreatorForm({
     // kind ends it.
     if (nextKind !== "token") setTokenDefaultFrame(false);
     else if (prevKind !== "token") setTokenDefaultFrame(!isRevise && isArchTokenFrame(template));
+    // A NEW saga entered on the saga frame by the maker starts on the
+    // textured saga where it is verified in its colour (TODO 4.5d, the
+    // saga's default switch — saga-frame-auto.ts); an import or an AI card
+    // names its own frame. Leaving the saga kind ends the switch.
+    if (nextKind !== "saga") setSagaDefaultFrame(false);
+    else if (prevKind !== "saga") {
+      const onSwitch = options.byUser === true && !isRevise && template === "saga";
+      setSagaDefaultFrame(onSwitch);
+      if (onSwitch) {
+        const look = newSagaFrame(pickFrameColorKey(getValues("color_identity")), verifiedFrameSet, sagaWordsNow());
+        if (look !== template) setValue("frame_style.template", look, { shouldDirty: true });
+      }
+    }
   };
   /** Carry a planned kind change out: straight away, or after the era
    *  question (KindChangeDialog). */
@@ -2759,7 +2880,9 @@ export function CardCreatorForm({
   };
   const handleSagaFaces = (two: boolean) => {
     if (two === sagaTwoFaced) return;
-    const target: FrameTemplate = two ? "sagadfcfront" : "saga";
+    // (One face: back to the saga look — the default switch's answer while
+    // it is on, else the look the maker picked; TODO 4.5d, the #838 check.)
+    const target: FrameTemplate = two ? "sagadfcfront" : sagaLookBack(pickFrameColorKey(getValues("color_identity")));
     const verifiedKeys = new Set(verifiedFrameKeys);
     const currentColorKey = pickFrameColorKey(getValues("color_identity")) as FrameColorKey;
     // A double-faced saga needs a colour (lib/creator/saga-faces.ts; owner
@@ -2868,6 +2991,14 @@ export function CardCreatorForm({
   }, [tokenColorKey, kind, isRevise, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameSet]);
 
   const handleColorIdentityChange = (next: ColorIdentity[]) => {
+    // A new saga still on the default switch's pick follows the colour (TODO
+    // 4.5d): onto the textured saga where it is verified in that colour,
+    // back to the saga frame where it isn't.
+    if (sagaDefaultFrameRef.current && kind === "saga") {
+      const current = normalizeFrameTemplate(getValues("frame_style.template"));
+      const target = defaultSagaFrameIn(current, pickFrameColorKey(next), verifiedFrameSet, sagaWordsNow());
+      if (target && target !== current) setValue("frame_style.template", target, { shouldDirty: true });
+    }
     // A new token still on the default switch's pick follows the colour
     // (owner decision 1): onto the full-art design where it is verified in
     // that colour, back to the arch where it isn't.
@@ -3764,9 +3895,16 @@ export function CardCreatorForm({
     // The kind the fill made: the card type's — or a saga / two-part kind,
     // whose frame IS the kind (the AI dialog, PR 2; a one-faced fill's
     // frame is never a layout frame, so its kind is its card type's).
+    // (Any frame of the saga kind — the saga frame, its textured look, TODO
+    // 4.5d — reads as the saga kind: a fill on the textured look kept its
+    // chapters only once this said so; the #838 check.)
+    const fillOnSagaFrame = Boolean(fill.frame_template) && kindFromCard(fill.card_type ?? null, fill.frame_template) === "saga";
     const fillKind = fill.card_type
-      ? kindFromCard(fill.card_type, fill.back_face || fill.frame_template === "saga" ? fill.frame_template : undefined)
+      ? kindFromCard(fill.card_type, fill.back_face || fillOnSagaFrame ? fill.frame_template : undefined)
       : null;
+    // The saga's default switch before the fill (TODO 4.5d): read before the
+    // frame the fill names ends it (settleTokenTextFollow).
+    const sagaSwitchBeforeFill = sagaDefaultFrameRef.current;
     // The kind the card was before the fill: a two-part fill onto ANOTHER
     // kind starts its second part afresh (below).
     const kindBeforeFill = kindFromCard(getValues("card_type"), getValues("frame_style.template"));
@@ -3776,8 +3914,10 @@ export function CardCreatorForm({
     // A layout fill onto the frame the card WEARS A SKIN of (the extended-art
     // Prepare dress, TODO 4.27b) keeps the skin where it is verified in the
     // fill's colour — read before the kind change below moves the frame.
+    // Never a two-faced fill's (TODO 4.5d: the textured saga dresses the
+    // one-faced saga frame; a double-faced saga lands on its own front).
     const skinBeforeFill =
-      fillKind && isAiLayoutKind(fillKind) && fill.frame_template && fill.frame_template !== getValues("frame_style.template")
+      fillKind && isAiLayoutKind(fillKind) && !twoFacedFill && fill.frame_template && fill.frame_template !== getValues("frame_style.template")
         ? layoutSkinOf(fillKind, getValues("frame_style.template"))
         : null;
     if (fill.card_type && fillKind && !isRevise) {
@@ -3940,6 +4080,20 @@ export function CardCreatorForm({
       setValue("frame_style.firstPartColor", fill.first_part_color, { shouldDirty: true });
     }
     if (filledFrame) settleTokenTextFollow();
+    // A NEW saga the fill made — from another kind, or one still on the
+    // default switch — takes the switch's answer (TODO 4.5d, the #838 check):
+    // the server's layout fit names the saga frame (or keeps the textured
+    // look the switch sent as the card's skin), the LOOK is the creator's —
+    // the textured saga where it is verified in the filled colour, never for
+    // a Legendary, Creature or colourless saga — and the switch stays on.
+    if (filledFrame && fillKind === "saga" && !isEdit && !isRevise && (sagaSwitchBeforeFill || kindBeforeFill !== "saga")) {
+      const current = normalizeFrameTemplate(getValues("frame_style.template"));
+      const look = defaultSagaFrameIn(current, pickFrameColorKey(getValues("color_identity")), new Set(verifiedFrameKeys), sagaWordsNow());
+      if (look) {
+        if (look !== current) setValue("frame_style.template", look, { shouldDirty: true });
+        setSagaDefaultFrame(true);
+      }
+    }
     // The fill's parts, as the AI wrote them (TODO CP1).
     recordAiOrigins(aiOrigins.parts, fillWrittenParts(fill, { revise: isRevise }), fill);
   };
@@ -4211,6 +4365,9 @@ export function CardCreatorForm({
   // and return to step 1.
   const handleStartOver = () => {
     reset(defaults);
+    // The saga's switch and look memory start again (TODO 4.5d).
+    setSagaDefaultFrame(false);
+    resetSagaLook(defaults.frame_style?.template);
     autoTags.restart();
     remixNicknameClearedRef.current = false;
     stashedSecondPartRef.current = {};
@@ -5464,6 +5621,9 @@ export function CardCreatorForm({
                   // Either is the user's frame, no longer the default
                   // switch's: a colour picked after it never moves it.
                   setTokenDefaultFrame(false);
+                  // …nor the saga's (TODO 4.5d): the saga frame picked in
+                  // Variations is the textured look's way back, and sticks.
+                  setSagaDefaultFrame(false);
                   // …nor off the Nyx dress a two-colour maker picks (TODO
                   // 4.51, owner Round 74: it wears gold there).
                   tokenNyxFollowedRef.current = false;
@@ -5475,7 +5635,9 @@ export function CardCreatorForm({
                   tokenDefaultFrame && kind === "token"
                     ? (colorKey) =>
                         defaultTokenFrameIn(tokenText, normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet)
-                    : undefined
+                    : sagaDefaultFrame && kind === "saga"
+                      ? (colorKey) => defaultSagaFrameIn(normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet, sagaWordsNow())
+                      : undefined
                 }
                 landMode={
                   watched.card_type === "land"
@@ -6357,6 +6519,7 @@ export function CardCreatorForm({
         <BorrowedWordSeedsProvider value={borrowedSeeds}>
         <BackIsOwnFaceContext.Provider value={battleCard ? dfcLayout !== null : null}>
         <DerivedBackBodyContext.Provider value={dfcBackBody}>
+        <LegendaryFrameContext.Provider value={legendaryFrame}>
         <form
           noValidate
           onSubmit={onFormSubmit}
@@ -6409,6 +6572,7 @@ export function CardCreatorForm({
             {actionBar}
           </SurfaceCard>
         </form>
+        </LegendaryFrameContext.Provider>
         </DerivedBackBodyContext.Provider>
         </BackIsOwnFaceContext.Provider>
         </BorrowedWordSeedsProvider>
@@ -6427,6 +6591,7 @@ export function CardCreatorForm({
       <BorrowedWordSeedsProvider value={borrowedSeeds}>
       <BackIsOwnFaceContext.Provider value={battleCard ? dfcLayout !== null : null}>
       <DerivedBackBodyContext.Provider value={dfcBackBody}>
+      <LegendaryFrameContext.Provider value={legendaryFrame}>
       <form
         noValidate
         onSubmit={onFormSubmit}
@@ -6562,6 +6727,7 @@ export function CardCreatorForm({
         </aside>
         )}
       </form>
+      </LegendaryFrameContext.Provider>
       </DerivedBackBodyContext.Provider>
       </BackIsOwnFaceContext.Provider>
       </BorrowedWordSeedsProvider>

@@ -405,6 +405,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The Innistrad: Double Feature land (TODO 5.9): its duals, and no
       // crown (the pack's land crown 404s).
       t === "doublefeatureland" ||
+      // The textured saga (TODO 4.5d): its gold-split pairs, and no crown (no
+      // legendary textured saga is printed).
+      t === "saganyx" ||
       OLD_FRAME_PAIRED.includes(t) ||
       // The Strixhaven Mystical Archive (TODO 4.11 wave 2): its pair masters
       // and no crown (no legend prints on it).
@@ -510,6 +513,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The saga (4.6f): the gold-split, the ribbon in its two colours; no
       // hybrid saga was printed.
       saga: ["split"],
+      // …and its textured look (TODO 4.5d): the same dress, printed (EOC
+      // #52, MSH #203 …); no crown (no legendary textured saga printed).
+      saganyx: ["split"],
       // The Innistrad: Double Feature land (TODO 5.9): the duals' split
       // pinline (every two-colour DBL spell prints gold: no pairs there).
       doublefeatureland: ["split"],

@@ -384,7 +384,9 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
       // …and the saga's ten (TODO 4.6f): 4.6b's gold-split carried onto the
       // pack's own masks, the ribbon in its two colours — no hybrid dress
       // (tests/unit/frames/saga-crown-pairs.test.ts).
-      if (template === "saga") {
+      // (…and the textured saga's, TODO 4.5d: the same dress over the
+      // textured files.)
+      if (template === "saga" || template === "saganyx") {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }

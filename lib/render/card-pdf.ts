@@ -33,8 +33,11 @@
 // (Battle, Split — 2100 × 1500 at HD) is turned 90° anticlockwise into it,
 // the way the printed card carries it: a Battle or Split is a portrait card
 // with its design printed sideways, read by turning the card clockwise. The
-// card stays 2.5" × 3.5", the 3×3 sheet and its crop marks stay as they are,
-// and the PNG itself (stored bake, download) stays landscape.
+// card stays 2.5" × 3.5" and the 3×3 sheet and its crop marks stay as they
+// are. Since 2026-11-30 every print render and download already arrives
+// turned that way (lib/render/portrait-download.ts), so the routes hand
+// this file portrait images and the turn here only meets a landscape image
+// handed in as it is (the stored bake stays landscape: it is display).
 //
 // BLEED (TODO 6.1a, the single-card page): the render carries 1/8 in
 // (9 pt) of bleed on every side (lib/render/card-print.ts), so it is drawn

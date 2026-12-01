@@ -41,6 +41,7 @@ import {
 } from "@/components/creator/my-cards-list-row";
 import { buildTypeLine } from "@/lib/cards/card-display";
 import { rowHasBakedBack } from "@/lib/cards/faces";
+import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import {
   DEFAULT_MY_CARDS_FILTER,
   DEFAULT_MY_CARDS_SORT,
@@ -378,7 +379,13 @@ export function MyCardsBrowser({
     () =>
       (isLiked ? likedResults : ownedResults)
         .filter((card) => selection.has(card.id))
-        .map((card) => ({ id: card.id, slug: card.slug, title: card.title, hasBack: rowHasBakedBack(card) })),
+        .map((card) => ({
+          id: card.id,
+          slug: card.slug,
+          title: card.title,
+          hasBack: rowHasBakedBack(card),
+          landscape: isLandscapeFrame(card.frame_style),
+        })),
     [isLiked, likedResults, ownedResults, selection],
   );
 

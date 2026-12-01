@@ -105,7 +105,8 @@ describe("the kinds", () => {
     // (…and the saga creature, TODO 4.5d, its third.)
     expect(KIND_DEFS.saga.layoutTemplates).toEqual(["saga", "sagadfcfront", "sagacreature"]);
     expect(KIND_DEFS.saga.inlineSecondFace).toBe(false);
-    expect(framesForKind("saga", EVERYTHING).map((f) => f.template)).toEqual(["saga", "sagadfcfront", "sagacreature"]);
+    // (The textured saga, TODO 4.5d, is the saga frame's Variations skin: listed beside it.)
+    expect(framesForKind("saga", EVERYTHING).map((f) => f.template)).toEqual(["saga", "saganyx", "sagadfcfront", "sagacreature"]);
     expect(templateRefusesKind("sagadfcfront", "saga")).toBe(false);
     expect(frameKindGateError("sagadfcfront", { cardType: "enchantment" } as never)).toBeNull();
     // (A crafted creature on it is the Saga kind by its template — the type

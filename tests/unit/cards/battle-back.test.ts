@@ -212,7 +212,7 @@ describe("the faces (lib/cards/faces.ts) — what both renderers and both bakes 
     );
   });
 
-  it("both faces in one PNG: the landscape front beside the portrait back, centred on its height, the gutter the portrait card's", () => {
+  it("both faces in one PNG: a landscape face beside a portrait one is centred on its height, the gutter the portrait card's (a battle's DOWNLOAD turns its front upright first — card-png-route-landscape.test.ts)", () => {
     expect(sideBySideSize({ width: 2100, height: 1500 }, { width: 1500, height: 2100 })).toEqual({ width: 2100 + 60 + 1500, height: 2100, gutter: 60, frontTop: 300, backTop: 0 });
     expect(sideBySideSize({ width: 750, height: 536 }, { width: 750, height: 1050 })).toMatchObject({ gutter: 30, frontTop: 257, backTop: 0 });
     // Every other two-faced card: as before.

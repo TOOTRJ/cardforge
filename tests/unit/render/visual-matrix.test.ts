@@ -412,8 +412,9 @@ describe("visual-regression matrix", () => {
     // Mystical Archive's (4.11 wave 2: no legend prints on it) and the Doctor
     // Who TARDIS's (4.11 wave 2: its brace is in the masters, on every print)
     // — and the Innistrad: Double Feature land's (TODO 5.9: the pack's land
-    // crown 404s; no legendary land prints).
-    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "doublefeatureland"]);
+    // crown 404s; no legendary land prints) — and the textured saga's (TODO
+    // 4.5d: no legendary textured saga is printed).
+    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "saganyx", "doublefeatureland"]);
   });
 
   it("bakes the two-colour frame (TODO 4.6b) on every template that draws pairs, in each dress it draws", () => {

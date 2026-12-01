@@ -20717,6 +20717,180 @@
       "the chapter badge and the row divider are the saga's published pieces (saga/chapter/badge.png, saga/chapter/divider.png); the pack's masks (Pinline, Title — the transform pack's maskTitle.png — Type, Frame, Banner, Banner (Right), Rules, Rules (Right), Border) and its 'Holo Stamp' are not used and not published"
     ]
   },
+  "saganyx": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packSagaNyx.js 'Nyx Frames' (groupSaga-1.js; versionSaga.js draws the chapter badges and dividers)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/saga/nyx/w.png"
+      ],
+      "u": [
+        "img/frames/saga/nyx/u.png"
+      ],
+      "b": [
+        "img/frames/saga/nyx/b.png"
+      ],
+      "r": [
+        "img/frames/saga/nyx/r.png"
+      ],
+      "g": [
+        "img/frames/saga/nyx/g.png"
+      ],
+      "c": [
+        "img/frames/saga/nyx/a.png"
+      ],
+      "m": [
+        "img/frames/saga/nyx/m.png"
+      ],
+      "wu": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/w.png | img/frames/saga/nyx/u.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/w.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/u.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/w.png | img/frames/saga/nyx/u.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "wb": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/w.png | img/frames/saga/nyx/b.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/w.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/b.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/w.png | img/frames/saga/nyx/b.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "ub": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/u.png | img/frames/saga/nyx/b.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/u.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/b.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/u.png | img/frames/saga/nyx/b.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "ur": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/u.png | img/frames/saga/nyx/r.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/u.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/r.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/u.png | img/frames/saga/nyx/r.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "br": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/b.png | img/frames/saga/nyx/r.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/b.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/r.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/b.png | img/frames/saga/nyx/r.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "bg": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/b.png | img/frames/saga/nyx/g.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/b.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/g.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/b.png | img/frames/saga/nyx/g.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "rg": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/r.png | img/frames/saga/nyx/g.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/r.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/g.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/r.png | img/frames/saga/nyx/g.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "rw": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/r.png | img/frames/saga/nyx/w.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/r.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/w.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/r.png | img/frames/saga/nyx/w.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "gw": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/g.png | img/frames/saga/nyx/w.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/g.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/w.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/g.png | img/frames/saga/nyx/w.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ],
+      "gu": [
+        "img/frames/saga/nyx/m.png",
+        "(img/frames/saga/nyx/g.png | img/frames/saga/nyx/u.png across procedural:ramp(15→43 %W)) through img/frames/saga/sagaMaskText.png",
+        "img/frames/saga/nyx/g.png through img/frames/saga/sagaMaskBanner.png",
+        "img/frames/saga/nyx/u.png through img/frames/saga/sagaMaskBannerRight.png",
+        "img/frames/saga/sagaMidStripe.png at 7.27/30.58/0.87×47.62 %",
+        "(img/frames/saga/nyx/g.png | img/frames/saga/nyx/u.png across procedural:ramp(40→60 %W)) through img/frames/saga/sagaMaskPinline.png"
+      ]
+    },
+    "maskInputs": {
+      "Pinline": "img/frames/saga/sagaMaskPinline.png",
+      "Title": "img/frames/m15/regular/m15MaskTitle.png",
+      "Type": "img/frames/saga/sagaMaskType.png",
+      "Frame": "img/frames/saga/sagaMaskFrame.png",
+      "Banner": "img/frames/saga/sagaMaskBanner.png",
+      "Banner (Right)": "img/frames/saga/sagaMaskBannerRight.png",
+      "Text": "img/frames/saga/sagaMaskText.png",
+      "Text (Right)": "img/frames/saga/sagaMaskTextRight.png",
+      "Border": "img/frames/saga/sagaMaskBorder.png",
+      "output": "not published — importer inputs for a later recipe"
+    },
+    "sourceTones": {
+      "img/frames/saga/nyx/b.png": {
+        "table": "SAGA_NYX_PRINT_TONES.b",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 0.963 / 0.973 / 0.978 (191, 183, 181 → 184, 178, 177), fading to × 0.971 on every channel at white",
+        "type": "through img/frames/saga/sagaMaskType.png: × 0.970 / 0.969 / 0.979 (198, 191, 189 → 192, 185, 185), fading to × 0.970 on every channel at white",
+        "text": "through img/frames/saga/sagaMaskText.png: × 1.038 / 1.029 / 1.030 (236, 238, 237 → 245, 245, 244), fading to × 1.031 on every channel at white"
+      },
+      "img/frames/saga/nyx/g.png": {
+        "table": "SAGA_NYX_PRINT_TONES.g",
+        "text": "through img/frames/saga/sagaMaskText.png: × 0.967 / 0.984 / 0.979 (243, 246, 243 → 235, 242, 238), fading to × 0.980 on every channel at white"
+      },
+      "img/frames/saga/nyx/m.png": {
+        "table": "SAGA_NYX_PRINT_TONES.m",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 0.968 / 0.969 / 0.978 (218, 194, 134 → 211, 188, 131), fading to × 0.969 on every channel at white",
+        "type": "through img/frames/saga/sagaMaskType.png: × 0.972 / 0.974 / 0.985 (217, 193, 131 → 211, 188, 129), fading to × 0.974 on every channel at white",
+        "text": "through img/frames/saga/sagaMaskText.png: × 0.992 / 0.992 / 0.979 (251, 248, 240 → 249, 246, 235), fading to × 0.991 on every channel at white"
+      },
+      "img/frames/saga/nyx/u.png": {
+        "table": "SAGA_NYX_PRINT_TONES.u",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 0.953 / 0.991 / 0.991 (192, 216, 232 → 183, 214, 230), fading to × 0.984 on every channel at white",
+        "type": "through img/frames/saga/sagaMaskType.png: × 0.958 / 0.995 / 0.996 (191, 216, 232 → 183, 215, 231), fading to × 0.988 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/saga/nyx/a.png",
+      "img/frames/saga/nyx/b.png",
+      "img/frames/saga/nyx/g.png",
+      "img/frames/saga/nyx/m.png",
+      "img/frames/saga/nyx/r.png",
+      "img/frames/saga/nyx/u.png",
+      "img/frames/saga/nyx/w.png",
+      "img/frames/saga/sagaMaskBanner.png",
+      "img/frames/saga/sagaMaskBannerRight.png",
+      "img/frames/saga/sagaMaskBorder.png",
+      "img/frames/saga/sagaMaskFrame.png",
+      "img/frames/saga/sagaMaskPinline.png",
+      "img/frames/saga/sagaMaskText.png",
+      "img/frames/saga/sagaMaskTextRight.png",
+      "img/frames/saga/sagaMaskType.png",
+      "img/frames/saga/sagaMidStripe.png"
+    ],
+    "notes": [
+      "source: CC 'Nyx Frames' saga pack (packSagaNyx.js): the regular saga pack's geometry — the same nine masks, title bar, rail, ribbon, art column and type bar — with the frame field a starfield: the textured saga every black-bordered one-faced saga prints from Tarkir: Dragonstorm (2025-04) on (Scryfall's `enchantment` frame effect on `layout:saga`, 2025-04 → 2026-11)",
+      "colourless = the pack's 'Artifact Frame' (saga/nyx/a.png) STANDING IN: no colourless textured saga is printed with a black border (SLC #21 / #48 Urza's Saga are borderless posters, 4.38); the `saga` template's land frame has no textured twin",
+      "the chapter badge and the row divider are the saga's published pieces (saga/chapter/badge.png, saga/chapter/divider.png: the textured prints set the same gold hexagon); the pack's P/T plates and 'Holo Stamp' are not built (a plain saga prints no P/T; 4.9d)",
+      "two-colour pair masters (gold-split <pair>): the saga's recipe over the textured files (sagaPairLayers with sagaNyxFile) — 15 black-bordered two-colour textured sagas (EOC #52, ECC #120, TMT #154, MSH #203 / #205 / #212 / #231, TRC #83 / #104 / #107, TRK #226 / #228 / #241 / #257, PLST EOC-52; Scryfall 2026-11-30) print the gold bars, the ribbon in its two colours with the dark seam and the pinline split, as the regular saga's pairs; no hybrid (none printed)",
+      "no legendary crown: no legendary textured saga is printed (Scryfall 2026-11-30: 0 of the black-bordered one-faced textured sagas say Legendary)",
+      "toned onto the prints before the first tick (SAGA_NYX_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones): u's bars, b's bars and paper, g's paper and the gold m's bars and paper, multiplied by a per-channel gain through the pack's Title, Type and Text masks as the FILE is loaded — so the gold-split pairs' gold and their paper halves follow; w and r read within 4 levels of the prints and are as Card Conjurer drew them"
+    ]
+  },
   "sncartdeco": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
