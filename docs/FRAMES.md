@@ -1932,13 +1932,21 @@ print − ours, + = right or down.
   halves sit — and each of its halves prints its own two-colour pinline
   and box tint over the gold (a W|U half, a U|B half), which our plain
   gold `m` master doesn't: a loose reference, best left unticked until
-  4.26. **Since 2026-11-30 split/m has NO reference** (owner-approved): no
-  gold // gold split was printed in the 2018+ frame the masters draw —
-  every two-colour split since (GRN #221–230, RNA #221–230, RVR #240–249,
-  CLU, MKC, C20, C21, CMR, M3C, PIP, TDC) prints a hybrid half beside a gold
-  one, and MKM #246–250 two hybrid halves, all 4.26's — so C16 #239 left the
-  registry and a Publish of split ticks r and u only, as aftermath's m
-  stays unticked. w, b, g and c have no reference: built, never offered
+  4.26. **Since 2026-11-30 split/m is verified against the GOLD HALF of a
+  2018+ hybrid // gold split** (owner decision): no gold // gold split was
+  printed in the frame the masters draw — every two-colour split since
+  (GRN #221–230, RNA #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C,
+  PIP, TDC) prints a hybrid half beside a gold one, and MKM #246–250 two
+  hybrid halves — so C16 #239 left the registry for GRN #221 Assure //
+  Assemble (the cleanest scan), with GRN #227 Integrity // Intervention,
+  RNA #223 Collision // Colossus and CLU #198 as alternates. Only the gold
+  second half is compared: each reference carries a `note`
+  (`FrameReference.note`, the one per-printing note the registry has) that
+  the compare view prints in its reference line and chip hint and the
+  template sign-off under the colour's reference and its side-by-side tile.
+  The import of those printings stays `nearest` on the split frame
+  (`layout/2015+two-colour-hybrid`: the hybrid half is undrawn, 4.26),
+  verified or not. w, b, g and c have no reference: built, never offered
   (owner 2026-09-29). J21 #730 Fast // Furious, which the design listed as an
   alternate, is an Arena render in Arena's own layout, not a print: left
   out. A split whose halves differ in colour (GRN #224, DMR #209) imports

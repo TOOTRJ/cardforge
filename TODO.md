@@ -49,9 +49,11 @@ walkers 4.
 2. Housekeeping: this file, the verified-frames mirror in `supabase/seed.sql`,
    requested-frames rows that can clear.
 3. The owner's ticks: split, battle, `m15textless` / `m15textlessland`
-   (their references re-pinned to the promos' design 2026-11-30; split/m has
-   no reference since then — no gold // gold split was printed in the 2018+
-   frame, 4.21b — so a Publish of split ticks r and u only).
+   (their references re-pinned to the promos' design 2026-11-30). split/m
+   is judged on the GOLD HALF of GRN #221 Assure // Assemble (owner
+   2026-11-30: no gold // gold split was printed in the 2018+ frame, 4.21b;
+   the reference's note says "compare the gold half" in Compare and the
+   sign-off; the import of a hybrid // gold split stays nearest, 4.26).
 4. Small requested frames: 4.6f adventure, then saga; 4.5d part B.
 5. The easy Card Conjurer batch, in this order: (1) the textured saga
    `saganyx` (4.5d); (2) UB extended art (4.25, built 2026-11-25); (3) Double Feature,
