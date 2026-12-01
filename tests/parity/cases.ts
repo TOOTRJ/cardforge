@@ -383,6 +383,8 @@ const PICKS: readonly Pick[] = [
   { from: "m15fullartlandzen/w/land-short", why: "3.24 / 4.40: the Zendikar split type line — \"Basic Land\" left, the subtype centred right — and the medallion's symbol" },
   { from: "m15fullartlandsnc/u/land-short", why: "4.40: the split bar and the medallion moved apart onto SNC's prints (the symbol box rides the medallion)" },
   { from: "m15fullartlandthb/g/land-short", why: "4.41: the plain bar — a basic's symbol slot that draws nothing, no watermark on the art" },
+  { from: "m15fullartlandub/g/land-short@stamp-auto-common", why: "4.25 / 4.39: the Universes Beyond full-art basic — the 2022 disc, and the matte triangle in its black notch under the type bar (\"auto\" on a common)" },
+  { from: "m15fullartlandub/c/land-short@stamp-c", why: "4.25 / 4.39: the Universes Beyond full-art basic's Wastes — the toned land grey, the colourless disc, the stamp on its own key" },
   { from: "m15land/w/land-short", why: "3.24: the m15land Plains — its watermark, unchanged by the disc slot" },
   { from: "m15textless/g/creature-long", why: "3.24: a textless creature — rules kept in the data, hidden in both renderers" },
   // The extended-art frame from Card Conjurer (TODO 4.7, layout v58).
