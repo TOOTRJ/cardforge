@@ -414,6 +414,23 @@ const UNFLAGGED_POSTER_PINS: Readonly<Record<string, readonly string[]>> = {
   hob: ["284"],
 };
 
+/** The one-faced borderless spells that print a LIGHT type bar and text box
+ *  with dark ink (TODO 4.37; read by eye on every borderless, non-`inverted`
+ *  one-faced spell Scryfall lists, 2026-11-30 — the 84 the `light-box` gap
+ *  held: the rest are one-off designs, comic covers and posters Scryfall
+ *  doesn't flag, and FRC #2, a dark box): Secret Lair's 2026 run SLD #2387
+ *  Duty Beyond Death (w), #2388 Spell Pierce (u), #2389 Zombify (b), #2390
+ *  Abrade (r), #2391 Shared Roots (g) and its bonus card #7080 Return the
+ *  Favor (r). They set the light box under the dark frame's coloured title
+ *  bar (a white name), the type bar narrower and the box apart from it, the
+ *  bottom bar with no fins — the borderless light box (`m15borderlesslight`,
+ *  light from the title bar down on the dark frame's geometry) is the
+ *  nearest frame PipGlyph draws, never exact. No Scryfall field tells them
+ *  apart, so they are pinned. */
+export const BORDERLESS_LIGHT_BOX_PINS: Readonly<Record<string, readonly string[]>> = {
+  sld: ["2387", "2388", "2389", "2390", "2391", "7080"],
+};
+
 /** The mono-black borderless planeswalkers that print Card Conjurer's
  *  light black dress — light grey name and type bars with dark ink, the
  *  m15borderlesspw / m15borderlesspwtall `b` masters (4.33). Most black
@@ -1175,6 +1192,8 @@ function kindFallback(ctx: Ctx): FrameTemplate {
 const BORDERED_EQUIVALENT: Partial<Record<FrameTemplate, FrameTemplate>> = {
   m15borderless: "m15",
   m15borderlessartifact: "m15artifact",
+  // The light box (TODO 4.37): the dark frame's geometry, the same window.
+  m15borderlesslight: "m15",
   m15borderlessland: "m15land",
   // The bordered walker has the regular rows' window; with four rows or
   // more its rows are just shorter (3.13).
@@ -2515,6 +2534,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // 2026-11-22): the words say where it lands and where the borderless
   // frame is, the item is 1.18's landing rule, and a request row logged on
   // the bordered Station frame is answered (`answersRows`).
+  // The light-box spells (TODO 4.37, BORDERLESS_LIGHT_BOX_PINS: Secret
+  // Lair's 2026 run) — the light type bar and box under a coloured title
+  // bar — are `nearest` on the borderless frame, the `light-box` gap's
+  // landing, until the borderless light box is verified in the card's
+  // colour; then the match names that frame (`onceVerified`), still
+  // `nearest`: its title bar is light. Like every edge-to-edge frame both
+  // land on the bordered frame (1.18), with the light box offered once
+  // verified. Every other borderless printing without `inverted` keeps the
+  // `light-box` gap below.
+  {
+    key: "borderless/light-box",
+    exactLabel: "Borderless frame with the light text box",
+    match: { borders: ["borderless"], layouts: ["normal"], collectorIds: BORDERLESS_LIGHT_BOX_PINS },
+    outcome: {
+      status: "nearest",
+      template: { family: "borderless" },
+      onceVerified: "m15borderlesslight",
+      reason: "this printing sets the light type bar and text box under a title bar in its colour, and PipGlyph's borderless frames are dark from the title down or light from the title down",
+      blockedBy: "4.37",
+    },
+  },
   ...stationDress(
     withGaps(
       {
@@ -3935,19 +3975,28 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   }
 
   // The frame named instead once verified: only one that dresses this card
-  // as it stands, on no other frame (no kind or edge landing to redo).
+  // as it stands, on no other frame (no kind or edge landing to redo) — or
+  // an edge-to-edge frame named in place of another that lands where it
+  // does (the borderless light box for the borderless frame, TODO 4.37:
+  // both land on the bordered frame, 1.18, and the swap only names the
+  // frame the import offers).
   const laterSpec = rule.outcome.onceVerified;
   const later = laterSpec
     ? typeof laterSpec === "string"
       ? laterSpec
       : FAMILIES[laterSpec.family].pick(ctx)
     : undefined;
+  const sameEdgeLanding = (frame: FrameTemplate) =>
+    landOn !== undefined &&
+    landOn === BORDERED_EQUIVALENT[template] &&
+    landOn === BORDERED_EQUIVALENT[frame] &&
+    artReachesCardEdge(getFrameProfile(template)) &&
+    artReachesCardEdge(getFrameProfile(frame));
   const onceVerified =
     later &&
     later !== template &&
-    !landOn &&
     !(kind && kindMisfit(later, kind, ctx)) &&
-    !artReachesCardEdge(getFrameProfile(later))
+    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || sameEdgeLanding(later))
       ? later
       : undefined;
 

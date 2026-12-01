@@ -459,6 +459,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // has no body for 4.16's artifact interior).
   "m15borderless",
   "m15borderlessartifact",
+  // …and its LIGHT box (TODO 4.37, Card Conjurer 'Borderless' — the
+  // GenericShowcase pack): the same bars, box and pinline on the same
+  // geometry, the title bar, type bar and text box a light translucent fill
+  // with dark ink, the pinline in the card's colour — the borderless light
+  // look print sets on its light double-faced fronts (SLD #722, #1155–1157)
+  // and pathways. A skin of the M15 standard in the Borderless set, a
+  // Variations pick only: no new card starts on it.
+  "m15borderlesslight",
   // …and its nonbasic land (frames plan 4.34): a skin of the M15 land frame
   // whose title bar, type bar AND text box wear the colour's tint, as the
   // borderless land prints do (MID #281, OTJ #304, CMM #659).
@@ -752,6 +760,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m20tokenartifactnyxtall: "Nyx Artifact Token, tall text box",
   m15borderless: "Borderless",
   m15borderlessartifact: "Borderless Artifact",
+  m15borderlesslight: "Borderless Light Box",
   m15borderlessland: "Borderless Land",
   m15borderlesspw: "Borderless Planeswalker",
   m15borderlesspwtall: "Borderless Planeswalker, 4+ abilities",
@@ -953,6 +962,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m20tokenartifactnyxtall: "m15",
   m15borderless: "borderless",
   m15borderlessartifact: "borderless",
+  m15borderlesslight: "borderless",
   m15borderlessland: "borderless",
   m15borderlesspw: "borderless",
   m15borderlesspwtall: "borderless",
@@ -1187,8 +1197,9 @@ export const ERA_TYPE_FRAME: Partial<
 export const TEMPLATE_SKIN_VARIANTS: Partial<
   Record<FrameTemplate, FrameTemplate[]>
 > = {
-  // …and the Universes Beyond dress of each standard (TODO 4.25).
-  m15: ["m15snow", "m15devoid", "m15borderless", "m15ub"],
+  // …and the Universes Beyond dress of each standard (TODO 4.25), and the
+  // borderless frame's light box beside it (TODO 4.37).
+  m15: ["m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub"],
   // The artifact kind's own borderless dress (frames plan 4.32), and the
   // Vehicle frame (TODO 4.5c) — offered to a card whose subtype says Vehicle
   // (lib/creator/card-kinds.ts templateSubtypeDress).

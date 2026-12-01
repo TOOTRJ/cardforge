@@ -38,6 +38,7 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     templates: [
       "m15borderless",
       "m15borderlessartifact",
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlesspw",
       "m15borderlesspwtall",

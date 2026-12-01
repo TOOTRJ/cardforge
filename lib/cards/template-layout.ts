@@ -3030,6 +3030,35 @@ const M15BORDERLESSARTIFACT: FrameProfile = {
   label: "M15 Borderless Artifact",
   pt: { ...M15BORDERLESS.pt!, plateAssetPathTemplate: "/frames/m15borderlessartifact/pt/{color}.png" },
 };
+// …and its LIGHT box (TODO 4.37, owner approval 2026-11-30): Card Conjurer's
+// 'Borderless' pack (packGenericShowcase.js, groupShowcase-5.js:48; frames
+// bucket only) — the same bars, box, pinline, bottom bar and fins as the
+// dark frame, pixel for pixel (CC's two packs share one geometry and one
+// Pinline mask), with the title bar, the type bar and the text box a LIGHT
+// translucent fill (the pack's white: α 0.90 bars, α 0.75 box) and the
+// pinline in the card's colour (scripts/lib/cc-frames.mjs
+// borderlessLightLayers). Print sets that look on its light borderless
+// double-faced fronts — Delver SLD #722, Esika / Avacyn / Bloodline Keeper
+// SLD #1155–1157 — and the ZNR / KHM pathways: the same light fill on every
+// colour, dark ink on the name, the type line and the rules, and M15's own
+// light silver P/T plate at M15's place (the plate's ink 1157–1416 ×
+// 1865–1990 px at HD; the prints 1160–1415 × 1862–1987). So the profile is
+// the dark frame's, slot for slot, with M15's ink and plate: no set-symbol
+// keyline (a light bar, as on M15), the plate CC's regular silver artifact
+// plate under every key (`m15borderlesslight/pt/<key>`, m15PTA's bytes).
+const BORDERLESS_LIGHT_PT: NonNullable<FrameProfile["pt"]> = {
+  ...M15.pt!,
+  plateAssetPathTemplate: "/frames/m15borderlesslight/pt/{color}.png",
+};
+const M15BORDERLESSLIGHT: FrameProfile = {
+  ...M15BORDERLESS,
+  label: "M15 Borderless Light Box",
+  setSymbolKeyline: undefined,
+  title: { ...M15BORDERLESS.title, colorHex: M15.title.colorHex },
+  type: { ...M15BORDERLESS.type, colorHex: M15.type.colorHex },
+  rules: { ...M15BORDERLESS.rules, colorHex: M15.rules.colorHex },
+  pt: BORDERLESS_LIGHT_PT,
+};
 // …and its nonbasic land (frames plan 4.34): the same pack and geometry —
 // the land prints' title bar, type bar and text box sit where the spells'
 // do (outline rows 88–89 / 222, 1167 / 1300 and 1950 px at HD on 14
@@ -7751,6 +7780,16 @@ export const M15BORDERLESS_HOLO_STAMP: FrameOverlaySlot = {
   },
 };
 
+/** …the borderless LIGHT box's (TODO 4.37): the same arch lifted from its
+ *  own masters — the light box's bevel and the colour's pinline, the black
+ *  under them (m15borderlesslightholostamp/<key>; scripts/lib/
+ *  borderless-stamp.mjs BORDERLESS_STAMP_FOLDERS), the oval M15's. */
+export const M15BORDERLESSLIGHT_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15BORDERLESS_HOLO_STAMP,
+  assetPathTemplate: "/frames/m15borderlesslightholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c"],
+};
+
 /** …the borderless LAND's (TODO 4.9d): the same arch over its own masters
  *  — the land prints its colour on the text box and the bevel, and its
  *  pairs split the box and the pinline across their ramp, so every key is
@@ -8906,6 +8945,18 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     crownMasters: true,
     twoColorMasters: ["split"],
     overlays: [{ ...M15BORDERLESS_HOLO_STAMP, keyMap: { c: "a" } }],
+    collector: M15_COLLECTOR,
+  },
+  // The light box (TODO 4.37): the oval stamp's notch lifted from its own
+  // masters (M15BORDERLESSLIGHT_HOLO_STAMP: the light bevel and the
+  // colour's pinline arched over the oval, as SLD #722 / #1156 / #1157
+  // print it) and the collector line in the black bottom bar. No crown and
+  // no two-colour dress: no light-box print wears either (the crowned and
+  // two-colour light fronts — none on Scryfall, 2026-11-30). Additions,
+  // opt-in per card.
+  m15borderlesslight: {
+    ...M15BORDERLESSLIGHT,
+    overlays: [M15BORDERLESSLIGHT_HOLO_STAMP],
     collector: M15_COLLECTOR,
   },
   // The borderless land's two-colour dress (TODO 4.56): ten pair masters

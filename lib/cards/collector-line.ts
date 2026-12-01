@@ -81,6 +81,9 @@ export const COLLECTOR_TEMPLATES = [
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",
   "m15borderlessartifact",
+  // …and the light box (TODO 4.37): the same black bottom bar (SLD #722,
+  // #1155–1157 print both lines there).
+  "m15borderlesslight",
   "m15borderlessland",
   "m15borderlessstation",
   // …and the borderless planeswalkers (owner Round 70, 2026-10-16): the same
