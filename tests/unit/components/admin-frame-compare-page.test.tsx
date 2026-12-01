@@ -47,10 +47,10 @@ vi.mock("@/lib/supabase/admin", () => ({
     throw new Error("not in this test");
   },
 }));
-const reviewsState = vi.hoisted(() => ({ error: null as string | null }));
+const reviewsState = vi.hoisted(() => ({ error: null as string | null, reviews: new Map<string, unknown>() }));
 vi.mock("@/lib/cards/rebake-batch", () => ({ countMarkedRenders: async () => 0 }));
 vi.mock("@/lib/cards/frame-reviews", () => ({
-  readFrameReviews: async () => ({ reviews: new Map(), error: reviewsState.error }),
+  readFrameReviews: async () => ({ reviews: reviewsState.reviews, error: reviewsState.error }),
 }));
 vi.mock("@/lib/cards/frame-review-events", () => ({ listFrameReviewEvents: async () => [] }));
 vi.mock("@/lib/cards/frame-profile-overrides", () => ({ getFrameProfileOverrides: async () => ({}) }));
@@ -140,6 +140,7 @@ let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
   payloads.build.mockReset();
   reviewsState.error = null;
+  reviewsState.reviews = new Map();
   warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -168,16 +169,31 @@ describe("/admin/frame-compare — the reference lookup", () => {
     expect(gold.name).toBe("Assure // Assemble");
     await renderPage({ template: "split", color: "m" });
     const line = screen.getByText(new RegExp(`^Reference: ${gold.name.replace(/\//g, "\\/")} \\(GRN\\)`));
-    expect(line.textContent).toContain("Compare the GOLD half only — Assemble");
+    expect(line.textContent).toContain("Compare the RIM and BARS of the gold half only — Assemble");
     // …and every alternate's chip carries its own note as its hint.
     for (const option of frameReferenceOptions("split", "m")) {
       const chip = screen.getByText((_, el) => el?.tagName === "A" && (el.textContent ?? "").startsWith(`${option.name} (${option.set.toUpperCase()})`));
-      expect(chip.getAttribute("title"), option.name).toContain("Compare the GOLD half only");
+      expect(chip.getAttribute("title"), option.name).toContain("Compare the RIM and BARS of the gold half only");
     }
     // A whole-card reference says nothing of the kind.
     cleanup();
     await renderPage({ template: "m15", color: "w" });
     expect(screen.getByText(new RegExp(`^Reference: ${REFERENCE.name}`)).textContent).not.toMatch(/Compare the/);
+  });
+
+  it("an admin-PINNED registry printing keeps its note (split/m's alternate pinned)", async () => {
+    payloads.build.mockResolvedValue({ preview: { title: "From Scryfall" }, scanUrl: SCAN });
+    const alternate = frameReferenceOptions("split", "m")[2]!;
+    reviewsState.reviews = new Map([
+      [
+        "split/m",
+        { verified: false, verifiedLayoutVersion: null, verifiedOverrideHash: null, referenceScryfallId: alternate.scryfallId, referenceName: alternate.name, referenceSet: alternate.set },
+      ],
+    ]);
+    await renderPage({ template: "split", color: "m" });
+    expect(payloads.build).toHaveBeenCalledWith(alternate.scryfallId, "split", "front");
+    const line = screen.getByText(/^Reference: Collision \/\/ Colossus \(RNA\) — admin-pinned\./);
+    expect(line.textContent).toContain("Compare the RIM and BARS of the gold half only — Colossus");
   });
 
   it("a lookup that throws shows the sample content and says so, instead of erroring the page", async () => {

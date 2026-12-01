@@ -4,6 +4,9 @@ import {
   sampleWalkthroughPatch,
 } from "@/lib/creator/frame-walkthrough-seed";
 import { FRAME_REFERENCES, frameReferenceOptions } from "@/lib/cards/frame-reference-registry";
+import { scryfallCardSchema } from "@/lib/scryfall/client";
+import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import textlessPrintings from "../scryfall/fixtures/textless-printings.json";
 
 // ---------------------------------------------------------------------------
 // "Walk the stepper" (TODO 2.2): the create page's seed for an admin's walk.
@@ -262,6 +265,36 @@ describe("the face the walk opens on (TODO 5.0b) — no template is a back body 
     expect(walk?.previewFace).toBe("front");
     expect(walk?.seed?.fromReference).toBe(true);
     expect(walk?.note).toMatch(/has no second face, so the preview opens on the front\.$/);
+  });
+
+  it("the banner carries the reference's note: split/m's gold half (2026-11-30)", async () => {
+    const gold = FRAME_REFERENCES.split.m!;
+    state.payload = {
+      cardName: gold.name,
+      scryfallUri: null,
+      patch: { title: "Assure", kind: "split", color_identity: ["green", "white"], back_face: { title: "Assemble", card_type: "instant" } },
+    };
+    const walk = await buildFrameWalkthrough({ template: "split", color: "m", seed: "reference" });
+    expect(walk?.seed?.fromReference).toBe(true);
+    expect(walk?.note).toContain(`prefilled from ${gold.name} (GRN) — the compare view's reference. ${gold.note}`);
+    // A whole-card reference adds nothing.
+    state.payload = { cardName: "Serra Angel", scryfallUri: null, patch: { title: "Serra Angel", kind: "creature", color_identity: ["white"] } };
+    const plain = await buildFrameWalkthrough({ template: "m15", color: "w", seed: "reference" });
+    expect(plain?.note).not.toMatch(/Compare the/);
+  });
+
+  it("Urza's Saga SCH #29 walks the textless land frame as the land it prints there, not the sample (TODO 4.42)", async () => {
+    const urza = FRAME_REFERENCES.m15textlessland.c!;
+    expect(urza.name).toBe("Urza's Saga");
+    state.payload = {
+      cardName: urza.name,
+      scryfallUri: null,
+      patch: mapScryfallToFormPatch(scryfallCardSchema.parse(textlessPrintings["sch-29"])),
+    };
+    const walk = await buildFrameWalkthrough({ template: "m15textlessland", color: "c", seed: "reference" });
+    expect(walk?.seed?.fromReference).toBe(true);
+    expect(walk?.seed?.patch).toMatchObject({ kind: "land", card_type: "land", supertype: "Enchantment", frame_template: "m15textlessland" });
+    expect(walk?.kind).toBe("land");
   });
 
   it("a blank or sample walk keeps the face asked for (the preview has nothing to flip to, and draws the front)", async () => {

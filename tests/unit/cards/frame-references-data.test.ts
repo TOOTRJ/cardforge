@@ -287,10 +287,13 @@ describe("frame-references.json", () => {
     expect(FRAME_REFERENCES.split.r?.set).toBe("mh2");
     expect(FRAME_REFERENCES.split.u?.name).toBe("Said // Done");
     // No gold // gold split was printed in the frame the masters draw: C16
-    // #239 Trial // Error is its 2016 arrangement (the halves placed
-    // otherwise, two-colour pinlines). split/m is verified against the GOLD
-    // half of a 2018+ hybrid // gold split (owner 2026-11-30), and every
-    // reference says so — the compare view and the sign-off show the note.
+    // #239 Trial // Error is its PRE-2018 arrangement (the halves placed
+    // otherwise). split/m is verified against the RIM and BARS of the gold
+    // half of a 2018+ hybrid // gold split (owner 2026-11-30) — that half's
+    // pinline and box print its pair's two-colour dress, which the gold
+    // master doesn't draw — and every reference says so: the compare view
+    // and the sign-off show the note.
+    expect(frameReferenceNote("split").note).toMatch(/C16 #239 Trial \/\/ Error .* is the frame’s PRE-2018 arrangement/);
     expect(frameReferenceOptions("split", "m").map((ref) => `${ref.set} ${ref.name}`)).toEqual([
       "grn Assure // Assemble",
       "grn Integrity // Intervention",
@@ -298,8 +301,8 @@ describe("frame-references.json", () => {
       "clu Integrity // Intervention",
     ]);
     for (const ref of frameReferenceOptions("split", "m")) {
-      expect(ref.note, ref.name).toMatch(/^Compare the GOLD half only — /);
-      expect(ref.note, ref.name).toMatch(/TODO 4\.26/);
+      expect(ref.note, ref.name).toMatch(/^Compare the RIM and BARS of the gold half only — /);
+      expect(ref.note, ref.name).toMatch(/pinline and box print the [WUBRG]\/[WUBRG] pair.s two-colour dress \(TODO 4\.6f \/ 4\.26\)/);
       expect(ref.note, ref.name).toContain(ref.name.split(" // ")[1]);
     }
     expect(frameReferenceOptions("split", "m").map((ref) => ref.scryfallId)).not.toContain("383451e1-9b97-4c85-a044-7c68b61c8c65");

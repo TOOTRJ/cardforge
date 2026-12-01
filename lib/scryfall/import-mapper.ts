@@ -965,22 +965,18 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
  *     A TEXTLESS printing (FRA #402, SOS #306: art over the whole card)
  *     keeps the creature kind, on the textless frame its look is.
  *   • a TEXTLESS Saga whose type words say Land (Urza's Saga SCH #29, a
- *     Store Championship promo) prints no chapter: the land kind, on the
- *     textless land frame (TODO 4.42).
+ *     Store Championship promo) is still the saga kind here — the import's
+ *     landing until the textless land frame is verified; the REGISTRY reads
+ *     it as the land it prints (registryKindFromScryfall) and
+ *     finalizeImportMatch makes it that land once the frame is verified.
  * Class, Case and the other unmodeled layouts (leveler, prototype, meld, …)
  * take the standard kind of the front face's type line, so an exotic import
  * degrades to a standard kind instead of failing.
  */
 export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
   const layout = (card.layout ?? "").toLowerCase();
-  const front = typeLineWords(frontTypeLine(card));
-  if (layout === "saga" || front.subtypes.includes("Saga")) {
-    // …but a TEXTLESS Saga whose type words say Land (Urza's Saga SCH #29,
-    // the promos' one land) prints no chapter: the land kind, on the
-    // textless land frame its look is (as a textless Prepare printing keeps
-    // the creature kind, below).
-    const textlessLand = card.textless === true && front.words.some((word) => word.cardType === "land");
-    if (!textlessLand) return "saga";
+  if (layout === "saga" || typeLineWords(frontTypeLine(card)).subtypes.includes("Saga")) {
+    return "saga";
   }
   if (layout === "split" && !isRoomCard(card)) {
     const keywords = (card.keywords ?? []).map((k) => k.toLowerCase());
@@ -1007,6 +1003,29 @@ export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
 }
 
 /**
+ * A TEXTLESS Saga whose type words say Land — Urza's Saga SCH #29, the one
+ * land printed in the black-bordered textless promos' design (TODO 4.42,
+ * 2026-11-30). The printing shows no chapter: the land on the textless land
+ * frame is its look. The import stays the saga (kindFromScryfall: the saga
+ * kind on the saga frame, its chapters drawn) until `m15textlessland` is
+ * verified in its colour, then becomes that land (finalizeImportMatch,
+ * lib/creator/frame-resolve.ts — textlessSagaLandLanding).
+ */
+export function isTextlessSagaLand(card: ScryfallCard): boolean {
+  if (card.textless !== true) return false;
+  const front = typeLineWords(frontTypeLine(card));
+  const saga = (card.layout ?? "").toLowerCase() === "saga" || front.subtypes.includes("Saga");
+  return saga && front.words.some((word) => word.cardType === "land");
+}
+
+/** The kind the signature registry and the reference check read: the
+ *  import's (kindFromScryfall), but a textless Saga that says Land is the
+ *  land it prints (isTextlessSagaLand) — the frame its printing wears. */
+export function registryKindFromScryfall(card: ScryfallCard): CardKind | undefined {
+  return isTextlessSagaLand(card) ? "land" : kindFromScryfall(card);
+}
+
+/**
  * What the signature registry (lib/scryfall/frame-signatures.ts) reads of a
  * printing beyond Scryfall's own fields: the kind, the front face's type
  * words, whether it is one basic land, and its frame colours — the
@@ -1023,7 +1042,7 @@ export function printingFacts(card: ScryfallCard): PrintingFacts {
   const back = card.card_faces?.[1];
   const backWords = typeLineWords(back?.type_line);
   return {
-    kind: kindFromScryfall(card),
+    kind: registryKindFromScryfall(card),
     cardTypes: new Set(words.flatMap((w) => (w.cardType ? [w.cardType] : []))),
     supertypes: new Set(words.filter((w) => !w.cardType).map((w) => w.word)),
     subtypes,

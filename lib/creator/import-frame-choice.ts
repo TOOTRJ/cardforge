@@ -469,10 +469,17 @@ export function importSubstitutionMessage(
 ): string | null {
   if (!match || !frameSubstitutionFor(match, landed)) return null;
   if (landed === match.template && onlyUndrawnDetailsMissing(match, colorKey)) return null;
+  // The cropped art is the reason only where the edge-to-edge frame IS the
+  // printing's (exact, or nearest for a piece it lacks — a gap): a nearest
+  // match with no gap names a frame of ANOTHER design (the borderless
+  // textless basics on the borderless full-art basic, 2026-11-30), so the
+  // printing's own design is what PipGlyph doesn't have.
+  const ownFrame = match.status === "exact" || (match.gaps?.length ?? 0) > 0;
   const windowCropped =
     Boolean(match.landOn) &&
     landed !== match.template &&
     artReachesCardEdge(getFrameProfile(match.template)) &&
+    ownFrame &&
     (match.status === "exact" || Boolean(available?.(match.template)));
   if (windowCropped) {
     return `Scryfall's art for this printing is cropped to the bordered window — using ${describeFrame(landed)} instead of ${theFrame(match.exactLabel)}.`;

@@ -5,6 +5,8 @@ import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/i
 import type { FrameMatchStatus } from "@/lib/scryfall/frame-signatures";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
+import { importSubstitutionMessage } from "@/lib/creator/import-frame-choice";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -40,13 +42,14 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     ["pf19-1", "textless/2015", "4.42", ["nearest", "m15"], ["exact", "m15textless"]],
     ["pf20-1", "textless/2015", "4.42", ["nearest", "m15"], ["exact", "m15textless"]],
     ["sch-3", "textless/2015", "4.42", ["nearest", "m15"], ["exact", "m15textless"]],
-    // c = the artifacts' silver rim; m = gold (a two-colour one with its
-    // pair's split crown, pairCrownOnGold).
+    // c = the artifacts' silver rim; m = gold, three colours and more.
     ["pf26-1", "textless/2015", "4.42", ["nearest", "m15artifact"], ["exact", "m15textless"]],
-    ["pf26-15", "textless/2015", "4.42", ["nearest", "m15"], ["exact", "m15textless"]],
-    // Urza's Saga SCH #29, the design's one land: the land kind (the
-    // textless printing shows no chapter), on the textless land frame.
-    ["sch-29", "textless/2015", "4.42", ["nearest", "m15land"], ["exact", "m15textlessland"]],
+    // A TWO-colour promo prints its pair's split pinline, which the gold
+    // textless master doesn't draw (only its crown is split): nearest, the
+    // two-colour gap (4.6f) — though the stand-in, the M15 standard, draws
+    // the pairs (the rule's `undrawnGaps`).
+    ["pf26-15", "textless/2015+two-colour", "4.6f", ["nearest", "m15"], ["nearest", "m15textless"]],
+    // (Urza's Saga SCH #29, the design's one land: its own test below.)
     // A colourless card that isn't an artifact prints a grey rim: nearest on
     // the textless frame once verified, its gap named.
     ["sch-32", "textless/2015+grey-rim", "4.42", ["nearest", "m15"], ["nearest", "m15textless"]],
@@ -106,17 +109,91 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     });
   });
 
-  it("Urza's Saga SCH #29 imports as a land (no chapter printed); its other printings stay sagas", () => {
-    const patch = imported("sch-29", ALL);
-    expect({ kind: patch.kind, card_type: patch.card_type, supertype: patch.supertype, subtypes: patch.subtypes_text }).toEqual({
-      kind: "land",
-      card_type: "land",
-      supertype: "Enchantment",
-      // (Two subtypes, Urza's and Saga, as on every printing of the card.)
-      subtypes: "Urza's, Saga",
+  it("a two-colour promo names the two-colour gap once the textless frame is verified (the frame wears gold)", () => {
+    expect(imported("pf26-15", ALL).frame_match).toMatchObject({
+      status: "nearest",
+      template: "m15textless",
+      blockedBy: "4.6f",
+      reason: "two-colour cards print a split frame, and PipGlyph uses its gold one",
+      gaps: ["two-colour"],
     });
-    const plain = mapScryfallToFormPatch(scryfallCardSchema.parse({ ...printingsData["sch-29"], textless: false, full_art: false }));
-    expect(plain.kind).toBe("saga");
+    // Three colours and more print the gold rim: exact.
+    expect(frameMatchFromScryfall(printing("sch-3")).signature).toBe("textless/2015");
+  });
+
+  describe("Urza's Saga SCH #29, the design's one land (an Enchantment Land — Urza's Saga)", () => {
+    const TEXTLESS_LAND_C = frameComboKey("m15textlessland", "c");
+    const WITHOUT = new Set([...ALL].filter((k) => k !== TEXTLESS_LAND_C));
+    const typeOf = (patch: ReturnType<typeof imported>) => ({
+      kind: patch.kind,
+      card_type: patch.card_type,
+      supertype: patch.supertype,
+      // (Two subtypes, Urza's and Saga, as on every printing of the card.)
+      subtypes: patch.subtypes_text,
+      frame: patch.frame_template,
+    });
+
+    it("the registry reads the land it prints: the textless land frame once verified", () => {
+      expect(frameMatchFromScryfall(printing("sch-29"))).toMatchObject({
+        signature: "textless/2015",
+        status: "nearest",
+        template: "m15land",
+        onceVerified: "m15textlessland",
+        onceVerifiedMatch: { status: "exact", reason: null },
+      });
+      // The mapper's own patch is main's: the saga kind, no frame of its own.
+      expect(typeOf(mapScryfallToFormPatch(printing("sch-29")))).toEqual({ kind: "saga", card_type: "enchantment", supertype: "Land", subtypes: "Urza's, Saga", frame: undefined });
+    });
+
+    it("until `m15textlessland/c` is verified it imports as main did — the saga, on the saga frame, its chapters drawn", () => {
+      for (const verified of [NONE, WITHOUT]) {
+        const patch = imported("sch-29", verified);
+        expect(typeOf(patch)).toEqual({ kind: "saga", card_type: "enchantment", supertype: "Land", subtypes: "Urza's, Saga", frame: undefined });
+        expect(patch.frame_match).toMatchObject({ status: "nearest", template: "m15textlessland", landOn: "saga", reason: "not yet verified in colorless", unverified: true });
+        expect(patch.rules_text).toMatch(/^\(As this Saga enters/);
+      }
+    });
+
+    it("once it is verified it imports as the land it prints, on the textless land frame, exact", () => {
+      for (const verified of [ALL, new Set([TEXTLESS_LAND_C])]) {
+        const patch = imported("sch-29", verified);
+        expect(typeOf(patch)).toEqual({ kind: "land", card_type: "land", supertype: "Enchantment", subtypes: "Urza's, Saga", frame: "m15textlessland" });
+        expect(patch.frame_match).toMatchObject({ status: "exact", template: "m15textlessland", reason: null });
+        expect(patch.frame_match?.landOn).toBeUndefined();
+      }
+    });
+
+    it("the AI remix follows the import: the saga until the frame is verified — and after, as a Saga's chapters are its rules (the textless land frame would hide them)", () => {
+      const SAGA_AND_LAND = new Set(["saga", "m15land"].flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t as FrameTemplate, k))));
+      for (const verified of [SAGA_AND_LAND, WITHOUT, ALL]) {
+        const resolved = scryfallRemixMechanics(mapScryfallToFormPatch(printing("sch-29")), "Urza's Saga", verified);
+        if (!resolved.ok) throw new Error(resolved.error);
+        expect({ frame: resolved.mechanics.frame_template, card_type: resolved.mechanics.card_type, supertype: resolved.mechanics.supertype, standIn: resolved.mechanics.text_stand_in }, verified === ALL ? "verified" : "unverified").toEqual({
+          frame: "saga",
+          card_type: "enchantment",
+          supertype: "Land",
+          standIn: undefined,
+        });
+      }
+    });
+
+    it("its other printings stay sagas, whatever is verified", () => {
+      const plain = scryfallCardSchema.parse({ ...printingsData["sch-29"], textless: false, full_art: false });
+      expect(mapScryfallToFormPatch(plain).kind).toBe("saga");
+      expect(finalizeImportMatch(mapScryfallToFormPatch(plain), ALL).kind).toBe("saga");
+    });
+  });
+
+  it("a borderless textless basic's import message says PipGlyph lacks its design — never 'cropped' as if the frame were there", () => {
+    for (const key of ["eoe-262", "ust-212"] as const) {
+      const patch = imported(key, ALL);
+      const message = importSubstitutionMessage(patch.frame_match, patch.frame_template!, () => true, "w");
+      expect(message, key).toMatch(/^PipGlyph doesn.t have the .* yet — using M15 \(2015\) Land\.$/);
+      expect(message, key).not.toMatch(/cropped/);
+    }
+    expect(importSubstitutionMessage(imported("eoe-262", ALL).frame_match, "m15land", () => true, "w")).toBe(
+      "PipGlyph doesn't have the Edge of Eternities borderless textless basic land frame yet — using M15 (2015) Land.",
+    );
   });
 
   it("names the borderless textless basics' own designs", () => {

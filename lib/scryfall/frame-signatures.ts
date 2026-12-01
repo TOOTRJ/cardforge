@@ -732,7 +732,10 @@ type Rule = {
   /** Pieces the landing does NOT draw although the frame the match names
    *  does (gapDrawnBy reads that frame alone): a double-faced landing whose
    *  BACK body lacks them — the saga creature back has no pair masters, so a
-   *  two-colour summon's back wears gold (TODO 4.5d part B). */
+   *  two-colour summon's back wears gold (TODO 4.5d part B); or a stand-in
+   *  that draws them while the frame named once verified doesn't — the M15
+   *  standard for a two-colour textless promo, whose textless frame wears
+   *  gold (TODO 4.42). */
   undrawnGaps?: readonly GapKey[];
 };
 
@@ -2362,7 +2365,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
   },
   // The borderless textless spells and lands (Scryfall 2026-11-30: MSH #385,
-  // SPM #242, TRK #1701–1706, TLA #359–362, FIN #551f, SLD #806): each a
+  // SPM #242, TRK #1701–1706 and #1701D, TLA #359–362, FIN #551f, SLD #806): each a
   // headliner or showcase design of its own — a title bar and a type bar
   // over art to the card's edge, no text box. The nearest is still the
   // textless frame: no text drawn, the art down to the foot (Scryfall crops
@@ -2928,7 +2931,13 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // colourless card that isn't an artifact (SCH #32 Void Winnower, SLP #52
   // Kozilek's Command) prints a GREY rim — smooth on SCH #32, an Eldrazi
   // pattern on SLP #52 — where the `c` master is the artifacts' silver
-  // (PF26 #1, SLD #2783): nearest there, the `grey-rim` gap.
+  // (PF26 #1, SLD #2783): nearest there, the `grey-rim` gap. A TWO-colour
+  // promo (PF26 #15 Tana R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U) prints
+  // its pair's SPLIT pinline, where `m15textless/m` is gold (its crown is
+  // split by `pairCrownOnGold`, the rim isn't): nearest, the two-colour
+  // gaps (4.6f), as on every M15-era rule. The stand-in (the M15 standard)
+  // draws the pairs, so the rule names them `undrawnGaps`: the frame they
+  // are judged on is the textless one.
   ...withGaps(
     {
       key: "textless/2015",
@@ -2942,8 +2951,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         reason: "PipGlyph's textless promo frame isn't verified yet",
         blockedBy: "4.42",
       },
+      undrawnGaps: ["two-colour", "two-colour-hybrid"],
     },
-    ["grey-rim"],
+    ["grey-rim", "two-colour", "two-colour-hybrid"],
   ),
   // The 2003-frame textless promos (Player Rewards P05–P11, e.g. Wrath of
   // God P07 #1) name the verified 2003 frame as their nearest until the

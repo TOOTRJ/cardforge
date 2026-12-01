@@ -71,8 +71,9 @@ const PROD = productionVerifiedKeys();
 const RULES = [
   { signature: "textless/2015", raw: signaturePrintings["sch-3"], oracle: "At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.", landing: "m15textless", standIn: "m15" },
   { signature: "textless/2015", raw: signaturePrintings["pf19-1"], oracle: "Lightning Bolt deals 3 damage to any target.", landing: "m15textless", standIn: "m15" },
-  // Urza's Saga SCH #29: the promos' one land, imported as a land (2026-11-30).
-  { signature: "textless/2015", raw: textlessPrintings["sch-29"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
+  // (Urza's Saga SCH #29, the promos' one land, never remixes onto the
+  // textless land frame: its chapters are rules, and its stand-in is the
+  // saga — tests/unit/scryfall/textless-imports.test.ts.)
   // A colourless non-artifact promo: the grey-rim gap, on the frame all the same.
   { signature: "textless/2015+grey-rim", raw: textlessPrintings["sch-32"], oracle: "Your opponents can't cast spells with even mana values. (Zero is even.)\nYour opponents can't block with creatures with even mana values.", landing: "m15textless", standIn: "m15" },
   // The other designs, nearest the textless frames (2026-11-30).

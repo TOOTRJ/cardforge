@@ -395,7 +395,7 @@ describe("FrameTemplateSignOff", () => {
   });
 
   it("shows a reference's note — what to compare when it isn't the whole card (split/m's gold half, owner 2026-11-30)", () => {
-    const note = "Compare the GOLD half only — Assemble, the second half.";
+    const note = "Compare the RIM and BARS of the gold half only — Assemble, the second half.";
     render(
       <FrameTemplateSignOff
         template="split"

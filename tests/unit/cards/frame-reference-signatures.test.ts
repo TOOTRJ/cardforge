@@ -209,7 +209,7 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
     expect(hybridHalf.mana_cost, row.ref.name).toMatch(/\{[WUBRG]\/[WUBRG]\}/);
     expect(goldHalf.mana_cost, row.ref.name).not.toMatch(/\//);
     expect(goldHalf.mana_cost!.match(/\{[WUBRG]\}/g)!.length, row.ref.name).toBeGreaterThanOrEqual(2);
-    expect(row.ref.note, row.ref.name).toContain(`Compare the GOLD half only — ${goldHalf.name}`);
+    expect(row.ref.note, row.ref.name).toContain(`Compare the RIM and BARS of the gold half only — ${goldHalf.name}`);
     const match = frameMatchFromScryfall(card);
     expect(match, row.ref.name).toMatchObject({ status: "nearest", template: "split", signature: "layout/2015+two-colour-hybrid", blockedBy: "4.26" });
     const verified = withVerification(match, "m", new Set([frameComboKey("split", "m")]));

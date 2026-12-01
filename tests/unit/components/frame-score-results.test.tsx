@@ -208,7 +208,7 @@ describe("every colour side by side", () => {
   });
 
   it("says what to compare under a colour whose reference isn't the whole card (split/m's gold half), never on a sample", () => {
-    const note = "Compare the GOLD half only — Assemble, the second half.";
+    const note = "Compare the RIM and BARS of the gold half only — Assemble, the second half.";
     render(
       <FrameColoursSideBySide
         landscape

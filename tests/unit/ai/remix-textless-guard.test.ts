@@ -118,6 +118,8 @@ describe("which frames hide a card's text", () => {
       "textless/2015/one-off",
       "textless/2015/land",
       "textless/2015+grey-rim",
+      "textless/2015+two-colour",
+      "textless/2015+two-colour-hybrid",
       "textless/2015",
       "textless/old-frame",
       "textless/future",

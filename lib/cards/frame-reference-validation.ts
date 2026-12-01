@@ -3,7 +3,7 @@ import {
   droppedFaceOf,
   frameColorsFromScryfall,
   frameMatchFromScryfall,
-  kindFromScryfall,
+  registryKindFromScryfall,
   parseTypeLine,
   referenceBackColorIdentity,
 } from "@/lib/scryfall/import-mapper";
@@ -97,9 +97,11 @@ const ERA_FRAME: Partial<Record<string, string>> = {
 
 /** The kind the compare view will render this printing as — the importer's
  *  kind, which reads a transforming Saga (`layout: "transform"`) from its
- *  front face's Saga subtype (TODO 1.3). */
+ *  front face's Saga subtype (TODO 1.3) — as the signature registry reads
+ *  it: a textless Saga that says Land (Urza's Saga SCH #29) is the land it
+ *  prints, the textless land frame's reference (TODO 4.42). */
 export function referenceKindFor(card: ScryfallCard): CardKind | undefined {
-  return kindFromScryfall(card);
+  return registryKindFromScryfall(card);
 }
 
 /** The printing's front-face subtypes. */
