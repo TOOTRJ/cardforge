@@ -231,6 +231,13 @@ const PICKS: readonly Pick[] = [
   // --- the other bodies ----------------------------------------------------
   { from: "m15pw/g/planeswalker-long", why: "walker: loyalty rows, badges, the shield" },
   { from: "saga/g/saga-long", why: "saga: the rail, chapter badges, the reminder block" },
+  // TODO 4.6f (owner 2026-11-25): the saga's legendary crown (the m15crown
+  // band with its arms faded onto the masters' pinline — DSK #75) and its
+  // gold-split pair master (the ribbon in its two colours with the
+  // pinstripe on the seam, the paper and the pinline split — KHM #201).
+  { from: "saga/u/saga-long@crown", why: "saga crown (4.6f): the faded crown band over a mono master, the title above the band's bar" },
+  { from: "saga/wu/saga-long@pair-crown", why: "saga pair (4.6f): the gold-split pair master (the ribbon split, the paper split), the split crown band" },
+  { from: "saga/wu/saga-short@pair", why: "saga pair (4.6f): the gold-split master under three one-line chapters, the badges on the split ribbon" },
   // The saga creature (TODO 4.5d): the reminder as a band, the rail and the
   // type bar raised, and its second box — one line centred on print's row,
   // a longer text beside the plate (a float) — with the triangle stamp.
@@ -272,6 +279,14 @@ const PICKS: readonly Pick[] = [
   // decision 2026-10-22: the pre-cut `adventure/page/<key>` through the
   // same partPage slot — WOE #221's red page beside a black frame).
   { from: "adventure/b/adventure-short@part-r", why: "part colour: the adventure spell's red page over a black master (the page overlay, bookLeft's soft edge)" },
+  // TODO 4.6f (owner 2026-11-22): the adventure's legendary crown (the
+  // m15crown band with its arms faded onto the masters' pinline) and its
+  // two-colour pair masters — each storybook page split about its own
+  // centre (MKM #212), the hybrid's grey bars, grey spell page and plate
+  // (ELD #212).
+  { from: "adventure/r/adventure-long@crown", why: "adventure crown (4.6f): the faded crown band over a mono master, the title above the band's bar" },
+  { from: "adventure/wu/adventure-long@pair-crown", why: "adventure pair (4.6f): the gold-split pair master (each page split), the split crown band, the gold plate" },
+  { from: "adventure/wu/adventure-short@pair-hybrid", why: "adventure hybrid (4.6f): the two frames split, grey bars and a grey spell page under the white page ink, the grey plate" },
   // …and owner decision M2 (N3): the card's colour the WHOLE card's (gold),
   // its first half's on frame_style.firstPartColor — the left half red from
   // it, the right blue (the long split: the short one's turned footer is

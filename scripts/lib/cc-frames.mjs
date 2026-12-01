@@ -2642,11 +2642,13 @@ const BATTLE_TRANSFORM =
 // to the right, drawn 6 px tall), published at native size as
 // saga/chapter/badge.png and saga/chapter/divider.png (SAGA_CHAPTER_PIECES).
 //
-// The pack's nine masks (SAGA_MASK_INPUTS) are importer INPUTS for the
-// two-colour saga's pair masters (TODO 4.6f: `saga/<pair>.png` through
-// twoColorRecipe, the banner split by Banner / Banner (Right), the text box
-// by Text / Text (Right)): recorded here and in provenance, fetched into the
-// cache with the masters, and never published — no `saga/mask/*` object.
+// The pack's nine masks (SAGA_MASK_INPUTS) are importer INPUTS: recorded
+// here and in provenance, fetched into the cache with the masters, and never
+// published — no `saga/mask/*` object. The two-colour saga's pair masters
+// (TODO 4.6f, sagaPairLayers below) draw through four of them: the ribbon
+// split by Banner / Banner (Right), the text box's paper and the pinline
+// across ramps through Text and Pinline (Text (Right)'s own ramp is
+// narrower than print's and stays an input).
 // ---------------------------------------------------------------------------
 const SAGA = "img/frames/saga";
 /** packSagaRegular.js `masks`, by the pack's own names (design D2). */
@@ -2669,6 +2671,97 @@ export const SAGA_CHAPTER_PIECES = Object.freeze({
   "chapter/badge": `${SAGA}/sagaChapter.png`,
   "chapter/divider": `${SAGA}/sagaDivider.png`,
 });
+
+// ---------------------------------------------------------------------------
+// The saga's two-colour pair masters (TODO 4.6f; owner 2026-11-25):
+// `saga/<pair>` (gold-split). Card Conjurer has no two-colour saga recipe
+// (creator-23.js's cardFrameProperties knows none of the pack's masks; a
+// user stacks them by hand), so this is 4.6b's recipe (twoColorRecipe)
+// carried onto the pack's OWN masks (SAGA_MASK_INPUTS) — its Pinline, its
+// Text box, its Banner and Banner (Right) — over the same pack files as the
+// seven one-colour masters, and the pack's own 'Banner Pinstripe
+// (Multicolored)' (sagaMidStripe.png) at its bounds.
+//
+// What print does (Scryfall 2026-11-25: `layout:saga frame:2015 c=2`, the
+// black-bordered plain printings — KHM #201–234's twenty two-colour sagas,
+// WOE #200 The Apprentice's Folly, the reprints CLB #846, CMM #916, LCC
+// #272; read at 1500 × 2100):
+//   • the frame body, both bars and the ribbon's gold outlines GOLD (m.png:
+//     at row 1000, x 1410–1440, the body right of the window reads R
+//     191–242, G 172–232, B 75–177 on KHM #201 / #219, LCC #272 and WOE
+//     #200 — the gold master's 191–216, 166–196, 90–113 there — and the
+//     strip left of the ribbon is gold on all four);
+//   • the pinline (the rail's left line, the window's right line, both bars'
+//     rings) split across 4.6b's 40→60 %W: WOE #200's rail-top ring reads
+//     the blue 3,107,165 to x 600 and the red 208,75,51 from x 900; the
+//     window's right line is the SECOND colour on every print (WOE #200 red,
+//     KHM #201 green, KHM #219 black);
+//   • the RIBBON in two halves — the first colour through the pack's Banner,
+//     the second through Banner (Right) (x 115/120–165 from row 543) — with a
+//     dark seam between them (KHM #215 at row 1000: blue x 72–108, black
+//     110–121, red 124–152, gold outlines at 64–70 and 156–162): the pack's
+//     pinstripe, 13 × 1000 px black (α 233) at x 109, rows 642–1641
+//     (SAGA_PAIR_PINSTRIPE_AT, CC's bounds; KHM #215's seam runs ~650 →
+//     ~1600);
+//   • the text box's PAPER split from the first colour's paper to the
+//     second's (WOE #200's blue paper 228,234,241 at x 180 → the red's
+//     239,225,216 at x 720): each column's median over the chapter rows
+//     de-shaded between the print's own two ends, the 17 prints whose two
+//     papers differ by 6 levels or more cross 10 / 50 / 90 % at 273 / 435 /
+//     607 px (median; 18.2 / 29.0 / 40.5 %W; WOE #200 255 / 435 / 607, CMM
+//     #916 262 / 398 / 555) — SAGA_PAIR_TEXT_RAMP, 15 → 43 %W (10 / 50 / 90
+//     at 18.3 / 29.0 / 40.2 %W), wider than the pack's Text (Right) mask
+//     (277 → 582 px: 20.5 / 28.6 / 36.7 %W), which stays an input.
+// No HYBRID saga was printed (Scryfall `layout:saga is:hybrid`: none), so
+// the saga draws the gold-split dress only (an all-hybrid cost draws it
+// too, as m15artifact's does). The folded back of the ribbon above the
+// first chapter is the GOLD master's on a pair: the Banner mask covers the
+// ribbon's front only, so sagaFrameM's tan-brown fold (128,101,72) shows
+// through — as print's fold is tan to gold-brown on every saga. It is the
+// one-colour masters that paint the fold in the card's colour (a correction
+// of those, not this addition). The crown over a pair is the
+// saga's own band of the pair (sagacrown/<pair>, built by
+// scripts/build-saga-crown.mjs). Verification: a pair rides the template's
+// `m` tick (4.6b's V-A).
+// ---------------------------------------------------------------------------
+
+/** The text box paper's split, [from, to] in % of the card's width (see
+ *  above): 225 → 645 px, 10 / 50 / 90 % at 18.3 / 29.0 / 40.2 %W. */
+export const SAGA_PAIR_TEXT_RAMP = Object.freeze([15, 43]);
+
+/** The pack's 'Banner Pinstripe (Multicolored)' bounds (packSagaRegular.js:
+ *  x 0.0727, y 0.3058, 0.0087 × 0.4762 of the card), as a card-% rect: 13 ×
+ *  1000 px at 109, 642 — its native size, no resample. */
+export const SAGA_PAIR_PINSTRIPE_AT = Object.freeze({ leftPct: 7.27, topPct: 30.58, widthPct: 0.87, heightPct: 47.62 });
+
+/** The pack's masks and the pinstripe the pair masters draw through. */
+export const SAGA_PAIR_MASK = Object.freeze({
+  pinline: SAGA_MASK_INPUTS.Pinline,
+  text: SAGA_MASK_INPUTS.Text,
+  banner: SAGA_MASK_INPUTS.Banner,
+  bannerRight: SAGA_MASK_INPUTS["Banner (Right)"],
+  pinstripe: `${SAGA}/sagaMidStripe.png`,
+});
+
+/** The layers of one saga pair master (see above): `dress` "split" only (no
+ *  hybrid saga was printed). */
+export function sagaPairLayers(pair, dress) {
+  const [a, b] = pairSides(pair);
+  if (dress !== "split") throw new Error(`sagaPairLayers: no ${dress} dress (no hybrid saga was printed)`);
+  const file = (k) => `${SAGA}/regular/sagaFrame${k.toUpperCase()}.png`;
+  const split = (mask, ramp) => ({ src: file(a), right: file(b), ramp: [...ramp], mask });
+  return [
+    layer(file("m")),
+    split(SAGA_PAIR_MASK.text, SAGA_PAIR_TEXT_RAMP),
+    layer(file(a), SAGA_PAIR_MASK.banner),
+    layer(file(b), SAGA_PAIR_MASK.bannerRight),
+    placed(SAGA_PAIR_MASK.pinstripe, SAGA_PAIR_PINSTRIPE_AT),
+    split(SAGA_PAIR_MASK.pinline, PAIR_RAMPS.pinline),
+  ];
+}
+
+const SAGA_PAIR_NOTE =
+  "two-colour pair masters (TODO 4.6f, owner 2026-11-25): Card Conjurer has no two-colour saga recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (sagaPairLayers) — gold-split <pair> = sagaFrameM.png whole, the text box's paper split across 15→43 %W (SAGA_PAIR_TEXT_RAMP, measured on 17 KHM / WOE / CMM / CLB / LCC prints), the ribbon's first colour through Banner and its second through Banner (Right) with the pack's pinstripe (sagaMidStripe.png at its bounds) on the seam, and the pinline across 40→60 %W; no hybrid dress (none printed)";
 
 // ---------------------------------------------------------------------------
 // The transform bodies (TODO 5.1a; design 2026-10-02, design-next/5/final.md
@@ -3398,20 +3491,114 @@ export function belowOutlinePlane(data, width, height, { cols, rows, dark }) {
   if (missing.length) throw new Error(`belowOutlinePlane: no outline darker than ${dark} in rows ${rows[0]}–${rows[1] - 1} at ${missing.length} columns (first ${missing[0]})`);
   return plane;
 }
-/** The adventure masters' files toned (sourceTonesOf reads it). */
+/**
+ * The HYBRID two-colour adventure's grey left page (TODO 4.6f; see
+ * ADVENTURE_PAIR_LAYERS below): the pack's 'Land Frame' (l.png) through
+ * bookLeft — the grey bars and paper ELD #212 Oakhame Ranger // Bring Back
+ * and HOB #166 Thranduil, Sindarin Liege // Silvan Rally print — its paper
+ * toned onto those two prints by 4.26a's house rule (the same region, the
+ * same reading): print 210,206,205 (HOB #166) and 221,213,218 (ELD #212),
+ * their median (of two: the mean) against the file's 177,174,173. Read by
+ * the hybrid pair masters alone — no one-colour master draws l.png.
+ */
+export const ADVENTURE_HYBRID_PAPER_TONE = Object.freeze({ from: Object.freeze([177, 174, 173]), to: Object.freeze([216, 210, 212]) });
+
+/** One adventure pack file's left-page paper tone (sourceTonesOf's shape). */
+const adventurePaperTone = (key, tone, table) => [
+  `${ADVENTURE}/${key}.png`,
+  Object.freeze({
+    masks: Object.freeze({ paper: `${ADVENTURE}/bookLeft.png` }),
+    clip: Object.freeze({ paper: Object.freeze({ belowOutline: ADVENTURE_PAPER_REGION }) }),
+    tones: Object.freeze({ paper: tone }),
+    table,
+  }),
+];
+
+/** The adventure masters' files toned (sourceTonesOf reads it): each
+ *  colour's (ADVENTURE_PAPER_TONES) and the hybrid pairs' grey page
+ *  (ADVENTURE_HYBRID_PAPER_TONE). */
 export const ADVENTURE_SOURCE_TONES = Object.freeze(
-  Object.fromEntries(
-    Object.entries(ADVENTURE_PAPER_TONES).map(([key, tone]) => [
-      `${ADVENTURE}/${key}.png`,
-      Object.freeze({
-        masks: Object.freeze({ paper: `${ADVENTURE}/bookLeft.png` }),
-        clip: Object.freeze({ paper: Object.freeze({ belowOutline: ADVENTURE_PAPER_REGION }) }),
-        tones: Object.freeze({ paper: tone }),
-        table: `ADVENTURE_PAPER_TONES.${key}`,
-      }),
-    ]),
-  ),
+  Object.fromEntries([
+    ...Object.entries(ADVENTURE_PAPER_TONES).map(([key, tone]) => adventurePaperTone(key, tone, `ADVENTURE_PAPER_TONES.${key}`)),
+    adventurePaperTone("l", ADVENTURE_HYBRID_PAPER_TONE, "ADVENTURE_HYBRID_PAPER_TONE"),
+  ]),
 );
+
+// ---------------------------------------------------------------------------
+// The adventure's two-colour pair masters (TODO 4.6f; owner 2026-11-22):
+// `adventure/<pair>` (gold-split) and `adventure/<pair>-h` (hybrid). Card
+// Conjurer has no two-colour adventure recipe (creator-23.js's
+// cardFrameProperties knows none of the pack's masks), so this is 4.6b's
+// recipe (twoColorRecipe) carried onto the pack's OWN masks — its Pinline
+// (pinline.svg), the regular M15 Title / Type masks it lists, and the two
+// pages of its storybook (bookLeft.png, bookRight.png) — over the same
+// pack files as the seven one-colour masters, loaded the same way (the
+// left page's paper toned, ADVENTURE_SOURCE_TONES).
+//
+// What print does (Scryfall 2026-11-22: `layout:adventure frame:2015 c=2`,
+// the black-bordered plain printings — MKM #212 Kellan, Inquisitive Prodigy
+// G|U and MH3 #196 Ondu Knotmaster W|B gold; ELD #212 Oakhame Ranger G|W
+// and HOB #166 Thranduil, Sindarin Liege G|U hybrid; read at 1500 × 2100,
+// each column's median de-shaded against our two one-colour masters):
+//   • gold-split — the gold frame and gold bars (m.png), the pinline split
+//     across 4.6b's 40→60 %W (the art ring, the type-bar ring and the
+//     book's foot), and EACH PAGE split about its own centre, not the
+//     card's: the left page's bars and paper cross from the first colour to
+//     the second around x 400–450 (MKM #212's name bar 50 % at ~430, type
+//     bar ~400; MH3 #196's ~390 and ~450, its paper ~420 — the page runs x
+//     73–752, centre 412), the right page's paper around x 1090–1130 (MKM
+//     ~1105, MH3 ~1120 — the page runs 752–1410). Both pages ramp over
+//     about 240 px: ADVENTURE_PAIR_PAGE_RAMPS, 300 → 540 and 990 → 1230;
+//   • hybrid — the two colours' frames across the hybrid frame ramp (44→57
+//     %W), CC's grey 'Land Frame' bars (l.png through Title and Type), the
+//     LEFT page grey — the spell's page in the hybrid's own grey, bars and
+//     paper (ELD #212, HOB #166: the creature's and the spell's cost are
+//     both hybrid) — the right page split as the gold-split's (HOB #166
+//     ~1110) and the pinline split; the grey plate pt/c (plateKeyFor).
+// The crown is the adventure's own band (adventurecrown/<pair>, built by
+// scripts/build-adventure-crown.mjs). Verification: a pair rides the
+// template's `m` tick (4.6b's V-A).
+// ---------------------------------------------------------------------------
+
+/** The pages' own splits, [from, to] in % of the card's width (see above):
+ *  the left page x 300 → 540 (10 / 50 / 90 % at 324 / 420 / 516), the
+ *  right page x 990 → 1230 (1014 / 1110 / 1206). */
+export const ADVENTURE_PAIR_PAGE_RAMPS = Object.freeze({
+  left: Object.freeze([20, 36]),
+  right: Object.freeze([66, 82]),
+});
+
+/** The pack's masks the pair masters draw through (packAdventure.js). */
+export const ADVENTURE_MASK = Object.freeze({
+  title: `${REG}/m15MaskTitle.png`,
+  type: `${REG}/m15MaskType.png`,
+  pageLeft: `${ADVENTURE}/bookLeft.png`,
+  pageRight: `${ADVENTURE}/bookRight.png`,
+  pinline: `${ADVENTURE}/pinline.svg`,
+});
+
+/** The layers of one adventure pair master (see above): `dress` "split"
+ *  (the gold-split `<pair>`) or "hybrid" (`<pair>-h`). */
+export function adventurePairLayers(pair, dress) {
+  const [a, b] = pairSides(pair);
+  const file = (k) => `${ADVENTURE}/${k}.png`;
+  const split = (mask, ramp) => ({ src: file(a), right: file(b), ramp: [...ramp], ...(mask ? { mask } : {}) });
+  const rightPageAndPinline = [split(ADVENTURE_MASK.pageRight, ADVENTURE_PAIR_PAGE_RAMPS.right), split(ADVENTURE_MASK.pinline, PAIR_RAMPS.pinline)];
+  if (dress === "hybrid") {
+    return [
+      split(undefined, PAIR_RAMPS.frame),
+      layer(file("l"), ADVENTURE_MASK.title),
+      layer(file("l"), ADVENTURE_MASK.type),
+      layer(file("l"), ADVENTURE_MASK.pageLeft),
+      ...rightPageAndPinline,
+    ];
+  }
+  if (dress !== "split") throw new Error(`adventurePairLayers: no ${dress} dress`);
+  return [layer(file("m")), split(ADVENTURE_MASK.pageLeft, ADVENTURE_PAIR_PAGE_RAMPS.left), ...rightPageAndPinline];
+}
+
+const ADVENTURE_PAIR_NOTE =
+  "two-colour pair masters (TODO 4.6f, owner 2026-11-22): Card Conjurer has no two-colour adventure recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (adventurePairLayers) — gold-split <pair> = m.png whole with each storybook PAGE split about its own centre (bookLeft 300→540 px, bookRight 990→1230 px: ADVENTURE_PAIR_PAGE_RAMPS, measured on MKM #212 / MH3 #196 / HOB #166) and the pinline (pinline.svg) across 40→60 %W; hybrid <pair>-h = the two colours' frames across the frame ramp (44→57 %W) under the pack's grey 'Land Frame' bars (l.png through the regular M15 Title and Type masks) and grey LEFT page (l.png through bookLeft, its paper toned onto ELD #212 / HOB #166: ADVENTURE_HYBRID_PAPER_TONE), the right page and the pinline split as the gold-split's (the grey plate pt/c)";
 
 // ---------------------------------------------------------------------------
 // The Nyx Constellation frame's masters (template `nyx`, TODO 4.17f; owner
@@ -7502,6 +7689,8 @@ export const CC_TEMPLATES = {
     colors: {
       ...perColor((k) => [layer(`${ADVENTURE}/${k}.png`)], WUBRGM),
       c: [layer(`${ADVENTURE}/a.png`)],
+      // TODO 4.6f: the two-colour pair masters, both dresses (adventurePairLayers).
+      ...pairMasters("m15", ["split", "hybrid"], (pair, dress) => adventurePairLayers(pair, dress)),
     },
     pack: "packAdventure.js 'Adventure'",
     transforms: NATIVE_1500,
@@ -7512,7 +7701,9 @@ export const CC_TEMPLATES = {
       "source: CC 'Adventure' (packAdventure.js): the M15 frame with the storybook's two pages — replaces the MSE composite (build-adventure-frame.mjs: the MSE m15 master + double_page + null_page), whose window ran 10 / 6 px narrow and whose paper was re-drawn",
       "colourless = CC's 'Artifact Frame' (adventure/a.png; the pack has no other colourless frame): colourless adventures ARE printed — the artifacts HOB #170 / #174 / #176 and FIN's Towns #283–293 — and `adventure/c` is verified on production (supabase/seed.sql lists adventure in all seven keys; corrected 2026-10-22, 4.26 — the 4.21a note said no colourless adventure was printed and the key would never be ticked); a colourless creature with a coloured spell draws the spell's page over it (HOB #170: `page/w` over `adventure/c`, TODO 4.26)",
       "P/T plate = M15's (m15/pt/<k>.png): the pack draws CC's m15PT<K>.png at M15's bounds, so the ADVENTURE profile keeps M15's plate and box",
-      "the book masks are not published: bookLeft cuts the spell's PAGE pieces (TODO 4.26, page/<key>.png — the published masters' left page through its alpha, drawn by the partPage overlay slot where the spell's colour differs from the creature's: WOE #221 a red page beside a black frame); bookLeftMulticolor (a two-colour page) is read by nothing, as no print shows a pair page beside a creature of other colours; bookRight is the creature's own page, which the master paints",
+      "the book masks are not published: bookLeft cuts the spell's PAGE pieces (TODO 4.26, page/<key>.png — the published masters' left page through its alpha, drawn by the partPage overlay slot where the spell's colour differs from the creature's: WOE #221 a red page beside a black frame); bookLeftMulticolor (a two-colour page) is read by nothing, as no print shows a pair page beside a creature of other colours; bookLeft and bookRight split the two pages of the pair masters (TODO 4.6f, below)",
+      ADVENTURE_PAIR_NOTE,
+      "the legendary crown (TODO 4.6f): the adventurecrown overlay — our m15crown band with its arms' last rows faded (scripts/build-adventure-crown.mjs), the pack's title bar sitting on M15's rows (the bar's top outline rows 100–103 on both, its bottom 1 px higher here) while its pinline is the regular pack's other tone on w, b, r, g, m and c",
     ],
   },
   // 4.17f — the Theros Beyond Death constellation showcase (template `nyx`,
@@ -7605,6 +7796,8 @@ export const CC_TEMPLATES = {
     colors: {
       ...perColor((k) => [layer(`${SAGA}/regular/sagaFrame${k.toUpperCase()}.png`)], WUBRGM),
       c: [layer(`${SAGA}/regular/l.png`)],
+      // TODO 4.6f: the two-colour pair masters, gold-split only (sagaPairLayers).
+      ...pairMasters("m15", ["split"], (pair, dress) => sagaPairLayers(pair, dress)),
     },
     pieces: SAGA_CHAPTER_PIECES,
     maskInputs: SAGA_MASK_INPUTS,
@@ -7615,7 +7808,9 @@ export const CC_TEMPLATES = {
       "colourless = CC's 'Land Frame' (saga/regular/l.png), the land saga (owner decision 2026-09-29): the only printed colourless saga is MH2 #259 Urza's Saga, an Enchantment Land; a colourless non-land saga wears it too (none was printed)",
       "the pack's 'Artifact Frame' (sagaFrameA.png) is not built: no SAGA profile key paints an artifact master",
       "the chapter badge (sagaChapter.png) and the row divider (sagaDivider.png) are the pack's own bitmaps, published as chapter/badge.png and chapter/divider.png and drawn by both renderers where lib/cards/saga-rail.ts puts them; the numerals are text (MPlantin — the prints' Plantin semibold is TODO 4.8)",
-      "the pack's masks (Pinline, Title, Type, Frame, Banner, Banner (Right), Text, Text (Right), Border) are importer inputs for the two-colour saga's pair masters (TODO 4.6f), recorded as maskInputs and never published; its 'Banner Pinstripe (Multicolored)' (sagaMidStripe.png) and 'Holo Stamp' addons are not drawn (4.6f / 4.9d)",
+      "the pack's masks (Pinline, Title, Type, Frame, Banner, Banner (Right), Text, Text (Right), Border) are importer inputs, recorded as maskInputs and never published — the two-colour pair masters (TODO 4.6f, below) draw through Pinline, Text, Banner and Banner (Right), and the pinstripe addon 'Banner Pinstripe (Multicolored)' (sagaMidStripe.png) on their ribbon's seam; its 'Holo Stamp' addon is not drawn (4.9d)",
+      SAGA_PAIR_NOTE,
+      "the legendary crown (TODO 4.6f): the sagacrown overlay — our m15crown band with its arms' last rows faded (scripts/build-saga-crown.mjs), the pack's title bar on M15's rows (its Title mask is m15MaskTitle) while its pinline is the regular pack's other tone (r 239,56,39, the adventure pack's) on w, b, r, g and m (u's is the band's; the land frame's, which the colourless key wears with the land crown l, within 9 levels)",
     ],
   },
   // 5.5 (b) — the double-faced saga's FRONT (NEO #141 Fable of the
