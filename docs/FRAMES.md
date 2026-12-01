@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 76 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 77 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -254,6 +254,11 @@ into `.frames-build/` — 76 templates today (`CC_TEMPLATES` in
   band (`doublefeaturecrown`) and its two oval stamp notches
   (`doublefeatureholostamp`, `doublefeaturelandholostamp` — a dual's pieces
   lerped) ([The Innistrad: Double Feature frame](#the-innistrad-double-feature-frame-59-one-faced));
+
+- the textured saga (4.5d, an addition): saganyx — the 'Nyx Frames' saga
+  pack whole (`c` its artifact frame standing in), u b g m toned onto print
+  through the pack's own masks, the saga's gold-split pairs over its files
+  ([The textured saga](#the-textured-saga-45d));
 
 - the extended-art frame and the textless promo pair (4.7 / 4.35 / 4.42,
   layout v58): extendedart — the accurate 'Extended Art Frames' pack whole,
@@ -10851,6 +10856,112 @@ summon back saved before it keeps the ▼ back, or its legacy back).
   ▼ back FIN #39 Hydaelyn reads the same 148.5), not this body's — left as
   the ▼ back draws it.
 
+### The textured saga (4.5d)
+
+TODO 4.5d, 2026-11-30 (`feat/saga-textured`, #838). An
+ADDITION (owner 2026-09-29, approved for build 2026-11-30): a new template,
+`saganyx`; no layout bump, no sweep, no badge; stored sagas keep their
+frame.
+
+- **What print shows.** Every black-bordered one-faced saga printed from
+  Tarkir: Dragonstorm (2025-04) on is the TEXTURED saga — Scryfall's
+  `enchantment` frame effect on `layout:saga` (nothing before TDM carries it
+  on a plain saga): 72 printings on 2026-11-30 (TDM / PTDM, SPM / PSPM, TLA,
+  TLE, MSC, MSH, HOB, TRC, TRK, TMT, EOC, ECC, FDC, PLST EOC-52) — 42
+  one-colour (w 8, u 9, b 7, r 11, g 7), 15 two-colour, 15 three-colour gold
+  (TDM's five and their promos). No legendary one, no colourless one with a
+  black border (SLC #21 / #48 Urza's Saga are borderless posters).
+  FIN's sagas are all summons (the saga creature's, above), so no FIN
+  reference moves here.
+- **The masters.** Card Conjurer's 'Nyx Frames' saga pack (packSagaNyx.js,
+  `saga/nyx/<k>.png`) through the importer (`CC_TEMPLATES.saganyx`): the
+  regular saga pack's geometry and nine masks with the frame field a
+  starfield. w u b r g m are the pack's colour files; `c` is its 'Artifact
+  Frame' STANDING IN (no print). Toned onto the prints before the first tick
+  (`SAGA_NYX_PRINT_TONES` through `CC_SOURCE_TONES`, as the Universes Beyond
+  pack's were): read through the pack's Title, Type and Text masks on four
+  or five prints a colour (every print within 2 levels of their centre),
+  u's bars, b's bars and paper (the file's paper read 236 → print 245), g's
+  paper and the gold m's bars and paper; w and r read within 4 levels and
+  are as Card Conjurer drew them, as are the starfield, the pinline, the
+  ribbon and the border. The chapter badge and the divider are the saga's
+  published pieces (the textured prints set the same gold hexagon). 34
+  objects (17 masters, PNG + WebP), dev bucket.
+- **Pairs: built.** The 15 two-colour textured prints (EOC #52, ECC #120,
+  TMT #154, MSH #203 / #205 / #212 / #231, TRC #83 / #104 / #107, TRK #226
+  / #228 / #241 / #257, PLST EOC-52) print the saga's gold-split dress over
+  the starfield — gold bars, the ribbon's two halves in their colours with
+  the dark seam, the pinline split — so the pairs are the saga's recipe over
+  the textured files (`sagaPairLayers(pair, "split", sagaNyxFile)`), opt-in
+  per card like every pair; no hybrid dress (none printed). They ride the
+  `m` tick (4.6b's V-A).
+- **Crown: not built.** No legendary textured saga is printed, so the
+  profile declares none (`saganyx: { ...SAGA, twoColorMasters: ["split"] }`
+  — the saga's profile, its crown overlay left out). The registry names the
+  crown as the textured frame's gap (`saga/nyx/2015+crown`, item 4.6f): no
+  printing holds it today.
+- **The creator: the default switch** (`lib/creator/saga-frame-auto.ts`).
+  `saganyx` is the saga frame's one Variations skin
+  (`TEMPLATE_SKIN_VARIANTS.saga`), the Saga kind's alone (`TREATMENT_KINDS`)
+  and a PLAIN saga's: a saga whose words say Creature — the card type or a
+  supertype word, FIN's summon shape included — is refused there
+  (`sagaCreatureFrameFits`, the saga creature's per-card rule the other way
+  round: the server's kind gate, the Frame chips, the import chooser, the
+  reference validator and the deck AI read it), as `LAYOUT_FRAME_CARD_TYPES`
+  refuses the creature card type. A NEW saga — the kind picked by the maker
+  on the saga frame — starts on it where it is verified in the card's
+  colour (`newSagaFrame`), but never a saga whose words say Legendary (no
+  legendary textured saga is printed; the saga frame draws the crown) or a
+  colourless one (the textured `c` is the artifact frame standing in — a
+  maker may still pick it). While it wears the switch's pick, a colour
+  picked after the type, or the Legendary word coming or going, moves it
+  between the looks (`defaultSagaFrameIn`; the word puts it on the saga
+  frame with its crown on, as the Legendary chip would — an owner decision
+  that may change at sign-off; the chip itself is judged on the saga frame
+  there and does what typing the word does — `LegendaryFrameContext` —
+  while on a textured look the maker picked it keeps its own rule: no crown
+  on this frame); "Standard" in Variations (the saga frame)
+  is the way back and sticks; a frame the maker or an import picks ends the
+  switch, as does leaving the kind. A saga that leaves the looks for a while
+  — onto `sagacreature` (its Creature word, from either look:
+  `sagaCreatureFrameFor`) or the double-faced saga front ("Two faces") —
+  comes back to the switch's answer while it is on, else to the look the
+  maker picked (`sagaLookToReturnTo`); where the saga creature body isn't
+  verified in the colour, a textured saga that says Creature waits on the
+  saga frame meanwhile (the look refuses it) and comes back the same way.
+  The look memory is the card's: Start over, an import or a fill that names
+  its frame, and another card loaded start it again. An edit or a remix
+  never moves a card.
+- **AI.** A NEW deck saga lands on the switch's answer — the textured saga
+  where IT is verified in the card's colour (its own verification, whatever
+  the saga frame's), never for a Legendary, Creature or colourless saga
+  (`resolveDeckCardFrame`). In the creator, an AI-dialog fill keeps a card
+  on the textured look (the creator sends it as the card's Variations skin,
+  `layoutFrameFitOf`), its chapters kept (any frame of the saga kind reads
+  as the saga kind there); a fill that makes a NEW saga — from another kind,
+  or one still on the switch — lands where the server's layout fit puts it
+  (the saga frame) and the creator then gives it the switch's answer, with
+  the switch on. The dialog's frame list for the Saga kind names the saga
+  frame alone, but a saga fill reads no frame by name — the layout fill
+  (`createLayoutFillJob`) is planned before the dialog's frame is read — so
+  picking it there moves nothing: a card on the textured look stays there
+  (its skin is sent as `layout_skin`). A two-faced saga fill lands on its
+  own front, never on the skin. The art brief is the saga's.
+- **Imports.** `saga/nyx/2015` (the 72 printings: frames 2015, black
+  border, `layout:saga`, the `enchantment` effect; after `saga/creature/2015`
+  and before `layout/2015`): nearest on the saga frame — where the import
+  always landed — until `saganyx` is verified in the card's colour, then
+  exact on it (`onceVerified` + `exactOnceVerified`, the remix too); its
+  gaps the M15-era's but the two-colour dress (drawn on both looks). The
+  borderless and showcase printings keep `borderless/*` (4.38), the summons
+  `saga/creature/2015`, PLST's KHM reprint `layout/2015`
+  (`tests/unit/scryfall/saga-textured-imports.test.ts`).
+- **References.** SPM #9 / HOB #22 (w), SPM #28 / TLE #94 (u), SPM #54 /
+  HOB #65 (b), SPM #83 / HOB #90 (r), SPM #105 / TLA #185 (g), TDM #170 /
+  #215 (m); `c` a documented null. FDC #156 (the one non-Universes-Beyond
+  one-colour print) is a read-ahead saga, whose reminder box is taller: not
+  a reference.
+
 ### Double-sided tokens (5.5 (c))
 
 TODO 5.5 (c), 2026-10-21 (`feat/dfc-tokens-pair`; owner Round 76). An
@@ -12405,12 +12516,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 97 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 98 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

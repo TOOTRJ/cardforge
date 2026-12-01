@@ -257,7 +257,9 @@ describe("a NEW saga creature in the creator", () => {
     expect(creatureField()?.textContent).toBe("Indestructible");
     expect(document.body.textContent).toContain("This frame doesn’t print them");
     const payload = await sent("createCardAction");
-    expect(template(payload)).toBe("saga");
+    // (Back on the new saga's look: the textured saga, verified here — TODO
+    // 4.5d's default switch, lib/creator/saga-frame-auto.ts.)
+    expect(template(payload)).toBe("saganyx");
     expect((payload.rules_text as string).endsWith("\nIndestructible")).toBe(true);
   });
 
