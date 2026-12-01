@@ -4439,7 +4439,7 @@
     }
   },
   "split": {
-    "note": "The M15 split frame as printed since 2018, its collector line down the card’s left border: mono-red MH2 #123 Fast // Furious (alternates WHO #77 Coward // Killer, TSR #156 Boom // Bust, #161 Dead // Gone, #186 Rough // Tumble) and mono-blue MH2 #60 Said // Done (TODO 4.21b). split/m’s reference is C16 #239 Trial // Error, the only gold // gold M15 split outside a showcase — printed in the frame’s 2016 arrangement (the collector line along the bottom border: both halves end about 100 px higher and the left one starts about 90 px further left at HD), so it shows the gold dress, not where the halves sit. No white, black or green split was printed in the M15 frame (black only as the UNK playtest card Fear // Loathing) and no colourless one: those four are built and never offered — split/c is Card Conjurer’s artifact frame, a render stand-in — and stay unverified until a print appears (owner decision 2026-09-29). A split whose halves differ in colour (GRN #224 Expansion // Explosion, hybrid // gold; DMR #209 Pain // Suffering, mono // mono) needs TODO 4.26 (per-part colour): it imports as the nearest frame, blocked by 4.26, and is never a reference here. J21 #730 Fast // Furious is an Arena render in Arena’s own layout, not a print.",
+    "note": "The M15 split frame as printed since 2018, its collector line down the card’s left border: mono-red MH2 #123 Fast // Furious (alternates WHO #77 Coward // Killer, TSR #156 Boom // Bust, #161 Dead // Gone, #186 Rough // Tumble) and mono-blue MH2 #60 Said // Done (TODO 4.21b). split/m has NO reference (2026-11-30): no gold // gold split was printed in this frame. The only black-bordered gold // gold M15 split, C16 #239 Trial // Error (its reference until then), is the frame’s 2016 arrangement — the collector line along the bottom border, both halves about 100 px higher and the left one about 90 px further left at HD, two-colour pinlines — so it verified the gold dress against a layout the masters don’t draw. Every two-colour split since 2018 prints a hybrid half beside a gold one (GRN #221–230, RNA #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C, PIP, TDC) or two hybrid halves (MKM #246–250). No white, black or green split was printed in the M15 frame (black only as the UNK playtest card Fear // Loathing) and no colourless one: those four are built and never offered — split/c is Card Conjurer’s artifact frame, a render stand-in — and stay unverified until a print appears (owner decision 2026-09-29), as split/m does. A split whose halves differ in colour (GRN #224 Expansion // Explosion, hybrid // gold; DMR #209 Pain // Suffering, mono // mono) needs TODO 4.26 (per-part colour): it imports as the nearest frame, blocked by 4.26, and is never a reference here. J21 #730 Fast // Furious is an Arena render in Arena’s own layout, not a print.",
     "colors": {
       "w": null,
       "u": [
@@ -4481,14 +4481,7 @@
       ],
       "g": null,
       "c": null,
-      "m": [
-        {
-          "name": "Trial // Error",
-          "set": "c16",
-          "scryfallId": "383451e1-9b97-4c85-a044-7c68b61c8c65",
-          "curated": true
-        }
-      ]
+      "m": null
     }
   },
   "aftermath": {
@@ -6047,94 +6040,177 @@
     }
   },
   "m15textless": {
-    "note": "Textless M15 spells exist only as foil-only/promo prints (Secret Lair, Marvel, Avatar) — treat as approximate.",
+    "note": "The black-bordered textless promos (TODO 4.42; Card Conjurer's 'Magic Fest Promos', layout v58): a black ring, a rim in the card's colour, a dark see-through title bar with the name in white, the art down to the bottom ring, no type line or text box. References print that design (rim-only median |ΔRGB| against the masters, 2026-11-30: PF20 #1 11.3, PF24 #1 6.7, PF19 #1 13.0, PF26 #2 13.7): MagicFest PF19–PF27, the Store Championships (SCH), PSPL, PL22, FDN #718 and SLD #2783 — never a borderless printing (MSH, TRK, TLA and FIN print a type bar over art to the edge: one-off designs, `nearest`, TODO 4.37). Every one is a promo or a foil (tier 2). c = the ARTIFACT promos' silver rim (PF26 #1, SLD #2783): a colourless card that isn't an artifact prints a grey rim (SCH #32, SLP #52), the registry's `grey-rim` gap. m = three or more colours on the gold rim (SCH #12, SCH #6, both crowned); a two-colour promo prints the gold rim with its pair's split crown (PF26 #15 Tana R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U: the crown's pairCrownOnGold), judged with the gold key's tick.",
     "colors": {
       "w": [
         {
-          "name": "The Mind Stone",
-          "set": "msh",
-          "scryfallId": "c023ab8d-7f9e-427f-9dcf-699bb65aba5c",
+          "name": "Path to Exile",
+          "set": "pf20",
+          "scryfallId": "20298a61-2739-4254-b102-51a2a74b5ddc",
+          "tier": 2
+        },
+        {
+          "name": "Ocelot Pride",
+          "set": "sch",
+          "scryfallId": "efbc5ec8-91ac-4a59-8f4d-577dc2d350c1",
+          "tier": 2
+        },
+        {
+          "name": "Prismatic Ending",
+          "set": "pf26",
+          "scryfallId": "8d047ce8-1efd-462a-88c3-db761fef7e16",
+          "tier": 2
+        },
+        {
+          "name": "Cosmogrand Zenith",
+          "set": "sch",
+          "scryfallId": "1b6fd0ff-8fcf-4e19-a0af-bf5b132bd1ff",
+          "tier": 2
+        },
+        {
+          "name": "Moonshaker Cavalry",
+          "set": "sch",
+          "scryfallId": "5a7c0bd9-a2cb-4a85-a378-878760194b68",
           "tier": 2
         }
       ],
-      "u": null,
+      "u": [
+        {
+          "name": "Counterspell",
+          "set": "pf24",
+          "scryfallId": "8916e24f-9c74-4b6c-9894-d60669854f35",
+          "tier": 2
+        },
+        {
+          "name": "Abhorrent Oculus",
+          "set": "sch",
+          "scryfallId": "ca7bf790-d48c-4b05-8550-c9d67d6c2060",
+          "tier": 2
+        },
+        {
+          "name": "Harbinger of the Seas",
+          "set": "pspl",
+          "scryfallId": "ed972d36-1567-4b59-a628-20c650b46482",
+          "tier": 2
+        },
+        {
+          "name": "Preordain",
+          "set": "pf26",
+          "scryfallId": "86318db6-0d57-4cab-8a53-14ce519c1b1d",
+          "tier": 2
+        }
+      ],
       "b": [
         {
-          "name": "Bloodline Recollector // Ancestral Craving",
-          "set": "fra",
-          "scryfallId": "9a5db4d2-035f-4f48-8752-75487267c222",
+          "name": "Dark Confidant",
+          "set": "sch",
+          "scryfallId": "dd3b4ad5-6687-400e-b5c1-a04f577a2415",
+          "tier": 2
+        },
+        {
+          "name": "Dance of the Dead",
+          "set": "pf26",
+          "scryfallId": "054bc037-d998-4751-bb54-bbe879a62e71",
+          "tier": 2
+        },
+        {
+          "name": "Dauthi Voidwalker",
+          "set": "sch",
+          "scryfallId": "c94a3780-74aa-4e1d-b08e-951db045b22f",
           "tier": 2
         }
       ],
       "r": [
         {
-          "name": "Captain James T. Kirk",
-          "set": "trk",
-          "scryfallId": "b1cfb3f1-f1ad-47aa-a7f0-ff3ebd2ffa5e"
+          "name": "Lightning Bolt",
+          "set": "pf19",
+          "scryfallId": "ff204024-20a5-4bb9-82b6-f6b4337efd60",
+          "tier": 2
+        },
+        {
+          "name": "Goddric, Cloaked Reveler",
+          "set": "sch",
+          "scryfallId": "02f38271-114f-4c00-a959-7dbccca76eb9",
+          "tier": 2
         }
       ],
       "g": [
         {
-          "name": "Captain Kathryn Janeway",
-          "set": "trk",
-          "scryfallId": "e40fe4b6-81c0-4822-9668-2dac7820dcb9"
-        }
-      ],
-      "c": null,
-      "m": [
-        {
-          "name": "Katara, the Fearless",
-          "set": "tla",
-          "scryfallId": "15260c74-6400-46bd-a144-9d9e107eab8a",
+          "name": "Fyndhorn Elves",
+          "set": "pf26",
+          "scryfallId": "586986d4-0782-4c73-a928-90d7e5519d05",
           "tier": 2
         },
         {
-          "name": "Toph, the First Metalbender",
-          "set": "tla",
-          "scryfallId": "1381ec47-55fd-47d9-aded-d21776bc06b9",
+          "name": "Gigantosaurus",
+          "set": "fdn",
+          "scryfallId": "bc1c518a-dcb4-407c-85be-ed5935a24198",
+          "tier": 2
+        }
+      ],
+      "c": [
+        {
+          "name": "Wayfarer's Bauble",
+          "set": "pf26",
+          "scryfallId": "728dd4a4-e449-4c62-b8f2-d45f80421e72",
+          "tier": 2
+        },
+        {
+          "name": "Sol Ring",
+          "set": "sld",
+          "scryfallId": "8670dac4-d369-4907-ae3a-d58ff204f1a6"
+        }
+      ],
+      "m": [
+        {
+          "name": "Thalia and The Gitrog Monster",
+          "set": "sch",
+          "scryfallId": "b2880f80-b0c5-46a8-b08b-d331bb7967f3",
+          "tier": 2
+        },
+        {
+          "name": "Omnath, Locus of Creation",
+          "set": "sch",
+          "scryfallId": "bd5b9fa3-7906-40b1-96cb-b19aa7e3a971",
+          "tier": 2
+        },
+        {
+          "name": "Tana, the Bloodsower",
+          "set": "pf26",
+          "scryfallId": "3789b4d8-f168-43a5-804a-7a99fdf75b37",
+          "tier": 2
+        },
+        {
+          "name": "Tymna the Weaver",
+          "set": "pf26",
+          "scryfallId": "144f04ea-6a74-4021-848b-f4bc4dc5ee27",
+          "tier": 2
+        },
+        {
+          "name": "Jedit Ojanen",
+          "set": "pl22",
+          "scryfallId": "17380375-bdc9-41a5-a30b-482044434b8f",
           "tier": 2
         }
       ]
     }
   },
   "m15textlessland": {
+    "note": "The textless promos' land frame (TODO 4.42): `m15textless`'s design with the cost hidden. Its w / u / b / r / g / m masters are m15textless's, byte for byte; only `c` differs — the land's brown rim, where m15textless has the artifacts' silver. The ONE land printed in this design is SCH #29 Urza's Saga (an Enchantment Land, imported as a land on this frame: the textless printing shows no chapter), so `c` alone has a reference. The other black-bordered textless lands (PF23 #3, PW25 #17, SLD #744 / #2794 / #7012 / #7029 / #7179 / #7191 Command Tower) print a title bar and a Land type bar — the full-art basic design — and SLD #758 a pixel window: `nearest` here, never references. The borderless textless basics (EOE, ONE, UNF, UST, SLD) are their sets' own designs and import as the borderless full-art basic (`borderless/basic/textless`).",
     "colors": {
-      "w": [
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": [
         {
-          "name": "Plains",
-          "set": "eoe",
-          "scryfallId": "089ae01b-e042-4255-b0ee-17d8f416a8d9"
+          "name": "Urza's Saga",
+          "set": "sch",
+          "scryfallId": "9ad231e2-f401-4670-b9ec-0d0aa7ea9bae",
+          "tier": 2
         }
       ],
-      "u": [
-        {
-          "name": "Island",
-          "set": "eoe",
-          "scryfallId": "76313c69-8ec7-49e3-a34e-ade26097284c"
-        }
-      ],
-      "b": [
-        {
-          "name": "Swamp",
-          "set": "eoe",
-          "scryfallId": "3e724e54-a622-4c77-8183-5a397a7c14a9"
-        }
-      ],
-      "r": [
-        {
-          "name": "Mountain",
-          "set": "eoe",
-          "scryfallId": "3204f401-1bcb-4d97-b15d-113a5d3c3e9f"
-        }
-      ],
-      "g": [
-        {
-          "name": "Forest",
-          "set": "eoe",
-          "scryfallId": "8335b9f1-e726-423b-8ba7-6151448ab3fd"
-        }
-      ],
-      "c": null,
       "m": null
     }
   },

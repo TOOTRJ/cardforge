@@ -83,9 +83,9 @@ describe("which frames hide a card's text", () => {
   });
 
   it("the 'M15 Textless' frames ARE textless profiles since layout v58: a text landing there is hidden, so the guard covers them", () => {
-    // The registry's `textless` family (textless/2015, textless/old-frame
-    // once verified, textless/future, borderless/textless,
-    // borderless/basic/textless): the black-bordered textless promos (CC
+    // The registry's `textless` family (textless/2015 and textless/old-frame
+    // once verified, the other black-bordered designs, textless/future,
+    // borderless/textless): the black-bordered textless promos (CC
     // 'Magic Fest Promos', TODO 4.35 / 4.42) print no type line and no
     // rules. remix-textless-guard-flagged.test.ts pins the stand-ins.
     for (const template of ["m15textless", "m15textlessland"] as const) {
@@ -97,8 +97,9 @@ describe("which frames hide a card's text", () => {
 
   it("the registry rules that can reach a text-hiding frame are the M20+ token design's (all `onceVerified`) and the textless family's", () => {
     const reaching = FRAME_SIGNATURE_RULES.filter((rule) => templatesOfRule(rule).some((t) => TEXTLESS.includes(t)));
+    // (borderless/basic/textless left on 2026-11-30: the borderless textless
+    // basics are nearest the borderless full-art basic.)
     expect(reaching.map((rule) => rule.key)).toEqual([
-      "borderless/basic/textless",
       "borderless/textless",
       "borderless/token",
       // TODO 5.5 (c): the transforming Incubator // Phyrexian, nearest on the
@@ -110,6 +111,13 @@ describe("which frames hide a card's text", () => {
       "token/m20+two-colour",
       "token/m20+two-colour-hybrid",
       "token/m20",
+      // The black-bordered textless printings (2026-11-30): the designs the
+      // textless frames stand nearest for, then the promos' own (exact once
+      // verified, TODO 4.42a) with its grey-rim gap.
+      "textless/2015/headliner",
+      "textless/2015/one-off",
+      "textless/2015/land",
+      "textless/2015+grey-rim",
       "textless/2015",
       "textless/old-frame",
       "textless/future",
@@ -336,8 +344,14 @@ describe("the sweep over the recorded printings", () => {
     expect(rows.filter((row) => row.hiddenAfter)).toEqual([]);
     // …and a remix that saves with NO text keeps the textless landing.
     expect(rows.some((row) => row.after === "m15textless")).toBe(true);
-    expect(rows.some((row) => row.after === "m15textlessland")).toBe(true);
     for (const row of rows.filter((r) => FAMILY.includes(r.after as string))) expect(row.key).toContain("rules=false flavour=false");
+    // The textless LAND frame's landings are nonbasic lands since 2026-11-30
+    // (the borderless textless basics land on the land frame), and a land
+    // always carries rules: every one saves on its stand-in, the land frame
+    // (remix-textless-guard-flagged.test.ts pins the text-less save there).
+    const landRows = rows.filter((row) => row.landing === "m15textlessland");
+    expect(landRows.length).toBeGreaterThan(0);
+    for (const row of landRows) expect([row.key, row.after]).toEqual([row.key, "m15land"]);
   });
 
   it("without the full-art text heights the arch's text box stood in already (unchanged but for the textless family, v58)", () => {

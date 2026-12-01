@@ -1240,7 +1240,8 @@ type GapKey =
   | "marvel-variant-face"
   | "nyx-saga-front"
   | "dfc-token-transform"
-  | "part-colour";
+  | "part-colour"
+  | "grey-rim";
 
 const BORDER_WORD: Record<string, string> = {
   white: "white",
@@ -1325,6 +1326,14 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: { layouts: ["prepare", "adventure"], partColourDiffers: true },
     reason: "its spell's page prints the spell's own colour, and PipGlyph paints it in the card's",
     blockedBy: "4.26",
+  },
+  // The textless promos' colourless rim (TODO 4.42): a colourless card that
+  // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
+  // and the `c` master is the artifacts' silver (PF26 #1, SLD #2783).
+  "grey-rim": {
+    match: { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
+    reason: "this printing's colourless rim is grey, and PipGlyph's colourless textless frame is the artifacts' silver",
+    blockedBy: "4.42",
   },
   "colour-indicator": {
     match: { colorIndicator: true },
@@ -2293,14 +2302,40 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     ),
     { standIn: stationStandIn("a showcase", "PipGlyph draws the tiers on its bordered Planet frame", "m15stationland") },
   ),
+  // The borderless TEXTLESS basics (Scryfall 2026-11-30: 50 printings) land
+  // where the borderless basics do (`borderless/basic`: the borderless
+  // full-art basic, the import on the land frame — 1.18), never on the
+  // textless land frame, which is the black-bordered promos' look (TODO
+  // 4.42: a black ring and a coloured rim). One design is a family of its
+  // own and a candidate frame (TODO 4.37): Edge of Eternities' — the name
+  // in a pill at the foot, the mana symbol in a disc at its left end — on
+  // EOE #262–266 / #367–371 and SLD #2418–2420 / #2441–2442 / #2754–2758
+  // (20, checked by eye). The other 30 are each their set's own design:
+  // ONE #365–369, SLD #1950–1954, UNF #235–244 / #491–495, UST #212–216.
+  {
+    key: "borderless/basic/textless/eoe",
+    exactLabel: "Edge of Eternities borderless textless basic land",
+    match: {
+      borders: ["borderless"],
+      singleBasic: true,
+      textless: true,
+      collectors: { eoe: [[262, 266], [367, 371]], sld: [[2418, 2420], [2441, 2442], [2754, 2758]] },
+    },
+    outcome: {
+      status: "nearest",
+      template: "fullartland",
+      reason: "this printing is Edge of Eternities' borderless textless basic (the name in a pill with the mana disc), which PipGlyph doesn't have yet",
+      blockedBy: "4.37",
+    },
+  },
   {
     key: "borderless/basic/textless",
     exactLabel: "Textless borderless basic land",
     match: { borders: ["borderless"], singleBasic: true, textless: true },
     outcome: {
       status: "nearest",
-      template: "m15textlessland",
-      reason: "each set prints its own textless basic design",
+      template: "fullartland",
+      reason: "each set prints its own borderless textless basic design",
       blockedBy: "4.11",
     },
   },
@@ -2326,6 +2361,15 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.11",
     },
   },
+  // The borderless textless spells and lands (Scryfall 2026-11-30: MSH #385,
+  // SPM #242, TRK #1701–1706, TLA #359–362, FIN #551f, SLD #806): each a
+  // headliner or showcase design of its own — a title bar and a type bar
+  // over art to the card's edge, no text box. The nearest is still the
+  // textless frame: no text drawn, the art down to the foot (Scryfall crops
+  // a textless printing tall); the borderless frame would print the rules
+  // in a box these never print. It is the black-bordered promos' look, so
+  // the reason says what differs, and the borderless textless variant is
+  // 4.37's.
   {
     key: "borderless/textless",
     exactLabel: "Textless borderless frame",
@@ -2333,8 +2377,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     outcome: {
       status: "nearest",
       template: { family: "textless" },
-      reason: "PipGlyph's textless frame still has a black ring",
-      blockedBy: "4.35",
+      reason: "this printing is borderless with a type bar, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim, no type bar)",
+      blockedBy: "4.37",
     },
   },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner
@@ -2820,17 +2864,87 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       reason: "the LCARS lands are a one-off design",
     },
   },
+  // The black-bordered 2015-frame textless printings (Scryfall 2026-11-30:
+  // 44 once the LCARS lands, the poster and the basics are out). Most wear
+  // the promos' design `m15textless` / `m15textlessland` draw (TODO 4.42,
+  // Card Conjurer's 'Magic Fest Promos', layout v58): MagicFest PF19–PF27,
+  // the Store Championships (SCH), PL22, PLG24, PSPL, PLST PF19-1, SLD
+  // #2783, SLP #52 and FDN #718 — `textless/2015` below. Three groups don't,
+  // and are taken first:
+  //   • a serialized headliner (FRA #402, a two-part Prepare card with a
+  //     foil rim of its own) — 4.27c's;
+  //   • SLD #758 Command Tower, a one-off (a pixel-art window);
+  //   • the other textless LANDS (PF23 #3 Reliquary Tower, PW25 #17 and SLD
+  //     #744 / #2794 / #7012 / #7029 / #7179 / #7191 Command Tower): a title
+  //     bar and a "Land" type bar over the art — the full-art basic design,
+  //     which PipGlyph draws on basic lands only (BASIC_ONLY_TEMPLATES).
+  //     Their nearest stays the textless land frame (no text drawn, the
+  //     art to the foot), its type bar the gap.
+  // The design's one land is Urza's Saga (SCH #29): the import reads a
+  // textless Saga whose type words say Land as the land kind (the textless
+  // frame shows no chapter), so it lands on the textless land frame.
   {
-    key: "textless/2015",
-    exactLabel: "Black-bordered textless promo",
-    match: { frames: ["2015"], textless: true, notKinds: ["token"] },
+    key: "textless/2015/headliner",
+    exactLabel: "Black-bordered textless headliner",
+    match: { frames: ["2015"], textless: true, borders: ["black"], notKinds: ["token"], promosAny: ["headliner"] },
     outcome: {
       status: "nearest",
       template: { family: "textless" },
-      reason: "PipGlyph doesn't have the black-bordered textless promo frame yet",
+      reason: "this printing is a serialized headliner with a frame of its own",
+      blockedBy: "4.27c",
+    },
+  },
+  {
+    key: "textless/2015/one-off",
+    exactLabel: "Black-bordered textless one-off",
+    match: { frames: ["2015"], textless: true, borders: ["black"], collectorIds: { sld: ["758"] } },
+    outcome: {
+      status: "nearest",
+      template: { family: "textless" },
+      reason: "this printing is a one-off design (a pixel-art window)",
+    },
+  },
+  {
+    key: "textless/2015/land",
+    exactLabel: "Black-bordered textless land (title and type bars)",
+    match: {
+      frames: ["2015"],
+      textless: true,
+      borders: ["black"],
+      kinds: ["land"],
+      singleBasic: false,
+      noneOf: [{ subtypesAny: ["Saga"] }],
+    },
+    outcome: {
+      status: "nearest",
+      template: "m15textlessland",
+      reason: "this printing's title bar and Land type bar are the full-art basic design's, which PipGlyph draws on basic lands only",
       blockedBy: "4.42",
     },
   },
+  // The promos' design: exact on the textless frames once they are verified
+  // in the card's colour (TODO 4.42a); until then the M15 standard stands in
+  // (`onceVerified` + `exactOnceVerified`, as the older full-art basics). A
+  // colourless card that isn't an artifact (SCH #32 Void Winnower, SLP #52
+  // Kozilek's Command) prints a GREY rim — smooth on SCH #32, an Eldrazi
+  // pattern on SLP #52 — where the `c` master is the artifacts' silver
+  // (PF26 #1, SLD #2783): nearest there, the `grey-rim` gap.
+  ...withGaps(
+    {
+      key: "textless/2015",
+      exactLabel: "Black-bordered textless promo",
+      match: { frames: ["2015"], textless: true, borders: ["black"], notKinds: ["token"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: { family: "textless" },
+        exactOnceVerified: true,
+        reason: "PipGlyph's textless promo frame isn't verified yet",
+        blockedBy: "4.42",
+      },
+    },
+    ["grey-rim"],
+  ),
   // The 2003-frame textless promos (Player Rewards P05–P11, e.g. Wrath of
   // God P07 #1) name the verified 2003 frame as their nearest until the
   // textless frame is verified in their colour, then the textless frame,

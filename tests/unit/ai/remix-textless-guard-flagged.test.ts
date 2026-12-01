@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import importPrintings from "../scryfall/fixtures/import-printings.json";
 import signaturePrintings from "../scryfall/fixtures/signature-printings.json";
+import textlessPrintings from "../scryfall/fixtures/textless-printings.json";
 
 // ---------------------------------------------------------------------------
 // TODO 1.24 — the guard on the registry's `textless` FAMILY, the day its
@@ -12,9 +13,11 @@ import signaturePrintings from "../scryfall/fixtures/signature-printings.json";
 // `textless` profiles, so the mock below changes nothing any more: it stays
 // so this file keeps pinning the family whatever the profile says. Before
 // v58 they drew their type line and rules on the art, so a remix that lands on one
-// (textless/2015, textless/future, borderless/textless,
-// borderless/basic/textless statically; textless/old-frame once the frame
-// is verified, owner decision A9) saves a text that IS drawn, and the guard
+// (textless/2015/land, textless/2015/one-off, textless/2015/headliner,
+// textless/future, borderless/textless statically; textless/2015 and its
+// grey-rim gap once the frame is verified, TODO 4.42a; textless/old-frame
+// once the frame is verified, owner decision A9 — borderless/basic/textless
+// left the family on 2026-11-30) saves a text that IS drawn, and the guard
 // leaves it alone (remix-textless-guard.test.ts). The printed cards carry
 // no text at all, and the profile flag exists for exactly that (TODO 3.24;
 // 4.37 / 4.42 build the real textless frames). This file gives the two
@@ -68,12 +71,19 @@ const PROD = productionVerifiedKeys();
 const RULES = [
   { signature: "textless/2015", raw: signaturePrintings["sch-3"], oracle: "At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.", landing: "m15textless", standIn: "m15" },
   { signature: "textless/2015", raw: signaturePrintings["pf19-1"], oracle: "Lightning Bolt deals 3 damage to any target.", landing: "m15textless", standIn: "m15" },
-  { signature: "textless/2015", raw: importPrintings["sld-2794"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
+  // Urza's Saga SCH #29: the promos' one land, imported as a land (2026-11-30).
+  { signature: "textless/2015", raw: textlessPrintings["sch-29"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
+  // A colourless non-artifact promo: the grey-rim gap, on the frame all the same.
+  { signature: "textless/2015+grey-rim", raw: textlessPrintings["sch-32"], oracle: "Your opponents can't cast spells with even mana values. (Zero is even.)\nYour opponents can't block with creatures with even mana values.", landing: "m15textless", standIn: "m15" },
+  // The other designs, nearest the textless frames (2026-11-30).
+  { signature: "textless/2015/land", raw: importPrintings["sld-2794"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
+  { signature: "textless/2015/one-off", raw: textlessPrintings["sld-758"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
   { signature: "textless/old-frame", raw: signaturePrintings["p07-1"], oracle: "Destroy all creatures. They can't be regenerated.", landing: "m15textless", standIn: "modern" },
   { signature: "textless/old-frame", raw: signaturePrintings["p10-1"], oracle: "Lightning Bolt deals 3 damage to any target.", landing: "m15textless", standIn: "modern" },
   { signature: "textless/future", raw: signaturePrintings["fut-19"], oracle: "Rampage 1", landing: "m15textless", standIn: "m15" },
   { signature: "borderless/textless", raw: signaturePrintings["msh-385"], oracle: "{T}: Add {C}.", landing: "m15textless", standIn: "m15artifact" },
-  { signature: "borderless/basic/textless", raw: signaturePrintings["unf-235"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
+  // (borderless/basic/textless left the family on 2026-11-30: the borderless
+  // textless basics land on the land frame, as the borderless basics do.)
 ] as const;
 
 function remixOf(rule: (typeof RULES)[number], verifiedKeys: ReadonlySet<string>) {

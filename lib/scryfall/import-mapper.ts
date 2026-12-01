@@ -964,14 +964,23 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
  *     the second face rides along as the back face, which the frame draws.
  *     A TEXTLESS printing (FRA #402, SOS #306: art over the whole card)
  *     keeps the creature kind, on the textless frame its look is.
+ *   • a TEXTLESS Saga whose type words say Land (Urza's Saga SCH #29, a
+ *     Store Championship promo) prints no chapter: the land kind, on the
+ *     textless land frame (TODO 4.42).
  * Class, Case and the other unmodeled layouts (leveler, prototype, meld, …)
  * take the standard kind of the front face's type line, so an exotic import
  * degrades to a standard kind instead of failing.
  */
 export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
   const layout = (card.layout ?? "").toLowerCase();
-  if (layout === "saga" || typeLineWords(frontTypeLine(card)).subtypes.includes("Saga")) {
-    return "saga";
+  const front = typeLineWords(frontTypeLine(card));
+  if (layout === "saga" || front.subtypes.includes("Saga")) {
+    // …but a TEXTLESS Saga whose type words say Land (Urza's Saga SCH #29,
+    // the promos' one land) prints no chapter: the land kind, on the
+    // textless land frame its look is (as a textless Prepare printing keeps
+    // the creature kind, below).
+    const textlessLand = card.textless === true && front.words.some((word) => word.cardType === "land");
+    if (!textlessLand) return "saga";
   }
   if (layout === "split" && !isRoomCard(card)) {
     const keywords = (card.keywords ?? []).map((k) => k.toLowerCase());
@@ -1557,10 +1566,12 @@ export function printingTreatmentOffer(
   const offer = (() => {
     if (treatment === "borderless") {
       if (kind === "land") {
+        // A borderless full-art basic: the borderless full-art basic frame —
+        // a TEXTLESS one too since 2026-11-30 (the registry names it there,
+        // nearest, as the other borderless basics: `borderless/basic/textless`;
+        // the textless land frame is the black-bordered promos', TODO 4.42).
         if (singleBasic()) {
-          return detail?.fullArt && !detail.textless
-            ? { template: "fullartland" as const, frameLabel: "Borderless Full-Art Basic" }
-            : null;
+          return detail?.fullArt ? { template: "fullartland" as const, frameLabel: "Borderless Full-Art Basic" } : null;
         }
         // A nonbasic land: the borderless land frame (4.34), unless the
         // printing is textless (m15textless*, 4.35).

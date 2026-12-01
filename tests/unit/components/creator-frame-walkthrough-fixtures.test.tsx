@@ -153,11 +153,11 @@ const CASES: Array<[FrameTemplate, FrameColorKey, string, string]> = [
   ["battle", "r", "Invasion of Mercadia", "Kyren Flamewright"],
   ["battle", "c", "Invasion of Ravnica", "Guildpact Paragon"],
   // TODO 4.21b's references: the two mono-colour M15 splits (MH2 #123, MH2
-  // #60) and the only gold // gold one, C16 #239. (GRN #224 Expansion //
-  // Explosion, hybrid // gold, left the registry: a 4.26 card.)
+  // #60). split/m has none since 2026-11-30: its only gold // gold print,
+  // C16 #239, is the frame's 2016 arrangement. (GRN #224 Expansion //
+  // Explosion, hybrid // gold, left the registry before: a 4.26 card.)
   ["split", "r", "Fast", "Furious"],
   ["split", "u", "Said", "Done"],
-  ["split", "m", "Trial", "Error"],
   ["aftermath", "r", "Insult", "Injury"],
   // aftermath/m has no reference since the 4.21a follow-up (its HOU
   // stand-ins were dropped: no gold // gold print exists, TODO 4.26).

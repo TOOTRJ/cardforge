@@ -309,11 +309,19 @@ const TEMPLATES = {
   fullartland: {
     q: (k) => (k === "m" || k === "c" ? null : `set:fra t:basic is:fullart border:borderless ${identityColor(k)}`),
   },
+  // The black-bordered textless promos (TODO 4.42, 2026-11-30): never a
+  // borderless printing (MSH / TRK / TLA / FIN print their own designs) —
+  // and check the rim by eye: a colourless card that isn't an artifact
+  // prints a grey rim (SCH #32), a serialized headliner its own (FRA #402).
   m15textless: {
-    q: (k) => `is:textless frame:2015 -t:land -t:token ${spellColor(k)}`,
+    q: (k) => `is:textless frame:2015 border:black -t:land -t:token ${spellColor(k)}`,
   },
+  // Its land frame: the one land printed in the design is Urza's Saga SCH
+  // #29 (the other textless lands print a title bar and a Land type bar, the
+  // borderless textless basics their sets' own designs).
   m15textlessland: {
-    q: (k) => (k === "m" ? null : `t:basic is:textless ${identityColor(k)}`),
+    note: "c = SCH #29 Urza's Saga alone; no land of a colour was printed in the design.",
+    q: (k) => (k === "c" ? "is:textless frame:2015 border:black t:land t:saga" : null),
   },
   // The Expeditions (TODO 4.11 wave 1): ZNE on expeditionland, EXP on
   // expeditionlandbfz. The frame colour follows the mana the land makes

@@ -3,7 +3,8 @@ import referencesData from "@/lib/cards/frame-references.json";
 import printingsData from "./fixtures/reference-printings.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { frameMatchFromScryfall, frontFacePairFromScryfall, printsTwoColorFrame } from "@/lib/scryfall/import-mapper";
-import { TWO_COLOR_PAIRS, framePairReferenceOptions } from "@/lib/cards/frame-reference-registry";
+import { TWO_COLOR_PAIRS, frameComboKey, framePairReferenceOptions } from "@/lib/cards/frame-reference-registry";
+import { withVerification } from "@/lib/creator/frame-resolve";
 import { validateReferenceForCombo } from "@/lib/cards/frame-reference-validation";
 import { backBodyFor, dfcIconFamilyFromEffects, dfcLookOf, templateHasBackFace } from "@/lib/cards/dfc";
 import { parseTypeLine } from "@/lib/scryfall/import-mapper";
@@ -168,6 +169,30 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
   it("every allowlisted combo is still in the registry", () => {
     const combos = new Set(rows.map((row) => row.combo));
     for (const combo of Object.keys(ALLOWLIST)) expect(combos.has(combo), combo).toBe(true);
+  });
+
+  // The textless frames (TODO 4.42, 2026-11-30) are verified against prints
+  // of the black-bordered promos' design only — never a borderless one —
+  // so each is the registry's `textless/2015` printing: the M15 standard
+  // until the textless frame is verified in its colour, then EXACT on the
+  // row's own template, no gap (a grey-rim colourless card is no reference).
+  const textlessRows = rows.filter((row) => row.template === "m15textless" || row.template === "m15textlessland");
+  it.each(textlessRows)("$combo $ref.name prints the textless promos' design: exact on its frame once verified (4.42a)", (row) => {
+    const card = scryfallCardSchema.parse(printings[row.ref.scryfallId]);
+    expect(card.border_color).toBe("black");
+    const match = frameMatchFromScryfall(card);
+    expect(match, `${row.combo} ${match.signature}`).toMatchObject({ signature: "textless/2015", status: "nearest", onceVerified: row.template });
+    expect(match.onceVerifiedMatch).toEqual({ status: "exact", reason: null });
+    const verified = withVerification(match, row.colour, new Set([frameComboKey(row.template, row.colour)]));
+    expect({ status: verified.status, template: verified.template, gaps: verified.gaps }).toEqual({ status: "exact", template: row.template, gaps: undefined });
+  });
+  it("the textless frames' references: every colour of m15textless, and Urza's Saga alone on m15textlessland", () => {
+    expect(textlessRows.filter((row) => row.template === "m15textless").map((row) => row.colour)).toEqual(
+      expect.arrayContaining(["w", "u", "b", "r", "g", "c", "m"]),
+    );
+    expect(textlessRows.filter((row) => row.template === "m15textlessland").map((row) => `${row.colour} ${row.ref.set} ${row.ref.name}`)).toEqual([
+      "c sch Urza's Saga",
+    ]);
   });
 
   // The borderless planeswalkers (TODO 4.33) are verified against these
