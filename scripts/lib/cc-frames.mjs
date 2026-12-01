@@ -1497,6 +1497,46 @@ function borderlessLandPairs() {
   );
 }
 
+// --- TODO 4.37 'Light box, dark ink' — CC's 'Borderless' pack
+// (packGenericShowcase.js, groupShowcase-5.js:48). The pack's eight frames
+// (W U B R G M, 'Artifact' A and 'Land' L; no colourless) are 'Borderless
+// (Alt)''s geometry pixel for pixel — the same outlines, bevels, bottom bar
+// and fins, the same Pinline mask — with the title bar and the type bar a
+// translucent fill at α 230 and the text box at α 191 (its shadow under the
+// type bar, its light bottom bevel), each in the frame's tint; W, U, B, R,
+// G, M and L draw every ring row on the same rows (A is one row lower). The
+// print's light borderless look — the light double-faced fronts Delver
+// SLD #722 (u), Esika / Avacyn / Bloodline Keeper SLD #1155 / #1156 / #1157
+// (g / w / b) and the ZNR / KHM pathways — is that structure in ONE light
+// fill on every colour (the boxes read 185–231 over art of 62–207; the
+// black card's as light as the white one's), the colour on the pinline
+// alone. So each master is the pack's WHITE frame whole (its light bars and
+// box, its bottom bar and fins) with the colour frame of the same pack
+// drawn through the pack's Pinline mask on top; `c` (the pack has none) is
+// 'Borderless (Alt)''s see-through colourless frame's grey pinline on the
+// same white structure — a documented stand-in, no light colourless print
+// known. The plate is CC's regular silver artifact plate (m15PTA, the bytes
+// of m15artifact's `c`) under every key: the prints' light plates read the
+// same silver on every colour (SLD #722 / #1155–1157), at M15's box.
+/** The light box's white structure: the pack's 'White Frame'. */
+export const BORDERLESS_LIGHT_STRUCTURE = `${GENERIC_SHOWCASE}/m15GenericShowcaseFrameW.png`;
+/** The frame whose pinline a light master draws: the pack's own colour
+ *  frame (w u b r g m), and for `c` 'Borderless (Alt)''s colourless frame
+ *  (the pack lists none) — all on the white frame's ring rows. */
+export const borderlessLightPinline = (k) =>
+  k === "c" ? borderlessFrame("c") : `${GENERIC_SHOWCASE}/m15GenericShowcaseFrame${k.toUpperCase()}.png`;
+/** A light master's layers, bottom → top: the white frame whole, then the
+ *  key's pinline through the pack's Pinline mask (`w` is the white frame as
+ *  it is: its own pinline is white). */
+export function borderlessLightLayers(k) {
+  if (k === "w") return [layer(BORDERLESS_LIGHT_STRUCTURE)];
+  return [layer(BORDERLESS_LIGHT_STRUCTURE), layer(borderlessLightPinline(k), BORDERLESS_PINLINE_MASK)];
+}
+/** CC's regular silver artifact plate under every key (the light prints'
+ *  one light plate), at M15's plate box. */
+export const BORDERLESS_LIGHT_PT_FILE = `${REG}/m15PTA.png`;
+const BORDERLESS_LIGHT_PT = Object.fromEntries(COLORS.map((k) => [k, BORDERLESS_LIGHT_PT_FILE]));
+
 // --- 4.6f (wave 2a): the borderless legendary crown and the two-colour
 // pinline on m15borderless / m15borderlessartifact — CC's autoBorderlessFrame
 // (creator-23.js:1227–1266) with makeBorderlessFrameByLetter (:2034–2170)
@@ -8006,6 +8046,24 @@ export const CC_TEMPLATES = {
       "coloured artifacts = the colour frame, whole (same bytes as m15borderless). 4.16's recipe (artifact frame + border, colour interior) keeps the ARTIFACT frame only where the colour doesn't draw: the frame body and the border. A full-bleed frame has no frame body, and the Border region (bottom bar + fins) of the Artifact frame matches every colour's (premultiplied; measured 2026-09-26). Drawn through the pack's masks it would only add damage: a partial-alpha seam row at 92.76-92.81 % H between the Pinline and Border masks, and the bars' outer bevel (0.13 % of the frame's alpha lies outside the five masks)",
       ...BORDERLESS_ANATOMY_NOTES,
       "colourless artifact crown = CC's 'Artifact Legend Crown' (m15CrownAFloating.png) on the artifact frame; the coloured and pair masters are the same bytes as m15borderless's",
+    ],
+  },
+  // TODO 4.37 — the borderless frame's LIGHT box (borderlessLightLayers):
+  // the 'Borderless' pack's white structure, the colour on the pinline.
+  m15borderlesslight: {
+    colors: perColor((k) => borderlessLightLayers(k)),
+    plates: BORDERLESS_LIGHT_PT,
+    pack: "packGenericShowcase.js 'Borderless' (groupShowcase-5.js:48) + the colourless pinline of packBorderless.js 'Borderless (Alt)' (groupShowcase-5.js:49)",
+    transforms:
+      "native 1500x2100, pixels copied 1:1 (no resample); the pack's 'White Frame' whole, then the key's frame of the same pack through the pack's Pinline mask (c: 'Borderless (Alt)''s colourless frame); corners rounded to the importer radius",
+    notes: [
+      "the print's light borderless look (TODO 4.37, 2026-11-30): the light double-faced fronts SLD #722 (u), #1155 (g), #1156 (w), #1157 (b) and the ZNR / KHM pathways set the light fill on every colour — the black card's bars and box as light as the white one's — the colour on the pinline alone; CC's own per-colour tints (a saturated blue, a dark black) match no light print",
+      "the pack's eight frames share 'Borderless (Alt)''s geometry and Pinline mask; W U B R G M draw every ring row on the white frame's rows (its 'Artifact Frame' A is one row lower, and is not used)",
+      "colourless = a documented stand-in: the pack lists no colourless frame and no light colourless print is known; the white structure with 'Borderless (Alt)''s see-through colourless frame's grey pinline (192/191/188, on the same rows)",
+      "gold (m) = the pack's 'Multicolored Frame' pinline on the white structure — no light gold print is known either",
+      "red = the pack's own pinline (201/71/37; 'Borderless (Alt)''s is 239/56/39): the light red prints (Cragcrown / Needleverge Pathway ZNR #287 / #288, SLU #16 / #19) read 204–245 / 67–88 / 42–60 on the title bar's ring, nearer the pack's; the other keys' pinlines are the same in both packs",
+      "P/T plate = CC's regular 'Artifact Power/Toughness' m15PTA.png (m15artifact's c) under every key, drawn at M15's plate box: the prints' light plates read one light silver on every colour (SLD #722 / #1155–1157), at M15's place",
+      "no crowned twins and no pair masters: no light-box print wears a crown or a two-colour pinline (Scryfall 2026-11-30)",
     ],
   },
   // 4.34 — the borderless nonbasic land: the colour on the title bar, the

@@ -7128,6 +7128,120 @@
       "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15_HOLO_STAMP_OVAL: the physical prints put it where the bordered frame's sits. Nothing of a hologram is in a piece."
     ]
   },
+  "m15borderlesslight": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packGenericShowcase.js 'Borderless' (groupShowcase-5.js:48) + the colourless pinline of packBorderless.js 'Borderless (Alt)' (groupShowcase-5.js:49)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample); the pack's 'White Frame' whole, then the key's frame of the same pack through the pack's Pinline mask (c: 'Borderless (Alt)''s colourless frame); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png"
+      ],
+      "u": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameU.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "b": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameB.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "r": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameR.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "g": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameG.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "c": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/borderless/m15GenericShowcaseFrameC.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "m": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameM.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/m15/regular/m15PTA.png",
+      "u": "img/frames/m15/regular/m15PTA.png",
+      "b": "img/frames/m15/regular/m15PTA.png",
+      "r": "img/frames/m15/regular/m15PTA.png",
+      "g": "img/frames/m15/regular/m15PTA.png",
+      "c": "img/frames/m15/regular/m15PTA.png",
+      "m": "img/frames/m15/regular/m15PTA.png"
+    },
+    "sourceFiles": [
+      "img/frames/m15/borderless/m15GenericShowcaseFrameC.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameB.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameG.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameM.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameR.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameU.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png",
+      "img/frames/m15/regular/m15PTA.png"
+    ],
+    "notes": [
+      "the print's light borderless look (TODO 4.37, 2026-11-30): the light double-faced fronts SLD #722 (u), #1155 (g), #1156 (w), #1157 (b) and the ZNR / KHM pathways set the light fill on every colour — the black card's bars and box as light as the white one's — the colour on the pinline alone; CC's own per-colour tints (a saturated blue, a dark black) match no light print",
+      "the pack's eight frames share 'Borderless (Alt)''s geometry and Pinline mask; W U B R G M draw every ring row on the white frame's rows (its 'Artifact Frame' A is one row lower, and is not used)",
+      "colourless = a documented stand-in: the pack lists no colourless frame and no light colourless print is known; the white structure with 'Borderless (Alt)''s see-through colourless frame's grey pinline (192/191/188, on the same rows)",
+      "gold (m) = the pack's 'Multicolored Frame' pinline on the white structure — no light gold print is known either",
+      "red = the pack's own pinline (201/71/37; 'Borderless (Alt)''s is 239/56/39): the light red prints (Cragcrown / Needleverge Pathway ZNR #287 / #288, SLU #16 / #19) read 204–245 / 67–88 / 42–60 on the title bar's ring, nearer the pack's; the other keys' pinlines are the same in both packs",
+      "P/T plate = CC's regular 'Artifact Power/Toughness' m15PTA.png (m15artifact's c) under every key, drawn at M15's plate box: the prints' light plates read one light silver on every colour (SLD #722 / #1155–1157), at M15's place",
+      "no crowned twins and no pair masters: no light-box print wears a crown or a two-colour pinline (Scryfall 2026-11-30)"
+    ]
+  },
+  "m15borderlesslightholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-borderless-stamp.mjs",
+    "derivedFrom": "the published borderless masters named per key below (Card Conjurer imports: see \"m15borderless\", \"m15borderlessartifact\", \"m15borderlessland\", and PipGlyph's \"m15borderlessstation\")",
+    "output": "180x52 at 660,1896 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the master's own column, read 2-px samples of ARCH_LIFT_PX rows further down (|x - 750| = 0, 2, 4, …; linear between): 32.6 32.6 32.6 32.5 32.5 32.4 32.4 32.3 32 31.7 31.3 30.9 30.6 30.4 30.1 29.6 29.1 28.5 27.8 27.2 26.6 25.9 25.1 24.3 23.5 22.6 21.7 20.8 19.7 18.6 17.5 16.4 15.3 14.1 12.7 11.2 9.7 8.2 6.6 4.8 3 1.4 0.4 0.1 0",
+      "layer": "per pixel, the layer that over the master gives the lifted master (premultiplied): alpha (want − under) / (1 − under), clear where the master already shows it; rows from the black bar (1948) down are the master's black"
+    },
+    "colors": {
+      "w": [
+        "m15borderlesslight/w.png (published, sha256 15126131b38e): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ],
+      "u": [
+        "m15borderlesslight/u.png (published, sha256 7feb293af332): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ],
+      "b": [
+        "m15borderlesslight/b.png (published, sha256 f6e3dc0bcae0): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ],
+      "r": [
+        "m15borderlesslight/r.png (published, sha256 061b6530f3bf): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ],
+      "g": [
+        "m15borderlesslight/g.png (published, sha256 3b0645e638e8): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ],
+      "m": [
+        "m15borderlesslight/m.png (published, sha256 8962f87e261d): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ],
+      "c": [
+        "m15borderlesslight/c.png (published, sha256 b5ee1a68ca5c): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+      ]
+    },
+    "sourceFiles": [
+      "m15borderlesslight/b.png",
+      "m15borderlesslight/c.png",
+      "m15borderlesslight/g.png",
+      "m15borderlesslight/m.png",
+      "m15borderlesslight/r.png",
+      "m15borderlesslight/u.png",
+      "m15borderlesslight/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.9d, owner Round 66, 2026-10-14): the holofoil stamp's notch on the borderless frames — the text box's bottom pinline arched over the oval as every stamped borderless print draws it. Card Conjurer's borderless pack has no stamp piece; no CC piece and no scan is read by the build — every painted pixel is the published master's own bar, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs ARCH_LIFT_PX: fourteen stamped borderless printings measured 2026-10-15 (the rim's lower edge 1916.0 px at the centre against the straight bar's 1948.6, rising from x 666 to x 834).",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15_HOLO_STAMP_OVAL: the physical prints put it where the bordered frame's sits. Nothing of a hologram is in a piece."
+    ]
+  },
   "m15borderlessmdfcback": {
     "source": "pipglyph",
     "repo": "Investigamer/cardconjurer",
