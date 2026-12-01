@@ -5271,10 +5271,11 @@ found no light box among them):
   standing apart from it, and no fins. Six printings: no gold, colourless,
   artifact, creature (no P/T), legend or two-colour card.
 - The rest of the 84 printings the registry's `light-box` gap held were
-  not a light box: 77 one-off designs Scryfall flags as neither poster nor
+  not a light box: 75 one-off designs Scryfall flags as neither poster nor
   showcase (LTR #0 The One Ring, MSH's comic covers, SLC's Countdown drops,
   Garfield, the TMNT club, Stardew Valley, sketches, Japanese text-on-art,
-  the treefolk drop) and FRC #2 Nissa, a dark box without the flag. TODO
+  the treefolk drop), the Zndrsplt / Okaun thick cards (SLD #379★ / #380★,
+  textless) and FRC #2 Nissa, a dark box without the flag. TODO
   4.37's "519" counted every non-`inverted` borderless spell, posters and
   showcases included. Since the owner's decision of 2026-12-01 they are
   named for what they are (**Import**, below).
@@ -5340,24 +5341,48 @@ the six name the light box and no landing changes. The light
 double-faced fronts stay `borderless/dfc/light` (5.7).
 
 **The light-box gap names light-box printings only** (owner decision
-2026-12-01, #845). The 77 one-off designs are their own rule,
-`borderless/one-off` (`BORDERLESS_ONE_OFF_PINS`, after
-`borderless/poster`): `nearest` on the borderless frame their kind picks,
-landing on the bordered frame as before, "this printing is a one-off
-design PipGlyph doesn't have", no item, off the public request list
-(`NOT_ON_THE_LIST` in `lib/frames/requested-frames.ts`, as the one-off
-emblems). FRC #2 is pinned as a dark box (`UNFLAGGED_DARK_BOX_PINS`, read
-by the `light-box` gap's match): it is the borderless frame's own,
-`borderless/standard` — exact once verified in gold, where it was
-`nearest` on the light-box gap. Over the 5,334 borderless printings, main
-against this branch: the landing is identical for every printing with no
-combo ticked, with every combo but the light box's and with every combo;
-84 rows change their wording — 61 `borderless/standard+light-box`, 15
-`borderless/standard+nickname` and 1 `borderless/land+light-box` → the
-one-off rule, the six → `borderless/light-box`, FRC #2 →
-`borderless/standard` (its status the one change beyond the wording). No
-printing holds the `light-box` gap today; it stays for a light-box
-printing the registry hasn't pinned yet.
+2026-12-01, #845). Of the 84 printings it held (or held behind the
+nickname gap), only the six are a light box:
+
+- **75 one-off designs** are their own rule, `borderless/one-off`
+  ("One-off borderless design"; `BORDERLESS_ONE_OFF_PINS`, after
+  `borderless/poster`): `nearest` on the borderless frame their kind picks,
+  landing on the bordered frame as before, "this printing is a one-off
+  design PipGlyph doesn't have", no item. It is `forGood`, as the posters:
+  the import's words say the family's reason, never "PipGlyph doesn't have
+  the … frame yet" (the chooser: "This printing is a one-off design
+  PipGlyph doesn't have — pick one of these"; the toast: "… — using M15
+  (2015) Standard."; the Card step's chip "Frame substituted (imported
+  One-off borderless design)"), and the request log files it with the
+  families PipGlyph won't build, off the public list. 59 came from
+  `borderless/standard+light-box`, 1 from `borderless/land+light-box`
+  (Stardew Valley SLD #2801) — and **15 from `borderless/standard+nickname`**:
+  the relabel also took them off the nickname gap (the flavour-named
+  Garfield, TMNT and Stardew Valley cards — SLD #923, #2368, #2370, #2371,
+  #2374, #2668–2671, #2802, #2803, #2806, #7165, #7188, #7189), whose
+  printed name plate is part of a one-off design, not 6.3's borderless
+  nickname plate.
+- **The Zndrsplt / Okaun thick cards** (SLD #379★ / #380★, reversible) are
+  TEXTLESS — the dark borderless title bar and the P/T plate over the art,
+  no type bar or box — though Scryfall doesn't flag them so:
+  `borderless/textless/unflagged` (`BORDERLESS_TEXTLESS_UNFLAGGED_PINS`,
+  beside `borderless/textless`) names the textless frame, 4.35, and keeps
+  their landing (`landOn`: the M15 standard).
+- **FRC #2** is pinned as a dark box (`UNFLAGGED_DARK_BOX_PINS`, read by
+  the `light-box` gap's match): the borderless frame's own,
+  `borderless/standard` — exact once verified in gold, where it was
+  `nearest` on the light-box gap.
+
+Over the 5,334 borderless printings, main against this branch: the landing
+is identical for every printing with no combo ticked, with every combo but
+the light box's and with every combo; 84 rows change their wording, FRC
+#2's status the one change beyond it. No printing holds the `light-box` gap
+today; it stays for a light-box printing the registry hasn't pinned yet.
+**Request rows logged before the relabel keep the names they were logged
+under** (`borderless/standard+light-box`, `borderless/standard+nickname`,
+`borderless/land+light-box`): the log stores the signature it was given and
+nothing rewrites it, so they read as before until they age out of the
+180-day window; new rows for these printings go under the new names.
 
 **Verification** (`lib/cards/frame-references.json`): w u b g against the
 light fronts first (Avacyn SLD #1156, Delver SLD #722, Bloodline Keeper
