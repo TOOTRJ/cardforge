@@ -211,6 +211,7 @@ import { withSelfNames } from "@/lib/cards/self-name";
 import {
   BRAND_MARK_LIGHT_INK,
   BRAND_MARK_LIGHT_SHADOW,
+  copyrightSlotBox,
   copyrightSlotLayout,
   type CopyrightMarkInk,
   type CopyrightSlotLayout,
@@ -1735,10 +1736,37 @@ function CardImage({
       {/* A centred footer's © slot (TODO 4.10a: the 1997 frame): the mark
           on display — in place of the border mark below — and a clean
           download's footer text; the preview's CopyrightSlotMark twin. */}
+      {/* A TURNED © slot (layout v77: split and battle — the legal line
+          down the left border) sets the same pieces in the card's unturned
+          box and turns it in place (CopyrightSlotTurnedBake; the preview's
+          twin). */}
       {copyright?.kind === "brand"
-        ? BrandMarkInCollectorSlotBake({ anchor: copyright.anchor, cardWidth: width, cardHeight: height, ink: copyright.ink })
+        ? CopyrightSlotTurnedBake({
+            box: copyrightSlotBox(copyright, aspect),
+            turn: copyright.turn,
+            zIndex: 40,
+            children: BrandMarkInCollectorSlotBake({
+              anchor: copyright.anchor,
+              cardWidth: width,
+              cardHeight: height,
+              frameHeight: copyright.turn ? width : height,
+              ink: copyright.ink,
+            }),
+          })
         : null}
-      {copyright?.kind === "text" ? CopyrightTextBake({ layout: copyright, cardWidth: width, cardHeight: height }) : null}
+      {copyright?.kind === "text"
+        ? CopyrightSlotTurnedBake({
+            box: copyrightSlotBox(copyright, aspect),
+            turn: copyright.turn,
+            zIndex: 20,
+            children: CopyrightTextBake({
+              layout: copyright,
+              cardWidth: width,
+              frameWidth: copyright.turn ? height : width,
+              frameHeight: copyright.turn ? width : height,
+            }),
+          })
+        : null}
       {brandMark && collector?.mark.kind !== "brand" && !copyright ? (
         <div
           style={{
@@ -2143,11 +2171,15 @@ function BrandMarkInCollectorSlotBake({
   anchor,
   cardWidth,
   cardHeight,
+  frameHeight = cardHeight,
   ink = { kind: "light" },
 }: {
   anchor: CollectorMarkAnchor;
   cardWidth: number;
   cardHeight: number;
+  /** The px height the anchor's percents are of: the card's, or — a turned
+   *  © slot's (layout v77) — its unturned box's, the card's WIDTH. */
+  frameHeight?: number;
   /** A centred footer's © slot (TODO 4.10a) may ask for the line's printed
    *  ink, flat (lib/cards/copyright-slot.ts); the collector slot never does. */
   ink?: CopyrightMarkInk;
@@ -2160,7 +2192,7 @@ function BrandMarkInCollectorSlotBake({
       style={{
         position: "absolute",
         right: `${100 - anchor.rightPct}%`,
-        top: (anchor.baselinePct / 100) * cardHeight - COLLECTOR_FACES.display.ascent * fontPx,
+        top: (anchor.baselinePct / 100) * frameHeight - COLLECTOR_FACES.display.ascent * fontPx,
         zIndex: 40,
         display: "flex",
         alignItems: "center",
@@ -2193,19 +2225,23 @@ function BrandMarkInCollectorSlotBake({
 function CopyrightTextBake({
   layout,
   cardWidth,
-  cardHeight,
+  frameWidth,
+  frameHeight,
 }: {
   layout: Extract<CopyrightSlotLayout, { kind: "text" }>;
   cardWidth: number;
-  cardHeight: number;
+  /** The px box the layout's percents are of: the card, or — a turned ©
+   *  slot's (layout v77) — its unturned box, the card's sides swapped. */
+  frameWidth: number;
+  frameHeight: number;
 }) {
   const fontPx = fpx(layout.sizePct, cardWidth);
   return (
     <span
       style={{
         position: "absolute",
-        left: (layout.xPct / 100) * cardWidth,
-        top: (layout.baselinePct / 100) * cardHeight - layout.face.ascentEm * fontPx,
+        left: (layout.xPct / 100) * frameWidth,
+        top: (layout.baselinePct / 100) * frameHeight - layout.face.ascentEm * fontPx,
         zIndex: 20,
         fontFamily: layout.face.bakeFamily,
         fontSize: fontPx,
@@ -2216,6 +2252,30 @@ function CopyrightTextBake({
     >
       {layout.text}
     </span>
+  );
+}
+
+/** A © slot's pieces where the slot is TURNED (CopyrightSlot.turn, layout
+ *  v77: split and battle): set in the card's unturned box (copyrightSlotBox)
+ *  and turned in place about its centre, as FooterBake turns the footer —
+ *  the preview's CopyrightSlotTurned twin. An unturned slot's pieces are
+ *  returned as they are (card-percent boxes, as before). */
+function CopyrightSlotTurnedBake({
+  box,
+  turn,
+  zIndex,
+  children,
+}: {
+  box: Rect | null;
+  turn: 90 | undefined;
+  zIndex: number;
+  children: React.ReactElement;
+}) {
+  if (!box || !turn) return children;
+  return (
+    <div style={{ ...slotBox(box), transform: `rotate(${turn}deg)`, transformOrigin: "50% 50%", display: "flex", zIndex }}>
+      {children}
+    </div>
   );
 }
 

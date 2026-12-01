@@ -1810,6 +1810,22 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            existing card changes); a private one that names a code is
 //            re-baked by the platform to draw what its text says.
 //            Verification-neutral: no slot, master or plate moves.
+//   v77 — the pipglyph.com mark on split and battle where print sets the
+//            legal line (owner 2026-11-30): down the LEFT border, turned
+//            with the card like the artist credit beside it, in the column
+//            of the collector line's first line — its baseline 102.5 px
+//            from the left edge, its end 1403 px down (the prints'
+//            "™ & © … Wizards of the Coast": 1395–1401 px; MH2 #123, MOM
+//            #149) — where it lay flat in the bottom border (split: right
+//            3.5 %, bottom 0.57 %; battle: right 11 %, bottom 0.47 %).
+//            `copyrightSlot: LANDSCAPE_COPYRIGHT` (CopyrightSlot.turn) on
+//            both, so a paid clean download's footer text moves there too
+//            (it followed the artist name down the border). A CORRECTION
+//            ("sweep"), never a badge; template-scoped to the two
+//            (V77_LANDSCAPE_TEMPLATES): every stored bake on them carries
+//            the mark. Verification-neutral: no slot, master, plate or text
+//            box moves — the mark is PipGlyph's, not the frame's.
+//            LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2147,7 +2163,18 @@ export const V75_WALKER_TEMPLATES: readonly string[] = ["m15pw", "m15borderlessp
  *  move together). Frozen once it ships. */
 export const CUSTOM_SYMBOLS_LAYOUT_VERSION = 76;
 
-export const CARD_LAYOUT_VERSION = CUSTOM_SYMBOLS_LAYOUT_VERSION;
+/** The pipglyph.com mark on split and battle in print's legal-line column
+ *  (owner 2026-11-30; lib/cards/template-layout.ts LANDSCAPE_COPYRIGHT):
+ *  ITS version lives here alone — CARD_LAYOUT_VERSION, the template scope,
+ *  the verification list and the rollout below read this constant — so a
+ *  bump that merges first moves it in one place (this constant and the
+ *  test's `V` move together). Frozen once it ships. */
+export const LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION = 77;
+/** v77's templates: EVERY card on them re-bakes (every stored bake carries
+ *  the mark). Frozen with v77. */
+export const V77_LANDSCAPE_TEMPLATES: readonly string[] = ["split", "battle"];
+
+export const CARD_LAYOUT_VERSION = LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2401,6 +2428,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // walker bodies — card-scoped below to a planeswalker that draws ability
   // rows (v75WalkerRowsChanged).
   [WALKER_BADGES_LAYOUT_VERSION]: V75_WALKER_TEMPLATES,
+  // The pipglyph.com mark in the landscape cards' legal-line column: every
+  // card on split and battle (no card scope — every stored bake carries the
+  // mark). Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS).
+  [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: V77_LANDSCAPE_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2604,6 +2635,11 @@ const VERIFICATION_TEMPLATE_SCOPES: Readonly<Record<number, readonly string[]>> 
  * of 21 letter pairs in names, type lines and credits closes up, on any
  * template; no slot, master, plate or text box moves. Every tick stays
  * fresh.
+ * v77 is (the pipglyph.com mark on split and battle in print's legal-line
+ * column, owner 2026-11-30): only the brand mark — PipGlyph's, not the
+ * frame's — moves, from the bottom border to the left border, on the two
+ * landscape templates; no slot, master, plate or text box moves. The owner
+ * signs it off on the before / after sheet; every tick stays fresh.
  * Stored bakes still owe these bumps: this list is read by frame
  * verification only, never by the stale / sweep / download rules.
  */
@@ -2618,6 +2654,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   FLAVOR_MARKUP_LAYOUT_VERSION,
   DISPLAY_KERNING_LAYOUT_VERSION,
   CUSTOM_SYMBOLS_LAYOUT_VERSION,
+  LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -3713,6 +3750,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: "sweep", // the pipglyph.com mark on split and battle down the left border in print's legal-line column, turned with the card (owner 2026-11-30), where it lay flat in the bottom border; a paid clean download's footer text there too — a correction of what both renderers drew against the prints (MH2 #123, MOM #149), template-scoped to the two (no public or unlisted card on either at merge), never a badge
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: "sweep", // the card owner's own mana symbols ({*CODE}: the symbol's picture, else a placeholder disc; owner 2026-11-09) — where both renderers drew nothing; card-scoped to texts that name a code (no public or unlisted card at merge), never a badge
   [WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the walker's loyalty badges on print (4.19's badge rail, owner 2026-10-28): the badge at the frame's edge at the print's size with the colon, the long minus, a static ability's text at the print's margin — a correction of what both renderers drew against every walker print, card-scoped to walkers that draw ability rows, never a badge; plus 3.37 (d), the long name at the 750 px live render, which re-bakes nothing (LIVE_RENDER_SCOPES)
   [ADVENTURE_NYX_LAYOUT_VERSION]: "sweep", // the adventure's left-page paper toned onto print (4.26a) and the Nyx Constellation's lower half re-sourced from Card Conjurer onto print, its type band with its bar (4.17f) — corrections of two looks against their own prints after the owner's before / after sheet, never a badge
