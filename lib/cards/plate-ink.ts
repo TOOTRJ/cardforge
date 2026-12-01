@@ -37,6 +37,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // within a pixel of M15's at HD.
   "/frames/m15ub/pt/{color}.png": { left: 0.0744, top: 0.0454, right: 0.9965, bottom: 0.8637 },
   "/frames/m15ubartifact/pt/{color}.png": { left: 0.0744, top: 0.0454, right: 0.9965, bottom: 0.8637 },
+  // …and the Universes Beyond extended-art spell frame's set (TODO 4.25):
+  // the same seven and the artifact plate under `a`.
+  "/frames/extendedartub/pt/{color}.png": { left: 0.0744, top: 0.0454, right: 0.9965, bottom: 0.8637 },
   // The Zendikar Rising hedron showcase (TODO 4.11): its pack's plates and
   // the 'Nickname' pack's (282 × 154), drawn at M15's plate box.
   "/frames/fullart/pt/{color}.png": { left: 0.0744, top: 0.0454, right: 0.9965, bottom: 0.8637 },
@@ -46,6 +49,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // 285 × 156, drawn at M15's plate box by m15dfcback and m15dfcbackleft):
   // the body with its lit bevel, none of the soft shadow.
   "/frames/m15dfcback/pt/{color}.png": { left: 0.0736, top: 0.0512, right: 0.993, bottom: 0.8654 },
+  // …and the saga creature back's (TODO 4.5d, part B): those plates toned
+  // onto FIN's, their alpha the same — the same ink.
+  "/frames/sagacreaturedfcback/pt/{color}.png": { left: 0.0736, top: 0.0512, right: 0.993, bottom: 0.8654 },
   "/frames/m15borderless/pt/{color}.png": { left: 0.051, top: 0.0071, right: 1, bottom: 0.9286 },
   "/frames/m15borderlessartifact/pt/{color}.png": { left: 0.051, top: 0.0071, right: 1, bottom: 0.9286 },
   // The flip creatures' plates (TODO 4.21a, layout v38): CC's two-plate image

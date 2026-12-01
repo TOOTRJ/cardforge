@@ -194,6 +194,11 @@ const PICKS: readonly Pick[] = [
   // --- the Universes Beyond frames (TODO 4.25): the triangle stamp ----------
   { from: "m15ub/wu/creature-long@stamp-pair-crown", why: "Universes Beyond: the triangle stamp's notch and art (a new shape in both renderers), the pair master and the split crown band" },
   { from: "m15ub/g/creature-short@wide", why: "Universes Beyond: the pack's own plate under 12/12" },
+  // …and their extended-art dress (TODO 4.25): the UB extended pack's masters
+  // under the extended frame's slots, its floating crown band and its own
+  // triangle notch.
+  { from: "extendedartub/wu/creature-long@stamp-pair-crown", why: "Universes Beyond extended art: the gold-split pair master, the split floating UB crown band and the pack's own triangle notch, white type ink on the black bar" },
+  { from: "extendedartubland/c/land-long@crown", why: "Universes Beyond extended art: the grey land master (toned), no cost, the land grey floating crown" },
   // --- art away from its default position (a coded picture) ----------------
   {
     from: "m15/r/creature-short",
@@ -231,6 +236,13 @@ const PICKS: readonly Pick[] = [
   // --- the other bodies ----------------------------------------------------
   { from: "m15pw/g/planeswalker-long", why: "walker: loyalty rows, badges, the shield" },
   { from: "saga/g/saga-long", why: "saga: the rail, chapter badges, the reminder block" },
+  // TODO 4.6f (owner 2026-11-25): the saga's legendary crown (the m15crown
+  // band with its arms faded onto the masters' pinline — DSK #75) and its
+  // gold-split pair master (the ribbon in its two colours with the
+  // pinstripe on the seam, the paper and the pinline split — KHM #201).
+  { from: "saga/u/saga-long@crown", why: "saga crown (4.6f): the faded crown band over a mono master, the title above the band's bar" },
+  { from: "saga/wu/saga-long@pair-crown", why: "saga pair (4.6f): the gold-split pair master (the ribbon split, the paper split), the split crown band" },
+  { from: "saga/wu/saga-short@pair", why: "saga pair (4.6f): the gold-split master under three one-line chapters, the badges on the split ribbon" },
   // The saga creature (TODO 4.5d): the reminder as a band, the rail and the
   // type bar raised, and its second box — one line centred on print's row,
   // a longer text beside the plate (a float) — with the triangle stamp.
@@ -272,6 +284,14 @@ const PICKS: readonly Pick[] = [
   // decision 2026-10-22: the pre-cut `adventure/page/<key>` through the
   // same partPage slot — WOE #221's red page beside a black frame).
   { from: "adventure/b/adventure-short@part-r", why: "part colour: the adventure spell's red page over a black master (the page overlay, bookLeft's soft edge)" },
+  // TODO 4.6f (owner 2026-11-22): the adventure's legendary crown (the
+  // m15crown band with its arms faded onto the masters' pinline) and its
+  // two-colour pair masters — each storybook page split about its own
+  // centre (MKM #212), the hybrid's grey bars, grey spell page and plate
+  // (ELD #212).
+  { from: "adventure/r/adventure-long@crown", why: "adventure crown (4.6f): the faded crown band over a mono master, the title above the band's bar" },
+  { from: "adventure/wu/adventure-long@pair-crown", why: "adventure pair (4.6f): the gold-split pair master (each page split), the split crown band, the gold plate" },
+  { from: "adventure/wu/adventure-short@pair-hybrid", why: "adventure hybrid (4.6f): the two frames split, grey bars and a grey spell page under the white page ink, the grey plate" },
   // …and owner decision M2 (N3): the card's colour the WHOLE card's (gold),
   // its first half's on frame_style.firstPartColor — the left half red from
   // it, the right blue (the long split: the short one's turned footer is
@@ -292,6 +312,9 @@ const PICKS: readonly Pick[] = [
   { from: "sagadfcfront/r/saga-short@fan-wide-pt", why: "double-faced saga front (5.5 (b)): a two-digit reverse P/T left-aligned at the tab" },
   { from: "sagadfcback/u/transform-short", why: "double-faced saga back (5.5 (b) PR 2): the saga rail from plain text under the ▼ back's white name and type line, the colour dot on the saga's type row" },
   { from: "sagadfcback/wub/transform-long", why: "double-faced saga back (5.5 (b) PR 2): four chapters, a long name before the well, the dot in three wedges" },
+  { from: "sagacreaturedfcback/w/transform-short", why: "saga creature back (4.5d part B): the band and the rail from plain text under the ▼ back's white name, the dot on the raised type bar, ONE centred line in the second box, the P/T on the toned dark plate" },
+  { from: "sagacreaturedfcback/r/transform-short@crown", why: "saga creature back (4.5d part B): the Nyx crown cut round the ▼ well" },
+  { from: "sagacreaturedfcback/g/transform-long", why: "saga creature back (4.5d part B): four chapters (a three-badge stack), two abilities and a flavour in the second box beside the plate (an 8/8: no kerned pair)" },
   { from: "m15mdfcfront/w/mdfc-long@strip-u", why: "modal front: the flipside strip in the other face's colour" },
   { from: "m15mdfcback/g/mdfc-long", why: "modal back: the strip on a back, through the flip" },
   // The colourless modal card (TODO 5.11a, STX #6 Wandering Archaic): the

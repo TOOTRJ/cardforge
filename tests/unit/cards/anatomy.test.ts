@@ -24,7 +24,7 @@ import {
 } from "@/lib/cards/anatomy";
 import { templateSupportsKind } from "@/lib/creator/card-kinds";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
-import { M15_CROWN, getFrameProfile, profileOffersRulesAlign, type FrameOverlaySlot, type FrameProfile } from "@/lib/cards/template-layout";
+import { ADVENTURE_CROWN, M15_CROWN, SAGA_CROWN, getFrameProfile, profileOffersRulesAlign, type FrameOverlaySlot, type FrameProfile } from "@/lib/cards/template-layout";
 import { parseFrameProfileOverride } from "@/lib/cards/profile-override";
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type FrameStyle } from "@/types/card";
 
@@ -221,10 +221,26 @@ describe("the two-colour look", () => {
   });
 
   it("the plate: the colour key, except the hybrid dress's grey 'c'", () => {
-    expect(plateKeyFor("m", null)).toBe("m");
-    expect(plateKeyFor("w", null)).toBe("w");
-    expect(plateKeyFor("m", { pair: "wu", dress: "split", masterKey: "wu" })).toBe("m");
-    expect(plateKeyFor("m", { pair: "gw", dress: "hybrid", masterKey: "gw-h" })).toBe("c");
+    expect(plateKeyFor("m", null, null)).toBe("m");
+    expect(plateKeyFor("w", null, null)).toBe("w");
+    expect(plateKeyFor("c", null, null)).toBe("c");
+    expect(plateKeyFor("m", { pair: "wu", dress: "split", masterKey: "wu" }, null)).toBe("m");
+    expect(plateKeyFor("m", { pair: "gw", dress: "hybrid", masterKey: "gw-h" }, null)).toBe("c");
+  });
+
+  it("…and a colourless card's on a profile that names it (TODO 4.25: the Universes Beyond extended-art frame's silver artifact 'a'), the hybrid dress keeping the grey 'c'", () => {
+    const ub = getFrameProfile("extendedartub");
+    expect(ub.colorlessPlateKey).toBe("a");
+    expect(plateKeyFor("c", null, ub)).toBe("a");
+    // Every other key, and both pair dresses, as on any profile.
+    for (const key of ["w", "u", "b", "r", "g", "m"]) expect(plateKeyFor(key, null, ub), key).toBe(key);
+    expect(plateKeyFor("m", { pair: "wu", dress: "split", masterKey: "wu" }, ub)).toBe("m");
+    expect(plateKeyFor("m", { pair: "gw", dress: "hybrid", masterKey: "gw-h" }, ub)).toBe("c");
+    // The land frame's colourless land keeps the grey land plate.
+    expect(getFrameProfile("extendedartubland").colorlessPlateKey).toBeUndefined();
+    expect(plateKeyFor("c", null, getFrameProfile("extendedartubland"))).toBe("c");
+    // No other profile names one.
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).colorlessPlateKey !== undefined)).toEqual(["extendedartub"]);
   });
 });
 
@@ -342,11 +358,24 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // own, but the switch is the CARD's — its back draws it (TLA #117
       // Fire Lord Sozin's legendary back), as the battle's.
       "sagadfcfront",
+      // The saga creature's back (TODO 4.5d, part B): the Nyx crown cut round
+      // the ▼ well, no pairs.
+      "sagacreaturedfcback",
+      // The saga frame (TODO 4.6f, owner 2026-11-25): M15's band with its
+      // arms faded onto the masters' pinline (sagacrown), and its gold-split
+      // pairs (no hybrid saga was printed).
+      "saga",
       // The Prepare frame (TODO 4.27): M15's crown band over its M15 title
       // bar (SOS #170 Abigale), no pairs.
       "prepare",
       // …and its extended-art dress (TODO 4.27b): the extended-art band, the pairs.
       "extendedartprepare",
+      // …and the Universes Beyond extended-art frames (TODO 4.25): the
+      // floating Universes Beyond crown band and their twins' pairs.
+      "extendedartub", "extendedartubland",
+      // The adventure frame (TODO 4.6f, owner 2026-11-22): M15's band with
+      // its arms faded onto the masters' pinline, and both pair dresses.
+      "adventure",
       // The full-art tokens (TODO 4.48's last pieces): their floating crown
       // band (a Legendary TOKEN draws it there) and their split pairs.
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
@@ -391,7 +420,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // two-colour card is the gold master; nor the LOTR ring, the scroll's
       // way; nor the MUL Tarkir dragon wings, which split the frame itself,
       // twoColorSplit.)
-      (CROWNED.includes(t) && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "doublefeature" && !NYX_TOKENS.includes(t)),
+      (CROWNED.includes(t) && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && !NYX_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -431,10 +460,17 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // dresses over the extended masters; its land dress the land's split.
       extendedart: ["split", "hybrid"],
       extendedartland: ["split"],
+      // The Universes Beyond extended-art frames (4.25): their extended
+      // twins' dresses over the pack's own masters.
+      extendedartub: ["split", "hybrid"],
+      extendedartubland: ["split"],
       // The Prepare frame (4.26): m15's two dresses with the page.
       prepare: ["split", "hybrid"],
       // …and its extended-art dress (4.27b): the same masters' lower half.
       extendedartprepare: ["split", "hybrid"],
+      // The adventure frame (4.6f): the gold-split (each storybook page and
+      // the pinline split) and the hybrid (the spell's page grey).
+      adventure: ["split", "hybrid"],
       // The Strixhaven Mystical Archive (4.11 wave 2): the gold frame with
       // the two colours' lines, as STA #59–63 print it.
       mysticalarchive: ["split"],
@@ -471,6 +507,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       tardis: ["split"],
       // The OTJ Breaking News (4.11 wave 2): the same, across print's split.
       breakingnews: ["split"],
+      // The saga (4.6f): the gold-split, the ribbon in its two colours; no
+      // hybrid saga was printed.
+      saga: ["split"],
       // The Innistrad: Double Feature land (TODO 5.9): the duals' split
       // pinline (every two-colour DBL spell prints gold: no pairs there).
       doublefeatureland: ["split"],
@@ -508,12 +547,14 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // (…and the holofoil stamp's notch, 4.9c, on the devoid entry too:
     // STAMP_TEMPLATES below.)
     expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
-    for (const t of ["adventure", "saga"]) {
-      // (The adventure's one piece is the spell's page in its own colour,
-      // TODO 4.26: the `partPage` slot.)
-      const part = t === "adventure" ? { partColor: true } : {};
-      expect(frameAnatomyOf(t), t).toEqual({ crown: false, twoColor: [], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile(t)), border: false, ...part });
-    }
+    // The adventure (4.6f, owner 2026-11-22) draws its own crown band and
+    // both pair dresses, beside the spell's page in its own colour (TODO
+    // 4.26: the `partPage` slot); the saga (4.6f, owner 2026-11-25) its own
+    // crown band and the gold-split pairs.
+    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile("adventure")), border: false, partColor: true });
+    expect(getFrameProfile("adventure").overlays?.filter((slot) => slot.anatomy === "crown")).toEqual([ADVENTURE_CROWN]);
+    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile("saga")), border: false });
+    expect(getFrameProfile("saga").overlays?.filter((slot) => slot.anatomy === "crown")).toEqual([SAGA_CROWN]);
     // The Expeditions (TODO 4.11 wave 1) print the collector line, nothing
     // else a card switches on.
     for (const t of ["expeditionland", "expeditionlandbfz"]) {
@@ -564,6 +605,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "tardis",
     // …and the OTJ Breaking News (4.11 wave 2): the pack's one oval tab.
     "breakingnews",
+    // …and the Universes Beyond extended-art frames (4.25): the triangle on the pack's own piece.
+    "extendedartub", "extendedartubland",
     // …and the Innistrad: Double Feature's (TODO 5.9): the pack's arch, the
     // land's per colour.
     "doublefeature", "doublefeatureland"];
@@ -844,7 +887,7 @@ describe("a LAND wears the two-colour frame only on a land frame (owner round 17
       expect(twoColorFits(profile, "land"), template).toBe(templateSupportsKind(template, "land"));
       expect(twoColorFits(profile, "creature"), template).toBe(true);
     }
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).twoColorForLands === true)).toEqual(["m15land", "m15ubland", "m15snowland", "m15borderlessland", "mysticalarchive", "breakingnews", "doublefeatureland", "extendedartland", "retroland", "modernland"]);
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).twoColorForLands === true)).toEqual(["m15land", "m15ubland", "m15snowland", "m15borderlessland", "mysticalarchive", "breakingnews", "doublefeatureland", "extendedartland", "extendedartubland", "retroland", "modernland"]);
     expect(parseFrameProfileOverride({ twoColorForLands: true })).toBeNull();
   });
 });

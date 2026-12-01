@@ -49,8 +49,11 @@ describe("gaps the landing frame draws drop out", () => {
       template: "m15artifact",
       signature: "era/2015+two-colour-hybrid",
     });
-    // The layout frames draw no crown and no pair until 4.6f.
-    expect(match("woe-220")).toMatchObject({ status: "nearest", signature: "layout/2015+crown" });
-    expect(match("khm-201")).toMatchObject({ status: "nearest", signature: "layout/2015+two-colour" });
+    // The layout frames draw their crown and pairs family by family (4.6f):
+    // the adventure since its own (WOE #220's gold crown), the saga since its
+    // own (KHM #201's pair, DSK #75's crown).
+    expect(match("woe-220")).toMatchObject({ status: "exact", template: "adventure", signature: "layout/2015" });
+    expect(match("khm-201")).toMatchObject({ status: "exact", template: "saga", signature: "layout/2015" });
+    expect(match("dsk-75")).toMatchObject({ status: "exact", template: "saga", signature: "layout/2015" });
   });
 });

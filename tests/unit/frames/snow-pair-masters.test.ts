@@ -132,6 +132,10 @@ describe("declared and published", () => {
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback",
       // …and the borderless double-faced bodies since 5.7 (m15borderless's split).
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
+      // …and the saga since 4.6f (the gold-split, the ribbon in its two colours).
+      "saga",
+      // …and the adventure since 4.6f (each storybook page split, both dresses).
+      "adventure",
       // …and the Prepare frame since 4.26 (m15's two dresses with the page).
       "prepare",
       // …and the Strixhaven Mystical Archive since 4.11 wave 2 (the gold frame with the two colours' lines).
@@ -151,6 +155,8 @@ describe("declared and published", () => {
       "extendedart", "extendedartland",
       // …and the Prepare frame's extended-art dress since 4.27b (the same lower half).
       "extendedartprepare",
+      // …and the Universes Beyond extended-art dress since 4.25 (the extended frames' dresses).
+      "extendedartub", "extendedartubland",
       // …and the old frames since 4.6h (the 2003 gold card, the 2003 and 1997 lands).
       "retroland", "modern", "modernland",
     ]);

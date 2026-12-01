@@ -180,6 +180,9 @@ describe("Card Conjurer recipe", () => {
       // The extended-art frame (TODO 4.7, layout v58; tests/unit/frames/extended-art-importer.test.ts).
       "extendedart",
       "extendedartland",
+      // …and their Universes Beyond dress (TODO 4.25; tests/unit/frames/ub-extended-art.test.ts).
+      "extendedartub",
+      "extendedartubland",
       "flip",
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63; tests/unit/frames/zendikar-rising-frame.test.ts).
       "fullart",
@@ -893,7 +896,10 @@ describe("the portrait layouts (4.21a)", () => {
   it("copies each colour 1:1 from its own pack (flip's lower half re-cut since v39); the packs' missing colourless keys are named stand-ins", () => {
     for (const template of TRIO) {
       const def = templates[template];
-      expect(Object.keys(def.colors).sort(), template).toEqual([...COLORS].sort());
+      // (The adventure builds its twenty pair masters beside them since TODO
+      // 4.6f — tests/unit/frames/adventure-crown-pairs.test.ts.)
+      expect(Object.keys(def.colors).filter((key) => (COLORS as readonly string[]).includes(key)).sort(), template).toEqual([...COLORS].sort());
+      expect(Object.keys(def.colors).length, template).toBe(COLORS.length + (template === "adventure" ? 20 : 0));
       for (const key of COLORS) {
         // One layer, the pack's own file: no mask, no blend, no band re-cut.
         expect(def.colors[key], `${template}/${key}`).toHaveLength(1);
@@ -1040,7 +1046,10 @@ describe("the saga (4.21c)", () => {
   const provenance = () => JSON.parse(readFileSync("lib/cards/frame-sources.json", "utf8")).saga;
 
   it("copies w u b r g m 1:1 from the pack's sagaFrame<K> and builds the colourless key from its Land Frame", () => {
-    expect(Object.keys(saga.colors).sort()).toEqual([...COLORS].sort());
+    // (The ten gold-split pair masters beside them since TODO 4.6f —
+    // tests/unit/frames/saga-crown-pairs.test.ts.)
+    expect(Object.keys(saga.colors).filter((key) => (COLORS as readonly string[]).includes(key)).sort()).toEqual([...COLORS].sort());
+    expect(Object.keys(saga.colors).length).toBe(COLORS.length + 10);
     for (const key of COLORS) {
       // One layer, the pack's own file: no mask, no blend, no re-cut.
       expect(saga.colors[key], key).toHaveLength(1);
@@ -1126,10 +1135,10 @@ describe("the saga (4.21c)", () => {
     expect(p.pieces).toMatchObject(SAGA_CHAPTER_PIECES);
     expect(p.colors.c).toEqual(["img/frames/saga/regular/l.png"]);
     expect(p.commit).toBe(CC_COMMIT);
-    // …and no saga object but the seven masters and the two pieces exists:
-    // no mask, no pair master (those are TODO 4.6f's).
+    // …and no saga object but the seven masters, the two pieces and (TODO
+    // 4.6f) the ten gold-split pair masters exists: no mask, no hybrid.
     const published = Object.keys(files).filter((k) => k.startsWith("saga/")).sort();
-    const want = [...COLORS.map((k) => `saga/${k}`), "saga/chapter/badge", "saga/chapter/divider"].flatMap((k) => [`${k}.png`, `${k}.webp`]).sort();
+    const want = [...COLORS.map((k) => `saga/${k}`), ...TWO_COLOR_PAIRS.map((pair) => `saga/${pair}`), "saga/chapter/badge", "saga/chapter/divider"].flatMap((k) => [`${k}.png`, `${k}.webp`]).sort();
     expect(published).toEqual(want);
     expect(published.some((k) => /mask/i.test(k))).toBe(false);
     // No other template records masks this way.
@@ -2076,7 +2085,10 @@ describe("provenance and hygiene", () => {
     // PipGlyph's own cut of the published m15nyxcrown bands
     // (scripts/build-nyx-crown.mjs; its own test:
     // tests/unit/frames/nyx-constellation-crown.test.ts).
-    const PIPGLYPH_DERIVED_BANDS: Record<string, string> = { nyxcrown: "m15nyxcrown" };
+    // …and the adventure frame's (TODO 4.6f): the same cut of the published
+    // m15crown bands (scripts/build-adventure-crown.mjs; its own test:
+    // tests/unit/frames/adventure-crown-pairs.test.ts).
+    const PIPGLYPH_DERIVED_BANDS: Record<string, string> = { nyxcrown: "m15nyxcrown", adventurecrown: "m15crown" };
     // …and the arch token's tall box (TODO 4.55): PipGlyph's own cut of the
     // published text-box masters (scripts/build-token-tall-frames.mjs; the
     // cut's own test: tests/unit/frames/token-tall-recut.test.ts).
@@ -2090,6 +2102,10 @@ describe("provenance and hygiene", () => {
         expect(provenance[template].colors[key][0], `${template}/${key}`).toMatch(new RegExp(`^${parent}/${key}\\.png \\(published, sha256 [0-9a-f]{12}\\)$`));
       }
     }
+    // …and the saga frame's crown (TODO 4.6f): the Nyx Constellation cut of
+    // the published m15crown bands (scripts/build-saga-crown.mjs; its own
+    // test: tests/unit/frames/saga-crown-pairs.test.ts).
+    PIPGLYPH_DERIVED_BANDS.sagacrown = "m15crown";
     // …and the Spacecraft's two dresses (TODO 4.27a step 2), the same
     // builder's: extended art cut from the published extendedart masters (a
     // colourless one from the silver artifact `a`), borderless the published
@@ -2160,6 +2176,13 @@ describe("provenance and hygiene", () => {
         // textured saga and the published m15nyx masters; its own test:
         // tests/unit/frames/saga-creature-recipe.test.ts.
         "sagacreature",
+        // …and its double-faced back with its crown and plates (TODO 4.5d,
+        // part B): PipGlyph's composite (scripts/build-saga-creature-back-
+        // frames.mjs) of the published sagacreature, m15dfcback and
+        // m15nyxcrown masters; its own test: tests/unit/frames/saga-creature-
+        // back-recipe.test.ts.
+        "sagacreaturedfcback",
+        "m15nyxdfccrownright",
         // …and its extended-art dress and holofoil stamp notch (TODO 4.27b):
         // PipGlyph's merge of the published extendedart and prepare masters
         // (scripts/build-prepare-frames.mjs --only extended) and the prepare

@@ -188,7 +188,7 @@ function frameRefusal(
       cardType: face.card_type,
       supertype: face.supertype,
     }) ??
-    frameKindGateError(template, cardFieldsFace(face))
+    frameKindGateError(template, cardFieldsFace({ ...face, color_identity: colors }))
   );
 }
 

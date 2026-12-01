@@ -49,9 +49,9 @@ function plateKeysOf(template: string): string[] {
   const profile = getFrameProfile(template);
   const keys = new Set<string>();
   for (const colorKey of FRAME_COLOR_KEYS) {
-    keys.add(plateKeyFor(colorKey, null));
+    keys.add(plateKeyFor(colorKey, null, profile));
     for (const dress of profile.twoColorMasters ?? []) {
-      keys.add(plateKeyFor(colorKey, { pair: "wu", dress, masterKey: "wu" } as TwoColorLook));
+      keys.add(plateKeyFor(colorKey, { pair: "wu", dress, masterKey: "wu" } as TwoColorLook, profile));
     }
   }
   return [...keys];
@@ -87,8 +87,12 @@ describe("bake path = preview path", () => {
     // …and the Doctor Who TARDIS's 10 (4.11 wave 2: its frames and braces lerped).
     // …and the OTJ Breaking News' 10 (4.11 wave 2: the same, across print's split).
     // …and the extended-art Prepare dress's 20 (4.27b: the Prepare pairs' lower half).
+    // …and the Universes Beyond extended-art dress's 30 (4.25: the spell
+    // frame's two dresses, the land's split).
+    // …and the adventure's 20 (4.6f: both dresses, each storybook page split).
+    // …and the saga's 10 (4.6f: the gold-split, the ribbon in its two colours).
     // …and the Innistrad: Double Feature land's 10 (TODO 5.9: the duals' split pinline).
-    expect(pairKeys).toBe(490);
+    expect(pairKeys).toBe(550);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -157,6 +161,9 @@ describe("bake path = preview path", () => {
                 ? "fullart/holostamp"
                 : template === "m15pw"
                 ? "m15pwholostamp"
+                : template === "extendedartub" || template === "extendedartubland"
+                ? // The Universes Beyond extended-art dress's own piece (4.25).
+                  "extendedartubholostamp"
                 : ub
                   ? "m15ubholostamp"
                   : // The borderless frames (4.9d): their own lifted arch,
@@ -226,14 +233,23 @@ describe("bake path = preview path", () => {
                   "fullartcrown"
                 : template === "extendedart" || template === "extendedartland" || template === "extendedartstation" || template === "extendedartprepare"
                 ? "extendedcrown"
+                : template === "extendedartub" || template === "extendedartubland"
+                ? // The Universes Beyond extended-art floating crown (4.25).
+                  "extendedartubcrown"
                 : ub
                   ? "m15ubcrown"
                 : template === "m15nyx"
                   ? // The Nyx dress's crown (4.7): the band with the starfield strip.
                     "m15nyxcrown"
+                  : template === "sagacreaturedfcback"
+                    ? // …cut round the ▼ well on the saga creature's back (4.5d part B).
+                      "m15nyxdfccrownright"
                   : template === "nyx"
                     ? // The Nyx Constellation frame's crown: that band, its arms faded.
                       "nyxcrown"
+                  : template === "adventure"
+                    ? // The adventure's crown (4.6f): the m15crown band, its arms faded.
+                      "adventurecrown"
                     : template.startsWith("m20token")
                       ? // The full-art token's floating crown band (4.48).
                         "m20tokencrown"
@@ -261,6 +277,9 @@ describe("bake path = preview path", () => {
                                 : template === "breakingnews"
                                   ? // …and the OTJ Breaking News' notched rule (4.11 wave 2).
                                     "breakingnewscrown"
+                                : template === "saga"
+                                  ? // …and the saga's (4.6f): the m15crown band, its arms faded.
+                                    "sagacrown"
                                 : template === "doublefeature"
                                   ? // …and the Innistrad: Double Feature's (TODO 5.9: the card's whole top).
                                     "doublefeaturecrown"
@@ -328,7 +347,11 @@ describe("bake path = preview path", () => {
     // its 9 bar keys + 10 pairs.
     // …and the Prepare frame's lifted foot (4.27b): 7 keys + the 20 pair
     // masters (keyed by the master: both dresses), on both of its looks.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + 8 + (7 + 10));
+    // …and the Universes Beyond extended-art dress's own piece (4.25): 8 bar
+    // keys + 10 pairs on each of its two entries.
+    // …and the Innistrad: Double Feature's (TODO 5.9): 8 spell keys, 7 land
+    // keys + 10 pairs.
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

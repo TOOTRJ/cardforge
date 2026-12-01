@@ -48,7 +48,7 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "A wide composition that runs to both side edges of the card, the subject centred.",
-    templates: ["extendedart", "extendedartland"],
+    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland"],
   },
   {
     brief: BASIC_LANDSCAPE,
@@ -149,7 +149,7 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "A tall storybook scene for one face of a two-faced saga: one strong subject composed for a tall, narrow panel — the other face has a picture of its own.",
-    templates: ["sagadfcfront", "sagadfcback"],
+    templates: ["sagadfcfront", "sagadfcback", "sagacreaturedfcback"],
   },
 ];
 

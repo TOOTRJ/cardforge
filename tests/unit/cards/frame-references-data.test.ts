@@ -177,6 +177,9 @@ const DOCUMENTED_NULLS = new Set([
   "sagadfcfront/c",
   // …and its back (5.5 (b) PR 2): no colourless Saga back was printed.
   "sagadfcback/c",
+  // The saga creature's back (TODO 4.5d, part B): no colourless or gold
+  // summon back — the two two-colour ones print the pair dress.
+  "sagacreaturedfcback/c", "sagacreaturedfcback/m",
   // Its borderless Spacecraft dress (step 2): two printings, both
   // three-colour commanders (EOC #1 / #2) — gold only.
   "m15borderlessstation/w", "m15borderlessstation/u", "m15borderlessstation/b", "m15borderlessstation/r", "m15borderlessstation/g", "m15borderlessstation/c",
@@ -195,6 +198,10 @@ const DOCUMENTED_NULLS = new Set([
   // artifact dress) — no other colour printed it.
   "m15tokentall/u", "m15tokentall/g", "m15tokentall/c", "m15tokentall/m",
   "m15tokenartifacttall/w", "m15tokenartifacttall/u", "m15tokenartifacttall/b", "m15tokenartifacttall/r", "m15tokenartifacttall/g", "m15tokenartifacttall/m",
+  // The Universes Beyond extended-art land (TODO 4.25): its 214 printings
+  // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
+  // black land — no land that makes red or green mana alone.
+  "extendedartubland/r", "extendedartubland/g",
 ]);
 
 describe("frame-references.json", () => {

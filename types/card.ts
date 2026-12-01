@@ -537,6 +537,11 @@ export const FRAME_TEMPLATE_VALUES = [
   // composite (scripts/build-saga-creature-frames.mjs): no Card Conjurer or
   // MSE source. An addition: no stored card changes.
   "sagacreature",
+  // …and its double-faced BACK (TODO 4.5d, part B): FIN's Dominants' summons
+  // — the saga creature body under the ▼ back's dark bars, PipGlyph's own
+  // composite (scripts/build-saga-creature-back-frames.mjs). A back body,
+  // never a card's own template. An addition: no stored card changes.
+  "sagacreaturedfcback",
   "adventure",
   // The Prepare frame (TODO 4.27, Secrets of Strixhaven 2026): the M15
   // frame with the spell on a PAGE on the right — its own name, cost and
@@ -635,6 +640,15 @@ export const FRAME_TEMPLATE_VALUES = [
   // Prepare kind's variation (TEMPLATE_SKIN_VARIANTS.prepare), never a
   // default.
   "extendedartprepare",
+  // The Universes Beyond extended-art frames (TODO 4.25, Card Conjurer
+  // 'Universes Beyond (Extended art)', frames bucket): the streaked
+  // Universes Beyond dress on the extended frame — the art to the side
+  // edges, the black type bar — that WHO, PIP, FIN, FIC, LTR, LTC and ACR
+  // print (1,120 printings, 2023–25). The spell frame and its land dress,
+  // as extendedart / extendedartland. A card wears one only by its maker's
+  // pick or an import; no new card starts on them.
+  "extendedartub",
+  "extendedartubland",
   // Full-art basic lands, Card Conjurer 'Fullart Basics (2022)' (frames plan
   // 4.39): the black-bordered frame of ONE / MOM / … (2023+) and the same
   // frame without its border (fullartland, borderless — owner decision
@@ -766,6 +780,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   sagadfcfront: "Saga (transform front)",
   sagadfcback: "Saga (transform back)",
   sagacreature: "Saga creature",
+  sagacreaturedfcback: "Saga creature (transform back)",
   adventure: "Adventure",
   prepare: "Prepare",
   flip: "Flip",
@@ -801,6 +816,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   doublefeatureland: "Double Feature Land",
   extendedart: "Extended Art",
   extendedartland: "Extended Art Land",
+  extendedartub: "Extended Art Universes Beyond",
+  extendedartubland: "Extended Art Universes Beyond Land",
   // Set-relative like the other showcase labels: the picker prints
   // "Zendikar Rising — Hedron" (setQualifiedFrameLabel).
   fullart: "Hedron",
@@ -957,6 +974,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   sagadfcfront: "m15",
   sagadfcback: "m15",
   sagacreature: "m15",
+  sagacreaturedfcback: "m15",
   adventure: "m15",
   prepare: "m15",
   flip: "m15",
@@ -981,6 +999,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   doublefeatureland: "doublefeatureset",
   extendedart: "extended",
   extendedartland: "extended",
+  extendedartub: "extended",
+  extendedartubland: "extended",
   fullart: "zendikarrising",
   dndsourcebook: "dnd",
   m15fullartland: "fullartset",

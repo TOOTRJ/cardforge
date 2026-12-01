@@ -193,9 +193,12 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Doctor Who TARDIS (TODO 4.11 wave 2: an opaque police box round its window, no sample).
     // + the OTJ Breaking News (TODO 4.11 wave 2: an opaque page round its picture, no sample).
     // + the saga creature (TODO 4.5d: the saga's opaque master, no sample).
+    // + its double-faced back (TODO 4.5d part B: the same, no sample).
+    // + the Universes Beyond extended-art pair (TODO 4.25: opaque masters
+    //   round the window, no sample — as extended art).
     // + the Innistrad: Double Feature frame and its land dress (TODO 5.9:
     //   the M15 frame's opaque masters, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(101);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(104);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

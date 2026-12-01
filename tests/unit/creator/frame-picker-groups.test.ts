@@ -180,6 +180,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/creator/saga-creature-kind.test.ts and
   // tests/unit/scryfall/saga-creature-imports.test.ts.
   "sagacreature",
+  // …and its double-faced back (TODO 4.5d, part B): a back body — pinned in
+  // tests/unit/creator/saga-creature-back.test.ts and
+  // tests/unit/scryfall/saga-creature-back-imports.test.ts.
+  "sagacreaturedfcback",
   // …and its extended-art dress (TODO 4.27b): a new template, the Prepare
   // kind's alone — pinned in tests/unit/creator/prepare-kind.test.ts and
   // tests/unit/scryfall/prepare-imports.test.ts.
@@ -231,6 +235,13 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/otp-breaking-news-imports.test.ts (OTP #1–65 land
   // there once verified) and tests/unit/frames/otp-breaking-news-importer.test.ts.
   "breakingnews",
+  // …and the Universes Beyond extended-art frames (TODO 4.25): two new
+  // templates, extended art's Universes Beyond dress and its land — pinned
+  // in tests/unit/creator/ub-extended-art-frame.test.ts (the kinds, the
+  // gallery, the import over 30 printings) and
+  // tests/unit/frames/ub-extended-art.test.ts.
+  "extendedartub",
+  "extendedartubland",
   // …and the Innistrad: Double Feature frame and its land dress (TODO 5.9):
   // new templates in a new showcase set — pinned in
   // tests/unit/scryfall/dbl-double-feature-imports.test.ts (DBL's one-faced

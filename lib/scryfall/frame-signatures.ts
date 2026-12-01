@@ -23,7 +23,7 @@ import { standardFrameFor } from "@/lib/creator/frame-picker";
 import { describeFrame } from "@/lib/creator/frame-resolve";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
-import { templateHasBackFace } from "@/lib/cards/dfc";
+import { SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
 
 // ---------------------------------------------------------------------------
@@ -645,12 +645,25 @@ type Match = {
    *  (PrintingFacts.dfc.kind): `saga` for a transforming Saga on the
    *  double-faced saga front (TODO 5.5 (b)). */
   dfcKinds?: readonly NonNullable<DfcImportFacts["kind"]>[];
+  /** NOT a printing that lands on one of these BACK bodies (PrintingFacts.
+   *  dfc.backBody, set only when nothing blocks the landing): a piece of
+   *  the printing the back body draws itself (TODO 4.5d part B: the saga
+   *  creature back's Nyx starfield). */
+  notDfcBackBodies?: readonly FrameTemplate[];
+  /** A printing that lands on one of these BACK bodies (PrintingFacts.dfc.
+   *  backBody, nothing blocking the landing): FIN's summons on the saga
+   *  creature back (TODO 4.5d part B). */
+  dfcBackBodies?: readonly FrameTemplate[];
   anyOf?: readonly Match[];
   allOf?: readonly Match[];
+  /** None of these holds (TODO 4.25: the Universes Beyond extended-art
+   *  printings the frame doesn't draw — a Vehicle, a coloured artifact, a
+   *  see-through colourless card). */
+  noneOf?: readonly Match[];
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "extended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -716,6 +729,11 @@ type Rule = {
    *  crown, not 4.6f; the layout frames' two-colour gap follows the frame
    *  the printing lands on) — named after the swap too. */
   gapBlockedBy?: Partial<Record<GapKey, BlockedBy>>;
+  /** Pieces the landing does NOT draw although the frame the match names
+   *  does (gapDrawnBy reads that frame alone): a double-faced landing whose
+   *  BACK body lacks them — the saga creature back has no pair masters, so a
+   *  two-colour summon's back wears gold (TODO 4.5d part B). */
+  undrawnGaps?: readonly GapKey[];
 };
 
 type Ctx = {
@@ -852,6 +870,8 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.dfcBlocked && (!facts.dfc?.blocked || !match.dfcBlocked.includes(facts.dfc.blocked))) return false;
   if (match.dfcLook && (facts.dfc?.look ?? "bordered") !== match.dfcLook) return false;
   if (match.dfcKinds && (!facts.dfc?.kind || !match.dfcKinds.includes(facts.dfc.kind))) return false;
+  if (match.notDfcBackBodies && facts.dfc?.kind && facts.dfc.backBody && match.notDfcBackBodies.includes(facts.dfc.backBody)) return false;
+  if (match.dfcBackBodies && (!facts.dfc?.kind || !facts.dfc.backBody || !match.dfcBackBodies.includes(facts.dfc.backBody))) return false;
   if (match.colorCount) {
     const n = facts.colors.length;
     if (match.colorCount.min !== undefined && n < match.colorCount.min) return false;
@@ -859,6 +879,7 @@ function matches(match: Match, ctx: Ctx): boolean {
   }
   if (match.allOf && !match.allOf.every((m) => matches(m, ctx))) return false;
   if (match.anyOf && !match.anyOf.some((m) => matches(m, ctx))) return false;
+  if (match.noneOf && match.noneOf.some((m) => matches(m, ctx))) return false;
   return true;
 }
 
@@ -1071,6 +1092,13 @@ const FAMILIES: Record<
   extended: {
     produces: ["extendedartland", "extendedartprepare", "extendedart"],
     pick: ({ facts }) => (facts.kind === "land" ? "extendedartland" : facts.kind === "prepare" ? "extendedartprepare" : "extendedart"),
+  },
+  // The Universes Beyond extended-art frames (TODO 4.25): the land frame for
+  // a land, the spell frame for the rest — named only by the rule whose
+  // match keeps to the printings they draw (`ub/extendedart`).
+  ubextended: {
+    produces: ["extendedartubland", "extendedartub"],
+    pick: ({ facts }) => (facts.kind === "land" ? "extendedartubland" : "extendedartub"),
   },
   // The full-art token design, M20 → today (TODO 4.48 / 4.50).
   m20: {
@@ -1310,9 +1338,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // triangle-stamped plain prints read wear it; from Marvel's Spider-Man,
   // 2025-09, Universes Beyond prints the M15 frame with the oval or no
   // stamp). PipGlyph draws it on the plain spell, artifact and land frames
-  // (`ub/2015`); on any other body — a saga, an adventure, a Vehicle, a
-  // double-faced card, extended art — the printing keeps its frame as the
-  // nearest.
+  // (`ub/2015`) and on extended art's spell and land frames
+  // (`ub/extendedart`, 4.25 — never a coloured artifact, a see-through
+  // colourless card, a Vehicle or the Nyx field); on any other body — a
+  // saga, an adventure, a Vehicle, a double-faced card, those extended-art
+  // printings — the printing keeps its frame as the nearest. (The words
+  // below still say "plain … frames only": unchanged by 4.25.)
   "universes-beyond": {
     match: UB_DRESS,
     reason: "this printing wears the Universes Beyond dress, which PipGlyph draws on its plain spell, artifact and land frames only",
@@ -1348,8 +1379,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // praetors), the battle fronts and the double-faced tokens (5.5). A
   // walker face (5.13), a colourless face without the Artifact word (5.11)
   // and a modal printing before 5.1b have rules of their own. 5.5 built
-  // those bodies; what still holds the gap (frames audit 2026-11-22) is
-  // FIN's transform cards whose back is a Saga creature — 4.5d's part B.
+  // those bodies; what held the gap last (frames audit 2026-11-22) were
+  // FIN's transform cards whose back is a Saga creature — 4.5d's part B,
+  // which lands them on the transform front and the saga creature back
+  // (`transform/2015`, the borderless ones `borderless/dfc`). Its item
+  // stays 4.5d: the `era/2015+dfc` rows logged before part B are FIN's.
+  // The extended-art ones keep the `extendedart+dfc` rule (5.7b).
   dfc: {
     match: {
       anyOf: [{ layouts: ["transform", "modal_dfc"] }, { effectsAny: DFC_EFFECTS }],
@@ -1517,8 +1552,11 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "PipGlyph doesn't have the tall text box of this token frame yet",
     blockedBy: "4.55",
   },
+  // (FIN's Dominants print the `enchantment` effect for their BACK, a saga
+  // creature on the textured saga — its starfield the saga creature back's
+  // own masters (TODO 4.5d part B): no gap where the printing lands there.)
   nyx: {
-    match: { effectsAny: ["enchantment"], notKinds: ["token"] },
+    match: { effectsAny: ["enchantment"], notKinds: ["token"], notDfcBackBodies: ["sagacreaturedfcback"] },
     reason: "PipGlyph doesn't draw the Nyx starfield on this frame yet",
     blockedBy: "4.7",
   },
@@ -1652,11 +1690,46 @@ function withGaps(
         // …and after the swap on a base that is exact once verified.
         ...(!exactBase && base.outcome.exactOnceVerified ? { gapsOnceVerified: gaps.slice(index) } : {}),
         ...(Object.keys(blockedByOverride).length > 0 ? { gapBlockedBy: blockedByOverride } : {}),
+        ...(base.undrawnGaps ? { undrawnGaps: base.undrawnGaps } : {}),
       };
     }),
     base,
   ];
 }
+
+/**
+ * The Universes Beyond extended-art printings the two Universes Beyond
+ * extended-art frames draw (TODO 4.25; Scryfall 2026-11-25: 1,120 printings
+ * carry `frame:extendedart stamp:triangle` — WHO, PIP, FIN, FIC, LTR, LTC,
+ * ACR, 2023–25): a plain black-bordered spell, artifact or land in the dress
+ * (UB_DRESS), but none the frames don't draw —
+ *   • a Vehicle (its brown plate: the Universes Beyond Vehicle frame is a
+ *     follow-up — 14 printings) or a Station printing (its tiers);
+ *   • a coloured ARTIFACT, which prints the artifact frame's silver field
+ *     with its colour's bars and box (PIP #921, WHO #1065 — the spell frame
+ *     paints the colour's frame);
+ *   • a colourless card that is neither an artifact nor a land, which prints
+ *     a see-through frame (FIN #421, WHO #923 / #332 — the spell frame's
+ *     colourless master is the artifact frame);
+ *   • the Nyx starfield (the `enchantment` effect: FIC's 13 enchantments),
+ *     a foil-etched or inverted dress, a layout or a double-faced card.
+ * Those keep the extended-art rule and its `universes-beyond` gap.
+ */
+const UB_EXTENDED_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAny: ["extendedart"],
+  effectsNone: ["etched", "inverted", "enchantment"],
+  kinds: ["land", "artifact", ...UB_SPELL_KINDS],
+  layouts: ["normal"],
+  allOf: [UB_DRESS],
+  noneOf: [
+    GAPS.vehicle.match,
+    GAPS.station.match,
+    { typeWordsAny: ["artifact"], colorCount: { min: 1 } },
+    { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
+  ],
+};
 
 // Most visible first: the first gap that holds names the reason.
 const M15_ERA_GAPS: readonly GapKey[] = [
@@ -3129,6 +3202,30 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.15",
     },
   },
+  // A Universes Beyond extended-art printing (TODO 4.25; UB_EXTENDED_DRAWS:
+  // the plain spells, colourless artifacts and lands of WHO, PIP, FIN, FIC,
+  // LTR, LTC and ACR, 2023–25) prints the streaked Universes Beyond dress on
+  // the extended frame. Until its template is verified in the card's colour
+  // the extended-art frame is the nearest — where the import always landed;
+  // once it is, this rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`): the crown, both pair dresses and the triangle
+  // stamp are drawn there. Every other Universes Beyond extended-art
+  // printing keeps the extended-art rule below and its `universes-beyond`
+  // gap.
+  {
+    key: "ub/extendedart",
+    exactLabel: "Universes Beyond extended-art frame (2023–25)",
+    match: UB_EXTENDED_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: { family: "ubextended" },
+      exactOnceVerified: true,
+      reason: "PipGlyph's Universes Beyond extended-art frame isn't verified yet",
+      blockedBy: "4.25",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
   // An extended-art Vehicle (49 printings, Scryfall 2026-10-12) prints the
   // brown plate too, and the extended-art frame has none (the `vehicle`
   // gap): while that frame isn't verified in the card's colour the import
@@ -3142,8 +3239,10 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // (stationDress) — the oracle text is already the tiers' grammar; until
   // then the bordered station frame is its landing once THAT is verified,
   // the extended-art frame before (still nearest either way).
-  // …and a Universes Beyond extended-art printing (1,124) the streaked
-  // dress the extended-art frame has no twin for (TODO 4.25).
+  // …and a Universes Beyond extended-art printing the `ub/extendedart` rule
+  // above leaves out (a Vehicle, a coloured artifact, a see-through
+  // colourless card, the Nyx starfield, a layout or a double-faced card)
+  // the streaked dress the extended-art frame doesn't draw (TODO 4.25).
   ...stationDress(
     withGaps(
       {
@@ -3271,6 +3370,26 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     DFC_BODY_GAPS,
   ),
+  // --- 4.5d part B: the saga creature's back ---------------------------------
+  // A transform printing whose BACK is a saga creature (FIN's Dominants'
+  // summons: dfcImportOf puts the back on `sagacreaturedfcback`) — the
+  // transform front and the saga creature back, verified on both faces like
+  // every double-faced landing. A rule of its own so that, while the back
+  // body waits for its tick, the import names IT (finalizeImportMatch:
+  // "Not yet verified", this signature, 4.5d) — never the Universes Beyond
+  // dress every FIN printing also wears, which is its first gap once both
+  // faces land. Its two-colour summons' backs wear gold (the body has no pair
+  // masters): the `two-colour` gap holds although the front draws its pairs.
+  ...withGaps(
+    {
+      key: SAGA_CREATURE_BACK_SIGNATURE,
+      exactLabel: "Saga creature (transform back) frame",
+      match: { frames: ["2015"], kinds: ["transform"], dfcBackBodies: ["sagacreaturedfcback"] },
+      outcome: { status: "exact", template: { family: "dfc" }, blockedBy: "4.5d" },
+      undrawnGaps: ["two-colour"],
+    },
+    ["layout", "parchment-land-back", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
+  ),
   ...withGaps(
     {
       key: "transform/2015",
@@ -3337,9 +3456,12 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       match: { frames: ["2015"], kinds: LAYOUT_KINDS },
       outcome: { status: "exact", template: { family: "m15" } },
     },
-    // A crowned adventure (WOE #220 Beluna, 56 printings) and a two-colour
-    // saga (KHM #201, 84) print pieces the layout frames don't draw yet
-    // (TODO 4.6.0; 4.6f adds them) — and a two-colour split or aftermath
+    // The layout frames' crown and two-colour pieces (TODO 4.6.0) are drawn
+    // family by family (4.6f, a family per PR): the adventure's crown and
+    // both pair dresses (WOE #220 Beluna's crown, MKM #212's pair) and the
+    // saga's crown and gold-split pairs (DSK #75's crown, KHM #201's pair; no
+    // hybrid saga was printed) drop out there by themselves (gapDrawnBy) —
+    // and a two-colour split or aftermath
     // (HOU #157 Driven // Despair g|b) prints each part in its own colour:
     // that is 4.26's per-part colour, not the two-colour dress, so the gap's
     // item follows the frame the printing lands on (as the registry's
@@ -3566,6 +3688,18 @@ export function templatesOfRule(rule: Rule): readonly FrameTemplate[] {
   return later ? [...of(rule.outcome.template), ...of(later)] : of(rule.outcome.template);
 }
 
+/** The BACK bodies a rule's printings land on (`Match.dfcBackBodies`, its
+ *  own match and its `allOf` parts — never an `anyOf` branch): the saga
+ *  creature back of `saga/creature/dfc/2015` (TODO 4.5d part B). The
+ *  outcome names the FRONT body only; an import of such a printing is exact
+ *  only once the back body is verified too (finalizeImportMatch), so a
+ *  reader of "where does this frame stand" counts these with
+ *  templatesOfRule (lib/frames/requested-frames.ts exactFramesOfSignature). */
+export function dfcBackBodiesOfRule(rule: Rule): readonly FrameTemplate[] {
+  const of = (match: Match): FrameTemplate[] => [...(match.dfcBackBodies ?? []), ...(match.allOf ?? []).flatMap(of)];
+  return [...new Set(of(rule.match))];
+}
+
 const RULE_BY_KEY: ReadonlyMap<string, Rule> = new Map(FRAME_SIGNATURE_RULES.map((rule) => [rule.key, rule]));
 
 /** The frames a signature's own rule NAMES — the template its printing is
@@ -3694,6 +3828,10 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
     later !== undefined &&
     rule.outcome.exactOnceVerified === true &&
     (typeof later === "string" ? [later] : FAMILIES[later.family].produces).includes(on);
+  // A gap the rule says its frames never draw (`undrawnGaps`: the saga
+  // creature back's two colours — the FRONT body draws its pairs, the back
+  // wears gold) is never drawn on them.
+  if (rule.undrawnGaps?.includes(key)) return false;
   if ((typeof rule.gapBlockedBy?.[key] === "string" && !onLater) || !gapDrawnBy(key, on, border)) return false;
   const base = rule.key.slice(0, rule.key.indexOf("+"));
   if (key === "two-colour" && TWO_COLOUR_OLDER_THAN_HYBRID.has(base) && !gapDrawnBy("two-colour-hybrid", on)) {
@@ -3719,7 +3857,7 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  crop is the window, 1.18): a maker's pick only. (The double-faced saga
  *  BACK, TODO 5.5 (b) PR 2, is a back body like the others: a Saga back's
  *  printing resolves to its front.) */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback"];
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback"];
 
 const textOf = (text: Text | undefined, ctx: Ctx): string | null =>
   text === undefined ? null : typeof text === "string" ? text : text(ctx);
@@ -3754,12 +3892,16 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     return typeof spec === "string" ? spec : FAMILIES[spec.family].pick(ctx);
   };
   // A gap rule is no gap where the frame it lands on draws that piece (the
-  // crown, a two-colour dress — gapDrawnBy): the next rule decides.
+  // crown, a two-colour dress — gapDrawnBy): the next rule decides. (A
+  // piece the rule's landing never draws — Rule.undrawnGaps — is a gap
+  // whatever the frame it names draws.)
+  const drawnOn = (candidate: Rule, gap: GapKey, on: FrameTemplate) =>
+    !candidate.undrawnGaps?.includes(gap) && gapDrawnBy(gap, on, ctx.border);
   const rule =
     FRAME_SIGNATURE_RULES.find(
       (candidate) =>
         matches(candidate.match, ctx) &&
-        !(candidate.gaps && gapDrawnBy(candidate.gaps[0], templateOf(candidate), ctx.border)),
+        !(candidate.gaps && drawnOn(candidate, candidate.gaps[0], templateOf(candidate))),
     ) ?? FRAME_SIGNATURE_RULES[FRAME_SIGNATURE_RULES.length - 1];
   const template = templateOf(rule);
 
@@ -3832,9 +3974,14 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // base's later ones (FrameMatch.gaps).
   // A gap the frame it lands on draws (the crown, a two-colour dress —
   // gapDrawnBy) is no gap there.
+  // A gap rule's OWN gap — first in its lists, the `+<gap>` of its key —
+  // holds whenever the rule matched; every other gap, and every gap of a
+  // rule that is no gap rule (`ub/extendedart`'s gapsOnceVerified, TODO
+  // 4.25), holds only where the printing matches it.
+  const ownGap = (gap: GapKey, index: number) => index === 0 && rule.key.endsWith(`+${gap}`);
   const holding = (list: readonly GapKey[] | undefined, on: FrameTemplate) =>
     list
-      ? list.filter((gap, index) => (index === 0 || matches(GAPS[gap].match, ctx)) && !gapDrawnBy(gap, on, ctx.border))
+      ? list.filter((gap, index) => (ownGap(gap, index) || matches(GAPS[gap].match, ctx)) && !drawnOn(rule, gap, on))
       : [];
   const gaps = holding(rule.gaps, template);
 
@@ -3939,7 +4086,7 @@ const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([
  *  crown, 4.6a, and the pairs, 4.6b; the borderless, extended-art and snow
  *  frames theirs, 4.6f) — or, for the gold-split gap, where the frame's
  *  two-colour printings are its plain gold master (GOLD_PAIR_TEMPLATES). */
-const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland"]);
+const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "extendedartub", "extendedartubland"]);
 
 function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): boolean {
   switch (gap) {
@@ -3982,7 +4129,8 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
     // The token's Nyx dress (TODO 4.51): the starfield pill templates.
     case "nyx-dress":
       return isM20NyxTokenTemplate(template);
-    // The Universes Beyond dress (TODO 4.25): its three frames draw it.
+    // The Universes Beyond dress (TODO 4.25): its three frames draw it, and
+    // its two extended-art frames.
     case "universes-beyond":
       return UB_TEMPLATES.has(template);
     // The arch token's tall box (TODO 4.55): its two templates draw it.

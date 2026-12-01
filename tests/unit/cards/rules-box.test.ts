@@ -103,8 +103,9 @@ describe("the main box on every template", () => {
         // The station frame (TODO 4.27a): m15artifact's and m15land's box —
         // and its dresses' (step 2), the same box.
         "m15station", "m15stationland", "extendedartstation", "m15borderlessstation",
-        // The Universes Beyond frames (TODO 4.25): their M15 twins' boxes.
-        "m15ub", "m15ubartifact", "m15ubland",
+        // The Universes Beyond frames (TODO 4.25): their M15 twins' boxes —
+        // and the extended-art pair's, their extended twins' (M15's) box.
+        "m15ub", "m15ubartifact", "m15ubland", "extendedartub", "extendedartubland",
         // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): the
         // CC-framed M15 box.
         "fullart",
@@ -119,8 +120,9 @@ describe("the main box on every template", () => {
         // the prints' margins (ink from x 127, M15's 4 px inside the rect) —
         // and its extended-art dress's (TODO 4.27b), the same box.
         "prepare", "extendedartprepare",
-        // The saga creature (TODO 4.5d): M15's box under the raised bar.
-        "sagacreature",
+        // The saga creature (TODO 4.5d): M15's box under the raised bar —
+        // and its double-faced back's (part B), the same box.
+        "sagacreature", "sagacreaturedfcback",
         // The Lord of the Rings scroll (layout v62, TODO 4.11): the pack's
         // text layout is M15's, its box and margins.
         "lotrscroll",

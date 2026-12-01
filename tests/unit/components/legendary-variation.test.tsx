@@ -172,9 +172,7 @@ describe("where it lives", () => {
   });
 
   it.each([
-    ["saga", "enchantment", "saga"],
     ["emblem", "emblem", "emblem"],
-    ["adventure", "creature", "adventure"],
     ["aftermath", "sorcery", "aftermath"],
     ["flip", "creature", "flip"],
   ] as const)("%s: only the dead chip would be there — no section, as before 3b.17", (template, cardType, kind) => {
@@ -183,9 +181,18 @@ describe("where it lives", () => {
     expect(chipCount()).toBe(0);
   });
 
+  it("saga: its crown is drawn since TODO 4.6f (DSK #75) — the section shows, the entry offered", () => {
+    render(<Harness template="saga" cardType="enchantment" kind="saga" verified={["saga/w", "saga/c"]} />);
+    const section = screen.getByTestId("variations-section");
+    expect(within(section).queryByRole("radiogroup", { name: "Frame variations" })).toBeNull();
+    expect(chipOff(chip())).toBe(false);
+  });
+
   it.each([
     ["m15dfcfront", "transform"],
     ["m15mdfcfront", "mdfc"],
+    // The adventure frame draws its crown since TODO 4.6f.
+    ["adventure", "adventure"],
   ] as const)("%s: no frame chips, but the entry is offered — the section shows for it", (template, kind) => {
     render(<Harness template={template} kind={kind} verified={[`${template}/w`]} backFace={{ card_type: "creature", supertype: "" }} />);
     const section = screen.getByTestId("variations-section");
@@ -267,7 +274,8 @@ describe("an edit of a card that is not legendary (the type line is locked)", ()
   });
 
   it("on a frame with no crown at all: nothing (as before 3b.17)", () => {
-    render(<Harness stored={{ template: "saga" }} cardType="enchantment" supertype="" />);
+    // (The saga drew none until TODO 4.6f; the aftermath draws none.)
+    render(<Harness stored={{ template: "aftermath" }} cardType="sorcery" supertype="" />);
     expect(chipCount()).toBe(0);
     expect(crownSwitch()).toBeNull();
     expect(reason()).toBeNull();

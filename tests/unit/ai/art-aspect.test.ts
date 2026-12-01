@@ -102,6 +102,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   sagadfcfront: ["656x1584", "9:21", 0.417],
   sagadfcback: ["656x1584", "9:21", 0.417],
   sagacreature: ["752x1360", "9:16", 0.552],
+  sagacreaturedfcback: ["752x1360", "9:16", 0.552],
   adventure: ["1184x864", "4:3", 1.364],
   prepare: ["1184x864", "4:3", 1.366],
   flip: ["1392x752", "16:9", 1.842],
@@ -145,6 +146,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   dndsourcebook: ["1200x848", "4:3", 1.41],
   extendedart: ["1168x896", "4:3", 1.314],
   extendedartland: ["1168x896", "4:3", 1.314],
+  // The Universes Beyond extended-art frames (TODO 4.25): the extended frame's art slot.
+  extendedartub: ["1168x896", "4:3", 1.314],
+  extendedartubland: ["1168x896", "4:3", 1.314],
   extendedartstation: ["896x1168", "3:4", 0.766],
   // The extended-art Prepare dress (TODO 4.27b): extendedart's art slot.
   extendedartprepare: ["1168x896", "4:3", 1.314],
