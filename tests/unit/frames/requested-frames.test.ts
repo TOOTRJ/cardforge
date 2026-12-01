@@ -235,16 +235,20 @@ describe("the layout frames' two-colour gap is answered frame by frame (its item
     expect(frameRequestAnswered(row("layout/2015+two-colour", "split"), NONE)).toBe(true);
   });
 
-  it("an adventure's stays open on 4.6f, the saga's is answered since its own 4.6f family drew the pairs, and the hybrid split stays open", () => {
+  it("the adventure's and the saga's are answered (4.6f: #829, #832), and the hybrid split stays open", () => {
     const pairs = answeredSignaturePairs(ALL_VERIFIED);
-    for (const pair of ["layout/2015+two-colour|adventure", "layout/2015+two-colour-hybrid|split", "layout/2015+two-colour-hybrid|saga"]) {
+    // The saga draws the gold-split dress only (no hybrid saga was printed).
+    for (const pair of ["layout/2015+two-colour-hybrid|split", "layout/2015+two-colour-hybrid|saga"]) {
       expect(pairs, pair).not.toContain(pair);
     }
-    // TODO 4.6f (owner 2026-11-25): the saga draws the gold-split dress (no
-    // hybrid saga was printed).
-    expect(pairs).toContain("layout/2015+two-colour|saga");
+    // The adventure frame draws both dresses since 4.6f (#829); the saga its
+    // gold-split since its own family (TODO 4.6f, owner 2026-11-25).
+    for (const pair of ["layout/2015+two-colour|adventure", "layout/2015+two-colour-hybrid|adventure", "layout/2015+two-colour|saga"]) {
+      expect(pairs, pair).toContain(pair);
+    }
     expect(frameRequestAnswered(row("layout/2015+two-colour", "saga"), ALL_VERIFIED)).toBe(true);
-    expect(signatureBlockedBy("layout/2015+two-colour", "adventure")).toBe("4.6f");
+    // (The item names who draws the piece, frame by frame — answered or not.)
+    expect(signatureBlockedBy("layout/2015+two-colour", "saga")).toBe("4.6f");
     expect(signatureBlockedBy("layout/2015+two-colour", "split")).toBe("4.26");
   });
 
@@ -261,28 +265,25 @@ describe("a row logged on a fall-forward frame is never answered there (the inde
   // adventure / walker frame wasn't published in the colour, the plain one.
   // The printing still lands on its own frame today, where the gap holds.
   const printing = (data: Record<string, unknown>, key: string) => frameMatchFromScryfall(scryfallCardSchema.parse(data[key]));
+  // The adventure frame draws both two-colour dresses since 4.6f (#829), the
+  // saga its gold-split since its own family (#832): these printings import
+  // exact on their own frame — and a row logged on a plain frame they fell
+  // forward to is still never answered THERE.
   const LAYOUT_ROWS: [string, Record<string, unknown>, string, string][] = [
     ["mh3-196", adventurePrintings.printings, "layout/2015+two-colour", "adventure"], // a two-colour adventure
     ["eld-212", adventurePrintings.printings, "layout/2015+two-colour-hybrid", "adventure"], // a hybrid adventure
+    ["khm-201", anatomyPrintings, "layout/2015+two-colour", "saga"], // a two-colour saga
   ];
+  const PLAIN_FRAMES = ["m15", "m15land", "m15artifact", "m15snow", "m15snowland", "m15devoid"];
 
-  it.each(LAYOUT_ROWS)("%s: open on its layout frame today, and its row on the plain frame stays open", (key, data, signature, frame) => {
+  it.each(LAYOUT_ROWS)("%s: exact on its layout frame now, its row there answered, its row on a plain frame still open", (key, data, signature, frame) => {
     const match = printing(data, key);
-    expect(match).toMatchObject({ signature, status: "nearest", template: frame });
-    for (const template of ["m15", "m15land", "m15artifact", "m15snow", "m15snowland", "m15devoid"]) {
+    expect(match).toMatchObject({ status: "exact", signature: "layout/2015", template: frame });
+    expect(frameRequestAnswered(row(signature, frame), ALL_VERIFIED)).toBe(true);
+    for (const template of PLAIN_FRAMES) {
       expect(frameRequestAnswered(row(signature, template), ALL_VERIFIED), `${signature} on ${template}`).toBe(false);
       expect(answeredSignaturePairs(ALL_VERIFIED), `${signature} on ${template}`).not.toContain(`${signature}|${template}`);
     }
-    expect(frameRequestAnswered(row(signature, frame), ALL_VERIFIED)).toBe(false);
-  });
-
-  it("khm-201: exact on the saga frame since 4.6f drew its pairs — its row on its own frame is answered, on the plain frame it stays open", () => {
-    const match = printing(anatomyPrintings, "khm-201");
-    expect(match).toMatchObject({ signature: "layout/2015", status: "exact", template: "saga" });
-    for (const template of ["m15", "m15land", "m15artifact", "m15snow", "m15snowland", "m15devoid"]) {
-      expect(frameRequestAnswered(row("layout/2015+two-colour", template), ALL_VERIFIED), `on ${template}`).toBe(false);
-    }
-    expect(frameRequestAnswered(row("layout/2015+two-colour", "saga"), ALL_VERIFIED)).toBe(true);
   });
 
   it("a borderless walker's two-colour row on the plain frame or the bordered walker frame stays open", () => {

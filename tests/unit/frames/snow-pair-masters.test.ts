@@ -134,6 +134,8 @@ describe("declared and published", () => {
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
       // …and the saga since 4.6f (the gold-split, the ribbon in its two colours).
       "saga",
+      // …and the adventure since 4.6f (each storybook page split, both dresses).
+      "adventure",
       // …and the Prepare frame since 4.26 (m15's two dresses with the page).
       "prepare",
       // …and the Strixhaven Mystical Archive since 4.11 wave 2 (the gold frame with the two colours' lines).
