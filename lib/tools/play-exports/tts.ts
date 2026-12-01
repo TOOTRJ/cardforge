@@ -13,8 +13,9 @@ import { fullNameOf, hasSharedPictures, type PlayBoard, type PlayCustomCard, typ
 // converters do (the player flips it with the state keys).
 //
 // TTS has no card database: every face is a picture each player's game
-// downloads by URL. A custom card's is its stored display bake (the HD PNG)
-// and a real card's the printing's Scryfall picture; the back of every card
+// downloads by URL. A custom card's is its stored display bake (the HD PNG
+// — a Battle's or Split's front its upright copy, lib/tools/play-exports/
+// build.ts) and a real card's the printing's Scryfall picture; the back of every card
 // is PipGlyph's own (public/tools/play-exports/card-back.png). A custom card
 // with no shared picture (a private card) can't be drawn — it is LEFT OUT and
 // counted (`leftOut`), never pointed at a picture that isn't public.

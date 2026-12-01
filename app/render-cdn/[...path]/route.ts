@@ -1,12 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cardCacheTag } from "@/lib/cards/cache-purge";
-import { bakeObjectCardId } from "@/lib/cards/render-cdn";
+import { bakeObjectCardId, isFrontBakeObject } from "@/lib/cards/render-cdn";
+import { isLandscapeTemplateName, UPRIGHT_TURN_PARAM, UPRIGHT_TURN_VALUE } from "@/lib/cards/upright";
+import { turnStoredRenderUpright, UPRIGHT_MAX_SOURCE_BYTES } from "@/lib/render/upright-image";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // ---------------------------------------------------------------------------
 // /render-cdn/<owner>/<cardId>.png|.thumb.webp|.back.png|.back.thumb.webp?v=…
 // — a card's bake (either face) from the card-renders bucket behind an
-// immutable cache header.
+// immutable cache header; `&turn=upright` on a landscape card's front is
+// that bake turned upright (UPRIGHT, below).
 //
 // Supabase Storage's public endpoint answers browsers `cache-control:
 // no-cache` (the object's own max-age is honoured edge-side only), so every
@@ -64,6 +67,26 @@ import { createPublicClient } from "@/lib/supabase/public";
 // components/cards/render-image-retry.tsx), and one log line names the
 // status — which is how the next such day is read from Vercel's logs
 // instead of Supabase's.
+//
+// UPRIGHT (owner 2026-11-30): `?v=…&turn=upright` on a landscape card's
+// FRONT bake (`{id}.png`, `{id}.thumb.webp`) is that bake turned a quarter
+// turn anticlockwise, as the card is printed — the picture a play export
+// hands to TTS, Cockatrice and Draftmancer (lib/cards/render-cdn.ts
+// uprightRenderCdnUrl). Nothing new is STORED: the copy is turned here, on a
+// CDN miss, from the stored object (lib/render/upright-image.ts: the PNG
+// stays a PNG, the WebP is re-encoded at the thumbs' quality), so
+// renderObjectNames, isStoredRenderUrl, removeRenderObjects, the hide and the
+// orphan sweep know nothing of it. It obeys every rule above: the same
+// per-miss read — which also reads the card's template, and the turn is
+// served only for a landscape one (lib/cards/upright.ts, the light set held
+// to the profiles; never the frame profiles here) — the same busy-storage
+// answers, the same one-year immutable header and `card-<id>` tag, so
+// purgeCardCdnCache removes it with the stored copies. The CDN keys on the
+// whole URL, query included (every `?v=` bust relies on it), so the turned
+// and the plain copy are two entries that never collide. Any other `turn`,
+// or `turn=upright` on a back face's name or a portrait card, is the
+// short-cached 404 — so a sideways portrait card is never cached. A turn
+// that fails (an unreadable object) is a 503 `no-store`.
 // ---------------------------------------------------------------------------
 
 export const runtime = "nodejs";
@@ -149,18 +172,27 @@ async function askStorage(target: string): Promise<StorageAnswer> {
 }
 
 /** Is this card still shown to anyone (public or unlisted) and owned by
- *  `ownerId`? null when the database couldn't say. */
-async function cardIsShown(cardId: string, ownerId: string): Promise<boolean | null> {
+ *  `ownerId`? `false` when it isn't, null when the database couldn't say.
+ *  For an upright copy the same read also names the card's template, and
+ *  the answer says whether its frame is landscape. */
+async function cardIsShown(
+  cardId: string,
+  ownerId: string,
+  readTemplate = false,
+): Promise<{ landscape: boolean } | false | null> {
   try {
     const { data, error } = await createPublicClient()
       .from("cards")
-      .select("id")
+      .select(readTemplate ? "id, frame_style" : "id")
       .eq("id", cardId)
       .eq("owner_id", ownerId)
       .in("visibility", ["public", "unlisted"])
       .maybeSingle();
     if (error) return null;
-    return data !== null;
+    if (data === null) return false;
+    const frameStyle = readTemplate ? (data as { frame_style?: unknown }).frame_style : null;
+    const template = frameStyle && typeof frameStyle === "object" ? (frameStyle as { template?: unknown }).template : undefined;
+    return { landscape: isLandscapeTemplateName(template) };
   } catch {
     return null;
   }
@@ -177,6 +209,10 @@ export async function GET(request: NextRequest, context: { params: Promise<unkno
   }
   const cardId = bakeObjectCardId(path.join("/"));
   if (!cardId) return notFound();
+  // An upright copy (the header): only `turn=upright`, only on a FRONT bake.
+  const turn = request.nextUrl.searchParams.get(UPRIGHT_TURN_PARAM);
+  if (turn !== null && (turn !== UPRIGHT_TURN_VALUE || !isFrontBakeObject(path.join("/")))) return notFound();
+  const upright = turn === UPRIGHT_TURN_VALUE;
   const version = request.nextUrl.searchParams.get("v");
   const target = `${base}/storage/v1/object/public/card-renders/${path.join("/")}${
     version ? `?v=${encodeURIComponent(version)}` : ""
@@ -184,16 +220,19 @@ export async function GET(request: NextRequest, context: { params: Promise<unkno
   // The database first, storage only for a card that is still shown — not
   // both at once: cancelling the body of a storage answer we then refused
   // hung the request under Next's fetch (local smoke test, 2026-09-29).
-  const shown = await cardIsShown(cardId, path[0].toLowerCase());
+  const shown = await cardIsShown(cardId, path[0].toLowerCase(), upright);
   if (shown === false) return notFound();
   if (shown === null) return unavailable();
+  // Turned only for a landscape card: a portrait one is never cached sideways.
+  if (upright && !shown.landscape) return notFound();
   let answer = await askStorage(target);
   if (answer.kind === "busy" && answer.retry) {
     await wait(250 + Math.random() * 350);
     // The database again, right before storage is asked again (the header).
-    const still = await cardIsShown(cardId, path[0].toLowerCase());
+    const still = await cardIsShown(cardId, path[0].toLowerCase(), upright);
     if (still === false) return notFound();
     if (still === null) return unavailable();
+    if (upright && !still.landscape) return notFound();
     answer = await askStorage(target);
   }
   if (answer.kind === "missing") return notFound();
@@ -211,6 +250,28 @@ export async function GET(request: NextRequest, context: { params: Promise<unkno
   const type = upstream.headers.get("content-type") ?? "application/octet-stream";
   if (!type.startsWith("image/")) {
     return new NextResponse("Not found", { status: 404 });
+  }
+  if (upright) {
+    // The stored bake turned upright, in its own format (the header). Read
+    // whole — sharp needs every byte — and never past a bake's size.
+    const declared = Number(upstream.headers.get("content-length") ?? "0");
+    let turned: Awaited<ReturnType<typeof turnStoredRenderUpright>>;
+    try {
+      if (declared > UPRIGHT_MAX_SOURCE_BYTES) throw new Error(`source of ${declared} bytes`);
+      turned = await turnStoredRenderUpright(Buffer.from(await upstream.arrayBuffer()), type);
+    } catch (err) {
+      console.warn(`[render-cdn] could not turn ${path.join("/")} upright: ${err instanceof Error ? err.message : "error"}`);
+      return unavailable();
+    }
+    return new NextResponse(new Uint8Array(turned.bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": turned.contentType,
+        "Cache-Control": IMMUTABLE,
+        "Vercel-Cache-Tag": cardCacheTag(cardId),
+        "Content-Length": String(turned.bytes.byteLength),
+      },
+    });
   }
   const headers = new Headers({
     "Content-Type": type,

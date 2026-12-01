@@ -9430,7 +9430,16 @@ templates, new columns; 0 stored cards change, no bump, no sweep, no badge.
   clears every pointer, `CLEARED_RENDER_POINTERS`), the moderation hide,
   and the orphan sweep's `renderCardId` (a `.back.png` of a live card is
   never an orphan — before 5.0a it would have been swept). One
-  `layout_version` and one `rendered_at` per card.
+  `layout_version` and one `rendered_at` per card. The proxy's UPRIGHT copy
+  (owner 2026-11-30: `?v=…&turn=upright` on a Battle's or Split's FRONT
+  `.png` / `.thumb.webp`, what the play exports hand to TTS, Cockatrice and
+  Draftmancer — `uprightRenderCdnUrl`) adds no name: it is the stored
+  object turned on a CDN miss (`lib/render/upright-image.ts`), never
+  written, under the same read, busy-storage answers, immutable header and
+  `card-<id>` tag — the CDN keys on the query, so the turned and plain
+  copies never collide; any other `turn`, a back's name or a portrait card
+  is the short-cached 404 (`tests/unit/cards/upright.test.ts` pins the
+  four names).
 - **The tools per face (5.0b):** [Verifying a frame](#verifying-a-frame)
   "Per face" — a back body is compared, scored, walked and ticked on its
   printing's back face by the template alone; any other template's compare
@@ -10412,7 +10421,10 @@ bump, no sweep, no badge, no new master.
   (owner 2026-11-30, `lib/render/portrait-download.ts`: the landscape card
   turned a quarter turn anticlockwise, as printed), so `?faces=both` is two
   portrait cards side by side, the gutter the portrait card's (60 / 30 px),
-  and the PDF places the upright front as it placed the turned page before.
+  and the PDF places the upright front as it placed the turned page before;
+  a play export (TTS, Cockatrice, Draftmancer) hands the front over upright
+  too, through the `turn=upright` copy of its bake on
+  `/render-cdn/<owner>/<file>`.
 
 ### The double-faced saga front (5.5 (b))
 

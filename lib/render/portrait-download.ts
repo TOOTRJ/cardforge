@@ -2,7 +2,10 @@ import "server-only";
 
 import sharp from "sharp";
 import type { CardPreviewData } from "@/components/cards/card-preview";
+import { UPRIGHT_TURN_DEGREES } from "@/lib/cards/upright";
 import { isLandscapeRender } from "@/lib/render/card-image";
+
+export { UPRIGHT_TURN_DEGREES };
 
 // ---------------------------------------------------------------------------
 // A landscape card's DOWNLOAD comes out upright (owner 2026-11-30). A Battle
@@ -32,12 +35,10 @@ import { isLandscapeRender } from "@/lib/render/card-image";
 // corners' fills are the border's on all four corners of both frames.
 //
 // Never route a stored bake, a thumb, /render-cdn or the OG image through
-// it: those are display.
+// it: those are display. (A play export's upright PICTURE is /render-cdn's
+// `turn=upright` copy of the stored bake — lib/render/upright-image.ts —
+// the same turn, lib/cards/upright.ts.)
 // ---------------------------------------------------------------------------
-
-/** sharp's rotate() turns CLOCKWISE: 270° is the quarter turn anticlockwise
- *  that stands a landscape card up as it is printed. */
-export const UPRIGHT_TURN_DEGREES = 270;
 
 /** True when a face's download is turned upright: its frame is landscape
  *  (Battle, Split — profile overrides never change the orientation). */
