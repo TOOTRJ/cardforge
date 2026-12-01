@@ -265,18 +265,20 @@ export function OgBody({
   );
 }
 
-/** One card of the deck share image's fan: its bake thumb as a data URI,
- *  and whether the card is 7:5 (Battle, Split — lib/cards/card-orientation). */
-export type OgFanCard = { src: string; landscape: boolean };
+/** One card of the deck share image's fan: its bake thumb as a PORTRAIT data
+ *  URI — a landscape card's (Battle, Split) already turned upright by the
+ *  route (fetchImageAsDataUri `portrait`, lib/og/shell.tsx), as the deck
+ *  page's fan stands it (owner 2026-11-30). */
+export type OgFanCard = { src: string };
 
 /** The deck share image (TODO DK6.6): the deck's cover full-bleed (its
  *  upload or its default background) under a navy scrim, the title block
  *  on the left and up to five card thumbnails fanned on the right — the
  *  deck page's hero, flat. `cover` and every card's `src` are data URIs
- *  (lib/og/deck-share-image.tsx); Satori must never fetch mid-render. A
- *  landscape card is letterboxed in its portrait slot, whole, as the deck
- *  page's tile draws it — never cropped. With no cards the title block
- *  takes the width. */
+ *  (lib/og/deck-share-image.tsx); Satori must never fetch mid-render. Every
+ *  card fills its portrait slot: a split or battle arrives turned upright,
+ *  as the deck page's fan draws it. With no cards the title block takes the
+ *  width. */
 export function OgDeckHero({
   cover,
   cards,
@@ -353,7 +355,6 @@ export function OgDeckHero({
       />
       {placed.map(({ card, offset }) => {
         const reach = Math.abs(offset);
-        const landscapeH = Math.round((cardW * 5) / 7);
         return (
           <div
             key={offset}
@@ -368,17 +369,10 @@ export function OgDeckHero({
               boxShadow: "0 18px 36px rgba(0,0,0,0.55)",
               transform: `rotate(${(offset * 7).toFixed(1)}deg)`,
               transformOrigin: "50% 120%",
-              ...(card.landscape ? { alignItems: "center", background: "#101015" } : {}),
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={card.src}
-              alt=""
-              width={cardW}
-              height={card.landscape ? landscapeH : cardH}
-              style={{ borderRadius: card.landscape ? 9 : 12, objectFit: "cover" }}
-            />
+            <img src={card.src} alt="" width={cardW} height={cardH} style={{ borderRadius: 12, objectFit: "cover" }} />
           </div>
         );
       })}

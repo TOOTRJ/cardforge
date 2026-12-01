@@ -4,6 +4,7 @@ import { useId } from "react";
 import { ArrowDown, ArrowUp, Ban, Check, ChevronDown, HelpCircle, Lock } from "lucide-react";
 import { ManaCostGlyphs } from "@/components/cards/mana-cost-glyphs";
 import { TwoFacesMark } from "@/components/cards/two-faces-mark";
+import { RowCardImage } from "@/components/cards/upright-card";
 import { DeckEntryStatusBadge } from "@/components/decks/deck-entry-status-badge";
 import { DeckEntryTile } from "@/components/decks/deck-entry-tile";
 import type { DeckRowUi, ViewRow } from "@/components/decks/deck-row-ui";
@@ -308,7 +309,9 @@ function EntryRow({ row, showProxies, ui }: { row: ViewRow; showProxies: boolean
   const maker = makerOf(row);
   // A private card (a visitor's view, D11) is never drawn: neither its art
   // nor a stand-in.
-  const pictures = row.isPrivate ? { proxy: null, printing: null, twoFaces: false } : entryRowPictures(entry, card);
+  const pictures = row.isPrivate
+    ? { proxy: null, printing: null, twoFaces: false, proxyLandscape: false }
+    : entryRowPictures(entry, card);
   const thumb = (showProxies ? pictures.proxy : pictures.printing) ?? pictures.proxy ?? pictures.printing;
   const opener = ui.openerProps(row, labelOf(row));
   const selected = ui.selecting && ui.isSelected(row.id);
@@ -340,17 +343,13 @@ function EntryRow({ row, showProxies, ui }: { row: ViewRow; showProxies: boolean
           </span>
         ) : null}
         {thumb ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          // A split or battle's bake stands upright, as on the tiles.
+          <RowCardImage
             src={thumb}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className={cn(
-              "h-11 w-8 shrink-0 rounded-sm object-cover",
-              // A printing with no PipGlyph card yet.
-              !entry.card_id && "opacity-70 saturate-50",
-            )}
+            upright={thumb === pictures.proxy && pictures.proxyLandscape}
+            className="h-11 w-8 shrink-0 rounded-sm"
+            // A printing with no PipGlyph card yet.
+            imgClassName={cn(!entry.card_id && "opacity-70 saturate-50")}
           />
         ) : (
           <span className="flex h-11 w-8 shrink-0 items-center justify-center rounded-sm bg-elevated">
@@ -525,7 +524,9 @@ function TableView({
 function TableRow({ row, showProxies, ui }: { row: ViewRow; showProxies: boolean; ui: DeckRowUi }) {
   const { entry, card } = row.item;
   const maker = makerOf(row);
-  const pictures = row.isPrivate ? { proxy: null, printing: null, twoFaces: false } : entryRowPictures(entry, card);
+  const pictures = row.isPrivate
+    ? { proxy: null, printing: null, twoFaces: false, proxyLandscape: false }
+    : entryRowPictures(entry, card);
   const showsProxy = Boolean(pictures.proxy) && (showProxies || !pictures.printing);
   const opener = ui.openerProps(row, labelOf(row));
   const selected = ui.selecting && ui.isSelected(row.id);

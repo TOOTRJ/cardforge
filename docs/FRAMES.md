@@ -1996,8 +1996,16 @@ included (69 px against 73 at HD) — mana-font's `.ms-cost` is `font-size:
 .95em; width: 1.3em`, a disc of 1.235 em of the wrapper `pipFont` sizes
 by 1.3 — which is older than this change and not its business.)
 A private card has no stored bake, so its My Cards tile is the live
-preview letterboxed in the 5:7 tile; a public one shows its baked
-thumbnail in the same box.
+preview in the 5:7 tile; a public one shows its baked thumbnail in the
+same box. Since 2026-11-30 (owner) every TILE stands a split or battle
+UPRIGHT in that box — turned 90° anticlockwise, as print turns it, the
+same direction as the PDFs and MakePlayingCards' file
+(`components/cards/upright-card.tsx`, `.card-upright`) — and only the
+reading surfaces (the deck pop-up, its preview pane, the creator) show it
+sideways and whole; the card page opens sideways with a Rotate toggle. A
+display choice: no bake, thumb or layout version changes for it, though
+a landscape bake's thumb is 600 px on its SHORT side (840 × 600,
+`lib/cards/render-thumb.ts`) so the turned tile stays sharp.
 
 ### The battle re-cut onto the prints (4.21d, layout v45)
 
@@ -10425,10 +10433,11 @@ bump, no sweep, no badge, no new master.
   move onto the ▼ back is offered).
 - **Shapes.** The preview shows a battle's portrait back in a portrait box
   (a plain swap of the faces, not a turn); a tile turns it in the portrait
-  tile, the landscape front letterboxed as a one-faced battle's is
-  (`BakedCardFlip frontLandscape`); every DOWNLOAD of the front is upright
-  (owner 2026-11-30, `lib/render/portrait-download.ts`: the landscape card
-  turned a quarter turn anticlockwise, as printed), so `?faces=both` is two
+  tile, the landscape front standing UPRIGHT as a one-faced battle's does
+  on every tile since 2026-11-30 (`BakedCardFlip frontLandscape` +
+  `frontUpright`); every DOWNLOAD of the front is upright too (owner
+  2026-11-30, `lib/render/portrait-download.ts`: the landscape card turned
+  a quarter turn anticlockwise, as printed), so `?faces=both` is two
   portrait cards side by side, the gutter the portrait card's (60 / 30 px),
   and the PDF places the upright front as it placed the turned page before;
   a play export (TTS, Cockatrice, Draftmancer) hands the front over upright

@@ -27,6 +27,8 @@ import { isAddBoxShortcut } from "@/lib/decks/entry-shortcuts";
 import { entryPrintingImage } from "@/lib/decks/entry-image";
 import { formatHasCommander } from "@/lib/decks/format-rules";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
+import { isLandscapeFrame } from "@/lib/cards/card-orientation";
+import { RowCardImage } from "@/components/cards/upright-card";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/components/creator/use-media-query";
 import { DECK_BOARD_LABELS, type DeckBoard, type DeckCardEntry } from "@/types/deck";
@@ -111,6 +113,9 @@ type AddOption = {
   /** The card owner's symbol pictures for its cost (new pips PR 6). */
   costPictures?: OwnerSymbols["pictures"];
   picture: string | null;
+  /** The picture is a split's or battle's bake: drawn upright, as every
+   *  tile (owner 2026-11-30). */
+  pictureLandscape?: true;
   inDeck: string | null;
   pick: AddPick;
   /** The row drawn while the server writes a NEW line. */
@@ -274,6 +279,7 @@ export function DeckAddBox({ className }: { className?: string }) {
         cost: card.cost ?? null,
         ...(ownerSymbols ? { costPictures: ownerSymbols.pictures } : {}),
         picture: cardThumb(candidate),
+        ...(isLandscapeFrame(card.frame_style) ? { pictureLandscape: true as const } : {}),
         inDeck: inDeckLabel(inDeckCountForCard(entries, card.id)),
         pick: { kind: "card", cardId: card.id, title: card.title },
         // Already in the deck: one copy more of a card it masks already —
@@ -783,8 +789,13 @@ export function DeckAddBox({ className }: { className?: string }) {
                             </span>
                           </span>
                           {option.picture ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- a 600 px thumb or Scryfall's small picture
-                            <img src={option.picture} alt="" loading="lazy" decoding="async" className="h-10 w-7 shrink-0 rounded-sm bg-[#101015] object-cover" />
+                            // A 600 px thumb or Scryfall's small picture; a
+                            // split or battle upright, as every tile.
+                            <RowCardImage
+                              src={option.picture}
+                              upright={Boolean(option.pictureLandscape)}
+                              className="h-10 w-7 shrink-0 rounded-sm bg-[#101015]"
+                            />
                           ) : (
                             <span aria-hidden className="h-10 w-7 shrink-0 rounded-sm bg-elevated" />
                           )}

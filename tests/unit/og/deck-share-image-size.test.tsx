@@ -31,7 +31,6 @@ beforeAll(async () => {
   fan = await Promise.all(
     [3, 7, 11, 16, 21].map(async (n) => ({
       src: await toSatoriDataUrl(await sharp(avatar(n)).resize(600, 840, { fit: "cover" }).webp({ quality: 80 }).toBuffer()),
-      landscape: false,
     })),
   );
   const tiles = await Promise.all(

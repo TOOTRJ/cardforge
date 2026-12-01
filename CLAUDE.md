@@ -671,6 +671,22 @@ Rules and gotchas:
   collector line there is 4.9d's). The split's half masks and the battle's
   Defense mask are importer inputs, never published. `docs/FRAMES.md` "The
   landscape layouts".
+  On every card display that is not a reading surface a split or battle
+  stands UPRIGHT (owner 2026-11-30): turned 90° anticlockwise as print
+  turns it (the PDFs' and MPC's direction) — ONE geometry, `.card-upright`
+  / `components/cards/upright-card.tsx`: CardTile always
+  (BakedCardThumbnail `upright`, a battle's flip `frontUpright`), the deck
+  fans, the sample hand, the home hero pair and the featured creators'
+  fan, list rows' pictures (`RowCardImage`), Stacks with an aria-hidden
+  name label on the pile's strip; the deck share image's fan turns a thumb
+  wider than tall (`fetchImageAsDataUri` `portrait`). READING surfaces
+  keep it sideways and whole (the deck pop-up, the preview pane, the
+  creator); the card page opens sideways with a Rotate toggle
+  (aria-pressed, read from the face SHOWN — `shownFaceIsLandscape`; a
+  battle's portrait back has none). Every caller is listed in
+  `landscape-upright-tiles.test.tsx` (the admin tools are its exceptions).
+  Display only: never the bake, the OG image or a stored row; a landscape
+  thumb is 600 px on its SHORT side (840 × 600).
 - ONE rules layout (layout v33, TODO 3.29): `lib/cards/rules-layout.ts`
   decides the size (the even HD-px ladder `RULES_SIZE_PX` 76 / 68 / 64 → 42;
   profiles use `rulesPxToPct(RULES_SIZE_PX.*)`, never a pt literal), every
