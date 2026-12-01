@@ -305,11 +305,49 @@ export const extendedNyxPairLayers = (pair, dress, kind) => {
 /** One extended snow master: the accurate extended file of `letter` with the
  *  accurate snow pack's file of the same letter laid into its frame field,
  *  text box, title bar and pinline (CC's draw order; colour only, alpha
- *  kept) — never its type bar, which the prints keep black. */
+ *  kept) — never its type bar, which the prints keep black: the extended
+ *  file is laid back IN PLACE through the Type mask last, so the bar's whole
+ *  band (rows 1178–1307 at 1500 × 2100, its edge rows and the pinline ring
+ *  the Rules and Pinline masks reach into) is extendedart's, pixel for pixel
+ *  — the snow pack's light inner pinline ring left a 1 px grey line along the
+ *  bar's foot (row 1300: 43 against extendedart's 0) no print shows. */
 export const extendedSnowLayers = (letter) => [
   layer(extendedFrameFile(letter)),
   ...["frame", "rules", "title", "pinline"].map((region) => recolour(snowFrameFile(letter), EXTENDED_MASK[region], {})),
+  replacing(extendedFrameFile(letter), EXTENDED_MASK.type, { maskDilateRows: EXTENDED_SNOW_TYPE_BAND_DILATE }),
 ];
+/** How far (rows of the 2010 × 2814 pack) the Type mask is grown up and down
+ *  for the snow masters' type bar (extendedSnowLayers): the mask's own rows
+ *  (1582–1748: 1180.6–1304.5 at 1500) plus the downscale's reach — Lanczos 3
+ *  at 1500 / 2010 reads 3 / 0.746 ≈ 4 pack rows round each written row — so
+ *  every written row of the bar's band, 1178–1307 with its anti-aliased
+ *  edges, is the extended master's own pixels. Rows only (the bar's caps
+ *  meet the snow field sideways); the pinline ring it reaches is the same
+ *  colour in both packs (the extended and snow files agree there, every
+ *  letter). */
+export const EXTENDED_SNOW_TYPE_BAND_DILATE = 8;
+
+/**
+ * A mask's alpha grown `rows` rows up and down (8-bit RGBA, `width` ×
+ * `height`): each pixel's alpha the largest within that many rows of it in
+ * its own column — a vertical dilation, nothing sideways (a layer's
+ * `maskDilateRows`, TODO 4.72: the extended snow masters' type bar band).
+ * Returns a new buffer; colour channels copied as they are.
+ */
+export function dilateMaskRows(mask, width, height, rows) {
+  if (!(Number.isInteger(rows) && rows > 0)) throw new Error(`dilateMaskRows: rows must be a positive integer (${rows})`);
+  const out = Buffer.from(mask);
+  for (let x = 0; x < width; x += 1) {
+    for (let y = 0; y < height; y += 1) {
+      let peak = 0;
+      const from = Math.max(0, y - rows);
+      const to = Math.min(height - 1, y + rows);
+      for (let k = from; k <= to && peak < 255; k += 1) peak = Math.max(peak, mask[(k * width + x) * 4 + 3]);
+      out[(y * width + x) * 4 + 3] = peak;
+    }
+  }
+  return out;
+}
 const EXTENDED_NYX_PACK =
   "packM15ExtendedArtNew.js 'Extended Art Frames' (the masters' geometry) + packM15BoxTopper.js 'Extended Art (Regular)' (its 'Nyx Frame' starfields)";
 const EXTENDED_SNOW_PACK =
@@ -9847,7 +9885,7 @@ export function describeLayer(l) {
       : ` re-tinted from ${l.retint.from.join(",")} to the tint of ${tintAt(l.retint.tintOf)}`
     : "";
   const masks = Array.isArray(l.mask) ? l.mask.join(" ∩ ") : l.mask;
-  const mask = masks ? ` ${l.replace ? "replacing through" : l.invert ? "outside" : "through"} ${masks}${l.maskBarRecut ? " (the mask's bar and medallion moved as the frame's: barRecut)" : ""}` : "";
+  const mask = masks ? ` ${l.replace ? "replacing through" : l.invert ? "outside" : "through"} ${masks}${l.maskBarRecut ? " (the mask's bar and medallion moved as the frame's: barRecut)" : ""}${l.maskDilateRows ? ` (dilated ${l.maskDilateRows} rows up and down: maskDilateRows)` : ""}` : "";
   const gain = l.gain !== undefined ? ` with its alpha ×${l.gain.toFixed(4)} (clamped at 1)` : "";
   // A pair layer (pairLayer, TODO 4.6b): two files blended across a ramp.
   const src = l.right ? `(${l.src} | ${l.right} across ${rampName(l.ramp)})` : l.src;
@@ -10312,21 +10350,27 @@ export function ubExtendedCrownLayers(key) {
  * |ΔRGB| over the band's opaque pixels, best of ±4 px): with the strip 11.0
  * –56.0, without it 14.3–57.0 — never worse, lower on seven of the eight;
  * the accurate pack's Nyx strip (m15nyxcrown's) reads the same within 0.4.
- * Keys: the starfield masters' letters w u b r g, m, a (the extended Nyx
- * frame's colourless key is the artifact starfield: keyMap c → a) and the
- * ten pairs (the two crowns AND the two strips lerped across the floating
- * crowns' 40→60 %W ramp, as extendedcrown's pairs).
+ * Keys: w u b r g, m and the ten pairs (the two crowns AND the two strips
+ * lerped across the floating crowns' 40→60 %W ramp, as extendedcrown's
+ * pairs) — and `c`, the colourless card's crown: extended art's grey C
+ * crown with NO strip, extendedcrown/c's own layers (owner Round 67: a
+ * colourless card on extended art wears the grey C crown, whatever master
+ * it paints; no colourless extended Nyx card is printed and Card Conjurer
+ * draws no C Nyx strip), so the band is keyed by the card's colour and the
+ * profile maps nothing.
  */
 export const EXTENDED_NYX_CROWN_BAND = Object.freeze({
   ...EXTENDED_CROWN_BAND,
-  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "a", ...TWO_COLOR_PAIRS]),
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS]),
   inner: Object.freeze({ leftPct: 16.4, topPct: 2.39, widthPct: 67.2, heightPct: 2.39 }),
 });
 const extendedNyxInnerCrown = (k) => `img/frames/m15/innerCrowns/m15InnerCrown${k.toUpperCase()}Nyx.png`;
 /** The extended-art Nyx crown band's layers for a key, in CC's draw order:
- *  the cover strip, the crown, the Nyx strip, the outline on top. */
+ *  the cover strip, the crown, the Nyx strip, the outline on top — but `c`,
+ *  extended art's grey C crown with no strip (extendedCrownLayers("c")). */
 export function extendedNyxCrownLayers(key) {
   if (!EXTENDED_NYX_CROWN_BAND.keys.includes(key)) throw new Error(`extendedNyxCrownLayers: no crown for key ${key}`);
+  if (key === "c") return extendedCrownLayers("c");
   const pair = TWO_COLOR_PAIRS.includes(key) ? key.split("") : null;
   const ramp = [...BORDERLESS_CROWN.ramp];
   return [
@@ -10916,7 +10960,7 @@ export const CC_OVERLAY_BANDS = {
     notes: [
       "the extended-art Nyx dress's legendary crown (TODO 4.72, owner 2026-12-01): extendedcrown's recipe and slot — the BLACK cover strip (3.94/2.77/92.14x1.77 %, drawn), CC's floating crown (3.07/1.91/93.87x10.24 %), then the Nyx inner crown (the starfield strip between the crown's arch and the title bar: m15/innerCrowns/m15InnerCrown<L>Nyx.png, 1008x50 at 16.4/2.39/67.2x2.39 %, 1:1) and the floating outline ON TOP (2.8/1.72/94.4x10.62 %), as CC's autoExtendedArtFrame draws a legendary Nyx card — composited 1:1 at 1500x2100 (every piece 1500-native) and cropped to rows 0–259; an overlay band over the extendedartnyx masters",
       "measured 2026-12-01 on eight crowned extended Nyx prints (MSC #305 w, ECL #361 b, THB #311 b, NEO #480 g, THB #325 g, MAT #165 G|W, MSC #403 and CMM #773 gold; the band over the extended Nyx master of the print's colour, the median |ΔRGB| over the band's opaque pixels, best of ±4 px): with the strip 11.0–56.0, without it 14.3–57.0 — lower on seven, equal on one (MSC #305); the accurate pack's Nyx strip (innerCrowns/new/nyx, m15nyxcrown's) within 0.4 of the older one",
-      "keys = w u b r g, m (gold: a three-colour card, or a pair drawn gold), a (the artifact silver crown and strip: the template's colourless key is the artifact starfield, keyMap c → a) and the ten pairs — the two floating crowns and the two strips lerped across PAIR_RAMPS.crownFloating (40→60 %W, extendedcrown's), first canonical colour on the left (MAT #165 Calix G|W prints the green crown on the left)",
+      "keys = w u b r g, m (gold: a three-colour card, or a pair drawn gold) and the ten pairs — the two floating crowns and the two strips lerped across PAIR_RAMPS.crownFloating (40→60 %W, extendedcrown's), first canonical colour on the left (MAT #165 Calix G|W prints the green crown on the left) — and c: extended art's grey C crown with NO strip, extendedcrown/c's layers (owner Round 67: a colourless card on extended art wears the grey C crown whatever master it paints; no colourless extended Nyx card is printed and Card Conjurer draws no C Nyx strip)",
     ],
   },
   m15crown: {

@@ -6805,9 +6805,10 @@ export const EXTENDED_ART_UB_CROWN: FrameOverlaySlot = {
  * autoExtendedArtFrame draws a legendary Nyx card), as every crowned
  * extended Nyx print carries it (MSC #305, ECL #361, NEO #480, MAT #165,
  * CMM #773). One band per key, never two overlays stacked. Keys: w u b r g,
- * m, a (the extendedartnyx entry maps its colourless key there: the
- * artifact starfield) and the ten pairs. Set on the extendedartnyx entry
- * only.
+ * m, the ten pairs and c — a colourless card's crown is extended art's grey
+ * C crown with no strip (owner Round 67: the crown is keyed by the card's
+ * colour, never the artifact starfield it paints; no colourless extended Nyx
+ * card is printed). Set on the extendedartnyx entry only.
  */
 export const EXTENDED_NYX_CROWN: FrameOverlaySlot = {
   anatomy: "crown",
@@ -6815,7 +6816,7 @@ export const EXTENDED_NYX_CROWN: FrameOverlaySlot = {
   assetPathTemplate: "/frames/extendedartnyxcrown/{key}.png",
   // EXTENDED_NYX_CROWN_BAND.keys in scripts/lib/cc-frames.mjs (a unit test
   // holds them together).
-  keys: ["w", "u", "b", "r", "g", "m", "a", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
 };
 
 /**
@@ -9329,8 +9330,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   },
   // Extended art in the Nyx and snow dresses (TODO 4.72): extendedart's
   // anatomy in each dress. The Nyx dress: its own crown band with the
-  // starfield strip (EXTENDED_NYX_CROWN; keyMap c → a, the artifact
-  // starfield) and the gold-split pairs (FDN #477, TRC #335, MSC #408 /
+  // starfield strip (EXTENDED_NYX_CROWN; a colourless card the grey C crown,
+  // no strip, as extended art's — owner Round 67) and the gold-split pairs (FDN #477, TRC #335, MSC #408 /
   // #397 / #391, ECL #377, MAT #165 — no hybrid extended Nyx card is
   // printed). The snow dress: extendedart's floating crown band (no crowned
   // extended snow card is printed; the plain snow dress wears the standard
@@ -9338,7 +9339,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // templates no stored card sits on.
   extendedartnyx: {
     ...EXTENDEDARTNYX,
-    overlays: [{ ...EXTENDED_NYX_CROWN, keyMap: { c: "a" } }],
+    overlays: [EXTENDED_NYX_CROWN],
     twoColorMasters: ["split"],
   },
   extendedartsnow: { ...EXTENDEDARTSNOW, overlays: [EXTENDED_CROWN] },

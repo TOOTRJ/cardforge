@@ -6,7 +6,7 @@ import {
 } from "@/lib/scryfall/frame-signatures";
 import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
-import { normalizeFrameTemplate } from "@/lib/cards/card-display";
+import { normalizeFrameTemplate, supertypeHasWord } from "@/lib/cards/card-display";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import {
@@ -206,13 +206,30 @@ const FAMILY_OVERRIDE: Partial<Record<FrameTemplate, string>> = {
 const familyKey = (template: FrameTemplate) =>
   FAMILY_OVERRIDE[template] ?? FRAME_TEMPLATE_SET[template];
 
+/** The M15 treatments that are a WORD's dress (TODO 4.72): extended art's
+ *  snow dress (a type line that says Snow) and its Nyx dress (one that says
+ *  Enchantment). They share extended art's frame set, but they are no family
+ *  of every extended-art printing — only of one whose words say theirs. */
+const WORD_DRESSES: Partial<Record<FrameTemplate, string>> = {
+  extendedartsnow: "Snow",
+  extendedartnyx: "Enchantment",
+};
+
+/** True when the printing's type words say a word dress's word: the card
+ *  type itself or a supertype word ("Snow Creature", "Enchantment"). */
+function saysDressWord(word: string, patch: ImportChooserPatch): boolean {
+  return patch.card_type === word.toLowerCase() || supertypeHasWord(patch.supertype, word);
+}
+
 /** The printing's own family among the kind's frames: the frames of the
  *  same frame set as `template` (Bloomburrow's woodland and anime showcases,
  *  Tarkir's draconic and ghostfire, the full-art basics, the textless
  *  frames, an era's standard), where a skin (Snow, Devoid, Borderless, a
  *  borrowed dress) counts only when it IS the printing's frame — Snow is no
- *  family of a plain M15 printing. */
-function familyOf(template: FrameTemplate, gallery: readonly FrameChoice[]): FrameTemplate[] {
+ *  family of a plain M15 printing — and a word's dress of the family (the
+ *  extended-art snow and Nyx dresses, TODO 4.72) only for a printing whose
+ *  words say that word. */
+function familyOf(template: FrameTemplate, gallery: readonly FrameChoice[], patch: ImportChooserPatch): FrameTemplate[] {
   const family = familyKey(template);
   return gallery
     .filter(
@@ -221,7 +238,8 @@ function familyOf(template: FrameTemplate, gallery: readonly FrameChoice[]): Fra
         // …an M15 treatment (the full-art basics, the textless frames) is
         // listed as a variation too, but it IS a family: a full-art basic
         // printing is offered both of them.
-        (choice.group !== "skin" || isM15Treatment(choice.template) || choice.template === template),
+        (choice.group !== "skin" || isM15Treatment(choice.template) || choice.template === template) &&
+        (choice.template === template || WORD_DRESSES[choice.template] === undefined || saysDressWord(WORD_DRESSES[choice.template]!, patch)),
     )
     .map((choice) => choice.template);
 }
@@ -304,7 +322,7 @@ export function importFramePlan(
   const gallery = framesForKind(kind, verifiedKeys);
   const first = Array.from(
     new Set(
-      [nearest, match.template, importStandardFrame(kind), ...familyOf(match.template, gallery)].filter(
+      [nearest, match.template, importStandardFrame(kind), ...familyOf(match.template, gallery, patch)].filter(
         (t): t is FrameTemplate => t !== null && fits(t),
       ),
     ),

@@ -8462,7 +8462,15 @@ accurate pack's Frame mask, best of ±4 px):
   (`extendedNyxPairLayers`); no hybrid dress (none printed);
 - snow: the accurate snow pack's file of the same letter through the
   Frame, Rules and Title masks and the extended pack's own Pinline — never
-  the Type mask (`extendedSnowLayers`); `c` = the extended artifact frame
+  the Type mask (`extendedSnowLayers`), and then the extended file laid
+  back IN PLACE (`replace`) through the Type mask grown 8 pack rows up and
+  down (`maskDilateRows`, `EXTENDED_SNOW_TYPE_BAND_DILATE`: the downscale
+  reads ±4 pack rows round each written row), so the bar's whole band —
+  rows 1178–1307 between its caps, its edge rows and the pinline ring the
+  Rules and Pinline masks reach into — is extendedart's pixel for pixel
+  (the snow pack's light inner ring had left a 1 px grey line along the
+  bar's foot, row 1300: 43 against 0); the frame field beside the caps
+  stays the snow's; `c` = the extended artifact frame
   recoloured by the snow ARTIFACT frame, as m15snow's; no pairs (none
   printed);
 - plates: M15's for the Nyx dress (the profile keeps extendedart's
@@ -8479,8 +8487,13 @@ crown (`m15/innerCrowns/m15InnerCrown<L>Nyx.png`, 1008 × 50 at 16.4 /
 autoExtendedArtFrame draws a legendary Nyx card. On the eight crowned
 prints the band with the strip reads 11.0–56.0, without it 14.3–57.0
 (lower on seven, equal on one); the accurate pack's strip (m15nyxcrown's)
-within 0.4. Keys w u b r g m a (the profile maps c → a) and the ten pairs
-(crowns and strips lerped across 40→60 %W). The snow dress keeps
+within 0.4. Keys w u b r g m, the ten pairs (crowns and strips lerped
+across 40→60 %W) and `c`: a colourless card wears extended art's grey C
+crown with NO strip — extendedcrown/c's layers, its bytes — as owner Round
+67 has a colourless card on extended art wear it whatever master it paints
+(the crown is keyed by the card's colour, never the artifact starfield the
+`c` master is; no colourless extended Nyx card is printed and Card
+Conjurer draws no C Nyx strip). The snow dress keeps
 extendedart's band (`EXTENDED_CROWN`): no crowned extended snow card is
 printed; the plain snow dress wears the standard band (owner round 20).
 No stamp notch, no collector line, no nickname plate: extendedart draws
@@ -8530,6 +8543,13 @@ the dev bucket.
   other printing keeps its rule and landing: FIC's six (the
   `universes-beyond` gap), the double-faced and adventure printings, the
   snow land KHM #371 (extendedartland, as before) and PUMA #U35.
+- *The import chooser* (`lib/creator/import-frame-choice.ts` `familyOf`):
+  its first row lists a printing's own family — for an extended-art
+  printing the extended-art treatments — but a WORD's dress of the family
+  (`WORD_DRESSES`: the snow dress for a type line that says Snow, the Nyx
+  dress for one that says Enchantment) only where the printing's words say
+  it, so FIN #501 Omega or a Universes Beyond see-through card is never
+  offered the snow dress there ("Show all frames" still lists it).
 
 *Reference printings* (`lib/cards/frame-references.json`): extendedartnyx
 w DSK #368, FDN #449, MSC #301; u DSK #373, DFT #382, EOE #327; b DSK

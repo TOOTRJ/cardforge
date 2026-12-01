@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import printingsData from "./fixtures/extended-nyx-snow-printings.json";
+import ubPrintingsData from "./fixtures/ub-extended-art-printings.json";
 import referencePrintings from "../cards/fixtures/reference-printings.json";
 import { anatomyDefaults, frameAnatomyOf } from "@/lib/cards/anatomy";
-import { crownReferenceFor } from "@/lib/cards/crown";
+import { crownOverlayFor, crownReferenceFor } from "@/lib/cards/crown";
+import manifestJson from "@/lib/frames/frame-manifest.json";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { frameComboKey, FRAME_COLOR_KEYS } from "@/lib/cards/frame-reference-registry";
 import { M15_FAMILY_TEMPLATES } from "@/lib/cards/m15-family";
@@ -24,6 +26,7 @@ import {
 import { eraForTemplate, isM15Treatment } from "@/lib/creator/frame-picker";
 import { resolveDeckCardFrame, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { finalizeImportMatch, withVerification } from "@/lib/creator/frame-resolve";
+import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { FRAME_SIGNATURE_KEYS } from "@/lib/scryfall/frame-signatures";
 import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
@@ -46,7 +49,8 @@ import { ERA_TYPE_FRAME, FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, FRAME_TEMPLA
 // ---------------------------------------------------------------------------
 
 const NEW = ["extendedartnyx", "extendedartsnow"] as const satisfies readonly FrameTemplate[];
-const printings = printingsData as Record<string, unknown>;
+// (…and the Universes Beyond extended-art capture, for its layout printing.)
+const printings = { ...(ubPrintingsData as Record<string, unknown>), ...(printingsData as Record<string, unknown>) };
 const printing = (key: string) => {
   if (!printings[key]) throw new Error(`no captured printing ${key}`);
   return scryfallCardSchema.parse(printings[key]);
@@ -99,6 +103,18 @@ describe("two templates of their own", () => {
     expect(crownReferenceFor("extendedartnyx", "u")).toBeNull();
     expect(crownReferenceFor("extendedartsnow", "u")).toBeNull();
   });
+
+  it("a colourless legend wears extended art's grey C crown on every extended frame — no starfield strip, never the artifact crown (owner Round 67)", () => {
+    const legend = { colorIdentity: ["colorless" as const], cost: "{4}", cardType: "artifact", supertype: "Legendary Enchantment", frameStyle: { crown: true } };
+    expect(crownOverlayFor(legend, getFrameProfile("extendedartnyx"))?.path).toBe("/frames/extendedartnyxcrown/c.png");
+    expect(crownOverlayFor(legend, getFrameProfile("extendedartsnow"))?.path).toBe("/frames/extendedcrown/c.png");
+    expect(crownOverlayFor(legend, getFrameProfile("extendedart"))?.path).toBe("/frames/extendedcrown/c.png");
+    // …and the Nyx band's `c` IS extended art's C crown, byte for byte.
+    const files = (manifestJson as { files: Record<string, { sha256: string }> }).files;
+    for (const ext of ["png", "webp"]) expect(files[`extendedartnyxcrown/c.${ext}`]?.sha256, ext).toBe(files[`extendedcrown/c.${ext}`]?.sha256);
+    // A coloured legend keeps the starfield band of its colour.
+    expect(crownOverlayFor({ ...legend, colorIdentity: ["white"], cost: "{2}{W}" }, getFrameProfile("extendedartnyx"))?.path).toBe("/frames/extendedartnyxcrown/w.png");
+  });
 });
 
 describe("the profiles", () => {
@@ -126,7 +142,7 @@ describe("the profiles", () => {
       expect(getFrameProfile(t).collector, t).toBeUndefined();
       expect(getFrameProfile(t).nickname, t).toBeUndefined();
     }
-    expect(getFrameProfile("extendedartnyx").overlays).toEqual([{ ...EXTENDED_NYX_CROWN, keyMap: { c: "a" } }]);
+    expect(getFrameProfile("extendedartnyx").overlays).toEqual([EXTENDED_NYX_CROWN]);
     expect(getFrameProfile("extendedartnyx").twoColorMasters).toEqual(["split"]);
     expect(getFrameProfile("extendedartsnow").overlays).toEqual([EXTENDED_CROWN]);
     expect(getFrameProfile("extendedartsnow").twoColorMasters).toBeUndefined();
@@ -296,6 +312,26 @@ describe("imports follow the printing (the registry's nyx/extendedart and snow/e
     expect(match.signature).toMatch(/^extendedart/);
     expect(match.template).toBe("extendedart");
     expect(match.onceVerified).toBeUndefined();
+  });
+
+  it("the import chooser's first row offers a word's dress only to a printing whose words say it — never the snow dress to every extended-art printing", () => {
+    const firstRow = (key: string) => {
+      const plan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(printing(key)), EVERY), EVERY);
+      return plan.mode === "choose" ? plan.options.map((option) => option.template) : [];
+    };
+    // FIN #501 Omega (a two-colour Universes Beyond artifact creature): the
+    // extended-art family, no snow or Nyx dress.
+    const omega = firstRow("fin-501");
+    expect(omega).toContain("extendedart");
+    expect(omega).not.toContain("extendedartsnow");
+    expect(omega).not.toContain("extendedartnyx");
+    // A layout printing (FIC #173, an adventure): its own layout frame only.
+    expect(firstRow("fic-173")).toEqual(["adventure"]);
+    // FIC #109 Summoner's Sending (a Universes Beyond enchantment with the
+    // starfield): the Nyx dress — its words say Enchantment — never snow.
+    const sending = firstRow("fic-109");
+    expect(sending).toContain("extendedartnyx");
+    expect(sending).not.toContain("extendedartsnow");
   });
 });
 

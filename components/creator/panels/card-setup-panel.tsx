@@ -204,14 +204,21 @@ const FRAME_CHIP_HINTS: Partial<Record<FrameTemplate, string>> = {
   // The Universes Beyond extended-art frames (TODO 4.25).
   extendedartub: "Art to the side edges, Universes Beyond dress",
   extendedartubland: "Art to the side edges, Universes Beyond dress",
-  // Extended art's snow dress (TODO 4.72); its Nyx dress reads as every
-  // enchantment dress does (the starfield).
+  // Extended art's snow dress (TODO 4.72); its Nyx dress has its own line
+  // among the enchantment dresses (ENCHANTMENT_DRESS_HINTS).
   extendedartsnow: "Art to the side edges, Kaldheim's snow dress",
   m15textless: "Name and art only: no type line or text box",
   m15textlessland: "Name and art only: no type line or text box",
   nyx: "Theros Beyond Death showcase",
   // The saga creature (TODO 4.5d): FIN's "Summon:" layout.
   sagacreature: "A saga that is also a creature: a box for its abilities and a P/T",
+};
+
+/** An enchantment dress's own line where it is more than the bordered Nyx
+ *  frame (TODO 4.72: extended art's Nyx dress) — every other one reads "The
+ *  printed enchantment frame…". */
+const ENCHANTMENT_DRESS_HINTS: Partial<Record<FrameTemplate, string>> = {
+  extendedartnyx: "Art to the side edges, the enchantment starfield in the frame",
 };
 
 export function CardSetupPanel({
@@ -659,13 +666,15 @@ export function CardSetupPanel({
                   : !colorAvailable
                     ? `Not verified in ${colorWord(colorKey)} yet — picking it switches to ${colorWord(choice.availableColorKeys[0])}`
                     : borrowedWord && isEnchantmentDress(choice.template)
-                      ? `The printed enchantment frame, for ${borrowedWord} ${KIND_DEFS[kind].label}s: a starfield in the frame`
+                      ? ENCHANTMENT_DRESS_HINTS[choice.template]
+                        ? `${ENCHANTMENT_DRESS_HINTS[choice.template]}, for ${borrowedWord} ${KIND_DEFS[kind].label}s`
+                        : `The printed enchantment frame, for ${borrowedWord} ${KIND_DEFS[kind].label}s: a starfield in the frame`
                     : borrowedWord
                       ? FRAME_CHIP_HINTS[choice.template]
                         ? `${FRAME_CHIP_HINTS[choice.template]}, for ${borrowedWord} ${KIND_DEFS[kind].label}s`
                         : `For ${borrowedWord} ${KIND_DEFS[kind].label}s`
                     : isEnchantmentDress(choice.template)
-                      ? "The printed enchantment frame: a starfield in the frame"
+                      ? (ENCHANTMENT_DRESS_HINTS[choice.template] ?? "The printed enchantment frame: a starfield in the frame")
                       : isTextBoxDress(kind, choice.template)
                         ? "A text box for rules and flavour text"
                         : kind === "token" && isArchTallTokenTemplate(choice.template)
