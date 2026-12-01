@@ -65,15 +65,13 @@ describe("frame reference registry", () => {
       "m15tokenartifact/r",
       "m15tokenartifact/m",
       "adventure/c",
-      // The M15 split frame was printed in red and blue only (TODO 4.21b:
-      // MH2 #123, MH2 #60); its one gold // gold print, C16 #239, is the
-      // frame's 2016 arrangement, and every two-colour split since 2018 has a
-      // hybrid half (2026-11-30).
+      // The M15 split frame was printed in red, blue and — as the gold half
+      // of a hybrid // gold split — gold only (TODO 4.21b: MH2 #123, MH2 #60,
+      // GRN #221 since 2026-11-30).
       "split/w",
       "split/b",
       "split/g",
       "split/c",
-      "split/m",
       "flip/c",
       "flip/m",
       "aftermath/c",

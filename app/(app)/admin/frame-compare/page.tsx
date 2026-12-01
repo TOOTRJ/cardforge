@@ -240,11 +240,12 @@ function ReferenceSwitcher({
         : null}
       {options.map((option, index) => {
         const tier = referenceTierLabel(option);
+        const title = [option.note, tier].filter(Boolean).join(" · ");
         return chip(
           `${option.name} (${option.set.toUpperCase()})${index === 0 ? " · default" : ""}${tier ? " · ⚠" : ""}`,
           compareHref(template, color, { ref: option.scryfallId, face }),
           activeId === option.scryfallId,
-          tier ?? undefined,
+          title || undefined,
         );
       })}
     </div>
@@ -432,7 +433,12 @@ export default async function AdminFrameComparePage({
               : payload.faceName
                 ? ` — front face (${payload.faceName})`
                 : ""
-          }.${tier && !crownRef ? ` ⚠ ${tier[0].toUpperCase()}${tier.slice(1)}.` : ""}`
+          }.${
+            // What to compare when the printing isn't the whole card
+            // (split/m: the gold half of a hybrid // gold split).
+            // (Not crowned, the reference IS the tick's — a FrameReference.)
+            !crownRef && tickReference?.note ? ` ${tickReference.note}` : ""
+          }${tier && !crownRef ? ` ⚠ ${tier[0].toUpperCase()}${tier.slice(1)}.` : ""}`
         : reference && faceMissing
           ? `${faceMissing} Showing sample content instead.`
           : reference

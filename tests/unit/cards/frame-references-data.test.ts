@@ -37,6 +37,9 @@ const referenceSchema = z
     /** The printing's SECOND face is the reference (TODO 5.0b): the entries
      *  of a back-face body, compared with Scryfall's `/back/` scan. */
     face: z.literal(1).optional(),
+    /** What to compare when it isn't the whole card (split/m: the gold half
+     *  of a hybrid // gold split, owner 2026-11-30). */
+    note: z.string().min(1).optional(),
   })
   .strict();
 
@@ -93,12 +96,11 @@ const DOCUMENTED_NULLS = new Set([
   "m20tokenartifacttall/g",
   "m20tokenartifacttall/m",
   "adventure/c",
-  // The M15 split frame was printed in red (MH2 #123, TSR, WHO) and blue
-  // (MH2 #60) only — TODO 4.21b; the other four are built and never offered
-  // (split/c is a render stand-in). No gold // gold split was printed in the
-  // 2018+ frame (2026-11-30): C16 #239 Trial // Error is the 2016
-  // arrangement, and every later two-colour split has a hybrid half (4.26).
-  "split/w", "split/b", "split/g", "split/c", "split/m",
+  // The M15 split frame was printed in red (MH2 #123, TSR, WHO), blue (MH2
+  // #60) and gold only as the gold half of a hybrid // gold split (GRN #221,
+  // split/m since 2026-11-30) — TODO 4.21b; the other four are built and
+  // never offered (split/c is a render stand-in).
+  "split/w", "split/b", "split/g", "split/c",
   "aftermath/c",
   // No gold // gold aftermath exists (every two-colour one is mono // mono,
   // TODO 4.26's per-part colour): the HOU stand-ins were dropped so a
@@ -280,15 +282,35 @@ describe("frame-references.json", () => {
     expect(FRAME_REFERENCES.battle.w?.name).toMatch(/^Invasion of Gobakhan/);
   });
 
-  it("references split by the colours the 2018+ M15 frame was printed in: red and blue (TODO 4.21b)", () => {
+  it("references split by the colours the 2018+ M15 frame was printed in: red, blue and the gold half of a hybrid // gold split (TODO 4.21b)", () => {
     expect(FRAME_REFERENCES.split.r?.name).toBe("Fast // Furious");
     expect(FRAME_REFERENCES.split.r?.set).toBe("mh2");
     expect(FRAME_REFERENCES.split.u?.name).toBe("Said // Done");
-    // No gold // gold split was printed in the frame the masters draw
-    // (2026-11-30): C16 #239 Trial // Error is its 2016 arrangement (the
-    // halves placed otherwise, two-colour pinlines), so split/m has none.
-    expect(FRAME_REFERENCES.split.m).toBeNull();
-    expect(frameReferenceOptions("split", "m")).toEqual([]);
+    // No gold // gold split was printed in the frame the masters draw: C16
+    // #239 Trial // Error is its 2016 arrangement (the halves placed
+    // otherwise, two-colour pinlines). split/m is verified against the GOLD
+    // half of a 2018+ hybrid // gold split (owner 2026-11-30), and every
+    // reference says so — the compare view and the sign-off show the note.
+    expect(frameReferenceOptions("split", "m").map((ref) => `${ref.set} ${ref.name}`)).toEqual([
+      "grn Assure // Assemble",
+      "grn Integrity // Intervention",
+      "rna Collision // Colossus",
+      "clu Integrity // Intervention",
+    ]);
+    for (const ref of frameReferenceOptions("split", "m")) {
+      expect(ref.note, ref.name).toMatch(/^Compare the GOLD half only — /);
+      expect(ref.note, ref.name).toMatch(/TODO 4\.26/);
+      expect(ref.note, ref.name).toContain(ref.name.split(" // ")[1]);
+    }
+    expect(frameReferenceOptions("split", "m").map((ref) => ref.scryfallId)).not.toContain("383451e1-9b97-4c85-a044-7c68b61c8c65");
+    // Only split/m's references carry a note: every other reference is the
+    // whole card.
+    for (const template of FRAME_TEMPLATE_VALUES) {
+      for (const key of FRAME_COLOR_KEYS) {
+        if (template === "split" && key === "m") continue;
+        for (const ref of frameReferenceOptions(template, key)) expect(ref.note, `${template}/${key} ${ref.name}`).toBeUndefined();
+      }
+    }
     // Red's alternates: the Doctor Who and Time Spiral Remastered prints.
     expect(frameReferenceOptions("split", "r").map((ref) => `${ref.set} ${ref.name}`)).toEqual([
       "mh2 Fast // Furious",
@@ -297,10 +319,10 @@ describe("frame-references.json", () => {
       "tsr Dead // Gone",
       "tsr Rough // Tumble",
     ]);
-    for (const key of ["w", "b", "g", "c", "m"] as const) expect(FRAME_REFERENCES.split[key], key).toBeNull();
-    // A split whose halves differ in colour is TODO 4.26's, never a
-    // reference: GRN #224 Expansion // Explosion (hybrid // gold) and DMR
-    // #209 Pain // Suffering (mono // mono) stood in on split/m before.
+    for (const key of ["w", "b", "g", "c"] as const) expect(FRAME_REFERENCES.split[key], key).toBeNull();
+    // GRN #224 Expansion // Explosion (X in its gold half's cost) and DMR
+    // #209 Pain // Suffering (mono // mono) stood in on split/m before; they
+    // stay out.
     const ids = (["r", "u", "m"] as const).flatMap((key) => frameReferenceOptions("split", key).map((ref) => ref.scryfallId));
     expect(ids).not.toContain("e0644c92-4d67-475e-8c8e-0e2c493682fb");
     expect(ids).not.toContain("3d11164c-f27b-4cad-8620-d97ed384f0e6");
@@ -380,10 +402,11 @@ describe("registry helpers", () => {
   it("flags the families a human must confirm and explains the scan tiers", () => {
     expect(frameReferenceNote("bloomburrow").confirm).toBe(true);
     expect(frameReferenceNote("m15").confirm).toBe(false);
-    // Split's note says which colours the M15 frame was printed in, why
-    // split/m has no reference, and what waits for 4.26.
+    // Split's note says which colours the M15 frame was printed in, that
+    // split/m is the gold half of a hybrid // gold split, and what waits for
+    // 4.26.
     expect(frameReferenceNote("split").note).toMatch(/No white, black or green split was printed in the M15 frame/);
-    expect(frameReferenceNote("split").note).toMatch(/split\/m has NO reference/);
+    expect(frameReferenceNote("split").note).toMatch(/split\/m is verified against the GOLD HALF/);
     expect(frameReferenceNote("split").note).toMatch(/C16 #239 Trial \/\/ Error/);
     expect(frameReferenceNote("split").note).toMatch(/TODO 4\.26/);
     expect(referenceTierLabel({ name: "x", set: "y", scryfallId: "z" })).toBeNull();

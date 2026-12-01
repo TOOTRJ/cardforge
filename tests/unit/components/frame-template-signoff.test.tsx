@@ -394,6 +394,25 @@ describe("FrameTemplateSignOff", () => {
     expect(actions.signOffFrameTemplateAction).not.toHaveBeenCalled();
   });
 
+  it("shows a reference's note — what to compare when it isn't the whole card (split/m's gold half, owner 2026-11-30)", () => {
+    const note = "Compare the GOLD half only — Assemble, the second half.";
+    render(
+      <FrameTemplateSignOff
+        template="split"
+        currentVersion={32}
+        currentHash="none"
+        colours={[
+          view("r", "unscored"),
+          view("m", "unscored", { reference: { name: "Assure // Assemble", set: "grn", thumbUrl: "https://example.com/t.jpg", note } }),
+        ]}
+        ready={false}
+        publishableCount={0}
+      />,
+    );
+    expect(screen.getByTestId("signoff-reference-note-m").textContent).toBe(note);
+    expect(screen.queryByTestId("signoff-reference-note-r")).toBeNull();
+  });
+
   it("a colour with no real printing offers no Score button and says why", () => {
     render(
       <FrameTemplateSignOff

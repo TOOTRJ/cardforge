@@ -22,7 +22,7 @@ import type { FrameTemplate } from "@/types/card";
 // 4.50); no network in tests.
 // ---------------------------------------------------------------------------
 
-type Ref = { name: string; set: string; scryfallId: string; face?: 1 };
+type Ref = { name: string; set: string; scryfallId: string; face?: 1; note?: string };
 const registry = referencesData as unknown as Record<
   string,
   { colors: Record<string, Ref[] | null> }
@@ -193,6 +193,31 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
     expect(textlessRows.filter((row) => row.template === "m15textlessland").map((row) => `${row.colour} ${row.ref.set} ${row.ref.name}`)).toEqual([
       "c sch Urza's Saga",
     ]);
+  });
+
+  // split/m (owner 2026-11-30): verified against the GOLD half of a 2018+
+  // hybrid // gold split — no gold // gold split was printed in the frame
+  // the masters draw. The import of such a printing stays NEAREST on the
+  // split frame (its hybrid half is undrawn: the `two-colour-hybrid` gap,
+  // TODO 4.26), verified or not — the rule is not changed for the reference;
+  // each reference's note tells the owner to compare the gold half.
+  const splitGoldRows = rows.filter((row) => row.template === "split" && row.colour === "m");
+  it.each(splitGoldRows)("$combo $ref.name: a hybrid // gold split, compared on its gold half, imports nearest (4.26)", (row) => {
+    const card = scryfallCardSchema.parse(printings[row.ref.scryfallId]);
+    expect(card.released_at! >= "2018-01-01", row.ref.name).toBe(true);
+    const [hybridHalf, goldHalf] = card.card_faces!;
+    expect(hybridHalf.mana_cost, row.ref.name).toMatch(/\{[WUBRG]\/[WUBRG]\}/);
+    expect(goldHalf.mana_cost, row.ref.name).not.toMatch(/\//);
+    expect(goldHalf.mana_cost!.match(/\{[WUBRG]\}/g)!.length, row.ref.name).toBeGreaterThanOrEqual(2);
+    expect(row.ref.note, row.ref.name).toContain(`Compare the GOLD half only — ${goldHalf.name}`);
+    const match = frameMatchFromScryfall(card);
+    expect(match, row.ref.name).toMatchObject({ status: "nearest", template: "split", signature: "layout/2015+two-colour-hybrid", blockedBy: "4.26" });
+    const verified = withVerification(match, "m", new Set([frameComboKey("split", "m")]));
+    expect(verified.status, row.ref.name).toBe("nearest");
+  });
+  it("split/m has its gold-half references: GRN #221 Assure // Assemble first", () => {
+    expect(splitGoldRows.map((row) => `${row.ref.set} ${row.ref.name}`)[0]).toBe("grn Assure // Assemble");
+    expect(splitGoldRows.length).toBeGreaterThanOrEqual(2);
   });
 
   // The borderless planeswalkers (TODO 4.33) are verified against these

@@ -4439,7 +4439,7 @@
     }
   },
   "split": {
-    "note": "The M15 split frame as printed since 2018, its collector line down the card’s left border: mono-red MH2 #123 Fast // Furious (alternates WHO #77 Coward // Killer, TSR #156 Boom // Bust, #161 Dead // Gone, #186 Rough // Tumble) and mono-blue MH2 #60 Said // Done (TODO 4.21b). split/m has NO reference (2026-11-30): no gold // gold split was printed in this frame. The only black-bordered gold // gold M15 split, C16 #239 Trial // Error (its reference until then), is the frame’s 2016 arrangement — the collector line along the bottom border, both halves about 100 px higher and the left one about 90 px further left at HD, two-colour pinlines — so it verified the gold dress against a layout the masters don’t draw. Every two-colour split since 2018 prints a hybrid half beside a gold one (GRN #221–230, RNA #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C, PIP, TDC) or two hybrid halves (MKM #246–250). No white, black or green split was printed in the M15 frame (black only as the UNK playtest card Fear // Loathing) and no colourless one: those four are built and never offered — split/c is Card Conjurer’s artifact frame, a render stand-in — and stay unverified until a print appears (owner decision 2026-09-29), as split/m does. A split whose halves differ in colour (GRN #224 Expansion // Explosion, hybrid // gold; DMR #209 Pain // Suffering, mono // mono) needs TODO 4.26 (per-part colour): it imports as the nearest frame, blocked by 4.26, and is never a reference here. J21 #730 Fast // Furious is an Arena render in Arena’s own layout, not a print.",
+    "note": "The M15 split frame as printed since 2018, its collector line down the card’s left border: mono-red MH2 #123 Fast // Furious (alternates WHO #77 Coward // Killer, TSR #156 Boom // Bust, #161 Dead // Gone, #186 Rough // Tumble) and mono-blue MH2 #60 Said // Done (TODO 4.21b). split/m is verified against the GOLD HALF of a hybrid // gold split (owner decision 2026-11-30): no gold // gold split was printed in this frame — the only black-bordered one, C16 #239 Trial // Error (its reference until then), is the frame’s 2016 arrangement (the collector line along the bottom border, both halves about 100 px higher and the left one about 90 px further left at HD, two-colour pinlines) — and every two-colour split since 2018 prints a hybrid half beside a gold one (GRN #221–230, RNA #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C, PIP, TDC; MKM #246–250 two hybrid halves). So its references are GRN #221 Assure // Assemble (the cleanest scan) with GRN #227, RNA #223 and CLU #198 as alternates: compare the gold second half only — each reference’s own note says which — and ignore the hybrid half, which the frame doesn’t draw (TODO 4.26); the import of such a printing stays `nearest`. No white, black or green split was printed in the M15 frame (black only as the UNK playtest card Fear // Loathing) and no colourless one: those four are built and never offered — split/c is Card Conjurer’s artifact frame, a render stand-in — and stay unverified until a print appears (owner decision 2026-09-29). A split whose halves differ in colour (GRN #224 Expansion // Explosion, hybrid // gold; DMR #209 Pain // Suffering, mono // mono) needs TODO 4.26 (per-part colour): it imports as the nearest frame, blocked by 4.26. J21 #730 Fast // Furious is an Arena render in Arena’s own layout, not a print.",
     "colors": {
       "w": null,
       "u": [
@@ -4481,7 +4481,36 @@
       ],
       "g": null,
       "c": null,
-      "m": null
+      "m": [
+        {
+          "name": "Assure // Assemble",
+          "set": "grn",
+          "scryfallId": "ad454e7a-06c9-4694-ae68-7b1431e00077",
+          "curated": true,
+          "note": "Compare the GOLD half only — Assemble, the second half. Assure is the G/W hybrid half, which the gold master doesn't draw (TODO 4.26): judge the bars, the pinline and the box of the gold half."
+        },
+        {
+          "name": "Integrity // Intervention",
+          "set": "grn",
+          "scryfallId": "4a82084e-b178-442b-8007-7b2a70f3fbba",
+          "curated": true,
+          "note": "Compare the GOLD half only — Intervention, the second half. Integrity is the R/W hybrid half, which the gold master doesn't draw (TODO 4.26): judge the bars, the pinline and the box of the gold half."
+        },
+        {
+          "name": "Collision // Colossus",
+          "set": "rna",
+          "scryfallId": "9bd15da6-2b86-4dba-951d-318c7d9a5dde",
+          "curated": true,
+          "note": "Compare the GOLD half only — Colossus, the second half. Collision is the R/G hybrid half, which the gold master doesn't draw (TODO 4.26): judge the bars, the pinline and the box of the gold half."
+        },
+        {
+          "name": "Integrity // Intervention",
+          "set": "clu",
+          "scryfallId": "54756398-5217-4771-b647-15920cf23fe5",
+          "curated": true,
+          "note": "Compare the GOLD half only — Intervention, the second half. Integrity is the R/W hybrid half, which the gold master doesn't draw (TODO 4.26): judge the bars, the pinline and the box of the gold half."
+        }
+      ]
     }
   },
   "aftermath": {

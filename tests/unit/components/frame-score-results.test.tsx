@@ -207,6 +207,19 @@ describe("every colour side by side", () => {
     expect(screen.getAllByRole("img")).toHaveLength(2);
   });
 
+  it("says what to compare under a colour whose reference isn't the whole card (split/m's gold half), never on a sample", () => {
+    const note = "Compare the GOLD half only — Assemble, the second half.";
+    render(
+      <FrameColoursSideBySide
+        landscape
+        colours={[colour("r"), colour("m", { referenceNote: note }), colour("u", { referenceNote: note, sample: true, scanUrl: null })]}
+      />,
+    );
+    expect(screen.getByTestId("side-by-side-note-m").textContent).toBe(note);
+    expect(screen.queryByTestId("side-by-side-note-r")).toBeNull();
+    expect(screen.queryByTestId("side-by-side-note-u")).toBeNull();
+  });
+
   it("turns a landscape frame's portrait scan back onto the card", () => {
     render(<FrameColoursSideBySide landscape colours={[colour("w")]} />);
     const img = screen.getByTestId("side-by-side-w").querySelector("img")!;

@@ -162,6 +162,24 @@ describe("/admin/frame-compare — the reference lookup", () => {
     expect(compare.dataset.scan).toBe(SCAN);
   });
 
+  it("says what to compare when the reference isn't the whole card: split/m's gold half (owner 2026-11-30)", async () => {
+    payloads.build.mockResolvedValue({ preview: { title: "From Scryfall" }, scanUrl: SCAN });
+    const gold = FRAME_REFERENCES.split.m!;
+    expect(gold.name).toBe("Assure // Assemble");
+    await renderPage({ template: "split", color: "m" });
+    const line = screen.getByText(new RegExp(`^Reference: ${gold.name.replace(/\//g, "\\/")} \\(GRN\\)`));
+    expect(line.textContent).toContain("Compare the GOLD half only — Assemble");
+    // …and every alternate's chip carries its own note as its hint.
+    for (const option of frameReferenceOptions("split", "m")) {
+      const chip = screen.getByText((_, el) => el?.tagName === "A" && (el.textContent ?? "").startsWith(`${option.name} (${option.set.toUpperCase()})`));
+      expect(chip.getAttribute("title"), option.name).toContain("Compare the GOLD half only");
+    }
+    // A whole-card reference says nothing of the kind.
+    cleanup();
+    await renderPage({ template: "m15", color: "w" });
+    expect(screen.getByText(new RegExp(`^Reference: ${REFERENCE.name}`)).textContent).not.toMatch(/Compare the/);
+  });
+
   it("a lookup that throws shows the sample content and says so, instead of erroring the page", async () => {
     payloads.build.mockRejectedValue(new TypeError("fetch failed"));
     await renderPage({ template: "m15", color: "w" });

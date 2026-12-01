@@ -98,6 +98,7 @@ export async function FrameSignOffSideBySide({
         preview: { ...base, profileOverrides: overrides },
         scanUrl: payload?.scanUrl ?? null,
         referenceName: reference ? `${reference.name} (${reference.set.toUpperCase()})` : null,
+        referenceNote: reference?.note ?? null,
         sample: !payload,
         score: scores.get(colorKey) ?? { state: "unscored", overall: null },
         compareHref: `/admin/frame-compare?template=${template}&color=${colorKey}`,
