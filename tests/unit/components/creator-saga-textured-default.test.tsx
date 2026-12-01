@@ -217,3 +217,73 @@ describe("a NEW saga starts on the textured saga (TODO 4.5d)", () => {
     expect(template(await sent("createCardAction"))).toBe("saganyx");
   });
 });
+
+// The independent check of #838: the words, the looks a saga leaves and
+// comes back to, and the colourless default.
+describe("the switch's words and the looks a saga comes back to (TODO 4.5d, the #838 check)", () => {
+  it("a NEW saga on the switch that gains Legendary goes to the saga frame with its crown on — and back to the textured look when the word goes", async () => {
+    await newSaga(EVERY);
+    await typeTypes("Legendary Enchantment");
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/^Standard/);
+    await typeTypes("Enchantment");
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/textured/i);
+    await typeTypes("Legendary Enchantment");
+    const payload = await sent("createCardAction");
+    expect(template(payload)).toBe("saga");
+    expect(payload.frame_style).toMatchObject({ crown: true });
+  });
+
+  it("a hand-picked textured look survives a Creature round trip (the maker's pick sticks)", async () => {
+    await newSaga(EVERY);
+    // The maker's own picks: Standard, then the textured look again — the switch is off.
+    await chip("Frame variations", /^Standard/);
+    await chip("Frame variations", /textured/i);
+    await typeTypes("Enchantment Creature");
+    await type("power", "3");
+    await type("toughness", "3");
+    await typeTypes("Enchantment");
+    expect(template(await sent("createCardAction"))).toBe("saganyx");
+  });
+
+  it("…and a hand-picked saga frame survives it too", async () => {
+    await newSaga(EVERY);
+    await chip("Frame variations", /^Standard/);
+    await typeTypes("Enchantment Creature");
+    await type("power", "3");
+    await type("toughness", "3");
+    await typeTypes("Enchantment");
+    expect(template(await sent("createCardAction"))).toBe("saga");
+  });
+
+  it("Two faces, then One face: back to the switch's answer — the textured look where verified", async () => {
+    await newSaga(EVERY);
+    await chip("Saga faces", /^Two faces/);
+    await chip("Saga faces", /^One face/);
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/textured/i);
+    // …and the switch still follows the colour (nothing flips by surprise).
+    await chip("Color identity", /^blue/i);
+    expect(checkedVariation()).toMatch(/textured/i);
+  });
+
+  it("…and back to the maker's look when they picked one", async () => {
+    await newSaga(EVERY);
+    await chip("Frame variations", /^Standard/);
+    await chip("Saga faces", /^Two faces/);
+    await chip("Saga faces", /^One face/);
+    await chip("Color identity", /^blue/i);
+    expect(template(await sent("createCardAction"))).toBe("saga");
+  });
+
+  it("never defaults a colourless saga onto the textured look's artifact stand-in — even with it ticked; a colour then moves it", async () => {
+    renderForm(EVERY);
+    await chip("Card type", /^Saga/);
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/^Standard/);
+    await chip("Color identity", /^white/i);
+    expect(checkedVariation()).toMatch(/textured/i);
+  });
+});
+

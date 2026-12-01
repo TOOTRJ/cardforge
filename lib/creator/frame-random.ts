@@ -19,6 +19,7 @@ import {
   followsTokenNyxDressIn,
   isEnchantmentDress,
   isPickOnlyDress,
+  sagaCreatureFrameFits,
   sagaCreatureFrameFor,
   subtypeFrameFits,
   subtypeFrameFor,
@@ -385,26 +386,30 @@ export function resolveDeckCardFrame(
   if (
     cardType === "enchantment" &&
     subtypesSay(face?.subtypes, "Saga") &&
-    resolveSagaChapters(null, face?.rulesText).chapters.length > 0 &&
-    framesForKind("saga", verifiedKeys).some(
-      (choice) => choice.template === "saga" && choice.availableColorKeys.includes(colorKey as never),
-    )
+    resolveSagaChapters(null, face?.rulesText).chapters.length > 0
   ) {
+    const sagaFrames = framesForKind("saga", verifiedKeys);
+    const published = (template: FrameTemplate) =>
+      sagaFrames.some((choice) => choice.template === template && choice.availableColorKeys.includes(colorKey as never));
+    const words = { cardType, supertype: face?.supertype };
     // …a saga whose words say Creature (TODO 4.5d) on the saga creature body
-    // where IT is verified in the card's colour (sagaCreatureFrameFor).
-    const creature = sagaCreatureFrameFor("saga", "saga", { cardType, supertype: face?.supertype });
-    if (
-      creature !== "saga" &&
-      framesForKind("saga", verifiedKeys).some(
-        (choice) => choice.template === creature && choice.availableColorKeys.includes(colorKey as never),
-      )
-    ) {
-      return creature;
+    // where IT is verified in the card's colour (sagaCreatureFrameFor) —
+    // never the textured look, which the kind gate refuses it
+    // (sagaCreatureFrameFits) — else the saga frame.
+    const creature = sagaCreatureFrameFor("saga", "saga", words);
+    if (creature !== "saga") {
+      if (published(creature)) return creature;
+      if (published("saga")) return "saga";
+    } else {
+      // …any other saga on the default switch's answer (TODO 4.5d, the
+      // creator's new saga, lib/creator/saga-frame-auto.ts): the textured
+      // saga where IT is verified in the card's colour — on its own
+      // verification, whatever the saga frame's — but never for a Legendary
+      // or a colourless saga; else the saga frame where that is.
+      const look = newSagaFrame(colorKey, verifiedKeys, words);
+      if (published(look) && sagaCreatureFrameFits(look, words)) return look;
+      if (published("saga")) return "saga";
     }
-    // …any other saga on the textured saga where IT is verified in the
-    // card's colour (TODO 4.5d: the creator's default switch for a new saga,
-    // lib/creator/saga-frame-auto.ts), else the saga frame.
-    return newSagaFrame(colorKey, verifiedKeys);
   }
 
   if (cardType === "token") {

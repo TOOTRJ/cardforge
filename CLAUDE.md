@@ -1154,12 +1154,14 @@ Rules and gotchas:
   onto print, `SAGA_NYX_PRINT_TONES`), the saga's profile with its
   gold-split pairs and NO crown (no legendary one printed). The saga frame's
   Variations skin, the Saga kind's alone and never a saga whose words say
-  Creature (the saga creature's). An ADDITION: a NEW saga starts on it where
-  it is verified in its colour (`lib/creator/saga-frame-auto.ts`: the
-  default switch, the colour follow, "Standard" the way back), the deck AI's
-  new sagas too; stored sagas keep theirs; imports `saga/nyx/2015` (nearest
-  on `saga` until verified, then exact). `docs/FRAMES.md` "The textured
-  saga (4.5d)".
+  Creature (`sagaCreatureFrameFits`, both ways: the server's kind gate, the
+  deck AI). An ADDITION: a NEW saga starts on it where it is verified in its
+  colour (`lib/creator/saga-frame-auto.ts`: the default switch, the colour
+  and Legendary follow, "Standard" the way back, the look a saga comes back
+  to) — never a Legendary or a colourless one — the deck AI's and an AI
+  fill's new sagas too; stored sagas keep theirs; imports `saga/nyx/2015`
+  (nearest on `saga` until verified, then exact). `docs/FRAMES.md` "The
+  textured saga (4.5d)".
 - The Universes Beyond frames (`m15ub`, `m15ubartifact`, `m15ubland`; TODO
   4.25): STORED templates of their own (owner 2026-10-13), skins of m15 /
   m15artifact / m15land under Variations — never a render-time pick, never

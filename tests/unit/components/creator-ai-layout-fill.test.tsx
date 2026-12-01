@@ -175,6 +175,105 @@ describe("a saga from the AI dialog", () => {
   });
 });
 
+// TODO 4.5d — the TEXTURED saga (`saganyx`, the saga frame's Variations
+// skin and a new saga's default look): a fill on it is a SAGA fill (its
+// chapters kept — the #838 check: the kind read "enchantment" off the
+// skin and folded the rows away), and a NEW saga a fill makes from another
+// kind takes the creator's default switch (textured where verified; the
+// saga frame for a Legendary one).
+describe("the textured saga and the AI dialog (TODO 4.5d)", () => {
+  const TEXTURED = [...VERIFIED, ...COLOURS.map((k) => frameComboKey("saganyx", k))];
+  const radio = (group: string, label: RegExp) => {
+    const radios = Array.from(document.querySelectorAll("[role='radiogroup']")).find((g) => g.getAttribute("aria-label") === group);
+    const found = Array.from(radios?.querySelectorAll("[role='radio']") ?? []).find((c) => label.test(c.textContent ?? ""));
+    if (!found) throw new Error(`no ${group} ${label}`);
+    return found;
+  };
+  const goTo = async (step: RegExp) => {
+    const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+    const button = Array.from(rail.querySelectorAll("button")).find((b) => step.test(b.textContent ?? ""));
+    if (button) await click(button);
+  };
+  /** A new white saga — on the textured look, the switch's pick — with one
+   *  chapter the maker typed. */
+  const newTexturedSaga = async () => {
+    await click(radio("Card type", /^Saga/));
+    await click(radio("Color identity", /^white/i));
+    await goTo(/^text/i);
+    if (!document.querySelector("[data-field='saga_chapters.0.text']")) {
+      await click(screen.getByRole("button", { name: /Add chapter/ }));
+    }
+    const chapter = document.querySelector<HTMLElement>("[data-field='saga_chapters.0.text']")!;
+    await act(async () => {
+      chapter.textContent = "Draw a card.";
+      fireEvent.input(chapter);
+      fireEvent.blur(chapter);
+    });
+  };
+
+  it("a fill on the textured look with the rules unticked keeps the maker's chapter rows — the saga kind, not an enchantment", async () => {
+    dialog.want = ["card_type", "title", "art"];
+    const sent = await fillAndSave(
+      "saga",
+      { title: "The Long Siege", card_type: "enchantment", supertype: null, subtypes: ["Saga"], frame_template: "saganyx" },
+      TEXTURED,
+      newTexturedSaga,
+    );
+    // The plan was asked to keep the textured look (the card's skin).
+    expect(jobs.posted[0]).toMatchObject({ design_kind: "saga", layout_skin: "saganyx" });
+    expect(sent.frame_style).toMatchObject({ template: "saganyx" });
+    expect(sent.title).toBe("The Long Siege");
+    expect(sent.rules_text).toBe("I — Draw a card.");
+    expect(sent.face_content).toMatchObject({ saga: { chapters: [{ numerals: [1], text: "Draw a card." }] } });
+  });
+
+  it("…as it does on the saga frame", async () => {
+    dialog.want = ["card_type", "title", "art"];
+    const sent = await fillAndSave(
+      "saga",
+      { title: "The Long Siege", card_type: "enchantment", supertype: null, subtypes: ["Saga"], frame_template: "saga" },
+      VERIFIED,
+      newTexturedSaga,
+    );
+    expect(sent.frame_style).toMatchObject({ template: "saga" });
+    expect(sent.rules_text).toBe("I — Draw a card.");
+  });
+
+  const SAGA_FILL = {
+    title: "The Long Siege",
+    cost: "{2}{W}",
+    card_type: "enchantment",
+    supertype: null,
+    subtypes: ["Saga"],
+    color_identity: ["white"],
+    rules_text: `${sagaReminder(3)}\nI — Draw a card.\nII, III — Create a 1/1 white Soldier creature token.`,
+    flavor_text: null,
+    power: null,
+    toughness: null,
+    frame_template: "saga",
+  };
+
+  it("a NEW saga the fill makes from another kind takes the switch's answer: the textured saga where it is verified in the fill's colour", async () => {
+    const sent = await fillAndSave("saga", SAGA_FILL, TEXTURED);
+    expect(sent.frame_style).toMatchObject({ template: "saganyx" });
+  });
+
+  it("…the saga frame where the textured look isn't verified in that colour, for a Legendary saga, and for a colourless one", async () => {
+    const notWhite = TEXTURED.filter((key) => key !== frameComboKey("saganyx", "w"));
+    expect((await fillAndSave("saga", SAGA_FILL, notWhite)).frame_style).toMatchObject({ template: "saga" });
+    cleanup();
+    actions.createCardAction.mockReset();
+    actions.createCardAction.mockResolvedValue({ ok: true, cardId: "card-1", slug: "made" });
+    toast.success.mockReset();
+    expect((await fillAndSave("saga", { ...SAGA_FILL, supertype: "Legendary" }, TEXTURED)).frame_style).toMatchObject({ template: "saga" });
+    cleanup();
+    actions.createCardAction.mockReset();
+    actions.createCardAction.mockResolvedValue({ ok: true, cardId: "card-1", slug: "made" });
+    toast.success.mockReset();
+    expect((await fillAndSave("saga", { ...SAGA_FILL, cost: "{3}", color_identity: [] }, TEXTURED)).frame_style).toMatchObject({ template: "saga" });
+  });
+});
+
 describe("a two-part card from the AI dialog: its second part in back_face, as the creator saves one", () => {
   it("split — the second half and each part's colour; color_identity the whole card's", async () => {
     const sent = await fillAndSave("split", {

@@ -10858,7 +10858,7 @@ summon back saved before it keeps the ▼ back, or its legacy back).
 
 ### The textured saga (4.5d)
 
-TODO 4.5d, 2026-11-30 (`feat/saga-textured`, stacked on #832 → #835). An
+TODO 4.5d, 2026-11-30 (`feat/saga-textured`, #838). An
 ADDITION (owner 2026-09-29, approved for build 2026-11-30): a new template,
 `saganyx`; no layout bump, no sweep, no badge; stored sagas keep their
 frame.
@@ -10903,22 +10903,40 @@ frame.
 - **The creator: the default switch** (`lib/creator/saga-frame-auto.ts`).
   `saganyx` is the saga frame's one Variations skin
   (`TEMPLATE_SKIN_VARIANTS.saga`), the Saga kind's alone (`TREATMENT_KINDS`)
-  and a plain saga's (`LAYOUT_FRAME_CARD_TYPES`: a saga whose words say
-  Creature is the saga creature body's). A NEW saga — the kind picked by the
-  maker on the saga frame — starts on it where it is verified in the
-  card's colour (`newSagaFrame`); while it wears the switch's pick a colour
-  picked after the type moves it on or off the look (`defaultSagaFrameIn`,
-  the token's switch for sagas); "Standard" in Variations (the saga frame)
-  is the way back and sticks; a frame the maker, an import or an AI fill
-  picks ends the switch, as does leaving the kind. A saga whose words say
-  Creature follows onto `sagacreature` from either look
-  (`sagaCreatureFrameFor`) and comes back to the switch's look without
-  them. An edit or a remix never moves a card.
-- **AI.** A NEW deck saga lands on it where verified in its colour
-  (`resolveDeckCardFrame`); a fill keeps a card on it (the creator sends its
-  Variations skin, `layoutFrameFitOf`); the art brief is the saga's. The AI
-  dialog's Saga kind still names the saga frame alone (a pick there moves
-  the card back to it).
+  and a PLAIN saga's: a saga whose words say Creature — the card type or a
+  supertype word, FIN's summon shape included — is refused there
+  (`sagaCreatureFrameFits`, the saga creature's per-card rule the other way
+  round: the server's kind gate, the Frame chips, the import chooser, the
+  reference validator and the deck AI read it), as `LAYOUT_FRAME_CARD_TYPES`
+  refuses the creature card type. A NEW saga — the kind picked by the maker
+  on the saga frame — starts on it where it is verified in the card's
+  colour (`newSagaFrame`), but never a saga whose words say Legendary (no
+  legendary textured saga is printed; the saga frame draws the crown) or a
+  colourless one (the textured `c` is the artifact frame standing in — a
+  maker may still pick it). While it wears the switch's pick, a colour
+  picked after the type, or the Legendary word coming or going, moves it
+  between the looks (`defaultSagaFrameIn`; the word puts it on the saga
+  frame with its crown on, as the Legendary chip would — an owner decision
+  that may change at sign-off); "Standard" in Variations (the saga frame)
+  is the way back and sticks; a frame the maker or an import picks ends the
+  switch, as does leaving the kind. A saga that leaves the looks for a while
+  — onto `sagacreature` (its Creature word, from either look:
+  `sagaCreatureFrameFor`) or the double-faced saga front ("Two faces") —
+  comes back to the switch's answer while it is on, else to the look the
+  maker picked (`sagaLookToReturnTo`). An edit or a remix never moves a
+  card.
+- **AI.** A NEW deck saga lands on the switch's answer — the textured saga
+  where IT is verified in the card's colour (its own verification, whatever
+  the saga frame's), never for a Legendary, Creature or colourless saga
+  (`resolveDeckCardFrame`). In the creator, an AI-dialog fill keeps a card
+  on the textured look (the creator sends it as the card's Variations skin,
+  `layoutFrameFitOf`), its chapters kept (any frame of the saga kind reads
+  as the saga kind there); a fill that makes a NEW saga — from another kind,
+  or one still on the switch — lands where the server's layout fit puts it
+  (the saga frame) and the creator then gives it the switch's answer, with
+  the switch on. The dialog's own frame list for the Saga kind names the
+  saga frame alone: picking it there moves a card off the textured look.
+  The art brief is the saga's.
 - **Imports.** `saga/nyx/2015` (the 72 printings: frames 2015, black
   border, `layout:saga`, the `enchantment` effect; after `saga/creature/2015`
   and before `layout/2015`): nearest on the saga frame — where the import
