@@ -368,3 +368,51 @@ describe("the icon family travels with a double-faced kind", () => {
     expect(jobs.posted[1]).toMatchObject({ dfc_icon: "arrows" });
   });
 });
+
+// TODO 4.5d, the #838 re-check: the saga look a card comes back to (from two
+// faces, from the saga creature body) is the CARD's — a fill that makes
+// another card starts it again, so the filled card never goes back to the
+// look the maker picked on the card before.
+describe("the saga look memory starts again with the card a fill makes (TODO 4.5d)", () => {
+  const radio = (group: string, label: RegExp) => {
+    const radios = Array.from(document.querySelectorAll("[role='radiogroup']")).find((g) => g.getAttribute("aria-label") === group);
+    const found = Array.from(radios?.querySelectorAll("[role='radio']") ?? []).find((c) => label.test(c.textContent ?? ""));
+    if (!found) throw new Error(`no ${group} ${label}`);
+    return found;
+  };
+  const checked = (group: string) => {
+    const radios = Array.from(document.querySelectorAll("[role='radiogroup']")).find((g) => g.getAttribute("aria-label") === group);
+    return Array.from(radios?.querySelectorAll("[role='radio']") ?? []).find((c) => c.getAttribute("aria-checked") === "true")?.textContent ?? null;
+  };
+  const goTo = async (step: RegExp) => {
+    const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+    const button = Array.from(rail.querySelectorAll("button")).find((b) => step.test(b.textContent ?? ""));
+    if (button) await click(button);
+  };
+
+  it("a textured look picked on the card before is not where the filled two-faced saga goes back to on One face", async () => {
+    dialog.kind = "dfc_saga";
+    dialog.frame = "sagadfcfront";
+    const recorded = recordedFills("dfc_saga");
+    jobs.front = recorded.front;
+    jobs.back = { status: "done", fill: recorded.back };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={VERIFIED} />);
+    // The card before: a saga on the textured look the maker picked by hand.
+    await click(radio("Card type", /^Saga/));
+    await click(radio("Color identity", /^white/i));
+    await click(radio("Frame variations", /^Standard/));
+    await click(radio("Frame variations", /textured/i));
+    expect(checked("Frame variations")).toMatch(/textured/i);
+    // The fill makes another card: a two-faced saga.
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await goTo(/^card/i);
+    // (It lands on its two-faced front: the textured look is the one-faced
+    // saga frame's skin, never a two-faced fill's.)
+    expect(checked("Saga faces")).toMatch(/^Two faces/);
+    await click(radio("Saga faces", /^One face/));
+    await goTo(/^card/i);
+    expect(checked("Frame variations")).toMatch(/^Standard/);
+  });
+});
+

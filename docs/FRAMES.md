@@ -10917,14 +10917,21 @@ frame.
   picked after the type, or the Legendary word coming or going, moves it
   between the looks (`defaultSagaFrameIn`; the word puts it on the saga
   frame with its crown on, as the Legendary chip would — an owner decision
-  that may change at sign-off); "Standard" in Variations (the saga frame)
+  that may change at sign-off; the chip itself is judged on the saga frame
+  there and does what typing the word does — `LegendaryFrameContext` —
+  while on a textured look the maker picked it keeps its own rule: no crown
+  on this frame); "Standard" in Variations (the saga frame)
   is the way back and sticks; a frame the maker or an import picks ends the
   switch, as does leaving the kind. A saga that leaves the looks for a while
   — onto `sagacreature` (its Creature word, from either look:
   `sagaCreatureFrameFor`) or the double-faced saga front ("Two faces") —
   comes back to the switch's answer while it is on, else to the look the
-  maker picked (`sagaLookToReturnTo`). An edit or a remix never moves a
-  card.
+  maker picked (`sagaLookToReturnTo`); where the saga creature body isn't
+  verified in the colour, a textured saga that says Creature waits on the
+  saga frame meanwhile (the look refuses it) and comes back the same way.
+  The look memory is the card's: Start over, an import or a fill that names
+  its frame, and another card loaded start it again. An edit or a remix
+  never moves a card.
 - **AI.** A NEW deck saga lands on the switch's answer — the textured saga
   where IT is verified in the card's colour (its own verification, whatever
   the saga frame's), never for a Legendary, Creature or colourless saga
@@ -10934,9 +10941,12 @@ frame.
   as the saga kind there); a fill that makes a NEW saga — from another kind,
   or one still on the switch — lands where the server's layout fit puts it
   (the saga frame) and the creator then gives it the switch's answer, with
-  the switch on. The dialog's own frame list for the Saga kind names the
-  saga frame alone: picking it there moves a card off the textured look.
-  The art brief is the saga's.
+  the switch on. The dialog's frame list for the Saga kind names the saga
+  frame alone, but a saga fill reads no frame by name — the layout fill
+  (`createLayoutFillJob`) is planned before the dialog's frame is read — so
+  picking it there moves nothing: a card on the textured look stays there
+  (its skin is sent as `layout_skin`). A two-faced saga fill lands on its
+  own front, never on the skin. The art brief is the saga's.
 - **Imports.** `saga/nyx/2015` (the 72 printings: frames 2015, black
   border, `layout:saga`, the `enchantment` effect; after `saga/creature/2015`
   and before `layout/2015`): nearest on the saga frame — where the import

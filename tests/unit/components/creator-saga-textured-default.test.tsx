@@ -287,3 +287,62 @@ describe("the switch's words and the looks a saga comes back to (TODO 4.5d, the 
   });
 });
 
+// The #838 re-check: the Creature word with the saga creature body
+// unverified, and the Legendary chip on the switch's textured look.
+describe("the re-check's leftovers (TODO 4.5d)", () => {
+  const legendaryChip = () =>
+    Array.from(document.querySelectorAll("[data-testid='legendary-variation'] button")).find((el) => /^Legendary/.test(el.textContent ?? "")) as HTMLElement | undefined;
+
+  it("a switch-on textured saga typed Creature where the saga creature body isn't verified goes to the saga frame — and back without the word", async () => {
+    await newSaga(without(frameComboKey("sagacreature", "w")));
+    await typeTypes("Enchantment Creature");
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/^Standard/);
+    await typeTypes("Enchantment");
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/textured/i);
+  });
+
+  it("…a hand-picked textured look the same: the saga frame while it says Creature, the maker's look again after", async () => {
+    await newSaga(without(frameComboKey("sagacreature", "w")));
+    await chip("Frame variations", /^Standard/);
+    await chip("Frame variations", /textured/i);
+    await typeTypes("Enchantment Creature");
+    await type("power", "3");
+    await type("toughness", "3");
+    expect(template(await sent("createCardAction"))).toBe("saga");
+  });
+
+  it("…and back to the hand-picked look when the word goes", async () => {
+    await newSaga(without(frameComboKey("sagacreature", "w")));
+    await chip("Frame variations", /^Standard/);
+    await chip("Frame variations", /textured/i);
+    await typeTypes("Enchantment Creature");
+    await typeTypes("Enchantment");
+    expect(template(await sent("createCardAction"))).toBe("saganyx");
+  });
+
+  it("the Legendary chip on the switch's textured look is offered, and picking it does what typing the word does: Legendary, the saga frame, the crown", async () => {
+    await newSaga(EVERY);
+    await goTo(/^card/i);
+    const chipEl = legendaryChip();
+    expect(chipEl?.getAttribute("aria-disabled")).not.toBe("true");
+    await click(chipEl!);
+    await goTo(/^card/i);
+    expect(checkedVariation()).toMatch(/^Standard/);
+    const payload = await sent("createCardAction");
+    expect(template(payload)).toBe("saga");
+    expect(payload.supertype).toMatch(/Legendary/);
+    expect(payload.frame_style).toMatchObject({ crown: true });
+  });
+
+  it("…but on a textured look the maker picked, the chip keeps its own rule: no crown on this frame", async () => {
+    await newSaga(EVERY);
+    await chip("Frame variations", /^Standard/);
+    await chip("Frame variations", /textured/i);
+    await goTo(/^card/i);
+    expect(legendaryChip()?.getAttribute("aria-disabled")).toBe("true");
+    expect(legendaryChip()?.textContent).toMatch(/no legendary crown/);
+  });
+});
+

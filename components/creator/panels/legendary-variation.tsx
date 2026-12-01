@@ -47,6 +47,16 @@ export const BackIsOwnFaceContext = createContext<boolean | null>(null);
  *  does). Undefined outside the form: legendaryVariationOf derives it. */
 export const DerivedBackBodyContext = createContext<FrameTemplate | null | undefined>(undefined);
 
+/** The frame the entry judges the card on, where it is not the card's own
+ *  (TODO 4.5d, the #838 re-check): a NEW saga the default switch put on the
+ *  textured look (which prints no crown) goes to the saga frame, crown on,
+ *  the moment it becomes Legendary — so the entry is judged on `saga`, and
+ *  picking it does what typing the word does (the word moves the card,
+ *  lib/creator/saga-frame-auto.ts). Undefined everywhere else: the card's
+ *  frame, the entry's own rules (a textured look the maker picked, an edit,
+ *  a remix). */
+export const LegendaryFrameContext = createContext<FrameTemplate | undefined>(undefined);
+
 /** The entry's state for the form's current values — the chip, the
  *  Variations summary and the anatomy panel's switch all read this. */
 export function useLegendaryVariation({ typeLineLocked = false }: { typeLineLocked?: boolean } = {}): LegendaryVariation {
@@ -69,8 +79,9 @@ export function useLegendaryVariation({ typeLineLocked = false }: { typeLineLock
   });
   const backIsOwnFace = useContext(BackIsOwnFaceContext);
   const derivedBackBody = useContext(DerivedBackBodyContext);
+  const judgedOn = useContext(LegendaryFrameContext);
   return legendaryVariationOf({
-    template,
+    template: judgedOn ?? template,
     crown,
     twoColor,
     cardType,
