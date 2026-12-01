@@ -417,16 +417,16 @@ const UNFLAGGED_POSTER_PINS: Readonly<Record<string, readonly string[]>> = {
 /** The borderless printings that are ONE-OFF DESIGNS (owner decision
  *  2026-12-01, #845): Secret Lair drops, Marvel's comic-book covers and a
  *  serialized card, each a design of its own on no frame PipGlyph draws or
- *  plans — Scryfall flags them neither `poster` nor `showcase`, and none
- *  `inverted`, so until this pin the registry read them as the light text
- *  box (`light-box`, or the nickname gap before it). Read by eye on the
- *  Scryfall scans, 2026-11-30 (every borderless, non-`inverted`, one-faced
- *  printing the `light-box` gap held, TODO 4.37):
+ *  will make — Scryfall flags them neither `poster` nor `showcase`, and
+ *  none `inverted`, so until this pin the registry read them as the light
+ *  text box (`light-box`, or the nickname gap before it). Read by eye on
+ *  the Scryfall scans, 2026-11-30 (every borderless, non-`inverted`,
+ *  one-faced printing the `light-box` gap held, TODO 4.37):
  *    • LTR #0 The One Ring (the serialized Elvish card);
  *    • MSH #389–401 — the Marvel comic-book covers;
  *    • SLC #56–114 — the Secret Lair Countdown comic, poster and
  *      text-on-art drops;
- *    • SLD — the Zndrsplt / Okaun thick cards, Arcane Signet's sketch,
+ *    • SLD — Arcane Signet's sketch,
  *      the TMNT club (#2368–2376), the black-and-white sketch run
  *      (#2562–2571), Garfield (#2663–2672, #7164 / #7165), the treefolk
  *      drop (#2763–2767), Stardew Valley (#2801–2807, #923, #7188 / #7189),
@@ -434,13 +434,15 @@ const UNFLAGGED_POSTER_PINS: Readonly<Record<string, readonly string[]>> = {
  *      Slip Out the Back (#7115).
  *  They import where they always did — the borderless frame named, the
  *  bordered frame landed on (1.18) — under an honest name. FRC #2 is not
- *  here: it prints the dark box (UNFLAGGED_DARK_BOX_PINS). */
+ *  here: it prints the dark box (UNFLAGGED_DARK_BOX_PINS); nor are the
+ *  Zndrsplt / Okaun thick cards, which are textless
+ *  (BORDERLESS_TEXTLESS_UNFLAGGED_PINS). */
 export const BORDERLESS_ONE_OFF_PINS: Readonly<Record<string, readonly string[]>> = {
   ltr: ["0"],
   msh: ["389", "393", "395", "396", "397", "398", "400", "401"],
   slc: ["56", "57", "70", "73", "75", "78", "83", "87", "88", "101", "104", "106", "109", "114"],
   sld: [
-    "379★", "380★", "820", "820★", "923",
+    "820", "820★", "923",
     "2368", "2369", "2370", "2371", "2372", "2373", "2374", "2375", "2376",
     "2562", "2563", "2564", "2565", "2566", "2567", "2568", "2569", "2570", "2571",
     "2663", "2664", "2665", "2666", "2667", "2668", "2669", "2670", "2671", "2672",
@@ -448,6 +450,17 @@ export const BORDERLESS_ONE_OFF_PINS: Readonly<Record<string, readonly string[]>
     "2801", "2802", "2803", "2804", "2805", "2806", "2807",
     "7023", "7025", "7026", "7115", "7164", "7165", "7188", "7189",
   ],
+};
+
+/** Borderless printings that print NO type bar and NO text box — the
+ *  textless borderless look (TODO 4.35) — though Scryfall doesn't flag them
+ *  `textless` (read by eye, 2026-11-30, TODO 4.37): SLD #379★ Zndrsplt, Eye
+ *  of Wisdom and #380★ Okaun, Eye of Chaos, the reversible thick cards — the
+ *  dark borderless title bar and the P/T plate over the art, nothing else.
+ *  `borderless/textless/unflagged` names the textless frame for them and
+ *  keeps the landing they always had. */
+export const BORDERLESS_TEXTLESS_UNFLAGGED_PINS: Readonly<Record<string, readonly string[]>> = {
+  sld: ["379★", "380★"],
 };
 
 /** Borderless printings that print the DARK box though Scryfall doesn't
@@ -2121,18 +2134,22 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   },
   // A one-off borderless design (owner decision 2026-12-01, #845;
   // BORDERLESS_ONE_OFF_PINS: Secret Lair drops, Marvel's comic-book covers,
-  // a serialized card): no frame PipGlyph draws or plans. It imports where
-  // it always did — `nearest` on the borderless frame its kind picks,
+  // a serialized card): no frame PipGlyph draws or will make. It imports
+  // where it always did — `nearest` on the borderless frame its kind picks,
   // landing on the bordered frame (1.18) — under its own name, never the
-  // light-box gap it used to be read as.
+  // light-box gap it used to be read as. `forGood`, as the posters: the
+  // import's words never promise a frame ("…yet"; lib/creator/
+  // import-frame-choice.ts), and the request log files it with the
+  // families PipGlyph won't build — off the public list.
   {
     key: "borderless/one-off",
-    exactLabel: "One-off borderless design (a Secret Lair drop, a comic-book cover, a serialized card)",
+    exactLabel: "One-off borderless design",
     match: { borders: ["borderless"], collectorIds: BORDERLESS_ONE_OFF_PINS },
     outcome: {
       status: "nearest",
       template: { family: "borderless" },
       reason: "this printing is a one-off design PipGlyph doesn't have",
+      forGood: true,
     },
   },
   {
@@ -2418,6 +2435,24 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     outcome: {
       status: "nearest",
       template: { family: "textless" },
+      reason: "PipGlyph's textless frame still has a black ring",
+      blockedBy: "4.35",
+    },
+  },
+  // …and the textless borderless printings Scryfall doesn't flag `textless`
+  // (BORDERLESS_TEXTLESS_UNFLAGGED_PINS: the Zndrsplt / Okaun thick cards):
+  // the same look and answer, the textless frame named — and the landing
+  // they always had kept (`landOn`: the kind's M15 standard, where the
+  // borderless frame's 1.18 landing put them), never moved onto the
+  // textless frame by a relabel.
+  {
+    key: "borderless/textless/unflagged",
+    exactLabel: "Textless borderless frame",
+    match: { borders: ["borderless"], collectorIds: BORDERLESS_TEXTLESS_UNFLAGGED_PINS },
+    outcome: {
+      status: "nearest",
+      template: { family: "textless" },
+      landOn: { family: "m15" },
       reason: "PipGlyph's textless frame still has a black ring",
       blockedBy: "4.35",
     },

@@ -47,8 +47,6 @@ describe("public frame names", () => {
         ...FRAME_SIGNATURE_KEYS.filter((key) => isForGoodSignature(key)),
         "no-card-type",
         "emblem/one-off",
-        // The one-off borderless designs (owner decision 2026-12-01, TODO 4.37).
-        "borderless/one-off",
         "unknown-frame",
       ].sort(),
     );

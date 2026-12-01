@@ -11,8 +11,17 @@ import { CARD_KIND_VALUES, templateRefusesKind, templateSupportsKind } from "@/l
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { finalizeImportMatch, withVerification } from "@/lib/creator/frame-resolve";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
-import { BORDERLESS_LIGHT_BOX_PINS, BORDERLESS_ONE_OFF_PINS, FRAME_SIGNATURE_KEYS, UNFLAGGED_DARK_BOX_PINS, borderedLandingOf } from "@/lib/scryfall/frame-signatures";
+import {
+  BORDERLESS_LIGHT_BOX_PINS,
+  BORDERLESS_ONE_OFF_PINS,
+  BORDERLESS_TEXTLESS_UNFLAGGED_PINS,
+  FRAME_SIGNATURE_KEYS,
+  UNFLAGGED_DARK_BOX_PINS,
+  borderedLandingOf,
+} from "@/lib/scryfall/frame-signatures";
 import { publicFrameLabel } from "@/lib/frames/requested-frames";
+import { isForGoodSignature } from "@/lib/frames/frame-requests";
+import { frameSubstitutionFor, frameSubstitutionLabel, importFramePlan, importSubstitutionMessage } from "@/lib/creator/import-frame-choice";
 import { frameMatchFromScryfall, mapScryfallToFormPatch, printingTreatmentOffer } from "@/lib/scryfall/import-mapper";
 import { frameAssetPathsFor } from "@/lib/render/card-image";
 import type { CardPreviewData } from "@/components/cards/card-preview";
@@ -188,18 +197,45 @@ describe("imports (the registry's borderless/light-box rule)", () => {
 });
 
 describe("the light-box gap names light-box printings only (owner decision 2026-12-01, #845)", () => {
-  it("the one-off designs are their own rule: 77 pins, before the borderless frame's rules, off the public request list", () => {
+  it("the one-off designs are their own rule: 75 pins, before the borderless frame's rules, a family PipGlyph won't build — off the public request list", () => {
     expect(FRAME_SIGNATURE_KEYS).toContain("borderless/one-off");
     expect(FRAME_SIGNATURE_KEYS.indexOf("borderless/one-off")).toBeLessThan(FRAME_SIGNATURE_KEYS.indexOf("borderless/land"));
     expect(FRAME_SIGNATURE_KEYS.indexOf("borderless/one-off")).toBeLessThan(FRAME_SIGNATURE_KEYS.indexOf("borderless/standard"));
-    expect(Object.values(BORDERLESS_ONE_OFF_PINS).flat()).toHaveLength(77);
+    expect(Object.values(BORDERLESS_ONE_OFF_PINS).flat()).toHaveLength(75);
     expect(Object.keys(BORDERLESS_ONE_OFF_PINS).sort()).toEqual(["ltr", "msh", "slc", "sld"]);
-    // No pin is a light-box printing, nor the unflagged dark box.
-    for (const [set, ids] of Object.entries(BORDERLESS_LIGHT_BOX_PINS)) {
-      for (const id of ids) expect(BORDERLESS_ONE_OFF_PINS[set] ?? [], `${set} ${id}`).not.toContain(id);
+    // No pin is a light-box printing, the unflagged dark box or a textless card.
+    for (const pins of [BORDERLESS_LIGHT_BOX_PINS, UNFLAGGED_DARK_BOX_PINS, BORDERLESS_TEXTLESS_UNFLAGGED_PINS]) {
+      for (const [set, ids] of Object.entries(pins)) {
+        for (const id of ids) expect(BORDERLESS_ONE_OFF_PINS[set] ?? [], `${set} ${id}`).not.toContain(id);
+      }
     }
     expect(UNFLAGGED_DARK_BOX_PINS).toEqual({ frc: ["2"] });
+    expect(BORDERLESS_TEXTLESS_UNFLAGGED_PINS).toEqual({ sld: ["379★", "380★"] });
+    expect(isForGoodSignature("borderless/one-off")).toBe(true);
     expect(publicFrameLabel("borderless/one-off")).toBeNull();
+  });
+
+  it("its words never promise a frame: the chooser's heading, the toast and the Card step's chip", () => {
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(printing("sld-2663")), EVERY);
+    const match = patch.frame_match!;
+    expect(match).toMatchObject({ exactLabel: "One-off borderless design", forGood: true, status: "nearest" });
+    // The chooser (published or not, the same words).
+    for (const keys of [EVERY, NO_LIGHT, new Set<string>()]) {
+      const plan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(printing("sld-2663")), keys), keys);
+      expect(plan.mode).toBe("choose");
+      if (plan.mode === "choose") {
+        expect(plan.heading).toBe("This printing is a one-off design PipGlyph doesn't have — pick one of these");
+        expect(plan.heading).not.toMatch(/\byet\b/);
+      }
+    }
+    // The toast, whether the borderless frame is published or not.
+    for (const available of [() => true, () => false]) {
+      const toast = importSubstitutionMessage(match, "m15", available, "w");
+      expect(toast).toBe("This printing is a one-off design PipGlyph doesn't have — using M15 (2015) Standard.");
+      expect(toast).not.toMatch(/\byet\b/);
+    }
+    // The chip.
+    expect(frameSubstitutionLabel(frameSubstitutionFor(match, "m15")!)).toBe("Frame substituted (imported One-off borderless design)");
   });
 
   it.each([
@@ -222,6 +258,25 @@ describe("the light-box gap names light-box printings only (owner decision 2026-
     const patch = mapScryfallToFormPatch(printing(key));
     expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe(landOn);
     expect(finalizeImportMatch(patch, NO_LIGHT).frame_template, key).toBe(landOn);
+  });
+
+  it("the Zndrsplt / Okaun thick cards are textless: the textless frame named, the landing they always had kept", () => {
+    expect(FRAME_SIGNATURE_KEYS.indexOf("borderless/textless/unflagged")).toBe(FRAME_SIGNATURE_KEYS.indexOf("borderless/textless") + 1);
+    for (const key of ["sld-379★", "sld-380★"]) {
+      const match = frameMatchFromScryfall(printing(key));
+      expect(match, key).toMatchObject({
+        signature: "borderless/textless/unflagged",
+        status: "nearest",
+        template: "m15textless",
+        landOn: "m15",
+        reason: "PipGlyph's textless frame still has a black ring",
+        blockedBy: "4.35",
+      });
+      const patch = mapScryfallToFormPatch(printing(key));
+      expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe("m15");
+      expect(finalizeImportMatch(patch, NO_LIGHT).frame_template, key).toBe("m15");
+      expect(finalizeImportMatch(patch, new Set()).frame_template, key).toBe("m15");
+    }
   });
 
   it("FRC #2, a dark box Scryfall doesn't flag inverted, is the borderless frame's own — exact, landing where it always did", () => {

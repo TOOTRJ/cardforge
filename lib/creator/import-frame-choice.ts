@@ -339,8 +339,12 @@ export function importFramePlan(
   // kind with it yet (a snow ARTIFACT, a Theros god) — the "Why:" line says
   // which; PipGlyph doesn't have the frame (or hasn't verified it in this
   // colour).
+  // (A family PipGlyph won't build — `forGood`: the posters, the one-off
+  // borderless designs — is said as its reason, never as a frame to come.)
   const heading =
-    match.status === "exact"
+    match.forGood && match.reason
+      ? `${sentence(match.reason)} — pick one of these`
+      : match.status === "exact"
       ? `PipGlyph has ${theFrame(match.exactLabel)}, but Scryfall's art won't fill it — pick one of these`
       : isFrameComboAvailable(match.template, keyOn(match.template), verifiedKeys)
         ? `PipGlyph can't match this printing's ${match.exactLabel} exactly yet — pick one of these`
@@ -416,7 +420,7 @@ export type FrameSubstitution = {
 
 type MatchForCopy = Pick<
   FrameMatch,
-  "status" | "exactLabel" | "template" | "reason" | "landOn" | "reject" | "gaps"
+  "status" | "exactLabel" | "template" | "reason" | "landOn" | "reject" | "gaps" | "forGood"
 >;
 
 export function frameSubstitutionFor(
@@ -469,6 +473,9 @@ export function importSubstitutionMessage(
 ): string | null {
   if (!match || !frameSubstitutionFor(match, landed)) return null;
   if (landed === match.template && onlyUndrawnDetailsMissing(match, colorKey)) return null;
+  // A family PipGlyph won't build (`forGood`) is said as its reason — never
+  // "PipGlyph doesn't have … yet", which promises a frame.
+  if (match.forGood && match.reason) return `${sentence(match.reason)} — using ${describeFrame(landed)}.`;
   const windowCropped =
     Boolean(match.landOn) &&
     landed !== match.template &&
