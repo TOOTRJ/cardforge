@@ -42,6 +42,7 @@ import { rowToPreviewData, type CardRowForBake } from "@/lib/cards/bake-core";
 import { flippableBackOf } from "@/lib/cards/faces";
 import { faceSlug, parseDownloadFaces, type CardFace } from "@/lib/cards/card-face";
 import { composeFacesSideBySide } from "@/lib/render/faces-side-by-side";
+import { downloadTurnsUpright, uprightDownload } from "@/lib/render/portrait-download";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import { getPipOverrides } from "@/lib/pips/queries";
 import { getFrameProfileOverrides } from "@/lib/cards/frame-profile-overrides";
@@ -146,6 +147,18 @@ function overrideKeyOf(face: CardPreviewData): string {
 //                      print file and a JPEG are one face each, so no
 //                      half-built print file ever ships. `face=back` wins
 //                      over `faces=both` (the pdf route's reading).
+//
+// UPRIGHT (owner 2026-11-30): a landscape face (Battle, Split) downloads
+// PORTRAIT, whatever the options — the physical card, its design turned a
+// quarter turn anticlockwise (title up the left edge, the first half at the
+// bottom), as it is printed and as the PDF has always placed it
+// (lib/render/portrait-download.ts). A print render comes out turned
+// (lib/render/card-print.ts); every other face is turned at the end of
+// renderFace — after its corners, before two faces are composed and before
+// a JPEG is encoded. Both faces of a battle are two portrait cards. The turn
+// joins the ETag only for a landscape face, so every other download keeps
+// the tag it had. Display (the stored bake, /render-cdn, the share image)
+// stays landscape.
 //
 // Every viewer may pick either corner. A FREE viewer's square PNG is the
 // stored round bake squared with the corner fills a live square render
@@ -326,6 +339,13 @@ export async function GET(
   // what makes the 304 path below work for repeat downloads.
   const cacheControl = "private, max-age=0, must-revalidate";
 
+  // A landscape face's download is turned upright (the header): the face
+  // asked for, or either of both.
+  const turnsUpright =
+    faces === "both" && backData
+      ? downloadTurnsUpright(frontData) || downloadTurnsUpright(backData)
+      : downloadTurnsUpright(previewData);
+
   // The render is fully determined by the card row (updated_at), the
   // owner's pip overrides, the renderer version, the requested corner and
   // the viewer's preset/watermark pair — fold them all into a weak ETag so a
@@ -356,6 +376,11 @@ export async function GET(
         // the back, so every front download keeps the tag it had — and
         // BOTH faces in one PNG (5.3c), their own bytes again.
         ...(face === "back" ? ["face:back"] : faces === "both" ? ["faces:both"] : []),
+        // …and a landscape face turned upright (owner 2026-11-30): new bytes
+        // for a Battle or Split, so a file saved before the turn never
+        // answers 304; folded in only for one, so every other card keeps its
+        // tag.
+        ...(turnsUpright ? ["turn:portrait"] : []),
         watermark ? "wm" : "clean",
         // The owner's custom footer mark prints into the render — fold it in
         // so a changed mark busts the 304 path.
@@ -406,6 +431,10 @@ export async function GET(
     //
     // A PRINT render (800 ppi, bleed) never serves the bake: it is always
     // live (TODO 6.1b "bake on demand, not stored").
+    //
+    // A landscape face comes out UPRIGHT (the header): the stored bake and
+    // a live render are turned last, after their corners (uprightDownload);
+    // a print render is turned by renderCardPrint itself.
     const squareFills = !printMode && corners === "square" ? squareCornerFillsOf(data) : null;
     const storedServes = !printMode && watermark && !squareFills?.includes(null);
     // The face's own bake: the back's for the back face (a legacy back has
@@ -413,10 +442,11 @@ export async function GET(
     const stored = storedServes ? await fetchStoredRender(card, { face: which }) : null;
     if (stored) {
       const fitted = await fitStoredRender(stored, preset, isLandscapeRender(data));
-      return new Uint8Array(squareFills ? await flattenStoredCorners(fitted, squareFills) : fitted);
+      return uprightDownload(data, squareFills ? await flattenStoredCorners(fitted, squareFills) : fitted);
     }
     if (printMode) {
-      // Square, the art at full resolution (lib/render/card-print.ts).
+      // Square, the art at full resolution, already upright
+      // (lib/render/card-print.ts).
       return new Uint8Array(
         await renderCardPrint(data, {
           ppi: print.ppi,
@@ -431,7 +461,7 @@ export async function GET(
       watermarkText: footerText,
       corners,
     });
-    return new Uint8Array(await imgResponse.arrayBuffer());
+    return uprightDownload(data, new Uint8Array(await imgResponse.arrayBuffer()));
   };
 
   let bytes: Uint8Array;
@@ -439,7 +469,8 @@ export async function GET(
     let pngBytes: Uint8Array;
     if (faces === "both" && backData) {
       // Both faces in one PNG (TODO 5.3c): each face exactly what its own
-      // download would be, side by side on a transparent canvas.
+      // download would be — a battle's front already turned upright —
+      // side by side on a transparent canvas.
       const frontPng = await renderFace(frontData, "front");
       const backPng = await renderFace(backData, "back");
       pngBytes = new Uint8Array(await composeFacesSideBySide(frontPng, backPng));

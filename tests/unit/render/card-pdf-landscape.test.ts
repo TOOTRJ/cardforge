@@ -296,6 +296,61 @@ describe("card PDF — a landscape render is turned into the portrait slot (TODO
       expect([page.width, page.height]).toEqual([CARD_W, CARD_H]);
       expect(designCorners(page.images[0].ctm)).toEqual(expectedCorners(0, 0, "landscape"));
     }, 60_000);
+
+    // Owner 2026-11-30: every print render of a landscape card now arrives
+    // UPRIGHT (lib/render/card-print.ts turns it 90° anticlockwise before it
+    // is encoded — the very turn cardSlotPlacement made). The PDF route's
+    // page must be the one it printed before: the render it was handed then
+    // (the landscape print) is the upright one turned back clockwise, pixel
+    // for pixel, so both PDFs are compared point for point — every point of
+    // the CARD lands on the same spot of the page.
+    it.each([
+      ["battle", false, battle],
+      ["battle", true, battle],
+      ["split", false, split],
+      ["split", true, split],
+    ] as const)("a %s's PDF page (bleed %s) is the one it was: the upright render placed upright where the landscape one was turned", async (_label, bleed, card) => {
+      const { renderCardPrint } = await import("@/lib/render/card-print");
+      const upright = await renderCardPrint(card, { ppi: 600, bleed, brandMark: false, watermarkText: null });
+      const meta = await sharp(upright).metadata();
+      expect([meta.width, meta.height]).toEqual(bleed ? [1650, 2250] : [1500, 2100]);
+      // What the route printed before: the same pixels, landscape — the
+      // card's own landscape layout (held to the square bake below: turned
+      // back the other way, it would be a different picture).
+      const before = new Uint8Array(await sharp(upright).rotate(90).png().toBuffer());
+      if (!bleed) {
+        const { renderCardImage } = await import("@/lib/render/card-image");
+        const res = await renderCardImage(card, "hd", { brandMark: false, watermarkText: null, corners: "square" });
+        const [a, b] = await Promise.all(
+          [before, new Uint8Array(await res.arrayBuffer())].map((png) => sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true })),
+        );
+        expect([a.info.width, a.info.height]).toEqual([b.info.width, b.info.height]);
+        let close = 0;
+        for (let i = 0; i < a.data.length; i += 1) if (Math.abs(a.data[i] - b.data[i]) <= 2) close += 1;
+        expect(close / a.data.length).toBeGreaterThan(0.995);
+      }
+      const after = new Uint8Array(upright);
+      const [was, is] = await Promise.all(
+        ([before, after] as const).map(async (png) => (await inspect(await buildCardPdf(png, "card", "Probe", { bleed })))[0]),
+      );
+      expect([is.width, is.height]).toEqual([was.width, was.height]);
+      expect(is.segments).toEqual(was.segments);
+      // A point (u, v) of the landscape image (u across, v up) is the
+      // upright image's (1 − v, u): the turn is anticlockwise.
+      for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [0.25, 0.7], [0.9, 0.15]] as const) {
+        expect(apply(is.images[0].ctm, 1 - v, u)).toEqual(apply(was.images[0].ctm, u, v));
+      }
+      // …and on a sheet, in every cell.
+      const [wasSheet, isSheet] = await Promise.all(
+        ([before, after] as const).map(async (png) => (await inspect(await buildCardPdf(png, "sheet-letter", "Probe", { bleed })))[0]),
+      );
+      expect(isSheet.images).toHaveLength(wasSheet.images.length);
+      isSheet.images.forEach((image, i) => {
+        for (const [u, v] of [[0, 0], [1, 1], [0.25, 0.7]] as const) {
+          expect(apply(image.ctm, 1 - v, u)).toEqual(apply(wasSheet.images[i].ctm, u, v));
+        }
+      });
+    }, 120_000);
   });
 });
 

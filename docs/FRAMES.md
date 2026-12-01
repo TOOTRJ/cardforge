@@ -10408,9 +10408,11 @@ bump, no sweep, no badge, no new master.
 - **Shapes.** The preview shows a battle's portrait back in a portrait box
   (a plain swap of the faces, not a turn); a tile turns it in the portrait
   tile, the landscape front letterboxed as a one-faced battle's is
-  (`BakedCardFlip frontLandscape`); `?faces=both` sets the landscape front
-  beside the portrait back, centred on its height, the gutter the portrait
-  card's (60 / 30 px); the PDF turns the landscape page as before.
+  (`BakedCardFlip frontLandscape`); every DOWNLOAD of the front is upright
+  (owner 2026-11-30, `lib/render/portrait-download.ts`: the landscape card
+  turned a quarter turn anticlockwise, as printed), so `?faces=both` is two
+  portrait cards side by side, the gutter the portrait card's (60 / 30 px),
+  and the PDF places the upright front as it placed the turned page before.
 
 ### The double-faced saga front (5.5 (b))
 

@@ -251,6 +251,13 @@ describe("PrintSelectionDialog", () => {
     expect(bleed.checked).toBe(false);
     expect(screen.getByText("MakePlayingCards files carry MPC's own bleed.")).toBeTruthy();
     expect(screen.getByTestId("print-selection-mpc").textContent).toContain("822 × 1122 at 300 dpi");
+    // Every ZIP image of a Battle or Split is upright now — one line under
+    // the image size, whichever size (owner 2026-11-30).
+    expect(screen.getByTestId("print-selection-mpc").textContent).not.toContain("Battle");
+    expect(screen.getByTestId("print-selection-upright").textContent).toMatch(/^Battle and split cards come out upright, like the printed card/);
+    await click(chip("Image size", /^hd/i));
+    expect(screen.getByTestId("print-selection-upright")).toBeTruthy();
+    await click(chip("Image size", /makeplayingcards/i));
     await click(screen.getByRole("button", { name: /build zip/i }));
     expect(exporter.start).toHaveBeenCalledWith(expect.objectContaining({ kind: "zip", quality: "mpc", bleed: false }));
     expect(JSON.parse(localStorage.getItem(PRINT_SELECTION_SETTINGS_KEY)!)).toMatchObject({ quality: "mpc" });

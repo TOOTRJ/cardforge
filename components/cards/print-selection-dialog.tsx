@@ -48,8 +48,10 @@ import {
 //               bleed, and the grid makes room for it).
 //   ZIP       — one clean image per card (HD or standard; HD may carry the
 //               bleed), square like every print file — or MakePlayingCards'
-//               poker-size file (TODO 6.1: MPC's own bleed, 1644 × 2244,
-//               a Battle or Split turned portrait; never the 1/8″ on top).
+//               poker-size file (TODO 6.1: MPC's own bleed, 1644 × 2244;
+//               never the 1/8″ on top). Every image is portrait: a Battle
+//               or Split comes out upright (lib/render/portrait-download.ts),
+//               which one line under the image size says.
 //
 // Pro, like the deck export (the caller opens the upgrade modal instead of
 // this dialog for anyone else; POST /api/cards/export checks it again). The
@@ -224,9 +226,13 @@ function PrintSelectionBody({
             {mpc ? (
               <p className="text-xs leading-5 text-subtle" data-testid="print-selection-mpc">
                 MakePlayingCards&apos; poker-size upload: 822 × 1122 at 300 dpi, here at 600 — the card plus
-                MPC&apos;s bleed, square corners. A Battle or Split is turned onto MPC&apos;s portrait card, its title up the left edge.
+                MPC&apos;s bleed, square corners.
               </p>
             ) : null}
+            <p className="text-xs leading-5 text-subtle" data-testid="print-selection-upright">
+              Battle and split cards come out upright, like the printed card: the design on its side, its name
+              up the left edge.
+            </p>
           </Field>
         )}
 
