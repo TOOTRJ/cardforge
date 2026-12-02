@@ -8,7 +8,9 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
-import { borrowedTypeWord, templateRefusesKind } from "@/lib/creator/card-kinds";
+import { borrowedTypeWord, colorlessFrameFits, colorlessFrameReason, templateRefusesKind } from "@/lib/creator/card-kinds";
+import { cardFieldsFace, frameKindGateError, frameKindUpdateGateError } from "@/lib/cards/frame-kind-gate";
+import { ownCardRemixFrame } from "@/lib/ai/remix-mechanics";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { ColorIdentity, FrameTemplate } from "@/types/card";
@@ -76,12 +78,29 @@ describe("the Modern Horizons 2 sketch showcase imports", () => {
     }
   });
 
-  it("leaves the walkers, the aftermath card, the saga and the Vehicle on the generic showcase rule", () => {
-    for (const key of OTHER_DESIGNS) {
+  it("leaves the walkers, the aftermath card, the saga and the Vehicle on the generic showcase rule — each on its landing of today, ticked or not", () => {
+    // [key, the rule's landing, the patch's frame_template (a layout kind's
+    // import leaves it to the creator's kind: none)]
+    const OTHER: [string, FrameTemplate, FrameTemplate | null][] = [
+      ["mh2-363", "m15pw", "m15pw"], // Dakkon, Shadow Slayer: a sketch walker body
+      ["mh2-367", "m15pw", "m15pw"], // Geyadrone Dihada
+      ["mh2-368", "m15pw", "m15pw"], // Grist, the Hunger Tide
+      ["mh2-376", "aftermath", null], // Road // Ruin: a sketch aftermath card
+      ["mh2-378", "m15artifact", "m15artifact"], // Dermotaxi: the sketch Vehicle (riveted brown)
+      ["mh2-380", "saga", null], // Urza's Saga: a sketch saga
+    ];
+    expect(OTHER.map(([key]) => key)).toEqual(OTHER_DESIGNS);
+    const EVERYTHING = new Set([...STANDARDS, ...every("m15pw"), ...every("aftermath"), ...every("saga"), ...every("m15vehicle"), ...every("mh2sketch"), ...every("mh2sketchartifact")]);
+    for (const [key, landing, template] of OTHER) {
       const match = frameMatchFromScryfall(card(key));
-      expect(match.signature.startsWith("showcase/mh2"), key).toBe(false);
-      expect(match.onceVerified, key).not.toBe("mh2sketch");
-      expect(match.onceVerified, key).not.toBe("mh2sketchartifact");
+      expect(
+        { signature: match.signature, status: match.status, template: match.template, onceVerified: match.onceVerified, reason: match.reason, blockedBy: match.blockedBy },
+        key,
+      ).toEqual({ signature: "showcase", status: "nearest", template: landing, onceVerified: undefined, reason: "PipGlyph doesn't have this set's showcase frame yet", blockedBy: "4.11" });
+      for (const verified of [new Set<string>(), STANDARDS, EVERYTHING]) {
+        const patch = finalizeImportMatch(mapScryfallToFormPatch(card(key)), verified);
+        expect([patch.frame_match?.signature, patch.frame_match?.status, patch.frame_match?.template, patch.frame_template ?? null], key).toEqual(["showcase", "nearest", landing, template]);
+      }
     }
   });
 
@@ -174,5 +193,62 @@ describe("the Modern Horizons 2 sketch showcase imports", () => {
     expect(remixFrameFor(esper, new Set([...STANDARDS, frameComboKey("mh2sketchartifact", "w")]))).toMatchObject({ ok: true, template: "mh2sketchartifact" });
     const titan = mapScryfallToFormPatch(card("mh2-373"));
     expect(remixFrameFor(titan, new Set([...STANDARDS, frameComboKey("mh2sketch", "m")]))).toMatchObject({ ok: true, template: "mh2sketch" });
+  });
+});
+
+// The spell frame's colourless `c` is the pack's ARTIFACT frame (the pack
+// draws no colourless frame; the run's one colourless printing, #379 Kaldra
+// Compleat, is an artifact): a colourless card wears it only when its words
+// say Artifact — 4.25's rule (COLORLESS_ARTIFACT_FRAMES), held here with the
+// `c` combo VERIFIED, so it never rests on nobody ticking it.
+describe("a colourless card wears the sketch spell frame only as an artifact", () => {
+  const WITH_C = new Set([...every("m15"), ...every("m15artifact"), ...every("mh2sketch")]);
+  const face = (over: Record<string, unknown>) => cardFieldsFace({ card_type: "creature", supertype: null, subtypes: ["Eldrazi"], title: "Thought-Knot Seer", rules_text: "", ...over });
+
+  it("the rule: refused for a colourless creature, instant, sorcery or enchantment; a colourless Artifact Creature and every coloured card pass", () => {
+    for (const cardType of ["creature", "instant", "sorcery", "enchantment"]) {
+      expect(colorlessFrameFits("mh2sketch", "c", { cardType }), cardType).toBe(false);
+      expect(colorlessFrameFits("mh2sketch", "c", { cardType, supertype: "Legendary" }), cardType).toBe(false);
+    }
+    expect(colorlessFrameFits("mh2sketch", "c", { cardType: "creature", supertype: "Artifact" })).toBe(true);
+    expect(colorlessFrameFits("mh2sketch", "c", { cardType: "creature", supertype: "Legendary Artifact" })).toBe(true);
+    for (const key of ["w", "u", "b", "r", "g", "m"]) expect(colorlessFrameFits("mh2sketch", key, { cardType: "creature" }), key).toBe(true);
+    // The artifact dress dresses artifacts already: its `c` takes any card it dresses.
+    expect(colorlessFrameFits("mh2sketchartifact", "c", { cardType: "artifact" })).toBe(true);
+    expect(colorlessFrameReason("mh2sketch")).toMatch(/only as an artifact/);
+    expect(colorlessFrameReason("mh2sketchartifact")).toBeNull();
+  });
+
+  it("the server's kind gate refuses a colourless Eldrazi there (create and update) and lets a colourless Artifact Creature through", () => {
+    expect(frameKindGateError("mh2sketch", face({ color_identity: [] }))).toMatch(/only as an artifact/);
+    expect(frameKindGateError("mh2sketch", face({ color_identity: ["colorless"] }))).toMatch(/only as an artifact/);
+    expect(frameKindGateError("mh2sketch", face({ card_type: "instant", subtypes: [], color_identity: [] }))).toMatch(/only as an artifact/);
+    expect(frameKindGateError("mh2sketch", face({ color_identity: [], supertype: "Artifact" }))).toBeNull();
+    expect(frameKindGateError("mh2sketch", face({ color_identity: ["blue"] }))).toBeNull();
+    const artifact = face({ color_identity: [], supertype: "Artifact" });
+    expect(frameKindUpdateGateError({ existingTemplate: "mh2sketch", nextTemplate: undefined, existing: artifact, next: face({ color_identity: [] }) })).toMatch(/only as an artifact/);
+    expect(frameKindUpdateGateError({ existingTemplate: "mh2sketch", nextTemplate: undefined, existing: artifact, next: artifact })).toBeNull();
+  });
+
+  it("is never handed to a colourless non-artifact — by name, at random or by an own-card remix — with its `c` verified", () => {
+    const pick = (cardType: "creature" | "instant", supertype: string | null, colorIdentity: string[], requested: "mh2sketch" | "random", i = 0) =>
+      resolveGeneratedFrame({
+        cardType,
+        requested,
+        colorIdentity: colorIdentity as never,
+        verifiedKeys: WITH_C,
+        face: { cardType, supertype, subtypes: [], title: "X", rulesText: "" },
+        random: () => i / 40,
+        fallback: "none",
+      });
+    expect(pick("creature", null, [], "mh2sketch")).toBeNull();
+    expect(pick("instant", null, [], "mh2sketch")).toBeNull();
+    expect(pick("creature", "Artifact", [], "mh2sketch")).toBe("mh2sketch");
+    expect(pick("creature", null, ["blue"], "mh2sketch")).toBe("mh2sketch");
+    for (let i = 0; i < 40; i += 1) expect(pick("creature", null, [], "random", i), String(i)).not.toBe("mh2sketch");
+    const source = (over: Record<string, unknown>) =>
+      ({ frame_style: { template: "mh2sketch" }, color_identity: [], card_type: "creature", supertype: "Artifact", subtypes: ["Construct"], title: "Thought Monitor", rules_text: "", ...over }) as never;
+    expect(ownCardRemixFrame(source({}), WITH_C).frame_template).toBe("mh2sketch");
+    expect(ownCardRemixFrame(source({ supertype: null }), WITH_C).frame_template).toBeUndefined();
   });
 });

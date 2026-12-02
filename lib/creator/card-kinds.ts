@@ -1182,11 +1182,14 @@ export function sagaCreatureDressReason(template: FrameTemplate): string | null 
 // frame: the server's kind gate (lib/cards/frame-kind-gate.ts), the
 // creator's frame and colour chips, resolveGeneratedFrame's pool and the
 // remix landings (through the kind gate). A coloured card, and every other
-// template, is untouched.
+// template, is untouched. The MH2 sketch spell frame (TODO 4.67) is the same
+// case: its `c` is the pack's Artifact Frame (the pack draws no colourless
+// frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
+// artifact), so a colourless Eldrazi creature never wears it.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

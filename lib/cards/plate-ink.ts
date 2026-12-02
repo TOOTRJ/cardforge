@@ -128,7 +128,13 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // 'Power/Toughness' per key (306 × 151), drawn at the pack's bounds — each a
   // patch of the card's corner round the plate (the box's foot, the black
   // border), opaque to its edges; the artifact's (the artifact dress's every
-  // key) clear above its top-left.
+  // key) clear above its top-left. The keep-out is the whole patch ON
+  // PURPOSE: the patch's paper is drawn OVER the rules text, so a line under
+  // it is cut at its edge (1847 HD px). Keeping out of the drawn rim only
+  // (≈1155 / 1863 HD, 2026-12-01) set a long text 54 px instead of 42 and
+  // cut its last line there. Room comes back only if the plates' paper is
+  // made clear outside the rim (a master change — TODO 4.67's follow-up);
+  // then this alpha measure gives the rim by itself.
   "/frames/mh2sketch/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 1 },
   "/frames/mh2sketchartifact/pt/{color}.png": { left: 0, top: 0.086, right: 1, bottom: 1 },
   // Git plates: the Tarkir showcases' plates / ribbon.

@@ -5560,12 +5560,13 @@ const DOUBLEFEATURELAND: FrameProfile = {
 // artifact dress (the artifact frame's field under the colour's bars and
 // box, as the run's coloured artifacts print it). ADDITIONS: two new
 // templates, no stored card. The pack is drawn on the regular M15 frame's
-// geometry (its window 115–1384 × 237–1165 px, M15's own, and the M15 pack's
-// text layout), so the text layout is the Card Conjurer M15 frames' — the
-// cost row (CC_M15_COST), the type line's baseline (CC_M15_TYPE_DY) and the
-// art window (CC_M15_ART_SLOT) — with the plate at the pack's bounds and the
-// nudges measured on the run's printings against our bakes of the same cards
-// (MH2SKETCH_* below). Print sets the name and the type line in Beleren and
+// geometry (its window 115–1384 × 237–1165 px, a px wider and taller than
+// the accurate masters', and the M15 pack's text layout), so the text layout
+// is the Card Conjurer M15 frames' — the cost row (CC_M15_COST) and the type
+// line's baseline (CC_M15_TYPE_DY) — with the art slot the pack's own window
+// (MH2SKETCH_ART_SLOT: CC_M15_ART_SLOT misses its extra px), the plate at the
+// pack's bounds and the nudges measured on the run's printings against our
+// bakes of the same cards (MH2SKETCH_* below). Print sets the name and the type line in Beleren and
 // the rules in MPlantin, as PipGlyph does; no font is added.
 /** The pack's P/T box at its bounds (0.748 / 0.8796, 0.204 × 0.072 of the
  *  card → 1122 / 1847.2, 306 × 151.2 px): the plate's face in a rim of the

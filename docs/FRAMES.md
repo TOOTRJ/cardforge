@@ -7621,9 +7621,11 @@ only; no scan is read by a build):
   switch off) — and `c` = the pack's 'Artifact Frame' (`a.png`, the
   steel-grey sketch: the pack draws no colourless frame, and the run's
   colourless printing is an artifact, #379 Kaldra Compleat, which lands on
-  the artifact dress's `c`, the same master; the spell frame's `c` has no
-  print of its own and stays unverified, so no colourless spell is offered
-  it).
+  the artifact dress's `c`, the same master). So a colourless card wears the
+  spell frame only when its words say Artifact — 4.25's rule,
+  `COLORLESS_ARTIFACT_FRAMES` (`colorlessFrameFits`: the server's kind gate,
+  the creator's frame and colour chips, the AI's pool and the remix); a
+  colourless Eldrazi never lands on the artifact frame, ticked or not.
 - **The artifact dress.** A COLOURED artifact prints the artifact frame's
   grey field under the colour's bars, box and pinline (#328 Esper Sentinel
   w, #341 Thought Monitor u — their side fields read against #330 / #340's
@@ -7665,7 +7667,13 @@ only; no scan is read by a build):
   card, gold on a gold-split pair, the artifact's silver on `c`, the hybrid
   dress and every key of the artifact dress. The digits' box is the pack's
   own (`MH2SKETCH_PT_RECT`, 4.8 px right of and 1.9 px under M15's), their
-  span the plate's face between its inner outline (1192–1403 px).
+  span the plate's face between its inner outline (1192–1403 px). Each
+  plate is an OPAQUE patch of the card's corner drawn over the rules text,
+  so the rules keep out of the whole patch (`PLATE_INK` 0 / 0 / 1 / 1, its
+  alpha), not just the drawn rim about 35 px right and 16 px lower: a rim
+  keep-out lets a line run under the patch's paper, which cuts it. The room
+  comes back only by clearing the paper in the masters (a TODO 4.67
+  follow-up).
 - **The stamp** (opt-in per card; "auto" = a rare or mythic, as the run
   prints it — 24 of the 48 carry the oval, every rare and mythic). The pack draws no stamp piece:
   `mh2sketchholostamp/<key>` is PipGlyph's own derivation
@@ -7694,7 +7702,8 @@ only; no scan is read by a build):
   and fields (≤ 8), the gold field (5–6), the artifact frame, the crowns and
   the plates (one print a key at most).
 - **Slots** — the Card Conjurer M15 frames' (m15ub's: `CC_M15_COST`,
-  `CC_M15_TYPE_DY`, `CC_M15_ART_SLOT`) in dark ink, the collector line on
+  `CC_M15_TYPE_DY`; the art slot is the pack's own, `MH2SKETCH_ART_SLOT`,
+  above) in dark ink, the collector line on
   M15's rows (`M15_COLLECTOR`), measured on 14 mono-colour creature
   printings against our bake of the same frame, each scan registered on the
   pack's master, each line's baseline the last row holding ≥ 35 % of its
