@@ -176,6 +176,7 @@ import {
   squareCornersOnBlack,
   toneRegions,
   tonePlateRgba8,
+  clearOutsidePolygonRgba8,
   rectPx,
   retintStructure,
   roundCornersRgba8,
@@ -399,7 +400,7 @@ async function writeCutout(bytes, box, pngFile) {
   await image.clone().webp(WEBP).toFile(pngFile.replace(/\.png$/, ".webp"));
 }
 
-async function writePlate(src, pngFile, gain = null, tone = null) {
+async function writePlate(src, pngFile, gain = null, tone = null, rim = null) {
   fs.mkdirSync(path.dirname(pngFile), { recursive: true });
   // Plates keep their native size; the renderer scales them into the slot.
   let image = sharp(await fetchCached(src));
@@ -423,6 +424,17 @@ async function writePlate(src, pngFile, gain = null, tone = null) {
   if (tone) {
     const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     tonePlateRgba8(data, tone);
+    image = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
+  }
+  // …and a plate drawn as an opaque patch of the card's corner, its paper
+  // cleared outside the rim (TODO 4.67: MH2_PLATE_RIM), last — colour
+  // untouched, alpha × the outline's coverage.
+  if (rim) {
+    const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    if (info.width !== rim.size.width || info.height !== rim.size.height) {
+      throw new Error(`${src}: the rim is drawn for ${rim.size.width}×${rim.size.height}, the plate is ${info.width}×${info.height}`);
+    }
+    clearOutsidePolygonRgba8(data, info.width, info.height, rim.polygon, rim.samples);
     image = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
   }
   await image.clone().png({ compressionLevel: 9 }).toFile(pngFile);
@@ -850,7 +862,7 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
   if (plates && !dryRun) {
     // The colour keys, and the artifact plate `a` where the recipe names
     // one (TODO 4.25's Universes Beyond extended art: FRAME_PLATE_KEYS).
-    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null);
+    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateRim ?? null);
     console.log(`wrote ${template} plates`);
   }
   const symbols = def.symbols ? { ...def.symbols } : undefined;
@@ -921,6 +933,11 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
     ...(plates ? { plates } : {}),
     ...(def.plateGains ? { plateGains: def.plateGains } : {}),
     ...(def.plateTone ? { plateTone: { ...def.plateTone } } : {}),
+    ...(def.plateRim
+      ? {
+          plateRim: `alpha × coverage by a ${def.plateRim.polygon.length}-point outline (${def.plateRim.samples}×${def.plateRim.samples} samples a px) in the ${def.plateRim.size.width}×${def.plateRim.size.height} plate image: the paper, box foot and border round the plate cleared, rim and face kept as drawn`,
+        }
+      : {}),
     ...(symbols ? { symbols: { ...symbols, output: "symbol/<colour>.png, native size" } } : {}),
     ...(def.symbolShading ? { symbolShading: Object.fromEntries(Object.entries(def.symbolShading).map(([k, s]) => [k, describeWhiteMedallionSymbol(s)])) } : {}),
     ...(def.shield ? { shield: { mask: def.shield.mask, box: def.shield.box, output: "loyalty/<colour>.png" } } : {}),

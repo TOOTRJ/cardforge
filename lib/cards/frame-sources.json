@@ -16926,6 +16926,7 @@
       "c": "img/frames/mh2/apt.png",
       "m": "img/frames/mh2/mpt.png"
     },
+    "plateRim": "alpha × coverage by a 37-point outline (4×4 samples a px) in the 306×151 plate image: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
     "sourceTones": {
       "img/frames/mh2/b.png": {
         "table": "MH2_PRINT_TONES.b",
@@ -16970,7 +16971,7 @@
       "w u b r g m = the pack's colour frames whole (mh2/<k>.png, 1500x2100 NATIVE — no resample), as the Modern Horizons 2 sketch showcase prints them (MH2 #327–380 but the walkers #363 / #367 / #368, the aftermath #376, the saga #380 and the Vehicle #378: 48 printings); the pack's window, bars, box and plate are the regular M15 frame's, so nothing is re-cut",
       "c = the pack's 'Artifact Frame' (mh2/a.png, the steel-grey sketch): the pack draws no colourless frame, and the run's colourless printing is an artifact that prints it (#379 Kaldra Compleat)",
       "two-colour pair masters (the split dress: #361, #366, #369–374, #377 — the gold field and bars, the pinline and box in the pair's colours, first on the left; the hybrid dress <pair>-h: #375 Ravenous Squirrel — the two colour fields lerped across 44 → 57 %W under the artifact frame's silver bars): the split pinline and box are the pair's two files lerped across 40 → 60 %W (4.6b's untilted pinline ramp) through the pack's one Pinline/Rules mask — not the pack's 'Pinline/Rules (Right Half)' mask, which turns the box's foot at 533 px where print turns it at ~740 (#369, #371, #373, #374)",
-      "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m",
+      "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m; each is an opaque patch of the card's corner, its paper, box foot and border cleared outside the plate's rim (MH2_PLATE_RIM, owner 2026-12-02) so the rules keep out of the plate alone",
       "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels"
     ]
   },
@@ -17091,6 +17092,7 @@
       "c": "img/frames/mh2/apt.png",
       "m": "img/frames/mh2/apt.png"
     },
+    "plateRim": "alpha × coverage by a 37-point outline (4×4 samples a px) in the 306×151 plate image: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
     "sourceTones": {
       "img/frames/mh2/b.png": {
         "table": "MH2_PRINT_TONES.b",
@@ -17128,7 +17130,7 @@
     "notes": [
       "c = the pack's 'Artifact Frame' whole (mh2/a.png): #379 Kaldra Compleat; coloured artifacts (w u b r g m) = that frame with the colour's pinline and text box, title bar and type bar through the pack's Pinline/Rules, Title and Type masks — CC's own coloured-artifact recipe over this pack, as #328 Esper Sentinel (w) and #341 Thought Monitor (u) print it: the artifact's grey field, the colour's bars and box",
       "the ten pairs (the split dress) = the artifact frame whole, the GOLD title and type bars (mh2/m.png through Title and Type), the pinline and box lerped between the pair's two files across 40 → 60 %W through the Pinline/Rules mask (#360 Arcbound Shikari r|w, #362 Combine Chrysalis g|u, #364 Ethersworn Sphinx w|u); no hybrid dress (no hybrid artifact is printed)",
-      "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364)",
+      "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364); its paper cleared outside the rim as the spell frame's (MH2_PLATE_RIM)",
       "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels"
     ]
   },

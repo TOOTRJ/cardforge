@@ -7667,13 +7667,18 @@ only; no scan is read by a build):
   card, gold on a gold-split pair, the artifact's silver on `c`, the hybrid
   dress and every key of the artifact dress. The digits' box is the pack's
   own (`MH2SKETCH_PT_RECT`, 4.8 px right of and 1.9 px under M15's), their
-  span the plate's face between its inner outline (1192–1403 px). Each
-  plate is an OPAQUE patch of the card's corner drawn over the rules text,
-  so the rules keep out of the whole patch (`PLATE_INK` 0 / 0 / 1 / 1, its
-  alpha), not just the drawn rim about 35 px right and 16 px lower: a rim
-  keep-out lets a line run under the patch's paper, which cuts it. The room
-  comes back only by clearing the paper in the masters (a TODO 4.67
-  follow-up).
+  span the plate's face between its inner outline (1192–1403 px). The
+  pack draws each plate as an OPAQUE patch of the card's corner (the text
+  box's paper, the box foot, the border round it), drawn over the rules
+  text — so the rules kept out of the whole patch and a long text fell to
+  the 42 px floor. The importer clears that paper outside the plate's RIM
+  (owner 2026-12-02; `MH2_PLATE_RIM` in `scripts/lib/cc-frames.mjs`: one
+  outline for every key, as data — the union of the seven plates' rim
+  edges, 1.5 px out, alpha × its coverage sampled 4 × 4, colour untouched;
+  the pack's hatch strokes on the paper go with it), so the master's own
+  box foot runs into the plate and the keep-out is the rim's: from 1161 /
+  1858 HD px (`PLATE_INK`, re-measured by `scripts/measure-plate-ink.mjs`).
+  The same long text now sets 52 px.
 - **The stamp** (opt-in per card; "auto" = a rare or mythic, as the run
   prints it — 24 of the 48 carry the oval, every rare and mythic). The pack draws no stamp piece:
   `mh2sketchholostamp/<key>` is PipGlyph's own derivation

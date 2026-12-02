@@ -125,18 +125,15 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // dark face in its coloured rim fills the image to its anti-aliased edge.
   "/frames/doublefeature/pt/{color}.png": { left: 0.0028, top: 0.0055, right: 0.9972, bottom: 0.9945 },
   // The Modern Horizons 2 sketch P/T boxes (TODO 4.67): Card Conjurer's
-  // 'Power/Toughness' per key (306 × 151), drawn at the pack's bounds — each a
-  // patch of the card's corner round the plate (the box's foot, the black
-  // border), opaque to its edges; the artifact's (the artifact dress's every
-  // key) clear above its top-left. The keep-out is the whole patch ON
-  // PURPOSE: the patch's paper is drawn OVER the rules text, so a line under
-  // it is cut at its edge (1847 HD px). Keeping out of the drawn rim only
-  // (≈1155 / 1863 HD, 2026-12-01) set a long text 54 px instead of 42 and
-  // cut its last line there. Room comes back only if the plates' paper is
-  // made clear outside the rim (a master change — TODO 4.67's follow-up);
-  // then this alpha measure gives the rim by itself.
-  "/frames/mh2sketch/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 1 },
-  "/frames/mh2sketchartifact/pt/{color}.png": { left: 0, top: 0.086, right: 1, bottom: 1 },
+  // 'Power/Toughness' per key (306 × 151), drawn at the pack's bounds. The
+  // pack draws each as an opaque patch of the card's corner round the plate;
+  // the importer clears that paper outside the plate's rim (MH2_PLATE_RIM,
+  // owner 2026-12-02 — before it the keep-out was the whole patch and a long
+  // text fell to the 42 px floor), so the ink is the rim: from 1161 / 1858
+  // HD px (the gold plate's outline on the left, the silver plate's on top);
+  // the artifact dress's one silver plate from 1163 / 1860.
+  "/frames/mh2sketch/pt/{color}.png": { left: 0.1274, top: 0.0728, right: 0.9902, bottom: 0.9669 },
+  "/frames/mh2sketchartifact/pt/{color}.png": { left: 0.1339, top: 0.086, right: 0.9902, bottom: 0.9669 },
   // Git plates: the Tarkir showcases' plates / ribbon.
   "/frames/avatar/pt/{color}.png": { left: 0.0037, top: 0.007, right: 0.9963, bottom: 0.993 },
   "/frames/bloomburrow/pt/{color}.png": { left: 0.0022, top: 0.0076, right: 0.9978, bottom: 0.9924 },

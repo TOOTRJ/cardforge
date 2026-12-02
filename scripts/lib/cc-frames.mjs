@@ -124,6 +124,39 @@ export function tonePlateRgba8(data, { luma, saturation }) {
   }
   return data;
 }
+/**
+ * A plate's paper cleared outside its rim (TODO 4.67, MH2_PLATE_RIM): every
+ * pixel's alpha times its coverage by the polygon (even-odd, in the image's
+ * px), sampled `samples` × `samples` a pixel — 0 outside, its own alpha
+ * inside, anti-aliased along the edge. Colour untouched. In place; returns
+ * `data`.
+ */
+export function clearOutsidePolygonRgba8(data, width, height, polygon, samples = 4) {
+  if (data.length !== width * height * 4) throw new Error(`clearOutsidePolygonRgba8: ${data.length} bytes is not ${width}×${height} RGBA`);
+  if (polygon.length < 3) throw new Error("clearOutsidePolygonRgba8: a polygon needs three points");
+  const inside = (x, y) => {
+    let hit = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
+      const [xi, yi] = polygon[i];
+      const [xj, yj] = polygon[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  };
+  const n = samples * samples;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      let covered = 0;
+      for (let sy = 0; sy < samples; sy += 1) {
+        for (let sx = 0; sx < samples; sx += 1) if (inside(x + (sx + 0.5) / samples, y + (sy + 0.5) / samples)) covered += 1;
+      }
+      if (covered === n) continue;
+      const o = (y * width + x) * 4 + 3;
+      data[o] = Math.round((data[o] * covered) / n);
+    }
+  }
+  return data;
+}
 /** A recipe letter → its file for a Vehicle: the bronze 'Vehicle Frame'
  *  where the artifact recipe names the artifact frame (`a`), the accurate
  *  M15 pack's file for every other letter. */
@@ -6247,7 +6280,9 @@ export const DBL_LAND_NOTCH = Object.freeze({
 //     at its bounds 0.748 / 0.8796 = 1122, 1847 px, 1:1): the colour's on a
 //     mono card, gold on a gold-split pair, the artifact's (silver) on every
 //     artifact (both templates' `c`, and every key of the artifact dress)
-//     and on the hybrid dress (the spell frame's pt/c);
+//     and on the hybrid dress (the spell frame's pt/c); each an OPAQUE
+//     patch of the card's corner round the plate, its paper cleared outside
+//     the rim as the importer writes it (MH2_PLATE_RIM, owner 2026-12-02);
 //   • the stamp: an oval on every rare and mythic (24 of the 48), the box's
 //     foot — its ink line, the colour strip and the black under it — lifted
 //     over the hologram (MH2_SKETCH_STAMP_FOLDERS); no collector line change
@@ -6345,6 +6380,37 @@ const MH2_PT = Object.freeze(perColor((k) => `${MH2}/${k === "c" ? "a" : k}pt.pn
 /** The artifact dress's plates: the artifact's silver under every key, as
  *  every artifact of the run prints it (#328, #341, #360, #364). */
 const MH2_ARTIFACT_PT = Object.freeze(perColor(() => `${MH2}/apt.png`));
+/**
+ * The plates' RIM (TODO 4.67, owner 2026-12-02): each of the pack's
+ * 'Power/Toughness' images is an OPAQUE 306 × 151 patch of the card's corner
+ * — the text box's paper above and left of the plate, the box foot, the
+ * black border — drawn over the rules text, so the rules kept out of the
+ * whole patch (a long text fell to the 42 px floor). Everything outside
+ * this outline is cleared (alpha 0: the master under it shows); the plate's
+ * rim and face are kept as drawn. One outline for every key (the keep-out
+ * table unites the colours anyway), in the plate image's px: the union of
+ * the seven plates' (w u b r g m and the artifact's silver) rim edges, read
+ * row by row on the pack's files, 1.5 px outside them — the gold plate's
+ * outer outline on the left (x 41 → 56 up the bevel), the silver plate's top
+ * outline (y 12), the right curve where each plate meets the black border
+ * (x 301 at its widest), the lower-left bevel into the black under the box
+ * foot. Cleared with it: the pack's hatch strokes on the paper (left of the
+ * rim, and above the gold plate) and the outline strokes' overshoots above
+ * y 11. Coverage is sampled 4 × 4 a pixel, so the edge is anti-aliased.
+ */
+export const MH2_PLATE_RIM = Object.freeze({
+  polygon: Object.freeze(
+    [
+      [54.5, 11], [284, 11], [288.5, 24], [291, 28], [293, 32], [295, 36], [297, 40], [298, 44], [299, 48],
+      [300, 52], [301, 56], [302, 60], [303, 68], [303, 88], [302, 96], [301, 100], [300, 108], [299, 112],
+      [297, 116], [296, 120], [294, 124], [293, 128], [291, 132], [289, 136], [286.5, 140], [284, 146],
+      [66, 146], [47, 102], [39.5, 100], [39.5, 46], [41.5, 38], [42.5, 34], [44.5, 30], [45.5, 26],
+      [47, 22], [48.5, 18], [52.5, 14],
+    ].map((p) => Object.freeze(p)),
+  ),
+  samples: 4,
+  size: Object.freeze({ width: 306, height: 151 }),
+});
 /** A coloured artifact (the artifact dress's w u b r g m): the artifact
  *  frame whole, then the colour's pinline and box, title bar and type bar
  *  through the pack's masks — CC's own recipe (creator-23.js
@@ -6388,13 +6454,13 @@ const MH2_NOTES = [
   "w u b r g m = the pack's colour frames whole (mh2/<k>.png, 1500x2100 NATIVE — no resample), as the Modern Horizons 2 sketch showcase prints them (MH2 #327–380 but the walkers #363 / #367 / #368, the aftermath #376, the saga #380 and the Vehicle #378: 48 printings); the pack's window, bars, box and plate are the regular M15 frame's, so nothing is re-cut",
   "c = the pack's 'Artifact Frame' (mh2/a.png, the steel-grey sketch): the pack draws no colourless frame, and the run's colourless printing is an artifact that prints it (#379 Kaldra Compleat)",
   `two-colour pair masters (the split dress: #361, #366, #369–374, #377 — the gold field and bars, the pinline and box in the pair's colours, first on the left; the hybrid dress <pair>-h: #375 Ravenous Squirrel — the two colour fields lerped across ${MH2_HYBRID_FIELD_RAMP[0]} → ${MH2_HYBRID_FIELD_RAMP[1]} %W under the artifact frame's silver bars): the split pinline and box are the pair's two files lerped across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W (4.6b's untilted pinline ramp) through the pack's one Pinline/Rules mask — not the pack's 'Pinline/Rules (Right Half)' mask, which turns the box's foot at 533 px where print turns it at ~740 (#369, #371, #373, #374)`,
-  "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m",
+  "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m; each is an opaque patch of the card's corner, its paper, box foot and border cleared outside the plate's rim (MH2_PLATE_RIM, owner 2026-12-02) so the rules keep out of the plate alone",
   MH2_TONE_NOTE,
 ];
 const MH2_ARTIFACT_NOTES = [
   "c = the pack's 'Artifact Frame' whole (mh2/a.png): #379 Kaldra Compleat; coloured artifacts (w u b r g m) = that frame with the colour's pinline and text box, title bar and type bar through the pack's Pinline/Rules, Title and Type masks — CC's own coloured-artifact recipe over this pack, as #328 Esper Sentinel (w) and #341 Thought Monitor (u) print it: the artifact's grey field, the colour's bars and box",
   `the ten pairs (the split dress) = the artifact frame whole, the GOLD title and type bars (mh2/m.png through Title and Type), the pinline and box lerped between the pair's two files across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W through the Pinline/Rules mask (#360 Arcbound Shikari r|w, #362 Combine Chrysalis g|u, #364 Ethersworn Sphinx w|u); no hybrid dress (no hybrid artifact is printed)`,
-  "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364)",
+  "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364); its paper cleared outside the rim as the spell frame's (MH2_PLATE_RIM)",
   MH2_TONE_NOTE,
 ];
 /**
@@ -8254,6 +8320,7 @@ export const CC_TEMPLATES = {
       ...pairMasters("m15", ["split", "hybrid"], mh2PairLayers),
     },
     plates: MH2_PT,
+    plateRim: MH2_PLATE_RIM,
     pack: MH2_PACK,
     notes: MH2_NOTES,
   },
@@ -8266,6 +8333,7 @@ export const CC_TEMPLATES = {
       ...pairMasters("artifact", ["split"], mh2PairLayers),
     },
     plates: MH2_ARTIFACT_PT,
+    plateRim: MH2_PLATE_RIM,
     pack: MH2_PACK,
     notes: MH2_ARTIFACT_NOTES,
   },
