@@ -856,6 +856,8 @@ export type FrameProfile = {
    *  clean download the card's footer text, or nothing. Both renderers and
    *  the print path draw it from lib/cards/copyright-slot.ts. Without it a
    *  centred footer has no place for the custom text (TextSlot.prefix).
+   *  A landscape card's slot is TURNED down its left border (layout v77,
+   *  split and battle: CopyrightSlot.turn, LANDSCAPE_COPYRIGHT).
    *  Code-owned (the override schema refuses it). */
   copyrightSlot?: CopyrightSlot;
   /** The paintbrush the 2003 prints set before the artist (TODO 4.10b;
@@ -1093,9 +1095,11 @@ export type FrameProfile = {
     fitLines?: boolean;
   };
   /** Where the pipglyph.com brand mark sits, for frames whose bottom black
-   *  border is thinner than M15's (Alpha, 1997, 2003, extended art, battle,
-   *  split) — the default straddles their coloured frame edge. Values centre
-   *  the mark's ink in the frame's own border. On a bar-less edge-to-edge
+   *  border is thinner than M15's — the default straddles their coloured
+   *  frame edge (the Alpha, 1997, 2003, battle and split frames have since
+   *  moved the mark into their © slot, `copyrightSlot`, and this is not
+   *  read there). Values centre the mark's ink in the frame's own border.
+   *  On a bar-less edge-to-edge
    *  treatment the mark lands on the art: set `pill` (BRAND_MARK_ON_ART).
    *  Omit for the default (BRAND_MARK_PLACEMENT). Code-owned: not part of the
    *  override schema. */
@@ -1285,6 +1289,26 @@ export type CopyrightSlot = {
   /** The widest the footer text is drawn, a fraction of the card's width:
    *  a longer one is cut with ONE "…". */
   maxWidthPct: number;
+  /** The line is printed TURNED a quarter turn clockwise (layout v77: split
+   *  and battle — LANDSCAPE_COPYRIGHT): a landscape card's legal line runs
+   *  down its LEFT border, the portrait card's bottom border turned with the
+   *  card, in the column of the collector line's first line (MH2 #123, MOM
+   *  #149), as the artist line beside it does (FrameProfile.footerTurn).
+   *  The slot's POSITIONS (`centerPct` / `startPct` / `endPct`,
+   *  `baselinePct`) are then the UNTURNED card's — the portrait card the
+   *  landscape one is a quarter turn of: % of its width (the landscape
+   *  card's height) and of its height (the landscape card's width) — and
+   *  both renderers draw the line in the whole card's unturned box
+   *  (lib/cards/copyright-slot.ts copyrightSlotBox), turned in place. Sizes
+   *  (`sizePct`, `markSizePct`, `maxWidthPct`) stay fractions of the CARD's
+   *  width. */
+  turn?: 90;
+  /** The brand mark's em, a fraction of the card's width, where it is not
+   *  `sizePct` (the turned slot: the mark at its normal size — the border
+   *  mark's 0.026 of a portrait card's width, short-side scaled — while a
+   *  clean download's footer text takes the collector line's © size).
+   *  Unset: the mark is scaled to `sizePct`, the printed line's em. */
+  markSizePct?: number;
 };
 
 /** Default placement: inside the M15 black border (≈73 px of black above the
@@ -3693,10 +3717,13 @@ function footerTurnedWithCard(footer: TextSlot): TextSlot {
 //     57–58 px tall on nine prints, ours 56–59). The drawn disc and its
 //     outline are gone (owner 2026-09-29).
 //   • The artist credit — M15's footer line turned with the card, down the
-//     left border (footerTurnedWithCard). The collector number, set and
-//     language beside it are TODO 4.9d's.
-//   • The brand mark — in the 54 px bottom border, its right end clear of
-//     the shield's left point (1893 px).
+//     left border (footerTurnedWithCard), ending 24 px before the turned ©
+//     slot can start (layout v77, LANDSCAPE_FOOTER). The collector number,
+//     set and language beside it are TODO 4.9d's.
+//   • The brand mark — in the legal line's place on print, down the left
+//     border in the collector line's first column (LANDSCAPE_COPYRIGHT,
+//     layout v77; until then in the 54 px bottom border, its right end
+//     clear of the shield's left point).
 /** The battle's art rect: the PACK's window 58.2–1436.85 px down (164.85–
  *  2042.25 across), its top 2 px up with the top block (the window's upper
  *  edge is the pill's lower rim and the border's inner edge, which the
@@ -3719,22 +3746,88 @@ const battleShieldPct = (packPx: number) => (packPx + BATTLE_RIGHT_RECUT_PX.shie
  *  set 12 px right (scripts/lib/cc-frames.mjs BATTLE_SHIELD.box — a unit
  *  test keeps the two in step). */
 export const BATTLE_SHIELD_RECT: Rect = { topPct: battleLowerPct(1300), leftPct: battleShieldPct(1881), widthPct: 164 / 21, heightPct: 166 / 15 };
-const LANDSCAPE_FOOTER: TextSlot = footerTurnedWithCard({
-  rect: { topPct: 94.6, leftPct: 6.5, widthPct: 87, heightPct: 3.2 },
-  sizePct: 0.019,
+/** The turned © slot's reach (layout v77): a paid clean download's footer
+ *  text is at most as long as the prints' © line — "™ & © … Wizards of the
+ *  Coast" runs 898–1401 px down MH2 #123 and MOM #149: 500 HD px — so the
+ *  slot never starts above 1403 − 500 = 903 px. The mark is shorter (291
+ *  px; 298 at the 1050 px bake, whose em rounds up). */
+export const LANDSCAPE_COPYRIGHT_TEXT_MAX_PX = 500;
+/** The air, HD px, between the turned artist credit's end and the turned ©
+ *  slot's farthest start (layout v77): print ends its second line well
+ *  before the © line (the artist's ink to 815 px at most — DMR #215's two
+ *  names — the © from 898). */
+export const LANDSCAPE_CREDIT_AIR_PX = 24;
+/** The legal line on a LANDSCAPE card (layout v77, split and battle; owner
+ *  2026-11-30): the © slot TURNED with the card (CopyrightSlot.turn). The
+ *  2018+ prints set the collector block down the left border — the portrait
+ *  card's bottom border, turned: line 1 (the number) at x 100–130 px, line 2
+ *  (set, language, the artist) at x 62–92, where LANDSCAPE_FOOTER prints the
+ *  credit — and the "™ & © … Wizards of the Coast" line on LINE 1's column,
+ *  its baseline 2100 − 1997.5 = 102.5 px from the left edge (the portrait
+ *  prints' 1996.5–2000.5; MKM #246 1990) and its end 1395–1401 px down: MH2
+ *  #123, MH2 #60, TSR #161, GRN #221, MKM #246; MOM #1, #22, #63, #149 — a
+ *  battle's on line 1 too, whatever its defense (the shield is in the
+ *  portrait card's top corner, never beside the line; the collector line's
+ *  "a plate moves the slot to line 2" rule is not this slot's). PipGlyph
+ *  prints no Wizards line: the slot carries the pipglyph.com mark on
+ *  display, at its normal size (`markSizePct`: the border mark's 0.026 of a
+ *  portrait card's width), and a paid clean download's footer text as the
+ *  collector line's © slot sets it (MPlantin at 34 px of the portrait card),
+ *  cut with one "…" at the prints' © line's length
+ *  (LANDSCAPE_COPYRIGHT_TEXT_MAX_PX), both ENDING where M15's © slot ends
+ *  (M15_COLLECTOR.rightPct, 93.54 % of the portrait width: 1403 px down —
+ *  restated here, as this module defines M15_COLLECTOR after the landscape
+ *  profiles; a unit test holds the two together). Until v77 the mark lay
+ *  flat in the bottom border (split: right 3.5 %, bottom 0.57 %; battle:
+ *  right 11 %, bottom 0.47 %) — the pre-2018 split arrangement's place (C16
+ *  #239) beside the 2018+ artist line. The positions are the UNTURNED
+ *  (portrait) card's; the sizes fractions of the landscape card's width. */
+export const LANDSCAPE_COPYRIGHT: CopyrightSlot = {
+  turn: 90,
+  // (Not read: the line ENDS at `endPct`.)
+  centerPct: 50,
+  endPct: 93.54,
+  baselinePct: (1997.5 / 2100) * 100,
+  sizePct: displayPct(34 / 1500, "landscape"),
+  markSizePct: displayPct(0.026, "landscape"),
+  font: "body",
+  // The footer's ink: the prints' legal line is the credit's white.
   colorHex: INK_LIGHT,
-  uppercase: true,
-  letterSpacingEm: 0.06,
-  font: "display",
-});
+  maxWidthPct: displayPct(LANDSCAPE_COPYRIGHT_TEXT_MAX_PX / 1500, "landscape"),
+};
+/** How far down a landscape card (HD px) a TURNED © slot starts at its
+ *  longest: its end less its widest footer text (the mark is shorter). */
+export function turnedCopyrightStartPx(slot: Pick<CopyrightSlot, "endPct" | "maxWidthPct">): number {
+  return ((slot.endPct ?? 100) / 100) * 1500 - slot.maxWidthPct * 2100;
+}
+/** A turned footer band (footerTurnedWithCard) ended `airPx` before a turned
+ *  © slot's farthest start, so a long credit is cut with its "…" there in
+ *  both renderers (layout v77) — never running down into the mark or a
+ *  clean download's text, as print never does. Its start and column stay. */
+function creditEndingBefore(footer: TextSlot, slot: CopyrightSlot, airPx: number): TextSlot {
+  const endPct = ((turnedCopyrightStartPx(slot) - airPx) / 1500) * 100;
+  return { ...footer, rect: { ...footer.rect, heightPct: endPct - footer.rect.topPct } };
+}
+/** The artist credit turned down a landscape card's left border (4.21b):
+ *  M15's footer line turned with the card — the band from 97.5 px down —
+ *  ENDING (layout v77) LANDSCAPE_CREDIT_AIR_PX before the turned © slot's
+ *  farthest start: 879.1 px down, 781.6 px of credit (about 47 capitals;
+ *  print's longest second line — DMR #215's set, language and two names —
+ *  ends 815 px down). */
+const LANDSCAPE_FOOTER: TextSlot = creditEndingBefore(
+  footerTurnedWithCard({
+    rect: { topPct: 94.6, leftPct: 6.5, widthPct: 87, heightPct: 3.2 },
+    sizePct: 0.019,
+    colorHex: INK_LIGHT,
+    uppercase: true,
+    letterSpacingEm: 0.06,
+    font: "display",
+  }),
+  LANDSCAPE_COPYRIGHT,
+  LANDSCAPE_CREDIT_AIR_PX,
+);
 const BATTLE: FrameProfile = {
   label: "Battle (Siege)",
-  // The bottom border is 54 px (1446–1500): the mark's 38 px of ink
-  // (1454–1492) centred in it; right 11 % ends it at 1865 px, 16 px short of
-  // the shield's left point as the pack had it — 28 px short of it now that
-  // the shield sits 12 px right (the mark stays put). (The MSE master had no
-  // border: 0.8 % sat the mark on the art's last rows.)
-  brandMark: { rightPct: 11, bottomPct: 0.47 },
   orientation: "landscape",
   artSlot: BATTLE_ART_RECT,
   costSizePct: displayPct(COST_DISC_PCT, "landscape"),
@@ -3777,6 +3870,9 @@ const BATTLE: FrameProfile = {
   },
   footer: LANDSCAPE_FOOTER,
   footerTurn: 90,
+  // The legal line's place: the mark on display, a clean download's footer
+  // text (layout v77).
+  copyrightSlot: LANDSCAPE_COPYRIGHT,
   defense: {
     rect: { topPct: battleLowerPct(1382.9 - 61.5), leftPct: battleShieldPct(1962 - 43), widthPct: 86 / 21, heightPct: 123 / 15 },
     paintedRect: BATTLE_SHIELD_RECT,
@@ -4455,10 +4551,6 @@ const rightHalf = (slot: TextSlot): TextSlot => ({ ...slot, rect: { ...slot.rect
 const SPLIT: FrameProfile = {
   label: "Split",
   orientation: "landscape",
-  // The bottom border is 57 px (1443–1500): the mark's 38 px of ink centred
-  // in it (1452.5–1490.5), under the right half's text box — its right end
-  // (2023 px) 12 px inside that half's body (2035).
-  brandMark: { rightPct: 3.5, bottomPct: 0.57 },
   // The pack's left window 215–1028 × 239–795, + 0.1 % each side.
   artSlot: { topPct: 15.83, leftPct: splitLeftPct(212.9), widthPct: 817.2 / 21, heightPct: 37.27 },
   costSizePct: SPLIT_COST_DISC_PCT,
@@ -4469,6 +4561,9 @@ const SPLIT: FrameProfile = {
   rules: SPLIT_RULES,
   footer: LANDSCAPE_FOOTER,
   footerTurn: 90,
+  // The legal line's place: the mark on display, a clean download's footer
+  // text (layout v77).
+  copyrightSlot: LANDSCAPE_COPYRIGHT,
   secondFace: {
     rotation: 0,
     costSizePct: SPLIT_COST_DISC_PCT,

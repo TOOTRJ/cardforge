@@ -1916,11 +1916,14 @@ print − ours, + = right or down.
   97.5 px down; MH2 #123, TSR #186 and MOM #149 print their second border
   line 75–79 px in, from 97–99 px), and `FrameProfile.footerTurn: 90` has
   both renderers lay the line out in `unturnedRect(rect, …)` and turn it in
-  place. Code-owned: not an override field.
-- **The brand mark** — centred in the new bottom borders (battle's 54 px:
-  ink 1454–1492; split's 57 px: 1452–1490). Battle's ends at 1865 px, 16 px
-  short of the shield's left point; split's sits under the right half's
-  text box.
+  place. Code-owned: not an override field. Since layout v77 the band ENDS
+  879.1 px down, 24 px before the turned © slot can start: [The legal line
+  on split and battle](#the-legal-line-on-split-and-battle-layout-v77).
+- **The brand mark** — v43 centred it in the new bottom borders (battle's
+  54 px: ink 1454–1492, ending at 1865 px, 16 px short of the shield's left
+  point; split's 57 px: 1452–1490, under the right half's text box). Since
+  layout v77 it sits where print sets the legal line, down the left border
+  beside the credit: [The legal line on split and battle](#the-legal-line-on-split-and-battle-layout-v77).
 - **Masks are importer inputs, never published.** The split pack's
   'Bottom Half' and 'Top Half' masks are, after the turn, the LEFT and
   RIGHT halves — plain rectangles cut at x 1100 of the pack's card, 1093 on
@@ -2172,6 +2175,84 @@ the right-side slots move — and no battle tick exists to stale: **the
 owner's first battle ticks follow this bump**, in the seven colours against
 the MOM references. 14 bucket objects (seven masters + WebP), reproducible
 from a fresh cache of the pinned Card Conjurer commit.
+
+### The legal line on split and battle (layout v77)
+
+Owner 2026-11-30 (raised while verifying split): the pipglyph.com mark goes
+where real cards print their legal line. On the 2018+ prints of both
+landscape layouts — split since GRN (MH2 #123, MH2 #60, TSR #161, GRN #221,
+MKM #246), every MOM battle (#1, #22, #63, #149) — the whole collector block
+runs down the card's LEFT border, the portrait card's bottom border turned
+with the card, reading from the top with the letters' heads toward the card:
+
+- line 1 (the collector number and rarity) at x 100–130 px, from 97–100 px
+  down; line 2 (set, language, the brush and the ARTIST) at x 62–92 — the
+  credit PipGlyph already prints there (`LANDSCAPE_FOOTER`, 4.21b);
+- the "™ & © … Wizards of the Coast" line on LINE 1's column, its ink
+  x 102–127 (baseline 102.5 px from the left edge: the portrait prints'
+  1996.5–2000.5, MKM #246 1990), from about 900 px down to 1395–1401 px.
+  A battle's is on line 1 too, whatever its defense: the shield is in the
+  portrait card's top corner, never beside the line (so the collector
+  line's "a stat plate moves the © slot to line 2" rule is not this slot's).
+
+There is ONE credit per card, never one per half: a split whose halves have
+two artists names both on that line (DMR #215 "David Martin & Franz
+Vohwinkel", PIP #222, C16 #239). The pre-2018 arrangement (C16 #239, the
+split/m reference) runs the block along the landscape BOTTOM border with the
+© at its right end — where v43 put the mark (split right 3.5 % / bottom
+0.57 %, battle right 11 % / bottom 0.47 %), beside a credit in the 2018+
+place: the card mixed the two.
+
+**The slot** (`LANDSCAPE_COPYRIGHT` in `lib/cards/template-layout.ts`, the
+`copyrightSlot` of both profiles, whose `brandMark` is gone): a © slot
+TURNED a quarter turn clockwise (`CopyrightSlot.turn: 90`). Its positions are
+the UNTURNED card's — the portrait card the landscape one is a turn of — so
+they are M15's © slot as the collector line sets it: the line ENDS at 93.54 %
+of the portrait width (`M15_COLLECTOR.rightPct`: 1403 px down the landscape
+card) on a baseline at 1997.5 / 2100 of its height (102.5 px from the left
+edge). `copyrightSlotLayout` lays the slot out in that box's percents (sizes
+stay fractions of the card's width) and both renderers set the mark or the
+text in `copyrightSlotBox` — the whole card's unturned box,
+`unturnedRect(card, 90, 5 / 7)`: 1500 × 2100 px, 300 px in and 300 px above —
+turned in place about its centre, as the footer is turned
+(`FrameProfile.footerTurn`). What it carries:
+
+- **display** — the pipglyph.com mark at its normal size (`markSizePct`:
+  the border mark's 0.026 of a portrait card's width, 39 px), in its
+  standard white with its soft shadow: ink x 93–130 (the descenders toward
+  the edge), y 1107–1398 at HD;
+- **a paid clean download** — the card's footer text as the collector
+  line's © slot sets it: MPlantin at 34 px, the footer's ink, ending on the
+  slot, cut with ONE "…" past the prints' © line's length
+  (`LANDSCAPE_COPYRIGHT_TEXT_MAX_PX`, 500 px: so the slot never starts above
+  903 px down). Until v77 it followed the artist name down the credit's
+  line in the credit's face.
+
+**The credit stops before the slot.** Print ends its second line well before
+the © line (its longest, DMR #215's set, language and two names, ends 815 px
+down; the © starts at 898). 4.21b's turned credit band ran to 1402.5 px and
+cut a long credit only at its end, so an 80-character credit (the database
+allows 120) ran down beside the mark — 3 px clear at HD, touching at the
+1050 px bake. Since v77 `LANDSCAPE_FOOTER` ENDS `LANDSCAPE_CREDIT_AIR_PX`
+(24 px) before the slot's farthest start (`turnedCopyrightStartPx`: 903.1 px
+→ the band 97.5–879.1 px, 781.6 px of credit, about 47 capitals), so the
+credit is cut with its "…" there in both renderers, whatever the slot holds;
+its start and column are unchanged, and a credit that fits draws as before.
+
+**Rollout.** `LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION` (77), template-scoped to
+split and battle (`V77_LANDSCAPE_TEMPLATES`: every stored bake carries the
+mark), `"sweep"`, never a badge — a correction against the prints after the
+owner's before / after sheet. Production had no public or unlisted split or
+battle card on 2026-11-30. Verification-neutral: the mark is PipGlyph's, not
+the frame's — no slot, master, plate or text box moves. Held by
+`tests/unit/cards/landscape-legal-line.test.tsx` (the numbers, the layout,
+the preview), `tests/unit/cards/layout-v77.test.ts` (the bump) and
+`tests/unit/render/landscape-v43-bake.test.tsx` (real bakes at HD and the
+1050 px default: the mark and a clean download's text in the column, nothing
+left in the bottom border, an 80-character credit cut before the slot with
+the air kept to the mark and to the longest clean text, every pixel under
+the mark border black on every real master); the visual matrix's
+`split/r/split-long@long-artist(-hd)` and `battle/g/battle-long@long-artist(-hd)`.
 
 ### The saga (4.21c)
 
