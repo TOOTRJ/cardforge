@@ -186,7 +186,9 @@ const KINDS: Array<[string, ReturnType<typeof card>, string, string, string]> = 
   ["snow basic-like land (Basic Snow Land — Island)", card({ title: "Snow-Covered Island", card_type: "land", cost: "—", supertype: "Basic Snow", subtypes: ["Island"], color_identity: ["blue"], rules_text: "({T}: Add {U}.)" }), "land", "m15snowland", "m15snowland"],
   ["snow artifact creature", card({ supertype: "Snow Artifact", subtypes: ["Golem"], cost: "{4}", color_identity: ["colorless"], power: "3", toughness: "3" }), "creature", "m15snow", "m15snow"],
   ["snow artifact (the artifact frame: the snow frame doesn't dress an artifact)", card({ card_type: "artifact", cost: "{3}", supertype: "Snow", color_identity: ["colorless"], rules_text: "{T}: Add {C}." }), "noncreature", "m15artifact", "m15artifact"],
-  ["snow enchantment (an enchantment dress keeps its frame)", card({ card_type: "enchantment", supertype: "Snow", color_identity: ["white"], rules_text: "Creatures you control get +1/+1." }), "noncreature", "m15nyx", "m15nyx"],
+  // Snow wins over the enchantment dress (owner 2026-12-01: print's snow
+  // enchantments, KHM #171 and J22 #319 / #374, wear the snow frame).
+  ["snow enchantment (Snow wins over the Nyx dress)", card({ card_type: "enchantment", supertype: "Snow", color_identity: ["white"], rules_text: "Creatures you control get +1/+1." }), "noncreature", "m15snow", "m15snow"],
   ["snow Vehicle (a subtype dress keeps its frame)", card({ card_type: "artifact", cost: "{3}", supertype: "Snow", color_identity: ["colorless"], subtypes: ["Vehicle"], rules_text: "Crew 2", power: "3", toughness: "3" }), "noncreature", "m15vehicle", "m15vehicle"],
   ["snow token (the token's own frame)", card({ card_type: "token", cost: "—", supertype: "Snow Creature", subtypes: ["Elemental"], color_identity: ["blue"], rules_text: null, power: "1", toughness: "1" }), "creature", "m20token", "m20token"],
   ["battle", card({ card_type: "battle", subtypes: ["Siege"], color_identity: ["red"], rules_text: "When this enters, it deals 2 damage to any target.", defense: "5" }), "noncreature", "none", "battle"],
@@ -281,8 +283,10 @@ describe("an AI deck card saves with its frame", () => {
 
   // The #568 follow-up (owner 2026-10-14): a saga, a snow card and a token
   // follow their own looks in a deck only where VERIFIED in the card's
-  // colour — else the landing #568 gave them — and the single-card job,
-  // which asks for the frame its maker named, is unchanged.
+  // colour — else the landing #568 gave them. The single-card job, which
+  // asks for the frame its maker named, keeps the saga's and the token's
+  // landing; a snow card's follows the Snow word there too since the snow
+  // follow (owner 2026-12-01 — the table after the saga test).
   it.each([
     ["saga (enchantment — Saga)", "saga/g", "m15"],
     ["snow creature", "m15snow/g", "m15"],
@@ -309,14 +313,18 @@ describe("an AI deck card saves with its frame", () => {
     expect(((await deckStep(designed, role))!.frame_style as { template?: string }).template).toBe("saga");
   });
 
+  // …but the SNOW look is every new card's since the snow follow (owner
+  // 2026-12-01: resolveGeneratedFrame dresses m15 / the land frame for a
+  // card whose words say Snow, as the creator does): the single-card job
+  // asked for Standard lands a snow card on the snow frame where verified.
   it.each([
     ["saga (enchantment — Saga)", "m15", "m15"],
-    ["snow creature", "m15", "m15"],
-    ["snow land", "m15land", "m15land"],
+    ["snow creature", "m15", "m15snow"],
+    ["snow land", "m15land", "m15snowland"],
     ["token (creature)", "m15token", "m15token"],
     ["token (creature with text)", "m15token", "m15tokentext"],
     ["token (Treasure)", "m15token", "m15tokenartifacttext"],
-  ])("the single-card job asked for %s's %s lands where it did (%s): the deck's looks are the deck's", (kind, requested, landing) => {
+  ])("the single-card job asked for %s's %s lands on %s: a saga's and a token's looks are the deck's, a snow card's follows its word", (kind, requested, landing) => {
     const [, designed] = KINDS.find(([name]) => name === kind)!;
     const single = resolveGeneratedFrame({
       cardType: designed.card_type as never,

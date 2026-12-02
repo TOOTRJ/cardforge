@@ -73,6 +73,7 @@ import {
   FREE_DESIGN_TYPES,
 } from "@/lib/creator/frame-random";
 import { frameBrief, frameColorKeysOf, frameFitOf, frameRedoNote } from "@/lib/ai/frame-brief";
+import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { frameArtBrief } from "@/lib/ai/frame-art-brief";
 import { isAiDesignKind, type AiDesignKind } from "@/lib/ai/frame-choices";
 import {
@@ -1301,11 +1302,21 @@ export async function createCardFillJob(
       colorHint = hints[Math.floor(Math.random() * hints.length)];
     }
   }
+  // The colours the design may have: the frame's published ones when the
+  // colour is free, else the card's own — what the brief reads to tell the
+  // designer which words would move the card off the frame (a dress only
+  // moves a card where it is published in its colour, as fitOf below).
+  const briefColorKeys = pickedFrame
+    ? wantsColors
+      ? frameColorKeysOf(input.steer.card_type!, pickedFrame, verifiedKeys)
+      : [pickFrameColorKey(input.locked.color_identity ?? [])]
+    : [];
   const brief = pickedFrame
     ? frameBrief(
         pickedFrame,
         input.steer.card_type!,
-        wantsColors ? frameColorKeysOf(input.steer.card_type!, pickedFrame, verifiedKeys) : undefined,
+        wantsColors ? briefColorKeys : undefined,
+        { verifiedKeys, colorKeys: briefColorKeys },
       )
     : undefined;
 
