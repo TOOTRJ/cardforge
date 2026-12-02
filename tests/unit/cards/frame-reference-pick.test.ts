@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   pickFrameReference,
   pickFrameReferenceFrom,
+  pinnedFrameReference,
   type PinnedReferenceRow,
 } from "@/lib/cards/frame-reference-pick";
 import { FRAME_REFERENCES, frameReferenceOptions } from "@/lib/cards/frame-reference-registry";
@@ -44,6 +45,20 @@ describe("pickFrameReference", () => {
 
   it("the pinned printing beats the registry default", () => {
     expect(pickFrameReference({ template: "lotr", colorKey: "u", review: PIN })).toEqual(PINNED);
+  });
+
+  it("a pin of one of the registry's own printings keeps its note (split/m's gold half, 2026-11-30); any other pin has none", () => {
+    const [gold, alternate] = frameReferenceOptions("split", "m");
+    expect(alternate.note).toMatch(/^Compare the RIM and BARS of the gold half only/);
+    const pin: PinnedReferenceRow = { referenceScryfallId: alternate.scryfallId, referenceName: alternate.name, referenceSet: alternate.set };
+    expect(pinnedFrameReference("split", "m", pin)).toEqual({ name: alternate.name, set: alternate.set, scryfallId: alternate.scryfallId, note: alternate.note });
+    expect(pickFrameReference({ template: "split", colorKey: "m", review: pin })?.note).toBe(alternate.note);
+    // …as the default keeps its own when nothing is pinned.
+    expect(pickFrameReference({ template: "split", colorKey: "m", review: null })?.note).toBe(gold.note);
+    // A printing the registry doesn't list for the combo: no note.
+    expect(pinnedFrameReference("split", "m", PIN)).toEqual(PINNED);
+    expect(pinnedFrameReference("split", "r", pin)?.note).toBeUndefined();
+    expect(pinnedFrameReference("split", "m", null)).toBeNull();
   });
 
   it("a pin needs its id AND its name; a missing set reads as empty", () => {

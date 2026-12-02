@@ -41,7 +41,8 @@ describe("frame reference registry", () => {
       // The M15 treatments (in this era since 2026-10-13; their references
       // are unchanged): a basic land is one colour — Wastes is the only
       // colourless one and prints no borderless full-art or textless basic —
-      // and no blue or colourless textless 2015-frame promo is pinned.
+      // and the textless promos' land frame has one printed land, the
+      // colourless Urza's Saga SCH #29 (TODO 4.42, 2026-11-30).
       "m15fullartland/m",
       "fullartland/c",
       "fullartland/m",
@@ -53,9 +54,11 @@ describe("frame reference registry", () => {
       "m15fullartlandthb/c",
       "m15fullartlandthb/m",
       "m15fullartlandub/m",
-      "m15textless/u",
-      "m15textless/c",
-      "m15textlessland/c",
+      "m15textlessland/w",
+      "m15textlessland/u",
+      "m15textlessland/b",
+      "m15textlessland/r",
+      "m15textlessland/g",
       "m15textlessland/m",
       "m15token/m",
       "m15tokenartifact/w",
@@ -63,8 +66,9 @@ describe("frame reference registry", () => {
       "m15tokenartifact/r",
       "m15tokenartifact/m",
       "adventure/c",
-      // The M15 split frame was printed in red, blue and gold // gold only
-      // (TODO 4.21b: MH2 #123, MH2 #60, C16 #239).
+      // The M15 split frame was printed in red, blue and — as the gold half
+      // of a hybrid // gold split — gold only (TODO 4.21b: MH2 #123, MH2 #60,
+      // GRN #221 since 2026-11-30).
       "split/w",
       "split/b",
       "split/g",

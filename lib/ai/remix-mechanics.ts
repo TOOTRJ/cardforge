@@ -107,16 +107,24 @@ export function scryfallRemixMechanics(
   verifiedKeys: ReadonlySet<string>,
   options: { singleFace?: boolean } = {},
 ): { ok: true; mechanics: ScryfallRemixMechanics } | { ok: false; error: string } {
-  const frame = remixFrameFor(patch, verifiedKeys, options);
-  if (!frame.ok) return frame;
+  const landing = remixFrameFor(patch, verifiedKeys, options);
+  if (!landing.ok) return landing;
 
   // A landing that draws no rules box names its stand-in (TODO 1.24): the
   // same resolution against the list without the textless frames. Only a
   // one-faced stand-in for a one-faced landing — the second half and the
   // credits below are decided on `frame.template`.
-  const standIn = getFrameProfile(frame.template).textless
+  const textlessStandIn = getFrameProfile(landing.template).textless
     ? remixFrameFor(patch, withoutTextlessFrames(verifiedKeys), options)
     : null;
+  // A stand-in of ANOTHER card type is the remix's landing outright: Urza's
+  // Saga SCH #29 (TODO 4.42) imports as a land on the textless land frame
+  // once that is verified, its stand-in the saga — and a Saga's chapters
+  // are its rules, which the remix copies, so it never saves without text:
+  // it remixes as the saga, chapters drawn, as before the frame existed.
+  const kindChanges = textlessStandIn?.ok === true && textlessStandIn.card_type !== landing.card_type;
+  const frame = kindChanges && textlessStandIn?.ok ? textlessStandIn : landing;
+  const standIn = kindChanges ? null : textlessStandIn;
   const textStandIn =
     standIn?.ok &&
     !getFrameProfile(standIn.template).textless &&

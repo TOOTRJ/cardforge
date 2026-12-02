@@ -1923,11 +1923,14 @@ print − ours, + = right or down.
   97.5 px down; MH2 #123, TSR #186 and MOM #149 print their second border
   line 75–79 px in, from 97–99 px), and `FrameProfile.footerTurn: 90` has
   both renderers lay the line out in `unturnedRect(rect, …)` and turn it in
-  place. Code-owned: not an override field.
-- **The brand mark** — centred in the new bottom borders (battle's 54 px:
-  ink 1454–1492; split's 57 px: 1452–1490). Battle's ends at 1865 px, 16 px
-  short of the shield's left point; split's sits under the right half's
-  text box.
+  place. Code-owned: not an override field. Since layout v77 the band ENDS
+  879.1 px down, 24 px before the turned © slot can start: [The legal line
+  on split and battle](#the-legal-line-on-split-and-battle-layout-v77).
+- **The brand mark** — v43 centred it in the new bottom borders (battle's
+  54 px: ink 1454–1492, ending at 1865 px, 16 px short of the shield's left
+  point; split's 57 px: 1452–1490, under the right half's text box). Since
+  layout v77 it sits where print sets the legal line, down the left border
+  beside the credit: [The legal line on split and battle](#the-legal-line-on-split-and-battle-layout-v77).
 - **Masks are importer inputs, never published.** The split pack's
   'Bottom Half' and 'Top Half' masks are, after the turn, the LEFT and
   RIGHT halves — plain rectangles cut at x 1100 of the pack's card, 1093 on
@@ -1944,8 +1947,27 @@ print − ours, + = right or down.
   halves sit — and each of its halves prints its own two-colour pinline
   and box tint over the gold (a W|U half, a U|B half), which our plain
   gold `m` master doesn't: a loose reference, best left unticked until
-  4.26. w, b, g and c have no reference: built, never offered (owner
-  2026-09-29). J21 #730 Fast // Furious, which the design listed as an
+  4.26. **Since 2026-11-30 split/m is verified against the GOLD HALF of a
+  2018+ hybrid // gold split** (owner decision): no gold // gold split was
+  printed in the frame the masters draw — C16 #239 is the PRE-2018
+  arrangement above, and every two-colour split since (GRN #221–230, RNA
+  #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C, PIP, TDC) prints a
+  hybrid half beside a gold one, and MKM #246–250 two hybrid halves — so
+  C16 #239 left the registry for GRN #221 Assure // Assemble (the cleanest
+  scan), with GRN #227 Integrity // Intervention, RNA #223 Collision //
+  Colossus and CLU #198 as alternates. Only the RIM and BARS of the gold
+  second half are compared: that half's pinline and box print its pair's
+  two-colour dress (Assemble G→W, Colossus R→G, Intervention R→W; 4.6f /
+  4.26), which the plain gold master doesn't draw. Each reference carries a
+  `note` (`FrameReference.note`, the one per-printing note the registry
+  has; an admin pin of a registry printing keeps it) that the compare view
+  prints in its reference line and chip hint, the template sign-off under
+  the colour's reference and its side-by-side tile, and the stepper walk in
+  its banner.
+  The import of those printings stays `nearest` on the split frame
+  (`layout/2015+two-colour-hybrid`: the hybrid half is undrawn, 4.26),
+  verified or not. w, b, g and c have no reference: built, never offered
+  (owner 2026-09-29). J21 #730 Fast // Furious, which the design listed as an
   alternate, is an Arena render in Arena's own layout, not a print: left
   out. A split whose halves differ in colour (GRN #224, DMR #209) imports
   `nearest`, blocked by 4.26. The old note that no mono-colour split was
@@ -2179,6 +2201,84 @@ the right-side slots move — and no battle tick exists to stale: **the
 owner's first battle ticks follow this bump**, in the seven colours against
 the MOM references. 14 bucket objects (seven masters + WebP), reproducible
 from a fresh cache of the pinned Card Conjurer commit.
+
+### The legal line on split and battle (layout v77)
+
+Owner 2026-11-30 (raised while verifying split): the pipglyph.com mark goes
+where real cards print their legal line. On the 2018+ prints of both
+landscape layouts — split since GRN (MH2 #123, MH2 #60, TSR #161, GRN #221,
+MKM #246), every MOM battle (#1, #22, #63, #149) — the whole collector block
+runs down the card's LEFT border, the portrait card's bottom border turned
+with the card, reading from the top with the letters' heads toward the card:
+
+- line 1 (the collector number and rarity) at x 100–130 px, from 97–100 px
+  down; line 2 (set, language, the brush and the ARTIST) at x 62–92 — the
+  credit PipGlyph already prints there (`LANDSCAPE_FOOTER`, 4.21b);
+- the "™ & © … Wizards of the Coast" line on LINE 1's column, its ink
+  x 102–127 (baseline 102.5 px from the left edge: the portrait prints'
+  1996.5–2000.5, MKM #246 1990), from about 900 px down to 1395–1401 px.
+  A battle's is on line 1 too, whatever its defense: the shield is in the
+  portrait card's top corner, never beside the line (so the collector
+  line's "a stat plate moves the © slot to line 2" rule is not this slot's).
+
+There is ONE credit per card, never one per half: a split whose halves have
+two artists names both on that line (DMR #215 "David Martin & Franz
+Vohwinkel", PIP #222, C16 #239). The pre-2018 arrangement (C16 #239, the
+split/m reference) runs the block along the landscape BOTTOM border with the
+© at its right end — where v43 put the mark (split right 3.5 % / bottom
+0.57 %, battle right 11 % / bottom 0.47 %), beside a credit in the 2018+
+place: the card mixed the two.
+
+**The slot** (`LANDSCAPE_COPYRIGHT` in `lib/cards/template-layout.ts`, the
+`copyrightSlot` of both profiles, whose `brandMark` is gone): a © slot
+TURNED a quarter turn clockwise (`CopyrightSlot.turn: 90`). Its positions are
+the UNTURNED card's — the portrait card the landscape one is a turn of — so
+they are M15's © slot as the collector line sets it: the line ENDS at 93.54 %
+of the portrait width (`M15_COLLECTOR.rightPct`: 1403 px down the landscape
+card) on a baseline at 1997.5 / 2100 of its height (102.5 px from the left
+edge). `copyrightSlotLayout` lays the slot out in that box's percents (sizes
+stay fractions of the card's width) and both renderers set the mark or the
+text in `copyrightSlotBox` — the whole card's unturned box,
+`unturnedRect(card, 90, 5 / 7)`: 1500 × 2100 px, 300 px in and 300 px above —
+turned in place about its centre, as the footer is turned
+(`FrameProfile.footerTurn`). What it carries:
+
+- **display** — the pipglyph.com mark at its normal size (`markSizePct`:
+  the border mark's 0.026 of a portrait card's width, 39 px), in its
+  standard white with its soft shadow: ink x 93–130 (the descenders toward
+  the edge), y 1107–1398 at HD;
+- **a paid clean download** — the card's footer text as the collector
+  line's © slot sets it: MPlantin at 34 px, the footer's ink, ending on the
+  slot, cut with ONE "…" past the prints' © line's length
+  (`LANDSCAPE_COPYRIGHT_TEXT_MAX_PX`, 500 px: so the slot never starts above
+  903 px down). Until v77 it followed the artist name down the credit's
+  line in the credit's face.
+
+**The credit stops before the slot.** Print ends its second line well before
+the © line (its longest, DMR #215's set, language and two names, ends 815 px
+down; the © starts at 898). 4.21b's turned credit band ran to 1402.5 px and
+cut a long credit only at its end, so an 80-character credit (the database
+allows 120) ran down beside the mark — 3 px clear at HD, touching at the
+1050 px bake. Since v77 `LANDSCAPE_FOOTER` ENDS `LANDSCAPE_CREDIT_AIR_PX`
+(24 px) before the slot's farthest start (`turnedCopyrightStartPx`: 903.1 px
+→ the band 97.5–879.1 px, 781.6 px of credit, about 47 capitals), so the
+credit is cut with its "…" there in both renderers, whatever the slot holds;
+its start and column are unchanged, and a credit that fits draws as before.
+
+**Rollout.** `LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION` (77), template-scoped to
+split and battle (`V77_LANDSCAPE_TEMPLATES`: every stored bake carries the
+mark), `"sweep"`, never a badge — a correction against the prints after the
+owner's before / after sheet. Production had no public or unlisted split or
+battle card on 2026-11-30. Verification-neutral: the mark is PipGlyph's, not
+the frame's — no slot, master, plate or text box moves. Held by
+`tests/unit/cards/landscape-legal-line.test.tsx` (the numbers, the layout,
+the preview), `tests/unit/cards/layout-v77.test.ts` (the bump) and
+`tests/unit/render/landscape-v43-bake.test.tsx` (real bakes at HD and the
+1050 px default: the mark and a clean download's text in the column, nothing
+left in the bottom border, an 80-character credit cut before the slot with
+the air kept to the mark and to the longest clean text, every pixel under
+the mark border black on every real master); the visual matrix's
+`split/r/split-long@long-artist(-hd)` and `battle/g/battle-long@long-artist(-hd)`.
 
 ### The saga (4.21c)
 
@@ -8469,7 +8569,7 @@ textless pair (owner SQL 2026-10-14) and neither is ticked.
   Vehicle, a layout). Template, colour, switches and every other field are
   identical. The textless rows don't change: the registry's `textless/2015`
   rule is still `nearest` (`blockedBy` 4.42; making it `exact` is later,
-  TODO 4.42a) — but their patch already
+  TODO 4.42a — done 2026-11-30, next section) — but their patch already
   names `printed_crown` (the `legendary` effect), which a save now keeps on
   the textless pair, so an imported legendary promo draws its crown.
 - **Tests:** `tests/unit/frames/extended-art-importer.test.ts` (the pair
@@ -8479,6 +8579,76 @@ textless pair (owner SQL 2026-10-14) and neither is ticked.
   `extendedart` / `extendedartland` `@pair*` and `m15textless*` `@crown*`
   cases; parity `extendedart/wu/creature-long@pair-crown`
   and `m15textless/u/creature-long@crown`.
+
+#### The textless frames' references and imports (4.42 / 4.42a / 4.37, 2026-11-30)
+
+Owner-approved. No pixel changes (the masters are right), no layout bump, no
+migration: the registry now follows the printings the masters were built
+from.
+
+- **References** (`lib/cards/frame-references.json`). Before, both frames
+  were referenced to BORDERLESS designs from before layout v58 (MSH #385,
+  FRA #402, TRK #1701 / #1704, TLA #361 / #362; EOE #262–266 on the land
+  frame) and the note called them "foil-only/promo prints … approximate".
+  Now every reference WEARS the design (rim-only median |ΔRGB| against the
+  master: PF20 #1 11.3, PF24 #1 6.7, PF19 #1 13.0, PF26 #2 13.7) — the
+  MagicFest PF19–PF27 promos, the Store Championships (SCH), PSPL, PL22,
+  FDN #718 and SLD #2783; all promos or foils (tier 2). `c` is the
+  artifacts' silver rim (PF26 #1, SLD #2783); `m` the gold rim of three
+  colours and more (SCH #12, SCH #6). The two-colour promos (PF26 #15 Tana
+  R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U) print their pair's SPLIT
+  pinline, which the gold master doesn't draw (`pairCrownOnGold` splits the
+  crown alone): no references — the registry's two-colour gap below.
+  `m15textlessland`'s w–m masters are m15textless's byte for byte; the one
+  land printed in the design is SCH #29 Urza's Saga, its `c` (the brown
+  land rim) — w / u / b / r / g / m are documented nulls.
+- **The promos' imports** (`textless/2015`): the M15 standard stands in
+  until the textless frame is verified in the card's colour, then the
+  import is EXACT on it (`onceVerified` + `exactOnceVerified`; the request
+  log's "Not yet verified" meanwhile, /frames/requested's "Being checked").
+  A two-colour promo stays `nearest` there (`textless/2015+two-colour`,
+  4.6f: the split pinline; the rule names the pair gaps `undrawnGaps`, as
+  the stand-in draws them). A colourless card that is neither an artifact
+  nor a land prints a GREY rim (SCH #32; SLP #52's is an Eldrazi pattern):
+  `nearest` on the frame once verified, the `grey-rim` gap (4.42).
+- **Urza's Saga SCH #29**, a textless Saga whose type words say Land: the
+  registry reads the land it prints (`registryKindFromScryfall` — the
+  reference check too), named on the textless land frame once verified.
+  The IMPORT stays main's until `m15textlessland/c` is ticked — the saga
+  kind on the saga frame, its chapters drawn ("Land" in front of the
+  Enchantment card type) — and becomes that land once it is
+  (`finalizeImportMatch` → `textlessSagaLandLanding`: the land kind,
+  "Enchantment" in front, on the textless land frame, exact). The AI remix
+  follows the import, and after the tick keeps the saga (a Saga's chapters
+  are its rules, which the textless frame would hide: its stand-in is the
+  saga, of another card type, so it is the landing outright); the stepper
+  walk of `m15textlessland/c` seeds the land. Untouched, it saves
+  `import_unchanged` either way.
+- **The other black-bordered textless printings** are taken first and stay
+  `nearest`: the serialized headliner FRA #402 (`textless/2015/headliner`,
+  4.27c); SLD #758's pixel window (`textless/2015/one-off`); the textless
+  lands with a title bar and a "Land" type bar — PF23 #3, PW25 #17, SLD
+  #744 / #2794 / #7012 / #7029 / #7179 / #7191 — the full-art basic design,
+  which PipGlyph draws on basic lands only (`textless/2015/land`, 4.42).
+  Each of these keeps landing on the textless frame (no text drawn, the
+  tall art crop).
+- **Borderless.** The textless spells and nonbasic lands (MSH, SPM, TRK,
+  TLA, FIN, SLD #806: a type bar over art to the edge, each a design of its
+  own) stay `nearest` the textless frame (`borderless/textless`, 4.37 — the
+  borderless frame would print the rules these never print). The 50
+  borderless textless BASICS land as the borderless basics do: the
+  borderless full-art basic, the import on the land frame (1.18), the
+  creator offering the borderless full-art basic (`printingTreatmentOffer`)
+  — never the promos' textless land frame. Edge of Eternities' design (the
+  name in a pill with the mana disc: EOE #262–266 / #367–371, SLD
+  #2418–2420 / #2441–2442 / #2754–2758, 20 printings) is a candidate frame
+  of its own (`borderless/basic/textless/eoe`, 4.37); ONE, UNF, UST and SLD
+  #1950–1954 are each their set's own (`borderless/basic/textless`, 4.11).
+- **Tests:** `tests/unit/scryfall/textless-imports.test.ts` (every rule,
+  before and after verification, over `fixtures/textless-printings.json`),
+  `tests/unit/cards/frame-reference-signatures.test.ts` (each textless
+  reference exact on its own frame once verified),
+  `tests/unit/frames/requested-frames.test.ts` (the rows' statuses).
 
 #### Devoid and snow (4.6f, wave 2c)
 
@@ -9556,7 +9726,20 @@ templates, new columns; 0 stored cards change, no bump, no sweep, no badge.
   clears every pointer, `CLEARED_RENDER_POINTERS`), the moderation hide,
   and the orphan sweep's `renderCardId` (a `.back.png` of a live card is
   never an orphan — before 5.0a it would have been swept). One
-  `layout_version` and one `rendered_at` per card.
+  `layout_version` and one `rendered_at` per card. The proxy's UPRIGHT copy
+  (owner 2026-11-30: `?v=…&turn=upright` on a Battle's or Split's FRONT
+  `.png` / `.thumb.webp`, what the play exports hand to TTS, Cockatrice and
+  Draftmancer — `uprightRenderCdnUrl`) adds no name: it is the stored
+  object turned on a CDN miss (`lib/render/upright-image.ts`), never
+  written, under the same read, busy-storage answers, immutable header and
+  `card-<id>` tag — the CDN keys on the query, so the turned and plain
+  copies never collide; any other `turn`, a back's name, a portrait card or
+  any query but the exact `?v=<stamp>&turn=upright` / `?turn=upright` the
+  builder writes (compared as sent: an extra key, an encoded or empty pair,
+  another order — `isCanonicalUprightQuery`) is the short-cached 404, and
+  bytes that are not landscape (a card moved onto split before its re-bake
+  lands) a 503 `no-store`, never cached sideways
+  (`tests/unit/cards/upright.test.ts` pins the four names).
 - **The tools per face (5.0b):** [Verifying a frame](#verifying-a-frame)
   "Per face" — a back body is compared, scored, walked and ticked on its
   printing's back face by the template alone; any other template's compare
@@ -10539,7 +10722,10 @@ bump, no sweep, no badge, no new master.
   2026-11-30, `lib/render/portrait-download.ts`: the landscape card turned
   a quarter turn anticlockwise, as printed), so `?faces=both` is two
   portrait cards side by side, the gutter the portrait card's (60 / 30 px),
-  and the PDF places the upright front as it placed the turned page before.
+  and the PDF places the upright front as it placed the turned page before;
+  a play export (TTS, Cockatrice, Draftmancer) hands the front over upright
+  too, through the `turn=upright` copy of its bake on
+  `/render-cdn/<owner>/<file>`.
 
 ### The double-faced saga front (5.5 (b))
 
@@ -11827,7 +12013,7 @@ before anyone pays. Additions: 0 stored cards change, no bump, no sweep.
   | Landing | Reached by | Textless profile? | With text, the frame verified |
   |---|---|---|---|
   | `m20token`, `m20tokenartifact` | `token/m20`, its gap rules (`+nyx-dress`, `+border`, `+crown`, `+two-colour`, `+two-colour-hybrid`) and `borderless/token`, all `onceVerified`; an own token kept on them | yes | the regular / tall box, else the arch's text box (the height rule, unchanged); with NO text box in the colour: the arch (`m15token` / `m15tokenartifact`, its scrim) — an own card the same, the default frame only where the arch isn't published either |
-  | `m15textless`, `m15textlessland` | `textless/2015`, `textless/future`, `borderless/textless`, `borderless/basic/textless` (static), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
+  | `m15textless`, `m15textlessland` | `textless/2015/headliner`, `textless/2015/one-off`, `textless/2015/land`, `textless/future`, `borderless/textless` (static), `textless/2015` and its `+grey-rim` (`onceVerified`, 4.42a — 2026-11-30; `borderless/basic/textless` lands on the land frame since), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
 
   Production (2026-10-13) ticks every colour of all six full-art token
   templates and both arches, and neither "M15 Textless" frame. Flagging

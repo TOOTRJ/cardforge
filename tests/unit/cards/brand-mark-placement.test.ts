@@ -21,12 +21,11 @@ const THIN_BORDER: Record<string, { rightPct: number; bottomPct: number }> = {
   // tests/unit/cards/copyright-slot.test.ts — and `brandMark` is not read.)
   // (modern and modernland left it with TODO 4.10b: their mark sits in the
   // left-aligned footer's © slot, under the artist's brush.)
-  // The Card Conjurer landscape masters (TODO 4.21b, layout v43): the mark's
-  // 38 px of ink centred in the battle's 54 px bottom border (its right end
-  // short of the painted shield) and in the split's 57 px one. The MSE
-  // battle had no border — 0.8 % sat the mark on the art's last rows.
-  battle: { rightPct: 11, bottomPct: 0.47 },
-  split: { rightPct: 3.5, bottomPct: 0.57 },
+  // (battle and split left it with layout v77: their mark is drawn down the
+  // left border in print's legal-line column — the TURNED © slot,
+  // LANDSCAPE_COPYRIGHT, tests/unit/cards/landscape-legal-line.test.ts —
+  // and `brandMark` is not read. Until then it sat centred in their bottom
+  // borders: battle right 11 % / bottom 0.47 %, split 3.5 % / 0.57 %.)
   // No border at all (4.39, borderless full-art basic): the mark sits on the
   // art, on its pill (BRAND_MARK_ON_ART, 3.23).
   fullartland: { rightPct: 3.5, bottomPct: 1.6 },

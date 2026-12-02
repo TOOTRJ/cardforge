@@ -16,7 +16,8 @@ import type { PlayCustomCard, PlayExport, PlayFace } from "./model";
 //
 // Uploaded by the session owner as a .txt. Each player's browser loads the
 // pictures itself, so `image` is the card's stored display bake (its 600 px
-// thumbnail) — a private card has none and is listed without a picture.
+// thumbnail; a Battle's or Split's front upright, lib/tools/play-exports/
+// build.ts) — a private card has none and is listed without a picture.
 // Collation (rarity slots) can come later: one sheet, the cards as a pool.
 // Pure.
 // ---------------------------------------------------------------------------

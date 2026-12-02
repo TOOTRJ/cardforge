@@ -752,6 +752,8 @@ describe("the frame picker's groups: a classification change only", () => {
       // tests/unit/scryfall/stained-glass-imports.test.ts.
       "all|mul-5",
       "all|mul-60",
+      "all|pf19-1",
+      "all|sch-3",
       "all|sta-1",
       "all|takh-1",
       "all|tdm-303",
@@ -759,10 +761,30 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|tdsk-10", "all|tdsk-4", "all|teoc-13",
       "all|tla-338", "all|tle-315",
       "all|tmkm-10", "all|tmkm-13", "all|tmom-16", "all|tsoi-11",
+      "all|unf-235",
       "all|zne-1",
-      "prodPlusMoved|blb-343", "prodPlusMoved|mul-5", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16",
-      "prod|blb-343", "prod|mul-5", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16",
+      "prodPlusMoved|blb-343", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
+      "prod|blb-343", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
+    // …and the textless printings (TODO 4.42a, owner 2026-11-30): a
+    // black-bordered promo of the textless frames' design (SCH #3, PF19 #1)
+    // is EXACT on the textless frame where it is verified ("all" and
+    // "prodPlusMoved" verify it), with no chooser; where it isn't
+    // (production) the M15 standard stands in — the frame main's import was
+    // switched to, now asked for — and the chooser offers what main's did.
+    for (const key of ["sch-3", "pf19-1"]) {
+      for (const policy of ["all", "prodPlusMoved"]) {
+        expect(raw.imports[`${policy}|${key}`], `${policy}|${key}`).toMatchObject({ frame_template: "m15textless", match: ["exact", "m15textless", null], plan: "none" });
+      }
+      expect(raw.imports[`prod|${key}`], key).toMatchObject({ frame_template: "m15", match: ["nearest", "m15", null], plan: { options: ["m15*"], preselected: { template: "m15" } } });
+      expect((raw.imports[`prod|${key}`] as { landing: string }).landing, key).toMatch(/^exact\|m15\|/);
+    }
+    // A borderless TEXTLESS basic (UNF #235) is nearest the borderless
+    // full-art basic as `borderless/basic` is — the import on the land frame
+    // (1.18), under every policy — no longer the promos' textless land frame.
+    for (const policy of ["all", "prodPlusMoved", "prod"]) {
+      expect(raw.imports[`${policy}|unf-235`], policy).toMatchObject({ frame_template: "m15land", match: ["nearest", "fullartland", "m15land"], landing: "exact|m15land|w", remix: "m15land|land" });
+    }
     // …and TODO 4.11 wave 2: the Strixhaven Mystical Archive (STA #1) names
     // its own frame under every policy — EXACT on it once verified ("all"),
     // nearest where it isn't ticked (production), and there it lands where

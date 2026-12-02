@@ -131,6 +131,41 @@ describe("buildDeckExport", () => {
     expect(card.back).toMatchObject({ name: "Ash Wolf", rulesText: "Trample", power: "3", toughness: "2" });
     expect(card.back?.image).toBe(`${BASE_URL}/render-cdn/${OWNER}/${id}.back.png?v=1`);
   });
+
+  // Owner 2026-11-30: a Battle or Split goes out UPRIGHT — /render-cdn's
+  // turn=upright copy of the same bake, its ?v= kept — so every card in
+  // TTS, Cockatrice and Draftmancer is one portrait shape.
+  it.each(["battle", "split"])("hands over a %s's front upright: the same bake, ?v= kept, &turn=upright", (template) => {
+    const card = cardRow({ frame_style: { template }, card_type: template === "battle" ? "battle" : "instant", defense: template === "battle" ? "5" : null });
+    const [out] = buildDeckExport(DECK, [item({ name: "Ember Wolf" }, card)], CTX).cards;
+    expect(out.front.image).toBe(`${BASE_URL}/render-cdn/${OWNER}/${card.id}.png?v=1&turn=upright`);
+    expect(out.front.thumb).toBe(`${BASE_URL}/render-cdn/${OWNER}/${card.id}.thumb.webp?v=1&turn=upright`);
+  });
+
+  it("a battle's ▼ back is portrait: its own bake, unturned; a private battle has no picture at all", () => {
+    const id = cardId();
+    const battle = cardRow({
+      id,
+      frame_style: { template: "battle" },
+      card_type: "battle",
+      defense: "5",
+      back_face: { title: "Serra Faithkeeper", card_type: "creature", power: "4", toughness: "4", rules_text: "Flying", frame_style: { template: "m15dfcback" } },
+      rendered_back_image_url: bake(OWNER, id, `${id}.back.png`),
+      rendered_back_thumb_url: bake(OWNER, id, `${id}.back.thumb.webp`),
+    });
+    const [card] = buildDeckExport(DECK, [item({ name: "Ember Wolf" }, battle)], CTX).cards;
+    expect(card.front.image).toBe(`${BASE_URL}/render-cdn/${OWNER}/${id}.png?v=1&turn=upright`);
+    expect(card.back?.image).toBe(`${BASE_URL}/render-cdn/${OWNER}/${id}.back.png?v=1`);
+    expect(card.back?.thumb).toBe(`${BASE_URL}/render-cdn/${OWNER}/${id}.back.thumb.webp?v=1`);
+    const [secret] = buildDeckExport(DECK, [item({ name: "Ember Wolf" }, { ...battle, visibility: "private" })], CTX).cards;
+    expect(secret.front.image).toBeNull();
+  });
+
+  it("a portrait card is never turned", () => {
+    const [card] = buildDeckExport(DECK, [item({ name: "Ember Wolf" }, cardRow())], CTX).cards;
+    expect(card.front.image).not.toContain("turn=");
+    expect(card.front.thumb).not.toContain("turn=");
+  });
 });
 
 describe("buildCardsExport", () => {

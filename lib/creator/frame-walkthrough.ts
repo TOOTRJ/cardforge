@@ -5,6 +5,7 @@ import { getFrameReviews } from "@/lib/cards/frame-reviews";
 import { pickFrameReferenceFrom } from "@/lib/cards/frame-reference-pick";
 import {
   FRAME_COLOR_KEYS,
+  frameComboKey,
   type FrameColorKey,
 } from "@/lib/cards/frame-reference-registry";
 import { parseCardFace, type CardFace } from "@/lib/cards/card-face";
@@ -14,6 +15,7 @@ import {
   walkthroughKind,
 } from "@/lib/creator/frame-preview";
 import { KIND_DEFS, templateRefusesKind } from "@/lib/creator/card-kinds";
+import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import {
   SAMPLE_SEED_NAME,
   sampleWalkthroughPatch,
@@ -120,6 +122,16 @@ export async function buildFrameWalkthrough(
   // for the printing's FRONT type (the land pair under a land front), the
   // same pairing the compare view renders the back under.
   if (backBody) cardTemplate = frontBodyFor(template, payload.patch.card_type) ?? template;
+  // A printing whose import becomes another kind on the frame under test
+  // once that frame is verified — Urza's Saga SCH #29, the saga that is the
+  // textless land frame's land (TODO 4.42) — walks as it lands there: the
+  // walk IS that frame, so its patch is finalized as if it were verified.
+  const patch =
+    payload.patch.kind &&
+    payload.patch.frame_match?.onceVerified === cardTemplate &&
+    templateRefusesKind(cardTemplate, payload.patch.kind)
+      ? finalizeImportMatch(payload.patch, new Set([frameComboKey(cardTemplate, color)]))
+      : payload.patch;
   // A reference the frame prints but the save refuses on it (the Ghostfire
   // frame's Ugin #409, its only colourless printing: a walker, and the
   // showcases draw no loyalty since TODO 4.5a) would walk a card that can't
@@ -127,7 +139,7 @@ export async function buildFrameWalkthrough(
   // SAVE's rule (templateRefusesKind, the kind gate), not the gallery's: a
   // snow artifact on m15snow (Replicating Ring KHM #244) isn't in the
   // Artifact gallery, but it saves and walks as the artifact it is.
-  const referenceKind = payload.patch.kind;
+  const referenceKind = patch.kind;
   if (referenceKind && templateRefusesKind(cardTemplate, referenceKind)) {
     const label = KIND_DEFS[referenceKind].label.toLowerCase();
     return sample(
@@ -137,7 +149,7 @@ export async function buildFrameWalkthrough(
   const seed: WalkthroughSeed = {
     // Pinned to the frame under test: the import handler then lands on it
     // (layout kinds already do through their kind).
-    patch: { ...payload.patch, frame_template: cardTemplate },
+    patch: { ...patch, frame_template: cardTemplate },
     source: { name: payload.cardName, scryfallUri: payload.scryfallUri },
     fromReference: true,
   };
@@ -149,7 +161,10 @@ export async function buildFrameWalkthrough(
     previewFace: noBack ? "front" : previewFace,
     kind: seed.patch.kind ?? kind,
     seed,
-    note: `Walking ${label}, prefilled from ${reference.name} (${reference.set.toUpperCase()}) — the compare view's reference. Art isn't imported; add some on Identity if the art window matters.${
+    note: `Walking ${label}, prefilled from ${reference.name} (${reference.set.toUpperCase()}) — the compare view's reference.${
+      // What to compare when it isn't the whole card (split/m: the gold half).
+      reference.note ? ` ${reference.note}` : ""
+    } Art isn't imported; add some on Identity if the art window matters.${
       noBack ? ` ${reference.name} has no second face, so the preview opens on the front.` : onBack
     }`,
   };

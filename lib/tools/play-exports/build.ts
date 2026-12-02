@@ -2,7 +2,8 @@ import { cardTextFacesOf, type CardTextFace } from "@/lib/cards/card-text-faces"
 import { dfcBodyOf } from "@/lib/cards/dfc";
 import { manaValueOfCost } from "@/lib/cards/mana-value";
 import type { OwnerSymbols, SymbolMeanings } from "@/lib/symbols/symbol-token";
-import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
+import { isStoredRenderUrl, toRenderCdnUrl, uprightRenderCdnUrl } from "@/lib/cards/render-cdn";
+import { isLandscapeTemplateName } from "@/lib/cards/upright";
 import { buildCardUrl } from "@/lib/cards/utils";
 import { entryPrintingImage } from "@/lib/decks/entry-image";
 import { bringsCard, deckEntryStatus, type StatusCard } from "@/lib/decks/entry-status";
@@ -39,6 +40,11 @@ import {
 // shared picture (its render objects are removed when it goes private, and
 // a print or live render is never routed here); an export names it without
 // one, and a client that needs a URL (TTS) leaves it out and says so.
+// A landscape card's FRONT (Battle, Split) is handed over UPRIGHT, as it is
+// printed — /render-cdn's `turn=upright` copy of the same bake (owner
+// 2026-11-30, lib/cards/render-cdn.ts uprightRenderCdnUrl): every card in
+// TTS, Cockatrice and Draftmancer is one portrait shape. A back face is
+// never landscape.
 // ---------------------------------------------------------------------------
 
 /** The columns of a card this module reads. */
@@ -108,11 +114,12 @@ function absolute(baseUrl: string, path: string): string {
 
 /** A stored bake pointer as an absolute /render-cdn URL — only a bake in
  *  our card-renders bucket of THIS card (isStoredRenderUrl), only while the
- *  card is in view. */
-function bakeUrl(card: PlayCardRow, url: string | null | undefined, ctx: BuildContext): string | null {
+ *  card is in view — turned upright for a landscape card's front
+ *  (`upright`; uprightRenderCdnUrl). */
+function bakeUrl(card: PlayCardRow, url: string | null | undefined, ctx: BuildContext, upright = false): string | null {
   if (card.visibility === "private") return null;
   if (!isStoredRenderUrl(url, { ownerId: card.owner_id, cardId: card.id })) return null;
-  return absolute(ctx.baseUrl, toRenderCdnUrl(url) ?? url);
+  return absolute(ctx.baseUrl, (upright ? uprightRenderCdnUrl(url) : null) ?? toRenderCdnUrl(url) ?? url);
 }
 
 function frameLetters(colors: readonly string[] | null | undefined): ColorLetter[] {
@@ -166,9 +173,11 @@ export function customCardOf(card: PlayCardRow, name: string, ctx: BuildContext)
   const faces = cardTextFacesOf(card);
   const backRow = (card.back_face as CardBackFace | null) ?? null;
   const meanings = ctx.symbols?.get(card.owner_id)?.meanings;
+  // A Battle or Split front: its upright copy (the header).
+  const upright = isLandscapeTemplateName(templateOf(card));
   const front = playFace(faces.front, card, faceColors(faces.front.cost, card.color_identity, meanings), {
-    image: bakeUrl(card, card.rendered_image_url, ctx),
-    thumb: bakeUrl(card, card.rendered_thumb_url, ctx),
+    image: bakeUrl(card, card.rendered_image_url, ctx, upright),
+    thumb: bakeUrl(card, card.rendered_thumb_url, ctx, upright),
   });
   const back = faces.back
     ? playFace(faces.back, backRow ?? {}, faceColors(faces.back.cost, backRow?.color_identity ?? card.color_identity, meanings), {

@@ -37,6 +37,9 @@ const referenceSchema = z
     /** The printing's SECOND face is the reference (TODO 5.0b): the entries
      *  of a back-face body, compared with Scryfall's `/back/` scan. */
     face: z.literal(1).optional(),
+    /** What to compare when it isn't the whole card (split/m: the gold half
+     *  of a hybrid // gold split, owner 2026-11-30). */
+    note: z.string().min(1).optional(),
   })
   .strict();
 
@@ -94,8 +97,9 @@ const DOCUMENTED_NULLS = new Set([
   "m20tokenartifacttall/m",
   "adventure/c",
   // The M15 split frame was printed in red (MH2 #123, TSR, WHO), blue (MH2
-  // #60) and gold // gold (C16 #239) only — TODO 4.21b; the other four are
-  // built and never offered (split/c is a render stand-in).
+  // #60) and gold only as the gold half of a hybrid // gold split (GRN #221,
+  // split/m since 2026-11-30) — TODO 4.21b; the other four are built and
+  // never offered (split/c is a render stand-in).
   "split/w", "split/b", "split/g", "split/c",
   "aftermath/c",
   // No gold // gold aftermath exists (every two-colour one is mono // mono,
@@ -116,10 +120,12 @@ const DOCUMENTED_NULLS = new Set([
   "m15fullartlandthb/c", "m15fullartlandthb/m",
   // …and the Universes Beyond one (4.25 / 4.39): no basic is multicolour.
   "m15fullartlandub/m",
-  // No colourless borderless textless printing exists (TODO 1.4: the Aang
-  // reference was multicolour).
-  "m15textless/u", "m15textless/c",
-  "m15textlessland/c", "m15textlessland/m",
+  // The textless promos' land frame (TODO 4.42): Urza's Saga SCH #29 (`c`)
+  // is the one land printed in the design — no coloured or gold one (the
+  // black-bordered textless Command Towers print the full-art basic design,
+  // the borderless textless basics their sets' own).
+  "m15textlessland/w", "m15textlessland/u", "m15textlessland/b", "m15textlessland/r", "m15textlessland/g",
+  "m15textlessland/m",
   // The anime frame is the raised-foil legends BLB #343–355: one mono-green
   // card and multicolour legends (TODO 1.4, checked by eye 2026-09-28).
   "bloomanime/w", "bloomanime/u", "bloomanime/b", "bloomanime/r", "bloomanime/c",
@@ -281,11 +287,38 @@ describe("frame-references.json", () => {
     expect(FRAME_REFERENCES.battle.w?.name).toMatch(/^Invasion of Gobakhan/);
   });
 
-  it("references split by the colours the M15 frame was printed in: red, blue and gold // gold (TODO 4.21b)", () => {
+  it("references split by the colours the 2018+ M15 frame was printed in: red, blue and the gold half of a hybrid // gold split (TODO 4.21b)", () => {
     expect(FRAME_REFERENCES.split.r?.name).toBe("Fast // Furious");
     expect(FRAME_REFERENCES.split.r?.set).toBe("mh2");
     expect(FRAME_REFERENCES.split.u?.name).toBe("Said // Done");
-    expect(FRAME_REFERENCES.split.m?.name).toBe("Trial // Error");
+    // No gold // gold split was printed in the frame the masters draw: C16
+    // #239 Trial // Error is its PRE-2018 arrangement (the halves placed
+    // otherwise). split/m is verified against the RIM and BARS of the gold
+    // half of a 2018+ hybrid // gold split (owner 2026-11-30) — that half's
+    // pinline and box print its pair's two-colour dress, which the gold
+    // master doesn't draw — and every reference says so: the compare view
+    // and the sign-off show the note.
+    expect(frameReferenceNote("split").note).toMatch(/C16 #239 Trial \/\/ Error .* is the frame’s PRE-2018 arrangement/);
+    expect(frameReferenceOptions("split", "m").map((ref) => `${ref.set} ${ref.name}`)).toEqual([
+      "grn Assure // Assemble",
+      "grn Integrity // Intervention",
+      "rna Collision // Colossus",
+      "clu Integrity // Intervention",
+    ]);
+    for (const ref of frameReferenceOptions("split", "m")) {
+      expect(ref.note, ref.name).toMatch(/^Compare the RIM and BARS of the gold half only — /);
+      expect(ref.note, ref.name).toMatch(/pinline and box print the [WUBRG]\/[WUBRG] pair.s two-colour dress \(TODO 4\.6f \/ 4\.26\)/);
+      expect(ref.note, ref.name).toContain(ref.name.split(" // ")[1]);
+    }
+    expect(frameReferenceOptions("split", "m").map((ref) => ref.scryfallId)).not.toContain("383451e1-9b97-4c85-a044-7c68b61c8c65");
+    // Only split/m's references carry a note: every other reference is the
+    // whole card.
+    for (const template of FRAME_TEMPLATE_VALUES) {
+      for (const key of FRAME_COLOR_KEYS) {
+        if (template === "split" && key === "m") continue;
+        for (const ref of frameReferenceOptions(template, key)) expect(ref.note, `${template}/${key} ${ref.name}`).toBeUndefined();
+      }
+    }
     // Red's alternates: the Doctor Who and Time Spiral Remastered prints.
     expect(frameReferenceOptions("split", "r").map((ref) => `${ref.set} ${ref.name}`)).toEqual([
       "mh2 Fast // Furious",
@@ -295,9 +328,9 @@ describe("frame-references.json", () => {
       "tsr Rough // Tumble",
     ]);
     for (const key of ["w", "b", "g", "c"] as const) expect(FRAME_REFERENCES.split[key], key).toBeNull();
-    // A split whose halves differ in colour is TODO 4.26's, never a
-    // reference: GRN #224 Expansion // Explosion (hybrid // gold) and DMR
-    // #209 Pain // Suffering (mono // mono) stood in on split/m before.
+    // GRN #224 Expansion // Explosion (X in its gold half's cost) and DMR
+    // #209 Pain // Suffering (mono // mono) stood in on split/m before; they
+    // stay out.
     const ids = (["r", "u", "m"] as const).flatMap((key) => frameReferenceOptions("split", key).map((ref) => ref.scryfallId));
     expect(ids).not.toContain("e0644c92-4d67-475e-8c8e-0e2c493682fb");
     expect(ids).not.toContain("3d11164c-f27b-4cad-8620-d97ed384f0e6");
@@ -377,9 +410,11 @@ describe("registry helpers", () => {
   it("flags the families a human must confirm and explains the scan tiers", () => {
     expect(frameReferenceNote("bloomburrow").confirm).toBe(true);
     expect(frameReferenceNote("m15").confirm).toBe(false);
-    // Split's note says which colours the M15 frame was printed in, why
-    // split/m's reference shows the dress only, and what waits for 4.26.
+    // Split's note says which colours the M15 frame was printed in, that
+    // split/m is the gold half of a hybrid // gold split, and what waits for
+    // 4.26.
     expect(frameReferenceNote("split").note).toMatch(/No white, black or green split was printed in the M15 frame/);
+    expect(frameReferenceNote("split").note).toMatch(/split\/m is verified against the GOLD HALF/);
     expect(frameReferenceNote("split").note).toMatch(/C16 #239 Trial \/\/ Error/);
     expect(frameReferenceNote("split").note).toMatch(/TODO 4\.26/);
     expect(referenceTierLabel({ name: "x", set: "y", scryfallId: "z" })).toBeNull();

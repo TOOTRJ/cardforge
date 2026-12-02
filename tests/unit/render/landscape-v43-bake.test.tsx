@@ -22,8 +22,9 @@ import { serveStandInFrames, type StandInFrames } from "@/tests/stubs/stand-in-f
 //   • split: both halves set alike (the right half an unturned measured
 //     second face), at the prints' own sizes — a 76 px name, a 53 px type
 //     line, 68 px pips, a 48 px symbol;
-//   • both: the artist credit turned down the left border, the brand mark in
-//     the bottom border.
+//   • both: the artist credit turned down the left border, the brand mark
+//     beside it in print's legal-line column (layout v77; until then in the
+//     bottom border), and a paid clean download's footer text there too.
 // The first two blocks bake on flat stand-in masters (tests/stubs/
 // stand-in-frames.ts: the text, pips and marks are the only ink), so they
 // run everywhere; the last bakes the REAL bucket masters (FRAMES_BUILD_DIR,
@@ -103,8 +104,8 @@ function splitCard(over: Partial<CardPreviewData> = {}, back: Record<string, unk
 }
 
 type Raw = { data: Buffer; w: number; h: number };
-async function bake(data: CardPreviewData, preset: RenderPreset, brandMark = false): Promise<Raw> {
-  const res = await renderCardImage(data, preset, { brandMark, watermarkText: null });
+async function bake(data: CardPreviewData, preset: RenderPreset, brandMark = false, watermarkText: string | null = null): Promise<Raw> {
+  const res = await renderCardImage(data, preset, { brandMark, watermarkText });
   const { data: raw, info } = await sharp(Buffer.from(await res.arrayBuffer())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data: raw, w: info.width, h: info.height };
 }
@@ -347,17 +348,14 @@ describe("layout v43 — the battle on real bakes (HD and the 1050 px default)",
     expect(line.y1).toBeLessThanOrEqual(band.y1 / k + 3);
   }, 120_000);
 
-  it.each(PRESETS)("centres the brand mark's ink in the 54 px bottom border, clear of the shield — at %s", async (preset) => {
-    const off = await bake(battleCard(), preset, false);
-    const on = await bake(battleCard(), preset, true);
-    const mark = diffBox(off, on)!;
-    // The border is 1446–1500 px on the master: the ink's centre on 1473.
-    expect(mark.y0).toBeGreaterThanOrEqual(1446);
-    expect(mark.y1).toBeLessThanOrEqual(1500);
-    expect(Math.abs((mark.y0 + mark.y1) / 2 - 1473), `the mark's centre ${(mark.y0 + mark.y1) / 2}`).toBeLessThanOrEqual(tol(preset, 2));
-    // Its right end short of the shield's left point (1881 px).
-    expect(mark.x1).toBeLessThan(1881 - 8);
-    expect(mark.x1).toBeGreaterThan(1840);
+  it.each(PRESETS)("turns the brand mark down the left border in print's legal-line column — on line 1, whatever the defense (layout v77) — at %s", async (preset) => {
+    for (const defense of ["5", null]) {
+      const off = await bake(battleCard({ defense }), preset, false);
+      const on = await bake(battleCard({ defense }), preset, true);
+      expectLegalLineMark(diffBox(off, on), preset, `battle, defense ${defense}`);
+      // Nothing of it is left in the bottom border.
+      expect(diffBox(off, on, hd(on, 0, 2100, 1440, 1500)), "the bottom border").toBeNull();
+    }
   }, 120_000);
 });
 
@@ -545,7 +543,7 @@ describe("layout v43 — split on real bakes (HD and the 1050 px default)", () =
     }
   }, 120_000);
 
-  it.each(PRESETS)("turns the artist credit down the left border and centres the brand mark in the 57 px bottom border — at %s", async (preset) => {
+  it.each(PRESETS)("turns the artist credit down the left border and the brand mark beside it in print's legal-line column (layout v77) — at %s", async (preset) => {
     const credited = await bake(splitCard({ artistCredit: "Deruchenko Alexander" }), preset);
     // The credit is the only light ink in the collector border (x < 149 px).
     const line = inkBox(credited, hd(credited, 0, 149, 0, 1500), isLight)!;
@@ -556,14 +554,91 @@ describe("layout v43 — split on real bakes (HD and the 1050 px default)", () =
     expect(line.y1 - line.y0).toBeGreaterThan((line.x1 - line.x0) * 5);
     // The 149 px collector border holds it (the left half's body starts there).
     expect(line.x1).toBeLessThan(149);
-    const mark = diffBox(await bake(splitCard(), preset, false), await bake(splitCard(), preset, true))!;
-    // The border is 1443–1500 px: the ink's centre on 1471.5.
-    expect(mark.y0).toBeGreaterThanOrEqual(1443);
-    expect(mark.y1).toBeLessThanOrEqual(1500);
-    expect(Math.abs((mark.y0 + mark.y1) / 2 - 1471.5)).toBeLessThanOrEqual(tol(preset, 2));
-    // Under the right half, inside its body (to 2035 px).
-    expect(mark.x0).toBeGreaterThan(1115);
-    expect(mark.x1).toBeLessThan(2035);
+    const off = await bake(splitCard(), preset, false);
+    const on = await bake(splitCard(), preset, true);
+    const mark = expectLegalLineMark(diffBox(off, on), preset, "split");
+    // Beside the credit, never on it: the credit's column ends where the
+    // mark's descenders begin, and nothing of the mark is left in the
+    // bottom border.
+    expect(mark.x0).toBeGreaterThanOrEqual(line.x1 - tol(preset, 1));
+    expect(diffBox(off, on, hd(on, 0, 2100, 1440, 1500)), "the bottom border").toBeNull();
+  }, 240_000);
+
+  it.each(PRESETS)("sets a paid clean download's footer text in the same column, ending where the mark ends — never after the artist (layout v77) — at %s", async (preset) => {
+    const plain = await bake(splitCard({ artistCredit: "Deruchenko Alexander" }), preset, false, null);
+    const texted = await bake(splitCard({ artistCredit: "Deruchenko Alexander" }), preset, false, "Proxy — not for sale");
+    const text = diffBox(plain, texted)!;
+    expect(text).not.toBeNull();
+    // In line 1's column (the credit's is 62–92 px), turned: tall and narrow,
+    // its end on the slot's (1403 px down; the prints' © ends 1395–1401).
+    expect(text.x0).toBeGreaterThanOrEqual(92 - tol(preset, 2));
+    expect(text.x1).toBeLessThanOrEqual(130 + tol(preset, 2));
+    expect(text.y1 - text.y0).toBeGreaterThan((text.x1 - text.x0) * 5);
+    expect(Math.abs(text.y1 - 1400), `the text's end ${text.y1}`).toBeLessThanOrEqual(tol(preset, 4));
+    // The credit line itself is unchanged: the text is not appended to it.
+    expect(diffBox(plain, texted, hd(plain, 0, 92, 0, 1500)), "the credit's column").toBeNull();
+  }, 240_000);
+});
+
+/** The brand mark where print sets the legal line on a landscape card (layout
+ *  v77, LANDSCAPE_COPYRIGHT): turned down the left border in line 1's column
+ *  — its ink 93–130 px across at HD (the baseline 102.5 px in, descenders to
+ *  its left, the prints' © ink 102–127), ending 1398–1399 px down (the
+ *  prints' 1395–1401) — tall and narrow. Returns the box. */
+function expectLegalLineMark(mark: Box | null, preset: RenderPreset, what: string): Box {
+  expect(mark, what).not.toBeNull();
+  const m = mark!;
+  expect(m.x0, `${what}: the mark's left ${m.x0}`).toBeGreaterThanOrEqual(91 - tol(preset, 1));
+  expect(m.x1, `${what}: the mark's right ${m.x1}`).toBeLessThanOrEqual(132 + tol(preset, 1));
+  expect(m.y1 - m.y0, `${what}: turned`).toBeGreaterThan((m.x1 - m.x0) * 5);
+  expect(Math.abs(m.y1 - 1399), `${what}: the mark's end ${m.y1}`).toBeLessThanOrEqual(tol(preset, 3));
+  // Its start: the mark's length is its size's, which the 1050 px bake
+  // rounds up a px (a 20 px em for HD's 39: 7 px longer in HD terms).
+  expect(Math.abs(m.y0 - 1107), `${what}: the mark's start ${m.y0}`).toBeLessThanOrEqual(preset === "hd" ? 4 : 10);
+  return m;
+}
+
+/** An 80-character credit (the database allows 120): longer than the
+ *  turned band holds. */
+const LONG_CREDIT = "Anastasia Wilhelmina Featherstonehaugh-Cholmondeley and the Extraordinary Studio";
+/** A clean download's footer text longer than the prints' © line. */
+const LONG_FOOTER = "Proxy print for the kitchen table only, not for sale or any sanctioned tournament play";
+
+describe("layout v77 — a long artist credit stops before the turned © slot (HD and the 1050 px default)", () => {
+  let frames: StandInFrames;
+  beforeAll(async () => {
+    toneArt = toneArt || (await flatArt([TONE, TONE, TONE]));
+    frames = await serveStandInFrames([
+      { template: "split", keys: ["r"], tone: TONE },
+      { template: "battle", keys: ["r"], tone: TONE },
+    ]);
+  }, 60_000);
+  afterAll(() => frames.restore());
+
+  const cardOf = (template: "split" | "battle", artistCredit: string) =>
+    template === "split" ? splitCard({ artistCredit }) : battleCard({ artistCredit });
+
+  it.each(["split", "battle"] as const)("%s: an 80-character credit is cut with its … 24 px before the slot can start — clear of the mark and of a long clean-download text, at both sizes", async (template) => {
+    for (const preset of PRESETS) {
+      const bare = await bake(cardOf(template, LONG_CREDIT), preset, false, null);
+      // The credit: the light ink in its column (x < 92 px).
+      const credit = inkBox(bare, hd(bare, 0, 92, 0, 1500), isLight)!;
+      expect(credit, `${template} @${preset}`).not.toBeNull();
+      // Cut at the band's end (879.1 px), not before it: it fills the band.
+      expect(credit.y1, `${template} @${preset}: the credit's end`).toBeLessThanOrEqual(879.1 + tol(preset, 1));
+      expect(credit.y1, `${template} @${preset}: the credit's end`).toBeGreaterThan(820);
+      // Display: the mark starts far below it.
+      const mark = diffBox(bare, await bake(cardOf(template, LONG_CREDIT), preset, true, null))!;
+      expect(mark.y0 - credit.y1, `${template} @${preset}: credit → mark`).toBeGreaterThanOrEqual(150);
+      // A paid clean download: the longest text the slot takes (500 px)
+      // still starts after the credit's end, with the air between.
+      const text = diffBox(bare, await bake(cardOf(template, LONG_CREDIT), preset, false, LONG_FOOTER))!;
+      expect(text, `${template} @${preset}: the slot's text`).not.toBeNull();
+      expect(text.x0, `${template} @${preset}: the text's column`).toBeGreaterThanOrEqual(92 - tol(preset, 2));
+      expect(text.y0 - credit.y1, `${template} @${preset}: credit → text`).toBeGreaterThanOrEqual(preset === "hd" ? 20 : 16);
+      // No row holds both.
+      expect(text.y0).toBeGreaterThan(credit.y1);
+    }
   }, 240_000);
 });
 

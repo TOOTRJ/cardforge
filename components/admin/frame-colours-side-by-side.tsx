@@ -24,6 +24,9 @@ export type SideBySideColour = {
   preview: CardPreviewData | null;
   scanUrl: string | null;
   referenceName: string | null;
+  /** What to compare when the printing isn't the whole card
+   *  (FrameReference.note — split/m: the gold half). */
+  referenceNote?: string | null;
   /** Sample content (no printing, or the lookup failed). */
   sample: boolean;
   score: { state: string; overall: number | null };
@@ -136,6 +139,11 @@ export function FrameColoursSideBySide({
                   {colour.sample ? "sample content" : colour.referenceName}
                 </span>
               </Link>
+              {colour.referenceNote && !colour.sample ? (
+                <p className="text-[11px] leading-4 text-foreground" data-testid={`side-by-side-note-${colour.colorKey}`}>
+                  {colour.referenceNote}
+                </p>
+              ) : null}
               <div className={cn("grid gap-2", mode === "both" ? "grid-cols-2" : "grid-cols-1")}>
                 {mode !== "scan" ? ours : null}
                 {mode !== "ours" ? scan : null}
