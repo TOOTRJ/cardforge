@@ -7065,10 +7065,13 @@ no sweep, no badge; nobody can pick it until a colour is verified.
   own 'Highlights (Left)' + '(Right)' masks at the plate's place
   (`layThroughMasksAt`, the recipe's `plateGems`); `m` is the gold plate,
   `c` / `a` the colourless and artifact plates' gems (no print). The plate
-  follows the colour KEY, not the master, so the profile names the
-  colourless card's plate: `colorlessPlateKey: "a"`, the artifact plate (as
-  extendedartub's) — `c` stays in the folder under the hybrid dress's key,
-  which this frame does not offer (split only): drawn by no card today. The
+  follows the MASTER drawn, as print pairs them: `artifactPlateKeys { c:
+  "a" }` beside `artifactMasterKeys { c: "a" }`, read by `plateKeyFor` with
+  the card's type (the facts `frameMasterKey` dresses the master by) — a
+  colourless artifact paints `a` on the artifact master, any other
+  colourless card (an Eldrazi) `c` on the colourless one; every other
+  profile, the other `artifactMasterKeys` frames included, keeps its plate
+  on the colour key (`extendedartub`'s `colorlessPlateKey` unchanged). The
   digits' ink span is this plate's own face (`RAVNICACITY_PT_INK_SPAN`,
   1191–1400 px): a cushion inside a dark outline, 1199–1390 px at the
   digits' top and foot rows and 1185–1407 at their middle, whose half-way

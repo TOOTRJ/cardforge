@@ -5800,10 +5800,10 @@ export function ravnicaMasterLayers(key) {
 /** The plates: pt/m.png (the beige face every print wears) with the colour
  *  plate's gems laid in through the Highlights masks; `c` the colourless
  *  plate's gems, `a` the artifact's. The gold plate is the file itself. The
- *  plate follows the colour key, not the master, so the profile names `a`
- *  the colourless card's plate (colorlessPlateKey, as extendedartub's —
- *  plateKeyFor): `c` is kept under the hybrid dress's key, which the frame
- *  does not offer, and is drawn by no card today. */
+ *  plate follows the master drawn (the profile's artifactPlateKeys beside
+ *  its artifactMasterKeys — plateKeyFor): a colourless artifact paints `a`
+ *  on the artifact master, any other colourless card `c` on the colourless
+ *  one. */
 export const RAVNICA_PT = Object.freeze({ ...perColor(() => ravnicaFile("pt/", "m")), a: ravnicaFile("pt/", "m") });
 export const RAVNICA_PLATE_GEMS = Object.freeze(
   Object.fromEntries(
@@ -5838,7 +5838,7 @@ const RAVNICA_NOTES = [
   "a = the pack's 'Artifact Frame' (ravnica/a.png): the master a colourless ARTIFACT paints (FrameProfile.artifactMasterKeys { c: 'a' }); c = the pack's 'Colorless Frame' (ravnica/c.png) — each with the gold parchment. The run prints neither (every printing is a two-, three- or five-colour legend): the colour pieces as drawn",
   `the ten pairs (wu wb ub ur br bg rg rw gw gu, the "split" dress, opt-in per card like every two-colour dress) = the pair's two colour files lerped across ${RAVNICA_PAIR_RAMP[0]} → ${RAVNICA_PAIR_RAMP[1]} %W (scripts/lib/pair-ramp.mjs blendPair), the gold parchment laid over: print draws a two-colour card's rims, roofs and crests in its first colour on the left and its second on the right, the rims crossing 10 / 50 / 90 % at 45.3 / 51.8 / 57.2 %W (4 rims × 10 two-colour prints) — the pack's own 'Right Half' replacement mask (ravnica/maskRight.png, 41 → 60 %W) is wider than print and is not read`,
   "a real black border all round, cut at the one card corner (print's border is black on every scan)",
-  `plates = the gold plate (ravnica/pt/m.png, 287x145 at its ptBounds ${RAVNICA_PT_AT.x}/${RAVNICA_PT_AT.y} px, 1:1) — the beige face every print wears — with the colour plate's four gems laid in through the pack's Highlights masks (pt/highlightsLeft.png + pt/highlightsRight.png, at the plate's place); m = the gold plate whole; c / a the colourless and artifact plates' gems (no print) — a colourless card paints a (the profile's colorlessPlateKey: the plate follows the colour key), c kept under the hybrid dress's key, which the frame does not offer. A two-colour card drawn as its pair master paints the gold plate (plateKeyFor): print sets its first colour's gems left and its second's right — not built`,
+  `plates = the gold plate (ravnica/pt/m.png, 287x145 at its ptBounds ${RAVNICA_PT_AT.x}/${RAVNICA_PT_AT.y} px, 1:1) — the beige face every print wears — with the colour plate's four gems laid in through the pack's Highlights masks (pt/highlightsLeft.png + pt/highlightsRight.png, at the plate's place); m = the gold plate whole; c / a the colourless and artifact plates' gems (no print) — the plate follows the master drawn (the profile's artifactPlateKeys beside artifactMasterKeys): a colourless artifact paints a, any other colourless card c. A two-colour card drawn as its pair master paints the gold plate (plateKeyFor): print sets its first colour's gems left and its second's right — not built`,
   "toned onto the prints by the ring's rule (raw scan medians on the recipe's own regions, each print registered on the pack's drawing, a region ≥ 9 levels off is toned — RAVNICA_PRINT_TONES through RAVNICA_SOURCE_TONES, recorded under sourceTones), as each FILE loads, so the masters, pairs, crowns and plates drawn from it agree: every colour's rims (the bars' and the box's, their parchment left out), the towers' and domes' colour of u r g and gold (w and b within 7: as drawn), the gold box, every colour's crown and every colour's gems; the bars, the gold plate's face, the stone and the border within 5 levels, as drawn",
   "geometry as drawn: print IS the pack's drawing (each print's affine registration onto the pack leaves every frame patch within 1.5 px; MKM's 2024 run is the same drawing as MUL's) — nothing is re-cut",
 ];

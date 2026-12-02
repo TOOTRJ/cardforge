@@ -50,6 +50,9 @@ function plateKeysOf(template: string): string[] {
   const keys = new Set<string>();
   for (const colorKey of FRAME_COLOR_KEYS) {
     keys.add(plateKeyFor(colorKey, null, profile));
+    // An artifact's plate where the profile dresses it by type
+    // (artifactPlateKeys, TODO 4.61).
+    keys.add(plateKeyFor(colorKey, null, profile, { cardType: "artifact" }));
     for (const dress of profile.twoColorMasters ?? []) {
       keys.add(plateKeyFor(colorKey, { pair: "wu", dress, masterKey: "wu" } as TwoColorLook, profile));
     }

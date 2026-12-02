@@ -722,6 +722,17 @@ export type FrameProfile = {
    *  its grey "c" plate stays the hybrid dress's. Absent: the colour key
    *  ("c"). A FRAME_PLATE_KEYS key its plate folder holds. Code-owned. */
   colorlessPlateKey?: string;
+  /** The stat plate an ARTIFACT paints, by colour key, where the plate
+   *  follows the type-dressed MASTER (artifactMasterKeys) rather than the
+   *  colour key (lib/cards/anatomy.ts plateKeyFor, isArtifactFrameType):
+   *  TODO 4.61's Ravnica City, { c: "a" } — a colourless artifact paints
+   *  the pack's artifact plate on its artifact master, any other colourless
+   *  card the colourless plate on its colourless master. Read only when no
+   *  two-colour look names a plate, and before colorlessPlateKey. Absent
+   *  (every other profile, the artifactMasterKeys ones included): the plate
+   *  keeps the colour key. FRAME_PLATE_KEYS keys its plate folder holds.
+   *  Code-owned; set only on profiles. */
+  artifactPlateKeys?: Partial<Record<FrameColorKey, string>>;
   /** The legendary crown is baked INTO this template's masters (TODO 4.6f,
    *  wave 2a): beside each `<template>/<key>.png` a `<key>-legendary.png`
    *  draws the same frame with the crown — the borderless FLOATING crown,
@@ -775,8 +786,9 @@ export type FrameProfile = {
    *  renderers, the foil/etched masks, the bake's preload and the creator's
    *  frame tiles; the ink maps are keyed by the master. The colour key stays
    *  the card's colour everywhere else: the frame_reviews gate (verifying
-   *  agclassic/c publishes both of its masters), the stat plates and the
-   *  watermark tint. Code-owned: not part of the override schema. A profile
+   *  agclassic/c publishes both of its masters), the stat plates (but
+   *  where a profile's artifactPlateKeys follows this dressing, TODO 4.61)
+   *  and the watermark tint. Code-owned: not part of the override schema. A profile
    *  that spreads one carrying this must decide whether it keeps it. */
   artifactMasterKeys?: Partial<Record<FrameColorKey, FrameMasterKey>>;
   /** Transparent art cut-out — the user's art renders here, below the frame. */
@@ -5551,13 +5563,11 @@ const RAVNICACITY: FrameProfile = {
     plateRect: RAVNICACITY_PLATE_RECT,
     plateAssetPathTemplate: "/frames/ravnicacity/pt/{color}.png",
   },
-  // A colourless card paints the pack's ARTIFACT plate `a` (plateKeyFor):
-  // the plate follows the colour key, not the master, and the run prints no
-  // colourless card, so the one colourless plate drawn is the artifact's —
-  // as extendedartub's. The `c` plate (the pack's colourless gems) stays in
-  // the plate folder under the hybrid dress's key, which this frame does
-  // not offer (twoColorMasters: split only): drawn by no card today.
-  colorlessPlateKey: "a",
+  // The plate follows the master drawn (plateKeyFor): a colourless
+  // ARTIFACT paints the pack's artifact plate `a` on its artifact master,
+  // any other colourless card the colourless plate `c` on the 'Colorless
+  // Frame' (the run prints neither).
+  artifactPlateKeys: { c: "a" },
 };
 
 // The Innistrad: DOUBLE FEATURE frame (TODO 5.9, its one-faced part) — Card

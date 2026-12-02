@@ -319,11 +319,14 @@ describe("the profile", () => {
     expect(p.pt?.plateAssetPathTemplate).toBe("/frames/ravnicacity/pt/{color}.png");
     expect(p.pt?.plateRect).toEqual({ topPct: (1855 / 2100) * 100, leftPct: (1152 / 1500) * 100, widthPct: (287 / 1500) * 100, heightPct: (145 / 2100) * 100 });
     expect(PLATE_INK["/frames/ravnicacity/pt/{color}.png"]).toBeDefined();
-    // A colourless card paints the pack's artifact plate `a`, as extendedartub's
-    // (the plate follows the colour key, not the master: plateKeyFor).
-    expect(p.colorlessPlateKey).toBe("a");
-    expect(plateKeyFor("c", null, p)).toBe("a");
-    expect(plateKeyFor("u", null, p)).toBe("u");
+    // The plate follows the master drawn (artifactPlateKeys beside
+    // artifactMasterKeys): a colourless artifact pt/a, any other colourless
+    // card pt/c — tests/unit/render/ravnica-city-plate.test.tsx.
+    expect(p.artifactPlateKeys).toEqual({ c: "a" });
+    expect(p.colorlessPlateKey).toBeUndefined();
+    expect(plateKeyFor("c", null, p, { cardType: "artifact" })).toBe("a");
+    expect(plateKeyFor("c", null, p, { cardType: "creature" })).toBe("c");
+    expect(plateKeyFor("u", null, p, { cardType: "artifact" })).toBe("u");
     // The ink span is this plate's own face (measured below on the published
     // plates), never M15's, which sits 3.5 px left of this digit box: the box
     // centred on it, and 100/100 as large as M15 sets it.
