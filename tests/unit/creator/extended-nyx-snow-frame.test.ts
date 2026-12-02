@@ -42,9 +42,10 @@ import { ERA_TYPE_FRAME, FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, FRAME_TEMPLA
 // m15nyx does — a new card on extended art whose words say Enchantment
 // takes it where it is verified, and leaves it when they stop saying it
 // (ENCHANTMENT_DRESSES, the creator's effect and resolveGeneratedFrame); a
-// creature or an artifact borrows it (the word written). The snow dress is
-// a pick, as m15snow is (no creator follow; the AI deck's snow follow is the
-// M15 standards'). (The recipe and the published masters: tests/unit/
+// creature or an artifact borrows it (the word written). The snow dress
+// follows the Snow word as m15snow does since the snow follow (owner
+// 2026-12-01: tests/unit/creator/snow-follow.test.ts); the AI deck still
+// asks for the M15 standards alone. (The recipe and the published masters: tests/unit/
 // frames/extended-nyx-snow.test.ts.)
 // ---------------------------------------------------------------------------
 
@@ -210,9 +211,13 @@ describe("the Nyx dress follows the type words, as m15nyx does", () => {
     // lands on its base, as on m15nyx.
     expect(pick("creature", null, EVERY, "extendedartnyx")).toBe("extendedart");
     expect(pick("enchantment", null, EVERY, "extendedart", ["Saga"])).toBe("extendedart");
-    // Snow: a pick by name, never a follow.
-    expect(pick("creature", "Snow", EVERY, "extendedart")).toBe("extendedart");
+    // Snow: followed by the Snow word since the snow follow (owner
+    // 2026-12-01, snowFrameFor — tests/unit/creator/snow-follow.test.ts)
+    // where verified, and a pick by name stays whatever the words.
+    expect(pick("creature", "Snow", EVERY, "extendedart")).toBe("extendedartsnow");
+    expect(pick("creature", "Snow", NO_NEW, "extendedart")).toBe("extendedart");
     expect(pick("creature", "Snow", EVERY, "extendedartsnow")).toBe("extendedartsnow");
+    expect(pick("creature", null, EVERY, "extendedartsnow")).toBe("extendedartsnow");
     for (let i = 0; i < 40; i += 1) {
       const at = resolveGeneratedFrame({
         cardType: "creature",

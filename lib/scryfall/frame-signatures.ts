@@ -448,15 +448,78 @@ const UNFLAGGED_POSTER_PINS: Readonly<Record<string, readonly string[]>> = {
   hob: ["284"],
 };
 
-/** The borderless flavour-name printings whose title is a one-off design,
- *  not the floating pill the nickname plate hangs from (TODO 6.3a; read on
- *  the Scryfall scans 2026-12-02, none flagged `poster`): the "Magic Club"
- *  logo (SLD #2368 / #2370 / #2371), TMNT's masthead (#2374), Garfield's
- *  lettering (#2668–2671), "Gimme, Gimme, Gimme!" (#7165), and the Stardew
- *  Valley pixel-art title bar with its tab (#923, #2802, #2803, #2806,
- *  #7188). */
-export const BORDERLESS_ONE_OFF_TITLE_PINS: Readonly<Record<string, readonly string[]>> = {
-  sld: ["923", "2368", "2370", "2371", "2374", "2668", "2669", "2670", "2671", "2802", "2803", "2806", "7165", "7188"],
+/** The borderless printings that are ONE-OFF DESIGNS (owner decision
+ *  2026-12-01, #845): Secret Lair drops, Marvel's comic-book covers and a
+ *  serialized card, each a design of its own on no frame PipGlyph draws or
+ *  will make — Scryfall flags them neither `poster` nor `showcase`, and
+ *  none `inverted`, so until this pin the registry read them as the light
+ *  text box (`light-box`, or the nickname gap before it). Read by eye on
+ *  the Scryfall scans, 2026-11-30 (every borderless, non-`inverted`,
+ *  one-faced printing the `light-box` gap held, TODO 4.37):
+ *    • LTR #0 The One Ring (the serialized Elvish card);
+ *    • MSH #389–401 — the Marvel comic-book covers;
+ *    • SLC #56–114 — the Secret Lair Countdown comic, poster and
+ *      text-on-art drops;
+ *    • SLD — Arcane Signet's sketch,
+ *      the TMNT club (#2368–2376), the black-and-white sketch run
+ *      (#2562–2571), Garfield (#2663–2672, #7164 / #7165), the treefolk
+ *      drop (#2763–2767), Stardew Valley (#2801–2807, #923, #7188 / #7189),
+ *      the Japanese text-on-art bonus cards (#7023–7026) and the parchment
+ *      Slip Out the Back (#7115).
+ *  They import where they always did — the borderless frame named, the
+ *  bordered frame landed on (1.18) — under an honest name. FRC #2 is not
+ *  here: it prints the dark box (UNFLAGGED_DARK_BOX_PINS); nor are the
+ *  Zndrsplt / Okaun thick cards, which are textless
+ *  (BORDERLESS_TEXTLESS_UNFLAGGED_PINS). */
+export const BORDERLESS_ONE_OFF_PINS: Readonly<Record<string, readonly string[]>> = {
+  ltr: ["0"],
+  msh: ["389", "393", "395", "396", "397", "398", "400", "401"],
+  slc: ["56", "57", "70", "73", "75", "78", "83", "87", "88", "101", "104", "106", "109", "114"],
+  sld: [
+    "820", "820★", "923",
+    "2368", "2369", "2370", "2371", "2372", "2373", "2374", "2375", "2376",
+    "2562", "2563", "2564", "2565", "2566", "2567", "2568", "2569", "2570", "2571",
+    "2663", "2664", "2665", "2666", "2667", "2668", "2669", "2670", "2671", "2672",
+    "2763", "2764", "2765", "2766", "2767",
+    "2801", "2802", "2803", "2804", "2805", "2806", "2807",
+    "7023", "7025", "7026", "7115", "7164", "7165", "7188", "7189",
+  ],
+};
+
+/** Borderless printings that print NO type bar and NO text box — the
+ *  textless borderless look (TODO 4.35) — though Scryfall doesn't flag them
+ *  `textless` (read by eye, 2026-11-30, TODO 4.37): SLD #379★ Zndrsplt, Eye
+ *  of Wisdom and #380★ Okaun, Eye of Chaos, the reversible thick cards — the
+ *  dark borderless title bar and the P/T plate over the art, nothing else.
+ *  `borderless/textless/unflagged` names the textless frame for them and
+ *  keeps the landing they always had. */
+export const BORDERLESS_TEXTLESS_UNFLAGGED_PINS: Readonly<Record<string, readonly string[]>> = {
+  sld: ["379★", "380★"],
+};
+
+/** Borderless printings that print the DARK box though Scryfall doesn't
+ *  flag them `inverted` (read by eye, 2026-11-30, TODO 4.37): FRC #2 Nissa,
+ *  Leyline Tamer — the dark translucent box with white ink, the borderless
+ *  frame's own look. The `light-box` gap holds on none of them. */
+export const UNFLAGGED_DARK_BOX_PINS: Readonly<Record<string, readonly string[]>> = {
+  frc: ["2"],
+};
+
+/** The one-faced borderless spells that print a LIGHT type bar and text box
+ *  with dark ink (TODO 4.37; read by eye on every borderless, non-`inverted`
+ *  one-faced spell Scryfall lists, 2026-11-30 — the 84 the `light-box` gap
+ *  held: the rest are one-off designs, comic covers and posters Scryfall
+ *  doesn't flag, and FRC #2, a dark box): Secret Lair's 2026 run SLD #2387
+ *  Duty Beyond Death (w), #2388 Spell Pierce (u), #2389 Zombify (b), #2390
+ *  Abrade (r), #2391 Shared Roots (g) and its bonus card #7080 Return the
+ *  Favor (r). They set the light box under the dark frame's coloured title
+ *  bar (a white name), the type bar narrower and the box apart from it, the
+ *  bottom bar with no fins — the borderless light box (`m15borderlesslight`,
+ *  light from the title bar down on the dark frame's geometry) is the
+ *  nearest frame PipGlyph draws, never exact. No Scryfall field tells them
+ *  apart, so they are pinned. */
+export const BORDERLESS_LIGHT_BOX_PINS: Readonly<Record<string, readonly string[]>> = {
+  sld: ["2387", "2388", "2389", "2390", "2391", "7080"],
 };
 
 /** The mono-black borderless planeswalkers that print Card Conjurer's
@@ -1241,6 +1304,8 @@ function kindFallback(ctx: Ctx): FrameTemplate {
 const BORDERED_EQUIVALENT: Partial<Record<FrameTemplate, FrameTemplate>> = {
   m15borderless: "m15",
   m15borderlessartifact: "m15artifact",
+  // The light box (TODO 4.37): the dark frame's geometry, the same window.
+  m15borderlesslight: "m15",
   m15borderlessland: "m15land",
   // The bordered walker has the regular rows' window; with four rows or
   // more its rows are just shorter (3.13).
@@ -1669,8 +1734,14 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "this printing has a Nyx frame of its own colour, and PipGlyph's Nyx frame draws the silver one for a colourless card",
     blockedBy: "4.7",
   },
+  // The light box (TODO 4.37): a borderless printing Scryfall doesn't flag
+  // `inverted` — but a one-off design (BORDERLESS_ONE_OFF_PINS, its own
+  // rule before) or a dark box Scryfall left unflagged
+  // (UNFLAGGED_DARK_BOX_PINS). The six one-faced light-box printings print
+  // their own look (borderless/light-box); this gap is for a light-box
+  // printing the registry hasn't pinned yet.
   "light-box": {
-    match: { effectsNone: ["inverted"] },
+    match: { effectsNone: ["inverted"], notCollectorIds: UNFLAGGED_DARK_BOX_PINS },
     reason: "this printing has the light text box, and PipGlyph's has the dark one",
     blockedBy: "4.37",
   },
@@ -2175,18 +2246,24 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       forGood: true,
     },
   },
-  // The borderless flavour-name printings whose TITLE is a one-off design
-  // rather than the floating pill and its nickname plate (TODO 6.3a census,
-  // Scryfall 2026-12-02): until the plate was drawn they read as the
-  // `nickname` gap; with it drawn they would read exact (BORDERLESS_ONE_OFF_TITLE_PINS).
+  // A one-off borderless design (owner decision 2026-12-01, #845;
+  // BORDERLESS_ONE_OFF_PINS: Secret Lair drops, Marvel's comic-book covers,
+  // a serialized card): no frame PipGlyph draws or will make. It imports
+  // where it always did — `nearest` on the borderless frame its kind picks,
+  // landing on the bordered frame (1.18) — under its own name, never the
+  // light-box gap it used to be read as. `forGood`, as the posters: the
+  // import's words never promise a frame ("…yet"; lib/creator/
+  // import-frame-choice.ts), and the request log files it with the
+  // families PipGlyph won't build — off the public list.
   {
-    key: "borderless/one-off-title",
-    exactLabel: "Borderless one-off title design",
-    match: { borders: ["borderless"], collectorIds: BORDERLESS_ONE_OFF_TITLE_PINS },
+    key: "borderless/one-off",
+    exactLabel: "One-off borderless design",
+    match: { borders: ["borderless"], collectorIds: BORDERLESS_ONE_OFF_PINS },
     outcome: {
       status: "nearest",
       template: { family: "borderless" },
-      reason: "this printing's title is a one-off design (a lettered logo or a pixel-art bar)",
+      reason: "this printing is a one-off design PipGlyph doesn't have",
+      forGood: true,
     },
   },
   {
@@ -2527,6 +2604,33 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       },
     },
   },
+  // …and the textless borderless printings Scryfall doesn't flag `textless`
+  // (BORDERLESS_TEXTLESS_UNFLAGGED_PINS: the Zndrsplt / Okaun thick cards):
+  // the same two states, in words of their own — they print NO type bar,
+  // only the title bar and the P/T plate over the art, so they stay nearest
+  // on the borderless textless frame too (its type bar is the difference;
+  // their design is their own, 4.11) — and the landing they always had kept
+  // (`landOn`: the kind's M15 standard, where the borderless frame's 1.18
+  // landing put them) in both states, never moved onto either textless
+  // frame by a relabel (keepsRuleLanding in resolveFrameSignature).
+  // OTHER_DESIGN_SIGNATURES, as `borderless/textless`.
+  {
+    key: "borderless/textless/unflagged",
+    exactLabel: "Borderless textless showcase frame",
+    match: { borders: ["borderless"], collectorIds: BORDERLESS_TEXTLESS_UNFLAGGED_PINS },
+    outcome: {
+      status: "nearest",
+      template: { family: "textless" },
+      onceVerified: { family: "borderlesstextless" },
+      landOn: { family: "m15" },
+      reason: "this printing is borderless with only its title bar and P/T plate over the art, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim)",
+      blockedBy: "4.37",
+      nearestOnceVerified: {
+        reason: "this printing's borderless textless design is its own (a thick card: its title bar and P/T plate over the art, no type bar), which PipGlyph doesn't have",
+        blockedBy: "4.11",
+      },
+    },
+  },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner
   // 2026-10-02, Q2: the walker faces wait — 5.13, ask first): the front
   // imports alone on its standard frame, the back is dropped
@@ -2708,6 +2812,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // 2026-11-22): the words say where it lands and where the borderless
   // frame is, the item is 1.18's landing rule, and a request row logged on
   // the bordered Station frame is answered (`answersRows`).
+  // The light-box spells (TODO 4.37, BORDERLESS_LIGHT_BOX_PINS: Secret
+  // Lair's 2026 run) — the light type bar and box under a coloured title
+  // bar — are `nearest` on the borderless frame, the `light-box` gap's
+  // landing, until the borderless light box is verified in the card's
+  // colour; then the match names that frame (`onceVerified`), still
+  // `nearest`: its title bar is light. Like every edge-to-edge frame both
+  // land on the bordered frame (1.18), with the light box offered once
+  // verified. Every other borderless printing without `inverted` keeps the
+  // `light-box` gap below.
+  {
+    key: "borderless/light-box",
+    exactLabel: "Borderless frame with the light text box",
+    match: { borders: ["borderless"], layouts: ["normal"], collectorIds: BORDERLESS_LIGHT_BOX_PINS },
+    outcome: {
+      status: "nearest",
+      template: { family: "borderless" },
+      onceVerified: "m15borderlesslight",
+      reason: "this printing sets its light type bar and text box under a title bar in its colour, and each of PipGlyph's borderless frames is dark or light from the title bar down",
+      blockedBy: "4.37",
+    },
+  },
   ...stationDress(
     withGaps(
       {
@@ -3281,7 +3406,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // its first colour to its second, 28 printings), the crown (every
   // legendary printing wears it: CROWNED_SHOWCASE_SIGNATURES) and the oval
   // stamp. NOT MKM's 'magnified' showcase (#287–316: another design, MSE
-  // only) or its Ravnica City legends (#317–323) — they stay `showcase` —
+  // only), which stays `showcase`, or its Ravnica City legends (#317–323:
+  // `showcase/ravnica-city`, TODO 4.61) —
   // and NOT the Secret Lair's four dossier legends (SLD #1566–1569 and their
   // rainbow-foil twins, also `dossier` on Scryfall): the same page on a
   // NAVY border (0,21,34 on every one, where MKM's reads 0,0,0) with their
@@ -3350,6 +3476,47 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     exactLabel: "Multiverse Legends Tarkir showcase (Dragon Wing)",
     match: { collectors: { mul: [[1, 1], [60, 60], [131, 131], [190, 190]] } },
     outcome: { status: "exact", template: "tarkirdragon" },
+  },
+  // The RAVNICA CITY showcase (TODO 4.61; Card Conjurer's 'Ravnica City
+  // (MOM)' pack, `ravnicacity`): every printing Scryfall gives the
+  // `ravnicacity` promo type — Multiverse Legends' five Ravnica legends
+  // (MUL #35, #45, #46, #53, #61), their halo-foil twins (#165, #175, #176,
+  // #183, #191) and the serialized "z" printings, March of the Machine #303,
+  // The Aftermath #90 / #219 and MKM #317–323 / #317z — plus MKM #318z–#323z,
+  // the serialized twins Scryfall leaves without the promo type (the same
+  // frame by eye). 32 printings (Scryfall 2026-12-01), every one a
+  // black-bordered legendary creature on the 2015 frame, two colours or more;
+  // print IS the pack's drawing, MKM's 2024 run the same as MUL's 2023 one
+  // (each scan registers on the pack within 1.5 px). NOT MUL's etched twins
+  // of the same legends (the etched frame, `showcase/mul`). The promo type
+  // is held to the run's own shape (black border, the 2015 frame), so a
+  // later printing Scryfall tags in another dress keeps its own landing.
+  // They land on the kind's M15 frame, nearest — where 26 of them always
+  // did — until the frame is verified in the card's colour, and the ask is
+  // logged (a frame request) until then; then the rule names it
+  // (`onceVerified`) and is exact (`exactOnceVerified`): the crown
+  // (CROWNED_SHOWCASE_SIGNATURES), the two-colour split (its pair masters),
+  // the oval stamp and the collector line are drawn there. MKM #318z–#323z
+  // MOVED (the one change to an existing landing): with no promo type they
+  // read as the plain 2015 frame (`era/2015`, exact on M15 with its crown
+  // ON); they are Ravnica City prints, so they now land as #317–323 do —
+  // nearest on M15, the crown off on that stand-in (it is on only on the
+  // frame itself), the request logged until the colour is ticked. A
+  // two-colour printing's P/T plate prints its two colours' gems; the pair
+  // master paints the gold plate's — a detail, no gap (a follow-up, 4.61a).
+  {
+    key: "showcase/ravnica-city",
+    exactLabel: ({ set }) =>
+      set === "mkm" ? "Murders at Karlov Manor Ravnica City showcase" : set === "mul" ? "Multiverse Legends Ravnica City showcase" : "Ravnica City showcase",
+    match: { anyOf: [{ promosAny: ["ravnicacity"], borders: ["black"], frames: ["2015"] }, { collectors: { mkm: [[317, 323]] } }] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "ravnicacity",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Ravnica City showcase frame isn't verified yet",
+      blockedBy: "4.61",
+    },
   },
   // The Dungeons & Dragons Sourcebook showcase (TODO 4.11 wave 2; Card
   // Conjurer's 'D&D Sourcebook' pack): Adventures in the Forgotten Realms
@@ -4269,7 +4436,13 @@ export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m
 // textless frame is verified the match names it, landing on the textless
 // promo frame — the printing's design is still its own, never that frame's
 // art "cropped".)
-export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set(["borderless/basic/textless", "borderless/basic/textless/eoe", "borderless/textless"]);
+export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set([
+  "borderless/basic/textless",
+  "borderless/basic/textless/eoe",
+  "borderless/textless",
+  // The Zndrsplt / Okaun thick cards (TODO 4.37), as their sibling.
+  "borderless/textless/unflagged",
+]);
 
 const textOf = (text: Text | undefined, ctx: Ctx): string | null =>
   text === undefined ? null : typeof text === "string" ? text : text(ctx);
@@ -4364,8 +4537,13 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // A rule that names its own landing (a double-faced printing whose
   // colourless face can't wear the body yet, 5.11): the import lands there.
   const ruleLanding = rule.outcome.landOn;
-  if (!landOn && ruleLanding) {
-    landOn = typeof ruleLanding === "string" ? ruleLanding : FAMILIES[ruleLanding.family].pick(ctx);
+  const ruleLandingTemplate = ruleLanding
+    ? typeof ruleLanding === "string"
+      ? ruleLanding
+      : FAMILIES[ruleLanding.family].pick(ctx)
+    : undefined;
+  if (!landOn && ruleLandingTemplate) {
+    landOn = ruleLandingTemplate;
   }
 
   // The frame named instead once verified: only one that dresses this card
@@ -4385,11 +4563,17 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     artReachesCardEdge(getFrameProfile(frame)) &&
     BORDERED_EQUIVALENT[frame] === (landOn ?? template) &&
     (!landOn || landOn === BORDERED_EQUIVALENT[template]);
+  // …or an EDGE-TO-EDGE frame in the place of a frame whose landing the RULE
+  // names (`outcome.landOn`: the Zndrsplt / Okaun thick cards, TODO 4.37 —
+  // the borderless textless frame named, the landing they always had, the
+  // M15 standard, kept): the import keeps the rule's landing, as above.
+  const keepsRuleLanding = (frame: FrameTemplate) =>
+    artReachesCardEdge(getFrameProfile(frame)) && ruleLandingTemplate !== undefined && landOn === ruleLandingTemplate;
   const onceVerified =
     later &&
     later !== template &&
     !(kind && kindMisfit(later, kind, ctx)) &&
-    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || landsWhereItWould(later))
+    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || landsWhereItWould(later) || keepsRuleLanding(later))
       ? later
       : undefined;
 

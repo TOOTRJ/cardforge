@@ -118,7 +118,9 @@ export type FrameMasterKey = (typeof FRAME_MASTER_KEYS)[number];
  *  silver ARTIFACT plate a colourless card paints on a profile that names
  *  it (FrameProfile.colorlessPlateKey, TODO 4.25: the Universes Beyond
  *  extended-art frame, whose `c` master is the artifact frame while its grey
- *  `c` plate is the hybrid dress's). A two-colour card's plate is one of the
+ *  `c` plate is the hybrid dress's), or a colourless ARTIFACT on a profile
+ *  whose plate follows its type-dressed master (FrameProfile.
+ *  artifactPlateKeys, TODO 4.61: the Ravnica City). A two-colour card's plate is one of the
  *  colour keys (plateKeyFor: gold-split "m", hybrid "c"), never a pair; a
  *  new plate dress (4.6d's Vehicle "v") joins here, so the bake's plate path
  *  never falls back to another file than the preview's. */

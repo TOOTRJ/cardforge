@@ -884,7 +884,23 @@ export function checkSourceTone(name, tone) {
   const rgb = (v) => Array.isArray(v) && v.length === 3 && v.every((c) => Number.isFinite(c) && c >= 0 && c <= 255);
   if (!tone || !rgb(tone.from) || !rgb(tone.to)) throw new Error(`toneSourceRegions: ${name} needs from / to as RGB (0–255)`);
   if (tone.from.some((c) => c < 1) || luma709(...tone.from) > 254) throw new Error(`toneSourceRegions: ${name} can't be toned from ${tone.from.join(", ")}`);
+  if (tone.alpha !== undefined) {
+    const a = tone.alpha;
+    const level = (v) => Number.isInteger(v) && v >= 1 && v <= 254;
+    if (!a || !level(a.from) || !level(a.to)) throw new Error(`toneSourceRegions: ${name}'s alpha needs from / to as levels 1–254`);
+    if (tone.shift || tone.mode) throw new Error(`toneSourceRegions: ${name}'s alpha is a gain tone's alone`);
+    // An alpha tone only ever makes a region MORE opaque (the transparency
+    // scaled by at most × 1): a scale over 1 would lower drawn pixels' alpha
+    // — a bevel or an outline thinned, a light pixel turned clear.
+    if (a.to < a.from) throw new Error(`toneSourceRegions: ${name}'s alpha ${a.from} → ${a.to} would lower drawn pixels' alpha (transparency × ${((255 - a.to) / (255 - a.from)).toFixed(3)}); an alpha tone only raises it`);
+  }
   return tone;
+}
+/** How much of what lies under a region still shows through it once an
+ *  alpha tone is applied, as a share of what showed before: the
+ *  transparency (255 − α) scaled from `from`'s to `to`'s. */
+export function sourceToneAlphaScale(alpha) {
+  return (255 - alpha.to) / (255 - alpha.from);
 }
 /** The gains of a source tone: per channel (to ÷ from) and the neutral one
  *  (luma(to) ÷ luma(from)) the highlights converge on. */
@@ -902,7 +918,13 @@ export function sourceToneGain(tone) {
  * pixel and region: h = (255 − luma) ÷ (255 − luma(from)), clamped to
  * 0 … 1 (1 at the region's tone and below, 0 at white); the gain of a
  * channel is neutral + (to ÷ from − neutral) × h; the pixel's colour is
- * multiplied by 1 + (gain − 1) × coverage. Rounded, clamped; alpha kept.
+ * multiplied by 1 + (gain − 1) × coverage. Rounded, clamped; alpha kept —
+ * but where a gain tone names an `alpha: { from, to }` (TODO 4.37: the
+ * borderless light box, a TRANSLUCENT fill print sets more opaque than the
+ * pack): there each pixel's transparency (255 − α) is multiplied by
+ * (255 − to) ÷ (255 − from) — `from` becomes `to`, an opaque pixel stays
+ * opaque, the drawing's bevels and shadows keep their order — blended by
+ * coverage; a transparent pixel is never touched.
  * Regions are applied in the table's order (the pack's masks don't
  * overlap but for their soft edges). A region with no tone, or a tone with
  * no region, throws. Returns a new buffer.
@@ -938,6 +960,7 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
     }
     checkSourceTone(name, tone);
     const { channel, neutral, fromLuma } = sourceToneGain(tone);
+    const alphaScale = tone.alpha ? sourceToneAlphaScale(tone.alpha) : null;
     for (let p = 0; p < n; p += 1) {
       if (m[p] === 0) continue;
       const o = p * 4;
@@ -957,6 +980,10 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
         const gain = neutral + (channel[c] - neutral) * h;
         out[o + c] = Math.min(255, Math.max(0, Math.round(px[c] * (1 + (gain - 1) * w))));
       }
+      if (alphaScale !== null) {
+        const a = out[o + 3];
+        out[o + 3] = Math.min(255, Math.max(0, Math.round(a + (255 - a) * (1 - alphaScale) * w)));
+      }
     }
   }
   return out;
@@ -966,6 +993,7 @@ export function checkLumaTone(name, tone) {
   const rgb = (v) => Array.isArray(v) && v.length === 3 && v.every((c) => Number.isFinite(c) && c >= 0 && c <= 255);
   if (!tone || !rgb(tone.from) || !rgb(tone.to)) throw new Error(`toneSourceRegions: ${name} needs from / to as RGB (0–255)`);
   if (luma709(...tone.from) < 1) throw new Error(`toneSourceRegions: ${name} can't be toned by luminance from black`);
+  if (tone.alpha !== undefined) throw new Error(`toneSourceRegions: ${name}'s alpha is a gain tone's alone`);
   return tone;
 }
 /** How provenance prints a source tone table: name → gains and from → to. */
@@ -975,7 +1003,10 @@ export function describeSourceToneTable(tones) {
       if (t.mode === "luma") return [name, `${t.from.join(", ")} → ${t.to.join(", ")}, each pixel scaled by its luminance against ${t.from.join(", ")}'s (at most × 1.25)`];
       if (t.shift) return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white`];
       const { channel, neutral } = sourceToneGain(t);
-      return [name, `× ${channel.map((g) => g.toFixed(3)).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to × ${neutral.toFixed(3)} on every channel at white`];
+      const alpha = t.alpha
+        ? `; alpha ${t.alpha.from} → ${t.alpha.to} (each pixel's transparency × ${sourceToneAlphaScale(t.alpha).toFixed(3)}: opaque kept opaque, transparent untouched)`
+        : "";
+      return [name, `× ${channel.map((g) => g.toFixed(3)).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to × ${neutral.toFixed(3)} on every channel at white${alpha}`];
     }),
   );
 }
@@ -1003,10 +1034,15 @@ export function sourceTonesOf(src) {
   if (Object.hasOwn(TARKIR_SOURCE_TONES, src)) return TARKIR_SOURCE_TONES[src];
   // …and the New Capenna Art Deco gold (TODO 4.11 wave 2, SNC_DECO_SOURCE_TONES).
   if (Object.hasOwn(SNC_DECO_SOURCE_TONES, src)) return SNC_DECO_SOURCE_TONES[src];
+  // …and the Ravnica City's rims, roofs, box, crowns and gems (TODO 4.61,
+  // RAVNICA_SOURCE_TONES).
+  if (Object.hasOwn(RAVNICA_SOURCE_TONES, src)) return RAVNICA_SOURCE_TONES[src];
   // …and the Mystical Archive (TODO 4.11 wave 2, MA_SOURCE_TONES).
   if (Object.hasOwn(MA_SOURCE_TONES, src)) return MA_SOURCE_TONES[src];
   // …and the adventure's left-page paper (TODO 4.26a, ADVENTURE_SOURCE_TONES).
   if (Object.hasOwn(ADVENTURE_SOURCE_TONES, src)) return ADVENTURE_SOURCE_TONES[src];
+  // …and the borderless light box's fill (TODO 4.37, BORDERLESS_LIGHT_SOURCE_TONES).
+  if (Object.hasOwn(BORDERLESS_LIGHT_SOURCE_TONES, src)) return BORDERLESS_LIGHT_SOURCE_TONES[src];
   // …and the Dominaria United stained glass (TODO 4.11 wave 2, SG_SOURCE_TONES).
   return Object.hasOwn(SG_SOURCE_TONES, src) ? SG_SOURCE_TONES[src] : null;
 }
@@ -1710,6 +1746,112 @@ function borderlessLandPairs() {
     }),
   );
 }
+
+// --- TODO 4.37 'Light box, dark ink' — CC's 'Borderless' pack
+// (packGenericShowcase.js, groupShowcase-5.js:48). The pack's eight frames
+// (W U B R G M, 'Artifact' A and 'Land' L; no colourless) are 'Borderless
+// (Alt)''s geometry pixel for pixel — the same outlines, bevels, bottom bar
+// and fins, the same Pinline mask — with the title bar and the type bar a
+// translucent fill at α 230 and the text box at α 191 (its shadow under the
+// type bar, its light bottom bevel), each in the frame's tint; W, U, B, R,
+// G, M and L draw every ring row on the same rows (A is one row lower). The
+// print's light borderless look — the light double-faced fronts Delver
+// SLD #722 (u), Esika / Avacyn / Bloodline Keeper SLD #1155 / #1156 / #1157
+// (g / w / b) and the ZNR / KHM pathways — is that structure in ONE light
+// fill on every colour (the boxes read 185–231 over art of 62–207; the
+// black card's as light as the white one's), the colour on the pinline
+// alone. So each master is the pack's WHITE frame whole (its light bars and
+// box, its bottom bar and fins) with the colour frame of the same pack
+// drawn through the pack's Pinline mask on top; `c` (the pack has none) is
+// 'Borderless (Alt)''s see-through colourless frame's grey pinline on the
+// same white structure — a documented stand-in, no light colourless print
+// known. The plate is CC's regular silver artifact plate (m15PTA, the bytes
+// of m15artifact's `c`) under every key: the prints' light plates read the
+// same silver on every colour (SLD #722 / #1155–1157), at M15's box.
+/** The light box's white structure: the pack's 'White Frame'. */
+export const BORDERLESS_LIGHT_STRUCTURE = `${GENERIC_SHOWCASE}/m15GenericShowcaseFrameW.png`;
+/**
+ * The light fill toned onto print (TODO 4.37, owner decision 2026-12-01).
+ * The pack's 'White Frame' paints its title bar, type bar and text box in
+ * ONE white, 252, 254, 255 — the bars at α 230, the box at α 191 — lighter,
+ * warmer and (the box) more see-through than print. Read 2026-12-01 on the
+ * four light double-faced fronts, ONE drop (Nana Qi & GodMachine,
+ * 2023-05-08): Delver of Secrets SLD #722 (u), Esika SLD #1155 (g),
+ * Archangel Avacyn SLD #1156 (w) and Bloodline Keeper SLD #1157 (b),
+ * Scryfall's PNGs at 1500 × 2100 — each region's light pixels (luma > 140:
+ * the fill with the art through it, ink and pips left out; the title bar
+ * x 230–1100 × y 112–188, the type bar x 140–1100 × y 1195–1285, the box
+ * x 130–1370 × y 1330–1900) against the art beside it (x 15–55 and
+ * 1445–1485 on the bars' rows; x 20–85 and 1415–1480, y 1330–1640, beside
+ * the box), mean R / G / B:
+ *                     title bar         type bar          text box
+ *   Delver #722       206 / 201 / 229   195 / 192 / 221   194 / 189 / 217
+ *     art beside      145 / 146 / 188    99 /  62 /  96   112 /  60 / 102
+ *   Esika #1155       179 / 199 / 221   183 / 204 / 223   191 / 207 / 224
+ *     art beside       70 /  87 / 143   167 / 187 / 219   155 / 163 / 204
+ *   Avacyn #1156      214 / 221 / 241   206 / 198 / 219   208 / 199 / 221
+ *     art beside      192 / 173 / 190   205 / 118 / 132   168 /  81 / 117
+ *   Bloodline #1157   204 / 212 / 231   187 / 194 / 215   199 / 207 / 230
+ *     art beside      101 /  57 / 144   140 / 142 / 200   165 / 184 / 220
+ * One least-squares fit over the twelve (a region = α × tint + (1 − α) × the
+ * art beside it; ONE tint, one α for the two bars, one for the box): with
+ * the bars at the pack's own α 230 (0.902) the tint is 203.2 / 211.1 / 231.3
+ * and the box's α 0.885, rms 7.7 levels over the 36 readings — no better
+ * with the bars' α left free (0.915; the box 0.895, the tint 202 / 210 /
+ * 230). So, through the pack's own Title, Type and Rules masks (the regular
+ * M15 pack's: they hold the fill whole, nothing of it outside them but the
+ * outline's antialiasing): the fill's colour 252, 254, 255 → 203, 211, 231
+ * in all three regions (a gain per channel, the bevels lighter than the fill
+ * fading toward the neutral gain, the outline and shadows darkened with
+ * it), the bars' alpha as drawn and the box's 191 → 226 (what shows through
+ * it × 0.453: about 11 % of the art where the pack lets 25 % through).
+ * Caveats: four printings of one drop, scanned; the art BESIDE a region
+ * stands in for the art under it (the residuals reach 17 levels — Esika's
+ * type bar); measured one region at a time at α 0.902 the title bar reads
+ * lighter (208 / 218 / 237) and the type bar darker (197 / 205 / 226), within
+ * the four cards' own spread (25 levels on a channel), so the pack's ONE
+ * fill stays one. A second drop agrees on the ALPHA and not on the hue: the
+ * 2026 one-faced light run (SLD #2387–#2391, #7080; its title bar dark) fits
+ * its type bar at α 0.90 and its box at α 0.885, a WARM cream (box
+ * 226 / 219 / 203) — print's tint is a drop's; this frame is the
+ * double-faced fronts' look (a light title bar), so it takes theirs.
+ */
+export const BORDERLESS_LIGHT_PRINT_TONES = Object.freeze({
+  title: Object.freeze({ from: [252, 254, 255], to: [203, 211, 231] }),
+  type: Object.freeze({ from: [252, 254, 255], to: [203, 211, 231] }),
+  rules: Object.freeze({ from: [252, 254, 255], to: [203, 211, 231], alpha: Object.freeze({ from: 191, to: 226 }) }),
+});
+/** The toned file (sourceTonesOf reads it): the white structure every light
+ *  master is drawn on, through the regular M15 pack's masks — each clipped
+ *  OFF the pack's Pinline mask, whose ring the Title mask's soft edge
+ *  reaches: the pinline is the colour frame's on every key but `w`, whose
+ *  ring is this file's own white and stays as drawn (the colour on the
+ *  pinline alone; the tone is the fill's). */
+const BORDERLESS_LIGHT_OFF_PINLINE = Object.freeze({ notMask: BORDERLESS_PINLINE_MASK });
+export const BORDERLESS_LIGHT_SOURCE_TONES = Object.freeze({
+  [BORDERLESS_LIGHT_STRUCTURE]: Object.freeze({
+    masks: Object.freeze({ title: `${REG}/m15MaskTitle.png`, type: REG_TYPE_MASK, rules: REG_RULES_MASK }),
+    clip: Object.freeze({ title: BORDERLESS_LIGHT_OFF_PINLINE, type: BORDERLESS_LIGHT_OFF_PINLINE, rules: BORDERLESS_LIGHT_OFF_PINLINE }),
+    tones: BORDERLESS_LIGHT_PRINT_TONES,
+    table: "BORDERLESS_LIGHT_PRINT_TONES",
+  }),
+});
+/** The frame whose pinline a light master draws: the pack's own colour
+ *  frame (w u b r g m), and for `c` 'Borderless (Alt)''s colourless frame
+ *  (the pack lists none) — all on the white frame's ring rows. */
+export const borderlessLightPinline = (k) =>
+  k === "c" ? borderlessFrame("c") : `${GENERIC_SHOWCASE}/m15GenericShowcaseFrame${k.toUpperCase()}.png`;
+/** A light master's layers, bottom → top: the white frame whole, then the
+ *  key's pinline through the pack's Pinline mask (`w` is the white frame as
+ *  it is: its own pinline is white). */
+export function borderlessLightLayers(k) {
+  if (k === "w") return [layer(BORDERLESS_LIGHT_STRUCTURE)];
+  return [layer(BORDERLESS_LIGHT_STRUCTURE), layer(borderlessLightPinline(k), BORDERLESS_PINLINE_MASK)];
+}
+/** CC's regular silver artifact plate under every key (the light prints'
+ *  one light plate), at M15's plate box. */
+export const BORDERLESS_LIGHT_PT_FILE = `${REG}/m15PTA.png`;
+const BORDERLESS_LIGHT_PT = Object.fromEntries(COLORS.map((k) => [k, BORDERLESS_LIGHT_PT_FILE]));
 
 // --- 4.6f (wave 2a): the borderless legendary crown and the two-colour
 // pinline on m15borderless / m15borderlessartifact — CC's autoBorderlessFrame
@@ -5596,6 +5738,392 @@ export const TARDIS_NOTCH = Object.freeze({
 });
 
 // ---------------------------------------------------------------------------
+// TODO 4.61: the RAVNICA CITY showcase (`ravnicacity`; Scryfall's
+// `ravnicacity` promo type) from Card Conjurer's 'Ravnica City (MOM)' pack
+// (packRavnica.js, `img/frames/ravnica/`, 1500 × 2100 NATIVE: nothing is
+// resampled). An ADDITION: a new template, no stored card sits on it.
+// Self-contained: the template, its crown band and its stamp notch read only
+// the constants below.
+//
+// Printings (Scryfall 2026-12-01): Multiverse Legends' five Ravnica legends
+// ×3 (MUL #35, #45, #46, #53, #61, their halo-foil twins #165, #175, #176,
+// #183, #191 and the serialized "z" printings), March of the Machine #303
+// Borborygmos and Fblthp, The Aftermath #90 / #219 Niv-Mizzet, Supreme, and
+// Murders at Karlov Manor #317–323 with their serialized twins (#317z keeps
+// the promo type, #318z–#323z drop it) — 32 printings, every one a
+// black-bordered LEGENDARY CREATURE on the 2015 frame, every one two colours
+// or more (rw, br ×3, wb ×2, ub, gw, gu; Niv-Mizzet ×3 five colours,
+// Borborygmos three).
+//
+// Measured on the prints first (Scryfall PNGs at 1500 × 2100; the plain
+// printings, the foil twins' scans left out — their foil noise):
+//   • GEOMETRY: print IS the pack's drawing. Each print registered on the
+//     pack's master by an affine per axis (gradient match on 8 vertical and
+//     6 horizontal frame patches: the pillars at four heights a side, the
+//     title and type bars, the box's foot) leaves every patch within 1.5 px
+//     — the residual of a uniform scan scale (MUL / MOM / MAT 2023 scans
+//     ×1.0062–1.0068 tall, MKM 2024's ×0.9983), never a part drawn apart.
+//     MKM's run is the same drawing as MUL's: nothing is re-cut;
+//   • the TWO-COLOUR SPLIT: print draws a two-colour card's coloured pieces
+//     — the bars' rims, the towers' and domes' roofs, the pillars' crests,
+//     the crown, the P/T plate's gems — in its first colour on the left and
+//     its second on the right (pair order, all 10 two-colour printings), the
+//     bars' rims ramping 10 / 50 / 90 % at 45.3 / 51.8 / 57.2 %W (medians
+//     over 4 rims × 10 prints; each rim column projected between the rim's
+//     own left- and right-end colours, smoothed over 15 px) — RAVNICA_PAIR_RAMP;
+//     the crown's dome splits HARD down its cream centre rib
+//     (RAVNICA_CROWN_RAMP);
+//   • the BARS AND THE BOX are ONE parchment for every colour: print's title
+//     and type bars read 224,196,136 / 220,196,145 and its box 213,204,190
+//     on every printing, gold and two-colour alike (the halves of a
+//     blue-black Lazav as beige as a gold Niv-Mizzet's) — the pack's GOLD
+//     file's bars within 4 levels of print — where the pack tints them per
+//     colour (blue bars on u.png, pink on r.png …: Card Conjurer's own, no
+//     printing wears them). So every master's title bar, type bar and text
+//     box is m.png's, through the pack's own inner masks (RAVNICA_FILL_MASKS);
+//   • the P/T PLATE's face is the gold plate's beige on every print (the
+//     pack tints it per colour too); only its four gems take the colour —
+//     so every plate is pt/m.png with the colour's gems laid in through the
+//     pack's own Highlights masks (RAVNICA_PLATE_GEMS);
+//   • TONES: the ring's one rule — raw scan medians on the recipe's own
+//     regions, a region ≥ 9 levels off is toned (RAVNICA_PRINT_TONES), as
+//     each FILE loads.
+// ---------------------------------------------------------------------------
+export const RAVNICA = "img/frames/ravnica";
+const RAVNICA_PACK = "packRavnica.js 'Ravnica City (MOM)' (the Ravnica City showcase of Multiverse Legends, March of the Machine, The Aftermath and Murders at Karlov Manor; Card Conjurer's showcase group)";
+/** A colour key's pack file: w u b r g m, `a` the pack's 'Artifact Frame',
+ *  `c` its 'Colorless Frame'. */
+export const ravnicaFile = (dir, k) => `${RAVNICA}/${dir}${k}.png`;
+/** The pack's inner masks the bars' and the box's parchment is laid through
+ *  (packRavnica.js: Title, Type, Rules). */
+export const RAVNICA_FILL_MASKS = Object.freeze({
+  title: `${RAVNICA}/maskTitleInner.png`,
+  type: `${RAVNICA}/maskTypeInner.png`,
+  rules: `${RAVNICA}/maskRules.png`,
+});
+/** The two-colour split, % of the card's width (scripts/lib/pair-ramp.mjs
+ *  blendPair, linear): print's rims cross 10 / 50 / 90 % at 45.3 / 51.8 /
+ *  57.2 %W → 44 → 58.5 (45.45 / 51.25 / 57.05). */
+export const RAVNICA_PAIR_RAMP = Object.freeze([44, 58.5]);
+/** The crown's split: HARD down the dome's cream centre rib (746–752 px on
+ *  the crown's row 50, the same cream in every colour's crown), as every
+ *  two-colour print splits it — the 6 px ramp lies on the rib. */
+export const RAVNICA_CROWN_RAMP = Object.freeze([49.75, 50.15]);
+/**
+ * The pack's colours against print (the ring's rule: raw scan medians, a
+ * region ≥ 9 levels off is toned; Scryfall PNGs at 1500 × 2100, each print
+ * registered on the pack by its affine; a two-colour print's first colour
+ * read on x < 560, its second on x > 940; the 14 plain printings — n = the
+ * halves read). Regions, as the recipe draws them (RAVNICA_SOURCE_TONES):
+ *   • `rim` — the rims of the bars and the box: where the colour's file
+ *     differs from c.png (16 → 40 levels, max channel) on the title bar's
+ *     rows 80–239, the type bar's 1160–1321 and the box's from 1322 down,
+ *     each bar's and the box's inner mask left out (the parchment);
+ *   • `accent` — the towers', domes', roofs' and crests' colour along the
+ *     window: the same difference on rows 240–1159;
+ *   • `rules` — m.png's text box through the pack's Rules mask (the bars
+ *     through Title / Type read 224,197,140 / 221,195,145 against print's
+ *     224,196,136 / 220,196,145, n 14: as drawn);
+ *   • `crown` — where crowns/<k>.png differs from the reference crown (u.png
+ *     for w, w.png for the rest; 16 → 40);
+ *   • `gems` — pt/<k>.png through the Highlights masks (the plate's face,
+ *     pt/m.png, reads 227,208,162 against print's 224,203,159: as drawn).
+ * Medians (file → print, q1–q3 of the prints):
+ *   w  rim 209,203,196 → 227,219,206 (217–231) · accent 194,188,180 vs
+ *      189,181,175 (as drawn) · crown 198,192,184 → 207,200,191 · gems
+ *      218,217,216 → 212,209,201 (n 5)
+ *   u  rim 40,91,164 → 52,94,156 · accent 38,85,151 → 77,94,143 · crown
+ *      40,89,157 → 58,90,147 · gems 32,71,126 → 62,102,162 (n 2)
+ *   b  rim 83,75,80 → 68,64,72 · accent 77,69,71 vs 70,62,71 (as drawn) ·
+ *      crown 82,74,77 → 60,55,64 · gems 88,78,77 → 85,83,90 (n 6)
+ *   r  rim 176,52,20 → 164,35,37 · accent 141,43,24 → 140,51,50 · crown
+ *      166,49,22 → 149,42,41 · gems 197,65,26 → 163,50,50 (n 5)
+ *   g  rim 30,101,20 → 68,116,58 · accent 25,82,25 → 70,103,65 · crown
+ *      29,90,22 → 59,96,56 · gems 32,121,26 → 80,132,65 (n 2)
+ *   m  rim 201,163,56 → 185,150,50 · accent 174,136,69 → 164,126,59 ·
+ *      crown 176,136,62 → 161,126,54 · gems 216,193,73 → 188,174,68 · rules
+ *      222,214,204 → 213,204,190 (n 8; rules n 14)
+ * The artifact (`a`) and colourless (`c`) files have no print (no artifact
+ * or colourless card of the run): as drawn.
+ */
+export const RAVNICA_PRINT_TONES = Object.freeze({
+  frame: Object.freeze({
+    w: Object.freeze({ rim: Object.freeze({ from: [209, 203, 196], to: [227, 219, 206] }) }),
+    u: Object.freeze({ rim: Object.freeze({ from: [40, 91, 164], to: [52, 94, 156] }), accent: Object.freeze({ from: [38, 85, 151], to: [77, 94, 143] }) }),
+    b: Object.freeze({ rim: Object.freeze({ from: [83, 75, 80], to: [68, 64, 72] }) }),
+    r: Object.freeze({ rim: Object.freeze({ from: [176, 52, 20], to: [164, 35, 37] }), accent: Object.freeze({ from: [141, 43, 24], to: [140, 51, 50] }) }),
+    g: Object.freeze({ rim: Object.freeze({ from: [30, 101, 20], to: [68, 116, 58] }), accent: Object.freeze({ from: [25, 82, 25], to: [70, 103, 65] }) }),
+    m: Object.freeze({
+      rim: Object.freeze({ from: [201, 163, 56], to: [185, 150, 50] }),
+      accent: Object.freeze({ from: [174, 136, 69], to: [164, 126, 59] }),
+      rules: Object.freeze({ from: [222, 214, 204], to: [213, 204, 190] }),
+    }),
+  }),
+  crown: Object.freeze({
+    w: Object.freeze({ from: [198, 192, 184], to: [207, 200, 191] }),
+    u: Object.freeze({ from: [40, 89, 157], to: [58, 90, 147] }),
+    b: Object.freeze({ from: [82, 74, 77], to: [60, 55, 64] }),
+    r: Object.freeze({ from: [166, 49, 22], to: [149, 42, 41] }),
+    g: Object.freeze({ from: [29, 90, 22], to: [59, 96, 56] }),
+    m: Object.freeze({ from: [176, 136, 62], to: [161, 126, 54] }),
+  }),
+  gems: Object.freeze({
+    w: Object.freeze({ from: [218, 217, 216], to: [212, 209, 201] }),
+    u: Object.freeze({ from: [32, 71, 126], to: [62, 102, 162] }),
+    b: Object.freeze({ from: [88, 78, 77], to: [85, 83, 90] }),
+    r: Object.freeze({ from: [197, 65, 26], to: [163, 50, 50] }),
+    g: Object.freeze({ from: [32, 121, 26], to: [80, 132, 65] }),
+    m: Object.freeze({ from: [216, 193, 73], to: [188, 174, 68] }),
+  }),
+});
+/** A colour piece of a frame or crown file: where it differs from the
+ *  reference file by `none` → `full` levels (max channel). */
+export const RAVNICA_COLOUR_DIFF = Object.freeze({ full: 40, none: 16 });
+/** The rims' rows — the title bar's, the type bar's and the box's (each
+ *  with its inner mask left out: the parchment); the window's rows between
+ *  are `accent` (the towers, domes and crests). */
+export const RAVNICA_RIM_ROWS = Object.freeze({ title: Object.freeze([80, 240]), type: Object.freeze([1160, 1322]), box: Object.freeze([1322, 2100]) });
+const ravnicaFrameTone = (k) => {
+  const t = RAVNICA_PRINT_TONES.frame[k];
+  if (!t) return null;
+  const geom = {};
+  const tones = {};
+  const clip = {};
+  const masks = {};
+  const piece = (rows) => Object.freeze({ a: ravnicaFile("", k), b: ravnicaFile("", "c"), ...RAVNICA_COLOUR_DIFF, rows: Object.freeze([...rows]) });
+  if (t.rim) {
+    for (const [region, rows, mask] of [
+      ["rimTitle", RAVNICA_RIM_ROWS.title, RAVNICA_FILL_MASKS.title],
+      ["rimType", RAVNICA_RIM_ROWS.type, RAVNICA_FILL_MASKS.type],
+      ["rimBox", RAVNICA_RIM_ROWS.box, RAVNICA_FILL_MASKS.rules],
+    ]) {
+      geom[region] = piece(rows);
+      clip[region] = Object.freeze({ notMask: mask });
+      tones[region] = t.rim;
+    }
+  }
+  if (t.accent) {
+    geom.accent = piece([RAVNICA_RIM_ROWS.title[1], RAVNICA_RIM_ROWS.type[0]]);
+    tones.accent = t.accent;
+  }
+  if (t.rules) {
+    masks.rules = RAVNICA_FILL_MASKS.rules;
+    tones.rules = t.rules;
+  }
+  return Object.freeze({
+    ...(Object.keys(masks).length ? { masks: Object.freeze(masks) } : {}),
+    ...(Object.keys(geom).length ? { geom: Object.freeze(geom) } : {}),
+    ...(Object.keys(clip).length ? { clip: Object.freeze(clip) } : {}),
+    tones: Object.freeze(tones),
+    table: `RAVNICA_PRINT_TONES.frame.${k}`,
+  });
+};
+/** The P/T plate's place on the card (packRavnica.js ptBounds 1152 / 1855,
+ *  287 × 145 — the file's own size, 1:1). */
+export const RAVNICA_PT_AT = Object.freeze({ x: 1152, y: 1855, width: 287, height: 145 });
+/** The pack's two gem masks (packRavnica.js ptMasks 'Highlights (Left)' /
+ *  '(Right)'), card-sized: the plate's four gems. */
+export const RAVNICA_GEM_MASKS = Object.freeze([`${RAVNICA}/pt/highlightsLeft.png`, `${RAVNICA}/pt/highlightsRight.png`]);
+export const RAVNICA_SOURCE_TONES = Object.freeze({
+  ...Object.fromEntries(
+    ["w", "u", "b", "r", "g", "m"].flatMap((k) => {
+      const frame = ravnicaFrameTone(k);
+      return [
+        ...(frame ? [[ravnicaFile("", k), frame]] : []),
+        [
+          ravnicaFile("crowns/", k),
+          Object.freeze({
+            diff: Object.freeze({ crown: Object.freeze({ file: ravnicaFile("crowns/", k === "w" ? "u" : "w"), ...RAVNICA_COLOUR_DIFF }) }),
+            tones: Object.freeze({ crown: RAVNICA_PRINT_TONES.crown[k] }),
+            table: `RAVNICA_PRINT_TONES.crown.${k}`,
+          }),
+        ],
+        [
+          ravnicaFile("pt/", k),
+          Object.freeze({
+            masks: Object.freeze({ gemsLeft: RAVNICA_GEM_MASKS[0], gemsRight: RAVNICA_GEM_MASKS[1] }),
+            maskAt: Object.freeze({ x: RAVNICA_PT_AT.x, y: RAVNICA_PT_AT.y }),
+            tones: Object.freeze({ gemsLeft: RAVNICA_PRINT_TONES.gems[k], gemsRight: RAVNICA_PRINT_TONES.gems[k] }),
+            table: `RAVNICA_PRINT_TONES.gems.${k}`,
+          }),
+        ],
+      ];
+    }),
+  ),
+});
+/** Every master's parchment: m.png laid over the colour's frame through the
+ *  pack's inner Title, Type and Rules masks (the pixels REPLACE the
+ *  colour's tinted bars and box). */
+const ravnicaFills = () => [
+  replacing(ravnicaFile("", "m"), RAVNICA_FILL_MASKS.title),
+  replacing(ravnicaFile("", "m"), RAVNICA_FILL_MASKS.type),
+  replacing(ravnicaFile("", "m"), RAVNICA_FILL_MASKS.rules),
+];
+/** A master's layers: the colour's file (a pair's two lerped across
+ *  RAVNICA_PAIR_RAMP), then the gold file's parchment (m.png is its own). */
+export function ravnicaMasterLayers(key) {
+  if (TWO_COLOR_PAIRS.includes(key)) {
+    const [a, b] = pairSides(key);
+    return [{ src: ravnicaFile("", a), right: ravnicaFile("", b), ramp: [...RAVNICA_PAIR_RAMP] }, ...ravnicaFills()];
+  }
+  if (!["w", "u", "b", "r", "g", "m", "c", "a"].includes(key)) throw new Error(`ravnicaMasterLayers: no master for key ${key}`);
+  return key === "m" ? [layer(ravnicaFile("", "m"))] : [layer(ravnicaFile("", key)), ...ravnicaFills()];
+}
+/** The plates: pt/m.png (the beige face every print wears) with the colour
+ *  plate's gems laid in through the Highlights masks; `c` the colourless
+ *  plate's gems, `a` the artifact's. The gold plate is the file itself. The
+ *  plate follows the master drawn (the profile's artifactPlateKeys beside
+ *  its artifactMasterKeys — plateKeyFor): a colourless artifact paints `a`
+ *  on the artifact master, any other colourless card `c` on the colourless
+ *  one. */
+export const RAVNICA_PT = Object.freeze({ ...perColor(() => ravnicaFile("pt/", "m")), a: ravnicaFile("pt/", "m") });
+export const RAVNICA_PLATE_GEMS = Object.freeze(
+  Object.fromEntries(
+    ["w", "u", "b", "r", "g", "c", "a"].map((k) => [k, Object.freeze({ src: ravnicaFile("pt/", k), masks: RAVNICA_GEM_MASKS, at: RAVNICA_PT_AT })]),
+  ),
+);
+/**
+ * A plate with another plate's pixels laid in through card-sized masks
+ * (TODO 4.61: the Ravnica City plate's gems): `base` and `layer` are 8-bit
+ * RGBA at the plate's own size (`width` × `height`), drawn at `at` on the
+ * card; each mask is the card's (`cardWidth` wide), its alpha read at the
+ * plate's place, the masks' union (max) the layer's share — every channel
+ * lerped base → layer by it. Pure: returns a new buffer.
+ */
+export function layThroughMasksAt(base, layer, width, height, masks, cardWidth, at) {
+  if (base.length !== width * height * 4 || layer.length !== base.length) throw new Error(`layThroughMasksAt: the plates are not ${width}x${height} RGBA`);
+  const out = Buffer.from(base);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const m = (at.y + y) * cardWidth + at.x + x;
+      let share = 0;
+      for (const mask of masks) share = Math.max(share, mask[m * 4 + 3] / 255);
+      if (share === 0) continue;
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 4; c += 1) out[o + c] = Math.round(base[o + c] + (layer[o + c] - base[o + c]) * share);
+    }
+  }
+  return out;
+}
+const RAVNICA_NOTES = [
+  "w u b r g = the pack's colour frames (ravnica/<k>.png, 1500x2100 NATIVE — no resample) with the GOLD file's title bar, type bar and text box laid over them through the pack's inner masks (maskTitleInner / maskTypeInner / maskRules, replacing): every Ravnica City print wears one beige parchment whatever its colours (title 224,196,136, type 220,196,145, box 213,204,190 on all 14 plain printings, gold and two-colour alike) where the pack tints them per colour; m = the gold file whole",
+  "a = the pack's 'Artifact Frame' (ravnica/a.png): the master a colourless ARTIFACT paints (FrameProfile.artifactMasterKeys { c: 'a' }); c = the pack's 'Colorless Frame' (ravnica/c.png) — each with the gold parchment. The run prints neither (every printing is a two-, three- or five-colour legend): the colour pieces as drawn",
+  `the ten pairs (wu wb ub ur br bg rg rw gw gu, the "split" dress, opt-in per card like every two-colour dress) = the pair's two colour files lerped across ${RAVNICA_PAIR_RAMP[0]} → ${RAVNICA_PAIR_RAMP[1]} %W (scripts/lib/pair-ramp.mjs blendPair), the gold parchment laid over: print draws a two-colour card's rims, roofs and crests in its first colour on the left and its second on the right, the rims crossing 10 / 50 / 90 % at 45.3 / 51.8 / 57.2 %W (4 rims × 10 two-colour prints) — the pack's own 'Right Half' replacement mask (ravnica/maskRight.png, 41 → 60 %W) is wider than print and is not read`,
+  "a real black border all round, cut at the one card corner (print's border is black on every scan)",
+  `plates = the gold plate (ravnica/pt/m.png, 287x145 at its ptBounds ${RAVNICA_PT_AT.x}/${RAVNICA_PT_AT.y} px, 1:1) — the beige face every print wears — with the colour plate's four gems laid in through the pack's Highlights masks (pt/highlightsLeft.png + pt/highlightsRight.png, at the plate's place); m = the gold plate whole; c / a the colourless and artifact plates' gems (no print) — the plate follows the master drawn (the profile's artifactPlateKeys beside artifactMasterKeys): a colourless artifact paints a, any other colourless card c. A two-colour card drawn as its pair master paints the gold plate (plateKeyFor): print sets its first colour's gems left and its second's right — not built`,
+  "toned onto the prints by the ring's rule (raw scan medians on the recipe's own regions, each print registered on the pack's drawing, a region ≥ 9 levels off is toned — RAVNICA_PRINT_TONES through RAVNICA_SOURCE_TONES, recorded under sourceTones), as each FILE loads, so the masters, pairs, crowns and plates drawn from it agree: every colour's rims (the bars' and the box's, their parchment left out), the towers' and domes' colour of u r g and gold (w and b within 7: as drawn), the gold box, every colour's crown and every colour's gems; the bars, the gold plate's face, the stone and the border within 5 levels, as drawn",
+  "geometry as drawn: print IS the pack's drawing (each print's affine registration onto the pack leaves every frame patch within 1.5 px; MKM's 2024 run is the same drawing as MUL's) — nothing is re-cut",
+];
+/**
+ * The Ravnica City crown (TODO 4.61): the pack's 'Crown' (`ravnica/crowns/
+ * <k>.png`, 1318 × 91 at crownBounds 91 / 0 px, 1:1) — the domed roofline
+ * above the title bar every print of the run carries (all 32 are legendary).
+ * The file is opaque (RGB): its ornament on the border's black, and its last
+ * four rows (87–90) the title bar's rim, which the master draws itself — so
+ * the band is cropped to rows 0–86 and the master's own rim (a pair's split
+ * across the frame's ramp) shows under it. Keys: the masters' w u b r g m c
+ * a and the ten pairs, the first colour's crown left and the second's right
+ * across RAVNICA_CROWN_RAMP. Toned as each file loads (RAVNICA_SOURCE_TONES).
+ */
+export const RAVNICA_CROWN_BAND = Object.freeze({
+  source: `${RAVNICA}/crowns`,
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "c", "a", ...TWO_COLOR_PAIRS]),
+  crown: Object.freeze({ leftPct: (91 / 1500) * 100, topPct: 0, widthPct: (1318 / 1500) * 100, heightPct: (91 / 2100) * 100 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  rows: 87,
+});
+/** The Ravnica City crown band's one layer for a key (a pair's two crowns
+ *  lerped across RAVNICA_CROWN_RAMP). */
+export function ravnicaCrownLayers(key) {
+  if (!RAVNICA_CROWN_BAND.keys.includes(key)) throw new Error(`ravnicaCrownLayers: no crown for key ${key}`);
+  if (TWO_COLOR_PAIRS.includes(key)) {
+    const [a, b] = pairSides(key);
+    return [placed(ravnicaFile("crowns/", a), RAVNICA_CROWN_BAND.crown, { right: ravnicaFile("crowns/", b), ramp: [...RAVNICA_CROWN_RAMP] })];
+  }
+  return [placed(ravnicaFile("crowns/", key), RAVNICA_CROWN_BAND.crown)];
+}
+/**
+ * What the importer checks on the full 1500 × 2100 Ravnica-crown composite
+ * (pure): the crown opaque over its bounds' rows 0–86 (x 91–1408: the file
+ * is RGB — its ornament on the border's black); clear outside x 91–1408 and
+ * below row 90 (the file's own last row), so it never repaints the border's
+ * shoulders or the master below the band.
+ */
+export function ravnicaCrownFindings(buf, width, height, rows) {
+  let lastAlphaRow = -1;
+  for (let y = height - 1; y >= 0 && lastAlphaRow < 0; y -= 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (buf[(y * width + x) * 4 + 3] > 0) {
+        lastAlphaRow = y;
+        break;
+      }
+    }
+  }
+  let minInside = 255;
+  let outside = 0;
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const a = buf[(y * width + x) * 4 + 3];
+      if (x >= 91 && x <= 1408) minInside = Math.min(minInside, a);
+      else outside = Math.max(outside, a);
+    }
+  }
+  const failures = [];
+  if (lastAlphaRow > 90) failures.push(`alpha down to row ${lastAlphaRow}, past the crown's last row (90)`);
+  if (minInside < 255) failures.push(`the crown is α ${minInside} inside its bounds (x 91–1408, rows 0–${rows - 1}): the file is opaque`);
+  if (outside > 0) failures.push(`α ${outside} outside the crown's bounds (x 91–1408)`);
+  return { lastAlphaRow, peakRow: 0, failures, summary: `α ≥ ${minInside} inside the bounds, ${outside} outside; the file's rows ${rows}–90 (the title bar's rim) cropped` };
+}
+/**
+ * The Ravnica City OVAL stamp notch (TODO 4.61): the pack's one 'Holo Stamp'
+ * (`ravnica/stamp.png`, 187 × 96 at its bounds 656 / 1886, 1:1 — the box's
+ * foot arched up round a black well, the arch's top on 1893 px) cut to
+ * RAVNICA_NOTCH_BOX: 1 px round the piece and 13 px past its foot, so the
+ * prints' oval and its ring fit. The pack paints a capture of WotC's oval in
+ * the well (688–813 × 1916–1978 px), 6–11 px ABOVE where print sets it:
+ * every lit pixel of it is painted opaque black first (grown 2 px — the well
+ * is black round the hologram on print), then the prints' oval plus 2 px cut
+ * clear and the 2 px round it painted black. Our own oval art covers the cut
+ * (lib/cards/holo-stamp-art.ts). One piece under every key, the ten pairs'
+ * too (every master is the same box foot under the arch).
+ */
+export const RAVNICA_NOTCH_BOX = Object.freeze({ x: 655, y: 1885, width: 189, height: 110 });
+/** The stamp's oval, card px: the PRINTS' hologram — lit from 685 to 814 on
+ *  its middle row and from 1922/1923 to 1988 down the card's centre on the
+ *  seven MKM prints (every one the same within 1 px; the MUL / MOM / MAT
+ *  scans' darker holograms agree within their noise) — 130 × 67 at 685,
+ *  1922. */
+export const RAVNICA_STAMP_OVAL_PX = Object.freeze({ x: 685, y: 1922, width: 130, height: 67 });
+/** The pack's capture in the well, card px (686–815 × 1916–1978 lit). */
+export const RAVNICA_CAPTURE_PX = Object.freeze({ x: 686, y: 1916, width: 130, height: 63 });
+export const RAVNICA_NOTCH = Object.freeze({
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS]),
+  pieces: Object.freeze(Object.fromEntries(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS].map((k) => [k, `${RAVNICA}/stamp.png`]))),
+  placeAt: Object.freeze({ x: 656, y: 1886, width: 187, height: 96 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  shape: Object.freeze({
+    size: Object.freeze({ width: RAVNICA_NOTCH_BOX.width, height: RAVNICA_NOTCH_BOX.height }),
+    bounds: Object.freeze({
+      leftPct: (RAVNICA_NOTCH_BOX.x / 1500) * 100,
+      topPct: (RAVNICA_NOTCH_BOX.y / 2100) * 100,
+      widthPct: (RAVNICA_NOTCH_BOX.width / 1500) * 100,
+      heightPct: (RAVNICA_NOTCH_BOX.height / 2100) * 100,
+    }),
+  }),
+  oval: Object.freeze({
+    leftPct: (RAVNICA_STAMP_OVAL_PX.x / 1500) * 100,
+    topPct: (RAVNICA_STAMP_OVAL_PX.y / 2100) * 100,
+    widthPct: (RAVNICA_STAMP_OVAL_PX.width / 1500) * 100,
+    heightPct: (RAVNICA_STAMP_OVAL_PX.height / 2100) * 100,
+  }),
+  /** The capture's pixels in the notch box: the well's lit pixels (luma >
+   *  60) inside the ellipse inscribed in box x 27–164, rows 27–98 — the
+   *  capture (686–815 × 1916–1978 px) and 4 px round it; the arch's rim,
+   *  above and beside it, lies outside the ellipse. */
+  capture: Object.freeze({ x0: 27, x1: 164, y0: 27, y1: 98, minLuma: 60, oval: true }),
+});
+
+// ---------------------------------------------------------------------------
 // TODO 4.11 (showcase rebuild, wave 2): the Outlaws of Thunder Junction
 // BREAKING NEWS showcase (`breakingnews`; the bonus sheet OTP #1–65, "The
 // Prosperity Post" front page) from Card Conjurer's 'Breaking News' pack
@@ -7998,6 +8526,22 @@ export const CC_TEMPLATES = {
     pack: TARDIS_PACK,
     notes: TARDIS_NOTES,
   },
+  // TODO 4.61: the Ravnica City showcase (see RAVNICA above) — the colour
+  // frames under the gold parchment, the artifact frame `a`, and the ten
+  // two-colour pairs, lerped; the plates the gold plate with each colour's
+  // gems.
+  ravnicacity: {
+    colors: {
+      ...perColor((k) => ravnicaMasterLayers(k)),
+      a: ravnicaMasterLayers("a"),
+      ...Object.fromEntries(TWO_COLOR_PAIRS.map((pair) => [pair, ravnicaMasterLayers(pair)])),
+    },
+    plates: RAVNICA_PT,
+    plateGems: RAVNICA_PLATE_GEMS,
+    pack: RAVNICA_PACK,
+    transforms: "native 1500x2100, no resample; each file toned as it loads (RAVNICA_SOURCE_TONES); corners rounded to the importer radius",
+    notes: RAVNICA_NOTES,
+  },
   // TODO 5.9 (one-faced): the Innistrad: Double Feature frame (see DBL
   // above) — the pack's colour frames whole, `a` and `c` its artifact frame.
   doublefeature: {
@@ -8360,6 +8904,25 @@ export const CC_TEMPLATES = {
       "coloured artifacts = the colour frame, whole (same bytes as m15borderless). 4.16's recipe (artifact frame + border, colour interior) keeps the ARTIFACT frame only where the colour doesn't draw: the frame body and the border. A full-bleed frame has no frame body, and the Border region (bottom bar + fins) of the Artifact frame matches every colour's (premultiplied; measured 2026-09-26). Drawn through the pack's masks it would only add damage: a partial-alpha seam row at 92.76-92.81 % H between the Pinline and Border masks, and the bars' outer bevel (0.13 % of the frame's alpha lies outside the five masks)",
       ...BORDERLESS_ANATOMY_NOTES,
       "colourless artifact crown = CC's 'Artifact Legend Crown' (m15CrownAFloating.png) on the artifact frame; the coloured and pair masters are the same bytes as m15borderless's",
+    ],
+  },
+  // TODO 4.37 — the borderless frame's LIGHT box (borderlessLightLayers):
+  // the 'Borderless' pack's white structure, the colour on the pinline.
+  m15borderlesslight: {
+    colors: perColor((k) => borderlessLightLayers(k)),
+    plates: BORDERLESS_LIGHT_PT,
+    pack: "packGenericShowcase.js 'Borderless' (groupShowcase-5.js:48) + the colourless pinline of packBorderless.js 'Borderless (Alt)' (groupShowcase-5.js:49)",
+    transforms:
+      "native 1500x2100, pixels copied 1:1 (no resample); the pack's 'White Frame' whole, then the key's frame of the same pack through the pack's Pinline mask (c: 'Borderless (Alt)''s colourless frame); corners rounded to the importer radius",
+    notes: [
+      "the print's light borderless look (TODO 4.37, 2026-11-30): the light double-faced fronts SLD #722 (u), #1155 (g), #1156 (w), #1157 (b) and the ZNR / KHM pathways set the light fill on every colour — the black card's bars and box as light as the white one's — the colour on the pinline alone; CC's own per-colour tints (a saturated blue, a dark black) match no light print",
+      "the light fill toned onto print (owner decision 2026-12-01; BORDERLESS_LIGHT_PRINT_TONES through BORDERLESS_LIGHT_SOURCE_TONES, recorded under sourceTones): the white structure's title bar, type bar and text box — one white, 252, 254, 255 — multiplied by a per-channel gain to 203, 211, 231 through the regular M15 pack's Title, Type and Rules masks as the FILE is loaded, and the box's alpha 191 → 226 (each pixel's transparency × 0.453; the bars' α 230 as drawn), so every master and the holofoil notch cut from them carry the same pixels. One least-squares fit over the four light double-faced fronts of one drop (Nana Qi & GodMachine, 2023-05-08: SLD #722, #1155, #1156, #1157; Scryfall's scans), each region against the art beside it, rms 7.7 levels; the 2026 one-faced light run (SLD #2387–#2391, #7080) fits the same alphas (type bar 0.90, box 0.885) in a warm cream (box 226 / 219 / 203) — the tint is the drop's, this frame takes the double-faced fronts'",
+      "the pack's eight frames share 'Borderless (Alt)''s geometry and Pinline mask; W U B R G M draw every ring row on the white frame's rows (its 'Artifact Frame' A is one row lower, and is not used)",
+      "colourless = a documented stand-in: the pack lists no colourless frame and no light colourless print is known; the white structure with 'Borderless (Alt)''s see-through colourless frame's grey pinline (192/191/188, on the same rows)",
+      "gold (m) = the pack's 'Multicolored Frame' pinline on the white structure — no light gold print is known either",
+      "red = the pack's own pinline (201/71/37; 'Borderless (Alt)''s is 239/56/39): the light red prints (Cragcrown / Needleverge Pathway ZNR #287 / #288, SLU #16 / #19) read 204–245 / 67–88 / 42–60 on the title bar's ring, nearer the pack's; the other keys' pinlines are the same in both packs",
+      "P/T plate = CC's regular 'Artifact Power/Toughness' m15PTA.png (m15artifact's c) under every key, drawn at M15's plate box: the prints' light plates read one light silver on every colour (SLD #722 / #1155–1157), at M15's place",
+      "no crowned twins and no pair masters: no light-box print wears a crown or a two-colour pinline (Scryfall 2026-11-30)",
     ],
   },
   // 4.34 — the borderless nonbasic land: the colour on the title bar, the
@@ -10230,6 +10793,11 @@ export function sourceFilesFor(def) {
   // stained glass's Rules mask).
   if (def.notch?.mask) files.add(def.notch.mask);
   for (const plate of Object.values(def.plates ?? {})) files.add(plate);
+  // A plate's gems laid in through masks (TODO 4.61: the Ravnica City).
+  for (const gems of Object.values(def.plateGems ?? {})) {
+    files.add(gems.src);
+    for (const mask of gems.masks) files.add(mask);
+  }
   for (const symbol of Object.values(def.symbols ?? {})) files.add(symbol);
   if (def.shield) files.add(def.shield.mask);
   for (const src of Object.values(def.ptCut?.image ?? {})) files.add(src);
@@ -11058,6 +11626,21 @@ export const CC_OVERLAY_BANDS = {
       "its field toned with the masters' (RING_SOURCE_TONES)",
     ],
   },
+  // TODO 4.61: the Ravnica City crown — a generic band, the pack's opaque
+  // roofline at its own bounds, 1:1, cropped above the title bar's rim; the
+  // pairs split hard down the dome's rib (RAVNICA_CROWN_BAND).
+  ravnicacitycrown: {
+    pack: RAVNICA_PACK,
+    band: RAVNICA_CROWN_BAND,
+    keys: RAVNICA_CROWN_BAND.keys,
+    layers: ravnicaCrownLayers,
+    findings: ravnicaCrownFindings,
+    notes: [
+      `the Ravnica City showcase's crown (TODO 4.61): the pack's 'Crown' (ravnica/crowns/<k>.png, 1318x91, RGB — its domed roofline on the border's black) at its crownBounds (91/1500, 0) on a clear 1500x2100 canvas, 1:1 (no resample), cropped to rows 0–${RAVNICA_CROWN_BAND.rows - 1}: the file's last four rows are the title bar's top rim, which the master draws itself (a pair's rim split across the frame's ramp) — every print of the run (32, all legendary) carries it`,
+      `keys = the masters' w u b r g m, c (the 'Colorless Crown'), a (the 'Artifact Crown': artifactKeyMap { c: 'a' }) and the ten pairs, the first colour's crown left and the second's right across ${RAVNICA_CROWN_RAMP[0]} → ${RAVNICA_CROWN_RAMP[1]} %W — the dome's cream centre rib, where every two-colour print splits its crown hard`,
+      "every crown but the colourless and artifact ones toned onto print as the file loads (RAVNICA_PRINT_TONES.crown: the pixels where it differs from the reference crown)",
+    ],
+  },
   // TODO 4.11 wave 2: the dossier's crown — a generic band, the pack's
   // crown at its own bounds, the pairs lerped (DOSSIER_CROWN_BAND).
   dossiercrown: {
@@ -11803,6 +12386,26 @@ export const HOLO_STAMP_NOTCHES = {
       `the TARDIS showcase's triangle stamp notch (TODO 4.11): the pack's one 'Gold Holo Stamp' (tardis/stamp.png, 176x80) — a black trapezoid over the box's foot round the stamp — at its stampBounds (662/1909 px), 1:1 (the pack is 1500 px native), cut to its box ${TARDIS_NOTCH_BOX.width}x${TARDIS_NOTCH_BOX.height} at ${TARDIS_NOTCH_BOX.x},${TARDIS_NOTCH_BOX.y} px — 1 px round the piece and 9 px past its foot, so the stamp hole's apex (1992.5) and its ring fit; below the piece the box is clear but for that ring, over the master's black border`,
       "keys = the masters' w u b r g m c and the ten pairs, every one the same piece (every master is the same box under the trapezoid)",
       "the hologram: the pack paints a capture of WotC's hologram in the trapezoid (its triangle 693–806 × 1922–1985 px) — every lit pixel of it is painted opaque black first (grown 1 px), then the Universes Beyond hole (lib/cards/holo-stamp.ts UB_STAMP_HOLE: the run's prints set the stamp there, 686–816 px wide at row 1925, 708–793 at 1950, the apex on 1990–1991) plus 2 px cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own triangle bitmap (lib/cards/holo-stamp-art.ts) covers the cut. The pack's 'Gray Holo Stamp' is not read",
+    ],
+  },
+  // TODO 4.61: the Ravnica City's OVAL notch — the pack's one piece, 1:1,
+  // its capture blacked out, the prints' oval cut (RAVNICA_NOTCH).
+  ravnicacityholostamp: {
+    pack: RAVNICA_PACK,
+    pieces: RAVNICA_NOTCH.pieces,
+    keys: RAVNICA_NOTCH.keys,
+    shape: RAVNICA_NOTCH.shape,
+    placeAt: RAVNICA_NOTCH.placeAt,
+    compositeSize: RAVNICA_NOTCH.compositeSize,
+    oval: RAVNICA_NOTCH.oval,
+    capture: RAVNICA_NOTCH.capture,
+    blackoutCapturePx: 2,
+    cutMarginPx: 2,
+    blackoutPx: 2,
+    notes: [
+      `the Ravnica City showcase's oval stamp notch (TODO 4.61): the pack's one 'Holo Stamp' (ravnica/stamp.png, 187x96) — the box's foot arched up round a black well, its top on 1893 px — at its bounds (656/1886 px), 1:1 (the pack is 1500 px native), cut to its box ${RAVNICA_NOTCH_BOX.width}x${RAVNICA_NOTCH_BOX.height} at ${RAVNICA_NOTCH_BOX.x},${RAVNICA_NOTCH_BOX.y} px — 1 px round the piece and 13 px past its foot, so the prints' oval and its ring fit; below the piece the box is clear but for that ring, over the master's black border`,
+      "keys = the masters' w u b r g m c and the ten pairs, every one the same piece (every master is the same box foot under the arch)",
+      `the hologram: the pack paints a capture of WotC's oval in the well (${RAVNICA_CAPTURE_PX.x}–${RAVNICA_CAPTURE_PX.x + RAVNICA_CAPTURE_PX.width - 1} × ${RAVNICA_CAPTURE_PX.y}–${RAVNICA_CAPTURE_PX.y + RAVNICA_CAPTURE_PX.height - 1} px), 6–11 px above where print sets it — every lit pixel of it is painted opaque black first (grown 2 px; print's well is black round the hologram), then the prints' oval (${RAVNICA_STAMP_OVAL_PX.width} × ${RAVNICA_STAMP_OVAL_PX.height} at ${RAVNICA_STAMP_OVAL_PX.x}, ${RAVNICA_STAMP_OVAL_PX.y} — the seven MKM prints, all within 1 px) plus 2 px is cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut`,
     ],
   },
   // TODO 4.11 wave 2: the dossier's OVAL notch — the pack's one piece,

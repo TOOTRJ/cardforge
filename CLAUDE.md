@@ -1002,9 +1002,15 @@ Rules and gotchas:
   print); extended-art Nyx printings DO print the starfield in the frame
   field and the crown's strip, and have their own dress since TODO 4.72
   (`extendedartnyx`, followed as `m15nyx` is, with `extendedart` as its
-  base; `extendedartsnow` not followed by the creator (no Snow follow), as
-  `m15snow`). `docs/FRAMES.md`
-  "The Nyx dress".
+  base). The snow dresses follow the Snow word (owner 2026-12-01,
+  `snowFrameFor`): a NEW card whose `supertype` says Snow moves `m15` →
+  `m15snow`, `extendedart` → `extendedartsnow`, `m15land` → `m15snowland`
+  where verified in its colour — never off the artifact frame, the snow
+  dress winning over Nyx where the words also say Enchantment (owner
+  2026-12-01, `wordDressFor`: Nyx only where the snow dress isn't verified
+  in the colour; the creator, the AI card and the AI deck give one answer),
+  and only the follow's own move undone when the word goes. `docs/FRAMES.md` "The Nyx dress",
+  "The snow follow".
 - The constellation crown (template `nyx`, owner 2026-10-13): every print of
   the Theros constellation showcase (THB #258–268, all legendary) wears the
   STANDARD 2015 crown in the card's colour with the Nyx starfield strip

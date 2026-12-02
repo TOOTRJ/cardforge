@@ -38,6 +38,7 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     templates: [
       "m15borderless",
       "m15borderlessartifact",
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlesspw",
       "m15borderlesspwtall",
@@ -95,6 +96,12 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   {
     brief: "A case-file photograph: noir lighting, muted sepia tones, one subject as if pinned in a detective's dossier.",
     templates: ["dossier"],
+  },
+  // The Ravnica City showcase (TODO 4.61): every printing's art is a flat,
+  // outlined art-nouveau portrait in front of a patterned halo.
+  {
+    brief: "Paint it as an art nouveau poster: one figure in flowing outlined shapes and flat, muted colour, framed by a decorative patterned halo.",
+    templates: ["ravnicacity"],
   },
   {
     brief: "A front-page news photograph: high contrast, a halftone-printed look, one dramatic captured moment.",

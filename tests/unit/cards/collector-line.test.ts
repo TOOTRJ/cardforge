@@ -66,6 +66,8 @@ describe("the switch values", () => {
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
+      // …and the light box (TODO 4.37).
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlessstation",
       // The borderless textless frame (TODO 4.37): the same black bottom bar.
@@ -136,6 +138,8 @@ describe("the switch values", () => {
       "stainedglass",
       // …and the Doctor Who TARDIS (TODO 4.11 wave 2): its run's rows.
       "tardis",
+      // …and the Ravnica City (TODO 4.61): its run's rows.
+      "ravnicacity",
       // …and the OTJ Breaking News (TODO 4.11 wave 2): its run's rows in the strip.
       "breakingnews",
       // …and the Innistrad: Double Feature pair (TODO 5.9): M15's rows, the

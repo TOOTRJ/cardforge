@@ -81,7 +81,9 @@ describe("frameMasterKey — the one master rule", () => {
     // …and the ring (layout v65), the same split.
     // …and the Strixhaven Mystical Archive (TODO 4.11 wave 2): its `c` the
     // pack's land frame, a colourless ARTIFACT paints its silver `a`.
-    const DRESSED = new Set(["agclassic", "extendedart", "lotrscroll", "lotr", "mysticalarchive", "breakingnews", "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"]);
+    // …and the Ravnica City (TODO 4.61): its `c` the pack's colourless
+    // frame, a colourless ARTIFACT paints the pack's artifact frame `a`.
+    const DRESSED = new Set(["agclassic", "extendedart", "lotrscroll", "lotr", "mysticalarchive", "breakingnews", "ravnicacity", "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"]);
     // …and Innistrad: Double Feature (TODO 5.9): EVERY artifact of the run
     // prints the pack's one artifact frame, whatever its colour — the one
     // profile that dresses a COLOURED key by type (a coloured artifact is
@@ -130,7 +132,7 @@ describe("frameMasterKey — the one master rule", () => {
           // artifact frames.
           // (…and the modal spell bodies', TODO 5.11a: their `c` is the
           // see-through frame, their `a` the pack's artifact frame.)
-          if (t !== "extendedart" && t !== "lotrscroll" && t !== "lotr" && t !== "mysticalarchive" && t !== "breakingnews" && t !== "m15mdfcfront" && t !== "m15mdfcback") expect(manifest.files[`${t}/${master}.png`].sha256).toBe(manifest.files[`${t}/c.png`].sha256);
+          if (t !== "extendedart" && t !== "lotrscroll" && t !== "lotr" && t !== "mysticalarchive" && t !== "breakingnews" && t !== "ravnicacity" && t !== "m15mdfcfront" && t !== "m15mdfcback") expect(manifest.files[`${t}/${master}.png`].sha256).toBe(manifest.files[`${t}/c.png`].sha256);
           continue;
         }
         expect(existsSync(`public/frames/${t}/${master}.png`), `${t}/${master}.png`).toBe(true);

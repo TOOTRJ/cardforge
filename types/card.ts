@@ -459,6 +459,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // has no body for 4.16's artifact interior).
   "m15borderless",
   "m15borderlessartifact",
+  // …and its LIGHT box (TODO 4.37, Card Conjurer 'Borderless' — the
+  // GenericShowcase pack): the same bars, box and pinline on the same
+  // geometry, the title bar, type bar and text box a light translucent fill
+  // with dark ink, the pinline in the card's colour — the borderless light
+  // look print sets on its light double-faced fronts (SLD #722, #1155–1157)
+  // and pathways. A skin of the M15 standard in the Borderless set, a
+  // Variations pick only: no new card starts on it.
+  "m15borderlesslight",
   // …and its nonbasic land (frames plan 4.34): a skin of the M15 land frame
   // whose title bar, type bar AND text box wear the colour's tint, as the
   // borderless land prints do (MID #281, OTJ #304, CMM #659).
@@ -618,6 +626,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // the blue doors round the art, a stripe and a brace in the card's colour.
   // An addition: no stored card sits on it.
   "tardis",
+  // The RAVNICA CITY showcase (TODO 4.61, Card Conjurer's 'Ravnica City
+  // (MOM)' pack, frames bucket): the city skyline of Multiverse Legends'
+  // Ravnica legends (MUL #35, #45, #46, #53, #61 and their halo-foil /
+  // serialized twins), MOM #303, MAT #90 / #219 and MKM #317–323 with their
+  // serialized twins (Scryfall's `ravnicacity` promo type) — towers and domes
+  // in the card's colour, one beige parchment for the bars and the box. An
+  // addition: no stored card sits on it.
+  "ravnicacity",
   // The Outlaws of Thunder Junction BREAKING NEWS showcase (TODO 4.11 wave 2,
   // Card Conjurer's 'Breaking News' pack, frames bucket): the front page of
   // "The Prosperity Post" on the bonus sheet OTP #1–65 — a borderless
@@ -783,6 +799,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m20tokenartifactnyxtall: "Nyx Artifact Token, tall text box",
   m15borderless: "Borderless",
   m15borderlessartifact: "Borderless Artifact",
+  m15borderlesslight: "Borderless Light Box",
   m15borderlessland: "Borderless Land",
   m15borderlesspw: "Borderless Planeswalker",
   m15borderlesspwtall: "Borderless Planeswalker, 4+ abilities",
@@ -841,6 +858,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   stainedglass: "Stained Glass",
   // Set-relative: the picker prints "Doctor Who — TARDIS".
   tardis: "TARDIS",
+  // Set-relative: the picker prints "Multiverse Legends — Ravnica City".
+  ravnicacity: "Ravnica City",
   // Set-relative: the picker prints "Outlaws of Thunder Junction — Breaking News".
   breakingnews: "Breaking News",
   // Set-relative: the picker prints "Innistrad: Double Feature — Double Feature".
@@ -989,6 +1008,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m20tokenartifactnyxtall: "m15",
   m15borderless: "borderless",
   m15borderlessartifact: "borderless",
+  m15borderlesslight: "borderless",
   m15borderlessland: "borderless",
   m15borderlesspw: "borderless",
   m15borderlesspwtall: "borderless",
@@ -1031,6 +1051,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   sncartdeco: "newcapenna",
   dossier: "karlov",
   tardis: "doctorwho",
+  ravnicacity: "multiverselegends",
   breakingnews: "thunderjunction",
   doublefeature: "doublefeatureset",
   doublefeatureland: "doublefeatureset",
@@ -1228,8 +1249,9 @@ export const ERA_TYPE_FRAME: Partial<
 export const TEMPLATE_SKIN_VARIANTS: Partial<
   Record<FrameTemplate, FrameTemplate[]>
 > = {
-  // …and the Universes Beyond dress of each standard (TODO 4.25).
-  m15: ["m15snow", "m15devoid", "m15borderless", "m15ub"],
+  // …and the Universes Beyond dress of each standard (TODO 4.25), and the
+  // borderless frame's light box beside it (TODO 4.37).
+  m15: ["m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub"],
   // The artifact kind's own borderless dress (frames plan 4.32), and the
   // Vehicle frame (TODO 4.5c) — offered to a card whose subtype says Vehicle
   // (lib/creator/card-kinds.ts templateSubtypeDress).

@@ -129,6 +129,8 @@ describe("the Etched finish on edge-to-edge frames", () => {
     expect(edge).toEqual([
       "m15borderless",
       "m15borderlessartifact",
+      // The borderless light box (TODO 4.37).
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlessstation",
       "m15borderlesspw",

@@ -148,6 +148,8 @@ describe("declared and published", () => {
       "stainedglass",
       // …and the Doctor Who TARDIS since 4.11 wave 2 (the pack's colour frames and braces lerped).
       "tardis",
+      // …and the Ravnica City since 4.61 (the pack's colour frames lerped).
+      "ravnicacity",
       // …and the OTJ Breaking News since 4.11 wave 2 (the same).
       "breakingnews",
       // …and the Innistrad: Double Feature land since TODO 5.9 (the stone,

@@ -734,19 +734,25 @@ export function resolveTwoColor(
 /** The stat plate (`pt/{color}.png`) a card paints: its colour key, except
  *  the hybrid dress's grey plate ("c", m15PTC), a pair on a profile that
  *  names its pairs' plate (FrameProfile.twoColorPlate — the full-art
- *  token's grey "c", 4.48) and a colourless card on a profile that names
- *  its plate (FrameProfile.colorlessPlateKey — the Universes Beyond
- *  extended-art frame's silver artifact "a", 4.25). A gold-split pair
- *  elsewhere keeps the gold "m" plate its colour key already is. Every
- *  renderer path (both renderers, the finish masks, the bake's preload)
- *  reads it with the card's profile. */
+ *  token's grey "c", 4.48), an ARTIFACT on a profile whose plate follows
+ *  the type-dressed master (FrameProfile.artifactPlateKeys — the Ravnica
+ *  City's colourless artifact "a", 4.61; `type` is the card's type line,
+ *  the same facts frameMasterKey dresses the master by) and a colourless
+ *  card on a profile that names its plate (FrameProfile.colorlessPlateKey —
+ *  the Universes Beyond extended-art frame's silver artifact "a", 4.25). A
+ *  gold-split pair elsewhere keeps the gold "m" plate its colour key
+ *  already is. Every renderer path (both renderers, the finish masks, the
+ *  bake's preload) reads it with the card's profile and type. */
 export function plateKeyFor(
   colorKey: string,
   look: TwoColorLook | null,
-  profile: Pick<FrameProfile, "colorlessPlateKey"> | null,
+  profile: Pick<FrameProfile, "colorlessPlateKey" | "artifactPlateKeys"> | null,
+  type?: FrameTypeInfo | null,
 ): string {
   if (look?.plateKey) return look.plateKey;
   if (look?.dress === "hybrid") return "c";
+  const dressed = look ? undefined : profile?.artifactPlateKeys?.[colorKey as FrameColorKey];
+  if (dressed && isArtifactFrameType(type)) return dressed;
   if (!look && colorKey === "c" && profile?.colorlessPlateKey) return profile.colorlessPlateKey;
   return colorKey;
 }
