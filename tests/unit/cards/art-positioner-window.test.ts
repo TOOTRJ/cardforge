@@ -90,6 +90,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m20tokenartifactnyxtall: { front: M20_TOKEN },
   m15borderless: { front: BORDERLESS },
   m15borderlessartifact: { front: BORDERLESS },
+  m15borderlesslight: { front: BORDERLESS },
   m15borderlessland: { front: BORDERLESS },
   m15borderlesspw: { front: [1500, 1922] },
   m15borderlesspwtall: { front: [1500, 1922] },
@@ -312,8 +313,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
     // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
     // design's window, 1382 × 1876; 53 with the borderless textless frame,
-    // TODO 4.37: art to the edges.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(53);
+    // TODO 4.37: art to the edges; 54 with the borderless light box,
+    // TODO 4.37: the dark frame's full-bleed window.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(54);
   });
 });
 

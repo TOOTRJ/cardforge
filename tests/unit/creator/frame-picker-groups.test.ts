@@ -260,6 +260,11 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/dbl-double-feature-importer.test.ts.
   "doublefeature",
   "doublefeatureland",
+  // …and the borderless light box (TODO 4.37): a new skin of m15 in the
+  // Borderless set — pinned in tests/unit/creator/borderless-light-frame
+  // .test.ts (the kinds, the profile, the import of the six light-box
+  // printings) and tests/unit/frames/borderless-light.test.ts.
+  "m15borderlesslight",
   // …and the Universes Beyond full-art basic (TODO 4.25 / 4.39): a new
   // template in the Full Art set, basic lands only — pinned in
   // tests/unit/creator/fullart-basics-ub-snow.test.ts (the kinds, the

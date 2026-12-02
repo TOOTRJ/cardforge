@@ -101,6 +101,10 @@ describe("which frames hide a card's text", () => {
     // basics are nearest the borderless full-art basic.)
     expect(reaching.map((rule) => rule.key)).toEqual([
       "borderless/textless",
+      // TODO 4.37 (2026-12-01): the thick cards SLD #379★ / #380★ name the
+      // textless frame and keep landing on M15 (`landOn`), so no text of
+      // theirs is ever drawn on a textless profile.
+      "borderless/textless/unflagged",
       "borderless/token",
       // TODO 5.5 (c): the transforming Incubator // Phyrexian, nearest on the
       // plain full-art pair until 5.5 (d) — the same `onceVerified` swap.

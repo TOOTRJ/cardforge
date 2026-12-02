@@ -640,6 +640,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   doublefeatureland: ["land"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
+  // The light box (TODO 4.37) dresses what its dark twin dresses: a new
+  // template, no stored card sits on it.
+  m15borderlesslight: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessland: ["land"],
   m15borderlesspw: ["planeswalker"],
   m15borderlesspwtall: ["planeswalker"],

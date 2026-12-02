@@ -2386,6 +2386,19 @@ export function visualCases(): VisualCase[] {
   // pinned.
   add("m15borderless", "creature", "u", "short", { suffix: "@stamp-triangle", row: stampRow("m15borderless", "triangle", { rarity: "rare" }) });
   add("m15borderlessland", "land", "g", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlessland", "auto", { rarity: "rare" }) });
+  // The borderless light box (TODO 4.37, a new template: new cases, no
+  // bump): the arch over its light box, its stand-in keys, a full box whose
+  // last line reaches the arch, the stored bake's size and the squared
+  // print, and the line and the stamp together.
+  add("m15borderlesslight", "creature", "c", "short", { suffix: "@stamp-c", row: stampRow("m15borderlesslight", "auto", { rarity: "rare" }) });
+  add("m15borderlesslight", "creature", "wub", "short", { suffix: "@stamp-m", row: stampRow("m15borderlesslight", "auto", { rarity: "rare" }) });
+  add("m15borderlesslight", "creature", "b", "long", { suffix: "@stamp-arch", row: stampRow("m15borderlesslight", "auto", { rarity: "rare", rules_text: STAMP_ARCH_RULES, flavor_text: null }) });
+  add("m15borderlesslight", "creature", "r", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlesslight", "auto", { rarity: "mythic" }) });
+  add("m15borderlesslight", "creature", "u", "short", { suffix: "@stamp-square", corners: "square", row: stampRow("m15borderlesslight", "auto", { rarity: "rare" }) });
+  add("m15borderlesslight", "instant", "w", "short", {
+    suffix: "@stamp-collector-2015",
+    row: collectorRow("m15borderlesslight", "2015", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
+  });
   add("m15borderlessstation", "artifact", "c", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlessstation", "auto", { rarity: "mythic" }) });
   // The borderless textless frame (TODO 4.37, a new template: new cases, no
   // bump): the dome over the oval on its black bar (one piece for every
@@ -2861,6 +2874,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartub", "extendedartubland",
   // TODO 4.9d: the borderless frames' arch (our own lifted pinline).
   "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlessstation",
+  // …and the borderless light box's (TODO 4.37: its own light bevel lifted).
+  "m15borderlesslight",
   // …and the borderless textless frame's (TODO 4.37: its black bar lifted
   // into the dome).
   "m15borderlesstextless",

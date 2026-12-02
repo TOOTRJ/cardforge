@@ -451,6 +451,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The artifact dress: CC's A frame (c) and the colour frames — the same
   // pack, the same edges.
   m15borderlessartifact: BORDERLESS_M15,
+  // The light box (TODO 4.37): CC's 'Borderless' pack, the same geometry as
+  // 'Borderless (Alt)' — the same edges.
+  m15borderlesslight: BORDERLESS_M15,
   // The nonbasic land (4.34): the same pack's frames, re-tinted inside —
   // the same edges.
   m15borderlessland: BORDERLESS_M15,

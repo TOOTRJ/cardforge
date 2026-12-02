@@ -474,6 +474,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
+  // TODO 4.37's borderless light box.
+  "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
 ];
@@ -545,6 +547,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
+  // TODO 4.37's borderless light box.
+  "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
 ];
@@ -957,6 +961,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and TODO 5.9's Innistrad: Double Feature pair: the same, no bump.
       "doublefeature",
       "doublefeatureland",
+      // …and TODO 4.37's borderless light box: the same, no bump.
+      "m15borderlesslight",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
       "m15borderlesstextless",
     ];
@@ -3357,9 +3363,11 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // templates BORN on the extended frames' CC M15 row — no bump; and the
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight"];
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
     // the dark borderless frame's CC M15 row — no bump.)
+    // (…and the borderless light box, TODO 4.37, on the dark borderless
+    // frame's — no bump.)
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());

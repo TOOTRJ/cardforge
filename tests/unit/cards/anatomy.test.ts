@@ -622,6 +622,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and the Innistrad: Double Feature's (TODO 5.9): the pack's arch, the
     // land's per colour.
     "doublefeature", "doublefeatureland",
+    // …and the borderless light box (TODO 4.37): the borderless arch lifted from its own masters.
+    "m15borderlesslight",
     // …and the Universes Beyond full-art basic (4.25 / 4.39): the pack's one
     // black notch under the type bar, the Universes Beyond hole.
     "m15fullartlandub",

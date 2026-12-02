@@ -54,6 +54,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   "/frames/sagacreaturedfcback/pt/{color}.png": { left: 0.0736, top: 0.0512, right: 0.993, bottom: 0.8654 },
   "/frames/m15borderless/pt/{color}.png": { left: 0.051, top: 0.0071, right: 1, bottom: 0.9286 },
   "/frames/m15borderlessartifact/pt/{color}.png": { left: 0.051, top: 0.0071, right: 1, bottom: 0.9286 },
+  // The borderless light box (TODO 4.37): CC's regular silver artifact
+  // plate (m15PTA, m15artifact's `c`) under every key, at M15's plate box.
+  "/frames/m15borderlesslight/pt/{color}.png": { left: 0.0742, top: 0.0436, right: 0.9974, bottom: 0.8641 },
   // The flip creatures' plates (TODO 4.21a, layout v38): CC's two-plate image
   // cut into one per half (scripts/lib/cc-frames.mjs FLIP_PT_BOXES); the
   // bottom one is upside-down in the source and drawn unturned, so both

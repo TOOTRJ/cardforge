@@ -28,6 +28,8 @@ afterEach(() => cleanup());
 const ART_FIRST: FrameTemplate[] = [
   "m15borderless",
   "m15borderlessartifact",
+  // The borderless light box (TODO 4.37): art to the edges.
+  "m15borderlesslight",
   "m15borderlessland",
   // The Spacecraft's borderless dress (TODO 4.27a step 2): the borderless
   // artifact frame's art to the edges.
@@ -76,6 +78,8 @@ const SAMPLED: FrameTemplate[] = [
   ...M20_TOKENS,
   "m15borderless",
   "m15borderlessartifact",
+  // The borderless light box (TODO 4.37): art-first like the dark one.
+  "m15borderlesslight",
   // 4.34's borderless land: art-first like the other borderless frames.
   "m15borderlessland",
   "m15borderlessstation",
@@ -158,7 +162,7 @@ describe("pickerSampleArt — the owner's six near-black tiles (and the full-art
 });
 
 describe("FrameThumb — art-first and opted-in tiles draw a sample art under the master", () => {
-  it("draws the sample on exactly 34 of the 101 templates, on every colour and type dress", () => {
+  it("draws the sample on exactly 35 of the 106 templates, on every colour and type dress", () => {
     const drawn = new Set<FrameTemplate>();
     for (const template of FRAME_TEMPLATE_VALUES) {
       const counts = { with: 0, without: 0 };
@@ -211,7 +215,8 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + extended art's Nyx and snow dresses (TODO 4.72: extendedart's alpha,
     //   no sample — as extended art).
     // + the borderless textless frame (TODO 4.37: art-first, the sample drawn).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(109);
+    // + the borderless light box (TODO 4.37: art-first, the sample drawn).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(110);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

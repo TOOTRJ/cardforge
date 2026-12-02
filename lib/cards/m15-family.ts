@@ -58,6 +58,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15devoid",
   "m15borderless",
   "m15borderlessartifact",
+  // The borderless light box (TODO 4.37): a new template, no stored card —
+  // the dark frame's slots and sizes — so it joined without a bump.
+  "m15borderlesslight",
   "m15pw",
   // The borderless planeswalkers (TODO 4.33): new templates with no stored
   // card, so they joined without a bump (m15pw's slots and sizes).
