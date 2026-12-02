@@ -146,6 +146,9 @@ const DOCUMENTED_NULLS = new Set([
   // The Doctor Who TARDIS showcase (TODO 4.11 wave 2): WHO #535–564 prints
   // no mono-green card (green only in its pairs).
   "tardis/g",
+  // The Ravnica City showcase (TODO 4.61): every printing is a legend of
+  // two colours or more — referenced on `m` alone (the pairs ride it).
+  "ravnicacity/w", "ravnicacity/u", "ravnicacity/b", "ravnicacity/r", "ravnicacity/g", "ravnicacity/c",
   // The Innistrad: Double Feature land frame (TODO 5.9): DBL prints no
   // mono-colour land (its duals ride `m`, its colourless lands `c`).
   "doublefeatureland/w", "doublefeatureland/u", "doublefeatureland/b", "doublefeatureland/r", "doublefeatureland/g",
@@ -223,6 +226,10 @@ const DOCUMENTED_NULLS = new Set([
   // Infinity Stones' rims are gold whatever their colour, the Avatar run's
   // neon) — stand-ins the owner accepts by eye.
   "m15borderlesstextless/b", "m15borderlesstextless/c", "m15borderlesstextless/m",
+  // The borderless light box (TODO 4.37): no gold and no colourless print
+  // sets the light borderless look (Scryfall 2026-11-30: the light fronts
+  // are white, blue, black and green, the one-faced run w u b r g).
+  "m15borderlesslight/m", "m15borderlesslight/c",
 ]);
 
 describe("frame-references.json", () => {

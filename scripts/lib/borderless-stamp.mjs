@@ -46,6 +46,8 @@
 //                                            (the land's tinted box and bevel)
 //   m15borderlessstationholostamp/<key>      m15borderlessstation/<key> (+ its
 //                                            crowned twin: the station box)
+//   m15borderlesslightholostamp/<key>        m15borderlesslight/<key> (the
+//                                            light box's bevel, TODO 4.37)
 // ---------------------------------------------------------------------------
 
 import { PREPARE_STAMP } from "./prepare-2026.mjs";
@@ -109,6 +111,13 @@ export const BORDERLESS_STAMP_FOLDERS = {
   },
   m15borderlesslandholostamp: {
     keys: Object.fromEntries([...["w", "u", "b", "r", "g", "m", "c"], ...BORDERLESS_STAMP_PAIRS].map((k) => [k, `m15borderlessland/${k}`])),
+    sharedBy: {},
+  },
+  // The borderless LIGHT box (TODO 4.37): its own light bevel and the
+  // colour's pinline lifted (SLD #722 / #1156 / #1157 arch them over the
+  // oval as the dark frame does); no crowned twin, no pair.
+  m15borderlesslightholostamp: {
+    keys: Object.fromEntries(["w", "u", "b", "r", "g", "m", "c"].map((k) => [k, `m15borderlesslight/${k}`])),
     sharedBy: {},
   },
   m15borderlessstationholostamp: {

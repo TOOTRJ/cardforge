@@ -165,7 +165,7 @@ export function FrameRequestsPanel({
           <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-muted hover:text-foreground">
             Unsupported for good ({forGood.reduce((sum, row) => sum + row.count, 0)} requests,{" "}
             {forGood.length} row{forGood.length === 1 ? "" : "s"}) — posters, The Zeta Set, substitute
-            and art cards
+            and art cards, one-off borderless designs
           </summary>
           <RequestTable rows={forGood} now={now} caption="Families PipGlyph won't build" />
         </details>

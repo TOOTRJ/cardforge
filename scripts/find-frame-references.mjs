@@ -416,6 +416,14 @@ const TEMPLATES = {
   // type in MKM (#336–389, #433) — NOT the Secret Lair's navy-bordered four
   // (SLD #1566–1569) and not MKM's 'magnified' showcase. `m` a two-colour
   // card (the pair masters ride the gold key) and the five-colour Niv-Mizzet.
+  // The Ravnica City showcase (TODO 4.61): Scryfall's `ravnicacity` promo
+  // type — MUL's Ravnica legends, MOM #303, MAT #90 / #219, MKM #317–323.
+  // Every printing is two colours or more: only `m` finds one (the pair
+  // masters ride the gold key).
+  ravnicacity: {
+    confirm: "Ravnica City showcase — confirm the thumbnail is the city skyline (towers and domes round the art, the domed roofline over the title bar), not MUL's etched frame.",
+    q: (k) => `is:ravnicacity ${spellColor(k)}`,
+  },
   dossier: {
     confirm: "MKM dossier showcase — confirm the thumbnail is the case-file folder with the photo clipped to it (not the round 'magnified' frame, MKM #287–316).",
     q: (k) => `set:mkm is:dossier ${spellColor(k)}`,

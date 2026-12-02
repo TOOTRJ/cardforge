@@ -227,6 +227,10 @@ describe("frame reference registry", () => {
       "extendedartnyx/c",
       "extendedartsnow/c",
       "extendedartsnow/m",
+      // The borderless light box (TODO 4.37): no gold and no colourless
+      // light print.
+      "m15borderlesslight/m",
+      "m15borderlesslight/c",
       // The arch's tall box (TODO 4.55): white, black and red tokens and the
       // colourless Clues (the artifact dress) are all that printed it.
       ...["u", "g", "c", "m"].map((k) => `m15tokentall/${k}`),
@@ -260,8 +264,9 @@ describe("frame reference registry", () => {
     // + 4.25 / 4.39's Universes Beyond full-art basic.
     // + 4.72's extended-art Nyx and snow dresses.
     // + 4.37's borderless textless frame.
+    // + 4.37's borderless light box.
     // + 4.36's source-material frame (every colour referenced).
-    expect(m15Templates.length).toBe(82);
+    expect(m15Templates.length).toBe(83);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

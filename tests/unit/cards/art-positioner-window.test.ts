@@ -90,6 +90,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m20tokenartifactnyxtall: { front: M20_TOKEN },
   m15borderless: { front: BORDERLESS },
   m15borderlessartifact: { front: BORDERLESS },
+  m15borderlesslight: { front: BORDERLESS },
   m15borderlessland: { front: BORDERLESS },
   m15borderlesspw: { front: [1500, 1922] },
   m15borderlesspwtall: { front: [1500, 1922] },
@@ -155,6 +156,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // The Doctor Who TARDIS showcase (TODO 4.11 wave 2): the police box's
   // window covered with the art-window check's spare.
   tardis: { front: [1273, 902] },
+  // The Ravnica City showcase (TODO 4.61): the city's window covered with
+  // the art-window check's spare.
+  ravnicacity: { front: [1284, 932] },
   // The OTJ Breaking News showcase (TODO 4.11 wave 2): the page's
   // round-cornered window with the art-window check's spare.
   breakingnews: { front: [1347, 850] },
@@ -315,9 +319,10 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
     // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
     // design's window, 1382 × 1876; 53 with the borderless textless frame,
-    // TODO 4.37: art to the edges; 54 with the source-material frame, TODO
-    // 4.36: art to the edges too.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(54);
+    // TODO 4.37: art to the edges; 54 with the borderless light box,
+    // TODO 4.37: the dark frame's full-bleed window; 55 with the
+    // source-material frame, TODO 4.36: art to the edges too.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(55);
   });
 });
 

@@ -58,6 +58,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15devoid",
   "m15borderless",
   "m15borderlessartifact",
+  // The borderless light box (TODO 4.37): a new template, no stored card —
+  // the dark frame's slots and sizes — so it joined without a bump.
+  "m15borderlesslight",
   "m15pw",
   // The borderless planeswalkers (TODO 4.33): new templates with no stored
   // card, so they joined without a bump (m15pw's slots and sizes).
@@ -169,6 +172,11 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // template, no stored card — the family's sizes — so it joined without a
   // bump.
   "tardis",
+  // The Ravnica City showcase (TODO 4.61, CC's 'Ravnica City (MOM)' pack,
+  // the accurate M15 pack's text layout number for number on M15's rows): a
+  // new template, no stored card — the family's sizes — so it joined
+  // without a bump.
+  "ravnicacity",
   // The OTJ Breaking News showcase (TODO 4.11 wave 2, CC's 'Breaking News'
   // pack, the M15 frame's text layout on the page's own bands): a new
   // template, no stored card — the family's sizes — so it joined without a

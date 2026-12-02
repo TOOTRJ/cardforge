@@ -14016,6 +14016,300 @@
       "width": 180,
       "height": 52
     },
+    "m15borderlesslight/b.png": {
+      "hash": "c60d03d7d91a",
+      "sha256": "c60d03d7d91a4dd9560fb9fc2f7ae6e1caabc0a88e46b6012147919ca4816f93",
+      "bytes": 32092,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/b.webp": {
+      "hash": "370ebb6ccd7f",
+      "sha256": "370ebb6ccd7f0cb47e8260b41e63e0fb47d44dcb7680400127afdd561f5f7b6f",
+      "bytes": 17960,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/c.png": {
+      "hash": "a74d433b92fe",
+      "sha256": "a74d433b92fe0c48aca3b1d4b54a655db712202316242a7139b01f900d6c2ce7",
+      "bytes": 34154,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/c.webp": {
+      "hash": "af6a22fbb005",
+      "sha256": "af6a22fbb0059ddaa1916001b8f2112ec904c4133c7e7cdaa364dc11ed39a17e",
+      "bytes": 19262,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/g.png": {
+      "hash": "9f1342d2af57",
+      "sha256": "9f1342d2af57cb7d452f399deb5fb3ea68d79974c6b293579afe4dbaae3a3835",
+      "bytes": 31997,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/g.webp": {
+      "hash": "3cb5f5372173",
+      "sha256": "3cb5f53721731514eab7b9be2eb209cc17183297f77342a410b48cc66e95fdfb",
+      "bytes": 19476,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/m.png": {
+      "hash": "fa9bbc07ceb2",
+      "sha256": "fa9bbc07ceb25924a9a8673f5df58b77f6bb5d3571a42ff769544a21f82a055d",
+      "bytes": 34631,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/m.webp": {
+      "hash": "3e1312164304",
+      "sha256": "3e13121643047bded7176a28de359a9c6d9e78d9ada7526a37cb6b5dda022b8c",
+      "bytes": 21728,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/pt/b.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/b.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/c.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/c.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/g.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/g.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/m.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/m.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/r.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/r.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/u.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/u.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/w.png": {
+      "hash": "82954026d022",
+      "sha256": "82954026d0224236322c6a4ab6d6005c39b94a3f1195528892e50ff6a9d202e3",
+      "bytes": 78282,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/pt/w.webp": {
+      "hash": "b0a8f0b98e3e",
+      "sha256": "b0a8f0b98e3ec9115c0b7a8473e3b2fc5de41bf49d89e083ffc22fc44e27d19d",
+      "bytes": 10570,
+      "width": 377,
+      "height": 206
+    },
+    "m15borderlesslight/r.png": {
+      "hash": "06fb46922e5f",
+      "sha256": "06fb46922e5fab75e0bb80e884fdb9acaab325c2e85539ab55417baef3eba217",
+      "bytes": 33840,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/r.webp": {
+      "hash": "fdf06411851f",
+      "sha256": "fdf06411851fd2531989f6e2549804e02121aa258499a262c45f5f6b5b3f1710",
+      "bytes": 21188,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/u.png": {
+      "hash": "55839bb92f0d",
+      "sha256": "55839bb92f0d1941641090fb5470ca362d66f760b4d7f2bc5d0db06bfeec17d3",
+      "bytes": 32232,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/u.webp": {
+      "hash": "82c859400267",
+      "sha256": "82c859400267d9a76da746f3d1e4643d87376f84b3b1b692bce8c23cc91f49c4",
+      "bytes": 20654,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/w.png": {
+      "hash": "e2346bf435e4",
+      "sha256": "e2346bf435e4f9228adbd39c03f44c0198319733c8e1ca970e377504a2fa9204",
+      "bytes": 32882,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslight/w.webp": {
+      "hash": "e89d55369fa8",
+      "sha256": "e89d55369fa85e8fecee34910d5dec8efc56f323498ce95493611b9cbc5d8666",
+      "bytes": 19414,
+      "width": 1500,
+      "height": 2100
+    },
+    "m15borderlesslightholostamp/b.png": {
+      "hash": "b80d75edea37",
+      "sha256": "b80d75edea37ed14b69d330b81e944c650c876167cf8ce769b7558b6d486e081",
+      "bytes": 2288,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/b.webp": {
+      "hash": "ca20d4a0aefd",
+      "sha256": "ca20d4a0aefd1f9c8d650c62eb02c01e19e72dfa6b6f4fc949042e18a19ac760",
+      "bytes": 1740,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/c.png": {
+      "hash": "02d55663e092",
+      "sha256": "02d55663e09273aa318613a4659ea4c1c0ee13be32b01bb026796a291d55278d",
+      "bytes": 2270,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/c.webp": {
+      "hash": "88c18daf337e",
+      "sha256": "88c18daf337ea5c4cb36e950766c485102b1c50b31590191f800ae99a07e2b4a",
+      "bytes": 1714,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/g.png": {
+      "hash": "d29b0a686244",
+      "sha256": "d29b0a68624484861d0ec2b59c6400cce7d69be72ca67e42aecef3ab256824a9",
+      "bytes": 2263,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/g.webp": {
+      "hash": "07a03b595484",
+      "sha256": "07a03b595484ec229e7213dc48db0af7b437e4e357c554119ae163df359dbd52",
+      "bytes": 2214,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/m.png": {
+      "hash": "17bea2627d71",
+      "sha256": "17bea2627d71ff32f52e50bb1166b0eafa130816a34982ea6121a0b4d223edd1",
+      "bytes": 2289,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/m.webp": {
+      "hash": "04ba0762841b",
+      "sha256": "04ba0762841be83c867626d76c8c4b5e1be5f0cf65761df417ccab402c956aaf",
+      "bytes": 2202,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/r.png": {
+      "hash": "01288d76240e",
+      "sha256": "01288d76240e019ec0ca03a61d3083ce03e9af0fb815598b4574bd572f680b04",
+      "bytes": 2295,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/r.webp": {
+      "hash": "37d1b7886d9f",
+      "sha256": "37d1b7886d9fb61c1bcd95de5f34a9f1ef2afd9986359af05ec53794945b84e7",
+      "bytes": 2420,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/u.png": {
+      "hash": "20fbf15ee065",
+      "sha256": "20fbf15ee06583837423a09066006ad910eed6806c68ea79a883e0f5f303421e",
+      "bytes": 2263,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/u.webp": {
+      "hash": "e97b559e1ca7",
+      "sha256": "e97b559e1ca71fb93a0212eaff32e7b10c121dd2216f83939f1f8c31b651bd88",
+      "bytes": 2446,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/w.png": {
+      "hash": "eb621e9440cd",
+      "sha256": "eb621e9440cdd389d7af56060740ec8d063dded12e3700568c37402a7702c288",
+      "bytes": 2275,
+      "width": 180,
+      "height": 52
+    },
+    "m15borderlesslightholostamp/w.webp": {
+      "hash": "c44eb91ce412",
+      "sha256": "c44eb91ce412b0c694735eb9389865d01e70c89c44dbf0f9684f76be9d84db8c",
+      "bytes": 1844,
+      "width": 180,
+      "height": 52
+    },
     "m15borderlessmdfcback/a-legendary.png": {
       "hash": "19fb6351a37c",
       "sha256": "19fb6351a37c8dc9a6e689c940f0ddca10b4fc2e20fbe044cb3f92e8bcc7f1de",
@@ -30507,6 +30801,860 @@
       "bytes": 2254,
       "width": 192,
       "height": 60
+    },
+    "ravnicacity/a.png": {
+      "hash": "57ed96ceb6f1",
+      "sha256": "57ed96ceb6f1cc7f3938884328fc610fee5f7b8d37ad5c4d8de505de9117b52a",
+      "bytes": 3500620,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/a.webp": {
+      "hash": "237ed8bbb5a9",
+      "sha256": "237ed8bbb5a942ea677e5bbcefd40fe7a1fbe8558f658fa09b124399cd752907",
+      "bytes": 297014,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/b.png": {
+      "hash": "e3c5e01d503b",
+      "sha256": "e3c5e01d503b549ccd45241417aefc6e6dd6663e445db927d45d11720e8de826",
+      "bytes": 3752828,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/b.webp": {
+      "hash": "672523c75c04",
+      "sha256": "672523c75c04a52845a07b1f6d3cb048253b204697035da0694995baf8f80062",
+      "bytes": 275748,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/bg.png": {
+      "hash": "11865a3d9be8",
+      "sha256": "11865a3d9be81a3e1a496c79882fc01d299e1eb630a60fd3955a3c00d02d2ab8",
+      "bytes": 3519328,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/bg.webp": {
+      "hash": "a2ae8b0c38e1",
+      "sha256": "a2ae8b0c38e18f193a70defb815828e326921cffd93c06f9d10af4017761dccf",
+      "bytes": 285300,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/br.png": {
+      "hash": "20e67a11a088",
+      "sha256": "20e67a11a088ac67b6ed7b3d3297f9dd2ff82b5ff4fad6b665780e059b65aa44",
+      "bytes": 3528594,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/br.webp": {
+      "hash": "dd35a313a9f3",
+      "sha256": "dd35a313a9f3fd0082cfdf31ae7ddb36048dbc4af4d71871260626954c48f3a0",
+      "bytes": 284768,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/c.png": {
+      "hash": "0e6baada3348",
+      "sha256": "0e6baada33482df0b8b25d12c52f4aa97db21b6885eb7f5ce2a4d3ddec489054",
+      "bytes": 3483658,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/c.webp": {
+      "hash": "282e845c2a25",
+      "sha256": "282e845c2a25079d468ee0ebb052df196f49b1cd7aa78a20e24f44d303c544d6",
+      "bytes": 293892,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/g.png": {
+      "hash": "f6f61b88e0fa",
+      "sha256": "f6f61b88e0fa8ebc05246fe11d7f55d32a98c2c2a41eacbbd438d545b5be131e",
+      "bytes": 3527392,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/g.webp": {
+      "hash": "2d74296db351",
+      "sha256": "2d74296db351e7196154e20c8b8f62440898e030125b979d5bf49e121f0c9a0f",
+      "bytes": 296622,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/gu.png": {
+      "hash": "9023bcd90f7e",
+      "sha256": "9023bcd90f7e62c564bd5af4008fe08b13ac016a378b4db3eacc206d99cb0ea0",
+      "bytes": 3537044,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/gu.webp": {
+      "hash": "391934fafd98",
+      "sha256": "391934fafd983396ce4e60d0e5c7930a6c86aac7709e28c4ea531a174fdf1bff",
+      "bytes": 297844,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/gw.png": {
+      "hash": "00951c8aad8e",
+      "sha256": "00951c8aad8efc3f97f26d2912380f82847a26889b07d7e3b9b31acf54d4bcf7",
+      "bytes": 3543458,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/gw.webp": {
+      "hash": "efac19528c1a",
+      "sha256": "efac19528c1a644ccf3123e1c227f011faf6805c9bc843f9c6835b80cd1498bc",
+      "bytes": 302712,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/m.png": {
+      "hash": "ae3daf196e06",
+      "sha256": "ae3daf196e060dd7513f98438f75e4c5d1f7c78d528181aa59fb4f16842ec9d6",
+      "bytes": 4297401,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/m.webp": {
+      "hash": "74d9775192d1",
+      "sha256": "74d9775192d120ef878662b563855e91a0c40ad2aba5e5e393dc4be87f8a7a4f",
+      "bytes": 306122,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/pt/a.png": {
+      "hash": "19fef31116ab",
+      "sha256": "19fef31116ab5f8db352ca0cb9e8ec1904f7f88b549a3a9c38c47ff631676a4e",
+      "bytes": 99768,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/a.webp": {
+      "hash": "06022adbbbd0",
+      "sha256": "06022adbbbd049ea2b4c484bbfc7e5a8e9ce94cd10609240f43ecadec458894c",
+      "bytes": 11782,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/b.png": {
+      "hash": "c3d5e69b4fac",
+      "sha256": "c3d5e69b4fac47a439f2d31f01a01a8a31d2f8ef13c193fec93ae21b7afc6703",
+      "bytes": 98535,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/b.webp": {
+      "hash": "19bc0e7becfc",
+      "sha256": "19bc0e7becfcff83aefcb501d4b836c8f2f6f63368ea9a66a7e785f3330cd8b8",
+      "bytes": 11916,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/c.png": {
+      "hash": "cfe2a8849923",
+      "sha256": "cfe2a88499234a9dfd35f071718119a58d1c24c655526fb80780d7f8eb28eda6",
+      "bytes": 99320,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/c.webp": {
+      "hash": "22567f023386",
+      "sha256": "22567f023386d26d15d4174568d1c4e0b97d6d749c16f1ce5a3e199a2f5c9a74",
+      "bytes": 11830,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/g.png": {
+      "hash": "e054f2aa75fa",
+      "sha256": "e054f2aa75faaf83d162b9aed45ec975d2636a8873afe0b75d2bb9ce72410715",
+      "bytes": 100069,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/g.webp": {
+      "hash": "514fd53d6db2",
+      "sha256": "514fd53d6db2fd5a5ca903354f7273636dea10bcebafd7f2995a9c73be868b1b",
+      "bytes": 11968,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/m.png": {
+      "hash": "c14a9873a179",
+      "sha256": "c14a9873a1797bf6f51cdb4288a8e865c2d6eeb63889ff33046efcea3ddfba73",
+      "bytes": 100347,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/m.webp": {
+      "hash": "0a399167c47a",
+      "sha256": "0a399167c47a335292b5d51d5324974217d5a4a933ee473acea642cd6e2b73d2",
+      "bytes": 12178,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/r.png": {
+      "hash": "6e3a99414ceb",
+      "sha256": "6e3a99414cebc4e41e7569314d01339ffb7b8afddccb9eb7220c97097471ba5e",
+      "bytes": 99857,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/r.webp": {
+      "hash": "6da92abd3c36",
+      "sha256": "6da92abd3c36caa84b1e0d7cb8d2f0e91aa7d3e50aea83d3fa9f7d1fb4f8d183",
+      "bytes": 11980,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/u.png": {
+      "hash": "6eacae89c5c3",
+      "sha256": "6eacae89c5c3472937cf560c6bbed1650fc06270139612ec8939030590527bfb",
+      "bytes": 99813,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/u.webp": {
+      "hash": "61881961f04b",
+      "sha256": "61881961f04b606fef512150fe590fe93c5325a5e08d8e78391528179c8a62b4",
+      "bytes": 12002,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/w.png": {
+      "hash": "bfc4ad754eb5",
+      "sha256": "bfc4ad754eb5d2d6457c5b069ea6cff679d3a40a651fe9a0b35cee3cd3c9417e",
+      "bytes": 98710,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/pt/w.webp": {
+      "hash": "ddd6ed76772d",
+      "sha256": "ddd6ed76772d69705da871c1a7b609debd0021262ba1595fe6b3bca59390382b",
+      "bytes": 12136,
+      "width": 287,
+      "height": 145
+    },
+    "ravnicacity/r.png": {
+      "hash": "6e7d1831a470",
+      "sha256": "6e7d1831a47050618f6966ce359d7d2e4a4f614abe1f5b838a421d6bb4a1ef67",
+      "bytes": 3546877,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/r.webp": {
+      "hash": "9ef362c668a5",
+      "sha256": "9ef362c668a5d2b749b11bd27400ddca1e2163116e0acb1042bc9624596a291a",
+      "bytes": 294446,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/rg.png": {
+      "hash": "7b7f3861df09",
+      "sha256": "7b7f3861df09f915ec9ed365808f7e38689255a75449373572828acb147f844c",
+      "bytes": 3573826,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/rg.webp": {
+      "hash": "3f315044b832",
+      "sha256": "3f315044b832f1642ce3c5dcbf848615d3dd426bea732c5f305d17fd557026b1",
+      "bytes": 295396,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/rw.png": {
+      "hash": "94b8739b2fa0",
+      "sha256": "94b8739b2fa0fa3d9b2a130a68c732241a2e783be443f2e4b3d2ea3977f508eb",
+      "bytes": 3553231,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/rw.webp": {
+      "hash": "6c86488e82f5",
+      "sha256": "6c86488e82f5a0e510891696b5ffa3a02df9394ea8ab9f988d9a05a3b36343a4",
+      "bytes": 302350,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/u.png": {
+      "hash": "35663c980f32",
+      "sha256": "35663c980f32e0522af2513e9277bba070a7ad35ed6d244e6e4f79a3b3afd047",
+      "bytes": 3478414,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/u.webp": {
+      "hash": "efd008a12460",
+      "sha256": "efd008a124602f1c408f8ae2b5f78f9c28bb8ab6b47006cfaee00fa404e97f19",
+      "bytes": 300096,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/ub.png": {
+      "hash": "82ca83518fe3",
+      "sha256": "82ca83518fe3570d9931ae39328de6eb0aa98fb4a615ee0bbdaa73360e803336",
+      "bytes": 3501342,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/ub.webp": {
+      "hash": "e8e3c80dc1b2",
+      "sha256": "e8e3c80dc1b278ecc2477d58cb6252ecb9d73cbc6d8de7ef2c69ba9c26bee65b",
+      "bytes": 286960,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/ur.png": {
+      "hash": "827871938356",
+      "sha256": "8278719383566bae5fa6ad56f212f8d94c3c12761d4d361e9ae96a10c5a930ed",
+      "bytes": 3556110,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/ur.webp": {
+      "hash": "a973cf6f500e",
+      "sha256": "a973cf6f500e46d4b667dca086846f96982d5b43590a9936b858dec1c651643b",
+      "bytes": 294764,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/w.png": {
+      "hash": "7d23c775d85b",
+      "sha256": "7d23c775d85baa3d51a52fe7f2352845412d3cb94ae4077ae6ad5449cac424e1",
+      "bytes": 3452454,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/w.webp": {
+      "hash": "65416dd28b9b",
+      "sha256": "65416dd28b9b11d7500db56df6fbc1dcb01ac1e9ac4dfb22acdd2cf4fcbda6ba",
+      "bytes": 307550,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/wb.png": {
+      "hash": "ea56b84e594e",
+      "sha256": "ea56b84e594e9b859cae6783166744f3d8711ee2a9d4f54a646f0e4d3e8c661c",
+      "bytes": 3492655,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/wb.webp": {
+      "hash": "6b87567662dd",
+      "sha256": "6b87567662ddc67c0e0f099d065e15c931f3d6a1f9885db38d3ace964715a39f",
+      "bytes": 295690,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/wu.png": {
+      "hash": "77e88eebd476",
+      "sha256": "77e88eebd476611e300650f583a47cd603c332f15e65d93b22c796323942211b",
+      "bytes": 3515686,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacity/wu.webp": {
+      "hash": "47f3f2805f65",
+      "sha256": "47f3f2805f65c5f6f59513b1438086ac84a2d9f7ede8e7a08f05b562df525d41",
+      "bytes": 304172,
+      "width": 1500,
+      "height": 2100
+    },
+    "ravnicacitycrown/a.png": {
+      "hash": "2734f743eba9",
+      "sha256": "2734f743eba969d8575f2d0fd301c1c98687aaaf082ded7a3808409bfe2f2faf",
+      "bytes": 101117,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/a.webp": {
+      "hash": "a7a8954ca1ea",
+      "sha256": "a7a8954ca1ea4a5938b27857f78e9d2fcb9959faf422cced6caae5a593443016",
+      "bytes": 17428,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/b.png": {
+      "hash": "942117df6310",
+      "sha256": "942117df6310881a7f41dda86cbb38823ceabe6e9700c1ee9e9031d1fd86c702",
+      "bytes": 95738,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/b.webp": {
+      "hash": "854443625b5a",
+      "sha256": "854443625b5a7a8dcf075d081469ddd405efbb727e1a1956276043c1c5150d79",
+      "bytes": 15196,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/bg.png": {
+      "hash": "16bbae59d545",
+      "sha256": "16bbae59d5454f2b3520bb4af091ecdaeb8a851f26415d0ebd5c49028a1c15e0",
+      "bytes": 102701,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/bg.webp": {
+      "hash": "77d5040a9fd4",
+      "sha256": "77d5040a9fd4b61ff6015968adf54efb0b817039d1e9c481efeedc3c42af38bc",
+      "bytes": 16328,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/br.png": {
+      "hash": "1bba0437c5d8",
+      "sha256": "1bba0437c5d8e304fa6c0017962bdfc7efd863373ef8b5a7fb492a21073fa68f",
+      "bytes": 103226,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/br.webp": {
+      "hash": "492cc8a4fdc8",
+      "sha256": "492cc8a4fdc8f538641b62de88ef931011e5c2a1c6546e5e58befd9ad59e74fb",
+      "bytes": 16316,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/c.png": {
+      "hash": "469eb77f9660",
+      "sha256": "469eb77f96605520f45f083265e8487371b2e6b4f2d487eedc2f01fa6a725cdd",
+      "bytes": 100050,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/c.webp": {
+      "hash": "816588d6af6d",
+      "sha256": "816588d6af6de186f790b1c665ecafd01704df4f4a509a20d1439ed2860f8006",
+      "bytes": 17292,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/g.png": {
+      "hash": "555134e56117",
+      "sha256": "555134e5611704ac14e03f1eac6241fea058bcb105a5dd273ad758ed8a948b07",
+      "bytes": 105188,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/g.webp": {
+      "hash": "5483bbb0501e",
+      "sha256": "5483bbb0501e2159fd446156a80da1b3e8e60846328164607379f88bb3994b89",
+      "bytes": 16976,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/gu.png": {
+      "hash": "51cdd4281bab",
+      "sha256": "51cdd4281babffbd3cfd2f5a798513a9dc43157b44f2125848099154544adacf",
+      "bytes": 104177,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/gu.webp": {
+      "hash": "339ceecf0767",
+      "sha256": "339ceecf0767f5d87c37c4744c0c50f95c7156090236a628150cba5c7191df50",
+      "bytes": 17250,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/gw.png": {
+      "hash": "254e21a922f0",
+      "sha256": "254e21a922f01152441922e444b1c118789541d10a6a71438a20a580aaccc445",
+      "bytes": 103182,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/gw.webp": {
+      "hash": "35624cb41933",
+      "sha256": "35624cb41933f0c98e61f61ecc53bdc58f4738bbee92711b378e0a1de40f540b",
+      "bytes": 17782,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/m.png": {
+      "hash": "825384b22acc",
+      "sha256": "825384b22acc849c2acc3b7e9f6993cb0d5782a61700ff2a0ce78fdd0f5b703e",
+      "bytes": 111998,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/m.webp": {
+      "hash": "573e46a45370",
+      "sha256": "573e46a45370c47fa2d0e4e08e578f2cb44a74c48ab6d429f84159f4c6c48924",
+      "bytes": 18454,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/r.png": {
+      "hash": "0ad25485ff52",
+      "sha256": "0ad25485ff5211b068c9e0ed3215289417aeab2b3ed3bfd191152496e009a4d8",
+      "bytes": 106515,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/r.webp": {
+      "hash": "363e850a0f47",
+      "sha256": "363e850a0f4753b1830b22333dc9615f6ee88b499138704f565c4ec5d890d262",
+      "bytes": 17146,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/rg.png": {
+      "hash": "dbac2c931b3d",
+      "sha256": "dbac2c931b3d825310c40209dc736992eabd64e56e8a0a483e70b68992b16e4d",
+      "bytes": 107325,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/rg.webp": {
+      "hash": "989855bbe85a",
+      "sha256": "989855bbe85a28bbe204ac3daf7da9ec53fb3004409af6d6ada2380d3197845d",
+      "bytes": 17004,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/rw.png": {
+      "hash": "ccc82c25663f",
+      "sha256": "ccc82c25663f80095427e21486f3e3d73899034c92786380871da752e8c57cde",
+      "bytes": 103859,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/rw.webp": {
+      "hash": "c2b9e8eca07f",
+      "sha256": "c2b9e8eca07f53abc4926ba6947db9ef3aff6743399c6932053775ac4b7ffda8",
+      "bytes": 17608,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/u.png": {
+      "hash": "e0bc35c68593",
+      "sha256": "e0bc35c6859370c7e778a0688c91c99f2feda2cd4256b423a2c5fd09e9fcc437",
+      "bytes": 100038,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/u.webp": {
+      "hash": "3d9b697af7e3",
+      "sha256": "3d9b697af7e34ca8bbe2480e5c569fce5467da82e1ae6dd18804251812670cbb",
+      "bytes": 17318,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/ub.png": {
+      "hash": "c71f834dfe4a",
+      "sha256": "c71f834dfe4acc3dffcb0ed9f70e983ded14e40ca4caccb91618839c145543e3",
+      "bytes": 100002,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/ub.webp": {
+      "hash": "fcb361b7a673",
+      "sha256": "fcb361b7a6737938ad5db034a282c7cec04ef5b0d74f9e18094e0ccfc43ce135",
+      "bytes": 16472,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/ur.png": {
+      "hash": "f0d0cc294531",
+      "sha256": "f0d0cc294531d1c18f29ad9ff75b2af7491352fba705e139d44ea02cc2d321d5",
+      "bytes": 105606,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/ur.webp": {
+      "hash": "2afd4e9976b7",
+      "sha256": "2afd4e9976b76f1d5581671d654e1014657c7765927a9caf25197843f529532a",
+      "bytes": 17272,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/w.png": {
+      "hash": "7d056180df07",
+      "sha256": "7d056180df07a7f38e0c94886771c2579c4b7ea5266937e5c6ce89a888116ad8",
+      "bytes": 98196,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/w.webp": {
+      "hash": "73e4013ea373",
+      "sha256": "73e4013ea37363e52f7961bde5414301cb5110747fca4a9f01b4bd326d05af86",
+      "bytes": 18158,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/wb.png": {
+      "hash": "eece7a9da6f3",
+      "sha256": "eece7a9da6f32b7f095973b557a73eb0e0bf97cb10409f136c7a50d11ed8b1c2",
+      "bytes": 99503,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/wb.webp": {
+      "hash": "5d9ba6cc3569",
+      "sha256": "5d9ba6cc3569f24e71115d6b3b8c1a63a04303c303893246df5f175856e99b8a",
+      "bytes": 16840,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/wu.png": {
+      "hash": "29771d99417e",
+      "sha256": "29771d99417e140fcce2c891bf633c421102e11078fa6dbfd722b2569752c24b",
+      "bytes": 101932,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacitycrown/wu.webp": {
+      "hash": "5ee8af3d9b59",
+      "sha256": "5ee8af3d9b599021b44dc7f0fce363960ed9d688e15c2d6d9a4edb2c3e8a39ba",
+      "bytes": 17730,
+      "width": 1500,
+      "height": 87
+    },
+    "ravnicacityholostamp/b.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/b.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/bg.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/bg.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/br.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/br.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/c.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/c.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/g.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/g.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/gu.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/gu.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/gw.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/gw.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/m.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/m.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/r.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/r.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/rg.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/rg.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/rw.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/rw.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/u.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/u.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/ub.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/ub.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/ur.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/ur.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/w.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/w.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/wb.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/wb.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/wu.png": {
+      "hash": "c052f72a77fb",
+      "sha256": "c052f72a77fbd35ea4a41362e816ebb6be9f0417619de7c4aa830ffe6105b4ec",
+      "bytes": 10498,
+      "width": 189,
+      "height": 110
+    },
+    "ravnicacityholostamp/wu.webp": {
+      "hash": "fa11e612a251",
+      "sha256": "fa11e612a2515874a02d5ca98617b4e9929e66a21660a95341199ae96dde16e3",
+      "bytes": 3494,
+      "width": 189,
+      "height": 110
     },
     "retro/b.png": {
       "hash": "d1dc0ccce41d",

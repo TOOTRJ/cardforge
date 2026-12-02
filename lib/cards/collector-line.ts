@@ -81,6 +81,9 @@ export const COLLECTOR_TEMPLATES = [
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",
   "m15borderlessartifact",
+  // …and the light box (TODO 4.37): the same black bottom bar (SLD #722,
+  // #1155–1157 print both lines there).
+  "m15borderlesslight",
   "m15borderlessland",
   "m15borderlessstation",
   // …and the borderless textless frame (TODO 4.37): the same black bottom
@@ -190,6 +193,11 @@ export const COLLECTOR_TEMPLATES = [
   // 'TARDIS'): WHO #535–564 / #1126–1155 set both lines in the black border
   // under the box, 6 / 5 px above M15's rows (TARDIS_COLLECTOR).
   "tardis",
+  // …and the Ravnica City showcase (TODO 4.61, Card Conjurer's 'Ravnica City
+  // (MOM)'): MUL's Ravnica legends, MOM #303, MAT #90 / #219 and MKM
+  // #317–323 set both lines in the black border under the box, 3 px above
+  // M15's rows (RAVNICACITY_COLLECTOR).
+  "ravnicacity",
   // The OTJ Breaking News showcase (TODO 4.11 wave 2, Card Conjurer's
   // 'Breaking News'): OTP #1–65 set both lines in the charcoal strip under
   // the page, 10 / 9.5 px above M15's rows on the pack's page

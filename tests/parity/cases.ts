@@ -445,6 +445,9 @@ const PICKS: readonly Pick[] = [
   // The Doctor Who TARDIS showcase from Card Conjurer (TODO 4.11 wave 2, an addition).
   { from: "tardis/u/creature-short@collector-2015", why: "Doctor Who TARDIS: CC's police-box masters with the brace drawn in, white ink on M15's slots on the pack's bars (the name 3 px up, the cost row 4 px down, the type line 2 px down, the set symbol centred in the ring), the pack's P/T box, the collector line 6 / 5 px above M15's rows" },
   { from: "tardis/wub/creature-long@stamp-m", why: "Doctor Who TARDIS: the pack's trapezoid notch with our triangle in the Universes Beyond hole, a three-colour legend on the gold master" },
+  // The Ravnica City showcase from Card Conjurer (TODO 4.61, an addition).
+  { from: "ravnicacity/u/creature-short@collector-2015", why: "Ravnica City: CC's city masters under the gold parchment, M15's slots (the name 2 px up, the type line 2 px down), the gold plate with the colour's gems (the digits 3.5 px right), the collector line 3 px above M15's rows" },
+  { from: "ravnicacity/wu/creature-long@pair-crown", why: "Ravnica City: a two-colour legend — the pair master lerped across print's ramp under the roofline band split down the dome's rib" },
   // The Innistrad: Double Feature frame from Card Conjurer (TODO 5.9, one-faced; an addition).
   { from: "doublefeature/u/creature-short@collector-2015", why: "Double Feature: CC's black-and-white masters toned onto print, white ink on the CC M15 slots (the name 2 px up, the type line 5 px down), the pack's plate, the collector line's second row 4 px up" },
   { from: "doublefeature/w/creature-long@crown", why: "Double Feature: the crown band — the card's whole top in the field's tone over the white master" },
@@ -463,6 +466,9 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderless/b/instant-short@stamp-collector-2015", why: "borderless: the 2015 style's letter column and, with no plate, the mark on line 1 beside the arch" },
   { from: "m15borderlessland/wu/land-short@stamp-pair-split", why: "borderless land: the pair's own piece (the box and pinline split across the ramp) under the stamp" },
   { from: "m15borderlessstation/u/artifact-short@stamp", why: "borderless station: the arch over the station box, the tier washes over it as on m15station" },
+  // --- the borderless light box (TODO 4.37) --------------------------------
+  { from: "m15borderlesslight/r/creature-long@stamp-hd", why: "borderless light box: DARK ink on a borderless frame (name, type line, rules, flavour bar), no set-symbol keyline, M15's silver plate at M15's box, the light bevel's own arch" },
+  { from: "m15borderlesslight/w/instant-short@stamp-collector-2015", why: "borderless light box: the collector line and mark in the black bottom bar beside the arch, with no plate" },
   // --- the borderless textless frame (TODO 4.37) ----------------------------
   { from: "m15borderlesstextless/u/creature-long@stamp-hd", why: "borderless textless: a textless frame that keeps its type line on a SPELL (textlessTypeLine, until now the full-art token's alone) — no rules or flavour, the type line and the keylined set symbol 563 px lower on the moved bar, the dark borderless plate hanging over the bar's lower rim, the black bar's dome over the oval" },
   // --- the source-material frame (TODO 4.36 part A) -------------------------

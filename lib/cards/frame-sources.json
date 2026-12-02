@@ -7480,6 +7480,132 @@
       "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15_HOLO_STAMP_OVAL: the physical prints put it where the bordered frame's sits. Nothing of a hologram is in a piece."
     ]
   },
+  "m15borderlesslight": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packGenericShowcase.js 'Borderless' (groupShowcase-5.js:48) + the colourless pinline of packBorderless.js 'Borderless (Alt)' (groupShowcase-5.js:49)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample); the pack's 'White Frame' whole, then the key's frame of the same pack through the pack's Pinline mask (c: 'Borderless (Alt)''s colourless frame); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png"
+      ],
+      "u": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameU.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "b": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameB.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "r": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameR.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "g": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameG.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "c": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/borderless/m15GenericShowcaseFrameC.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ],
+      "m": [
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+        "img/frames/m15/genericShowcase/m15GenericShowcaseFrameM.png through img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/m15/regular/m15PTA.png",
+      "u": "img/frames/m15/regular/m15PTA.png",
+      "b": "img/frames/m15/regular/m15PTA.png",
+      "r": "img/frames/m15/regular/m15PTA.png",
+      "g": "img/frames/m15/regular/m15PTA.png",
+      "c": "img/frames/m15/regular/m15PTA.png",
+      "m": "img/frames/m15/regular/m15PTA.png"
+    },
+    "sourceTones": {
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png": {
+        "table": "BORDERLESS_LIGHT_PRINT_TONES",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png, outside img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png: × 0.806 / 0.831 / 0.906 (252, 254, 255 → 203, 211, 231), fading to × 0.831 on every channel at white",
+        "type": "through img/frames/m15/regular/m15MaskType.png, outside img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png: × 0.806 / 0.831 / 0.906 (252, 254, 255 → 203, 211, 231), fading to × 0.831 on every channel at white",
+        "rules": "through img/frames/m15/regular/m15MaskRules.png, outside img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png: × 0.806 / 0.831 / 0.906 (252, 254, 255 → 203, 211, 231), fading to × 0.831 on every channel at white; alpha 191 → 226 (each pixel's transparency × 0.453: opaque kept opaque, transparent untouched)"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/m15/borderless/m15GenericShowcaseFrameC.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameB.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameG.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameM.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameR.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameU.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
+      "img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png",
+      "img/frames/m15/regular/m15MaskRules.png",
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/m15/regular/m15MaskType.png",
+      "img/frames/m15/regular/m15PTA.png"
+    ],
+    "notes": [
+      "the print's light borderless look (TODO 4.37, 2026-11-30): the light double-faced fronts SLD #722 (u), #1155 (g), #1156 (w), #1157 (b) and the ZNR / KHM pathways set the light fill on every colour — the black card's bars and box as light as the white one's — the colour on the pinline alone; CC's own per-colour tints (a saturated blue, a dark black) match no light print",
+      "the light fill toned onto print (owner decision 2026-12-01; BORDERLESS_LIGHT_PRINT_TONES through BORDERLESS_LIGHT_SOURCE_TONES, recorded under sourceTones): the white structure's title bar, type bar and text box — one white, 252, 254, 255 — multiplied by a per-channel gain to 203, 211, 231 through the regular M15 pack's Title, Type and Rules masks as the FILE is loaded, and the box's alpha 191 → 226 (each pixel's transparency × 0.453; the bars' α 230 as drawn), so every master and the holofoil notch cut from them carry the same pixels. One least-squares fit over the four light double-faced fronts of one drop (Nana Qi & GodMachine, 2023-05-08: SLD #722, #1155, #1156, #1157; Scryfall's scans), each region against the art beside it, rms 7.7 levels; the 2026 one-faced light run (SLD #2387–#2391, #7080) fits the same alphas (type bar 0.90, box 0.885) in a warm cream (box 226 / 219 / 203) — the tint is the drop's, this frame takes the double-faced fronts'",
+      "the pack's eight frames share 'Borderless (Alt)''s geometry and Pinline mask; W U B R G M draw every ring row on the white frame's rows (its 'Artifact Frame' A is one row lower, and is not used)",
+      "colourless = a documented stand-in: the pack lists no colourless frame and no light colourless print is known; the white structure with 'Borderless (Alt)''s see-through colourless frame's grey pinline (192/191/188, on the same rows)",
+      "gold (m) = the pack's 'Multicolored Frame' pinline on the white structure — no light gold print is known either",
+      "red = the pack's own pinline (201/71/37; 'Borderless (Alt)''s is 239/56/39): the light red prints (Cragcrown / Needleverge Pathway ZNR #287 / #288, SLU #16 / #19) read 204–245 / 67–88 / 42–60 on the title bar's ring, nearer the pack's; the other keys' pinlines are the same in both packs",
+      "P/T plate = CC's regular 'Artifact Power/Toughness' m15PTA.png (m15artifact's c) under every key, drawn at M15's plate box: the prints' light plates read one light silver on every colour (SLD #722 / #1155–1157), at M15's place",
+      "no crowned twins and no pair masters: no light-box print wears a crown or a two-colour pinline (Scryfall 2026-11-30)"
+    ]
+  },
+  "m15borderlesslightholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-borderless-stamp.mjs",
+    "derivedFrom": "the published borderless masters named per key below (Card Conjurer imports: see \"m15borderless\", \"m15borderlessartifact\", \"m15borderlessland\", and PipGlyph's \"m15borderlessstation\")",
+    "output": "180x52 at 660,1896 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the master's own column, read 2-px samples of ARCH_LIFT_PX rows further down (|x - 750| = 0, 2, 4, …; linear between): 32.6 32.6 32.6 32.5 32.5 32.4 32.4 32.3 32 31.7 31.3 30.9 30.6 30.4 30.1 29.6 29.1 28.5 27.8 27.2 26.6 25.9 25.1 24.3 23.5 22.6 21.7 20.8 19.7 18.6 17.5 16.4 15.3 14.1 12.7 11.2 9.7 8.2 6.6 4.8 3 1.4 0.4 0.1 0",
+      "layer": "per pixel, the layer that over the master gives the lifted master (premultiplied): alpha (want − under) / (1 − under), clear where the master already shows it; rows from the black bar (1948) down are the master's black"
+    },
+    "colors": {
+      "w": [
+        "m15borderlesslight/w.png (published, sha256 e2346bf435e4): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u": [
+        "m15borderlesslight/u.png (published, sha256 55839bb92f0d): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b": [
+        "m15borderlesslight/b.png (published, sha256 c60d03d7d91a): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r": [
+        "m15borderlesslight/r.png (published, sha256 06fb46922e5f): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g": [
+        "m15borderlesslight/g.png (published, sha256 9f1342d2af57): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m": [
+        "m15borderlesslight/m.png (published, sha256 fa9bbc07ceb2): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c": [
+        "m15borderlesslight/c.png (published, sha256 a74d433b92fe): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ]
+    },
+    "sourceFiles": [
+      "m15borderlesslight/b.png",
+      "m15borderlesslight/c.png",
+      "m15borderlesslight/g.png",
+      "m15borderlesslight/m.png",
+      "m15borderlesslight/r.png",
+      "m15borderlesslight/u.png",
+      "m15borderlesslight/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.9d, owner Round 66, 2026-10-14): the holofoil stamp's notch on the borderless frames — the text box's bottom pinline arched over the oval as every stamped borderless print draws it. Card Conjurer's borderless pack has no stamp piece; no CC piece and no scan is read by the build — every painted pixel is the published master's own bar, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs ARCH_LIFT_PX: fourteen stamped borderless printings measured 2026-10-15 (the rim's lower edge 1916.0 px at the centre against the straight bar's 1948.6, rising from x 666 to x 834).",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15_HOLO_STAMP_OVAL: the physical prints put it where the bordered frame's sits. Nothing of a hologram is in a piece."
+    ]
+  },
   "m15borderlessmdfcback": {
     "source": "pipglyph",
     "repo": "Investigamer/cardconjurer",
@@ -19145,6 +19271,467 @@
       "PipGlyph's own derivation (TODO 4.27b): the holofoil stamp's notch on the Prepare frame — the text box's foot (its bottom bevel, the pinline and the black border) arched over the oval across the creature's box and the strip under the page, as every stamped Prepare print draws it (79 of 119 paper printings, every rare and mythic). M15's piece (Card Conjurer's m15holostamp) is cut for one box: the page's outline and strip run through it. No CC piece and no scan is read by the build — every painted pixel is the published master's own bevel, pinline and black, moved up.",
       "The arch is scripts/lib/prepare-2026.mjs PREPARE_STAMP.lift: 35 stamped plain prints measured 2026-10-28 (the rim's lower edge lifted 37.4 px at the centre against the straight 1947.5, its upper edge 34.3 — the lift is their mean, 35.8 — rising from x 657 to x 843); the same set's plain M15 mythic arches the same within 1 px.",
       "Each piece is built over its master and checked over the other master drawn under its key — the extended-art Prepare dress — by building it there too (sharePiece); the two pair dresses each have their own piece (their strips differ where the lifted bevel's top edge is cut). The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
+    ]
+  },
+  "ravnicacity": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packRavnica.js 'Ravnica City (MOM)' (the Ravnica City showcase of Multiverse Legends, March of the Machine, The Aftermath and Murders at Karlov Manor; Card Conjurer's showcase group)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, no resample; each file toned as it loads (RAVNICA_SOURCE_TONES); corners rounded to the importer radius",
+    "colors": {
+      "a": [
+        "img/frames/ravnica/a.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "w": [
+        "img/frames/ravnica/w.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "u": [
+        "img/frames/ravnica/u.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "b": [
+        "img/frames/ravnica/b.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "r": [
+        "img/frames/ravnica/r.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "g": [
+        "img/frames/ravnica/g.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "c": [
+        "img/frames/ravnica/c.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "m": [
+        "img/frames/ravnica/m.png"
+      ],
+      "wu": [
+        "(img/frames/ravnica/w.png | img/frames/ravnica/u.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "wb": [
+        "(img/frames/ravnica/w.png | img/frames/ravnica/b.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "ub": [
+        "(img/frames/ravnica/u.png | img/frames/ravnica/b.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "ur": [
+        "(img/frames/ravnica/u.png | img/frames/ravnica/r.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "br": [
+        "(img/frames/ravnica/b.png | img/frames/ravnica/r.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "bg": [
+        "(img/frames/ravnica/b.png | img/frames/ravnica/g.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "rg": [
+        "(img/frames/ravnica/r.png | img/frames/ravnica/g.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "rw": [
+        "(img/frames/ravnica/r.png | img/frames/ravnica/w.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "gw": [
+        "(img/frames/ravnica/g.png | img/frames/ravnica/w.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ],
+      "gu": [
+        "(img/frames/ravnica/g.png | img/frames/ravnica/u.png across procedural:ramp(44→58.5 %W))",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTitleInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskTypeInner.png",
+        "img/frames/ravnica/m.png replacing through img/frames/ravnica/maskRules.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/ravnica/pt/m.png",
+      "u": "img/frames/ravnica/pt/m.png",
+      "b": "img/frames/ravnica/pt/m.png",
+      "r": "img/frames/ravnica/pt/m.png",
+      "g": "img/frames/ravnica/pt/m.png",
+      "c": "img/frames/ravnica/pt/m.png",
+      "m": "img/frames/ravnica/pt/m.png",
+      "a": "img/frames/ravnica/pt/m.png"
+    },
+    "plateGems": {
+      "w": "img/frames/ravnica/pt/w.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)",
+      "u": "img/frames/ravnica/pt/u.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)",
+      "b": "img/frames/ravnica/pt/b.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)",
+      "r": "img/frames/ravnica/pt/r.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)",
+      "g": "img/frames/ravnica/pt/g.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)",
+      "c": "img/frames/ravnica/pt/c.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)",
+      "a": "img/frames/ravnica/pt/a.png laid over the plate through img/frames/ravnica/pt/highlightsLeft.png + img/frames/ravnica/pt/highlightsRight.png (their alpha at 1152,1855, the plate's place on the card)"
+    },
+    "sourceTones": {
+      "img/frames/ravnica/b.png": {
+        "table": "RAVNICA_PRINT_TONES.frame.b",
+        "rimTitle": "on the pixels where img/frames/ravnica/b.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 80–239, outside img/frames/ravnica/maskTitleInner.png: × 0.819 / 0.853 / 0.900 (83, 75, 80 → 68, 64, 72), fading to × 0.849 on every channel at white",
+        "rimType": "on the pixels where img/frames/ravnica/b.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1160–1321, outside img/frames/ravnica/maskTypeInner.png: × 0.819 / 0.853 / 0.900 (83, 75, 80 → 68, 64, 72), fading to × 0.849 on every channel at white",
+        "rimBox": "on the pixels where img/frames/ravnica/b.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1322–2099, outside img/frames/ravnica/maskRules.png: × 0.819 / 0.853 / 0.900 (83, 75, 80 → 68, 64, 72), fading to × 0.849 on every channel at white"
+      },
+      "img/frames/ravnica/g.png": {
+        "table": "RAVNICA_PRINT_TONES.frame.g",
+        "rimTitle": "on the pixels where img/frames/ravnica/g.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 80–239, outside img/frames/ravnica/maskTitleInner.png: × 2.267 / 1.149 / 2.900 (30, 101, 20 → 68, 116, 58), fading to × 1.269 on every channel at white",
+        "rimType": "on the pixels where img/frames/ravnica/g.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1160–1321, outside img/frames/ravnica/maskTypeInner.png: × 2.267 / 1.149 / 2.900 (30, 101, 20 → 68, 116, 58), fading to × 1.269 on every channel at white",
+        "rimBox": "on the pixels where img/frames/ravnica/g.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1322–2099, outside img/frames/ravnica/maskRules.png: × 2.267 / 1.149 / 2.900 (30, 101, 20 → 68, 116, 58), fading to × 1.269 on every channel at white",
+        "accent": "on the pixels where img/frames/ravnica/g.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 240–1159: × 2.800 / 1.256 / 2.600 (25, 82, 25 → 70, 103, 65), fading to × 1.418 on every channel at white"
+      },
+      "img/frames/ravnica/m.png": {
+        "table": "RAVNICA_PRINT_TONES.frame.m",
+        "rimTitle": "on the pixels where img/frames/ravnica/m.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 80–239, outside img/frames/ravnica/maskTitleInner.png: × 0.920 / 0.920 / 0.893 (201, 163, 56 → 185, 150, 50), fading to × 0.920 on every channel at white",
+        "rimType": "on the pixels where img/frames/ravnica/m.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1160–1321, outside img/frames/ravnica/maskTypeInner.png: × 0.920 / 0.920 / 0.893 (201, 163, 56 → 185, 150, 50), fading to × 0.920 on every channel at white",
+        "rimBox": "on the pixels where img/frames/ravnica/m.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1322–2099, outside img/frames/ravnica/maskRules.png: × 0.920 / 0.920 / 0.893 (201, 163, 56 → 185, 150, 50), fading to × 0.920 on every channel at white",
+        "accent": "on the pixels where img/frames/ravnica/m.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 240–1159: × 0.943 / 0.926 / 0.855 (174, 136, 69 → 164, 126, 59), fading to × 0.928 on every channel at white",
+        "rules": "through img/frames/ravnica/maskRules.png: × 0.959 / 0.953 / 0.931 (222, 214, 204 → 213, 204, 190), fading to × 0.953 on every channel at white"
+      },
+      "img/frames/ravnica/pt/b.png": {
+        "table": "RAVNICA_PRINT_TONES.gems.b",
+        "gemsLeft": "through img/frames/ravnica/pt/highlightsLeft.png: × 0.966 / 1.064 / 1.169 (88, 78, 77 → 85, 83, 90), fading to × 1.048 on every channel at white",
+        "gemsRight": "through img/frames/ravnica/pt/highlightsRight.png: × 0.966 / 1.064 / 1.169 (88, 78, 77 → 85, 83, 90), fading to × 1.048 on every channel at white"
+      },
+      "img/frames/ravnica/pt/g.png": {
+        "table": "RAVNICA_PRINT_TONES.gems.g",
+        "gemsLeft": "through img/frames/ravnica/pt/highlightsLeft.png: × 2.500 / 1.091 / 2.500 (32, 121, 26 → 80, 132, 65), fading to × 1.219 on every channel at white",
+        "gemsRight": "through img/frames/ravnica/pt/highlightsRight.png: × 2.500 / 1.091 / 2.500 (32, 121, 26 → 80, 132, 65), fading to × 1.219 on every channel at white"
+      },
+      "img/frames/ravnica/pt/m.png": {
+        "table": "RAVNICA_PRINT_TONES.gems.m",
+        "gemsLeft": "through img/frames/ravnica/pt/highlightsLeft.png: × 0.870 / 0.902 / 0.932 (216, 193, 73 → 188, 174, 68), fading to × 0.895 on every channel at white",
+        "gemsRight": "through img/frames/ravnica/pt/highlightsRight.png: × 0.870 / 0.902 / 0.932 (216, 193, 73 → 188, 174, 68), fading to × 0.895 on every channel at white"
+      },
+      "img/frames/ravnica/pt/r.png": {
+        "table": "RAVNICA_PRINT_TONES.gems.r",
+        "gemsLeft": "through img/frames/ravnica/pt/highlightsLeft.png: × 0.827 / 0.769 / 1.923 (197, 65, 26 → 163, 50, 50), fading to × 0.820 on every channel at white",
+        "gemsRight": "through img/frames/ravnica/pt/highlightsRight.png: × 0.827 / 0.769 / 1.923 (197, 65, 26 → 163, 50, 50), fading to × 0.820 on every channel at white"
+      },
+      "img/frames/ravnica/pt/u.png": {
+        "table": "RAVNICA_PRINT_TONES.gems.u",
+        "gemsLeft": "through img/frames/ravnica/pt/highlightsLeft.png: × 1.938 / 1.437 / 1.286 (32, 71, 126 → 62, 102, 162), fading to × 1.467 on every channel at white",
+        "gemsRight": "through img/frames/ravnica/pt/highlightsRight.png: × 1.938 / 1.437 / 1.286 (32, 71, 126 → 62, 102, 162), fading to × 1.467 on every channel at white"
+      },
+      "img/frames/ravnica/pt/w.png": {
+        "table": "RAVNICA_PRINT_TONES.gems.w",
+        "gemsLeft": "through img/frames/ravnica/pt/highlightsLeft.png: × 0.972 / 0.963 / 0.931 (218, 217, 216 → 212, 209, 201), fading to × 0.963 on every channel at white",
+        "gemsRight": "through img/frames/ravnica/pt/highlightsRight.png: × 0.972 / 0.963 / 0.931 (218, 217, 216 → 212, 209, 201), fading to × 0.963 on every channel at white"
+      },
+      "img/frames/ravnica/r.png": {
+        "table": "RAVNICA_PRINT_TONES.frame.r",
+        "rimTitle": "on the pixels where img/frames/ravnica/r.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 80–239, outside img/frames/ravnica/maskTitleInner.png: × 0.932 / 0.673 / 1.850 (176, 52, 20 → 164, 35, 37), fading to × 0.823 on every channel at white",
+        "rimType": "on the pixels where img/frames/ravnica/r.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1160–1321, outside img/frames/ravnica/maskTypeInner.png: × 0.932 / 0.673 / 1.850 (176, 52, 20 → 164, 35, 37), fading to × 0.823 on every channel at white",
+        "rimBox": "on the pixels where img/frames/ravnica/r.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1322–2099, outside img/frames/ravnica/maskRules.png: × 0.932 / 0.673 / 1.850 (176, 52, 20 → 164, 35, 37), fading to × 0.823 on every channel at white",
+        "accent": "on the pixels where img/frames/ravnica/r.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 240–1159: × 0.993 / 1.186 / 2.083 (141, 43, 24 → 140, 51, 50), fading to × 1.118 on every channel at white"
+      },
+      "img/frames/ravnica/u.png": {
+        "table": "RAVNICA_PRINT_TONES.frame.u",
+        "rimTitle": "on the pixels where img/frames/ravnica/u.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 80–239, outside img/frames/ravnica/maskTitleInner.png: × 1.300 / 1.033 / 0.951 (40, 91, 164 → 52, 94, 156), fading to × 1.048 on every channel at white",
+        "rimType": "on the pixels where img/frames/ravnica/u.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1160–1321, outside img/frames/ravnica/maskTypeInner.png: × 1.300 / 1.033 / 0.951 (40, 91, 164 → 52, 94, 156), fading to × 1.048 on every channel at white",
+        "rimBox": "on the pixels where img/frames/ravnica/u.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1322–2099, outside img/frames/ravnica/maskRules.png: × 1.300 / 1.033 / 0.951 (40, 91, 164 → 52, 94, 156), fading to × 1.048 on every channel at white",
+        "accent": "on the pixels where img/frames/ravnica/u.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 240–1159: × 2.026 / 1.106 / 0.947 (38, 85, 151 → 77, 94, 143), fading to × 1.177 on every channel at white"
+      },
+      "img/frames/ravnica/w.png": {
+        "table": "RAVNICA_PRINT_TONES.frame.w",
+        "rimTitle": "on the pixels where img/frames/ravnica/w.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 80–239, outside img/frames/ravnica/maskTitleInner.png: × 1.086 / 1.079 / 1.051 (209, 203, 196 → 227, 219, 206), fading to × 1.078 on every channel at white",
+        "rimType": "on the pixels where img/frames/ravnica/w.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1160–1321, outside img/frames/ravnica/maskTypeInner.png: × 1.086 / 1.079 / 1.051 (209, 203, 196 → 227, 219, 206), fading to × 1.078 on every channel at white",
+        "rimBox": "on the pixels where img/frames/ravnica/w.png differs from img/frames/ravnica/c.png by 16–40 levels (max channel; full from 40) rows 1322–2099, outside img/frames/ravnica/maskRules.png: × 1.086 / 1.079 / 1.051 (209, 203, 196 → 227, 219, 206), fading to × 1.078 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/ravnica/a.png",
+      "img/frames/ravnica/b.png",
+      "img/frames/ravnica/c.png",
+      "img/frames/ravnica/g.png",
+      "img/frames/ravnica/m.png",
+      "img/frames/ravnica/maskRules.png",
+      "img/frames/ravnica/maskTitleInner.png",
+      "img/frames/ravnica/maskTypeInner.png",
+      "img/frames/ravnica/pt/a.png",
+      "img/frames/ravnica/pt/b.png",
+      "img/frames/ravnica/pt/c.png",
+      "img/frames/ravnica/pt/g.png",
+      "img/frames/ravnica/pt/highlightsLeft.png",
+      "img/frames/ravnica/pt/highlightsRight.png",
+      "img/frames/ravnica/pt/m.png",
+      "img/frames/ravnica/pt/r.png",
+      "img/frames/ravnica/pt/u.png",
+      "img/frames/ravnica/pt/w.png",
+      "img/frames/ravnica/r.png",
+      "img/frames/ravnica/u.png",
+      "img/frames/ravnica/w.png"
+    ],
+    "notes": [
+      "w u b r g = the pack's colour frames (ravnica/<k>.png, 1500x2100 NATIVE — no resample) with the GOLD file's title bar, type bar and text box laid over them through the pack's inner masks (maskTitleInner / maskTypeInner / maskRules, replacing): every Ravnica City print wears one beige parchment whatever its colours (title 224,196,136, type 220,196,145, box 213,204,190 on all 14 plain printings, gold and two-colour alike) where the pack tints them per colour; m = the gold file whole",
+      "a = the pack's 'Artifact Frame' (ravnica/a.png): the master a colourless ARTIFACT paints (FrameProfile.artifactMasterKeys { c: 'a' }); c = the pack's 'Colorless Frame' (ravnica/c.png) — each with the gold parchment. The run prints neither (every printing is a two-, three- or five-colour legend): the colour pieces as drawn",
+      "the ten pairs (wu wb ub ur br bg rg rw gw gu, the \"split\" dress, opt-in per card like every two-colour dress) = the pair's two colour files lerped across 44 → 58.5 %W (scripts/lib/pair-ramp.mjs blendPair), the gold parchment laid over: print draws a two-colour card's rims, roofs and crests in its first colour on the left and its second on the right, the rims crossing 10 / 50 / 90 % at 45.3 / 51.8 / 57.2 %W (4 rims × 10 two-colour prints) — the pack's own 'Right Half' replacement mask (ravnica/maskRight.png, 41 → 60 %W) is wider than print and is not read",
+      "a real black border all round, cut at the one card corner (print's border is black on every scan)",
+      "plates = the gold plate (ravnica/pt/m.png, 287x145 at its ptBounds 1152/1855 px, 1:1) — the beige face every print wears — with the colour plate's four gems laid in through the pack's Highlights masks (pt/highlightsLeft.png + pt/highlightsRight.png, at the plate's place); m = the gold plate whole; c / a the colourless and artifact plates' gems (no print) — the plate follows the master drawn (the profile's artifactPlateKeys beside artifactMasterKeys): a colourless artifact paints a, any other colourless card c. A two-colour card drawn as its pair master paints the gold plate (plateKeyFor): print sets its first colour's gems left and its second's right — not built",
+      "toned onto the prints by the ring's rule (raw scan medians on the recipe's own regions, each print registered on the pack's drawing, a region ≥ 9 levels off is toned — RAVNICA_PRINT_TONES through RAVNICA_SOURCE_TONES, recorded under sourceTones), as each FILE loads, so the masters, pairs, crowns and plates drawn from it agree: every colour's rims (the bars' and the box's, their parchment left out), the towers' and domes' colour of u r g and gold (w and b within 7: as drawn), the gold box, every colour's crown and every colour's gems; the bars, the gold plate's face, the stone and the border within 5 levels, as drawn",
+      "geometry as drawn: print IS the pack's drawing (each print's affine registration onto the pack leaves every frame patch within 1.5 px; MKM's 2024 run is the same drawing as MUL's) — nothing is re-cut"
+    ]
+  },
+  "ravnicacitycrown": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packRavnica.js 'Ravnica City (MOM)' (the Ravnica City showcase of Multiverse Legends, March of the Machine, The Aftermath and Murders at Karlov Manor; Card Conjurer's showcase group)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "1500x87 overlay band: rows 0–86 of a 1500x2100 card composited at 1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/ravnica/crowns/w.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "u": [
+        "img/frames/ravnica/crowns/u.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "b": [
+        "img/frames/ravnica/crowns/b.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "r": [
+        "img/frames/ravnica/crowns/r.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "g": [
+        "img/frames/ravnica/crowns/g.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "m": [
+        "img/frames/ravnica/crowns/m.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "c": [
+        "img/frames/ravnica/crowns/c.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "a": [
+        "img/frames/ravnica/crowns/a.png at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "wu": [
+        "(img/frames/ravnica/crowns/w.png | img/frames/ravnica/crowns/u.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "wb": [
+        "(img/frames/ravnica/crowns/w.png | img/frames/ravnica/crowns/b.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "ub": [
+        "(img/frames/ravnica/crowns/u.png | img/frames/ravnica/crowns/b.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "ur": [
+        "(img/frames/ravnica/crowns/u.png | img/frames/ravnica/crowns/r.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "br": [
+        "(img/frames/ravnica/crowns/b.png | img/frames/ravnica/crowns/r.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "bg": [
+        "(img/frames/ravnica/crowns/b.png | img/frames/ravnica/crowns/g.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "rg": [
+        "(img/frames/ravnica/crowns/r.png | img/frames/ravnica/crowns/g.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "rw": [
+        "(img/frames/ravnica/crowns/r.png | img/frames/ravnica/crowns/w.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "gw": [
+        "(img/frames/ravnica/crowns/g.png | img/frames/ravnica/crowns/w.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ],
+      "gu": [
+        "(img/frames/ravnica/crowns/g.png | img/frames/ravnica/crowns/u.png across procedural:ramp(49.75→50.15 %W)) at 6.066666666666666/0/87.86666666666667×4.333333333333334 %"
+      ]
+    },
+    "sourceTones": {
+      "img/frames/ravnica/crowns/w.png": {
+        "table": "RAVNICA_PRINT_TONES.crown.w",
+        "crown": "on the pixels that differ from img/frames/ravnica/crowns/u.png by 16–40 levels (max channel; full from 40): × 1.045 / 1.042 / 1.038 (198, 192, 184 → 207, 200, 191), fading to × 1.042 on every channel at white"
+      },
+      "img/frames/ravnica/crowns/u.png": {
+        "table": "RAVNICA_PRINT_TONES.crown.u",
+        "crown": "on the pixels that differ from img/frames/ravnica/crowns/w.png by 16–40 levels (max channel; full from 40): × 1.450 / 1.011 / 0.936 (40, 89, 157 → 58, 90, 147), fading to × 1.046 on every channel at white"
+      },
+      "img/frames/ravnica/crowns/b.png": {
+        "table": "RAVNICA_PRINT_TONES.crown.b",
+        "crown": "on the pixels that differ from img/frames/ravnica/crowns/w.png by 16–40 levels (max channel; full from 40): × 0.732 / 0.743 / 0.831 (82, 74, 77 → 60, 55, 64), fading to × 0.747 on every channel at white"
+      },
+      "img/frames/ravnica/crowns/r.png": {
+        "table": "RAVNICA_PRINT_TONES.crown.r",
+        "crown": "on the pixels that differ from img/frames/ravnica/crowns/w.png by 16–40 levels (max channel; full from 40): × 0.898 / 0.857 / 1.864 (166, 49, 22 → 149, 42, 41), fading to × 0.899 on every channel at white"
+      },
+      "img/frames/ravnica/crowns/g.png": {
+        "table": "RAVNICA_PRINT_TONES.crown.g",
+        "crown": "on the pixels that differ from img/frames/ravnica/crowns/w.png by 16–40 levels (max channel; full from 40): × 2.034 / 1.067 / 2.545 (29, 90, 22 → 59, 96, 56), fading to × 1.182 on every channel at white"
+      },
+      "img/frames/ravnica/crowns/m.png": {
+        "table": "RAVNICA_PRINT_TONES.crown.m",
+        "crown": "on the pixels that differ from img/frames/ravnica/crowns/w.png by 16–40 levels (max channel; full from 40): × 0.915 / 0.926 / 0.871 (176, 136, 62 → 161, 126, 54), fading to × 0.922 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/ravnica/crowns/a.png",
+      "img/frames/ravnica/crowns/b.png",
+      "img/frames/ravnica/crowns/c.png",
+      "img/frames/ravnica/crowns/g.png",
+      "img/frames/ravnica/crowns/m.png",
+      "img/frames/ravnica/crowns/r.png",
+      "img/frames/ravnica/crowns/u.png",
+      "img/frames/ravnica/crowns/w.png"
+    ],
+    "notes": [
+      "the Ravnica City showcase's crown (TODO 4.61): the pack's 'Crown' (ravnica/crowns/<k>.png, 1318x91, RGB — its domed roofline on the border's black) at its crownBounds (91/1500, 0) on a clear 1500x2100 canvas, 1:1 (no resample), cropped to rows 0–86: the file's last four rows are the title bar's top rim, which the master draws itself (a pair's rim split across the frame's ramp) — every print of the run (32, all legendary) carries it",
+      "keys = the masters' w u b r g m, c (the 'Colorless Crown'), a (the 'Artifact Crown': artifactKeyMap { c: 'a' }) and the ten pairs, the first colour's crown left and the second's right across 49.75 → 50.15 %W — the dome's cream centre rib, where every two-colour print splits its crown hard",
+      "every crown but the colourless and artifact ones toned onto print as the file loads (RAVNICA_PRINT_TONES.crown: the pixels where it differs from the reference crown)"
+    ]
+  },
+  "ravnicacityholostamp": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packRavnica.js 'Ravnica City (MOM)' (the Ravnica City showcase of Multiverse Legends, March of the Machine, The Aftermath and Murders at Karlov Manor; Card Conjurer's showcase group)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "189x110 notch piece (1:1 at 1500x2100, at 655,1885), the oval region cut to transparent, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "u": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "b": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "r": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "g": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "m": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "c": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "wu": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "wb": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "ub": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "ur": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "br": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "bg": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "rg": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "rw": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "gw": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "gu": [
+        "img/frames/ravnica/stamp.png at 656,1886 187×96 px of a clear 1500×2100 card, 1:1 (no resample), cut to 189×110 at 655,1885",
+        "the pack's capture (luma > 60 in box x 27–164, rows 27–98) painted opaque black, grown 2 px",
+        "the oval 45.6667/91.5238/8.6667×3.1905 %, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ]
+    },
+    "cut": {
+      "oval": {
+        "leftPct": 45.666666666666664,
+        "topPct": 91.52380952380952,
+        "widthPct": 8.666666666666668,
+        "heightPct": 3.1904761904761907
+      },
+      "marginPx": 2,
+      "blackoutPx": 2,
+      "what": "the hologram capture inside the pack's oval — never published; the ring round the cut painted black"
+    },
+    "sourceFiles": [
+      "img/frames/ravnica/stamp.png"
+    ],
+    "notes": [
+      "the Ravnica City showcase's oval stamp notch (TODO 4.61): the pack's one 'Holo Stamp' (ravnica/stamp.png, 187x96) — the box's foot arched up round a black well, its top on 1893 px — at its bounds (656/1886 px), 1:1 (the pack is 1500 px native), cut to its box 189x110 at 655,1885 px — 1 px round the piece and 13 px past its foot, so the prints' oval and its ring fit; below the piece the box is clear but for that ring, over the master's black border",
+      "keys = the masters' w u b r g m c and the ten pairs, every one the same piece (every master is the same box foot under the arch)",
+      "the hologram: the pack paints a capture of WotC's oval in the well (686–815 × 1916–1978 px), 6–11 px above where print sets it — every lit pixel of it is painted opaque black first (grown 2 px; print's well is black round the hologram), then the prints' oval (130 × 67 at 685, 1922 — the seven MKM prints, all within 1 px) plus 2 px is cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut"
     ]
   },
   "retro": {

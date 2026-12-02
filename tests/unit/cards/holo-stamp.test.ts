@@ -193,8 +193,9 @@ describe("the notch and the resolved stamp", () => {
       // pack's own piece; the Innistrad: Double Feature pair, 5.9, the
       // pack's arch; the Universes Beyond full-art basic, 4.25 / 4.39, the
       // pack's one black notch; the borderless textless frame, 4.37, its one
-      // piece; the source-material frame, 4.36, its one piece.)
-      ["m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "lotrscroll", "fullart", "lotr", "tarkirdragon", "tarkirdraconic", "bloomburrow", "bloomanime", "dndsourcebook", "dossier", "enchantingtales", "sncartdeco", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "doublefeature", "doublefeatureland", "sagacreature", "prepare", "extendedartprepare", "extendedartub", "extendedartubland", "m15fullartlandub", "m15borderlesstextless", "sourcematerial"].includes(t)));
+      // piece; the Ravnica City, 4.61, the pack's one arch; the
+      // source-material frame, 4.36, its one piece.)
+      ["m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "lotrscroll", "fullart", "lotr", "tarkirdragon", "tarkirdraconic", "bloomburrow", "bloomanime", "dndsourcebook", "dossier", "enchantingtales", "sncartdeco", "stainedglass", "mysticalarchive", "tardis", "ravnicacity", "breakingnews", "doublefeature", "doublefeatureland", "sagacreature", "prepare", "extendedartprepare", "extendedartub", "extendedartubland", "m15borderlesslight", "m15fullartlandub", "m15borderlesstextless", "sourcematerial"].includes(t)));
     const keyOf = (template: string, colorKey: string, over: Record<string, unknown> = {}) =>
       resolveHoloStamp(getFrameProfile(template), { stamp: "oval" }, facts({ colorKey, colors: [colorKey === "c" ? "colorless" : "blue"], ...over }))?.notch.path ?? null;
     expect(keyOf("m15", "w")).toBe("/frames/m15holostamp/w.png");

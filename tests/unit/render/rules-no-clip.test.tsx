@@ -347,6 +347,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "fullart/main",
       // 5.7's borderless double-faced bodies: m15borderless's box.
       "m15borderlessdfcfront/main", "m15borderlessdfcback/main", "m15borderlessmdfcfront/main", "m15borderlessmdfcback/main",
+      // 4.37's borderless light box: m15borderless's box.
+      "m15borderlesslight/main",
       // 4.11's Avatar elemental and Bloomburrow woodland showcases: M15's box (layout v69).
       "avatar/main", "bloomburrow/main",
       // 4.11 wave 2's New Capenna Art Deco: M15's box in its translucent one.
@@ -370,6 +372,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // px, 1350–1902) — it holds the run's fullest boxes, not 1,200
       // characters.
       "tardis/main",
+      // TODO 4.61's Ravnica City: M15's box (a new template).
+      "ravnicacity/main",
       // 4.11 wave 2's OTJ Breaking News: the page's box between its rules
       // (1371–1895 px, 64 px shorter than M15's).
       "breakingnews/main",
