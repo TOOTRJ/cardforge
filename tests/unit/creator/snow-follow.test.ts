@@ -119,10 +119,15 @@ describe("the rule (snowFrameFor)", () => {
     expect(wordDressFor("creature", "m15", words("creature", "Snow"), at("m15snow", "m15nyx"))).toBe("m15snow");
     expect(wordDressFor("creature", "m15", words("creature", "Enchantment"), at("m15snow", "m15nyx"))).toBe("m15nyx");
     // A dress (or a pick) already worn stays: the way ON only, but the Nyx
-    // follow's own way back from a dress whose words left it.
+    // follow's own way back from a dress whose words left it — and on from
+    // that base to its snow dress where the words say Snow (the re-check of
+    // #849: it stopped at the base).
     expect(wordDressFor("creature", "m15nyx", both, at("m15snow", "m15nyx", "m15"))).toBe("m15nyx");
     expect(wordDressFor("creature", "m15snow", both, at("m15snow", "m15nyx"))).toBe("m15snow");
-    expect(wordDressFor("creature", "m15nyx", words("creature", "Snow"), at("m15snow", "m15nyx", "m15"))).toBe("m15");
+    expect(wordDressFor("creature", "m15nyx", words("creature", "Snow"), at("m15snow", "m15nyx", "m15"))).toBe("m15snow");
+    expect(wordDressFor("creature", "m15nyx", words("creature", "Snow"), at("m15nyx", "m15"))).toBe("m15");
+    expect(wordDressFor("creature", "extendedartnyx", words("creature", "Snow"), at("extendedartsnow", "extendedartnyx", "extendedart"))).toBe("extendedartsnow");
+    expect(wordDressFor("creature", "m15nyx", words("creature", null), at("m15snow", "m15nyx", "m15"))).toBe("m15");
   });
 });
 
@@ -176,6 +181,14 @@ describe("AI cards (resolveGeneratedFrame): a frame asked for, by name or at ran
     for (const roll of [0, 0.3, 0.6, 0.99]) expect(pick("random", all, { supertype: "Snow Enchantment" }, "green", roll)).toBe("m15snow");
     // A dress asked for by name stays — Nyx included.
     expect(pick("m15nyx", all, { supertype: "Snow Enchantment" })).toBe("m15nyx");
+    // A Snow creature that says no Enchantment asked onto Nyx BY NAME: the
+    // Nyx dress refuses it, and its base takes the snow dress (as it did
+    // before Snow won — the re-check of #849), extended art too.
+    expect(pick("m15nyx", all, { supertype: "Snow" })).toBe("m15snow");
+    expect(pick("m15nyx", keys(["m15", "g"], ["m15nyx", "g"]), { supertype: "Snow" })).toBe("m15");
+    const extended = keys(["extendedart", "g"], ["extendedartsnow", "g"], ["extendedartnyx", "g"]);
+    expect(pick("extendedartnyx", extended, { supertype: "Snow" })).toBe("extendedartsnow");
+    expect(pick("extendedartnyx", keys(["extendedart", "g"], ["extendedartnyx", "g"]), { supertype: "Snow" })).toBe("extendedart");
     // A plain snow enchantment the same.
     const ench = { cardType: "enchantment", supertype: "Snow", subtypes: ["Aura"], title: "Glittering Frost", power: undefined, toughness: undefined } as never;
     expect(pick("m15", all, ench)).toBe("m15snow");

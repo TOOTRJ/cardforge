@@ -40,7 +40,17 @@ vi.mock("@/lib/cards/actions", () => actions);
 vi.mock("@/lib/cards/dfc-adopt-actions", () => ({ adoptDfcBodiesAction: vi.fn() }));
 vi.mock("@/lib/decks/card-actions", () => ({ linkDeckCardAction: vi.fn() }));
 vi.mock("@/lib/frames/frame-request-actions", () => ({ recordFrameRequestAction: vi.fn(async () => ({ ok: true })) }));
-vi.mock("@/components/creator/scryfall-import-dialog", () => ({ ScryfallImportDialog: () => null, toastImportNotice: () => {} }));
+// The import dialog needs Scryfall: a stand-in with ONE button that hands the
+// form the payload the test set, through the same `onImport`.
+const importer = vi.hoisted(() => ({ payload: null as unknown }));
+vi.mock("@/components/creator/scryfall-import-dialog", () => ({
+  ScryfallImportDialog: ({ onImport }: { onImport: (payload: unknown) => unknown }) => (
+    <button type="button" data-testid="import-apply" onClick={() => onImport(importer.payload)}>
+      import
+    </button>
+  ),
+  toastImportNotice: () => {},
+}));
 vi.mock("@/components/creator/ai-fill-dialog", () => ({ AiFillDialog: () => null }));
 vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
 vi.mock("@/components/cards/card-preview", () => ({ CardPreview: () => <div data-testid="card-preview" /> }));
@@ -61,13 +71,30 @@ vi.mock("@/components/creator/art-uploader", () => ({
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
+import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { scryfallCardSchema } from "@/lib/scryfall/client";
+import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
 const CARD_ID = "22222222-2222-4222-8222-222222222222";
 const USER = "11111111-1111-4111-8111-111111111111";
 const GAME_SYSTEMS = [{ id: GAME, slug: "mtg", name: "Magic" } as unknown as GameSystem];
 const EVERY_COLOUR = ["w", "u", "b", "r", "g", "c", "m", "l"];
-const TEMPLATES = ["m15", "m15land", "m15snow", "m15snowland", "m15nyx", "extendedart", "extendedartsnow", "extendedartnyx"];
+const TEMPLATES = [
+  "m15",
+  "m15land",
+  "m15snow",
+  "m15snowland",
+  "m15nyx",
+  "extendedart",
+  "extendedartsnow",
+  "extendedartnyx",
+  // The other kinds' standards, for a kind changed on the way.
+  "m15artifact",
+  "m15pw",
+  "m15token",
+  "saga",
+];
 const VERIFIED = TEMPLATES.flatMap((template) => EVERY_COLOUR.map((key) => frameComboKey(template as never, key)));
 /** The snow dresses verified in no colour but white. */
 const SNOW_WHITE_ONLY = VERIFIED.filter((key) => !/^(m15snow|m15snowland|extendedartsnow)\//.test(key) || key.endsWith("/w"));
@@ -426,6 +453,101 @@ describe("a pick sticks when a borrowed Enchantment leaves with it", () => {
     await variation(/^Nyx/);
     await typeTypes("Snow Creature");
     expect(await templateOf()).toBe("m15snow");
+  });
+});
+
+// The re-check of #849's Snow-wins round. (1) A kind change sets the frame
+// and the card type in ONE render, and the Nyx follow moves the card in that
+// commit: the follow's memory must read the form's own frame, or the Nyx
+// dress the Nyx follow chose reads as the maker's and Snow typed after it
+// leaves the card on Nyx. (3) Enchantment typed onto a Snow card on its
+// base frame takes wordDressFor's answer from there — the snow dress where
+// verified — wherever the card got its base from (the owner's "Snow wins").
+describe("a kind changed on the way, then Snow typed: the snow dress", () => {
+  it.each([
+    ["Artifact", /^artifact/i],
+    ["Land", /^land/i],
+    ["Planeswalker", /^planeswalker/i],
+    ["Token", /^token/i],
+  ])("%s kind → Enchantment kind → \"Snow Enchantment\": Snow", async (_name, first) => {
+    await newCard(first);
+    await chip("Card type", /^enchantment/i);
+    await typeTypes("Snow Enchantment");
+    expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("a creature typed \"Enchantment Creature\" (the Nyx follow's Nyx) → Enchantment kind → \"Snow Enchantment\": Snow", async () => {
+    await newCard(null);
+    await typeTypes("Enchantment Creature");
+    await chip("Card type", /^enchantment/i);
+    await typeTypes("Snow Enchantment");
+    expect(await templateOf()).toBe("m15snow");
+  });
+});
+
+describe("Enchantment typed onto a Snow card on its base frame: the snow dress (Snow wins)", () => {
+  it("the follow's Snow → Standard by hand → \"Snow Enchantment Creature\": Snow", async () => {
+    await newCard(null);
+    await typeTypes("Snow Creature");
+    await variation(/^StandardThe plain/);
+    await typeTypes("Snow Enchantment Creature");
+    expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("snow verified in blue only: a white Snow Creature stays Standard, turned blue, then Enchantment typed: Snow", async () => {
+    const blueSnowOnly = VERIFIED.filter((key) => !/^(m15snow|m15snowland|extendedartsnow)\//.test(key) || key.endsWith("/u"));
+    await newCard(null, /^white/i, { verifiedFrameKeys: blueSnowOnly });
+    await typeTypes("Snow Creature");
+    await chip("Color identity", /^white/i);
+    await chip("Color identity", /^blue/i);
+    await typeTypes("Snow Enchantment Creature");
+    const payload = await saved();
+    expect(payload.frame_style?.template).toBe("m15snow");
+  });
+
+  it("an imported snow printing on Standard, then Enchantment typed: Snow", async () => {
+    await newCard(null);
+    // A Snow Creature printed on the plain 2015 frame (no snow frame
+    // effect — MH1's look; a made-up printing): the real mapper, finalized
+    // against VERIFIED, lands it on Standard.
+    const printing = scryfallCardSchema.parse({
+      id: "55555555-5555-4555-8555-555555555555",
+      name: "Rimewood Stalker",
+      layout: "normal",
+      set: "tst",
+      set_name: "Test",
+      set_type: "expansion",
+      collector_number: "1",
+      frame: "2015",
+      frame_effects: [],
+      border_color: "black",
+      full_art: false,
+      textless: false,
+      promo_types: [],
+      keywords: [],
+      type_line: "Snow Creature — Wolf",
+      mana_cost: "{2}{U}",
+      colors: ["U"],
+      color_identity: ["U"],
+      oracle_text: "Vigilance",
+      power: "2",
+      toughness: "3",
+    });
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(printing), new Set(VERIFIED));
+    expect({ supertype: patch.supertype, template: patch.frame_template }).toEqual({ supertype: "Snow", template: "m15" });
+    importer.payload = { patch: JSON.parse(JSON.stringify(patch)), importedArtUrl: null, source: { name: printing.name, scryfallUri: null } };
+    await click(await reach(() => document.querySelector("[data-testid='import-apply']"), "import"));
+    await typeTypes("Snow Enchantment Creature");
+    await setArt();
+    expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("(control) the same words typed once more change nothing: a pick sticks while the question stays", async () => {
+    await newCard(null);
+    await typeTypes("Snow Enchantment Creature");
+    await variation(/^StandardThe plain/);
+    await typeTypes("Legendary Snow Enchantment Creature");
+    expect(await templateOf()).toBe("m15");
   });
 });
 

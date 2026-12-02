@@ -1210,8 +1210,23 @@ export function wordDressFor(
   const snow = snowFrameFor(kind, template, type);
   if (snow !== template && available(snow)) return snow;
   const nyx = enchantmentFrameFor(kind, template, type, colorKey);
-  if (nyx !== template && available(nyx)) return nyx;
+  if (nyx !== template && available(nyx)) {
+    // The Nyx follow's way back (a Nyx dress whose words no longer say
+    // Enchantment) lands on its base — and a base the words dress in snow
+    // goes on to the snow dress (a Snow creature asked onto Nyx by name).
+    if (!isEnchantmentDress(nyx)) {
+      const snowOfBase = snowFrameFor(kind, nyx, type);
+      if (snowOfBase !== nyx && available(snowOfBase)) return snowOfBase;
+    }
+    return nyx;
+  }
   return template;
+}
+
+/** True when the kind has a snow dress at all (creature, instant, sorcery,
+ *  enchantment, land): the kinds the snow follow ever moves. */
+export function kindHasSnowDress(kind: CardKind): boolean {
+  return Object.values(SNOW_DRESSES).some((dress) => dress?.bases[kind] !== undefined);
 }
 
 // ---------------------------------------------------------------------------

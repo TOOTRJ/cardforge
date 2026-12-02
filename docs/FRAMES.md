@@ -3489,7 +3489,9 @@ other card, and on an edit that takes the word off a card on the frame.
   Words that say SNOW too follow the snow dress instead wherever it is
   verified in the card's colour (owner 2026-12-01: [The snow
   follow](#the-snow-follow), `wordDressFor`) — Nyx only where the snow
-  dress isn't.
+  dress isn't: Enchantment typed onto a Snow card on its base frame takes
+  it to the snow dress there, and Snow typed onto the Nyx dress this
+  follow chose moves it on to the snow dress.
 - **A plain enchantment and an Aura follow too** (owner decision 1, Round
   56, 2026-10-13: as print does since Foundations; the build had offered it
   and never moved it). Never a card of a kind with no base here — an
@@ -3631,14 +3633,24 @@ colour, else the Nyx dress where IT is (the Nyx follow's own rule), else
 the frame — so a Snow Enchantment Creature lands on the snow frame with
 both verified or the snow frame alone, on Nyx with only Nyx, on Standard
 with neither, wherever it is made (the four states are a test in both
-suites). In the creator: Enchantment typed onto a card on the follow's
-snow dress moves nothing; Snow typed onto a card the NYX follow put on Nyx
-moves it on to the snow dress (`nyxFollowedRef` — a Nyx dress picked by
-hand stays); Snow taken off a card the snow follow moved goes back to the
-base and on to Nyx where the words still say Enchantment (the Nyx follow's
-rule). The Nyx effect leaves a card whose words say Snow to the snow
-follow wherever the snow dress is verified. (Until this decision the Nyx
-follow won: Round 56's every-enchantment rule.)
+suites). In the creator, ONE rule (the re-check of #849): when the
+maker's typing changes the card's dress question — Snow or Enchantment
+arriving or leaving — a NEW card whose words say (or said) Snow takes
+`wordDressFor`'s answer from its BASE: the frame it wears, or — on a dress
+a follow put it on — that dress's base (`snowFollowedRef`,
+`nyxFollowedRef`). So Enchantment typed onto a Snow card on Standard takes
+it to the snow dress where verified (where the Nyx follow took it before),
+whoever put it on Standard — the follow's way back, a pick, an import, a
+colour the snow dress wasn't verified in; Enchantment typed onto the
+follow's snow dress moves nothing; Snow typed onto a card the NYX follow
+put on Nyx moves it on to the snow dress; Snow taken off a card the snow
+follow moved goes back to the base and on to Nyx where the words still say
+Enchantment. A dress picked by hand stays (a Nyx or a snow dress: no
+follow's), and any pick stands while the words leave the question as it
+was (the Legendary word, a subtype). The Nyx effect leaves a card whose
+words say Snow to the snow follow wherever the snow dress is verified.
+(Until this decision the Nyx follow won: Round 56's every-enchantment
+rule.)
 
 **Who it moves.** The creator's effect (`components/creator/
 card-creator-form.tsx`, after the Nyx effect): a NEW card, real edits only,
@@ -3649,14 +3661,15 @@ dresses dress ANY card of their kinds (no gate), so the follow takes a card
 OFF a snow dress only where the FOLLOW put it (`snowFollowedRef`; the way
 back is `snowDressBaseOf`): a snow dress picked by hand stays when the word
 comes and goes; "Standard" (or "Extended Art", "Land") in Variations is the
-way back from the follow's, and the pick sticks while the word stays. The
-way ON fires only when the Snow word comes, the kind changes, or the Nyx
-follow itself took the card off its dress (the maker typed Enchantment
-away: Nyx → Standard → Snow, `nyxLeftRef`) — never when an "Enchantment" a
-frame BORROWED (Nyx, Extended Art Nyx, the constellation and Enchanting
-Tales showcases) leaves with the maker's pick of another frame: the word
-comes out after the pick (`components/creator/borrowed-words.tsx`), and
-the pick stands (the independent check of #849). An
+way back from the follow's, and the pick sticks while the question stays
+(the rule above). A word a FRAME PICK changes is no typing: an
+"Enchantment" a frame BORROWED (Nyx, Extended Art Nyx, the constellation
+and Enchanting Tales showcases) comes out after the maker picks another
+frame (`components/creator/borrowed-words.tsx`, which reports the leave —
+`onLeave`, `borrowedLeftRef`), and the pick stands (the independent check
+of #849). A kind change sets the frame and the card type in one render
+and the Nyx follow moves the card in that commit, so the follows' memory
+reads the form's own frame (`getValues`), never the render's. An
 edit and a remix never move a card (their type words are locked); a stored
 card keeps its frame. **AI cards** (`resolveGeneratedFrame`): a frame asked
 for by name or at random — the base gives way to the snow dress where both
