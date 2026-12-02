@@ -64,13 +64,14 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     // One-offs: the pixel window, a serialized headliner.
     ["sld-758", "textless/2015/one-off", undefined, ["nearest", "m15textlessland"], ["nearest", "m15textlessland"]],
     ["fra-402", "textless/2015/headliner", "4.27c", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    // Borderless, with a type bar: each its own design (4.11), the import
-    // on the textless frame — once the borderless textless frame is
-    // verified (TODO 4.37) the match names it and the import still lands
-    // here (tests/unit/creator/borderless-textless-frame.test.ts).
-    ["msh-385", "borderless/textless", "4.11", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    ["trk-1701", "borderless/textless", "4.11", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    ["tla-361", "borderless/textless", "4.11", ["nearest", "m15textless"], ["nearest", "m15textless"]],
+    // Borderless, with a type bar: the import on the textless frame,
+    // waiting on 4.37's borderless textless frame — once it is verified the
+    // match names it (its own design then, 4.11) and the import still lands
+    // here (tests/unit/creator/borderless-textless-frame.test.ts). The land,
+    // its own design from the start, 4.11.
+    ["msh-385", "borderless/textless", "4.37", ["nearest", "m15textless"], ["nearest", "m15textless"]],
+    ["trk-1701", "borderless/textless", "4.37", ["nearest", "m15textless"], ["nearest", "m15textless"]],
+    ["tla-361", "borderless/textless", "4.37", ["nearest", "m15textless"], ["nearest", "m15textless"]],
     ["sld-806", "borderless/textless", "4.11", ["nearest", "m15textlessland"], ["nearest", "m15textlessland"]],
     // The borderless textless basics: the borderless full-art basic, the
     // import on the land frame (1.18). EOE's design is a candidate frame.

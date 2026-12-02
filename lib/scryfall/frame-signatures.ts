@@ -698,6 +698,13 @@ type Outcome = {
    *  only for a gap that frame doesn't draw either (FrameMatch
    *  .onceVerifiedMatch; the M20 token design, TODO 4.48). */
   exactOnceVerified?: true;
+  /** What a match that stays NEAREST says once `onceVerified` takes over,
+   *  where its reason and item differ on that frame (FrameMatch
+   *  .onceVerifiedMatch, status `nearest`): the borderless textless spells
+   *  (TODO 4.37) lack a type bar and a borderless edge on the textless
+   *  promo frame (4.37's), and only their own design on the borderless
+   *  textless frame (4.11's). */
+  nearestOnceVerified?: { reason: Text; blockedBy?: BlockedBy };
   /** FrameMatch.landOnOnceVerified: the frame the import lands on once it is
    *  verified, for the printings `match` holds on — `template` stays the
    *  printing's own frame and the status its own. A match whose reason is
@@ -2386,8 +2393,14 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // MSH #385 and FIN #551f crop tall), and the creator offers the borderless
   // textless frame (printingTreatmentOffer). A land keeps the textless land
   // frame (the family's pick): SLD #806 Command Tower is a design of its own.
-  // OTHER_DESIGN_SIGNATURES: the toast names the printing's own design, never
-  // a cropped window.
+  // What the match SAYS follows the frame it names: on the textless promo
+  // frame, main's difference (its black border, no type bar) and 4.37 —
+  // the item whose frame, once verified, takes over; on the borderless
+  // textless frame, the printing's own design and 4.11
+  // (`nearestOnceVerified`, swapped in with the frame). The land, which no
+  // frame of 4.37 takes over, waits on 4.11 from the start.
+  // OTHER_DESIGN_SIGNATURES: once the borderless frame is named, the toast
+  // and the chooser name the printing's own design, never a cropped window.
   {
     key: "borderless/textless",
     exactLabel: "Borderless textless showcase frame",
@@ -2396,8 +2409,12 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: { family: "textless" },
       onceVerified: { family: "borderlesstextless" },
-      reason: "this printing's borderless textless design is its own (a headliner or showcase run), which PipGlyph doesn't have",
-      blockedBy: "4.11",
+      reason: "this printing is borderless with a type bar, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim, no type bar)",
+      blockedBy: (template) => (template === "m15textlessland" ? "4.11" : "4.37"),
+      nearestOnceVerified: {
+        reason: "this printing's borderless textless design is its own (a headliner or showcase run), which PipGlyph doesn't have",
+        blockedBy: "4.11",
+      },
     },
   },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner
@@ -4226,6 +4243,13 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     } else {
       onceVerifiedMatch = { status: "exact", reason: null };
     }
+  }
+  // …and a match that stays nearest but says something else there (the
+  // borderless textless spells, TODO 4.37: their own design, 4.11).
+  const nearestAfter = rule.outcome.nearestOnceVerified;
+  if (onceVerified && !onceVerifiedMatch && nearestAfter) {
+    const item = blockedByOn(nearestAfter.blockedBy, onceVerified);
+    onceVerifiedMatch = { status: "nearest", reason: textOf(nearestAfter.reason, ctx), ...(item ? { blockedBy: item } : {}) };
   }
 
   // The Nyx dress's stand-in (TODO 4.51): a Nyx token names the dress of its

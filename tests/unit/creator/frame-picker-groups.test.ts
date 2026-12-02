@@ -257,25 +257,35 @@ const STATION_DRESSES: readonly string[] = [
   // …and the borderless textless frame (TODO 4.37): a new template in the
   // Full Art set — pinned in tests/unit/creator/borderless-textless-frame
   // .test.ts (the kinds, the profile, the import of the borderless textless
-  // printings) and tests/unit/frames/borderless-textless.test.ts.
+  // printings) and tests/unit/frames/borderless-textless.test.ts — but
+  // NEVER from an import's match or its chooser's first frames
+  // (IMPORT_VISIBLE, below): those show the real chooser, which offers it
+  // to a borderless textless printing alone.
   "m15borderlesstextless",
 ];
+/** New templates whose name an import row keeps in its match and its
+ *  chooser's FIRST frames (`options`): only "Show all frames"
+ *  (`moreOptions`), which every new template of the kind joins, drops it —
+ *  so a frame offered where it shouldn't be (a black-bordered textless
+ *  promo's first frames, TODO 4.37) fails here. */
+const IMPORT_VISIBLE: readonly string[] = ["m15borderlesstextless"];
 function withoutStationDresses(dump: Dump): Dump {
-  const named = (text: string) => STATION_DRESSES.some((t) => text === t || text.startsWith(`${t}|`));
+  const named = (text: string, keep: readonly string[]) =>
+    STATION_DRESSES.some((t) => !keep.includes(t) && (text === t || text.startsWith(`${t}|`)));
   // (…recursing into an import row's plan: the chooser's more options list a
   // DFC kind's every front body, the borderless ones since TODO 5.7.)
-  const strip = (value: unknown): unknown =>
+  const strip = (value: unknown, keep: readonly string[]): unknown =>
     Array.isArray(value)
-      ? value.filter((v) => !(typeof v === "string" && named(v))).map(strip)
+      ? value.filter((v) => !(typeof v === "string" && named(v, keep))).map((v) => strip(v, keep))
       : value && typeof value === "object"
-        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, strip(v)]))
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, strip(v, k === "moreOptions" ? [] : keep)]))
         : value;
   const out: Dump = {};
   for (const [section, rows] of Object.entries(dump)) {
     out[section] = {};
     for (const [key, value] of Object.entries(rows)) {
       if (key.split("|").some((part) => STATION_DRESSES.includes(part))) continue;
-      out[section][key] = value === undefined ? undefined : strip(value);
+      out[section][key] = value === undefined ? undefined : strip(value, section === "imports" ? IMPORT_VISIBLE : []);
     }
   }
   return out;
@@ -740,11 +750,15 @@ describe("the frame picker's groups: a classification change only", () => {
     }
     expect(raw.imports["all|blb-343"]).toMatchObject({ plan: { options: ["m15*", "bloomanime", "bloomburrow"] } });
     // …and the borderless textless spells (TODO 4.37): MSH #385 names the
-    // borderless textless frame once verified (its name is stripped from
-    // this dump, as every new template's — the match and the chooser are
-    // pinned in tests/unit/creator/borderless-textless-frame.test.ts), its
-    // landing main's.
-    expect(raw.imports["all|msh-385"]).toMatchObject({ frame_template: "m15textless", match: ["nearest", "m15textless"] });
+    // borderless textless frame once verified, its landing main's, the
+    // frame among its first choices beside the textless promo frame (the
+    // dump keeps its name there: IMPORT_VISIBLE). A black-bordered textless
+    // promo (SCH #3, PF19 #1, below) is never offered it.
+    expect(raw.imports["all|msh-385"]).toMatchObject({
+      frame_template: "m15textless",
+      match: ["nearest", "m15borderlesstextless", "m15textless"],
+      plan: { options: ["m15textless*", "m15borderlesstextless", "m15artifact"] },
+    });
     expect(changed("imports")).toEqual([
       "all|blb-295",
       "all|blb-316",

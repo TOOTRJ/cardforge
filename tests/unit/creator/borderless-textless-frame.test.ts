@@ -123,7 +123,10 @@ describe("the profile", () => {
 describe("the import of the borderless textless printings", () => {
   const imported = (key: PrintingKey, verified: ReadonlySet<string>) => finalizeImportMatch(mapScryfallToFormPatch(printing(key)), verified);
 
-  it("names the frame once verified, nearest — the printing's design is its own (4.11)", () => {
+  const BEFORE = "this printing is borderless with a type bar, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim, no type bar)";
+  const AFTER = "this printing's borderless textless design is its own (a headliner or showcase run), which PipGlyph doesn't have";
+
+  it("names the frame once verified, nearest either way — main's difference (4.37) on the promo frame, its own design (4.11) on the new one", () => {
     for (const key of ["trk-1701", "msh-385", "tla-361"] as const) {
       const match = frameMatchFromScryfall(printing(key));
       expect(match, key).toMatchObject({
@@ -131,11 +134,22 @@ describe("the import of the borderless textless printings", () => {
         status: "nearest",
         template: "m15textless",
         onceVerified: T,
-        blockedBy: "4.11",
-        reason: "this printing's borderless textless design is its own (a headliner or showcase run), which PipGlyph doesn't have",
+        blockedBy: "4.37",
+        reason: BEFORE,
+        onceVerifiedMatch: { status: "nearest", reason: AFTER, blockedBy: "4.11" },
       });
       expect(match.landOn, key).toBeUndefined();
     }
+  });
+
+  it("says main's difference while the promo frame stands in, and the printing's own design once the new frame is named", () => {
+    for (const verified of [NONE, WITHOUT]) {
+      expect(imported("trk-1701", verified).frame_match, "unverified").toMatchObject({ template: "m15textless", reason: BEFORE, blockedBy: "4.37" });
+    }
+    const after = imported("trk-1701", ALL).frame_match!;
+    expect(after).toMatchObject({ status: "nearest", template: T, landOn: "m15textless", reason: AFTER, blockedBy: "4.11" });
+    expect(after.onceVerified).toBeUndefined();
+    expect(after.onceVerifiedMatch).toBeUndefined();
   });
 
   it("lands on the textless promo frame before and after the tick — the match naming the borderless frame after", () => {
@@ -163,11 +177,35 @@ describe("the import of the borderless textless printings", () => {
     expect(printingTreatmentOffer(imported("msh-385", ALL), ALL)?.template).toBe(T);
   });
 
-  it("the chooser offers it beside the textless promo frame, which it preselects", () => {
+  it("the chooser offers it beside the textless promo frame, which it preselects — and never says the art is cropped", () => {
     const plan = importFramePlan(imported("msh-385", ALL), ALL, "m15");
     if (plan.mode !== "choose") throw new Error(`no chooser: ${plan.mode}`);
     expect(plan.options.map((o) => o.template)).toEqual(["m15textless", T, "m15artifact"]);
     expect(plan.preselected).toEqual({ template: "m15textless" });
+    // MSH #385 crops TALL: the note the toast never gives (its own design,
+    // OTHER_DESIGN_SIGNATURES) isn't given here either.
+    expect(plan.windowCroppedNote).toBeNull();
+    // …nor on a borderless textless basic (the same rule).
+    for (const verified of [NONE, ALL]) {
+      const basic = importFramePlan(imported("unf-235", verified), verified, "m15");
+      if (basic.mode === "choose") expect(basic.windowCroppedNote, "unf-235").toBeNull();
+    }
+  });
+
+  it("a BLACK-bordered textless printing is never offered it among its first frames — main's chooser, the new frame only under Show all", () => {
+    const blackBordered = (Object.keys(printingsData) as PrintingKey[]).filter((key) => printing(key).border_color === "black");
+    expect(blackBordered.length).toBeGreaterThan(10);
+    for (const key of blackBordered) {
+      const withIt = importFramePlan(imported(key, ALL), ALL, "m15");
+      const withoutIt = importFramePlan(imported(key, WITHOUT), WITHOUT, "m15");
+      if (withIt.mode !== "choose") {
+        expect(withIt.mode, key).toBe(withoutIt.mode);
+        continue;
+      }
+      if (withoutIt.mode !== "choose") throw new Error(`${key}: a chooser only with the new frame verified`);
+      expect(withIt.options.map((o) => o.template), key).not.toContain(T);
+      expect(withIt.options, key).toEqual(withoutIt.options);
+    }
   });
 
   it("says the printing's own design is missing — never that the art is cropped", () => {
@@ -181,7 +219,8 @@ describe("the import of the borderless textless printings", () => {
     for (const verified of [NONE, ALL]) {
       const land = imported("sld-806", verified);
       expect(land.frame_template).toBe("m15textlessland");
-      expect(land.frame_match).toMatchObject({ signature: "borderless/textless", template: "m15textlessland" });
+      // (Its own design from the start — no frame of 4.37 takes it over: 4.11.)
+      expect(land.frame_match).toMatchObject({ signature: "borderless/textless", template: "m15textlessland", blockedBy: "4.11" });
       expect(land.frame_match?.onceVerified).toBeUndefined();
       expect(imported("unf-235", verified).frame_template).toBe("m15land");
     }

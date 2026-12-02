@@ -8528,9 +8528,11 @@ from.
 - **Borderless.** The textless spells and nonbasic lands (MSH, SPM, TRK,
   TLA, FIN, SLD #806: a type bar over art to the edge, each a design of its
   own) stay `nearest` the textless frame (`borderless/textless`, 4.37 — the
-  borderless frame would print the rules these never print; since 4.37's
-  own frame they name it once verified, landing here — the next section).
-  The 50
+  borderless frame would print the rules these never print). Since 4.37's
+  own frame they name it once it is verified, still landing here and still
+  nearest, the reason then their own design and the item 4.11; the land
+  (SLD #806), which no frame of 4.37 takes over, is 4.11 from the start —
+  the next section. The 50
   borderless textless BASICS land as the borderless basics do: the
   borderless full-art basic, the import on the land frame (1.18), the
   creator offering the borderless full-art basic (`printingTreatmentOffer`)
@@ -8624,17 +8626,29 @@ on it; a Variations pick or the import's offer, never a new card's default.
 - **Import** (`borderless/textless`): names the frame once verified in the
   card's colour (`onceVerified: { family: "borderlesstextless" }` — a land
   keeps the textless land frame), `nearest` either way (no print is the
-  design: "this printing's borderless textless design is its own …",
-  4.11). The import LANDS on the textless promo frame both ways — 13 of the
-  15 crop to the 626 × 457 window (1.18) — and `resolveFrameSignature` now
-  lets `onceVerified` name an edge-to-edge frame whose bordered landing
-  (`BORDERED_EQUIVALENT`: `m15borderlesstextless → m15textless`) is the
-  frame the import lands on already; `withVerification` keeps that landing
-  after the swap. `OTHER_DESIGN_SIGNATURES` lists the rule, so the toast
-  names the printing's own design, never a cropped window. The creator
-  offers "Use Borderless Textless" (`printingTreatmentOffer`: a textless
-  borderless spell, the frame published in its colour; before that the
-  offers as before).
+  design). What the match says follows the frame it names: on the textless
+  promo frame, main's difference ("…borderless with a type bar, and
+  PipGlyph's textless frame is the black-bordered promos' …") and 4.37;
+  once the new frame is named, "this printing's borderless textless design
+  is its own …" and 4.11 (`Outcome.nearestOnceVerified`, a nearest
+  `onceVerifiedMatch` `withVerification` swaps in with the frame). The
+  land, which no frame of 4.37 takes over, says main's words with 4.11 from
+  the start (`blockedBy` a function of the frame). The import LANDS on the
+  textless promo frame both ways — 13 of the 15 crop to the 626 × 457
+  window (1.18) — and `resolveFrameSignature` now lets `onceVerified` name
+  an edge-to-edge frame whose bordered landing (`BORDERED_EQUIVALENT`:
+  `m15borderlesstextless → m15textless`) is the frame the import lands on
+  already; `withVerification` keeps that landing after the swap.
+  `OTHER_DESIGN_SIGNATURES` lists the rule, so neither the toast nor the
+  chooser's note says the art is cropped to the bordered window (MSH #385
+  and FIN #551f crop tall; the borderless textless basics take the same
+  rule in the chooser now). The creator offers "Use Borderless Textless"
+  (`printingTreatmentOffer`: a textless borderless spell, the frame
+  published in its colour; before that the offers as before), and the
+  chooser lists it among a borderless textless printing's first frames —
+  its own family (`FAMILY_OVERRIDE`), never a BLACK-bordered textless
+  promo's (FRA #402, PF26 #15, SCH #32, SLP #52 keep main's first frames;
+  the new frame only under "Show all frames").
 - **References:** w u r g are the Star Trek headliners (Picard, Spock /
   Geordi, Kirk, Janeway; foil-only, tier 2) — score the title bar's own
   rim, the type bar, the plate and the black bar, never the headliner's
