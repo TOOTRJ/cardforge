@@ -38,7 +38,7 @@ describe("the keys and the defaults", () => {
     // with TODO 4.21e — tests/unit/cards/rules-align.test.ts; `border` with
     // TODO 4.30 — tests/unit/cards/white-border.test.ts; `partColor` with
     // TODO 4.26 — tests/unit/cards/part-color.test.ts.)
-    expect([...FRAME_ANATOMY_KEYS]).toEqual(["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor"]);
+    expect([...FRAME_ANATOMY_KEYS]).toEqual(["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate"]);
     expect(NEW_CARD_ANATOMY).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
     expect("star" in NEW_CARD_ANATOMY).toBe(false);
     for (const template of FRAME_TEMPLATE_VALUES) {
@@ -89,7 +89,7 @@ describe("every save (normalizeAnatomy / newCardFrameStyle)", () => {
     // and pair switches it draws). The borderless frames have the line and
     // the stamp since 4.9d.
     expect(newCardFrameStyle({ template: "extendedart" }, "creature")).toEqual({ template: "extendedart", crown: true, twoColor: true });
-    expect(newCardFrameStyle({ template: "m15borderless" }, "creature")).toEqual({ template: "m15borderless", crown: true, twoColor: true, collector: "off", stamp: "auto" });
+    expect(newCardFrameStyle({ template: "m15borderless" }, "creature")).toEqual({ template: "m15borderless", crown: true, twoColor: true, collector: "off", stamp: "auto", nicknamePlate: true });
     // The creator's all-on switches on a frame with the slot but no crown.
     expect(newCardFrameStyle({ template: "m15devoid", ...NEW_CARD_ANATOMY }, "creature")).toEqual({ template: "m15devoid", collector: "off", stamp: "auto" });
   });

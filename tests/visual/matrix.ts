@@ -2114,11 +2114,48 @@ export function visualCases(): VisualCase[] {
   // (the primary kind), and on m15 a colourless see-through card, the
   // two-colour pair's two-coloured rim, a long name that steps down and a
   // nickname too long for the bar, the HD bake and both finishes.
-  for (const template of FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname)) {
+  for (const template of FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname && !getFrameProfile(t).nickname?.floating)) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
     add(template, primary, "g", "long", { suffix: "@nickname", row: { nickname: "Wakandan War Panther" } });
     add(template, primary, "c", "short", { suffix: "@nickname", row: { nickname: "Panther Idol" } });
   }
+  // TODO 6.3a: the BORDERLESS plate — opt-in per card (frame_style.
+  // nicknamePlate), so every case is NEW and no stored card's bake moves:
+  // on the three borderless entries that declare it, in a colour and the
+  // colourless key (the spells' see-through grey, the artifact silver, the
+  // land grey), a pair's two-coloured rim (the spells' 600 → 900 ramp, the
+  // land's 585 → 915), the crowned master cut under the plate with the
+  // crown's feet redrawn (mono and pair, spell and artifact), a long name
+  // that steps down, the HD bake and both finishes.
+  for (const template of FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname?.floating)) {
+    const primary = (hosted.get(template) ?? ["creature"])[0];
+    const plate = (extra: { twoColor?: boolean } = {}) => ({ template, finish: "regular" as const, nicknamePlate: true, ...extra });
+    add(template, primary, "g", "long", { suffix: "@nickname-plate", row: { nickname: "Wakandan War Panther", frame_style: plate() } });
+    add(template, primary, "c", "short", { suffix: "@nickname-plate", row: { nickname: "Panther Idol", frame_style: plate() } });
+    add(template, primary, "wu", "short", { suffix: "@nickname-plate-pair", row: { nickname: "Summoner's Rift", frame_style: plate({ twoColor: true }) } });
+  }
+  for (const template of ["m15borderless", "m15borderlessartifact"] as const) {
+    const primary = (hosted.get(template) ?? ["creature"])[0];
+    const plate = () => ({ template, finish: "regular" as const, nicknamePlate: true, crown: true });
+    add(template, primary, "r", "long", { crown: true, suffix: "@nickname-plate-crown", row: { nickname: "Eivor, Raven Clan Champion", frame_style: plate() } });
+    add(template, primary, "c", "long", { crown: true, suffix: "@nickname-plate-crown", row: { nickname: "Adamantium Bonding Tank", frame_style: plate() } });
+  }
+  add("m15borderless", "creature", "wu", "long", {
+    crown: true,
+    suffix: "@nickname-plate-crown-pair",
+    row: { nickname: "Godzilla, King of the Monsters", frame_style: { template: "m15borderless", finish: "regular", nicknamePlate: true, crown: true, twoColor: true } },
+  });
+  add("m15borderless", "creature", "r", "long", {
+    suffix: "@nickname-plate-long",
+    row: {
+      title: "Kenrith, the Returned King of the Seven Realms Beyond the Glittering Silver Sea",
+      nickname: "General Picard, Earth Warlord of the United Federation of Planets",
+      frame_style: { template: "m15borderless", finish: "regular", nicknamePlate: true },
+    },
+  });
+  add("m15borderless", "creature", "b", "long", { crown: true, suffix: "@nickname-plate-crown-hd", preset: "hd", row: { nickname: "Post, Son of Rich", frame_style: { template: "m15borderless", finish: "regular", nicknamePlate: true, crown: true } } });
+  add("m15borderless", "creature", "u", "short", { suffix: "@nickname-plate-foil", finish: "foil", row: { nickname: "Unstable Harmonics", frame_style: { template: "m15borderless", finish: "foil", nicknamePlate: true } } });
+  add("m15borderless", "creature", "g", "long", { crown: true, suffix: "@nickname-plate-crown-foil", finish: "foil", row: { nickname: "Paradise Chocobo", frame_style: { template: "m15borderless", finish: "foil", nicknamePlate: true, crown: true } } });
   add("m15", "creature", "wu", "short", { suffix: "@nickname-pair", row: { nickname: "Wakandan War Panther", frame_style: { template: "m15", finish: "regular", twoColor: true } } });
   add("m15", "creature", "r", "long", {
     suffix: "@nickname-long",

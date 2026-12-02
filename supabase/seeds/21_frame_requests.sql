@@ -8,14 +8,14 @@
 -- NOTHING. Most rows have no user (no account made those imports, so they
 -- count 0 distinct users); a few are dev_* accounts from 10_dev_data.sql, so
 -- the page's order — distinct users first, then requests (D4) — shows: the
--- Japan showcase (3 users, 3 requests) outranks Zilortha (2 users, 6). A
+-- Japan showcase (3 users, 3 requests) outranks NEO #413 (2 users, 6). A
 -- row whose dev account is missing (this file run on its own) is skipped.
 --
 -- The public /frames/requested list (migration 0148, TODO NV12) counts the
 -- same rows by PEOPLE — only rows with an account, never an admin's, before
 -- today's UTC midnight (every row here is a day old or more) — and shows a
 -- frame only once TWO people asked (k = 2). So: the Japan showcase reads
--- "2 people" although dev_admin logged it too (…0013, on purpose); Zilortha
+-- "2 people" although dev_admin logged it too (…0013, on purpose); NEO #413
 -- (dev_free + dev_artist) and Fire // Ice (dev_pro + dev_artist) reach two;
 -- Oko stays at one dev_free row, so it is the frame k keeps off the list.
 --
@@ -56,15 +56,17 @@ select
   v.scryfall_id::uuid, v.status, v.cause, v.template, v.art_flag, v.source, v.created_at
 from (values
   -- Missing frames ----------------------------------------------------------
-  -- Zilortha, Strength Incarnate IKO #275: borderless with the nickname line
-  -- (4.11). (Sheoldred DMU #435 sat here until Borderless drew its crown,
-  -- 4.6f: it imports exact now.)
-  ('fa000000-0000-4000-a000-000000000001', null, 'borderless/standard+nickname', 'Borderless frame', 'iko', '275', '9a0639a0-c898-4a07-975c-a02bdd53175b', 'nearest', 'missing', 'm15', 'window-cropped', 'import', now() - interval '2 days'),
-  ('fa000000-0000-4000-a000-000000000002', null, 'borderless/standard+nickname', 'Borderless frame', 'iko', '275', '9a0639a0-c898-4a07-975c-a02bdd53175b', 'nearest', 'missing', 'm15', null, 'import', now() - interval '6 days'),
-  ('fa000000-0000-4000-a000-000000000003', null, 'borderless/standard+nickname', 'Borderless frame', 'iko', '275', '9a0639a0-c898-4a07-975c-a02bdd53175b', 'nearest', 'missing', 'm15', 'window-cropped', 'deck_prefill', now() - interval '45 days'),
-  ('fa000000-0000-4000-a000-00000000000c', null, 'borderless/standard+nickname', 'Borderless frame', 'iko', '275', '9a0639a0-c898-4a07-975c-a02bdd53175b', 'nearest', 'missing', 'm15', 'window-cropped', 'import', now() - interval '1 day'),
-  ('fa000000-0000-4000-a000-000000000011', 'd0000000-0000-4000-a000-000000000003', 'borderless/standard+nickname', 'Borderless frame', 'iko', '275', '9a0639a0-c898-4a07-975c-a02bdd53175b', 'nearest', 'missing', 'm15', 'window-cropped', 'import', now() - interval '3 days'),
-  ('fa000000-0000-4000-a000-000000000014', 'd0000000-0000-4000-a000-000000000004', 'borderless/standard+nickname', 'Borderless frame', 'iko', '275', '9a0639a0-c898-4a07-975c-a02bdd53175b', 'nearest', 'missing', 'm15', 'window-cropped', 'import', now() - interval '8 days'),
+  -- Plains NEO #413: a crowned borderless land — the land masters have no
+  -- crowned twin (4.6f). (Zilortha IKO #275 — ids …0001 / …0002 / …0003 /
+  -- …000c / …0011 / …0014 — sat here until Borderless drew the nickname
+  -- plate, 6.3a: it imports exact now, so no import logs it. Sheoldred DMU
+  -- #435 sat here before it, until Borderless drew its crown, 4.6f.)
+  ('fa000000-0000-4000-a000-000000000018', null, 'borderless/land+crown', 'Borderless land', 'neo', '413', '7c31c48f-6275-4430-8dc9-05d70c332b7a', 'nearest', 'missing', 'm15land', 'window-cropped', 'import', now() - interval '2 days'),
+  ('fa000000-0000-4000-a000-000000000019', null, 'borderless/land+crown', 'Borderless land', 'neo', '413', '7c31c48f-6275-4430-8dc9-05d70c332b7a', 'nearest', 'missing', 'm15land', null, 'import', now() - interval '6 days'),
+  ('fa000000-0000-4000-a000-00000000001a', null, 'borderless/land+crown', 'Borderless land', 'neo', '413', '7c31c48f-6275-4430-8dc9-05d70c332b7a', 'nearest', 'missing', 'm15land', 'window-cropped', 'deck_prefill', now() - interval '45 days'),
+  ('fa000000-0000-4000-a000-00000000001b', null, 'borderless/land+crown', 'Borderless land', 'neo', '413', '7c31c48f-6275-4430-8dc9-05d70c332b7a', 'nearest', 'missing', 'm15land', 'window-cropped', 'import', now() - interval '1 day'),
+  ('fa000000-0000-4000-a000-00000000001c', 'd0000000-0000-4000-a000-000000000003', 'borderless/land+crown', 'Borderless land', 'neo', '413', '7c31c48f-6275-4430-8dc9-05d70c332b7a', 'nearest', 'missing', 'm15land', 'window-cropped', 'import', now() - interval '3 days'),
+  ('fa000000-0000-4000-a000-00000000001d', 'd0000000-0000-4000-a000-000000000004', 'borderless/land+crown', 'Borderless land', 'neo', '413', '7c31c48f-6275-4430-8dc9-05d70c332b7a', 'nearest', 'missing', 'm15land', 'window-cropped', 'import', now() - interval '8 days'),
   -- Oko, Thief of Crowns ELD #271: borderless planeswalker (4.33) in two
   -- colours, whose split frame is 4.6's
   ('fa000000-0000-4000-a000-000000000004', null, 'borderless/planeswalker+two-colour', 'Borderless planeswalker', 'eld', '271', '95da027e-34c1-4098-827d-1647693ad8f4', 'nearest', 'missing', 'm15pw', 'window-cropped', 'import', now() - interval '3 days'),

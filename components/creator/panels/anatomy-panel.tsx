@@ -28,6 +28,11 @@
 // starts on; a stored card shows it off with a hint until its owner turns
 // it on.
 //
+// The borderless nickname plate (TODO 6.3a) is the fifth: on the borderless
+// frames that draw it, shown under the Nickname field (identity-panel.tsx)
+// while the card has a nickname; a new card starts on
+// (useNicknamePlateFollow), a stored card shows it off with a hint.
+//
 // The two-colour frame needs the card's colour PAIR (color_identity): the
 // "Two colours" row (TwoColorPairRow) — under the Multicolor chip on the
 // Card step for a new card, and here, pre-filled from the cost, when the
@@ -75,6 +80,7 @@ export const ANATOMY_HINTS: Partial<Record<SwitchKey, string>> = {
   collector: "New: add a collector line and holofoil stamp",
   stamp: "New: the printed holofoil stamp. Switch it on to add it.",
   partColor: "New: each part in its own colour. Switch it on to add it.",
+  nicknamePlate: "New: the borderless nickname plate. Switch it on to print the nickname.",
 };
 
 /** The collector line's hint on a frame that draws no stamp (a token, an
@@ -109,6 +115,10 @@ const ANATOMY_COPY: Record<SwitchKey, { label: string; help: string }> = {
   partColor: {
     label: "Each part in its own colour",
     help: "As printed: the second part in its own colour — a split half, an aftermath half, a Prepare spell's page. Off draws the whole card in the card's colour.",
+  },
+  nicknamePlate: {
+    label: "Nickname plate",
+    help: "As borderless Universes Beyond and Secret Lair cards print it: the nickname in the title bar and the card's name on a plate under it. Off shows the card's name.",
   },
 };
 
@@ -250,6 +260,27 @@ export function useSecondPartColorFollow(
  *  colour an import is about to set is the baseline of the first half's own
  *  colour it sets with it (TODO 4.26, N1), never a hand pick. */
 export type SecondPartColorFollow = { markTouched: () => void; noteImport: () => void };
+
+/**
+ * The borderless nickname plate's switch (TODO 6.3a) for a NEW card (or a
+ * remix): on where the frame draws the floating plate — the new-card
+ * default, set here and not in NEW_CARD_ANATOMY so a card on any other
+ * frame sends what it always did (useSecondPartColorFollow's pattern).
+ * Only while the switch names nothing: an owner's off stays off, a remix
+ * keeps its parent's value. And only once the card HAS a nickname: a card
+ * without one sends what it always sent (the plate draws nothing for it),
+ * and the save stamps the same default for a payload that names none
+ * (lib/cards/anatomy.ts anatomyDefaults).
+ */
+export function useNicknamePlateFollow(form: Pick<UseFormReturn<FormValues>, "control" | "setValue">, enabled: boolean): void {
+  const { control, setValue } = form;
+  const [template, on, nickname] = useWatch({ control, name: ["frame_style.template", "frame_style.nicknamePlate", "nickname"] });
+  const draws = frameAnatomyOf(template).nicknamePlate === true;
+  const named = Boolean(nickname?.trim());
+  useEffect(() => {
+    if (enabled && draws && named && on === undefined) setValue("frame_style.nicknamePlate", true);
+  }, [enabled, draws, named, on, setValue]);
+}
 
 /** A second part's colour is verified on the frame (the master or page it
  *  paints — its colour key, a pair's gold `m`). */

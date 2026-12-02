@@ -5,6 +5,13 @@ import { COLOR_KEY_LETTER, pickFrameColorKey, plainLandMasterDrawn } from "@/lib
 import type { FrameMasterKey, PartColorSeam, Rect, TwoColorDress, TwoColorSplit } from "@/lib/cards/template-layout";
 import { type FrameAnatomyStyle, type FrameTypeInfo, type PartFacts, type ResolvedFrameOverlay, anatomyOn, crownedMasterKey, isArtifactFrameType, isPartColorList, resolveTwoColor } from "@/lib/cards/anatomy";
 import type { MastheadPiece } from "@/lib/cards/masthead";
+import {
+  NICKNAME_CROWN_CUT_PCT,
+  floatingNicknameDrawn,
+  isCrownedMasterKey,
+  type NicknamePlateStyle,
+  type NicknameSlot,
+} from "@/lib/cards/nickname";
 import { DEFAULT_FRAME_TEMPLATE } from "@/types/card";
 import type { ColorIdentity, FrameTemplate } from "@/types/card";
 
@@ -184,16 +191,47 @@ export function partColorSplitFor(
   return { leftKey, rightKey, atPct: seam.atPct, ...(seam.axis === "y" ? { axis: "y" as const } : {}) };
 }
 
-/** The split a card's frame draws: the two-colour Dragon Wing split
- *  (frameSplitFor), else the per-part colour seam (partColorSplitFor). */
-export function cardFrameSplit(
-  profile: { twoColorSplit?: TwoColorSplit; partColorSeam?: PartColorSeam } & MasterDress,
+/**
+ * The crowned borderless master's cut under the nickname plate (TODO 6.3a),
+ * or null: a card drawing the borderless plate (lib/cards/nickname.ts
+ * floatingNicknameDrawn — a floating slot, a nickname, its switch on) on
+ * its CROWNED twin (`r-legendary`, crownedMasterKey) paints that twin ABOVE
+ * NICKNAME_CROWN_CUT_PX and its plain master below — print cuts the crown's
+ * skirt where the plate hangs (SLD #1557 / #1695), and the two masters are
+ * the same pixels below row 258. The frame-split machinery's horizontal
+ * seam, so both renderers, both finish masks and the bake's preload draw
+ * it; the plate redraws the crown's two feet. Null for every other card.
+ */
+export function nicknameCrownSplitFor(
+  profile: { nickname?: NicknameSlot } & MasterDress,
   colors: readonly ColorIdentity[] | null | undefined,
   type: FrameTypeInfo | null | undefined,
-  style: FrameAnatomyStyle | null | undefined,
-  part: PartFrameFacts | null | undefined,
+  style: (FrameAnatomyStyle & NicknamePlateStyle) | null | undefined,
+  nickname: string | null | undefined,
 ): FrameSplit | null {
-  return frameSplitFor(profile, colors) ?? partColorSplitFor(profile, colors, type, style, part);
+  if (!floatingNicknameDrawn(profile, nickname, style)) return null;
+  const master = frameMasterKey(profile, colors, type, style);
+  if (!isCrownedMasterKey(master)) return null;
+  return { leftKey: master, rightKey: master.slice(0, -"-legendary".length), atPct: NICKNAME_CROWN_CUT_PCT, axis: "y" };
+}
+
+/** The split a card's frame draws: the two-colour Dragon Wing split
+ *  (frameSplitFor), else the per-part colour seam (partColorSplitFor), else
+ *  the crowned borderless master's cut under the nickname plate
+ *  (nicknameCrownSplitFor, TODO 6.3a — `nickname` is the face's). */
+export function cardFrameSplit(
+  profile: { twoColorSplit?: TwoColorSplit; partColorSeam?: PartColorSeam; nickname?: NicknameSlot } & MasterDress,
+  colors: readonly ColorIdentity[] | null | undefined,
+  type: FrameTypeInfo | null | undefined,
+  style: (FrameAnatomyStyle & NicknamePlateStyle) | null | undefined,
+  part: PartFrameFacts | null | undefined,
+  nickname?: string | null,
+): FrameSplit | null {
+  return (
+    frameSplitFor(profile, colors) ??
+    partColorSplitFor(profile, colors, type, style, part) ??
+    nicknameCrownSplitFor(profile, colors, type, style, nickname)
+  );
 }
 
 /** A profile's type-dressed masters (FrameProfile.artifactMasterKeys) and
@@ -268,13 +306,14 @@ export function frameMasterKey(
  *  NOT frame masters — they keep pickFrameColorKey ("m" for a split card,
  *  like the printed gold plate). */
 export function frameColorKeysFor(
-  profile: { twoColorSplit?: TwoColorSplit; partColorSeam?: PartColorSeam } & MasterDress,
+  profile: { twoColorSplit?: TwoColorSplit; partColorSeam?: PartColorSeam; nickname?: NicknameSlot } & MasterDress,
   colors: readonly ColorIdentity[] | null | undefined,
   type: FrameTypeInfo | null | undefined,
-  style?: FrameAnatomyStyle | null,
+  style?: (FrameAnatomyStyle & NicknamePlateStyle) | null,
   part?: PartFrameFacts | null,
+  nickname?: string | null,
 ): string[] {
-  const split = cardFrameSplit(profile, colors, type, style, part);
+  const split = cardFrameSplit(profile, colors, type, style, part, nickname);
   return split ? [split.leftKey, split.rightKey] : [frameMasterKey(profile, colors, type, style)];
 }
 

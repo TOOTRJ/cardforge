@@ -2500,22 +2500,23 @@ describe("frame request log", () => {
   }
 
   it("logs a nearest printing from the deck pre-fill, with its art flag", async () => {
-    // Zilortha IKO #275: borderless with the nickname line, which no frame
-    // draws (4.11) — nearest by the registry's own answer. (Sheoldred DMU
-    // #435 was the example until Borderless drew its crown, 4.6f.)
-    const zilortha = (signaturePrintings as unknown as Record<string, ScryfallCard>)["iko-275"];
+    // Plains NEO #413: a crowned borderless land, whose crown no land
+    // master draws — nearest by the registry's own answer. (Sheoldred DMU
+    // #435 was the example until Borderless drew its crown, 4.6f; Zilortha
+    // IKO #275 until it drew the nickname plate, 6.3a.)
+    const plains = (signaturePrintings as unknown as Record<string, ScryfallCard>)["neo-413"];
     actions.recordFrameRequestAction.mockResolvedValue({ ok: true });
-    prefill(zilortha);
+    prefill(plains);
     await waitFor(() => expect(actions.recordFrameRequestAction).toHaveBeenCalledTimes(1));
     expect(actions.recordFrameRequestAction).toHaveBeenCalledWith({
-      signature: "borderless/standard+nickname",
-      label: "Borderless frame",
-      setCode: "iko",
-      collectorNumber: "275",
-      scryfallId: zilortha.id,
+      signature: "borderless/land+crown",
+      label: "Borderless land",
+      setCode: "neo",
+      collectorNumber: "413",
+      scryfallId: plains.id,
       status: "nearest",
       cause: "missing",
-      template: "m15",
+      template: "m15land",
       artFlag: "window-cropped",
       source: "deck_prefill",
     });

@@ -564,13 +564,16 @@ function CardImage({
   // seam (FrameProfile.twoColorSplit); the plates keep colorKey ("m").
   // A split / aftermath card with its parts in their own colours (TODO
   // 4.26, FrameProfile.partColorSeam) draws its second part's master past
-  // its seam the same way — aftermath's on a horizontal seam.
+  // its seam the same way — aftermath's on a horizontal seam. A crowned
+  // borderless card under its nickname plate (TODO 6.3a) paints its crowned
+  // master above the plate's top and its plain master below.
   const frameSplit = cardFrameSplit(
     layout,
     card.colorIdentity as ColorIdentity[] | undefined,
     card,
     card.frameStyle,
     partFactsOfBackFace(card.backFace),
+    card.nickname,
   );
   const frameDataUrl = getFrameDataUrl(template, frameSplit?.leftKey ?? masterKey);
   const splitDataUrl = frameSplit ? getFrameDataUrl(template, frameSplit.rightKey) : null;
@@ -599,7 +602,7 @@ function CardImage({
   // The nickname (TODO 6.3, lib/cards/nickname.ts): on a frame that
   // declares the plate it takes the title bar, and the card's own name goes
   // on the plate — the preview's twin. Null for every card without one.
-  const nicknameDrawn = resolveNickname(layout, card.nickname, cardName, masterKey);
+  const nicknameDrawn = resolveNickname(layout, card.nickname, cardName, masterKey, card.frameStyle);
   const title = nicknameDrawn ? nicknameDrawn.titleText : cardName;
   const nicknamePieces = nicknameDrawn ? [nicknameDrawn.plate] : [];
   const showCost =
@@ -4496,6 +4499,7 @@ export async function renderCardImage(
     card,
     card.frameStyle,
     partFactsOfBackFace(card.backFace),
+    card.nickname,
   );
   const [, , foilArt, foilSecondArt, secondArtSize] = await Promise.all([
     Promise.all(frameKeys.map((key) => preloadFrame(frameTemplate, key))),

@@ -958,13 +958,16 @@ function CardFace({
   // seam (FrameProfile.twoColorSplit); the plates keep colorKey ("m"). A
   // split / aftermath card with its parts in their own colours (TODO 4.26,
   // FrameProfile.partColorSeam) draws its second part's master past its
-  // seam the same way.
-  const frameSplit = cardFrameSplit(layout, colorIdentity, face, anatomy, part ?? null);
+  // seam the same way. A crowned borderless card under its nickname plate
+  // (TODO 6.3a) paints its crowned master above the plate's top, its plain
+  // master below.
+  const frameSplit = cardFrameSplit(layout, colorIdentity, face, anatomy, part ?? null, face.nickname);
   const cardName = face.title?.trim() || "Untitled Card";
   // The nickname (TODO 6.3, lib/cards/nickname.ts): on a frame that
   // declares the plate it takes the title bar, and the card's own name goes
-  // on the plate — the bake's twin. Null for every card without one.
-  const nicknameDrawn = resolveNickname(layout, face.nickname, cardName, masterKey);
+  // on the plate — the bake's twin. Null for every card without one, and
+  // on a borderless frame for a card whose switch is off (TODO 6.3a).
+  const nicknameDrawn = resolveNickname(layout, face.nickname, cardName, masterKey, anatomy);
   // The name the title bar prints: the nickname where it is drawn.
   const safeTitle = nicknameDrawn ? nicknameDrawn.titleText : cardName;
   const markLayout = brandMarkLayout(layout);

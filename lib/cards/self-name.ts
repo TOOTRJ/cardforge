@@ -1,5 +1,5 @@
 import type { CardPreviewData } from "@/components/cards/card-preview";
-import { cardNickname, type NicknameSlot } from "@/lib/cards/nickname";
+import { cardNickname, frameDrawsNickname, type NicknamePlateStyle, type NicknameSlot } from "@/lib/cards/nickname";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { escapeRegExp, isRulesWord, shortNameOf } from "@/lib/cards/card-names";
@@ -65,8 +65,11 @@ export function selfNameOn(frameStyle: { selfName?: string } | null | undefined)
 export function selfNameOf(
   face: { title?: string | null; nickname?: string | null },
   layout: { nickname?: NicknameSlot } | null,
+  /** The card's frame style: a borderless plate prints the nickname only
+   *  with the card's switch on (TODO 6.3a). */
+  frameStyle?: NicknamePlateStyle | null,
 ): string | null {
-  const nickname = layout?.nickname ? cardNickname(face.nickname) : null;
+  const nickname = layout && frameDrawsNickname(layout, frameStyle) ? cardNickname(face.nickname) : null;
   return nickname ?? (face.title?.trim() || null);
 }
 
@@ -104,7 +107,7 @@ export function backRulesTextWithSelfName(
  */
 export function withSelfNames<T extends CardPreviewData>(card: T, layout: { nickname?: NicknameSlot } | null): T {
   if (!selfNameOn(card.frameStyle)) return card;
-  const name = selfNameOf(card, layout);
+  const name = selfNameOf(card, layout, card.frameStyle);
   const rulesText = withSelfName(card.rulesText, name);
   const faceContent = faceContentWith(card.faceContent, name);
   const back = card.backFace;
@@ -209,7 +212,7 @@ export function rulesTextWithSelfName(
   card: { title: string; nickname?: string | null; rules_text: string | null; frame_style?: unknown },
   layout: { nickname?: NicknameSlot } | null,
 ): string | null {
-  const frameStyle = (card.frame_style ?? null) as { selfName?: string } | null;
+  const frameStyle = (card.frame_style ?? null) as ({ selfName?: string } & NicknamePlateStyle) | null;
   if (!selfNameOn(frameStyle)) return card.rules_text;
-  return withSelfName(card.rules_text, selfNameOf(card, layout));
+  return withSelfName(card.rules_text, selfNameOf(card, layout, frameStyle));
 }

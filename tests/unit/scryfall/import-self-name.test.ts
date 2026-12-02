@@ -79,13 +79,20 @@ describe("the short form only where the landing frame prints the nickname (indep
     expect(drawn.rulesText).not.toContain("Son of Yawgmoth.");
   });
 
-  it("a borderless flavour-name legendary: the short form stays as Oracle writes it", () => {
+  it("a borderless flavour-name legendary: its own frame prints the plate since 6.3a, so the short form is ~", () => {
     const patch = krrik({ border_color: "borderless", frame_effects: ["legendary", "inverted"] });
-    // Its own frame prints no plate (it may land on a bordered one until
-    // that is verified, then move).
-    expect(getFrameProfile(patch.frame_match!.template).nickname).toBeUndefined();
+    // It lands on the bordered frame (1.18), which prints 6.3's plate, and
+    // its own borderless frame prints the floating plate (TODO 6.3a) — a
+    // new card's switch starts on there.
+    expect(patch.frame_template).toBe("m15");
+    expect(patch.frame_match!.template).toBe("m15borderless");
+    expect(getFrameProfile(patch.frame_match!.template).nickname?.floating).toBeDefined();
     expect(patch.nickname).toBe("Post, Son of Rich");
-    expect(patch.rules_text).toContain("counter on K'rrik.");
+    expect(patch.rules_text).toContain("counter on ~.");
+    // Drawn on the borderless frame with the plate on: the nickname.
+    const onBorderless = previewFromImportPatch(patch, patch.title!, "m15borderless");
+    expect(onBorderless.frameStyle?.nicknamePlate).toBe(true);
+    expect(withSelfNames(onBorderless, getFrameProfile("m15borderless")).rulesText).toContain("counter on Post, Son of Rich.");
   });
 });
 

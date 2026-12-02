@@ -13,6 +13,7 @@ import {
   inputClass,
 } from "@/components/creator/field-group";
 import { TypesField } from "@/components/creator/types-field";
+import { SwitchRow } from "@/components/creator/panels/anatomy-panel";
 import { ChipGroup } from "@/components/ui/chip-group";
 import type { FormValues } from "@/lib/creator/form-types";
 import type { CardType } from "@/types/card";
@@ -34,6 +35,10 @@ type IdentityPanelProps = {
    *  lib/cards/nickname.ts frameDrawsNickname): the field's helper says
    *  where the nickname goes, or that this frame prints none. */
   nicknamePrinted?: boolean;
+  /** The card's frame draws the BORDERLESS plate (TODO 6.3a): an opt-in
+   *  switch under the field while the card has a nickname. `hint` is a
+   *  stored card's one line beside a switch its owner never set. */
+  nicknamePlateSwitch?: { hint: string | null } | null;
   /** A NEW card of a layout kind that draws more than one card type (TODO
    *  3b.14, `layoutKindTypeChoices`: an adventure, a flip card): the types
    *  it picks from, and the kind's name for the chip row. Never on an edit
@@ -46,6 +51,7 @@ export function IdentityPanel({
   token = false,
   emblem = false,
   nicknamePrinted = false,
+  nicknamePlateSwitch = null,
   layoutTypes = null,
 }: IdentityPanelProps) {
   const {
@@ -55,6 +61,7 @@ export function IdentityPanel({
     formState: { errors },
   } = useFormContext<FormValues>();
   const nickname = useWatch({ control, name: "nickname" });
+  const nicknamePlate = useWatch({ control, name: "frame_style.nicknamePlate" });
   const cardType = useWatch({ control, name: "card_type" });
 
   return (
@@ -96,7 +103,9 @@ export function IdentityPanel({
             helper={
               nicknamePrinted
                 ? "Optional — prints in the title bar, with the card's name in small type under it (Universes Beyond style). The name stays the card's name everywhere else."
-                : "Optional — this frame doesn't print a nickname, so the card shows its name. The nickname is kept, searchable and shown on the card's page."
+                : nicknamePlateSwitch
+                  ? "Optional — the nickname plate is off, so the card shows its name. Switch it on below to print the nickname. The nickname is kept, searchable and shown on the card's page."
+                  : "Optional — this frame doesn't print a nickname, so the card shows its name. The nickname is kept, searchable and shown on the card's page."
             }
             error={errors.nickname?.message}
           >
@@ -107,6 +116,16 @@ export function IdentityPanel({
               autoComplete="off"
             />
           </FieldGroup>
+          {/* The borderless nickname plate's switch (TODO 6.3a): opt-in per
+              card, shown while the card has a nickname to print. */}
+          {nicknamePlateSwitch && nickname?.trim() ? (
+            <SwitchRow
+              anatomy="nicknamePlate"
+              on={nicknamePlate === true}
+              hint={nicknamePlate === true ? null : nicknamePlateSwitch.hint}
+              onToggle={(next) => setValue("frame_style.nicknamePlate", next, { shouldDirty: true })}
+            />
+          ) : null}
         </MoreOptions>
       )}
 

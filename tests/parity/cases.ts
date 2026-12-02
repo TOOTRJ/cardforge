@@ -103,6 +103,10 @@ const PICKS: readonly Pick[] = [
   { from: "m15/g/creature-long@nickname", why: "the nickname in the title bar, the name on its plate (a long name)" },
   { from: "m15/wu/creature-short@nickname-pair", why: "the nickname plate's rim in the pair's two colours" },
   { from: "m15land/c/land-short@nickname", why: "the nickname plate on the land frame (the land grey)" },
+  // --- the borderless nickname plate (TODO 6.3a): hung from the floating pill
+  { from: "m15borderless/g/creature-long@nickname-plate", why: "the borderless plate under the floating pill, the name on it (a long name)" },
+  { from: "m15borderless/r/creature-long@nickname-plate-crown", why: "the crowned master cut under the plate (the frame's horizontal seam) and the crown's feet redrawn" },
+  { from: "m15borderlessland/wu/land-short@nickname-plate-pair", why: "the borderless land's plate rim over its pair's 585 → 915 ramp" },
   // --- CARDNAME / ~ (TODO 6.2): substituted before either layout -----------
   { from: "m15/g/creature-short@selfname-nickname", why: "~ and CARDNAME drawn as the nickname, laid out by both renderers" },
   { from: "m15/r/creature-short@foil", why: "foil: the sheen and its art mask" },

@@ -359,6 +359,9 @@ const frameStyleBaseSchema = z
     // A two-colour Expedition's plain-land frame (TODO 4.11): frame data,
     // kept only on a frame that declares the stand-in (normalizeAnatomy).
     plainLandMaster: z.literal(true).optional(),
+    // The borderless nickname plate (TODO 6.3a): on or off; the save keeps
+    // it only on a frame that declares the floating plate (normalizeAnatomy).
+    nicknamePlate: z.boolean().optional(),
   })
   .strict();
 
@@ -402,6 +405,8 @@ export const frameAnatomyPatchSchema = z
     selfName: z.literal("name").optional(),
     // Each part in its own colour (TODO 4.26): on or off.
     partColor: z.boolean().optional(),
+    // The borderless nickname plate (TODO 6.3a): on or off.
+    nicknamePlate: z.boolean().optional(),
     pair: z
       .tuple([pairColorSchema, pairColorSchema])
       .refine(([a, b]) => a !== b, "Pick two different colours.")

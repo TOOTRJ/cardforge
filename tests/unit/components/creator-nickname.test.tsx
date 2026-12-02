@@ -66,7 +66,7 @@ const GAME = "33333333-3333-4333-8333-333333333333";
 const CARD_ID = "22222222-2222-4222-8222-222222222222";
 const USER = "11111111-1111-4111-8111-111111111111";
 const GAME_SYSTEMS = [{ id: GAME, slug: "mtg", name: "Magic" } as unknown as GameSystem];
-const VERIFIED = ["m15", "m15pw", "m15land", "saga", "split", "aftermath", "adventure", "flip"].flatMap((t) =>
+const VERIFIED = ["m15", "m15pw", "m15land", "saga", "split", "aftermath", "adventure", "flip", "m15borderless"].flatMap((t) =>
   ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k)),
 );
 
@@ -438,5 +438,64 @@ describe("another card forgets the nickname", () => {
       fireEvent.click(screen.getByTestId("idea-apply"));
     });
     expect(field("nickname").value).toBe("The Ember Warden");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TODO 6.3a — the borderless nickname plate's switch: opt-in per card. A
+// stored borderless card shows it OFF with its hint and sends nothing until
+// its owner switches it on; a new card (a remix) starts with it on.
+// ---------------------------------------------------------------------------
+
+describe("the borderless nickname plate's switch", () => {
+  const borderless = (over: Partial<Record<string, unknown>> = {}) =>
+    savedCard({ frame_style: { finish: "regular", template: "m15borderless" }, nickname: "The Ember Warden", ...over });
+  const plateSwitch = () => screen.queryByRole("switch", { name: "Nickname plate" });
+  const helperOf = () => {
+    const input = screen.getByRole("textbox", { name: "Nickname" });
+    return document.getElementById(input.getAttribute("aria-describedby")!)?.textContent ?? "";
+  };
+
+  it("a stored card: off, with its hint and the field's word; an untouched edit sends no switch", async () => {
+    renderForm("edit", borderless());
+    expect(plateSwitch()?.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByTestId("anatomy-hint-nicknamePlate").textContent).toMatch(/borderless nickname plate/);
+    expect(helperOf()).toMatch(/the nickname plate is off/);
+    await type("title", "Kesh, Emberforge Keeper");
+    const payload = await sentUpdate();
+    expect((payload.frame_anatomy as Record<string, unknown> | undefined)?.nicknamePlate).toBeUndefined();
+  });
+
+  it("its owner's on is sent as the switch alone", async () => {
+    renderForm("edit", borderless());
+    await act(async () => {
+      fireEvent.click(plateSwitch()!);
+    });
+    expect(plateSwitch()?.getAttribute("aria-checked")).toBe("true");
+    expect(helperOf()).toMatch(/prints in the title bar/);
+    expect((await sentUpdate()).frame_anatomy).toEqual({ nicknamePlate: true });
+  });
+
+  it("shows only while the card has a nickname, and never on a frame without the floating plate", () => {
+    renderForm("edit", borderless({ nickname: null }));
+    expect(plateSwitch()).toBeNull();
+    cleanup();
+    renderForm("edit", savedCard({ nickname: "The Ember Warden" }));
+    expect(plateSwitch()).toBeNull();
+  });
+
+  it("a remix (a new card) starts with it on, and saves it", async () => {
+    renderForm("remix", borderless());
+    await waitFor(() => expect(plateSwitch()?.getAttribute("aria-checked")).toBe("true"));
+    await type("artist_credit", "Bo Reed");
+    await save();
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const sent = actions.createCardAction.mock.calls[0][0] as { frame_style: Record<string, unknown> };
+    expect(sent.frame_style.nicknamePlate).toBe(true);
+  });
+
+  it("a remix keeps its parent's explicit off", () => {
+    renderForm("remix", borderless({ frame_style: { finish: "regular", template: "m15borderless", nicknamePlate: false } }));
+    expect(plateSwitch()?.getAttribute("aria-checked")).toBe("false");
   });
 });

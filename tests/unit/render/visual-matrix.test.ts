@@ -65,7 +65,7 @@ describe("visual-regression matrix", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(
-        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)))?$/,
+        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|crown(-(pair|hd|foil))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)))?$/,
       );
     }
     expect(ids).toEqual([...ids].sort());
@@ -316,7 +316,9 @@ describe("visual-regression matrix", () => {
 
   it("switches the legendary crown on only in its crown cases, on each template that draws it (TODO 4.6a)", () => {
     const crowned = cases.filter((c) => (c.row.frame_style as { crown?: boolean }).crown === true);
-    expect(crowned.map((c) => c.id)).toEqual(cases.filter((c) => /@(stamp-)?(pair(-hybrid)?-)?crown/.test(c.id)).map((c) => c.id));
+    // (…and the borderless nickname plate's crowned cases, TODO 6.3a: the
+    // crowned master cut under the plate.)
+    expect(crowned.map((c) => c.id)).toEqual(cases.filter((c) => /@(stamp-)?(pair(-hybrid)?-)?crown|@nickname-plate-crown/.test(c.id)).map((c) => c.id));
     expect([...new Set(crowned.map((c) => c.template))].sort()).toEqual(
       // (The battle's crown is drawn by its ▼ back — its own cases are the
       // back body's, TODO 5.5 — and so is the double-faced saga front's,
@@ -380,6 +382,13 @@ describe("visual-regression matrix", () => {
         expect((c.row.back_face as { color_identity?: string[] } | null)?.color_identity?.length, c.id).toBeGreaterThan(0);
         continue;
       }
+      // The borderless nickname plate switched on (TODO 6.3a) — the ONLY
+      // cases that name it.
+      if (c.id.includes("@nickname-plate")) {
+        expect((c.row.frame_style as { nicknamePlate?: boolean }).nicknamePlate, c.id).toBe(true);
+        expect(keys, c.id).toEqual(["finish", "nicknamePlate", "template"]);
+        continue;
+      }
       // A two-colour Expedition's plain land master (TODO 4.11) — the ONLY
       // cases that name it.
       if (/@plain-land(-watermark)?$/.test(c.id)) {
@@ -414,6 +423,12 @@ describe("visual-regression matrix", () => {
     // — and the Innistrad: Double Feature land's (TODO 5.9: the pack's land
     // crown 404s; no legendary land prints) — and the textured saga's (TODO
     // 4.5d: no legendary textured saga is printed).
+    // (The borderless nickname plate, TODO 6.3a: switched on only in its own
+    // cases, on the three frames that draw it.)
+    expect(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).every((c) => c.id.includes("@nickname-plate"))).toBe(true);
+    expect([...new Set(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).map((c) => c.template))].sort()).toEqual(
+      FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).nicknamePlate).sort(),
+    );
     expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "saganyx", "doublefeatureland"]);
   });
 
@@ -441,7 +456,9 @@ describe("visual-regression matrix", () => {
       "m15borderlessland/wu/land-short@pair-square",
       // …and its stamp on the pair (4.9d).
       "m15borderlessland/wu/land-short@stamp-pair-split",
-    ]);
+      // …and its nickname plate's rim over the pair's ramp (6.3a).
+      "m15borderlessland/wu/land-short@nickname-plate-pair",
+    ].sort());
     const byId = new Map(cases.map((c) => [c.id, c]));
     expect(byId.get("m15borderlessland/wu/land-short@pair-br")?.row.color_identity).toEqual(["black", "red"]);
     expect(byId.get("m15borderlessland/wu/land-short")?.row.frame_style).toEqual({ template: "m15borderlessland", finish: "regular" });
