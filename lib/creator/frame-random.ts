@@ -21,6 +21,7 @@ import {
   isPickOnlyDress,
   sagaCreatureFrameFits,
   sagaCreatureFrameFor,
+  snowFrameFor,
   subtypeFrameFits,
   subtypeFrameFor,
   subtypesSay,
@@ -268,6 +269,11 @@ export function resolveGeneratedFrame(input: {
     if (dress !== choice.template && has(dress)) return false;
     const nyx = enchantmentFrameFor(kind, choice.template, type, colorKey);
     if (nyx !== choice.template && has(nyx)) return false;
+    // …and so does the base of a snow dress for a card whose words say Snow
+    // (owner 2026-12-01, snowFrameFor: m15, extended art, the land frame).
+    // A snow dress itself stays in the draw for any card, as it always was.
+    const snow = snowFrameFor(kind, choice.template, type);
+    if (snow !== choice.template && has(snow)) return false;
     if (!isEnchantmentDress(choice.template)) return true;
     // The full-art token's Nyx dress (TODO 4.51, owner Round 74): drawn for
     // a single-colour token only — a two-colour one keeps the plain design
@@ -304,9 +310,16 @@ export function resolveGeneratedFrame(input: {
     const byNyx = enchantmentFrameFor(kind, nyxBase, type, colorKey);
     const byWords = byNyx !== nyxBase && has(byNyx) ? byNyx : artifactCreatureFrameFor(kind, bySubtype, type);
     const vehicle = has(byWords) ? byWords : bySubtype;
-    const wanted = has(vehicle) && vehicle !== requested
+    const unsnowed = has(vehicle) && vehicle !== requested
       ? vehicle
       : walkerRowsFrameFor(kind, tokenFrameFor(kind, requested, tokenFace), rows);
+    // …then the snow dress of that answer where the words say Snow (owner
+    // 2026-12-01, snowFrameFor: m15 → m15snow, extended art → its snow
+    // dress, the land frame → m15snowland), again only where it is in the
+    // pool. The way ON only: a snow dress asked for by name stays, whatever
+    // the words, and the Nyx dress an enchantment took above is kept.
+    const snowy = snowFrameFor(kind, unsnowed, type);
+    const wanted = snowy !== unsnowed && has(snowy) ? snowy : unsnowed;
     const asked = walkerRowsFrameFor(kind, typeWordFrameFor(kind, requested, face?.supertype), rows);
     // The height asked for stands in only on the arch, whose textless frame
     // keeps the text on its scrim: a full-art height the text doesn't fit
@@ -368,6 +381,10 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
  *     frame an Artifact Creature borrows, as the import lands a snow
  *     printing); a subtype or enchantment dress keeps its frame, and an
  *     artifact or a token, whose kind the snow frame doesn't dress, its own.
+ *     Since the snow follow (owner 2026-12-01) resolveGeneratedFrame itself
+ *     dresses m15 and m15land (snowFrameFor), so this step is left with the
+ *     Artifact Creature's artifact frame — the one the creator's follow
+ *     doesn't take (that frame wrote the Artifact word there).
  *   - a TOKEN → the frame a new token starts on in the creator
  *     (defaultTokenFrameIn): the full-art design at the height its text asks
  *     for where that is verified in the card's colour, else the 2014–19 arch

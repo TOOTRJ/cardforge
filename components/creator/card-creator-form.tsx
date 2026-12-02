@@ -300,6 +300,9 @@ import {
   SUBTYPE_DRESS_WORDS,
   subtypesSay,
   enchantmentFrameFor,
+  snowFrameFor,
+  snowDressBaseOf,
+  saysSnow,
   isSagaCreatureDress,
   sagaCreatureFrameFor,
   followsEnchantmentDress,
@@ -1900,6 +1903,68 @@ export function CardCreatorForm({
     if (!isFrameComboAvailable(next, colorKey, new Set(verifiedFrameKeys))) return;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, nyxWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+  // A NEW snow card starts on the snow frame (owner 2026-12-01: an addition,
+  // the frame every plain snow card prints on since Kaldheim, with the plain
+  // frame one click away in Variations). The frame follows the Snow WORD
+  // (`supertype`, never `printed_types`) between its base and the snow
+  // dress (snowFrameFor: m15 → m15snow, extended art → its snow dress, the
+  // land frame → m15snowland): the moment the words first say Snow on a
+  // card wearing the base it takes the dress, and a card the follow put on
+  // the dress whose words stop saying Snow goes back. The snow dresses dress
+  // ANY card (no gate), so only the follow's own move is undone: a snow
+  // dress picked by hand, or brought by an import or an AI fill, stays
+  // (snowFollowedRef). Where the words say Enchantment too the Nyx follow
+  // wins — it runs first (above), and a card the snow follow put on a snow
+  // dress goes back to its base and on to the Nyx dress when the word comes.
+  // The Nyx follow's rules otherwise: real edits only, only when the words
+  // change, never an unverified combo, never an admin's saved frame preview;
+  // an import or an AI fill that names its frame decides it itself
+  // (settleTokenTextFollow).
+  const snowWordsOf = (cardType: string | null | undefined, supertype: string | null | undefined, subtypesText: string | null | undefined) => {
+    const words = { cardType, supertype, subtypes: parseSubtypes(subtypesText ?? "") };
+    return `${saysSnow(words)}|${followsEnchantmentDress(words)}`;
+  };
+  const snowWords = `${kind}|${snowWordsOf(watched.card_type, watched.supertype, watched.subtypes_text)}`;
+  const lastSnowRef = useRef(snowWords);
+  // The snow dress the follow put the card on (null: none, or the maker's
+  // own frame since) — the one dress the follow may take it off again.
+  const snowFollowedRef = useRef<FrameTemplate | null>(null);
+  const snowTemplateNow = normalizeFrameTemplate(watched.frame_style?.template);
+  useEffect(() => {
+    if (snowFollowedRef.current !== null && snowFollowedRef.current !== snowTemplateNow) snowFollowedRef.current = null;
+  }, [snowTemplateNow]);
+  useEffect(() => {
+    snowFollowedRef.current = null;
+  }, [resetKey]);
+  useEffect(() => {
+    if (lastSnowRef.current === snowWords) return;
+    lastSnowRef.current = snowWords;
+    if (isRevise || !isDirty || vehicleFramePinned) return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    const colorKey = pickFrameColorKey(getValues("color_identity"));
+    const published = new Set(verifiedFrameKeys);
+    const words = {
+      cardType: getValues("card_type"),
+      supertype: getValues("supertype"),
+      subtypes: parseSubtypes(getValues("subtypes_text") ?? ""),
+    };
+    // Off the dress the follow chose, when the words stop saying Snow or
+    // say Enchantment too (the Nyx follow wins): back to its base, and on to
+    // the Nyx dress where the words and its verification take it there.
+    const base = snowFollowedRef.current === current ? snowDressBaseOf(kind, current) : null;
+    if (base && (!saysSnow(words) || enchantmentFrameFor(kind, base, words) !== base)) {
+      const nyx = enchantmentFrameFor(kind, base, words, colorKey);
+      const next = nyx !== base && isFrameComboAvailable(nyx, colorKey, published) ? nyx : base;
+      snowFollowedRef.current = null;
+      setValue("frame_style.template", next, { shouldDirty: true });
+      return;
+    }
+    const next = snowFrameFor(kind, current, words);
+    if (next === current) return;
+    if (!isFrameComboAvailable(next, colorKey, published)) return;
+    snowFollowedRef.current = next;
+    setValue("frame_style.template", next, { shouldDirty: true });
+  }, [kind, snowWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // The saga kind's default switch (TODO 4.5d, owner 2026-09-29 /
   // 2026-11-30; lib/creator/saga-frame-auto.ts): a NEW saga starts on the
   // textured saga where it is verified in its colour, and while it wears the
@@ -2242,6 +2307,10 @@ export function CardCreatorForm({
     manualTokenFrameRef.current = manual;
     lastVehicleRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${subtypesSay(parseSubtypes(getValues("subtypes_text")), "Vehicle")}`;
     lastNyxRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${nyxWordsOf(getValues("card_type"), getValues("supertype"), getValues("subtypes_text"))}`;
+    lastSnowRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${snowWordsOf(getValues("card_type"), getValues("supertype"), getValues("subtypes_text"))}`;
+    // …and a snow dress that came with the card is its own: no word takes
+    // it off.
+    snowFollowedRef.current = null;
     // …and a frame that came with the card is its own: no colour moves it
     // on or off the token's Nyx dress (TODO 4.51).
     tokenNyxFollowedRef.current = false;

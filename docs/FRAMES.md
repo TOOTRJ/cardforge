@@ -3581,6 +3581,75 @@ One m15 reference left the registry with this: Obsessive Pursuit (TLA
 #112), an alternate of `m15/b`, is a Nyx printing and would have had the
 owner compare a starfield against the plain frame.
 
+### The snow follow
+
+Owner 2026-12-01 (the question 4.72 left: "neither m15snow nor this dress
+has a creator follow"). Since Kaldheim (2021) a plain snow card prints on
+the snow frame: on the 2015 frame 86 snow spells and 42 snow lands wear it
+(KHM, CLB, J22, DMR, MB2, MH3, the List…; Scryfall 2026-12-01, `t:snow
+frame:2015 frame:snow`), and most of the 88 that don't are full-art or
+borderless treatments with no snow dress or printings from before the
+frame (MH1 2019, the 2014–19 Commander and Masters reprints) — the rest
+Arena-only cards, promos and a few reprints since (OTC, MKC, SOC). The
+registry already reads a printing that way (the `m15` era rule: a snow land
+→ `m15snowland`, a snow spell → `m15snow`) and the AI deck already landed
+its snow cards there (`resolveDeckCardFrame`, the #568 follow-up).
+
+**The rule** (`snowFrameFor`, `SNOW_DRESSES` in `lib/creator/card-kinds.ts`):
+a NEW card whose type words say Snow — the word in `supertype` ("Snow",
+"Legendary Snow", "Basic Snow"), never `printed_types` (no card type is
+Snow) — follows onto the snow dress of its frame where that dress is
+verified in the card's colour:
+
+- `m15` → `m15snow` for a creature, an instant, a sorcery and an
+  enchantment (the kinds the dress is offered to);
+- `extendedart` → `extendedartsnow` (4.72) for the same four;
+- `m15land` → `m15snowland` for a land, a basic one too (KHM's Snow-Covered
+  basics print it).
+
+Never the artifact frame (the Artifact kind can't take m15snow, and a
+creature on the artifact frame wears the "Artifact" word that frame wrote —
+leaving it would take the word out; the AI deck's own step still moves a
+Snow Artifact Creature there, as the import lands one), never extended
+art's land dress (no snow twin: KHM #371 keeps it), another era, a
+showcase, a token or a walker.
+
+**The Nyx follow wins** where the words say Enchantment too: every
+enchantment prints on the Nyx frame since Foundations (owner decision 1,
+Round 56), so `snowFrameFor` never takes a card `enchantmentFrameFor`
+would move from the same frame — a plain snow enchantment, a Snow
+Enchantment Creature — and a card the snow follow put on a snow dress
+goes back to its base and on to the Nyx dress when the word Enchantment
+comes. (The three printed snow enchantments, KHM #171 and J22 #319 / #374,
+wear the snow frame: 2021–22, before Foundations. An enchantment whose
+subtypes name a body of its own — Saga, Class, Case, Room — follows no
+Nyx, so it follows the snow dress.)
+
+**Who it moves.** The creator's effect (`components/creator/
+card-creator-form.tsx`, after the Nyx effect): a NEW card, real edits only,
+only when the words change, never an unverified combo, never an admin's
+saved frame preview; an import, an idea or an AI fill that names its frame
+decides it itself (`settleTokenTextFollow`). Unlike the Nyx dress the snow
+dresses dress ANY card of their kinds (no gate), so the follow takes a card
+OFF a snow dress only where the FOLLOW put it (`snowFollowedRef`; the way
+back is `snowDressBaseOf`): a snow dress picked by hand stays when the word
+comes and goes; "Standard" (or "Extended Art", "Land") in Variations is the
+way back from the follow's, and the pick sticks while the word stays. An
+edit and a remix never move a card (their type words are locked); a stored
+card keeps its frame. **AI cards** (`resolveGeneratedFrame`): a frame asked
+for by name or at random — the base gives way to the snow dress where both
+are published, a snow dress asked for by name stays whatever the words,
+and the snow dress stays in the random draw for any card as it always was.
+The frame brief tells the designer not to say "Snow" on a base the word
+would move off (`frameBrief`), and a move says so ("Designed as a Snow
+Creature, so it's on Snow.", `frameMoveNotice`).
+
+**Rollout: an addition.** No stored card moves: no layout bump, no sweep,
+no badge; imports follow the printing as before. Tests:
+`tests/unit/creator/snow-follow.test.ts` (the rule, the AI, the deck, the
+brief), `tests/unit/components/creator-snow-follow.test.tsx` (the real
+creator form).
+
 ### The constellation crown
 
 Owner 2026-10-13. The `nyx` template ("Nyx Constellation", the Theros
@@ -8735,11 +8804,13 @@ the dev bucket.
   Case or Room (`followsEnchantmentDress`), never a token or a land (no
   base). "Extended Art" in Variations is the way back; a pick by hand
   sticks; a stored card keeps its frame.
-- *The snow dress is a pick, as m15snow is.* The creator follows no Snow
-  word onto m15snow today, and the AI deck's snow follow
-  (`resolveDeckCardFrame`) moves a deck card off an M15 STANDARD only —
-  no deck card lands on extended art — so nothing follows onto
-  `extendedartsnow`: Variations, an AI request by name, an import.
+- *The snow dress follows the Snow word, as m15snow does* — since the
+  snow follow (owner 2026-12-01, [The snow follow](#the-snow-follow)): a
+  NEW card on extended art whose words say Snow takes it where it is
+  verified in the card's colour (`snowFrameFor`: the creator's effect,
+  `resolveGeneratedFrame`). When this dress was built it was a pick: the
+  creator followed no Snow word onto m15snow either. The AI deck still asks
+  for the M15 standards alone, so no deck card lands on extended art.
 - *Imports follow the printing.* The registry's `nyx/extendedart`
   (`EXTENDED_NYX_DRAWS`: a plain black-bordered one-faced creature,
   enchantment or artifact with the `extendedart` and `enchantment` effects
@@ -8786,8 +8857,8 @@ remix), the visual matrix's new cases and parity
 registry still calls it exact, as before); the hybrid Nyx dress and the
 snow pairs (no printing); the Universes Beyond extended Nyx (FIC's six:
 the streaked dress with the starfield); the extended frame's short box
-(4.70, thirteen of these printings); a creator follow for the Snow word
-(neither m15snow nor this dress has one — an owner question).
+(4.70, thirteen of these printings). (A creator follow for the Snow word,
+the owner question this list held, is built: [The snow follow](#the-snow-follow).)
 
 #### The textless frames' references and imports (4.42 / 4.42a / 4.37, 2026-11-30)
 

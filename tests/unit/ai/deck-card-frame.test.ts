@@ -309,10 +309,14 @@ describe("an AI deck card saves with its frame", () => {
     expect(((await deckStep(designed, role))!.frame_style as { template?: string }).template).toBe("saga");
   });
 
+  // …but the SNOW look is every new card's since the snow follow (owner
+  // 2026-12-01: resolveGeneratedFrame dresses m15 / the land frame for a
+  // card whose words say Snow, as the creator does): the single-card job
+  // asked for Standard lands a snow card on the snow frame where verified.
   it.each([
     ["saga (enchantment — Saga)", "m15", "m15"],
-    ["snow creature", "m15", "m15"],
-    ["snow land", "m15land", "m15land"],
+    ["snow creature", "m15", "m15snow"],
+    ["snow land", "m15land", "m15snowland"],
     ["token (creature)", "m15token", "m15token"],
     ["token (creature with text)", "m15token", "m15tokentext"],
     ["token (Treasure)", "m15token", "m15tokenartifacttext"],

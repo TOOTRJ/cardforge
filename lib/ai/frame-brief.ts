@@ -26,7 +26,9 @@ import {
   hasRowDress,
   isEnchantmentDress,
   isRowDress,
+  isSnowDress,
   kindFromCard,
+  snowFrameFor,
   subtypeDressOf,
   subtypeFrameFor,
   templateIsBasicOnly,
@@ -87,6 +89,13 @@ export function frameBrief(
   // card onto a dress (an Enchantment Creature on Standard → Nyx).
   if (!isEnchantmentDress(template) && kind !== "enchantment" && enchantmentFrameFor(kind, template, { cardType, supertype: "Enchantment" }) !== template) {
     parts.push(`Its supertype must NOT include "Enchantment".`);
+  }
+  // …and "Snow" on a frame a snow word would move off (owner 2026-12-01: a
+  // Snow creature on Standard → the snow frame). A snow dress picked asks
+  // for nothing: it dresses any card of its kinds, and nothing moves a card
+  // off it.
+  if (snowFrameFor(kind, template, { cardType, supertype: "Snow" }) !== template) {
+    parts.push(`Its supertype must NOT include "Snow".`);
   }
 
   // Subtype dresses (Vehicle, Spacecraft, Planet) and their bases.
@@ -153,13 +162,15 @@ export function frameBrief(
 
 /** The dress words a frame stands for — what a pick of it asks the card to
  *  say: a subtype's frame (Vehicle, Spacecraft, Planet), the enchantment
- *  dress, a frame the kind borrows for a type word, a token's Artifact or
- *  Nyx design. A plain frame stands for none. */
+ *  dress, a snow dress (the word the follow reads, owner 2026-12-01), a
+ *  frame the kind borrows for a type word, a token's Artifact or Nyx design.
+ *  A plain frame stands for none. */
 function dressWordsOf(kind: ReturnType<typeof kindFromCard>, template: FrameTemplate): Set<string> {
   const out = new Set<string>();
   const subtype = subtypeDressOf(template);
   if (subtype) out.add(subtype);
   if (isEnchantmentDress(template)) out.add("Enchantment");
+  if (isSnowDress(template)) out.add("Snow");
   const borrowed = borrowedTypeWord(kind, template);
   if (borrowed) out.add(borrowed);
   const token = tokenHeightOf(template);
