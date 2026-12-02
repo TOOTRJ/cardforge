@@ -2,6 +2,7 @@
 
 import { createContext, Fragment, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { frameUrl } from "@/lib/frames/frame-url";
+import { outlineLayerStyle, type TextOutline } from "@/lib/cards/text-outline";
 import { RotateCw } from "lucide-react";
 import { cn, clamp } from "@/lib/utils";
 import { isBillingEnabled } from "@/lib/billing/flags";
@@ -1275,8 +1276,10 @@ function CardFace({
   const typeFit = fitTypeLineBand({
     layout,
     text: typeLine,
-    symbolWidthPct: setSymbol.drawnWidthPct,
-    symbolInkLeftPct: setSymbol.inkLeftPct,
+    // A frame that prints no set symbol (FrameProfile.noSetSymbol, TODO
+    // 4.36): the line has the whole band — the bake's twin.
+    symbolWidthPct: layout.noSetSymbol ? null : setSymbol.drawnWidthPct,
+    symbolInkLeftPct: layout.noSetSymbol ? 0 : setSymbol.inkLeftPct,
     orientation: orientationFromAspect(aspect),
   });
   const typeSizePct =
@@ -1285,7 +1288,7 @@ function CardFace({
       : typeFit.sizePct;
   // A measured band's inline set symbol is pulled left over the band gap
   // (inlineSymbolPullPct; it stays where it was) and never shrinks.
-  const symbolPull = inlineSymbolPullPct(layout, setSymbol);
+  const symbolPull = inlineSymbolPullPct(layout, layout.noSetSymbol ? null : setSymbol);
   const inlineSymbolStyle: CSSProperties | undefined =
     layout.type.fit === "measured"
       ? { flexShrink: 0, ...(symbolPull ? { marginLeft: `-${cqw(symbolPull)}` } : {}) }
@@ -1663,7 +1666,7 @@ function CardFace({
         >
           {displayLine(typeFit.text)}
         </span>
-        {!layout.symbolRect ? (
+        {!layout.symbolRect && !layout.noSetSymbol ? (
           <SetSymbol
             rarity={rarity}
             namesRarity={cardTypeHasRarity(face.cardType)}
@@ -1677,7 +1680,7 @@ function CardFace({
         ) : null}
       </BandSlot>
       )}
-      {layout.symbolRect ? (
+      {layout.symbolRect && !layout.noSetSymbol ? (
         <div
           style={{
             ...rectStyle(layout.symbolRect),
@@ -1846,6 +1849,7 @@ function CardFace({
           colorHex={layout.rules.colorHex}
           overrides={pipOverrides}
           opacity={rulesPlaceholder ? 0.5 : undefined}
+          outline={layout.rules.outline}
         />
       ) : null}
 
@@ -2039,38 +2043,48 @@ function BandSlot({
   italic?: boolean;
   children: ReactNode;
 }) {
+  const style: CSSProperties = {
+    ...rectStyle(slot.rect),
+    zIndex: 20,
+    display: "flex",
+    alignItems: "center",
+    // "center"/"end" align the single element (e.g. a centered token title);
+    // the default spreads the name + cost / type + symbol to the edges.
+    justifyContent:
+      slot.align === "center"
+        ? "center"
+        : slot.align === "end"
+          ? "flex-end"
+          : "space-between",
+    gap: "2cqw",
+    fontFamily: slotFace(slot).previewFamily,
+    fontSize: cqw(slot.sizePct),
+    fontWeight: slot.weight ?? 600,
+    fontStyle: italic || slot.italic ? "italic" : "normal",
+    letterSpacing: `${slot.letterSpacingEm ?? 0}em`,
+    textTransform: slot.uppercase ? "uppercase" : "none",
+    color: slot.colorHex,
+    // A zero-blur outline (OUTLINE_SHADOW) is the text's alone — set by
+    // bandTextStyle on the name / type line, never on the band, whose
+    // pips would inherit it (layout v74, TODO 3.25: the bake draws it
+    // as copies of the text only).
+    ...(slot.shadowCss && !shadowDrawsAsCopies(slot.shadowCss) ? { textShadow: slot.shadowCss } : {}),
+  };
+  const band = <div style={style}>{children}</div>;
+  // The on-art stroke (TextSlot.outline, TODO 4.36): the band again, under
+  // every text layer (z 19), its ink turned black and grown by the
+  // outline (lib/cards/text-outline.ts) — the name's pips with it. The
+  // bake's stroke copies (bandTextCopies) are its twin. Never a small-caps
+  // name (the bake's copies skip one).
+  if (!slot.outline || slot.smallCaps) return band;
+  const outline = outlineLayerStyle(slot.outline);
   return (
-    <div
-      style={{
-        ...rectStyle(slot.rect),
-        zIndex: 20,
-        display: "flex",
-        alignItems: "center",
-        // "center"/"end" align the single element (e.g. a centered token title);
-        // the default spreads the name + cost / type + symbol to the edges.
-        justifyContent:
-          slot.align === "center"
-            ? "center"
-            : slot.align === "end"
-              ? "flex-end"
-              : "space-between",
-        gap: "2cqw",
-        fontFamily: slotFace(slot).previewFamily,
-        fontSize: cqw(slot.sizePct),
-        fontWeight: slot.weight ?? 600,
-        fontStyle: italic || slot.italic ? "italic" : "normal",
-        letterSpacing: `${slot.letterSpacingEm ?? 0}em`,
-        textTransform: slot.uppercase ? "uppercase" : "none",
-        color: slot.colorHex,
-        // A zero-blur outline (OUTLINE_SHADOW) is the text's alone — set by
-        // bandTextStyle on the name / type line, never on the band, whose
-        // pips would inherit it (layout v74, TODO 3.25: the bake draws it
-        // as copies of the text only).
-        ...(slot.shadowCss && !shadowDrawsAsCopies(slot.shadowCss) ? { textShadow: slot.shadowCss } : {}),
-      }}
-    >
-      {children}
-    </div>
+    <>
+      <div aria-hidden data-outline-layer="" style={{ ...style, zIndex: 19, pointerEvents: "none", filter: outline.filter, translate: outline.translate }}>
+        {children}
+      </div>
+      {band}
+    </>
   );
 }
 
@@ -2654,6 +2668,7 @@ function StatOverlay({
   // one that fits keeps the profile size — the same fitStatSizePct() as the
   // bake.
   const sizePct = fitStatSizePct(slot, value, orientation);
+  const valueSpan = <StatValueSpan slot={slot} sizePct={sizePct} ink={ink} value={value} />;
   return (
     <div
       className="pointer-events-none absolute flex items-center"
@@ -2683,6 +2698,37 @@ function StatOverlay({
         </picture>
       ) : null}
       {plateFoil(slot.rect, { top: 0, left: 0, width: "100%", height: "100%" })}
+      {/* The on-art stroke (StatSlot.outline, TODO 4.36): the value again
+          under itself, its ink black and grown by the outline — the bake's
+          stroked copies' twin. */}
+      {slot.outline ? (
+        <div
+          aria-hidden
+          data-outline-layer=""
+          className="absolute inset-0 flex items-center"
+          style={{ justifyContent: statJustify(slot), ...outlineLayerStyle(slot.outline) }}
+        >
+          {valueSpan}
+        </div>
+      ) : null}
+      {valueSpan}
+    </div>
+  );
+}
+
+/** A stat's value as StatOverlay draws it (and its outline layer). */
+function StatValueSpan({
+  slot,
+  sizePct,
+  ink,
+  value,
+}: {
+  slot: StatSlot;
+  sizePct: number;
+  ink: { colorHex: string; shadowCss?: string };
+  value: string;
+}) {
+  return (
       <span
         className="relative"
         style={{
@@ -2705,7 +2751,6 @@ function StatOverlay({
       >
         {value}
       </span>
-    </div>
   );
 }
 
@@ -3530,6 +3575,8 @@ function RulesBox({
   zIndex = 20,
   rotation = 0,
   opacity,
+  outline,
+  outlineLayer,
 }: {
   layout: RulesLayout;
   colorHex: string;
@@ -3538,16 +3585,31 @@ function RulesBox({
   rotation?: number;
   /** An editor placeholder's muted ink. */
   opacity?: number;
+  /** The on-art stroke (TextSlot.outline, TODO 4.36): the box again under
+   *  itself (one z lower), its ink turned black and grown by the outline
+   *  (lib/cards/text-outline.ts) — the bake's stroked copies' twin. */
+  outline?: TextOutline;
+  /** Internal: this drawing IS the outline layer (its filter). */
+  outlineLayer?: { filter: string; translate: string };
 }) {
   const d = rulesDraw(layout, "hd");
   const hd = (px: number) => cqw(px / RULES_HD_WIDTH[layout.orientation]);
+  if (outline) {
+    const layer = outlineLayerStyle(outline);
+    return (
+      <>
+        <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex - 1} rotation={rotation} opacity={opacity} outlineLayer={layer} />
+        <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex} rotation={rotation} opacity={opacity} />
+      </>
+    );
+  }
   return (
     <div
-      data-testid="rules-box"
-      data-rules-size={layout.sizePx}
+      {...(outlineLayer ? { "aria-hidden": true, "data-outline-layer": "" } : { "data-testid": "rules-box", "data-rules-size": layout.sizePx })}
       style={{
         ...rectStyle(layout.input.rect),
         zIndex,
+        ...(outlineLayer ? { filter: outlineLayer.filter, translate: outlineLayer.translate, pointerEvents: "none" as const } : {}),
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",

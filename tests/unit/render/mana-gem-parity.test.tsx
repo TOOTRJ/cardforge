@@ -113,6 +113,11 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
   const discs: Array<Disc & { x: number; y: number }> = [];
   for (const node of nodes) {
     const style = (node.props.style ?? {}) as Record<string, unknown>;
+    // An on-art stroke's copy of a pip (TODO 4.36, the source-material
+    // frame): its silhouette ringed by the outline, or a bare symbol's glyph
+    // stroked — the outline layer under the pips, never a pip of its own.
+    if (typeof style.boxShadow === "string" && style.boxShadow.startsWith("0 0 0 ")) continue;
+    if (style.WebkitTextStroke !== undefined) continue;
     if (node.type === "svg" && discs.length > 0 && String(node.props.viewBox ?? "").startsWith("-")) {
       // The snow flake (its viewBox starts left of the path's box; the set
       // symbol's and the brand mark's start at 0).
@@ -145,7 +150,10 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
       });
     }
   }
-  return discs;
+  // The outline layer's copies of a pip are laid out where the pip is (TODO
+  // 4.36): the pip itself is the LAST disc at its place.
+  const last = new Map(discs.map((d, i) => [`${d.x},${d.y},${d.size}`, i]));
+  return discs.filter((d, i) => last.get(`${d.x},${d.y},${d.size}`) === i);
 }
 
 const css = (el: Element, prop: string) => new RegExp(`(?:^|;)\\s*${prop}:\\s*([^;]+)`).exec(el.getAttribute("style") ?? "")?.[1].trim() ?? "";
@@ -169,7 +177,9 @@ async function previewDiscs(card: CardPreviewData): Promise<Disc[]> {
     expect(glyph, el.className).not.toBeNull();
     return glyph!;
   };
-  const pips = Array.from(window.document.body.querySelectorAll("[data-pip]")) as unknown as Element[];
+  // Never a pip of the on-art stroke's outline layer (TODO 4.36): a copy
+  // of the slot under it, its ink turned black.
+  const pips = (Array.from(window.document.body.querySelectorAll("[data-pip]")) as unknown as Element[]).filter((pip) => !pip.closest("[data-outline-layer]"));
   return pips.map((pip) => {
     // 1 em of the pip's parent is a PLAIN pip's disc, in cqw of the card.
     const emCqw = unit(css(pip.parentElement!, "font-size"), "cqw");

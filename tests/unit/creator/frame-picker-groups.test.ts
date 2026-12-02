@@ -274,13 +274,19 @@ const STATION_DRESSES: readonly string[] = [
   // (IMPORT_VISIBLE, below): those show the real chooser, which offers it
   // to a borderless textless printing alone.
   "m15borderlesstextless",
+  // …and the source-material frame (TODO 4.36): a new template in the Full
+  // Art set — pinned in tests/unit/creator/source-material-frame.test.ts
+  // (the kinds, the profile, the import of the source-material printings)
+  // and tests/unit/frames/source-material.test.ts; kept in an import's
+  // match and first frames as the borderless textless frame (IMPORT_VISIBLE).
+  "sourcematerial",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
  *  (`moreOptions`), which every new template of the kind joins, drops it —
  *  so a frame offered where it shouldn't be (a black-bordered textless
  *  promo's first frames, TODO 4.37) fails here. */
-const IMPORT_VISIBLE: readonly string[] = ["m15borderlesstextless"];
+const IMPORT_VISIBLE: readonly string[] = ["m15borderlesstextless", "sourcematerial"];
 function withoutStationDresses(dump: Dump): Dump {
   const named = (text: string, keep: readonly string[]) =>
     STATION_DRESSES.some((t) => !keep.includes(t) && (text === t || text.startsWith(`${t}|`)));
@@ -771,6 +777,17 @@ describe("the frame picker's groups: a classification change only", () => {
       match: ["nearest", "m15borderlesstextless", "m15textless"],
       plan: { options: ["m15textless*", "m15borderlesstextless", "m15artifact"] },
     });
+    // …and the source-material printings (TODO 4.36): TLE #1, a
+    // source-material instant, is EXACT on the source-material frame once it
+    // is verified ("all" alone), the import landing on the M15 standard
+    // (1.18: an edge-to-edge frame is never a landing) with the frame among
+    // its first choices (the dump keeps its name there: IMPORT_VISIBLE) —
+    // tests/unit/creator/source-material-frame.test.ts holds the rest.
+    expect(raw.imports["all|tle-1"]).toMatchObject({
+      frame_template: "m15",
+      match: ["exact", "sourcematerial", "m15"],
+      plan: { options: ["m15*", "sourcematerial"] },
+    });
     expect(changed("imports")).toEqual([
       "all|blb-295",
       "all|blb-316",
@@ -794,7 +811,11 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|tdm-303",
       "all|tdm-400",
       "all|tdsk-10", "all|tdsk-4", "all|teoc-13",
-      "all|tla-338", "all|tle-315",
+      "all|tla-338",
+      // TLE #1, a source-material printing: EXACT on the source-material
+      // frame once it is verified (TODO 4.36, "all" alone).
+      "all|tle-1",
+      "all|tle-315",
       "all|tmkm-10", "all|tmkm-13", "all|tmom-16", "all|tsoi-11",
       "all|unf-235",
       "all|zne-1",

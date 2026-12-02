@@ -476,6 +476,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "doublefeatureland",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
+  // TODO 4.36's source-material frame.
+  "sourcematerial",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -547,6 +549,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "doublefeatureland",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
+  // TODO 4.36's source-material frame.
+  "sourcematerial",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -959,6 +963,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "doublefeatureland",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
       "m15borderlesstextless",
+      // …and TODO 4.36's source-material frame: the same, no bump.
+      "sourcematerial",
     ];
     // An EXISTING template that joined brought its own bump: the battle
     // (TODO 4.21b), with layout v43 — its Card Conjurer master and the
@@ -2532,7 +2538,10 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // under every text pip — unless it named a style of its own, and each
     // of those ("1997", "2003", "original") was flat already.
     expect(FRAME_TEMPLATE_VALUES.filter((t) => ["1997", "2003", "original"].includes(getFrameProfile(t).symbolStyle ?? "")).sort()).toEqual([...FLAT].sort());
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined).sort()).toEqual([...FLAT].sort());
+    // (…the source-material frame, TODO 4.36, joined after with a style
+    // of its own, "flat": M15's symbols, flat in the cost as well — a NEW
+    // template, no card baked on it before v49.)
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && t !== "sourcematerial").sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());
   });
@@ -3357,9 +3366,10 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // templates BORN on the extended frames' CC M15 row — no bump; and the
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "sourcematerial"];
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
-    // the dark borderless frame's CC M15 row — no bump.)
+    // the dark borderless frame's CC M15 row — no bump; and the
+    // source-material frame, TODO 4.36, born on the same row.)
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());

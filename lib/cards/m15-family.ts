@@ -236,6 +236,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // card — the dark borderless frame's slots and sizes — so it joined
   // without a bump.
   "m15borderlesstextless",
+  // The source-material frame (TODO 4.36): a new template, no stored card —
+  // the borderless frame's slots and the family's sizes, its own rules box
+  // — so it joined without a bump.
+  "sourcematerial",
   // The full-art basics (Card Conjurer 'Fullart Basics (2022)', 4.39).
   "m15fullartland",
   "fullartland",

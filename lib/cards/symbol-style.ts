@@ -14,7 +14,8 @@
 //     (lib/cards/rules-layout.ts metricsFor) and the cost row's
 //     (lib/cards/render-tiers.ts costRowWidthPct).
 //
-// Four styles exist: "modern" — M15's discs, their hard offset shadow under
+// Five styles exist ("flat", the source-material frame's: "modern" with a
+// flat cost, TODO 4.36): "modern" — M15's discs, their hard offset shadow under
 // the COST (flat pips in the rules text, layout v49) and the modern tap,
 // what every profile resolves to unless it names another —
 // "1997" (TODO 4.10a: flat discs, the 1997 tap; `retro`, `retroland`) and
@@ -29,7 +30,7 @@
 // ---------------------------------------------------------------------------
 
 /** FrameProfile.symbolStyle's values. */
-export type SymbolStyle = "modern" | "1997" | "2003" | "original";
+export type SymbolStyle = "modern" | "1997" | "2003" | "original" | "flat";
 
 export const DEFAULT_SYMBOL_STYLE: SymbolStyle = "modern";
 
@@ -174,6 +175,24 @@ export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
     tapSuffix: "tap",
     // The printed large disc beside this frame's 66 px pip: 85 px.
     largePipScale: 85 / 66,
+    inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+  },
+  // The source-material frame (TODO 4.36; `sourcematerial`): M15's discs,
+  // symbols and tap, the COST flat too — the prints ring every disc in the
+  // text's black stroke and draw no offset shadow under it (MAR #24 / #41,
+  // TLE #37: the ring as even below a disc as above it). A frame whose
+  // symbols are drawn in an on-art outline (TextOutline) takes it.
+  flat: {
+    id: "flat",
+    discShadow: null,
+    inlineShadow: false,
+    previewShadowClass: null,
+    previewShadowCss: null,
+    costRowShadowDiscs: 0,
+    costGapDiscs: DEFAULT_COST_GAP_DISCS,
+    symbolImages: null,
+    tapSuffix: "tap",
+    largePipScale: LARGE_PIP_COST_SCALE,
     inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
   },
   // The 1993 frame (TODO 4.10c / 4.24; `agclassic`, `alphaland`), measured

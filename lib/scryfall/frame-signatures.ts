@@ -1234,6 +1234,20 @@ const BORDERED_EQUIVALENT: Partial<Record<FrameTemplate, FrameTemplate>> = {
   // The borderless textless frame (TODO 4.37): the textless promo frame,
   // whose window is the nearest to its art (no type bar, no box).
   m15borderlesstextless: "m15textless",
+  // The source-material frame (TODO 4.36): the M15 frame — an import of its
+  // printings lands where the borderless frame's would, by kind
+  // (EDGE_FRAME_LANDINGS).
+  sourcematerial: "m15",
+};
+
+/** An edge-to-edge frame named once verified that stands in for SEVERAL
+ *  bordered landings (resolveFrameSignature's `landsWhereItWould`): the
+ *  source-material frame (TODO 4.36) dresses spells, artifacts and lands
+ *  alike, so its import lands on whichever the borderless frame would — M15,
+ *  the M15 artifact frame or the M15 land frame. Every other such frame
+ *  stands in for its BORDERED_EQUIVALENT alone. */
+const EDGE_FRAME_LANDINGS: Partial<Record<FrameTemplate, readonly FrameTemplate[]>> = {
+  sourcematerial: ["m15", "m15artifact", "m15land"],
 };
 
 /** The bordered frame an import of this edge-to-edge one lands on (1.18),
@@ -1295,7 +1309,10 @@ type GapKey =
   | "nyx-saga-front"
   | "dfc-token-transform"
   | "part-colour"
-  | "grey-rim";
+  | "grey-rim"
+  | "source-material-name"
+  | "source-material-triangle"
+  | "source-material-insert";
 
 const BORDER_WORD: Record<string, string> = {
   white: "white",
@@ -1584,6 +1601,29 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: { flavorName: true },
     reason: "PipGlyph doesn't print the borderless nickname plate yet",
     blockedBy: "6.3a",
+  },
+  // The source-material frame's gaps (TODO 4.36 part A): what its prints
+  // set that the frame doesn't draw yet. A flavour-named printing (MAR,
+  // FCA, TLE) prints the card's own name in italics under the flavour name,
+  // on the art in the same stroke — no plate (not 6.3a's borderless plate);
+  // an FCA printing stamps Final Fantasy's Universes Beyond TRIANGLE in a
+  // trapezoid notch (the frame's notch is the oval's); the two PMEI media
+  // inserts set the type line and text from the bottom up (the boosters'
+  // hang from a fixed type line).
+  "source-material-name": {
+    match: { flavorName: true },
+    reason: "this printing sets the card's own name in italics under its flavour name, which PipGlyph's source-material frame doesn't print yet",
+    blockedBy: "4.36",
+  },
+  "source-material-triangle": {
+    match: { stamps: ["triangle"] },
+    reason: "this printing stamps the Universes Beyond triangle in its own notch, and PipGlyph's source-material frame draws the oval's",
+    blockedBy: "4.36",
+  },
+  "source-material-insert": {
+    match: { promosAny: ["mediainsert"] },
+    reason: "this media-insert printing sets its type line and text from the card's foot up, and PipGlyph's source-material frame hangs them from a fixed type line as the booster printings do",
+    blockedBy: "4.36",
   },
   // A token's Nyx is a dress of the token frames (4.51: the starfield in the
   // name pill on the M20 design, a textured frame on the 2014–19 one), not
@@ -2155,17 +2195,33 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       forGood: true,
     },
   },
-  {
-    key: "borderless/sourcematerial",
-    exactLabel: "Source-material borderless frame (text on the art)",
-    match: { borders: ["borderless"], promosAny: ["sourcematerial"] },
-    outcome: {
-      status: "nearest",
-      template: { family: "borderless" },
-      reason: "PipGlyph doesn't have the text-on-art frame yet",
-      blockedBy: "4.36",
+  // The source-material printings (TODO 4.36 part A; Scryfall 2026-12-02:
+  // 247 — MAR #1–100, FCA #1–64, TLE #1–61, PZA #1–20 and two PMEI media
+  // inserts), one design: every text on the art in a black stroke, a black
+  // bottom bar. Until the source-material frame is verified in the card's
+  // colour the borderless frame is the nearest (main's answer); once it is,
+  // this rule names it (`onceVerified`) and is exact (`exactOnceVerified`) —
+  // the import still LANDS where the borderless frame's would (1.18: the
+  // art_crop is the bordered window, 626 × 457, or FCA's 625 × 682), and the
+  // creator offers the frame (printingTreatmentOffer). Its gaps name what
+  // the frame doesn't draw yet: the flavour-named printings' italic name
+  // line, FCA's triangle stamp, the media inserts' bottom-up text.
+  ...withGaps(
+    {
+      key: "borderless/sourcematerial",
+      exactLabel: "Source-material frame (text on the art)",
+      match: { borders: ["borderless"], promosAny: ["sourcematerial"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "borderless" },
+        onceVerified: "sourcematerial",
+        exactOnceVerified: true,
+        reason: "PipGlyph's source-material frame isn't verified in this colour yet",
+        blockedBy: "4.36",
+      },
     },
-  },
+    ["source-material-insert", "source-material-name", "source-material-triangle"],
+  ),
   // The Strixhaven Mystical Archive (TODO 4.11 wave 2; Card Conjurer's
   // 'Mystical Archive (STA)' pack): STA #1–63, the English run — 58
   // mono-colour and 5 two-colour instants and sorceries, every one
@@ -4346,7 +4402,7 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     : undefined;
   const landsWhereItWould = (frame: FrameTemplate) =>
     artReachesCardEdge(getFrameProfile(frame)) &&
-    BORDERED_EQUIVALENT[frame] === (landOn ?? template) &&
+    (EDGE_FRAME_LANDINGS[frame] ?? [BORDERED_EQUIVALENT[frame]]).includes(landOn ?? template) &&
     (!landOn || landOn === BORDERED_EQUIVALENT[template]);
   const onceVerified =
     later &&

@@ -8285,5 +8285,94 @@
       "c": null,
       "m": null
     }
+  },
+  "sourcematerial": {
+    "note": "The source-material frame (TODO 4.36 part A, PipGlyph's own masters): every text on the art in white with a round black stroke, no bars or text box, the art down to a black bottom bar with the stamp's dome. ONE design on all 247 prints and no colour in the frame, so every key's references are the booster printings (MAR / TLE / PZA, oval stamp, no flavour name — FCA's triangle, the flavour names' italic line and the media inserts are the import's gaps), the shortest text and the longest. Score the bar, the dome and the oval, the name, cost, type line, rules and P/T places and the stroke; the art is the print's own.",
+    "colors": {
+      "w": [
+        {
+          "name": "Reprieve",
+          "set": "mar",
+          "scryfallId": "2bb8ede7-ca50-4df8-aa30-f1b14520163f"
+        },
+        {
+          "name": "Comeuppance",
+          "set": "mar",
+          "scryfallId": "ec191a2f-12b1-438b-b2fe-f88fb82d9b87"
+        }
+      ],
+      "u": [
+        {
+          "name": "Counterspell",
+          "set": "mar",
+          "scryfallId": "610a7782-ffe4-4b1c-bcc2-b3d89357e3da"
+        },
+        {
+          "name": "Cytoplast Manipulator",
+          "set": "pza",
+          "scryfallId": "402e538f-c8f9-4fb7-9a9f-f9c75c9ca97f"
+        }
+      ],
+      "b": [
+        {
+          "name": "Hex",
+          "set": "mar",
+          "scryfallId": "0db3f148-4ede-4134-b2e0-2bb513d9cefc"
+        },
+        {
+          "name": "Opposition Agent",
+          "set": "mar",
+          "scryfallId": "d7b0a0d5-a9fe-49ea-9250-8825b36accc0"
+        }
+      ],
+      "r": [
+        {
+          "name": "Bedlam",
+          "set": "mar",
+          "scryfallId": "e208d3bc-9a1d-40a5-8ab9-c0cca5d129f5"
+        },
+        {
+          "name": "Volcanic Torrent",
+          "set": "tle",
+          "scryfallId": "1d5a5e01-bfe1-474a-82b7-4b4981c3b2f4"
+        }
+      ],
+      "g": [
+        {
+          "name": "Taunting Challenge",
+          "set": "tle",
+          "scryfallId": "769a8758-6638-45f6-b3a0-1f161f80983d"
+        },
+        {
+          "name": "Doubling Season",
+          "set": "pza",
+          "scryfallId": "8c2d6fde-5c3b-48c3-828c-832f00570824"
+        }
+      ],
+      "c": [
+        {
+          "name": "Horn of Greed",
+          "set": "mar",
+          "scryfallId": "e37487e4-c553-4495-a839-6a96209eaaa1"
+        },
+        {
+          "name": "Treetop Village",
+          "set": "tle",
+          "scryfallId": "bf5bc68e-8416-431d-8a5a-f9ebca24721a"
+        }
+      ],
+      "m": [
+        {
+          "name": "Anthem of Champions",
+          "set": "mar",
+          "scryfallId": "7d2f262a-dc38-4414-8c66-0ef5eac7ad20"
+        },
+        {
+          "name": "Black Panther, Wakandan King",
+          "set": "mar",
+          "scryfallId": "a1b11ef2-2285-40eb-b11c-223c159e3d1f"
+        }
+      ]
+    }
   }
 }

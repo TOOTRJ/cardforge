@@ -2398,6 +2398,20 @@ export function visualCases(): VisualCase[] {
     suffix: "@stamp-collector-2015",
     row: collectorRow("m15borderlesstextless", "2015", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
   });
+  // The source-material frame (TODO 4.36 part A, a new template: new cases,
+  // no bump): every text on the art in the black stroke (lib/cards/
+  // text-outline.ts) — the name and its cost's discs ringed, the type line
+  // with no set symbol, the rules hanging from it with their pips and the
+  // P/T ringed too; the dome over the oval on the black bar, the collector
+  // line in it; a land, and the stroke at the stored bake's size.
+  add("sourcematerial", "creature", "r", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("sourcematerial", "auto", { rarity: "mythic" }) });
+  add("sourcematerial", "instant", "u", "short", { suffix: "@stamp", row: stampRow("sourcematerial", "auto", { rarity: "rare" }) });
+  add("sourcematerial", "land", "c", "long", { suffix: "@stamp-c", row: stampRow("sourcematerial", "auto", { rarity: "mythic" }) });
+  add("sourcematerial", "creature", "g", "long", {
+    suffix: "@stamp-collector-hd",
+    preset: "hd",
+    row: collectorRow("sourcematerial", "2023", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
+  });
   add("m15borderless", "instant", "u", "short", { suffix: "@collector-noplate", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "g", "long", { suffix: "@collector-hd", preset: "hd", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "r", "long", {
@@ -2864,6 +2878,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // …and the borderless textless frame's (TODO 4.37: its black bar lifted
   // into the dome).
   "m15borderlesstextless",
+  // …and the source-material frame's (TODO 4.36: its black bar lifted into
+  // the printed dome).
+  "sourcematerial",
   // …and the borderless walkers' (owner Round 70: the window's arch, drawn
   // above the ability rows).
   "m15borderlesspw", "m15borderlesspwtall",

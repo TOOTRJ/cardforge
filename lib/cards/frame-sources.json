@@ -21660,6 +21660,64 @@
       "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at 683–817 × 1924–1988 (SNCARTDECO_HOLO_STAMP_OVAL). Nothing of a hologram is in a piece."
     ]
   },
+  "sourcematerial": {
+    "source": "pipglyph",
+    "converter": "scripts/build-source-material-frames.mjs",
+    "derivedFrom": "nothing: drawn from data (scripts/lib/source-material.mjs)",
+    "output": "1500x2100, the card corner cut (lib/cards/card-corner.ts), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "bar": "rows 1951..2099 rgb(0, 0, 0) alpha 255, every other row alpha 0",
+      "keys": "w u b r g m c: the same drawing (the frame has no colour)"
+    },
+    "colors": {
+      "w": [
+        "drawn (no source file)"
+      ],
+      "u": [
+        "drawn (no source file)"
+      ],
+      "b": [
+        "drawn (no source file)"
+      ],
+      "r": [
+        "drawn (no source file)"
+      ],
+      "g": [
+        "drawn (no source file)"
+      ],
+      "m": [
+        "drawn (no source file)"
+      ],
+      "c": [
+        "drawn (no source file)"
+      ]
+    },
+    "sourceFiles": [],
+    "notes": [
+      "PipGlyph's own drawing (TODO 4.36 part A; owner-approved frames order step 6, 2026-12-02): neither Card Conjurer's pinned fork (2024-06) nor the MSE packs have a source-material frame. Every number is data in scripts/lib/source-material.mjs and lib/cards/holo-stamp.ts, measured on Scryfall's PNGs at 1500 x 2100; no scan is read by the build.",
+      "The 247 sourcematerial prints (MAR, FCA, TLE, PZA, PMEI) are one design: art to the top and side edges, white text with a round black stroke straight on it (drawn by both renderers, lib/cards/text-outline.ts), and this bar. The bar's first row is 1951 on MAR / TLE / PZA, 1947 on FCA; the majority is kept."
+    ]
+  },
+  "sourcematerialholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-source-material-frames.mjs",
+    "derivedFrom": "nothing: drawn from data (lib/cards/holo-stamp.ts SOURCE_MATERIAL_DOME_LIFT_PX)",
+    "output": "180x56 at 660,1896 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "dome": "the bar's black where y >= 1951 - lift(x), lift at |x - 750| = 0, 2, 4, … px (linear between): 46.1 46 46 46 46 45.9 45.6 45.2 45 44.6 44.5 44.4 44.2 43.9 43.7 43.1 42.7 42.3 42 41.5 40.7 40.2 39.7 38.6 38.2 37.3 36.5 35.7 34.7 33.7 32.2 30.8 29.7 28 26.1 24.1 22.1 19.8 17.1 14 9.1 1.2 0; coverage by 4x4 samples",
+      "bar": "rows from 1951 are the bar's black"
+    },
+    "colors": {
+      "c": [
+        "drawn (no source file): one piece for every key (the masters are one bar)"
+      ]
+    },
+    "sourceFiles": [],
+    "notes": [
+      "PipGlyph's own drawing (TODO 4.36 part A; owner-approved frames order step 6, 2026-12-02): neither Card Conjurer's pinned fork (2024-06) nor the MSE packs have a source-material frame. Every number is data in scripts/lib/source-material.mjs and lib/cards/holo-stamp.ts, measured on Scryfall's PNGs at 1500 x 2100; no scan is read by the build.",
+      "The dome is print's (MAR #9 and TLE #53: the black's top edge per column, both halves folded, within 0.5 px of each other). The oval our renderers draw over it is holo-stamp-art's, at print's place (SOURCE_MATERIAL_HOLO_STAMP_OVAL)."
+    ]
+  },
   "split": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

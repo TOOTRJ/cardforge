@@ -192,6 +192,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // The borderless textless frame (TODO 4.37): art to the top and side
   // edges, down to the black bottom bar (row 1948, 0.05 % to spare).
   m15borderlesstextless: { front: [1500, 1951] },
+  // The source-material frame (TODO 4.36): the art to the top and side
+  // edges, under the bar's first row (1951) with the 0.05 % to spare.
+  sourcematerial: { front: [1500, 1953] },
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + the
   // translucent rules panel under the same picture, both looks.
   expeditionland: { front: [1382, 1500] },
@@ -312,8 +315,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
     // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
     // design's window, 1382 × 1876; 53 with the borderless textless frame,
-    // TODO 4.37: art to the edges.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(53);
+    // TODO 4.37: art to the edges; 54 with the source-material frame, TODO
+    // 4.36: art to the edges too.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(54);
   });
 });
 

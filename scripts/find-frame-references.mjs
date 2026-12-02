@@ -331,6 +331,14 @@ const TEMPLATES = {
     note: "TRK's headliner autograph cards only (their rims in the card's colour): w u r g; b, c and m have none.",
     q: (k) => (["w", "u", "r", "g"].includes(k) ? `is:textless border:borderless set:trk -t:land ${spellColor(k)}` : null),
   },
+  // The source-material frame (TODO 4.36): one design in every colour — its
+  // booster printings (MAR / TLE / PZA: the oval stamp, no flavour name;
+  // FCA's triangle, the flavour names' italic line and the media inserts are
+  // the import's gaps).
+  sourcematerial: {
+    note: "The booster source-material printings (MAR / TLE / PZA, oval, no flavour name): the frame has no colour, so every key's look is the same.",
+    q: (k) => `is:sourcematerial stamp:oval -has:flavorname (set:mar or set:tle or set:pza) ${k === "c" ? "c:c" : k === "m" ? "c>=2" : `c=${k}`}`,
+  },
   // The Expeditions (TODO 4.11 wave 1): ZNE on expeditionland, EXP on
   // expeditionlandbfz. The frame colour follows the mana the land makes
   // (import-mapper landFrameColors): {C} → c, any colour → m; a land of two

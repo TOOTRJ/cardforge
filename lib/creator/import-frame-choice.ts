@@ -208,6 +208,11 @@ const FAMILY_OVERRIDE: Partial<Record<FrameTemplate, string>> = {
   // its first frames; a borderless textless printing is, as its matched
   // frame once verified (the registry's `borderless/textless`).
   m15borderlesstextless: "borderlesstextless",
+  // …and the source-material frame (TODO 4.36): only a source-material
+  // printing is offered it among its first frames (as its matched frame
+  // once verified, the registry's `borderless/sourcematerial`), never
+  // every borderless printing.
+  sourcematerial: "sourcematerial",
 };
 const familyKey = (template: FrameTemplate) =>
   FAMILY_OVERRIDE[template] ?? FRAME_TEMPLATE_SET[template];

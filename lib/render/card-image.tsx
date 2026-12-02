@@ -21,6 +21,7 @@ import { squareCornerFills } from "@/lib/frames/square-corners";
 import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
+import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
   NAME_COST_GAP_PCT,
   fitSplitTypeSizePct,
@@ -100,7 +101,7 @@ import {
   type BasicSymbolPlan,
 } from "@/lib/cards/basic-symbol";
 import { KEYRUNE_DEFAULT_GLYPH, cardFonts, getKeyruneCodepoint, getManaCodepoint } from "@/lib/render/card-fonts";
-import { costPipGapPx, discShadowCss, inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
+import { costPipGapPx, discShadowCss, discShadowPx, inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { SNOW_FLAKE_MITRE, manaGemSpec, pipRisePx, symbolImagePathsIn, type ManaGemHalf, type SnowFlakeSpec } from "@/lib/cards/mana-gem";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
@@ -634,8 +635,10 @@ function CardImage({
       : fitTypeLineBand({
           layout,
           text: typeLine,
-          symbolWidthPct: setSymbol.drawnWidthPct,
-          symbolInkLeftPct: setSymbol.inkLeftPct,
+          // A frame that prints no set symbol (FrameProfile.noSetSymbol,
+          // TODO 4.36): the line has the whole band.
+          symbolWidthPct: layout.noSetSymbol ? null : setSymbol.drawnWidthPct,
+          symbolInkLeftPct: layout.noSetSymbol ? 0 : setSymbol.inkLeftPct,
           orientation,
         });
   const typeFitPct =
@@ -660,7 +663,7 @@ function CardImage({
   // A measured band's inline set symbol is pulled left over the band gap (it
   // stays where it was): the line's room ends a print's gap before its ink
   // (inlineSymbolPullPct) — the preview's twin. It never shrinks.
-  const symbolPull = inlineSymbolPullPct(layout, setSymbol);
+  const symbolPull = inlineSymbolPullPct(layout, layout.noSetSymbol ? null : setSymbol);
   const inlineSymbolWrap = typeMeasured
     ? { flexShrink: 0, ...(symbolPull ? { marginLeft: -Math.round(symbolPull * width) } : {}) }
     : undefined;
@@ -672,7 +675,7 @@ function CardImage({
   const typeRoom = !isAligned(typeSlot)
     ? 0
     : bandWidth(typeSlot, width) -
-      (layout.symbolRect ? 0 : fpx(0.02, width) + setSymbolDrawnPx(setSymbol, width));
+      (layout.symbolRect || layout.noSetSymbol ? 0 : fpx(0.02, width) + setSymbolDrawnPx(setSymbol, width));
 
 
   // Same gating as the preview (shared helpers) — and only when the frame
@@ -913,7 +916,7 @@ function CardImage({
     ...textDyBake(layout.type, width, typeSlot.sizePct),
     ...(typeFit?.widthPct != null ? { maxWidth: Math.round(typeFit.widthPct * width) } : {}),
   };
-  const typeSymbolNode = !layout.symbolRect ? (
+  const typeSymbolNode = !layout.symbolRect && !layout.noSetSymbol ? (
     <SetSymbolGlyph
       rarity={(card.rarity as Rarity | null) ?? "common"}
       iconUrl={card.setIconUrl}
@@ -1299,7 +1302,22 @@ function CardImage({
       {titleCopies?.map((copy, i) => (
         <Band key={`title-copy-${i}`} slot={titleSlot} cardWidth={width} italic={isShowcase}>
           {bandTextCopy(titleSpanStyle, titleSpanText, copy)}
-          {bandGhost(titleCostNode)}
+          {/* The on-art stroke (TODO 4.36): the cost's discs black, ringed
+              by the outline, in the widest stroke's copy — the preview's
+              outline layer grows the pips with the name. */}
+          {i === 0 && copy.strokePx && titleSlot.outline && titleCostNode && card.cost ? (
+            <CostGlyphs
+              cost={card.cost}
+              fontSize={fpx(layout.costSizePct ?? layout.title.sizePct, width)}
+              overrides={card.pipOverrides}
+              symbols={symbols}
+              dy={layout.costDy ? fpx(layout.costDy, width) : 0}
+              dx={layout.costDx ? fpx(layout.costDx, width) : 0}
+              silhouette={{ ringPx: outlineRadiusPx(titleSlot.outline, width), colorHex: titleSlot.outline.colorHex }}
+            />
+          ) : (
+            bandGhost(titleCostNode)
+          )}
         </Band>
       ))}
       <Band slot={titleSlot} cardWidth={width} italic={isShowcase}>
@@ -1361,7 +1379,7 @@ function CardImage({
         </Band>,
       ]
       )}
-      {layout.symbolRect ? (
+      {layout.symbolRect && !layout.noSetSymbol ? (
         <div
           style={{
             ...slotBox(layout.symbolRect),
@@ -1488,6 +1506,8 @@ function CardImage({
                 colorHex: layout.rules.colorHex,
                 overrides: card.pipOverrides,
                 symbols,
+                // The on-art stroke (TODO 4.36): the box's outline layer.
+                ...(layout.rules.outline ? { outline: { outline: layout.rules.outline, cardWidth: width } } : {}),
               })
             : null}
 
@@ -1889,6 +1909,9 @@ function bakeBandTextStyle(ink: { color?: string; textShadow?: string }, cardWid
  * one does, until the small-caps runs learn the copies.
  */
 function bandTextCopies(slot: TextSlot, cardWidth: number): TextShadowCopy[] | null {
+  // The on-art stroke (TODO 4.36): its strokes, widest first — the
+  // preview's outline layer under the band (lib/cards/text-outline.ts).
+  if (slot.outline && !slot.smallCaps) return outlineStrokeCopies(slot.outline, cardWidth);
   if (!slot.shadowCss || !shadowDrawsAsCopies(slot.shadowCss) || slot.smallCaps) return null;
   return textShadowCopies(slot.shadowCss, fpx(slot.sizePct, cardWidth), cardWidth);
 }
@@ -1896,8 +1919,30 @@ function bandTextCopies(slot: TextSlot, cardWidth: number): TextShadowCopy[] | n
 /** One copy of a band's text under it (bandTextCopies): the band's text
  *  span's style in the copy's colour with no shadow, the text moved by the
  *  layer's offset INSIDE it — so it clips to the unmoved box, as the
- *  browser clips a text-shadow to the ellipsizing span. */
+ *  browser clips a text-shadow to the ellipsizing span. A STROKE copy (the
+ *  on-art outline, TODO 4.36) is the text unmoved and stroked, in the same
+ *  box unclipped — the preview's outline layer is never clipped by the
+ *  span either. */
 function bandTextCopy(style: React.CSSProperties, text: React.ReactNode, copy: TextShadowCopy): React.ReactNode {
+  if (copy.strokePx) {
+    return (
+      <span
+        style={{
+          ...withoutTextShadow(style),
+          // Never clipped (the measured fit keeps the text inside its
+          // room, and ELLIPSIS's minWidth 0 keeps the box's size): Satori's
+          // mask for a clipped span's text is the glyphs' own bounding box
+          // ± 10 %, which librsvg applies to the stroke too — it cut the
+          // stroke flat (2026-12-02).
+          overflow: "visible",
+          color: copy.color,
+          WebkitTextStroke: `${copy.strokePx}px ${copy.color}`,
+        }}
+      >
+        {text}
+      </span>
+    );
+  }
   return (
     <span style={{ ...withoutTextShadow(style), color: copy.color }}>
       <span style={{ ...ELLIPSIS, position: "relative", left: copy.dx, top: copy.dy }}>{text}</span>
@@ -2465,6 +2510,29 @@ function KeylinedKeyruneGlyph({
   );
 }
 
+/** A pip in an on-art stroke's copy (TODO 4.36): the outline's ring and
+ *  colour, in px at this render. */
+type PipSilhouette = { ringPx: number; colorHex: string };
+
+/** A disc `size` px wide as an on-art stroke's copy draws it: the
+ *  outline's colour, ringed by it — and, where the frame's symbol style
+ *  shadows the disc, that shadow ringed too (the preview's outline layer
+ *  grows the disc AND its shadow; the two rings are one box-shadow each). */
+function pipSilhouetteStyle(size: number, symbols: SymbolStyleSpec, silhouette: PipSilhouette): React.CSSProperties {
+  const ring = `0 0 0 ${silhouette.ringPx}px ${silhouette.colorHex}`;
+  const { left, down } = discShadowPx(symbols, size);
+  const shadowRing = left || down ? `, ${left ? -left : 0}px ${down}px 0 ${silhouette.ringPx}px ${silhouette.colorHex}` : "";
+  return {
+    display: "flex",
+    flexShrink: 0,
+    width: size,
+    height: size,
+    borderRadius: size,
+    background: silhouette.colorHex,
+    boxShadow: `${ring}${shadowRing}`,
+  };
+}
+
 // ManaGem — one mana pip the way the stored card draws it: a colored disc
 // with the dark symbol centered on top. `size` is the disc diameter. WHAT it
 // draws — the disc's colour, the ink, the glyph's size, a hybrid / twobrid
@@ -2478,6 +2546,7 @@ function ManaGem({
   size: pipSize,
   style,
   symbols,
+  silhouette,
 }: {
   suffix: string;
   /** A PLAIN pip's disc here; the gem's own disc is the spec's `discPx`
@@ -2487,9 +2556,37 @@ function ManaGem({
   style?: Record<string, unknown>;
   /** The frame's symbol style: the disc's shadow and the {T} it draws. */
   symbols: SymbolStyleSpec;
+  /** The on-art stroke's copy (TODO 4.36): the gem's SHAPE in the
+   *  outline's colour, ringed by it — its disc (and the style's shadow, as
+   *  the preview's outline layer grows both), or a bare symbol's glyph
+   *  stroked — at the gem's own size and place. */
+  silhouette?: PipSilhouette;
 }) {
   const gem = manaGemSpec(symbol, pipSize, symbols);
   const size = gem.discPx;
+  if (silhouette) {
+    if (gem.kind === "solid" && gem.bg === null) {
+      const cp = getManaCodepoint(gem.suffix);
+      if (!cp) return null;
+      return (
+        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: size, height: size, ...style }}>
+          <span
+            style={{
+              display: "flex",
+              fontFamily: '"Mana"',
+              fontSize: gem.glyphPx,
+              lineHeight: 1,
+              color: silhouette.colorHex,
+              WebkitTextStroke: `${2 * silhouette.ringPx}px ${silhouette.colorHex}`,
+            }}
+          >
+            {cp}
+          </span>
+        </span>
+      );
+    }
+    return <span style={{ ...pipSilhouetteStyle(size, symbols, silhouette), ...style }} />;
+  }
   // The style's hard offset shadow ("modern": 0.06 of the disc left, 0.07
   // down, each at least 1 px, #111); no property at all for a style
   // without one, nor for a symbol with no disc ({E}).
@@ -2624,9 +2721,13 @@ function CostGlyphs({
   symbols,
   dy = 0,
   dx = 0,
+  silhouette,
 }: {
   cost: string;
   fontSize: number;
+  /** The on-art stroke's copy of the row (TODO 4.36): every disc black and
+   *  ringed by the outline (PipSilhouette), a text token laid out unseen. */
+  silhouette?: PipSilhouette;
   /** Card owner's custom pip icons — see lib/pips/override.ts. */
   overrides?: PipOverrides | null;
   /** The frame's symbol style (lib/cards/symbol-style.ts). */
@@ -2659,6 +2760,7 @@ function CostGlyphs({
             <span
               key={`t-${i}`}
               style={{
+                ...(silhouette ? { opacity: 0 } : {}),
                 color: "#a4a4b0",
                 fontSize: Math.round(fontSize * 0.6),
                 letterSpacing: 1,
@@ -2670,6 +2772,10 @@ function CostGlyphs({
           );
         }
         const overrideSrc = pipOverrideForToken(token, overrides);
+        if (overrideSrc && silhouette) {
+          // An owner's pip is a plain disc: its silhouette is the disc's.
+          return <span key={`g-${i}`} style={pipSilhouetteStyle(fontSize, symbols, silhouette)} />;
+        }
         if (overrideSrc) {
           // Same box + hard shadow as the ManaGem disc it replaces, so
           // custom pips line up exactly with standard ones beside them.
@@ -2694,7 +2800,7 @@ function CostGlyphs({
         }
         const suffix = tokenSuffix(token);
         if (!suffix) return null;
-        return <ManaGem key={`g-${i}`} suffix={suffix} size={fontSize} symbols={symbols} />;
+        return <ManaGem key={`g-${i}`} suffix={suffix} size={fontSize} symbols={symbols} silhouette={silhouette} />;
       })}
     </span>
   );
@@ -2712,6 +2818,7 @@ function RulesItemBake({
   gapBefore,
   overrides,
   symbols: cardSymbols,
+  pipMode,
 }: {
   item: RulesItem;
   glyph: number;
@@ -2721,6 +2828,10 @@ function RulesItemBake({
   overrides?: PipOverrides | null;
   /** The frame's symbol style (lib/cards/symbol-style.ts). */
   symbols: SymbolStyleSpec;
+  /** An on-art stroke's copy of the box (TODO 4.36): the pip's silhouette
+   *  ringed by the outline, or "ghost" — laid out, never drawn (the
+   *  narrower strokes' copies: the widest draws the ring). */
+  pipMode?: PipSilhouette | "ghost";
 }) {
   // A pip in the rules text: the style's shadow only where an inline pip
   // carries one (inlineSymbolStyle — the 2003 prints shadow the cost alone).
@@ -2734,7 +2845,13 @@ function RulesItemBake({
       // plain pip.
       marginTop: top - (overrideSrc ? 0 : pipRisePx(item.suffix, glyph, symbols)),
       ...(gapBefore ? { marginLeft: gapBefore } : {}),
+      ...(pipMode === "ghost" ? { opacity: 0 } : {}),
     };
+    if (pipMode && pipMode !== "ghost") {
+      // An owner's image is a plain disc; a gem draws its own shape.
+      if (overrideSrc) return <span style={{ ...pipSilhouetteStyle(glyph, symbols, pipMode), ...place }} />;
+      return <ManaGem suffix={item.suffix} size={glyph} style={place as Record<string, unknown>} symbols={symbols} silhouette={pipMode} />;
+    }
     if (overrideSrc) {
       // Same box + hard shadow as the ManaGem disc it replaces.
       const shadow = discShadowCss(symbols, glyph);
@@ -2895,6 +3012,7 @@ export function RulesBoxBake({
   overrides,
   symbols = symbolStyle(undefined),
   clip = true,
+  outline,
 }: {
   layout: RulesLayout;
   target: RulesTarget;
@@ -2906,24 +3024,92 @@ export function RulesBoxBake({
    *  the caller names none (the exported box's tests). */
   symbols?: SymbolStyleSpec;
   clip?: boolean;
+  /** The on-art stroke (TextSlot.outline, TODO 4.36) and the card's width
+   *  in px at this render: the box is drawn once per stroke under itself
+   *  (lib/cards/text-outline.ts) — the preview's outline layer. */
+  outline?: { outline: TextOutline; cardWidth: number };
+}) {
+  if (outline) {
+    const strokes = outlineStrokeCopies(outline.outline, outline.cardWidth);
+    const ringPx = outlineRadiusPx(outline.outline, outline.cardWidth);
+    const box = (mode: RulesStrokeMode | null, key: string) =>
+      RulesBoxDrawBake({ layout, target, colorHex, zIndex, rotation, overrides, symbols, clip, strokeMode: mode, key });
+    // One wrapper the card's size (never a Fragment: Satori lays one out
+    // as a zero-width flex item), so every copy keeps its card-percent box.
+    return (
+      <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "flex", zIndex }}>
+        {strokes.map((s, i) =>
+          box({ strokePx: s.strokePx, colorHex: s.color, ringPx: i === 0 ? ringPx : null }, `outline-${i}`),
+        )}
+        {box(null, "ink")}
+      </div>
+    );
+  }
+  return RulesBoxDrawBake({ layout, target, colorHex, zIndex, rotation, overrides, symbols, clip, strokeMode: null });
+}
+
+/** One stroke of an on-art outline's copy of a rules box (TODO 4.36): the
+ *  words in `colorHex` stroked `strokePx` wide, and — in the widest stroke's
+ *  copy only (`ringPx`) — the pips' silhouettes and the flavour bar ringed
+ *  by the outline; null in the narrower copies, whose pips and bar are laid
+ *  out unseen. */
+type RulesStrokeMode = { strokePx: number; colorHex: string; ringPx: number | null };
+
+/** One drawing of a rules box (RulesBoxBake): its ink, or one stroke of
+ *  its on-art outline. */
+function RulesBoxDrawBake({
+  layout,
+  target,
+  colorHex,
+  zIndex = 20,
+  rotation = 0,
+  overrides,
+  symbols,
+  clip = true,
+  strokeMode,
+  key,
+}: {
+  layout: RulesLayout;
+  target: RulesTarget;
+  colorHex: string;
+  zIndex?: number;
+  rotation?: number;
+  overrides?: PipOverrides | null;
+  symbols: SymbolStyleSpec;
+  clip?: boolean;
+  strokeMode: RulesStrokeMode | null;
+  key?: string;
 }) {
   const d = rulesDraw(layout, target);
+  const pipMode: PipSilhouette | "ghost" | undefined = strokeMode
+    ? strokeMode.ringPx !== null
+      ? { ringPx: strokeMode.ringPx, colorHex: strokeMode.colorHex }
+      : "ghost"
+    : undefined;
   return (
     <div
+      key={key}
       style={{
         ...slotBox(layout.input.rect),
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
         justifyContent: vJustify(d.vAlign),
-        overflow: clip ? "hidden" : "visible",
+        // A stroke's copy is never clipped by the box while its text fits
+        // (the box's padding holds the stroke): Satori masks a clipped
+        // box's text with an SVG mask whose region is the glyphs' own
+        // bounding box ± 10 %, which librsvg applies to the STROKE too —
+        // it cut a stroke flat at a word's top and boxed a one-letter word
+        // (2026-12-02). A text that overflows at the floor keeps the clip.
+        overflow: clip && !(strokeMode && !layout.clipped) ? "hidden" : "visible",
         paddingTop: d.pad.top,
         paddingRight: d.pad.right,
         paddingBottom: d.pad.bottom,
         paddingLeft: d.pad.left,
         fontFamily: BODY_FONT,
         fontSize: d.fontPx,
-        color: colorHex,
+        color: strokeMode ? strokeMode.colorHex : colorHex,
+        ...(strokeMode ? { WebkitTextStroke: `${strokeMode.strokePx}px ${strokeMode.colorHex}` } : {}),
         zIndex,
         ...(rotation ? { transform: `rotate(${rotation}deg)`, transformOrigin: "50% 50%" } : {}),
       }}
@@ -2959,14 +3145,33 @@ export function RulesBoxBake({
                           ...(b.bar.inset > 0 ? { marginLeft: b.bar.inset } : {}),
                         }}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- Satori draws an <img>, not next/image */}
-                        <img
-                          src={flavorBarArt(colorHex, b.bar.width, b.bar.thickness)}
-                          width={b.bar.width}
-                          height={b.bar.thickness}
-                          alt=""
-                          style={{ width: b.bar.width, height: b.bar.thickness, flexShrink: 0 }}
-                        />
+                        {strokeMode ? (
+                          // The outline's copy (TODO 4.36): the bar's box in
+                          // the outline's colour, ringed by it in the
+                          // widest stroke's copy — the preview's outline
+                          // layer grows the bar's picture (its faded ends
+                          // included: the ring is the box's).
+                          <div
+                            style={{
+                              display: "flex",
+                              flexShrink: 0,
+                              width: b.bar.width,
+                              height: b.bar.thickness,
+                              ...(strokeMode.ringPx !== null
+                                ? { background: strokeMode.colorHex, boxShadow: `0 0 0 ${strokeMode.ringPx}px ${strokeMode.colorHex}` }
+                                : {}),
+                            }}
+                          />
+                        ) : (
+                          /* eslint-disable-next-line @next/next/no-img-element -- Satori draws an <img>, not next/image */
+                          <img
+                            src={flavorBarArt(colorHex, b.bar.width, b.bar.thickness)}
+                            width={b.bar.width}
+                            height={b.bar.thickness}
+                            alt=""
+                            style={{ width: b.bar.width, height: b.bar.thickness, flexShrink: 0 }}
+                          />
+                        )}
                       </div>,
                     ]
                   : []),
@@ -2980,7 +3185,7 @@ export function RulesBoxBake({
                   }}
                 >
                   {b.lines.map((runs, li) => (
-                    <RulesBoxLineBake key={li} runs={runs} indent={b.indents[li]} d={d} overrides={overrides} symbols={symbols} />
+                    <RulesBoxLineBake key={li} runs={runs} indent={b.indents[li]} d={d} overrides={overrides} symbols={symbols} pipMode={pipMode} />
                   ))}
                 </div>,
               ],
@@ -3000,6 +3205,7 @@ function RulesBoxLineBake({
   d,
   overrides,
   symbols,
+  pipMode,
 }: {
   runs: RulesItem[][];
   indent: number;
@@ -3007,6 +3213,8 @@ function RulesBoxLineBake({
   overrides?: PipOverrides | null;
   /** The frame's symbol style (lib/cards/symbol-style.ts). */
   symbols: SymbolStyleSpec;
+  /** An on-art stroke's copy (RulesItemBake's pipMode). */
+  pipMode?: PipSilhouette | "ghost";
 }) {
   return (
     <div
@@ -3046,6 +3254,7 @@ function RulesBoxLineBake({
                   gapBefore={gapBefore}
                   overrides={overrides}
                   symbols={symbols}
+                  pipMode={pipMode}
                 />
               );
             }
@@ -3426,7 +3635,13 @@ function StatBake({
   // merges the layers into one filter and the rasteriser keeps the last
   // (a one-sided up-left shadow where the browser draws a ring). Any other
   // shadow stays CSS, in px at this width (cardPx, TODO 3.5).
-  const copies = ink.shadowCss ? textShadowCopies(ink.shadowCss, size, cardWidth) : null;
+  // The on-art stroke (StatSlot.outline, TODO 4.36): its strokes under the
+  // value, widest first — the preview's outline layer.
+  const copies = slot.outline
+    ? outlineStrokeCopies(slot.outline, cardWidth)
+    : ink.shadowCss
+      ? textShadowCopies(ink.shadowCss, size, cardWidth)
+      : null;
   const justifyContent = slot.align === "end" ? "flex-end" : slot.align === "start" ? "flex-start" : "center";
   const valueSpan = (color: string, offset: TextShadowCopy | null, shadow: string | undefined) => (
     <span
@@ -3460,6 +3675,7 @@ function StatBake({
             }
           : {}),
         ...(shadow ? { textShadow: shadow } : {}),
+        ...(offset?.strokePx ? { WebkitTextStroke: `${offset.strokePx}px ${offset.color}` } : {}),
       }}
     >
       {value}

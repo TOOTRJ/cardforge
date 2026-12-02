@@ -150,6 +150,9 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "tall-box": "The tall text box",
   "znr-type-line": "Zendikar Rising's type line",
   "grey-rim": "The grey colourless rim",
+  "source-material-insert": "The media-insert layout (text from the foot up)",
+  "source-material-name": "The real name under the nickname",
+  "source-material-triangle": "The Universes Beyond triangle stamp",
 };
 
 const RULE_BY_KEY = new Map(FRAME_SIGNATURE_RULES.map((rule) => [rule.key, rule]));

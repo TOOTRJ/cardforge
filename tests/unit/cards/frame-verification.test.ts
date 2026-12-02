@@ -260,7 +260,8 @@ describe("frame reference registry", () => {
     // + 4.25 / 4.39's Universes Beyond full-art basic.
     // + 4.72's extended-art Nyx and snow dresses.
     // + 4.37's borderless textless frame.
-    expect(m15Templates.length).toBe(81);
+    // + 4.36's source-material frame (every colour referenced).
+    expect(m15Templates.length).toBe(82);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

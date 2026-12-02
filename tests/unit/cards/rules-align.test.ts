@@ -173,7 +173,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the Innistrad: Double Feature pair, TODO 5.9.)
     // (…and the Universes Beyond full-art basic, TODO 4.25 / 4.39.)
     // (…and extended art's Nyx and snow dresses, TODO 4.72, as extended art.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(89);
+    // (…and the source-material frame, TODO 4.36: print sets its rules on
+    // the art left-aligned; centred, they keep clear of the P/T and the
+    // stamp's dome as on every box.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(90);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

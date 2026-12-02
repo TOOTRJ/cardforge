@@ -211,6 +211,8 @@ const FRAME_CHIP_HINTS: Partial<Record<FrameTemplate, string>> = {
   m15textlessland: "Name and art only: no type line or text box",
   // The borderless textless frame (TODO 4.37).
   m15borderlesstextless: "Art to the edges, name and type line only: no text box",
+  // The source-material frame (TODO 4.36): every text on the art.
+  sourcematerial: "Art to the edges, every text on the art in a black stroke: no bars or text box",
   nyx: "Theros Beyond Death showcase",
   // The saga creature (TODO 4.5d): FIN's "Summon:" layout.
   sagacreature: "A saga that is also a creature: a box for its abilities and a P/T",

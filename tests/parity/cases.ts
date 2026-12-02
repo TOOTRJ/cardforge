@@ -465,6 +465,14 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderlessstation/u/artifact-short@stamp", why: "borderless station: the arch over the station box, the tier washes over it as on m15station" },
   // --- the borderless textless frame (TODO 4.37) ----------------------------
   { from: "m15borderlesstextless/u/creature-long@stamp-hd", why: "borderless textless: a textless frame that keeps its type line on a SPELL (textlessTypeLine, until now the full-art token's alone) — no rules or flavour, the type line and the keylined set symbol 563 px lower on the moved bar, the dark borderless plate hanging over the bar's lower rim, the black bar's dome over the oval" },
+  // --- the source-material frame (TODO 4.36 part A) -------------------------
+  { from: "sourcematerial/r/creature-long@stamp-hd", why: "source material: every text on the art in the black on-art stroke (lib/cards/text-outline.ts) — the bake's stroked copies against the preview's drop-shadow polygon — the name and its cost's discs ringed, the type line with no set symbol, the rules hanging from it, the plate-less P/T ringed, the dome over the oval on the black bar" },
+  {
+    from: "sourcematerial/u/instant-short@stamp",
+    as: "@symbols",
+    why: "source material: every symbol kind ringed in the stroke, in the cost and inline — the rules pips' silhouettes under the text, the cost row's flat discs",
+    row: () => ({ cost: SYMBOL_COST, rules_text: SYMBOL_RULES }),
+  },
   // --- the borderless walkers' stamp and collector line (TODO 4.9d, owner Round 70)
   { from: "m15borderlesspw/u/planeswalker-long@stamp-arch", why: "borderless walker: the window's arch drawn ABOVE the rows, the last row's text held up over it (its bottom padding)" },
   { from: "m15borderlesspw/r/planeswalker-long@stamp-collector-hd", why: "borderless walker: the arch, the oval and the collector line with the mark on line 2 beside the shield" },

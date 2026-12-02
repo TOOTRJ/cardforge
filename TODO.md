@@ -62,7 +62,8 @@ walkers 4.
    full-art basics (built 2026-11-30: `m15fullartlandub`; MH1's snow basics
    exact on the stone ring; the 2022 snow design has no pack); (6) extended-art Nyx / snow (4.72, built 2026-12-01); (7) borderless
    textless (4.37, built 2026-12-01); (8) Ravnica City + the MH2 sketch (4.61 / 4.67).
-6. The big requested frames: 4.36 source-material text-on-art (8 requests);
+6. The big requested frames: 4.36 source-material text-on-art (8 requests;
+   part A built 2026-12-02, draft PR — the TDM clan showcase is part B);
    the layout family (4.27 Omen then Room, 4.5e class / case / leveler,
    mutate / prototype); 4.15 Future Sight (5).
 7. Medium: 5.8 the Ixalan parchment back, 4.10e reprint / timeshifted, 4.69
@@ -1285,7 +1286,7 @@ Owner decisions 2026-09-28 (the nine PR questions, PR #395):
 
         Today M15TEXTLESS and M15TEXTLESSLAND spread FULLART (`template-layout.ts`:1803-1813), so they print a type line at 73.6 % H and cream rules at 78.6–92.1 % H straight on the art (bakes E and F). Real textless printings print neither (SCH #3, P07 #1, PF19 #1). Used by 4.35(a)'s `m15textless` re-source, 4.37's textless variant and 4.42.
       - **Cross-referenced here, built elsewhere:**
-        - Outlined rules ink: both renderers ignore `rules.shadowCss` today (the rules div at `card-image.tsx`:716-745 sets no textShadow). Build it once in 4.36 with `OUTLINE_SHADOW`.
+        - Outlined rules ink: both renderers ignore `rules.shadowCss` today (the rules div at `card-image.tsx`:716-745 sets no textShadow). Build it once in 4.36 with `OUTLINE_SHADOW`. **Built in 4.36 part A (2026-12-02) as its own piece, not a shadow:** `TextSlot.outline` / `StatSlot.outline` (`lib/cards/text-outline.ts`) — the bake strokes the text (round joins, four widths), the preview grows a black copy with a drop-shadow polygon; a zero-blur `OUTLINE_SHADOW` of 1 px cannot reach print's 11 px stroke, and offset copies comb a thin serif. Any frame may declare it.
         - The footer outline on art: 3.8.
         - The brand mark on art and the corner radius: 3.23.
         - The symbol discs as overlay assets in `frameAssetPathsFor` (`lib/render/card-image.tsx`:2083): 3.23's overlay bullet.
@@ -3111,12 +3112,17 @@ that count.
         - Add `expeditionland` to 7.7's fail list.
         - Fix it through 4.11's CC re-source (preferred) or with a clamped flood.
         - 0 production cards, unverified.
-- [ ] **4.36 [P2] Text-on-art treatment (no boxes): source material + TDM clan** (borderless research 2026-09-25) — Name, cost, type and rules are set directly on the art. Source material (`promo_types: sourcematerial`, 247; per-set split from the survey, not re-verified: MAR 100, FCA 65, TLE 61, PZA 20) uses white text with a black stroke. The TDM clan showcase (#327–376, 50) uses white text over darkened art. Both keep the black bottom bar.
+- [ ] (partly — **part A built 2026-12-02** on `feat/source-material`, draft PR: the source-material frame, `sourcematerial`, an addition — no bump, no sweep; owner sign-off, promote and ticks to come; part B, the TDM clan showcase, not started. "As built" below.) **4.36 [P2] Text-on-art treatment (no boxes): source material + TDM clan** (borderless research 2026-09-25) — Name, cost, type and rules are set directly on the art. Source material (`promo_types: sourcematerial`, 247; per-set split from the survey, not re-verified: MAR 100, FCA 65, TLE 61, PZA 20) uses white text with a black stroke. The TDM clan showcase (#327–376, 50) uses white text over darkened art. Both keep the black bottom bar.
       - **Source.** No frame art is needed. The master is CC `m15/borderless` through its Border mask only, leaving the bottom bar and fins. Derive it and confirm on TLE #1.
       - **Profile.** Full-bleed art. Outlined ink (`OUTLINE_SHADOW`) on title, type, rules and P/T. An optional bottom-half gradient scrim for the TDM look, which needs a gradient `backdrop` (today only a flat rgba box, `card-image.tsx`:624-633). This replaces `borderlessShowcase()`'s rgba(8,8,12,0.55) box.
       - **Depends on:** 3.23 (brand mark and footer on art), 1.17. Most of this is our own geometry, so the owner signs off visually.
 
       References: Winds of Change MAR #30 · Volcanic Torrent TLE #37 (source material); Anafenza TDM #327 · Taigam TDM #335 (clan).
+      **Part A as built (2026-12-02, `feat/source-material`; docs/FRAMES.md "The source-material frame (4.36)").**
+      - **Print read first** (Scryfall 2026-12-02): `is:sourcematerial` = 247 (MAR 100 in two releases, FCA 64, TLE 61, PZA 20, PMEI 2) — ONE design: creatures, spells and nonbasic lands, no walker / saga / battle / token / DFC, no colour in the frame, no set symbol, no crown. Variants inside it: FCA's triangle stamp (and its bar 4 px higher), the flavour-named prints' italic name line under the flavour name (MAR / FCA / TLE), the two PMEI media inserts' bottom-up text. The "Source" above was wrong: the prints have no fins, and no Card Conjurer / MSE pack has the frame.
+      - **Built:** `sourcematerial` (Full Art set beside the borderless textless frame; a pick, never a default): PipGlyph's own masters (`scripts/build-source-material-frames.mjs`: the black bar from row 1951, one drawing for every key) and its stamp's dome (`sourcematerialholostamp/c`, print's 46 px dome as data); the M15 family's slots and sizes, rules hanging from a fixed type line at 68 px, a plate-less end-aligned P/T, no set symbol (`noSetSymbol`), flat cost discs (`symbolStyle: "flat"`); the on-art stroke in both renderers (`TextSlot.outline`, `lib/cards/text-outline.ts`, 11 HD px); the import (`borderless/sourcematerial`: exact once verified, lands where the borderless frame's would, gaps for the name line / triangle / media insert) and the creator's offer. 16 objects on the dev bucket.
+      - **Left (owner questions on the PR):** FCA's triangle notch; the italic name line (the nickname under the flavour name, on the art — not 6.3a's plate); print's tighter line pitch on long texts (ours steps the size down); the media inserts' bottom-up layout.
+      - **Part B (TDM clan, #327–376, 50):** not started. Read on TDM #327 / #335 (2026-12-02): plain white text with NO stroke on a black ink-wash the clan art paints round its subject, the bar continuous with it, the set symbol drawn, the rules set lower in a taller block. It would reuse this frame's masters (the same black bar and the dome), the profile's M15 slots and sizes, `noSetSymbol` off again, the import pattern (`onceVerified` with the landings by kind); it adds the darkening — a gradient or ink-wash scrim under the text that both renderers draw (TextSlot's `backdropHex` is a flat box today) — and not the stroke.
       **Full-art research 2026-09-26:** the Japan showcase (`promo_types ∋ japanshowcase`; 62 black-bordered, 45 white) is this treatment inside a border:
       - anime art out to the ring;
       - white outlined rules on the art (FRA #403 adds a dark scrim);
