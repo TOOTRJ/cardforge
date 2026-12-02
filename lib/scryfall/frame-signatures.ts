@@ -199,7 +199,14 @@ const FULL_ART_BASIC_OLDER_BARS = ["one", "mom"] as const;
  *  each checked on every printing (Scryfall PNGs, 2026-10-14):
  *  the stone ring (`m15fullartlandzen`'s own: 52 printings), */
 const SPLIT_BAR_STONE_BASIC_SETS = ["bfz", "ogw", "akh", "hou", "znr"] as const;
-/** …the same design with snow-covered bars, "Basic Snow Land" (MH1 #250–254), */
+/** …the same design on MH1's snow basics, "Basic Snow Land" (MH1 #250–254):
+ *  the stone ring's own bars — measured 2026-11-30 (the tone pass's method)
+ *  within 8 levels a channel of `m15fullartlandzen`'s masters on the title
+ *  and type bars of every colour (the white type bar's blue 16 under), and
+ *  closer to them than BFZ's own printings; the geometry within 1–3 px, as
+ *  AKH / HOU print it. Card Conjurer's 'Fullart Snow Basics' is NOT this
+ *  look (a snow field round the window where MH1 prints the stone, frosted
+ *  bars 30–55 levels lighter on U / B / G). */
 const SPLIT_BAR_SNOW_BASIC_SETS = ["mh1"] as const;
 /** …the white ring round the art, no stone (`m15fullartlandsnc`'s own: SNC
  *  #272–281), */
@@ -217,6 +224,33 @@ const SPLIT_BAR_BASIC_2003_SETS = ["zen", "j14"] as const;
 const PLAIN_BAR_BASIC_SETS = ["thb", "2xm", "dmu", "spm", "sos", "plg25"] as const;
 /** Per-set full-art basic designs (4.11). */
 const PER_SET_BASIC_SETS = ["ugl", "unh", "und", "neo", "lci"] as const;
+/** The Universes Beyond full-art basics, by printing (`m15fullartlandub`'s
+ *  own: 87, each read 2026-11-30): every LTR, PIP, ACR, FIN, FIC and REX
+ *  full-art basic the triangle stamps, and the Secret Lair's that print the
+ *  disc — SLD #795★ (a Wastes) and #1939–1943. An ALLOW-list: a Secret Lair
+ *  drop not read yet keeps the generic rule's nearest landing until it is
+ *  read (#448–452, #704–706 and #1088–1092 print no disc). */
+const UB_BASIC_SETS = ["ltr", "pip", "acr", "fin", "fic", "rex"] as const;
+const UB_BASIC_SLD_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[795, 795], [1939, 1943]],
+};
+/** The Secret Lair Universes Beyond basics that print the Universes Beyond
+ *  bars with NO symbol disc (2022: SLD #448–452, #704–706 the Wastes,
+ *  #1088–1092 — 13 printings, checked by eye 2026-11-30): not the
+ *  'Fullart Basics (Universes Beyond)' design. */
+const UB_NO_DISC_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[448, 452], [704, 706], [1088, 1092]],
+};
+/** The 2022 design with SNOW-covered bars and disc — frosted white, tinted
+ *  by the colour (SLD #1473–1477 and their ★, 2023; MH3 #309 Snow-Covered
+ *  Wastes, 2024: 11 printings, checked by eye 2026-11-30). Card Conjurer's
+ *  'Fullart Snow Basics' carries the same frost (its title bars within 5
+ *  levels of SLD's on w, u, b and g) but on the Zendikar geometry — a
+ *  medallion, not the 2022 design's disc — so no pack draws them. */
+const SNOW_2022_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[1473, 1477]],
+  mh3: [[309, 309]],
+};
 
 /** The day Core Set 2020 was released. Tokens printed from then on wear the
  *  full-art token design (frames plan 4.48); the `frame: 2015` tokens before
@@ -732,7 +766,10 @@ type Rule = {
   /** Pieces the landing does NOT draw although the frame the match names
    *  does (gapDrawnBy reads that frame alone): a double-faced landing whose
    *  BACK body lacks them — the saga creature back has no pair masters, so a
-   *  two-colour summon's back wears gold (TODO 4.5d part B). */
+   *  two-colour summon's back wears gold (TODO 4.5d part B); or a stand-in
+   *  that draws them while the frame named once verified doesn't — the M15
+   *  standard for a two-colour textless promo, whose textless frame wears
+   *  gold (TODO 4.42). */
   undrawnGaps?: readonly GapKey[];
 };
 
@@ -1240,7 +1277,8 @@ type GapKey =
   | "marvel-variant-face"
   | "nyx-saga-front"
   | "dfc-token-transform"
-  | "part-colour";
+  | "part-colour"
+  | "grey-rim";
 
 const BORDER_WORD: Record<string, string> = {
   white: "white",
@@ -1325,6 +1363,14 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: { layouts: ["prepare", "adventure"], partColourDiffers: true },
     reason: "its spell's page prints the spell's own colour, and PipGlyph paints it in the card's",
     blockedBy: "4.26",
+  },
+  // The textless promos' colourless rim (TODO 4.42): a colourless card that
+  // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
+  // and the `c` master is the artifacts' silver (PF26 #1, SLD #2783).
+  "grey-rim": {
+    match: { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
+    reason: "this printing's colourless rim is grey, and PipGlyph's colourless textless frame is the artifacts' silver",
+    blockedBy: "4.42",
   },
   "colour-indicator": {
     match: { colorIndicator: true },
@@ -2335,14 +2381,40 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     ),
     { standIn: stationStandIn("a showcase", "PipGlyph draws the tiers on its bordered Planet frame", "m15stationland") },
   ),
+  // The borderless TEXTLESS basics (Scryfall 2026-11-30: 50 printings) land
+  // where the borderless basics do (`borderless/basic`: the borderless
+  // full-art basic, the import on the land frame — 1.18), never on the
+  // textless land frame, which is the black-bordered promos' look (TODO
+  // 4.42: a black ring and a coloured rim). One design is a family of its
+  // own and a candidate frame (TODO 4.37): Edge of Eternities' — the name
+  // in a pill at the foot, the mana symbol in a disc at its left end — on
+  // EOE #262–266 / #367–371 and SLD #2418–2420 / #2441–2442 / #2754–2758
+  // (20, checked by eye). The other 30 are each their set's own design:
+  // ONE #365–369, SLD #1950–1954, UNF #235–244 / #491–495, UST #212–216.
+  {
+    key: "borderless/basic/textless/eoe",
+    exactLabel: "Edge of Eternities borderless textless basic land",
+    match: {
+      borders: ["borderless"],
+      singleBasic: true,
+      textless: true,
+      collectors: { eoe: [[262, 266], [367, 371]], sld: [[2418, 2420], [2441, 2442], [2754, 2758]] },
+    },
+    outcome: {
+      status: "nearest",
+      template: "fullartland",
+      reason: "this printing is Edge of Eternities' borderless textless basic (the name in a pill with the mana disc), which PipGlyph doesn't have yet",
+      blockedBy: "4.37",
+    },
+  },
   {
     key: "borderless/basic/textless",
     exactLabel: "Textless borderless basic land",
     match: { borders: ["borderless"], singleBasic: true, textless: true },
     outcome: {
       status: "nearest",
-      template: "m15textlessland",
-      reason: "each set prints its own textless basic design",
+      template: "fullartland",
+      reason: "each set prints its own borderless textless basic design",
       blockedBy: "4.11",
     },
   },
@@ -2368,6 +2440,15 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.11",
     },
   },
+  // The borderless textless spells and lands (Scryfall 2026-11-30: MSH #385,
+  // SPM #242, TRK #1701–1706 and #1701D, TLA #359–362, FIN #551f, SLD #806): each a
+  // headliner or showcase design of its own — a title bar and a type bar
+  // over art to the card's edge, no text box. The nearest is still the
+  // textless frame: no text drawn, the art down to the foot (Scryfall crops
+  // a textless printing tall); the borderless frame would print the rules
+  // in a box these never print. It is the black-bordered promos' look, so
+  // the reason says what differs, and the borderless textless variant is
+  // 4.37's.
   {
     key: "borderless/textless",
     exactLabel: "Textless borderless frame",
@@ -2375,8 +2456,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     outcome: {
       status: "nearest",
       template: { family: "textless" },
-      reason: "PipGlyph's textless frame still has a black ring",
-      blockedBy: "4.35",
+      reason: "this printing is borderless with a type bar, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim, no type bar)",
+      blockedBy: "4.37",
     },
   },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner
@@ -2762,6 +2843,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["znr-type-line"],
   ),
+  // MH1's snow basics print the stone ring's own bars (measured 2026-11-30,
+  // SPLIT_BAR_SNOW_BASIC_SETS): exact on it once verified in the colour —
+  // "Basic Snow Land" is the split type line's left half.
   {
     key: "fullart/basic/split-bar/snow",
     exactLabel: "Zendikar-style full-art snow basic land (split type bar)",
@@ -2770,7 +2854,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: "m15fullartland",
       onceVerified: "m15fullartlandzen",
-      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Zendikar full-art basic isn't verified yet",
       blockedBy: "4.40",
     },
   },
@@ -2824,6 +2909,58 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.41",
     },
   },
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
+  // in the Universes Beyond bars with the triangle stamp under the type bar
+  // — the 87 printings read (UB_BASIC_SETS, UB_BASIC_SLD_RUNS: LTR, PIP,
+  // ACR, FIN, FIC, REX and SLD #795★ / #1939–1943), triangle-stamped
+  // (UB_DRESS). An allow-list: a Secret Lair drop not read yet keeps the
+  // generic rule's landing. Until `m15fullartlandub` is verified in the
+  // card's colour the 2022 design is its landing, as it always was —
+  // nearest now, the dress it doesn't draw (it read exact before); once it
+  // is, exact there.
+  {
+    key: "fullart/basic/ub",
+    exactLabel: "Universes Beyond full-art basic land",
+    match: {
+      fullArt: true,
+      singleBasic: true,
+      borders: ["black"],
+      allOf: [UB_DRESS],
+      anyOf: [{ sets: UB_BASIC_SETS }, { collectors: UB_BASIC_SLD_RUNS }],
+    },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      onceVerified: "m15fullartlandub",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Universes Beyond full-art basic isn't verified yet",
+      blockedBy: "4.25",
+    },
+  },
+  {
+    key: "fullart/basic/ub/no-disc",
+    exactLabel: "Universes Beyond full-art basic land (no symbol disc)",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: UB_NO_DISC_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "this printing's Universes Beyond bars carry no symbol disc, and PipGlyph's Universes Beyond full-art basic does",
+      blockedBy: "4.25",
+    },
+  },
+  // The 2022 design with snow-covered bars (SNOW_2022_BASIC_RUNS): no Card
+  // Conjurer pack draws it; the 2022 design is its landing.
+  {
+    key: "fullart/basic/2022/snow",
+    exactLabel: "Full-art snow basic land",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: SNOW_2022_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      blockedBy: "4.39",
+    },
+  },
   {
     key: "fullart/basic/2022/older-bars",
     exactLabel: "Full-art basic land (2023 bars)",
@@ -2862,17 +2999,94 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       reason: "the LCARS lands are a one-off design",
     },
   },
+  // The black-bordered 2015-frame textless printings (Scryfall 2026-11-30:
+  // 44 once the LCARS lands, the poster and the basics are out). Most wear
+  // the promos' design `m15textless` / `m15textlessland` draw (TODO 4.42,
+  // Card Conjurer's 'Magic Fest Promos', layout v58): MagicFest PF19–PF27,
+  // the Store Championships (SCH), PL22, PLG24, PSPL, PLST PF19-1, SLD
+  // #2783, SLP #52 and FDN #718 — `textless/2015` below. Three groups don't,
+  // and are taken first:
+  //   • a serialized headliner (FRA #402, a two-part Prepare card with a
+  //     foil rim of its own) — 4.27c's;
+  //   • SLD #758 Command Tower, a one-off (a pixel-art window);
+  //   • the other textless LANDS (PF23 #3 Reliquary Tower, PW25 #17 and SLD
+  //     #744 / #2794 / #7012 / #7029 / #7179 / #7191 Command Tower): a title
+  //     bar and a "Land" type bar over the art — the full-art basic design,
+  //     which PipGlyph draws on basic lands only (BASIC_ONLY_TEMPLATES).
+  //     Their nearest stays the textless land frame (no text drawn, the
+  //     art to the foot), its type bar the gap.
+  // The design's one land is Urza's Saga (SCH #29): the import reads a
+  // textless Saga whose type words say Land as the land kind (the textless
+  // frame shows no chapter), so it lands on the textless land frame.
   {
-    key: "textless/2015",
-    exactLabel: "Black-bordered textless promo",
-    match: { frames: ["2015"], textless: true, notKinds: ["token"] },
+    key: "textless/2015/headliner",
+    exactLabel: "Black-bordered textless headliner",
+    match: { frames: ["2015"], textless: true, borders: ["black"], notKinds: ["token"], promosAny: ["headliner"] },
     outcome: {
       status: "nearest",
       template: { family: "textless" },
-      reason: "PipGlyph doesn't have the black-bordered textless promo frame yet",
+      reason: "this printing is a serialized headliner with a frame of its own",
+      blockedBy: "4.27c",
+    },
+  },
+  {
+    key: "textless/2015/one-off",
+    exactLabel: "Black-bordered textless one-off",
+    match: { frames: ["2015"], textless: true, borders: ["black"], collectorIds: { sld: ["758"] } },
+    outcome: {
+      status: "nearest",
+      template: { family: "textless" },
+      reason: "this printing is a one-off design (a pixel-art window)",
+    },
+  },
+  {
+    key: "textless/2015/land",
+    exactLabel: "Black-bordered textless land (title and type bars)",
+    match: {
+      frames: ["2015"],
+      textless: true,
+      borders: ["black"],
+      kinds: ["land"],
+      singleBasic: false,
+      noneOf: [{ subtypesAny: ["Saga"] }],
+    },
+    outcome: {
+      status: "nearest",
+      template: "m15textlessland",
+      reason: "this printing's title bar and Land type bar are the full-art basic design's, which PipGlyph draws on basic lands only",
       blockedBy: "4.42",
     },
   },
+  // The promos' design: exact on the textless frames once they are verified
+  // in the card's colour (TODO 4.42a); until then the M15 standard stands in
+  // (`onceVerified` + `exactOnceVerified`, as the older full-art basics). A
+  // colourless card that isn't an artifact (SCH #32 Void Winnower, SLP #52
+  // Kozilek's Command) prints a GREY rim — smooth on SCH #32, an Eldrazi
+  // pattern on SLP #52 — where the `c` master is the artifacts' silver
+  // (PF26 #1, SLD #2783): nearest there, the `grey-rim` gap. A TWO-colour
+  // promo (PF26 #15 Tana R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U) prints
+  // its pair's SPLIT pinline, where `m15textless/m` is gold (its crown is
+  // split by `pairCrownOnGold`, the rim isn't): nearest, the two-colour
+  // gaps (4.6f), as on every M15-era rule. The stand-in (the M15 standard)
+  // draws the pairs, so the rule names them `undrawnGaps`: the frame they
+  // are judged on is the textless one.
+  ...withGaps(
+    {
+      key: "textless/2015",
+      exactLabel: "Black-bordered textless promo",
+      match: { frames: ["2015"], textless: true, borders: ["black"], notKinds: ["token"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: { family: "textless" },
+        exactOnceVerified: true,
+        reason: "PipGlyph's textless promo frame isn't verified yet",
+        blockedBy: "4.42",
+      },
+      undrawnGaps: ["two-colour", "two-colour-hybrid"],
+    },
+    ["grey-rim", "two-colour", "two-colour-hybrid"],
+  ),
   // The 2003-frame textless promos (Player Rewards P05–P11, e.g. Wrath of
   // God P07 #1) name the verified 2003 frame as their nearest until the
   // textless frame is verified in their colour, then the textless frame,
@@ -3972,6 +4186,17 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  printing resolves to its front.) */
 export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback"];
 
+/** Signatures whose edge-to-edge frame is ANOTHER design than the
+ *  printing's own (2026-11-30): the borderless textless basics, nearest the
+ *  borderless full-art basic (which prints a name bar and a type bar they
+ *  don't) — their import lands on the land frame like every borderless
+ *  basic, but the import message says PipGlyph doesn't have the printing's
+ *  design, never that the art is "cropped to the bordered window" as if the
+ *  frame were there (lib/creator/import-frame-choice.ts
+ *  importSubstitutionMessage). Every other edge-to-edge family keeps the
+ *  cropped-art wording (FRA #382's two-bar basics ARE `fullartland`). */
+export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set(["borderless/basic/textless", "borderless/basic/textless/eoe"]);
+
 const textOf = (text: Text | undefined, ctx: Ctx): string | null =>
   text === undefined ? null : typeof text === "string" ? text : text(ctx);
 
@@ -4022,6 +4247,28 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   let reason = status === "exact" ? null : textOf(rule.outcome.reason, ctx);
   let blockedBy = blockedByOn(rule.outcome.blockedBy, template);
   let landOn: FrameTemplate | undefined;
+
+  // A gap rule whose own gap the rule names `undrawnGaps` for the frame it
+  // is judged on once verified, sitting on a stand-in that DOES draw it —
+  // textless/2015's two-colour gaps on the M15 standard, which draws the
+  // pairs (a two-colour promo lands there with its split on): no reason on
+  // the stand-in. The base rule's reason and item stand until the swap,
+  // which names the gap (onceVerifiedMatch).
+  const plus = rule.key.indexOf("+");
+  const ruleGap = plus < 0 ? null : (rule.key.slice(plus + 1) as GapKey);
+  if (
+    ruleGap &&
+    status !== "exact" &&
+    rule.outcome.onceVerified !== undefined &&
+    rule.undrawnGaps?.includes(ruleGap) &&
+    gapDrawnBy(ruleGap, template, ctx.border)
+  ) {
+    const base = FRAME_SIGNATURE_RULES.find((candidate) => candidate.key === rule.key.slice(0, plus));
+    if (base) {
+      reason = textOf(base.outcome.reason, ctx);
+      blockedBy = blockedByOn(base.outcome.blockedBy, template);
+    }
+  }
 
   const kind = facts.kind;
   const misfit = kind ? kindMisfit(template, kind, ctx) : null;

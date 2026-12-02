@@ -11148,6 +11148,170 @@
       "colourless = the pack's 'Colorless Frame' l.png (no plain-bar Wastes was printed; PLG25 #2's 'Basic Land' prints the white frame); the pack's 'Artifact Frame' a.png is not imported; m = the 'Multicolored Frame', never offered"
     ]
   },
+  "m15fullartlandub": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packTextlessBasics2022UB.js 'Fullart Basics (Universes Beyond)' (groupTextless-4.js:4)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, the full frame image copied 1:1 (no resample), toned onto the prints as the file is loaded (UB_BASIC_PRINT_TONES), corners rounded to the importer radius; symbol discs native 168x168 (the 2022 pack's s?.png, which this pack names)",
+    "colors": {
+      "w": [
+        "img/frames/textless/2022/ub/w.png"
+      ],
+      "u": [
+        "img/frames/textless/2022/ub/u.png"
+      ],
+      "b": [
+        "img/frames/textless/2022/ub/b.png"
+      ],
+      "r": [
+        "img/frames/textless/2022/ub/r.png"
+      ],
+      "g": [
+        "img/frames/textless/2022/ub/g.png"
+      ],
+      "c": [
+        "img/frames/textless/2022/ub/l.png"
+      ],
+      "m": [
+        "img/frames/textless/2022/ub/m.png"
+      ]
+    },
+    "symbols": {
+      "w": "img/frames/textless/2022/sw.png",
+      "u": "img/frames/textless/2022/su.png",
+      "b": "img/frames/textless/2022/sb.png",
+      "r": "img/frames/textless/2022/sr.png",
+      "g": "img/frames/textless/2022/sg.png",
+      "c": "img/frames/textless/2022/sc.png",
+      "output": "symbol/<colour>.png, native size"
+    },
+    "sourceTones": {
+      "img/frames/textless/2022/ub/b.png": {
+        "table": "UB_BASIC_PRINT_TONES.b",
+        "type": "through img/frames/textless/2022/maskType.png: × 0.930 / 0.942 / 0.955 (214, 207, 200 → 199, 195, 191), fading to × 0.940 on every channel at white"
+      },
+      "img/frames/textless/2022/ub/g.png": {
+        "table": "UB_BASIC_PRINT_TONES.g",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 1.116 / 1.009 / 1.109 (173, 211, 165 → 193, 213, 183), fading to × 1.035 on every channel at white",
+        "type": "through img/frames/textless/2022/maskType.png: × 0.933 / 0.888 / 0.940 (193, 233, 182 → 180, 207, 171), fading to × 0.900 on every channel at white"
+      },
+      "img/frames/textless/2022/ub/l.png": {
+        "table": "UB_BASIC_PRINT_TONES.l",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 0.921 / 0.886 / 0.912 (214, 210, 194 → 197, 186, 177), fading to × 0.895 on every channel at white",
+        "type": "through img/frames/textless/2022/maskType.png: × 0.895 / 0.863 / 0.896 (219, 211, 193 → 196, 182, 173), fading to × 0.872 on every channel at white"
+      },
+      "img/frames/textless/2022/ub/r.png": {
+        "table": "UB_BASIC_PRINT_TONES.r",
+        "type": "through img/frames/textless/2022/maskType.png: × 0.976 / 1.017 / 1.140 (253, 180, 136 → 247, 183, 155), fading to × 1.012 on every channel at white"
+      },
+      "img/frames/textless/2022/ub/u.png": {
+        "table": "UB_BASIC_PRINT_TONES.u",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png: × 1.090 / 1.014 / 1.000 (166, 208, 239 → 181, 211, 239), fading to × 1.026 on every channel at white",
+        "type": "through img/frames/textless/2022/maskType.png: × 0.988 / 0.927 / 0.922 (168, 218, 255 → 166, 202, 235), fading to × 0.937 on every channel at white"
+      },
+      "img/frames/textless/2022/ub/w.png": {
+        "table": "UB_BASIC_PRINT_TONES.w",
+        "type": "through img/frames/textless/2022/maskType.png: × 0.931 / 0.924 / 0.908 (233, 225, 207 → 217, 208, 188), fading to × 0.925 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/textless/2022/maskType.png",
+      "img/frames/textless/2022/sb.png",
+      "img/frames/textless/2022/sc.png",
+      "img/frames/textless/2022/sg.png",
+      "img/frames/textless/2022/sr.png",
+      "img/frames/textless/2022/su.png",
+      "img/frames/textless/2022/sw.png",
+      "img/frames/textless/2022/ub/b.png",
+      "img/frames/textless/2022/ub/g.png",
+      "img/frames/textless/2022/ub/l.png",
+      "img/frames/textless/2022/ub/m.png",
+      "img/frames/textless/2022/ub/r.png",
+      "img/frames/textless/2022/ub/u.png",
+      "img/frames/textless/2022/ub/w.png"
+    ],
+    "notes": [
+      "the full composite: the pack's frame image (Pinline, Title, Type and Border all drawn) — its alpha the 2022 pack's value for value, so the art window, the bars and the disc are m15fullartland's geometry; the prints (LTR, PIP, ACR, FIN, REX, SLD) register on it as FDN's 2022 printings do: no re-cut",
+      "toned onto the prints before the first tick (UB_BASIC_PRINT_TONES through UB_BASIC_SOURCE_TONES, recorded under sourceTones): the title bar's blue, green and land grey as the bordered Universes Beyond family's (the same paint in the file), and every colour's type bar and disc face, which the pack paints lighter than its title bar where every print darkens it — each multiplied by its gain through the pack's own Title and Type masks as the FILE is loaded; the white, black and red title bars, the pinline and the border as Card Conjurer drew them",
+      "colourless (Wastes, FIN #309 / SLD #795★) = the pack's 'Colorless Frame' l.png + the colourless disc sc.png",
+      "m = the pack's 'Multicolored Frame' m.png, untoned, built so the key has a master; no multicolour basic exists, so no symbol disc and never offered",
+      "the triangle stamp is the m15fullartlandubholostamp notch (UB_BASIC_NOTCH: the pack's 'Gray Holo Stamp' piece, its capture blacked out, the Universes Beyond hole cut), drawn by the profile's holoStamp overlay; the pack's 'Gold Holo Stamp' (a rare's, SLD #1939–1943) is a capture too and is not read",
+      "SLD #448–452, #704–706 and #1088–1092 print the Universes Beyond bars with NO disc — another design: nearest on this frame's landing"
+    ]
+  },
+  "m15fullartlandubholostamp": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packTextlessBasics2022UB.js 'Gray Holo Stamp' (textless/2022/ub/grayStamp.png)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "190x100 notch piece (1:1 at 1500x2100, at 655,1905), the triangle region cut to transparent, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "u": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "b": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "r": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "g": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "c": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ],
+      "m": [
+        "img/frames/textless/2022/ub/grayStamp.png at 657,1907 186×82 px of a clear 1500×2100 card, 1:1 (no resample), cut to 190×100 at 655,1905",
+        "the triangle 687.1,1924.6 / 812.1,1924.6 / 749.6,1992.5 px, corner radius 6.7, plus 2 px cut to transparent, the 2 px round it painted opaque black"
+      ]
+    },
+    "cut": {
+      "triangle": {
+        "points": [
+          [
+            687.1,
+            1924.6
+          ],
+          [
+            812.1,
+            1924.6
+          ],
+          [
+            749.6,
+            1992.5
+          ]
+        ],
+        "radius": 6.7
+      },
+      "marginPx": 2,
+      "blackoutPx": 2,
+      "what": "the hologram capture inside the pack's triangle — never published; the ring round the cut painted black"
+    },
+    "sourceFiles": [
+      "img/frames/textless/2022/ub/grayStamp.png"
+    ],
+    "notes": [
+      "the Universes Beyond full-art basic's triangle stamp notch (TODO 4.25): the pack's 'Gray Holo Stamp' (textless/2022/ub/grayStamp.png, 186x82) — a black trapezoid from the type bar's foot down to the border with the stamp in it, where print runs the border up round the stamp across the band of art under the bar — at its stampBounds (657/1907 px), 1:1 (the pack is 1500 px native), cut to its box 190x100 at 655,1905 px — 2 px round the piece across and down past the hole's foot and its ring; below the piece the box is clear but for that ring, over the master's black border",
+      "keys = the masters' w u b r g c m, every one the same piece: the notch is the border's black, the same under every colour",
+      "the hologram: the piece's own grey triangle (a capture of the stamp's shape) is blacked out whole, grown 1 px, then the Universes Beyond hole (lib/cards/holo-stamp.ts UB_STAMP_HOLE — the prints' triangle on LTR #276 / #277, PIP #321, ACR #105, FIN #300: its top edge at 1920–1921 px, the apex 1988–1991) plus 2 px cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own triangle bitmap (lib/cards/holo-stamp-art.ts) covers the cut"
+    ]
+  },
   "m15fullartlandzen": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

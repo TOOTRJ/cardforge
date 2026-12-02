@@ -952,6 +952,9 @@ export function sourceTonesOf(src) {
   // The Universes Beyond extended-art files (TODO 4.25,
   // UB_EXTENDED_SOURCE_TONES).
   if (Object.hasOwn(UB_EXTENDED_SOURCE_TONES, src)) return UB_EXTENDED_SOURCE_TONES[src];
+  // …the Universes Beyond full-art basics' (TODO 4.25, UB_BASIC_SOURCE_TONES —
+  // defined with the basics below; read at call time).
+  if (Object.hasOwn(UB_BASIC_SOURCE_TONES, src)) return UB_BASIC_SOURCE_TONES[src];
   // The LOTR ring's files (TODO 4.11, RING_SOURCE_TONES — defined with its
   // recipe below; read at call time).
   if (Object.hasOwn(RING_SOURCE_TONES, src)) return RING_SOURCE_TONES[src];
@@ -1964,6 +1967,139 @@ export const SNC_BASIC_RECUT = {
   bar: { fromY: 1690, toY: 1960, dy: -13 },
   medallion: { ...SPLIT_BAR_MEDALLION, dy: -18, keepRows: [1696, 1856] },
 };
+
+// --- 4.25 / 4.39 — the Universes Beyond full-art basic: Card Conjurer's
+// 'Fullart Basics (Universes Beyond)' (packTextlessBasics2022UB.js,
+// groupTextless-4.js:4): the 2022 design — a title bar, then "Basic Land —
+// Plains" with the symbol in a disc at its left end — painted in the
+// Universes Beyond pack's smooth, streaked bars, with the triangle stamp
+// under the type bar. 1500×2100 native; its masks are the 2022 pack's
+// (maskPinline, the regular M15 Title, maskType, maskBorder), and every
+// file's ALPHA is the 2022 pack's value for value (0 of 3,150,000 pixels
+// differ on w, u and l: the same geometry as `m15fullartland`), so the
+// profile is m15fullartland's. Its discs are the 2022 pack's s?.png (the
+// pack names the same files).
+//
+// Measured on the prints first (Scryfall PNGs at 1500 × 2100, 2026-11-30;
+// `t:basic is:fullart stamp:triangle`, 100 black-bordered printings): 87
+// print this design — LTR #272–281 and #713–722, PIP #317–326 and
+// #845–854, ACR #101–110, FIN #294–309 (#309 the Wastes) and #572–576, FIC
+// #478–482, SLD #795★ (a Wastes) and #1939–1943, and REX #21–25 (two faces
+// of it, a reversible card) — and 13 Secret Lair basics print the
+// Universes Beyond bars with NO disc (SLD #448–452, #704–706, #1088–1092):
+// not this pack's, nearest.
+//   • GEOMETRY: the prints' bars, the band under the type bar and the black
+//     border sit where FDN's 2022 printings put them (the same rows within
+//     1 px at x 400 on LTR, PIP, ACR, FIN and FDN #286), which
+//     m15fullartland already reproduces: no re-cut;
+//   • TONES (the tone pass's method — UB_PRINT_TONES': the per-channel
+//     median of the region's paper, sampled every 2 px, the brightest 5 %
+//     and the darker 40 % left out — title bar x 140–1360 × y 118–198, type
+//     bar x 260–1360 × y 1775–1895, past the disc): see UB_BASIC_PRINT_TONES.
+const UB_BASICS = "img/frames/textless/2022/ub";
+/** Frame per colour key: `c` (Wastes: FIN #309, SLD #795★) wears the pack's
+ *  'Colorless Frame' l.png, the land grey. */
+export const ubBasicsFrame = (k) => `${UB_BASICS}/${k === "c" ? "l" : k}.png`;
+/** The pack's masks the tone reads (1500 × 2100, the files' own size). */
+const UB_BASICS_MASK = Object.freeze({
+  title: `${REG}/m15MaskTitle.png`,
+  type: `${BASICS_2022}/maskType.png`,
+});
+/**
+ * The pack's tones onto the prints (owner Round 57's rule for the Universes
+ * Beyond family: toned before the first tick, onto the FILE, so every master
+ * drawn from it follows). Read 2026-11-30 on 16 prints a colour (LTR, PIP,
+ * ACR, FIN, REX and SLD #1939–1943; FIC #478–482 set aside — its five
+ * images read 15–30 levels off every other set's, a cast of their own — and
+ * the two Wastes, FIN #309 and SLD #795★), medians [min–max] against the
+ * file:
+ *   • the TITLE bar carries the accurate Universes Beyond pack's paint
+ *     value for value (u 166,208,239, g 173,211,165, l 214,210,194 — as
+ *     UB_PRINT_TONES' `from`), and the prints read as the bordered family's
+ *     do: blue 181,211,239 [167–188, 207–213, 237–241] (Δ +15 in red, as
+ *     UB_EXTENDED_PRINT_TONES.u), green 193,213,183 [183–197, 207–214,
+ *     181–185] (Δ +20 / +2 / +18), the Wastes' land grey FIN #309
+ *     196,185,177 (UB_PRINT_TONES.l.title's target, 197,186,177; SLD #795★
+ *     reads the file's own 218,213,194 — one Secret Lair print, set aside);
+ *     white, black and red within 6 a channel: left alone;
+ *   • the TYPE bar (and the disc's face, which the pack's Type mask holds)
+ *     is painted LIGHTER than the title bar in every file (w 233,225,207
+ *     against its title's 222,217,200) where every print darkens it: white
+ *     217,208,188 [213–219, 204–209, 185–189], blue 166,202,235 [152–173,
+ *     197–204, 233–237], black 199,195,191 [197–205, 193–203, 189–200], red
+ *     247,183,155 [238–252, 181–187, 150–157], green 180,207,171 [173–186,
+ *     200–208, 166–172], the Wastes FIN #309 190,179,171 and SLD #795★
+ *     201,185,175 (their mean). The control: the 2022 pack against FDN /
+ *     DSK / TDM reads within 2–8 on both bars, so the reading is the pack's,
+ *     not the method's.
+ */
+export const UB_BASIC_PRINT_TONES = Object.freeze({
+  w: Object.freeze({
+    type: Object.freeze({ from: [233, 225, 207], to: [217, 208, 188] }),
+  }),
+  u: Object.freeze({
+    title: Object.freeze({ from: [166, 208, 239], to: [181, 211, 239] }),
+    type: Object.freeze({ from: [168, 218, 255], to: [166, 202, 235] }),
+  }),
+  b: Object.freeze({
+    type: Object.freeze({ from: [214, 207, 200], to: [199, 195, 191] }),
+  }),
+  r: Object.freeze({
+    type: Object.freeze({ from: [253, 180, 136], to: [247, 183, 155] }),
+  }),
+  g: Object.freeze({
+    title: Object.freeze({ from: [173, 211, 165], to: [193, 213, 183] }),
+    type: Object.freeze({ from: [193, 233, 182], to: [180, 207, 171] }),
+  }),
+  l: Object.freeze({
+    title: UB_PRINT_TONES.l.title,
+    type: Object.freeze({ from: [219, 211, 193], to: [196, 182, 173] }),
+  }),
+});
+const ubBasicSourceTone = (letter) =>
+  Object.freeze({
+    masks: Object.freeze(Object.fromEntries(Object.keys(UB_BASIC_PRINT_TONES[letter]).map((region) => [region, UB_BASICS_MASK[region]]))),
+    tones: UB_BASIC_PRINT_TONES[letter],
+    table: `UB_BASIC_PRINT_TONES.${letter}`,
+  });
+/** The pack files toned (sourceTonesOf reads it); m.png — the gold frame,
+ *  built so the key has a master and never offered — as drawn. */
+export const UB_BASIC_SOURCE_TONES = Object.freeze(
+  Object.fromEntries(Object.keys(UB_BASIC_PRINT_TONES).map((letter) => [`${UB_BASICS}/${letter}.png`, ubBasicSourceTone(letter)])),
+);
+/**
+ * The triangle stamp's notch on the Universes Beyond full-art basic (TODO
+ * 4.25): print hangs the stamp under the type bar, in a black notch the
+ * border runs up into round it across the band of art under the bar (the
+ * art shows either side). The pack's piece is its 'Gray Holo Stamp'
+ * (ub/grayStamp.png, 186 × 82 at its stampBounds 657/1907 px, 1:1 — the
+ * pack is 1500 px native): a black trapezoid from the bar's foot down to
+ * the border with the triangle in it, the same piece for every colour. Its
+ * grey triangle is a capture of the hologram's shape: blacked out whole
+ * (grown 1 px), then the Universes Beyond hole (lib/cards/holo-stamp.ts
+ * UB_STAMP_HOLE — the prints' triangle here: its top edge at 1920–1921 px
+ * on LTR #276 / #277, PIP #321, ACR #105, FIN #300, the apex at 1988–1991,
+ * 707–795 px wide at row 1950 against the hole's face 708–793) plus 2 px
+ * cut clear and the 2 px round it painted black. The box: 2 px round the
+ * piece across, and down past the hole's foot (1999 px) and its ring.
+ */
+export const UB_BASIC_NOTCH_BOX = Object.freeze({ x: 655, y: 1905, width: 190, height: 100 });
+export const UB_BASIC_NOTCH = Object.freeze({
+  keys: Object.freeze(["w", "u", "b", "r", "g", "c", "m"]),
+  pieces: Object.freeze(Object.fromEntries(["w", "u", "b", "r", "g", "c", "m"].map((k) => [k, `${UB_BASICS}/grayStamp.png`]))),
+  placeAt: Object.freeze({ x: 657, y: 1907, width: 186, height: 82 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  shape: Object.freeze({
+    size: Object.freeze({ width: UB_BASIC_NOTCH_BOX.width, height: UB_BASIC_NOTCH_BOX.height }),
+    bounds: Object.freeze({
+      leftPct: (UB_BASIC_NOTCH_BOX.x / 1500) * 100,
+      topPct: (UB_BASIC_NOTCH_BOX.y / 2100) * 100,
+      widthPct: (UB_BASIC_NOTCH_BOX.width / 1500) * 100,
+      heightPct: (UB_BASIC_NOTCH_BOX.height / 2100) * 100,
+    }),
+  }),
+  stampShape: `${UB_BASICS}/grayStamp.png`,
+});
 
 // --- 4.52 'Planeswalker Emblems' — CC packEmblem.js: ONE master, the M20
 // design (2019-07-12 on: TM20 #11, TFDN #24 / #25, TBLB #30, TDSK #17,
@@ -8450,6 +8586,24 @@ export const CC_TEMPLATES = {
       "colourless = the pack's 'Colorless Frame' l.png (no SNC Wastes was printed); m = the pack's 'Multicolored Frame', never offered",
     ],
   },
+  // 4.25 / 4.39 — the Universes Beyond full-art basic: the 2022 design in
+  // the Universes Beyond bars (LTR, PIP, ACR, FIN, FIC, REX, SLD), its
+  // triangle stamp the m15fullartlandubholostamp notch.
+  m15fullartlandub: {
+    colors: perColor((k) => [layer(ubBasicsFrame(k))]),
+    symbols: BASICS_2022_SYMBOLS,
+    pack: "packTextlessBasics2022UB.js 'Fullart Basics (Universes Beyond)' (groupTextless-4.js:4)",
+    transforms:
+      "native 1500x2100, the full frame image copied 1:1 (no resample), toned onto the prints as the file is loaded (UB_BASIC_PRINT_TONES), corners rounded to the importer radius; symbol discs native 168x168 (the 2022 pack's s?.png, which this pack names)",
+    notes: [
+      "the full composite: the pack's frame image (Pinline, Title, Type and Border all drawn) — its alpha the 2022 pack's value for value, so the art window, the bars and the disc are m15fullartland's geometry; the prints (LTR, PIP, ACR, FIN, REX, SLD) register on it as FDN's 2022 printings do: no re-cut",
+      "toned onto the prints before the first tick (UB_BASIC_PRINT_TONES through UB_BASIC_SOURCE_TONES, recorded under sourceTones): the title bar's blue, green and land grey as the bordered Universes Beyond family's (the same paint in the file), and every colour's type bar and disc face, which the pack paints lighter than its title bar where every print darkens it — each multiplied by its gain through the pack's own Title and Type masks as the FILE is loaded; the white, black and red title bars, the pinline and the border as Card Conjurer drew them",
+      "colourless (Wastes, FIN #309 / SLD #795★) = the pack's 'Colorless Frame' l.png + the colourless disc sc.png",
+      "m = the pack's 'Multicolored Frame' m.png, untoned, built so the key has a master; no multicolour basic exists, so no symbol disc and never offered",
+      "the triangle stamp is the m15fullartlandubholostamp notch (UB_BASIC_NOTCH: the pack's 'Gray Holo Stamp' piece, its capture blacked out, the Universes Beyond hole cut), drawn by the profile's holoStamp overlay; the pack's 'Gold Holo Stamp' (a rare's, SLD #1939–1943) is a capture too and is not read",
+      "SLD #448–452, #704–706 and #1088–1092 print the Universes Beyond bars with NO disc — another design: nearest on this frame's landing",
+    ],
+  },
   // 4.41 — the plain-bar full-art basic: the title bar and a "Basic Land —
   // Plains" bar, no symbol (THB, 2XM, DMU, SPM, SOS, PLG25).
   m15fullartlandthb: {
@@ -11435,6 +11589,27 @@ export const HOLO_STAMP_NOTCHES = {
       "ONE geometry for every key, as m15ubholostamp: the pack's U piece (its rim the exact 0,117,190, decomposed into bevel, rim and black), the rim tinted to OUR master's bar sampled at x 750, rows 1939–1947 (flat on every master); the pack's own per-key pieces carry its pinlines' flat rims (w 252,254,255 …), so the tinted keys reproduce them outside the cut",
       "keys: w u b r g, m (gold), c (the spell frame's colourless master, the artifact frame — its silver, from extendedartub/c), l (the land grey, from extendedartubland/c: the land frame maps c → l); then the ten pairs, the rim tinted PER COLUMN to extendedartub/<pair>.png's bar (the pinline's 40→60 %W ramp, which the notch sits inside), the same bar on the hybrid and land pair masters (checked column by column)",
       "the triangle — UB_STAMP_HOLE (lib/cards/holo-stamp.ts) plus 2 px, as m15ubholostamp's — is cut to transparent: the piece holds a capture of WotC's hologram there (inside the hole: 0 lit pixels of it outside), which is never published; our own triangle bitmap (lib/cards/holo-stamp-art.ts) covers the cut",
+    ],
+  },
+  // TODO 4.25: the Universes Beyond full-art basic's triangle notch — the
+  // pack's one 'Gray Holo Stamp' piece for every key, 1:1, its capture
+  // blacked out and the hole cut (UB_BASIC_NOTCH).
+  m15fullartlandubholostamp: {
+    pack: "packTextlessBasics2022UB.js 'Gray Holo Stamp' (textless/2022/ub/grayStamp.png)",
+    pieces: UB_BASIC_NOTCH.pieces,
+    keys: UB_BASIC_NOTCH.keys,
+    shape: UB_BASIC_NOTCH.shape,
+    placeAt: UB_BASIC_NOTCH.placeAt,
+    compositeSize: UB_BASIC_NOTCH.compositeSize,
+    triangle: UB_STAMP_HOLE,
+    cutMarginPx: 2,
+    blackoutPx: 2,
+    stampShape: UB_BASIC_NOTCH.stampShape,
+    blackoutStampGrowPx: 1,
+    notes: [
+      `the Universes Beyond full-art basic's triangle stamp notch (TODO 4.25): the pack's 'Gray Holo Stamp' (textless/2022/ub/grayStamp.png, 186x82) — a black trapezoid from the type bar's foot down to the border with the stamp in it, where print runs the border up round the stamp across the band of art under the bar — at its stampBounds (657/1907 px), 1:1 (the pack is 1500 px native), cut to its box ${UB_BASIC_NOTCH_BOX.width}x${UB_BASIC_NOTCH_BOX.height} at ${UB_BASIC_NOTCH_BOX.x},${UB_BASIC_NOTCH_BOX.y} px — 2 px round the piece across and down past the hole's foot and its ring; below the piece the box is clear but for that ring, over the master's black border`,
+      "keys = the masters' w u b r g c m, every one the same piece: the notch is the border's black, the same under every colour",
+      "the hologram: the piece's own grey triangle (a capture of the stamp's shape) is blacked out whole, grown 1 px, then the Universes Beyond hole (lib/cards/holo-stamp.ts UB_STAMP_HOLE — the prints' triangle on LTR #276 / #277, PIP #321, ACR #105, FIN #300: its top edge at 1920–1921 px, the apex 1988–1991) plus 2 px cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own triangle bitmap (lib/cards/holo-stamp-art.ts) covers the cut",
     ],
   },
   // TODO 4.11: the Lord of the Rings scroll's triangle notch — the pack's

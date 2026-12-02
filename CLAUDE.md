@@ -290,7 +290,10 @@ Rules and gotchas:
   render objects and THEN purges tag `card-<id>` (`purgeHiddenCard(s)` /
   `purgeCardCdnCache`: delete, never invalidate): the tag is on the share
   image AND the one-year immutable `/render-cdn` bake, which serves only a
-  bake's names, and on a CDN miss only while the card is public or
+  bake's names — and, with `&turn=upright` on a landscape card's FRONT, that
+  bake turned upright for the play exports (`uprightRenderCdnUrl`; never
+  stored, never a render name; the same read, tag, purge and busy rules) —
+  and on a CDN miss only while the card is public or
   unlisted under that owner (one read before storage: Supabase's CDN keeps
   a removed object up to 60 s, which could refill ours after the purge).
   Storage that is BUSY is not storage that lacks the bake: a 429, a 5xx or
@@ -1255,7 +1258,23 @@ Rules and gotchas:
   `m15fullartland` until a template is verified in the colour
   (`onceVerified`: exact on the stone ring, SNC, the plain bar; nearest for
   MH1's snow bars, BRO, MID / VOW's dark bars and ZEN / J14).
-  `docs/FRAMES.md` "The older full-art basics".
+  `docs/FRAMES.md` "The older full-art basics". MH1's snow basics are the
+  stone ring's own (measured 2026-11-30): exact on `m15fullartlandzen` once
+  verified; Card Conjurer's 'Fullart Snow Basics' is no printing's look and
+  is not built (the 2022 design's frosted bars — SLD #1473–1477, MH3 #309 —
+  have no pack: nearest).
+- The Universes Beyond full-art basic (`m15fullartlandub`; TODO 4.25 /
+  4.39): a STORED template in the Full Art set, basic lands only — Card
+  Conjurer's 'Fullart Basics (Universes Beyond)', the 2022 design's alpha
+  value for value (`m15fullartland`'s slots and discs), its files toned onto
+  print (`UB_BASIC_PRINT_TONES`), and the triangle stamp under the type bar
+  on the pack's one black notch piece (`m15fullartlandubholostamp`, the
+  capture blacked out, `UB_STAMP_HOLE` cut). An ADDITION: no bump, no
+  sweep; imports `fullart/basic/ub` (an ALLOW-list of the 87 printings
+  read: LTR, PIP, ACR, FIN, FIC, REX, SLD #795★ / #1939–1943; a Secret Lair
+  drop not read yet keeps the generic landing) land on `m15fullartland`
+  until it is verified in the colour, then exact. `docs/FRAMES.md` "The Universes
+  Beyond and snow full-art basics".
 - The 1997 frame (`retro`, `retroland`; TODO 4.10a, layout v46) is the
   ORIGINAL cards of 1996–2003, never the 2006 timeshifted redrawing or the
   2021+ reprints (imports of those are `nearest`: the `timeshifted-frame`

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import printings from "./fixtures/treatment-printings.json";
 import signaturePrintings from "./fixtures/signature-printings.json";
+import textlessPrintings from "./fixtures/textless-printings.json";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import {
   frameTemplateFromScryfall,
@@ -86,12 +87,14 @@ describe("printingTreatmentFromScryfall — fixtures from 1.16 / 1.19", () => {
     ["spm-189", "fullart", "m15fullartland"],
     ["fin-309", "fullart", "m15fullartland"],
     // Borderless basics: FRA #382 (bars) is the borderless full-art basic
-    // but lands on the land frame (the window-cropped art, 1.18); UNF #235
-    // (textless) → the textless land.
+    // but lands on the land frame (the window-cropped art, 1.18); so does
+    // UNF #235 (textless, its set's own design) since 2026-11-30.
     ["fra-382", "borderless", "m15land"],
-    ["unf-235", "borderless", "m15textlessland"],
-    // Dark Confidant SCH #3: textless (and full art) → the textless frame.
-    ["sch-3", "textless", "m15textless"],
+    ["unf-235", "borderless", "m15land"],
+    // Dark Confidant SCH #3: textless (and full art) → the M15 standard
+    // stands in until the textless frame is verified in black, then the
+    // textless frame, exact (TODO 4.42a; finalizeImportMatch makes the swap).
+    ["sch-3", "textless", "m15"],
     // Cat T2XM #4: a full-art token of the M20 design lands on the 2014–19
     // arch, which isn't its look, so it is named like any nearest (TODO 1.23;
     // it was skipped as "its own family" before).
@@ -277,10 +280,11 @@ describe("printingTreatmentOffer — PipGlyph's frame for the treatment, once ve
     expect(mid.frame_template).toBe("m15land");
     expect(printingTreatmentOffer(mid, verified(["m15borderlessland", "m"]))?.template).toBe("m15borderlessland");
     expect(printingTreatmentOffer(mid, verified(["m15borderlessland", "w"], ["m15borderlessland", "u"]))).toBeNull();
-    // A basic keeps its full-art offers, never the nonbasic land's.
+    // A basic keeps its full-art offers, never the nonbasic land's — a
+    // textless one too (UNF #235, 2026-11-30).
     const keys = verified(["m15borderlessland", "w"], ["fullartland", "w"]);
     expect(printingTreatmentOffer(patchOf("fra-382"), keys)?.template).toBe("fullartland");
-    expect(printingTreatmentOffer(patchOf("unf-235"), keys)).toBeNull();
+    expect(printingTreatmentOffer(patchOf("unf-235"), keys)?.template).toBe("fullartland");
   });
 
   it("offers the borderless planeswalker (4.33) — the tall box for four printed rows — once verified in its colour", () => {
@@ -348,7 +352,7 @@ describe("printingTreatmentOffer — PipGlyph's frame for the treatment, once ve
     expect(printingTreatmentOffer(bfz, keys)).toBeNull();
   });
 
-  it("offers the borderless full-art basic for a borderless basic that prints text, never a textless one", () => {
+  it("offers the borderless full-art basic for a borderless full-art basic — a textless one too (2026-11-30)", () => {
     // FRA #382: borderless, full art, the title bar + left disc (dark bars:
     // the nearest look, owner decision 4.39). The registry names
     // fullartland, but the import lands on the land frame (1.18: its
@@ -365,10 +369,21 @@ describe("printingTreatmentOffer — PipGlyph's frame for the treatment, once ve
     });
     // Unverified, or only the borderless M15 frame verified: nothing.
     expect(printingTreatmentOffer(fra, verified(["m15borderless", "w"], ["m15fullartland", "w"]))).toBeNull();
-    // UNF #235 is textless: m15textlessland's (4.35), no offer.
+    // UNF #235 is textless, its set's own design: since 2026-11-30 the
+    // registry names the borderless full-art basic for it too (it named the
+    // black-bordered promos' textless land frame, 4.42), the import lands
+    // on the land frame, and the creator offers the borderless full-art
+    // basic once verified — never the textless land frame.
     const unf = patchOf("unf-235");
     expect(unf.printing_detail?.textless).toBe(true);
-    expect(unf.frame_template).toBe("m15textlessland");
-    expect(printingTreatmentOffer(unf, verified(["fullartland", "w"], ["m15borderless", "w"]))).toBeNull();
+    expect(unf.frame_match).toMatchObject({ status: "nearest", template: "fullartland", landOn: "m15land", signature: "borderless/basic/textless" });
+    expect(unf.frame_template).toBe("m15land");
+    expect(printingTreatmentOffer(unf, verified(["fullartland", "w"], ["m15borderless", "w"]))?.template).toBe("fullartland");
+    expect(printingTreatmentOffer(unf, verified(["m15textlessland", "w"], ["m15borderless", "w"]))).toBeNull();
+    // A NONBASIC borderless textless land (SLD #806 Command Tower) is still
+    // offered nothing: the borderless land frame prints a text box.
+    const tower = mapScryfallToFormPatch(scryfallCardSchema.parse(textlessPrintings["sld-806"]));
+    expect(tower.printing_detail?.textless).toBe(true);
+    expect(printingTreatmentOffer(tower, verified(["m15borderlessland", "m"]))).toBeNull();
   });
 });

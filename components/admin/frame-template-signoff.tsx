@@ -65,7 +65,10 @@ import { FrameKeyPip } from "@/components/cards/color-pip";
 
 export type SignOffColourView = {
   colorKey: string;
-  reference: { name: string; set: string; thumbUrl: string } | null;
+  /** `note`: what to compare when the printing isn't the whole card
+   *  (FrameReference.note — split/m: the gold half of a hybrid // gold
+   *  split). */
+  reference: { name: string; set: string; thumbUrl: string; note?: string | null } | null;
   verified: boolean;
   stale: boolean;
   legacy: boolean;
@@ -346,6 +349,11 @@ export function FrameTemplateSignOff({
                       <span className="text-[10px] uppercase tracking-wider text-subtle">
                         {view.reference.set}
                       </span>
+                      {view.reference.note ? (
+                        <span className="text-[11px] leading-4 text-foreground" data-testid={`signoff-reference-note-${view.colorKey}`}>
+                          {view.reference.note}
+                        </span>
+                      ) : null}
                     </span>
                   </>
                 ) : (

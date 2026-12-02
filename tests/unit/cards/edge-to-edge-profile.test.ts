@@ -27,7 +27,8 @@ import { setSymbolSize, setSymbolSource } from "@/lib/cards/set-symbol-size";
 // ---------------------------------------------------------------------------
 
 describe("opt-in profile fields", () => {
-  const FULL_ART_BASICS = ["m15fullartland", "fullartland"];
+  // …and the Universes Beyond one (TODO 4.25 / 4.39), the 2022 design's slots.
+  const FULL_ART_BASICS = ["m15fullartland", "fullartland", "m15fullartlandub"];
   // The older designs (TODO 4.40 / 4.41) set the basic-symbol slot too (the
   // medallion, or "none" on the plain bar), and the split bars their type line's split.
   const OLDER_FULL_ART_BASICS = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"];

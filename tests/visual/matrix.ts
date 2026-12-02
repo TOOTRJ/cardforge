@@ -2264,6 +2264,13 @@ export function visualCases(): VisualCase[] {
   add("m15ub", "creature", "u", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   add("m15ubartifact", "artifact", "c", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("m15ubartifact", "auto", { rarity: "uncommon" }) });
   add("m15ub", "creature", "r", "long", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15ub", "auto", { rarity: "common" }) });
+  // TODO 4.25 / 4.39: the Universes Beyond full-art basic (a new template,
+  // no stored card: new cases, no bump) — a basic's common on "auto" (the
+  // matte triangle every LTR / PIP / ACR / FIN basic prints), the Wastes'
+  // own key, and the stored bake's size.
+  add("m15fullartlandub", "land", "g", "short", { suffix: "@stamp-auto-common", row: stampRow("m15fullartlandub", "auto", { rarity: "common" }) });
+  add("m15fullartlandub", "land", "c", "short", { suffix: "@stamp-c", row: stampRow("m15fullartlandub", "auto", { rarity: "common", title: "Wastes", card_type: "land", supertype: "Basic", subtypes: [] }) });
+  add("m15fullartlandub", "land", "b", "short", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15fullartlandub", "auto", { rarity: "common" }) });
   // TODO 4.11: the Lord of the Rings scroll's notch — the matte face on a
   // common, the colourless artifact's light-blue piece over its `a` master
   // (LTR #697 The One Ring) and the colourless land's brown one (#712 Shire
@@ -2696,6 +2703,15 @@ export function visualCases(): VisualCase[] {
     if (!twoFaced) add(template, primary, colour, "long", { suffix: "@centred", row: centredStyle(template) });
   }
   add("split", "split", "r", "short", { suffix: "@centred-hd", preset: "hd", row: centredStyle("split") });
+  // Layout v77: an 80-character artist credit on the landscape pair is cut
+  // with its "…" 24 px before the turned © slot can start (LANDSCAPE_FOOTER
+  // ends at 879 px) — never running down into the mark — at the 1050 px
+  // default and at the stored bake's size. NEW cases.
+  for (const [template, colour] of [["split", "r"], ["battle", "g"]] as const) {
+    const row = { artist_credit: "Anastasia Wilhelmina Featherstonehaugh-Cholmondeley and the Extraordinary Studio" };
+    add(template, template, colour, "long", { suffix: "@long-artist", row });
+    add(template, template, colour, "long", { suffix: "@long-artist-hd", preset: "hd", row });
+  }
   // TODO 5.5 (a): the battle's back — NEW cases (an addition: no stored
   // battle has a back with a body, and the plain battle cases above, one
   // face, stay byte-identical). The front with a back of its own prints the
@@ -2880,6 +2896,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.27b: the Prepare frame's (its own lifted foot) and its extended-
   // art dress's (the same pieces).
   "prepare", "extendedartprepare",
+  // TODO 4.25 / 4.39: the Universes Beyond full-art basic's triangle (the
+  // pack's one black notch under the type bar).
+  "m15fullartlandub",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's

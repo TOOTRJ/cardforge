@@ -72,7 +72,9 @@ describe("the Prepare printings, imported", () => {
       // TODO 4.27b: the extended-art printings on their own dress (they
       // were nearest on the extended-art frame, landing on `prepare`).
       "exact extendedartprepare extendedart -": 29,
-      "nearest m15textless textless/2015 4.42": 1,
+      // FRA #402, a serialized headliner (TODO 4.27c; its own rule since
+      // 2026-11-30, the promos' textless design being 4.42a's).
+      "nearest m15textless textless/2015/headliner 4.27c": 1,
       "nearest modern textless/old-frame 4.43": 1,
     });
     // SOS #109 Blazing Firesinger // Seething Song: the reference.
@@ -83,9 +85,10 @@ describe("the Prepare printings, imported", () => {
     // FRA #3 Blossom-Blessed Angel: a white creature, a {G/W} spell on a
     // grey page — exact.
     expect(frameMatchFromScryfall(card("fra-3"))).toMatchObject({ status: "exact", template: "prepare" });
-    // The textless printings keep main's landing and reason: the textless
-    // frames' own gap (the creature kind, the spell a legacy back).
-    expect(frameMatchFromScryfall(card("fra-402"))).toMatchObject({ status: "nearest", template: "m15textless", blockedBy: "4.42" });
+    // The textless printings keep main's landing (the creature kind on the
+    // textless frame, the spell a legacy back); FRA #402's reason is the
+    // serialized headliner's own look (4.27c) since 2026-11-30.
+    expect(frameMatchFromScryfall(card("fra-402"))).toMatchObject({ status: "nearest", template: "m15textless", blockedBy: "4.27c" });
   });
 
   it("keeps the spell's own colour, from its cost (TODO 4.26)", () => {

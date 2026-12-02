@@ -90,7 +90,9 @@ describe("the imports (frame-signatures: onceVerified)", () => {
     ["snc-272", {}, "fullart/basic/split-bar/ring", "m15fullartlandsnc", "exact"],
     ["thb-250", {}, "fullart/basic/plain-bar", "m15fullartlandthb", "exact"],
     ["spm-189", {}, "fullart/basic/plain-bar", "m15fullartlandthb", "exact"],
-    ["mh1-250", {}, "fullart/basic/split-bar/snow", "m15fullartlandzen", "nearest"],
+    // MH1's snow basics print the stone ring's own bars (measured
+    // 2026-11-30, tests/unit/creator/fullart-basics-ub-snow.test.ts).
+    ["mh1-250", {}, "fullart/basic/split-bar/snow", "m15fullartlandzen", "exact"],
     ["zen-230", {}, "fullart/basic/split-bar/2003", "m15fullartlandzen", "nearest"],
     // BRO and Innistrad's dark bars (synthetic: an SNC Plains in their sets).
     ["snc-272", { set: "bro", collector_number: "278" }, "fullart/basic/split-bar/bro", "m15fullartlandsnc", "nearest"],

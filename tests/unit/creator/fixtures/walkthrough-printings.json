@@ -997,5 +997,54 @@
         "artist": "Wayne Reynolds"
       }
     ]
+  },
+  "grn-221": {
+    "id": "ad454e7a-06c9-4694-ae68-7b1431e00077",
+    "oracle_id": "087018b6-6355-4534-9a35-9336b4b7fccc",
+    "name": "Assure // Assemble",
+    "released_at": "2018-10-05",
+    "layout": "split",
+    "set": "grn",
+    "set_name": "Guilds of Ravnica",
+    "set_type": "expansion",
+    "collector_number": "221",
+    "lang": "en",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": false,
+    "textless": false,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Instant // Instant",
+    "mana_cost": "{G/W}{G/W} // {4}{G}{W}",
+    "colors": [
+      "G",
+      "W"
+    ],
+    "color_identity": [
+      "G",
+      "W"
+    ],
+    "rarity": "rare",
+    "artist": "Jason A. Engle",
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/grn/221/assure-assemble",
+    "card_faces": [
+      {
+        "name": "Assure",
+        "mana_cost": "{G/W}{G/W}",
+        "type_line": "Instant",
+        "artist": "Jason A. Engle"
+      },
+      {
+        "name": "Assemble",
+        "mana_cost": "{4}{G}{W}",
+        "type_line": "Instant",
+        "artist": "Jason A. Engle"
+      }
+    ]
   }
 }

@@ -1,4 +1,5 @@
 import { ownStorageHosts } from "@/lib/media/storage-hosts";
+import { UPRIGHT_TURN_PARAM, UPRIGHT_TURN_VALUE } from "@/lib/cards/upright";
 // ---------------------------------------------------------------------------
 // render-cdn — map a stored card-render URL (Supabase Storage, `card-renders`
 // bucket) onto this deployment's `/render-cdn/<owner>/<object>?v=…` path,
@@ -85,3 +86,56 @@ export function toRenderCdnUrl(url: string | null | undefined): string | null {
   if (!object) return url;
   return `${RENDER_CDN_PREFIX}/${object}${new URL(url).search}`;
 }
+
+const FRONT_BAKE_OBJECT =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:png|thumb\.webp)$/i;
+
+/** True for a FRONT bake's key (`{ownerId}/{cardId}.png` or
+ *  `.thumb.webp`) — the only names /render-cdn turns upright: a back face
+ *  is never landscape (a battle's ▼ back is portrait; a legacy back is
+ *  never baked). */
+export function isFrontBakeObject(objectKey: string): boolean {
+  return FRONT_BAKE_OBJECT.test(objectKey);
+}
+
+/**
+ * A landscape card's stored FRONT bake (its HD PNG or tile WebP) as the
+ * UPRIGHT copy /render-cdn serves — `/render-cdn/<owner>/<id>.png?v=…&
+ * turn=upright` (owner 2026-11-30: what a play export hands to TTS,
+ * Cockatrice and Draftmancer). The stored name and its `?v=` stamp are
+ * kept, so a re-bake is a new URL, and the copy is tagged `card-<id>` like
+ * the stored one (purgeCardCdnCache removes both). NOTHING new is stored:
+ * the copy is turned from the stored object on a CDN miss, and the turned
+ * and plain copies are two cache entries because the CDN keys on the whole
+ * URL, query included — as every `?v=` bust already relies on. Null for
+ * anything that isn't a front bake in our bucket. Only ask it for a
+ * landscape card (lib/cards/upright.ts isLandscapeTemplateName): the route
+ * answers 404 for any other.
+ */
+export function uprightRenderCdnUrl(url: string | null | undefined): string | null {
+  const object = storedRenderObject(url);
+  if (!object || !isFrontBakeObject(object)) return null;
+  // The stored URL's query as it is (its `?v=` verbatim), the turn after it.
+  const search = new URL(url as string).search;
+  return `${RENDER_CDN_PREFIX}/${object}${search ? `${search}&` : "?"}${UPRIGHT_TURN_PARAM}=${UPRIGHT_TURN_VALUE}`;
+}
+
+/** The one query an upright copy is asked with, as uprightRenderCdnUrl
+ *  builds it: `?v=<stamp>&turn=upright` (the bake's stamp — `Date.now()`
+ *  digits, unreserved characters only) or `?turn=upright`. */
+const CANONICAL_UPRIGHT_QUERY = new RegExp(`^\\?(?:v=[0-9A-Za-z._~-]+&)?${UPRIGHT_TURN_PARAM}=${UPRIGHT_TURN_VALUE}$`);
+
+/**
+ * True when a request's RAW query (`URL.search`, as sent — never the parsed
+ * parameters) is exactly the canonical upright query. Every other spelling
+ * of the same parameters — an encoded key or value (`tur%6E`, `v=%31`), an
+ * empty pair (`&&`, a trailing `&`), another order, another key — would be
+ * a cache entry of its own and, on a miss, a turn's worth of CPU: the route
+ * answers them the short-cached 404 before any read. The stamp's VALUE is
+ * not checked against the card's (owner decision 2026-11-30: an export's
+ * URL must outlive a re-bake), the plain path's hole of the same kind.
+ */
+export function isCanonicalUprightQuery(search: string): boolean {
+  return CANONICAL_UPRIGHT_QUERY.test(search);
+}
+

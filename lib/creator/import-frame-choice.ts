@@ -1,5 +1,6 @@
 import { FRAME_TEMPLATE_SET, type CardType, type FrameTemplate } from "@/types/card";
 import {
+  OTHER_DESIGN_SIGNATURES,
   isBorderPending,
   type FrameGap,
   type FrameMatch,
@@ -435,7 +436,8 @@ export type FrameSubstitution = {
 type MatchForCopy = Pick<
   FrameMatch,
   "status" | "exactLabel" | "template" | "reason" | "landOn" | "reject" | "gaps"
->;
+> &
+  Partial<Pick<FrameMatch, "signature">>;
 
 export function frameSubstitutionFor(
   match: MatchForCopy | undefined,
@@ -474,7 +476,9 @@ const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
  *  printing (the reason), PipGlyph doesn't have the frame. `available` says
  *  whether a frame is published in the card's colour (the verified combos),
  *  so a nearest edge-to-edge match whose frame IS published is named by its
- *  cropped art, not as missing. Null when the import is the exact
+ *  cropped art, not as missing — unless that frame is another design than
+ *  the printing's (OTHER_DESIGN_SIGNATURES: the borderless textless basics),
+ *  which PipGlyph doesn't have. Null when the import is the exact
  *  reproduction, and when it sits on the printing's own frame short of
  *  nothing but a detail no frame draws — the crown, a colour indicator:
  *  that is no substitution, and the Card step's "Nearest frame" chip says
@@ -487,7 +491,13 @@ export function importSubstitutionMessage(
 ): string | null {
   if (!match || !frameSubstitutionFor(match, landed)) return null;
   if (landed === match.template && onlyUndrawnDetailsMissing(match, colorKey)) return null;
+  // A match whose edge-to-edge frame is ANOTHER design than the printing's
+  // (the borderless textless basics on the borderless full-art basic,
+  // 2026-11-30 — OTHER_DESIGN_SIGNATURES) is never named by its cropped art:
+  // the printing's own design is what PipGlyph doesn't have.
+  const otherDesign = match.signature !== undefined && OTHER_DESIGN_SIGNATURES.has(match.signature);
   const windowCropped =
+    !otherDesign &&
     Boolean(match.landOn) &&
     landed !== match.template &&
     artReachesCardEdge(getFrameProfile(match.template)) &&

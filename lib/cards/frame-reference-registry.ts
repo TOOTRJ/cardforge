@@ -50,6 +50,11 @@ export type FrameReference = {
    *  (FrameProfile.dfc.role "back"), whose template never dresses a front.
    *  Absent = the front. */
   face?: 1;
+  /** What to compare on this printing when it isn't the whole card — the
+   *  compare view and the template sign-off show it beside the reference
+   *  (split/m, owner 2026-11-30: the GOLD half of a hybrid // gold split;
+   *  the hybrid half is TODO 4.26's). Absent = the whole card. */
+  note?: string;
 };
 
 /** The face a registry entry stands for. */
