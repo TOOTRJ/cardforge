@@ -32,6 +32,15 @@ describe("the card page's nickname line", () => {
     }
   });
 
+  it("a borderless frame (TODO 6.3a): \"Printed as\" with the card's plate switched on, \"Also known as\" without", () => {
+    for (const template of ["m15borderless", "m15borderlessartifact", "m15borderlessland"]) {
+      const on = renderToStaticMarkup(<NicknameLine nickname="Hadoken" frameStyle={{ template, nicknamePlate: true }} />).replace(/<[^>]+>/g, "");
+      expect(on, template).toBe("Printed as “Hadoken”");
+      const off = renderToStaticMarkup(<NicknameLine nickname="Hadoken" frameStyle={{ template, nicknamePlate: false }} />).replace(/<[^>]+>/g, "");
+      expect(off, template).toBe("Also known as “Hadoken”");
+    }
+  });
+
   it("nothing without a nickname", () => {
     expect(text(null, "m15")).toBe("");
     expect(text("  ", "m15")).toBe("");

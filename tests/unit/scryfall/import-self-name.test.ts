@@ -81,11 +81,21 @@ describe("the short form only where the landing frame prints the nickname (indep
 
   it("a borderless flavour-name legendary: the short form stays as Oracle writes it", () => {
     const patch = krrik({ border_color: "borderless", frame_effects: ["legendary", "inverted"] });
-    // Its own frame prints no plate (it may land on a bordered one until
-    // that is verified, then move).
-    expect(getFrameProfile(patch.frame_match!.template).nickname).toBeUndefined();
+    // It lands on the bordered frame (1.18), which prints 6.3's plate; its
+    // own borderless frame prints the floating plate (TODO 6.3a) only while
+    // the card's switch is on — its owner may switch it off, and then `~`
+    // would draw the FULL name where Oracle reads the short one (S1). So
+    // the short form stays as typed, as before 6.3a.
+    expect(patch.frame_template).toBe("m15");
+    expect(patch.frame_match!.template).toBe("m15borderless");
+    expect(getFrameProfile(patch.frame_match!.template).nickname?.floating).toBeDefined();
     expect(patch.nickname).toBe("Post, Son of Rich");
     expect(patch.rules_text).toContain("counter on K'rrik.");
+    // The whole name is still `~`: on the borderless frame with the plate
+    // on it draws the nickname, switched off the name — both as printed.
+    const onBorderless = previewFromImportPatch(patch, patch.title!, "m15borderless");
+    expect(onBorderless.frameStyle?.nicknamePlate).toBe(true);
+    expect(withSelfNames(onBorderless, getFrameProfile("m15borderless")).rulesText).toContain("counter on K'rrik.");
   });
 });
 

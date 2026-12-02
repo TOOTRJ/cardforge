@@ -214,9 +214,11 @@ describe("the creator form after the pick (CardCreatorForm)", () => {
     expect(master()).toBe(pairMaster);
     // What a save stores: the frame, its finish and the switches it draws —
     // the pair, and since 4.9d the printing's collector line and stamp
-    // (imports follow the printing).
+    // (imports follow the printing) — and the borderless nickname plate's
+    // switch, on as every new card's on the frame (TODO 6.3a; it draws
+    // nothing without a nickname).
     const saved = newCardFrameStyle(style(), "land") as Record<string, unknown>;
-    expect(Object.keys(saved).sort()).toEqual(["collector", "finish", "stamp", "template", "twoColor"]);
+    expect(Object.keys(saved).sort()).toEqual(["collector", "finish", "nicknamePlate", "stamp", "template", "twoColor"]);
     expect(saved).toMatchObject({ template: "m15borderlessland", finish: "regular", twoColor: true });
     expect(["2015", "2023"]).toContain(saved.collector);
     expect(["oval", "none"]).toContain(saved.stamp);

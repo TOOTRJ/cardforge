@@ -1442,6 +1442,18 @@ export type FrameStyle = {
    *  stand-in (normalizeAnatomy). Frame data only — never read for
    *  behaviour. */
   plainLandMaster?: true;
+  /** The borderless nickname plate (TODO 6.3a): an ADDITION, opt-in per
+   *  card. `true` prints a card's nickname in the floating title pill and
+   *  its own name on the plate hung from the pill (lib/cards/nickname.ts
+   *  floatingNicknamePlateArt) — on a frame whose PROFILES entry declares a
+   *  floating `nickname` slot (the borderless spell, artifact and land
+   *  frames); absent and `false` are today's look there, the card's name in
+   *  the pill, so a borderless card stored with a nickname before the plate
+   *  never changes. A NEW card starts on where its frame draws it
+   *  (anatomyDefaults; the creator's useNicknamePlateFollow), an import of
+   *  a flavour-name printing too; every save drops it on any other frame
+   *  (normalizeAnatomy). The bordered frames' plate (6.3) has no switch. */
+  nicknamePlate?: boolean;
 };
 
 // ---------------------------------------------------------------------------

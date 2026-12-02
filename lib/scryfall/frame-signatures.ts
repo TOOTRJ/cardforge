@@ -979,7 +979,11 @@ function matches(match: Match, ctx: Ctx): boolean {
   }
   if (match.typeLineCard && (card.type_line ?? "").trim() !== "Card") return false;
   if (match.singleBasic !== undefined && facts.singleBasic !== match.singleBasic) return false;
-  if (match.flavorName && !card.flavor_name) return false;
+  // A flavour name on the printing — or, on a multi-face printing (a
+  // reversible Secret Lair card, a double-faced one), on its FRONT face,
+  // the one the import takes (TODO 6.3a: SLD #1612 and LMAR #3 read exact
+  // on a body that prints no plate).
+  if (match.flavorName && !card.flavor_name && !card.card_faces?.[0]?.flavor_name) return false;
   if (match.colorIndicator && !facts.colorIndicator) return false;
   if (match.omen && !facts.omen) return false;
   if (match.hybridCost !== undefined && isHybridCost(ctx) !== match.hybridCost) return false;
@@ -1673,10 +1677,15 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "PipGlyph's 1993 frame is the 1993–94 printing (Alpha to The Dark); from Fallen Empires on the frame prints a smaller credit over a second line, and from Fourth Edition today's symbols",
     blockedBy: "4.10h",
   },
+  // The nickname plate (TODO 6.3 / 6.3a): drawn by every frame that
+  // declares a `nickname` slot (gapDrawnBy) — the bordered M15 skeleton
+  // since 6.3, the borderless spell, artifact and land frames since 6.3a.
+  // What still names it: the borderless walkers' pill and the borderless
+  // double-faced bodies (6.3c).
   nickname: {
     match: { flavorName: true },
-    reason: "PipGlyph doesn't print the borderless nickname plate yet",
-    blockedBy: "6.3a",
+    reason: "PipGlyph doesn't print the nickname plate on this borderless frame yet",
+    blockedBy: "6.3c",
   },
   // The source-material frame's gaps (TODO 4.36 part A): what its prints
   // set that the frame doesn't draw yet. A flavour-named printing (MAR,
@@ -2736,7 +2745,10 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       },
       outcome: { status: "exact", template: { family: "dfc" } },
     },
-    ["marvel-variant-face", "borderless-dfc-face", ...DFC_BODY_GAPS.filter((gap) => gap !== "border" && gap !== "universes-beyond")],
+    // (…and the nickname plate, which the borderless bodies don't print yet
+    // — 6.3c: SLD #1502 / #1612 / #2169 and LMAR #3, read off their front
+    // face since 6.3a.)
+    ["marvel-variant-face", "borderless-dfc-face", "nickname", ...DFC_BODY_GAPS.filter((gap) => gap !== "border" && gap !== "universes-beyond")],
   ),
   {
     key: "borderless/dfc/light",
@@ -4817,6 +4829,12 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
     // out (FrameProfile.tiers — the bordered pair and its dresses).
     case "station":
       return getFrameProfile(template).tiers !== undefined;
+    // The borderless nickname plate (TODO 6.3a): every frame that declares
+    // a nickname slot — the borderless spell, artifact and land frames
+    // since 6.3a (their floating plate, a new card's switch on); the
+    // borderless walkers and double-faced bodies keep the gap.
+    case "nickname":
+      return getFrameProfile(template).nickname !== undefined;
     default:
       return false;
   }

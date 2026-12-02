@@ -151,7 +151,8 @@ describe("declared and published", () => {
     expect(profile.crownMasters).toBeUndefined();
     // (…the collector slot and its own stamp notch since 4.9d.)
     expect((profile.overlays ?? []).map((slot) => slot.anatomy)).toEqual(["holoStamp"]);
-    expect(frameAnatomyOf(TEMPLATE)).toEqual({ crown: false, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
+    // (…and the borderless nickname plate's switch since 6.3a.)
+    expect(frameAnatomyOf(TEMPLATE)).toEqual({ crown: false, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, nicknamePlate: true });
     // The spells' frame it spreads keeps its own dresses, and its pairs stay
     // a nonland's.
     expect(getFrameProfile("m15borderless").twoColorMasters).toEqual(["split", "hybrid"]);
