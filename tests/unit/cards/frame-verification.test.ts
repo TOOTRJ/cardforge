@@ -53,6 +53,7 @@ describe("frame reference registry", () => {
       "m15fullartlandsnc/m",
       "m15fullartlandthb/c",
       "m15fullartlandthb/m",
+      "m15fullartlandub/m",
       "m15textlessland/w",
       "m15textlessland/u",
       "m15textlessland/b",
@@ -221,6 +222,11 @@ describe("frame reference registry", () => {
       "m15borderlesstextless/b",
       "m15borderlesstextless/c",
       "m15borderlesstextless/m",
+      // Extended art's Nyx and snow dresses (TODO 4.72): no colourless
+      // extended Nyx card, no colourless or gold extended snow card.
+      "extendedartnyx/c",
+      "extendedartsnow/c",
+      "extendedartsnow/m",
       // The arch's tall box (TODO 4.55): white, black and red tokens and the
       // colourless Clues (the artifact dress) are all that printed it.
       ...["u", "g", "c", "m"].map((k) => `m15tokentall/${k}`),
@@ -251,8 +257,10 @@ describe("frame reference registry", () => {
     // + 4.5d part B's saga creature back.
     // + 4.25's two Universes Beyond extended-art frames.
     // + 4.5d's textured saga.
+    // + 4.25 / 4.39's Universes Beyond full-art basic.
+    // + 4.72's extended-art Nyx and snow dresses.
     // + 4.37's borderless textless frame.
-    expect(m15Templates.length).toBe(78);
+    expect(m15Templates.length).toBe(81);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

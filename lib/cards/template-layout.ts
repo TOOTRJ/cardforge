@@ -5982,6 +5982,36 @@ const EXTENDEDARTUBLAND: FrameProfile = {
   pt: { ...EXTENDEDARTLAND.pt!, plateAssetPathTemplate: "/frames/m15ub/pt/{color}.png" },
 };
 
+// Extended art in the Nyx and snow dresses (TODO 4.72, owner 2026-12-01):
+// extendedart's master of each letter RECOLOURED in the dress's regions
+// (scripts/lib/cc-frames.mjs EXTENDED_NYX) — the alpha, the bars' and box's
+// geometry and the black type bar are the extended file's own, so each is
+// EXTENDEDART's profile slot for slot, with:
+//   • the Nyx dress: the older 'Extended Art (Regular)' pack's starfield in
+//     the frame field only (116 plain printings, THB 2020 → TRC 2026: the
+//     strips beside the title bar, the type bar and the box); its
+//     colourless key the artifact starfield, as m15nyx's (no see-through
+//     master, no art under the frame); M15's plates, as m15nyx's;
+//   • the snow dress: the snow pack's (m15snow's) frosted title bar, box,
+//     pinline and field around the BLACK type bar (KHM #340–362); its
+//     colourless key the snow ARTIFACT frame, as m15snow's, and m15snow's
+//     plates (the colourless one the artifact plate).
+// Their crown bands and the Nyx pairs are declared on their PROFILES
+// entries.
+const EXTENDEDARTNYX: FrameProfile = {
+  ...EXTENDEDART,
+  label: "Extended Art Nyx",
+  underFrameArt: undefined,
+  artifactMasterKeys: undefined,
+};
+const EXTENDEDARTSNOW: FrameProfile = {
+  ...EXTENDEDART,
+  label: "Extended Art Snow",
+  underFrameArt: undefined,
+  artifactMasterKeys: undefined,
+  pt: { ...EXTENDEDART.pt!, plateAssetPathTemplate: "/frames/m15snow/pt/{color}.png" },
+};
+
 // The extended-art PREPARE dress (TODO 4.27b): 29 printings (SOS #309–342,
 // SOC #63–98, FRA #425–430) print the extended-art frame — the art to the
 // side edges between the title bar and the BLACK type bar — over the Prepare
@@ -6411,7 +6441,7 @@ const FULL_ART_BASIC: FrameProfile = {
 /** The basic-symbol slot of a Fullart Basics (2022) template: CC's disc box,
  *  with the template's own copy of CC's symbols (bucket objects
  *  `<template>/symbol/{w,u,b,r,g,c}.png`, 168 × 168 — the box's exact size). */
-function fullArtBasicSymbol(template: "m15fullartland" | "fullartland"): BasicSymbolSlot {
+function fullArtBasicSymbol(template: "m15fullartland" | "fullartland" | "m15fullartlandub"): BasicSymbolSlot {
   return { ...BASIC_SYMBOL_CC_2022, assetPathTemplate: `/frames/${template}/symbol/{symbol}.png` };
 }
 
@@ -6424,6 +6454,50 @@ const M15FULLARTLAND: FrameProfile = {
   label: "Full-Art Basic Land",
   artSlot: { topPct: 2.81, leftPct: 3.94, widthPct: 92.14, heightPct: 89.29 },
   basicSymbol: fullArtBasicSymbol("m15fullartland"),
+};
+
+/**
+ * The Universes Beyond full-art basic's TRIANGLE stamp notch (TODO 4.25):
+ * print hangs the stamp under the type bar, the black border running up
+ * round it across the band of art under the bar. The pack's 'Gray Holo
+ * Stamp' — that black notch — 1:1 at its bounds, a 190 × 100 box at 655,
+ * 1905 px (UB_BASIC_NOTCH_BOX in scripts/lib/cc-frames.mjs: 2 px round the
+ * piece and past the hole's foot), its capture blacked out and the
+ * Universes Beyond hole cut clear, with our triangle art over it — the
+ * prints' triangle sits there within 3 px (top edge 1920–1921 px on LTR,
+ * PIP, ACR and FIN). "auto" stamps every rarity on a triangle frame, as
+ * print does (the matte face on a basic's common). The rules keep-out is
+ * the notch's top (no rules box reaches it: FULL_ART_BASIC's ends at 78 %).
+ * Every key the same piece. Set on the m15fullartlandub entry only.
+ */
+export const M15FULLARTLANDUB_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (655 / 1500) * 100, topPct: (1905 / 2100) * 100, widthPct: (190 / 1500) * 100, heightPct: (15 / 2100) * 100 };
+export const M15FULLARTLANDUB_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // UB_BASIC_NOTCH_BOX in scripts/lib/cc-frames.mjs (a unit test holds them
+  // together).
+  rect: { leftPct: (655 / 1500) * 100, topPct: (1905 / 2100) * 100, widthPct: (190 / 1500) * 100, heightPct: (100 / 2100) * 100 },
+  assetPathTemplate: "/frames/m15fullartlandubholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "c", "m"],
+  stamp: { shape: "triangle", oval: M15UB_HOLO_STAMP_BOX, keepOut: M15FULLARTLANDUB_HOLO_STAMP_KEEP_OUT },
+};
+
+// …in the Universes Beyond bars (TODO 4.25 / 4.39; owner approval
+// 2026-11-30, the easy Card Conjurer batch's item 5): Card Conjurer's
+// 'Fullart Basics (Universes Beyond)', the 2022 design's geometry value for
+// value (every file's alpha the 2022 pack's), so m15fullartland's slots,
+// art window and disc — the pack's discs are the 2022 pack's own — plus the
+// triangle stamp under the type bar (M15FULLARTLANDUB_HOLO_STAMP). LTR,
+// PIP, ACR, FIN, FIC, REX and SLD print it (87 printings). An ADDITION:
+// a stored template no card sits on, basic lands only.
+const M15FULLARTLANDUB: FrameProfile = {
+  ...M15FULLARTLAND,
+  label: "Universes Beyond Full-Art Basic Land",
+  // The window runs 60–1440 × 60–1933 px, as m15fullartland's; 1.05 px of
+  // overscan each way (m15fullartland's 2.81 % top leaves 0.99, its known
+  // art-window failure — the plain bar's slot here too).
+  artSlot: { topPct: 2.8, leftPct: 3.94, widthPct: 92.14, heightPct: 89.35 },
+  basicSymbol: fullArtBasicSymbol("m15fullartlandub"),
+  overlays: [M15FULLARTLANDUB_HOLO_STAMP],
 };
 
 // …borderless (re-sourced by 4.39; owner decision 4.35(a): it stays
@@ -6900,6 +6974,28 @@ export const EXTENDED_ART_UB_CROWN: FrameOverlaySlot = {
   // holds them together) — no `c`: both frames map it (the spell frame
   // c → a, the land frame c → l), so the grey C crown is never drawn.
   keys: ["w", "u", "b", "r", "g", "m", "a", "l", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+};
+
+/**
+ * The extended-art NYX crown (TODO 4.72): EXTENDED_CROWN's recipe and slot
+ * with the Nyx starfield strip between the crown's arch and the title bar
+ * (`extendedartnyxcrown/<key>.png`, 1500 × 260; scripts/lib/cc-frames.mjs
+ * EXTENDED_NYX_CROWN_BAND — Card Conjurer's older Nyx inner crown, as its
+ * autoExtendedArtFrame draws a legendary Nyx card), as every crowned
+ * extended Nyx print carries it (MSC #305, ECL #361, NEO #480, MAT #165,
+ * CMM #773). One band per key, never two overlays stacked. Keys: w u b r g,
+ * m, the ten pairs and c — a colourless card's crown is extended art's grey
+ * C crown with no strip (owner Round 67: the crown is keyed by the card's
+ * colour, never the artifact starfield it paints; no colourless extended Nyx
+ * card is printed). Set on the extendedartnyx entry only.
+ */
+export const EXTENDED_NYX_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  rect: EXTENDED_CROWN.rect,
+  assetPathTemplate: "/frames/extendedartnyxcrown/{key}.png",
+  // EXTENDED_NYX_CROWN_BAND.keys in scripts/lib/cc-frames.mjs (a unit test
+  // holds them together).
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
 };
 
 /**
@@ -9426,6 +9522,21 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "a" } }, EXTENDED_ART_UB_HOLO_STAMP],
     twoColorMasters: ["split", "hybrid"],
   },
+  // Extended art in the Nyx and snow dresses (TODO 4.72): extendedart's
+  // anatomy in each dress. The Nyx dress: its own crown band with the
+  // starfield strip (EXTENDED_NYX_CROWN; a colourless card the grey C crown,
+  // no strip, as extended art's — owner Round 67) and the gold-split pairs (FDN #477, TRC #335, MSC #408 /
+  // #397 / #391, ECL #377, MAT #165 — no hybrid extended Nyx card is
+  // printed). The snow dress: extendedart's floating crown band (no crowned
+  // extended snow card is printed; the plain snow dress wears the standard
+  // band, owner round 20) and no pairs (none printed). ADDITIONS: new
+  // templates no stored card sits on.
+  extendedartnyx: {
+    ...EXTENDEDARTNYX,
+    overlays: [EXTENDED_NYX_CROWN],
+    twoColorMasters: ["split"],
+  },
+  extendedartsnow: { ...EXTENDEDARTSNOW, overlays: [EXTENDED_CROWN] },
   extendedartubland: {
     ...EXTENDEDARTUBLAND,
     overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "l" } }, { ...EXTENDED_ART_UB_HOLO_STAMP, keyMap: { c: "l" } }],
@@ -9461,6 +9572,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,
+  m15fullartlandub: M15FULLARTLANDUB,
   // The Expeditions (TODO 4.11 wave 1) print the collector line in the
   // black border under the stone (4.9b): ZNE 2 px below M15's rows, EXP
   // 6.5 px above. Opt-in per card like every collector line.

@@ -48,7 +48,9 @@ const ART_FIRST: FrameTemplate[] = [
   // 4.40's New Capenna ring and 4.41's plain bar: the art to the black ring.
   "m15fullartlandsnc",
   "m15fullartlandthb",
-  // The borderless textless frame (TODO 4.37): art to the top and side edges.
+  // …and the Universes Beyond full-art basic (4.25 / 4.39): the 2022 design's.
+  "m15fullartlandub",
+  // …and the borderless textless frame (TODO 4.37): art to the top and side edges.
   "m15borderlesstextless",
 ];
 /** The full-art tokens (4.48 / 4.50), in FRAME_TEMPLATE_VALUES order. */
@@ -92,6 +94,7 @@ const SAMPLED: FrameTemplate[] = [
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  "m15fullartlandub",
   "m15textless",
   "m15textlessland",
   // The borderless textless frame (TODO 4.37): art-first by rule.
@@ -203,8 +206,12 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Innistrad: Double Feature frame and its land dress (TODO 5.9:
     //   the M15 frame's opaque masters, no sample).
     // + the textured saga (TODO 4.5d: the saga's opaque master, no sample).
+    // + the Universes Beyond full-art basic (TODO 4.25 / 4.39: art-first,
+    //   the 2022 design's window — a sample).
+    // + extended art's Nyx and snow dresses (TODO 4.72: extendedart's alpha,
+    //   no sample — as extended art).
     // + the borderless textless frame (TODO 4.37: art-first, the sample drawn).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(106);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(109);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

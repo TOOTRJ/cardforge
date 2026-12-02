@@ -190,8 +190,11 @@ export function frameMoveNotice(input: {
   const landedWords = dressWordsOf(kind, landed);
   const gained = [...landedWords].find((word) => !pickedWords.has(word));
   if (gained) {
-    const subtype = SUBTYPE_DRESS_WORDS.includes(gained);
-    return subtype
+    // A subtype names the card alone ("a Vehicle"); so does a word that IS
+    // the card's kind (an enchantment on a Nyx dress: "an Enchantment", never
+    // "an Enchantment Enchantment").
+    const alone = SUBTYPE_DRESS_WORDS.includes(gained) || gained.toLowerCase() === kindWord.toLowerCase();
+    return alone
       ? `Designed as ${article(gained)} ${gained}, ${where}`
       : `Designed as ${article(gained)} ${gained} ${kindWord}, ${where}`;
   }

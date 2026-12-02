@@ -198,6 +198,11 @@ const PICKS: readonly Pick[] = [
   // under the extended frame's slots, its floating crown band and its own
   // triangle notch.
   { from: "extendedartub/wu/creature-long@stamp-pair-crown", why: "Universes Beyond extended art: the gold-split pair master, the split floating UB crown band and the pack's own triangle notch, white type ink on the black bar" },
+  // …and extended art's Nyx and snow dresses (TODO 4.72): extendedart's
+  // masters recoloured in the dress's regions, the Nyx crown band with its
+  // starfield strip.
+  { from: "extendedartnyx/wu/creature-long@pair-crown", why: "extended art's Nyx dress: the gold-starfield pair master under the split floating crown with the starfield strip, white type ink on the black bar" },
+  { from: "extendedartsnow/u/creature-short@wide", why: "extended art's snow dress: the frosted title bar and box around the black type bar, m15snow's plate under 12/12" },
   { from: "extendedartubland/c/land-long@crown", why: "Universes Beyond extended art: the grey land master (toned), no cost, the land grey floating crown" },
   // --- art away from its default position (a coded picture) ----------------
   {
@@ -383,6 +388,8 @@ const PICKS: readonly Pick[] = [
   { from: "m15fullartlandzen/w/land-short", why: "3.24 / 4.40: the Zendikar split type line — \"Basic Land\" left, the subtype centred right — and the medallion's symbol" },
   { from: "m15fullartlandsnc/u/land-short", why: "4.40: the split bar and the medallion moved apart onto SNC's prints (the symbol box rides the medallion)" },
   { from: "m15fullartlandthb/g/land-short", why: "4.41: the plain bar — a basic's symbol slot that draws nothing, no watermark on the art" },
+  { from: "m15fullartlandub/g/land-short@stamp-auto-common", why: "4.25 / 4.39: the Universes Beyond full-art basic — the 2022 disc, and the matte triangle in its black notch under the type bar (\"auto\" on a common)" },
+  { from: "m15fullartlandub/c/land-short@stamp-c", why: "4.25 / 4.39: the Universes Beyond full-art basic's Wastes — the toned land grey, the colourless disc, the stamp on its own key" },
   { from: "m15land/w/land-short", why: "3.24: the m15land Plains — its watermark, unchanged by the disc slot" },
   { from: "m15textless/g/creature-long", why: "3.24: a textless creature — rules kept in the data, hidden in both renderers" },
   // The extended-art frame from Card Conjurer (TODO 4.7, layout v58).

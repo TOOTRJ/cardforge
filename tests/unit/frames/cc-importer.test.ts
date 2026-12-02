@@ -181,6 +181,9 @@ describe("Card Conjurer recipe", () => {
       "extendedart",
       "extendedartland",
       // …and their Universes Beyond dress (TODO 4.25; tests/unit/frames/ub-extended-art.test.ts).
+      // …and its Nyx and snow dresses (TODO 4.72; tests/unit/frames/extended-nyx-snow.test.ts).
+      "extendedartnyx",
+      "extendedartsnow",
       "extendedartub",
       "extendedartubland",
       "flip",
@@ -211,6 +214,9 @@ describe("Card Conjurer recipe", () => {
       // The older full-art basics (TODO 4.40 / 4.41).
       "m15fullartlandsnc",
       "m15fullartlandthb",
+      // …and the Universes Beyond one (TODO 4.25 / 4.39;
+      // tests/unit/creator/fullart-basics-ub-snow.test.ts).
+      "m15fullartlandub",
       "m15fullartlandzen",
       "m15land",
       // The modal bodies (TODO 5.1b; tests/unit/frames/mdfc-importer.test.ts).

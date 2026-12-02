@@ -577,6 +577,8 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15fullartlandzen: ["land"],
   m15fullartlandsnc: ["land"],
   m15fullartlandthb: ["land"],
+  // …and the Universes Beyond one (TODO 4.25 / 4.39).
+  m15fullartlandub: ["land"],
   m15textlessland: ["land"],
   // The borderless textless frame (TODO 4.37) is new — no stored card sits
   // on it — and dresses the spells its prints are: creatures (TRK #1701–1706,
@@ -599,6 +601,16 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // draws but the token (no Universes Beyond token prints extended art).
   extendedartub: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   extendedartubland: ["land"],
+  // Extended art in the Nyx and snow dresses (TODO 4.72) are new — no stored
+  // card sits on them. The Nyx dress dresses the kinds an enchantment can be,
+  // as m15nyx does (ENCHANTMENT_DRESSES, below, is the per-card half: the
+  // type words must say Enchantment; a creature and an artifact borrow it,
+  // BORROWED_TREATMENTS). The snow dress the kinds m15snow re-dresses (a
+  // skin of m15: creature, instant, sorcery, enchantment) — print's are
+  // creatures, instants and sorceries (KHM #340–362); its land dress is not
+  // built (one printing, KHM #371).
+  extendedartnyx: ["creature", "enchantment", "artifact"],
+  extendedartsnow: ["creature", "instant", "sorcery", "enchantment"],
   // The MKM dossier showcase (TODO 4.11 wave 2) is new — no stored card sits
   // on it. Print dresses creatures alone (MKM #336–389, #433), and the pack
   // draws no land frame: its pair masters are a SPELL frame's split, which a
@@ -810,6 +822,7 @@ const BASIC_ONLY_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  "m15fullartlandub",
 ]);
 
 /** Why a basic-only frame's chip is disabled on any other card. */
@@ -1002,6 +1015,14 @@ export function isSubtypeDress(template: FrameTemplate): boolean {
 
 const ENCHANTMENT_DRESSES: Partial<Record<FrameTemplate, { bases: Partial<Record<CardKind, FrameTemplate>> }>> = {
   m15nyx: { bases: { creature: "m15", enchantment: "m15", artifact: "m15artifact" } },
+  // Extended art's Nyx dress (TODO 4.72): the starfield in the extended
+  // frame's field — 116 plain printings, every enchantment creature on
+  // extended art since Theros Beyond Death (2020) and every enchantment since
+  // Foundations (2024), as on the bordered frame. ONE base for the three
+  // kinds, the extended-art frame itself: a NEW card on extended art whose
+  // words say Enchantment follows onto it where it is verified, and back
+  // when they stop saying it; "Extended Art" in Variations is the way back.
+  extendedartnyx: { bases: { creature: "extendedart", enchantment: "extendedart", artifact: "extendedart" } },
   // The full-art token's Nyx dress (TODO 4.51): an Enchantment TOKEN's — the
   // starfield in the name pill (TDSK #4 Glimmer, TEOC #13 Golem, TSOC #3
   // Contract), one dress per full-art template. The token kind's only; the
@@ -1272,6 +1293,19 @@ const BORROWED_SHOWCASES: Partial<Record<CardKind, readonly FrameTemplate[]>> = 
   creature: ["nyx", "enchantingtales"],
 };
 
+// M15 treatments a kind borrows the same way (TODO 4.72): extended art's Nyx
+// dress is the printed enchantment frame on extended art, which an
+// Enchantment Creature and an Enchantment Artifact print on (DSK #368, THB
+// #299 — no enchantment artifact on extended art yet; on the bordered frame
+// C15 #86). Picking it on a creature or an artifact writes "Enchantment", as
+// m15nyx does under their standards; the Variations section lists it with
+// the other treatments (m15TreatmentsFor), so it is named here and never
+// added to a base's skins.
+const BORROWED_TREATMENTS: Partial<Record<CardKind, readonly FrameTemplate[]>> = {
+  creature: ["extendedartnyx"],
+  artifact: ["extendedartnyx"],
+};
+
 /** The card-type word a borrowed frame dresses the card as. */
 export type BorrowedTypeWord = "Artifact" | "Enchantment";
 
@@ -1282,6 +1316,7 @@ const BORROWED_TYPE_WORD: Partial<Record<FrameTemplate, BorrowedTypeWord>> = {
   nyx: "Enchantment",
   m15nyx: "Enchantment",
   enchantingtales: "Enchantment",
+  extendedartnyx: "Enchantment",
 };
 
 // The M15 TREATMENTS (the picker's groups, 2026-10-13): extended art, the
@@ -1332,7 +1367,9 @@ export function isBorrowedVariation(
   return (
     Object.values(BORROWED_VARIATIONS[kind] ?? {}).some((list) =>
       (list ?? []).includes(template),
-    ) || (BORROWED_SHOWCASES[kind] ?? []).includes(template)
+    ) ||
+    (BORROWED_SHOWCASES[kind] ?? []).includes(template) ||
+    (BORROWED_TREATMENTS[kind] ?? []).includes(template)
   );
 }
 

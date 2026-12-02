@@ -150,6 +150,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The Universes Beyond extended-art frames (TODO 4.25): the extended frame's art slot.
   extendedartub: ["1168x896", "4:3", 1.314],
   extendedartubland: ["1168x896", "4:3", 1.314],
+  // Extended art in the Nyx and snow dresses (TODO 4.72): the extended frame's art slot.
+  extendedartnyx: ["1168x896", "4:3", 1.314],
+  extendedartsnow: ["1168x896", "4:3", 1.314],
   extendedartstation: ["896x1168", "3:4", 0.766],
   // The extended-art Prepare dress (TODO 4.27b): extendedart's art slot.
   extendedartprepare: ["1168x896", "4:3", 1.314],
@@ -158,6 +161,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15fullartlandzen: ["928x1104", "3:4", 0.841],
   m15fullartlandsnc: ["864x1184", "3:4", 0.735],
   m15fullartlandthb: ["880x1184", "3:4", 0.737],
+  m15fullartlandub: ["880x1184", "3:4", 0.737],
   m15textless: ["864x1200", "3:4", 0.724],
   m15textlessland: ["864x1200", "3:4", 0.724],
   // The borderless textless frame (TODO 4.37): art to the edges, down to the

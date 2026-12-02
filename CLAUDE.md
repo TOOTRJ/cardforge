@@ -997,9 +997,14 @@ Rules and gotchas:
   own in print — offered, not moved); a
   stored card keeps its frame; an import names it once verified
   (`era/2015+nyx` keeps its key and gains `onceVerified`,
-  `nyxOnceVerified`) — no bump, no sweep, no badge. Borderless and
-  extended-art Nyx printings stay where they land (no frame field, no
-  starfield on the print). `docs/FRAMES.md` "The Nyx dress".
+  `nyxOnceVerified`) — no bump, no sweep, no badge. Borderless Nyx
+  printings stay where they land (no frame field, no starfield on the
+  print); extended-art Nyx printings DO print the starfield in the frame
+  field and the crown's strip, and have their own dress since TODO 4.72
+  (`extendedartnyx`, followed as `m15nyx` is, with `extendedart` as its
+  base; `extendedartsnow` not followed by the creator (no Snow follow), as
+  `m15snow`). `docs/FRAMES.md`
+  "The Nyx dress".
 - The constellation crown (template `nyx`, owner 2026-10-13): every print of
   the Theros constellation showcase (THB #258–268, all legendary) wears the
   STANDARD 2015 crown in the card's colour with the Nyx starfield strip
@@ -1254,7 +1259,23 @@ Rules and gotchas:
   `m15fullartland` until a template is verified in the colour
   (`onceVerified`: exact on the stone ring, SNC, the plain bar; nearest for
   MH1's snow bars, BRO, MID / VOW's dark bars and ZEN / J14).
-  `docs/FRAMES.md` "The older full-art basics".
+  `docs/FRAMES.md` "The older full-art basics". MH1's snow basics are the
+  stone ring's own (measured 2026-11-30): exact on `m15fullartlandzen` once
+  verified; Card Conjurer's 'Fullart Snow Basics' is no printing's look and
+  is not built (the 2022 design's frosted bars — SLD #1473–1477, MH3 #309 —
+  have no pack: nearest).
+- The Universes Beyond full-art basic (`m15fullartlandub`; TODO 4.25 /
+  4.39): a STORED template in the Full Art set, basic lands only — Card
+  Conjurer's 'Fullart Basics (Universes Beyond)', the 2022 design's alpha
+  value for value (`m15fullartland`'s slots and discs), its files toned onto
+  print (`UB_BASIC_PRINT_TONES`), and the triangle stamp under the type bar
+  on the pack's one black notch piece (`m15fullartlandubholostamp`, the
+  capture blacked out, `UB_STAMP_HOLE` cut). An ADDITION: no bump, no
+  sweep; imports `fullart/basic/ub` (an ALLOW-list of the 87 printings
+  read: LTR, PIP, ACR, FIN, FIC, REX, SLD #795★ / #1939–1943; a Secret Lair
+  drop not read yet keeps the generic landing) land on `m15fullartland`
+  until it is verified in the colour, then exact. `docs/FRAMES.md` "The Universes
+  Beyond and snow full-art basics".
 - The 1997 frame (`retro`, `retroland`; TODO 4.10a, layout v46) is the
   ORIGINAL cards of 1996–2003, never the 2006 timeshifted redrawing or the
   2021+ reprints (imports of those are `nearest`: the `timeshifted-frame`
