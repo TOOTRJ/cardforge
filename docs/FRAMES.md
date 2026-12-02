@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 80 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 81 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -267,6 +267,12 @@ into `.frames-build/` — 80 templates today (`CC_TEMPLATES` in
   `l` grey, `l<k>`, `lm` gold) — and m15textless and m15textlessland — 'Magic Fest Promos' whole
   ([The extended-art and textless frames from Card
   Conjurer](#the-extended-art-and-textless-frames-from-card-conjurer-47--435-v58));
+
+- the borderless textless frame (4.37, an addition): m15borderlesstextless —
+  the 'Textless Generic Showcase' pack moved and toned onto the borderless
+  textless prints (its type bar 32 px lower, its strip and fins erased, the
+  bars' face dark), its stamp's dome lifted from its own masters
+  ([The borderless textless frame](#the-borderless-textless-frame-437-resolving-435-a));
 
 - the Zendikar Expeditions (4.11 wave 1, layout v64): expeditionland — the
   'ZNR Expeditions (2020)' pack whole, the ZNE look — and expeditionlandbfz
@@ -8844,7 +8850,11 @@ from.
 - **Borderless.** The textless spells and nonbasic lands (MSH, SPM, TRK,
   TLA, FIN, SLD #806: a type bar over art to the edge, each a design of its
   own) stay `nearest` the textless frame (`borderless/textless`, 4.37 — the
-  borderless frame would print the rules these never print). The 50
+  borderless frame would print the rules these never print). Since 4.37's
+  own frame they name it once it is verified, still landing here and still
+  nearest, the reason then their own design and the item 4.11; the land
+  (SLD #806), which no frame of 4.37 takes over, is 4.11 from the start —
+  the next section. The 50
   borderless textless BASICS land as the borderless basics do: the
   borderless full-art basic, the import on the land frame (1.18), the
   creator offering the borderless full-art basic (`printingTreatmentOffer`)
@@ -8858,6 +8868,121 @@ from.
   `tests/unit/cards/frame-reference-signatures.test.ts` (each textless
   reference exact on its own frame once verified),
   `tests/unit/frames/requested-frames.test.ts` (the rows' statuses).
+
+#### The borderless textless frame (4.37, resolving 4.35 (a))
+
+Owner approval 2026-12-01 (the frames-audit order, step 5 item 7). ONE new
+template, `m15borderlesstextless` ("Borderless Textless", in the Full Art set
+beside the textless promos' frame): art to the card's top and side edges, a
+title bar and a type bar over it, NO text box, the art down to a black
+bottom bar. An ADDITION: no layout bump, no sweep, no badge, no stored card
+on it; a Variations pick or the import's offer, never a new card's default.
+
+- **Measured first** (Scryfall PNGs resampled to 1500 × 2100, 2026-12-01).
+  Scryfall's borderless textless spells (`is:textless border:borderless`,
+  the basics, tokens and posters aside) are 15 printings of five designs,
+  each its own: the Star Trek headliner autograph cards (TRK #1701–1706 /
+  #1701D), the Avatar neon run (TLA #359–362), the Infinity Stones (MSH
+  #385, SPM #242), the serialized Chocobo (FIN #551f) and the Miku Command
+  Tower (SLD #806). None is Card Conjurer's 'Textless Generic Showcase'
+  (packTextlessGenericShowcase.js), which is the dark borderless frame's
+  geometry with its type bar moved down (the title bar again, 1612 px
+  lower), a see-through strip in a coloured outline under it, the fins up
+  the side edges, its bars a translucent face IN the colour and the
+  textured nickname plates. What the prints share — and what the recipe
+  moves the drawing onto, before the first tick:
+  - the title bar where the pack draws it (rims at 84–88 / 226–235 px on
+    TRK and TLA; the pack's 89–99 / 222–232);
+  - the type bar **32 px lower** (its two rims: TRK 1737–1741 / 1868–1872,
+    TLA 1739 / 1873–1874, MSH 1733 / 1863.5 — the pack's 1706 / 1839; the
+    median of the eleven, SPM #242 +15 and FIN #551f −2.5 the outliers);
+  - **no strip and no fins**: the art runs down to the black bar (its top
+    edge straight at 1945–1947 px on TRK, the pack's 1948);
+  - **dark bars**, the colour on the rims only (the faces read 33–73 luma at
+    the card on TRK whatever their colour — the Stones 63 and 14 with GOLD
+    rims, the Chocobo 47; the Avatar faces are translucent and tinted by
+    their art);
+  - the P/T plate hanging under the type bar's right end (TRK x 1169–1421 ×
+    1871–1985): a dark face in the colour's rim — the dark borderless
+    frame's own plates, not the pack's nickname plates;
+  - the stamp's oval on the black bar's top edge with the bar raised into a
+    dome round it, and the collector line in the black bar (TRK, MSH, SPM).
+- **Masters** (`CC_TEMPLATES.m15borderlesstextless`, numbers and the pass
+  in `scripts/lib/borderless-textless.mjs`): per key, the pack's frame whole,
+  its rows 237–1947 erased with CC's own erase (the pack's type bar, strip
+  and fins), and the frame drawn again 1644 px lower (its title bar as the
+  type bar, whole rows); then the master pass tones the bars' translucent
+  face (α 229 — the gold's 230 — the only paint in them that isn't opaque)
+  by its luminance onto print's dark face 44 / 39 / 40 (the bevel rows keep
+  their shading, the light ones at most × 1.25) and zeroes the colour under
+  α 0 that the erase leaves. The rims, outlines and black bar are Card
+  Conjurer's pixels. Keys w u b r g m and `c` = the pack's 'Artifact Frame'
+  (the silver rim, as the textless promos' colourless key); its 'Colorless
+  Frame' (a brown rim) is not imported. No pair masters and no crown: no
+  print wears either (a legendary print's ornament is its family's; a
+  multicoloured one wears one rim — gold `m` here).
+- **The stamp's notch** (`m15borderlesstextlessholostamp/c`): the
+  borderless frames' arch (`scripts/build-borderless-stamp.mjs`,
+  `ARCH_LIFT_PX`) over these masters, which lifts the black bar itself
+  into the printed dome. ONE piece for every key (the build checks the
+  six other masters share it where it reads; the slot's keyMap sends them
+  to `c`).
+- **Profile** (`M15BORDERLESSTEXTLESS`): the dark borderless frame's, slot
+  for slot (white ink, the keyline'd set symbol, the cost row, the footer
+  and collector line in the same black bar), with `textless` +
+  `textlessTypeLine` (3.24 / 4.48: no rules, flavour or box — the card
+  keeps its text and prints it on any other frame — but the type line and
+  its set symbol), the type line moved down with its bar
+  (`BORDERLESS_TEXTLESS_TYPE_BAR_DY_PX`, 563 px below the dark frame's: a
+  unit test holds it to the recipe), the art to row 1951 (the bar's first
+  row, 1948, with the art-window check's 0.05 % to spare) and the plate
+  `m15borderlessartifact/pt/<key>` (the colour's plate, the silver artifact
+  plate under `c`) at the dark frame's box, its top over the type bar's
+  lower rim as the prints hang it. Neither renderer changed. Edge contract:
+  `BORDERLESS_TEXTLESS_EDGES` (art on the top and sides down to 92.7 %H,
+  the bar 7.2 % deep). Not `rulesAlign` (textless), so the remix guard
+  (1.24) and `frameHidesRulesBoxText` read it.
+- **Kinds:** creature, instant, sorcery, enchantment, artifact
+  (`TREATMENT_KINDS`) — never a land (SLD #806 is a design of its own; a
+  borderless textless basic is the full-art basics', 1.18).
+- **Import** (`borderless/textless`): names the frame once verified in the
+  card's colour (`onceVerified: { family: "borderlesstextless" }` — a land
+  keeps the textless land frame), `nearest` either way (no print is the
+  design). What the match says follows the frame it names: on the textless
+  promo frame, main's difference ("…borderless with a type bar, and
+  PipGlyph's textless frame is the black-bordered promos' …") and 4.37;
+  once the new frame is named, "this printing's borderless textless design
+  is its own …" and 4.11 (`Outcome.nearestOnceVerified`, a nearest
+  `onceVerifiedMatch` `withVerification` swaps in with the frame). The
+  land, which no frame of 4.37 takes over, says main's words with 4.11 from
+  the start (`blockedBy` a function of the frame). The import LANDS on the
+  textless promo frame both ways — 13 of the 15 crop to the 626 × 457
+  window (1.18) — and `resolveFrameSignature` now lets `onceVerified` name
+  an edge-to-edge frame whose bordered landing (`BORDERED_EQUIVALENT`:
+  `m15borderlesstextless → m15textless`) is the frame the import lands on
+  already; `withVerification` keeps that landing after the swap.
+  `OTHER_DESIGN_SIGNATURES` lists the rule, so neither the toast nor the
+  chooser's note says the art is cropped to the bordered window (MSH #385
+  and FIN #551f crop tall; the borderless textless basics take the same
+  rule in the chooser now). The creator offers "Use Borderless Textless"
+  (`printingTreatmentOffer`: a textless borderless spell, the frame
+  published in its colour; before that the offers as before), and the
+  chooser lists it among a borderless textless printing's first frames —
+  its own family (`FAMILY_OVERRIDE`), never a BLACK-bordered textless
+  promo's (FRA #402, PF26 #15, SCH #32, SLP #52 keep main's first frames;
+  the new frame only under "Show all frames").
+- **References:** w u r g are the Star Trek headliners (Picard, Spock /
+  Geordi, Kirk, Janeway; foil-only, tier 2) — score the title bar's own
+  rim, the type bar, the plate and the black bar, never the headliner's
+  ornament, signature box or "AUTOGRAPH CARD" line. b, c and m have no
+  print in the colour's rim: documented nulls, the black, silver and gold
+  rims stand-ins the owner accepts by eye.
+- **Tests:** `tests/unit/frames/borderless-textless.test.ts` (the recipe,
+  the pass, the provenance and the manifest; on the published masters the
+  bars, the erased rows and the bottom bar),
+  `tests/unit/creator/borderless-textless-frame.test.ts` (the template, the
+  kinds, the profile, the stamp slot, the import before and after the tick
+  with the offer); parity `m15borderlesstextless/u/creature-long@stamp-hd`.
 
 #### Devoid and snow (4.6f, wave 2c)
 
@@ -12222,7 +12347,8 @@ before anyone pays. Additions: 0 stored cards change, no bump, no sweep.
   | Landing | Reached by | Textless profile? | With text, the frame verified |
   |---|---|---|---|
   | `m20token`, `m20tokenartifact` | `token/m20`, its gap rules (`+nyx-dress`, `+border`, `+crown`, `+two-colour`, `+two-colour-hybrid`) and `borderless/token`, all `onceVerified`; an own token kept on them | yes | the regular / tall box, else the arch's text box (the height rule, unchanged); with NO text box in the colour: the arch (`m15token` / `m15tokenartifact`, its scrim) — an own card the same, the default frame only where the arch isn't published either |
-  | `m15textless`, `m15textlessland` | `textless/2015/headliner`, `textless/2015/one-off`, `textless/2015/land`, `textless/future`, `borderless/textless` (static), `textless/2015` and its `+grey-rim` (`onceVerified`, 4.42a — 2026-11-30; `borderless/basic/textless` lands on the land frame since), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
+  | `m15textless`, `m15textlessland` | `textless/2015/headliner`, `textless/2015/one-off`, `textless/2015/land`, `textless/future`, `borderless/textless` (static; since 4.37 it NAMES the borderless textless frame once verified and still lands here), `textless/2015` and its `+grey-rim` (`onceVerified`, 4.42a — 2026-11-30; `borderless/basic/textless` lands on the land frame since), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
+  | `m15borderlesstextless` | never an import's landing (edge to edge, 1.18); an own card kept on it | **yes** (TODO 4.37, `textless` + `textlessTypeLine`) | an own card: the default landing (`ownCardTextStandIn`) |
 
   Production (2026-10-13) ticks every colour of all six full-art token
   templates and both arches, and neither "M15 Textless" frame. Flagging
@@ -13035,12 +13161,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 101 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 102 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless textless frame, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

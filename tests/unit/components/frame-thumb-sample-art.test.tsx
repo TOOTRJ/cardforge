@@ -50,6 +50,8 @@ const ART_FIRST: FrameTemplate[] = [
   "m15fullartlandthb",
   // …and the Universes Beyond full-art basic (4.25 / 4.39): the 2022 design's.
   "m15fullartlandub",
+  // …and the borderless textless frame (TODO 4.37): art to the top and side edges.
+  "m15borderlesstextless",
 ];
 /** The full-art tokens (4.48 / 4.50), in FRAME_TEMPLATE_VALUES order. */
 const M20_TOKENS: FrameTemplate[] = [
@@ -95,6 +97,8 @@ const SAMPLED: FrameTemplate[] = [
   "m15fullartlandub",
   "m15textless",
   "m15textlessland",
+  // The borderless textless frame (TODO 4.37): art-first by rule.
+  "m15borderlesstextless",
   "nyx",
 ];
 /** Tiles between the six on window size and brightness that stay as they
@@ -206,7 +210,8 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   the 2022 design's window — a sample).
     // + extended art's Nyx and snow dresses (TODO 4.72: extendedart's alpha,
     //   no sample — as extended art).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(108);
+    // + the borderless textless frame (TODO 4.37: art-first, the sample drawn).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(109);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

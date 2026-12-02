@@ -209,6 +209,8 @@ const FRAME_CHIP_HINTS: Partial<Record<FrameTemplate, string>> = {
   extendedartsnow: "Art to the side edges, Kaldheim's snow dress",
   m15textless: "Name and art only: no type line or text box",
   m15textlessland: "Name and art only: no type line or text box",
+  // The borderless textless frame (TODO 4.37).
+  m15borderlesstextless: "Art to the edges, name and type line only: no text box",
   nyx: "Theros Beyond Death showcase",
   // The saga creature (TODO 4.5d): FIN's "Summon:" layout.
   sagacreature: "A saga that is also a creature: a box for its abilities and a P/T",

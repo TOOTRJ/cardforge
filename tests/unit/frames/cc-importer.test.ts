@@ -201,6 +201,8 @@ describe("Card Conjurer recipe", () => {
       "m15borderlessland",
       "m15borderlesspw",
       "m15borderlesspwtall",
+      // The borderless textless frame (TODO 4.37; tests/unit/frames/borderless-textless.test.ts).
+      "m15borderlesstextless",
       "m15devoid",
       // The transform bodies (TODO 5.1a; tests/unit/frames/dfc-importer.test.ts).
       "m15dfcback",

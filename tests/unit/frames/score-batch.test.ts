@@ -65,6 +65,8 @@ describe("scope", () => {
       "m15fullartlandub",
       "m15textless",
       "m15textlessland",
+      // The borderless textless frame (TODO 4.37).
+      "m15borderlesstextless",
     ]);
     expect(templatesForTreatment("nyxset")).toEqual(["nyx"]);
   });

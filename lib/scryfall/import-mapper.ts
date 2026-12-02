@@ -1539,7 +1539,9 @@ export type PrintingTreatmentOffer = {
  *     Creature, and its land (4.34) for a nonbasic land that prints text;
  *     the borderless planeswalker (4.33) for a planeswalker, its tall box
  *     for four printed ability rows or more (walkerRowsFrameFor). Nothing
- *     for tokens, battles or layout cards (4.35–4.38).
+ *     for tokens, battles or layout cards (4.35–4.38). A TEXTLESS borderless
+ *     spell (4.37) → the borderless textless frame where it is published in
+ *     the card's colour (the import lands on the textless promo frame).
  *   • a borderless full-art basic that prints text → the borderless full-art
  *     basic (`fullartland`): FRA #382–396 print its bars (dark ones, so the
  *     nearest look), and 1.17 sends every other such basic to it as the
@@ -1595,6 +1597,16 @@ export function printingTreatmentOffer(
         // A nonbasic land: the borderless land frame (4.34), unless the
         // printing is textless (m15textless*, 4.35).
         return detail?.textless ? null : { template: "m15borderlessland" as const, frameLabel: "Borderless Land" };
+      }
+      // A TEXTLESS printing (TODO 4.37): the borderless textless frame
+      // where its kind wears it and it is published in the card's colour —
+      // no text box, as printed (until then the offers below, as before).
+      if (
+        detail?.textless &&
+        !templateRefusesKind("m15borderlesstextless", kind) &&
+        isFrameComboAvailable("m15borderlesstextless", pickFrameColorKey(patch.color_identity ? [...patch.color_identity] : undefined), verifiedKeys)
+      ) {
+        return { template: "m15borderlesstextless" as const, frameLabel: "Borderless Textless" };
       }
       if (kind === "planeswalker") {
         const template = walkerRowsFrameFor(

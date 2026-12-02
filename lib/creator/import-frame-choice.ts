@@ -203,6 +203,11 @@ function importStandardFrame(kind: CardKind): FrameTemplate | null {
 const FAMILY_OVERRIDE: Partial<Record<FrameTemplate, string>> = {
   m15textless: "textless",
   m15textlessland: "textless",
+  // …and the borderless textless frame (TODO 4.37) a family of its own: a
+  // BLACK-bordered textless promo (no type bar) is never offered it among
+  // its first frames; a borderless textless printing is, as its matched
+  // frame once verified (the registry's `borderless/textless`).
+  m15borderlesstextless: "borderlesstextless",
 };
 const familyKey = (template: FrameTemplate) =>
   FAMILY_OVERRIDE[template] ?? FRAME_TEMPLATE_SET[template];
@@ -277,7 +282,13 @@ export function importFramePlan(
     };
   }
   const edgeMatch = artReachesCardEdge(getFrameProfile(match.template));
-  const windowCropped = Boolean(match.landOn) && edgeMatch;
+  // The toast's rule (importSubstitutionMessage): a match whose edge-to-edge
+  // frame is ANOTHER design than the printing's (OTHER_DESIGN_SIGNATURES:
+  // the borderless textless basics, and the borderless textless spells once
+  // their frame is named, TODO 4.37 — MSH #385 and FIN #551f crop tall) is
+  // never said to have its art cropped to the bordered window.
+  const otherDesign = OTHER_DESIGN_SIGNATURES.has(match.signature);
+  const windowCropped = Boolean(match.landOn) && edgeMatch && !otherDesign;
   if (match.status === "exact" && !match.landOn) return { mode: "none" };
 
   const kind = importedKindOf(patch);
