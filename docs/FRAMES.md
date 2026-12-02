@@ -8464,8 +8464,9 @@ a new card's default.
 - **The stroke** (`TextSlot.outline` / `StatSlot.outline`,
   `SOURCE_MATERIAL_OUTLINE`: 5.5 card px = 11 HD px, print's — the dark run
   from the fill to the art, mode 10–12 px on MAR #9, TLE #53, FCA #1 / #62)
-  rings every glyph and pip of the name, the type line, the rules (the
-  flavour bar too) and the P/T. ONE description, `lib/cards/text-outline.ts`,
+  rings every glyph and pip of the name, the type line, the rules and the
+  P/T — never the flavour bar, a faint divider (30 % of the ink), which
+  neither renderer outlines. ONE description, `lib/cards/text-outline.ts`,
   drawn as an OUTLINE LAYER under all of a slot's ink in both renderers —
   the same geometry two ways:
   - the bake strokes the slot's text black (`WebkitTextStroke`: Satori
@@ -8473,20 +8474,29 @@ a new card's default.
     draws it) at FOUR widths (`OUTLINE_STROKE_FRACTIONS`: cairo's stroker
     leaves a HOLE round a contour tighter than the stroke's half width — an
     i's dot, a period — and the narrower strokes fill it; measured
-    2026-12-02), and draws each pip and the flavour bar as a black shape with
-    a box-shadow ring of the outline's width (`PipSilhouette`). A stroked
+    2026-12-02), and draws each pip as a black disc with a box-shadow ring
+    of the outline's width (`PipSilhouette`). A stroked
     copy is never clipped by its box (the rules box's padding holds the
     stroke): Satori masks a clipped box's text with an SVG mask whose region
     is the glyphs' own bounding box ± 10 %, and librsvg applies it to the
     stroke too — it cut the stroke flat at a word's top and boxed a
     one-letter word;
-  - the preview draws a copy of the slot under it (one z lower) turned black
-    (`brightness(0)`) and grown by a chain of 24 zero-blur drop-shadows whose
-    offsets sum to a 16-sided polygon of the outline's radius
-    (`outlineLayerStyle`: the polygon is the disc to 0.2 HD px, every glyph,
-    pip and bar at once, no holes). A browser's own text stroke mitres its
-    corners (a spike on every V) and leaves the same holes, and offset
-    text-shadow copies comb a thin serif — neither matches print.
+  - the preview draws a copy of the slot under it (one z lower) through an
+    SVG filter (`outlineFilter`, `OutlineFilterDefs` in the preview): the
+    copy's alpha grown into a regular OCTAGON of the outline's radius — a
+    square (`feMorphology` dilate), then a diamond of eight offset copies on
+    each diagonal merged on top — flooded black: every glyph, pip and bar at
+    once, no holes, the disc to ± 0.46 HD px at 11. Its lengths are
+    fractions of the filtered box (`primitiveUnits="objectBoundingBox"`:
+    the band, the rules rect, the P/T rect), so the outline scales with the
+    card at every editor size. NOT a CSS filter: Chromium floors a CSS
+    `drop-shadow()`'s offset to a whole CSS px (2026-12-02: 0.9 px → 0 at
+    any device scale), so the first build's polygon of 24 drop-shadows
+    collapsed to a shifted black copy (Preview parity caught it), and a chain
+    of them repainted about seven times slower than the SVG filter. A
+    browser's own text stroke mitres its corners (a spike on every V) and
+    leaves the same holes, and offset text-shadow copies comb a thin serif —
+    neither matches print.
   The rules box's padding (`padPx` 16 / 12) keeps the stroke inside its
   clip; a band's stroked copy is drawn unclipped (the measured fit keeps its
   text inside its room). A small-caps name draws no outline (no profile has
@@ -8544,7 +8554,7 @@ a new card's default.
   recipe and, on the published objects, their pixels),
   `tests/unit/render/source-material-bake.test.tsx` (the stroke in the bake),
   `tests/unit/cards/text-outline.test.ts` (the outline's numbers); parity
-  `sourcematerial/r/creature-long@stamp-hd` and
+  `sourcematerial/r/creature-long@stamp-hd@print` (a print-length text) and
   `sourcematerial/u/instant-short@stamp@symbols`.
 
 ### Printed pieces a card switches on
@@ -14016,7 +14026,7 @@ How rules text is sized and set:
 - **On the art** (TODO 4.36): a slot may declare an on-art stroke
   (`TextSlot.outline`: the source-material frame's rules box, name and type
   line; `StatSlot.outline`: its P/T) — an outline layer under all of the
-  box's ink, the bake's strokes and the preview's drop-shadow polygon
+  box's ink, the bake's strokes and the preview's SVG octagon filter
   (`lib/cards/text-outline.ts`; [The source-material
   frame](#the-source-material-frame-436)). The layout is the same; the box's
   padding holds the stroke.

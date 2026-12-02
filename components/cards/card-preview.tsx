@@ -2,7 +2,7 @@
 
 import { createContext, Fragment, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { frameUrl } from "@/lib/frames/frame-url";
-import { outlineLayerStyle, type TextOutline } from "@/lib/cards/text-outline";
+import { outlineFilter, type OutlineFilter, type TextOutline } from "@/lib/cards/text-outline";
 import { RotateCw } from "lucide-react";
 import { cn, clamp } from "@/lib/utils";
 import { isBillingEnabled } from "@/lib/billing/flags";
@@ -341,6 +341,55 @@ const CARD_FONT = TYPE_FACES.body.previewFamily;
 // a prop of the CARD's uses only), the inline pips (RulesPip) and the fits
 // that measure a cost row. The bake hands the same spec down as a prop.
 const SymbolStyleContext = createContext<SymbolStyleSpec>(symbolStyle(undefined));
+
+// The card's width ÷ height (5 / 7 portrait, 7 / 5 landscape), provided by
+// CardFace with the symbol style: the on-art stroke's filter (TODO 4.36,
+// outlineFilter) turns the outline's card-width px into fractions of a band.
+const CardWidthOverHeightContext = createContext<number>(5 / 7);
+
+/** An on-art stroke's SVG filter (lib/cards/text-outline.ts outlineFilter):
+ *  the layer's alpha grown into the outline's octagon — offset copies
+ *  merged along its four segments — flooded with its colour. A zero-size
+ *  SVG beside the layer that names it (`filter: url(#id)`). */
+function OutlineFilterDefs({ id, filter }: { id: string; filter: OutlineFilter }) {
+  const primitives: ReactNode[] = [];
+  let last = "SourceAlpha";
+  filter.offsets.forEach((o, i) => {
+    primitives.push(<feOffset key={`o${i}`} in={last} dx={o.dx} dy={o.dy} result={`o${i}`} />);
+    if (o.merge) {
+      primitives.push(
+        <feMerge key={`m${i}`} result={`m${i}`}>
+          <feMergeNode in={last} />
+          <feMergeNode in={`o${i}`} />
+        </feMerge>,
+      );
+      last = `m${i}`;
+    } else {
+      last = `o${i}`;
+    }
+  });
+  primitives.push(<feFlood key="f" floodColor={filter.colorHex} result="f" />, <feComposite key="c" in="f" in2={last} operator="in" />);
+  return (
+    <svg aria-hidden focusable="false" width={0} height={0} style={{ position: "absolute", overflow: "hidden" }}>
+      <filter
+        id={id}
+        x={filter.region.x}
+        y={filter.region.y}
+        width={filter.region.width}
+        height={filter.region.height}
+        primitiveUnits="objectBoundingBox"
+        colorInterpolationFilters="sRGB"
+      >
+        {primitives}
+      </filter>
+    </svg>
+  );
+}
+
+/** A filter id from React's useId (its punctuation is no CSS `url()` id). */
+function outlineFilterId(reactId: string): string {
+  return `pg-outline-${reactId.replace(/[^A-Za-z0-9_-]/g, "")}`;
+}
 
 // The collector line's face (TODO 4.9b; the "CollectorLine" @font-face in
 // globals.css — the same subset TTF the bake registers).
@@ -1305,6 +1354,7 @@ function CardFace({
 
   return (
     <SymbolStyleContext.Provider value={symbols}>
+    <CardWidthOverHeightContext.Provider value={1 / aspect}>
     <div className="absolute inset-0">
       {underArtRect && face.artUrl ? (
         <div
@@ -2025,6 +2075,7 @@ function CardFace({
         </div>
       ) : null}
     </div>
+    </CardWidthOverHeightContext.Provider>
     </SymbolStyleContext.Provider>
   );
 }
@@ -2043,6 +2094,8 @@ function BandSlot({
   italic?: boolean;
   children: ReactNode;
 }) {
+  const filterId = outlineFilterId(useId());
+  const widthOverHeight = useContext(CardWidthOverHeightContext);
   const style: CSSProperties = {
     ...rectStyle(slot.rect),
     zIndex: 20,
@@ -2072,15 +2125,15 @@ function BandSlot({
   };
   const band = <div style={style}>{children}</div>;
   // The on-art stroke (TextSlot.outline, TODO 4.36): the band again, under
-  // every text layer (z 19), its ink turned black and grown by the
-  // outline (lib/cards/text-outline.ts) — the name's pips with it. The
-  // bake's stroke copies (bandTextCopies) are its twin. Never a small-caps
-  // name (the bake's copies skip one).
+  // every text layer (z 19), its ink grown into the outline by its SVG
+  // filter (lib/cards/text-outline.ts outlineFilter) — the name's pips with
+  // it. The bake's stroke copies (bandTextCopies) are its twin. Never a
+  // small-caps name (the bake's copies skip one).
   if (!slot.outline || slot.smallCaps) return band;
-  const outline = outlineLayerStyle(slot.outline);
   return (
     <>
-      <div aria-hidden data-outline-layer="" style={{ ...style, zIndex: 19, pointerEvents: "none", filter: outline.filter, translate: outline.translate }}>
+      <OutlineFilterDefs id={filterId} filter={outlineFilter(slot.outline, slot.rect, widthOverHeight)} />
+      <div aria-hidden data-outline-layer="" style={{ ...style, zIndex: 19, pointerEvents: "none", filter: `url(#${filterId})` }}>
         {children}
       </div>
       {band}
@@ -2620,6 +2673,7 @@ function StatOverlay({
    *  layer sits below the plates) — the bake's StatBake twin. */
   foil?: { id: string; landscape: boolean } | null;
 }) {
+  const filterId = outlineFilterId(useId());
   // The plate's own foil: the SAME SVG the bake draws between the plate and
   // its digits, masked by the plate image the browser shows (its WebP).
   const plateFoil = (rect: Rect, style: CSSProperties) =>
@@ -2699,17 +2753,20 @@ function StatOverlay({
       ) : null}
       {plateFoil(slot.rect, { top: 0, left: 0, width: "100%", height: "100%" })}
       {/* The on-art stroke (StatSlot.outline, TODO 4.36): the value again
-          under itself, its ink black and grown by the outline — the bake's
-          stroked copies' twin. */}
+          under itself, grown into the outline by its SVG filter (the box is
+          the stat's rect) — the bake's stroked copies' twin. */}
       {slot.outline ? (
-        <div
-          aria-hidden
-          data-outline-layer=""
-          className="absolute inset-0 flex items-center"
-          style={{ justifyContent: statJustify(slot), ...outlineLayerStyle(slot.outline) }}
-        >
-          {valueSpan}
-        </div>
+        <>
+          <OutlineFilterDefs id={filterId} filter={outlineFilter(slot.outline, slot.rect, orientation === "landscape" ? 7 / 5 : 5 / 7)} />
+          <div
+            aria-hidden
+            data-outline-layer=""
+            className="absolute inset-0 flex items-center"
+            style={{ justifyContent: statJustify(slot), filter: `url(#${filterId})` }}
+          >
+            {valueSpan}
+          </div>
+        </>
       ) : null}
       {valueSpan}
     </div>
@@ -3586,19 +3643,21 @@ function RulesBox({
   /** An editor placeholder's muted ink. */
   opacity?: number;
   /** The on-art stroke (TextSlot.outline, TODO 4.36): the box again under
-   *  itself (one z lower), its ink turned black and grown by the outline
-   *  (lib/cards/text-outline.ts) — the bake's stroked copies' twin. */
+   *  itself (one z lower), grown into the outline by its SVG filter
+   *  (lib/cards/text-outline.ts outlineFilter; the box is the rules rect) —
+   *  the bake's stroked copies' twin. */
   outline?: TextOutline;
-  /** Internal: this drawing IS the outline layer (its filter). */
-  outlineLayer?: { filter: string; translate: string };
+  /** Internal: this drawing IS the outline layer (its filter's id). */
+  outlineLayer?: { filterId: string };
 }) {
+  const filterId = outlineFilterId(useId());
   const d = rulesDraw(layout, "hd");
   const hd = (px: number) => cqw(px / RULES_HD_WIDTH[layout.orientation]);
   if (outline) {
-    const layer = outlineLayerStyle(outline);
     return (
       <>
-        <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex - 1} rotation={rotation} opacity={opacity} outlineLayer={layer} />
+        <OutlineFilterDefs id={filterId} filter={outlineFilter(outline, layout.input.rect, layout.orientation === "landscape" ? 7 / 5 : 5 / 7)} />
+        <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex - 1} rotation={rotation} opacity={opacity} outlineLayer={{ filterId }} />
         <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex} rotation={rotation} opacity={opacity} />
       </>
     );
@@ -3609,7 +3668,7 @@ function RulesBox({
       style={{
         ...rectStyle(layout.input.rect),
         zIndex,
-        ...(outlineLayer ? { filter: outlineLayer.filter, translate: outlineLayer.translate, pointerEvents: "none" as const } : {}),
+        ...(outlineLayer ? { filter: `url(#${outlineLayer.filterId})`, pointerEvents: "none" as const } : {}),
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
@@ -3650,9 +3709,16 @@ function RulesBox({
                     width: hd(b.bar.width),
                     marginTop: hd(b.bar.above),
                     ...(b.bar.inset > 0 ? { marginLeft: hd(b.bar.inset) } : {}),
-                    backgroundImage: `url("${flavorBarArt(colorHex, b.bar.width, b.bar.thickness)}")`,
-                    backgroundSize: "100% 100%",
-                    backgroundRepeat: "no-repeat",
+                    // The on-art stroke's outline layer (TODO 4.36) keeps
+                    // the bar's place and draws nothing: the bar is never
+                    // outlined — the bake's stroke copies skip it too.
+                    ...(outlineLayer
+                      ? {}
+                      : {
+                          backgroundImage: `url("${flavorBarArt(colorHex, b.bar.width, b.bar.thickness)}")`,
+                          backgroundSize: "100% 100%",
+                          backgroundRepeat: "no-repeat",
+                        }),
                   }}
                 />
               ) : null}

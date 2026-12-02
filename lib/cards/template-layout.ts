@@ -286,8 +286,8 @@ export type TextSlot = {
    *  outline of `px` card px outside every glyph and pip of the slot, drawn
    *  as an outline layer UNDER all of its ink by both renderers
    *  (lib/cards/text-outline.ts). Read on the front face's title and type
-   *  bands (the name's pips too) and its main rules box (pips and the
-   *  flavour bar too). Unset = no outline (every other profile). Code-owned:
+   *  bands (the name's pips too) and its main rules box (its pips too,
+   *  never the flavour bar). Unset = no outline (every other profile). Code-owned:
    *  not part of the override schema. */
   outline?: TextOutline;
 };

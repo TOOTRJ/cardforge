@@ -472,7 +472,27 @@ const PICKS: readonly Pick[] = [
   // --- the borderless textless frame (TODO 4.37) ----------------------------
   { from: "m15borderlesstextless/u/creature-long@stamp-hd", why: "borderless textless: a textless frame that keeps its type line on a SPELL (textlessTypeLine, until now the full-art token's alone) — no rules or flavour, the type line and the keylined set symbol 563 px lower on the moved bar, the dark borderless plate hanging over the bar's lower rim, the black bar's dome over the oval" },
   // --- the source-material frame (TODO 4.36 part A) -------------------------
-  { from: "sourcematerial/r/creature-long@stamp-hd", why: "source material: every text on the art in the black on-art stroke (lib/cards/text-outline.ts) — the bake's stroked copies against the preview's drop-shadow polygon — the name and its cost's discs ringed, the type line with no set symbol, the rules hanging from it, the plate-less P/T ringed, the dome over the oval on the black bar" },
+  // (A print's length of text — three abilities and a flavour line, as MAR
+  // #41 or TLE #53 — not the matrix's long box: past five lines the 750 px
+  // bake's whole-px line pitch drifts from the preview's HD positions (a
+  // property of the shared rules layout, ~0.5 px a line at 48 px), which the
+  // outline's black-on-white contrast turns into a region over its limit.
+  // And a type line of print's length: a full-size type line rises 3 px in
+  // the preview at HD on every borderless frame (the "hd-text-rise" known
+  // difference, m15borderless's "Instant" too), which the outline doubles
+  // into a long line's region mad — measured 2026-12-02, 24 for "Legendary
+  // Creature — Human Soldier" against 18.)
+  {
+    from: "sourcematerial/r/creature-long@stamp-hd",
+    as: "@print",
+    why: "source material: every text on the art in the black on-art stroke (lib/cards/text-outline.ts) — the bake's stroked copies against the preview's SVG octagon filter — the name and its cost's discs ringed, the type line with no set symbol, the rules hanging from it with a ringed pip, the plate-less P/T ringed, the dome over the oval on the black bar",
+    row: () => ({
+      supertype: null,
+      subtypes: ["Human", "Soldier"],
+      rules_text: "Flying, lifelink\nWhenever this creature attacks, put a +1/+1 counter on each other creature you control.\n{2}{W/U}, {T}: Scry 2.",
+      flavor_text: "\"The sky remembers every wing that crossed it.\"",
+    }),
+  },
   {
     from: "sourcematerial/u/instant-short@stamp",
     as: "@symbols",

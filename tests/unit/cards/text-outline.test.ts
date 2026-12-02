@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  OUTLINE_DIRECTIONS,
-  OUTLINE_STEPS,
+  OUTLINE_SEGMENT_COPIES,
+  OUTLINE_OCTAGON_APOTHEM,
   OUTLINE_STROKE_FRACTIONS,
-  outlineLayerStyle,
-  outlinePolygonRadius,
-  outlinePolygonSteps,
+  outlineFilter,
+  outlineOctagon,
   outlineRadiusPx,
   outlineStrokeCopies,
   outlineStrokeWidthsPx,
@@ -13,10 +12,10 @@ import {
 
 // ---------------------------------------------------------------------------
 // TODO 4.36 — the on-art stroke's numbers (lib/cards/text-outline.ts): the
-// bake's strokes and the preview's drop-shadow polygon describe the SAME
-// disc round the ink — the polygon's corners on it, its edges within 0.2 HD
-// px of it for the source-material frame's 11 px — and both scale with the
-// card (card px, cqw).
+// bake's strokes and the preview's SVG filter describe the SAME disc round
+// the ink — the filter's regular octagon within 4.2 % of its radius (± 0.46 HD
+// px at the source-material frame's 11 px) — and both scale with the card
+// (card px; the filter's fractions of its box).
 // ---------------------------------------------------------------------------
 
 const OUTLINE = { px: 5.5, colorHex: "#000000" };
@@ -44,29 +43,65 @@ describe("the bake's strokes", () => {
   });
 });
 
-describe("the preview's polygon", () => {
-  it("is a 2n-gon of unit circumradius, its edges within 2 % of the circle", () => {
-    expect(outlinePolygonRadius()).toBeCloseTo(1, 9);
-    expect(Math.cos(Math.PI / (2 * OUTLINE_DIRECTIONS))).toBeGreaterThan(0.98);
-    // Within 0.25 HD px of the bake's disc at the frame's 11 px.
-    expect(11 * (1 - Math.cos(Math.PI / (2 * OUTLINE_DIRECTIONS)))).toBeLessThan(0.25);
+describe("the preview's octagon", () => {
+  it("is a REGULAR octagon within 4.2 % of the disc: a square dilated by a diamond whose edges are the square's", () => {
+    const { square, diamond, apothem } = outlineOctagon(11);
+    // The diamond's edge (√2 × its half diagonal) is the square's side.
+    expect(Math.SQRT2 * diamond).toBeCloseTo(2 * square, 9);
+    // Its apothem on both axes and both diagonals.
+    expect(square + diamond).toBeCloseTo(apothem, 9);
+    expect(Math.SQRT2 * square + diamond / Math.SQRT2).toBeCloseTo(apothem, 9);
+    // Between the inscribed and the circumscribed octagon: the corners
+    // (apothem ÷ cos π/8) and the edges' middles (the apothem) within 0.46
+    // HD px of the bake's 11 px disc.
+    expect(apothem).toBeCloseTo(11 * OUTLINE_OCTAGON_APOTHEM, 9);
+    expect(Math.abs(apothem - 11)).toBeLessThan(0.46);
+    expect(Math.abs(apothem / Math.cos(Math.PI / 8) - 11)).toBeLessThan(0.46);
   });
 
-  it("steps small enough that a 2 px hairline leaves no gap", () => {
-    const { steps } = outlinePolygonSteps();
-    expect(steps).toHaveLength(OUTLINE_DIRECTIONS * OUTLINE_STEPS);
-    for (const s of steps) expect(Math.hypot(s.dx, s.dy) * 11).toBeLessThan(1.5);
+  it("copies each segment in steps no hairline shows through (1.25 HD px apart)", () => {
+    const { square, diamond } = outlineOctagon(11);
+    expect(OUTLINE_SEGMENT_COPIES).toBe(8);
+    expect((2 * square) / (OUTLINE_SEGMENT_COPIES - 1)).toBeLessThan(1.3);
+    expect((Math.SQRT2 * diamond) / (OUTLINE_SEGMENT_COPIES - 1)).toBeLessThan(1.3);
   });
 
-  it("is a CSS filter in card-width units, its ink black first, and moved back to centre the polygon", () => {
-    const style = outlineLayerStyle(OUTLINE);
-    expect(style.filter.startsWith("brightness(0) drop-shadow(")).toBe(true);
-    expect(style.filter.match(/drop-shadow\(/g)).toHaveLength(OUTLINE_DIRECTIONS * OUTLINE_STEPS);
-    expect(style.filter).not.toMatch(/\dpx/);
-    expect(style.filter).toMatch(/cqw 0 #000000\)/);
-    const [dx, dy] = style.translate.split(" ").map((v) => Number(v.replace("cqw", "")));
-    const { centre } = outlinePolygonSteps();
-    expect(dx).toBeCloseTo((-centre.dx * 5.5 * 100) / 750, 4);
-    expect(dy).toBeCloseTo((-centre.dy * 5.5 * 100) / 750, 4);
+  it("is an SVG filter in fractions of its box: each segment centred and doubled three times — x, y, then the diagonals", () => {
+    // The source-material P/T's rect: 236 × 88 HD px on a 1500 × 2100 card.
+    const box = { widthPct: (236 / 1500) * 100, heightPct: (88 / 2100) * 100 };
+    const f = outlineFilter(OUTLINE, box, 5 / 7);
+    const { square, diamond } = outlineOctagon(11);
+    expect(f.offsets.map((o) => o.merge)).toEqual(Array.from({ length: 4 }, () => [false, true, true, true]).flat());
+    // In the box's own px: a fraction of 236 wide, of 88 tall (HD).
+    const px = f.offsets.map((o) => [o.dx * 236, o.dy * 88]);
+    // The square's x segment, then its y segment.
+    expect(px[0][0]).toBeCloseTo(-square, 3);
+    expect(px[0][1]).toBeCloseTo(0, 6);
+    for (const [i, k] of [[1, 1], [2, 2], [3, 4]]) expect(px[i][0]).toBeCloseTo(((2 * square) / 7) * k, 3);
+    expect(px[4][1]).toBeCloseTo(-square, 3);
+    expect(px[4][0]).toBeCloseTo(0, 6);
+    // The diagonals: half the diamond's half diagonal in x and y.
+    const step = diamond / 7;
+    expect(px[8][0]).toBeCloseTo(-diamond / 2, 3);
+    expect(px[8][1]).toBeCloseTo(-diamond / 2, 3);
+    for (const [i, k] of [[9, 1], [10, 2], [11, 4]]) {
+      expect(px[i][0]).toBeCloseTo(step * k, 3);
+      expect(px[i][1]).toBeCloseTo(step * k, 3);
+    }
+    // The second diagonal runs the other way in y.
+    expect(px[12][1]).toBeCloseTo(diamond / 2, 3);
+    expect(px[13][1]).toBeCloseTo(-step, 3);
+    // Room round the box for the outline, and the outline's colour.
+    expect(-f.region.x * 236).toBeCloseTo(22, 3);
+    expect(-f.region.y * 88).toBeCloseTo(22, 3);
+    expect(f.colorHex).toBe("#000000");
+  });
+
+  it("scales with the card: the same box at any size gives the same fractions; a landscape card reads its height", () => {
+    const box = { widthPct: 50, heightPct: 10 };
+    const portrait = outlineFilter(OUTLINE, box, 5 / 7);
+    const landscape = outlineFilter(OUTLINE, box, 7 / 5);
+    expect(landscape.offsets[0].dx).toBe(portrait.offsets[0].dx);
+    expect(landscape.offsets[4].dy / portrait.offsets[4].dy).toBeCloseTo(49 / 25, 4);
   });
 });

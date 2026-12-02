@@ -3050,9 +3050,9 @@ export function RulesBoxBake({
 
 /** One stroke of an on-art outline's copy of a rules box (TODO 4.36): the
  *  words in `colorHex` stroked `strokePx` wide, and — in the widest stroke's
- *  copy only (`ringPx`) — the pips' silhouettes and the flavour bar ringed
- *  by the outline; null in the narrower copies, whose pips and bar are laid
- *  out unseen. */
+ *  copy only (`ringPx`) — the pips' silhouettes ringed by the outline; null
+ *  in the narrower copies, whose pips are laid out unseen. The flavour bar
+ *  is never outlined (its place only). */
 type RulesStrokeMode = { strokePx: number; colorHex: string; ringPx: number | null };
 
 /** One drawing of a rules box (RulesBoxBake): its ink, or one stroke of
@@ -3146,22 +3146,11 @@ function RulesBoxDrawBake({
                         }}
                       >
                         {strokeMode ? (
-                          // The outline's copy (TODO 4.36): the bar's box in
-                          // the outline's colour, ringed by it in the
-                          // widest stroke's copy — the preview's outline
-                          // layer grows the bar's picture (its faded ends
-                          // included: the ring is the box's).
-                          <div
-                            style={{
-                              display: "flex",
-                              flexShrink: 0,
-                              width: b.bar.width,
-                              height: b.bar.thickness,
-                              ...(strokeMode.ringPx !== null
-                                ? { background: strokeMode.colorHex, boxShadow: `0 0 0 ${strokeMode.ringPx}px ${strokeMode.colorHex}` }
-                                : {}),
-                            }}
-                          />
+                          // The outline's copies (TODO 4.36) hold the bar's
+                          // place and draw nothing: the bar is never
+                          // outlined (its faint ink is a divider, not text —
+                          // the preview's outline layer leaves it out too).
+                          <div style={{ display: "flex", flexShrink: 0, width: b.bar.width, height: b.bar.thickness }} />
                         ) : (
                           /* eslint-disable-next-line @next/next/no-img-element -- Satori draws an <img>, not next/image */
                           <img
