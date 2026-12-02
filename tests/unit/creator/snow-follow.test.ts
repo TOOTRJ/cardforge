@@ -177,6 +177,28 @@ describe("the frame brief and the move notice", () => {
     }
   });
 
+  it("where the brief knows the published frames, only a dress published in a colour the design may have is avoided — the Nyx line too", () => {
+    const pinnedBlue = (...pairs: [FrameTemplate, string][]) => ({ verifiedKeys: keys(...pairs), colorKeys: ["u"] });
+    // Extended Art Snow published nowhere: nothing would move the card.
+    expect(frameBrief("extendedart", "creature", undefined, pinnedBlue(["extendedart", "u"]))).not.toContain('include "Snow"');
+    expect(frameBrief("extendedart", "creature", undefined, pinnedBlue(["extendedart", "u"], ["extendedartsnow", "u"]))).toContain(
+      'must NOT include "Snow"',
+    );
+    // Published in another colour than the card's: nothing moves it either.
+    expect(frameBrief("m15", "creature", undefined, pinnedBlue(["m15", "u"], ["m15snow", "w"]))).not.toContain('include "Snow"');
+    // A free colour: any of the frame's colours the dress is published in.
+    expect(frameBrief("m15", "creature", ["w", "u"], { verifiedKeys: keys(["m15", "u"], ["m15", "w"], ["m15snow", "w"]), colorKeys: ["w", "u"] })).toContain(
+      'must NOT include "Snow"',
+    );
+    // The Enchantment line reads the same test.
+    expect(frameBrief("m15", "creature", undefined, pinnedBlue(["m15", "u"]))).not.toContain('include "Enchantment"');
+    expect(frameBrief("m15", "creature", undefined, pinnedBlue(["m15", "u"], ["m15nyx", "u"]))).toContain('must NOT include "Enchantment"');
+    // Without it (a caller that knows no frames), the words that would move
+    // the card somewhere are avoided wherever they are, as before.
+    expect(frameBrief("extendedart", "creature")).toContain('must NOT include "Snow"');
+    expect(frameBrief("m15", "creature")).toContain('must NOT include "Enchantment"');
+  });
+
   it("a card moved onto a snow dress is told why, in one sentence", () => {
     expect(frameMoveNotice({ picked: "m15", landed: "m15snow", cardType: "creature" })).toBe("Designed as a Snow Creature, so it's on Snow.");
     expect(frameMoveNotice({ picked: "extendedart", landed: "extendedartsnow", cardType: "instant" })).toBe(

@@ -281,8 +281,10 @@ describe("an AI deck card saves with its frame", () => {
 
   // The #568 follow-up (owner 2026-10-14): a saga, a snow card and a token
   // follow their own looks in a deck only where VERIFIED in the card's
-  // colour — else the landing #568 gave them — and the single-card job,
-  // which asks for the frame its maker named, is unchanged.
+  // colour — else the landing #568 gave them. The single-card job, which
+  // asks for the frame its maker named, keeps the saga's and the token's
+  // landing; a snow card's follows the Snow word there too since the snow
+  // follow (owner 2026-12-01 — the table after the saga test).
   it.each([
     ["saga (enchantment — Saga)", "saga/g", "m15"],
     ["snow creature", "m15snow/g", "m15"],
@@ -320,7 +322,7 @@ describe("an AI deck card saves with its frame", () => {
     ["token (creature)", "m15token", "m15token"],
     ["token (creature with text)", "m15token", "m15tokentext"],
     ["token (Treasure)", "m15token", "m15tokenartifacttext"],
-  ])("the single-card job asked for %s's %s lands where it did (%s): the deck's looks are the deck's", (kind, requested, landing) => {
+  ])("the single-card job asked for %s's %s lands on %s: a saga's and a token's looks are the deck's, a snow card's follows its word", (kind, requested, landing) => {
     const [, designed] = KINDS.find(([name]) => name === kind)!;
     const single = resolveGeneratedFrame({
       cardType: designed.card_type as never,

@@ -3634,15 +3634,26 @@ dresses dress ANY card of their kinds (no gate), so the follow takes a card
 OFF a snow dress only where the FOLLOW put it (`snowFollowedRef`; the way
 back is `snowDressBaseOf`): a snow dress picked by hand stays when the word
 comes and goes; "Standard" (or "Extended Art", "Land") in Variations is the
-way back from the follow's, and the pick sticks while the word stays. An
+way back from the follow's, and the pick sticks while the word stays. The
+way ON fires only when the Snow word comes, the kind changes, or the Nyx
+follow itself took the card off its dress (the maker typed Enchantment
+away: Nyx → Standard → Snow, `nyxLeftRef`) — never when an "Enchantment" a
+frame BORROWED (Nyx, Extended Art Nyx, the constellation and Enchanting
+Tales showcases) leaves with the maker's pick of another frame: the word
+comes out after the pick (`components/creator/borrowed-words.tsx`), and
+the pick stands (the independent check of #849). An
 edit and a remix never move a card (their type words are locked); a stored
 card keeps its frame. **AI cards** (`resolveGeneratedFrame`): a frame asked
 for by name or at random — the base gives way to the snow dress where both
 are published, a snow dress asked for by name stays whatever the words,
 and the snow dress stays in the random draw for any card as it always was.
 The frame brief tells the designer not to say "Snow" on a base the word
-would move off (`frameBrief`), and a move says so ("Designed as a Snow
-Creature, so it's on Snow.", `frameMoveNotice`).
+would move off (`frameBrief`) — only where that dress is published in a
+colour the design may have (`FrameBriefPublished`: the fill job passes its
+verified combos and the card's colour, or the frame's colours when the
+colour is free; the "must NOT include Enchantment" line reads the same
+test) — and a move says so ("Designed as a Snow Creature, so it's on
+Snow.", `frameMoveNotice`).
 
 **Rollout: an addition.** No stored card moves: no layout bump, no sweep,
 no badge; imports follow the printing as before. Tests:

@@ -35,6 +35,7 @@ import {
 } from "@/lib/creator/card-kinds";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { tokenHeightOf } from "@/lib/cards/token-height";
@@ -62,18 +63,33 @@ function rulesBudget(template: FrameTemplate): number {
   return era === "m15" || era === "showcase" ? 300 : 200;
 }
 
+/** What the brief knows of the frames that could take the card off the
+ *  frame picked: the verified combos and the colour keys the design may
+ *  have (the card's own when it is pinned; the frame's published ones when
+ *  it is free). A word whose dress is published in none of them moves
+ *  nothing, and the designer is not told to avoid it. */
+export type FrameBriefPublished = { verifiedKeys: ReadonlySet<string>; colorKeys: readonly string[] };
+
 /**
  * The frame brief the designer reads (one paragraph), for a card of
  * `cardType` on `template`. `colorKeys` are the colours the frame is
  * published in when the card's colour is FREE (the design is held to them);
- * omit it when the colour is pinned.
+ * omit it when the colour is pinned. `published`: see FrameBriefPublished —
+ * without it a word that WOULD move the card onto a dress somewhere is
+ * avoided wherever it is.
  */
 export function frameBrief(
   template: FrameTemplate,
   cardType: CardType,
   colorKeys?: readonly string[],
+  published?: FrameBriefPublished,
 ): string {
   const kind = kindFromCard(cardType, undefined);
+  // True when `dress` could really take the card off the frame picked:
+  // published in a colour the design may have (resolveGeneratedFrame moves
+  // a card only onto a dress published in its colour).
+  const movesTo = (dress: FrameTemplate) =>
+    !published || published.colorKeys.some((key) => isFrameComboAvailable(dress, key, published.verifiedKeys));
   const parts: string[] = [
     `FRAME (the maker picked it — design the card FOR it): "${FRAME_TEMPLATE_LABELS[template]}", ${FRAME_ERA_LABELS[eraForTemplate(template)]}.`,
     ERA_WORDING[eraForTemplate(template)],
@@ -86,15 +102,18 @@ export function frameBrief(
     parts.push(`Its supertype must include the word "Enchantment".`);
   }
   // …and the word a base frame must NOT say, where saying it would move the
-  // card onto a dress (an Enchantment Creature on Standard → Nyx).
-  if (!isEnchantmentDress(template) && kind !== "enchantment" && enchantmentFrameFor(kind, template, { cardType, supertype: "Enchantment" }) !== template) {
+  // card onto a dress (an Enchantment Creature on Standard → Nyx) — a dress
+  // published in a colour the design may have.
+  const nyx = enchantmentFrameFor(kind, template, { cardType, supertype: "Enchantment" });
+  if (!isEnchantmentDress(template) && kind !== "enchantment" && nyx !== template && movesTo(nyx)) {
     parts.push(`Its supertype must NOT include "Enchantment".`);
   }
   // …and "Snow" on a frame a snow word would move off (owner 2026-12-01: a
-  // Snow creature on Standard → the snow frame). A snow dress picked asks
-  // for nothing: it dresses any card of its kinds, and nothing moves a card
-  // off it.
-  if (snowFrameFor(kind, template, { cardType, supertype: "Snow" }) !== template) {
+  // Snow creature on Standard → the snow frame), the same way. A snow dress
+  // picked asks for nothing: it dresses any card of its kinds, and nothing
+  // moves a card off it.
+  const snow = snowFrameFor(kind, template, { cardType, supertype: "Snow" });
+  if (snow !== template && movesTo(snow)) {
     parts.push(`Its supertype must NOT include "Snow".`);
   }
 

@@ -309,6 +309,72 @@ describe("the Nyx follow wins where the words say Enchantment too", () => {
   });
 });
 
+// The independent check of #849: a frame that BORROWS the word Enchantment
+// (Nyx, Extended Art Nyx) writes it into the type words, and picking another
+// frame takes the borrowed word out again AFTER the pick
+// (components/creator/borrowed-words.tsx). That change of the words is no
+// reason to follow: the maker's last pick stands while the Snow word stays.
+describe("a pick sticks when a borrowed Enchantment leaves with it", () => {
+  it("the follow's Snow → Nyx by hand → Standard by hand: Standard", async () => {
+    await newCard(null);
+    await typeTypes("Snow Creature");
+    await variation(/^Nyx/);
+    await variation(/^StandardThe plain/);
+    const payload = await saved();
+    expect(payload.supertype).toBe("Snow");
+    expect(payload.frame_style?.template).toBe("m15");
+  });
+
+  it("the follow's Snow → Standard → Nyx → Standard: Standard", async () => {
+    await newCard(null);
+    await typeTypes("Snow Creature");
+    await variation(/^StandardThe plain/);
+    await variation(/^Nyx/);
+    await variation(/^StandardThe plain/);
+    expect(await templateOf()).toBe("m15");
+  });
+
+  it("Snow picked by hand → Nyx → Standard: Standard", async () => {
+    await newCard(null);
+    await variation(/^SnowSame layout/);
+    await typeTypes("Snow Creature");
+    await variation(/^Nyx/);
+    await variation(/^StandardThe plain/);
+    expect(await templateOf()).toBe("m15");
+  });
+
+  it("extended art: the follow's Extended Art Snow → Extended Art Nyx → Extended Art: Extended Art", async () => {
+    await newCard(null);
+    await variation(/^Extended ArtArt to/);
+    await typeTypes("Snow Creature");
+    await variation(/^Extended Art NyxArt to/);
+    await variation(/^Extended ArtArt to/);
+    expect(await templateOf()).toBe("extendedart");
+  });
+
+  it("(control) a creature that says no Snow: Nyx → Standard is Standard", async () => {
+    await newCard(null);
+    await variation(/^Nyx/);
+    await variation(/^StandardThe plain/);
+    expect(await templateOf()).toBe("m15");
+  });
+
+  it("(control) the follow's Snow, then Nyx picked by hand: Nyx", async () => {
+    await newCard(null);
+    await typeTypes("Snow Creature");
+    await variation(/^Nyx/);
+    expect(await templateOf()).toBe("m15nyx");
+  });
+
+  it("(control) Nyx picked by hand, then the word Enchantment TYPED away: the Nyx follow leaves Nyx and the snow follow takes the card", async () => {
+    await newCard(null);
+    await typeTypes("Snow Creature");
+    await variation(/^Nyx/);
+    await typeTypes("Snow Creature");
+    expect(await templateOf()).toBe("m15snow");
+  });
+});
+
 describe("an edit and a remix never move a card", () => {
   it("a stored Snow creature on Standard opened for an edit sends no frame", async () => {
     renderForm({ mode: "edit", card: storedCard("m15", "Snow") });
