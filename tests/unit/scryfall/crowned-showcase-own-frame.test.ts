@@ -107,6 +107,7 @@ describe("a crowned showcase's crown is its own frame's", () => {
         "showcase/mkm/dossier",
         "showcase/mul/tarkir",
         "showcase/otp/breaking-news",
+        "showcase/ravnica-city",
         "showcase/snc/art-deco",
         "showcase/znr/hedron",
       ].sort(),
@@ -117,6 +118,9 @@ describe("a crowned showcase's crown is its own frame's", () => {
     expect(ownCrownFramesOf("showcase/blb/woodland+two-colour")).toEqual(["bloomburrow"]);
     // The New Capenna Art Deco's arch (#622 listed it by hand): derived the same.
     expect(ownCrownFramesOf("showcase/snc/art-deco")).toEqual(["sncartdeco"]);
+    // …and the Ravnica City's roofline (TODO 4.61): its rule names the frame
+    // once verified (onceVerified), never the M15 stand-in it lands on.
+    expect(ownCrownFramesOf("showcase/ravnica-city")).toEqual(["ravnicacity"]);
     // A printing that isn't a crowned showcase names no own frame: its
     // standard crown follows it wherever it lands.
     expect(ownCrownFramesOf("era/2015")).toBeUndefined();

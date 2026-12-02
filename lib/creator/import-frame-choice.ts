@@ -203,6 +203,11 @@ function importStandardFrame(kind: CardKind): FrameTemplate | null {
 const FAMILY_OVERRIDE: Partial<Record<FrameTemplate, string>> = {
   m15textless: "textless",
   m15textlessland: "textless",
+  // …and the borderless textless frame (TODO 4.37) a family of its own: a
+  // BLACK-bordered textless promo (no type bar) is never offered it among
+  // its first frames; a borderless textless printing is, as its matched
+  // frame once verified (the registry's `borderless/textless`).
+  m15borderlesstextless: "borderlesstextless",
 };
 const familyKey = (template: FrameTemplate) =>
   FAMILY_OVERRIDE[template] ?? FRAME_TEMPLATE_SET[template];
@@ -277,7 +282,13 @@ export function importFramePlan(
     };
   }
   const edgeMatch = artReachesCardEdge(getFrameProfile(match.template));
-  const windowCropped = Boolean(match.landOn) && edgeMatch;
+  // The toast's rule (importSubstitutionMessage): a match whose edge-to-edge
+  // frame is ANOTHER design than the printing's (OTHER_DESIGN_SIGNATURES:
+  // the borderless textless basics, and the borderless textless spells once
+  // their frame is named, TODO 4.37 — MSH #385 and FIN #551f crop tall) is
+  // never said to have its art cropped to the bordered window.
+  const otherDesign = OTHER_DESIGN_SIGNATURES.has(match.signature);
+  const windowCropped = Boolean(match.landOn) && edgeMatch && !otherDesign;
   if (match.status === "exact" && !match.landOn) return { mode: "none" };
 
   const kind = importedKindOf(patch);
@@ -358,8 +369,12 @@ export function importFramePlan(
   // kind with it yet (a snow ARTIFACT, a Theros god) — the "Why:" line says
   // which; PipGlyph doesn't have the frame (or hasn't verified it in this
   // colour).
+  // (A family PipGlyph won't build — `forGood`: the posters, the one-off
+  // borderless designs — is said as its reason, never as a frame to come.)
   const heading =
-    match.status === "exact"
+    match.forGood && match.reason
+      ? `${sentence(match.reason)} — pick one of these`
+      : match.status === "exact"
       ? `PipGlyph has ${theFrame(match.exactLabel)}, but Scryfall's art won't fill it — pick one of these`
       : isFrameComboAvailable(match.template, keyOn(match.template), verifiedKeys)
         ? `PipGlyph can't match this printing's ${match.exactLabel} exactly yet — pick one of these`
@@ -435,7 +450,7 @@ export type FrameSubstitution = {
 
 type MatchForCopy = Pick<
   FrameMatch,
-  "status" | "exactLabel" | "template" | "reason" | "landOn" | "reject" | "gaps"
+  "status" | "exactLabel" | "template" | "reason" | "landOn" | "reject" | "gaps" | "forGood"
 > &
   Partial<Pick<FrameMatch, "signature">>;
 
@@ -491,6 +506,9 @@ export function importSubstitutionMessage(
 ): string | null {
   if (!match || !frameSubstitutionFor(match, landed)) return null;
   if (landed === match.template && onlyUndrawnDetailsMissing(match, colorKey)) return null;
+  // A family PipGlyph won't build (`forGood`) is said as its reason — never
+  // "PipGlyph doesn't have … yet", which promises a frame.
+  if (match.forGood && match.reason) return `${sentence(match.reason)} — using ${describeFrame(landed)}.`;
   // A match whose edge-to-edge frame is ANOTHER design than the printing's
   // (the borderless textless basics on the borderless full-art basic,
   // 2026-11-30 — OTHER_DESIGN_SIGNATURES) is never named by its cropped art:

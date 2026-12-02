@@ -16,7 +16,7 @@ import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
 import { SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
-import { getFrameProfile } from "@/lib/cards/template-layout";
+import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { archTallStandIn, isArchTallTokenTemplate } from "@/lib/cards/token-height";
 import {
   colorWord,
@@ -594,6 +594,14 @@ export function withVerification<
       } as unknown as T;
     } else {
       finalized = { ...rest, template: onceVerified } as unknown as T;
+    }
+    // An EDGE-TO-EDGE frame named once verified (the borderless textless
+    // frame, TODO 4.37) is never the landing (1.18: Scryfall's art is the
+    // bordered window's): the import lands where its stand-in did — the
+    // registry names one only in place of the frame it lands on
+    // (resolveFrameSignature).
+    if (!finalized.landOn && artReachesCardEdge(getFrameProfile(onceVerified))) {
+      finalized = { ...finalized, landOn: match.landOn ?? match.template };
     }
   } else if (match.onceVerified && match.onceVerifiedMatch?.status === "exact" && match.status !== "exact") {
     // The frame the printing wears exists and would be exact, but isn't

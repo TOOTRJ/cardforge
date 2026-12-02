@@ -78,6 +78,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m20tokenartifactnyxtall: ["864x1184", "3:4", 0.735],
   m15borderless: ["896x1168", "3:4", 0.774],
   m15borderlessartifact: ["896x1168", "3:4", 0.774],
+  m15borderlesslight: ["896x1168", "3:4", 0.774],
   m15borderlessland: ["896x1168", "3:4", 0.774],
   m15borderlessstation: ["896x1168", "3:4", 0.774],
   m15borderlesspw: ["896x1152", "3:4", 0.780],
@@ -138,6 +139,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   stainedglass: ["1232x832", "3:2", 1.472],
   // The Card Conjurer TARDIS window (TODO 4.11 wave 2): the police box's window, 1273 × 902 px.
   tardis: ["1200x848", "4:3", 1.4113],
+  // The Card Conjurer Ravnica City window (TODO 4.61): 1284 × 932 px.
+  ravnicacity: ["1200x864", "4:3", 1.3777],
   // The Card Conjurer Breaking News window (TODO 4.11 wave 2): 1347 × 850 px.
   breakingnews: ["1280x800", "3:2", 1.5847],
   // The Innistrad: Double Feature frames (TODO 5.9): the CC M15 window.
@@ -168,6 +171,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15fullartlandub: ["880x1184", "3:4", 0.737],
   m15textless: ["864x1200", "3:4", 0.724],
   m15textlessland: ["864x1200", "3:4", 0.724],
+  // The borderless textless frame (TODO 4.37): art to the edges, down to the
+  // black bar.
+  m15borderlesstextless: ["896x1168", "3:4", 0.769],
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + panel.
   expeditionland: ["976x1056", "1:1", 0.921],
   expeditionlandbfz: ["944x1088", "1:1", 0.867],

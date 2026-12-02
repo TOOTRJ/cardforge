@@ -323,6 +323,14 @@ const TEMPLATES = {
     note: "c = SCH #29 Urza's Saga alone; no land of a colour was printed in the design.",
     q: (k) => (k === "c" ? "is:textless frame:2015 border:black t:land t:saga" : null),
   },
+  // The borderless textless frame (TODO 4.37): measured on the Star Trek
+  // headliner autograph cards (TRK #1701–1706 / #1701D) — the one run of the
+  // look in the colour's rim; the Infinity Stones (gold rim) and the Avatar
+  // run (neon rims) are designs of their own, no b / c / m reference.
+  m15borderlesstextless: {
+    note: "TRK's headliner autograph cards only (their rims in the card's colour): w u r g; b, c and m have none.",
+    q: (k) => (["w", "u", "r", "g"].includes(k) ? `is:textless border:borderless set:trk -t:land ${spellColor(k)}` : null),
+  },
   // The Expeditions (TODO 4.11 wave 1): ZNE on expeditionland, EXP on
   // expeditionlandbfz. The frame colour follows the mana the land makes
   // (import-mapper landFrameColors): {C} → c, any colour → m; a land of two
@@ -400,6 +408,14 @@ const TEMPLATES = {
   // type in MKM (#336–389, #433) — NOT the Secret Lair's navy-bordered four
   // (SLD #1566–1569) and not MKM's 'magnified' showcase. `m` a two-colour
   // card (the pair masters ride the gold key) and the five-colour Niv-Mizzet.
+  // The Ravnica City showcase (TODO 4.61): Scryfall's `ravnicacity` promo
+  // type — MUL's Ravnica legends, MOM #303, MAT #90 / #219, MKM #317–323.
+  // Every printing is two colours or more: only `m` finds one (the pair
+  // masters ride the gold key).
+  ravnicacity: {
+    confirm: "Ravnica City showcase — confirm the thumbnail is the city skyline (towers and domes round the art, the domed roofline over the title bar), not MUL's etched frame.",
+    q: (k) => `is:ravnicacity ${spellColor(k)}`,
+  },
   dossier: {
     confirm: "MKM dossier showcase — confirm the thumbnail is the case-file folder with the photo clipped to it (not the round 'magnified' frame, MKM #287–316).",
     q: (k) => `set:mkm is:dossier ${spellColor(k)}`,

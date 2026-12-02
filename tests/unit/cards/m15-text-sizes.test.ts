@@ -115,9 +115,12 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.25 / 4.39's Universes Beyond full-art basic (a new
     // template: no bump).
     // …and TODO 4.72's extended-art Nyx and snow dresses (new templates: no bump).
+    // …and TODO 4.37's borderless textless frame (a new template: no bump).
+    // …and TODO 4.37's borderless light box (a new template: no bump).
+    // …and TODO 4.61's Ravnica City (a new template: no bump).
     // …and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
     // bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(103);
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(106);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -210,6 +213,9 @@ describe("one M15-era display size (layout v32)", () => {
         t === "mysticalarchive" ||
         t === "enchantingtales" ||
         t === "tardis" ||
+        // …and the Ravnica City (TODO 4.61), a new template, the CC M15 row
+        // as it is.
+        t === "ravnicacity" ||
         t === "breakingnews" ||
         // …and the Innistrad: Double Feature pair (TODO 5.9), new templates,
         // the CC M15 row on the run's prints.
@@ -245,9 +251,15 @@ describe("one M15-era display size (layout v32)", () => {
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
         t === "extendedartubland" ||
+        // …and the borderless light box (TODO 4.37), a new template on the
+        // dark borderless frame's (CC M15) row.
+        t === "m15borderlesslight" ||
         // …and extended art's Nyx and snow dresses (TODO 4.72), the same row.
         t === "extendedartnyx" ||
         t === "extendedartsnow" ||
+        // …and the borderless textless frame (TODO 4.37), a new template on
+        // the dark borderless frame's (CC M15) row.
+        t === "m15borderlesstextless" ||
         ZNR_HEDRON_TEMPLATES.includes(t) ||
         NYX_GEOMETRY_TEMPLATES.includes(t)
           ? CC_M15_COST_DISC_PCT
@@ -360,6 +372,11 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15devoid", base.title, cc],
     ["m15borderless", base.title, cc],
     ["m15borderlessartifact", base.title, cc],
+    // The borderless light box (TODO 4.37): the dark frame's slots.
+    ["m15borderlesslight", base.title, cc],
+    // The borderless textless frame (TODO 4.37): the dark frame's slots, its
+    // type line moved down with its bar (the same baseline in the band).
+    ["m15borderlesstextless", base.title, cc],
     // 4.34's land: the same pack, its type line on the same prints'
     // baseline (its bars sit where the spells' do, ±1 px, on 14 prints).
     ["m15borderlessland", base.title, cc],
@@ -534,6 +551,11 @@ describe("baselines (TextSlot.dy)", () => {
     // every printing), the type line 2 px under the CC baseline (print's
     // full-size lines on 1261–1263).
     ["tardis", base.title - 3 / 1500, cc + 2 / 1500],
+    // The Ravnica City (TODO 4.61, a new template): M15's slots on M15's
+    // rows — the name 2 px up (print's baseline 186 on 12 of the 14 plain
+    // printings), the type line 2 px under the CC baseline (print's
+    // full-size lines on 1259–1261).
+    ["ravnicacity", base.title - 2 / 1500, cc + 2 / 1500],
     // The OTJ Breaking News (TODO 4.11 wave 2, a new template): M15's name
     // and the CC type line's dy, their RECTS on the page's own bands (the
     // name centred under the masthead, print's capitals on 298 px; the type
@@ -675,6 +697,8 @@ describe("baselines (TextSlot.dy)", () => {
     const kept15 = getFrameProfile("nyx").type.dy!;
     for (const t of [
       "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15snow", "m15devoid", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15pw",
+      // The borderless light box (TODO 4.37): the dark frame's type slot.
+      "m15borderlesslight",
       // The station frame (TODO 4.27a): cut from the published m15artifact /
       // m15land masters, so their type bar.
       "m15station", "m15stationland",
@@ -685,6 +709,8 @@ describe("baselines (TextSlot.dy)", () => {
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
       // The extended-art frame and the textless promo pair (layout v58).
       "extendedart", "extendedartland", "m15textless", "m15textlessland",
+      // The borderless textless frame (TODO 4.37): the dark frame's type slot, moved with its bar.
+      "m15borderlesstextless",
     ]) {
       expect((getFrameProfile(t).type.dy! - kept15) * 1500, t).toBeCloseTo(-4.2, 9);
     }

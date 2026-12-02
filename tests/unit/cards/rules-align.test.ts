@@ -149,6 +149,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // …and its double-faced back (part B): the same rail and box.
       "sagacreaturedfcback",
       "extendedartstation", "m15textless", "m15textlessland",
+      // The borderless textless frame (TODO 4.37): no rules box.
+      "m15borderlesstextless",
       // The Nyx dress's textless heights (TODO 4.51), as their plain twins.
       "m20tokennyx", "m20tokenartifactnyx",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
@@ -171,8 +173,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the Innistrad: Double Feature pair, TODO 5.9.)
     // (…and the Universes Beyond full-art basic, TODO 4.25 / 4.39.)
     // (…and extended art's Nyx and snow dresses, TODO 4.72, as extended art.)
+    // (…and the borderless light box, TODO 4.37, as the dark one.)
+    // (…and the Ravnica City, TODO 4.61, as every showcase.)
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(91);
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(93);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

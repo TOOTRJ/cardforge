@@ -320,6 +320,8 @@ describe("resolveGeneratedFrame — showcases with no walker or battle anatomy (
     "mysticalarchive",
     // The Doctor Who TARDIS (TODO 4.11 wave 2): P/T only, like the rest.
     "tardis",
+    // The Ravnica City (TODO 4.61): P/T only, like the rest.
+    "ravnicacity",
     // The OTJ Breaking News (TODO 4.11 wave 2): P/T only, like the rest.
     "breakingnews",
     // The Innistrad: Double Feature frame (TODO 5.9): P/T only, like the rest.

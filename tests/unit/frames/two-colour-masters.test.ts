@@ -128,6 +128,10 @@ describe("the declared pair masters", () => {
       // braces lerped across a span of identical pixels
       // (tests/unit/frames/who-tardis-importer.test.ts).
       tardis: 10,
+      // …and the Ravnica City's ten (TODO 4.61): its colour frames lerped
+      // across print's ramp under the gold parchment
+      // (tests/unit/frames/ravnica-city-importer.test.ts).
+      ravnicacity: 10,
       // …and the OTJ Breaking News' ten (TODO 4.11 wave 2): the same, across
       // print's split (tests/unit/frames/otp-breaking-news-importer.test.ts).
       breakingnews: 10,

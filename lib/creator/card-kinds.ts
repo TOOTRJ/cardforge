@@ -580,6 +580,13 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // …and the Universes Beyond one (TODO 4.25 / 4.39).
   m15fullartlandub: ["land"],
   m15textlessland: ["land"],
+  // The borderless textless frame (TODO 4.37) is new — no stored card sits
+  // on it — and dresses the spells its prints are: creatures (TRK #1701–1706,
+  // TLA #359–362), artifacts (MSH #385, SPM #242) and the kinds the M15
+  // standard dresses beside them. Never a land: Scryfall's one borderless
+  // textless nonbasic land (SLD #806) is a design of its own, and a
+  // borderless textless basic is the full-art basics' (1.18).
+  m15borderlesstextless: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   // The extended-art frame and its land dress (TODO 4.7, owner Round 63
   // 2026-10-14): a land on extended art prints the pack's LAND frames
   // (FDN #487, NEO #501–505), so the land kind wears `extendedartland`
@@ -616,6 +623,12 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // its pair masters are a SPELL frame's split, which a land never wears. So
   // every kind its body draws but the land.
   tardis: ["creature", "instant", "sorcery", "enchantment", "artifact", "token"],
+  // The Ravnica City showcase (TODO 4.61) is new — no stored card sits on
+  // it. Print dresses legendary creatures alone (MUL, MOM #303, MAT #90 /
+  // #219, MKM #317–323), and the pack draws no land frame: its pair masters
+  // are a SPELL frame's split, which a land never wears. So every kind its
+  // body draws but the land, as the dossier.
+  ravnicacity: ["creature", "instant", "sorcery", "enchantment", "artifact", "token"],
   // (The OTJ Breaking News showcase, TODO 4.11 wave 2, has NO row, on
   // purpose — the capability rule alone, as the scroll and the sourcebook:
   // OTP #1–65 print it on instants, sorceries, enchantments, artifacts — a
@@ -643,6 +656,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   mh2sketchartifact: ["artifact", "creature"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
+  // The light box (TODO 4.37) dresses what its dark twin dresses: a new
+  // template, no stored card sits on it.
+  m15borderlesslight: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessland: ["land"],
   m15borderlesspw: ["planeswalker"],
   m15borderlesspwtall: ["planeswalker"],

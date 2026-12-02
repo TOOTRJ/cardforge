@@ -46,6 +46,8 @@
 //                                            (the land's tinted box and bevel)
 //   m15borderlessstationholostamp/<key>      m15borderlessstation/<key> (+ its
 //                                            crowned twin: the station box)
+//   m15borderlesslightholostamp/<key>        m15borderlesslight/<key> (the
+//                                            light box's bevel, TODO 4.37)
 // ---------------------------------------------------------------------------
 
 import { PREPARE_STAMP } from "./prepare-2026.mjs";
@@ -111,9 +113,32 @@ export const BORDERLESS_STAMP_FOLDERS = {
     keys: Object.fromEntries([...["w", "u", "b", "r", "g", "m", "c"], ...BORDERLESS_STAMP_PAIRS].map((k) => [k, `m15borderlessland/${k}`])),
     sharedBy: {},
   },
+  // The borderless LIGHT box (TODO 4.37): its own light bevel and the
+  // colour's pinline lifted (SLD #722 / #1156 / #1157 arch them over the
+  // oval as the dark frame does); no crowned twin, no pair.
+  m15borderlesslightholostamp: {
+    keys: Object.fromEntries(["w", "u", "b", "r", "g", "m", "c"].map((k) => [k, `m15borderlesslight/${k}`])),
+    sharedBy: {},
+  },
   m15borderlessstationholostamp: {
     keys: Object.fromEntries(["w", "u", "b", "r", "g", "m", "c"].map((k) => [k, `m15borderlessstation/${k}`])),
     sharedBy: Object.fromEntries(["w", "u", "b", "r", "g", "m", "c"].map((k) => [k, [`m15borderlessstation/${k}-legendary`]])),
+  },
+  // The borderless TEXTLESS frame (TODO 4.37): its bottom bar has no rim —
+  // the art runs down to the black — so the lift raises the black bar itself
+  // into the dome the stamped prints draw round the oval (TRK #1701–1706,
+  // MSH #385, SPM #242). Every key's master holds the same clear art and
+  // black bar where the piece reads, so ONE piece (`c`) serves them all
+  // (the profile's keyMap); the build checks the six others share it.
+  m15borderlesstextlessholostamp: {
+    keys: { c: "m15borderlesstextless/c" },
+    sharedBy: { c: ["w", "u", "b", "r", "g", "m"].map((k) => `m15borderlesstextless/${k}`) },
+    derivedFrom: `the published borderless textless masters named below (a Card Conjurer import: see "m15borderlesstextless")`,
+    notes: [
+      "PipGlyph's own derivation (TODO 4.37, owner approval 2026-12-01): the holofoil stamp's notch on the borderless textless frame — the black bottom bar raised into the dome every stamped borderless textless print draws round the oval (TRK #1701–1706, MSH #385, SPM #242: the bar's top edge about 32 px higher at the centre). Card Conjurer's pack has no stamp piece; no CC piece and no scan is read by the build — every painted pixel is the published master's own black bar, moved up along the borderless frames' arch (ARCH_LIFT_PX).",
+      "One piece for every key: the seven masters hold the same clear art over the same black bar where the piece reads (the build's sharedBy check), and the profile's keyMap sends w u b r g m to it.",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15_HOLO_STAMP_OVAL. Nothing of a hologram is in a piece.",
+    ],
   },
 };
 

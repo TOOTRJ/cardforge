@@ -46,6 +46,9 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/sagacreaturedfcback/pt/{color}.png": { w: "7063fe4a307b", u: "729438c6521b", b: "95b33d698d1c", r: "9eaff7c941df", g: "aa4b83a9bbca", c: "f7b8ebcc1537", m: "a25c3503c96b" },
   "/frames/m15borderless/pt/{color}.png": { w: "27f7c5b0b36d", u: "f5cfb86d08b1", b: "8aa1a934257b", r: "c04b88ddea3b", g: "22975809834a", c: "37051a7bc4ca", m: "d7d60b3cbd8e" },
   "/frames/m15borderlessartifact/pt/{color}.png": { w: "27f7c5b0b36d", u: "f5cfb86d08b1", b: "8aa1a934257b", r: "c04b88ddea3b", g: "22975809834a", c: "153362ead210", m: "d7d60b3cbd8e" },
+  // TODO 4.37: the borderless light box — CC's regular silver artifact plate
+  // (m15artifact's `c`, byte for byte) under every key.
+  "/frames/m15borderlesslight/pt/{color}.png": { w: "82954026d022", u: "82954026d022", b: "82954026d022", r: "82954026d022", g: "82954026d022", c: "82954026d022", m: "82954026d022" },
   "/frames/m15borderlesspw/loyalty/{color}.png": { w: "6af778da942a", u: "459f4b37f038", b: "5b45548e3899", r: "46f6a9e599dc", g: "d027941c7fd9", c: "ed5490591be4", m: "0d308c509dbb" },
   "/frames/m15borderlesspwtall/loyalty/{color}.png": { w: "bf0ed1b51e08", u: "be312d933019", b: "d8c4a3ac7a57", r: "9ef2fcdad11f", g: "c13aed5d332d", c: "44a3d3324658", m: "4ac3957dae04" },
   "/frames/modern/pt/{color}.png": { w: "0d2d382cd479", u: "025d9e131762", b: "a3f190659779", r: "262ca503885b", g: "4a0bbfa954d7", c: "5a54fa0ecc1e", m: "af991e2d5393" },
@@ -61,6 +64,7 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/dndsourcebook/pt/{color}.png": { w: "c1cf1d543418", u: "c1cf1d543418", b: "c1cf1d543418", r: "c1cf1d543418", g: "c1cf1d543418", c: "c1cf1d543418", m: "c1cf1d543418" },
   "/frames/dossier/pt/{color}.png": { w: "8c9ea69bb5df", u: "8c9ea69bb5df", b: "8c9ea69bb5df", r: "8c9ea69bb5df", g: "8c9ea69bb5df", c: "8c9ea69bb5df", m: "8c9ea69bb5df" },
   "/frames/tardis/pt/{color}.png": { w: "63ecae34b84a", u: "63ecae34b84a", b: "63ecae34b84a", r: "63ecae34b84a", g: "63ecae34b84a", c: "63ecae34b84a", m: "63ecae34b84a" },
+  "/frames/ravnicacity/pt/{color}.png": { w: "bfc4ad754eb5", u: "6eacae89c5c3", b: "c3d5e69b4fac", r: "6e3a99414ceb", g: "e054f2aa75fa", c: "cfe2a8849923", m: "c14a9873a179", a: "19fef31116ab" },
   "/frames/breakingnews/pt/{color}.png": { w: "704c31e043df", u: "60c2387eaedd", b: "0160148b8c29", r: "47dc439f730a", g: "320ce931734d", c: "1f264195ffde", m: "f838f35a8afe" },
   "/frames/doublefeature/pt/{color}.png": { w: "23e38cc8b163", u: "5e8a219a74c3", b: "9d02389bed67", r: "25109e5175ed", g: "2345300f9cb7", c: "e3003443a312", m: "9aaccda25eb8" },
   "/frames/mh2sketch/pt/{color}.png": { w: "454f7e0a0624", u: "ec822b2c2433", b: "6cb7b9e295d8", r: "fc0a573548ad", g: "1266fc2f40e1", c: "46bfa6929cf3", m: "2d430df27963" },

@@ -724,6 +724,17 @@ export type FrameProfile = {
    *  its grey "c" plate stays the hybrid dress's. Absent: the colour key
    *  ("c"). A FRAME_PLATE_KEYS key its plate folder holds. Code-owned. */
   colorlessPlateKey?: string;
+  /** The stat plate an ARTIFACT paints, by colour key, where the plate
+   *  follows the type-dressed MASTER (artifactMasterKeys) rather than the
+   *  colour key (lib/cards/anatomy.ts plateKeyFor, isArtifactFrameType):
+   *  TODO 4.61's Ravnica City, { c: "a" } — a colourless artifact paints
+   *  the pack's artifact plate on its artifact master, any other colourless
+   *  card the colourless plate on its colourless master. Read only when no
+   *  two-colour look names a plate, and before colorlessPlateKey. Absent
+   *  (every other profile, the artifactMasterKeys ones included): the plate
+   *  keeps the colour key. FRAME_PLATE_KEYS keys its plate folder holds.
+   *  Code-owned; set only on profiles. */
+  artifactPlateKeys?: Partial<Record<FrameColorKey, string>>;
   /** The legendary crown is baked INTO this template's masters (TODO 4.6f,
    *  wave 2a): beside each `<template>/<key>.png` a `<key>-legendary.png`
    *  draws the same frame with the crown — the borderless FLOATING crown,
@@ -777,8 +788,9 @@ export type FrameProfile = {
    *  renderers, the foil/etched masks, the bake's preload and the creator's
    *  frame tiles; the ink maps are keyed by the master. The colour key stays
    *  the card's colour everywhere else: the frame_reviews gate (verifying
-   *  agclassic/c publishes both of its masters), the stat plates and the
-   *  watermark tint. Code-owned: not part of the override schema. A profile
+   *  agclassic/c publishes both of its masters), the stat plates (but
+   *  where a profile's artifactPlateKeys follows this dressing, TODO 4.61)
+   *  and the watermark tint. Code-owned: not part of the override schema. A profile
    *  that spreads one carrying this must decide whether it keeps it. */
   artifactMasterKeys?: Partial<Record<FrameColorKey, FrameMasterKey>>;
   /** Transparent art cut-out — the user's art renders here, below the frame. */
@@ -3055,6 +3067,37 @@ const M15BORDERLESSARTIFACT: FrameProfile = {
   ...M15BORDERLESS,
   label: "M15 Borderless Artifact",
   pt: { ...M15BORDERLESS.pt!, plateAssetPathTemplate: "/frames/m15borderlessartifact/pt/{color}.png" },
+};
+// …and its LIGHT box (TODO 4.37, owner approval 2026-11-30): Card Conjurer's
+// 'Borderless' pack (packGenericShowcase.js, groupShowcase-5.js:48; frames
+// bucket only) — the same bars, box, pinline, bottom bar and fins as the
+// dark frame, pixel for pixel (CC's two packs share one geometry and one
+// Pinline mask), with the title bar, the type bar and the text box a LIGHT
+// translucent fill — the pack's white toned onto print (owner decision
+// 2026-12-01, BORDERLESS_LIGHT_PRINT_TONES): 203 / 211 / 231, the bars at
+// α 0.90 (230, the pack's own), the box at α 0.89 (226; the pack's 191) —
+// and the pinline in the card's colour (scripts/lib/cc-frames.mjs
+// borderlessLightLayers). Print sets that look on its light borderless
+// double-faced fronts — Delver SLD #722, Esika / Avacyn / Bloodline Keeper
+// SLD #1155–1157 — and the ZNR / KHM pathways: the same light fill on every
+// colour, dark ink on the name, the type line and the rules, and M15's own
+// light silver P/T plate at M15's place (the plate's ink 1157–1416 ×
+// 1865–1990 px at HD; the prints 1160–1415 × 1862–1987). So the profile is
+// the dark frame's, slot for slot, with M15's ink and plate: no set-symbol
+// keyline (a light bar, as on M15), the plate CC's regular silver artifact
+// plate under every key (`m15borderlesslight/pt/<key>`, m15PTA's bytes).
+const BORDERLESS_LIGHT_PT: NonNullable<FrameProfile["pt"]> = {
+  ...M15.pt!,
+  plateAssetPathTemplate: "/frames/m15borderlesslight/pt/{color}.png",
+};
+const M15BORDERLESSLIGHT: FrameProfile = {
+  ...M15BORDERLESS,
+  label: "M15 Borderless Light Box",
+  setSymbolKeyline: undefined,
+  title: { ...M15BORDERLESS.title, colorHex: M15.title.colorHex },
+  type: { ...M15BORDERLESS.type, colorHex: M15.type.colorHex },
+  rules: { ...M15BORDERLESS.rules, colorHex: M15.rules.colorHex },
+  pt: BORDERLESS_LIGHT_PT,
 };
 // …and its nonbasic land (frames plan 4.34): the same pack and geometry —
 // the land prints' title bar, type bar and text box sit where the spells'
@@ -5482,6 +5525,84 @@ const TARDIS: FrameProfile = {
   },
 };
 
+// The RAVNICA CITY showcase (TODO 4.61) — Card Conjurer's 'Ravnica City
+// (MOM)' pack (packRavnica.js, 1500 × 2100 native; scripts/lib/cc-frames.mjs
+// RAVNICA), the city skyline of Multiverse Legends' Ravnica legends, MOM
+// #303, MAT #90 / #219 and MKM #317–323: towers and domes in the card's
+// colour round the art, one beige parchment for the bars and the box in
+// every colour, a domed roofline over the title bar on every (legendary)
+// print. An ADDITION: a new template, no stored card. The pack's text layout
+// is the accurate M15 pack's number for number (title 8.54 / 5.22, type 8.54
+// / 56.64, rules 8.6 / 63.03 / 82.8 × 28.75, the P/T box 79.28 / 90.2, the
+// set symbol 0.9213 / 0.591) and its bars are M15's rows, so the profile is
+// M15's slots at the M15-era family's sizes with the Card Conjurer M15 cost
+// row, each slot measured on the run's 14 plain printings (Scryfall PNGs at
+// 1500 × 2100, registered on the pack's drawing) against our bakes of the
+// same names, types and costs — RAVNICACITY_* below. Print sets the name and
+// the type line in Beleren and the rules in MPlantin, as PipGlyph does.
+/** The art slot: the masters' window — see-through (α = 0) on 109–1388 ×
+ *  239–1164 px, its anti-aliased rim (α < 250) on 108–1389 × 237–1166, on
+ *  every key (CC's artBounds 108 / 237, 1283 × 930) — with the art-window
+ *  check's 0.05 % to spare: 107–1391 × 236–1168. The towers and domes hide
+ *  the rect's lower corners. */
+export const RAVNICACITY_ART_SLOT: Rect = { topPct: (236 / 2100) * 100, leftPct: (107 / 1500) * 100, widthPct: (1284 / 1500) * 100, heightPct: (932 / 2100) * 100 };
+/** The pack's P/T plate at its ptBounds (1152 / 1855, 287 × 145 px, 1:1). */
+const RAVNICACITY_PLATE_RECT: Rect = { topPct: (1855 / 2100) * 100, leftPct: (1152 / 1500) * 100, widthPct: (287 / 1500) * 100, heightPct: (145 / 2100) * 100 };
+// The measured nudges, HD px (the run's 14 plain printings, registered on
+// the pack, against our bakes of the same names, types and costs):
+/** The name's baseline 2 px above M15's: print's 186 on 12 of the 14
+ *  (185–187), ours sat on 188. */
+const RAVNICACITY_TITLE_DY = -2;
+/** The CC M15 disc row as it is: print's last disc ends and centres where
+ *  ours does (within 2 px; its discs ~67 px against the family's 70). */
+const RAVNICACITY_COST_DY = 0;
+/** The type line 2 px under the CC baseline: print's full-size lines sit on
+ *  1259–1261 (the median card 2 px under ours, 1258–1259). Print sets a long
+ *  line smaller and CENTRED (MKM #318's "Shapeshifter Detective" on 1256),
+ *  where PipGlyph keeps a shrunk line on its band's baseline. */
+const RAVNICACITY_TYPE_DY = 2;
+/** M15's digit box on the pack's plate 3.5 px right: print's digits' ink
+ *  centres on 1289.5–1293.5 × 1927–1929 (61 px tall), ours on 1284.5–1292.5
+ *  × 1928 (59) for the same digits — the median card 3.5 px left. */
+const RAVNICACITY_PT_DX = 3.5;
+const RAVNICACITY_PT_DY = 0;
+/** The plate's face on the digits' rows (1899–1958 px), measured on the
+ *  plate itself — never M15's span, which sits 3.5 px left of this box: a
+ *  cushion inside a dark outline, 1199–1390 px at the rows' ends and
+ *  1185–1407 at their middle, whose half-way line (luminance 120 between
+ *  the ~205 face and the outline) averages 1190.8 and 1399.7 px over those
+ *  rows — the same on every plate (the gems sit above and below them). M15's
+ *  rule (the average of its bowed bevel); the digit box's centre (1295.2)
+ *  sits mid-face, 104.2 px of room left and 104.8 right. */
+const RAVNICACITY_PT_INK_SPAN = { leftPct: (1191 / 1500) * 100, rightPct: (1400 / 1500) * 100 };
+/** The collector lines 3 / 3 px above M15's rows (RAVNICACITY_COLLECTOR). */
+const RAVNICACITY_COLL1_DY = -3;
+const RAVNICACITY_COLL2_DY = -3;
+const RAVNICACITY: FrameProfile = {
+  ...M15,
+  label: "Ravnica City",
+  ...CC_M15_COST,
+  costDy: CC_M15_COST_DY + RAVNICACITY_COST_DY / 1500,
+  artSlot: RAVNICACITY_ART_SLOT,
+  // A colourless ARTIFACT paints the pack's 'Artifact Frame'; any other
+  // colourless card its 'Colorless Frame' `c` (the run prints neither).
+  artifactMasterKeys: { c: "a" },
+  title: { ...M15.title, dy: M15.title.dy! + RAVNICACITY_TITLE_DY / 1500 },
+  type: { ...M15.type, dy: CC_M15_TYPE_DY + RAVNICACITY_TYPE_DY / 1500 },
+  pt: {
+    ...M15.pt!,
+    rect: { ...M15.pt!.rect, topPct: M15.pt!.rect.topPct + (RAVNICACITY_PT_DY / 2100) * 100, leftPct: M15.pt!.rect.leftPct + (RAVNICACITY_PT_DX / 1500) * 100 },
+    inkSpanPct: RAVNICACITY_PT_INK_SPAN,
+    plateRect: RAVNICACITY_PLATE_RECT,
+    plateAssetPathTemplate: "/frames/ravnicacity/pt/{color}.png",
+  },
+  // The plate follows the master drawn (plateKeyFor): a colourless
+  // ARTIFACT paints the pack's artifact plate `a` on its artifact master,
+  // any other colourless card the colourless plate `c` on the 'Colorless
+  // Frame' (the run prints neither).
+  artifactPlateKeys: { c: "a" },
+};
+
 // The Innistrad: DOUBLE FEATURE frame (TODO 5.9, its one-faced part) — Card
 // Conjurer's 'Double Feature (DBL)' pack (packDoubleFeature.js, 2010 × 2814,
 // downscaled once; scripts/lib/cc-frames.mjs DBL), the black-and-white
@@ -6735,6 +6856,46 @@ const M15TEXTLESSLAND: FrameProfile = {
   hideCost: true,
 };
 
+/** The borderless textless frame's type bar (TODO 4.37): Card Conjurer's
+ *  title bar moved down 1644 px — the pack's own 1612 px plus the prints'
+ *  32 (scripts/lib/borderless-textless.mjs BORDERLESS_TEXTLESS_TYPE_DY,
+ *  a unit test holds them together) — which is 563 px below the dark
+ *  borderless frame's type bar, its title bar moved down 1081 px. */
+export const BORDERLESS_TEXTLESS_TYPE_BAR_DY_PX = 1644 - 1081;
+
+// M15 Borderless Textless (TODO 4.37's "Textless", resolving 4.35 (a); owner
+// approval 2026-12-01) — the borderless textless printings (TRK #1701–1706
+// and #1701D, TLA #359–362, MSH #385, SPM #242, FIN #551f): art to the
+// card's top and side edges under a title bar and a type bar, NO text box,
+// the art down to a black bottom bar that carries the collector line. Card
+// Conjurer's 'Textless Generic Showcase' (packTextlessGenericShowcase.js;
+// frames bucket only) moved and toned onto those prints
+// (scripts/lib/borderless-textless.mjs): its title bar where the dark
+// borderless frame's sits, its type bar 32 px lower than the pack draws it
+// (the prints' rims, 11 of 14 within 3 px), the pack's see-through strip
+// under the type bar and its fins up the side edges cut away (no print has
+// either: the art runs to the black bar), and the bars' translucent faces
+// toned onto the prints' dark fill — the colour lives on the rims, as on
+// every one of them. So the profile is the dark borderless frame's, slot for
+// slot (white ink, the keyline'd set symbol, the cost row, the footer and
+// the collector line in the same black bar), with the type line moved down
+// with its bar and `textless` + `textlessTypeLine` (TODO 3.24 / 4.48): no
+// rules, flavour or box — the card keeps its text and prints it on any
+// other frame — but the type line and its set symbol. The P/T plate is the
+// dark borderless frame's own (`m15borderlessartifact/pt/<key>`: the
+// colour's plate, the silver artifact plate under `c`), at its place, its
+// top over the type bar's lower rim as the prints hang it there. The art
+// runs to the bottom bar's first row (1948 px; 0.05 % to spare).
+const M15BORDERLESSTEXTLESS: FrameProfile = {
+  ...M15BORDERLESS,
+  label: "M15 Borderless Textless",
+  artSlot: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: 92.9 },
+  type: { ...M15BORDERLESS.type, rect: movedRect(M15BORDERLESS.type.rect, (BORDERLESS_TEXTLESS_TYPE_BAR_DY_PX / 2100) * 100) },
+  textless: true,
+  textlessTypeLine: true,
+  pt: { ...M15BORDERLESS.pt!, plateAssetPathTemplate: "/frames/m15borderlessartifact/pt/{color}.png" },
+};
+
 /**
  * The standard legendary crown (TODO 4.6a; design 2026-09-29 §1.1) — Card
  * Conjurer's M15 crown over its black "Legend Crown Border Cover", built by
@@ -7414,6 +7575,68 @@ export const LOTRSCROLL_HOLO_STAMP: FrameOverlaySlot = {
 };
 
 /**
+ * The Ravnica City crown (TODO 4.61): `ravnicacitycrown/<key>.png`, Card
+ * Conjurer's Ravnica 'Crown' — the domed roofline above the title bar every
+ * print of the run carries (all 32 printings are legendary) — at the pack's
+ * bounds, 1500 × 87 (rows 0–86: the file's last rows are the title bar's
+ * rim, which the master draws). Keys: the masters' w u b r g m c, the
+ * artifact's `a` (artifactKeyMap: a colourless artifact's master is `a`) and
+ * the ten pairs, split hard down the dome's centre rib as print splits it
+ * (a card drawn as its pair master: resolveTwoColor). Set on the
+ * `ravnicacity` entry only; opt-in per card like every crown
+ * (FrameStyle.crown).
+ */
+export const RAVNICACITY_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  rect: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: (87 / 2100) * 100 },
+  assetPathTemplate: "/frames/ravnicacitycrown/{key}.png",
+  // RAVNICA_CROWN_BAND.keys in scripts/lib/cc-frames.mjs (a unit test holds
+  // them together).
+  keys: ["w", "u", "b", "r", "g", "m", "c", "a", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  artifactKeyMap: { c: "a" },
+};
+/** The Ravnica City stamp oval (scripts/lib/cc-frames.mjs
+ *  RAVNICA_STAMP_OVAL_PX: 685–815 × 1922–1989 px) — the PRINTS' hologram,
+ *  130 × 67, where the stamped MKM prints set it (all seven within 1 px). */
+export const RAVNICACITY_HOLO_STAMP_OVAL: Rect = { leftPct: (685 / 1500) * 100, topPct: (1922 / 2100) * 100, widthPct: (130 / 1500) * 100, heightPct: (67 / 2100) * 100 };
+/** The rules box keeps out of the arch: its top (1893 px at the centre)
+ *  down to the box's foot (1933), over the arch's 660–840 px. */
+export const RAVNICACITY_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (660 / 1500) * 100, topPct: (1893 / 2100) * 100, widthPct: (180 / 1500) * 100, heightPct: (40 / 2100) * 100 };
+/**
+ * The Ravnica City OVAL stamp notch (TODO 4.61): the pack's one 'Holo Stamp'
+ * — the box's foot arched up round a black well — 1:1, a 189 × 110 box at
+ * 655, 1885 px (RAVNICA_NOTCH_BOX in scripts/lib/cc-frames.mjs), the pack's
+ * capture blacked out and the prints' oval cut clear for our oval art. The
+ * rares and mythics of the run print it (`security_stamp: oval`), the one
+ * uncommon (MUL #46 Juri) doesn't: "auto" = a rare or mythic, as on M15.
+ * Keys: the masters' and the ten pairs' (one piece under every key: every
+ * master is the same box foot under the arch). Set on the `ravnicacity`
+ * entry only.
+ */
+export const RAVNICACITY_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  rect: { leftPct: (655 / 1500) * 100, topPct: (1885 / 2100) * 100, widthPct: (189 / 1500) * 100, heightPct: (110 / 2100) * 100 },
+  assetPathTemplate: "/frames/ravnicacityholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  stamp: { shape: "oval", oval: RAVNICACITY_HOLO_STAMP_OVAL, keepOut: RAVNICACITY_HOLO_STAMP_KEEP_OUT },
+};
+/**
+ * The collector line on the Ravnica City showcase (TODO 4.61): M15's slot
+ * (the pen x, the brush column, the sizes, the © slot's right end) on the
+ * run's own rows, measured on its 14 plain printings registered on the pack
+ * (each line's baseline: the last row holding ≥ 35 % of the line's widest
+ * row of ink): line 1 on 1990–1993 px (MKM's seven on 1990, MUL's on 1992;
+ * median 1990.5), line 2 on 2028–2031 (2028.5), where M15's slot sits on
+ * 1993.5 / 2032 — so 3 px above M15's on both (our bakes: 1990 / 2028). The
+ * pen: print's first ink at 95–97 px, within M15's own 96–101, kept.
+ */
+export const RAVNICACITY_COLLECTOR: CollectorSlot = {
+  ...M15_COLLECTOR,
+  line1BaselinePct: M15_COLLECTOR.line1BaselinePct + (RAVNICACITY_COLL1_DY / 2100) * 100,
+  line2BaselinePct: M15_COLLECTOR.line2BaselinePct + (RAVNICACITY_COLL2_DY / 2100) * 100,
+};
+
+/**
  * The MKM dossier's legendary crown (TODO 4.11 wave 2):
  * `dossiercrown/<key>.png`, Card Conjurer's dossier 'Legendary Crown' — the
  * torn paper strip in the card's colour above the title band that every
@@ -8074,6 +8297,16 @@ export const M15BORDERLESS_HOLO_STAMP: FrameOverlaySlot = {
   },
 };
 
+/** …the borderless LIGHT box's (TODO 4.37): the same arch lifted from its
+ *  own masters — the light box's bevel and the colour's pinline, the black
+ *  under them (m15borderlesslightholostamp/<key>; scripts/lib/
+ *  borderless-stamp.mjs BORDERLESS_STAMP_FOLDERS), the oval M15's. */
+export const M15BORDERLESSLIGHT_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15BORDERLESS_HOLO_STAMP,
+  assetPathTemplate: "/frames/m15borderlesslightholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c"],
+};
+
 /** …the borderless LAND's (TODO 4.9d): the same arch over its own masters
  *  — the land prints its colour on the text box and the bevel, and its
  *  pairs split the box and the pinline across their ramp, so every key is
@@ -8082,6 +8315,21 @@ export const M15BORDERLESSLAND_HOLO_STAMP: FrameOverlaySlot = {
   ...M15BORDERLESS_HOLO_STAMP,
   assetPathTemplate: "/frames/m15borderlesslandholostamp/{key}.png",
   keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+};
+
+/** …and the borderless TEXTLESS frame's (TODO 4.37): the same arch over its
+ *  bottom bar, which has no rim — the black bar lifted into the dome every
+ *  stamped borderless textless print raises round the oval (TRK #1701–1706,
+ *  MSH #385, SPM #242: the bar's top edge 32 px higher at the centre, as the
+ *  borderless frames' rim). Every key's master holds the same black bar
+ *  under clear art there, so ONE piece serves them all (`c`, the build's
+ *  check: m15borderlesstextless/<w u b r g m> within its tolerance where the
+ *  piece reads). */
+export const M15BORDERLESSTEXTLESS_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15BORDERLESS_HOLO_STAMP,
+  assetPathTemplate: "/frames/m15borderlesstextlessholostamp/{key}.png",
+  keys: ["c"],
+  keyMap: { w: "c", u: "c", b: "c", r: "c", g: "c", m: "c" },
 };
 
 /** …and the borderless STATION's (TODO 4.9d; EOC #1 / #2 print it): the
@@ -9231,6 +9479,18 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...M15BORDERLESS_HOLO_STAMP, keyMap: { c: "a" } }],
     collector: M15_COLLECTOR,
   },
+  // The light box (TODO 4.37): the oval stamp's notch lifted from its own
+  // masters (M15BORDERLESSLIGHT_HOLO_STAMP: the light bevel and the
+  // colour's pinline arched over the oval, as SLD #722 / #1156 / #1157
+  // print it) and the collector line in the black bottom bar. No crown and
+  // no two-colour dress: no light-box print wears either (the crowned and
+  // two-colour light fronts — none on Scryfall, 2026-11-30). Additions,
+  // opt-in per card.
+  m15borderlesslight: {
+    ...M15BORDERLESSLIGHT,
+    overlays: [M15BORDERLESSLIGHT_HOLO_STAMP],
+    collector: M15_COLLECTOR,
+  },
   // The borderless land's two-colour dress (TODO 4.56): ten pair masters
   // `<pair>.png` — the grey 'Land Frame' bars with the pinline AND the text
   // box split between the two colours across one ramp (39→61 %W), as MID
@@ -9515,6 +9775,11 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // pack calls its crown is on every print of the run, so the masters draw
   // it.
   tardis: { ...TARDIS, overlays: [TARDIS_HOLO_STAMP], collector: TARDIS_COLLECTOR, twoColorMasters: ["split"] },
+  // The Ravnica City showcase (TODO 4.61): the crown, the oval stamp and the
+  // collector line, opt-in per card, and the two-colour "split" dress (the
+  // ten pair masters: print draws a pair's rims, roofs and crests in its
+  // first colour on the left and its second on the right).
+  ravnicacity: { ...RAVNICACITY, overlays: [RAVNICACITY_CROWN, RAVNICACITY_HOLO_STAMP], collector: RAVNICACITY_COLLECTOR, twoColorMasters: ["split"] },
   // The Enchanting Tales showcase (TODO 4.11 wave 2): the stamp and the
   // collector line, opt-in per card; no crown (none prints, the pack has
   // none).
@@ -9643,6 +9908,15 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // land (keyMap).
   m15textless: { ...M15TEXTLESS, pickerSampleArt: true, overlays: [{ ...M15_CROWN, keyMap: { c: "a" }, pairCrownOnGold: true }] },
   m15textlessland: { ...M15TEXTLESSLAND, pickerSampleArt: true, overlays: [{ ...M15_CROWN, keyMap: { c: "l" }, pairCrownOnGold: true }] },
+  // The borderless textless frame (TODO 4.37): the stamp's dome over the
+  // oval (M15BORDERLESSTEXTLESS_HOLO_STAMP) and the collector line in the
+  // black bottom bar where every borderless frame prints it — the prints
+  // carry both (TRK #1701–1706, MSH #385, SPM #242, TLA #359–362).
+  // Additions, opt-in per card. No crown and no two-colour dress: a
+  // legendary print's title ornament is its own family's (the Star Trek
+  // headliners', the Infinity Stones'), and a multicoloured one wears one
+  // rim (TLA #360 BRW: red; the Stones: gold) — gold `m` here.
+  m15borderlesstextless: { ...M15BORDERLESSTEXTLESS, overlays: [M15BORDERLESSTEXTLESS_HOLO_STAMP], collector: M15_COLLECTOR },
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,

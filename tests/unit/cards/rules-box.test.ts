@@ -173,6 +173,9 @@ describe("the main box on every template", () => {
         // police box's panels (the run's lines from x 129–132, its right ink
         // to 1365), the box on print's rows.
         "tardis",
+        // …and the Ravnica City (TODO 4.61): M15's box and margins (the
+        // pack's rules box is the accurate M15 pack's).
+        "ravnicacity",
         // …and the OTJ Breaking News (TODO 4.11 wave 2): M15's margins on the
         // page's box between its rules (the run's lines from x 132).
         "breakingnews",

@@ -28,6 +28,8 @@ afterEach(() => cleanup());
 const ART_FIRST: FrameTemplate[] = [
   "m15borderless",
   "m15borderlessartifact",
+  // The borderless light box (TODO 4.37): art to the edges.
+  "m15borderlesslight",
   "m15borderlessland",
   // The Spacecraft's borderless dress (TODO 4.27a step 2): the borderless
   // artifact frame's art to the edges.
@@ -50,6 +52,8 @@ const ART_FIRST: FrameTemplate[] = [
   "m15fullartlandthb",
   // …and the Universes Beyond full-art basic (4.25 / 4.39): the 2022 design's.
   "m15fullartlandub",
+  // …and the borderless textless frame (TODO 4.37): art to the top and side edges.
+  "m15borderlesstextless",
 ];
 /** The full-art tokens (4.48 / 4.50), in FRAME_TEMPLATE_VALUES order. */
 const M20_TOKENS: FrameTemplate[] = [
@@ -74,6 +78,8 @@ const SAMPLED: FrameTemplate[] = [
   ...M20_TOKENS,
   "m15borderless",
   "m15borderlessartifact",
+  // The borderless light box (TODO 4.37): art-first like the dark one.
+  "m15borderlesslight",
   // 4.34's borderless land: art-first like the other borderless frames.
   "m15borderlessland",
   "m15borderlessstation",
@@ -95,6 +101,8 @@ const SAMPLED: FrameTemplate[] = [
   "m15fullartlandub",
   "m15textless",
   "m15textlessland",
+  // The borderless textless frame (TODO 4.37): art-first by rule.
+  "m15borderlesstextless",
   "nyx",
 ];
 /** Tiles between the six on window size and brightness that stay as they
@@ -154,7 +162,7 @@ describe("pickerSampleArt — the owner's six near-black tiles (and the full-art
 });
 
 describe("FrameThumb — art-first and opted-in tiles draw a sample art under the master", () => {
-  it("draws the sample on exactly 34 of the 101 templates, on every colour and type dress", () => {
+  it("draws the sample on exactly 35 of the 106 templates, on every colour and type dress", () => {
     const drawn = new Set<FrameTemplate>();
     for (const template of FRAME_TEMPLATE_VALUES) {
       const counts = { with: 0, without: 0 };
@@ -206,9 +214,12 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   the 2022 design's window — a sample).
     // + extended art's Nyx and snow dresses (TODO 4.72: extendedart's alpha,
     //   no sample — as extended art).
+    // + the borderless textless frame (TODO 4.37: art-first, the sample drawn).
+    // + the borderless light box (TODO 4.37: art-first, the sample drawn).
+    // + the Ravnica City (TODO 4.61: an opaque city round its window, no sample).
     // + the Modern Horizons 2 sketch pair (TODO 4.67: the M15 frame's opaque
     //   masters, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(110);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(113);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

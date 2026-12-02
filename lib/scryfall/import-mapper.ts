@@ -1537,9 +1537,13 @@ export type PrintingTreatmentOffer = {
  *   • borderless → the borderless M15 frame for a creature, instant, sorcery
  *     or enchantment, its artifact dress for an artifact or an Artifact
  *     Creature, and its land (4.34) for a nonbasic land that prints text;
+ *     the borderless light box (4.37) for a printing whose finalized match
+ *     names it (`frame_match`: a light-box printing, once verified);
  *     the borderless planeswalker (4.33) for a planeswalker, its tall box
  *     for four printed ability rows or more (walkerRowsFrameFor). Nothing
- *     for tokens, battles or layout cards (4.35–4.38).
+ *     for tokens, battles or layout cards (4.35–4.38). A TEXTLESS borderless
+ *     spell (4.37) → the borderless textless frame where it is published in
+ *     the card's colour (the import lands on the textless promo frame).
  *   • a borderless full-art basic that prints text → the borderless full-art
  *     basic (`fullartland`): FRA #382–396 print its bars (dark ones, so the
  *     nearest look), and 1.17 sends every other such basic to it as the
@@ -1563,7 +1567,8 @@ export function printingTreatmentOffer(
     | "rules_text"
     | "color_identity"
     | "frame_template"
-  >,
+  > &
+    Partial<Pick<ScryfallImportPatch, "frame_match">>,
   verifiedKeys: ReadonlySet<string>,
 ): PrintingTreatmentOffer | null {
   const treatment = patch.printing_treatment;
@@ -1596,6 +1601,16 @@ export function printingTreatmentOffer(
         // printing is textless (m15textless*, 4.35).
         return detail?.textless ? null : { template: "m15borderlessland" as const, frameLabel: "Borderless Land" };
       }
+      // A TEXTLESS printing (TODO 4.37): the borderless textless frame
+      // where its kind wears it and it is published in the card's colour —
+      // no text box, as printed (until then the offers below, as before).
+      if (
+        detail?.textless &&
+        !templateRefusesKind("m15borderlesstextless", kind) &&
+        isFrameComboAvailable("m15borderlesstextless", pickFrameColorKey(patch.color_identity ? [...patch.color_identity] : undefined), verifiedKeys)
+      ) {
+        return { template: "m15borderlesstextless" as const, frameLabel: "Borderless Textless" };
+      }
       if (kind === "planeswalker") {
         const template = walkerRowsFrameFor(
           "planeswalker",
@@ -1603,6 +1618,12 @@ export function printingTreatmentOffer(
           walkerRowCount({ rulesText: patch.rules_text }),
         );
         return { template, frameLabel: "Borderless Planeswalker" };
+      }
+      // A light-box printing whose match names the borderless light box
+      // (TODO 4.37: once it is verified in the card's colour — the
+      // finalized match) is offered that frame.
+      if (patch.frame_match?.template === "m15borderlesslight" && !templateRefusesKind("m15borderlesslight", kind)) {
+        return { template: "m15borderlesslight" as const, frameLabel: "Borderless Light Box" };
       }
       const artifact = isArtifactFrameType({ cardType: patch.card_type, supertype: patch.supertype });
       if (kind === "artifact" || (kind === "creature" && artifact)) {
@@ -1934,6 +1955,12 @@ const CROWNED_SHOWCASE_SIGNATURES: ReadonlySet<string> = new Set([
   // (CROWN_OWN_FRAMES → breakingnews): off on the m15 stand-in an
   // unverified import lands on.
   "showcase/otp/breaking-news",
+  // The Ravnica City showcase (TODO 4.61): all 32 printings are legendary
+  // and print the domed roofline over the title bar (MUL #35 … #61 and
+  // twins, MOM #303, MAT #90 / #219, MKM #317–323 and twins). Its own
+  // frame's crown only (CROWN_OWN_FRAMES → ravnicacity): off on the m15
+  // stand-in an unverified legend lands on.
+  "showcase/ravnica-city",
 ]);
 
 /** The crowned showcases whose crown IS the standard 2015 crown, so it

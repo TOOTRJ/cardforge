@@ -75,7 +75,8 @@ export const REQUESTED_FRAME_STATUS_HINTS: Record<RequestedFrameStatus, string> 
 
 /** Signatures that never belong on a roadmap: families PipGlyph will never
  *  build (the registry's `forGood` — posters, The Zeta Set, substitute and
- *  art cards) and these, whose answer no request count changes. */
+ *  art cards, the one-off borderless designs) and these, whose answer no
+ *  request count changes. */
 const NOT_ON_THE_LIST: ReadonlySet<string> = new Set([
   // Planes, schemes, vanguards: not a card PipGlyph makes.
   "no-card-type",
@@ -100,6 +101,7 @@ const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   "showcase/dmu/stained-glass": "Dominaria United stained-glass showcase",
   "showcase/afr/sourcebook": "D&D Sourcebook showcase (Forgotten Realms, Baldur's Gate)",
   "showcase/thb/constellation": "Theros constellation showcase",
+  "showcase/ravnica-city": "Ravnica City showcase (Multiverse Legends, March of the Machine, The Aftermath, Murders at Karlov Manor)",
   masterpiece: "Masterpiece Series frames",
   showcase: "A set's showcase frame",
   "layout/2015": "Saga, adventure, split and other layout frames",

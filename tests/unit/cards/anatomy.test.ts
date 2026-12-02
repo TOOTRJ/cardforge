@@ -239,7 +239,9 @@ describe("the two-colour look", () => {
     // The land frame's colourless land keeps the grey land plate.
     expect(getFrameProfile("extendedartubland").colorlessPlateKey).toBeUndefined();
     expect(plateKeyFor("c", null, getFrameProfile("extendedartubland"))).toBe("c");
-    // No other profile names one.
+    // No other profile names one (the Ravnica City's plate follows its
+    // type-dressed master instead: artifactPlateKeys, TODO 4.61 —
+    // tests/unit/render/ravnica-city-plate.test.tsx).
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).colorlessPlateKey !== undefined)).toEqual(["extendedartub"]);
   });
 });
@@ -341,6 +343,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // strip, and its pair masters (the colour frames lerped across print's
       // ramp) with the crown's pairs.
       "dossier",
+      // …and the Ravnica City (TODO 4.61): the pack's roofline, and its pair
+      // masters (the colour frames lerped across print's ramp under the gold
+      // parchment) with the crown's pairs.
+      "ravnicacity",
       // …and the Dominaria United stained glass (TODO 4.11 wave 2): the
       // pack's glass dome, its pair masters the gold frame with the box split.
       "stainedglass",
@@ -517,6 +523,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // and braces lerped across a span of identical pixels; no hybrid
       // printing.
       tardis: ["split"],
+      // The Ravnica City (4.61): the pack's two colour frames lerped across
+      // print's ramp; no hybrid printing.
+      ravnicacity: ["split"],
       // The OTJ Breaking News (4.11 wave 2): the same, across print's split.
       breakingnews: ["split"],
       // The saga (4.6f): the gold-split, the ribbon in its two colours; no
@@ -623,6 +632,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "mysticalarchive",
     // …and the Doctor Who TARDIS (4.11 wave 2): the pack's one trapezoid, the Universes Beyond hole.
     "tardis",
+    // …and the Ravnica City (4.61): the pack's one arch.
+    "ravnicacity",
     // …and the OTJ Breaking News (4.11 wave 2): the pack's one oval tab.
     "breakingnews",
     // …and the Universes Beyond extended-art frames (4.25): the triangle on the pack's own piece.
@@ -630,9 +641,13 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and the Innistrad: Double Feature's (TODO 5.9): the pack's arch, the
     // land's per colour.
     "doublefeature", "doublefeatureland",
+    // …and the borderless light box (TODO 4.37): the borderless arch lifted from its own masters.
+    "m15borderlesslight",
     // …and the Universes Beyond full-art basic (4.25 / 4.39): the pack's one
     // black notch under the type bar, the Universes Beyond hole.
     "m15fullartlandub",
+    // …and the borderless textless frame's (TODO 4.37): its black bar lifted into the dome.
+    "m15borderlesstextless",
     // …and the Modern Horizons 2 sketch pair's (TODO 4.67): each master's own
     // foot lifted along print's arch.
     "mh2sketch", "mh2sketchartifact"];
