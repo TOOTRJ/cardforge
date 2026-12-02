@@ -8272,14 +8272,34 @@ only; no scan is read by a build):
   takes it as an explicit allow-list entry (a bite goes only when every
   pixel it lost is inside it); the test proves the black under it, that
   the rest of the gold plate has no bite without it, and that the gold
-  outline nudged 3 px anywhere else still fails. The paper, the hatch
-  strokes standing apart, the box foot and the patch's black go, so the
-  master's own box foot runs into the plate; the gold plate keeps the
-  sketch's posts standing on its top line. The keep-out (`PLATE_INK`,
-  re-measured by `scripts/measure-plate-ink.mjs`) is the seven rims'
-  union: from 1158 / 1854 HD px (the black plate's outline on the left,
-  where a stroke runs into it; the gold posts on top). The long text below
-  sets 52 px on every key (the artifact dress, its own silver box, 54).
+  outline nudged 3 px anywhere else still fails. The gold plate's top is a
+  DOUBLE RULE — an upper stroke at rows 7–8 on short posts down to the main
+  line — kept whole from row 7 and cut above it where it dips
+  (`MH2_GOLD_DOUBLE_RULE`, the trace input's `top.clip`, allowed by name
+  the same way); cutting the stroke between the posts had left black knobs
+  standing on the line. The black plate's top line is a blur into the
+  paper (`top.soft`): its edge follows that gradient up to the paper, the
+  line only. Where the top meets the right side, the right edge is the
+  black side's every row (no nearer than the top line's end above row 20),
+  so the silver plate keeps its last column (x 284, rows 15–18: a notch
+  before). DEEP cuts and LIGHT rims — a band taken whole, a light rim, a
+  black-side pixel — outlineBites can't see; `edgeCuts` (same file) holds
+  every line's KEPT EDGE (the farthest half-opaque pixel out from inside
+  the plate, on the left, the top, the right, the bottom and the left below
+  the box foot) to its record, `tests/unit/frames/fixtures/
+  mh2-plate-kept-edges.json` (`node scripts/trace-plate-rims.mjs --edges`;
+  the reviewed plates, re-measured on the pack's files where the source
+  cache is): short of it by more than 2 px on the paper side, or at all on
+  the black side, is a cut — run on every published plate. The guide moved
+  in (gold +9, green +12, blue +9, red +12) fails it on 71–117 lines; the
+  silver plate as 4b12b7ba2 published it fails on its corner. The paper,
+  the hatch strokes standing apart, the box foot and the patch's black go,
+  so the master's own box foot runs into the plate. The keep-out
+  (`PLATE_INK`, re-measured by `scripts/measure-plate-ink.mjs`) is the
+  seven rims' union: from 1158 / 1854 HD px (the black plate's outline on
+  the left, where a stroke runs into it; the gold double rule's top on
+  top). The long text below sets 52 px on every key (the artifact dress,
+  its own silver box, 54).
 - **The stamp** (opt-in per card; "auto" = a rare or mythic, as the run
   prints it — 24 of the 48 carry the oval, every rare and mythic). The pack draws no stamp piece:
   `mh2sketchholostamp/<key>` is PipGlyph's own derivation

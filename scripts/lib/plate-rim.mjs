@@ -36,10 +36,18 @@
 //     (shaded paper, a hatch stroke run into the outline with more hatching
 //     beyond it) nothing tells the outline from the stroke, and the edge
 //     reaches no farther out than the median of the TOOTH_SPAN lines either
-//     side of it. And a region named OVER THE FRAME'S DARK (the trace
-//     input's `overFrameDark`, data with its reason: a run above the top
-//     line lying where every master that draws the plate is pure black) is
-//     cut whatever the rule says — the check allows a bite only inside it.
+//     side of it. Then the trace input's own words, each data with its
+//     reason: a SOFT top (`top.soft`: b's top line is a blur into the paper
+//     — the edge follows that gradient up to the paper, the line only, a
+//     post's tip left as cut); a top CLIPPED at a row (`top.clip`: the gold
+//     plate's double rule, kept whole from its upper stroke's top); and a
+//     region OVER THE FRAME'S DARK (`overFrameDark`: a run above the top
+//     line lying where every master that draws the plate is pure black, cut
+//     whatever the rule says) — the check allows a bite only inside those.
+//   • the RIGHT side is the black side's edge every row — and, above
+//     `rightFrom` (where the top line's own black can join the border's),
+//     no nearer than the top line's end: the corner where the top meets the
+//     side keeps the plate's last column (the silver plate's notch).
 //
 // The recorded outline is the traced rim (a staircase on the pixels' edges,
 // simplified by at most SIMPLIFY px) and the importer keeps everything within
@@ -78,6 +86,13 @@ export const REACH = 6;
 /** A tooth (an edge no paper vouches for) is held to the median of this
  *  many lines either side of it. */
 export const TOOTH_SPAN = 3;
+/** A soft top's blur is followed this far up, px, each pixel no more than
+ *  SOFT_STEP luma darker than the one below it. */
+export const SOFT_REACH = 6;
+export const SOFT_STEP = 6;
+/** …on the top LINE: a column more than a pixel above the median of this
+ *  many columns either side (a post, a stroke's tip) is left as cut. */
+export const SOFT_SPAN = 6;
 
 const lumaAt = (data, width, x, y) => {
   const o = (y * width + x) * 4;
@@ -271,6 +286,30 @@ export function traceRimPolygon(data, width, height, p) {
   detooth(left, (y) => (i) => [i, y]);
   detooth(top, (x) => (i) => [x, i]);
 
+  // A SOFT top (`p.top.soft`, an opaque plate whose pack blurs the top line
+  // into the paper — b's is a 4 px blur): the edge goes on up through that
+  // gradient — pixels half way to the paper, each no darker than the one
+  // below it — when it meets the paper within SOFT_REACH px (a hatch
+  // stroke, darker again, or one that never meets the paper, stops it). The
+  // top LINE only: a column standing above the line round it (a post, a
+  // stroke's tip) keeps its cut.
+  const lineTop = new Map(top);
+  for (const [x, e] of p.top.soft && p.mode !== "alpha" ? lineTop : []) {
+    const near = [];
+    for (let d = -SOFT_SPAN; d <= SOFT_SPAN; d += 1) if (lineTop.has(x + d)) near.push(lineTop.get(x + d));
+    near.sort((u, v) => u - v);
+    if (e < near[near.length >> 1] - 1) continue;
+    let i = e - 1;
+    while (i >= 0 && e - i <= SOFT_REACH && halfway(x, i) && !paperish(x, i) && L(x, i) >= L(x, i + 1) - SOFT_STEP) i -= 1;
+    if (i >= 0 && i < e - 1 && paperish(x, i)) top.set(x, i + 1);
+  }
+
+  // The top line CLIPPED at a row (`p.top.clip`, data with its reason): the
+  // gold plate's top is a double rule — an upper stroke at rows 7–8 on posts
+  // down to the main line — kept whole from its upper stroke's top, and cut
+  // above it where it dips.
+  if (p.top.clip) for (const x of top.keys()) top.set(x, p.top.clip.row);
+
   // Over the frame's dark (`p.overFrameDark`, data with its reason): a run
   // above the top line the rule would keep, lying where every master that
   // draws the plate is pure black — the top goes down to the region's foot
@@ -303,11 +342,13 @@ export function traceRimPolygon(data, width, height, p) {
   const poly = [];
   // Top, left to right.
   for (let x = p.top.from; x <= p.top.to; x += 1) poly.push([x, top.get(x)], [x + 1, top.get(x)]);
-  // Right, top to bottom.
+  // Right, top to bottom: the black side's edge — and, above `rightFrom`
+  // (where the top line's own black can join the border's), no nearer than
+  // the top line's end.
   const rightFrom = p.rightFrom ?? 20;
   for (let y = rightTop; y <= bottom; y += 1) {
     const reachedX = [...top.entries()].filter(([, ty]) => ty <= y).map(([x]) => x);
-    const x1 = (y < rightFrom ? Math.max(...reachedX, p.top.to) : lastNonBlack(y)) + 1;
+    const x1 = (y < rightFrom ? Math.max(...reachedX, p.top.to, lastNonBlack(y)) : lastNonBlack(y)) + 1;
     poly.push([x1, y], [x1, y + 1]);
   }
   // Left, bottom to top: the black side, then the traced left.

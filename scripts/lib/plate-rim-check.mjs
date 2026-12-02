@@ -100,3 +100,93 @@ export function publishedSourceAlpha(out, width, cov, { opaqueSource }) {
     return Math.min(255, Math.round(out[(y * width + x) * 4 + 3] / c));
   };
 }
+
+
+// ---------------------------------------------------------------------------
+// keptEdges / edgeCuts — the guard against DEEP cuts and LIGHT rims, which
+// outlineBites can't see (it judges a dark run reaching paper within REACH:
+// a cut that takes a whole band leaves no dark run near paper, and a light
+// rim is never dark), and against the black side losing a pixel. Pixels
+// only, never the tracer: every line's KEPT EDGE — the farthest half-opaque
+// pixel out from a start inside the plate — is read off a plate and held to
+// the edge recorded for it (tests/unit/frames/fixtures/
+// mh2-plate-kept-edges.json, printed by `node scripts/trace-plate-rims.mjs
+// --edges`; what was reviewed, checked against the pack's files where the
+// source cache is). A line kept short of its record — more than
+// PAPER_SIDE_SLACK px on the paper side (the left above the box foot, the
+// top), at all on the black side (the right, the bottom, the left below the
+// box foot) — or not kept at all is a CUT. Hatch is the record's: a stroke
+// or stub cut by design is a line short in the record already, and a
+// stroke kept is kept there too; outlineBites judges the record's outline
+// against the pack's pixels.
+// ---------------------------------------------------------------------------
+
+/** The sides a plate's kept edge is read on: lines, the start inside the
+ *  plate, which way is out, and whether the side borders paper or black. */
+export const EDGE_SIDES = Object.freeze({
+  left: Object.freeze({ lines: [14, 101], from: 100, axis: "x", step: -1, paper: true }),
+  top: Object.freeze({ lines: [53, 283], from: 40, axis: "y", step: -1, paper: true }),
+  lowerLeft: Object.freeze({ lines: [102, 150], from: 100, axis: "x", step: -1, paper: false }),
+  right: Object.freeze({ lines: [0, 150], from: 200, axis: "x", step: 1, paper: false }),
+  bottom: Object.freeze({ lines: [40, 300], from: 60, axis: "y", step: 1, paper: false }),
+});
+export const PAPER_SIDE_SLACK = 2;
+
+/**
+ * Every line's kept edge on each side: `{ [side]: (number | null)[] }`,
+ * index = line − the side's first line; null where the start isn't kept.
+ *
+ * @param {Uint8Array} out
+ * @param {number} width
+ * @param {number} height
+ * @returns {Record<string, (number | null)[]>}
+ */
+export function keptEdges(out, width, height) {
+  const kept = (x, y) => out[(y * width + x) * 4 + 3] >= 128;
+  /** @type {Record<string, (number | null)[]>} */
+  const edges = {};
+  for (const [name, s] of Object.entries(EDGE_SIDES)) {
+    const size = s.axis === "x" ? width : height;
+    const row = [];
+    for (let t = s.lines[0]; t <= s.lines[1]; t += 1) {
+      const at = s.axis === "x" ? (i) => kept(i, t) : (i) => kept(t, i);
+      if (!at(s.from)) {
+        row.push(null);
+        continue;
+      }
+      let k = s.from;
+      for (let i = s.from; i >= 0 && i < size; i += s.step) if (at(i)) k = i;
+      row.push(k);
+    }
+    edges[name] = row;
+  }
+  return edges;
+}
+
+/**
+ * The cuts (strings, empty when none) of plate `out` against its recorded
+ * kept edges `ref` (keptEdges' shape).
+ *
+ * @param {Uint8Array} out
+ * @param {number} width
+ * @param {number} height
+ * @param {Record<string, (number | null)[]>} ref
+ * @param {{ slack?: number }} [options]
+ * @returns {string[]}
+ */
+export function edgeCuts(out, width, height, ref, { slack = PAPER_SIDE_SLACK } = {}) {
+  const now = keptEdges(out, width, height);
+  const cuts = [];
+  for (const [name, s] of Object.entries(EDGE_SIDES)) {
+    const allowed = s.paper ? slack : 0;
+    for (let i = 0; i < ref[name].length; i += 1) {
+      const was = ref[name][i];
+      if (was === null) continue;
+      const is = now[name][i];
+      const line = s.lines[0] + i;
+      if (is === null) cuts.push(`${name} ${line}: nothing kept (recorded to ${was})`);
+      else if ((is - was) * -s.step > allowed) cuts.push(`${name} ${line}: kept to ${is}, recorded to ${was} (${Math.abs(is - was)} px in)`);
+    }
+  }
+  return cuts;
+}

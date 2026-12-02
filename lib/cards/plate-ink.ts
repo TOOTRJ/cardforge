@@ -138,7 +138,8 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // (MH2_PLATE_RIMS, owner 2026-12-02 — before it the keep-out was the whole
   // patch and a long text fell to the 42 px floor), so the ink is the rims':
   // from 1158 / 1854 HD px, united over the keys (the black plate's outline
-  // on the left, where a stroke runs into it; the gold plate's posts on top —
+  // on the left, where a stroke runs into it; the gold plate's double rule
+  // on top, kept from its upper stroke's row 7 (MH2_GOLD_DOUBLE_RULE) —
   // its top-right run over the masters' black is cut, MH2_GOLD_TOP_RIGHT_RUN);
   // the artifact dress's one silver plate from 1163 / 1860.
   "/frames/mh2sketch/pt/{color}.png": { left: 0.1176, top: 0.0463, right: 0.987, bottom: 0.9537 },
