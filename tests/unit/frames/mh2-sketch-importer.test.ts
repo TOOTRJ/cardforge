@@ -7,9 +7,7 @@ import {
   MH2_HYBRID_FIELD_RAMP,
   MH2_MASK,
   MH2_PAIR_RAMP,
-  MH2_PLATE_RIM,
   MH2_PRINT_TONES,
-  clearOutsidePolygonRgba8,
   mh2CrownLayers,
   mh2FrameFile,
   mh2PairLayers,
@@ -116,40 +114,6 @@ describe("the Modern Horizons 2 sketch recipe", () => {
     expect(MH2SKETCH_CROWN.keyMap).toEqual({ c: "a" });
   });
 
-  it("clears each plate's paper outside its rim — one outline, the plate image's px, both templates", () => {
-    expect(CC_TEMPLATES.mh2sketch.plateRim).toBe(MH2_PLATE_RIM);
-    expect(CC_TEMPLATES.mh2sketchartifact.plateRim).toBe(MH2_PLATE_RIM);
-    expect(MH2_PLATE_RIM.size).toEqual({ width: 306, height: 151 });
-    for (const [x, y] of MH2_PLATE_RIM.polygon) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThanOrEqual(306);
-      expect(y).toBeGreaterThanOrEqual(0);
-      expect(y).toBeLessThanOrEqual(151);
-    }
-    // The plate's face and the digits' box are inside it (the pack's text
-    // bounds, 0.796 / 0.9029 × 0.1367 / 0.0372 of the card, in plate px).
-    const face = { x0: 0.796 * 1500 - 1122, y0: 0.9029 * 2100 - 1847.2, x1: (0.796 + 0.1367) * 1500 - 1122, y1: (0.9029 + 0.0372) * 2100 - 1847.2 };
-    const probe = new Uint8Array(306 * 151 * 4).fill(255);
-    clearOutsidePolygonRgba8(probe, 306, 151, MH2_PLATE_RIM.polygon, MH2_PLATE_RIM.samples);
-    const alpha = (x: number, y: number) => probe[(Math.floor(y) * 306 + Math.floor(x)) * 4 + 3];
-    for (const [x, y] of [[face.x0, face.y0], [face.x1, face.y0], [face.x0, face.y1], [face.x1, face.y1]]) expect(alpha(x!, y!)).toBe(255);
-    // The paper above and left of the plate is gone, the corner's black too.
-    for (const [x, y] of [[5, 5], [20, 60], [150, 4], [300, 5], [5, 148]]) expect(alpha(x!, y!)).toBe(0);
-  });
-
-  it("clearOutsidePolygonRgba8: alpha × coverage, colour untouched, anti-aliased on the edge", () => {
-    const data = new Uint8Array(4 * 4 * 4);
-    for (let i = 0; i < 16; i += 1) data.set([10, 20, 30, 200], i * 4);
-    clearOutsidePolygonRgba8(data, 4, 4, [[1, 1], [3, 1], [3, 3], [1, 3]], 4);
-    const a = (x: number, y: number) => data[(y * 4 + x) * 4 + 3];
-    expect([a(1, 1), a(2, 2), a(0, 0), a(3, 3), a(0, 2)]).toEqual([200, 200, 0, 0, 0]);
-    expect(Array.from(data.slice(0, 3))).toEqual([10, 20, 30]);
-    const edge = new Uint8Array(2 * 1 * 4).fill(255);
-    clearOutsidePolygonRgba8(edge, 2, 1, [[0, 0], [1.5, 0], [1.5, 1], [0, 1]], 4);
-    expect([edge[3], edge[7]]).toEqual([255, 128]);
-    expect(() => clearOutsidePolygonRgba8(new Uint8Array(3), 1, 1, [[0, 0], [1, 0], [1, 1]])).toThrow(/RGBA/);
-  });
-
   it("the stamp's notch: the published masters' own foot lifted along print's arch, the slot's box and keys", () => {
     expect([...BUILD_LIFT]).toEqual([...MH2_SKETCH_ARCH_LIFT_PX]);
     const r = MH2SKETCH_HOLO_STAMP.rect;
@@ -198,24 +162,6 @@ describe("the Modern Horizons 2 sketch profiles", () => {
       expect(pt.plateRect).toEqual({ leftPct: 74.8, topPct: 87.96, widthPct: 20.4, heightPct: 7.2 });
       expect(PLATE_INK[pt.plateAssetPathTemplate!], t).toBeDefined();
     }
-  });
-
-  it("keep the rules out of the plate's RIM, never the paper round it (the importer clears it: MH2_PLATE_RIM)", () => {
-    // The ink starts where the outline does — its leftmost and topmost px,
-    // half covered or more — so the table can't drift back to the patch.
-    const xs = MH2_PLATE_RIM.polygon.map(([x]) => x);
-    const ys = MH2_PLATE_RIM.polygon.map(([, y]) => y);
-    const ink = PLATE_INK["/frames/mh2sketch/pt/{color}.png"]!;
-    // (measure-plate-ink.mjs rounds outward to 1e-4.)
-    const down = (v: number) => Math.floor(v * 1e4) / 1e4;
-    expect(ink.left).toBe(down(Math.floor(Math.min(...xs)) / 306));
-    expect(ink.top).toBe(down(Math.floor(Math.min(...ys)) / 151));
-    expect(ink.left * 306 + 1122).toBeGreaterThan(1122 + 35);
-    expect(ink.top * 151.2 + 1847.2).toBeGreaterThan(1847.2 + 10);
-    // …and the artifact dress's silver plate, whose own alpha starts lower still.
-    const art = PLATE_INK["/frames/mh2sketchartifact/pt/{color}.png"]!;
-    expect(art.left).toBeGreaterThanOrEqual(ink.left);
-    expect(art.top).toBeGreaterThanOrEqual(ink.top);
   });
 
   it("cover the pack's window, a px wider and taller than the accurate masters'", () => {

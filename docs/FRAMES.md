@@ -8116,17 +8116,28 @@ only; no scan is read by a build):
   dress and every key of the artifact dress. The digits' box is the pack's
   own (`MH2SKETCH_PT_RECT`, 4.8 px right of and 1.9 px under M15's), their
   span the plate's face between its inner outline (1192–1403 px). The
-  pack draws each plate as an OPAQUE patch of the card's corner (the text
-  box's paper, the box foot, the border round it), drawn over the rules
-  text — so the rules kept out of the whole patch and a long text fell to
-  the 42 px floor. The importer clears that paper outside the plate's RIM
-  (owner 2026-12-02; `MH2_PLATE_RIM` in `scripts/lib/cc-frames.mjs`: one
-  outline for every key, as data — the union of the seven plates' rim
-  edges, 1.5 px out, alpha × its coverage sampled 4 × 4, colour untouched;
-  the pack's hatch strokes on the paper go with it), so the master's own
-  box foot runs into the plate and the keep-out is the rim's: from 1161 /
-  1858 HD px (`PLATE_INK`, re-measured by `scripts/measure-plate-ink.mjs`).
-  The same long text now sets 52 px.
+  pack draws each plate as a patch of the card's corner (the text box's
+  paper, the box foot, the border round it — opaque on five of them, the
+  gold and silver ones clear on the paper only), drawn over the rules text
+  — so the rules kept out of the whole patch and a long text fell to the
+  42 px floor. The importer clears each plate outside its OWN RIM (owner
+  2026-12-02): `MH2_PLATE_RIMS` in `scripts/lib/cc-frames.mjs`, one outline
+  per plate of the pack (w u b r g m and the silver `a` the spell frame's
+  `c` and the artifact dress draw), as data, traced on that plate by
+  `scripts/lib/plate-rim.mjs` (`traceRimPolygon` with
+  `MH2_PLATE_RIM_TRACE`; `scripts/trace-plate-rims.mjs` prints the block and
+  `--check`s it): the black side is every pixel the patch's pure black
+  doesn't reach — the bevel's anti-aliasing included — and the paper side
+  the plate's outer outline (or the gold and silver plates' own alpha
+  edge) followed down a guide. Alpha × the outline's coverage within 1 px
+  (sampled 4 × 4), colour untouched: no rim pixel loses alpha (held on all
+  seven plates by `tests/unit/frames/mh2-plate-rims.test.ts` where the
+  source cache is), and the paper, its hatch strokes, the box foot and the
+  outline's overshoots past the top line go, so the master's own box foot
+  runs into the plate. The keep-out (`PLATE_INK`, re-measured by
+  `scripts/measure-plate-ink.mjs`) is the seven rims' union: from 1157 /
+  1859 HD px (the black and gold plates' outlines on the left, the silver
+  plate's on top). The same long text now sets 52 px.
 - **The stamp** (opt-in per card; "auto" = a rare or mythic, as the run
   prints it — 24 of the 48 carry the oval, every rare and mythic). The pack draws no stamp piece:
   `mh2sketchholostamp/<key>` is PipGlyph's own derivation

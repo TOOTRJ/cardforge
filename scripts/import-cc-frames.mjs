@@ -176,7 +176,6 @@ import {
   squareCornersOnBlack,
   toneRegions,
   tonePlateRgba8,
-  clearOutsidePolygonRgba8,
   rectPx,
   retintStructure,
   roundCornersRgba8,
@@ -206,6 +205,7 @@ import {
   stripRiderSourceOf,
 } from "./lib/cc-frames.mjs";
 import { blendPair, lerpLayers, rampMask } from "./lib/pair-ramp.mjs";
+import { MARGIN as RIM_MARGIN, clearOutsideRimRgba8 } from "./lib/plate-rim.mjs";
 // The edge contract (TODO 7.7) and its corner check (TODO 3.26) — the same
 // checks CI runs on every master (tests/unit/frames/edge-contract.test.ts),
 // here after the downscale and the corner cut.
@@ -440,15 +440,16 @@ async function writePlate(src, pngFile, gain = null, tone = null, gems = null, r
     tonePlateRgba8(data, tone);
     image = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
   }
-  // …and a plate drawn as an opaque patch of the card's corner, its paper
-  // cleared outside the rim (TODO 4.67: MH2_PLATE_RIM), last — colour
-  // untouched, alpha × the outline's coverage.
+  // …and a plate drawn as a patch of the card's corner, its paper cleared
+  // outside its own rim (TODO 4.67: MH2_PLATE_RIMS, an outline traced on that
+  // plate — scripts/lib/plate-rim.mjs), last: colour untouched, alpha × the
+  // outline's coverage within RIM_MARGIN px.
   if (rim) {
     const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    if (info.width !== rim.size.width || info.height !== rim.size.height) {
-      throw new Error(`${src}: the rim is drawn for ${rim.size.width}×${rim.size.height}, the plate is ${info.width}×${info.height}`);
-    }
-    clearOutsidePolygonRgba8(data, info.width, info.height, rim.polygon, rim.samples);
+    const xs = rim.map(([x]) => x);
+    const ys = rim.map(([, y]) => y);
+    if (Math.max(...xs) > info.width || Math.max(...ys) > info.height) throw new Error(`${src}: its rim runs past the ${info.width}×${info.height} plate`);
+    clearOutsideRimRgba8(data, info.width, info.height, rim);
     image = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
   }
   await image.clone().png({ compressionLevel: 9 }).toFile(pngFile);
@@ -876,7 +877,7 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
   if (plates && !dryRun) {
     // The colour keys, and the artifact plate `a` where the recipe names
     // one (TODO 4.25's Universes Beyond extended art: FRAME_PLATE_KEYS).
-    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null, def.plateRim ?? null);
+    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null, def.plateRims?.[key] ?? null);
     console.log(`wrote ${template} plates`);
   }
   const symbols = def.symbols ? { ...def.symbols } : undefined;
@@ -954,9 +955,14 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
       : {}),
     ...(def.plateGains ? { plateGains: def.plateGains } : {}),
     ...(def.plateTone ? { plateTone: { ...def.plateTone } } : {}),
-    ...(def.plateRim
+    ...(def.plateRims
       ? {
-          plateRim: `alpha × coverage by a ${def.plateRim.polygon.length}-point outline (${def.plateRim.samples}×${def.plateRim.samples} samples a px) in the ${def.plateRim.size.width}×${def.plateRim.size.height} plate image: the paper, box foot and border round the plate cleared, rim and face kept as drawn`,
+          plateRims: Object.fromEntries(
+            Object.entries(def.plateRims).map(([key, rim]) => [
+              key,
+              `alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a ${rim.length}-point outline, within ${RIM_MARGIN} px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs): the paper, box foot and border round the plate cleared, rim and face kept as drawn`,
+            ]),
+          ),
         }
       : {}),
     ...(symbols ? { symbols: { ...symbols, output: "symbol/<colour>.png, native size" } } : {}),
