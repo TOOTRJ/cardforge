@@ -239,8 +239,11 @@ describe("the two-colour look", () => {
     // The land frame's colourless land keeps the grey land plate.
     expect(getFrameProfile("extendedartubland").colorlessPlateKey).toBeUndefined();
     expect(plateKeyFor("c", null, getFrameProfile("extendedartubland"))).toBe("c");
-    // No other profile names one.
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).colorlessPlateKey !== undefined)).toEqual(["extendedartub"]);
+    // The Ravnica City showcase names its artifact plate the same way (TODO
+    // 4.61: the plate follows the colour key, and its `a` plate is the
+    // colourless card's); no other profile names one.
+    expect(plateKeyFor("c", null, getFrameProfile("ravnicacity"))).toBe("a");
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).colorlessPlateKey !== undefined).sort()).toEqual(["extendedartub", "ravnicacity"]);
   });
 });
 

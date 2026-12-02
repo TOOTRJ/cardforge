@@ -37,10 +37,11 @@ import {
   stampShapeBlackFindings,
 } from "../../../scripts/lib/cc-frames.mjs";
 import { TWO_COLOR_PAIRS } from "../../../scripts/lib/pair-ramp.mjs";
-import { resolveFrameOverlays } from "@/lib/cards/anatomy";
+import { plateKeyFor, resolveFrameOverlays } from "@/lib/cards/anatomy";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { M15_FAMILY_TEMPLATES } from "@/lib/cards/m15-family";
 import { PLATE_INK } from "@/lib/cards/plate-ink";
+import { fitStatSizePct } from "@/lib/cards/stat-fit";
 import {
   M15_COLLECTOR,
   RAVNICACITY_COLLECTOR,
@@ -318,6 +319,20 @@ describe("the profile", () => {
     expect(p.pt?.plateAssetPathTemplate).toBe("/frames/ravnicacity/pt/{color}.png");
     expect(p.pt?.plateRect).toEqual({ topPct: (1855 / 2100) * 100, leftPct: (1152 / 1500) * 100, widthPct: (287 / 1500) * 100, heightPct: (145 / 2100) * 100 });
     expect(PLATE_INK["/frames/ravnicacity/pt/{color}.png"]).toBeDefined();
+    // A colourless card paints the pack's artifact plate `a`, as extendedartub's
+    // (the plate follows the colour key, not the master: plateKeyFor).
+    expect(p.colorlessPlateKey).toBe("a");
+    expect(plateKeyFor("c", null, p)).toBe("a");
+    expect(plateKeyFor("u", null, p)).toBe("u");
+    // The ink span is this plate's own face (measured below on the published
+    // plates), never M15's, which sits 3.5 px left of this digit box: the box
+    // centred on it, and 100/100 as large as M15 sets it.
+    const span = p.pt!.inkSpanPct!;
+    expect((span.leftPct / 100) * 1500).toBeCloseTo(1191, 9);
+    expect((span.rightPct / 100) * 1500).toBeCloseTo(1400, 9);
+    const centre = ((p.pt!.rect.leftPct + p.pt!.rect.widthPct / 2) / 100) * 1500;
+    expect(Math.abs(centre - 1191 - (1400 - centre))).toBeLessThan(1);
+    expect(fitStatSizePct(p.pt!, "100/100")).toBeGreaterThanOrEqual(fitStatSizePct(m15.pt!, "100/100"));
     expect(p.collector).toBe(RAVNICACITY_COLLECTOR);
     expect({ ...RAVNICACITY_COLLECTOR, line1BaselinePct: 0, line2BaselinePct: 0 }).toEqual({ ...M15_COLLECTOR, line1BaselinePct: 0, line2BaselinePct: 0 });
     expect((RAVNICACITY_COLLECTOR.line1BaselinePct / 100) * 2100).toBeCloseTo((M15_COLLECTOR.line1BaselinePct / 100) * 2100 - 3, 9);
@@ -389,6 +404,35 @@ describe.skipIf(!available)("the published objects (set FRAMES_BUILD_DIR if skip
     }
     expect(gem).toBeGreaterThanOrEqual(0);
     expect(m.data[gem * 4]).toBeGreaterThan(m.data[gem * 4 + 2]);
+  });
+
+  it("ravnicacity plates: the face's half-way line on the digits' rows is the profile's ink span", async () => {
+    // The face (~205) inside its dark outline: walk out from the plate's
+    // centre column while the luminance stays ≥ 120, over the digits' rows
+    // (1899–1958 px), and average each side's last light column.
+    const span = getFrameProfile("ravnicacity").pt!.inkSpanPct!;
+    for (const key of [...MASTER_KEYS, "a"]) {
+      const plate = await read(`ravnicacity/pt/${key}.png`);
+      const w = plate.info.width;
+      const lum = (x: number, y: number) => {
+        const [r, g, b, a] = px(plate.data, w, x, y);
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) * (a / 255);
+      };
+      let lefts = 0;
+      let rights = 0;
+      let rows = 0;
+      for (let y = 1899 - RAVNICA_PT_AT.y; y <= 1958 - RAVNICA_PT_AT.y; y += 1) {
+        let l = 143;
+        while (lum(l - 1, y) >= 120) l -= 1;
+        let r = 143;
+        while (lum(r + 1, y) >= 120) r += 1;
+        lefts += l + RAVNICA_PT_AT.x;
+        rights += r + 1 + RAVNICA_PT_AT.x;
+        rows += 1;
+      }
+      expect(Math.abs(lefts / rows - (span.leftPct / 100) * 1500), key).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(rights / rows - (span.rightPct / 100) * 1500), key).toBeLessThanOrEqual(0.5);
+    }
   });
 
   it("ravnicacityholostamp: its oval cut and ringed", async () => {

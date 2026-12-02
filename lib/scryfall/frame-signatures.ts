@@ -3293,19 +3293,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // black-bordered legendary creature on the 2015 frame, two colours or more;
   // print IS the pack's drawing, MKM's 2024 run the same as MUL's 2023 one
   // (each scan registers on the pack within 1.5 px). NOT MUL's etched twins
-  // of the same legends (the etched frame, `showcase/mul`). They land where
-  // they always did — the kind's M15 frame — until the frame is verified in
-  // the card's colour; then the rule names it (`onceVerified`) and is exact
-  // (`exactOnceVerified`): the crown (CROWNED_SHOWCASE_SIGNATURES), the two-
-  // colour split (its pair masters), the oval stamp and the collector line
-  // are drawn there. A two-colour printing's P/T plate prints its two
-  // colours' gems; the pair master paints the gold plate's — a detail, no
-  // gap.
+  // of the same legends (the etched frame, `showcase/mul`). The promo type
+  // is held to the run's own shape (black border, the 2015 frame), so a
+  // later printing Scryfall tags in another dress keeps its own landing.
+  // They land on the kind's M15 frame, nearest — where 26 of them always
+  // did — until the frame is verified in the card's colour, and the ask is
+  // logged (a frame request) until then; then the rule names it
+  // (`onceVerified`) and is exact (`exactOnceVerified`): the crown
+  // (CROWNED_SHOWCASE_SIGNATURES), the two-colour split (its pair masters),
+  // the oval stamp and the collector line are drawn there. MKM #318z–#323z
+  // MOVED (the one change to an existing landing): with no promo type they
+  // read as the plain 2015 frame (`era/2015`, exact on M15 with its crown
+  // ON); they are Ravnica City prints, so they now land as #317–323 do —
+  // nearest on M15, the crown off on that stand-in (it is on only on the
+  // frame itself), the request logged until the colour is ticked. A
+  // two-colour printing's P/T plate prints its two colours' gems; the pair
+  // master paints the gold plate's — a detail, no gap (a follow-up, 4.61a).
   {
     key: "showcase/ravnica-city",
     exactLabel: ({ set }) =>
       set === "mkm" ? "Murders at Karlov Manor Ravnica City showcase" : set === "mul" ? "Multiverse Legends Ravnica City showcase" : "Ravnica City showcase",
-    match: { anyOf: [{ promosAny: ["ravnicacity"] }, { collectors: { mkm: [[317, 323]] } }] },
+    match: { anyOf: [{ promosAny: ["ravnicacity"], borders: ["black"], frames: ["2015"] }, { collectors: { mkm: [[317, 323]] } }] },
     outcome: {
       status: "nearest",
       template: { family: "m15" },

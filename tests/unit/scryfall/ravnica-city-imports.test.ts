@@ -19,9 +19,10 @@ import type { FrameTemplate } from "@/types/card";
 // and the printings beside the run: MUL's etched twins of the same legends
 // (#100, #118), MKM's 'magnified' #316, #324 and the dossier #336 —
 // fixtures/ravnica-city-printings.json, captured 2026-12-01 and trimmed to
-// what the import reads. The 32 Ravnica City printings land where they
-// always did (the kind's M15 frame, nearest) until the frame is verified in
-// the card's colour, then on `ravnicacity`, exact. The card's colour is the
+// what the import reads. The 32 Ravnica City printings land on the kind's
+// M15 frame, nearest, until the frame is verified in the card's colour, then
+// on `ravnicacity`, exact — 26 where they always landed, MKM #318z–#323z
+// moved from the plain 2015 frame's exact landing (crown on). The card's colour is the
 // printing's, always; every one is a legend, so the crown is ON on the
 // frame (off on the stand-in); a two-colour card's split dress ON, the stamp
 // and the collector line follow the printing.
@@ -123,6 +124,29 @@ describe("the Ravnica City imports", () => {
     expect(stamped).toBe(29);
     expect(pairs).toBe(24);
     expect(frameAnatomyOf("ravnicacity")).toMatchObject({ crown: true, twoColor: ["split"], collector: true, stamp: true });
+  });
+
+  it("moves MKM #318z–#323z onto the showcase rule, as #317–323 (with no promo type they read as the plain 2015 frame before)", () => {
+    // The one change to an existing landing: before 4.61 these six fell to
+    // `era/2015`, exact on M15 with its crown ON; they are Ravnica City
+    // prints, so they land as the run does — nearest on M15, the crown off
+    // on that stand-in (the test above), the ask logged until the colour is
+    // ticked (mkm-321z in the test before it).
+    const twins = rows.filter((r) => r.c.set === "mkm" && /^3(1[89]|2[0-3])z$/.test(r.c.collector_number ?? ""));
+    expect(twins.map((r) => r.c.collector_number).sort()).toEqual(["318z", "319z", "320z", "321z", "322z", "323z"]);
+    for (const r of twins) {
+      expect(r.c.promo_types ?? [], r.key).not.toContain("ravnicacity");
+      expect([r.match.signature, r.match.status, r.match.template], r.key).toEqual(["showcase/ravnica-city", "nearest", "m15"]);
+    }
+  });
+
+  it("holds the promo type to the run's shape: black-bordered, on the 2015 frame", () => {
+    const base = printings["mul-35"] as Record<string, unknown>;
+    expect(frameMatchFromScryfall(card("mul-35")).signature).toBe("showcase/ravnica-city");
+    for (const patch of [{ border_color: "borderless" }, { border_color: "white" }, { frame: "1997" }]) {
+      const m = frameMatchFromScryfall(scryfallCardSchema.parse({ ...base, ...patch }));
+      expect(m.signature, JSON.stringify(patch)).not.toBe("showcase/ravnica-city");
+    }
   });
 
   it("the AI's random pool reaches the frame only once it is verified in the card's colour", () => {

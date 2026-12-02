@@ -5521,6 +5521,15 @@ const RAVNICACITY_TYPE_DY = 2;
  *  × 1928 (59) for the same digits — the median card 3.5 px left. */
 const RAVNICACITY_PT_DX = 3.5;
 const RAVNICACITY_PT_DY = 0;
+/** The plate's face on the digits' rows (1899–1958 px), measured on the
+ *  plate itself — never M15's span, which sits 3.5 px left of this box: a
+ *  cushion inside a dark outline, 1199–1390 px at the rows' ends and
+ *  1185–1407 at their middle, whose half-way line (luminance 120 between
+ *  the ~205 face and the outline) averages 1190.8 and 1399.7 px over those
+ *  rows — the same on every plate (the gems sit above and below them). M15's
+ *  rule (the average of its bowed bevel); the digit box's centre (1295.2)
+ *  sits mid-face, 104.2 px of room left and 104.8 right. */
+const RAVNICACITY_PT_INK_SPAN = { leftPct: (1191 / 1500) * 100, rightPct: (1400 / 1500) * 100 };
 /** The collector lines 3 / 3 px above M15's rows (RAVNICACITY_COLLECTOR). */
 const RAVNICACITY_COLL1_DY = -3;
 const RAVNICACITY_COLL2_DY = -3;
@@ -5538,9 +5547,17 @@ const RAVNICACITY: FrameProfile = {
   pt: {
     ...M15.pt!,
     rect: { ...M15.pt!.rect, topPct: M15.pt!.rect.topPct + (RAVNICACITY_PT_DY / 2100) * 100, leftPct: M15.pt!.rect.leftPct + (RAVNICACITY_PT_DX / 1500) * 100 },
+    inkSpanPct: RAVNICACITY_PT_INK_SPAN,
     plateRect: RAVNICACITY_PLATE_RECT,
     plateAssetPathTemplate: "/frames/ravnicacity/pt/{color}.png",
   },
+  // A colourless card paints the pack's ARTIFACT plate `a` (plateKeyFor):
+  // the plate follows the colour key, not the master, and the run prints no
+  // colourless card, so the one colourless plate drawn is the artifact's —
+  // as extendedartub's. The `c` plate (the pack's colourless gems) stays in
+  // the plate folder under the hybrid dress's key, which this frame does
+  // not offer (twoColorMasters: split only): drawn by no card today.
+  colorlessPlateKey: "a",
 };
 
 // The Innistrad: DOUBLE FEATURE frame (TODO 5.9, its one-faced part) — Card

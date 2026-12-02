@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "b7709081666cd655"
+    "manifest": "052cadc2c07beef6"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -2656,10 +2656,10 @@
     "ravnicacity/b/sorcery-short": "bf87fe2bd3d85978:0a8f7ecf",
     "ravnicacity/c/artifact-long@crown-artifact": "2d74362e710c6c5d:6ce922a5",
     "ravnicacity/c/artifact-short": "0573bd33862fb741:537d4733",
-    "ravnicacity/c/creature-long": "e8436dcd9b3454b0:f57bd023",
-    "ravnicacity/c/creature-long@crown": "906f019ca63f582d:d5be2554",
-    "ravnicacity/c/creature-short": "6cff02a3e54b4ea1:f52255cb",
-    "ravnicacity/c/creature-short@artifact": "954fe91c10184102:c0fd2b5c",
+    "ravnicacity/c/creature-long": "c167d170fc75cfae:f57bd023",
+    "ravnicacity/c/creature-long@crown": "1add079b6741c2bf:d5be2554",
+    "ravnicacity/c/creature-short": "9ebff84ab3522408:f52255cb",
+    "ravnicacity/c/creature-short@artifact": "46b7e7c55f159b60:c0fd2b5c",
     "ravnicacity/g/creature-long": "52b46eb5133fabc9:83a74b79",
     "ravnicacity/g/creature-long@collector": "2bb5e83b5550ffd1:95aa8c17",
     "ravnicacity/g/creature-long@crown": "759585a100725330:61b58f36",

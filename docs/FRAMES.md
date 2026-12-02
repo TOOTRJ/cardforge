@@ -7064,11 +7064,23 @@ no sweep, no badge; nobody can pick it until a colour is verified.
   (`pt/m.png`) with its colour plate's gems laid in through the pack's
   own 'Highlights (Left)' + '(Right)' masks at the plate's place
   (`layThroughMasksAt`, the recipe's `plateGems`); `m` is the gold plate,
-  `c` / `a` the colourless and artifact plates' gems (no print). **Not
-  built:** a pair's plate — a card drawn as its pair master paints the gold
-  plate (`plateKeyFor`: the split dress keeps the colour key, `m`), where
-  print sets each half's gems in its colour; a pair plate key is a new
-  plate key for every renderer path (`FRAME_PLATE_KEYS`), its own change.
+  `c` / `a` the colourless and artifact plates' gems (no print). The plate
+  follows the colour KEY, not the master, so the profile names the
+  colourless card's plate: `colorlessPlateKey: "a"`, the artifact plate (as
+  extendedartub's) — `c` stays in the folder under the hybrid dress's key,
+  which this frame does not offer (split only): drawn by no card today. The
+  digits' ink span is this plate's own face (`RAVNICACITY_PT_INK_SPAN`,
+  1191–1400 px): a cushion inside a dark outline, 1199–1390 px at the
+  digits' top and foot rows and 1185–1407 at their middle, whose half-way
+  line averages 1190.8 / 1399.7 px over the rows 1899–1958 on every plate —
+  M15's rule (its bevel's average); the digit box's centre sits mid-face
+  (104.2 px of room left, 104.8 right), so 100/100 sets at 56.46 px (M15
+  56.00; with M15's span, 3.5 px left of this box, it was 54.11). **A
+  follow-up** (owner 2026-12-01, TODO 4.61a): a pair's plate — a card drawn as its pair
+  master paints the gold plate (`plateKeyFor`: the split dress keeps the
+  colour key, `m`), where print sets each half's gems in its colour; a pair
+  plate key is a new plate key for every renderer path
+  (`FRAME_PLATE_KEYS`), its own change.
 - **Crown** (`RAVNICACITY_CROWN`, `ravnicacitycrown/<key>.png`, 1500 × 87):
   the pack's 'Crown' (`crowns/<k>.png`, 1318 × 91 at 91 / 0, 1:1) — the domed
   roofline over the title bar every printing of the run carries (all 32 are
@@ -7101,16 +7113,24 @@ no sweep, no badge; nobody can pick it until a colour is verified.
   black — no pixel of the capture is published; our oval art covers the
   cut. The arch is a rules keep-out (660–840 × 1893–1933). An ADDITION,
   opt-in per card.
-- **Imports.** `showcase/ravnica-city` (the `ravnicacity` promo type, or
-  MKM #317–323 by collector number for the serialized twins): the import
-  lands where it always did — the kind's M15 frame, `nearest` (before this
-  frame MUL's legends were `showcase/mul` and the others `showcase`, nearest
-  on M15) — until the frame is verified in the card's colour; then the rule
-  names it (`onceVerified`) and is exact (`exactOnceVerified`). No gap:
+- **Imports.** `showcase/ravnica-city` (the `ravnicacity` promo type on a
+  black-bordered printing of the 2015 frame — the run's shape, so a later
+  printing Scryfall tags in another dress keeps its own landing — or MKM
+  #317–323 by collector number for the serialized twins): the import lands
+  on the kind's M15 frame, `nearest`, with a frame request logged, until the
+  frame is verified in the card's colour; then the rule names it
+  (`onceVerified`) and is exact (`exactOnceVerified`). For 26 of the 32
+  that is where they always landed (MUL's legends `showcase/mul`, the
+  others `showcase`, nearest on M15). **MKM #318z–#323z MOVED:** with no
+  promo type they read as the plain 2015 frame (`era/2015`, exact on M15
+  with its crown ON); they are Ravnica City prints, so they now land as
+  #317–323 do — nearest on M15 with the crown off on that stand-in (it is
+  on only on the frame itself), the request logged until the colour is
+  ticked. No gap:
   the crown, the split dress, the stamp and the collector line are drawn
   there (the pair plate's gems are a detail, above). Every printing keeps
   its real colour (a pair's colours, gold for three or more); every other
-  fixture's outcome is unchanged.
+  fixture's outcome is unchanged (the six twins are the one move).
 - **Creator.** In the Showcase & Universes Beyond era as "Multiverse Legends
   — Ravnica City", for every kind its body draws but the land
   (`TREATMENT_KINDS`: the pack has no land frame, and its pair masters are
