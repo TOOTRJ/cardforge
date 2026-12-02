@@ -329,6 +329,34 @@ describe.skipIf(!builtAll)("the PUBLISHED MH2 sketch plates (FRAMES_BUILD_DIR, a
     for (let y = 0; y <= 6; y += 1) for (let x = 53; x <= 283; x += 1) expect(am(x, y), `m ${x},${y}`).toBe(0);
     const b = await raw(built("b")!);
     for (let x = 100; x <= 118; x += 1) for (const y of [18, 19]) expect(b[(y * W + x) * 4 + 3], `b ${x},${y}`).toBe(255);
+    // …continuous: the slit the soft rule had left at x 244 is closed.
+    for (let y = 11; y <= 16; y += 1) expect(b[(y * W + 244) * 4 + 3], `b 244,${y}`).toBe(255);
+  });
+
+  it("the corner carries the top LINE only: no pale row above it over the master's frame column (w row 17, u row 14)", async () => {
+    const w = await raw(built("w")!);
+    for (let x = 254; x <= 283; x += 1) expect(w[(17 * W + x) * 4 + 3], `w ${x},17`).toBe(0);
+    const u = await raw(built("u")!);
+    for (const x of [259, 260, 261, 270, 271, 272, 273]) expect(u[(14 * W + x) * 4 + 3], `u ${x},14`).toBe(0);
+  });
+
+  it("no 1 px slit: no pixel darker than paper cleared below half between two kept ones (the five opaque plates — every pixel there the pack drew; the gold and silver ones against their pack files below)", async () => {
+    for (const [template, letterOf] of TEMPLATES) {
+      for (const key of KEYS) {
+        if (letterOf(key) === "m" || letterOf(key) === "a") continue;
+        const out = await raw(built(key, template)!);
+        const a = (x: number, y: number) => out[(y * W + x) * 4 + 3]!;
+        const slits: string[] = [];
+        for (let y = 1; y < H - 1; y += 1) {
+          for (let x = 1; x < W - 1; x += 1) {
+            const o = (y * W + x) * 4;
+            if (a(x, y) >= 128 || 0.299 * out[o]! + 0.587 * out[o + 1]! + 0.114 * out[o + 2]! >= 200) continue;
+            if ((a(x - 1, y) >= 128 && a(x + 1, y) >= 128) || (a(x, y - 1) >= 128 && a(x, y + 1) >= 128)) slits.push(`${x},${y}`);
+          }
+        }
+        expect(slits, `${template}/pt/${key}`).toEqual([]);
+      }
+    }
   });
 
   it.skipIf(!mastersBuilt)(`the region cut over the frame's dark IS over it: every master that draws the gold plate is pure black there, and the published plate changes nothing on it (${MH2_GOLD_TOP_RIGHT_RUN.reason})`, async () => {
@@ -403,6 +431,23 @@ describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's fi
     expect(outlineBites(left, W, H, srcAlpha, { allow: allowOf("m") }).length).toBeGreaterThan(20);
     // The top: the double rule's upper stroke stands apart from the main line (clear between), so outlineBites never judges it — edgeCuts does.
     expect(edgeCuts(top, W, H, edgeRecord.m!).filter((c) => c.startsWith("top ")).length).toBeGreaterThan(20);
+  });
+
+  it("no 1 px slit on any plate: no pixel the pack drew (half opaque or more, darker than paper) cleared below half between two kept ones", async () => {
+    for (const letter of LETTERS) {
+      const src = await raw(sourceOf(letter));
+      const out = clearOutsideRimRgba8(new Uint8Array(src), W, H, rims[letter]!);
+      const a = (x: number, y: number) => out[(y * W + x) * 4 + 3]!;
+      const slits: string[] = [];
+      for (let y = 1; y < H - 1; y += 1) {
+        for (let x = 1; x < W - 1; x += 1) {
+          const o = (y * W + x) * 4;
+          if (a(x, y) >= 128 || src[o + 3]! < 128 || 0.299 * src[o]! + 0.587 * src[o + 1]! + 0.114 * src[o + 2]! >= 200) continue;
+          if ((a(x - 1, y) >= 128 && a(x + 1, y) >= 128) || (a(x, y - 1) >= 128 && a(x, y + 1) >= 128)) slits.push(`${x},${y}`);
+        }
+      }
+      expect(slits, letter).toEqual([]);
+    }
   });
 
   it("the kept-edge record is each pack file cleared by its recorded outline (node scripts/trace-plate-rims.mjs --edges)", async () => {

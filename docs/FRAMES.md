@@ -8274,15 +8274,19 @@ only; no scan is read by a build):
   the rest of the gold plate has no bite without it, and that the gold
   outline nudged 3 px anywhere else still fails. The gold plate's top is a
   DOUBLE RULE — an upper stroke at rows 7–8 on short posts down to the main
-  line — kept whole from row 7 and cut above it where it dips
-  (`MH2_GOLD_DOUBLE_RULE`, the trace input's `top.clip`, allowed by name
-  the same way); cutting the stroke between the posts had left black knobs
-  standing on the line. The black plate's top line is a blur into the
+  line — kept whole from row 7, and every stroke tip that rises past row 7
+  cut there (rows 4–6: 59 half-opaque pixels over 35 columns; the stroke
+  itself dips to them at x 82–83 and 243–245) (`MH2_GOLD_DOUBLE_RULE`, the
+  trace input's `top.clip`, allowed by name the same way); cutting the
+  stroke between the posts had left black knobs standing on the line. The black plate's top line is a blur into the
   paper (`top.soft`): its edge follows that gradient up to the paper, the
-  line only. Where the top meets the right side, the right edge is the
-  black side's every row (no nearer than the top line's end above row 20),
-  so the silver plate keeps its last column (x 284, rows 15–18: a notch
-  before). DEEP cuts and LIGHT rims — a band taken whole, a light rim, a
+  line only. Where the top meets the right side, the top LINE is carried
+  on to the black side — its dark and the margin's pixel of it, never the
+  pale row above it, which lies over the master's darker frame column —
+  and the silver plate keeps its last column (x 284, rows 15–18: a notch
+  before). A 1 px slit the coverage leaves (one drawn pixel cleared
+  between two kept ones — b's soft top had one at x 244) is the pack's own
+  pixel again; a gap the pack itself leaves stays. DEEP cuts and LIGHT rims — a band taken whole, a light rim, a
   black-side pixel — outlineBites can't see; `edgeCuts` (same file) holds
   every line's KEPT EDGE (the farthest half-opaque pixel out from inside
   the plate, on the left, the top, the right, the bottom and the left below

@@ -44,10 +44,15 @@
 //     region OVER THE FRAME'S DARK (`overFrameDark`: a run above the top
 //     line lying where every master that draws the plate is pure black, cut
 //     whatever the rule says) — the check allows a bite only inside those.
-//   • the RIGHT side is the black side's edge every row — and, above
-//     `rightFrom` (where the top line's own black can join the border's),
-//     no nearer than the top line's end: the corner where the top meets the
-//     side keeps the plate's last column (the silver plate's notch).
+//   • the CORNER where the top meets the right side: past the traced top's
+//     end, out to the black side, the top LINE is carried on — each
+//     column's top one pixel inside its first pixel of the outline's dark,
+//     so the margin keeps the line and never the pale row above it (over
+//     the master's darker frame column) — and the plate's last column is
+//     kept (the silver plate's notch). Below `rightFrom` the right side is
+//     the black side's edge.
+//   • a 1 px SLIT the coverage leaves (one drawn pixel cleared between two
+//     kept ones) is the pack's own pixel again (clearOutsideRimRgba8).
 //
 // The recorded outline is the traced rim (a staircase on the pixels' edges,
 // simplified by at most SIMPLIFY px) and the importer keeps everything within
@@ -93,6 +98,9 @@ export const SOFT_STEP = 6;
 /** …on the top LINE: a column more than a pixel above the median of this
  *  many columns either side (a post, a stroke's tip) is left as cut. */
 export const SOFT_SPAN = 6;
+/** A 1 px slit is closed only over a pixel darker than this (paper the
+ *  pack leaves between two kept pixels stays a gap). */
+export const SLIT_PAPER = 200;
 
 const lumaAt = (data, width, x, y) => {
   const o = (y * width + x) * 4;
@@ -306,17 +314,9 @@ export function traceRimPolygon(data, width, height, p) {
 
   // The top line CLIPPED at a row (`p.top.clip`, data with its reason): the
   // gold plate's top is a double rule — an upper stroke at rows 7–8 on posts
-  // down to the main line — kept whole from its upper stroke's top, and cut
-  // above it where it dips.
+  // down to the main line — kept whole from its upper stroke's top, and
+  // every stroke tip that rises past that row cut there.
   if (p.top.clip) for (const x of top.keys()) top.set(x, p.top.clip.row);
-
-  // Over the frame's dark (`p.overFrameDark`, data with its reason): a run
-  // above the top line the rule would keep, lying where every master that
-  // draws the plate is pure black — the top goes down to the region's foot
-  // there (and the right side starts no higher, below).
-  for (const r of p.overFrameDark ?? []) {
-    for (let x = r.x[0]; x <= r.x[1]; x += 1) if (top.has(x)) top.set(x, Math.max(top.get(x), r.y[1] + 1));
-  }
 
   // The black side: below the box foot the first pixel the black doesn't
   // reach from the left (a pixel the pack left less than half opaque is
@@ -332,7 +332,33 @@ export function traceRimPolygon(data, width, height, p) {
     while (x >= 0 && outside(x, y)) x -= 1;
     return x;
   };
-  const rightTop = top.get(p.top.to);
+
+  // The CORNER: past the traced top's end, out to the black side (the
+  // columns the plate reaches above `rightFrom`), the top LINE carried on —
+  // each column's top at its first pixel of the outline's dark (luma <
+  // OUTLINE_LUMA) from the traced end's row down, ONE pixel inside it, so
+  // the margin keeps that pixel and never the pale row above it (which
+  // lies over the master's darker frame column there).
+  const rightFrom = p.rightFrom ?? 20;
+  const cornerFrom = top.get(p.top.to);
+  let cornerEnd = p.top.to;
+  for (let y = cornerFrom; y < rightFrom; y += 1) cornerEnd = Math.max(cornerEnd, lastNonBlack(y));
+  for (let x = p.top.to + 1; x <= cornerEnd; x += 1) {
+    let y = cornerFrom;
+    while (y < rightFrom && !outlineDark(x, y)) y += 1;
+    top.set(x, Math.min(y + 1, rightFrom));
+  }
+  const topEnd = Math.max(...top.keys());
+
+  // Over the frame's dark (`p.overFrameDark`, data with its reason): a run
+  // above the top line the rule would keep, lying where every master that
+  // draws the plate is pure black — the top goes down to the region's foot
+  // there (and the right side starts no higher, below).
+  for (const r of p.overFrameDark ?? []) {
+    for (let x = r.x[0]; x <= r.x[1]; x += 1) if (top.has(x)) top.set(x, Math.max(top.get(x), r.y[1] + 1));
+  }
+
+  const rightTop = top.get(topEnd);
   let bottom = p.left.to;
   for (let y = p.left.to + 1; y < height; y += 1) {
     if (lastNonBlack(y) >= firstNonBlack(y)) bottom = y;
@@ -341,14 +367,13 @@ export function traceRimPolygon(data, width, height, p) {
 
   const poly = [];
   // Top, left to right.
-  for (let x = p.top.from; x <= p.top.to; x += 1) poly.push([x, top.get(x)], [x + 1, top.get(x)]);
+  for (let x = p.top.from; x <= topEnd; x += 1) poly.push([x, top.get(x)], [x + 1, top.get(x)]);
   // Right, top to bottom: the black side's edge — and, above `rightFrom`
-  // (where the top line's own black can join the border's), no nearer than
-  // the top line's end.
-  const rightFrom = p.rightFrom ?? 20;
+  // (where the top line's own black can join the border's), the top's
+  // columns reached by then, the corner's included.
   for (let y = rightTop; y <= bottom; y += 1) {
     const reachedX = [...top.entries()].filter(([, ty]) => ty <= y).map(([x]) => x);
-    const x1 = (y < rightFrom ? Math.max(...reachedX, p.top.to, lastNonBlack(y)) : lastNonBlack(y)) + 1;
+    const x1 = (y < rightFrom ? Math.max(...reachedX, p.top.to) : lastNonBlack(y)) + 1;
     poly.push([x1, y], [x1, y + 1]);
   }
   // Left, bottom to top: the black side, then the traced left.
@@ -488,9 +513,26 @@ export function clearOutsideRimRgba8(data, width, height, polygon, options = {})
   if (data.length !== width * height * 4) throw new Error(`clearOutsideRimRgba8: ${data.length} bytes is not ${width}×${height} RGBA`);
   if (polygon.length < 3) throw new Error("clearOutsideRimRgba8: a polygon needs three points");
   const cov = rimCoverage(width, height, polygon, options);
+  const drawn = new Uint8Array(width * height);
+  for (let p = 0; p < width * height; p += 1) drawn[p] = data[p * 4 + 3];
   for (let p = 0; p < width * height; p += 1) {
     if (cov[p] < 1) data[p * 4 + 3] = Math.round(data[p * 4 + 3] * cov[p]);
   }
+  // A 1 px SLIT — one pixel the pack drew (half opaque or more, darker than
+  // paper) cleared below half between two kept ones, side by side or one
+  // above the other — is a light line through the plate, no edge: it is the
+  // pack's own pixel again. (A gap the pack itself leaves, paper or clear,
+  // stays.)
+  const a = (x, y) => data[(y * width + x) * 4 + 3];
+  const slits = [];
+  for (let y = 1; y < height - 1; y += 1) {
+    for (let x = 1; x < width - 1; x += 1) {
+      const p = y * width + x;
+      if (a(x, y) >= 128 || drawn[p] < 128 || lumaAt(data, width, x, y) >= SLIT_PAPER) continue;
+      if ((a(x - 1, y) >= 128 && a(x + 1, y) >= 128) || (a(x, y - 1) >= 128 && a(x, y + 1) >= 128)) slits.push(p);
+    }
+  }
+  for (const p of slits) data[p * 4 + 3] = drawn[p];
   // The plate's ink is the RIM's: the box of the half-opaque pixels inside
   // the outline. The margin softens the rim's edge within that box and adds
   // nothing past it — a pixel it would keep outside (the next pixel of a
