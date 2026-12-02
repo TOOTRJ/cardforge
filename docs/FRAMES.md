@@ -1940,8 +1940,27 @@ print − ours, + = right or down.
   halves sit — and each of its halves prints its own two-colour pinline
   and box tint over the gold (a W|U half, a U|B half), which our plain
   gold `m` master doesn't: a loose reference, best left unticked until
-  4.26. w, b, g and c have no reference: built, never offered (owner
-  2026-09-29). J21 #730 Fast // Furious, which the design listed as an
+  4.26. **Since 2026-11-30 split/m is verified against the GOLD HALF of a
+  2018+ hybrid // gold split** (owner decision): no gold // gold split was
+  printed in the frame the masters draw — C16 #239 is the PRE-2018
+  arrangement above, and every two-colour split since (GRN #221–230, RNA
+  #221–230, RVR #240–249, CLU, MKC, C20, C21, CMR, M3C, PIP, TDC) prints a
+  hybrid half beside a gold one, and MKM #246–250 two hybrid halves — so
+  C16 #239 left the registry for GRN #221 Assure // Assemble (the cleanest
+  scan), with GRN #227 Integrity // Intervention, RNA #223 Collision //
+  Colossus and CLU #198 as alternates. Only the RIM and BARS of the gold
+  second half are compared: that half's pinline and box print its pair's
+  two-colour dress (Assemble G→W, Colossus R→G, Intervention R→W; 4.6f /
+  4.26), which the plain gold master doesn't draw. Each reference carries a
+  `note` (`FrameReference.note`, the one per-printing note the registry
+  has; an admin pin of a registry printing keeps it) that the compare view
+  prints in its reference line and chip hint, the template sign-off under
+  the colour's reference and its side-by-side tile, and the stepper walk in
+  its banner.
+  The import of those printings stays `nearest` on the split frame
+  (`layout/2015+two-colour-hybrid`: the hybrid half is undrawn, 4.26),
+  verified or not. w, b, g and c have no reference: built, never offered
+  (owner 2026-09-29). J21 #730 Fast // Furious, which the design listed as an
   alternate, is an Arena render in Arena's own layout, not a print: left
   out. A split whose halves differ in colour (GRN #224, DMR #209) imports
   `nearest`, blocked by 4.26. The old note that no mono-colour split was
@@ -8437,7 +8456,7 @@ textless pair (owner SQL 2026-10-14) and neither is ticked.
   Vehicle, a layout). Template, colour, switches and every other field are
   identical. The textless rows don't change: the registry's `textless/2015`
   rule is still `nearest` (`blockedBy` 4.42; making it `exact` is later,
-  TODO 4.42a) — but their patch already
+  TODO 4.42a — done 2026-11-30, next section) — but their patch already
   names `printed_crown` (the `legendary` effect), which a save now keeps on
   the textless pair, so an imported legendary promo draws its crown.
 - **Tests:** `tests/unit/frames/extended-art-importer.test.ts` (the pair
@@ -8447,6 +8466,76 @@ textless pair (owner SQL 2026-10-14) and neither is ticked.
   `extendedart` / `extendedartland` `@pair*` and `m15textless*` `@crown*`
   cases; parity `extendedart/wu/creature-long@pair-crown`
   and `m15textless/u/creature-long@crown`.
+
+#### The textless frames' references and imports (4.42 / 4.42a / 4.37, 2026-11-30)
+
+Owner-approved. No pixel changes (the masters are right), no layout bump, no
+migration: the registry now follows the printings the masters were built
+from.
+
+- **References** (`lib/cards/frame-references.json`). Before, both frames
+  were referenced to BORDERLESS designs from before layout v58 (MSH #385,
+  FRA #402, TRK #1701 / #1704, TLA #361 / #362; EOE #262–266 on the land
+  frame) and the note called them "foil-only/promo prints … approximate".
+  Now every reference WEARS the design (rim-only median |ΔRGB| against the
+  master: PF20 #1 11.3, PF24 #1 6.7, PF19 #1 13.0, PF26 #2 13.7) — the
+  MagicFest PF19–PF27 promos, the Store Championships (SCH), PSPL, PL22,
+  FDN #718 and SLD #2783; all promos or foils (tier 2). `c` is the
+  artifacts' silver rim (PF26 #1, SLD #2783); `m` the gold rim of three
+  colours and more (SCH #12, SCH #6). The two-colour promos (PF26 #15 Tana
+  R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U) print their pair's SPLIT
+  pinline, which the gold master doesn't draw (`pairCrownOnGold` splits the
+  crown alone): no references — the registry's two-colour gap below.
+  `m15textlessland`'s w–m masters are m15textless's byte for byte; the one
+  land printed in the design is SCH #29 Urza's Saga, its `c` (the brown
+  land rim) — w / u / b / r / g / m are documented nulls.
+- **The promos' imports** (`textless/2015`): the M15 standard stands in
+  until the textless frame is verified in the card's colour, then the
+  import is EXACT on it (`onceVerified` + `exactOnceVerified`; the request
+  log's "Not yet verified" meanwhile, /frames/requested's "Being checked").
+  A two-colour promo stays `nearest` there (`textless/2015+two-colour`,
+  4.6f: the split pinline; the rule names the pair gaps `undrawnGaps`, as
+  the stand-in draws them). A colourless card that is neither an artifact
+  nor a land prints a GREY rim (SCH #32; SLP #52's is an Eldrazi pattern):
+  `nearest` on the frame once verified, the `grey-rim` gap (4.42).
+- **Urza's Saga SCH #29**, a textless Saga whose type words say Land: the
+  registry reads the land it prints (`registryKindFromScryfall` — the
+  reference check too), named on the textless land frame once verified.
+  The IMPORT stays main's until `m15textlessland/c` is ticked — the saga
+  kind on the saga frame, its chapters drawn ("Land" in front of the
+  Enchantment card type) — and becomes that land once it is
+  (`finalizeImportMatch` → `textlessSagaLandLanding`: the land kind,
+  "Enchantment" in front, on the textless land frame, exact). The AI remix
+  follows the import, and after the tick keeps the saga (a Saga's chapters
+  are its rules, which the textless frame would hide: its stand-in is the
+  saga, of another card type, so it is the landing outright); the stepper
+  walk of `m15textlessland/c` seeds the land. Untouched, it saves
+  `import_unchanged` either way.
+- **The other black-bordered textless printings** are taken first and stay
+  `nearest`: the serialized headliner FRA #402 (`textless/2015/headliner`,
+  4.27c); SLD #758's pixel window (`textless/2015/one-off`); the textless
+  lands with a title bar and a "Land" type bar — PF23 #3, PW25 #17, SLD
+  #744 / #2794 / #7012 / #7029 / #7179 / #7191 — the full-art basic design,
+  which PipGlyph draws on basic lands only (`textless/2015/land`, 4.42).
+  Each of these keeps landing on the textless frame (no text drawn, the
+  tall art crop).
+- **Borderless.** The textless spells and nonbasic lands (MSH, SPM, TRK,
+  TLA, FIN, SLD #806: a type bar over art to the edge, each a design of its
+  own) stay `nearest` the textless frame (`borderless/textless`, 4.37 — the
+  borderless frame would print the rules these never print). The 50
+  borderless textless BASICS land as the borderless basics do: the
+  borderless full-art basic, the import on the land frame (1.18), the
+  creator offering the borderless full-art basic (`printingTreatmentOffer`)
+  — never the promos' textless land frame. Edge of Eternities' design (the
+  name in a pill with the mana disc: EOE #262–266 / #367–371, SLD
+  #2418–2420 / #2441–2442 / #2754–2758, 20 printings) is a candidate frame
+  of its own (`borderless/basic/textless/eoe`, 4.37); ONE, UNF, UST and SLD
+  #1950–1954 are each their set's own (`borderless/basic/textless`, 4.11).
+- **Tests:** `tests/unit/scryfall/textless-imports.test.ts` (every rule,
+  before and after verification, over `fixtures/textless-printings.json`),
+  `tests/unit/cards/frame-reference-signatures.test.ts` (each textless
+  reference exact on its own frame once verified),
+  `tests/unit/frames/requested-frames.test.ts` (the rows' statuses).
 
 #### Devoid and snow (4.6f, wave 2c)
 
@@ -11811,7 +11900,7 @@ before anyone pays. Additions: 0 stored cards change, no bump, no sweep.
   | Landing | Reached by | Textless profile? | With text, the frame verified |
   |---|---|---|---|
   | `m20token`, `m20tokenartifact` | `token/m20`, its gap rules (`+nyx-dress`, `+border`, `+crown`, `+two-colour`, `+two-colour-hybrid`) and `borderless/token`, all `onceVerified`; an own token kept on them | yes | the regular / tall box, else the arch's text box (the height rule, unchanged); with NO text box in the colour: the arch (`m15token` / `m15tokenartifact`, its scrim) — an own card the same, the default frame only where the arch isn't published either |
-  | `m15textless`, `m15textlessland` | `textless/2015`, `textless/future`, `borderless/textless`, `borderless/basic/textless` (static), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
+  | `m15textless`, `m15textlessland` | `textless/2015/headliner`, `textless/2015/one-off`, `textless/2015/land`, `textless/future`, `borderless/textless` (static), `textless/2015` and its `+grey-rim` (`onceVerified`, 4.42a — 2026-11-30; `borderless/basic/textless` lands on the land frame since), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
 
   Production (2026-10-13) ticks every colour of all six full-art token
   templates and both arches, and neither "M15 Textless" frame. Flagging

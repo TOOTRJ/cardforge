@@ -117,7 +117,7 @@ export async function FrameTemplateSignOffPage({
     return {
       colorKey,
       reference: reference
-        ? { name: reference.name, set: reference.set, thumbUrl: referenceThumbUrl(reference, face) }
+        ? { name: reference.name, set: reference.set, thumbUrl: referenceThumbUrl(reference, face), note: reference.note ?? null }
         : null,
       referenceId: reference?.scryfallId ?? null,
       verified: state.verified,

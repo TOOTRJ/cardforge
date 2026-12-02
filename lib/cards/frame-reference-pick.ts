@@ -22,6 +22,25 @@ export type PinnedReferenceRow = {
   referenceSet: string | null;
 };
 
+/** The admin-pinned printing of a combo (frame_reviews.reference_*), or
+ *  null. A pin of one of the registry's own printings keeps that entry's
+ *  `note` — what to compare when it isn't the whole card (split/m's gold
+ *  half, 2026-11-30); a printing the registry doesn't list has none. */
+export function pinnedFrameReference(
+  template: FrameTemplate,
+  colorKey: FrameColorKey,
+  review: PinnedReferenceRow | null | undefined,
+): FrameReference | null {
+  if (!review?.referenceScryfallId || !review.referenceName) return null;
+  const listed = findFrameReference(template, colorKey, review.referenceScryfallId);
+  return {
+    name: review.referenceName,
+    set: review.referenceSet ?? "",
+    scryfallId: review.referenceScryfallId,
+    ...(listed?.note ? { note: listed.note } : {}),
+  };
+}
+
 export function pickFrameReference(input: {
   template: FrameTemplate;
   colorKey: FrameColorKey;
@@ -30,14 +49,8 @@ export function pickFrameReference(input: {
 }): FrameReference | null {
   const chosen = findFrameReference(input.template, input.colorKey, input.ref);
   if (chosen) return chosen;
-  const review = input.review;
-  if (review?.referenceScryfallId && review.referenceName) {
-    return {
-      name: review.referenceName,
-      set: review.referenceSet ?? "",
-      scryfallId: review.referenceScryfallId,
-    };
-  }
+  const pinned = pinnedFrameReference(input.template, input.colorKey, input.review);
+  if (pinned) return pinned;
   return FRAME_REFERENCES[input.template][input.colorKey] ?? null;
 }
 

@@ -295,8 +295,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   extendedartubland: UB_EXTENDED_ART_EDGES,
   // The black-bordered textless promos (TODO 4.35 / 4.42, CC 'Magic Fest
   // Promos', frames bucket): the black ring on every edge, as SCH / PF print
-  // it. (The borderless textless printings are one-off designs that land
-  // `nearest` here — lib/scryfall/frame-signatures.ts.)
+  // it. (The borderless textless spells and nonbasic lands are one-off
+  // designs that land `nearest` here, the borderless textless basics on the
+  // land frame — lib/scryfall/frame-signatures.ts.)
   m15textless: ALL_BORDER,
   m15textlessland: ALL_BORDER,
   // The only edge-to-edge master today (4.35 (a): it stays borderless).

@@ -177,13 +177,16 @@ describe("borderless families (TODO 1.17)", () => {
     ["mp2-1", "unsupported", "m15borderless", "m15"],
     // Tokens (4.37).
     ["wone-1", "nearest", "m15token", undefined],
-    // Basics: textless → the textless land (UNF #235); the two-bar FRA run
-    // → the borderless full-art basic (its bars print dark: nearest), which
-    // lands on the land frame (its art_crop is the 626×457 window, 1.18) with
-    // the borderless full-art basic offered (4.39).
-    ["unf-235", "nearest", "m15textlessland", undefined],
+    // Basics: a textless one is its set's own design, nearest the
+    // borderless full-art basic as `borderless/basic` (2026-11-30 — the
+    // textless land frame is the black-bordered promos', 4.42); the two-bar
+    // FRA run → the same frame (its bars print dark: nearest). Both land on
+    // the land frame (the art_crop is the 626×457 window, 1.18) with the
+    // borderless full-art basic offered (4.39).
+    ["unf-235", "nearest", "fullartland", "m15land"],
     ["fra-382", "nearest", "fullartland", "m15land"],
-    // Textless non-basic: the textless frame (its black ring, 4.35).
+    // Textless non-basic: the textless frame, nearest (a borderless printing
+    // with a type bar; the frame is the black-bordered promos', 4.37).
     ["msh-385", "nearest", "m15textless", undefined],
   ];
 
@@ -499,11 +502,13 @@ describe("full-art and textless families (TODO 1.19)", () => {
     ["neo-293", "nearest", "m15fullartland", undefined],
     ["lci-287", "nearest", "m15fullartland", undefined],
     ["ugl-84", "nearest", "m15fullartland", undefined],
-    // Textless promos: black border (4.42), Future Sight (4.43). The 2003
-    // ones (Player Rewards) name the 2003 frame until the textless frame is
-    // verified in their colour (owner decision A9: onceVerified).
-    ["sch-3", "nearest", "m15textless", undefined],
-    ["pf19-1", "nearest", "m15textless", undefined],
+    // Textless promos: black border (4.42: the M15 standard until the
+    // textless frame is verified in their colour, then exact on it — 4.42a,
+    // below), Future Sight (4.43). The 2003 ones (Player Rewards) name the
+    // 2003 frame until the textless frame is verified in their colour (owner
+    // decision A9: onceVerified). FRA #402 is a serialized headliner (4.27c).
+    ["sch-3", "nearest", "m15", undefined],
+    ["pf19-1", "nearest", "m15", undefined],
     ["fra-402", "nearest", "m15textless", undefined],
     ["p07-1", "nearest", "modern", undefined],
     ["p10-1", "nearest", "modern", undefined],
@@ -611,6 +616,12 @@ describe("full-art and textless families (TODO 1.19)", () => {
       // verified (TODO 4.40 / 4.41; tests/unit/creator/older-fullart-basics.test.ts).
       if (match.signature.startsWith("fullart/basic/split-bar") || match.signature === "fullart/basic/plain-bar") {
         expect(match.onceVerified, key).toMatch(/^m15fullartland(zen|snc|thb)$/);
+        continue;
+      }
+      // …and the black-bordered textless promos, whose textless frame takes
+      // over once verified (TODO 4.42a; the describe block below).
+      if (match.signature === "textless/2015" || match.signature === "textless/2015+grey-rim") {
+        expect(match.onceVerified, key).toMatch(/^m15textless(land)?$/);
         continue;
       }
       expect(match.signature, key).toBe("textless/old-frame");

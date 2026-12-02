@@ -8,6 +8,7 @@ import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import importPrintings from "../scryfall/fixtures/import-printings.json";
+import textlessPrintings from "../scryfall/fixtures/textless-printings.json";
 
 // ---------------------------------------------------------------------------
 // "Edited" = ANY change to the card (TODO DK2.5, owner 2026-10-29) — so the
@@ -185,6 +186,26 @@ describe.each([
     await landed();
     const payload = await saveAsDraft();
     expect(payload.source_scryfall_id).toBe(card.id);
+    expect(payload.import_unchanged).toBe(true);
+  });
+});
+
+// Urza's Saga SCH #29 (TODO 4.42, 2026-11-30): the saga on the saga frame
+// while the textless land frame is unverified (the narrow database), the
+// land on that frame once it is (everything verified) — untouched either
+// way.
+describe.each([
+  ["the textless land frame unverified: the saga", NARROW, "saga"],
+  ["everything verified: the land on the textless land frame", EVERYTHING, "land"],
+] as const)("Urza's Saga SCH #29 saves import_unchanged: true — %s", (_db, verified, kind) => {
+  it("lands as its kind and saves untouched", { timeout: 30_000 }, async () => {
+    const card = scryfallCardSchema.parse(structuredClone((textlessPrintings as Record<string, unknown>)["sch-29"]));
+    expect(finalizeImportMatch(mapScryfallToFormPatch(card), new Set(verified)).kind).toBe(kind);
+    prefill(card, verified);
+    await landed();
+    const payload = await saveAsDraft();
+    expect(payload.source_scryfall_id).toBe(card.id);
+    expect(payload.card_type).toBe(kind === "land" ? "land" : "enchantment");
     expect(payload.import_unchanged).toBe(true);
   });
 });

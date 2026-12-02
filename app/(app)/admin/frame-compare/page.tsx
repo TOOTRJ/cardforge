@@ -56,6 +56,7 @@ import {
 } from "@/lib/scryfall/reference-preview";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { crownReferenceFor } from "@/lib/cards/crown";
+import { pinnedFrameReference } from "@/lib/cards/frame-reference-pick";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import type { CardPreviewData } from "@/components/cards/card-preview";
@@ -240,11 +241,12 @@ function ReferenceSwitcher({
         : null}
       {options.map((option, index) => {
         const tier = referenceTierLabel(option);
+        const title = [option.note, tier].filter(Boolean).join(" · ");
         return chip(
           `${option.name} (${option.set.toUpperCase()})${index === 0 ? " · default" : ""}${tier ? " · ⚠" : ""}`,
           compareHref(template, color, { ref: option.scryfallId, face }),
           activeId === option.scryfallId,
-          tier ?? undefined,
+          title || undefined,
         );
       })}
     </div>
@@ -342,14 +344,8 @@ export default async function AdminFrameComparePage({
     const review = reviews.get(frameComboKey(template, color));
     // Admin-pinned reference wins over the registry default — unless the
     // admin explicitly picked one of the registry's printings via ?ref=.
-    const pinned: FrameReference | null =
-      review?.referenceScryfallId && review.referenceName
-        ? {
-            name: review.referenceName,
-            set: review.referenceSet ?? "",
-            scryfallId: review.referenceScryfallId,
-          }
-        : null;
+    // (A pin of a registry printing keeps its note — pinnedFrameReference.)
+    const pinned: FrameReference | null = pinnedFrameReference(template, color, review);
     // "Legendary" (TODO 4.6a): the crowned print and the crown switched on.
     const drawsCrown = frameAnatomyOf(template).crown;
     const crowned = drawsCrown && legendary === "1";
@@ -432,7 +428,12 @@ export default async function AdminFrameComparePage({
               : payload.faceName
                 ? ` — front face (${payload.faceName})`
                 : ""
-          }.${tier && !crownRef ? ` ⚠ ${tier[0].toUpperCase()}${tier.slice(1)}.` : ""}`
+          }.${
+            // What to compare when the printing isn't the whole card
+            // (split/m: the gold half of a hybrid // gold split).
+            // (Not crowned, the reference IS the tick's — a FrameReference.)
+            !crownRef && tickReference?.note ? ` ${tickReference.note}` : ""
+          }${tier && !crownRef ? ` ⚠ ${tier[0].toUpperCase()}${tier.slice(1)}.` : ""}`
         : reference && faceMissing
           ? `${faceMissing} Showing sample content instead.`
           : reference

@@ -796,7 +796,10 @@ describe("the signature registry's landings (TODO 1.4)", () => {
     // borderless full-art basic.
     expect(landing(signature("fra-382"), withFullArt)).toEqual({ template: "m15land", colorKey: "w", status: "exact" });
     expect(landing(signature("fdn-282"), withoutFullArt)).toEqual({ template: "m15land", colorKey: "w", status: "frame-switched" });
-    expect(landing(signature("unf-235"), withFullArt)).toEqual({ template: "m15land", colorKey: "w", status: "frame-switched" });
+    // A borderless TEXTLESS basic (UNF #235) lands as the borderless basics
+    // do since 2026-11-30 — the land frame, asked for, no switch (it named
+    // the black-bordered promos' textless land frame before, unverified).
+    expect(landing(signature("unf-235"), withFullArt)).toEqual({ template: "m15land", colorKey: "w", status: "exact" });
   });
 
   it("frame_match decides the wanted frame when both are present (landOn ?? template)", () => {
