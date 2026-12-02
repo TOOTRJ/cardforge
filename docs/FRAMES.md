@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 77 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 78 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -341,6 +341,13 @@ into `.frames-build/` — 77 templates today (`CC_TEMPLATES` in
   — both with the ZEN pack's medallion symbols at `<template>/symbol/` —
   and m15fullartlandthb from 'Fullart Basics (THB)', as drawn ([The older
   full-art basics](#the-older-full-art-basics-440--441));
+- the Universes Beyond full-art basic (4.25 / 4.39, an addition):
+  m15fullartlandub from 'Fullart Basics (Universes Beyond)' — the 2022
+  design's alpha value for value, its files toned onto print, the 2022
+  pack's discs at `<template>/symbol/` — and the triangle stamp's notch on
+  the pack's one 'Gray Holo Stamp' piece (`m15fullartlandubholostamp`)
+  ([The Universes Beyond and snow full-art
+  basics](#the-universes-beyond-and-snow-full-art-basics-425--439--440));
 - the 2014–19 text-box tokens from 'Regular (Bordered M15)' (4.49 (b)):
   m15tokentext and its artifact dress m15tokenartifacttext;
 - the full-art tokens (M20 → today) from the 'Textless', 'Short' and 'Tall'
@@ -7657,7 +7664,7 @@ Three black-bordered full-art basic designs older than the 2022 one
 
 | Template | The look | Printings it reproduces | Nearest only |
 |---|---|---|---|
-| `m15fullartlandzen` | a brown stone ring round the window, the title bar, "Basic Land" left of a centred medallion and the subtype right of it | BFZ, OGW (the Wastes), AKH, HOU — 37 | ZNR's type line (15), MH1's snow bars, ZEN / J14 on the 2003 frame |
+| `m15fullartlandzen` | a brown stone ring round the window, the title bar, "Basic Land" left of a centred medallion and the subtype right of it | BFZ, OGW (the Wastes), AKH, HOU — 37; MH1's snow basics — 5 (since 2026-11-30, [below](#the-universes-beyond-and-snow-full-art-basics-425--439--440)) | ZNR's type line (15), ZEN / J14 on the 2003 frame |
 | `m15fullartlandsnc` | the same bars and medallion over the art, a white ring round the window, no stone | SNC — 10 | BRO (no ring, the bars ~80 px lower), MID / VOW (dark bars) |
 | `m15fullartlandthb` | the title bar and a plain "Basic Land — Plains" bar, no symbol | THB, 2XM, DMU, SPM, SOS, PLG25 — 31 | — |
 
@@ -7708,19 +7715,125 @@ halves, cut at the em dash; a Wastes prints "Basic Land" alone.
 **Imports** (`lib/scryfall/frame-signatures.ts`): each printing lands on
 `m15fullartland` as before until its own template is verified in the
 card's colour, then on it (`onceVerified`): exact for the looks above
-(`fullart/basic/split-bar`, `…/split-bar/ring`, `fullart/basic/plain-bar`),
-nearest for the ones it only comes closest to (`…/split-bar+znr-type-line`,
-`…/split-bar/snow`, `…/bro`, `…/dark`, `…/split-bar/2003`). No other
-full-art basic moves: of all 680 full-art and borderless basics, 158 move
-once everything is verified — 78 exact (the stone ring 37: BFZ 25, OGW 2,
-AKH 5, HOU 5; SNC 10; the plain bar 31) and 80 nearest (ZNR 15, MH1 5,
-BRO 10, MID / VOW 25, ZEN / J14 25).
+(`fullart/basic/split-bar`, `…/split-bar/ring`, `fullart/basic/plain-bar`,
+and MH1's `…/split-bar/snow` since 2026-11-30), nearest for the ones it
+only comes closest to (`…/split-bar+znr-type-line`, `…/bro`, `…/dark`,
+`…/split-bar/2003`). No other full-art basic moves: of all 680 full-art and
+borderless basics, 158 move once everything is verified — 83 exact (the
+stone ring 42: BFZ 25, OGW 2, AKH 5, HOU 5, MH1 5; SNC 10; the plain bar
+31) and 75 nearest (ZNR 15, BRO 10, MID / VOW 25, ZEN / J14 25). (The
+Universes Beyond full-art basic's 87 are counted below.)
 
 **Rollout.** ADDITIONS: no stored card sits on them, so no layout bump, no
 sweep and no badge; their visual cases are new. The owner verifies each
 colour (references: `lib/cards/frame-references.json`); `m` is never
 verified (no multicolour basic), nor `c` on the SNC and plain-bar frames
 (no such Wastes was printed).
+
+### The Universes Beyond and snow full-art basics (4.25 / 4.39 / 4.40)
+
+Item (5) of the easy Card Conjurer batch (owner approval 2026-11-30). Read
+on print first — every black-bordered full-art basic Scryfall has, 776
+full-art and borderless basics in all, the scans read at 1500 × 2100 — then
+against the two packs Card Conjurer offers.
+
+**Universes Beyond.** `m15fullartlandub`, a STORED template in the Full Art
+set, basic lands only (`BASIC_ONLY_TEMPLATES`): Card Conjurer's 'Fullart
+Basics (Universes Beyond)' (`textless/2022/ub/`, 15 files: seven frames,
+the 2022 pack's six discs, a gold and a grey stamp) — the 2022 design
+(`m15fullartland`: a title bar, then "Basic Land — Plains" with the
+symbol in a disc at its left end) painted in the smooth streaked
+Universes Beyond bars, with the triangle stamp under the type bar.
+
+| What print shows | Printings | Here |
+|---|---|---|
+| The 2022 design in the Universes Beyond bars, the triangle stamp under the type bar | LTR #272–281, #713–722 (20); PIP #317–326, #845–854 (20); ACR #101–110 (10); FIN #294–309 (#309 the Wastes), #572–576 (21); FIC #478–482 (5); SLD #795★ (a Wastes), #1939–1943 (6); REX #21–25, both faces of a reversible card (5) — 87 | `m15fullartlandub`: exact once verified in the colour (`fullart/basic/ub`) |
+| The Universes Beyond bars with NO symbol disc | SLD #448–452, #704–706 (Wastes), #1088–1092 — 13 | nearest on `m15fullartland` (`fullart/basic/ub/no-disc`): no pack draws it |
+
+- **Geometry.** Every file's ALPHA is the 2022 pack's value for value
+  (0 of 3,150,000 pixels differ on w, u and l), and the prints' bars, the
+  band of art under the type bar and the black border sit where FDN's 2022
+  printings put them (the same rows within 1 px at x 400 on LTR, PIP, ACR,
+  FIN and FDN #286) — so the profile is `m15fullartland`'s slots, sizes and
+  disc box, and the discs the 2022 pack's own files (the pack names them).
+  The art slot is the plain bar's (60–1440 × 60–1933 px with 1.05 px of
+  overscan), not `m15fullartland`'s 2.81 % top, its known art-window
+  failure.
+- **Tones** (owner Round 57's rule for the family: toned onto the FILE
+  before the first tick; `UB_BASIC_PRINT_TONES` through
+  `UB_BASIC_SOURCE_TONES`, the tone pass's method — 16 prints a colour, FIC
+  set aside for a cast of its own). The title bars carry the accurate
+  Universes Beyond pack's paint value for value and take the bordered
+  family's correction: blue +15 in red, green +20 / +2 / +18, the Wastes'
+  land grey onto `UB_PRINT_TONES.l`'s target (FIN #309 reads it within 1);
+  white, black and red within 6 are left alone. The TYPE bar — and the
+  disc's face, which the pack's Type mask holds — is painted lighter than
+  the title bar in every file, where every print darkens it: each colour's
+  is toned onto its prints' median (white 233,225,207 → 217,208,188). The
+  control: the 2022 pack against FDN / DSK / TDM reads within 2–8 on both
+  bars. `m` (never offered) is as drawn.
+- **The stamp.** Print hangs the triangle under the type bar in a black
+  notch the border runs up into, across the band of art under the bar.
+  The pack's 'Gray Holo Stamp' is that notch — a black trapezoid from the
+  bar's foot to the border with the stamp's shape in it — so
+  `m15fullartlandubholostamp` is that ONE piece for every key, 1:1 at its
+  bounds (657 / 1907 px), its grey triangle (a capture) blacked out and the
+  Universes Beyond hole (`UB_STAMP_HOLE`) cut clear with its ring, our
+  triangle art over it (`M15FULLARTLANDUB_HOLO_STAMP`, a 190 × 100 box at
+  655, 1905). The prints' triangle sits there within 3 px (top edge
+  1920–1921, apex 1988–1991 on LTR #276 / #277, PIP #321, ACR #105, FIN
+  #300). "auto" stamps every rarity on a triangle frame, so a basic's
+  common draws the matte face — as every LTR / PIP / ACR / FIN basic
+  prints it. Not drawn: the Secret Lair rares' GOLD hologram (SLD
+  #1939–1943 and #795★, our silver face there: owner Round 57's silver
+  rule for the Universes Beyond frames, so no gap) — the pack's 'Gold Holo
+  Stamp' is a capture and is not read.
+- **Imports.** The 87 printings read, by name (`UB_BASIC_SETS`,
+  `UB_BASIC_SLD_RUNS`: an allow-list, triangle-stamped — a Secret Lair drop
+  not read yet keeps the generic rule's nearest landing): on
+  `m15fullartland` until `m15fullartlandub` is verified in the card's
+  colour — nearest, "not yet verified" (it read exact before: the dress
+  wasn't drawn), so the creator's import opens the frame chooser with the
+  2022 design preselected and logs a frame request, where it landed
+  silently; a deck's pre-fill stays silent — then exact on it. The Universes Beyond printings after Marvel's Spider-Man (TLA, TMT,
+  MSH, HOB; no stamp) print the plain 2022 design and keep
+  `fullart/basic/2022`. References: LTR / PIP / ACR / FIN per colour, the
+  Wastes FIN #309 and SLD #795★.
+
+**Snow.** Card Conjurer's 'Fullart Snow Basics' (`textless/snowBasics`,
+ten frames: `w2`–`g2` the pack's, `w`–`g` beside them; each paints its
+mana symbol into the medallion) draws the Zendikar geometry with a SNOW
+field round the window and frosted bars. No printing wears it:
+
+| What print shows | Printings | Here |
+|---|---|---|
+| The Zendikar stone ring, "Basic Snow Land" | MH1 #250–254 — 5 | `m15fullartlandzen`, exact once verified (`fullart/basic/split-bar/snow`) — production has ticked it in every colour |
+| The 2022 design with frosted bars and disc | SLD #1473–1477 and their ★ (10), MH3 #309 Snow-Covered Wastes (1) | nearest on `m15fullartland` (`fullart/basic/2022/snow`): no pack draws it |
+| The same, white-bordered | MB2 #121 Snow-Covered Wastes — 1 | the coloured-border rule (4.30), as before |
+
+- **MH1 is the stone ring's own.** Its stone and its bars read within 8
+  levels a channel of `m15fullartlandzen`'s masters on every colour (the
+  white type bar's blue 16 under; the tone pass's method) — closer to them
+  than BFZ's own printings — and its geometry within 1–3 px, as AKH / HOU
+  print it. Its "snow bars" (4.40's word) are not a dress: the snow pack's
+  frosted bars read 30–55 levels lighter than MH1's on U / B / G (blue
+  title 218,233,241 against 187,206,237), and the pack paints snow where
+  MH1 prints the stone. "Basic Snow Land" is the split type line's left
+  half.
+- **The 2022 snow design has no pack.** Its frost IS the snow pack's (the
+  title bars within 5 levels of SLD #1473–1477's on w, u, b and g; red's
+  reading is crossed by its name) — but on
+  the Zendikar geometry, a medallion where those print the 2022 design's
+  disc. A pack that doesn't fit a printing is not its frame: a PipGlyph
+  composite (the 2022 masters with the snow pack's frost through their
+  masks) is the owner's call, not built here.
+- Not snow full-art basics: SLD #325–329 (the textless pixel-art drop) and
+  the Arena-only PANA prints.
+
+**Rollout.** ADDITIONS: no stored card sits on `m15fullartlandub`, so no
+layout bump, no sweep and no badge; its visual cases are new. The owner
+verifies w u b r g and `c` (FIN #309); `m` is never verified. MH1's
+change is the registry's alone — no frame moves.
 
 ### Printed pieces a card switches on
 
@@ -12713,12 +12826,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 98 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 99 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

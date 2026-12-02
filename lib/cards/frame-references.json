@@ -6152,6 +6152,84 @@
       "m": null
     }
   },
+  "m15fullartlandub": {
+    "note": "Black-bordered full-art basics in the Universes Beyond bars: the 2022 design (title bar, \"Basic Land — Plains\" with the symbol disc at its left end) with the triangle stamp under the type bar (Card Conjurer 'Fullart Basics (Universes Beyond)', TODO 4.25 / 4.39; LTR, PIP, ACR, FIN, FIC, REX, SLD — 87 printings, 2026-11-30). The pack's alpha is the 2022 pack's; its bars are toned onto these prints (UB_BASIC_PRINT_TONES). m: no basic is multicolour.",
+    "colors": {
+      "w": [
+        {
+          "name": "Plains",
+          "set": "ltr",
+          "scryfallId": "4ff9fbf5-de6f-4ef9-a6ab-56da4b341b77"
+        },
+        {
+          "name": "Plains",
+          "set": "pip",
+          "scryfallId": "c3f33598-1344-4365-9067-17a7379de894"
+        }
+      ],
+      "u": [
+        {
+          "name": "Island",
+          "set": "ltr",
+          "scryfallId": "eba0c7c5-ed63-41a5-93e1-a979a6f983b9"
+        },
+        {
+          "name": "Island",
+          "set": "acr",
+          "scryfallId": "a22426c4-914a-4e0b-a28a-b8573b63e320"
+        }
+      ],
+      "b": [
+        {
+          "name": "Swamp",
+          "set": "pip",
+          "scryfallId": "237204ad-ab8a-496f-a093-48d00417350b"
+        },
+        {
+          "name": "Swamp",
+          "set": "fin",
+          "scryfallId": "f66094ef-059b-4511-aa6e-835906736de4"
+        }
+      ],
+      "r": [
+        {
+          "name": "Mountain",
+          "set": "ltr",
+          "scryfallId": "b1902b98-7579-4b7a-8cb8-9bd0e0da5f67"
+        },
+        {
+          "name": "Mountain",
+          "set": "acr",
+          "scryfallId": "1a534ae1-4e6f-43ae-a8ad-89e306f11f21"
+        }
+      ],
+      "g": [
+        {
+          "name": "Forest",
+          "set": "pip",
+          "scryfallId": "be13351c-ca20-410c-8959-bbaa59816002"
+        },
+        {
+          "name": "Forest",
+          "set": "fin",
+          "scryfallId": "be72862d-d71e-4b18-98a6-59019399f631"
+        }
+      ],
+      "c": [
+        {
+          "name": "Wastes",
+          "set": "fin",
+          "scryfallId": "c61feafd-ef09-437c-a12c-fd7d6cb8c15a"
+        },
+        {
+          "name": "Wastes",
+          "set": "sld",
+          "scryfallId": "837edd3f-5380-4c1c-8323-0e61dac385e5"
+        }
+      ],
+      "m": null
+    }
+  },
   "m15textless": {
     "note": "The black-bordered textless promos (TODO 4.42; Card Conjurer's 'Magic Fest Promos', layout v58): a black ring, a rim in the card's colour, a dark see-through title bar with the name in white, the art down to the bottom ring, no type line or text box. References print that design (rim-only median |ΔRGB| against the masters, 2026-11-30: PF20 #1 11.3, PF24 #1 6.7, PF19 #1 13.0, PF26 #2 13.7): MagicFest PF19–PF27, the Store Championships (SCH), PSPL, PL22, FDN #718 and SLD #2783 — never a borderless printing (MSH, TRK, TLA and FIN print a type bar over art to the edge: one-off designs, `nearest`, TODO 4.37). Every one is a promo or a foil (tier 2). c = the ARTIFACT promos' silver rim (PF26 #1, SLD #2783): a colourless card that isn't an artifact prints a grey rim (SCH #32, SLP #52), the registry's `grey-rim` gap. m = three or more colours on the gold rim (SCH #12, SCH #6, both crowned). A two-colour promo (PF26 #15 Tana R|G, PF26 #16 Tymna W|B, PL22 #2 Jedit W|U) prints its pair's SPLIT pinline, which the gold master doesn't draw (only its crown is split, pairCrownOnGold): no reference, the registry's two-colour gap (4.6f).",
     "colors": {

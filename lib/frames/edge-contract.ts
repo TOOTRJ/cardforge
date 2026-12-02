@@ -456,6 +456,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15fullartlandzen: ALL_BORDER,
   m15fullartlandsnc: ALL_BORDER,
   m15fullartlandthb: ALL_BORDER,
+  // The Universes Beyond full-art basic (4.25 / 4.39; CC's 'Fullart Basics
+  // (Universes Beyond)', frames bucket): the 2022 design's black border.
+  m15fullartlandub: ALL_BORDER,
 };
 
 /**

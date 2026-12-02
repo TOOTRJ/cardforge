@@ -180,6 +180,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15fullartlandzen: { front: [1278, 1520] },
   m15fullartlandsnc: { front: [1382, 1880] },
   m15fullartlandthb: { front: [1382, 1876] },
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022
+  // design's window, the plain bar's slot.
+  m15fullartlandub: { front: [1382, 1876] },
   m15textless: { front: [1314, 1816] },
   m15textlessland: { front: [1314, 1816] },
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + the
@@ -299,8 +302,10 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // frame, 1500 × 1821; 48 before the saga creature, TODO 4.5d: its art
     // column, 636 × 1152; 49 before its double-faced back, TODO 4.5d part B:
     // the same column.)
-    // (…and 51 with the textured saga, TODO 4.5d: the saga's column.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(51);
+    // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
+    // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
+    // design's window, 1382 × 1876.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(52);
   });
 });
 

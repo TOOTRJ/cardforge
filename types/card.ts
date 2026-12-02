@@ -671,6 +671,11 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
+  // in the Universes Beyond bars with the triangle stamp under the type bar
+  // (LTR, PIP, ACR, FIN, FIC, REX, SLD). Card Conjurer's pack, basic lands
+  // only. An addition: no stored card sits on it.
+  "m15fullartlandub",
   "m15textless",
   "m15textlessland",
   // The Zendikar Expeditions (TODO 4.11 wave 1, Card Conjurer, frames
@@ -840,6 +845,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15fullartlandzen: "Zendikar Full-Art Basic Land",
   m15fullartlandsnc: "New Capenna Full-Art Basic Land",
   m15fullartlandthb: "Plain-Bar Full-Art Basic Land",
+  m15fullartlandub: "Universes Beyond Full-Art Basic Land",
   m15textless: "Textless",
   m15textlessland: "Textless Land",
   expeditionland: "Land",
@@ -1017,6 +1023,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15fullartlandzen: "fullartset",
   m15fullartlandsnc: "fullartset",
   m15fullartlandthb: "fullartset",
+  m15fullartlandub: "fullartset",
   m15textless: "fullartset",
   m15textlessland: "fullartset",
   expeditionland: "expeditions",

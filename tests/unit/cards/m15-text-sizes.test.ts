@@ -56,7 +56,7 @@ const sized = (t: FrameTemplate, pct: number) =>
   getFrameProfile(t).orientation === "landscape" ? displayPct(pct, "landscape") : pct;
 // …and the older full-art basic designs (TODO 4.40 / 4.41): the same CC
 // title and type slots (FULL_ART_BASIC), print-checked on their own bars.
-const FULL_ART_BASICS = ["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"] as const;
+const FULL_ART_BASICS = ["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub"] as const;
 /** The layout-v31 sizes each family band grew from (fractions of the width). */
 const V31 = {
   m15Title: 0.05,
@@ -112,7 +112,9 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 5.9's Innistrad: Double Feature frame and its land dress
     // (new templates: no bump).
     // …and TODO 4.5d's textured saga (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(98);
+    // …and TODO 4.25 / 4.39's Universes Beyond full-art basic (a new
+    // template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(99);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -576,6 +578,8 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15fullartlandzen", 0, 0],
     ["m15fullartlandsnc", 0, 0],
     ["m15fullartlandthb", 0, 0],
+    // …and the Universes Beyond one (TODO 4.25 / 4.39): the 2022 design's.
+    ["m15fullartlandub", 0, 0],
   ];
 
   it("covers every family frame", () => {

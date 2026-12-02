@@ -158,6 +158,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15fullartlandzen: ["928x1104", "3:4", 0.841],
   m15fullartlandsnc: ["864x1184", "3:4", 0.735],
   m15fullartlandthb: ["880x1184", "3:4", 0.737],
+  m15fullartlandub: ["880x1184", "3:4", 0.737],
   m15textless: ["864x1200", "3:4", 0.724],
   m15textlessland: ["864x1200", "3:4", 0.724],
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + panel.

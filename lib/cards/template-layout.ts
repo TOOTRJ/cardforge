@@ -6411,7 +6411,7 @@ const FULL_ART_BASIC: FrameProfile = {
 /** The basic-symbol slot of a Fullart Basics (2022) template: CC's disc box,
  *  with the template's own copy of CC's symbols (bucket objects
  *  `<template>/symbol/{w,u,b,r,g,c}.png`, 168 × 168 — the box's exact size). */
-function fullArtBasicSymbol(template: "m15fullartland" | "fullartland"): BasicSymbolSlot {
+function fullArtBasicSymbol(template: "m15fullartland" | "fullartland" | "m15fullartlandub"): BasicSymbolSlot {
   return { ...BASIC_SYMBOL_CC_2022, assetPathTemplate: `/frames/${template}/symbol/{symbol}.png` };
 }
 
@@ -6424,6 +6424,50 @@ const M15FULLARTLAND: FrameProfile = {
   label: "Full-Art Basic Land",
   artSlot: { topPct: 2.81, leftPct: 3.94, widthPct: 92.14, heightPct: 89.29 },
   basicSymbol: fullArtBasicSymbol("m15fullartland"),
+};
+
+/**
+ * The Universes Beyond full-art basic's TRIANGLE stamp notch (TODO 4.25):
+ * print hangs the stamp under the type bar, the black border running up
+ * round it across the band of art under the bar. The pack's 'Gray Holo
+ * Stamp' — that black notch — 1:1 at its bounds, a 190 × 100 box at 655,
+ * 1905 px (UB_BASIC_NOTCH_BOX in scripts/lib/cc-frames.mjs: 2 px round the
+ * piece and past the hole's foot), its capture blacked out and the
+ * Universes Beyond hole cut clear, with our triangle art over it — the
+ * prints' triangle sits there within 3 px (top edge 1920–1921 px on LTR,
+ * PIP, ACR and FIN). "auto" stamps every rarity on a triangle frame, as
+ * print does (the matte face on a basic's common). The rules keep-out is
+ * the notch's top (no rules box reaches it: FULL_ART_BASIC's ends at 78 %).
+ * Every key the same piece. Set on the m15fullartlandub entry only.
+ */
+export const M15FULLARTLANDUB_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (655 / 1500) * 100, topPct: (1905 / 2100) * 100, widthPct: (190 / 1500) * 100, heightPct: (15 / 2100) * 100 };
+export const M15FULLARTLANDUB_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // UB_BASIC_NOTCH_BOX in scripts/lib/cc-frames.mjs (a unit test holds them
+  // together).
+  rect: { leftPct: (655 / 1500) * 100, topPct: (1905 / 2100) * 100, widthPct: (190 / 1500) * 100, heightPct: (100 / 2100) * 100 },
+  assetPathTemplate: "/frames/m15fullartlandubholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "c", "m"],
+  stamp: { shape: "triangle", oval: M15UB_HOLO_STAMP_BOX, keepOut: M15FULLARTLANDUB_HOLO_STAMP_KEEP_OUT },
+};
+
+// …in the Universes Beyond bars (TODO 4.25 / 4.39; owner approval
+// 2026-11-30, the easy Card Conjurer batch's item 5): Card Conjurer's
+// 'Fullart Basics (Universes Beyond)', the 2022 design's geometry value for
+// value (every file's alpha the 2022 pack's), so m15fullartland's slots,
+// art window and disc — the pack's discs are the 2022 pack's own — plus the
+// triangle stamp under the type bar (M15FULLARTLANDUB_HOLO_STAMP). LTR,
+// PIP, ACR, FIN, FIC, REX and SLD print it (87 printings). An ADDITION:
+// a stored template no card sits on, basic lands only.
+const M15FULLARTLANDUB: FrameProfile = {
+  ...M15FULLARTLAND,
+  label: "Universes Beyond Full-Art Basic Land",
+  // The window runs 60–1440 × 60–1933 px, as m15fullartland's; 1.05 px of
+  // overscan each way (m15fullartland's 2.81 % top leaves 0.99, its known
+  // art-window failure — the plain bar's slot here too).
+  artSlot: { topPct: 2.8, leftPct: 3.94, widthPct: 92.14, heightPct: 89.35 },
+  basicSymbol: fullArtBasicSymbol("m15fullartlandub"),
+  overlays: [M15FULLARTLANDUB_HOLO_STAMP],
 };
 
 // …borderless (re-sourced by 4.39; owner decision 4.35(a): it stays
@@ -9397,6 +9441,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,
+  m15fullartlandub: M15FULLARTLANDUB,
   // The Expeditions (TODO 4.11 wave 1) print the collector line in the
   // black border under the stone (4.9b): ZNE 2 px below M15's rows, EXP
   // 6.5 px above. Opt-in per card like every collector line.

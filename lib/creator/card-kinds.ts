@@ -577,6 +577,8 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15fullartlandzen: ["land"],
   m15fullartlandsnc: ["land"],
   m15fullartlandthb: ["land"],
+  // …and the Universes Beyond one (TODO 4.25 / 4.39).
+  m15fullartlandub: ["land"],
   m15textlessland: ["land"],
   // The extended-art frame and its land dress (TODO 4.7, owner Round 63
   // 2026-10-14): a land on extended art prints the pack's LAND frames
@@ -803,6 +805,7 @@ const BASIC_ONLY_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  "m15fullartlandub",
 ]);
 
 /** Why a basic-only frame's chip is disabled on any other card. */

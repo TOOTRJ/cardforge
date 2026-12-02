@@ -2248,6 +2248,13 @@ export function visualCases(): VisualCase[] {
   add("m15ub", "creature", "u", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   add("m15ubartifact", "artifact", "c", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("m15ubartifact", "auto", { rarity: "uncommon" }) });
   add("m15ub", "creature", "r", "long", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15ub", "auto", { rarity: "common" }) });
+  // TODO 4.25 / 4.39: the Universes Beyond full-art basic (a new template,
+  // no stored card: new cases, no bump) — a basic's common on "auto" (the
+  // matte triangle every LTR / PIP / ACR / FIN basic prints), the Wastes'
+  // own key, and the stored bake's size.
+  add("m15fullartlandub", "land", "g", "short", { suffix: "@stamp-auto-common", row: stampRow("m15fullartlandub", "auto", { rarity: "common" }) });
+  add("m15fullartlandub", "land", "c", "short", { suffix: "@stamp-c", row: stampRow("m15fullartlandub", "auto", { rarity: "common", title: "Wastes", card_type: "land", supertype: "Basic", subtypes: [] }) });
+  add("m15fullartlandub", "land", "b", "short", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15fullartlandub", "auto", { rarity: "common" }) });
   // TODO 4.11: the Lord of the Rings scroll's notch — the matte face on a
   // common, the colourless artifact's light-blue piece over its `a` master
   // (LTR #697 The One Ring) and the colourless land's brown one (#712 Shire
@@ -2873,6 +2880,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.27b: the Prepare frame's (its own lifted foot) and its extended-
   // art dress's (the same pieces).
   "prepare", "extendedartprepare",
+  // TODO 4.25 / 4.39: the Universes Beyond full-art basic's triangle (the
+  // pack's one black notch under the type bar).
+  "m15fullartlandub",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's

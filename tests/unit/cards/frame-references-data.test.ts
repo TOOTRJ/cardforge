@@ -118,6 +118,8 @@ const DOCUMENTED_NULLS = new Set([
   "m15fullartlandzen/m",
   "m15fullartlandsnc/c", "m15fullartlandsnc/m",
   "m15fullartlandthb/c", "m15fullartlandthb/m",
+  // …and the Universes Beyond one (4.25 / 4.39): no basic is multicolour.
+  "m15fullartlandub/m",
   // The textless promos' land frame (TODO 4.42): Urza's Saga SCH #29 (`c`)
   // is the one land printed in the design — no coloured or gold one (the
   // black-bordered textless Command Towers print the full-art basic design,

@@ -199,7 +199,14 @@ const FULL_ART_BASIC_OLDER_BARS = ["one", "mom"] as const;
  *  each checked on every printing (Scryfall PNGs, 2026-10-14):
  *  the stone ring (`m15fullartlandzen`'s own: 52 printings), */
 const SPLIT_BAR_STONE_BASIC_SETS = ["bfz", "ogw", "akh", "hou", "znr"] as const;
-/** …the same design with snow-covered bars, "Basic Snow Land" (MH1 #250–254), */
+/** …the same design on MH1's snow basics, "Basic Snow Land" (MH1 #250–254):
+ *  the stone ring's own bars — measured 2026-11-30 (the tone pass's method)
+ *  within 8 levels a channel of `m15fullartlandzen`'s masters on the title
+ *  and type bars of every colour (the white type bar's blue 16 under), and
+ *  closer to them than BFZ's own printings; the geometry within 1–3 px, as
+ *  AKH / HOU print it. Card Conjurer's 'Fullart Snow Basics' is NOT this
+ *  look (a snow field round the window where MH1 prints the stone, frosted
+ *  bars 30–55 levels lighter on U / B / G). */
 const SPLIT_BAR_SNOW_BASIC_SETS = ["mh1"] as const;
 /** …the white ring round the art, no stone (`m15fullartlandsnc`'s own: SNC
  *  #272–281), */
@@ -217,6 +224,33 @@ const SPLIT_BAR_BASIC_2003_SETS = ["zen", "j14"] as const;
 const PLAIN_BAR_BASIC_SETS = ["thb", "2xm", "dmu", "spm", "sos", "plg25"] as const;
 /** Per-set full-art basic designs (4.11). */
 const PER_SET_BASIC_SETS = ["ugl", "unh", "und", "neo", "lci"] as const;
+/** The Universes Beyond full-art basics, by printing (`m15fullartlandub`'s
+ *  own: 87, each read 2026-11-30): every LTR, PIP, ACR, FIN, FIC and REX
+ *  full-art basic the triangle stamps, and the Secret Lair's that print the
+ *  disc — SLD #795★ (a Wastes) and #1939–1943. An ALLOW-list: a Secret Lair
+ *  drop not read yet keeps the generic rule's nearest landing until it is
+ *  read (#448–452, #704–706 and #1088–1092 print no disc). */
+const UB_BASIC_SETS = ["ltr", "pip", "acr", "fin", "fic", "rex"] as const;
+const UB_BASIC_SLD_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[795, 795], [1939, 1943]],
+};
+/** The Secret Lair Universes Beyond basics that print the Universes Beyond
+ *  bars with NO symbol disc (2022: SLD #448–452, #704–706 the Wastes,
+ *  #1088–1092 — 13 printings, checked by eye 2026-11-30): not the
+ *  'Fullart Basics (Universes Beyond)' design. */
+const UB_NO_DISC_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[448, 452], [704, 706], [1088, 1092]],
+};
+/** The 2022 design with SNOW-covered bars and disc — frosted white, tinted
+ *  by the colour (SLD #1473–1477 and their ★, 2023; MH3 #309 Snow-Covered
+ *  Wastes, 2024: 11 printings, checked by eye 2026-11-30). Card Conjurer's
+ *  'Fullart Snow Basics' carries the same frost (its title bars within 5
+ *  levels of SLD's on w, u, b and g) but on the Zendikar geometry — a
+ *  medallion, not the 2022 design's disc — so no pack draws them. */
+const SNOW_2022_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[1473, 1477]],
+  mh3: [[309, 309]],
+};
 
 /** The day Core Set 2020 was released. Tokens printed from then on wear the
  *  full-art token design (frames plan 4.48); the `frame: 2015` tokens before
@@ -2767,6 +2801,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["znr-type-line"],
   ),
+  // MH1's snow basics print the stone ring's own bars (measured 2026-11-30,
+  // SPLIT_BAR_SNOW_BASIC_SETS): exact on it once verified in the colour —
+  // "Basic Snow Land" is the split type line's left half.
   {
     key: "fullart/basic/split-bar/snow",
     exactLabel: "Zendikar-style full-art snow basic land (split type bar)",
@@ -2775,7 +2812,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: "m15fullartland",
       onceVerified: "m15fullartlandzen",
-      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Zendikar full-art basic isn't verified yet",
       blockedBy: "4.40",
     },
   },
@@ -2827,6 +2865,58 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       exactOnceVerified: true,
       reason: "PipGlyph's plain-bar full-art basic isn't verified yet",
       blockedBy: "4.41",
+    },
+  },
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
+  // in the Universes Beyond bars with the triangle stamp under the type bar
+  // — the 87 printings read (UB_BASIC_SETS, UB_BASIC_SLD_RUNS: LTR, PIP,
+  // ACR, FIN, FIC, REX and SLD #795★ / #1939–1943), triangle-stamped
+  // (UB_DRESS). An allow-list: a Secret Lair drop not read yet keeps the
+  // generic rule's landing. Until `m15fullartlandub` is verified in the
+  // card's colour the 2022 design is its landing, as it always was —
+  // nearest now, the dress it doesn't draw (it read exact before); once it
+  // is, exact there.
+  {
+    key: "fullart/basic/ub",
+    exactLabel: "Universes Beyond full-art basic land",
+    match: {
+      fullArt: true,
+      singleBasic: true,
+      borders: ["black"],
+      allOf: [UB_DRESS],
+      anyOf: [{ sets: UB_BASIC_SETS }, { collectors: UB_BASIC_SLD_RUNS }],
+    },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      onceVerified: "m15fullartlandub",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Universes Beyond full-art basic isn't verified yet",
+      blockedBy: "4.25",
+    },
+  },
+  {
+    key: "fullart/basic/ub/no-disc",
+    exactLabel: "Universes Beyond full-art basic land (no symbol disc)",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: UB_NO_DISC_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "this printing's Universes Beyond bars carry no symbol disc, and PipGlyph's Universes Beyond full-art basic does",
+      blockedBy: "4.25",
+    },
+  },
+  // The 2022 design with snow-covered bars (SNOW_2022_BASIC_RUNS): no Card
+  // Conjurer pack draws it; the 2022 design is its landing.
+  {
+    key: "fullart/basic/2022/snow",
+    exactLabel: "Full-art snow basic land",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: SNOW_2022_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      blockedBy: "4.39",
     },
   },
   {

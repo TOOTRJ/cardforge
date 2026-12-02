@@ -429,6 +429,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "extendedartstation", "m15borderlessstation",
   // TODO 4.40 / 4.41's older full-art basics.
   "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+  // TODO 4.25 / 4.39's Universes Beyond full-art basic.
+  "m15fullartlandub",
   // TODO 5.7's borderless double-faced bodies.
   "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
   // TODO 4.51's Nyx dress of the full-art tokens.
@@ -494,6 +496,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "extendedartstation", "m15borderlessstation",
   // TODO 4.40 / 4.41's older full-art basics.
   "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+  // TODO 4.25 / 4.39's Universes Beyond full-art basic.
+  "m15fullartlandub",
   // TODO 5.7's borderless double-faced bodies.
   "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
   // TODO 4.51's Nyx dress of the full-art tokens.
@@ -900,6 +904,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "extendedartstation", "m15borderlessstation",
       // …and 4.40 / 4.41's older full-art basics.
       "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+      // …and 4.25 / 4.39's Universes Beyond full-art basic.
+      "m15fullartlandub",
       // …and TODO 5.7's borderless double-faced bodies.
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
       // …and TODO 4.51's Nyx dress of the full-art tokens.
@@ -3087,8 +3093,9 @@ describe("v56 — the Universes Beyond triangle as printed (TODO 4.25 follow-up,
     // …and the ring's with its own (layout v65).
     // The Doctor Who TARDIS (TODO 4.11 wave 2) was BORN with its triangle: a
     // new template, no stored card, no bump — and so was the saga creature
-    // (TODO 4.5d), and the Universes Beyond extended-art frames (TODO 4.25).
-    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland"];
+    // (TODO 4.5d), and the Universes Beyond extended-art frames (TODO 4.25),
+    // and the Universes Beyond full-art basic (TODO 4.25 / 4.39).
+    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland", "m15fullartlandub"];
     expect(
       FRAME_TEMPLATE_VALUES.filter((t) => !later.includes(t) && (getFrameProfile(t).overlays ?? []).some((o) => o.anatomy === "holoStamp" && o.stamp.shape === "triangle")).sort(),
     ).toEqual([...lv.UB_STAMP_TONES_TEMPLATES].sort());
