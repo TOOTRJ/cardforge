@@ -21,7 +21,10 @@ import {
   isPickOnlyDress,
   sagaCreatureFrameFits,
   sagaCreatureFrameFor,
+  enchantmentDressBaseOf,
+  saysSnow,
   snowFrameFor,
+  wordDressFor,
   subtypeFrameFits,
   subtypeFrameFor,
   subtypesSay,
@@ -41,7 +44,7 @@ import {
   type TokenFrameFace,
 } from "@/lib/creator/card-kinds";
 import { pickFrameColorKey } from "@/components/cards/frame-layer";
-import { printsPowerToughness, supertypeHasWord } from "@/lib/cards/card-display";
+import { printsPowerToughness } from "@/lib/cards/card-display";
 import { resolveSagaChapters } from "@/lib/cards/face-content";
 import { defaultTokenFrameIn, tokenFrameText } from "@/lib/creator/token-frame-auto";
 import { newSagaFrame } from "@/lib/creator/saga-frame-auto";
@@ -275,6 +278,14 @@ export function resolveGeneratedFrame(input: {
     const snow = snowFrameFor(kind, choice.template, type);
     if (snow !== choice.template && has(snow)) return false;
     if (!isEnchantmentDress(choice.template)) return true;
+    // …and an enchantment dress gives way to the snow dress of its base for
+    // a card whose words say Snow too (owner 2026-12-01: Snow wins over
+    // Nyx, wordDressFor) — where that snow dress is published.
+    const nyxBaseOf = saysSnow(type) ? enchantmentDressBaseOf(kind, choice.template) : null;
+    if (nyxBaseOf) {
+      const snowOfBase = snowFrameFor(kind, nyxBaseOf, type);
+      if (snowOfBase !== nyxBaseOf && has(snowOfBase)) return false;
+    }
     // The full-art token's Nyx dress (TODO 4.51, owner Round 74): drawn for
     // a single-colour token only — a two-colour one keeps the plain design
     // with its split (the dress is its maker's pick there, never a random one).
@@ -307,19 +318,18 @@ export function resolveGeneratedFrame(input: {
     // the Nyx dress keeps the height the text asks for (TODO 4.51) — never
     // the textless dress for a token with text, nor the tall box for a line.
     const nyxBase = kind === "token" ? tokenFrameFor(kind, bySubtype, tokenFace) : bySubtype;
-    const byNyx = enchantmentFrameFor(kind, nyxBase, type, colorKey);
-    const byWords = byNyx !== nyxBase && has(byNyx) ? byNyx : artifactCreatureFrameFor(kind, bySubtype, type);
+    // …and the SNOW dress before the Nyx dress where the words say Snow
+    // (owner 2026-12-01, wordDressFor: m15 → m15snow, extended art → its
+    // snow dress, the land frame → m15snowland), each only where it is in
+    // the pool — a Snow Enchantment Creature on Nyx only where the snow
+    // frame isn't published in its colour. The way ON only: a snow dress
+    // (or a Nyx dress) asked for by name stays.
+    const byDress = wordDressFor(kind, nyxBase, type, has, colorKey);
+    const byWords = byDress !== nyxBase ? byDress : artifactCreatureFrameFor(kind, bySubtype, type);
     const vehicle = has(byWords) ? byWords : bySubtype;
-    const unsnowed = has(vehicle) && vehicle !== requested
+    const wanted = has(vehicle) && vehicle !== requested
       ? vehicle
       : walkerRowsFrameFor(kind, tokenFrameFor(kind, requested, tokenFace), rows);
-    // …then the snow dress of that answer where the words say Snow (owner
-    // 2026-12-01, snowFrameFor: m15 → m15snow, extended art → its snow
-    // dress, the land frame → m15snowland), again only where it is in the
-    // pool. The way ON only: a snow dress asked for by name stays, whatever
-    // the words, and the Nyx dress an enchantment took above is kept.
-    const snowy = snowFrameFor(kind, unsnowed, type);
-    const wanted = snowy !== unsnowed && has(snowy) ? snowy : unsnowed;
     const asked = walkerRowsFrameFor(kind, typeWordFrameFor(kind, requested, face?.supertype), rows);
     // The height asked for stands in only on the arch, whose textless frame
     // keeps the text on its scrim: a full-art height the text doesn't fit
@@ -376,15 +386,15 @@ export function deckCardFrameRequest(cardType: CardType): FrameRequest {
  *     no chapter would leave its rail empty: it keeps the standard's
  *     landing.
  *   - a SNOW card (a Snow word in its type line) → `m15snow`, or
- *     `m15snowland` for a land — only where the standard's landing is the
- *     plain frame the snow skin re-dresses (m15, m15land, and the artifact
- *     frame an Artifact Creature borrows, as the import lands a snow
- *     printing); a subtype or enchantment dress keeps its frame, and an
- *     artifact or a token, whose kind the snow frame doesn't dress, its own.
- *     Since the snow follow (owner 2026-12-01) resolveGeneratedFrame itself
- *     dresses m15 and m15land (snowFrameFor), so this step is left with the
- *     Artifact Creature's artifact frame — the one the creator's follow
- *     doesn't take (that frame wrote the Artifact word there).
+ *     `m15snowland` for a land. Since the snow follow (owner 2026-12-01)
+ *     that is resolveGeneratedFrame's own answer for the standard it is
+ *     asked for (wordDressFor: the snow dress first, then the Nyx dress,
+ *     each where verified — an Artifact Creature too, before the artifact
+ *     frame, as the import lands a snow printing), so a deck card lands
+ *     where a single card and the creator land it in every verification
+ *     state; the deck has no snow step of its own any more. A subtype dress
+ *     keeps its frame, and an artifact or a token, whose kind the snow frame
+ *     doesn't dress, its own.
  *   - a TOKEN → the frame a new token starts on in the creator
  *     (defaultTokenFrameIn): the full-art design at the height its text asks
  *     for where that is verified in the card's colour, else the 2014–19 arch
@@ -447,17 +457,8 @@ export function resolveDeckCardFrame(
     return resolve(start ?? deckCardFrameRequest(cardType));
   }
 
-  const landed = resolve(deckCardFrameRequest(cardType));
-  if (supertypeHasWord(face?.supertype, "Snow")) {
-    const snow: FrameTemplate | null =
-      landed === "m15land"
-        ? "m15snowland"
-        : landed === "m15" || (landed === "m15artifact" && cardType === "creature")
-          ? "m15snow"
-          : null;
-    if (snow && resolve(snow) === snow) return snow;
-  }
-  return landed;
+  // A snow card's look is the resolver's own (wordDressFor), as above.
+  return resolve(deckCardFrameRequest(cardType));
 }
 
 /** True when a GENERATED card may land on `template` as far as the station

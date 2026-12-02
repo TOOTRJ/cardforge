@@ -1130,11 +1130,12 @@ export function enchantmentFrameFor(kind: CardKind, template: FrameTemplate, typ
 // a card back to its base when the FOLLOW put it there — the creator keeps
 // that memory (components/creator/card-creator-form.tsx); a snow dress
 // picked by hand, asked for by name or brought by an import is never moved.
-// And where a card's words say Enchantment too, the Nyx follow wins
-// (`enchantmentFrameFor` moves it first; the snow follow never takes a card
-// the Nyx follow would): every enchantment prints on the Nyx frame since
-// Foundations (owner decision 1, Round 56) — the three snow enchantments
-// on the snow frame (KHM #171, J22 #319 / #374) are 2021–22's.
+// And where a card's words say Snow AND Enchantment, the SNOW dress wins
+// (owner 2026-12-01: print's three snow enchantments, KHM #171 and J22
+// #319 / #374, all wear the snow frame) wherever it is verified in the
+// card's colour; where only the Nyx dress is, the Nyx follow takes the card
+// as before (`wordDressFor`: snow first, then the enchantment dress — the
+// one answer the creator, resolveGeneratedFrame and the AI deck give).
 // ---------------------------------------------------------------------------
 
 /** Each snow dress and the frame it re-dresses, per kind: the kinds the
@@ -1160,14 +1161,15 @@ export function saysSnow(type: Pick<TypeWordsFace, "supertype">): boolean {
 }
 
 /** The snow dress a NEW card of `kind` on `template` follows onto — the
- *  dress when the template is its base for the kind, the words say Snow and
- *  no enchantment dress takes the card from here (the Nyx follow wins);
+ *  dress when the template is its base for the kind and the words say Snow,
+ *  whatever else they say (Snow wins over Enchantment, owner 2026-12-01);
  *  else the template as it is. The follow's way ON only: a card is never
  *  moved off a snow dress by its words (snowDressBaseOf is the way back,
- *  for the creator's own follow alone). */
+ *  for the creator's own follow alone). Where the snow dress isn't verified
+ *  in the card's colour the Nyx dress may still take the card:
+ *  wordDressFor. */
 export function snowFrameFor(kind: CardKind, template: FrameTemplate, type: TypeWordsFace): FrameTemplate {
   if (!saysSnow(type)) return template;
-  if (enchantmentFrameFor(kind, template, type) !== template) return template;
   for (const [dress, { bases }] of Object.entries(SNOW_DRESSES) as [FrameTemplate, { bases: Partial<Record<CardKind, FrameTemplate>> }][]) {
     if (bases[kind] === template) return dress;
   }
@@ -1178,6 +1180,38 @@ export function snowFrameFor(kind: CardKind, template: FrameTemplate, type: Type
  *  when the template is no snow dress of that kind. */
 export function snowDressBaseOf(kind: CardKind, template: FrameTemplate): FrameTemplate | null {
   return SNOW_DRESSES[template]?.bases[kind] ?? null;
+}
+
+/** The frame an enchantment dress re-dresses for `kind` (m15nyx → m15 for a
+ *  creature, m15artifact for an artifact), or null when the template is no
+ *  enchantment dress of that kind. */
+export function enchantmentDressBaseOf(kind: CardKind, template: FrameTemplate): FrameTemplate | null {
+  return ENCHANTMENT_DRESSES[template]?.bases[kind] ?? null;
+}
+
+/**
+ * The dress a NEW card's type words take it to from `template`, in the
+ * owner's order (2026-12-01): the SNOW dress where the words say Snow and it
+ * is published (`available`: verified in the card's colour), else the
+ * enchantment dress where the words say Enchantment and IT is published,
+ * else the template. The ONE precedence the creator's follows,
+ * resolveGeneratedFrame and the AI deck share — a Snow Enchantment Creature
+ * lands on the snow frame where both are verified, on Nyx where only Nyx
+ * is, on its base where neither is. (On an enchantment dress whose words no
+ * longer say Enchantment it is enchantmentFrameFor's way back.)
+ */
+export function wordDressFor(
+  kind: CardKind,
+  template: FrameTemplate,
+  type: TypeWordsFace,
+  available: (template: FrameTemplate) => boolean,
+  colorKey?: string,
+): FrameTemplate {
+  const snow = snowFrameFor(kind, template, type);
+  if (snow !== template && available(snow)) return snow;
+  const nyx = enchantmentFrameFor(kind, template, type, colorKey);
+  if (nyx !== template && available(nyx)) return nyx;
+  return template;
 }
 
 // ---------------------------------------------------------------------------

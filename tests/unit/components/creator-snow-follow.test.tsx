@@ -11,7 +11,8 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 // it is verified in its colour (m15 → m15snow, extended art → its snow dress,
 // the land frame → m15snowland), and back to its base when the word goes —
 // only off the dress the FOLLOW chose: a snow dress picked by hand stays.
-// The Nyx follow wins where the words say Enchantment too. An edit and a
+// Where the words say Enchantment too the SNOW dress wins where it is
+// verified (owner 2026-12-01), the Nyx dress where only it is. An edit and a
 // remix never move a card. (The rule itself: tests/unit/creator/
 // snow-follow.test.ts.)
 // ---------------------------------------------------------------------------
@@ -287,25 +288,78 @@ describe("a frame the follow didn't choose stays", () => {
   });
 });
 
-describe("the Nyx follow wins where the words say Enchantment too", () => {
-  it("Snow Enchantment Creature typed at once: the Nyx frame", async () => {
+describe("Snow wins over Nyx where the words say Enchantment too (owner 2026-12-01)", () => {
+  it("Snow Enchantment Creature typed at once: the Snow frame", async () => {
     await newCard(null);
     await typeTypes("Snow Enchantment Creature");
-    expect(await templateOf()).toBe("m15nyx");
-  });
-
-  it("Snow first, Enchantment after: off the snow dress and onto Nyx", async () => {
-    await newCard(null);
-    await typeTypes("Snow Creature");
-    await typeTypes("Snow Enchantment Creature");
-    expect(await templateOf()).toBe("m15nyx");
-  });
-
-  it("Enchantment taken off a Snow Enchantment Creature: Nyx → Standard → the Snow frame", async () => {
-    await newCard(null);
-    await typeTypes("Snow Enchantment Creature");
-    await typeTypes("Snow Creature");
     expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("Snow first, Enchantment after: the card stays on the follow's Snow frame", async () => {
+    await newCard(null);
+    await typeTypes("Snow Creature");
+    await typeTypes("Snow Enchantment Creature");
+    expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("Enchantment first (the Nyx follow's Nyx), Snow after: on to the Snow frame", async () => {
+    await newCard(null);
+    await typeTypes("Enchantment Creature");
+    await typeTypes("Snow Enchantment Creature");
+    expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("a new Enchantment (the kind, on Nyx by the Nyx follow): Snow typed → the Snow frame", async () => {
+    await newCard(/^enchantment/i);
+    await typeTypes("Snow Enchantment");
+    expect(await templateOf()).toBe("m15snow");
+  });
+
+  it("Snow taken off the follow's Snow frame while the words say Enchantment: back to Standard, then on to Nyx", async () => {
+    await newCard(null);
+    await typeTypes("Snow Enchantment Creature");
+    await typeTypes("Enchantment Creature");
+    expect(await templateOf()).toBe("m15nyx");
+  });
+
+  it("…and Enchantment taken off after that: the Nyx follow's way back, then Snow nowhere (the word is gone)", async () => {
+    await newCard(null);
+    await typeTypes("Snow Enchantment Creature");
+    await typeTypes("Enchantment Creature");
+    await typeTypes("Creature");
+    expect(await templateOf()).toBe("m15");
+  });
+
+  it("extended art: Snow Enchantment Creature → Extended Art Snow", async () => {
+    await newCard(null);
+    await variation(/^Extended ArtArt to/);
+    await typeTypes("Snow Enchantment Creature");
+    expect(await templateOf()).toBe("extendedartsnow");
+  });
+
+  it("Nyx picked by HAND, then Snow typed: the pick stays", async () => {
+    await newCard(null);
+    await variation(/^Nyx/);
+    await typeTypes("Snow Enchantment Creature");
+    expect(await templateOf()).toBe("m15nyx");
+  });
+});
+
+// The four verification states of a Snow Enchantment Creature: the creator
+// lands where resolveGeneratedFrame and the AI deck land it
+// (tests/unit/creator/snow-follow.test.ts holds the same table).
+const STATES = [
+  ["both verified", [], "m15snow"],
+  ["the snow frame alone", ["m15nyx"], "m15snow"],
+  ["the Nyx frame alone", ["m15snow"], "m15nyx"],
+  ["neither", ["m15snow", "m15nyx"], "m15"],
+] as const;
+describe("a Snow Enchantment Creature in every verification state", () => {
+  it.each(STATES)("%s (unverified: %j) → %s", async (_name, unverified, landing) => {
+    const keys = VERIFIED.filter((key) => !unverified.some((t) => key.startsWith(`${t}/`)));
+    await newCard(null, /^blue/i, { verifiedFrameKeys: keys });
+    await typeTypes("Snow Enchantment Creature");
+    expect(await templateOf()).toBe(landing);
   });
 });
 

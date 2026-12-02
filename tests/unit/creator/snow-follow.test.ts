@@ -8,8 +8,10 @@ import {
   saysSnow,
   snowDressBaseOf,
   snowFrameFor,
+  wordDressFor,
   type CardKind,
 } from "@/lib/creator/card-kinds";
+import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { resolveDeckCardFrame, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import type { CardType, FrameTemplate } from "@/types/card";
 
@@ -18,9 +20,10 @@ import type { CardType, FrameTemplate } from "@/types/card";
 // (the word in `supertype`, never `printed_types`) follows onto the snow
 // dress of its frame where it is verified in its colour — m15 → m15snow,
 // extended art → extendedartsnow (TODO 4.72), the land frame → m15snowland —
-// as print does since Kaldheim (2021). The Nyx follow wins where the words
-// say Enchantment too. The rule (card-kinds), the AI's frame
-// (resolveGeneratedFrame), the AI deck (unchanged), and the frame brief. The
+// as print does since Kaldheim (2021). Where the words say Enchantment too
+// the SNOW dress wins where it is verified (owner 2026-12-01), the Nyx dress
+// where only it is (wordDressFor). The rule (card-kinds), the AI's frame
+// (resolveGeneratedFrame), the AI deck, and the frame brief. The
 // creator's own follow: tests/unit/components/creator-snow-follow.test.tsx.
 // ---------------------------------------------------------------------------
 
@@ -91,17 +94,35 @@ describe("the rule (snowFrameFor)", () => {
     expect(snowDressBaseOf("creature", "m15nyx")).toBeNull();
   });
 
-  it("yields to the Nyx follow: a card whose words say Enchantment too goes where the Nyx follow takes it", () => {
+  it("Snow wins over Enchantment (owner 2026-12-01): a card whose words say both follows the snow dress", () => {
     const snowEnchantmentCreature = words("creature", "Snow Enchantment");
-    expect(snowFrameFor("creature", "m15", snowEnchantmentCreature)).toBe("m15");
+    expect(snowFrameFor("creature", "m15", snowEnchantmentCreature)).toBe("m15snow");
+    expect(snowFrameFor("creature", "extendedart", snowEnchantmentCreature)).toBe("extendedartsnow");
+    // A plain snow enchantment too (KHM #171 Glittering Frost, J22 #319 /
+    // #374: the three printed snow enchantments wear the snow frame)…
+    expect(snowFrameFor("enchantment", "m15", words("enchantment", "Snow"))).toBe("m15snow");
+    expect(snowFrameFor("enchantment", "m15", words("enchantment", "Snow", ["Aura"]))).toBe("m15snow");
+    // …while the Nyx rule itself is unchanged (it reads no Snow).
     expect(enchantmentFrameFor("creature", "m15", snowEnchantmentCreature)).toBe("m15nyx");
-    expect(snowFrameFor("creature", "extendedart", snowEnchantmentCreature)).toBe("extendedart");
-    expect(enchantmentFrameFor("creature", "extendedart", snowEnchantmentCreature)).toBe("extendedartnyx");
-    // A plain snow enchantment is the Nyx follow's too (every enchantment
-    // since Foundations)…
-    expect(snowFrameFor("enchantment", "m15", words("enchantment", "Snow"))).toBe("m15");
-    // …but one whose subtypes name a body of its own follows no Nyx: snow.
-    expect(snowFrameFor("enchantment", "m15", words("enchantment", "Snow", ["Room"]))).toBe("m15snow");
+  });
+
+  it("wordDressFor: the snow dress where it is published, else the Nyx dress where IT is, else the frame", () => {
+    const at = (...published: FrameTemplate[]) => (t: FrameTemplate) => published.includes(t);
+    const both = words("creature", "Snow Enchantment");
+    expect(wordDressFor("creature", "m15", both, at("m15snow", "m15nyx"))).toBe("m15snow");
+    expect(wordDressFor("creature", "m15", both, at("m15snow"))).toBe("m15snow");
+    expect(wordDressFor("creature", "m15", both, at("m15nyx"))).toBe("m15nyx");
+    expect(wordDressFor("creature", "m15", both, at())).toBe("m15");
+    expect(wordDressFor("creature", "extendedart", both, at("extendedartsnow", "extendedartnyx"))).toBe("extendedartsnow");
+    expect(wordDressFor("creature", "extendedart", both, at("extendedartnyx"))).toBe("extendedartnyx");
+    // One word alone: its own dress.
+    expect(wordDressFor("creature", "m15", words("creature", "Snow"), at("m15snow", "m15nyx"))).toBe("m15snow");
+    expect(wordDressFor("creature", "m15", words("creature", "Enchantment"), at("m15snow", "m15nyx"))).toBe("m15nyx");
+    // A dress (or a pick) already worn stays: the way ON only, but the Nyx
+    // follow's own way back from a dress whose words left it.
+    expect(wordDressFor("creature", "m15nyx", both, at("m15snow", "m15nyx", "m15"))).toBe("m15nyx");
+    expect(wordDressFor("creature", "m15snow", both, at("m15snow", "m15nyx"))).toBe("m15snow");
+    expect(wordDressFor("creature", "m15nyx", words("creature", "Snow"), at("m15snow", "m15nyx", "m15"))).toBe("m15");
   });
 });
 
@@ -145,15 +166,23 @@ describe("AI cards (resolveGeneratedFrame): a frame asked for, by name or at ran
     expect(pick("m15snow", both, { supertype: null } as never)).toBe("m15snow");
   });
 
-  it("the Nyx dress wins for a Snow Enchantment Creature", () => {
+  it("the snow dress wins for a Snow Enchantment Creature where it is published, the Nyx dress where only it is", () => {
     const all = keys(["m15", "g"], ["m15snow", "g"], ["m15nyx", "g"]);
-    expect(pick("m15", all, { supertype: "Snow Enchantment" })).toBe("m15nyx");
-    // …and where the Nyx frame isn't published, its plain frame: never the snow one.
-    expect(pick("m15", keys(["m15", "g"], ["m15snow", "g"]), { supertype: "Snow Enchantment" })).toBe("m15");
+    expect(pick("m15", all, { supertype: "Snow Enchantment" })).toBe("m15snow");
+    expect(pick("m15", keys(["m15", "g"], ["m15snow", "g"]), { supertype: "Snow Enchantment" })).toBe("m15snow");
+    expect(pick("m15", keys(["m15", "g"], ["m15nyx", "g"]), { supertype: "Snow Enchantment" })).toBe("m15nyx");
+    expect(pick("m15", keys(["m15", "g"]), { supertype: "Snow Enchantment" })).toBe("m15");
+    // At random the Nyx dress gives way to the snow one too.
+    for (const roll of [0, 0.3, 0.6, 0.99]) expect(pick("random", all, { supertype: "Snow Enchantment" }, "green", roll)).toBe("m15snow");
+    // A dress asked for by name stays — Nyx included.
+    expect(pick("m15nyx", all, { supertype: "Snow Enchantment" })).toBe("m15nyx");
+    // A plain snow enchantment the same.
+    const ench = { cardType: "enchantment", supertype: "Snow", subtypes: ["Aura"], title: "Glittering Frost", power: undefined, toughness: undefined } as never;
+    expect(pick("m15", all, ench)).toBe("m15snow");
   });
 });
 
-describe("the AI deck lands where it did", () => {
+describe("the AI deck", () => {
   const deck = (cardType: CardType, supertype: string | null, verified: ReadonlySet<string>) =>
     resolveDeckCardFrame({ cardType, colorIdentity: ["blue"], verifiedKeys: verified, face: { cardType, supertype, subtypes: [], title: "X", rulesText: "" } });
   it("a Snow creature on the snow frame, a snow land on the snow land frame, a Snow Artifact Creature on the snow frame — where published", () => {
@@ -162,6 +191,25 @@ describe("the AI deck lands where it did", () => {
     expect(deck("land", "Snow", all)).toBe("m15snowland");
     expect(deck("creature", "Snow Artifact", all)).toBe("m15snow");
     expect(deck("creature", "Snow", keys(["m15", "u"]))).toBe("m15");
+    expect(deck("creature", "Snow Artifact", keys(["m15", "u"], ["m15artifact", "u"]))).toBe("m15artifact");
+  });
+
+  // The same answer in every verification state (the independent check of
+  // #849): the deck, a single AI card asked onto Standard and the creator's
+  // rule (wordDressFor over the creator's availability test) — the creator
+  // form itself: tests/unit/components/creator-snow-follow.test.tsx, the
+  // same table.
+  it.each([
+    ["both verified", ["m15snow", "m15nyx"], "m15snow"],
+    ["the snow frame alone", ["m15snow"], "m15snow"],
+    ["the Nyx frame alone", ["m15nyx"], "m15nyx"],
+    ["neither", [], "m15"],
+  ] as const)("a Snow Enchantment Creature, %s: the deck, a single card and the creator all land on %s", (_name, dresses, landing) => {
+    const verified = keys(["m15", "u"], ...dresses.map((t) => [t, "u"] as [FrameTemplate, string]));
+    const face = { cardType: "creature", supertype: "Snow Enchantment", subtypes: ["Spirit"], title: "X", rulesText: "", power: "2", toughness: "2" };
+    expect(resolveDeckCardFrame({ cardType: "creature", colorIdentity: ["blue"], verifiedKeys: verified, face })).toBe(landing);
+    expect(resolveGeneratedFrame({ cardType: "creature", requested: "m15", colorIdentity: ["blue"], verifiedKeys: verified, face, fallback: "none" })).toBe(landing);
+    expect(wordDressFor("creature", "m15", words("creature", "Snow Enchantment"), (t) => isFrameComboAvailable(t, "u", verified), "u")).toBe(landing);
   });
 });
 
@@ -170,9 +218,11 @@ describe("the frame brief and the move notice", () => {
     for (const [template, cardType] of [["m15", "creature"], ["m15", "instant"], ["m15", "sorcery"], ["extendedart", "creature"], ["m15land", "land"]] as const) {
       expect(frameBrief(template, cardType), `${template} ${cardType}`).toContain('must NOT include "Snow"');
     }
-    // …and no other frame: an enchantment follows the Nyx dress, the
-    // artifact frame and a snow dress itself are never moved by the word.
-    for (const [template, cardType] of [["m15", "enchantment"], ["m15artifact", "artifact"], ["m15artifact", "creature"], ["m15snow", "creature"], ["extendedartsnow", "creature"], ["m15snowland", "land"], ["modern", "creature"]] as const) {
+    // …an enchantment too (Snow wins over Nyx, owner 2026-12-01)…
+    expect(frameBrief("m15", "enchantment")).toContain('must NOT include "Snow"');
+    // …and no other frame: the artifact frame and a snow dress itself are
+    // never moved by the word, nor is a picked Nyx dress.
+    for (const [template, cardType] of [["m15artifact", "artifact"], ["m15artifact", "creature"], ["m15snow", "creature"], ["extendedartsnow", "creature"], ["m15snowland", "land"], ["m15nyx", "creature"], ["m15nyx", "enchantment"], ["modern", "creature"]] as const) {
       expect(frameBrief(template, cardType), `${template} ${cardType}`).not.toContain('include "Snow"');
     }
   });
@@ -197,6 +247,10 @@ describe("the frame brief and the move notice", () => {
     // the card somewhere are avoided wherever they are, as before.
     expect(frameBrief("extendedart", "creature")).toContain('must NOT include "Snow"');
     expect(frameBrief("m15", "creature")).toContain('must NOT include "Enchantment"');
+  });
+
+  it("a Snow Enchantment moved onto the snow frame is told it is the Snow word", () => {
+    expect(frameMoveNotice({ picked: "m15", landed: "m15snow", cardType: "enchantment" })).toBe("Designed as a Snow Enchantment, so it's on Snow.");
   });
 
   it("a card moved onto a snow dress is told why, in one sentence", () => {

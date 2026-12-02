@@ -302,6 +302,7 @@ import {
   enchantmentFrameFor,
   snowFrameFor,
   snowDressBaseOf,
+  enchantmentDressBaseOf,
   saysSnow,
   isSagaCreatureDress,
   sagaCreatureFrameFor,
@@ -1868,7 +1869,9 @@ export function CardCreatorForm({
   // on a card wearing that frame it takes the Nyx frame, and a card on the
   // Nyx frame whose words stop saying Enchantment goes back (the server
   // refuses it there). A Saga, Class, Case or Room typed as a subtype is
-  // never moved (a body of its own in print). The Vehicle
+  // never moved (a body of its own in print). Words that say Snow too go to
+  // the snow dress instead where it is verified in the card's colour (owner
+  // 2026-12-01: Snow wins — the snow follow below takes them). The Vehicle
   // follow's rules: real edits only, only when the words change, never an
   // unverified combo, never an admin's saved frame preview; an import or an
   // AI fill that names its frame decides it itself (settleTokenTextFollow).
@@ -1882,6 +1885,10 @@ export function CardCreatorForm({
   // stopped saying Enchantment), for the snow follow below — read and
   // cleared there in the same commit.
   const nyxLeftRef = useRef<FrameTemplate | null>(null);
+  // The Nyx dress THIS follow put the card on (null: none, or another frame
+  // since) — a card the snow follow takes on to the snow dress when the
+  // word Snow comes (Snow wins); a Nyx dress picked by hand stays.
+  const nyxFollowedRef = useRef<FrameTemplate | null>(null);
   // A token the words moved onto its Nyx dress (TODO 4.51): a colour picked
   // after that keeps the one-colour rule (handleColorIdentityChange) until a
   // frame is picked by hand.
@@ -1904,11 +1911,20 @@ export function CardCreatorForm({
     if (kind === "token") tokenNyxFollowedRef.current = m20TokenHeightOf(current) !== null && followsEnchantmentDress(words);
     const next = enchantmentFrameFor(kind, current, words, colorKey);
     if (next === current) return;
-    if (!isFrameComboAvailable(next, colorKey, new Set(verifiedFrameKeys))) return;
+    const published = new Set(verifiedFrameKeys);
+    if (!isFrameComboAvailable(next, colorKey, published)) return;
+    const onto = typeLineHasWord(words, "Enchantment");
+    // Snow wins (owner 2026-12-01): words that say Snow too are the snow
+    // follow's where its dress is verified in the card's colour.
+    if (onto) {
+      const snow = snowFrameFor(kind, current, words);
+      if (snow !== current && isFrameComboAvailable(snow, colorKey, published)) return;
+    }
     // The snow follow (below) reads where THIS follow took a card off its
     // dress: the words stopped saying Enchantment, so the base it lands on
-    // is the follow's, never a pick's.
-    nyxLeftRef.current = typeLineHasWord(words, "Enchantment") ? null : next;
+    // is the follow's, never a pick's — and the dress it put a card on.
+    nyxLeftRef.current = onto ? null : next;
+    nyxFollowedRef.current = onto ? next : null;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, nyxWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // A NEW snow card starts on the snow frame (owner 2026-12-01: an addition,
@@ -1921,9 +1937,15 @@ export function CardCreatorForm({
   // the dress whose words stop saying Snow goes back. The snow dresses dress
   // ANY card (no gate), so only the follow's own move is undone: a snow
   // dress picked by hand, or brought by an import or an AI fill, stays
-  // (snowFollowedRef). Where the words say Enchantment too the Nyx follow
-  // wins — it runs first (above), and a card the snow follow put on a snow
-  // dress goes back to its base and on to the Nyx dress when the word comes.
+  // (snowFollowedRef). Where the words say Enchantment too the SNOW dress
+  // wins where it is verified in the card's colour (owner 2026-12-01; the
+  // Nyx follow above leaves such a card to this one): Enchantment typed onto
+  // the follow's snow dress moves nothing, Snow typed onto the Nyx dress the
+  // Nyx follow chose moves the card on to the snow dress (nyxFollowedRef),
+  // and Snow taken off the follow's snow dress goes back to the base and on
+  // to the Nyx dress where the words still say Enchantment (the Nyx
+  // follow's rule). Where only the Nyx dress is verified, the Nyx follow
+  // keeps the card.
   // The way ON fires only when the Snow word comes, the kind changes, or the
   // Nyx follow itself took the card off its dress (the maker typed the word
   // Enchantment away: Nyx → Standard → Snow) — never when an Enchantment a
@@ -1949,9 +1971,11 @@ export function CardCreatorForm({
   const snowTemplateNow = normalizeFrameTemplate(watched.frame_style?.template);
   useEffect(() => {
     if (snowFollowedRef.current !== null && snowFollowedRef.current !== snowTemplateNow) snowFollowedRef.current = null;
+    if (nyxFollowedRef.current !== null && nyxFollowedRef.current !== snowTemplateNow) nyxFollowedRef.current = null;
   }, [snowTemplateNow]);
   useEffect(() => {
     snowFollowedRef.current = null;
+    nyxFollowedRef.current = null;
   }, [resetKey]);
   useEffect(() => {
     if (lastSnowRef.current === snowWords) return;
@@ -1968,14 +1992,16 @@ export function CardCreatorForm({
       supertype: getValues("supertype"),
       subtypes: parseSubtypes(getValues("subtypes_text") ?? ""),
     };
-    // Off the dress the follow chose, when the words stop saying Snow or
-    // say Enchantment too (the Nyx follow wins): back to its base, and on to
-    // the Nyx dress where the words and its verification take it there.
+    // Off the dress the follow chose when the words stop saying Snow: back
+    // to its base, and on to the Nyx dress where the words still say
+    // Enchantment and its verification takes it there (the Nyx follow's
+    // own rule — that move is the Nyx follow's).
     const base = snowFollowedRef.current === current ? snowDressBaseOf(kind, current) : null;
-    if (base && (!saysSnow(words) || enchantmentFrameFor(kind, base, words) !== base)) {
+    if (base && !saysSnow(words)) {
       const nyx = enchantmentFrameFor(kind, base, words, colorKey);
       const next = nyx !== base && isFrameComboAvailable(nyx, colorKey, published) ? nyx : base;
       snowFollowedRef.current = null;
+      nyxFollowedRef.current = next !== base ? next : null;
       setValue("frame_style.template", next, { shouldDirty: true });
       return;
     }
@@ -1986,9 +2012,13 @@ export function CardCreatorForm({
     const wordCame = saysSnow(words) && snowBefore !== "true";
     const kindChanged = kindBefore !== kind;
     if (!wordCame && !kindChanged && nyxLeft !== current) return;
-    const next = snowFrameFor(kind, current, words);
-    if (next === current) return;
+    // From the Nyx dress the Nyx follow chose, the snow dress of its base
+    // (Snow wins); from any other frame, the snow dress of that frame.
+    const from = nyxFollowedRef.current === current ? enchantmentDressBaseOf(kind, current) ?? current : current;
+    const next = snowFrameFor(kind, from, words);
+    if (next === from) return;
     if (!isFrameComboAvailable(next, colorKey, published)) return;
+    nyxFollowedRef.current = null;
     snowFollowedRef.current = next;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, snowWords, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
@@ -2339,6 +2369,7 @@ export function CardCreatorForm({
     // it off.
     snowFollowedRef.current = null;
     nyxLeftRef.current = null;
+    nyxFollowedRef.current = null;
     // …and a frame that came with the card is its own: no colour moves it
     // on or off the token's Nyx dress (TODO 4.51).
     tokenNyxFollowedRef.current = false;

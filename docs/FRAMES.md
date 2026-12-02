@@ -3486,6 +3486,10 @@ other card, and on an edit that takes the word off a card on the frame.
   where the Nyx frame is verified in the card's colour; "Standard" in
   Variations is the way back, and a pick made by hand sticks. A card on the
   frame whose words stop saying Enchantment goes back to its kind's frame.
+  Words that say SNOW too follow the snow dress instead wherever it is
+  verified in the card's colour (owner 2026-12-01: [The snow
+  follow](#the-snow-follow), `wordDressFor`) — Nyx only where the snow
+  dress isn't.
 - **A plain enchantment and an Aura follow too** (owner decision 1, Round
   56, 2026-10-13: as print does since Foundations; the build had offered it
   and never moved it). Never a card of a kind with no base here — an
@@ -3593,7 +3597,9 @@ frame (MH1 2019, the 2014–19 Commander and Masters reprints) — the rest
 Arena-only cards, promos and a few reprints since (OTC, MKC, SOC). The
 registry already reads a printing that way (the `m15` era rule: a snow land
 → `m15snowland`, a snow spell → `m15snow`) and the AI deck already landed
-its snow cards there (`resolveDeckCardFrame`, the #568 follow-up).
+its snow cards there (`resolveDeckCardFrame`, the #568 follow-up — its own
+step is gone now: the deck asks resolveGeneratedFrame, which follows the
+word itself).
 
 **The rule** (`snowFrameFor`, `SNOW_DRESSES` in `lib/creator/card-kinds.ts`):
 a NEW card whose type words say Snow — the word in `supertype` ("Snow",
@@ -3607,23 +3613,32 @@ verified in the card's colour:
 - `m15land` → `m15snowland` for a land, a basic one too (KHM's Snow-Covered
   basics print it).
 
-Never the artifact frame (the Artifact kind can't take m15snow, and a
+Never off the artifact frame (the Artifact kind can't take m15snow, and a
 creature on the artifact frame wears the "Artifact" word that frame wrote —
-leaving it would take the word out; the AI deck's own step still moves a
-Snow Artifact Creature there, as the import lands one), never extended
-art's land dress (no snow twin: KHM #371 keeps it), another era, a
-showcase, a token or a walker.
+leaving it would take the word out; an AI card asked onto Standard takes
+the snow dress BEFORE the artifact frame an Artifact Creature borrows, as
+the import lands a snow printing), never extended art's land dress (no
+snow twin: KHM #371 keeps it), another era, a showcase, a token or a
+walker.
 
-**The Nyx follow wins** where the words say Enchantment too: every
-enchantment prints on the Nyx frame since Foundations (owner decision 1,
-Round 56), so `snowFrameFor` never takes a card `enchantmentFrameFor`
-would move from the same frame — a plain snow enchantment, a Snow
-Enchantment Creature — and a card the snow follow put on a snow dress
-goes back to its base and on to the Nyx dress when the word Enchantment
-comes. (The three printed snow enchantments, KHM #171 and J22 #319 / #374,
-wear the snow frame: 2021–22, before Foundations. An enchantment whose
-subtypes name a body of its own — Saga, Class, Case, Room — follows no
-Nyx, so it follows the snow dress.)
+**Snow wins over Nyx** (owner 2026-12-01) where the words say Snow AND
+Enchantment — a Snow Enchantment Creature, a plain snow enchantment or
+Aura: print's only snow enchantments, KHM #171 Glittering Frost and J22
+#319 / #374, all wear the snow frame. ONE precedence, `wordDressFor`
+(`lib/creator/card-kinds.ts`), that the creator, resolveGeneratedFrame and
+the AI deck share: the snow dress where it is verified in the card's
+colour, else the Nyx dress where IT is (the Nyx follow's own rule), else
+the frame — so a Snow Enchantment Creature lands on the snow frame with
+both verified or the snow frame alone, on Nyx with only Nyx, on Standard
+with neither, wherever it is made (the four states are a test in both
+suites). In the creator: Enchantment typed onto a card on the follow's
+snow dress moves nothing; Snow typed onto a card the NYX follow put on Nyx
+moves it on to the snow dress (`nyxFollowedRef` — a Nyx dress picked by
+hand stays); Snow taken off a card the snow follow moved goes back to the
+base and on to Nyx where the words still say Enchantment (the Nyx follow's
+rule). The Nyx effect leaves a card whose words say Snow to the snow
+follow wherever the snow dress is verified. (Until this decision the Nyx
+follow won: Round 56's every-enchantment rule.)
 
 **Who it moves.** The creator's effect (`components/creator/
 card-creator-form.tsx`, after the Nyx effect): a NEW card, real edits only,
@@ -3645,8 +3660,11 @@ the pick stands (the independent check of #849). An
 edit and a remix never move a card (their type words are locked); a stored
 card keeps its frame. **AI cards** (`resolveGeneratedFrame`): a frame asked
 for by name or at random — the base gives way to the snow dress where both
-are published, a snow dress asked for by name stays whatever the words,
-and the snow dress stays in the random draw for any card as it always was.
+are published (`wordDressFor`, before the Nyx dress and the artifact frame
+an Artifact Creature borrows), a Nyx dress gives way to the snow dress of
+its base in the random draw for a card that says Snow, a dress asked for
+by name stays whatever the words, and the snow dress stays in the random
+draw for any card as it always was.
 The frame brief tells the designer not to say "Snow" on a base the word
 would move off (`frameBrief`) — only where that dress is published in a
 colour the design may have (`FrameBriefPublished`: the fill job passes its

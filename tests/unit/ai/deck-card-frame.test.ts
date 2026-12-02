@@ -186,7 +186,9 @@ const KINDS: Array<[string, ReturnType<typeof card>, string, string, string]> = 
   ["snow basic-like land (Basic Snow Land — Island)", card({ title: "Snow-Covered Island", card_type: "land", cost: "—", supertype: "Basic Snow", subtypes: ["Island"], color_identity: ["blue"], rules_text: "({T}: Add {U}.)" }), "land", "m15snowland", "m15snowland"],
   ["snow artifact creature", card({ supertype: "Snow Artifact", subtypes: ["Golem"], cost: "{4}", color_identity: ["colorless"], power: "3", toughness: "3" }), "creature", "m15snow", "m15snow"],
   ["snow artifact (the artifact frame: the snow frame doesn't dress an artifact)", card({ card_type: "artifact", cost: "{3}", supertype: "Snow", color_identity: ["colorless"], rules_text: "{T}: Add {C}." }), "noncreature", "m15artifact", "m15artifact"],
-  ["snow enchantment (an enchantment dress keeps its frame)", card({ card_type: "enchantment", supertype: "Snow", color_identity: ["white"], rules_text: "Creatures you control get +1/+1." }), "noncreature", "m15nyx", "m15nyx"],
+  // Snow wins over the enchantment dress (owner 2026-12-01: print's snow
+  // enchantments, KHM #171 and J22 #319 / #374, wear the snow frame).
+  ["snow enchantment (Snow wins over the Nyx dress)", card({ card_type: "enchantment", supertype: "Snow", color_identity: ["white"], rules_text: "Creatures you control get +1/+1." }), "noncreature", "m15snow", "m15snow"],
   ["snow Vehicle (a subtype dress keeps its frame)", card({ card_type: "artifact", cost: "{3}", supertype: "Snow", color_identity: ["colorless"], subtypes: ["Vehicle"], rules_text: "Crew 2", power: "3", toughness: "3" }), "noncreature", "m15vehicle", "m15vehicle"],
   ["snow token (the token's own frame)", card({ card_type: "token", cost: "—", supertype: "Snow Creature", subtypes: ["Elemental"], color_identity: ["blue"], rules_text: null, power: "1", toughness: "1" }), "creature", "m20token", "m20token"],
   ["battle", card({ card_type: "battle", subtypes: ["Siege"], color_identity: ["red"], rules_text: "When this enters, it deals 2 damage to any target.", defense: "5" }), "noncreature", "none", "battle"],
