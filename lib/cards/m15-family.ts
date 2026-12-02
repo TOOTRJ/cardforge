@@ -228,6 +228,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "fullart",
   "m15textless",
   "m15textlessland",
+  // The borderless textless frame (TODO 4.37): a new template, no stored
+  // card — the dark borderless frame's slots and sizes — so it joined
+  // without a bump.
+  "m15borderlesstextless",
   // The full-art basics (Card Conjurer 'Fullart Basics (2022)', 4.39).
   "m15fullartland",
   "fullartland",

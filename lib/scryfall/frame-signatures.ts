@@ -663,7 +663,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -1085,6 +1085,13 @@ const FAMILIES: Record<
     produces: ["m15textlessland", "m15textless"],
     pick: ({ facts }) => (facts.kind === "land" ? "m15textlessland" : "m15textless"),
   },
+  // The borderless textless frame (TODO 4.37): named once verified in the
+  // place of the textless promo frame for a spell (`borderless/textless`);
+  // a land keeps the textless land frame — no land prints the look.
+  borderlesstextless: {
+    produces: ["m15textlessland", "m15borderlesstextless"],
+    pick: ({ facts }) => (facts.kind === "land" ? "m15textlessland" : "m15borderlesstextless"),
+  },
   // The extended-art frame and its land dress (TODO 4.7, owner Round 63):
   // a land prints the pack's land frames (FDN #487, NEO #501–505), every
   // other kind the spell frame.
@@ -1183,6 +1190,9 @@ const BORDERED_EQUIVALENT: Partial<Record<FrameTemplate, FrameTemplate>> = {
   // more its rows are just shorter (3.13).
   m15borderlesspw: "m15pw",
   m15borderlesspwtall: "m15pw",
+  // The borderless textless frame (TODO 4.37): the textless promo frame,
+  // whose window is the nearest to its art (no type bar, no box).
+  m15borderlesstextless: "m15textless",
 };
 
 /** The bordered frame an import of this edge-to-edge one lands on (1.18),
@@ -2367,21 +2377,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // The borderless textless spells and lands (Scryfall 2026-11-30: MSH #385,
   // SPM #242, TRK #1701–1706 and #1701D, TLA #359–362, FIN #551f, SLD #806): each a
   // headliner or showcase design of its own — a title bar and a type bar
-  // over art to the card's edge, no text box. The nearest is still the
-  // textless frame: no text drawn, the art down to the foot (Scryfall crops
-  // a textless printing tall); the borderless frame would print the rules
-  // in a box these never print. It is the black-bordered promos' look, so
-  // the reason says what differs, and the borderless textless variant is
-  // 4.37's.
+  // over art to the card's edge, no text box. Their nearest is PipGlyph's
+  // BORDERLESS textless frame once it is verified in the card's colour
+  // (TODO 4.37: the textless look those designs share, measured on them —
+  // nearest, as none is that design), the textless promo frame until then
+  // (no text drawn either). The import LANDS on the textless promo frame
+  // both ways (1.18: thirteen of the fifteen crop to the 626 × 457 window;
+  // MSH #385 and FIN #551f crop tall), and the creator offers the borderless
+  // textless frame (printingTreatmentOffer). A land keeps the textless land
+  // frame (the family's pick): SLD #806 Command Tower is a design of its own.
+  // OTHER_DESIGN_SIGNATURES: the toast names the printing's own design, never
+  // a cropped window.
   {
     key: "borderless/textless",
-    exactLabel: "Textless borderless frame",
+    exactLabel: "Borderless textless showcase frame",
     match: { borders: ["borderless"], textless: true },
     outcome: {
       status: "nearest",
       template: { family: "textless" },
-      reason: "this printing is borderless with a type bar, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim, no type bar)",
-      blockedBy: "4.37",
+      onceVerified: { family: "borderlesstextless" },
+      reason: "this printing's borderless textless design is its own (a headliner or showcase run), which PipGlyph doesn't have",
+      blockedBy: "4.11",
     },
   },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner
@@ -4025,7 +4041,11 @@ export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m
  *  frame were there (lib/creator/import-frame-choice.ts
  *  importSubstitutionMessage). Every other edge-to-edge family keeps the
  *  cropped-art wording (FRA #382's two-bar basics ARE `fullartland`). */
-export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set(["borderless/basic/textless", "borderless/basic/textless/eoe"]);
+// (…and the borderless textless spells, TODO 4.37: once the borderless
+// textless frame is verified the match names it, landing on the textless
+// promo frame — the printing's design is still its own, never that frame's
+// art "cropped".)
+export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set(["borderless/basic/textless", "borderless/basic/textless/eoe", "borderless/textless"]);
 
 const textOf = (text: Text | undefined, ctx: Ctx): string | null =>
   text === undefined ? null : typeof text === "string" ? text : text(ctx);
@@ -4125,19 +4145,27 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   }
 
   // The frame named instead once verified: only one that dresses this card
-  // as it stands, on no other frame (no kind or edge landing to redo).
+  // as it stands, on no other frame (no kind or edge landing to redo) — or
+  // an EDGE-TO-EDGE frame whose bordered landing is the frame this import
+  // lands on already (the borderless textless frame in the place of the
+  // textless promo frame, TODO 4.37): the import keeps landing there
+  // (withVerification, lib/creator/frame-resolve.ts) and the creator offers
+  // the frame.
   const laterSpec = rule.outcome.onceVerified;
   const later = laterSpec
     ? typeof laterSpec === "string"
       ? laterSpec
       : FAMILIES[laterSpec.family].pick(ctx)
     : undefined;
+  const landsWhereItWould = (frame: FrameTemplate) =>
+    artReachesCardEdge(getFrameProfile(frame)) &&
+    BORDERED_EQUIVALENT[frame] === (landOn ?? template) &&
+    (!landOn || landOn === BORDERED_EQUIVALENT[template]);
   const onceVerified =
     later &&
     later !== template &&
-    !landOn &&
     !(kind && kindMisfit(later, kind, ctx)) &&
-    !artReachesCardEdge(getFrameProfile(later))
+    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || landsWhereItWould(later))
       ? later
       : undefined;
 

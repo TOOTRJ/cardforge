@@ -6309,6 +6309,52 @@
       "m": null
     }
   },
+  "m15borderlesstextless": {
+    "note": "The borderless textless frame (TODO 4.37, Card Conjurer's 'Textless Generic Showcase' moved and toned onto the prints): art to the top and side edges, a title bar and a type bar — dark faces, the colour on the rims — no text box, the art down to a black bottom bar, the dark borderless frame's P/T plate hanging under the type bar. No print wears exactly this design (Scryfall 2026-12-01): the fifteen borderless textless spells are five designs of their own, each `nearest` here once verified (`borderless/textless`). The references are the Star Trek headliner autograph cards (TRK #1701–1706 / #1701D), whose bars, plate and bottom bar the frame was measured on: score the title bar's own rim (not the headliner's ornament behind it), the type bar, the plate and the black bar; the signature box over the art and the 'AUTOGRAPH CARD' line under the type bar are that run's own. b, c and m have no print in the colour's rim (the Infinity Stones MSH #385 / SPM #242 wear a GOLD rim whatever their colour; the Avatar run TLA #359–362 its neon one): the black, the silver artifact and the gold rims are stand-ins, not verified until the owner accepts them by eye.",
+    "colors": {
+      "w": [
+        {
+          "name": "Captain Jean-Luc Picard",
+          "set": "trk",
+          "scryfallId": "4d9fcb2a-b4fa-4990-861c-789926052104",
+          "tier": 2
+        }
+      ],
+      "u": [
+        {
+          "name": "Mr. Spock, Science Officer",
+          "set": "trk",
+          "scryfallId": "bd0c3372-4cc5-489c-b8fb-ea11e700fa16",
+          "tier": 2
+        },
+        {
+          "name": "Lt. Cmdr. Geordi La Forge",
+          "set": "trk",
+          "scryfallId": "f0028b63-3e33-47ab-88ed-bdbe5705ecf7",
+          "tier": 2
+        }
+      ],
+      "b": null,
+      "r": [
+        {
+          "name": "Captain James T. Kirk",
+          "set": "trk",
+          "scryfallId": "b1cfb3f1-f1ad-47aa-a7f0-ff3ebd2ffa5e",
+          "tier": 2
+        }
+      ],
+      "g": [
+        {
+          "name": "Captain Kathryn Janeway",
+          "set": "trk",
+          "scryfallId": "e40fe4b6-81c0-4822-9668-2dac7820dcb9",
+          "tier": 2
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
   "expeditionland": {
     "note": "The 2020 Zendikar Rising Expeditions (ZNE) only (TODO 4.11 wave 1; EXP is expeditionlandbfz). The frame colour follows the mana the land makes: {C} → c, any colour → m (Prismatic Vista prints gold, LAND_FRAME_OVERRIDES). A two-colour land prints a split pinline (a pair master, not built), so it is never an m reference. Mono: ZNE #29 Valakut (r) only.",
     "colors": {

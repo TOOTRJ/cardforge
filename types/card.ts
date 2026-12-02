@@ -673,6 +673,15 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15fullartlandthb",
   "m15textless",
   "m15textlessland",
+  // …and the BORDERLESS textless frame (TODO 4.37 / 4.35 (a), Card
+  // Conjurer's 'Textless Generic Showcase', toned and re-cut onto the
+  // borderless textless prints): art to the card's edge, a title bar and a
+  // type bar over it, no text box, a black bottom bar — dark bars with the
+  // colour on their rims (TRK #1701–1706, TLA #359–362, MSH #385). In the
+  // Full Art set beside the textless promos' frame; a pick, never a new
+  // card's default. Spells only: a borderless textless land keeps the
+  // textless land frame.
+  "m15borderlesstextless",
   // The Zendikar Expeditions (TODO 4.11 wave 1, Card Conjurer, frames
   // bucket): the 2020 Zendikar Rising look (ZNE) and the 2015 Battle for
   // Zendikar look (EXP), each its own template.
@@ -842,6 +851,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15fullartlandthb: "Plain-Bar Full-Art Basic Land",
   m15textless: "Textless",
   m15textlessland: "Textless Land",
+  m15borderlesstextless: "Borderless Textless",
   expeditionland: "Land",
   expeditionlandbfz: "2015 Land",
   nyx: "Constellation",
@@ -1019,6 +1029,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15fullartlandthb: "fullartset",
   m15textless: "fullartset",
   m15textlessland: "fullartset",
+  m15borderlesstextless: "fullartset",
   expeditionland: "expeditions",
   expeditionlandbfz: "expeditions",
   nyx: "nyxset",

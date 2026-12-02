@@ -6583,6 +6583,46 @@ const M15TEXTLESSLAND: FrameProfile = {
   hideCost: true,
 };
 
+/** The borderless textless frame's type bar (TODO 4.37): Card Conjurer's
+ *  title bar moved down 1644 px — the pack's own 1612 px plus the prints'
+ *  32 (scripts/lib/borderless-textless.mjs BORDERLESS_TEXTLESS_TYPE_DY,
+ *  a unit test holds them together) — which is 563 px below the dark
+ *  borderless frame's type bar, its title bar moved down 1081 px. */
+export const BORDERLESS_TEXTLESS_TYPE_BAR_DY_PX = 1644 - 1081;
+
+// M15 Borderless Textless (TODO 4.37's "Textless", resolving 4.35 (a); owner
+// approval 2026-12-01) — the borderless textless printings (TRK #1701–1706
+// and #1701D, TLA #359–362, MSH #385, SPM #242, FIN #551f): art to the
+// card's top and side edges under a title bar and a type bar, NO text box,
+// the art down to a black bottom bar that carries the collector line. Card
+// Conjurer's 'Textless Generic Showcase' (packTextlessGenericShowcase.js;
+// frames bucket only) moved and toned onto those prints
+// (scripts/lib/borderless-textless.mjs): its title bar where the dark
+// borderless frame's sits, its type bar 32 px lower than the pack draws it
+// (the prints' rims, 11 of 14 within 3 px), the pack's see-through strip
+// under the type bar and its fins up the side edges cut away (no print has
+// either: the art runs to the black bar), and the bars' translucent faces
+// toned onto the prints' dark fill — the colour lives on the rims, as on
+// every one of them. So the profile is the dark borderless frame's, slot for
+// slot (white ink, the keyline'd set symbol, the cost row, the footer and
+// the collector line in the same black bar), with the type line moved down
+// with its bar and `textless` + `textlessTypeLine` (TODO 3.24 / 4.48): no
+// rules, flavour or box — the card keeps its text and prints it on any
+// other frame — but the type line and its set symbol. The P/T plate is the
+// dark borderless frame's own (`m15borderlessartifact/pt/<key>`: the
+// colour's plate, the silver artifact plate under `c`), at its place, its
+// top over the type bar's lower rim as the prints hang it there. The art
+// runs to the bottom bar's first row (1948 px; 0.05 % to spare).
+const M15BORDERLESSTEXTLESS: FrameProfile = {
+  ...M15BORDERLESS,
+  label: "M15 Borderless Textless",
+  artSlot: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: 92.9 },
+  type: { ...M15BORDERLESS.type, rect: movedRect(M15BORDERLESS.type.rect, (BORDERLESS_TEXTLESS_TYPE_BAR_DY_PX / 2100) * 100) },
+  textless: true,
+  textlessTypeLine: true,
+  pt: { ...M15BORDERLESS.pt!, plateAssetPathTemplate: "/frames/m15borderlessartifact/pt/{color}.png" },
+};
+
 /**
  * The standard legendary crown (TODO 4.6a; design 2026-09-29 §1.1) — Card
  * Conjurer's M15 crown over its black "Legend Crown Border Cover", built by
@@ -7854,6 +7894,21 @@ export const M15BORDERLESSLAND_HOLO_STAMP: FrameOverlaySlot = {
   ...M15BORDERLESS_HOLO_STAMP,
   assetPathTemplate: "/frames/m15borderlesslandholostamp/{key}.png",
   keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+};
+
+/** …and the borderless TEXTLESS frame's (TODO 4.37): the same arch over its
+ *  bottom bar, which has no rim — the black bar lifted into the dome every
+ *  stamped borderless textless print raises round the oval (TRK #1701–1706,
+ *  MSH #385, SPM #242: the bar's top edge 32 px higher at the centre, as the
+ *  borderless frames' rim). Every key's master holds the same black bar
+ *  under clear art there, so ONE piece serves them all (`c`, the build's
+ *  check: m15borderlesstextless/<w u b r g m> within its tolerance where the
+ *  piece reads). */
+export const M15BORDERLESSTEXTLESS_HOLO_STAMP: FrameOverlaySlot = {
+  ...M15BORDERLESS_HOLO_STAMP,
+  assetPathTemplate: "/frames/m15borderlesstextlessholostamp/{key}.png",
+  keys: ["c"],
+  keyMap: { w: "c", u: "c", b: "c", r: "c", g: "c", m: "c" },
 };
 
 /** …and the borderless STATION's (TODO 4.9d; EOC #1 / #2 print it): the
@@ -9394,6 +9449,15 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // land (keyMap).
   m15textless: { ...M15TEXTLESS, pickerSampleArt: true, overlays: [{ ...M15_CROWN, keyMap: { c: "a" }, pairCrownOnGold: true }] },
   m15textlessland: { ...M15TEXTLESSLAND, pickerSampleArt: true, overlays: [{ ...M15_CROWN, keyMap: { c: "l" }, pairCrownOnGold: true }] },
+  // The borderless textless frame (TODO 4.37): the stamp's dome over the
+  // oval (M15BORDERLESSTEXTLESS_HOLO_STAMP) and the collector line in the
+  // black bottom bar where every borderless frame prints it — the prints
+  // carry both (TRK #1701–1706, MSH #385, SPM #242, TLA #359–362).
+  // Additions, opt-in per card. No crown and no two-colour dress: a
+  // legendary print's title ornament is its own family's (the Star Trek
+  // headliners', the Infinity Stones'), and a multicoloured one wears one
+  // rim (TLA #360 BRW: red; the Stones: gold) — gold `m` here.
+  m15borderlesstextless: { ...M15BORDERLESSTEXTLESS, overlays: [M15BORDERLESSTEXTLESS_HOLO_STAMP], collector: M15_COLLECTOR },
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,

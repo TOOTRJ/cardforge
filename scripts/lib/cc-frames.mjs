@@ -23,6 +23,12 @@ import { SEVENTH_BOX_BY_COLOUR, SEVENTH_TONES, retroGoldCut, seventhCut } from "
 import { EIGHTH_MASTER_OF, EIGHTH_PLATE_TONES, eighthPrintRecipe } from "./eighth-2003.mjs";
 import { NYX_CC_TEXT_BOX_ROWS, NYX_CC_TYPE_BAR_ROWS, NYX_TEXT_BOX_ALPHA, NYX_TYPE_BAR_ALPHA, toneNyxMaster } from "./nyx-tone.mjs";
 import { NYX_RIM_TONES, toneNyxRim } from "./nyx-frame.mjs";
+import {
+  BORDERLESS_TEXTLESS_ERASE_ROWS,
+  BORDERLESS_TEXTLESS_PASS_NOTE,
+  BORDERLESS_TEXTLESS_TYPE_DY,
+  toneBorderlessTextlessBars,
+} from "./borderless-textless.mjs";
 
 // The piecewise-linear re-cut and the region tone with an offset (TODO
 // 4.10a): scripts/lib/print-cut.mjs, re-exported for the importer and tests.
@@ -256,6 +262,33 @@ const TEXTLESS_PROMO_NOTES = (colourless) => [
   "w u b r g m = the pack's colour frames whole (textless/magicFest/<k>.png), native 1500x2100",
   colourless,
   "no type bar and no text box, as printed: the profile is `textless` (TODO 3.24)",
+];
+// The BORDERLESS textless frame (TODO 4.37; owner approval 2026-12-01): Card
+// Conjurer's 'Textless Generic Showcase' (packTextlessGenericShowcase.js,
+// groupTextless-4.js 'Generic Showcase') — 1500 × 2100 native, W U B R G M
+// and its 'Artifact Frame' A (the `c` key, as the textless promos' silver
+// rim) — moved and toned onto the borderless textless prints by
+// scripts/lib/borderless-textless.mjs (what they measured, and the pass).
+export const TEXTLESS_SHOWCASE = "img/frames/textless/genericShowcase";
+/** The pack's file for a recipe key: `c` the 'Artifact Frame' (A); the
+ *  pack's 'Colorless Frame' (L, a brown rim) is not imported. */
+export const textlessShowcaseFile = (key) => `${TEXTLESS_SHOWCASE}/m15TextlessGenericShowcaseFrame${key === "c" ? "A" : key.toUpperCase()}.png`;
+/** CC's erase box (img/black.png at bounds, destination-out) over the rows
+ *  the recipe clears: BORDERLESS_TEXTLESS_ERASE_ROWS, the full width. */
+export const BORDERLESS_TEXTLESS_ERASE = Object.freeze({
+  leftPct: 0,
+  topPct: (BORDERLESS_TEXTLESS_ERASE_ROWS[0] / 2100) * 100,
+  widthPct: 100,
+  heightPct: ((BORDERLESS_TEXTLESS_ERASE_ROWS[1] - BORDERLESS_TEXTLESS_ERASE_ROWS[0]) / 2100) * 100,
+});
+const BORDERLESS_TEXTLESS_PACK = "packTextlessGenericShowcase.js 'Textless Generic Showcase' (groupTextless-4.js 'Generic Showcase')";
+const BORDERLESS_TEXTLESS_NOTES = [
+  "the borderless textless frame (TODO 4.37 / 4.35 (a), owner approval 2026-12-01): w u b r g m = the pack's colour frames (textless/genericShowcase/m15TextlessGenericShowcaseFrame<K>.png), c = its 'Artifact Frame' (A: the silver rim, as the textless promos' colourless key); its 'Colorless Frame' (L, a brown rim) is not imported",
+  "no print wears the pack's drawing whole (Scryfall 2026-12-01: the 15 borderless textless spells are five designs of their own — TRK #1701–1706 / #1701D, TLA #359–362, MSH #385 / SPM #242, FIN #551f, SLD #806), so it is moved onto what they share before the first tick (scripts/lib/borderless-textless.mjs): the type bar 32 px lower (the prints' rims), the see-through strip under it and the fins up the side edges erased (the art runs to the black bar), the bars' face toned dark (the colour on the rims only)",
+  "the type bar is the pack's own title bar moved down 1644 px: the pack draws its type bar as the title bar moved 1612 px (every pixel inside the bar's columns but a 1–6 px anti-aliasing difference down the right cap), and the prints 32 px lower",
+  "no plates of its own: the profile draws the dark borderless frame's (m15borderlessartifact/pt/<key>, published) — the prints' plate is a dark face inside the colour's rim, not the pack's textured nickname plates (m15/nickname/m15NicknamePT<K>.png)",
+  "no crown and no pair masters: no print wears either (each legendary print's title ornament is its family's own; a multicoloured one wears one rim — gold `m` here)",
+  "a type bar and no text box, as printed: the profile is `textless` with `textlessTypeLine` (TODO 3.24 / 4.48) — no rules, flavour or box; the type line and its set symbol on the moved bar",
 ];
 
 // --- TODO 4.11 (wave 1, item 1): the Zendikar Expedition lands. Card
@@ -8222,6 +8255,26 @@ export const CC_TEMPLATES = {
     pack: TEXTLESS_PROMO_PACK,
     transforms: "native 1500x2100, the frame image copied 1:1 (no resample), corners cut at the importer radius",
     notes: TEXTLESS_PROMO_NOTES("colourless = the pack's brown 'Colorless Frame' (l.png), the land rim (PF23 #3 Reliquary Tower, PW25 #17 Command Tower)"),
+  },
+  // TODO 4.37 (owner approval 2026-12-01): the BORDERLESS textless frame — a
+  // NEW template (no stored card sits on it). Per key, three layers in CC's
+  // order at the pack's native 1500 × 2100: the frame whole, its rows
+  // 237–1947 erased with CC's own erase (the pack's type bar, the strip
+  // under it and the fins), and the frame again moved down 1644 px — its
+  // title bar drawn as the type bar where the prints draw it (nothing else
+  // of the frame's top 456 rows is painted). Then the bars' face toned onto
+  // the prints' dark (the masterPass). scripts/lib/borderless-textless.mjs.
+  m15borderlesstextless: {
+    colors: perColor((k) => [
+      layer(textlessShowcaseFile(k)),
+      erasing("img/black.png", BORDERLESS_TEXTLESS_ERASE),
+      { ...layer(textlessShowcaseFile(k)), dy: BORDERLESS_TEXTLESS_TYPE_DY },
+    ]),
+    pack: BORDERLESS_TEXTLESS_PACK,
+    transforms: `native 1500x2100, no resample; the frame's rows ${BORDERLESS_TEXTLESS_ERASE_ROWS[0]}–${BORDERLESS_TEXTLESS_ERASE_ROWS[1] - 1} erased (CC's erase: img/black.png at bounds, destination-out) and the frame drawn again ${BORDERLESS_TEXTLESS_TYPE_DY} px lower (its title bar as the type bar, whole rows, byte for byte), then the bars' face toned (the master pass); corners cut at the importer radius`,
+    masterPass: toneBorderlessTextlessBars,
+    masterPassNotes: BORDERLESS_TEXTLESS_PASS_NOTE,
+    notes: BORDERLESS_TEXTLESS_NOTES,
   },
   // TODO 4.11 (wave 1): the Expedition lands — the 2020 ZNE look on the
   // existing template (a correction) and the 2015 EXP look as a template of

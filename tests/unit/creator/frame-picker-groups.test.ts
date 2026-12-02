@@ -254,6 +254,11 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/dbl-double-feature-importer.test.ts.
   "doublefeature",
   "doublefeatureland",
+  // …and the borderless textless frame (TODO 4.37): a new template in the
+  // Full Art set — pinned in tests/unit/creator/borderless-textless-frame
+  // .test.ts (the kinds, the profile, the import of the borderless textless
+  // printings) and tests/unit/frames/borderless-textless.test.ts.
+  "m15borderlesstextless",
 ];
 function withoutStationDresses(dump: Dump): Dump {
   const named = (text: string) => STATION_DRESSES.some((t) => text === t || text.startsWith(`${t}|`));
@@ -734,12 +739,22 @@ describe("the frame picker's groups: a classification change only", () => {
       expect(raw.imports[`${policy}|blb-343`], policy).toMatchObject({ frame_template: "m15", match: [policy === "all" ? "exact" : "nearest", "bloomanime", "m15"] });
     }
     expect(raw.imports["all|blb-343"]).toMatchObject({ plan: { options: ["m15*", "bloomanime", "bloomburrow"] } });
+    // …and the borderless textless spells (TODO 4.37): MSH #385 names the
+    // borderless textless frame once verified (its name is stripped from
+    // this dump, as every new template's — the match and the chooser are
+    // pinned in tests/unit/creator/borderless-textless-frame.test.ts), its
+    // landing main's.
+    expect(raw.imports["all|msh-385"]).toMatchObject({ frame_template: "m15textless", match: ["nearest", "m15textless"] });
     expect(changed("imports")).toEqual([
       "all|blb-295",
       "all|blb-316",
       "all|blb-343",
       "all|ltr-306",
       "all|ltr-482",
+      // MSH #385 The Mind Stone, a borderless textless headliner: NAMES the
+      // borderless textless frame once it is verified (TODO 4.37, "all"
+      // alone) — nearest, landing on the textless promo frame as on main.
+      "all|msh-385",
       "all|mul-1",
       // MUL #5 Kwende, a Dominaria legend: on the Stained Glass frame since
       // TODO 4.11 wave 2 (exact once verified; nearest on it until then) —

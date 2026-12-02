@@ -35,7 +35,9 @@ describe("opt-in profile fields", () => {
 
   // 3.24's `textless` has one user: the full-art token's textless height
   // (TODO 4.48), which keeps its type line (`textlessTypeLine`).
-  const TEXTLESS_TOKENS = ["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx"];
+  // …and the borderless textless frame (TODO 4.37), which keeps its type
+  // line on the moved bar.
+  const TEXTLESS_TOKENS = ["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15borderlesstextless"];
   // …and, since layout v58, the black-bordered textless promos (TODO 4.35 /
   // 4.42), which print no type line.
   const TEXTLESS_PROMOS = ["m15textless", "m15textlessland"];
@@ -225,7 +227,7 @@ describe("the set symbol's keyline on a dark type bar (4.32, owner evidence 2026
   // symbol in white on every bar, the black key's too.
   // …and the Universes Beyond extended-art frames (TODO 4.25), on extended
   // art's black type bar.
-  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"];
+  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless"];
 
   it("is set by the borderless M15 frames and extended art only — every other profile draws the glyph as before", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {

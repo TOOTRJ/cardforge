@@ -112,7 +112,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 5.9's Innistrad: Double Feature frame and its land dress
     // (new templates: no bump).
     // …and TODO 4.5d's textured saga (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(98);
+    // …and TODO 4.37's borderless textless frame (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(99);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -236,6 +237,9 @@ describe("one M15-era display size (layout v32)", () => {
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
         t === "extendedartubland" ||
+        // …and the borderless textless frame (TODO 4.37), a new template on
+        // the dark borderless frame's (CC M15) row.
+        t === "m15borderlesstextless" ||
         ZNR_HEDRON_TEMPLATES.includes(t) ||
         NYX_GEOMETRY_TEMPLATES.includes(t)
           ? CC_M15_COST_DISC_PCT
@@ -348,6 +352,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15devoid", base.title, cc],
     ["m15borderless", base.title, cc],
     ["m15borderlessartifact", base.title, cc],
+    // The borderless textless frame (TODO 4.37): the dark frame's slots, its
+    // type line moved down with its bar (the same baseline in the band).
+    ["m15borderlesstextless", base.title, cc],
     // 4.34's land: the same pack, its type line on the same prints'
     // baseline (its bars sit where the spells' do, ±1 px, on 14 prints).
     ["m15borderlessland", base.title, cc],
@@ -662,6 +669,8 @@ describe("baselines (TextSlot.dy)", () => {
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
       // The extended-art frame and the textless promo pair (layout v58).
       "extendedart", "extendedartland", "m15textless", "m15textlessland",
+      // The borderless textless frame (TODO 4.37): the dark frame's type slot, moved with its bar.
+      "m15borderlesstextless",
     ]) {
       expect((getFrameProfile(t).type.dy! - kept15) * 1500, t).toBeCloseTo(-4.2, 9);
     }

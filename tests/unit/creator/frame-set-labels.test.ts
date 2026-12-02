@@ -81,6 +81,8 @@ describe("the hedron frame lives in its own Zendikar Rising set", () => {
     // (…and the older full-art basic designs, TODO 4.40 / 4.41.)
     expect(fullArt).toEqual([
       "m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15textless", "m15textlessland",
+      // …and the borderless textless frame (TODO 4.37), beside the textless promo frame.
+      "m15borderlesstextless",
     ]);
   });
 

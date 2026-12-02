@@ -203,6 +203,9 @@ function importStandardFrame(kind: CardKind): FrameTemplate | null {
 const FAMILY_OVERRIDE: Partial<Record<FrameTemplate, string>> = {
   m15textless: "textless",
   m15textlessland: "textless",
+  // …and the borderless textless frame (TODO 4.37): a textless printing is
+  // offered both textless frames.
+  m15borderlesstextless: "textless",
 };
 const familyKey = (template: FrameTemplate) =>
   FAMILY_OVERRIDE[template] ?? FRAME_TEMPLATE_SET[template];

@@ -216,6 +216,11 @@ describe("frame reference registry", () => {
       // makes red or green mana alone printed it.
       "extendedartubland/r",
       "extendedartubland/g",
+      // The borderless textless frame (TODO 4.37): no print in a black,
+      // silver or gold rim.
+      "m15borderlesstextless/b",
+      "m15borderlesstextless/c",
+      "m15borderlesstextless/m",
       // The arch's tall box (TODO 4.55): white, black and red tokens and the
       // colourless Clues (the artifact dress) are all that printed it.
       ...["u", "g", "c", "m"].map((k) => `m15tokentall/${k}`),
@@ -246,7 +251,8 @@ describe("frame reference registry", () => {
     // + 4.5d part B's saga creature back.
     // + 4.25's two Universes Beyond extended-art frames.
     // + 4.5d's textured saga.
-    expect(m15Templates.length).toBe(77);
+    // + 4.37's borderless textless frame.
+    expect(m15Templates.length).toBe(78);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

@@ -2364,6 +2364,17 @@ export function visualCases(): VisualCase[] {
   add("m15borderless", "creature", "u", "short", { suffix: "@stamp-triangle", row: stampRow("m15borderless", "triangle", { rarity: "rare" }) });
   add("m15borderlessland", "land", "g", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlessland", "auto", { rarity: "rare" }) });
   add("m15borderlessstation", "artifact", "c", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlessstation", "auto", { rarity: "mythic" }) });
+  // The borderless textless frame (TODO 4.37, a new template: new cases, no
+  // bump): the dome over the oval on its black bar (one piece for every
+  // key), the stored bake's size with the plate hanging under the type bar,
+  // the squared print, and the line and the stamp together with no plate.
+  add("m15borderlesstextless", "creature", "c", "short", { suffix: "@stamp-c", row: stampRow("m15borderlesstextless", "auto", { rarity: "rare" }) });
+  add("m15borderlesstextless", "creature", "u", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("m15borderlesstextless", "auto", { rarity: "mythic" }) });
+  add("m15borderlesstextless", "creature", "u", "short", { suffix: "@stamp-square", corners: "square", row: stampRow("m15borderlesstextless", "auto", { rarity: "rare" }) });
+  add("m15borderlesstextless", "instant", "w", "short", {
+    suffix: "@stamp-collector-2015",
+    row: collectorRow("m15borderlesstextless", "2015", { rarity: "mythic", frame_style: { stamp: "auto" } as CardRowForBake["frame_style"] }),
+  });
   add("m15borderless", "instant", "u", "short", { suffix: "@collector-noplate", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "g", "long", { suffix: "@collector-hd", preset: "hd", row: collectorRow("m15borderless", "2023") });
   add("m15borderless", "creature", "r", "long", {
@@ -2827,6 +2838,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartub", "extendedartubland",
   // TODO 4.9d: the borderless frames' arch (our own lifted pinline).
   "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlessstation",
+  // …and the borderless textless frame's (TODO 4.37: its black bar lifted
+  // into the dome).
+  "m15borderlesstextless",
   // …and the borderless walkers' (owner Round 70: the window's arch, drawn
   // above the ability rows).
   "m15borderlesspw", "m15borderlesspwtall",

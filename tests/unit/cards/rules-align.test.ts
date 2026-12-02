@@ -149,6 +149,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // …and its double-faced back (part B): the same rail and box.
       "sagacreaturedfcback",
       "extendedartstation", "m15textless", "m15textlessland",
+      // The borderless textless frame (TODO 4.37): no rules box.
+      "m15borderlesstextless",
       // The Nyx dress's textless heights (TODO 4.51), as their plain twins.
       "m20tokennyx", "m20tokenartifactnyx",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));

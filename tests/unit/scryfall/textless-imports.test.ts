@@ -64,11 +64,14 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
     // One-offs: the pixel window, a serialized headliner.
     ["sld-758", "textless/2015/one-off", undefined, ["nearest", "m15textlessland"], ["nearest", "m15textlessland"]],
     ["fra-402", "textless/2015/headliner", "4.27c", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    // Borderless, with a type bar: the textless frame stays the nearest.
-    ["msh-385", "borderless/textless", "4.37", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    ["trk-1701", "borderless/textless", "4.37", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    ["tla-361", "borderless/textless", "4.37", ["nearest", "m15textless"], ["nearest", "m15textless"]],
-    ["sld-806", "borderless/textless", "4.37", ["nearest", "m15textlessland"], ["nearest", "m15textlessland"]],
+    // Borderless, with a type bar: each its own design (4.11), the import
+    // on the textless frame — once the borderless textless frame is
+    // verified (TODO 4.37) the match names it and the import still lands
+    // here (tests/unit/creator/borderless-textless-frame.test.ts).
+    ["msh-385", "borderless/textless", "4.11", ["nearest", "m15textless"], ["nearest", "m15textless"]],
+    ["trk-1701", "borderless/textless", "4.11", ["nearest", "m15textless"], ["nearest", "m15textless"]],
+    ["tla-361", "borderless/textless", "4.11", ["nearest", "m15textless"], ["nearest", "m15textless"]],
+    ["sld-806", "borderless/textless", "4.11", ["nearest", "m15textlessland"], ["nearest", "m15textlessland"]],
     // The borderless textless basics: the borderless full-art basic, the
     // import on the land frame (1.18). EOE's design is a candidate frame.
     ["eoe-262", "borderless/basic/textless/eoe", "4.37", ["nearest", "m15land"], ["nearest", "m15land"]],
@@ -249,7 +252,10 @@ describe("the textless printings (TODO 4.42 / 4.42a / 4.37)", () => {
       }
     }
     expect(compared).toBeGreaterThan(1000);
-    expect([...changed].sort()).toEqual(["borderless/basic/textless", "borderless/basic/textless/eoe"]);
+    // (…and the borderless textless spells, TODO 4.37: once the borderless
+    // textless frame is verified the match names it, landing on the textless
+    // promo frame — the message names the printing's own design.)
+    expect([...changed].sort()).toEqual(["borderless/basic/textless", "borderless/basic/textless/eoe", "borderless/textless"]);
   });
 
   it("names the borderless textless basics' own designs", () => {

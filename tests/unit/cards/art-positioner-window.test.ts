@@ -182,6 +182,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15fullartlandthb: { front: [1382, 1876] },
   m15textless: { front: [1314, 1816] },
   m15textlessland: { front: [1314, 1816] },
+  // The borderless textless frame (TODO 4.37): art to the top and side
+  // edges, down to the black bottom bar (row 1948, 0.05 % to spare).
+  m15borderlesstextless: { front: [1500, 1951] },
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + the
   // translucent rules panel under the same picture, both looks.
   expeditionland: { front: [1382, 1500] },
@@ -299,8 +302,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // frame, 1500 × 1821; 48 before the saga creature, TODO 4.5d: its art
     // column, 636 × 1152; 49 before its double-faced back, TODO 4.5d part B:
     // the same column.)
-    // (…and 51 with the textured saga, TODO 4.5d: the saga's column.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(51);
+    // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
+    // with the borderless textless frame, TODO 4.37: art to the edges.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(52);
   });
 });
 

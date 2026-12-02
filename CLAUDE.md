@@ -525,7 +525,8 @@ Rules and gotchas:
   both paths save, `remixSavedFrame` (`lib/creator/frame-resolve.ts`) takes
   a landing whose PROFILE is `textless` (`frameHidesRulesBoxText` — the
   renderers' flag and `hasRulesBoxText`; today the full-art token's two
-  textless heights and the textless promo pair) off it once the final text is known — a printing onto
+  textless heights, the textless promo pair and the borderless textless
+  frame, TODO 4.37) off it once the final text is known — a printing onto
   its landing with the textless frames read as unverified
   (`withoutTextlessFrames`, the registry's own stand-in, `text_stand_in`),
   an own token onto the 2014–19 arch its type words pick, else an own card
@@ -1360,7 +1361,7 @@ Rules and gotchas:
   smaller than Left and never clips one Left fits (owner 2026-10-07).
   Both renderers pass the card's value through `rulesAlignOf` and only
   draw the indents. A new template offers
-  it by default — `rules-align.test.ts` names the ten that don't (the station pair and the textless promo pair among them). Never a sweep or a bump; `docs/FRAMES.md` "The text alignment".
+  it by default — `rules-align.test.ts` names the ones that don't (the station pair, the textless promo pair and the borderless textless frame among them). Never a sweep or a bump; `docs/FRAMES.md` "The text alignment".
 - The nickname (TODO 6.3, migration 0141): `cards.nickname` (NULL = none,
   never blank — BLANK_IS_NULL_TEXTS; Scryfall's `flavor_name`, the front
   face's on a multi-face printing) prints in the title bar and the card's
