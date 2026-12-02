@@ -1,12 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cardCacheTag } from "@/lib/cards/cache-purge";
-import { bakeObjectCardId } from "@/lib/cards/render-cdn";
+import { bakeObjectCardId, isCanonicalUprightQuery, isFrontBakeObject } from "@/lib/cards/render-cdn";
+import {
+  isLandscapeTemplateName,
+  UPRIGHT_MAX_SOURCE_BYTES,
+  UPRIGHT_TURN_PARAM,
+  UPRIGHT_TURN_VALUE,
+} from "@/lib/cards/upright";
 import { createPublicClient } from "@/lib/supabase/public";
 
 // ---------------------------------------------------------------------------
 // /render-cdn/<owner>/<cardId>.png|.thumb.webp|.back.png|.back.thumb.webp?v=…
 // — a card's bake (either face) from the card-renders bucket behind an
-// immutable cache header.
+// immutable cache header; `&turn=upright` on a landscape card's front is
+// that bake turned upright (UPRIGHT, below).
 //
 // Supabase Storage's public endpoint answers browsers `cache-control:
 // no-cache` (the object's own max-age is honoured edge-side only), so every
@@ -64,12 +71,59 @@ import { createPublicClient } from "@/lib/supabase/public";
 // components/cards/render-image-retry.tsx), and one log line names the
 // status — which is how the next such day is read from Vercel's logs
 // instead of Supabase's.
+//
+// UPRIGHT (owner 2026-11-30): `?v=…&turn=upright` on a landscape card's
+// FRONT bake (`{id}.png`, `{id}.thumb.webp`) is that bake turned a quarter
+// turn anticlockwise, as the card is printed — the picture a play export
+// hands to TTS, Cockatrice and Draftmancer (lib/cards/render-cdn.ts
+// uprightRenderCdnUrl). Nothing new is STORED: the copy is turned here, on a
+// CDN miss, from the stored object (lib/render/upright-image.ts: the PNG
+// stays a PNG, the WebP is re-encoded at the thumbs' quality), so
+// renderObjectNames, isStoredRenderUrl, removeRenderObjects, the hide and the
+// orphan sweep know nothing of it. It obeys every rule above: the same
+// per-miss read — which also reads the card's template, and the turn is
+// served only for a landscape one (lib/cards/upright.ts, the light set held
+// to the profiles; never the frame profiles here) — the same busy-storage
+// answers, the same one-year immutable header and `card-<id>` tag, so
+// purgeCardCdnCache removes it with the stored copies. The CDN keys on the
+// whole URL, query included (every `?v=` bust relies on it; Vercel's "Cache
+// keys", vercel.com/docs/caching/cdn-cache/purge, ignores the query only for
+// STATIC files — this is a function, force-dynamic), so the turned and the
+// plain copy are two entries that never collide. Any other `turn`,
+// `turn=upright` on a back face's name or a portrait card, or any query but
+// the exact `?v=<stamp>&turn=upright` / `?turn=upright` uprightRenderCdnUrl
+// builds — compared as SENT, so no encoded key or value, empty pair, other
+// order or other key (each would be a new cache entry, and on this path a
+// new turn's CPU) — is the short-cached 404. (The stamp's value is not the
+// card's to check: an export's URL must outlive a re-bake — the plain
+// path's hole of the same kind.) What the copy is
+// turned FROM must be landscape too: a card just moved onto a landscape
+// frame keeps its portrait bake until the re-bake lands, and those bytes are
+// a 503 `no-store` (lib/render/upright-image.ts), never cached sideways —
+// as is any turn that fails. The turned path reads the object's BODY under
+// the busy rules too: one clock (UPSTREAM_TIMEOUT_MS) for the whole body, a
+// stall or a dropped body is busy storage (tried once more, after the card
+// is read again), and never past UPRIGHT_MAX_SOURCE_BYTES (a declared length
+// over it is cancelled unread; an undeclared one is cut off there). And
+// because a turn takes a few hundred ms more than a proxy, the card is read
+// ONCE MORE after it, before the answer goes out: a hide whose purge ran
+// while the picture was being turned must not be refilled into the CDN for
+// a year (lib/moderation/hide-card.ts: visibility, then the objects, then
+// the purge). sharp is loaded on this path only (a dynamic import): the
+// plain path — every gallery tile's miss — never pays for it, and neither
+// path loads the frame profiles.
+//
+// (The PLAIN path still keys extra query parameters as entries of their
+// own — a pre-existing hole, cheap there: a proxy, no CPU.)
 // ---------------------------------------------------------------------------
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// The slowest answer this handler gives: two waits for storage's headers,
-// two capped error bodies, the pause between them and two database reads.
+// The slowest answer this handler gives — the upright path's: two tries of
+// storage's headers AND a clocked body (5 s each), two capped error bodies,
+// the pause between them, three database reads and a turn of a bake-sized
+// picture (under a second) — about 22 s; the plain path's is two waits for
+// headers, two capped error bodies, the pause and two reads.
 export const maxDuration = 30;
 
 const SEGMENT = /^[A-Za-z0-9_\-.]+$/;
@@ -78,9 +132,11 @@ const NOT_FOUND_CACHE = "public, max-age=60";
 
 /** Storage may take this long to START answering (its headers). Storage
  *  gives up on its own database queue after about two seconds; past this a
- *  hung socket would hold the function for its whole budget. The BODY has
- *  no clock: it streams at the reader's pace, and a slow phone taking a
- *  3 MB PNG must not have it cut off. */
+ *  hung socket would hold the function for its whole budget. On the PLAIN
+ *  path the body has no clock: it streams at the reader's pace, and a slow
+ *  phone taking a 3 MB PNG must not have it cut off. The UPRIGHT path reads
+ *  the whole body itself before it turns it, on this same clock
+ *  (readSource): there a stall is busy storage, not a slow reader. */
 const UPSTREAM_TIMEOUT_MS = 5_000;
 /** An error answer's body (a line of JSON) may take this long to read. */
 const ERROR_BODY_TIMEOUT_MS = 1_000;
@@ -149,21 +205,153 @@ async function askStorage(target: string): Promise<StorageAnswer> {
 }
 
 /** Is this card still shown to anyone (public or unlisted) and owned by
- *  `ownerId`? null when the database couldn't say. */
-async function cardIsShown(cardId: string, ownerId: string): Promise<boolean | null> {
+ *  `ownerId`? `false` when it isn't, null when the database couldn't say.
+ *  For an upright copy the same read also names the card's template, and
+ *  the answer says whether its frame is landscape. */
+async function cardIsShown(
+  cardId: string,
+  ownerId: string,
+  readTemplate = false,
+): Promise<{ landscape: boolean } | false | null> {
   try {
     const { data, error } = await createPublicClient()
       .from("cards")
-      .select("id")
+      .select(readTemplate ? "id, frame_style" : "id")
       .eq("id", cardId)
       .eq("owner_id", ownerId)
       .in("visibility", ["public", "unlisted"])
       .maybeSingle();
     if (error) return null;
-    return data !== null;
+    if (data === null) return false;
+    const frameStyle = readTemplate ? (data as { frame_style?: unknown }).frame_style : null;
+    const template = frameStyle && typeof frameStyle === "object" ? (frameStyle as { template?: unknown }).template : undefined;
+    return { landscape: isLandscapeTemplateName(template) };
   } catch {
     return null;
   }
+}
+
+/** What reading the object for an upright copy came to. */
+type UprightSource =
+  | { kind: "ok"; bytes: Buffer; type: string }
+  /** Not an image: a 404 like the plain path's. */
+  | { kind: "not-image" }
+  /** Past UPRIGHT_MAX_SOURCE_BYTES: no bake of ours. */
+  | { kind: "too-big"; size: string }
+  | Exclude<StorageAnswer, { kind: "ok" }>;
+
+/** An image answer's body, whole, on ONE clock and never past the cap: a
+ *  declared length over it is cancelled unread; an undeclared one is cut
+ *  off at it; a stall or a dropped body is busy storage (worth one more
+ *  try). A cancel is never awaited (a cancelled storage body has hung a
+ *  request under Next's fetch — the header). */
+async function readSource(response: Response): Promise<UprightSource> {
+  const type = response.headers.get("content-type") ?? "application/octet-stream";
+  const body = response.body;
+  if (!body) return { kind: "busy", status: "no body", retry: true };
+  if (!type.startsWith("image/")) {
+    void body.cancel().catch(() => {});
+    return { kind: "not-image" };
+  }
+  const declared = response.headers.get("content-length");
+  if (declared !== null && Number(declared) > UPRIGHT_MAX_SOURCE_BYTES) {
+    void body.cancel().catch(() => {});
+    return { kind: "too-big", size: declared };
+  }
+  const reader = body.getReader();
+  let clock: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<"late">((resolve) => {
+    clock = setTimeout(() => resolve("late"), UPSTREAM_TIMEOUT_MS);
+  });
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const next = await Promise.race([reader.read(), late]);
+      if (next === "late") {
+        void reader.cancel().catch(() => {});
+        return { kind: "busy", status: "body timeout", retry: true };
+      }
+      if (next.done) break;
+      total += next.value.byteLength;
+      if (total > UPRIGHT_MAX_SOURCE_BYTES) {
+        void reader.cancel().catch(() => {});
+        return { kind: "too-big", size: `over ${UPRIGHT_MAX_SOURCE_BYTES}` };
+      }
+      chunks.push(next.value);
+    }
+  } catch {
+    return { kind: "busy", status: "body dropped", retry: true };
+  } finally {
+    clearTimeout(clock);
+  }
+  return { kind: "ok", bytes: Buffer.concat(chunks), type };
+}
+
+/** One try of storage for an upright copy: its headers, then its body. */
+async function fetchSource(target: string): Promise<UprightSource> {
+  const answer = await askStorage(target);
+  return answer.kind === "ok" ? readSource(answer.response) : answer;
+}
+
+/** The card, read for an upright copy: still shown and still landscape, or
+ *  the answer to give instead (the short-cached 404, or a 503 when the
+ *  database couldn't say). */
+async function stillUpright(cardId: string, ownerId: string): Promise<NextResponse | null> {
+  const shown = await cardIsShown(cardId, ownerId, true);
+  if (shown === null) return unavailable();
+  if (shown === false || !shown.landscape) return notFound();
+  return null;
+}
+
+/** The upright copy of a landscape card's front bake (the header's
+ *  UPRIGHT): the card read before storage, before a second try and after
+ *  the turn; the object read under the busy rules; sharp loaded here only. */
+async function serveUpright(target: string, cardId: string, ownerId: string, label: string): Promise<NextResponse> {
+  const refused = await stillUpright(cardId, ownerId);
+  if (refused) return refused;
+  let source = await fetchSource(target);
+  if (source.kind === "busy" && source.retry) {
+    await wait(250 + Math.random() * 350);
+    const gone = await stillUpright(cardId, ownerId);
+    if (gone) return gone;
+    source = await fetchSource(target);
+  }
+  if (source.kind === "missing") return notFound();
+  if (source.kind === "not-image") return new NextResponse("Not found", { status: 404 });
+  if (source.kind === "busy") {
+    console.warn(`[render-cdn] storage had no answer for ${label}: ${source.status}`);
+    return unavailable();
+  }
+  if (source.kind === "refused") {
+    console.warn(`[render-cdn] storage refused ${label}: ${source.status}`);
+    return new NextResponse("Bad gateway", { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+  if (source.kind === "too-big") {
+    console.warn(`[render-cdn] could not turn ${label} upright: source of ${source.size} bytes`);
+    return unavailable();
+  }
+  let turned: { bytes: Buffer; contentType: string };
+  try {
+    const { turnStoredRenderUpright } = await import("@/lib/render/upright-image");
+    turned = await turnStoredRenderUpright(source.bytes, source.type);
+  } catch (err) {
+    console.warn(`[render-cdn] could not turn ${label} upright: ${err instanceof Error ? err.message : "error"}`);
+    return unavailable();
+  }
+  // Once more, now the turn is done (the header: a hide's purge may have
+  // run meanwhile, and this answer would refill the CDN for a year).
+  const hidden = await stillUpright(cardId, ownerId);
+  if (hidden) return hidden;
+  return new NextResponse(new Uint8Array(turned.bytes), {
+    status: 200,
+    headers: {
+      "Content-Type": turned.contentType,
+      "Cache-Control": IMMUTABLE,
+      "Vercel-Cache-Tag": cardCacheTag(cardId),
+      "Content-Length": String(turned.bytes.byteLength),
+    },
+  });
 }
 
 export async function GET(request: NextRequest, context: { params: Promise<unknown> }) {
@@ -177,10 +365,21 @@ export async function GET(request: NextRequest, context: { params: Promise<unkno
   }
   const cardId = bakeObjectCardId(path.join("/"));
   if (!cardId) return notFound();
+  // An upright copy (the header): only `turn=upright`, only on a FRONT bake.
+  const turn = request.nextUrl.searchParams.get(UPRIGHT_TURN_PARAM);
+  if (turn !== null && (turn !== UPRIGHT_TURN_VALUE || !isFrontBakeObject(path.join("/")))) return notFound();
+  const upright = turn === UPRIGHT_TURN_VALUE;
+  // …asked in the ONE spelling uprightRenderCdnUrl builds, compared as sent
+  // (lib/cards/render-cdn.ts isCanonicalUprightQuery): any other spelling is
+  // another cache entry and another turn, so the short-cached 404, unread.
+  if (upright && !isCanonicalUprightQuery(request.nextUrl.search)) return notFound();
   const version = request.nextUrl.searchParams.get("v");
   const target = `${base}/storage/v1/object/public/card-renders/${path.join("/")}${
     version ? `?v=${encodeURIComponent(version)}` : ""
   }`;
+  // The upright copy has its own path (the header): the card read before,
+  // between and after, the body under the busy rules, sharp loaded there.
+  if (upright) return serveUpright(target, cardId, path[0].toLowerCase(), path.join("/"));
   // The database first, storage only for a card that is still shown — not
   // both at once: cancelling the body of a storage answer we then refused
   // hung the request under Next's fetch (local smoke test, 2026-09-29).

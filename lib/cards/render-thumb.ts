@@ -28,7 +28,7 @@ import sharp from "sharp";
 /** The thumb's SHORT side in px: its width on a portrait card, its height on
  *  a landscape one. */
 export const RENDER_THUMB_SHORT_SIDE = 600;
-const RENDER_THUMB_QUALITY = 78;
+export const RENDER_THUMB_QUALITY = 78;
 
 export function renderThumbPath(renderPath: string): string {
   return renderPath.replace(/\.png$/, "") + ".thumb.webp";

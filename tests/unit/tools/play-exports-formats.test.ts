@@ -283,3 +283,46 @@ describe("buildPlayDownload", () => {
     expect(sameOriginPicture("https://cards.scryfall.io/x.jpg")).toBe("https://cards.scryfall.io/x.jpg");
   });
 });
+
+describe("a Battle or Split goes out upright in every client (owner 2026-11-30)", () => {
+  function siegeDeck() {
+    const id = cardId();
+    const siege = cardRow({ id, title: "Invasion of Probe", card_type: "battle", subtypes: ["Siege"], power: null, toughness: null, defense: "5", frame_style: { template: "battle" } });
+    return {
+      id,
+      exp: buildDeckExport(
+        { id: "66666666-6666-4666-8666-666666666666", title: "Sieges", fileStem: "sieges" },
+        [item({ name: "Invasion of Probe", quantity: 2 }, siege)],
+        CTX,
+      ),
+    };
+  }
+  const upright = (id: string, file: string) => `${BASE_URL}/render-cdn/${OWNER}/${id}.${file}?v=1&turn=upright`;
+
+  it("TTS's FaceURL and Cockatrice's picurl are the upright HD PNG; Draftmancer's image the upright thumb", () => {
+    const { id, exp } = siegeDeck();
+    const tts = JSON.parse(buildTts(exp).json);
+    const faces = tts.ObjectStates.flatMap((pile: { CustomDeck: Record<string, { FaceURL: string }> }) => Object.values(pile.CustomDeck).map((entry) => entry.FaceURL));
+    expect(new Set(faces)).toEqual(new Set([upright(id, "png")]));
+    const { xml } = buildCockatrice(exp, { today: TODAY });
+    expect(xml).toContain(`picurl="${upright(id, "png").replace(/&/g, "&amp;")}"`);
+    const { text } = buildDraftmancer(exp);
+    const custom = JSON.parse(text.slice(text.indexOf("[CustomCards]\n") + 14, text.indexOf("\n[MainSlot]")));
+    expect(custom[0].image).toBe(upright(id, "thumb.webp"));
+  });
+
+  it("the Cockatrice ZIP fetches the upright thumb, same-origin", async () => {
+    const { id, exp } = siegeDeck();
+    const fetched: string[] = [];
+    await buildPlayDownload(exp, "cockatrice", {
+      fetchImpl: async (url: string) => {
+        fetched.push(url);
+        return { ok: true, blob: async () => new Blob(["webp"]) };
+      },
+      toJpeg: async () => new Blob(["jpeg"], { type: "image/jpeg" }),
+      today: TODAY,
+    });
+    expect(fetched).toEqual([`/render-cdn/${OWNER}/${id}.thumb.webp?v=1&turn=upright`]);
+  });
+});
+

@@ -12,7 +12,8 @@ import { buildTts } from "./tts";
 //
 //   cockatrice   <stem>-cockatrice.zip: the set's .xml, the deck's .cod, the
 //                pictures (each card's STORED display bake — its 600 px
-//                thumbnail — as a JPEG: Cockatrice reads PNG and JPEG only)
+//                thumbnail, a Battle's or Split's front upright — as a
+//                JPEG: Cockatrice reads PNG and JPEG only)
 //                and HOW-TO-IMPORT.txt
 //   draftmancer  <stem>-draftmancer.txt
 //   tts          <stem>-tts.json
