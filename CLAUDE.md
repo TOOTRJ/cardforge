@@ -1405,15 +1405,22 @@ Rules and gotchas:
   m15borderless / m15borderlessartifact / m15borderlessland only — never
   the M15BORDERLESS base): the pill's rim colours, and a crowned card drawn
   with its crowned master above row 236 and its plain master below
-  (`nicknameCrownSplitFor`, the frame-split seam; the plate redraws the
-  crown's feet). An ADDITION, opt-in per card: drawn only with
+  (`nicknameCrownSplitFor`, the frame-split seam), the crown's two feet the
+  crowned master's own pixels through windows beside the plate
+  (`NICKNAME_CROWN_FOOT_WINDOWS`: `FrameWindowLayer` / `FrameWindowBake`,
+  first in both finish masks) — outside the plate a plated crowned card is
+  its crowned master pixel for pixel; never redraw a foot. An ADDITION,
+  opt-in per card: drawn only with
   `frame_style.nicknamePlate === true` (an anatomy switch: new cards on
   where the frame draws it — `anatomyDefaults`, `useNicknamePlateFollow` —
   a stored borderless card keeps its look until its owner switches it on,
   under the Nickname field; 79 public / unlisted ones on production on
   2026-12-02). `frameDrawsNickname(layout, frameStyle)` is the ONE "does
   this card print its nickname" (the field's helper, the page's "Printed
-  as", `~`); the borderless walkers' and double-faced bodies' plate is 6.3c
+  as", `~`); an import's short-form `~` counts only a frame that ALWAYS
+  prints it (`frameAlwaysDrawsNickname`: a plate its owner can switch off
+  never licenses the short form); the borderless walkers' and double-faced
+  bodies' plate is 6.3c
   (their imports keep the `nickname` gap). A card
   without one draws byte for byte as before: a preview / row / patch names
   the key only when it holds one, a new card's insert only then, and an
