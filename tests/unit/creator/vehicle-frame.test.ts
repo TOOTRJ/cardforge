@@ -345,18 +345,19 @@ describe("borderless and extended-art Vehicles land on the Vehicle frame, neares
     expect(before.options.map((o) => o.template)).toEqual(["m15artifact", "m15borderlessartifact"]);
   });
 
-  it("a nicknamed borderless Vehicle lands there too and keeps the nickname as its reason", () => {
+  it("a nicknamed borderless Vehicle lands there too — its nickname plate is drawn since 6.3a, so the Vehicle plate is its reason", () => {
     const match = frameMatchFromScryfall(nicknamed);
     expect(match).toMatchObject({
-      signature: "borderless/standard+nickname",
+      signature: "borderless/standard+vehicle",
       landOn: "m15artifact",
-      landOnOnceVerified: { template: "m15vehicle", reason: null },
+      landOnOnceVerified: { template: "m15vehicle" },
     });
+    expect(match.gaps).not.toContain("nickname");
     expect(withVerification(match, "c", withVehicle("c"))).toMatchObject({
       status: "nearest",
       template: "m15borderlessartifact",
       landOn: "m15vehicle",
-      reason: "PipGlyph doesn't print the borderless nickname plate yet",
+      reason: "this printing is borderless, and PipGlyph draws the Vehicle plate on its bordered Vehicle frame only",
     });
   });
 

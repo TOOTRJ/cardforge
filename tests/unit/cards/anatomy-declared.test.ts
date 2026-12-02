@@ -141,8 +141,8 @@ describe("where the pieces are declared", () => {
     expect(getFrameProfile("saga").overlays?.map((slot) => slot.anatomy)).toEqual(["crown"]);
     // The borderless land (TODO 4.56): the split pair — no crown — and,
     // since 4.9d, the collector slot and its own stamp notch.
-    expect(frameAnatomyOf("m15borderlessland")).toEqual({ crown: false, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
-    expect(anatomyDefaults("m15borderlessland")).toEqual({ twoColor: true, collector: "off", stamp: "auto" });
+    expect(frameAnatomyOf("m15borderlessland")).toEqual({ crown: false, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, nicknamePlate: true });
+    expect(anatomyDefaults("m15borderlessland")).toEqual({ twoColor: true, collector: "off", stamp: "auto", nicknamePlate: true });
     expect(getFrameProfile("m15borderlessland").overlays?.map((slot) => slot.anatomy)).toEqual(["holoStamp"]);
     expect(getFrameProfile("m15borderlessland").crownMasters).toBeUndefined();
     expect(frameAnatomyOf("m15snow")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
@@ -238,9 +238,11 @@ describe("a new card (createCardAction, the creator's initial state)", () => {
       twoColor: true,
       collector: "off",
       stamp: "auto",
+      // The borderless nickname plate (TODO 6.3a): on where it is drawn.
+      nicknamePlate: true,
     });
-    expect(newCardFrameStyle({ template: "m15borderlessland" }, "land")).toEqual({ template: "m15borderlessland", twoColor: true, collector: "off", stamp: "auto" });
-    expect(newCardFrameStyle({ template: "m15borderlessland", twoColor: false }, "land")).toEqual({ template: "m15borderlessland", twoColor: false, collector: "off", stamp: "auto" });
+    expect(newCardFrameStyle({ template: "m15borderlessland" }, "land")).toEqual({ template: "m15borderlessland", twoColor: true, collector: "off", stamp: "auto", nicknamePlate: true });
+    expect(newCardFrameStyle({ template: "m15borderlessland", twoColor: false }, "land")).toEqual({ template: "m15borderlessland", twoColor: false, collector: "off", stamp: "auto", nicknamePlate: true });
     // A token frame has the collector slot but no notch: the stamp's key
     // is dropped (4.9c — tokens print no stamp).
     expect(newCardFrameStyle({ template: "m15token", finish: "regular", ...NEW_CARD_ANATOMY }, "token")).toEqual({

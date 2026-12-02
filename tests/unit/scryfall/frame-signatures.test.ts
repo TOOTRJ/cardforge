@@ -51,10 +51,10 @@ describe("borderless families (TODO 1.17)", () => {
     ["blb-286", "exact", "m15borderless", "m15"],
     // WOT #64: anime art with no showcase flag — the standard frame (by eye).
     ["wot-64", "exact", "m15borderless", "m15"],
-    // The crown is drawn since 4.6f (DMU #435, the floating crown: exact);
-    // anatomy the frame doesn't draw: the nickname line (IKO #275).
+    // The crown is drawn since 4.6f (DMU #435, the floating crown: exact),
+    // and the nickname plate since 6.3a (IKO #275: exact).
     ["dmu-435", "exact", "m15borderless", "m15"],
-    ["iko-275", "nearest", "m15borderless", "m15"],
+    ["iko-275", "exact", "m15borderless", "m15"],
     // Planeswalkers (4.33): the light borderless walker, regular (three
     // printed rows) or tall (four), landing on the bordered m15pw (the art
     // crop is the window, 1.18). A run of statics shares a printed row: NEO
@@ -104,9 +104,9 @@ describe("borderless families (TODO 1.17)", () => {
     ["mkm-328", "exact", "m15borderlessland", "m15land"],
     ["mh3-353", "exact", "m15borderlessland", "m15land"],
     ["neo-413", "nearest", "m15borderlessland", "m15land"],
-    ["ltc-361", "nearest", "m15borderlessland", "m15land"],
+    ["ltc-361", "exact", "m15borderlessland", "m15land"],
     ["ltr-343", "nearest", "m15borderlessland", "m15land"],
-    ["ltc-366", "nearest", "m15borderlessland", "m15land"],
+    ["ltc-366", "exact", "m15borderlessland", "m15land"],
     // …and the print variations Scryfall can't tell apart, pinned (4.34's
     // skeptic passes and 4.56's, by eye): the spells' dark type bar and box
     // (Cori Mountain Monastery TDM #393, Hall of Echoes FRA #379; the
@@ -205,7 +205,9 @@ describe("borderless families (TODO 1.17)", () => {
       template: "m15borderless",
     });
     expect(frameMatchFromScryfall(printing("dmu-435")).gaps).toBeUndefined();
-    expect(frameMatchFromScryfall(printing("iko-275")).signature).toBe("borderless/standard+nickname");
+    // …and the nickname plate with 6.3a (IKO #275: exact, no gap).
+    expect(frameMatchFromScryfall(printing("iko-275"))).toMatchObject({ signature: "borderless/standard", status: "exact" });
+    expect(frameMatchFromScryfall(printing("iko-275")).gaps).toBeUndefined();
     expect(frameMatchFromScryfall(printing("eld-271"))).toMatchObject({
       signature: "borderless/planeswalker+two-colour",
       blockedBy: "4.6f",
@@ -283,10 +285,8 @@ describe("borderless families (TODO 1.17)", () => {
       signature: "borderless/land+crown",
       blockedBy: "4.6f",
     });
-    expect(frameMatchFromScryfall(printing("ltc-361"))).toMatchObject({
-      signature: "borderless/land+nickname",
-      blockedBy: "6.3a",
-    });
+    // The nickname plate is drawn on the borderless land since 6.3a.
+    expect(frameMatchFromScryfall(printing("ltc-361"))).toMatchObject({ signature: "borderless/land", status: "exact" });
     for (const key of ["mh3-351", "mid-281", "znr-284", "eos-1"] as const) {
       expect(frameMatchFromScryfall(printing(key)).blockedBy, key).not.toBe("4.34");
     }
@@ -344,10 +344,10 @@ describe("borderless families (TODO 1.17)", () => {
         gaps: ["shadow-box"],
       });
     }
-    // A crowned or nicknamed two-colour land keeps that gap alone (the land
-    // masters have no crowned twin, the nickname line is 6.3's).
+    // A crowned two-colour land keeps that gap alone (the land masters have
+    // no crowned twin); a nicknamed one is exact since 6.3a (the plate).
     expect(frameMatchFromScryfall(printing("ltr-343"))).toMatchObject({ signature: "borderless/land+crown", blockedBy: "4.6f", gaps: ["crown"] });
-    expect(frameMatchFromScryfall(printing("ltc-366"))).toMatchObject({ signature: "borderless/land+nickname", blockedBy: "6.3a", gaps: ["nickname"] });
+    expect(frameMatchFromScryfall(printing("ltc-366"))).toMatchObject({ signature: "borderless/land", status: "exact" });
     for (const key of ["fra-381", "sld-2143"] as const) {
       expect(frameMatchFromScryfall(printing(key)), key).toMatchObject({
         signature: "borderless/land+dark-type-bar",
@@ -812,9 +812,9 @@ describe("the general signatures (TODO 1.4)", () => {
   it("lists every anatomy gap that holds, the reason's first (FrameMatch.gaps, for the import dialog's C1)", () => {
     // The crown m15 draws is no gap (4.6a).
     expect(frameMatchFromScryfall(printing("dmu-107")).gaps).toBeUndefined();
-    // The nickname names the reason; the crown and the two-colour frame are
-    // drawn on Borderless since 4.6f (wave 2a), so they are no gaps there.
-    expect(frameMatchFromScryfall(printing("iko-275")).gaps).toEqual(["nickname"]);
+    // The crown and the two-colour frame are drawn on Borderless since 4.6f
+    // (wave 2a), and the nickname plate since 6.3a: no gaps there.
+    expect(frameMatchFromScryfall(printing("iko-275")).gaps).toBeUndefined();
     // A Nyx legendary lands on m15, which draws its crown: the starfield only.
     expect(frameMatchFromScryfall(printing("thb-18")).gaps).toEqual(["nyx"]);
     // A synthetic colour-indicator dot on a legendary: the crown is drawn,

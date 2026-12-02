@@ -10623,11 +10623,115 @@ opens at 238 px under the 223–231 px pinline: m15, m15artifact, m15land,
 m15snow, m15snowland, m15nyx, m15vehicle, m15ub, m15ubartifact, m15ubland.
 Not devoid (no pinline there), the station frames (one picture under the
 frame), the tokens (another title pill), the walkers, the two-part and
-double-faced bodies, the old frames (no print) or the borderless family —
-IKO #275's and the Secret Lair borderless nickname prints draw another
-plate (a box under a floating title bar): those imports keep their
-`nickname` gap. On any other frame the creator's field says the frame
+double-faced bodies or the old frames (no print). The borderless family
+draws the same plate from its floating title pill since 6.3a, opt-in per
+card (next section). On any other frame the creator's field says the frame
 prints no nickname; the card shows its name.
+
+### The borderless nickname plate (6.3a)
+
+TODO 6.3a (owner Round 80: later; unparked 2026-12-01, step 6 of the frames
+order). The borderless flavour-name printings print the nickname in the
+FLOATING title pill and the card's own name on a plate hung from the pill's
+bottom rim. An ADDITION, opt-in per card — `frame_style.nicknamePlate`:
+a borderless card stored with a nickname before 6.3a keeps the look it has
+(its name in the pill, no plate) until its owner switches the plate on; a
+new card starts on. No bump, no sweep, no badge, no master. Owner decisions
+(2026-12-02, "as recommended"): the switch, opt-in per card with new cards
+on, whatever the count of stored cards it guards (79 public or unlisted
+borderless cards with a nickname on production, 2026-12-02; private
+unknown); ONE wash, the Secret Lair value; the crown's feet ending where
+our crowned masters end them (row 257; print ≈ 252); the switch under the
+Nickname field, shown only with a nickname; the walkers' and double-faced
+bodies' plate later (6.3c, the walker part ask-first).
+
+**The census (Scryfall 2026-12-02, `is:flavorname border:borderless`: 666
+printings, 642 paper English).** ONE plate design, 528 printings: IKO #275
+/ #370–387 (Godzilla) and their MTGO twins, PLG20 #2, every Secret Lair drop
+with a flavour name and a floating pill, LTC #348–407 (and the serialized
+#378z–407z), SDS, SCH #39–41, FIC #483, LTR #398, PCEL #8, PF23 #2, PF25 #5,
+RFIN J1 / J2, LMAR #3 and the VOW Dracula series. Godzilla's plate is
+Secret Lair's — the same shape, rim and name line; only the wash differs by
+product (below). The plate is NOT on: the text-on-art "source material"
+printings (FCA #1–64, MAR, TLE, PZA, PF25 #11 — 99, 4.36's), the
+artist-lettered posters (24, `borderless/poster`), and 15 one-off designs
+`borderless/one-off` already names (4.37's BORDERLESS_ONE_OFF_PINS,
+`forGood`: the "Magic Club" logo SLD #2368 / #2370 / #2371, TMNT's
+masthead #2374, Garfield #2668–2671, "Gimme, Gimme, Gimme!" #7165 and the
+Stardew Valley pixel-art bar and tab #923 / #2802 / #2803 / #2806 / #7188 /
+#7189).
+
+**Measured on 40 Scryfall PNGs at HD (2026-12-02).** The plate's centre
+line is 6.3's cubic to ±2 px on every clean print (SLD #675 / #1672 /
+#2291, IKO #370, FIC #483: 169.5 @ 240, 184 @ 250, 193.5 @ 260, 200.5 @
+270, 205.5 @ 280, 209.5 @ 290; the bottom rim rows 293–302), and the name
+line is 6.3's (caps 243, baseline 273–275, MPlantin italic at 54 px; ink
+within 2 % of the prints' widths). What differs:
+- the rim is the PILL's colour — the borderless masters' rim rows 222–232
+  (`BORDERLESS_NICKNAME_RIM`: the artifact frame's colourless master its
+  silver `a`, the land's its grey `l`), a pair's two over the masters' ramp
+  (600 → 900 px on the spell and artifact pairs, 585 → 915 on the land's);
+  it joins the pill's rim with no keyline between, as print does;
+- the wash under the plate is darker than 6.3's: rgb(16,16,22) at α 0.67,
+  the median of twelve Secret Lair drops (0.61–0.74). LTC reads ≈ 0.83 and
+  IKO's Godzilla run ≈ 0.42 (owner 2026-12-02: one wash, the SLD
+  majority's);
+- a LEGENDARY card's crown band is the plate's top (SLD #1557 / #1695 /
+  #2833, IKO #275, LTC #348, SDS #21): print has no crown skirt where the
+  plate hangs. Our crowned masters (Card Conjurer's floating crown) carry
+  that skirt down to row 257, so a crowned card drawing the plate paints
+  its CROWNED master above row 236 and its PLAIN master below
+  (`NICKNAME_CROWN_CUT_PX`; the two masters are the same pixels from row
+  258 down) — the frame-split machinery's horizontal seam
+  (`nicknameCrownSplitFor`, components/cards/frame-layer.tsx: both
+  renderers, both finish masks, the bake's preload). The crown's two FEET
+  the cut would take are the crowned master's own pixels, through windows
+  beside the plate (`NICKNAME_CROWN_FOOT_WINDOWS`: rows 236–259 from x 80
+  to the rim, a staircase of 4-row steps whose edges lie under the rim's
+  16 px stroke; the seam row from x 90, inside the crown's outline, since
+  the split's top half draws that row already — its anti-aliased outline
+  drawn twice would darken; each window edge rounded, never its size, so
+  the windows tile at 750 px too) — drawn right after the frame and first
+  in both finish masks (`FrameWindowLayer` / `FrameWindowBake`). Outside
+  the plate a plated crowned card IS its crowned master, pixel for pixel,
+  on all 44 crowned masters and in real bakes at HD and 750 px
+  (tests/unit/cards/nickname-borderless.test.ts, tests/unit/render/
+  borderless-nickname-bake.test.tsx). The plate adds a keyline under the
+  band inside it (rows 233–237), and its rim is the crown's tone
+  (`BORDERLESS_NICKNAME_CROWN_RIM`).
+
+**What draws it.** `lib/cards/nickname.ts`: the slot `{ floating }` on the
+three PROFILES entries (m15borderless, m15borderlessartifact,
+m15borderlessland — never the M15BORDERLESS base the dresses spread),
+`resolveNickname(…, frameStyle)` (the slot, a non-blank nickname, the
+FRONT face, the switch exactly `true`), `floatingNicknamePlateArt` (the
+inline SVG over `FLOATING_NICKNAME_PLATE_RECT`, x 80–1420, y 216–308: the
+same string in the preview, the bake and both finish masks). The switch is
+an anatomy key (`FRAME_ANATOMY_KEYS`: a new card's default where the frame
+draws it — `anatomyDefaults`, the creator's `useNicknamePlateFollow` —
+dropped at the save elsewhere, an edit's `frame_anatomy.nicknamePlate`),
+shown under the Nickname field while the card has one, with the stored
+card's "New:" hint. `frameDrawsNickname(layout, frameStyle)` is the ONE
+"does this card print its nickname" — the field's helper, the card page's
+"Printed as" / "Also known as", and `~` (selfNameOf). A card without a
+nickname, or with the switch off, draws byte for byte as before
+(tests/unit/render/borderless-nickname-bake.test.tsx).
+
+**Imports.** The `nickname` gap is drawn where the frame declares a slot
+(gapDrawnBy): a borderless flavour-name printing on the spell, artifact or
+land frame is exact once verified, the import still LANDS on the bordered
+frame (1.18 — which prints 6.3's plate) with Borderless offered, and a new
+card there starts with the switch on. A legendary's SHORT form stays as
+Oracle writes it (everyLandingPrintsNickname reads frameAlwaysDrawsNickname:
+a plate its owner can switch off doesn't count — switched off, `~` would
+draw the full name where Oracle reads the short one, independent check S1);
+the whole name is `~` as before. The census's rules text is main's for all
+666 printings. The
+gap stays — 6.3c — on the borderless walkers (8: the walker's pill) and the
+borderless double-faced bodies (SLD #1502 / #1612 / #2169, LMAR #3 — read
+off the FRONT face's flavour name since 6.3a; the VOW Dracula faces keep
+their `borderless-dfc-face` gap first). The 37 crowned borderless LANDS
+stay `nearest` on the crown (the land masters have no crowned twin).
 
 ### The white border (4.30)
 

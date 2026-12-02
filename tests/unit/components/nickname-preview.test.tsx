@@ -5,7 +5,7 @@ import { cleanup, render } from "@testing-library/react";
 import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
 import { rowToPreviewData, type CardRowForBake } from "@/lib/cards/bake-core";
 import { backPreviewData } from "@/lib/cards/faces";
-import { NICKNAME_LINE_PX, nicknamePlateArt } from "@/lib/cards/nickname";
+import { NICKNAME_LINE_PX, floatingNicknamePlateArt, nicknamePlateArt } from "@/lib/cards/nickname";
 
 // ---------------------------------------------------------------------------
 // TODO 6.3 — the nickname in the LIVE PREVIEW: on a frame that declares the
@@ -115,5 +115,44 @@ describe("the nickname in the live preview", () => {
     expect(rowToPreviewData(row)).not.toHaveProperty("nickname");
     expect(rowToPreviewData({ ...row, nickname: null })).toEqual(rowToPreviewData(row));
     expect(rowToPreviewData({ ...row, nickname: "Wakandan War Panther" }).nickname).toBe("Wakandan War Panther");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TODO 6.3a — the BORDERLESS plate in the live preview: opt-in per card. With
+// `frame_style.nicknamePlate` on, the nickname in the floating pill and the
+// floating plate (the bake's inline SVG); off — every borderless card stored
+// before 6.3a — byte for byte what the preview drew (above: "changes nothing
+// on a frame that prints no plate"). A crowned card draws its crowned master
+// above the plate's top and its plain master below (the frame's y seam).
+// ---------------------------------------------------------------------------
+
+describe("the borderless nickname plate in the live preview", () => {
+  const borderless = (over: Record<string, unknown> = {}) =>
+    card({ colorIdentity: ["red"], cost: "{R}", nickname: "Hadoken", title: "Lightning Bolt", frameStyle: { template: "m15borderless", finish: "regular", nicknamePlate: true, ...over } });
+
+  it("with the switch on: the nickname in the pill, the floating plate, the name on it", () => {
+    const { container } = render(<CardPreview {...borderless()} />);
+    expect(titleText(container)).toBe("Hadoken");
+    const src = container.querySelector("[data-nickname-plate] img")?.getAttribute("src") ?? "";
+    expect(src).toBe(floatingNicknamePlateArt("r", {}));
+    expect(container.querySelector("[data-nickname-line]")?.textContent?.normalize("NFKC").replace(/\s+/g, " ")).toBe("Lightning Bolt");
+  });
+
+  it("with it off, the same card is what it was without a nickname", () => {
+    const off = { template: "m15borderless" as const, finish: "regular" as const };
+    expect(renderToStaticMarkup(<CardPreview {...borderless()} frameStyle={off} />)).toBe(
+      renderToStaticMarkup(<CardPreview {...borderless()} frameStyle={off} nickname={null} />),
+    );
+  });
+
+  it("a crowned card: the crowned master above the cut, the plain master below", () => {
+    const crowned = { ...borderless({ crown: true }), supertype: "Legendary" };
+    const markup = renderToStaticMarkup(<CardPreview {...crowned} />);
+    expect(markup).toContain("r-legendary");
+    expect(markup).toMatch(/inset\(11\.238\d*% 0 0 0\)/);
+    // Without the plate the crowned master is whole, as before.
+    const plain = renderToStaticMarkup(<CardPreview {...crowned} nickname={null} />);
+    expect(plain).not.toMatch(/inset\(11\.238/);
   });
 });

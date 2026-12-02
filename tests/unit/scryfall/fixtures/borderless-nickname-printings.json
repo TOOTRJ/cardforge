@@ -1,0 +1,501 @@
+{
+  "sld-675": {
+    "id": "27740ea5-79c8-420f-bc49-6d5eac58dac5",
+    "name": "Lightning Bolt",
+    "flavor_name": "Hadoken",
+    "released_at": "2022-02-18",
+    "layout": "normal",
+    "mana_cost": "{R}",
+    "cmc": 1,
+    "type_line": "Instant",
+    "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "675",
+    "rarity": "rare",
+    "artist": "Jason Rainville",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "sldbonus",
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-1557": {
+    "id": "385bd474-fb4b-4c19-b583-ac2fa2e18475",
+    "name": "Najeela, the Blade-Blossom",
+    "flavor_name": "Eivor, Raven Clan Champion",
+    "released_at": "2024-06-24",
+    "layout": "normal",
+    "mana_cost": "{2}{R}",
+    "cmc": 3,
+    "type_line": "Legendary Creature — Human Warrior",
+    "oracle_text": "Whenever a Warrior attacks, you may have its controller create a 1/1 white Warrior creature token that's tapped and attacking.\n{W}{U}{B}{R}{G}: Untap all attacking creatures. They gain trample, lifelink, and haste until end of turn. After this phase, there is an additional combat phase. Activate only during combat.",
+    "power": "3",
+    "toughness": "2",
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "1557",
+    "rarity": "mythic",
+    "artist": "Clint Cearley & Diana Cearley",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary",
+      "inverted"
+    ],
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-792": {
+    "id": "da57f710-7af0-44f0-9070-47e1b7c3560e",
+    "name": "Command Tower",
+    "flavor_name": "Croft Manor",
+    "released_at": "2023-12-06",
+    "layout": "normal",
+    "mana_cost": "",
+    "cmc": 0,
+    "type_line": "Land",
+    "oracle_text": "{T}: Add one mana of any color in your commander's color identity.",
+    "colors": [],
+    "color_identity": [],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "792",
+    "rarity": "rare",
+    "artist": "Kamila Szutenberg",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "sldbonus",
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil"
+    ],
+    "lang": "en"
+  },
+  "sld-1741": {
+    "id": "e0aaee13-bfeb-47fd-93cb-2ccdd5d44e75",
+    "name": "The Ozolith",
+    "flavor_name": "Adamantium Bonding Tank",
+    "released_at": "2024-11-04",
+    "layout": "normal",
+    "mana_cost": "{1}",
+    "cmc": 1,
+    "type_line": "Legendary Artifact",
+    "oracle_text": "Whenever a creature you control leaves the battlefield, if it had counters on it, put those counters on The Ozolith.\nAt the beginning of combat on your turn, if The Ozolith has counters on it, you may move all counters from The Ozolith onto target creature.",
+    "colors": [],
+    "color_identity": [],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "1741",
+    "rarity": "rare",
+    "artist": "Robin Olausson",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary",
+      "inverted"
+    ],
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-807": {
+    "id": "a77b4416-61da-4cd5-b3f1-79238a8e2503",
+    "name": "Chandra, Flamecaller",
+    "flavor_name": "MEIKO, Explosive Entertainer",
+    "released_at": "2024-09-30",
+    "layout": "normal",
+    "mana_cost": "{4}{R}{R}",
+    "cmc": 6,
+    "type_line": "Legendary Planeswalker — Chandra",
+    "oracle_text": "+1: Create two 3/1 red Elemental creature tokens with haste. Exile them at the beginning of the next end step.\n0: Discard all the cards in your hand, then draw that many cards plus one.\n−X: Chandra deals X damage to each creature.",
+    "loyalty": "4",
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "807",
+    "rarity": "mythic",
+    "artist": "Mila Pesic",
+    "border_color": "borderless",
+    "frame": "2015",
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "sldbonus",
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-1612": {
+    "id": "54c92a0d-ab6e-45b2-b7a8-e13a5dd4e74e",
+    "name": "Tovolar, Dire Overlord // Tovolar, the Midnight Scourge",
+    "released_at": "2024-06-24",
+    "layout": "transform",
+    "cmc": 3,
+    "type_line": "Legendary Creature — Human Werewolf // Legendary Creature — Werewolf",
+    "color_identity": [
+      "G",
+      "R"
+    ],
+    "keywords": [
+      "Daybound",
+      "Transform",
+      "Nightbound"
+    ],
+    "card_faces": [
+      {
+        "name": "Tovolar, Dire Overlord",
+        "flavor_name": "NOT A WOLF",
+        "mana_cost": "{1}{R}{G}",
+        "type_line": "Legendary Creature — Human Werewolf",
+        "oracle_text": "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.\nAt the beginning of your upkeep, if you control three or more Wolves and/or Werewolves, it becomes night. Then transform any number of Human Werewolves you control.\nDaybound",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G",
+          "R"
+        ]
+      },
+      {
+        "name": "Tovolar, the Midnight Scourge",
+        "flavor_name": "KING OF WOLVES",
+        "mana_cost": "",
+        "type_line": "Legendary Creature — Werewolf",
+        "oracle_text": "Whenever a Wolf or Werewolf you control deals combat damage to a player, draw a card.\n{X}{R}{G}: Target Wolf or Werewolf you control gets +X/+0 and gains trample until end of turn.\nNightbound",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "flavor_text": "Coffee lover. Graphic designer. Definitely not a wolf pretending to be a man."
+      }
+    ],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "1612",
+    "rarity": "rare",
+    "artist": "Zoltan Boros",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary",
+      "inverted"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-2368": {
+    "id": "b8718130-e51a-4586-a6e7-367c4a49f790",
+    "name": "Higure, the Still Wind",
+    "flavor_name": "Shredder, Criminal Mastermind",
+    "released_at": "2026-03-02",
+    "layout": "normal",
+    "mana_cost": "{3}{U}{U}",
+    "cmc": 5,
+    "type_line": "Legendary Creature — Human Ninja",
+    "oracle_text": "Ninjutsu {2}{U}{U} ({2}{U}{U}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhenever Higure deals combat damage to a player, you may search your library for a Ninja card, reveal it, put it into your hand, then shuffle.\n{2}: Target Ninja creature can't be blocked this turn.",
+    "power": "3",
+    "toughness": "4",
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "keywords": [
+      "Ninjutsu"
+    ],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2368",
+    "rarity": "rare",
+    "artist": "William Tempest & Scott Okumura",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": true,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-2802": {
+    "id": "3c16b2a4-2c40-4d38-bfe8-43ca127b5bdd",
+    "name": "Wedding Ring",
+    "flavor_name": "Mermaid's Pendant",
+    "released_at": "2026-07-27",
+    "layout": "normal",
+    "mana_cost": "{2}{W}{W}",
+    "cmc": 4,
+    "type_line": "Artifact",
+    "oracle_text": "When this artifact enters, if it was cast, target opponent creates a token that's a copy of it.\nWhenever an opponent who controls an artifact named Wedding Ring draws a card during their turn, you draw a card.\nWhenever an opponent who controls an artifact named Wedding Ring gains life during their turn, you gain that much life.",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2802",
+    "rarity": "mythic",
+    "artist": "ConcernedApe",
+    "border_color": "borderless",
+    "frame": "2015",
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-1079": {
+    "id": "4d227cd3-ebfe-4dd3-929a-4f8ff7c8981e",
+    "name": "Blightsteel Colossus // Blightsteel Colossus",
+    "released_at": "2022-12-02",
+    "layout": "reversible_card",
+    "color_identity": [],
+    "keywords": [
+      "Indestructible",
+      "Trample",
+      "Infect"
+    ],
+    "card_faces": [
+      {
+        "name": "Blightsteel Colossus",
+        "flavor_name": "Megatron",
+        "mana_cost": "{12}",
+        "type_line": "Artifact Creature — Phyrexian Golem",
+        "oracle_text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+        "power": "11",
+        "toughness": "11",
+        "colors": []
+      },
+      {
+        "name": "Blightsteel Colossus",
+        "flavor_name": "Megatron",
+        "mana_cost": "{12}",
+        "type_line": "Artifact Creature — Phyrexian Golem",
+        "oracle_text": "Trample, infect, indestructible\nIf Blightsteel Colossus would be put into a graveyard from anywhere, reveal Blightsteel Colossus and shuffle it into its owner's library instead.",
+        "power": "11",
+        "toughness": "11",
+        "colors": []
+      }
+    ],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "1079",
+    "rarity": "mythic",
+    "artist": "Volta Creation",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "ltc-348": {
+    "id": "064efadf-fdba-41fb-bf2f-ef42b274e934",
+    "name": "The Great Henge",
+    "flavor_name": "The Party Tree",
+    "released_at": "2023-06-23",
+    "layout": "normal",
+    "mana_cost": "{7}{G}{G}",
+    "cmc": 9,
+    "type_line": "Legendary Artifact",
+    "oracle_text": "This spell costs {X} less to cast, where X is the greatest power among creatures you control.\n{T}: Add {G}{G}. You gain 2 life.\nWhenever a nontoken creature you control enters, put a +1/+1 counter on it and draw a card.",
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "keywords": [],
+    "promo": false,
+    "set": "ltc",
+    "set_name": "Tales of Middle-earth Commander",
+    "set_type": "commander",
+    "collector_number": "348",
+    "rarity": "mythic",
+    "artist": "Jeremy Paillotin",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary",
+      "inverted"
+    ],
+    "security_stamp": "triangle",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond",
+      "boosterfun"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  },
+  "sld-2833": {
+    "id": "9ec3ac97-bacc-479b-a09d-99500e61e9aa",
+    "name": "Muxus, Goblin Grandee",
+    "flavor_name": "Jareth, Goblin King",
+    "released_at": "2026-10-12",
+    "layout": "normal",
+    "mana_cost": "{4}{R}{R}",
+    "cmc": 6,
+    "type_line": "Legendary Creature — Goblin Noble",
+    "oracle_text": "When Muxus enters, reveal the top six cards of your library. Put all Goblin creature cards with mana value 5 or less from among them onto the battlefield and the rest on the bottom of your library in a random order.\nWhenever Muxus attacks, it gets +1/+1 until end of turn for each other Goblin you control.",
+    "power": "4",
+    "toughness": "4",
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ],
+    "keywords": [],
+    "promo": false,
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2833",
+    "rarity": "mythic",
+    "artist": "Rebecca Guay",
+    "border_color": "borderless",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted",
+      "legendary"
+    ],
+    "security_stamp": "oval",
+    "full_art": false,
+    "textless": false,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "lang": "en"
+  }
+}

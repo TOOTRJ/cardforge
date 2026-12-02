@@ -2,6 +2,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, FrameTemplate } from "@/types/card";
 import { drawsPartColor } from "@/lib/cards/part-color";
+import { frameAnatomyOf } from "@/lib/cards/anatomy";
 
 // ---------------------------------------------------------------------------
 // Reshape a Scryfall import patch (the mapper's output) into CardPreviewData
@@ -94,6 +95,10 @@ export function previewFromImportPatch(
       // …and a two-colour Expedition's plain land master (TODO 4.11), as
       // the import stores it.
       ...(patch.printed_plain_land_master ? { plainLandMaster: true as const } : {}),
+      // …and the borderless nickname plate (TODO 6.3a), as every borderless
+      // flavour-name printing prints it, where the frame draws it — the
+      // switch a new card starts with there (anatomyDefaults).
+      ...(patch.nickname && frameAnatomyOf(template).nicknamePlate ? { nicknamePlate: true } : {}),
     },
     backFace: backFaceFromPatch(patch.back_face),
   };

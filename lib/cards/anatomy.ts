@@ -116,7 +116,7 @@ export { TWO_COLOR_PAIRS, type TwoColorPair, type TwoColorDress };
  *  stored style ("left" only in the creator's form and an edit's patch) —
  *  and the border (4.30) — `border` is "white" or absent in a stored style
  *  ("black" only in the creator's form and an edit's patch). */
-export const FRAME_ANATOMY_KEYS = ["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor"] as const;
+export const FRAME_ANATOMY_KEYS = ["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate"] as const;
 export type FrameAnatomyKey = (typeof FRAME_ANATOMY_KEYS)[number];
 /** …and the first part's own frame colour (TODO 4.26, M2: FrameStyle.
  *  firstPartColor — colour DATA beside the `partColor` switch, not a switch
@@ -154,6 +154,9 @@ export type FrameAnatomy = {
    *  `partPage` slot) — named only where drawn, so every other
    *  template's anatomy reads as it did. */
   partColor?: true;
+  /** The borderless nickname plate (TODO 6.3a): a floating `nickname`
+   *  slot — named only where declared, as `partColor`. */
+  nicknamePlate?: true;
 };
 
 type AnatomyProfile = Pick<
@@ -172,6 +175,7 @@ type AnatomyProfile = Pick<
   | "whiteBorder"
   | "partColorSeam"
   | "artifactMasterKeys"
+  | "nickname"
 >;
 
 /** The switches a NEW card starts with (the creator's create and remix
@@ -243,6 +247,9 @@ export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {
     ...(profile.partColorSeam !== undefined || (profile.overlays ?? []).some((slot) => slot.anatomy === "partPage")
       ? { partColor: true as const }
       : {}),
+    // The borderless nickname plate (6.3a): a floating slot. (The bordered
+    // frames' plate, 6.3, is no switch: always drawn.)
+    ...(profile.nickname?.floating !== undefined ? { nicknamePlate: true as const } : {}),
   };
 }
 
@@ -272,6 +279,8 @@ export function anatomyDrawn(anatomy: FrameAnatomy, key: FrameAnatomyKey): boole
       return anatomy.border;
     case "partColor":
       return anatomy.partColor === true;
+    case "nicknamePlate":
+      return anatomy.nicknamePlate === true;
     default:
       return anatomy.collector;
   }
@@ -347,6 +356,10 @@ export function anatomyDefaults(
   if (anatomyDrawn(anatomy, "stamp")) out.stamp = NEW_CARD_ANATOMY.stamp;
   if (anatomyDrawn(anatomy, "dfcIcon")) out.dfcIcon = DEFAULT_DFC_ICON;
   if (anatomyDrawn(anatomy, "partColor")) out.partColor = true;
+  // The borderless nickname plate (TODO 6.3a): on, where the frame draws
+  // it — so a new card's nickname, typed now or later, prints as print
+  // does. Every other frame drops it at the save.
+  if (anatomyDrawn(anatomy, "nicknamePlate")) out.nicknamePlate = true;
   return out;
 }
 
@@ -474,6 +487,7 @@ export function storedAnatomyOf(frameStyle: unknown): FrameAnatomyStyle {
   if (stored.rulesAlign === "center") out.rulesAlign = "center";
   if (stored.border === "white") out.border = "white";
   if (typeof stored.partColor === "boolean") out.partColor = stored.partColor;
+  if (typeof stored.nicknamePlate === "boolean") out.nicknamePlate = stored.nicknamePlate;
   if (isPartColorList(stored.firstPartColor)) out.firstPartColor = [...stored.firstPartColor];
   if (stored.plainLandMaster === true) out.plainLandMaster = true;
   return out;
@@ -1086,6 +1100,9 @@ export type FrameAnatomyPatch = {
    *  `false` off; the save drops it on a template that draws neither a
    *  seam nor a page. */
   partColor?: boolean;
+  /** The borderless nickname plate (TODO 6.3a): `true` switches it on,
+   *  `false` off; the save drops it on a frame without the floating plate. */
+  nicknamePlate?: boolean;
   /** The colour pair a stored multicolour card is given when its owner
    *  switches the two-colour frame on — pre-filled from the cost in the
    *  editor, confirmed by the owner. */
@@ -1127,7 +1144,7 @@ export function applyFrameAnatomyPatch(
 ): AppliedFrameAnatomyPatch {
   const template = typeof stored.frameStyle.template === "string" ? stored.frameStyle.template : undefined;
   const merged: Record<string, unknown> = { ...stored.frameStyle };
-  for (const key of ["crown", "twoColor", "collector", "stamp", "dfcIcon", "partColor"] as const) {
+  for (const key of ["crown", "twoColor", "collector", "stamp", "dfcIcon", "partColor", "nicknamePlate"] as const) {
     if (patch[key] !== undefined) merged[key] = patch[key];
   }
   if (patch.star === true) merged.star = true;

@@ -1150,11 +1150,12 @@ function CreatorFeature({
 // ---------------------------------------------------------------------------
 
 /** The nickname's line under the H1 (TODO 6.3): "Printed as" where the
- *  card's frame prints it, "Also known as" where it doesn't
+ *  card's frame prints it — a borderless frame only with the card's plate
+ *  switched on (TODO 6.3a) — "Also known as" where it doesn't
  *  (lib/cards/nickname.ts nicknamePageLine). Exported for tests. */
 export function NicknameLine({ nickname, frameStyle }: { nickname?: string | null; frameStyle: unknown }) {
-  const template = (frameStyle as { template?: string } | null | undefined)?.template;
-  const line = nicknamePageLine(nickname, getFrameProfile(normalizeFrameTemplate(template)));
+  const style = frameStyle as { template?: string; nicknamePlate?: unknown } | null | undefined;
+  const line = nicknamePageLine(nickname, getFrameProfile(normalizeFrameTemplate(style?.template)), style);
   if (!line) return null;
   return (
     <p className="text-sm text-muted" data-testid="card-nickname">

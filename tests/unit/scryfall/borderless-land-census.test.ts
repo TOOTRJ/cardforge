@@ -39,7 +39,9 @@ import { frameMatchFromScryfall, mapScryfallToFormPatch, printingFacts } from "@
 //   dark-type-and-box the spells' dark type bar and box
 //   dark-type-bar     a dark type bar alone over the tinted box
 //   shadow-box        2025's see-through box with a shadow behind the text
-//   crown / nickname  a legendary crown or a nickname bar the frame lacks
+//   crown             a legendary crown the frame lacks
+//   nickname          the nickname plate under the title bar — drawn by the
+//                     frame since TODO 6.3a (the tinted look besides)
 // Every printing must resolve as its look says, every pin must be a
 // printing here (so each exists on Scryfall under that set and number), and
 // a pinned look here must be on its list. Tests never call Scryfall.
@@ -140,7 +142,24 @@ describe("the borderless land census (TODO 4.56): what each printing prints, and
     expect(byPair).toEqual({ wu: 12, wb: 12, ub: 12, ur: 11, br: 12, bg: 13, rg: 11, rw: 14, gw: 11, gu: 11 });
   });
 
-  it.each(["short-box", "dark-type-and-box", "dark-type-bar", "shadow-box", "crown", "nickname"] as const)(
+  // The nickname plate is drawn on this frame since TODO 6.3a: a nicknamed
+  // print of the tinted look is exact, the switch a new card starts with on.
+  it("every nickname print is exact on the frame since 6.3a (its plate drawn)", () => {
+    const prints = withLook("nickname");
+    expect(prints.length).toBeGreaterThan(0);
+    for (const key of prints) {
+      const match = frameMatchFromScryfall(cardOf(key));
+      expect({ status: match.status, signature: match.signature, template: match.template, gaps: match.gaps }, key).toEqual({
+        status: "exact",
+        signature: "borderless/land",
+        template: "m15borderlessland",
+        gaps: undefined,
+      });
+      expect(match.landOn, key).toBe("m15land");
+    }
+  });
+
+  it.each(["short-box", "dark-type-and-box", "dark-type-bar", "shadow-box", "crown"] as const)(
     "every %s print stays nearest on that gap, whatever its colours",
     (look) => {
       const prints = withLook(look);

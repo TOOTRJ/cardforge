@@ -3,6 +3,7 @@ import { frameGateColors, partColorFromCost } from "@/lib/cards/part-color";
 import { resolvePrintedTypes } from "@/lib/cards/type-line-field";
 import { oracleSelfNamesAsTokens } from "@/lib/cards/self-name";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { frameAlwaysDrawsNickname } from "@/lib/cards/nickname";
 import { subtypeFrameFor } from "@/lib/creator/card-kinds";
 import { listSymbols, undrawableSymbols } from "@/lib/validation/card-glyphs";
 import {
@@ -530,7 +531,10 @@ function everyLandingPrintsNickname(
     match?.landOnOnceVerified?.template,
     subtypeFrameFor(landing, subtypes, () => true),
   ].filter((template): template is FrameTemplate => Boolean(template));
-  return candidates.every((template) => Boolean(getFrameProfile(template).nickname));
+  // Prints it WHATEVER the switch says (frameAlwaysDrawsNickname): the
+  // borderless plate (TODO 6.3a) is its owner's to switch off, and then
+  // `~` would draw the full name where Oracle reads the short one.
+  return candidates.every((template) => frameAlwaysDrawsNickname(getFrameProfile(template)));
 }
 
 /** The patch's nickname key (TODO 6.3): only a printing with one names it,

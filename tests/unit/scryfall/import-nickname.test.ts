@@ -43,11 +43,12 @@ describe("the import of a flavour-name printing", () => {
     expect(patch.nickname).toBe("Dracula, Lord of Blood");
   });
 
-  it("a borderless one keeps its nickname gap (the borderless plate is a follow-up), and its nickname", () => {
+  it("a borderless one: its frame prints the borderless plate since 6.3a, so no nickname gap", () => {
     const patch = mapScryfallToFormPatch(card("iko-275"));
     expect(patch.nickname).toBe("Godzilla, King of the Monsters");
-    expect(patch.frame_match?.status).not.toBe("exact");
-    expect(patch.frame_match?.gaps).toContain("nickname");
+    expect(patch.frame_match?.template).toBe("m15borderless");
+    expect(patch.frame_match?.status).toBe("exact");
+    expect(patch.frame_match?.gaps).toBeUndefined();
   });
 
   it("a printing without one names no nickname key — its patch is what it was", () => {

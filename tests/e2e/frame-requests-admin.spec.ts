@@ -21,18 +21,20 @@ test.describe("admin frame requests", () => {
     ).toBeVisible();
 
     const missing = page.getByRole("table", { name: "Missing frames" });
-    // Zilortha IKO #275: borderless with the nickname line (4.11). Sheoldred
-    // DMU #435 sat here until Borderless drew its crown (4.6f, wave 2a):
-    // it imports exact now, so the seed moved to a gap no frame draws.
-    const zilortha = missing.locator('tr[data-signature="borderless/standard+nickname"]');
-    await expect(zilortha).toContainText("Borderless frame");
-    await expect(zilortha).toContainText("window-cropped");
-    await expect(zilortha.getByRole("link", { name: /IKO #275/ })).toHaveAttribute(
+    // Eiganjo, Seat of the Empire NEO #413: a crowned borderless land (the
+    // land masters have no crowned twin). Sheoldred DMU #435 sat here until Borderless drew its
+    // crown (4.6f, wave 2a), Zilortha IKO #275 until it drew the nickname
+    // plate (6.3a): both import exact now, so the seed moved to a gap no
+    // frame draws.
+    const eiganjo = missing.locator('tr[data-signature="borderless/land+crown"]');
+    await expect(eiganjo).toContainText("Borderless land");
+    await expect(eiganjo).toContainText("window-cropped");
+    await expect(eiganjo.getByRole("link", { name: /NEO #413/ })).toHaveAttribute(
       "href",
-      "https://scryfall.com/card/iko/275",
+      "https://scryfall.com/card/neo/413",
     );
     // Distinct users first (D4): the Japan showcase (3 users, 3 requests)
-    // outranks Zilortha (2 users, 6 requests).
+    // outranks NEO #413 (2 users, 6 requests).
     await expect(missing.locator("tbody tr").first()).toHaveAttribute("data-signature", "japan-showcase");
     // A key no registry rule has is flagged (D6).
     await expect(
