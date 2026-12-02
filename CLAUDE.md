@@ -1393,8 +1393,22 @@ Rules and gotchas:
   ramp, drawn with the frame and in both finish masks; the name line steps
   down in even HD px, then one "…"). Declared per PROFILES entry
   (`FrameProfile.nickname`: the M15-skeleton frames whose window opens at
-  238 px — never devoid, station, tokens, borderless; the borderless plate
-  is a follow-up), FRONT face only (`backPreviewData` clears it). A card
+  238 px — never devoid, station, tokens), FRONT face only
+  (`backPreviewData` clears it). The BORDERLESS plate (TODO 6.3a) is the
+  same shape hung from the floating pill (`nickname.floating` on
+  m15borderless / m15borderlessartifact / m15borderlessland only — never
+  the M15BORDERLESS base): the pill's rim colours, and a crowned card drawn
+  with its crowned master above row 236 and its plain master below
+  (`nicknameCrownSplitFor`, the frame-split seam; the plate redraws the
+  crown's feet). An ADDITION, opt-in per card: drawn only with
+  `frame_style.nicknamePlate === true` (an anatomy switch: new cards on
+  where the frame draws it — `anatomyDefaults`, `useNicknamePlateFollow` —
+  a stored borderless card keeps its look until its owner switches it on,
+  under the Nickname field; 79 public / unlisted ones on production on
+  2026-12-02). `frameDrawsNickname(layout, frameStyle)` is the ONE "does
+  this card print its nickname" (the field's helper, the page's "Printed
+  as", `~`); the borderless walkers' and double-faced bodies' plate is 6.3c
+  (their imports keep the `nickname` gap). A card
   without one draws byte for byte as before: a preview / row / patch names
   the key only when it holds one, a new card's insert only then, and an
   edit sends it only when the field changed (`nicknameBaseline`, the
