@@ -8517,7 +8517,7 @@ a new card's default.
   (`SOURCE_MATERIAL_HOLO_STAMP_OVAL`: 687.8–815.0 × 1921.4–1986.0 px, 5 px
   higher than M15's), the rules' keep-out the dome's shape in 4 px columns
   with 4 px of air. A triangle draws nothing here (`ownShapeOnly`): FCA's
-  notch is an owner question. The collector line is M15's in the bar, as
+  notch is a follow-up (owner decision 1, TODO 4.36a). The collector line is M15's in the bar, as
   print sets it (`COLLECTOR_TEMPLATES`). No crown (no legendary print wears
   one), no pair masters (no colour in the frame), no nickname plate.
 - **Kinds** (`TREATMENT_KINDS`): creature, instant, sorcery, enchantment,
@@ -8543,11 +8543,25 @@ a new card's default.
 - **Long text.** Print keeps 68 px on a long text and tightens the LINE
   PITCH (MAR #1 Comeuppance: ten lines at 59 px; MAR #24 ≈ 54) down to
   ≈ 1900; ours steps the size down as every frame does (the shared rules
-  layout has no pitch squeeze) — an owner question. Legibility over busy art
+  layout has no pitch squeeze) — kept (owner decision 3; a pitch squeeze is
+  possible later). Legibility over busy art
   rests on the stroke, which keeps white ink off the art on every glyph at
   every size (`tests/unit/render/source-material-bake.test.tsx` holds it on a
   light, busy art at both bakes; the close-up sheet shows it on a light and a
   dark art).
+- **Owner decisions (2026-12-02)** — the six PR questions, answered as
+  recommended:
+  1. FCA's triangle notch (its 64 printings) is a follow-up, TODO 4.36a;
+     until then FCA imports stay nearest with `source-material-triangle`.
+  2. The italic real-name line under a flavour name (98 printings) is a
+     follow-up, TODO 4.36b — this frame's own stroked italic line on the
+     art, not 6.3's plate or 6.3a's; until then `source-material-name`.
+  3. Long texts keep the shared rules layout: the size steps down where
+     print tightens the line pitch; a pitch squeeze is possible later.
+  4. The two PMEI media inserts stay nearest (`source-material-insert`).
+  5. The bar's top stays at 1951 (MAR / TLE / PZA; FCA's 1947 not drawn).
+  6. The rules ceiling stays at 68 px (`RULES_SIZE_PX.reduced`; print
+     measures 67–68 — TLE #37 wraps one line where print doesn't).
 - **Tests:** `tests/unit/creator/source-material-frame.test.ts` (the
   template, the kinds, the profile, the dome, the import before and after the
   tick with the offer), `tests/unit/frames/source-material.test.ts` (the
