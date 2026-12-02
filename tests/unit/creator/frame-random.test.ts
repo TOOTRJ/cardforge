@@ -324,6 +324,8 @@ describe("resolveGeneratedFrame — showcases with no walker or battle anatomy (
     "breakingnews",
     // The Innistrad: Double Feature frame (TODO 5.9): P/T only, like the rest.
     "doublefeature",
+    // The Modern Horizons 2 sketch (TODO 4.67): P/T only, like the rest.
+    "mh2sketch",
   ] as const;
   const everyColour = (...templates: string[]) =>
     keys(...templates.flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((c) => [t, c] as [string, string])));

@@ -254,6 +254,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/dbl-double-feature-importer.test.ts.
   "doublefeature",
   "doublefeatureland",
+  // …and the Modern Horizons 2 sketch showcase and its artifact dress (TODO
+  // 4.67): new templates in a new showcase set — pinned in
+  // tests/unit/scryfall/mh2-sketch-imports.test.ts (the run's printings land
+  // there once verified) and tests/unit/frames/mh2-sketch-importer.test.ts.
+  "mh2sketch",
+  "mh2sketchartifact",
 ];
 function withoutStationDresses(dump: Dump): Dump {
   const named = (text: string) => STATION_DRESSES.some((t) => text === t || text.startsWith(`${t}|`));

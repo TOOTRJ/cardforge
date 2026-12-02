@@ -619,6 +619,16 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // frame for lands. DBL prints no token (nor a token frame in the pack).
   doublefeature: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   doublefeatureland: ["land"],
+  // The Modern Horizons 2 sketch showcase (TODO 4.67) is new — no stored card
+  // sits on it — and is two bodies, as the Universes Beyond frames are: the
+  // spell frame for the creatures, instants, sorceries and enchantments MH2
+  // #327–380 print on it, the artifact dress for an artifact (the artifact
+  // frame's field under the colour's bars: #328, #341, #362, #379) — which an
+  // Artifact Creature borrows (BORROWED_SHOWCASES, below: #328, #341, #360,
+  // #364). The pack draws no land frame (and no land prints it: Urza's Saga
+  // is a saga) and no token.
+  mh2sketch: ["creature", "instant", "sorcery", "enchantment"],
+  mh2sketchartifact: ["artifact", "creature"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
   m15borderlessland: ["land"],
@@ -1261,8 +1271,13 @@ const KIND_SKIN_VARIANTS: Partial<
 // all enchantments, and a creature wears it only as an Enchantment Creature
 // (picking it writes "Enchantment"; a random or stand-in pick skips it
 // unless the card says so).
+// The Modern Horizons 2 sketch showcase's artifact dress (TODO 4.67) too: an
+// ARTIFACT Creature prints on it (MH2 #328 Esper Sentinel, #341 Thought
+// Monitor, #360 Arcbound Shikari, #364 Ethersworn Sphinx), so a creature
+// wears it only as an Artifact Creature (picking it writes "Artifact", as the
+// M15 artifact frame does).
 const BORROWED_SHOWCASES: Partial<Record<CardKind, readonly FrameTemplate[]>> = {
-  creature: ["nyx", "enchantingtales"],
+  creature: ["nyx", "enchantingtales", "mh2sketchartifact"],
 };
 
 /** The card-type word a borrowed frame dresses the card as. */
@@ -1272,6 +1287,7 @@ const BORROWED_TYPE_WORD: Partial<Record<FrameTemplate, BorrowedTypeWord>> = {
   m15artifact: "Artifact",
   m15borderlessartifact: "Artifact",
   m15ubartifact: "Artifact",
+  mh2sketchartifact: "Artifact",
   nyx: "Enchantment",
   m15nyx: "Enchantment",
   enchantingtales: "Enchantment",

@@ -140,6 +140,11 @@ describe("the declared pair masters", () => {
       // with the pinline lerped between two land tints
       // (tests/unit/frames/dbl-double-feature-importer.test.ts).
       doublefeatureland: 10,
+      // …and the Modern Horizons 2 sketch's (TODO 4.67): the gold-split and
+      // hybrid dresses on the spell frame, the gold-bar split on its artifact
+      // dress (tests/unit/frames/mh2-sketch-importer.test.ts).
+      mh2sketch: 20,
+      mh2sketchartifact: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);

@@ -83,6 +83,8 @@ describe("which card draws the crown", () => {
       "breakingnews",
       // …and the Innistrad: Double Feature (TODO 5.9): the card's whole top.
       "doublefeature",
+      // …and the Modern Horizons 2 sketch pair (TODO 4.67): the pack's sketched crown.
+      "mh2sketch", "mh2sketchartifact",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15mdfcfront", "m15mdfcback",
       // The borderless double-faced bodies (TODO 5.7): the floating crown in their crowned twins.
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",

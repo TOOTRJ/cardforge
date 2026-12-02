@@ -1,4 +1,4 @@
-import { BORDERLESS_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
+import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -240,6 +240,10 @@ describe("Card Conjurer recipe", () => {
       "m20tokenartifacttext",
       "m20tokentall",
       "m20tokentext",
+      // The Modern Horizons 2 sketch showcase and its artifact dress (TODO
+      // 4.67; tests/unit/frames/mh2-sketch-importer.test.ts).
+      "mh2sketch",
+      "mh2sketchartifact",
       // The 2003 frame (TODO 4.10b; tests/unit/frames/modern-2003-importer.test.ts).
       "modern",
       "modernland",
@@ -2137,7 +2141,9 @@ describe("provenance and hygiene", () => {
     // (…and the borderless walkers', owner Round 70: the same script.)
     // (…and the New Capenna Art Deco's, TODO 4.11 wave 2: its own lifted gold
     // rim, the same script; its own test: snc-art-deco-importer.test.ts.)
-    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS)]) {
+    // (…and the Modern Horizons 2 sketch's, TODO 4.67: its masters' own foot
+    // lifted, the same script; its own test: mh2-sketch-importer.test.ts.)
+    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS)]) {
       expect(provenance[folder].source, folder).toBe("pipglyph");
       expect(provenance[folder].converter, folder).toBe("scripts/build-borderless-stamp.mjs");
       expect(provenance[folder].commit, folder).toBeUndefined();
@@ -2193,6 +2199,9 @@ describe("provenance and hygiene", () => {
         // own test: tests/unit/frames/prepare-stamp-extended.test.ts.
         "extendedartprepare",
         ...Object.keys(PREPARE_STAMP_FOLDERS),
+        // …and the Modern Horizons 2 sketch's notch (TODO 4.67): the published
+        // masters' own foot lifted (scripts/build-borderless-stamp.mjs).
+        ...Object.keys(MH2_SKETCH_STAMP_FOLDERS),
         // …and the Breaking News masthead pieces (owner decision on #624):
         // PipGlyph's own cut (scripts/build-breaking-news-masthead.mjs) of
         // the published breakingnews masters; its own test:

@@ -169,7 +169,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the Doctor Who TARDIS and the OTJ Breaking News, TODO 4.11 wave 2, as every showcase.)
     // (…and the Universes Beyond extended-art frames, TODO 4.25, as extended art.)
     // (…and the Innistrad: Double Feature pair, TODO 5.9.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(86);
+    // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(88);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

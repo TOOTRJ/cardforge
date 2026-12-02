@@ -5,6 +5,7 @@ import showcasePrintings from "./fixtures/showcase-signature-printings.json";
 import nyxPrintings from "./fixtures/nyx-nearest-printings.json";
 import dossierPrintings from "./fixtures/mkm-dossier-printings.json";
 import stainedGlassPrintings from "./fixtures/stained-glass-printings.json";
+import mh2SketchPrintings from "./fixtures/mh2-sketch-printings.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch, ownCrownFramesOf } from "@/lib/scryfall/import-mapper";
 import { FRAME_SIGNATURE_RULES, ownFramesOfSignature } from "@/lib/scryfall/frame-signatures";
@@ -37,6 +38,7 @@ const fixtures = {
   ...nyxPrintings,
   ...dossierPrintings,
   ...stainedGlassPrintings,
+  ...mh2SketchPrintings,
 } as Record<string, unknown>;
 const card = (key: string) => scryfallCardSchema.parse(fixtures[key]);
 
@@ -56,6 +58,17 @@ const LEGENDS: readonly [key: string, signature: string, own: FrameTemplate][] =
   ["dmu-287", "showcase/dmu/stained-glass", "stainedglass"],
   ["dmu-310", "showcase/dmu/stained-glass", "stainedglass"],
 ];
+
+/** The MH2 sketch showcase (TODO 4.67): a pair legend and the colourless
+ *  artifact one, on the artifact dress. Their rules' landing IS the
+ *  standard frame (`m15` / `m15artifact`, nearest) until the sketch frame is
+ *  verified, so the import lands there as it is ("exact" in the creator's
+ *  resolution), never switched. */
+const MH2_LEGENDS: readonly [key: string, signature: string, own: FrameTemplate, landing: FrameTemplate][] = [
+  ["mh2-366", "showcase/mh2/sketch", "mh2sketch", "m15"],
+  ["mh2-379", "showcase/mh2/sketch/artifact", "mh2sketchartifact", "m15artifact"],
+];
+const ALL_LEGENDS = [...LEGENDS, ...MH2_LEGENDS.map(([key, signature, own]) => [key, signature, own] as const)];
 
 function importOf(key: string, verified: ReadonlySet<string>) {
   const patch = finalizeImportMatch(mapScryfallToFormPatch(card(key)), verified);
@@ -89,6 +102,8 @@ describe("a crowned showcase's crown is its own frame's", () => {
         "showcase/ltr/scroll",
         "showcase/ltr/scroll+two-colour",
         "showcase/ltr/scroll+two-colour-hybrid",
+        "showcase/mh2/sketch",
+        "showcase/mh2/sketch/artifact",
         "showcase/mkm/dossier",
         "showcase/mul/tarkir",
         "showcase/otp/breaking-news",
@@ -121,13 +136,21 @@ describe("a crowned showcase's crown is its own frame's", () => {
     expect(importOf(key, new Set()).crown).toBe(false);
   });
 
-  it.each(LEGENDS)("%s (%s): verified, it lands on its own frame with the crown ON", (key, _signature, own) => {
+  it.each(MH2_LEGENDS)("%s (%s): unverified, it lands on its standard landing with the crown OFF", (key, signature, own, landing) => {
+    const { patch, resolution, landed, crown } = importOf(key, without(own));
+    expect(patch.frame_match?.signature).toBe(signature);
+    expect(patch.printed_crown).toBe(true);
+    expect([resolution.status, landed, crown]).toEqual(["exact", landing, false]);
+    expect(importOf(key, new Set()).crown).toBe(false);
+  });
+
+  it.each(ALL_LEGENDS)("%s (%s): verified, it lands on its own frame with the crown ON", (key, _signature, own) => {
     const { landed, crown } = importOf(key, ALL);
     expect(landed).toBe(own);
     expect(crown).toBe(true);
   });
 
-  it.each(LEGENDS)("%s (%s): picking the showcase in the chooser turns the crown ON", (key, _signature, own) => {
+  it.each(ALL_LEGENDS)("%s (%s): picking the showcase in the chooser turns the crown ON", (key, _signature, own) => {
     // The chooser's tiles and its pick store importedAnatomy(printing,
     // picked frame) — components/creator/import/frame-chooser.tsx.
     const { patch } = importOf(key, without(own));

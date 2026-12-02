@@ -840,6 +840,9 @@ export function sourceTonesOf(src) {
   // …the Innistrad: Double Feature fields, stone, pinlines, rims, crowns and
   // land stamps (TODO 5.9, DBL_SOURCE_TONES)…
   if (Object.hasOwn(DBL_SOURCE_TONES, src)) return DBL_SOURCE_TONES[src];
+  // …the Modern Horizons 2 sketch's bars and fields (TODO 4.67,
+  // MH2_SOURCE_TONES)…
+  if (Object.hasOwn(MH2_SOURCE_TONES, src)) return MH2_SOURCE_TONES[src];
   // …and the MUL Tarkir dragon wings (TODO 4.11, TARKIR_SOURCE_TONES).
   if (Object.hasOwn(TARKIR_SOURCE_TONES, src)) return TARKIR_SOURCE_TONES[src];
   // …and the New Capenna Art Deco gold (TODO 4.11 wave 2, SNC_DECO_SOURCE_TONES).
@@ -5918,6 +5921,262 @@ export const DBL_LAND_NOTCH = Object.freeze({
 });
 
 // ---------------------------------------------------------------------------
+// TODO 4.67: the Modern Horizons 2 SKETCH showcase (`mh2sketch` and its
+// artifact dress `mh2sketchartifact`; MH2 #327–380, 2021 — Scryfall's
+// `set:mh2 frame:showcase`, 54 printings) from Card Conjurer's 'Sketch Cards
+// (MH2)' pack (packMH2.js, `img/frames/mh2/`, 1500 × 2100 NATIVE: nothing is
+// resampled). ADDITIONS: two new templates, no stored card sits on them.
+// Self-contained: the templates, the crown band and the plates read only the
+// constants below (the stamp's notch is the published masters' own foot
+// lifted: scripts/lib/borderless-stamp.mjs MH2_SKETCH_STAMP_FOLDERS).
+//
+// Print read 2026-12-01 on the 54 Scryfall PNGs (745 × 1040, read at
+// 1500 × 2100, each registered on the pack's master by the frame's side
+// strips and the window's columns — measuring only; no scan is read by a
+// build):
+//   • the run is 48 printings of this frame and SIX of other designs, which
+//     keep their landing: the three walkers (#363 Dakkon, #367 Geyadrone
+//     Dihada, #368 Grist — a sketch WALKER body), #376 Road // Ruin (a
+//     sketch AFTERMATH card), #380 Urza's Saga (a sketch SAGA) and #378
+//     Dermotaxi (a sketch VEHICLE: a riveted brown frame — the pack's
+//     'Vehicle Frame' is commented out and 404s at the pinned commit);
+//   • geometry: the pack is the regular M15 frame's — its window 115–1384 ×
+//     237–1165 px on every key (the accurate masters' 116–1383 × 238–1164),
+//     its text layout the M15 pack's (packMH2.js loadTextOptions) — so
+//     nothing is re-cut, and the profiles keep the Card Conjurer M15 slots;
+//   • masters: the pack's colour frames whole (w u b r g, m gold: three
+//     colours or more — #365 Garth One-Eye — and a pair with the two-colour
+//     switch off); `c` = the pack's 'Artifact Frame' (a.png, the steel-grey
+//     sketch): the run's colourless printings are artifacts (#379 Kaldra
+//     Compleat; #378 is the Vehicle), and the pack draws no colourless
+//     frame;
+//   • a COLOURED ARTIFACT prints the artifact frame's field under the
+//     colour's bars, box and pinline (#328 Esper Sentinel w, #341 Thought
+//     Monitor u — their side fields the artifact's grey, read against #330 /
+//     #340's colour fields) on the ARTIFACT plate (all four artifact
+//     creatures on this frame read silver, #328 / #341 / #360 / #364):
+//     `mh2sketchartifact`, CC's own recipe for a coloured artifact over this
+//     pack's masks (a.png whole, the colour through Pinline, Title and Type);
+//   • two colours (FrameProfile.twoColorMasters): the gold-split dress — the
+//     gold field and bars, the pinline and the box in the pair's two colours,
+//     the first on the left (#361, #366, #369–374, #377: 9 prints) on the
+//     gold plate (#366, #373) — and the hybrid dress, #375 Ravenous
+//     Squirrel ({B/G}): the two colours' fields split down the card under the
+//     ARTIFACT frame's silver bars (its title bar 239,237,249 against a.png's
+//     245,243,252 — the land frame's warm grey reads 224,221,217) on the
+//     silver plate. A two-colour ARTIFACT (#360 Arcbound Shikari, #362
+//     Combine Chrysalis, #364 Ethersworn Sphinx) is the artifact field under
+//     GOLD bars, the split box and pinline, on the silver plate. The split
+//     follows 4.6b's untilted ramp (pinline 40 → 60 %W), NOT the pack's
+//     'Pinline/Rules (Right Half)' mask: print's box foot turns from the
+//     first colour to the second at ~740 px (#369, #371, #373, #374, under
+//     the stamp's arch on #371), where the pack's mask turns it at 533 px; on
+//     the box the mask's own ramp (667 → 875) and print agree with 40 → 60
+//     within the texture;
+//   • the crown (`mh2sketchcrown`, opt-in per card; legendary printings
+//     import with it on): the pack's 'Legend Crown' per key at its bounds
+//     (0 / 0, 1500 × 391, 1:1) — the black top of the card and the sketched
+//     arch over the title bar, the bar itself clear — as every legend of the
+//     run prints it (#365 gold, #366 r|w, #370 g|u, #377 g|w, #379 the
+//     artifact's); a pair's two crowns are BLENDED across the card, the
+//     first colour's spatter fading into the second's (#366's red over white,
+//     #370's green over blue, #377's green over white): the two crowns
+//     lerped across the same 40 → 60 %W, not the pack's hard 'Right Half for
+//     Legend Crowns' seam (x 748–778). No land crown (the pack draws none;
+//     no land prints the frame);
+//   • plates: the pack's seven 'Power/Toughness' boxes (<k>pt.png, 306 × 151
+//     at its bounds 0.748 / 0.8796 = 1122, 1847 px, 1:1): the colour's on a
+//     mono card, gold on a gold-split pair, the artifact's (silver) on every
+//     artifact (both templates' `c`, and every key of the artifact dress)
+//     and on the hybrid dress (the spell frame's pt/c);
+//   • the stamp: an oval on every rare and mythic (24 of the 48), the box's
+//     foot — its ink line, the colour strip and the black under it — lifted
+//     over the hologram (MH2_SKETCH_STAMP_FOLDERS); no collector line change
+//     (the 2021 footer, M15's rows);
+//   • tones (MH2_PRINT_TONES): the ring's one rule — raw scan medians, a
+//     region ≥ 9 levels off on a channel is toned (the scans' own black reads
+//     22,19,14 and their whitest paper 251–254: the scanner's points, not
+//     print's).
+// ---------------------------------------------------------------------------
+export const MH2 = "img/frames/mh2";
+const MH2_PACK = "packMH2.js 'Sketch Cards (MH2)' (the Modern Horizons 2 sketch showcase; groupShowcase-5.js 'Sketch Cards (MH2)')";
+/** A recipe letter → the pack's file: w u b r g m, `a` the artifact frame
+ *  (also the colourless key's — mh2FrameFile("c") is a.png). */
+export const mh2FrameFile = (letter) => `${MH2}/${letter === "c" ? "a" : letter}.png`;
+/** The pack's masks (packMH2.js `masks`): its own 'Pinline/Rules' (the
+ *  pinline AND the text box, one mask), Title, Type and Frame, and the
+ *  regular M15 pack's Border — 1500 × 2100 like the frames. */
+export const MH2_MASK = Object.freeze({
+  pinline: `${MH2}/pinline.png`,
+  title: `${MH2}/title.png`,
+  type: `${MH2}/type.png`,
+  frame: `${MH2}/frame.png`,
+  border: `${REG}/m15MaskBorder.png`,
+});
+/**
+ * The pack's colours onto print by the ring's one rule (raw scan medians, a
+ * region ≥ 9 levels off on a channel is toned; a region read on fewer than
+ * three prints is left as drawn — one scan is no median). Measured
+ * 2026-12-01 on the run's printings (Scryfall PNGs at 1500 × 2100), each
+ * registered on the pack's master of its key; each region the pack's own
+ * mask shrunk 6 px, read as the per-channel median of its paper — the pixels
+ * from its 40th to its 95th luma percentile (ink, rims and specks left out);
+ * the pack read the same way at the SCANS' resolution (745 px and back), so
+ * a textured region blurs alike on both:
+ *   • TONED — the black title bar 250,245,254 → 240,237,250 (7 prints),
+ *     the red 254,248,252 → 247,235,237 (5: print's bar pinker), the red
+ *     FIELD 244,210,200 → 235,204,194 (5), the green field 221,227,224 →
+ *     214,218,216 (6), and the GOLD type bar 251,243,238 → 244,237,228 (13:
+ *     #365 and the twelve gold-split prints' bars, the artifact pairs' too
+ *     — print's gold is warmer); the gold TITLE bar (255,254,253 →
+ *     249,244,239, 13) by the type bar's tone, the same paint: its paper
+ *     reads white on the pack, and no gain can be read from white;
+ *   • as drawn: the WHITE title bar (254,254,255 → 248,245,248, 6 prints —
+ *     9 off on one channel, but white paper on the pack: nothing to tone
+ *     from, and print's bar is that paper a shade darker, as the scans' own
+ *     blank paper is); within 8 levels: every key's text box (print's blank paper
+ *     reads 252–254 where the pack's is 255: the scans' white point), the
+ *     other bars (blue title 8, blue type 5, white type 8, black type 6, red
+ *     type 6, green title 7, green type 5), the white, blue and black fields
+ *     (1, 5, 8), the gold field (5–6, 10 prints); the artifact frame, the
+ *     crowns and the plates (one print a key at most: no median).
+ * Through toneSourceRegions: a per-channel gain at the region's tone (on
+ * these near-white bars the gain itself), fading to the neutral (luma) gain
+ * toward white; as each FILE loads, so the masters, pairs and coloured
+ * artifacts drawn from it agree.
+ */
+export const MH2_PRINT_TONES = Object.freeze({
+  b: Object.freeze({ title: Object.freeze({ from: [250, 245, 254], to: [240, 237, 250] }) }),
+  r: Object.freeze({
+    title: Object.freeze({ from: [254, 248, 252], to: [247, 235, 237] }),
+    frame: Object.freeze({ from: [244, 210, 200], to: [235, 204, 194] }),
+  }),
+  g: Object.freeze({ frame: Object.freeze({ from: [221, 227, 224], to: [214, 218, 216] }) }),
+  // The gold title bar by the gold TYPE bar's tone (the same paint): its own
+  // paper reads white on the pack (luma > 254), from which no gain can be
+  // read (toneSourceRegions' gain fades to neutral at white).
+  m: Object.freeze({
+    title: Object.freeze({ from: [251, 243, 238], to: [244, 237, 228] }),
+    type: Object.freeze({ from: [251, 243, 238], to: [244, 237, 228] }),
+  }),
+});
+/** The MH2 pack's toned files (MH2_PRINT_TONES): each region through the
+ *  pack's own mask of that name. */
+export const MH2_SOURCE_TONES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(MH2_PRINT_TONES).map(([letter, tones]) => [
+      mh2FrameFile(letter),
+      Object.freeze({
+        masks: Object.freeze(Object.fromEntries(Object.keys(tones).map((region) => [region, MH2_MASK[region]]))),
+        tones,
+        table: `MH2_PRINT_TONES.${letter}`,
+      }),
+    ]),
+  ),
+);
+/** The two-colour split's ramp, % of the card's width: 4.6b's untilted
+ *  pinline ramp, for the pinline and the box (one mask in this pack) and the
+ *  crown alike (see above). */
+export const MH2_PAIR_RAMP = Object.freeze([...PAIR_RAMPS.pinline]);
+/** A hybrid's two colour fields: 4.6b's frame ramp. */
+export const MH2_HYBRID_FIELD_RAMP = Object.freeze([...PAIR_RAMPS.frame]);
+/** The spell frame's plates by colour key: the colour's; `c` (the colourless
+ *  key, and the hybrid dress's plate) the artifact's silver. */
+const MH2_PT = Object.freeze(perColor((k) => `${MH2}/${k === "c" ? "a" : k}pt.png`));
+/** The artifact dress's plates: the artifact's silver under every key, as
+ *  every artifact of the run prints it (#328, #341, #360, #364). */
+const MH2_ARTIFACT_PT = Object.freeze(perColor(() => `${MH2}/apt.png`));
+/** A coloured artifact (the artifact dress's w u b r g m): the artifact
+ *  frame whole, then the colour's pinline and box, title bar and type bar
+ *  through the pack's masks — CC's own recipe (creator-23.js
+ *  cardFrameProperties), as #328 / #341 print it. */
+const mh2ColouredArtifact = (k) => [layer(mh2FrameFile("a")), layer(mh2FrameFile(k), MH2_MASK.pinline), layer(mh2FrameFile(k), MH2_MASK.title), layer(mh2FrameFile(k), MH2_MASK.type)];
+/** The split pinline and box (one mask in this pack): the pair's two files
+ *  lerped across MH2_PAIR_RAMP through the Pinline/Rules mask. */
+const mh2SplitPinline = (a, b) => ({ src: mh2FrameFile(a), right: mh2FrameFile(b), ramp: [...MH2_PAIR_RAMP], mask: MH2_MASK.pinline });
+/**
+ * The layers of one MH2 pair master. `kind` "m15" (the spell frame) or
+ * "artifact" (its artifact dress); `dress` "split" or "hybrid" (the spell
+ * frame only):
+ *   • split: the gold frame whole, the split pinline and box;
+ *   • hybrid: the two colour frames lerped across the frame ramp, the
+ *     ARTIFACT frame's title and type bars (#375 Ravenous Squirrel), the
+ *     split pinline and box;
+ *   • artifact: the artifact frame whole, the GOLD title and type bars, the
+ *     split pinline and box (#360, #362, #364).
+ */
+export function mh2PairLayers(pair, dress, kind) {
+  const [a, b] = pairSides(pair);
+  if (kind === "artifact") {
+    if (dress !== "split") throw new Error(`mh2PairLayers: the artifact dress draws the split pair only (${dress})`);
+    return [layer(mh2FrameFile("a")), layer(mh2FrameFile("m"), MH2_MASK.title), layer(mh2FrameFile("m"), MH2_MASK.type), mh2SplitPinline(a, b)];
+  }
+  if (kind !== "m15") throw new Error(`mh2PairLayers: unknown kind ${kind}`);
+  if (dress === "hybrid") {
+    return [
+      { src: mh2FrameFile(a), right: mh2FrameFile(b), ramp: [...MH2_HYBRID_FIELD_RAMP] },
+      layer(mh2FrameFile("a"), MH2_MASK.title),
+      layer(mh2FrameFile("a"), MH2_MASK.type),
+      mh2SplitPinline(a, b),
+    ];
+  }
+  if (dress !== "split") throw new Error(`mh2PairLayers: unknown dress ${dress}`);
+  return [layer(mh2FrameFile("m")), mh2SplitPinline(a, b)];
+}
+const MH2_TONE_NOTE =
+  "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels";
+const MH2_NOTES = [
+  "w u b r g m = the pack's colour frames whole (mh2/<k>.png, 1500x2100 NATIVE — no resample), as the Modern Horizons 2 sketch showcase prints them (MH2 #327–380 but the walkers #363 / #367 / #368, the aftermath #376, the saga #380 and the Vehicle #378: 48 printings); the pack's window, bars, box and plate are the regular M15 frame's, so nothing is re-cut",
+  "c = the pack's 'Artifact Frame' (mh2/a.png, the steel-grey sketch): the pack draws no colourless frame, and the run's colourless printing is an artifact that prints it (#379 Kaldra Compleat)",
+  `two-colour pair masters (the split dress: #361, #366, #369–374, #377 — the gold field and bars, the pinline and box in the pair's colours, first on the left; the hybrid dress <pair>-h: #375 Ravenous Squirrel — the two colour fields lerped across ${MH2_HYBRID_FIELD_RAMP[0]} → ${MH2_HYBRID_FIELD_RAMP[1]} %W under the artifact frame's silver bars): the split pinline and box are the pair's two files lerped across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W (4.6b's untilted pinline ramp) through the pack's one Pinline/Rules mask — not the pack's 'Pinline/Rules (Right Half)' mask, which turns the box's foot at 533 px where print turns it at ~740 (#369, #371, #373, #374)`,
+  "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m",
+  MH2_TONE_NOTE,
+];
+const MH2_ARTIFACT_NOTES = [
+  "c = the pack's 'Artifact Frame' whole (mh2/a.png): #379 Kaldra Compleat; coloured artifacts (w u b r g m) = that frame with the colour's pinline and text box, title bar and type bar through the pack's Pinline/Rules, Title and Type masks — CC's own coloured-artifact recipe over this pack, as #328 Esper Sentinel (w) and #341 Thought Monitor (u) print it: the artifact's grey field, the colour's bars and box",
+  `the ten pairs (the split dress) = the artifact frame whole, the GOLD title and type bars (mh2/m.png through Title and Type), the pinline and box lerped between the pair's two files across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W through the Pinline/Rules mask (#360 Arcbound Shikari r|w, #362 Combine Chrysalis g|u, #364 Ethersworn Sphinx w|u); no hybrid dress (no hybrid artifact is printed)`,
+  "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364)",
+  MH2_TONE_NOTE,
+];
+/**
+ * The sketch showcase's legendary crown (TODO 4.67): the pack's 'Legend
+ * Crown' per key (`mh2/crowns/<k>.png`, 1500 × 391 at its bounds 0 / 0 of the
+ * 1500 × 2100 card: 1:1) — the card's black top and the sketched arch over
+ * the title bar, the bar itself clear — cut at the one card corner and
+ * cropped to rows 0–390. Keys: w u b r g, m (gold), a (the artifact's: the
+ * colourless key maps c → a) and the ten pairs, the first colour's crown and
+ * the second's lerped across MH2_PAIR_RAMP (print blends a pair's crowns:
+ * #366, #370, #377).
+ */
+export const MH2_CROWN_BAND = Object.freeze({
+  source: `${MH2}/crowns`,
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "a", ...TWO_COLOR_PAIRS]),
+  crown: Object.freeze({ leftPct: 0, topPct: 0, widthPct: 100, heightPct: (391 / 2100) * 100 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  rows: 391,
+});
+/** The MH2 crown band's one layer for a key (a pair's two crowns lerped). */
+export function mh2CrownLayers(key) {
+  if (!MH2_CROWN_BAND.keys.includes(key)) throw new Error(`mh2CrownLayers: no crown for key ${key}`);
+  if (TWO_COLOR_PAIRS.includes(key)) {
+    const [a, b] = pairSides(key);
+    return [placed(`${MH2_CROWN_BAND.source}/${a}.png`, MH2_CROWN_BAND.crown, { right: `${MH2_CROWN_BAND.source}/${b}.png`, ramp: [...MH2_PAIR_RAMP] })];
+  }
+  return [placed(`${MH2_CROWN_BAND.source}/${key}.png`, MH2_CROWN_BAND.crown)];
+}
+/**
+ * What the importer checks on the full 1500 × 2100 MH2 crown composite
+ * (pure): nothing at or below the band's last row; the crown opaque across
+ * the card's top (α ≥ 250 at (750, 20), the border's black, and at (40, 150),
+ * the side border beside the bar — the pack draws the whole top); and the
+ * title bar's interior clear (α 0 at (750, 160): the master's own bar shows
+ * there).
+ */
+export function mh2CrownFindings(buf, width, height, rows) {
+  return dblCrownFindings(buf, width, height, rows);
+}
+
+// ---------------------------------------------------------------------------
 // TODO 4.11 (showcase rebuild, wave 1): the Lord of the Rings RING showcase
 // (`lotr`; LTR #302–331 and their surge-foil twins #794–823 — sixty
 // printings, every one a legendary creature) from Card Conjurer's 'Ring'
@@ -7726,6 +7985,30 @@ export const CC_TEMPLATES = {
     },
     pack: DBL_PACK,
     notes: DBL_LAND_NOTES,
+  },
+  // TODO 4.67: the Modern Horizons 2 sketch showcase (see MH2 above) — the
+  // pack's colour frames whole, `c` its artifact frame, and the two-colour
+  // dresses (gold-split and hybrid) through the pack's masks.
+  mh2sketch: {
+    colors: {
+      ...perColor((k) => [layer(mh2FrameFile(k))]),
+      ...pairMasters("m15", ["split", "hybrid"], mh2PairLayers),
+    },
+    plates: MH2_PT,
+    pack: MH2_PACK,
+    notes: MH2_NOTES,
+  },
+  // …and its artifact dress: the artifact frame's field under the colour's
+  // bars and box (CC's coloured-artifact recipe), the gold-bar pairs.
+  mh2sketchartifact: {
+    colors: {
+      c: [layer(mh2FrameFile("a"))],
+      ...perColor((k) => mh2ColouredArtifact(k), WUBRGM),
+      ...pairMasters("artifact", ["split"], mh2PairLayers),
+    },
+    plates: MH2_ARTIFACT_PT,
+    pack: MH2_PACK,
+    notes: MH2_ARTIFACT_NOTES,
   },
   // TODO 4.11 wave 2: the Wilds of Eldraine Enchanting Tales showcase (see
   // ETALES above) — the pack's six frames, `c` the white one.
@@ -10687,6 +10970,20 @@ export const CC_OVERLAY_BANDS = {
       "the Double Feature legendary crown (TODO 5.9): the pack's 'Legend Crown' (doubleFeature/crowns/<k>.png, 2010x341 at crownBounds 0/0 of the 2010x2814 card) on a clear 2010x2814 canvas, downscaled once to 1500x2100 (Lanczos), the card corner cut, cropped to rows 0–257 — the whole top of the card (the black border, the crown's arch over the title bar in the card's colour, the bar's frame; the bar itself left clear) that every legendary DBL print carries (#1 Adeline, #59 Lier, #103 Gisa, #223 Florian, #252 The Celestus; plain: #8, #43)",
       "keys = the pack's seven crowns: w u b r g, m (gold), a (the artifact's — every artifact of the run, any colour, prints the artifact frame: the profile's artifactKeyMap, and keyMap c → a); the pack's land crown 404s, so the land frame draws none",
       "toned onto the prints as the file loads (DBL_PRINT_TONES.crown: the crowns' colour where it differs from another key's crown): Card Conjurer drew them far brighter than print; the red crown, which no DBL print shows, as drawn",
+    ],
+  },
+  // TODO 4.67: the sketch showcase's crown — a generic band, the pack's
+  // crown at its own bounds (1:1), the pairs lerped (MH2_CROWN_BAND).
+  mh2sketchcrown: {
+    pack: MH2_PACK,
+    band: MH2_CROWN_BAND,
+    keys: MH2_CROWN_BAND.keys,
+    layers: mh2CrownLayers,
+    findings: mh2CrownFindings,
+    notes: [
+      "the sketch showcase's legendary crown (TODO 4.67): the pack's 'Legend Crown' (mh2/crowns/<k>.png, 1500x391 at crownBounds 0/0 of the 1500x2100 card) at 1:1, the card corner cut, cropped to rows 0–390 — the card's black top and the sketched arch over the title bar, the bar itself left clear — that every legend of the run prints (MH2 #365 Garth One-Eye gold, #366 General Ferrous Rokiric r|w, #370 Lonis g|u, #377 Sythis g|w, #379 Kaldra Compleat the artifact's)",
+      `keys = the pack's seven crowns (w u b r g, m gold, a the artifact's — the colourless key maps c → a) and the ten pairs, the first colour's crown and the second's lerped across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W: print blends a two-colour legend's crowns, the first colour's spatter fading into the second's (#366, #370, #377) — not the pack's hard 'Right Half for Legend Crowns' seam (mh2/crowns/rightHalf.png, x 748–778)`,
+      "no land crown: the pack draws none and no land prints the frame",
     ],
   },
   // TODO 4.11 wave 2: the Breaking News crown — a generic band, the pack's

@@ -225,6 +225,12 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // frame's black border all round, as every DBL printing draws it.
   doublefeature: ALL_BORDER,
   doublefeatureland: ALL_BORDER,
+  // The Modern Horizons 2 sketch showcase and its artifact dress (TODO 4.67,
+  // Card Conjurer's 'Sketch Cards (MH2)' pack, frames bucket): the regular
+  // M15 frame's black border all round, as every MH2 #327–380 print draws
+  // it, cut at the one card corner by the importer.
+  mh2sketch: ALL_BORDER,
+  mh2sketchartifact: ALL_BORDER,
   m15snow: ALL_BORDER,
   m15devoid: ALL_BORDER,
   m15pw: ALL_BORDER,

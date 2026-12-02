@@ -412,6 +412,79 @@ export const SNC_DECO_STAMP_FOLDERS = {
 };
 
 // ---------------------------------------------------------------------------
+// The Modern Horizons 2 SKETCH showcase's arch (TODO 4.67: `mh2sketch` and
+// its artifact dress, Card Conjurer's 'Sketch Cards (MH2)' pack, which draws
+// no stamp piece). Measured 2026-12-01 on Scryfall PNGs (745 x 1040)
+// resampled to 1500 x 2100 with lanczos (measuring only; nothing committed),
+// each registered on the pack's master of its colour by a scale and a shift
+// per axis: the 14 stamped one-colour and colourless prints whose straight
+// foot reads clean (MH2 #331–334, #336, #337, #340, #344, #345, #352, #353,
+// #355, #359, #379; five more were set aside — rules ink over the arch, or a
+// registration 2+ px off: #328, #341, #342, #357, #365) — the top of the
+// black under the box's foot (the first row starting 7 rows of luma < 45),
+// column by column: straight at 1948 px (the masters' 1948: the colour strip
+// 1934–1947, the ink line over it from 1921–1931), lifted 39 px at the centre,
+// rising from x 660 to x 840, symmetric about x 750 within 1–2 px. The
+// printed arch is the foot LIFTED — its ink line, strip and the black keep
+// their thickness on the slopes — as on every 2015 frame (the Prepare arch,
+// read the same way on the strip's lower edge, is 37.4 at its centre).
+// Every master is opaque on the foot, so the lift starts on a NAMED row
+// (`liftTop`: 1921, the highest first row of the ink line over the seven
+// masters; the rows above it are the box's own paper).
+// ---------------------------------------------------------------------------
+
+/** The sketch arch: the lift at |x − 750| = 0, 2, 4, … (linear between; 0
+ *  from the last entry on) — the per-column median over the 14 prints, both
+ *  sides averaged, smoothed over three samples (1-2-1) and held monotone.
+ *  The app's copy is lib/cards/holo-stamp.ts MH2_SKETCH_ARCH_LIFT_PX (the
+ *  rules keep-out's columns); a unit test holds the two equal. */
+export const MH2_SKETCH_ARCH_LIFT_PX = Object.freeze([
+  39.0, 38.9, 38.8, 38.8, 38.5, 38.0, 37.6, 37.5, 37.4, 37.1, 36.8, 36.5, 36.1, 35.8, 35.6, 35.0, 34.4, 33.9, 33.2, 32.5,
+  32.0, 31.4, 30.6, 29.9, 29.0, 28.0, 27.1, 26.4, 25.5, 24.6, 23.6, 22.4, 21.1, 20.0, 18.9, 17.5, 16.1, 14.8, 13.0, 11.0,
+  9.2, 7.8, 6.0, 3.8, 1.8, 0.5, 0,
+]);
+/** The sketch masters' first black row under the colour strip. */
+export const MH2_SKETCH_BLACK_BAR_TOP = 1948;
+/** The first row the lift moves (the ink line over the strip starts at
+ *  1921–1931 across the seven masters). */
+export const MH2_SKETCH_LIFT_TOP = 1921;
+/** The sketch piece's box (whole, even px): x 656–843 (the lift is 0.5 px
+ *  at 660 / 840) and from 1880 (the lifted rows reach 1882 at the centre)
+ *  down to the strip's last row (1947). */
+export const MH2_SKETCH_NOTCH_BOX = Object.freeze({ x: 656, y: 1880, width: 188, height: 68 });
+/** @type {ArchSpec} */
+export const MH2_SKETCH_ARCH = Object.freeze({ lift: MH2_SKETCH_ARCH_LIFT_PX, barTop: MH2_SKETCH_BLACK_BAR_TOP, box: MH2_SKETCH_NOTCH_BOX, liftTop: MH2_SKETCH_LIFT_TOP });
+
+const MH2_SKETCH_MONO_KEYS = ["w", "u", "b", "r", "g", "m"];
+
+/** The sketch pieces: mh2sketchholostamp/<key> over mh2sketch/<key> — the
+ *  seven keys and the ten pairs. The other masters drawn under each key hold
+ *  the same foot (checked by the build): the artifact dress's coloured
+ *  artifact (the colour's strip through the pack's Pinline/Rules mask, as the
+ *  spell frame's whole file), its colourless `c` (the same artifact frame),
+ *  and a pair's hybrid master and artifact pair (the same split strip). */
+export const MH2_SKETCH_STAMP_FOLDERS = {
+  mh2sketchholostamp: {
+    keys: {
+      ...Object.fromEntries([...MH2_SKETCH_MONO_KEYS, "c"].map((k) => [k, `mh2sketch/${k}`])),
+      ...Object.fromEntries(BORDERLESS_STAMP_PAIRS.map((p) => [p, `mh2sketch/${p}`])),
+    },
+    sharedBy: {
+      ...Object.fromEntries([...MH2_SKETCH_MONO_KEYS, "c"].map((k) => [k, [`mh2sketchartifact/${k}`]])),
+      ...Object.fromEntries(BORDERLESS_STAMP_PAIRS.map((p) => [p, [`mh2sketch/${p}-h`, `mh2sketchartifact/${p}`]])),
+    },
+    arch: MH2_SKETCH_ARCH,
+    liftTable: "MH2_SKETCH_ARCH_LIFT_PX",
+    derivedFrom: 'the published Modern Horizons 2 sketch masters named per key below (Card Conjurer imports: see "mh2sketch")',
+    notes: [
+      "PipGlyph's own derivation (TODO 4.67): the holofoil stamp's notch on the Modern Horizons 2 sketch showcase — the text box's foot (its ink line, the colour strip and the black border) arched over the oval as every stamped print of the run draws it (MH2 #327–380: the rares and mythics, `security_stamp: oval`). Card Conjurer's 'Sketch Cards (MH2)' pack has no stamp piece; no CC piece and no scan is read by the build — every painted pixel is the published master's own ink line, strip and black, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs MH2_SKETCH_ARCH_LIFT_PX: 14 stamped prints measured 2026-12-01 (the strip's lower edge lifted 39 px at the centre against the straight 1948, rising from x 660 to x 840). Above it the box keeps its own pixels.",
+      "Each piece is built over mh2sketch/<key> and checked over the other masters drawn under the key (the artifact dress's, the hybrid pairs): their foot is the same strip. The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece.",
+    ],
+  },
+};
+
+// ---------------------------------------------------------------------------
 // The PREPARE frame's arch (TODO 4.27b): print arches the text box's foot —
 // the bottom bevel, the pinline and the black under it — over the oval across
 // the creature's box AND the strip under the page; the numbers and the

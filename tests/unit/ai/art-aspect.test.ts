@@ -143,6 +143,10 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The Innistrad: Double Feature frames (TODO 5.9): the CC M15 window.
   doublefeature: ["1184x864", "4:3", 1.366],
   doublefeatureland: ["1184x864", "4:3", 1.366],
+  // The Modern Horizons 2 sketch frames (TODO 4.67): the pack's window,
+  // a px wider and taller than the accurate masters'.
+  mh2sketch: ["1184x864", "4:3", 1.3653],
+  mh2sketchartifact: ["1184x864", "4:3", 1.3653],
   fullart: ["896x1168", "3:4", 0.7605],
   dndsourcebook: ["1200x848", "4:3", 1.41],
   extendedart: ["1168x896", "4:3", 1.314],

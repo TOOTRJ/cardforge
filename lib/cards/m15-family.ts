@@ -180,6 +180,12 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // sizes — so they joined without a bump.
   "doublefeature",
   "doublefeatureland",
+  // The Modern Horizons 2 sketch showcase and its artifact dress (TODO 4.67,
+  // CC's 'Sketch Cards (MH2)' pack: the regular M15 frame's geometry and text
+  // layout): new templates, no stored card — the family's sizes — so they
+  // joined without a bump.
+  "mh2sketch",
+  "mh2sketchartifact",
   // The Tarkir: Dragonstorm showcases (TODO 4.11, MSE masters with their
   // printed border painted; layout v68): the draconic on M15's slots, the
   // ghostfire on its own bars — both at the family's sizes, with their bump.

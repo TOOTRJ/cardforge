@@ -147,6 +147,12 @@ const DOCUMENTED_NULLS = new Set([
   // The Innistrad: Double Feature land frame (TODO 5.9): DBL prints no
   // mono-colour land (its duals ride `m`, its colourless lands `c`).
   "doublefeatureland/w", "doublefeatureland/u", "doublefeatureland/b", "doublefeatureland/r", "doublefeatureland/g",
+  // The Modern Horizons 2 sketch showcase (TODO 4.67): the run's one
+  // colourless printing is an artifact (#379 Kaldra Compleat, on the artifact
+  // dress's `c` — the same master), and it prints no black, red or green
+  // artifact.
+  "mh2sketch/c",
+  "mh2sketchartifact/b", "mh2sketchartifact/r", "mh2sketchartifact/g",
   "tarkirghostfire/u", "tarkirghostfire/b",
   // The New Capenna Art Deco (TODO 4.11 wave 2): every card of the run is
   // three colours — one gold master, referenced on `m` alone.

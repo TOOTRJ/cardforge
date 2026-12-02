@@ -124,6 +124,13 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // 'Power/Toughness' per key (353 × 179), drawn at the pack's bounds — the
   // dark face in its coloured rim fills the image to its anti-aliased edge.
   "/frames/doublefeature/pt/{color}.png": { left: 0.0028, top: 0.0055, right: 0.9972, bottom: 0.9945 },
+  // The Modern Horizons 2 sketch P/T boxes (TODO 4.67): Card Conjurer's
+  // 'Power/Toughness' per key (306 × 151), drawn at the pack's bounds — each a
+  // patch of the card's corner round the plate (the box's foot, the black
+  // border), opaque to its edges; the artifact's (the artifact dress's every
+  // key) clear above its top-left.
+  "/frames/mh2sketch/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 1 },
+  "/frames/mh2sketchartifact/pt/{color}.png": { left: 0, top: 0.086, right: 1, bottom: 1 },
   // Git plates: the Tarkir showcases' plates / ribbon.
   "/frames/avatar/pt/{color}.png": { left: 0.0037, top: 0.007, right: 0.9963, bottom: 0.993 },
   "/frames/bloomburrow/pt/{color}.png": { left: 0.0022, top: 0.0076, right: 0.9978, bottom: 0.9924 },

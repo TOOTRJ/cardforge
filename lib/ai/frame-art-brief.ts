@@ -108,6 +108,12 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     brief: "A still from an old black-and-white horror film: high-contrast monochrome, deep shadows and stark light, no color at all.",
     templates: ["doublefeature", "doublefeatureland"],
   },
+  // The Modern Horizons 2 sketch showcase (TODO 4.67): its printings' art is
+  // the concept sketch — pencil and ink, mostly monochrome, some washed.
+  {
+    brief: "A concept artist's pencil sketch: graphite linework and loose hatching on paper, mostly monochrome with a light wash.",
+    templates: ["mh2sketch", "mh2sketchartifact"],
+  },
   {
     brief: "An old parchment scroll's illustration: warm sepia, hand-inked detail.",
     templates: ["lotrscroll"],
