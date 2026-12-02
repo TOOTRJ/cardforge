@@ -8137,26 +8137,38 @@ only; no scan is read by a build):
   not, and where no paper lies near an edge at all (shaded paper, hatching
   run into the outline) the edge goes no farther out than the rows round
   it (a tooth). Alpha × the outline's coverage within 1 px (sampled
-  4 × 4), colour untouched, and a faint fringe outside the plate's own ink
-  box cleared. NO PIXEL OF THE OUTLINE LOSES ALPHA is checked apart from
-  the tracer, by pixels alone: `scripts/lib/plate-rim-check.mjs`
-  (`outlineBites`: row by row on the left, column by column on the top, a
-  dark run touching the kept rim with paper within 6 px past it must be
-  kept whole) in `tests/unit/frames/mh2-plate-rims.test.ts`, on the
-  PUBLISHED plates wherever the frames are fetched (the unit job's
-  `.frames-cache`; the gold and silver plates' source alpha read back from
-  the file and its outline) and on the pack's files where the source cache
-  is — with the outline moved 3 px into the rim it fails (60 bites on the
-  red plate). The paper, the hatch strokes standing apart, the box foot and
-  the patch's black go, so the master's own box foot runs into the plate;
-  the gold plate keeps the sketch's posts standing on its top line and,
-  at its top-right, its right side running on up past the top line into
-  the patch's black (x 280–283 of the plate). The keep-out (`PLATE_INK`,
+  4 × 4), colour untouched — within the rim's own ink box only (the
+  half-opaque pixels inside the outline): what the margin would keep past
+  it is cleared, so the margin never sets the keep-out. NO PIXEL OF THE
+  OUTLINE LOSES ALPHA is checked apart from the tracer, by pixels alone:
+  `scripts/lib/plate-rim-check.mjs` (`outlineBites`: row by row on the
+  left, column by column on the top, a dark run touching the kept rim with
+  paper within 6 px past it must be kept whole) in
+  `tests/unit/frames/mh2-plate-rims.test.ts`, on the PUBLISHED plates
+  wherever the frames are fetched (the unit job's `.frames-cache`; the gold
+  and silver plates' source alpha read back from the file and its outline)
+  and on the pack's files where the source cache is — with the outline
+  moved 3 px into the rim it fails (60 bites on the red plate). ONE region
+  is cut although the rule would keep it, as data with its reason
+  (`MH2_GOLD_TOP_RIGHT_RUN`, the gold plate's trace input
+  `overFrameDark`; owner 2026-12-02): the gold plate's right side running
+  on up past its top line into the patch's black (plate x 280–283, rows
+  4–12). It lies over every master that draws the gold plate (m and the
+  ten gold-split pairs) where the master is pure black, so the cut changes
+  nothing visible (the pack's run differs from the bare master by ≤ 6
+  levels but at its anti-aliased tip, 27) — and it alone had set the
+  keep-out's top at 4 px, a long text falling to 44 px. `outlineBites`
+  takes it as an explicit allow-list entry (a bite goes only when every
+  pixel it lost is inside it); the test proves the black under it, that
+  the rest of the gold plate has no bite without it, and that the gold
+  outline nudged 3 px anywhere else still fails. The paper, the hatch
+  strokes standing apart, the box foot and the patch's black go, so the
+  master's own box foot runs into the plate; the gold plate keeps the
+  sketch's posts standing on its top line. The keep-out (`PLATE_INK`,
   re-measured by `scripts/measure-plate-ink.mjs`) is the seven rims'
-  union: from 1157 / 1851 HD px (the black plate's outline on the left,
-  where a stroke runs into it; that gold top-right on top). The long text
-  below sets 44 px — 52 with the keep-out's top at 7 px or lower in the
-  plate, i.e. without that top-right run.
+  union: from 1158 / 1854 HD px (the black plate's outline on the left,
+  where a stroke runs into it; the gold posts on top). The long text below
+  sets 52 px on every key (the artifact dress, its own silver box, 54).
 - **The stamp** (opt-in per card; "auto" = a rare or mythic, as the run
   prints it — 24 of the 48 carry the oval, every rare and mythic). The pack draws no stamp piece:
   `mh2sketchholostamp/<key>` is PipGlyph's own derivation

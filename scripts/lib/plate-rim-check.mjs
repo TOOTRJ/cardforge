@@ -15,6 +15,11 @@
 // more of them losing alpha, one at least core-dark (luma < CORE), is a
 // BITE. (A hatch stroke beyond a paper gap, or a run longer than REACH — the
 // box foot, the frame column — is not the outline and is never judged.)
+//
+// The one way past it is an explicit ALLOW-LIST (`allow`: regions, each with
+// its reason — for the MH2 plates the trace input's `overFrameDark`): a bite
+// is let go only when EVERY pixel it lost lies inside one region; a bite
+// that reaches past it is reported whole. Never a threshold.
 // ---------------------------------------------------------------------------
 
 export const PAPER = 200;
@@ -31,10 +36,13 @@ export const REACH = 6;
  * @param {number} width
  * @param {number} height
  * @param {(x: number, y: number) => number} srcAlpha
- * @param {{ rows?: number[], cols?: number[], fromX?: number, fromY?: number, paper?: number, core?: number, reach?: number, minLost?: number, lostBelow?: number | null }} [options]
+ * @param {{ rows?: number[], cols?: number[], fromX?: number, fromY?: number, paper?: number, core?: number, reach?: number, minLost?: number, lostBelow?: number | null, allow?: readonly { x: readonly number[], y: readonly number[], reason: string }[] }} [options]
  * @returns {string[]}
  */
-export function outlineBites(out, width, height, srcAlpha, { rows = [14, 101], cols = [60, 282], fromX = 100, fromY = 40, paper = PAPER, core = CORE, reach = REACH, minLost = 2, lostBelow = null } = {}) {
+export function outlineBites(out, width, height, srcAlpha, { rows = [14, 101], cols = [60, 282], fromX = 100, fromY = 40, paper = PAPER, core = CORE, reach = REACH, minLost = 2, lostBelow = null, allow = [] } = {}) {
+  for (const r of allow) if (!r.reason) throw new Error("outlineBites: an allowed region names its reason");
+  /** @param {number[][]} lost */
+  const allowed = (lost) => allow.some((r) => lost.every(([x, y]) => x >= r.x[0] && x <= r.x[1] && y >= r.y[0] && y <= r.y[1]));
   const lum = (x, y) => {
     const o = (y * width + x) * 4;
     return 0.299 * out[o] + 0.587 * out[o + 1] + 0.114 * out[o + 2];
@@ -56,7 +64,7 @@ export function outlineBites(out, width, height, srcAlpha, { rows = [14, 101], c
     // Lost: any alpha taken — or, judging a file whose source alpha is read
     // back (`lostBelow`), cleared below that alpha.
     const lost = run.filter(([x, y]) => (lostBelow === null ? a(x, y) < srcAlpha(x, y) : srcAlpha(x, y) >= 128 && a(x, y) < lostBelow));
-    if (lost.length >= minLost && lost.some(([x, y]) => lum(x, y) < core)) {
+    if (lost.length >= minLost && lost.some(([x, y]) => lum(x, y) < core) && !allowed(lost)) {
       bites.push(`${label}: kept from ${k}, paper at ${i}; ${run.map(([x, y]) => `(${x},${y}) luma ${Math.round(lum(x, y))} α ${srcAlpha(x, y)}→${a(x, y)}`).join(", ")}`);
     }
   };

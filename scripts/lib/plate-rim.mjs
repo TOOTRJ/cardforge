@@ -36,13 +36,18 @@
 //     (shaded paper, a hatch stroke run into the outline with more hatching
 //     beyond it) nothing tells the outline from the stroke, and the edge
 //     reaches no farther out than the median of the TOOTH_SPAN lines either
-//     side of it.
+//     side of it. And a region named OVER THE FRAME'S DARK (the trace
+//     input's `overFrameDark`, data with its reason: a run above the top
+//     line lying where every master that draws the plate is pure black) is
+//     cut whatever the rule says — the check allows a bite only inside it.
 //
 // The recorded outline is the traced rim (a staircase on the pixels' edges,
 // simplified by at most SIMPLIFY px) and the importer keeps everything within
-// MARGIN px of it whole (rimCoverage); a faint pixel the margin leaves
-// outside the plate's own ink box (alpha ≥ 128) is cleared too
-// (clearOutsideRimRgba8), so nothing drawn lies outside the keep-out. That
+// MARGIN px of it whole (rimCoverage) — but only within the rim's own ink
+// box (the half-opaque pixels INSIDE the outline): a pixel the margin would
+// keep past that box (a faint fringe, the next pixel of a stroke beside a
+// post's tip) is cleared (clearOutsideRimRgba8), so nothing drawn lies
+// outside the keep-out and the margin never sets it. That
 // no pixel of the OUTLINE loses alpha is not taken on the tracer's word:
 // outlineBites judges the cleared plates by their pixels alone.
 // ---------------------------------------------------------------------------
@@ -120,10 +125,12 @@ function guideAt(guide, t) {
  * The plate's rim, traced (see above): `{ polygon, black, top, left }` — the
  * polygon a staircase on the pixels' edges, clockwise from the top-left
  * corner. `p`: { mode, core, paper, seeds, left: { guide: [[y, x], …], to },
- * top: { guide: [[x, y], …], from, to } } — the left side traced from
- * guide[0]'s row to `to` (the last row above the box foot's black), the top
- * from column `from` (the top-left corner) to `to` (the top line's end,
- * where the frame column above meets the black).
+ * top: { guide: [[x, y], …], from, to }, overFrameDark?: [{ x: [x0, x1],
+ * y: [y0, y1], reason }] } — the left side traced from guide[0]'s row to
+ * `to` (the last row above the box foot's black), the top from column
+ * `from` (the top-left corner) to `to` (the top line's end, where the frame
+ * column above meets the black); the top no higher than y1 + 1 over each
+ * `overFrameDark` region's columns.
  */
 export function traceRimPolygon(data, width, height, p) {
   const L = (x, y) => lumaAt(data, width, x, y);
@@ -263,6 +270,14 @@ export function traceRimPolygon(data, width, height, p) {
   };
   detooth(left, (y) => (i) => [i, y]);
   detooth(top, (x) => (i) => [x, i]);
+
+  // Over the frame's dark (`p.overFrameDark`, data with its reason): a run
+  // above the top line the rule would keep, lying where every master that
+  // draws the plate is pure black — the top goes down to the region's foot
+  // there (and the right side starts no higher, below).
+  for (const r of p.overFrameDark ?? []) {
+    for (let x = r.x[0]; x <= r.x[1]; x += 1) if (top.has(x)) top.set(x, Math.max(top.get(x), r.y[1] + 1));
+  }
 
   // The black side: below the box foot the first pixel the black doesn't
   // reach from the left (a pixel the pack left less than half opaque is
@@ -435,12 +450,17 @@ export function clearOutsideRimRgba8(data, width, height, polygon, options = {})
   for (let p = 0; p < width * height; p += 1) {
     if (cov[p] < 1) data[p * 4 + 3] = Math.round(data[p * 4 + 3] * cov[p]);
   }
-  // A faint pixel (alpha < 128) outside the box of the half-opaque ones is
-  // drawn where the keep-out (that box, scripts/measure-plate-ink.mjs) can't
-  // see it: cleared too.
+  // The plate's ink is the RIM's: the box of the half-opaque pixels inside
+  // the outline. The margin softens the rim's edge within that box and adds
+  // nothing past it — a pixel it would keep outside (the next pixel of a
+  // stroke beside a post's tip, a faint fringe) is drawn where the keep-out
+  // (that box, scripts/measure-plate-ink.mjs) can't see it, and is cleared.
   let [x0, y0, x1, y1] = [width, height, -1, -1];
+  const inside = new Uint8Array(width * height);
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
+      if (!insidePolygon(polygon, x + 0.5, y + 0.5)) continue;
+      inside[y * width + x] = 1;
       if (data[(y * width + x) * 4 + 3] < 128) continue;
       x0 = Math.min(x0, x);
       y0 = Math.min(y0, y);
@@ -448,9 +468,11 @@ export function clearOutsideRimRgba8(data, width, height, polygon, options = {})
       y1 = Math.max(y1, y);
     }
   }
+  // (A pixel inside the outline is never touched: the rim's own faint
+  // anti-aliasing past its half-opaque box stays.)
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      if (x < x0 || x > x1 || y < y0 || y > y1) data[(y * width + x) * 4 + 3] = 0;
+      if (!inside[y * width + x] && (x < x0 || x > x1 || y < y0 || y > y1)) data[(y * width + x) * 4 + 3] = 0;
     }
   }
   return data;

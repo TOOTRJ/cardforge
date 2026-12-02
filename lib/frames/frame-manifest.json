@@ -28479,100 +28479,100 @@
       "height": 2100
     },
     "mh2sketch/pt/b.png": {
-      "hash": "91fc4430f85d",
-      "sha256": "91fc4430f85dcc066c06df2099d106adfd32d6462db524eb6ee6d891a25d8b19",
-      "bytes": 106525,
+      "hash": "a59bf63a21bd",
+      "sha256": "a59bf63a21bdb489cc90ff872c14bec7cbbf48f239b79102da3b188c30c12f46",
+      "bytes": 106488,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/b.webp": {
-      "hash": "86f9627ab32f",
-      "sha256": "86f9627ab32fc80055d9e31727575628012eee8e248ada28b6ad961664f00906",
-      "bytes": 6088,
+      "hash": "806206be5861",
+      "sha256": "806206be586192390d907b16c56ef0cfa1f52aed202a4399a3893235e9b38549",
+      "bytes": 6060,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/c.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/c.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/g.png": {
-      "hash": "8f08f8b81a86",
-      "sha256": "8f08f8b81a86d5989dcd0c30cb1421e93e036247081748dac7de4b480edba012",
-      "bytes": 89550,
+      "hash": "92163a2063a2",
+      "sha256": "92163a2063a205cd66ac06927cf954a9a4d5ec97edeaedce74191787c2061c8b",
+      "bytes": 89520,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/g.webp": {
-      "hash": "16ddd334f904",
-      "sha256": "16ddd334f904314b4f9cf42f5d0b617b572dd6e45eb667b75a4c084e3121e520",
-      "bytes": 5130,
+      "hash": "38c4759678fe",
+      "sha256": "38c4759678fe7e894e64d2b90e49b28cc8f5567cf14237af6614b2d1786b20f3",
+      "bytes": 5052,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/m.png": {
-      "hash": "818fd0b01be5",
-      "sha256": "818fd0b01be5d0a934a4875ffdf81eadf8d9451d304fff7b907b96e0418221e2",
-      "bytes": 87281,
+      "hash": "182e5161f5f7",
+      "sha256": "182e5161f5f707a9288774cff96f550a78fbe7b92b7554b68d7cf0fed1bd5afa",
+      "bytes": 87239,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/m.webp": {
-      "hash": "817d8f6f4eec",
-      "sha256": "817d8f6f4eecc9ac320299847509179320be3a17edda324bfd87b23c93bbb768",
-      "bytes": 8632,
+      "hash": "e4f85df65067",
+      "sha256": "e4f85df65067187d5fb818d5ad81cfa9bfa62ad38463eef1f9c09fd1f6fbedca",
+      "bytes": 8566,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/r.png": {
-      "hash": "1304fe5407c4",
-      "sha256": "1304fe5407c408614c38d8687514343215a7d2b0cdab59a5b73e9af8b70cd9d4",
-      "bytes": 109357,
+      "hash": "82d6626a3126",
+      "sha256": "82d6626a31267e438d70ba7882b64c284107dfd32408dd2402b8c3c022ec9762",
+      "bytes": 109347,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/r.webp": {
-      "hash": "fc448fda7b01",
-      "sha256": "fc448fda7b01ee3d468ff671f349d6ff45a6f9e0d3aca94eca58bacf8e6c7917",
-      "bytes": 9750,
+      "hash": "cc09da273ea1",
+      "sha256": "cc09da273ea1b4e438ac7d0d961af2e1ace645f6b98ae69b7c979c4e2523d33a",
+      "bytes": 9718,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/u.png": {
-      "hash": "c20ae1d85b66",
-      "sha256": "c20ae1d85b668c82123741cfd7cabe1831802b9a01581771f3d6aa58b0457785",
-      "bytes": 104463,
+      "hash": "9379c79199be",
+      "sha256": "9379c79199be97143d15aa50435a1462ae0d3541f453528df034c5d6e23d9727",
+      "bytes": 104438,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/u.webp": {
-      "hash": "fb2c20f4d844",
-      "sha256": "fb2c20f4d8442ae89051be43231ed221a4e6f627f02efe51edd615e662ea0452",
-      "bytes": 7026,
+      "hash": "6f9f6c1456a9",
+      "sha256": "6f9f6c1456a92a065df6f0d5d0ca0e891a9fd3ca6777d60180657caa87180f25",
+      "bytes": 6812,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/w.png": {
-      "hash": "9ce1bc8ee33d",
-      "sha256": "9ce1bc8ee33d5f094e9213b749476df98324cd5077024c2b5e87b6fa633a6ac9",
-      "bytes": 88648,
+      "hash": "9083a2487883",
+      "sha256": "9083a2487883b7562faadf11b865b4f8e9dde74c98c0db92048d40434a446e14",
+      "bytes": 88636,
       "width": 306,
       "height": 151
     },
     "mh2sketch/pt/w.webp": {
-      "hash": "7616ab944e3e",
-      "sha256": "7616ab944e3e2a290a55b35d90d210e023c02a63fdf8b7f8f29135bb67a7a4ba",
-      "bytes": 6274,
+      "hash": "87058b4821a9",
+      "sha256": "87058b4821a92fd7701ed232b325bf04e6ca5f4362f0334f9cb47f79ba36c6e5",
+      "bytes": 6216,
       "width": 306,
       "height": 151
     },
@@ -28899,100 +28899,100 @@
       "height": 2100
     },
     "mh2sketchartifact/pt/b.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/b.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/c.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/c.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/g.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/g.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/m.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/m.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/r.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/r.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/u.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/u.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/w.png": {
-      "hash": "c38dabe59c2c",
-      "sha256": "c38dabe59c2c797cd396019de6e5a186232e3cae5bb8017826410c7cc00add88",
-      "bytes": 95645,
+      "hash": "e321a44926bb",
+      "sha256": "e321a44926bbf5354542ed52da85a57486a60d81c50bfa984a382f5b88379946",
+      "bytes": 95628,
       "width": 306,
       "height": 151
     },
     "mh2sketchartifact/pt/w.webp": {
-      "hash": "3c22b76925e5",
-      "sha256": "3c22b76925e5728e2dbbfd15089a5ccdf6a8aa418b873cb391b9ac0e98217843",
-      "bytes": 6786,
+      "hash": "73c1030bc3c4",
+      "sha256": "73c1030bc3c4c467d3debcc44ced9f2e9607ef065793d9033a3710a03ae7677d",
+      "bytes": 6760,
       "width": 306,
       "height": 151
     },

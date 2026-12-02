@@ -137,12 +137,12 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // importer clears that paper outside each plate's OWN traced rim
   // (MH2_PLATE_RIMS, owner 2026-12-02 — before it the keep-out was the whole
   // patch and a long text fell to the 42 px floor), so the ink is the rims':
-  // from 1157 / 1851 HD px, united over the keys (the black plate's outline
-  // on the left, where a stroke runs into it; the gold plate's top-right on
-  // top, where its outline meets the patch's black); the artifact dress's
-  // one silver plate from 1163 / 1860.
-  "/frames/mh2sketch/pt/{color}.png": { left: 0.1143, top: 0.0264, right: 0.9902, bottom: 0.9603 },
-  "/frames/mh2sketchartifact/pt/{color}.png": { left: 0.1339, top: 0.086, right: 0.9902, bottom: 0.9603 },
+  // from 1158 / 1854 HD px, united over the keys (the black plate's outline
+  // on the left, where a stroke runs into it; the gold plate's posts on top —
+  // its top-right run over the masters' black is cut, MH2_GOLD_TOP_RIGHT_RUN);
+  // the artifact dress's one silver plate from 1163 / 1860.
+  "/frames/mh2sketch/pt/{color}.png": { left: 0.1176, top: 0.0463, right: 0.987, bottom: 0.9537 },
+  "/frames/mh2sketchartifact/pt/{color}.png": { left: 0.1339, top: 0.086, right: 0.987, bottom: 0.9537 },
   // Git plates: the Tarkir showcases' plates / ribbon.
   "/frames/avatar/pt/{color}.png": { left: 0.0037, top: 0.007, right: 0.9963, bottom: 0.993 },
   "/frames/bloomburrow/pt/{color}.png": { left: 0.0022, top: 0.0076, right: 0.9978, bottom: 0.9924 },

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { CC_COMMIT, CC_TEMPLATES, MH2, MH2_PLATE_RIMS, MH2_PLATE_RIM_TRACE } from "../../../scripts/lib/cc-frames.mjs";
+import { CC_COMMIT, CC_TEMPLATES, MH2, MH2_GOLD_TOP_RIGHT_RUN, MH2_PLATE_RIMS, MH2_PLATE_RIM_TRACE } from "../../../scripts/lib/cc-frames.mjs";
 import { MARGIN, clearOutsideRimRgba8, insidePolygon, rimCoverage, simplifyPolygon, traceRimPolygon } from "../../../scripts/lib/plate-rim.mjs";
 import { outlineBites, publishedSourceAlpha } from "../../../scripts/lib/plate-rim-check.mjs";
 import manifestJson from "@/lib/frames/frame-manifest.json";
@@ -34,9 +34,18 @@ const sourceOf = (letter: string) => path.join(cacheDir, `${MH2}/${letter}pt.png
 const haveSource = LETTERS.every((l) => fs.existsSync(sourceOf(l)));
 const raw = async (file: string) => new Uint8Array((await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data);
 type Poly = readonly (readonly [number, number])[];
+type Region = { readonly x: readonly number[]; readonly y: readonly number[]; readonly reason: string };
 const rims = MH2_PLATE_RIMS as Record<string, Poly>;
+/** A plate's allow-list for outlineBites: its trace input's regions cut over
+ *  the frame's dark (the gold plate's top-right run), none elsewhere. */
+const allowOf = (letter: string) => (MH2_PLATE_RIM_TRACE as Record<string, { overFrameDark?: readonly Region[] }>)[letter]!.overFrameDark ?? [];
+const inRegion = (r: Region, x: number, y: number) => x >= r.x[0]! && x <= r.x[1]! && y >= r.y[0]! && y <= r.y[1]!;
 
-describe("the MH2 sketch plates' own rims (data)", () => {
+// Whole-plate pixel loops (seven 306 × 151 plates, coverage sampled 4 × 4):
+// seconds each on a busy runner.
+const SLOW = { timeout: 60_000 };
+
+describe("the MH2 sketch plates' own rims (data)", SLOW, () => {
   it("one outline per plate of the pack, inside its 306 × 151 image; each template's keys draw their plate's", () => {
     expect(Object.keys(rims).sort()).toEqual([...LETTERS].sort());
     for (const letter of LETTERS) {
@@ -64,39 +73,58 @@ describe("the MH2 sketch plates' own rims (data)", () => {
     }
   });
 
-  it("the keep-out is the rims' union: PLATE_INK's left and top sit within a pixel of the outlines' own, MARGIN out", () => {
+  it("the keep-out is the rims' union: PLATE_INK's left and top sit within a pixel of the outlines' own", () => {
     const minX = Math.min(...LETTERS.map((l) => Math.min(...rims[l]!.map(([x]) => x))));
     const minY = Math.min(...LETTERS.map((l) => Math.min(...rims[l]!.map(([, y]) => y))));
     const ink = PLATE_INK["/frames/mh2sketch/pt/{color}.png"]!;
-    // (measure-plate-ink.mjs rounds the table outward to 1e-4.)
-    expect(ink.left * W).toBeGreaterThanOrEqual(Math.floor(minX - MARGIN) - 0.05);
-    expect(ink.left * W).toBeLessThanOrEqual(minX + 1e-6);
-    expect(ink.top * H).toBeGreaterThanOrEqual(Math.floor(minY - MARGIN) - 0.05);
-    expect(ink.top * H).toBeLessThanOrEqual(minY + 1e-6);
-    // Clear of the old whole-patch keep-out (0 / 0): ≥ 35 px in (the black
-    // plate's outline, where a stroke runs into it at rows 44–46), ≥ 4 down
-    // (the gold plate's top-right, where its outline meets the patch's black).
-    expect(ink.left * W).toBeGreaterThanOrEqual(34.9);
-    expect(ink.top * H).toBeGreaterThanOrEqual(3.9);
+    // (measure-plate-ink.mjs rounds the table outward to 1e-4; the ink box is
+    // the half-opaque pixels INSIDE the outline, so it starts on the
+    // outline's own first pixel or, where that one is the anti-aliasing, the
+    // next.)
+    expect(ink.left * W).toBeGreaterThanOrEqual(minX - 0.05);
+    expect(ink.left * W).toBeLessThanOrEqual(minX + MARGIN + 1e-6);
+    expect(ink.top * H).toBeGreaterThanOrEqual(minY - 0.05);
+    expect(ink.top * H).toBeLessThanOrEqual(minY + MARGIN + 1e-6);
+    // Clear of the old whole-patch keep-out (0 / 0): ≥ 36 px in (the black
+    // plate's outline, where a stroke runs into it at rows 44–46), ≥ 7 down
+    // (the gold plate's posts — the top a long text keeps 52 px under).
+    expect(ink.left * W).toBeGreaterThanOrEqual(35.9);
+    expect(ink.top * H).toBeGreaterThanOrEqual(6.9);
   });
 
-  it("clearOutsideRimRgba8: alpha × the coverage within MARGIN px, colour untouched", () => {
-    const data = new Uint8Array(8 * 8 * 4);
-    for (let i = 0; i < 64; i += 1) data.set([10, 20, 30, 200], i * 4);
-    clearOutsideRimRgba8(data, 8, 8, [[3, 3], [5, 3], [5, 5], [3, 5]]);
-    const a = (x: number, y: number) => data[(y * 8 + x) * 4 + 3];
-    // Inside and the MARGIN (1 px) round it kept whole; beyond it cleared.
-    expect([a(3, 3), a(4, 4), a(2, 4), a(4, 2), a(5, 3)]).toEqual([200, 200, 200, 200, 200]);
-    expect([a(0, 0), a(6, 4), a(7, 4), a(4, 7)]).toEqual([0, 0, 0, 0]);
-    // A corner of the margin is anti-aliased.
-    expect(a(2, 2)).toBeGreaterThan(0);
-    expect(a(2, 2)).toBeLessThan(200);
+  it("clearOutsideRimRgba8: alpha × the coverage within MARGIN px, inside the rim's own ink box and nothing past it; colour untouched", () => {
+    const S = 12;
+    const data = new Uint8Array(S * S * 4);
+    for (let i = 0; i < S * S; i += 1) data.set([10, 20, 30, 200], i * 4);
+    // A 9 × 9 rim with a notch cut into its left side (x 1–5, y 3.5–7.5).
+    clearOutsideRimRgba8(data, S, S, [[1, 1], [10, 1], [10, 10], [1, 10], [1, 7.5], [5, 7.5], [5, 3.5], [1, 3.5]]);
+    const a = (x: number, y: number) => data[(y * S + x) * 4 + 3];
+    // Inside kept whole, and the MARGIN (1 px) by the notch's edges.
+    expect([a(1, 1), a(9, 9), a(5, 5), a(4, 5)]).toEqual([200, 200, 200, 200]);
+    // Anti-aliased where the margin covers part of a pixel; beyond it cleared.
+    expect(a(2, 4)).toBeGreaterThan(0);
+    expect(a(2, 4)).toBeLessThan(200);
+    expect(a(2, 5)).toBe(0);
+    // Past the rim's own ink box (x 1–9, y 1–9) the margin keeps nothing.
+    expect([a(0, 5), a(10, 5), a(5, 0), a(5, 10), a(0, 0), a(11, 11)]).toEqual([0, 0, 0, 0, 0, 0]);
     expect(Array.from(data.slice(0, 3))).toEqual([10, 20, 30]);
     expect(() => clearOutsideRimRgba8(new Uint8Array(3), 1, 1, [[0, 0], [1, 0], [1, 1]])).toThrow(/RGBA/);
   });
+
+  it("the one region cut over the frame's dark is data with its reason: the gold plate's top-right run (owner 2026-12-02, option 2)", () => {
+    const trace = MH2_PLATE_RIM_TRACE as Record<string, { overFrameDark?: readonly Region[] }>;
+    for (const letter of LETTERS) if (letter !== "m") expect(trace[letter]!.overFrameDark, letter).toBeUndefined();
+    expect(trace.m!.overFrameDark).toEqual([MH2_GOLD_TOP_RIGHT_RUN]);
+    expect(MH2_GOLD_TOP_RIGHT_RUN.x).toEqual([280, 283]);
+    expect(MH2_GOLD_TOP_RIGHT_RUN.y).toEqual([4, 12]);
+    expect(MH2_GOLD_TOP_RIGHT_RUN.reason).toMatch(/pure black/);
+    // The recorded gold outline starts the top there at the region's foot.
+    const cov = rimCoverage(W, H, rims.m!);
+    for (let x = 281; x <= 283; x += 1) for (let y = 0; y <= 10; y += 1) expect(cov[y * W + x], `m ${x},${y}`).toBe(0);
+  });
 });
 
-describe("outlineBites (scripts/lib/plate-rim-check.mjs): a cut into an outline, read from pixels alone", () => {
+describe("outlineBites (scripts/lib/plate-rim-check.mjs): a cut into an outline, read from pixels alone", SLOW, () => {
   // 306 × 151 of paper (luma 240) with a plate from column 120 / row 60 on:
   // its outline 3 px of black (luma 20) on the left and the top, its face
   // luma 150 inside — opaque everywhere, as the pack's five opaque plates.
@@ -144,14 +172,28 @@ describe("outlineBites (scripts/lib/plate-rim-check.mjs): a cut into an outline,
     const d = plate();
     for (let i = 0; i < W * H; i += 1) if (d[i * 4] === 240) d[i * 4 + 3] = 0;
     const lenient = { ...scan, minLost: 1, lostBelow: 128 };
-    const cut: [number, number][] = [[122.8, 62.8], [W, 61.9], [W, H], [121.9, H]];
+    const cut: [number, number][] = [[123.8, 62.8], [W, 60.9], [W, H], [120.9, H]];
     const out = clearOutsideRimRgba8(new Uint8Array(d), W, H, cut);
     const bites = outlineBites(out, W, H, publishedSourceAlpha(out, W, rimCoverage(W, H, cut), { opaqueSource: false }), lenient);
     expect(bites.filter((b) => b.startsWith("row ")).length).toBeGreaterThan(5);
-    expect(bites.filter((b) => b.startsWith("column ")).length).toBeGreaterThan(20);
+    expect(bites.filter((b) => b.startsWith("column ")).length).toBeGreaterThan(5);
     const kept = box(120, 60);
     const whole = clearOutsideRimRgba8(new Uint8Array(d), W, H, kept);
     expect(outlineBites(whole, W, H, publishedSourceAlpha(whole, W, rimCoverage(W, H, kept), { opaqueSource: false }), lenient)).toEqual([]);
+  });
+
+  it("an allowed region lets a bite go only when every pixel it lost lies inside it — never one reaching past it — and names its reason", () => {
+    const out = clearOutsideRimRgba8(plate(), W, H, box(123, 63));
+    const all = outlineBites(out, W, H, opaque, scan);
+    // The region covers the top's cut on columns 200–210 (rows 60–61): those
+    // eleven go, every other bite stays.
+    const region = { x: [200, 210], y: [55, 62], reason: "test: over the frame's dark" };
+    const left = outlineBites(out, W, H, opaque, { ...scan, allow: [region] });
+    expect(all.length - left.length).toBe(11);
+    expect(left.some((b) => /^column 20[0-9]:|^column 210:/.test(b))).toBe(false);
+    // One pixel short of the cut's top row: nothing goes.
+    expect(outlineBites(out, W, H, opaque, { ...scan, allow: [{ ...region, y: [61, 62] }] })).toEqual(all);
+    expect(() => outlineBites(out, W, H, opaque, { ...scan, allow: [{ x: [0, 1], y: [0, 1], reason: "" }] })).toThrow(/reason/);
   });
 });
 
@@ -169,17 +211,55 @@ const TEMPLATES = [
   ["mh2sketchartifact", () => "a"],
 ] as const;
 const builtAll = KEYS.every((k) => built(k) && built(k, "mh2sketchartifact"));
+// The masters that draw the gold plate: m and the ten gold-split pairs
+// (plateKeyFor: a split pair's plate is m; the hybrid dress draws the
+// silver c).
+const GOLD_PLATE_MASTERS = ["m", "wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"] as const;
+const masterFile = (key: string) => {
+  const rel = `mh2sketch/${key}.png`;
+  const file = path.join(buildDir, rel);
+  if (!fs.existsSync(file) || !manifest.files[rel]) return null;
+  return createHash("sha256").update(fs.readFileSync(file)).digest("hex") === manifest.files[rel]!.sha256 ? file : null;
+};
+const mastersBuilt = builtAll && GOLD_PLATE_MASTERS.every((k) => masterFile(k));
+/** A plate over a master in region `r`, as both renderers draw it (its box
+ *  at 1122 / 1847 px): the master's luma and how far the plate moves each
+ *  pixel (the largest channel difference). */
+const underRegion = async (master: string, plate: Uint8Array, r: Region) => {
+  const { data, info } = await sharp(masterFile(master)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const px: { x: number; y: number; luma: number; diff: number }[] = [];
+  for (let y = r.y[0]!; y <= r.y[1]!; y += 1) {
+    for (let x = r.x[0]!; x <= r.x[1]!; x += 1) {
+      const o = ((1847 + y) * info.width + 1122 + x) * 4;
+      const s = (y * W + x) * 4;
+      const a = plate[s + 3]! / 255;
+      let diff = 0;
+      for (let c = 0; c < 3; c += 1) diff = Math.max(diff, Math.abs(plate[s + c]! * a - data[o + c]! * a));
+      px.push({ x, y, luma: 0.299 * data[o]! + 0.587 * data[o + 1]! + 0.114 * data[o + 2]!, diff });
+    }
+  }
+  return px;
+};
 
-describe.skipIf(!builtAll)("the PUBLISHED MH2 sketch plates (FRAMES_BUILD_DIR, at the manifest's sha256)", () => {
-  it("no pixel of a plate's outline lost alpha (outlineBites, the source alpha read back from the file and its recorded outline)", async () => {
+describe.skipIf(!builtAll)("the PUBLISHED MH2 sketch plates (FRAMES_BUILD_DIR, at the manifest's sha256)", SLOW, () => {
+  it(`no pixel of a plate's outline lost alpha (outlineBites, the source alpha read back from the file and its recorded outline; allowed: ${MH2_GOLD_TOP_RIGHT_RUN.reason})`, async () => {
     for (const [template, letterOf] of TEMPLATES) {
       for (const key of KEYS) {
         const letter = letterOf(key);
         const out = await raw(built(key, template)!);
         const opaqueSource = letter !== "m" && letter !== "a";
         const srcAlpha = publishedSourceAlpha(out, W, rimCoverage(W, H, rims[letter]!), { opaqueSource });
-        expect(outlineBites(out, W, H, srcAlpha, opaqueSource ? {} : { minLost: 1, lostBelow: 128 }), `${template}/pt/${key}`).toEqual([]);
+        expect(outlineBites(out, W, H, srcAlpha, { ...(opaqueSource ? {} : { minLost: 1, lostBelow: 128 }), allow: allowOf(letter) }), `${template}/pt/${key}`).toEqual([]);
       }
+    }
+  });
+
+  it.skipIf(!mastersBuilt)(`the region cut over the frame's dark IS over it: every master that draws the gold plate is pure black there, and the published plate changes nothing on it (${MH2_GOLD_TOP_RIGHT_RUN.reason})`, async () => {
+    const plate = await raw(built("m")!);
+    for (const master of GOLD_PLATE_MASTERS) {
+      const px = await underRegion(master, plate, MH2_GOLD_TOP_RIGHT_RUN);
+      expect(px.filter((p) => p.luma > 0.5).map((p) => `${p.x},${p.y}`), `mh2sketch/${master} under the region`).toEqual([]);
+      expect(Math.max(...px.map((p) => p.diff)), `mh2sketch/${master}: the published plate over it`).toBeLessThanOrEqual(2);
     }
   });
 
@@ -201,7 +281,7 @@ describe.skipIf(!builtAll)("the PUBLISHED MH2 sketch plates (FRAMES_BUILD_DIR, a
   });
 });
 
-describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's files (the importer's source cache)", () => {
+describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's files (the importer's source cache)", SLOW, () => {
   it("each recorded outline is its plate traced (scripts/trace-plate-rims.mjs --check)", async () => {
     for (const letter of LETTERS) {
       const data = await raw(sourceOf(letter));
@@ -211,11 +291,48 @@ describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's fi
     }
   });
 
-  it("no pixel of an outline loses alpha — each pack file cleared by its recorded outline, judged by outlineBites against the source's own alpha", async () => {
+  it(`no pixel of an outline loses alpha — each pack file cleared by its recorded outline, judged by outlineBites against the source's own alpha (allowed: ${MH2_GOLD_TOP_RIGHT_RUN.reason})`, async () => {
     for (const letter of LETTERS) {
       const src = await raw(sourceOf(letter));
       const out = clearOutsideRimRgba8(new Uint8Array(src), W, H, rims[letter]!);
-      expect(outlineBites(out, W, H, (x, y) => src[(y * W + x) * 4 + 3]!), letter).toEqual([]);
+      expect(outlineBites(out, W, H, (x, y) => src[(y * W + x) * 4 + 3]!, { allow: allowOf(letter) }), letter).toEqual([]);
+    }
+  });
+
+  it("the allowance is used and hides nothing else: without it the gold plate's only bites lie in the region; every other plate has none", async () => {
+    for (const letter of LETTERS) {
+      const src = await raw(sourceOf(letter));
+      const out = clearOutsideRimRgba8(new Uint8Array(src), W, H, rims[letter]!);
+      const bites = outlineBites(out, W, H, (x, y) => src[(y * W + x) * 4 + 3]!);
+      if (letter !== "m") {
+        expect(bites, letter).toEqual([]);
+        continue;
+      }
+      expect(bites.length).toBeGreaterThan(0);
+      for (const b of bites) {
+        const lost = [...b.matchAll(/\((\d+),(\d+)\) luma \d+ α (\d+)→(\d+)/g)].filter((m) => Number(m[4]) < Number(m[3]));
+        expect(lost.length, b).toBeGreaterThan(0);
+        for (const m of lost) expect(inRegion(MH2_GOLD_TOP_RIGHT_RUN, Number(m[1]), Number(m[2])), b).toBe(true);
+      }
+    }
+  });
+
+  it("with the allowance, the gold outline nudged 3 px into the rim anywhere else still fails — on the left, and on the top away from the region", async () => {
+    const src = await raw(sourceOf("m"));
+    const srcAlpha = (x: number, y: number) => src[(y * W + x) * 4 + 3]!;
+    const nudged = (move: (p: readonly [number, number]) => [number, number]) => clearOutsideRimRgba8(new Uint8Array(src), W, H, rims.m!.map(move));
+    const left = nudged(([x, y]) => [x < 80 && y >= 20 && y <= 100 ? x + 3 : x, y]);
+    const top = nudged(([x, y]) => [x, x >= 60 && x <= 270 && y < 40 ? y + 3 : y]);
+    expect(outlineBites(left, W, H, srcAlpha, { allow: allowOf("m") }).length).toBeGreaterThan(20);
+    expect(outlineBites(top, W, H, srcAlpha, { allow: allowOf("m") }).length).toBeGreaterThan(20);
+  });
+
+  it.skipIf(!mastersBuilt)("the pack's own run over every master that draws the gold plate: within 6 levels of the master but at its anti-aliased tip (280,5), within 28", async () => {
+    const src = await raw(sourceOf("m"));
+    for (const master of GOLD_PLATE_MASTERS) {
+      const px = await underRegion(master, src, MH2_GOLD_TOP_RIGHT_RUN);
+      expect(px.filter((p) => p.diff > 6).map((p) => `${p.x},${p.y}`), `mh2sketch/${master}`).toEqual(["280,5"]);
+      expect(Math.max(...px.map((p) => p.diff)), `mh2sketch/${master}`).toBeLessThanOrEqual(28);
     }
   });
 
