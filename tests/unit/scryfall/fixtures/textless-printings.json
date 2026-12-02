@@ -1,0 +1,801 @@
+{
+  "pf19-1": {
+    "id": "ff204024-20a5-4bb9-82b6-f6b4337efd60",
+    "name": "Lightning Bolt",
+    "layout": "normal",
+    "set": "pf19",
+    "set_name": "MagicFest 2019",
+    "set_type": "promo",
+    "collector_number": "1",
+    "released_at": "2019-01-01",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Instant",
+    "mana_cost": "{R}",
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ]
+  },
+  "pf20-1": {
+    "id": "20298a61-2739-4254-b102-51a2a74b5ddc",
+    "name": "Path to Exile",
+    "layout": "normal",
+    "set": "pf20",
+    "set_name": "MagicFest 2020",
+    "set_type": "promo",
+    "collector_number": "1",
+    "released_at": "2020-01-01",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Instant",
+    "mana_cost": "{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ]
+  },
+  "sch-3": {
+    "id": "dd3b4ad5-6687-400e-b5c1-a04f577a2415",
+    "name": "Dark Confidant",
+    "layout": "normal",
+    "set": "sch",
+    "set_name": "Store Championships",
+    "set_type": "promo",
+    "collector_number": "3",
+    "released_at": "2022-07-09",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "storechampionship"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Creature — Human Wizard",
+    "mana_cost": "{1}{B}",
+    "power": "2",
+    "toughness": "1",
+    "colors": [
+      "B"
+    ],
+    "color_identity": [
+      "B"
+    ]
+  },
+  "pf26-1": {
+    "id": "728dd4a4-e449-4c62-b8f2-d45f80421e72",
+    "name": "Wayfarer's Bauble",
+    "layout": "normal",
+    "set": "pf26",
+    "set_name": "MagicFest 2026",
+    "set_type": "promo",
+    "collector_number": "1",
+    "released_at": "2026-05-01",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Artifact",
+    "mana_cost": "{1}",
+    "colors": [],
+    "color_identity": []
+  },
+  "pf26-15": {
+    "id": "3789b4d8-f168-43a5-804a-7a99fdf75b37",
+    "name": "Tana, the Bloodsower",
+    "layout": "normal",
+    "set": "pf26",
+    "set_name": "MagicFest 2026",
+    "set_type": "promo",
+    "collector_number": "15",
+    "released_at": "2026-10-19",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted",
+      "legendary"
+    ],
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [
+      "Partner",
+      "Trample"
+    ],
+    "type_line": "Legendary Creature — Elf Druid",
+    "mana_cost": "{2}{R}{G}",
+    "power": "2",
+    "toughness": "2",
+    "colors": [
+      "G",
+      "R"
+    ],
+    "color_identity": [
+      "G",
+      "R"
+    ]
+  },
+  "sch-29": {
+    "id": "9ad231e2-f401-4670-b9ec-0d0aa7ea9bae",
+    "name": "Urza's Saga",
+    "layout": "saga",
+    "set": "sch",
+    "set_name": "Store Championships",
+    "set_type": "promo",
+    "collector_number": "29",
+    "released_at": "2024-08-24",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "storechampionship"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Enchantment Land — Urza's Saga",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "C"
+    ],
+    "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — This Saga gains \"{T}: Add {C}.\"\nII — This Saga gains \"{2}, {T}: Create a 0/0 colorless Construct artifact creature token with 'This token gets +1/+1 for each artifact you control.'\"\nIII — Search your library for an artifact card with mana cost {0} or {1}, put it onto the battlefield, then shuffle."
+  },
+  "sch-32": {
+    "id": "10f58d3b-d68b-4b23-b564-a181c2f22fa7",
+    "name": "Void Winnower",
+    "layout": "normal",
+    "set": "sch",
+    "set_name": "Store Championships",
+    "set_type": "promo",
+    "collector_number": "32",
+    "released_at": "2024-10-12",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "storechampionship"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Creature — Eldrazi",
+    "mana_cost": "{9}",
+    "power": "11",
+    "toughness": "9",
+    "colors": [],
+    "color_identity": []
+  },
+  "slp-52": {
+    "id": "9e4b508a-9204-4bed-8b80-9ac35c187efe",
+    "name": "Kozilek's Command",
+    "layout": "normal",
+    "set": "slp",
+    "set_name": "Secret Lair Promo",
+    "set_type": "promo",
+    "collector_number": "52",
+    "released_at": "2026-09-11",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [
+      "Scry"
+    ],
+    "type_line": "Kindred Instant — Eldrazi",
+    "mana_cost": "{X}{C}{C}",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "C"
+    ]
+  },
+  "pf23-3": {
+    "id": "ab474dc9-945d-48cc-8c74-7e5bd59ef8b5",
+    "name": "Reliquary Tower",
+    "layout": "normal",
+    "set": "pf23",
+    "set_name": "MagicFest 2023",
+    "set_type": "promo",
+    "collector_number": "3",
+    "released_at": "2023-10-13",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "playpromo"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "C"
+    ],
+    "oracle_text": "You have no maximum hand size.\n{T}: Add {C}."
+  },
+  "pw25-17": {
+    "id": "ffcf7acb-23e4-4658-a5fd-0ae585602dca",
+    "name": "Command Tower",
+    "layout": "normal",
+    "set": "pw25",
+    "set_name": "Wizards Play Network 2025",
+    "set_type": "promo",
+    "collector_number": "17",
+    "released_at": "2025-12-12",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "playpromo",
+      "wizardsplaynetwork"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "oracle_text": "{T}: Add one mana of any color in your commander's color identity."
+  },
+  "sld-744": {
+    "id": "347a7b0f-1239-4113-827c-aa67a6e0552e",
+    "name": "Command Tower",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "744",
+    "released_at": "2023-10-02",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "sldbonus",
+      "universesbeyond"
+    ],
+    "security_stamp": "triangle",
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "oracle_text": "{T}: Add one mana of any color in your commander's color identity."
+  },
+  "sld-758": {
+    "id": "bdbf73e9-91ff-4c25-b618-62d652e75587",
+    "name": "Command Tower",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "758",
+    "released_at": "2023-10-02",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "sldbonus"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "oracle_text": "{T}: Add one mana of any color in your commander's color identity."
+  },
+  "fra-402": {
+    "id": "9a5db4d2-035f-4f48-8752-75487267c222",
+    "name": "Bloodline Recollector // Ancestral Craving",
+    "layout": "prepare",
+    "set": "fra",
+    "set_name": "Reality Fracture",
+    "set_type": "expansion",
+    "collector_number": "402",
+    "released_at": "2026-10-02",
+    "frame": "2015",
+    "border_color": "black",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "serialized",
+      "headliner",
+      "doublerainbow",
+      "boosterfun"
+    ],
+    "security_stamp": "oval",
+    "keywords": [
+      "Prepared"
+    ],
+    "type_line": "Creature — Vampire Warlock // Instant",
+    "mana_cost": "{1}{B} // {B}",
+    "power": "2",
+    "toughness": "2",
+    "colors": [
+      "B"
+    ],
+    "color_identity": [
+      "B"
+    ],
+    "card_faces": [
+      {
+        "name": "Bloodline Recollector",
+        "mana_cost": "{1}{B}",
+        "type_line": "Creature — Vampire Warlock",
+        "power": "2",
+        "toughness": "2"
+      },
+      {
+        "name": "Ancestral Craving",
+        "mana_cost": "{B}",
+        "type_line": "Instant"
+      }
+    ]
+  },
+  "msh-385": {
+    "id": "c023ab8d-7f9e-427f-9dcf-699bb65aba5c",
+    "name": "The Mind Stone",
+    "layout": "normal",
+    "set": "msh",
+    "set_name": "Marvel Super Heroes",
+    "set_type": "expansion",
+    "collector_number": "385",
+    "released_at": "2026-06-26",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "headliner",
+      "universesbeyond",
+      "cosmicfoil"
+    ],
+    "security_stamp": "oval",
+    "keywords": [
+      "Indestructible"
+    ],
+    "type_line": "Legendary Artifact — Infinity Stone",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ]
+  },
+  "trk-1701": {
+    "id": "b1cfb3f1-f1ad-47aa-a7f0-ff3ebd2ffa5e",
+    "name": "Captain James T. Kirk",
+    "layout": "normal",
+    "set": "trk",
+    "set_name": "Star Trek",
+    "set_type": "expansion",
+    "collector_number": "1701",
+    "released_at": "2026-11-13",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "headliner",
+      "universesbeyond"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Legendary Creature — Human Officer",
+    "mana_cost": "{2}{R}",
+    "power": "2",
+    "toughness": "2",
+    "colors": [
+      "R"
+    ],
+    "color_identity": [
+      "R"
+    ]
+  },
+  "tla-361": {
+    "id": "15260c74-6400-46bd-a144-9d9e107eab8a",
+    "name": "Katara, the Fearless",
+    "layout": "normal",
+    "set": "tla",
+    "set_name": "Avatar: The Last Airbender",
+    "set_type": "expansion",
+    "collector_number": "361",
+    "released_at": "2025-11-21",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted",
+      "legendary"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "universesbeyond",
+      "neonink",
+      "boosterfun"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Legendary Creature — Human Warrior Ally",
+    "mana_cost": "{G}{W}{U}",
+    "power": "3",
+    "toughness": "3",
+    "colors": [
+      "G",
+      "U",
+      "W"
+    ],
+    "color_identity": [
+      "G",
+      "U",
+      "W"
+    ]
+  },
+  "sld-806": {
+    "id": "7fe98f7c-e6c0-4632-96da-a4c2e1a1c094",
+    "name": "Command Tower",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "806",
+    "released_at": "2024-06-24",
+    "frame": "2015",
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "sldbonus",
+      "universesbeyond"
+    ],
+    "security_stamp": "triangle",
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "oracle_text": "{T}: Add one mana of any color in your commander's color identity."
+  },
+  "eoe-262": {
+    "id": "089ae01b-e042-4255-b0ee-17d8f416a8d9",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "eoe",
+    "set_name": "Edge of Eternities",
+    "set_type": "expansion",
+    "collector_number": "262",
+    "released_at": "2025-08-01",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "sld-2418": {
+    "id": "68c35440-ddb6-4b43-baba-889ff3ce0c0d",
+    "name": "Mountain",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2418",
+    "released_at": "2026-05-18",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Mountain",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "R"
+    ],
+    "produced_mana": [
+      "R"
+    ],
+    "oracle_text": "({T}: Add {R}.)"
+  },
+  "sld-2754": {
+    "id": "30cf6c68-74f7-4dae-b472-769f703be625",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2754",
+    "released_at": "2026-11-09",
+    "frame": "2015",
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "universesbeyond"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "one-365": {
+    "id": "3e82b57f-a886-4423-a921-9932055feb68",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "one",
+    "set_name": "Phyrexia: All Will Be One",
+    "set_type": "expansion",
+    "collector_number": "365",
+    "released_at": "2023-02-10",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "oilslick",
+      "raisedfoil",
+      "bundle"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "sld-1950": {
+    "id": "021f3a8e-5ce2-4edf-827d-b748d146e6f3",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "1950",
+    "released_at": "2025-09-22",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "raisedfoil",
+      "universesbeyond"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "unf-235": {
+    "id": "c453d1ea-9a42-4ccb-9391-eec122025647",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "unf",
+    "set_name": "Unfinity",
+    "set_type": "funny",
+    "collector_number": "235",
+    "released_at": "2022-10-07",
+    "frame": "2015",
+    "frame_effects": [
+      "inverted"
+    ],
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "unf-491": {
+    "id": "3deb3077-484d-42d4-a54b-5fade5335420",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "unf",
+    "set_name": "Unfinity",
+    "set_type": "funny",
+    "collector_number": "491",
+    "released_at": "2022-10-07",
+    "frame": "2015",
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "promo_types": [
+      "galaxyfoil",
+      "boosterfun"
+    ],
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "ust-212": {
+    "id": "7a2c8b8e-2e28-4f10-b04f-9b313c60c0bb",
+    "name": "Plains",
+    "layout": "normal",
+    "set": "ust",
+    "set_name": "Unstable",
+    "set_type": "funny",
+    "collector_number": "212",
+    "released_at": "2017-12-08",
+    "frame": "2015",
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": true,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "produced_mana": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)"
+  },
+  "sld-2544": {
+    "id": "bc9f3d1b-bb3a-4a78-9031-ed439212a48b",
+    "name": "Forest",
+    "layout": "normal",
+    "set": "sld",
+    "set_name": "Secret Lair Drop",
+    "set_type": "box",
+    "collector_number": "2544",
+    "released_at": "2026-04-27",
+    "frame": "2015",
+    "border_color": "borderless",
+    "full_art": true,
+    "textless": false,
+    "security_stamp": "oval",
+    "keywords": [],
+    "type_line": "Basic Land — Forest",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "G"
+    ],
+    "produced_mana": [
+      "G"
+    ],
+    "oracle_text": "({T}: Add {G}.)"
+  }
+}

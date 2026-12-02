@@ -235,6 +235,35 @@ describe("requestedFrameStatus — the registry and the verified combos, never a
     expect(dfcBackBodiesOfRule(FRAME_SIGNATURE_RULES.find((rule) => rule.key === signature)!)).toEqual([body]);
   });
 
+  it("the textless rows (TODO 4.42a, 2026-11-30): the promos' design is Being checked until both textless frames are verified in every printed colour; the other designs stay Requested", () => {
+    // The promos' design names the textless pair once verified (exact):
+    // m15textless in all seven colours, m15textlessland in `c` alone (Urza's
+    // Saga SCH #29 is the one land printed in the design).
+    expect([...exactFramesOfSignature("textless/2015")].sort()).toEqual(["m15textless", "m15textlessland"]);
+    expect(publicFrameLabel("textless/2015")).toEqual({ label: "Black-bordered textless promo", detail: null });
+    expect(requestedFrameStatus("textless/2015", NONE)).toBe("checking");
+    expect(requestedFrameStatus("textless/2015", ALL_VERIFIED)).toBe("built");
+    expect(requestedFrameStatus("textless/2015", verifiedExcept(frameComboKey("m15textlessland", "c")))).toBe("checking");
+    expect(requestedFrameStatus("textless/2015", verifiedExcept(frameComboKey("m15textless", "u")))).toBe("checking");
+    // A land colour no printing exists in is never waited for.
+    expect(requestedFrameStatus("textless/2015", verifiedExcept(frameComboKey("m15textlessland", "w")))).toBe("built");
+    // The grey rim is a piece the frame doesn't draw; the other designs have
+    // no exact frame.
+    expect(publicFrameLabel("textless/2015+grey-rim")).toEqual({ label: "Black-bordered textless promo", detail: "The grey colourless rim" });
+    for (const signature of [
+      "textless/2015+grey-rim",
+      "textless/2015/land",
+      "textless/2015/one-off",
+      "textless/2015/headliner",
+      "borderless/textless",
+      "borderless/basic/textless",
+      "borderless/basic/textless/eoe",
+    ]) {
+      expect(publicFrameLabel(signature), signature).not.toBeNull();
+      expect(requestedFrameStatus(signature, ALL_VERIFIED), signature).toBe("requested");
+    }
+  });
+
   it("covers every public signature without throwing", () => {
     for (const signature of publicSignatures()) {
       expect(["requested", "checking", "built"]).toContain(requestedFrameStatus(signature, ALL_VERIFIED));

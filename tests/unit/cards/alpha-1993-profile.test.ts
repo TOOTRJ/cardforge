@@ -244,10 +244,10 @@ describe("the © slot — the black border under the frame", () => {
     expect(long.xPct + long.widthPct).toBeCloseTo(96.5, 9);
   });
 
-  it("`endPct` is the 1993 pair's alone: the 1997 slot stays centred, the 2003 slot starts at its left end", () => {
+  it("`endPct` is the 1993 pair's and the landscape pair's turned slot (layout v77): the 1997 slot stays centred, the 2003 slot starts at its left end", () => {
     for (const t of FRAME_TEMPLATE_VALUES) {
       const slot = getFrameProfile(t).copyrightSlot;
-      if (slot) expect(slot.endPct !== undefined, t).toBe(t === "agclassic" || t === "alphaland");
+      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "battle"].includes(t));
     }
   });
 });

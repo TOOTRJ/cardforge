@@ -622,6 +622,33 @@ export function withVerification<
 }
 
 /**
+ * The landing of a textless Saga that says Land — Urza's Saga SCH #29
+ * (isTextlessSagaLand, lib/scryfall/import-mapper.ts). The mapper hands the
+ * import as main did — the saga kind ("Land" in front of the Enchantment
+ * card type), no frame of its own — with the registry's match naming the
+ * textless land frame once verified. Verified (`match` already swapped onto
+ * `m15textlessland`): the land it prints — the land kind, "Enchantment" in
+ * front, on that frame, exact. Not yet: the saga, on the saga frame, the
+ * match naming the frame it waits for ("not yet verified", landing on
+ * `saga`). Pure.
+ */
+function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_template?: FrameTemplate } & Partial<Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype">>>(
+  patch: P,
+  match: FrameMatch,
+): P {
+  if (match.template === "m15textlessland" && match.status === "exact") {
+    const landMatch: FrameMatch = { ...match };
+    delete landMatch.landOn;
+    // "Land" was the word in front of the saga's Enchantment card type;
+    // the land's is "Enchantment", in the same place (printed order).
+    const words = (patch.supertype ?? "").split(/\s+/).filter(Boolean);
+    const supertype = words.includes("Land") ? words.map((word) => (word === "Land" ? "Enchantment" : word)).join(" ") : [...words, "Enchantment"].join(" ");
+    return { ...patch, kind: "land", card_type: "land", supertype, frame_template: "m15textlessland", frame_match: landMatch };
+  }
+  return { ...patch, frame_match: { ...match, template: "m15textlessland", landOn: "saga" } };
+}
+
+/**
  * An import patch with its frame match finalized (withVerification, in the
  * patch's own colour) — what /api/scryfall/named returns. `frame_template`
  * follows the finalized match (`landOn ?? template`) when the match took
@@ -679,6 +706,14 @@ export function finalizeImportMatch<
     frame_match: match,
     ...(moved ? { frame_template: match.landOn ?? match.template } : {}),
   };
+  // Urza's Saga SCH #29 (TODO 4.42, 2026-11-30): a textless Saga that says
+  // Land — the registry reads it as the land it prints, on the textless land
+  // frame (`onceVerified`). The import is that land only once the frame is
+  // verified in its colour; short of it, main's landing: the saga kind on
+  // the saga frame, its chapters drawn.
+  if (finalized.kind === "saga" && given.frame_match.onceVerified === "m15textlessland") {
+    return textlessSagaLandLanding(finalized, match);
+  }
   // A Prepare printing (TODO 4.27) is the Prepare kind only where the
   // Prepare frame is published in its colour: the kind wears that frame
   // alone (EXCLUSIVE_KINDS), so short of it the import chooser had nothing

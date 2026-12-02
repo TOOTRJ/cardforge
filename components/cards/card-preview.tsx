@@ -114,6 +114,7 @@ import {
 import {
   BRAND_MARK_LIGHT_INK,
   BRAND_MARK_LIGHT_SHADOW,
+  copyrightSlotBox,
   copyrightSlotLayout,
   type CopyrightMarkInk,
   type CopyrightSlotLayout,
@@ -1968,8 +1969,19 @@ function CardFace({
       {/* A centred footer's © slot (TODO 4.10a: the 1997 frame): the mark on
           display — in place of the border mark below — and a clean
           download's footer text; the bake's twin. */}
-      {copyright?.kind === "brand" ? <BrandMarkInCollectorSlot anchor={copyright.anchor} ink={copyright.ink} slot="copyright" /> : null}
-      {copyright?.kind === "text" ? <CopyrightSlotText layout={copyright} /> : null}
+      {/* A TURNED © slot (layout v77: split and battle — the legal line
+          down the left border) sets the same pieces in the card's unturned
+          box and turns it in place (CopyrightSlotTurned; the bake's twin). */}
+      {copyright?.kind === "brand" ? (
+        <CopyrightSlotTurned box={copyrightSlotBox(copyright, aspect)} turn={copyright.turn} z="z-40">
+          <BrandMarkInCollectorSlot anchor={copyright.anchor} ink={copyright.ink} slot="copyright" />
+        </CopyrightSlotTurned>
+      ) : null}
+      {copyright?.kind === "text" ? (
+        <CopyrightSlotTurned box={copyrightSlotBox(copyright, aspect)} turn={copyright.turn} z="z-20">
+          <CopyrightSlotText layout={copyright} />
+        </CopyrightSlotTurned>
+      ) : null}
       {brandMark && collector?.mark.kind !== "brand" && !copyright ? (
         <div
           aria-hidden
@@ -2261,6 +2273,35 @@ function CopyrightSlotText({ layout }: { layout: Extract<CopyrightSlotLayout, { 
     >
       {layout.text}
     </span>
+  );
+}
+
+/** A © slot's pieces where the slot is TURNED (CopyrightSlot.turn, layout
+ *  v77: split and battle): set in the card's unturned box (copyrightSlotBox:
+ *  the pieces' percents are its own; their sizes stay cqw, the card's width)
+ *  and turned in place about its centre, as the turned footer is — the
+ *  bake's CopyrightSlotTurnedBake twin. An unturned slot's pieces are drawn
+ *  as they are. */
+function CopyrightSlotTurned({
+  box,
+  turn,
+  z,
+  children,
+}: {
+  box: Rect | null;
+  turn: 90 | undefined;
+  z: "z-40" | "z-20";
+  children: ReactNode;
+}) {
+  if (!box || !turn) return <>{children}</>;
+  return (
+    <div
+      data-copyright-turn={turn}
+      className={`pointer-events-none absolute ${z}`}
+      style={{ ...rectStyle(box), transform: `rotate(${turn}deg)`, transformOrigin: "center" }}
+    >
+      {children}
+    </div>
   );
 }
 
