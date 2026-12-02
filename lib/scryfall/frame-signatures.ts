@@ -199,7 +199,14 @@ const FULL_ART_BASIC_OLDER_BARS = ["one", "mom"] as const;
  *  each checked on every printing (Scryfall PNGs, 2026-10-14):
  *  the stone ring (`m15fullartlandzen`'s own: 52 printings), */
 const SPLIT_BAR_STONE_BASIC_SETS = ["bfz", "ogw", "akh", "hou", "znr"] as const;
-/** …the same design with snow-covered bars, "Basic Snow Land" (MH1 #250–254), */
+/** …the same design on MH1's snow basics, "Basic Snow Land" (MH1 #250–254):
+ *  the stone ring's own bars — measured 2026-11-30 (the tone pass's method)
+ *  within 8 levels a channel of `m15fullartlandzen`'s masters on the title
+ *  and type bars of every colour (the white type bar's blue 16 under), and
+ *  closer to them than BFZ's own printings; the geometry within 1–3 px, as
+ *  AKH / HOU print it. Card Conjurer's 'Fullart Snow Basics' is NOT this
+ *  look (a snow field round the window where MH1 prints the stone, frosted
+ *  bars 30–55 levels lighter on U / B / G). */
 const SPLIT_BAR_SNOW_BASIC_SETS = ["mh1"] as const;
 /** …the white ring round the art, no stone (`m15fullartlandsnc`'s own: SNC
  *  #272–281), */
@@ -217,6 +224,33 @@ const SPLIT_BAR_BASIC_2003_SETS = ["zen", "j14"] as const;
 const PLAIN_BAR_BASIC_SETS = ["thb", "2xm", "dmu", "spm", "sos", "plg25"] as const;
 /** Per-set full-art basic designs (4.11). */
 const PER_SET_BASIC_SETS = ["ugl", "unh", "und", "neo", "lci"] as const;
+/** The Universes Beyond full-art basics, by printing (`m15fullartlandub`'s
+ *  own: 87, each read 2026-11-30): every LTR, PIP, ACR, FIN, FIC and REX
+ *  full-art basic the triangle stamps, and the Secret Lair's that print the
+ *  disc — SLD #795★ (a Wastes) and #1939–1943. An ALLOW-list: a Secret Lair
+ *  drop not read yet keeps the generic rule's nearest landing until it is
+ *  read (#448–452, #704–706 and #1088–1092 print no disc). */
+const UB_BASIC_SETS = ["ltr", "pip", "acr", "fin", "fic", "rex"] as const;
+const UB_BASIC_SLD_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[795, 795], [1939, 1943]],
+};
+/** The Secret Lair Universes Beyond basics that print the Universes Beyond
+ *  bars with NO symbol disc (2022: SLD #448–452, #704–706 the Wastes,
+ *  #1088–1092 — 13 printings, checked by eye 2026-11-30): not the
+ *  'Fullart Basics (Universes Beyond)' design. */
+const UB_NO_DISC_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[448, 452], [704, 706], [1088, 1092]],
+};
+/** The 2022 design with SNOW-covered bars and disc — frosted white, tinted
+ *  by the colour (SLD #1473–1477 and their ★, 2023; MH3 #309 Snow-Covered
+ *  Wastes, 2024: 11 printings, checked by eye 2026-11-30). Card Conjurer's
+ *  'Fullart Snow Basics' carries the same frost (its title bars within 5
+ *  levels of SLD's on w, u, b and g) but on the Zendikar geometry — a
+ *  medallion, not the 2022 design's disc — so no pack draws them. */
+const SNOW_2022_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[1473, 1477]],
+  mh3: [[309, 309]],
+};
 
 /** The day Core Set 2020 was released. Tokens printed from then on wear the
  *  full-art token design (frames plan 4.48); the `frame: 2015` tokens before
@@ -1743,6 +1777,48 @@ const UB_EXTENDED_DRAWS: Match = {
   ],
 };
 
+/**
+ * The extended-art printings the extended-art NYX frame draws (TODO 4.72;
+ * Scryfall 2026-12-01: 140 printings carry `frame:extendedart
+ * frame:nyxtouched` — THB 2020 → TRC 2026): a plain black-bordered,
+ * one-faced creature, enchantment or artifact on the 2015 frame, the
+ * starfield in the extended frame's field (116 of the 140: DSK #368, FDN
+ * #449, MSC #301, CMM #772…). Never a Universes Beyond TRIANGLE printing —
+ * FIC's six print the streaked dress with the starfield, which neither the
+ * Nyx nor the Universes Beyond extended frame draws (they keep the
+ * extended-art rule and its `universes-beyond` gap) — nor a foil-etched or
+ * inverted dress, a Vehicle, a Station card, a layout (2 adventures) or a
+ * double-faced card (16): those keep the extended-art rule and its gaps.
+ */
+const EXTENDED_NYX_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAll: ["extendedart", "enchantment"],
+  effectsNone: ["etched", "inverted"],
+  kinds: ["creature", "enchantment", "artifact"],
+  layouts: ["normal"],
+  noneOf: [UB_DRESS, GAPS.vehicle.match, GAPS.station.match],
+};
+
+/**
+ * The extended-art printings the extended-art SNOW frame draws (TODO 4.72;
+ * Scryfall 2026-12-01: 9 printings carry `frame:extendedart frame:snow`, all
+ * Kaldheim 2021 — KHM #340 w, #341 / #344 / #345 u, #348 / #351 b, #361 r,
+ * #362 g and the snow land #371): a plain black-bordered, one-faced
+ * creature, instant, sorcery or enchantment on the 2015 frame in the snow
+ * dress. The snow LAND (KHM #371 Faceless Haven) has no frame of its own
+ * here (not built): it keeps the extended-art rule and its landing.
+ */
+const EXTENDED_SNOW_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAll: ["extendedart", "snow"],
+  effectsNone: ["etched", "inverted"],
+  kinds: ["creature", "instant", "sorcery", "enchantment"],
+  layouts: ["normal"],
+  noneOf: [UB_DRESS],
+};
+
 // Most visible first: the first gap that holds names the reason.
 const M15_ERA_GAPS: readonly GapKey[] = [
   "layout",
@@ -2767,6 +2843,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["znr-type-line"],
   ),
+  // MH1's snow basics print the stone ring's own bars (measured 2026-11-30,
+  // SPLIT_BAR_SNOW_BASIC_SETS): exact on it once verified in the colour —
+  // "Basic Snow Land" is the split type line's left half.
   {
     key: "fullart/basic/split-bar/snow",
     exactLabel: "Zendikar-style full-art snow basic land (split type bar)",
@@ -2775,7 +2854,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: "m15fullartland",
       onceVerified: "m15fullartlandzen",
-      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Zendikar full-art basic isn't verified yet",
       blockedBy: "4.40",
     },
   },
@@ -2827,6 +2907,58 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       exactOnceVerified: true,
       reason: "PipGlyph's plain-bar full-art basic isn't verified yet",
       blockedBy: "4.41",
+    },
+  },
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
+  // in the Universes Beyond bars with the triangle stamp under the type bar
+  // — the 87 printings read (UB_BASIC_SETS, UB_BASIC_SLD_RUNS: LTR, PIP,
+  // ACR, FIN, FIC, REX and SLD #795★ / #1939–1943), triangle-stamped
+  // (UB_DRESS). An allow-list: a Secret Lair drop not read yet keeps the
+  // generic rule's landing. Until `m15fullartlandub` is verified in the
+  // card's colour the 2022 design is its landing, as it always was —
+  // nearest now, the dress it doesn't draw (it read exact before); once it
+  // is, exact there.
+  {
+    key: "fullart/basic/ub",
+    exactLabel: "Universes Beyond full-art basic land",
+    match: {
+      fullArt: true,
+      singleBasic: true,
+      borders: ["black"],
+      allOf: [UB_DRESS],
+      anyOf: [{ sets: UB_BASIC_SETS }, { collectors: UB_BASIC_SLD_RUNS }],
+    },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      onceVerified: "m15fullartlandub",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Universes Beyond full-art basic isn't verified yet",
+      blockedBy: "4.25",
+    },
+  },
+  {
+    key: "fullart/basic/ub/no-disc",
+    exactLabel: "Universes Beyond full-art basic land (no symbol disc)",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: UB_NO_DISC_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "this printing's Universes Beyond bars carry no symbol disc, and PipGlyph's Universes Beyond full-art basic does",
+      blockedBy: "4.25",
+    },
+  },
+  // The 2022 design with snow-covered bars (SNOW_2022_BASIC_RUNS): no Card
+  // Conjurer pack draws it; the 2022 design is its landing.
+  {
+    key: "fullart/basic/2022/snow",
+    exactLabel: "Full-art snow basic land",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: SNOW_2022_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      blockedBy: "4.39",
     },
   },
   {
@@ -3381,6 +3513,44 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       exactOnceVerified: true,
       reason: "PipGlyph's Universes Beyond extended-art frame isn't verified yet",
       blockedBy: "4.25",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
+  // An extended-art Nyx or snow printing (TODO 4.72; EXTENDED_NYX_DRAWS,
+  // EXTENDED_SNOW_DRAWS) prints the starfield in the extended frame's field,
+  // or Kaldheim's frosted bars and box around its black type bar. Until the
+  // dress is verified in the card's colour the extended-art frame is the
+  // nearest — where the import always landed (as `exact`: the dress went
+  // unread); once it is, the rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`): the Nyx dress draws the crown (its starfield
+  // strip) and the gold-split pairs, the snow dress the crown; a hybrid
+  // Nyx card (none printed) and a two-colour snow card (none printed) stay
+  // `nearest` there for their gap.
+  {
+    key: "nyx/extendedart",
+    exactLabel: "Extended-art Nyx frame",
+    match: EXTENDED_NYX_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartnyx",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art Nyx frame isn't verified yet",
+      blockedBy: "4.72",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
+  {
+    key: "snow/extendedart",
+    exactLabel: "Extended-art snow frame",
+    match: EXTENDED_SNOW_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartsnow",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art snow frame isn't verified yet",
+      blockedBy: "4.72",
     },
     gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
   },

@@ -118,6 +118,7 @@ import {
   CC_REPO,
   CC_TEMPLATES,
   COLORS,
+  dilateMaskRows,
   CORNER_RADIUS,
   OUT_H,
   OUT_W,
@@ -494,7 +495,7 @@ async function finishedMaster(template, def, key, printRecipe) {
   }
   const images = [];
   for (const l of layers) {
-    if (l.right || l.at || l.retint || l.dy) throw new Error(`${template}/${key}: a finished master's layers are whole files`);
+    if (l.right || l.at || l.retint || l.dy || l.maskDilateRows) throw new Error(`${template}/${key}: a finished master's layers are whole files`);
     images.push({
       data: await rgba(await fetchCached(l.src), OUT_W, OUT_H),
       mask: l.mask ? await rgba(await fetchCached(l.mask), OUT_W, OUT_H) : undefined,
@@ -659,6 +660,9 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
         if (l.barRecut) data = recutBarAndMedallion(data, W, H, def.barRecut);
         let layerMask = l.mask ? await rgba(await fetchCached(l.mask), W, H) : undefined;
         if (layerMask && l.maskBarRecut) layerMask = recutBarAndMedallion(layerMask, W, H, def.barRecut);
+        // A mask grown up and down (TODO 4.72: the extended snow masters'
+        // type bar band, kept the extended master's own pixels).
+        if (layerMask && l.maskDilateRows) layerMask = dilateMaskRows(layerMask, W, H, l.maskDilateRows);
         images.push({
           data,
           mask: layerMask,

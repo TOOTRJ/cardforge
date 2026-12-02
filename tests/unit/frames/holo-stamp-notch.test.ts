@@ -87,9 +87,12 @@ function onDisk(rel: string): Buffer | null {
  *  mystical-archive-importer.test.ts; the Doctor Who TARDIS's the pack's
  *  one trapezoid, who-tardis-importer.test.ts; the Innistrad: Double
  *  Feature's the pack's pieces, a dual's two lerped, TODO 5.9:
- *  dbl-double-feature-importer.test.ts; the Ravnica City's the pack's one
- *  arch, TODO 4.61: ravnica-city-importer.test.ts). */
-const { lotrscrollholostamp: _scrollNotch, lotrholostamp: _ringNotch, tarkirdragonholostamp: _tarkirNotch, dndsourcebookholostamp: _dndNotch, dossierholostamp: _dossierNotch, enchantingtalesholostamp: _etalesNotch, mysticalarchiveholostamp: _archiveNotch, tardisholostamp: _tardisNotch, ravnicacityholostamp: _ravnicaNotch, breakingnewsholostamp: _breakingNewsNotch, doublefeatureholostamp: _dblNotch, doublefeaturelandholostamp: _dblLandNotch, ...TINTED_NOTCHES } = HOLO_STAMP_NOTCHES;
+ *  dbl-double-feature-importer.test.ts; the Universes Beyond full-art
+ *  basic's the pack's one black notch for every key, TODO 4.25:
+ *  tests/unit/creator/fullart-basics-ub-snow.test.ts; the Ravnica City's
+ *  the pack's one arch, TODO 4.61: ravnica-city-importer.test.ts). */
+const { lotrscrollholostamp: _scrollNotch, lotrholostamp: _ringNotch, tarkirdragonholostamp: _tarkirNotch, dndsourcebookholostamp: _dndNotch, dossierholostamp: _dossierNotch, enchantingtalesholostamp: _etalesNotch, mysticalarchiveholostamp: _archiveNotch, tardisholostamp: _tardisNotch, ravnicacityholostamp: _ravnicaNotch, breakingnewsholostamp: _breakingNewsNotch, doublefeatureholostamp: _dblNotch, doublefeaturelandholostamp: _dblLandNotch, m15fullartlandubholostamp: _ubBasicNotch, ...TINTED_NOTCHES } = HOLO_STAMP_NOTCHES;
+void _ubBasicNotch;
 void _scrollNotch;
 void _ravnicaNotch;
 void _tarkirNotch;

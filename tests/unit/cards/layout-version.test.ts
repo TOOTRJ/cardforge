@@ -429,6 +429,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "extendedartstation", "m15borderlessstation",
   // TODO 4.40 / 4.41's older full-art basics.
   "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+  // TODO 4.25 / 4.39's Universes Beyond full-art basic.
+  "m15fullartlandub",
   // TODO 5.7's borderless double-faced bodies.
   "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
   // TODO 4.51's Nyx dress of the full-art tokens.
@@ -469,6 +471,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland",
+  // TODO 4.72's extended-art Nyx and snow dresses.
+  "extendedartnyx", "extendedartsnow",
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
@@ -496,6 +500,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "extendedartstation", "m15borderlessstation",
   // TODO 4.40 / 4.41's older full-art basics.
   "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+  // TODO 4.25 / 4.39's Universes Beyond full-art basic.
+  "m15fullartlandub",
   // TODO 5.7's borderless double-faced bodies.
   "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
   // TODO 4.51's Nyx dress of the full-art tokens.
@@ -536,6 +542,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "breakingnews",
   // TODO 4.25's Universes Beyond extended-art frames.
   "extendedartub", "extendedartubland",
+  // TODO 4.72's extended-art Nyx and snow dresses.
+  "extendedartnyx", "extendedartsnow",
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
@@ -904,6 +912,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "extendedartstation", "m15borderlessstation",
       // …and 4.40 / 4.41's older full-art basics.
       "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb",
+      // …and 4.25 / 4.39's Universes Beyond full-art basic.
+      "m15fullartlandub",
       // …and TODO 5.7's borderless double-faced bodies.
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
       // …and TODO 4.51's Nyx dress of the full-art tokens.
@@ -944,6 +954,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "breakingnews",
       // …and TODO 4.25's Universes Beyond extended-art frames: the same, no bump.
       "extendedartub", "extendedartubland",
+      // …and TODO 4.72's extended-art Nyx and snow dresses: the same, no bump.
+      "extendedartnyx", "extendedartsnow",
       // …and TODO 5.9's Innistrad: Double Feature pair: the same, no bump.
       "doublefeature",
       "doublefeatureland",
@@ -3093,8 +3105,9 @@ describe("v56 — the Universes Beyond triangle as printed (TODO 4.25 follow-up,
     // …and the ring's with its own (layout v65).
     // The Doctor Who TARDIS (TODO 4.11 wave 2) was BORN with its triangle: a
     // new template, no stored card, no bump — and so was the saga creature
-    // (TODO 4.5d), and the Universes Beyond extended-art frames (TODO 4.25).
-    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland"];
+    // (TODO 4.5d), and the Universes Beyond extended-art frames (TODO 4.25),
+    // and the Universes Beyond full-art basic (TODO 4.25 / 4.39).
+    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland", "m15fullartlandub"];
     expect(
       FRAME_TEMPLATE_VALUES.filter((t) => !later.includes(t) && (getFrameProfile(t).overlays ?? []).some((o) => o.anatomy === "holoStamp" && o.stamp.shape === "triangle")).sort(),
     ).toEqual([...lv.UB_STAMP_TONES_TEMPLATES].sort());
@@ -3343,7 +3356,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // templates BORN on the extended frames' CC M15 row — no bump; and the
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Ravnica City, TODO 4.61, the same.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "ravnicacity"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "ravnicacity"];
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());

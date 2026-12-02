@@ -27,8 +27,9 @@ describe("basicSymbolFor", () => {
   it("is null on a profile without a slot — every profile but the full-art basics", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       if (getFrameProfile(template).basicSymbol) {
-        // The full-art basics only: 4.39's two and 4.40 / 4.41's three.
-        expect(["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"]).toContain(template);
+        // The full-art basics only: 4.39's two, 4.40 / 4.41's three and the
+        // Universes Beyond one (4.25 / 4.39).
+        expect(["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub"]).toContain(template);
         continue;
       }
       expect(basicSymbolFor(getFrameProfile(template), plains, null), template).toBeNull();

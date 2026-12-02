@@ -377,6 +377,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
       "extendedartub", "extendedartubland",
+      // …and extended art's Nyx and snow dresses (TODO 4.72): the floating
+      // crown with the starfield strip, and extended art's own band.
+      "extendedartnyx", "extendedartsnow",
       // The adventure frame (TODO 4.6f, owner 2026-11-22): M15's band with
       // its arms faded onto the masters' pinline, and both pair dresses.
       "adventure",
@@ -426,8 +429,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // a follow-up; nor the Zendikar Rising hedron, TODO 4.11: its
       // two-colour card is the gold master; nor the LOTR ring, the scroll's
       // way; nor the MUL Tarkir dragon wings, which split the frame itself,
-      // twoColorSplit.)
-      (CROWNED.includes(t) && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && !NYX_TOKENS.includes(t)),
+      // twoColorSplit; nor extended art's snow dress, TODO 4.72: no
+      // two-colour extended snow card is printed.)
+      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && !NYX_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -471,6 +475,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // twins' dresses over the pack's own masters.
       extendedartub: ["split", "hybrid"],
       extendedartubland: ["split"],
+      // Extended art's Nyx dress (4.72): the gold-split over the gold starfield.
+      extendedartnyx: ["split"],
       // The Prepare frame (4.26): m15's two dresses with the page.
       prepare: ["split", "hybrid"],
       // …and its extended-art dress (4.27b): the same masters' lower half.
@@ -624,7 +630,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "extendedartub", "extendedartubland",
     // …and the Innistrad: Double Feature's (TODO 5.9): the pack's arch, the
     // land's per colour.
-    "doublefeature", "doublefeatureland"];
+    "doublefeature", "doublefeatureland",
+    // …and the Universes Beyond full-art basic (4.25 / 4.39): the pack's one
+    // black notch under the type bar, the Universes Beyond hole.
+    "m15fullartlandub"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

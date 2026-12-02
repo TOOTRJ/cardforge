@@ -247,6 +247,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/ub-extended-art.test.ts.
   "extendedartub",
   "extendedartubland",
+  // …and extended art's Nyx and snow dresses (TODO 4.72): two new
+  // templates — pinned in tests/unit/creator/extended-nyx-snow-frame.test.ts
+  // (the kinds, the follow, the gallery, the import) and
+  // tests/unit/frames/extended-nyx-snow.test.ts.
+  "extendedartnyx",
+  "extendedartsnow",
   // …and the Innistrad: Double Feature frame and its land dress (TODO 5.9):
   // new templates in a new showcase set — pinned in
   // tests/unit/scryfall/dbl-double-feature-imports.test.ts (DBL's one-faced
@@ -254,6 +260,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/dbl-double-feature-importer.test.ts.
   "doublefeature",
   "doublefeatureland",
+  // …and the Universes Beyond full-art basic (TODO 4.25 / 4.39): a new
+  // template in the Full Art set, basic lands only — pinned in
+  // tests/unit/creator/fullart-basics-ub-snow.test.ts (the kinds, the
+  // profile, the stamp, and the import of eight of its printings and of
+  // the gaps beside it).
+  "m15fullartlandub",
   // …and the Ravnica City showcase (TODO 4.61): a new template in the
   // Multiverse Legends set — pinned in
   // tests/unit/scryfall/ravnica-city-imports.test.ts (its printings land

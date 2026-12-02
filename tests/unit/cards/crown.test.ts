@@ -59,6 +59,9 @@ describe("which card draws the crown", () => {
       // The Universes Beyond extended-art frames (TODO 4.25): the floating
       // Universes Beyond crown band.
       "extendedartub", "extendedartubland",
+      // …and extended art's Nyx and snow dresses (TODO 4.72): the floating
+      // crown with the starfield strip, and extended art's own band.
+      "extendedartnyx", "extendedartsnow",
       // The Nyx Constellation frame (owner 2026-10-13): the Nyx crown band, its arms faded.
       "nyx",
       // The Lord of the Rings scroll (TODO 4.11): the pack's own crown band.
