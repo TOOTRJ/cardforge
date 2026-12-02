@@ -7174,6 +7174,14 @@
       "c": "img/frames/m15/regular/m15PTA.png",
       "m": "img/frames/m15/regular/m15PTA.png"
     },
+    "sourceTones": {
+      "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png": {
+        "table": "BORDERLESS_LIGHT_PRINT_TONES",
+        "title": "through img/frames/m15/regular/m15MaskTitle.png, outside img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png: × 0.806 / 0.831 / 0.906 (252, 254, 255 → 203, 211, 231), fading to × 0.831 on every channel at white",
+        "type": "through img/frames/m15/regular/m15MaskType.png, outside img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png: × 0.806 / 0.831 / 0.906 (252, 254, 255 → 203, 211, 231), fading to × 0.831 on every channel at white",
+        "rules": "through img/frames/m15/regular/m15MaskRules.png, outside img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png: × 0.806 / 0.831 / 0.906 (252, 254, 255 → 203, 211, 231), fading to × 0.831 on every channel at white; alpha 191 → 226 (each pixel's transparency × 0.453: opaque kept opaque, transparent untouched)"
+      }
+    },
     "sourceFiles": [
       "img/frames/m15/borderless/m15GenericShowcaseFrameC.png",
       "img/frames/m15/genericShowcase/m15GenericShowcaseFrameB.png",
@@ -7183,10 +7191,14 @@
       "img/frames/m15/genericShowcase/m15GenericShowcaseFrameU.png",
       "img/frames/m15/genericShowcase/m15GenericShowcaseFrameW.png",
       "img/frames/m15/genericShowcase/m15GenericShowcaseMaskPinline.png",
+      "img/frames/m15/regular/m15MaskRules.png",
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/m15/regular/m15MaskType.png",
       "img/frames/m15/regular/m15PTA.png"
     ],
     "notes": [
       "the print's light borderless look (TODO 4.37, 2026-11-30): the light double-faced fronts SLD #722 (u), #1155 (g), #1156 (w), #1157 (b) and the ZNR / KHM pathways set the light fill on every colour — the black card's bars and box as light as the white one's — the colour on the pinline alone; CC's own per-colour tints (a saturated blue, a dark black) match no light print",
+      "the light fill toned onto print (owner decision 2026-12-01; BORDERLESS_LIGHT_PRINT_TONES through BORDERLESS_LIGHT_SOURCE_TONES, recorded under sourceTones): the white structure's title bar, type bar and text box — one white, 252, 254, 255 — multiplied by a per-channel gain to 203, 211, 231 through the regular M15 pack's Title, Type and Rules masks as the FILE is loaded, and the box's alpha 191 → 226 (each pixel's transparency × 0.453; the bars' α 230 as drawn), so every master and the holofoil notch cut from them carry the same pixels. One least-squares fit over the four light double-faced fronts of one drop (Nana Qi & GodMachine, 2023-05-08: SLD #722, #1155, #1156, #1157; Scryfall's scans), each region against the art beside it, rms 7.7 levels; the 2026 one-faced light run (SLD #2387–#2391, #7080) fits the same alphas (type bar 0.90, box 0.885) in a warm cream (box 226 / 219 / 203) — the tint is the drop's, this frame takes the double-faced fronts'",
       "the pack's eight frames share 'Borderless (Alt)''s geometry and Pinline mask; W U B R G M draw every ring row on the white frame's rows (its 'Artifact Frame' A is one row lower, and is not used)",
       "colourless = a documented stand-in: the pack lists no colourless frame and no light colourless print is known; the white structure with 'Borderless (Alt)''s see-through colourless frame's grey pinline (192/191/188, on the same rows)",
       "gold (m) = the pack's 'Multicolored Frame' pinline on the white structure — no light gold print is known either",
@@ -7206,25 +7218,25 @@
     },
     "colors": {
       "w": [
-        "m15borderlesslight/w.png (published, sha256 15126131b38e): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/w.png (published, sha256 e2346bf435e4): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ],
       "u": [
-        "m15borderlesslight/u.png (published, sha256 7feb293af332): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/u.png (published, sha256 55839bb92f0d): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ],
       "b": [
-        "m15borderlesslight/b.png (published, sha256 f6e3dc0bcae0): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/b.png (published, sha256 c60d03d7d91a): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ],
       "r": [
-        "m15borderlesslight/r.png (published, sha256 061b6530f3bf): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/r.png (published, sha256 06fb46922e5f): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ],
       "g": [
-        "m15borderlesslight/g.png (published, sha256 3b0645e638e8): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/g.png (published, sha256 9f1342d2af57): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ],
       "m": [
-        "m15borderlesslight/m.png (published, sha256 8962f87e261d): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/m.png (published, sha256 fa9bbc07ceb2): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ],
       "c": [
-        "m15borderlesslight/c.png (published, sha256 b5ee1a68ca5c): its pinline lifted along the printed arch; worst 0.57 levels from the lifted master over four flat arts"
+        "m15borderlesslight/c.png (published, sha256 a74d433b92fe): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
       ]
     },
     "sourceFiles": [

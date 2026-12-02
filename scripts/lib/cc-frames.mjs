@@ -728,7 +728,19 @@ export function checkSourceTone(name, tone) {
   const rgb = (v) => Array.isArray(v) && v.length === 3 && v.every((c) => Number.isFinite(c) && c >= 0 && c <= 255);
   if (!tone || !rgb(tone.from) || !rgb(tone.to)) throw new Error(`toneSourceRegions: ${name} needs from / to as RGB (0–255)`);
   if (tone.from.some((c) => c < 1) || luma709(...tone.from) > 254) throw new Error(`toneSourceRegions: ${name} can't be toned from ${tone.from.join(", ")}`);
+  if (tone.alpha !== undefined) {
+    const a = tone.alpha;
+    const level = (v) => Number.isInteger(v) && v >= 1 && v <= 254;
+    if (!a || !level(a.from) || !level(a.to)) throw new Error(`toneSourceRegions: ${name}'s alpha needs from / to as levels 1–254`);
+    if (tone.shift || tone.mode) throw new Error(`toneSourceRegions: ${name}'s alpha is a gain tone's alone`);
+  }
   return tone;
+}
+/** How much of what lies under a region still shows through it once an
+ *  alpha tone is applied, as a share of what showed before: the
+ *  transparency (255 − α) scaled from `from`'s to `to`'s. */
+export function sourceToneAlphaScale(alpha) {
+  return (255 - alpha.to) / (255 - alpha.from);
 }
 /** The gains of a source tone: per channel (to ÷ from) and the neutral one
  *  (luma(to) ÷ luma(from)) the highlights converge on. */
@@ -746,7 +758,13 @@ export function sourceToneGain(tone) {
  * pixel and region: h = (255 − luma) ÷ (255 − luma(from)), clamped to
  * 0 … 1 (1 at the region's tone and below, 0 at white); the gain of a
  * channel is neutral + (to ÷ from − neutral) × h; the pixel's colour is
- * multiplied by 1 + (gain − 1) × coverage. Rounded, clamped; alpha kept.
+ * multiplied by 1 + (gain − 1) × coverage. Rounded, clamped; alpha kept —
+ * but where a gain tone names an `alpha: { from, to }` (TODO 4.37: the
+ * borderless light box, a TRANSLUCENT fill print sets more opaque than the
+ * pack): there each pixel's transparency (255 − α) is multiplied by
+ * (255 − to) ÷ (255 − from) — `from` becomes `to`, an opaque pixel stays
+ * opaque, the drawing's bevels and shadows keep their order — blended by
+ * coverage; a transparent pixel is never touched.
  * Regions are applied in the table's order (the pack's masks don't
  * overlap but for their soft edges). A region with no tone, or a tone with
  * no region, throws. Returns a new buffer.
@@ -782,6 +800,7 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
     }
     checkSourceTone(name, tone);
     const { channel, neutral, fromLuma } = sourceToneGain(tone);
+    const alphaScale = tone.alpha ? sourceToneAlphaScale(tone.alpha) : null;
     for (let p = 0; p < n; p += 1) {
       if (m[p] === 0) continue;
       const o = p * 4;
@@ -801,6 +820,10 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
         const gain = neutral + (channel[c] - neutral) * h;
         out[o + c] = Math.min(255, Math.max(0, Math.round(px[c] * (1 + (gain - 1) * w))));
       }
+      if (alphaScale !== null) {
+        const a = out[o + 3];
+        out[o + 3] = Math.min(255, Math.max(0, Math.round(a + (255 - a) * (1 - alphaScale) * w)));
+      }
     }
   }
   return out;
@@ -819,7 +842,10 @@ export function describeSourceToneTable(tones) {
       if (t.mode === "luma") return [name, `${t.from.join(", ")} → ${t.to.join(", ")}, each pixel scaled by its luminance against ${t.from.join(", ")}'s (at most × 1.25)`];
       if (t.shift) return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white`];
       const { channel, neutral } = sourceToneGain(t);
-      return [name, `× ${channel.map((g) => g.toFixed(3)).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to × ${neutral.toFixed(3)} on every channel at white`];
+      const alpha = t.alpha
+        ? `; alpha ${t.alpha.from} → ${t.alpha.to} (each pixel's transparency × ${sourceToneAlphaScale(t.alpha).toFixed(3)}: opaque kept opaque, transparent untouched)`
+        : "";
+      return [name, `× ${channel.map((g) => g.toFixed(3)).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to × ${neutral.toFixed(3)} on every channel at white${alpha}`];
     }),
   );
 }
@@ -848,6 +874,8 @@ export function sourceTonesOf(src) {
   if (Object.hasOwn(MA_SOURCE_TONES, src)) return MA_SOURCE_TONES[src];
   // …and the adventure's left-page paper (TODO 4.26a, ADVENTURE_SOURCE_TONES).
   if (Object.hasOwn(ADVENTURE_SOURCE_TONES, src)) return ADVENTURE_SOURCE_TONES[src];
+  // …and the borderless light box's fill (TODO 4.37, BORDERLESS_LIGHT_SOURCE_TONES).
+  if (Object.hasOwn(BORDERLESS_LIGHT_SOURCE_TONES, src)) return BORDERLESS_LIGHT_SOURCE_TONES[src];
   // …and the Dominaria United stained glass (TODO 4.11 wave 2, SG_SOURCE_TONES).
   return Object.hasOwn(SG_SOURCE_TONES, src) ? SG_SOURCE_TONES[src] : null;
 }
@@ -1575,6 +1603,72 @@ function borderlessLandPairs() {
 // same silver on every colour (SLD #722 / #1155–1157), at M15's box.
 /** The light box's white structure: the pack's 'White Frame'. */
 export const BORDERLESS_LIGHT_STRUCTURE = `${GENERIC_SHOWCASE}/m15GenericShowcaseFrameW.png`;
+/**
+ * The light fill toned onto print (TODO 4.37, owner decision 2026-12-01).
+ * The pack's 'White Frame' paints its title bar, type bar and text box in
+ * ONE white, 252, 254, 255 — the bars at α 230, the box at α 191 — lighter,
+ * warmer and (the box) more see-through than print. Read 2026-12-01 on the
+ * four light double-faced fronts, ONE drop (Nana Qi & GodMachine,
+ * 2023-05-08): Delver of Secrets SLD #722 (u), Esika SLD #1155 (g),
+ * Archangel Avacyn SLD #1156 (w) and Bloodline Keeper SLD #1157 (b),
+ * Scryfall's PNGs at 1500 × 2100 — each region's light pixels (luma > 140:
+ * the fill with the art through it, ink and pips left out; the title bar
+ * x 230–1100 × y 112–188, the type bar x 140–1100 × y 1195–1285, the box
+ * x 130–1370 × y 1330–1900) against the art beside it (x 15–55 and
+ * 1445–1485 on the bars' rows; x 20–85 and 1415–1480, y 1330–1640, beside
+ * the box), mean R / G / B:
+ *                     title bar         type bar          text box
+ *   Delver #722       206 / 201 / 229   195 / 192 / 221   194 / 189 / 217
+ *     art beside      145 / 146 / 188    99 /  62 /  96   112 /  60 / 102
+ *   Esika #1155       179 / 199 / 221   183 / 204 / 223   191 / 207 / 224
+ *     art beside       70 /  87 / 143   167 / 187 / 219   155 / 163 / 204
+ *   Avacyn #1156      214 / 221 / 241   206 / 198 / 219   208 / 199 / 221
+ *     art beside      192 / 173 / 190   205 / 118 / 132   168 /  81 / 117
+ *   Bloodline #1157   204 / 212 / 231   187 / 194 / 215   199 / 207 / 230
+ *     art beside      101 /  57 / 144   140 / 142 / 200   165 / 184 / 220
+ * One least-squares fit over the twelve (a region = α × tint + (1 − α) × the
+ * art beside it; ONE tint, one α for the two bars, one for the box): with
+ * the bars at the pack's own α 230 (0.902) the tint is 203.2 / 211.1 / 231.3
+ * and the box's α 0.885, rms 7.7 levels over the 36 readings — no better
+ * with the bars' α left free (0.915; the box 0.895, the tint 202 / 210 /
+ * 230). So, through the pack's own Title, Type and Rules masks (the regular
+ * M15 pack's: they hold the fill whole, nothing of it outside them but the
+ * outline's antialiasing): the fill's colour 252, 254, 255 → 203, 211, 231
+ * in all three regions (a gain per channel, the bevels lighter than the fill
+ * fading toward the neutral gain, the outline and shadows darkened with
+ * it), the bars' alpha as drawn and the box's 191 → 226 (what shows through
+ * it × 0.453: about 11 % of the art where the pack lets 25 % through).
+ * Caveats: four printings of one drop, scanned; the art BESIDE a region
+ * stands in for the art under it (the residuals reach 17 levels — Esika's
+ * type bar); measured one region at a time at α 0.902 the title bar reads
+ * lighter (208 / 218 / 237) and the type bar darker (197 / 205 / 226), within
+ * the four cards' own spread (25 levels on a channel), so the pack's ONE
+ * fill stays one. A second drop agrees on the ALPHA and not on the hue: the
+ * 2026 one-faced light run (SLD #2387–#2391, #7080; its title bar dark) fits
+ * its type bar at α 0.90 and its box at α 0.885, a WARM cream (box
+ * 226 / 219 / 203) — print's tint is a drop's; this frame is the
+ * double-faced fronts' look (a light title bar), so it takes theirs.
+ */
+export const BORDERLESS_LIGHT_PRINT_TONES = Object.freeze({
+  title: Object.freeze({ from: [252, 254, 255], to: [203, 211, 231] }),
+  type: Object.freeze({ from: [252, 254, 255], to: [203, 211, 231] }),
+  rules: Object.freeze({ from: [252, 254, 255], to: [203, 211, 231], alpha: Object.freeze({ from: 191, to: 226 }) }),
+});
+/** The toned file (sourceTonesOf reads it): the white structure every light
+ *  master is drawn on, through the regular M15 pack's masks — each clipped
+ *  OFF the pack's Pinline mask, whose ring the Title mask's soft edge
+ *  reaches: the pinline is the colour frame's on every key but `w`, whose
+ *  ring is this file's own white and stays as drawn (the colour on the
+ *  pinline alone; the tone is the fill's). */
+const BORDERLESS_LIGHT_OFF_PINLINE = Object.freeze({ notMask: BORDERLESS_PINLINE_MASK });
+export const BORDERLESS_LIGHT_SOURCE_TONES = Object.freeze({
+  [BORDERLESS_LIGHT_STRUCTURE]: Object.freeze({
+    masks: Object.freeze({ title: `${REG}/m15MaskTitle.png`, type: REG_TYPE_MASK, rules: REG_RULES_MASK }),
+    clip: Object.freeze({ title: BORDERLESS_LIGHT_OFF_PINLINE, type: BORDERLESS_LIGHT_OFF_PINLINE, rules: BORDERLESS_LIGHT_OFF_PINLINE }),
+    tones: BORDERLESS_LIGHT_PRINT_TONES,
+    table: "BORDERLESS_LIGHT_PRINT_TONES",
+  }),
+});
 /** The frame whose pinline a light master draws: the pack's own colour
  *  frame (w u b r g m), and for `c` 'Borderless (Alt)''s colourless frame
  *  (the pack lists none) — all on the white frame's ring rows. */
@@ -8120,6 +8214,7 @@ export const CC_TEMPLATES = {
       "native 1500x2100, pixels copied 1:1 (no resample); the pack's 'White Frame' whole, then the key's frame of the same pack through the pack's Pinline mask (c: 'Borderless (Alt)''s colourless frame); corners rounded to the importer radius",
     notes: [
       "the print's light borderless look (TODO 4.37, 2026-11-30): the light double-faced fronts SLD #722 (u), #1155 (g), #1156 (w), #1157 (b) and the ZNR / KHM pathways set the light fill on every colour — the black card's bars and box as light as the white one's — the colour on the pinline alone; CC's own per-colour tints (a saturated blue, a dark black) match no light print",
+      "the light fill toned onto print (owner decision 2026-12-01; BORDERLESS_LIGHT_PRINT_TONES through BORDERLESS_LIGHT_SOURCE_TONES, recorded under sourceTones): the white structure's title bar, type bar and text box — one white, 252, 254, 255 — multiplied by a per-channel gain to 203, 211, 231 through the regular M15 pack's Title, Type and Rules masks as the FILE is loaded, and the box's alpha 191 → 226 (each pixel's transparency × 0.453; the bars' α 230 as drawn), so every master and the holofoil notch cut from them carry the same pixels. One least-squares fit over the four light double-faced fronts of one drop (Nana Qi & GodMachine, 2023-05-08: SLD #722, #1155, #1156, #1157; Scryfall's scans), each region against the art beside it, rms 7.7 levels; the 2026 one-faced light run (SLD #2387–#2391, #7080) fits the same alphas (type bar 0.90, box 0.885) in a warm cream (box 226 / 219 / 203) — the tint is the drop's, this frame takes the double-faced fronts'",
       "the pack's eight frames share 'Borderless (Alt)''s geometry and Pinline mask; W U B R G M draw every ring row on the white frame's rows (its 'Artifact Frame' A is one row lower, and is not used)",
       "colourless = a documented stand-in: the pack lists no colourless frame and no light colourless print is known; the white structure with 'Borderless (Alt)''s see-through colourless frame's grey pinline (192/191/188, on the same rows)",
       "gold (m) = the pack's 'Multicolored Frame' pinline on the white structure — no light gold print is known either",

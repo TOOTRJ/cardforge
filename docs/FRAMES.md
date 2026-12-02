@@ -5312,17 +5312,55 @@ M15's plate box: the prints' light plates read one silver on every colour
 (SLD #722 / #1155–1157), their ink 1160–1415 × 1862–1987 px at HD against
 M15's 1157–1416 × 1865–1990.
 
-**The fill's tone against print** (measured 2026-12-01 for the owner's
-close-up sheet; an open question, the masters unchanged): over a flat
-picture in each print's own art colour, our box reads +22 / +10–15 / ±2 on
-red / green / blue against Delver SLD #722 and Avacyn SLD #1156 (about
-+30 / +25 / +17 against Bloodline Keeper SLD #1157 and Esika SLD #1155),
-the type bar about +35–41 on red and green — lighter and warmer than
-print. A fit over the four (box = α × tint + (1 − α) × the art beside it)
-puts print's fill at α 0.85–0.92 and a cool light grey-lavender of about
-206 / 212 / 229. Four prints of one artist's drop, from scans, with the
-art beside the box standing in for the art under it: a tone pass onto
-print would be a master change, the owner's call.
+**The fill toned onto print** (owner decision 2026-12-01, #845). The
+pack's white — 252 / 254 / 255, the bars at α 230, the box at α 191 — read
+lighter, warmer and (the box) more see-through than print, so the FILE is
+toned as the importer loads it, as the Universes Beyond packs were
+(`BORDERLESS_LIGHT_PRINT_TONES` through `BORDERLESS_LIGHT_SOURCE_TONES`,
+`scripts/lib/cc-frames.mjs`; `sourceTones` in provenance): the title bar,
+the type bar and the box take one tint, 203 / 211 / 231 (a gain per
+channel through the regular M15 pack's Title, Type and Rules masks, the
+bevels lighter than the fill fading toward the neutral gain), clipped off
+the pack's Pinline mask (`w`'s ring is the file's own white and stays as
+drawn — the colour on the pinline alone), and the box's alpha 191 → 226: a
+gain tone's `alpha: { from, to }` multiplies each pixel's transparency by
+(255 − to) ÷ (255 − from), 0.453 here — opaque stays opaque, a clear pixel
+is never touched, the bevels and the shadow under the type bar keep their
+order. The bars' α 230 is kept: print agrees with it. Every master is drawn
+on that file, and the holofoil notch is cut from the masters, so all of
+them follow; no master is toned by itself.
+
+The numbers: one least-squares fit over the four light double-faced fronts
+of ONE drop (Nana Qi & GodMachine, 2023-05-08: Delver of Secrets SLD #722,
+Esika #1155, Archangel Avacyn #1156, Bloodline Keeper #1157; Scryfall's
+PNGs at 1500 × 2100), each region's light pixels (luma > 140, ink left
+out) = α × tint + (1 − α) × the art beside it (x 15–55 and 1445–1485 on
+the bars' rows; x 20–85 and 1415–1480, rows 1330–1640, beside the box) —
+one tint, one α for the bars, one for the box: tint 203.2 / 211.1 / 231.3
+with the bars at the pack's 0.902 and the box at 0.885, rms 7.7 levels over
+the 36 readings (no better with the bars' α free: 0.915, the box 0.895).
+Baked over flat bands in the colour of each print's art beside each region,
+ours against those prints, mean |ours − print| per channel:
+
+| Region | Before (the pack's white) | After (toned) |
+| --- | --- | --- |
+| Title bar | 27.8 | 8.9 |
+| Type bar | 38.8 | 6.2 |
+| Text box | 18.1 | 3.0 |
+
+Caveats: four printings of one drop, from scans; the art BESIDE a region
+stands in for the art under it (the residuals reach 17 levels, Esika's
+type bar); measured one region at a time at α 0.902 the title bar reads
+lighter (208 / 218 / 237) and the type bar darker (197 / 205 / 226), within
+the four cards' own spread (25 levels on a channel), so the pack's one
+fill stays one. A second drop agrees on the alpha and not on the hue: the
+2026 one-faced light run (SLD #2387–#2391, #7080; its title bar dark) fits
+its type bar at α 0.90 and its box at 0.885 in a WARM cream (box 226 / 219 /
+203). Print's tint is a drop's; this frame is the double-faced fronts' look
+(a light title bar), so it takes theirs. No stored card sits on the frame:
+no bump, no sweep. The owner's sheets (the owner's design-backup folder,
+borderless-light): the tone sheet (print | before | after, every colour)
+and the two 1:1 close-ups.
 
 **The profile** is `m15borderless`'s, slot for slot, with M15's inks
 (`INK_DARK` on the name and the rules, `INK_DARK_SOFT` on the type line,

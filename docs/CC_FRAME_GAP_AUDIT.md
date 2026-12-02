@@ -335,7 +335,7 @@ a new layout end to end; ? = not sized until 4.70 maps it.
 | Card Conjurer pack (its name) | File | PipGlyph | Status | Printed cards | Size | TODO |
 | --- | --- | --- | --- | --- | --- | --- |
 | Borderless (Alt) | `packBorderless.js` | `m15borderless`, `m15borderlessartifact`, `m15borderlessland` (+ station) | built | the 2019+ dark-box borderless |  | 4.32, 4.34 |
-| Borderless | `packGenericShowcase.js` | `m15borderlesslight`, `m15borderlesslightholostamp` (and its box in `m15borderlessland`) | built (2026-11-30: the white frame with the key's pinline; no crown, pairs or artifact dress — no print) | the light-box borderless: 6 one-faced (SLD 2026), the light double-faced fronts |  | 4.37 |
+| Borderless | `packGenericShowcase.js` | `m15borderlesslight`, `m15borderlesslightholostamp` (and its box in `m15borderlessland`) | built (2026-11-30: the white frame with the key's pinline, its fill toned onto the light double-faced fronts 2026-12-01; no crown, pairs or artifact dress — no print) | the light-box borderless: 6 one-faced (SLD 2026), the light double-faced fronts |  | 4.37 |
 | Extended Art Frames | `packM15ExtendedArtNew.js` | `extendedart`, `extendedartland`, `extendedartstation` | built | extended art: 4,238 (`frame:extendedart`) |  | 4.7 |
 | Extended Art (Regular) | `packM15BoxTopper.js` | as above (regular) | built-partially | its Nyx and snow extended art are not built: 127 Nyx (`frame:extendedart frame:nyxtouched`), 10 snow | S | **4.72** |
 | Extended Art (Shorter Textbox) | `packM15ExtendedArtShort.js` | — | not built | not mapped to a printing yet | ? | **4.70** |

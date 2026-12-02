@@ -4,12 +4,16 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
+  BORDERLESS_LIGHT_PRINT_TONES,
   BORDERLESS_LIGHT_PT_FILE,
+  BORDERLESS_LIGHT_SOURCE_TONES,
   BORDERLESS_LIGHT_STRUCTURE,
   CC_COMMIT,
   CC_TEMPLATES,
   borderlessLightLayers,
   borderlessLightPinline,
+  sourceTonesOf,
+  toneSourceRegions,
 } from "../../../scripts/lib/cc-frames.mjs";
 import { BORDERLESS_STAMP_FOLDERS } from "../../../scripts/lib/borderless-stamp.mjs";
 import { M15BORDERLESSLIGHT_HOLO_STAMP } from "@/lib/cards/template-layout";
@@ -19,7 +23,8 @@ import sourcesJson from "@/lib/cards/frame-sources.json";
 // ---------------------------------------------------------------------------
 // TODO 4.37 — the borderless LIGHT box (owner approval 2026-11-30): Card
 // Conjurer's 'Borderless' pack (packGenericShowcase.js) — its white frame
-// whole, the key's pinline of the same pack on top, CC's regular silver
+// whole — its light fill toned onto print (owner decision 2026-12-01) —
+// the key's pinline of the same pack on top, CC's regular silver
 // plate under every key, and the oval notch lifted from its own masters —
 // and, where the published objects are on disk (FRAMES_BUILD_DIR, else
 // .frames-build; CI fetches them), their pixels against the dark frame's.
@@ -71,6 +76,37 @@ describe("the recipe", () => {
     expect(JSON.stringify(light.colors)).not.toContain("FrameA.png");
   });
 
+  it("tones the white structure's fill onto print as the FILE loads: one tint in the three regions, the box's alpha raised, off the pinline", () => {
+    const fill = [252, 254, 255];
+    const tint = [203, 211, 231];
+    expect(BORDERLESS_LIGHT_PRINT_TONES).toEqual({
+      title: { from: fill, to: tint },
+      type: { from: fill, to: tint },
+      rules: { from: fill, to: tint, alpha: { from: 191, to: 226 } },
+    });
+    // The FILE is toned (every master and the notch drawn from it follow),
+    // through the regular M15 pack's masks, never on the Pinline mask's ring.
+    const tone = sourceTonesOf(BORDERLESS_LIGHT_STRUCTURE);
+    expect(tone).toBe(BORDERLESS_LIGHT_SOURCE_TONES[BORDERLESS_LIGHT_STRUCTURE]);
+    expect(tone.masks).toEqual({ title: "img/frames/m15/regular/m15MaskTitle.png", type: "img/frames/m15/regular/m15MaskType.png", rules: "img/frames/m15/regular/m15MaskRules.png" });
+    for (const region of ["title", "type", "rules"]) expect(tone.clip[region], region).toEqual({ notMask: `${GS}/m15GenericShowcaseMaskPinline.png` });
+    // No other file of the pack is toned: the pinlines are the colour frames'.
+    for (const key of ["u", "b", "r", "g", "m"]) expect(sourceTonesOf(`${GS}/m15GenericShowcaseFrame${key.toUpperCase()}.png`), key).toBeNull();
+    expect(sourceTonesOf(borderlessLightPinline("c"))).toBeNull();
+    // On the pack's pixels: the bars' fill (α 230 kept), the box's fill
+    // (α 191 → 226), a box bevel (its transparency × 29 / 64), the black
+    // outline and a clear pixel untouched.
+    const px = Buffer.from([252, 254, 255, 230, 252, 254, 255, 191, 254, 255, 255, 235, 0, 0, 0, 255, 252, 254, 255, 0]);
+    const all = new Uint8Array(5).fill(255);
+    const bar = toneSourceRegions(px, 5, 1, { type: all }, { type: BORDERLESS_LIGHT_PRINT_TONES.type });
+    expect([...bar.subarray(0, 4)]).toEqual([203, 211, 231, 230]);
+    const box = toneSourceRegions(px, 5, 1, { rules: all }, { rules: BORDERLESS_LIGHT_PRINT_TONES.rules });
+    expect([...box.subarray(4, 8)]).toEqual([203, 211, 231, 226]);
+    expect(box[11]).toBe(Math.round(255 - (255 - 235) * (29 / 64)));
+    expect([...box.subarray(12, 16)]).toEqual([0, 0, 0, 255]);
+    expect([...box.subarray(16, 20)]).toEqual([252, 254, 255, 0]);
+  });
+
   it("draws CC's regular silver artifact plate under every key", () => {
     expect(BORDERLESS_LIGHT_PT_FILE).toBe("img/frames/m15/regular/m15PTA.png");
     expect(templates.m15borderlesslight.plates).toEqual(Object.fromEntries(KEYS.map((k) => [k, BORDERLESS_LIGHT_PT_FILE])));
@@ -90,6 +126,8 @@ describe("the provenance", () => {
     expect(entry.commit).toBe(CC_COMMIT);
     expect(Object.keys(entry.colors ?? {}).sort()).toEqual([...KEYS].sort());
     expect(entry.notes?.join(" ")).toMatch(/documented stand-in/);
+    expect(entry.notes?.join(" ")).toMatch(/toned onto print/);
+    expect(Object.keys((entry as { sourceTones?: Record<string, unknown> }).sourceTones ?? {})).toEqual([BORDERLESS_LIGHT_STRUCTURE]);
     expect(SOURCES.m15borderlesslightholostamp).toBeDefined();
   });
 
@@ -129,15 +167,16 @@ describe("the published masters", () => {
     c: [192, 191, 188, 255],
   };
 
-  it.each(KEYS)("%s: light bars (α 230) and box (α 191) on the dark frame's geometry, its pinline in the key's colour", async (key) => {
+  it.each(KEYS)("%s: light bars (α 230) and box (α 226) in print's tint on the dark frame's geometry, its pinline in the key's colour", async (key) => {
     const light = published(`m15borderlesslight/${key}.png`);
     const dark = published("m15borderless/w.png");
     if (!light || !dark) return; // no local copy of the published masters
     const l = await rgba(light);
     const d = await rgba(dark);
-    expect(at(l, 750, TITLE)).toEqual([252, 254, 255, 230]);
-    expect(at(l, 750, TYPE_BAR)).toEqual([252, 254, 255, 230]);
-    expect(at(l, 750, BOX)).toEqual([252, 254, 255, 191]);
+    // The pack's white 252, 254, 255 toned onto print (BORDERLESS_LIGHT_PRINT_TONES).
+    expect(at(l, 750, TITLE)).toEqual([203, 211, 231, 230]);
+    expect(at(l, 750, TYPE_BAR)).toEqual([203, 211, 231, 230]);
+    expect(at(l, 750, BOX)).toEqual([203, 211, 231, 226]);
     // The dark frame's box is black α 128 there.
     expect(at(d, 750, BOX)).toEqual([0, 0, 0, 128]);
     // The same outline as the dark white master ('Borderless (Alt)''s rows,
