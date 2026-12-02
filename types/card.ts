@@ -626,6 +626,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // the blue doors round the art, a stripe and a brace in the card's colour.
   // An addition: no stored card sits on it.
   "tardis",
+  // The RAVNICA CITY showcase (TODO 4.61, Card Conjurer's 'Ravnica City
+  // (MOM)' pack, frames bucket): the city skyline of Multiverse Legends'
+  // Ravnica legends (MUL #35, #45, #46, #53, #61 and their halo-foil /
+  // serialized twins), MOM #303, MAT #90 / #219 and MKM #317–323 with their
+  // serialized twins (Scryfall's `ravnicacity` promo type) — towers and domes
+  // in the card's colour, one beige parchment for the bars and the box. An
+  // addition: no stored card sits on it.
+  "ravnicacity",
   // The Outlaws of Thunder Junction BREAKING NEWS showcase (TODO 4.11 wave 2,
   // Card Conjurer's 'Breaking News' pack, frames bucket): the front page of
   // "The Prosperity Post" on the bonus sheet OTP #1–65 — a borderless
@@ -850,6 +858,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   stainedglass: "Stained Glass",
   // Set-relative: the picker prints "Doctor Who — TARDIS".
   tardis: "TARDIS",
+  // Set-relative: the picker prints "Multiverse Legends — Ravnica City".
+  ravnicacity: "Ravnica City",
   // Set-relative: the picker prints "Outlaws of Thunder Junction — Breaking News".
   breakingnews: "Breaking News",
   // Set-relative: the picker prints "Innistrad: Double Feature — Double Feature".
@@ -1041,6 +1051,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   sncartdeco: "newcapenna",
   dossier: "karlov",
   tardis: "doctorwho",
+  ravnicacity: "multiverselegends",
   breakingnews: "thunderjunction",
   doublefeature: "doublefeatureset",
   doublefeatureland: "doublefeatureset",

@@ -146,6 +146,9 @@ const DOCUMENTED_NULLS = new Set([
   // The Doctor Who TARDIS showcase (TODO 4.11 wave 2): WHO #535–564 prints
   // no mono-green card (green only in its pairs).
   "tardis/g",
+  // The Ravnica City showcase (TODO 4.61): every printing is a legend of
+  // two colours or more — referenced on `m` alone (the pairs ride it).
+  "ravnicacity/w", "ravnicacity/u", "ravnicacity/b", "ravnicacity/r", "ravnicacity/g", "ravnicacity/c",
   // The Innistrad: Double Feature land frame (TODO 5.9): DBL prints no
   // mono-colour land (its duals ride `m`, its colourless lands `c`).
   "doublefeatureland/w", "doublefeatureland/u", "doublefeatureland/b", "doublefeatureland/r", "doublefeatureland/g",

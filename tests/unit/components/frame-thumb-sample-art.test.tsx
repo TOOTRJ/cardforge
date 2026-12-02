@@ -216,7 +216,8 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   no sample — as extended art).
     // + the borderless textless frame (TODO 4.37: art-first, the sample drawn).
     // + the borderless light box (TODO 4.37: art-first, the sample drawn).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(110);
+    // + the Ravnica City (TODO 4.61: an opaque city round its window, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(111);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

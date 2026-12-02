@@ -399,6 +399,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // right edges beside the art and the text box (borderless, as print draws
   // them), black beside the bars — `design`.
   tardis: { top: BORDER, right: { kind: "design" }, bottom: BORDER, left: { kind: "design" } },
+  // The Ravnica City showcase (TODO 4.61, Card Conjurer's 'Ravnica City
+  // (MOM)' pack, frames bucket): a real black border all round (black on
+  // every print), cut at the one card corner by the importer.
+  ravnicacity: ALL_BORDER,
   // The Enchanting Tales showcase (TODO 4.11 wave 2, Card Conjurer's
   // 'Enchanting Tales' pack, frames bucket): borderless as WOT #1–63 print
   // it — the swirled frame field to the top edge (design) and down the sides

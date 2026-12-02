@@ -279,6 +279,11 @@ const STATION_DRESSES: readonly string[] = [
   // (IMPORT_VISIBLE, below): those show the real chooser, which offers it
   // to a borderless textless printing alone.
   "m15borderlesstextless",
+  // …and the Ravnica City showcase (TODO 4.61): a new template in the
+  // Multiverse Legends set — pinned in
+  // tests/unit/scryfall/ravnica-city-imports.test.ts (its printings land
+  // there once verified) and tests/unit/frames/ravnica-city-importer.test.ts.
+  "ravnicacity",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"

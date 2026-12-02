@@ -294,7 +294,7 @@ a new layout end to end; ? = not sized until 4.70 maps it.
 | Ixalan Coin (MOM) | `packIxalanCoin.js` | — | not built | MUL's Ixalan legends: about 15 | S | 4.11 |
 | Tarkir Sketch (MOM) | `packTarkir.js` | `tarkirdragon` | built | MUL's Tarkir legends |  | 4.11 |
 | Ikoria Crystal (MOM) | `packCrystal.js` | — | not built | MUL's Ikoria legends: about 15 | S | **4.60** |
-| Ravnica City (MOM) | `packRavnica.js` | — | not built | MUL's Ravnica legends (15, `ravnicacity`) and MKM #317–323 (14) | S | **4.61** |
+| Ravnica City (MOM) | `packRavnica.js` | `ravnicacity` | built (2026-12-01, 4.61) | MUL's Ravnica legends (15, `ravnicacity`), MOM #303, MAT #90 / #219 and MKM #317–323 (14): the same drawing | S | **4.61** |
 | Oil Slick (ONE) | `packOilSlick.js` | — | not built | ONE borderless showcase: 85 | M | 4.11 |
 | Stained Glass (DMU) | `packDMUStainedGlass.js` | `stainedglass` | built | DMU #287–368, MUL's Dominaria legends |  | 4.11 |
 | Golden Age (SNC) | `packSNCGilded.js` | `sncartdeco` | built | SNC #296–340 + gilded twins (CC names it 'Golden Age') |  | 4.11 |

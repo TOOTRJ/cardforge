@@ -257,6 +257,8 @@ describe("Card Conjurer recipe", () => {
       "mysticalarchive",
       // The Theros constellation showcase (TODO 4.17f, layout v73; tests/unit/frames/nyx-showcase-importer.test.ts).
       "nyx",
+      // The Ravnica City showcase (TODO 4.61; tests/unit/frames/ravnica-city-importer.test.ts).
+      "ravnicacity",
       // The 1997 frame (TODO 4.10a; tests/unit/frames/retro-1997-importer.test.ts).
       "retro",
       "retroland",

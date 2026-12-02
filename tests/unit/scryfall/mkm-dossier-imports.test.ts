@@ -15,7 +15,8 @@ import type { FrameTemplate } from "@/types/card";
 // Scryfall gives the `dossier` promo type (MKM #336–389 and #433, and the
 // Secret Lair's SLD #1566–1569 and their rainbow-foil twins) and the
 // printings either side of the run (MKM's 'magnified' #316, its Ravnica City
-// #317, #335, #390, #432; SLD #1565 / #1570) —
+// #317 — its own showcase since TODO 4.61 —, #335, #390, #432; SLD #1565 /
+// #1570) —
 // fixtures/mkm-dossier-printings.json, captured 2026-10-27 and trimmed to
 // what the import reads. The 55 MKM printings land on `dossier`: exact once
 // the card's colour is verified, nearest until then. The Secret Lair's four
@@ -71,9 +72,12 @@ describe("the MKM dossier imports", () => {
       expect(r.match.template, r.key).not.toBe("dossier");
       expect(r.match.signature, r.key).not.toBe("showcase/mkm/dossier");
     }
-    for (const key of ["sld-1566", "sld-1566s", "sld-1569s", "mkm-316", "mkm-317"]) {
+    for (const key of ["sld-1566", "sld-1566s", "sld-1569s", "mkm-316"]) {
       expect([rows.find((x) => x.key === key)!.match.signature, rows.find((x) => x.key === key)!.match.status], key).toEqual(["showcase", "nearest"]);
     }
+    // MKM's Ravnica City legends (#317–323) are their own showcase since
+    // TODO 4.61 (still nearest until that frame is verified).
+    expect([rows.find((x) => x.key === "mkm-317")!.match.signature, rows.find((x) => x.key === "mkm-317")!.match.status]).toEqual(["showcase/ravnica-city", "nearest"]);
   });
 
   it("is nearest until the card's colour is verified, exact once it is — and logs the ask until then", () => {

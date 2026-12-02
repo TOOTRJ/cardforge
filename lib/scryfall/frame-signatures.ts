@@ -3394,7 +3394,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // its first colour to its second, 28 printings), the crown (every
   // legendary printing wears it: CROWNED_SHOWCASE_SIGNATURES) and the oval
   // stamp. NOT MKM's 'magnified' showcase (#287–316: another design, MSE
-  // only) or its Ravnica City legends (#317–323) — they stay `showcase` —
+  // only), which stays `showcase`, or its Ravnica City legends (#317–323:
+  // `showcase/ravnica-city`, TODO 4.61) —
   // and NOT the Secret Lair's four dossier legends (SLD #1566–1569 and their
   // rainbow-foil twins, also `dossier` on Scryfall): the same page on a
   // NAVY border (0,21,34 on every one, where MKM's reads 0,0,0) with their
@@ -3463,6 +3464,47 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     exactLabel: "Multiverse Legends Tarkir showcase (Dragon Wing)",
     match: { collectors: { mul: [[1, 1], [60, 60], [131, 131], [190, 190]] } },
     outcome: { status: "exact", template: "tarkirdragon" },
+  },
+  // The RAVNICA CITY showcase (TODO 4.61; Card Conjurer's 'Ravnica City
+  // (MOM)' pack, `ravnicacity`): every printing Scryfall gives the
+  // `ravnicacity` promo type — Multiverse Legends' five Ravnica legends
+  // (MUL #35, #45, #46, #53, #61), their halo-foil twins (#165, #175, #176,
+  // #183, #191) and the serialized "z" printings, March of the Machine #303,
+  // The Aftermath #90 / #219 and MKM #317–323 / #317z — plus MKM #318z–#323z,
+  // the serialized twins Scryfall leaves without the promo type (the same
+  // frame by eye). 32 printings (Scryfall 2026-12-01), every one a
+  // black-bordered legendary creature on the 2015 frame, two colours or more;
+  // print IS the pack's drawing, MKM's 2024 run the same as MUL's 2023 one
+  // (each scan registers on the pack within 1.5 px). NOT MUL's etched twins
+  // of the same legends (the etched frame, `showcase/mul`). The promo type
+  // is held to the run's own shape (black border, the 2015 frame), so a
+  // later printing Scryfall tags in another dress keeps its own landing.
+  // They land on the kind's M15 frame, nearest — where 26 of them always
+  // did — until the frame is verified in the card's colour, and the ask is
+  // logged (a frame request) until then; then the rule names it
+  // (`onceVerified`) and is exact (`exactOnceVerified`): the crown
+  // (CROWNED_SHOWCASE_SIGNATURES), the two-colour split (its pair masters),
+  // the oval stamp and the collector line are drawn there. MKM #318z–#323z
+  // MOVED (the one change to an existing landing): with no promo type they
+  // read as the plain 2015 frame (`era/2015`, exact on M15 with its crown
+  // ON); they are Ravnica City prints, so they now land as #317–323 do —
+  // nearest on M15, the crown off on that stand-in (it is on only on the
+  // frame itself), the request logged until the colour is ticked. A
+  // two-colour printing's P/T plate prints its two colours' gems; the pair
+  // master paints the gold plate's — a detail, no gap (a follow-up, 4.61a).
+  {
+    key: "showcase/ravnica-city",
+    exactLabel: ({ set }) =>
+      set === "mkm" ? "Murders at Karlov Manor Ravnica City showcase" : set === "mul" ? "Multiverse Legends Ravnica City showcase" : "Ravnica City showcase",
+    match: { anyOf: [{ promosAny: ["ravnicacity"], borders: ["black"], frames: ["2015"] }, { collectors: { mkm: [[317, 323]] } }] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "ravnicacity",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Ravnica City showcase frame isn't verified yet",
+      blockedBy: "4.61",
+    },
   },
   // The Dungeons & Dragons Sourcebook showcase (TODO 4.11 wave 2; Card
   // Conjurer's 'D&D Sourcebook' pack): Adventures in the Forgotten Realms

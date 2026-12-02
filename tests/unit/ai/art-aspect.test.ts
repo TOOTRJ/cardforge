@@ -139,6 +139,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   stainedglass: ["1232x832", "3:2", 1.472],
   // The Card Conjurer TARDIS window (TODO 4.11 wave 2): the police box's window, 1273 × 902 px.
   tardis: ["1200x848", "4:3", 1.4113],
+  // The Card Conjurer Ravnica City window (TODO 4.61): 1284 × 932 px.
+  ravnicacity: ["1200x864", "4:3", 1.3777],
   // The Card Conjurer Breaking News window (TODO 4.11 wave 2): 1347 × 850 px.
   breakingnews: ["1280x800", "3:2", 1.5847],
   // The Innistrad: Double Feature frames (TODO 5.9): the CC M15 window.
