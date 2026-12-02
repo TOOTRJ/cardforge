@@ -1004,9 +1004,11 @@ Rules and gotchas:
   base). The snow dresses follow the Snow word (owner 2026-12-01,
   `snowFrameFor`): a NEW card whose `supertype` says Snow moves `m15` →
   `m15snow`, `extendedart` → `extendedartsnow`, `m15land` → `m15snowland`
-  where verified in its colour — never off the artifact frame, the Nyx
-  follow first where the words also say Enchantment, and only the follow's
-  own move undone when the word goes. `docs/FRAMES.md` "The Nyx dress",
+  where verified in its colour — never off the artifact frame, the snow
+  dress winning over Nyx where the words also say Enchantment (owner
+  2026-12-01, `wordDressFor`: Nyx only where the snow dress isn't verified
+  in the colour; the creator, the AI card and the AI deck give one answer),
+  and only the follow's own move undone when the word goes. `docs/FRAMES.md` "The Nyx dress",
   "The snow follow".
 - The constellation crown (template `nyx`, owner 2026-10-13): every print of
   the Theros constellation showcase (THB #258–268, all legendary) wears the
