@@ -2500,20 +2500,21 @@ describe("frame request log", () => {
   }
 
   it("logs a nearest printing from the deck pre-fill, with its art flag", async () => {
-    // Plains NEO #413: a crowned borderless land, whose crown no land
-    // master draws — nearest by the registry's own answer. (Sheoldred DMU
+    // Eiganjo, Seat of the Empire NEO #413: a crowned borderless land, whose
+    // crown no land master draws — nearest by the registry's own answer.
+    // (Sheoldred DMU
     // #435 was the example until Borderless drew its crown, 4.6f; Zilortha
     // IKO #275 until it drew the nickname plate, 6.3a.)
-    const plains = (signaturePrintings as unknown as Record<string, ScryfallCard>)["neo-413"];
+    const eiganjo = (signaturePrintings as unknown as Record<string, ScryfallCard>)["neo-413"];
     actions.recordFrameRequestAction.mockResolvedValue({ ok: true });
-    prefill(plains);
+    prefill(eiganjo);
     await waitFor(() => expect(actions.recordFrameRequestAction).toHaveBeenCalledTimes(1));
     expect(actions.recordFrameRequestAction).toHaveBeenCalledWith({
       signature: "borderless/land+crown",
       label: "Borderless land",
       setCode: "neo",
       collectorNumber: "413",
-      scryfallId: plains.id,
+      scryfallId: eiganjo.id,
       status: "nearest",
       cause: "missing",
       template: "m15land",

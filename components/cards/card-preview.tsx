@@ -26,6 +26,7 @@ import {
   partFactsOfBackFace,
   type PartFrameFacts,
   FrameOverlayLayer,
+  FrameWindowLayer,
   MastheadPieceLayer,
   frameOverlayImageUrl,
   pickFrameColorKey,
@@ -69,7 +70,7 @@ import {
 } from "@/lib/cards/render-tiers";
 import { endAlignedStatKeepOut, fitStatSizePct, ptValue } from "@/lib/cards/stat-fit";
 import { fitTitleBand } from "@/lib/cards/title-band";
-import { nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
+import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
 import { withSelfNames } from "@/lib/cards/self-name";
 import { setSymbolSize, setSymbolSource } from "@/lib/cards/set-symbol-size";
 import { collectorLayout, type CollectorLayout, type CollectorMarkAnchor } from "@/lib/cards/collector-layout";
@@ -1208,6 +1209,12 @@ function CardFace({
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
   const nicknamePieces = nicknameDrawn ? [nicknameDrawn.plate] : NO_NICKNAME_PIECES;
+  // …and on a crowned borderless card, the crown's two feet the master's
+  // cut takes back (TODO 6.3a): windows onto that crowned master itself —
+  // right after the frame and first in both finish masks, the bake's twin.
+  const crownFeetHref = frameImageUrl(template, frameSplit?.leftKey ?? masterKey);
+  const crownFeetWindows = nicknameDrawn?.crownFeet ?? NO_FRAME_WINDOWS;
+  const crownFeetMaskOverlays = crownFeetWindows.map((window) => ({ href: crownFeetHref, rect: FULL_CARD_RECT, window }));
   // A saga creature's second box is one (ChapterSlot.creatureBox).
   const drawsRulesBox =
     !textless &&
@@ -1391,6 +1398,10 @@ function CardFace({
           right after its frame image. Nothing when the card draws none. */}
       {/* A masthead's pieces (lib/cards/masthead.ts) — right after the
           frame, under its overlays; nothing where the cost row fits. */}
+      {/* The crown's feet beside a borderless nickname plate (TODO 6.3a):
+          the crowned master's own pixels through windows — the bake's
+          FrameWindowBake twin. Nothing on any other card. */}
+      <FrameWindowLayer href={crownFeetHref} windows={crownFeetWindows} zIndex={5} />
       <MastheadPieceLayer pieces={masthead?.pieces} zIndex={5} />
       <FrameOverlayLayer overlays={overlays} zIndex={5} />
       {/* The white border (TODO 4.30): the white over the master's black
@@ -1442,6 +1453,7 @@ function CardFace({
               : null
           }
           overlays={[
+            ...crownFeetMaskOverlays,
             ...mastheadMaskOverlays,
             ...[...overlays, ...railPieces].map((overlay) => ({ href: frameOverlayImageUrl(overlay.path), rect: overlay.rect })),
             ...stationPieces.map((piece) => ({ href: piece.href, rect: piece.rect })),
@@ -1480,6 +1492,7 @@ function CardFace({
             secondArtPosition: secondFace?.artPosition,
           })}
           overlays={[
+            ...crownFeetMaskOverlays,
             ...mastheadMaskOverlays,
             ...[...overlays, ...railPieces].map((overlay) => ({ href: frameOverlayImageUrl(overlay.path), rect: overlay.rect })),
             ...stationPieces.map((piece) => ({ href: piece.href, rect: piece.rect })),
@@ -2730,6 +2743,9 @@ const NO_STATION_PIECES: readonly StationPiece[] = [];
  *  lib/cards/station-art.ts stretched over its even HD box — the bake's
  *  <img>s. Under both finishes, like the saga rail's bitmaps. */
 const NO_NICKNAME_PIECES: readonly { href: string; rect: Rect }[] = [];
+/** No window onto the frame master (every card but a crowned borderless one
+ *  under its nickname plate, TODO 6.3a). */
+const NO_FRAME_WINDOWS: readonly Rect[] = [];
 
 /** The nickname plate (TODO 6.3): lib/cards/nickname.ts's inline SVG over
  *  its box — the bake's <img>. Under both finishes, as the station's. */

@@ -200,7 +200,9 @@ export function partColorSplitFor(
  * skirt where the plate hangs (SLD #1557 / #1695), and the two masters are
  * the same pixels below row 258. The frame-split machinery's horizontal
  * seam, so both renderers, both finish masks and the bake's preload draw
- * it; the plate redraws the crown's two feet. Null for every other card.
+ * it; the crown's two feet beside the plate are that crowned master again,
+ * through windows (FrameWindowLayer / the bake's FrameWindowBake). Null for
+ * every other card.
  */
 export function nicknameCrownSplitFor(
   profile: { nickname?: NicknameSlot } & MasterDress,
@@ -483,6 +485,34 @@ export function FrameOverlayLayer({
  * right after the frame and before its overlays: the bake's
  * MastheadPiecesBake twin. Nothing when the row fits.
  */
+/** Windows onto a full-card frame master (TODO 6.3a: the crown's feet
+ *  beside a borderless nickname plate, lib/cards/nickname.ts
+ *  NICKNAME_CROWN_FOOT_WINDOWS): the master at the card's own box, clipped
+ *  to each window — the bake's FrameWindowBake twin. Nothing without one. */
+export function FrameWindowLayer({ href, windows, zIndex }: { href: string; windows: readonly Rect[]; zIndex?: number }) {
+  if (windows.length === 0) return null;
+  return (
+    <div aria-hidden data-frame-windows="" className="pointer-events-none absolute inset-0" style={zIndex === undefined ? undefined : { zIndex }}>
+      {windows.map((window, i) => (
+        <div key={i} className="absolute overflow-hidden" style={overlayBox(window)}>
+          <div
+            className="absolute"
+            style={{
+              left: `${(-window.leftPct / window.widthPct) * 100}%`,
+              top: `${(-window.topPct / window.heightPct) * 100}%`,
+              width: `${(100 / window.widthPct) * 100}%`,
+              height: `${(100 / window.heightPct) * 100}%`,
+              backgroundImage: `url("${href}")`,
+              backgroundSize: "100% 100%",
+              backgroundRepeat: "no-repeat",
+            }}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function MastheadPieceLayer({ pieces, zIndex }: { pieces: readonly MastheadPiece[] | null | undefined; zIndex?: number }) {
   if (!pieces || pieces.length === 0) return null;
   return (

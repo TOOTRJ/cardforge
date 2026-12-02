@@ -56,8 +56,8 @@ select
   v.scryfall_id::uuid, v.status, v.cause, v.template, v.art_flag, v.source, v.created_at
 from (values
   -- Missing frames ----------------------------------------------------------
-  -- Plains NEO #413: a crowned borderless land — the land masters have no
-  -- crowned twin (4.6f). (Zilortha IKO #275 — ids …0001 / …0002 / …0003 /
+  -- Eiganjo, Seat of the Empire NEO #413: a crowned borderless land — the
+  -- land masters have no crowned twin (4.6f). (Zilortha IKO #275 — ids …0001 / …0002 / …0003 /
   -- …000c / …0011 / …0014 — sat here until Borderless drew the nickname
   -- plate, 6.3a: it imports exact now, so no import logs it. Sheoldred DMU
   -- #435 sat here before it, until Borderless drew its crown, 4.6f.)

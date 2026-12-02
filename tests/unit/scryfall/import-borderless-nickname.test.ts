@@ -6,6 +6,7 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { previewFromImportPatch } from "@/lib/scryfall/preview-from-patch";
+import { isForGoodSignature } from "@/lib/frames/frame-requests";
 import type { FrameStyle } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -16,7 +17,7 @@ import type { FrameStyle } from "@/types/card";
 // prints 6.3's plate), the match names the borderless frame — exact once
 // verified — and a new card on it starts with the plate's switch on. The
 // walkers and the double-faced bodies keep the gap (6.3c); the one-off
-// title designs are their own rule.
+// title designs are 4.37's `borderless/one-off`, never the plate.
 // ---------------------------------------------------------------------------
 
 type Key = keyof typeof printings;
@@ -73,9 +74,11 @@ describe("what keeps the nickname gap (TODO 6.3c)", () => {
 });
 
 describe("the one-off title designs (TODO 6.3a census)", () => {
-  it.each(["sld-2368", "sld-2802"] as const)("%s: its own rule, never exact on the borderless frame", (key) => {
+  it.each(["sld-2368", "sld-2802"] as const)("%s: 4.37's one-off rule, for good — never exact on the borderless frame", (key) => {
     const match = frameMatchFromScryfall(card(key));
-    expect(match.signature).toBe("borderless/one-off-title");
+    expect(match.signature).toBe("borderless/one-off");
     expect(match.status).toBe("nearest");
+    // Off the public list, with the families PipGlyph won't build.
+    expect(isForGoodSignature("borderless/one-off")).toBe(true);
   });
 });

@@ -59,8 +59,8 @@ function card(over: Partial<CardPreviewData> = {}): CardPreviewData {
 }
 
 type Raw = { data: Buffer; w: number };
-async function bakeRaw(data: CardPreviewData): Promise<{ png: Buffer; raw: Raw }> {
-  const res = await renderCardImage(data, "hd", { brandMark: false, watermarkText: null, corners: "square" });
+async function bakeRaw(data: CardPreviewData, preset: "hd" | "default" = "hd"): Promise<{ png: Buffer; raw: Raw }> {
+  const res = await renderCardImage(data, preset, { brandMark: false, watermarkText: null, corners: "square" });
   const png = Buffer.from(await res.arrayBuffer());
   const { data: raw, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   return { png, raw: { data: raw, w: info.width } };
@@ -112,5 +112,30 @@ describe.skipIf(!available)("the borderless nickname plate, baked (set FRAMES_BU
     expect(near(px(plate.raw, 120, 244), BORDERLESS_NICKNAME_CROWN_RIM.r, 30)).toBe(true);
     // The plate's rim in the crown's tone.
     expect(near(px(plate.raw, 750, 297), BORDERLESS_NICKNAME_CROWN_RIM.r, 12)).toBe(true);
+  }, 60_000);
+
+  it.each([
+    ["hd", 1500, 18],
+    ["default", 750, 20],
+  ] as const)("a crowned card with the plate is the crowned card without one everywhere but the plate (no seam beside it) — %s", async (preset, w, stroke) => {
+    // The nickname is the name, so the pill prints the same words either way.
+    const crowned = { cardType: "creature", supertype: "Legendary", power: "3", toughness: "2", title: "Eivor" } as Partial<CardPreviewData>;
+    const without = await bakeRaw(card({ ...crowned, frameStyle: { template: "m15borderless", finish: "regular", crown: true } }), preset);
+    const withPlate = await bakeRaw(card({ ...crowned, nickname: "Eivor", frameStyle: { template: "m15borderless", finish: "regular", crown: true, nicknamePlate: true } }), preset);
+    const h = (w * 2100) / 1500;
+    const PLATE_PATH = "M148 227 C177 251 192 240 212 297.5 L1288 297.5 C1308 240 1323 251 1352 227";
+    // The plate's path ± its stroke, at the bake's size (a px more at 750).
+    const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 1500 2100"><path d="${PLATE_PATH} Z" fill="white" stroke="white" stroke-width="${stroke}" stroke-linejoin="round"/></svg>`;
+    const mask = (await sharp(Buffer.from(maskSvg)).greyscale().raw().toBuffer()) as Buffer;
+    const differ: string[] = [];
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        if (mask[y * w + x]! > 0) continue;
+        const a = px(without.raw, x, y);
+        const b = px(withPlate.raw, x, y);
+        if (Math.max(Math.abs(a[0]! - b[0]!), Math.abs(a[1]! - b[1]!), Math.abs(a[2]! - b[2]!)) > 2) differ.push(`${x},${y}: ${a.join(".")} → ${b.join(".")}`);
+      }
+    }
+    expect(differ).toEqual([]);
   }, 60_000);
 });

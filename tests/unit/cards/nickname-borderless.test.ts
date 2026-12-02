@@ -9,13 +9,15 @@ import {
   FLOATING_NICKNAME_PLATE_RECT,
   NICKNAME_CROWN_CUT_PCT,
   NICKNAME_CROWN_CUT_PX,
+  NICKNAME_CROWN_FOOT_WINDOWS,
+  NICKNAME_CROWN_FOOT_WINDOWS_PX,
   NICKNAME_LINE_RECT,
   NICKNAME_PLATE_RECT,
   floatingNicknameDrawn,
   floatingNicknamePlateArt,
   floatingNicknameRimOf,
   frameDrawsNickname,
-  frameOffersNickname,
+  frameAlwaysDrawsNickname,
   nicknamePageLine,
   nicknamePlateArt,
   plateCurveXAt,
@@ -44,7 +46,7 @@ describe("which frames offer the borderless plate", () => {
     expect(floating).toEqual([...FLOATING].sort());
     for (const template of FLOATING) {
       const layout = getFrameProfile(template);
-      expect(frameOffersNickname(layout), template).toBe(true);
+      expect(frameAlwaysDrawsNickname(layout), template).toBe(false);
       expect(frameDrawsNickname(layout), template).toBe(false);
       expect(frameDrawsNickname(layout, { nicknamePlate: false }), template).toBe(false);
       expect(frameDrawsNickname(layout, ON), template).toBe(true);
@@ -54,8 +56,13 @@ describe("which frames offer the borderless plate", () => {
     // The bordered frames' plate (6.3) needs no switch; the borderless
     // walkers and double-faced bodies offer none (6.3c).
     expect(frameDrawsNickname(getFrameProfile("m15"))).toBe(true);
+    // …which is what an import's short-form `~` reads (S1): only a plate no
+    // switch can take away.
+    expect(frameAlwaysDrawsNickname(getFrameProfile("m15"))).toBe(true);
+    expect(frameAlwaysDrawsNickname(getFrameProfile("m15land"))).toBe(true);
+    expect(frameAlwaysDrawsNickname(getFrameProfile("modern"))).toBe(false);
     for (const template of ["m15borderlesspw", "m15borderlesspwtall", "m15borderlessdfcfront", "m15borderlessmdfcfront", "m15borderlesstextless", "m15borderlessstation"] as const) {
-      expect(frameOffersNickname(getFrameProfile(template)), template).toBe(false);
+      expect(getFrameProfile(template).nickname, template).toBeUndefined();
       expect(frameAnatomyOf(template).nicknamePlate, template).toBeUndefined();
     }
   });
@@ -120,15 +127,43 @@ describe("the plate's art", () => {
     expect(floatingNicknamePlateArt("rg-h", {})).toBe(floatingNicknamePlateArt("rg", {}));
   });
 
-  it("a crowned master: the crown's tone, the cut's keyline and the two feet", () => {
+  it("a crowned master: the crown's tone and the cut's keyline — never a foot of ours (the master's own feet are windows)", () => {
     const svg = decoded(floatingNicknamePlateArt("r-legendary", {}));
     expect(svg).toContain(`stroke="rgb(${BORDERLESS_NICKNAME_CROWN_RIM.r.join(",")})"`);
     expect(svg).toContain('clip-path="url(#inside)"');
-    // Two feet, mirrored about x 750.
-    const feet = [...svg.matchAll(/<path d="(M[^"]+Z)" fill="rgb\(228,82,54\)"\/>/g)].map((m) => m[1]!);
-    expect(feet).toHaveLength(2);
-    const xs = (d: string) => [...d.matchAll(/([\d.]+) ([\d.]+)/g)].map((m) => Number(m[1]));
-    expect(Math.min(...xs(feet[0]!)) + Math.max(...xs(feet[1]!))).toBeCloseTo(1500, 0);
+    // Nothing filled in the crown's colour: the feet are the master's.
+    expect(svg).not.toContain(`fill="rgb(${BORDERLESS_NICKNAME_CROWN_RIM.r.join(",")})"`);
+    expect(resolveNickname(getFrameProfile("m15borderless"), "Eivor", "Najeela", "r-legendary", ON)?.crownFeet).toEqual(NICKNAME_CROWN_FOOT_WINDOWS);
+    expect(resolveNickname(getFrameProfile("m15borderless"), "Hadoken", "Lightning Bolt", "r", ON)?.crownFeet).toEqual([]);
+  });
+
+  it("the feet's windows: whole HD px tiling rows 236–259 once, mirrored, each step's edge under the rim's stroke on every row of it", () => {
+    const half = NICKNAME_CROWN_FOOT_WINDOWS_PX.length / 2;
+    expect(half).toBe(7);
+    for (const box of NICKNAME_CROWN_FOOT_WINDOWS_PX) for (const v of Object.values(box)) expect(Number.isInteger(v)).toBe(true);
+    // One side tiles its rows once: no row twice (a doubled anti-aliased
+    // outline darkens), none left out.
+    let next = NICKNAME_CROWN_CUT_PX;
+    for (const box of NICKNAME_CROWN_FOOT_WINDOWS_PX.slice(0, half)) {
+      expect(box.y).toBe(next);
+      next = box.y + box.h;
+    }
+    // The seam row starts inside the crown's outline (it is drawn once
+    // already, by the split's top half).
+    expect(NICKNAME_CROWN_FOOT_WINDOWS_PX[0]).toMatchObject({ x: 90, y: NICKNAME_CROWN_CUT_PX, h: 1 });
+    NICKNAME_CROWN_FOOT_WINDOWS_PX.slice(0, half).forEach((box, i) => {
+      const mirror = NICKNAME_CROWN_FOOT_WINDOWS_PX[half + i]!;
+      expect(mirror.x + mirror.w).toBe(1500 - box.x);
+      expect(mirror.y).toBe(box.y);
+      const edge = box.x + box.w;
+      for (let y = box.y; y < box.y + box.h; y += 1) {
+        // Under the 16 px black stroke (±8 of the centre line): never short
+        // of its outer edge, never past its inner one.
+        expect(edge, `row ${y}`).toBeGreaterThanOrEqual(plateCurveXAt(y + 1) - 8);
+        expect(edge, `row ${y}`).toBeLessThanOrEqual(plateCurveXAt(y) + 8);
+      }
+    });
+    expect(next).toBeGreaterThanOrEqual(258);
   });
 
   it("reads the colourless masters through the slot: the artifact's silver, the land's grey", () => {
@@ -231,4 +266,52 @@ describe("the crowned master's cut (the frame-split machinery's horizontal seam)
     // …and the split every other card draws is what it was.
     expect(frameColorKeysFor(layout, ["red"], legendary, { crown: true }, null, "Eivor")).toEqual(["r-legendary"]);
   });
+});
+
+// The crown's feet, on every crowned borderless master (the frames cache:
+// FRAMES_BUILD_DIR, else tmp/visual/frames): the crowned master above the
+// cut, the plain master below, the crowned master through the feet's
+// windows and the plate — outside the plate (its path, ± the stroke's 9 px)
+// exactly the crowned master. No seam at row 236, no foot of ours.
+describe("the crown's feet beside the plate", () => {
+  const cache = [process.env.FRAMES_BUILD_DIR, path.join(process.cwd(), "tmp/visual/frames")].find((dir) => dir && existsSync(dir));
+  it.skipIf(!cache)("a plated crowned card is its crowned master everywhere but the plate (every crowned master)", async () => {
+    const PLATE_PATH = "M148 227 C177 251 192 240 212 297.5 L1288 297.5 C1308 240 1323 251 1352 227";
+    const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="2100"><path d="${PLATE_PATH} Z" fill="white" stroke="white" stroke-width="18" stroke-linejoin="round"/></svg>`;
+    const mask = (await sharp(Buffer.from(maskSvg)).greyscale().raw().toBuffer()) as Buffer;
+    const grey = { r: 120, g: 140, b: 160, alpha: 1 };
+    const flatten = (layers: sharp.OverlayOptions[]) => sharp({ create: { width: 1500, height: 2100, channels: 4, background: grey } }).composite(layers).raw().toBuffer();
+    let read = 0;
+    for (const template of ["m15borderless", "m15borderlessartifact"] as const) {
+      const dir = path.join(cache!, template);
+      if (!existsSync(dir)) continue;
+      const slot = getFrameProfile(template).nickname!;
+      for (const file of readdirSync(dir).filter((f) => f.endsWith("-legendary.png"))) {
+        const key = file.split(".")[0]!;
+        const crowned = path.join(dir, file);
+        const plain = path.join(dir, `${key.slice(0, -"-legendary".length)}.png`);
+        // The split's top half runs a px past its seam (FRAME_SPLIT_OVERLAP_PX),
+        // the plain half over it from the seam: what both renderers draw.
+        const top = await sharp(crowned).extract({ left: 0, top: 0, width: 1500, height: NICKNAME_CROWN_CUT_PX + 1 }).png().toBuffer();
+        const bottom = await sharp(plain).extract({ left: 0, top: NICKNAME_CROWN_CUT_PX, width: 1500, height: 2100 - NICKNAME_CROWN_CUT_PX }).png().toBuffer();
+        const feet = await Promise.all(
+          NICKNAME_CROWN_FOOT_WINDOWS_PX.map(async (w) => ({ input: await sharp(crowned).extract({ left: w.x, top: w.y, width: w.w, height: w.h }).png().toBuffer(), left: w.x, top: w.y })),
+        );
+        const plate = await sharp(Buffer.from(decodeURIComponent(floatingNicknamePlateArt(key, slot).split(",")[1]!))).png().toBuffer();
+        const drawn = await flatten([{ input: top, left: 0, top: 0 }, { input: bottom, left: 0, top: NICKNAME_CROWN_CUT_PX }, ...feet, { input: plate, left: FLOATING_NICKNAME_PLATE_BOX.x, top: FLOATING_NICKNAME_PLATE_BOX.y }]);
+        const master = await flatten([{ input: crowned, left: 0, top: 0 }]);
+        let differ = 0;
+        for (let y = 150; y < 340; y += 1) {
+          for (let x = 0; x < 1500; x += 1) {
+            if (mask[y * 1500 + x]! > 0) continue;
+            const i = (y * 1500 + x) * 4;
+            if (Math.max(Math.abs(drawn[i]! - master[i]!), Math.abs(drawn[i + 1]! - master[i + 1]!), Math.abs(drawn[i + 2]! - master[i + 2]!)) > 2) differ += 1;
+          }
+        }
+        expect(differ, `${template}/${key}`).toBe(0);
+        read += 1;
+      }
+    }
+    expect(read).toBe(44);
+  }, 300_000);
 });

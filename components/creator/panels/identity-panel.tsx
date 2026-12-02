@@ -37,8 +37,11 @@ type IdentityPanelProps = {
   nicknamePrinted?: boolean;
   /** The card's frame draws the BORDERLESS plate (TODO 6.3a): an opt-in
    *  switch under the field while the card has a nickname. `hint` is a
-   *  stored card's one line beside a switch its owner never set. */
-  nicknamePlateSwitch?: { hint: string | null } | null;
+   *  stored card's one line beside a switch its owner never set;
+   *  `defaultOn` — a NEW card (or a remix), whose switch turns on by itself
+   *  once a nickname is typed (useNicknamePlateFollow) while it names
+   *  nothing. */
+  nicknamePlateSwitch?: { hint: string | null; defaultOn: boolean } | null;
   /** A NEW card of a layout kind that draws more than one card type (TODO
    *  3b.14, `layoutKindTypeChoices`: an adventure, a flip card): the types
    *  it picks from, and the kind's name for the chip row. Never on an edit
@@ -100,13 +103,7 @@ export function IdentityPanel({
         >
           <FieldGroup
             label="Nickname"
-            helper={
-              nicknamePrinted
-                ? "Optional — prints in the title bar, with the card's name in small type under it (Universes Beyond style). The name stays the card's name everywhere else."
-                : nicknamePlateSwitch
-                  ? "Optional — the nickname plate is off, so the card shows its name. Switch it on below to print the nickname. The nickname is kept, searchable and shown on the card's page."
-                  : "Optional — this frame doesn't print a nickname, so the card shows its name. The nickname is kept, searchable and shown on the card's page."
-            }
+            helper={nicknameHelper({ printed: nicknamePrinted, plate: nicknamePlateSwitch, switchValue: nicknamePlate, named: Boolean(nickname?.trim()) })}
             error={errors.nickname?.message}
           >
             <input
@@ -211,4 +208,32 @@ export function IdentityPanel({
       )}
     </>
   );
+}
+
+/** The Nickname field's words — true in every state of the frame and its
+ *  switch (TODO 6.3a): a frame that always prints it (6.3); the borderless
+ *  plate on, or about to turn on by itself (a new card's default, once a
+ *  nickname is typed); the plate off, with or without a nickname to switch
+ *  it on for (the switch shows only with one); a frame with no plate. */
+export function nicknameHelper({
+  printed,
+  plate,
+  switchValue,
+  named,
+}: {
+  printed: boolean;
+  plate: { defaultOn: boolean } | null;
+  switchValue: unknown;
+  named: boolean;
+}): string {
+  const plateOn = plate !== null && (switchValue === true || (switchValue === undefined && plate.defaultOn));
+  if (printed || plateOn) {
+    return "Optional — prints in the title bar, with the card's name in small type under it (Universes Beyond style). The name stays the card's name everywhere else.";
+  }
+  if (plate) {
+    return named
+      ? "Optional — the nickname plate is off, so the card shows its name. Switch it on below to print the nickname. The nickname is kept, searchable and shown on the card's page."
+      : "Optional — this frame can print a nickname on its plate: type one, then switch the plate on below. The nickname is kept, searchable and shown on the card's page.";
+  }
+  return "Optional — this frame doesn't print a nickname, so the card shows its name. The nickname is kept, searchable and shown on the card's page.";
 }

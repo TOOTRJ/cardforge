@@ -21,15 +21,15 @@ test.describe("admin frame requests", () => {
     ).toBeVisible();
 
     const missing = page.getByRole("table", { name: "Missing frames" });
-    // Plains NEO #413: a crowned borderless land (the land masters have no
-    // crowned twin). Sheoldred DMU #435 sat here until Borderless drew its
+    // Eiganjo, Seat of the Empire NEO #413: a crowned borderless land (the
+    // land masters have no crowned twin). Sheoldred DMU #435 sat here until Borderless drew its
     // crown (4.6f, wave 2a), Zilortha IKO #275 until it drew the nickname
     // plate (6.3a): both import exact now, so the seed moved to a gap no
     // frame draws.
-    const plains = missing.locator('tr[data-signature="borderless/land+crown"]');
-    await expect(plains).toContainText("Borderless land");
-    await expect(plains).toContainText("window-cropped");
-    await expect(plains.getByRole("link", { name: /NEO #413/ })).toHaveAttribute(
+    const eiganjo = missing.locator('tr[data-signature="borderless/land+crown"]');
+    await expect(eiganjo).toContainText("Borderless land");
+    await expect(eiganjo).toContainText("window-cropped");
+    await expect(eiganjo.getByRole("link", { name: /NEO #413/ })).toHaveAttribute(
       "href",
       "https://scryfall.com/card/neo/413",
     );

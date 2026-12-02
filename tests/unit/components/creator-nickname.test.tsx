@@ -494,6 +494,25 @@ describe("the borderless nickname plate's switch", () => {
     expect(sent.frame_style.nicknamePlate).toBe(true);
   });
 
+  it("its words are true before a nickname is typed: a new card's plate turns on by itself, a stored card's off needs the switch", async () => {
+    // A remix (a new card) of a borderless card with no nickname: no switch
+    // yet, the plate will print — then typing one shows the switch, on.
+    renderForm("remix", borderless({ nickname: null }));
+    expect(plateSwitch()).toBeNull();
+    expect(helperOf()).toMatch(/prints in the title bar/);
+    await type("nickname", "The Ember Warden");
+    await waitFor(() => expect(plateSwitch()?.getAttribute("aria-checked")).toBe("true"));
+    expect(helperOf()).toMatch(/prints in the title bar/);
+    cleanup();
+    // A stored card with no nickname: the plate is off until switched on.
+    renderForm("edit", borderless({ nickname: null }));
+    expect(plateSwitch()).toBeNull();
+    expect(helperOf()).toMatch(/type one, then switch the plate on below/);
+    await type("nickname", "The Ember Warden");
+    expect(plateSwitch()?.getAttribute("aria-checked")).toBe("false");
+    expect(helperOf()).toMatch(/the nickname plate is off/);
+  });
+
   it("a remix keeps its parent's explicit off", () => {
     renderForm("remix", borderless({ frame_style: { finish: "regular", template: "m15borderless", nicknamePlate: false } }));
     expect(plateSwitch()?.getAttribute("aria-checked")).toBe("false");

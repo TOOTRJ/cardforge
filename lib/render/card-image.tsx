@@ -206,7 +206,7 @@ import {
   type SagaRailDrawing,
 } from "@/lib/cards/saga-rail";
 import { fitTitleBand } from "@/lib/cards/title-band";
-import { nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
+import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
 import { withSelfNames } from "@/lib/cards/self-name";
 import {
   BRAND_MARK_LIGHT_INK,
@@ -403,6 +403,31 @@ function MastheadPieceBake({ piece, href, width, height }: { piece: MastheadPiec
         alt=""
         style={{ position: "absolute", left: img.left - win.left, top: img.top - win.top, width: img.width, height: img.height, objectFit: "fill" }}
       />
+    </div>
+  );
+}
+
+/** A window onto a full-card frame master (TODO 6.3a: the crown's feet
+ *  beside a borderless nickname plate): the master at the card's own box,
+ *  clipped to the window — every edge on an even HD px. The preview's
+ *  FrameWindowLayer twin. */
+function FrameWindowBake({ href, window, width, height }: { href: string; window: Rect; width: number; height: number }) {
+  // Each EDGE rounded (never a size), half a px UP whatever the float
+  // error (237 HD px is 118.4999… at 750), so windows that tile at HD tile
+  // at 750 px too — no row drawn twice, none left out.
+  const edge = (pct: number, size: number) => Math.round((pct / 100) * size + 1e-6);
+  const left = edge(window.leftPct, width);
+  const top = edge(window.topPct, height);
+  const win = {
+    left,
+    top,
+    width: edge(window.leftPct + window.widthPct, width) - left,
+    height: edge(window.topPct + window.heightPct, height) - top,
+  };
+  return (
+    <div style={{ position: "absolute", ...win, overflow: "hidden", display: "flex", zIndex: 5 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={href} alt="" style={{ position: "absolute", left: -win.left, top: -win.top, width, height, objectFit: "fill" }} />
     </div>
   );
 }
@@ -605,6 +630,10 @@ function CardImage({
   const nicknameDrawn = resolveNickname(layout, card.nickname, cardName, masterKey, card.frameStyle);
   const title = nicknameDrawn ? nicknameDrawn.titleText : cardName;
   const nicknamePieces = nicknameDrawn ? [nicknameDrawn.plate] : [];
+  // …and on a crowned borderless card, the crown's two feet the master's
+  // cut takes back: windows onto that crowned master itself (TODO 6.3a),
+  // drawn right after the frame and first in both finish masks.
+  const crownFeetPieces = nicknameDrawn ? nicknameDrawn.crownFeet.map((window) => ({ href: frameDataUrl, rect: FULL_CARD_RECT, window })) : [];
   const showCost =
     !layout.hideCost && card.cardType !== "land" && Boolean(card.cost?.trim());
   // A masthead that makes room for the cost row (lib/cards/masthead.ts: the
@@ -1085,6 +1114,12 @@ function CardImage({
       {splitDataUrl ? (
         <FrameSlice src={splitDataUrl} x0={splitX} x1={splitAxisY ? height : width} width={width} height={height} axisY={splitAxisY} />
       ) : null}
+      {/* The crown's feet under a borderless nickname plate (TODO 6.3a):
+          the crowned master's own pixels, through windows beside the plate
+          — the preview's FrameWindowLayer twin. None on any other card. */}
+      {crownFeetPieces.map((piece, i) => (
+        <FrameWindowBake key={`crown-foot-${i}`} href={piece.href} window={piece.window} width={width} height={height} />
+      ))}
 
       {/* A masthead's pieces (lib/cards/masthead.ts: the Breaking News
           wordmark out of a long cost's way) — right after the frame, under
@@ -1188,7 +1223,7 @@ function CardImage({
           id="etched"
           frameHref={frameDataUrl}
           split={maskSplit}
-          overlays={[...mastheadMaskOverlays, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
+          overlays={[...crownFeetPieces, ...mastheadMaskOverlays, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
           landscape={layout.orientation === "landscape"}
           width={width}
           height={height}
@@ -1218,7 +1253,7 @@ function CardImage({
             secondArt: secondArtSlot && secondArtUrl ? (foilArt?.secondArt ?? null) : null,
             secondArtPosition: secondArtPos,
           })}
-          overlays={[...mastheadMaskOverlays, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
+          overlays={[...crownFeetPieces, ...mastheadMaskOverlays, ...drawnOverlays([...overlays, ...railPieces, ...stationPieces, ...nicknamePieces]), ...borderMaskOverlays]}
           landscape={layout.orientation === "landscape"}
           width={width}
           height={height}
@@ -4295,6 +4330,11 @@ export function squareCornerFillsOf(card: CardPreviewData, medium: WhiteBorderMe
   const template = normalizeFrameTemplate(card.frameStyle?.template, card);
   const layout = resolveFrameProfile(template, card.profileOverrides);
   const colors = card.colorIdentity as ColorIdentity[] | undefined;
+  // No `nickname` here on purpose: the crowned borderless master's cut under
+  // a nickname plate (TODO 6.3a, nicknameCrownSplitFor) changes rows
+  // 236–257 only, and its two masters are the same pixels at all four
+  // corners — the crowned master's corners are the card's either way, and
+  // this split's halves are left / right corners, never a top / bottom cut.
   const split = cardFrameSplit(layout, colors, card, card.frameStyle, partFactsOfBackFace(card.backFace));
   const key = frameMasterKey(layout, colors, card, card.frameStyle);
   const fills = squareCornerFills(template, layout.artSlot, {

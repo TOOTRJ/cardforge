@@ -2138,8 +2138,12 @@ export function visualCases(): VisualCase[] {
   // colourless key (the spells' see-through grey, the artifact silver, the
   // land grey), a pair's two-coloured rim (the spells' 600 → 900 ramp, the
   // land's 585 → 915), the crowned master cut under the plate with the
-  // crown's feet redrawn (mono and pair, spell and artifact), a long name
-  // that steps down, the HD bake and both finishes.
+  // crown's feet drawn from the crowned master itself (mono and pair, spell
+  // and artifact), a long name that steps down, the HD bake and the foil
+  // (etched isn't offered on an edge-to-edge frame: the finish cases skip
+  // it, as the creator does) — and a nickname with the switch ABSENT, plain
+  // and crowned: a stored card's, which must bake what the same card without
+  // a nickname bakes (visual-matrix.test.ts compares the two hashes).
   for (const template of FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).nickname?.floating)) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
     const plate = (extra: { twoColor?: boolean } = {}) => ({ template, finish: "regular" as const, nicknamePlate: true, ...extra });
@@ -2169,6 +2173,8 @@ export function visualCases(): VisualCase[] {
   add("m15borderless", "creature", "b", "long", { crown: true, suffix: "@nickname-plate-crown-hd", preset: "hd", row: { nickname: "Post, Son of Rich", frame_style: { template: "m15borderless", finish: "regular", nicknamePlate: true, crown: true } } });
   add("m15borderless", "creature", "u", "short", { suffix: "@nickname-plate-foil", finish: "foil", row: { nickname: "Unstable Harmonics", frame_style: { template: "m15borderless", finish: "foil", nicknamePlate: true } } });
   add("m15borderless", "creature", "g", "long", { crown: true, suffix: "@nickname-plate-crown-foil", finish: "foil", row: { nickname: "Paradise Chocobo", frame_style: { template: "m15borderless", finish: "foil", nicknamePlate: true, crown: true } } });
+  add("m15borderless", "creature", "g", "long", { suffix: "@nickname-plate-off", row: { nickname: "Wakandan War Panther" } });
+  add("m15borderless", "creature", "r", "long", { crown: true, suffix: "@nickname-plate-crown-off", row: { nickname: "Eivor, Raven Clan Champion" } });
   add("m15", "creature", "wu", "short", { suffix: "@nickname-pair", row: { nickname: "Wakandan War Panther", frame_style: { template: "m15", finish: "regular", twoColor: true } } });
   add("m15", "creature", "r", "long", {
     suffix: "@nickname-long",

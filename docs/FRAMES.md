@@ -10404,10 +10404,17 @@ FLOATING title pill and the card's own name on a plate hung from the pill's
 bottom rim. An ADDITION, opt-in per card — `frame_style.nicknamePlate`:
 a borderless card stored with a nickname before 6.3a keeps the look it has
 (its name in the pill, no plate) until its owner switches the plate on; a
-new card starts on. No bump, no sweep, no badge, no master.
+new card starts on. No bump, no sweep, no badge, no master. Owner decisions
+(2026-12-02, "as recommended"): the switch, opt-in per card with new cards
+on, whatever the count of stored cards it guards (79 public or unlisted
+borderless cards with a nickname on production, 2026-12-02; private
+unknown); ONE wash, the Secret Lair value; the crown's feet ending where
+our crowned masters end them (row 257; print ≈ 252); the switch under the
+Nickname field, shown only with a nickname; the walkers' and double-faced
+bodies' plate later (6.3c, the walker part ask-first).
 
 **The census (Scryfall 2026-12-02, `is:flavorname border:borderless`: 666
-printings, 642 paper English).** ONE plate design, 529 printings: IKO #275
+printings, 642 paper English).** ONE plate design, 528 printings: IKO #275
 / #370–387 (Godzilla) and their MTGO twins, PLG20 #2, every Secret Lair drop
 with a flavour name and a floating pill, LTC #348–407 (and the serialized
 #378z–407z), SDS, SCH #39–41, FIC #483, LTR #398, PCEL #8, PF23 #2, PF25 #5,
@@ -10415,11 +10422,12 @@ RFIN J1 / J2, LMAR #3 and the VOW Dracula series. Godzilla's plate is
 Secret Lair's — the same shape, rim and name line; only the wash differs by
 product (below). The plate is NOT on: the text-on-art "source material"
 printings (FCA #1–64, MAR, TLE, PZA, PF25 #11 — 99, 4.36's), the
-artist-lettered posters (24, `borderless/poster`), and 14 one-off title
-designs (`borderless/one-off-title`, BORDERLESS_ONE_OFF_TITLE_PINS: the
-"Magic Club" logo SLD #2368 / #2370 / #2371, TMNT's masthead #2374,
-Garfield #2668–2671, "Gimme, Gimme, Gimme!" #7165, and the Stardew Valley
-pixel-art bar and tab #923 / #2802 / #2803 / #2806 / #7188).
+artist-lettered posters (24, `borderless/poster`), and 15 one-off designs
+`borderless/one-off` already names (4.37's BORDERLESS_ONE_OFF_PINS,
+`forGood`: the "Magic Club" logo SLD #2368 / #2370 / #2371, TMNT's
+masthead #2374, Garfield #2668–2671, "Gimme, Gimme, Gimme!" #7165 and the
+Stardew Valley pixel-art bar and tab #923 / #2802 / #2803 / #2806 / #7188 /
+#7189).
 
 **Measured on 40 Scryfall PNGs at HD (2026-12-02).** The plate's centre
 line is 6.3's cubic to ±2 px on every clean print (SLD #675 / #1672 /
@@ -10434,8 +10442,8 @@ within 2 % of the prints' widths). What differs:
   it joins the pill's rim with no keyline between, as print does;
 - the wash under the plate is darker than 6.3's: rgb(16,16,22) at α 0.67,
   the median of twelve Secret Lair drops (0.61–0.74). LTC reads ≈ 0.83 and
-  IKO's Godzilla run ≈ 0.42 (an owner question: one wash, the SLD
-  majority's, for now);
+  IKO's Godzilla run ≈ 0.42 (owner 2026-12-02: one wash, the SLD
+  majority's);
 - a LEGENDARY card's crown band is the plate's top (SLD #1557 / #1695 /
   #2833, IKO #275, LTC #348, SDS #21): print has no crown skirt where the
   plate hangs. Our crowned masters (Card Conjurer's floating crown) carry
@@ -10444,11 +10452,21 @@ within 2 % of the prints' widths). What differs:
   (`NICKNAME_CROWN_CUT_PX`; the two masters are the same pixels from row
   258 down) — the frame-split machinery's horizontal seam
   (`nicknameCrownSplitFor`, components/cards/frame-layer.tsx: both
-  renderers, both finish masks, the bake's preload) — and the plate draws
-  back the crown's two feet the cut takes (rows 236–257 left of the plate's
-  rim, the crown's tone `BORDERLESS_NICKNAME_CROWN_RIM`, the master's black
-  outline) and a keyline under the band (rows 233–237). The plate's rim is
-  the crown's tone there.
+  renderers, both finish masks, the bake's preload). The crown's two FEET
+  the cut would take are the crowned master's own pixels, through windows
+  beside the plate (`NICKNAME_CROWN_FOOT_WINDOWS`: rows 236–259 from x 80
+  to the rim, a staircase of 4-row steps whose edges lie under the rim's
+  16 px stroke; the seam row from x 90, inside the crown's outline, since
+  the split's top half draws that row already — its anti-aliased outline
+  drawn twice would darken; each window edge rounded, never its size, so
+  the windows tile at 750 px too) — drawn right after the frame and first
+  in both finish masks (`FrameWindowLayer` / `FrameWindowBake`). Outside
+  the plate a plated crowned card IS its crowned master, pixel for pixel,
+  on all 44 crowned masters and in real bakes at HD and 750 px
+  (tests/unit/cards/nickname-borderless.test.ts, tests/unit/render/
+  borderless-nickname-bake.test.tsx). The plate adds a keyline under the
+  band inside it (rows 233–237), and its rim is the crown's tone
+  (`BORDERLESS_NICKNAME_CROWN_RIM`).
 
 **What draws it.** `lib/cards/nickname.ts`: the slot `{ floating }` on the
 three PROFILES entries (m15borderless, m15borderlessartifact,
@@ -10471,8 +10489,12 @@ nickname, or with the switch off, draws byte for byte as before
 (gapDrawnBy): a borderless flavour-name printing on the spell, artifact or
 land frame is exact once verified, the import still LANDS on the bordered
 frame (1.18 — which prints 6.3's plate) with Borderless offered, and a new
-card there starts with the switch on. Its short form is written as `~`
-there (everyLandingPrintsNickname: every landing offers the plate). The
+card there starts with the switch on. A legendary's SHORT form stays as
+Oracle writes it (everyLandingPrintsNickname reads frameAlwaysDrawsNickname:
+a plate its owner can switch off doesn't count — switched off, `~` would
+draw the full name where Oracle reads the short one, independent check S1);
+the whole name is `~` as before. The census's rules text is main's for all
+666 printings. The
 gap stays — 6.3c — on the borderless walkers (8: the walker's pill) and the
 borderless double-faced bodies (SLD #1502 / #1612 / #2169, LMAR #3 — read
 off the FRONT face's flavour name since 6.3a; the VOW Dracula faces keep

@@ -5979,6 +5979,9 @@ export function CardCreatorForm({
                             isEdit && card && typeof (card.frame_style as { nicknamePlate?: unknown } | null)?.nicknamePlate !== "boolean"
                               ? (ANATOMY_HINTS.nicknamePlate ?? null)
                               : null,
+                          // A new card or a remix: the switch turns on by
+                          // itself once a nickname is typed.
+                          defaultOn: !isEdit,
                         }
                       : null
                   }
