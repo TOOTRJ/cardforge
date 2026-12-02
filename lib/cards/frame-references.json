@@ -2595,6 +2595,73 @@
       ]
     }
   },
+  "m15borderlesslight": {
+    "note": "The borderless frame's LIGHT box (TODO 4.37, Card Conjurer 'Borderless', the GenericShowcase pack): the dark frame's geometry with a light title bar, type bar and text box, dark ink, the pinline in the colour and M15's silver plate. No one-faced print sets exactly this look (Scryfall 2026-11-30): it is the look of the light borderless double-faced FRONTS — Avacyn SLD #1156 (w), Delver of Secrets SLD #722 (u), Bloodline Keeper SLD #1157 (b), Esika SLD #1155 (g) — which the registry sends to the double-faced bodies (5.7), so each is the first reference and allowlisted; the second is Secret Lair's 2026 light run (SLD #2387–2391, #7080), the one-faced light box, whose title bar is the dark frame's in its colour (a white name), whose type bar is narrower and whose box stands apart from it — the registry's `borderless/light-box`, nearest on this frame once verified. Score the type bar, the box and the bottom bar; read the title bar on the first reference only. Red has no light front but a land's (Cragcrown Pathway ZNR #287, a modal land: its flipside strip at the bottom left), so its references are the 2026 run's two red cards. m and c have no light print: the gold pinline and the colourless frame's grey pinline on the same light structure are stand-ins — not verified until the owner accepts them by eye.",
+    "colors": {
+      "w": [
+        {
+          "name": "Archangel Avacyn // Avacyn, the Purifier",
+          "set": "sld",
+          "scryfallId": "485211cd-6c9f-4fb6-99da-f876c55531b4"
+        },
+        {
+          "name": "Duty Beyond Death",
+          "set": "sld",
+          "scryfallId": "ddde574a-e442-42cc-a1ce-82243395de4c"
+        }
+      ],
+      "u": [
+        {
+          "name": "Delver of Secrets // Insectile Aberration",
+          "set": "sld",
+          "scryfallId": "888fbfaf-dbf9-4045-a79e-d436ef75b3cf"
+        },
+        {
+          "name": "Spell Pierce",
+          "set": "sld",
+          "scryfallId": "7f1c50e3-641a-4100-b6ab-9ed037d6a7ed"
+        }
+      ],
+      "b": [
+        {
+          "name": "Bloodline Keeper // Lord of Lineage",
+          "set": "sld",
+          "scryfallId": "3847d9b6-dc35-43b4-a352-662f92a4e7d7"
+        },
+        {
+          "name": "Zombify",
+          "set": "sld",
+          "scryfallId": "05b50907-41e2-4613-b030-7c6556874bd2"
+        }
+      ],
+      "r": [
+        {
+          "name": "Abrade",
+          "set": "sld",
+          "scryfallId": "31af49a8-e655-4670-b035-58171a6a57b9"
+        },
+        {
+          "name": "Return the Favor",
+          "set": "sld",
+          "scryfallId": "bb224f6f-1da9-4090-a609-a4cd50740348"
+        }
+      ],
+      "g": [
+        {
+          "name": "Esika, God of the Tree // The Prismatic Bridge",
+          "set": "sld",
+          "scryfallId": "46d43696-3c63-4c55-bc61-e1560c8b8201"
+        },
+        {
+          "name": "Shared Roots",
+          "set": "sld",
+          "scryfallId": "63a74a85-b57e-46a8-a485-69f07000dfe7"
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
   "m15borderlessland": {
     "note": "The borderless nonbasic land (frames plan 4.34): the colour's tint on the title bar, the type bar AND the text box (a borderless spell tints its title bar only). Non-legendary (no crown until 4.6), no nickname line; the first of each pair registers within ±2 px of the master on every bar and box edge (print review 2026-09-29) — MH2 #325 is an offset scan (its whole card sits 4–11 px off, as SLD #300's does), kept as the second printing. w, u and g have ONE reference. White verifies against Monumental Henge MH3 #354 alone (owner round 16, 2026-09-29): Ancient Den SLD #300 — the offset scan, and Secret Lair's centred one-line print — is no longer a reference (it still imports as the exact borderless land). Owner round 15 (2026-09-29): Archway of Innovation and Shifting Woodland are the only mono-blue / mono-green borderless nonbasic lands that print the tinted look on a clean scan — Scryfall's other exact ones (Shelldock Isle SLD #230, Seat of the Synod SLD #301, Tree of Tales SLD #304) let the art through their bars (luminance σ 22–36 across the type bar, against 2–5 on MH3) and SLD #304 is a scaled scan; the rest print a crown, a nickname, dark bars or a dark type bar, or another frame (showcase, source material, a poster, a two-face layout). The land frame's colour follows the mana it makes, so c = colourless lands (Reliquary Tower) and m = the three-and-more-colour lands (gold bars, box and pinline: Command Tower, Avengers Tower). The two-colour lands (Deserted Beach MID #281, Spirebluff Canal OTJ #304) print grey bars with a SPLIT pinline and box: the pair masters (TODO 4.56), which ride the m tick and are judged against `pairs` below — two prints per pair, a WotC digital render first (MKM's surveil lands, all ten pairs) — never scored against m. Most sets print the type bar in the title's tint (2XM, MID, VOW, 2X2, DMU, BRO, ONE, CMM, LCI, RVR, MKM, OTJ, DSK, FDN, DFT, MSH …); the spells' look — a DARK type bar and text box under the colour's title bar (TDM, WOE, ACR, EOE, FIC, FRA #379, many 2024+ SLD drops, pinned nearest in the registry) — a dark type bar alone over the tinted box (FRA #380–381, SLD #250 / #1989 / #2143 / #7112 — the second skeptic pass moved u and g off Theorist's Sanctum and Roiling Canopy for it) 2025's see-through box with a shadow behind the text (every two-colour run from the SPG fetch lands on: ECL, SOS, MSH, FRA #397–401, SLD #2440) and the short box (the SNC triomes, UNF's shock lands, SLD #456–460) are variations this master doesn't draw; no reference comes from them. The artifact lands of SLD #300–304 print the land look. The holo-stamp arch is masked from the score, as on m15borderless.",
     "confirm": true,
@@ -6384,6 +6451,52 @@
           "tier": 2
         }
       ],
+      "m": null
+    }
+  },
+  "m15borderlesstextless": {
+    "note": "The borderless textless frame (TODO 4.37, Card Conjurer's 'Textless Generic Showcase' moved and toned onto the prints): art to the top and side edges, a title bar and a type bar — dark faces, the colour on the rims — no text box, the art down to a black bottom bar, the dark borderless frame's P/T plate hanging under the type bar. No print wears exactly this design (Scryfall 2026-12-01): the fifteen borderless textless spells are five designs of their own, each `nearest` here once verified (`borderless/textless`). The references are the Star Trek headliner autograph cards (TRK #1701–1706 / #1701D), whose bars, plate and bottom bar the frame was measured on: score the title bar's own rim (not the headliner's ornament behind it), the type bar, the plate and the black bar; the signature box over the art and the 'AUTOGRAPH CARD' line under the type bar are that run's own. b, c and m have no print in the colour's rim (the Infinity Stones MSH #385 / SPM #242 wear a GOLD rim whatever their colour; the Avatar run TLA #359–362 its neon one): the black, the silver artifact and the gold rims are stand-ins, not verified until the owner accepts them by eye.",
+    "colors": {
+      "w": [
+        {
+          "name": "Captain Jean-Luc Picard",
+          "set": "trk",
+          "scryfallId": "4d9fcb2a-b4fa-4990-861c-789926052104",
+          "tier": 2
+        }
+      ],
+      "u": [
+        {
+          "name": "Mr. Spock, Science Officer",
+          "set": "trk",
+          "scryfallId": "bd0c3372-4cc5-489c-b8fb-ea11e700fa16",
+          "tier": 2
+        },
+        {
+          "name": "Lt. Cmdr. Geordi La Forge",
+          "set": "trk",
+          "scryfallId": "f0028b63-3e33-47ab-88ed-bdbe5705ecf7",
+          "tier": 2
+        }
+      ],
+      "b": null,
+      "r": [
+        {
+          "name": "Captain James T. Kirk",
+          "set": "trk",
+          "scryfallId": "b1cfb3f1-f1ad-47aa-a7f0-ff3ebd2ffa5e",
+          "tier": 2
+        }
+      ],
+      "g": [
+        {
+          "name": "Captain Kathryn Janeway",
+          "set": "trk",
+          "scryfallId": "e40fe4b6-81c0-4822-9668-2dac7820dcb9",
+          "tier": 2
+        }
+      ],
+      "c": null,
       "m": null
     }
   },

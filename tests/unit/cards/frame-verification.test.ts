@@ -217,11 +217,20 @@ describe("frame reference registry", () => {
       // makes red or green mana alone printed it.
       "extendedartubland/r",
       "extendedartubland/g",
+      // The borderless textless frame (TODO 4.37): no print in a black,
+      // silver or gold rim.
+      "m15borderlesstextless/b",
+      "m15borderlesstextless/c",
+      "m15borderlesstextless/m",
       // Extended art's Nyx and snow dresses (TODO 4.72): no colourless
       // extended Nyx card, no colourless or gold extended snow card.
       "extendedartnyx/c",
       "extendedartsnow/c",
       "extendedartsnow/m",
+      // The borderless light box (TODO 4.37): no gold and no colourless
+      // light print.
+      "m15borderlesslight/m",
+      "m15borderlesslight/c",
       // The arch's tall box (TODO 4.55): white, black and red tokens and the
       // colourless Clues (the artifact dress) are all that printed it.
       ...["u", "g", "c", "m"].map((k) => `m15tokentall/${k}`),
@@ -254,7 +263,9 @@ describe("frame reference registry", () => {
     // + 4.5d's textured saga.
     // + 4.25 / 4.39's Universes Beyond full-art basic.
     // + 4.72's extended-art Nyx and snow dresses.
-    expect(m15Templates.length).toBe(80);
+    // + 4.37's borderless textless frame.
+    // + 4.37's borderless light box.
+    expect(m15Templates.length).toBe(82);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

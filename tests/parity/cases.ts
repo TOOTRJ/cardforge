@@ -466,6 +466,11 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderless/b/instant-short@stamp-collector-2015", why: "borderless: the 2015 style's letter column and, with no plate, the mark on line 1 beside the arch" },
   { from: "m15borderlessland/wu/land-short@stamp-pair-split", why: "borderless land: the pair's own piece (the box and pinline split across the ramp) under the stamp" },
   { from: "m15borderlessstation/u/artifact-short@stamp", why: "borderless station: the arch over the station box, the tier washes over it as on m15station" },
+  // --- the borderless light box (TODO 4.37) --------------------------------
+  { from: "m15borderlesslight/r/creature-long@stamp-hd", why: "borderless light box: DARK ink on a borderless frame (name, type line, rules, flavour bar), no set-symbol keyline, M15's silver plate at M15's box, the light bevel's own arch" },
+  { from: "m15borderlesslight/w/instant-short@stamp-collector-2015", why: "borderless light box: the collector line and mark in the black bottom bar beside the arch, with no plate" },
+  // --- the borderless textless frame (TODO 4.37) ----------------------------
+  { from: "m15borderlesstextless/u/creature-long@stamp-hd", why: "borderless textless: a textless frame that keeps its type line on a SPELL (textlessTypeLine, until now the full-art token's alone) — no rules or flavour, the type line and the keylined set symbol 563 px lower on the moved bar, the dark borderless plate hanging over the bar's lower rim, the black bar's dome over the oval" },
   // --- the borderless walkers' stamp and collector line (TODO 4.9d, owner Round 70)
   { from: "m15borderlesspw/u/planeswalker-long@stamp-arch", why: "borderless walker: the window's arch drawn ABOVE the rows, the last row's text held up over it (its bottom padding)" },
   { from: "m15borderlesspw/r/planeswalker-long@stamp-collector-hd", why: "borderless walker: the arch, the oval and the collector line with the mark on line 2 beside the shield" },

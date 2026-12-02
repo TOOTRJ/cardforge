@@ -633,9 +633,13 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and the Innistrad: Double Feature's (TODO 5.9): the pack's arch, the
     // land's per colour.
     "doublefeature", "doublefeatureland",
+    // …and the borderless light box (TODO 4.37): the borderless arch lifted from its own masters.
+    "m15borderlesslight",
     // …and the Universes Beyond full-art basic (4.25 / 4.39): the pack's one
     // black notch under the type bar, the Universes Beyond hole.
-    "m15fullartlandub"];
+    "m15fullartlandub",
+    // …and the borderless textless frame's (TODO 4.37): its black bar lifted into the dome.
+    "m15borderlesstextless"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

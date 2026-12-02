@@ -234,7 +234,8 @@ describe("setSymbolSize on the family", () => {
     // …and the Prepare frame's extended-art dress (TODO 4.27b).
     // …and the Universes Beyond extended-art frames (TODO 4.25).
     // …and extended art's Nyx and snow dresses (TODO 4.72).
-    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "fullart", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation"]);
+    // …and the borderless textless frame (TODO 4.37).
+    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "fullart", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation", "m15borderlesstextless"]);
     const m15 = getFrameProfile("m15");
     for (const template of keylined) {
       const p = getFrameProfile(template);

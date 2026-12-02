@@ -624,6 +624,13 @@ describe("full-art and textless families (TODO 1.19)", () => {
         expect(match.onceVerified, key).toMatch(/^m15textless(land)?$/);
         continue;
       }
+      // …and the borderless textless spells, which name the borderless
+      // textless frame once verified, landing on the textless promo frame
+      // (TODO 4.37; tests/unit/creator/borderless-textless-frame.test.ts).
+      if (match.signature === "borderless/textless") {
+        expect(match.onceVerified, key).toBe("m15borderlesstextless");
+        continue;
+      }
       expect(match.signature, key).toBe("textless/old-frame");
     }
   });

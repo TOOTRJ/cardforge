@@ -81,8 +81,14 @@ export const COLLECTOR_TEMPLATES = [
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",
   "m15borderlessartifact",
+  // …and the light box (TODO 4.37): the same black bottom bar (SLD #722,
+  // #1155–1157 print both lines there).
+  "m15borderlesslight",
   "m15borderlessland",
   "m15borderlessstation",
+  // …and the borderless textless frame (TODO 4.37): the same black bottom
+  // bar (TRK #1701–1706, MSH #385, SPM #242 print both lines there).
+  "m15borderlesstextless",
   // …and the borderless planeswalkers (owner Round 70, 2026-10-16): the same
   // two rows, the © line on line 2 beside the loyalty shield (IKO #277, AFR
   // #285, FDN #417, UNF #276, SLP #55, MH3 #444).

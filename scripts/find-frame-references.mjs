@@ -323,6 +323,14 @@ const TEMPLATES = {
     note: "c = SCH #29 Urza's Saga alone; no land of a colour was printed in the design.",
     q: (k) => (k === "c" ? "is:textless frame:2015 border:black t:land t:saga" : null),
   },
+  // The borderless textless frame (TODO 4.37): measured on the Star Trek
+  // headliner autograph cards (TRK #1701–1706 / #1701D) — the one run of the
+  // look in the colour's rim; the Infinity Stones (gold rim) and the Avatar
+  // run (neon rims) are designs of their own, no b / c / m reference.
+  m15borderlesstextless: {
+    note: "TRK's headliner autograph cards only (their rims in the card's colour): w u r g; b, c and m have none.",
+    q: (k) => (["w", "u", "r", "g"].includes(k) ? `is:textless border:borderless set:trk -t:land ${spellColor(k)}` : null),
+  },
   // The Expeditions (TODO 4.11 wave 1): ZNE on expeditionland, EXP on
   // expeditionlandbfz. The frame colour follows the mana the land makes
   // (import-mapper landFrameColors): {C} → c, any colour → m; a land of two

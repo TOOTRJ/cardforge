@@ -69,7 +69,7 @@ describe("which frames hide a card's text", () => {
   it("the profiles flagged `textless` are the full-art token's two textless heights and, since layout v58, the textless promo pair", () => {
     // A new `textless` profile is covered by the guard with no other change;
     // it belongs in docs/FRAMES.md's landings table (TODO 1.24) too.
-    expect(TEXTLESS).toEqual(["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15textless", "m15textlessland"]);
+    expect(TEXTLESS).toEqual(["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15textless", "m15textlessland", "m15borderlesstextless"]);
   });
 
   it("the test is the renderers': the flag AND rules-box text (rules or flavour, not blank)", () => {
@@ -101,6 +101,10 @@ describe("which frames hide a card's text", () => {
     // basics are nearest the borderless full-art basic.)
     expect(reaching.map((rule) => rule.key)).toEqual([
       "borderless/textless",
+      // TODO 4.37 (2026-12-01): the thick cards SLD #379★ / #380★ name the
+      // textless frame and keep landing on M15 (`landOn`), so no text of
+      // theirs is ever drawn on a textless profile.
+      "borderless/textless/unflagged",
       "borderless/token",
       // TODO 5.5 (c): the transforming Incubator // Phyrexian, nearest on the
       // plain full-art pair until 5.5 (d) — the same `onceVerified` swap.

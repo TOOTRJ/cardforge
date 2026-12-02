@@ -38,12 +38,15 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     templates: [
       "m15borderless",
       "m15borderlessartifact",
+      "m15borderlesslight",
       "m15borderlessland",
       "m15borderlesspw",
       "m15borderlesspwtall",
       "fullart",
       "m15textless",
       "m15textlessland",
+      // The borderless textless frame (TODO 4.37): art to the edges, no box.
+      "m15borderlesstextless",
     ],
   },
   {

@@ -97,6 +97,17 @@ const BORDERLESS_M15: EdgeContract = {
   left: { kind: "art", except: [[78, 100]] },
 };
 
+/** The borderless TEXTLESS frame (TODO 4.37; its masters, 1500 × 2100):
+ *  top and sides α 0 — the pack's fins are erased, as no borderless
+ *  textless print has them — down to the opaque black bottom bar, rows
+ *  1948–2099 (152 px, 7.24 % H; 92.76 % H at the side edges). */
+const BORDERLESS_TEXTLESS_EDGES: EdgeContract = {
+  top: { kind: "art" },
+  right: { kind: "art", except: [[92.7, 100]] },
+  bottom: { kind: "bar", depthPct: 7.2 },
+  left: { kind: "art", except: [[92.7, 100]] },
+};
+
 /** CC's borderless planeswalkers (4.33; measured on all fourteen masters,
  *  regular and tall): top and sides α 0, an opaque bottom bar 178 px
  *  (8.48 % H) deep, and fins up the side edges from 78.67 % H, as on
@@ -304,6 +315,11 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // land frame — lib/scryfall/frame-signatures.ts.)
   m15textless: ALL_BORDER,
   m15textlessland: ALL_BORDER,
+  // …and the BORDERLESS textless frame (TODO 4.37, CC 'Textless Generic
+  // Showcase' moved onto the prints, frames bucket): the art to the top and
+  // side edges, the black bottom bar from row 1948 — no fins
+  // (BORDERLESS_TEXTLESS_EDGES).
+  m15borderlesstextless: BORDERLESS_TEXTLESS_EDGES,
   // The only edge-to-edge master today (4.35 (a): it stays borderless).
   fullartland: ALL_ART,
   // The landscape pair (TODO 4.21b, CC's 'Split' and 'Battle' packs, in the
@@ -439,6 +455,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The artifact dress: CC's A frame (c) and the colour frames — the same
   // pack, the same edges.
   m15borderlessartifact: BORDERLESS_M15,
+  // The light box (TODO 4.37): CC's 'Borderless' pack, the same geometry as
+  // 'Borderless (Alt)' — the same edges.
+  m15borderlesslight: BORDERLESS_M15,
   // The nonbasic land (4.34): the same pack's frames, re-tinted inside —
   // the same edges.
   m15borderlessland: BORDERLESS_M15,

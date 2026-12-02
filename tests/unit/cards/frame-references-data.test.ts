@@ -221,6 +221,15 @@ const DOCUMENTED_NULLS = new Set([
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.
   "extendedartubland/r", "extendedartubland/g",
+  // The borderless textless frame (TODO 4.37): no borderless textless print
+  // wears a black, silver or gold rim on this look (Scryfall 2026-12-01: the
+  // Infinity Stones' rims are gold whatever their colour, the Avatar run's
+  // neon) — stand-ins the owner accepts by eye.
+  "m15borderlesstextless/b", "m15borderlesstextless/c", "m15borderlesstextless/m",
+  // The borderless light box (TODO 4.37): no gold and no colourless print
+  // sets the light borderless look (Scryfall 2026-11-30: the light fronts
+  // are white, blue, black and green, the one-faced run w u b r g).
+  "m15borderlesslight/m", "m15borderlesslight/c",
 ]);
 
 describe("frame-references.json", () => {
