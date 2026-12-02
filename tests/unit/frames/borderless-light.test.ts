@@ -12,6 +12,8 @@ import {
   CC_TEMPLATES,
   borderlessLightLayers,
   borderlessLightPinline,
+  checkSourceTone,
+  sourceToneAlphaScale,
   sourceTonesOf,
   toneSourceRegions,
 } from "../../../scripts/lib/cc-frames.mjs";
@@ -105,6 +107,32 @@ describe("the recipe", () => {
     expect(box[11]).toBe(Math.round(255 - (255 - 235) * (29 / 64)));
     expect([...box.subarray(12, 16)]).toEqual([0, 0, 0, 255]);
     expect([...box.subarray(16, 20)]).toEqual([252, 254, 255, 0]);
+  });
+
+  it("an alpha tone only ever raises alpha: one that would lower a drawn pixel's is refused before any pixel is touched", () => {
+    // This frame's: transparency × 29 / 64, never over 1.
+    expect(sourceToneAlphaScale(BORDERLESS_LIGHT_PRINT_TONES.rules.alpha)).toBeCloseTo(29 / 64, 10);
+    expect(checkSourceTone("rules", BORDERLESS_LIGHT_PRINT_TONES.rules)).toBe(BORDERLESS_LIGHT_PRINT_TONES.rules);
+    const fill = [252, 254, 255];
+    const tint = [203, 211, 231];
+    // `to` below `from` scales transparency UP (× 64 / 29 here): refused.
+    const lowering = { from: fill, to: tint, alpha: { from: 226, to: 191 } };
+    expect(() => checkSourceTone("rules", lowering)).toThrow(/would lower drawn pixels' alpha/);
+    const px = Buffer.from([252, 254, 255, 226, 254, 255, 255, 250]);
+    const all = new Uint8Array(2).fill(255);
+    expect(() => toneSourceRegions(px, 2, 1, { rules: all }, { rules: lowering })).toThrow(/would lower drawn pixels' alpha/);
+    // An unchanged alpha (× 1) is allowed and leaves alpha as drawn.
+    const same = toneSourceRegions(px, 2, 1, { rules: all }, { rules: { from: fill, to: tint, alpha: { from: 191, to: 191 } } });
+    expect([same[3], same[7]]).toEqual([226, 250]);
+    // Over every alpha level this frame's tone never lowers one, and a clear pixel stays clear.
+    const levels = Buffer.alloc(256 * 4);
+    for (let a = 0; a < 256; a += 1) levels.set([252, 254, 255, a], a * 4);
+    const toned = toneSourceRegions(levels, 256, 1, { rules: new Uint8Array(256).fill(255) }, { rules: BORDERLESS_LIGHT_PRINT_TONES.rules });
+    for (let a = 0; a < 256; a += 1) expect(toned[a * 4 + 3], `alpha ${a}`).toBeGreaterThanOrEqual(a);
+    expect(toned[3]).toBe(0);
+    // Alpha is a gain tone's alone: a shifted or luminance tone with one is refused.
+    expect(() => checkSourceTone("rules", { from: fill, to: tint, shift: true, alpha: { from: 191, to: 226 } })).toThrow(/gain tone's alone/);
+    expect(() => toneSourceRegions(px, 2, 1, { rules: all }, { rules: { from: fill, to: tint, mode: "luma", alpha: { from: 191, to: 226 } } })).toThrow(/gain tone's alone/);
   });
 
   it("draws CC's regular silver artifact plate under every key", () => {

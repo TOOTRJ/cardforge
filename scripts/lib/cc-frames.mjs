@@ -733,6 +733,10 @@ export function checkSourceTone(name, tone) {
     const level = (v) => Number.isInteger(v) && v >= 1 && v <= 254;
     if (!a || !level(a.from) || !level(a.to)) throw new Error(`toneSourceRegions: ${name}'s alpha needs from / to as levels 1–254`);
     if (tone.shift || tone.mode) throw new Error(`toneSourceRegions: ${name}'s alpha is a gain tone's alone`);
+    // An alpha tone only ever makes a region MORE opaque (the transparency
+    // scaled by at most × 1): a scale over 1 would lower drawn pixels' alpha
+    // — a bevel or an outline thinned, a light pixel turned clear.
+    if (a.to < a.from) throw new Error(`toneSourceRegions: ${name}'s alpha ${a.from} → ${a.to} would lower drawn pixels' alpha (transparency × ${((255 - a.to) / (255 - a.from)).toFixed(3)}); an alpha tone only raises it`);
   }
   return tone;
 }
@@ -833,6 +837,7 @@ export function checkLumaTone(name, tone) {
   const rgb = (v) => Array.isArray(v) && v.length === 3 && v.every((c) => Number.isFinite(c) && c >= 0 && c <= 255);
   if (!tone || !rgb(tone.from) || !rgb(tone.to)) throw new Error(`toneSourceRegions: ${name} needs from / to as RGB (0–255)`);
   if (luma709(...tone.from) < 1) throw new Error(`toneSourceRegions: ${name} can't be toned by luminance from black`);
+  if (tone.alpha !== undefined) throw new Error(`toneSourceRegions: ${name}'s alpha is a gain tone's alone`);
   return tone;
 }
 /** How provenance prints a source tone table: name → gains and from → to. */

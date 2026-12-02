@@ -2488,10 +2488,11 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   },
   // …and the textless borderless printings Scryfall doesn't flag `textless`
   // (BORDERLESS_TEXTLESS_UNFLAGGED_PINS: the Zndrsplt / Okaun thick cards):
-  // the same look and answer, the textless frame named — and the landing
-  // they always had kept (`landOn`: the kind's M15 standard, where the
-  // borderless frame's 1.18 landing put them), never moved onto the
-  // textless frame by a relabel.
+  // the same answer, the textless frame named — in words of their own (they
+  // print NO type bar: the title bar and the P/T plate over the art) — and
+  // the landing they always had kept (`landOn`: the kind's M15 standard,
+  // where the borderless frame's 1.18 landing put them), never moved onto
+  // the textless frame by a relabel.
   {
     key: "borderless/textless/unflagged",
     exactLabel: "Textless borderless frame",
@@ -2500,8 +2501,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: { family: "textless" },
       landOn: { family: "m15" },
-      reason: "PipGlyph's textless frame still has a black ring",
-      blockedBy: "4.35",
+      reason: "this printing is borderless with only its title bar and P/T plate over the art, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim)",
+      blockedBy: "4.37",
     },
   },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner

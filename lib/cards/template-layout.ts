@@ -3059,8 +3059,10 @@ const M15BORDERLESSARTIFACT: FrameProfile = {
 // bucket only) — the same bars, box, pinline, bottom bar and fins as the
 // dark frame, pixel for pixel (CC's two packs share one geometry and one
 // Pinline mask), with the title bar, the type bar and the text box a LIGHT
-// translucent fill (the pack's white: α 0.90 bars, α 0.75 box) and the
-// pinline in the card's colour (scripts/lib/cc-frames.mjs
+// translucent fill — the pack's white toned onto print (owner decision
+// 2026-12-01, BORDERLESS_LIGHT_PRINT_TONES): 203 / 211 / 231, the bars at
+// α 0.90 (230, the pack's own), the box at α 0.89 (226; the pack's 191) —
+// and the pinline in the card's colour (scripts/lib/cc-frames.mjs
 // borderlessLightLayers). Print sets that look on its light borderless
 // double-faced fronts — Delver SLD #722, Esika / Avacyn / Bloodline Keeper
 // SLD #1155–1157 — and the ZNR / KHM pathways: the same light fill on every

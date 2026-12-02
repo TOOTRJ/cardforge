@@ -5469,7 +5469,11 @@ M15's P/T slot (`BORDERLESS_LIGHT_PT`). Neither renderer changed: dark ink
 on a borderless frame is profile data (parity
 `m15borderlesslight/r/creature-long@stamp-hd` and
 `m15borderlesslight/w/instant-short@stamp-collector-2015`). Its kinds are
-the dark frame's (creature, instant, sorcery, enchantment, artifact).
+the dark frame's: creature, instant, sorcery and enchantment. (Its
+`TREATMENT_KINDS` row names artifact too, as the dark frame's does, but
+the artifact kind's standard is `m15artifact`, whose borderless skin is
+`m15borderlessartifact`, so neither frame is offered to an artifact — the
+kind gate's fixture says so; no light artifact dress is built.)
 
 **Pieces.** The holofoil stamp's notch is the borderless arch lifted from
 its own masters (`m15borderlesslightholostamp/<key>`,
@@ -5524,8 +5528,9 @@ nickname gap), only the six are a light box:
   TEXTLESS — the dark borderless title bar and the P/T plate over the art,
   no type bar or box — though Scryfall doesn't flag them so:
   `borderless/textless/unflagged` (`BORDERLESS_TEXTLESS_UNFLAGGED_PINS`,
-  beside `borderless/textless`) names the textless frame, 4.35, and keeps
-  their landing (`landOn`: the M15 standard).
+  beside `borderless/textless`) names the textless frame, 4.37, in words
+  of its own — no type bar on these, so not `borderless/textless`'s — and
+  keeps their landing (`landOn`: the M15 standard).
 - **FRC #2** is pinned as a dark box (`UNFLAGGED_DARK_BOX_PINS`, read by
   the `light-box` gap's match): the borderless frame's own,
   `borderless/standard` — exact once verified in gold, where it was

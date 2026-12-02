@@ -269,8 +269,8 @@ describe("the light-box gap names light-box printings only (owner decision 2026-
         status: "nearest",
         template: "m15textless",
         landOn: "m15",
-        reason: "PipGlyph's textless frame still has a black ring",
-        blockedBy: "4.35",
+        reason: "this printing is borderless with only its title bar and P/T plate over the art, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim)",
+        blockedBy: "4.37",
       });
       const patch = mapScryfallToFormPatch(printing(key));
       expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe("m15");
