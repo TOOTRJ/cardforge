@@ -170,7 +170,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the Universes Beyond extended-art frames, TODO 4.25, as extended art.)
     // (…and the Innistrad: Double Feature pair, TODO 5.9.)
     // (…and the Universes Beyond full-art basic, TODO 4.25 / 4.39.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(87);
+    // (…and extended art's Nyx and snow dresses, TODO 4.72, as extended art.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(89);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

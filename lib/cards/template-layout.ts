@@ -5982,6 +5982,36 @@ const EXTENDEDARTUBLAND: FrameProfile = {
   pt: { ...EXTENDEDARTLAND.pt!, plateAssetPathTemplate: "/frames/m15ub/pt/{color}.png" },
 };
 
+// Extended art in the Nyx and snow dresses (TODO 4.72, owner 2026-12-01):
+// extendedart's master of each letter RECOLOURED in the dress's regions
+// (scripts/lib/cc-frames.mjs EXTENDED_NYX) — the alpha, the bars' and box's
+// geometry and the black type bar are the extended file's own, so each is
+// EXTENDEDART's profile slot for slot, with:
+//   • the Nyx dress: the older 'Extended Art (Regular)' pack's starfield in
+//     the frame field only (116 plain printings, THB 2020 → TRC 2026: the
+//     strips beside the title bar, the type bar and the box); its
+//     colourless key the artifact starfield, as m15nyx's (no see-through
+//     master, no art under the frame); M15's plates, as m15nyx's;
+//   • the snow dress: the snow pack's (m15snow's) frosted title bar, box,
+//     pinline and field around the BLACK type bar (KHM #340–362); its
+//     colourless key the snow ARTIFACT frame, as m15snow's, and m15snow's
+//     plates (the colourless one the artifact plate).
+// Their crown bands and the Nyx pairs are declared on their PROFILES
+// entries.
+const EXTENDEDARTNYX: FrameProfile = {
+  ...EXTENDEDART,
+  label: "Extended Art Nyx",
+  underFrameArt: undefined,
+  artifactMasterKeys: undefined,
+};
+const EXTENDEDARTSNOW: FrameProfile = {
+  ...EXTENDEDART,
+  label: "Extended Art Snow",
+  underFrameArt: undefined,
+  artifactMasterKeys: undefined,
+  pt: { ...EXTENDEDART.pt!, plateAssetPathTemplate: "/frames/m15snow/pt/{color}.png" },
+};
+
 // The extended-art PREPARE dress (TODO 4.27b): 29 printings (SOS #309–342,
 // SOC #63–98, FRA #425–430) print the extended-art frame — the art to the
 // side edges between the title bar and the BLACK type bar — over the Prepare
@@ -6904,6 +6934,28 @@ export const EXTENDED_ART_UB_CROWN: FrameOverlaySlot = {
   // holds them together) — no `c`: both frames map it (the spell frame
   // c → a, the land frame c → l), so the grey C crown is never drawn.
   keys: ["w", "u", "b", "r", "g", "m", "a", "l", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+};
+
+/**
+ * The extended-art NYX crown (TODO 4.72): EXTENDED_CROWN's recipe and slot
+ * with the Nyx starfield strip between the crown's arch and the title bar
+ * (`extendedartnyxcrown/<key>.png`, 1500 × 260; scripts/lib/cc-frames.mjs
+ * EXTENDED_NYX_CROWN_BAND — Card Conjurer's older Nyx inner crown, as its
+ * autoExtendedArtFrame draws a legendary Nyx card), as every crowned
+ * extended Nyx print carries it (MSC #305, ECL #361, NEO #480, MAT #165,
+ * CMM #773). One band per key, never two overlays stacked. Keys: w u b r g,
+ * m, the ten pairs and c — a colourless card's crown is extended art's grey
+ * C crown with no strip (owner Round 67: the crown is keyed by the card's
+ * colour, never the artifact starfield it paints; no colourless extended Nyx
+ * card is printed). Set on the extendedartnyx entry only.
+ */
+export const EXTENDED_NYX_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  rect: EXTENDED_CROWN.rect,
+  assetPathTemplate: "/frames/extendedartnyxcrown/{key}.png",
+  // EXTENDED_NYX_CROWN_BAND.keys in scripts/lib/cc-frames.mjs (a unit test
+  // holds them together).
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
 };
 
 /**
@@ -9415,6 +9467,21 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "a" } }, EXTENDED_ART_UB_HOLO_STAMP],
     twoColorMasters: ["split", "hybrid"],
   },
+  // Extended art in the Nyx and snow dresses (TODO 4.72): extendedart's
+  // anatomy in each dress. The Nyx dress: its own crown band with the
+  // starfield strip (EXTENDED_NYX_CROWN; a colourless card the grey C crown,
+  // no strip, as extended art's — owner Round 67) and the gold-split pairs (FDN #477, TRC #335, MSC #408 /
+  // #397 / #391, ECL #377, MAT #165 — no hybrid extended Nyx card is
+  // printed). The snow dress: extendedart's floating crown band (no crowned
+  // extended snow card is printed; the plain snow dress wears the standard
+  // band, owner round 20) and no pairs (none printed). ADDITIONS: new
+  // templates no stored card sits on.
+  extendedartnyx: {
+    ...EXTENDEDARTNYX,
+    overlays: [EXTENDED_NYX_CROWN],
+    twoColorMasters: ["split"],
+  },
+  extendedartsnow: { ...EXTENDEDARTSNOW, overlays: [EXTENDED_CROWN] },
   extendedartubland: {
     ...EXTENDEDARTUBLAND,
     overlays: [{ ...EXTENDED_ART_UB_CROWN, keyMap: { c: "l" } }, { ...EXTENDED_ART_UB_HOLO_STAMP, keyMap: { c: "l" } }],

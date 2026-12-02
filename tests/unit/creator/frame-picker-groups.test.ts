@@ -247,6 +247,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/ub-extended-art.test.ts.
   "extendedartub",
   "extendedartubland",
+  // …and extended art's Nyx and snow dresses (TODO 4.72): two new
+  // templates — pinned in tests/unit/creator/extended-nyx-snow-frame.test.ts
+  // (the kinds, the follow, the gallery, the import) and
+  // tests/unit/frames/extended-nyx-snow.test.ts.
+  "extendedartnyx",
+  "extendedartsnow",
   // …and the Innistrad: Double Feature frame and its land dress (TODO 5.9):
   // new templates in a new showcase set — pinned in
   // tests/unit/scryfall/dbl-double-feature-imports.test.ts (DBL's one-faced

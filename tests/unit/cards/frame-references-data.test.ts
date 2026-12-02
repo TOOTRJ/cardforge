@@ -209,6 +209,11 @@ const DOCUMENTED_NULLS = new Set([
   // artifact dress) — no other colour printed it.
   "m15tokentall/u", "m15tokentall/g", "m15tokentall/c", "m15tokentall/m",
   "m15tokenartifacttall/w", "m15tokenartifacttall/u", "m15tokenartifacttall/b", "m15tokenartifacttall/r", "m15tokenartifacttall/g", "m15tokenartifacttall/m",
+  // Extended art's Nyx and snow dresses (TODO 4.72; Scryfall 2026-12-01): no
+  // colourless extended Nyx card, and the nine extended snow printings are
+  // KHM's w / u / b / r / g spells and a colourless land — no colourless or
+  // gold snow spell.
+  "extendedartnyx/c", "extendedartsnow/c", "extendedartsnow/m",
   // The Universes Beyond extended-art land (TODO 4.25): its 214 printings
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.

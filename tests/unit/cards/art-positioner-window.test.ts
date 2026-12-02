@@ -173,6 +173,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // frame's window, no see-through master.
   extendedartub: { front: [1500, 1142] },
   extendedartubland: { front: [1500, 1142] },
+  // Extended art in the Nyx and snow dresses (TODO 4.72): the extended
+  // frame's window, no see-through master.
+  extendedartnyx: { front: [1500, 1142] },
+  extendedartsnow: { front: [1500, 1142] },
   m15fullartland: { front: [1382, 1875] },
   fullartland: { front: [1500, 2100] },
   // The older full-art basics (TODO 4.40 / 4.41): the stone ring's window,

@@ -204,7 +204,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the textured saga (TODO 4.5d: the saga's opaque master, no sample).
     // + the Universes Beyond full-art basic (TODO 4.25 / 4.39: art-first,
     //   the 2022 design's window — a sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(106);
+    // + extended art's Nyx and snow dresses (TODO 4.72: extendedart's alpha,
+    //   no sample — as extended art).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(108);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

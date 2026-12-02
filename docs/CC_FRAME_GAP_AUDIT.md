@@ -129,7 +129,7 @@ by admins only), the showcase families would rank higher.
 | 4.69 | Gold border on the old frames | 1,373 | S–M |
 | 4.70 | Map the eight Card Conjurer packs this audit could not tie to a print | — | S (research) |
 | 4.71 | M21 showcase | 29 | S |
-| 4.72 | Extended-art Nyx and snow | 127 + 10 | S |
+| 4.72 | Extended-art Nyx and snow — built 2026-12-01 (`extendedartnyx`, `extendedartsnow`) | 127 + 10 (140 + 9 on 2026-12-01: 116 + 8 plain) | S |
 | 4.73 | The FNM promos' dress | 64 | S |
 | 4.74 | Legends' gold (the 1993 frame's multicolour) | 55 | S |
 
@@ -337,7 +337,7 @@ a new layout end to end; ? = not sized until 4.70 maps it.
 | Borderless (Alt) | `packBorderless.js` | `m15borderless`, `m15borderlessartifact`, `m15borderlessland` (+ station) | built | the 2019+ dark-box borderless |  | 4.32, 4.34 |
 | Borderless | `packGenericShowcase.js` | its box only | built-partially | the light-box borderless: 519 | S | 4.37 |
 | Extended Art Frames | `packM15ExtendedArtNew.js` | `extendedart`, `extendedartland`, `extendedartstation` | built | extended art: 4,238 (`frame:extendedart`) |  | 4.7 |
-| Extended Art (Regular) | `packM15BoxTopper.js` | as above (regular) | built-partially | its Nyx and snow extended art are not built: 127 Nyx (`frame:extendedart frame:nyxtouched`), 10 snow | S | **4.72** |
+| Extended Art (Regular) | `packM15BoxTopper.js` | as above (regular); its Nyx starfields in `extendedartnyx` | built-partially | its Nyx starfield is drawn since 2026-12-01 (`extendedartnyx`: the starfield laid into the accurate extended masters' field; the snow dress is the accurate snow pack's, `extendedartsnow`) — 116 Nyx and 8 snow plain printings; the snow land (1) not built |  | **4.72** |
 | Extended Art (Shorter Textbox) | `packM15ExtendedArtShort.js` | — | not built | not mapped to a printing yet | ? | **4.70** |
 | Nickname ("Godzilla") | `packM15Nickname.js` | — | not built | Godzilla and the borderless flavour-name printings: about 550 | M | 6.3a |
 | Borderless Frames (Extra Short) | `packIkoShort.js` | — | not built | the borderless short box (SNC triomes, UNF lands…) | S | 4.37 |

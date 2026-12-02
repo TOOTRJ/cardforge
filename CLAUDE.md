@@ -996,9 +996,14 @@ Rules and gotchas:
   own in print — offered, not moved); a
   stored card keeps its frame; an import names it once verified
   (`era/2015+nyx` keeps its key and gains `onceVerified`,
-  `nyxOnceVerified`) — no bump, no sweep, no badge. Borderless and
-  extended-art Nyx printings stay where they land (no frame field, no
-  starfield on the print). `docs/FRAMES.md` "The Nyx dress".
+  `nyxOnceVerified`) — no bump, no sweep, no badge. Borderless Nyx
+  printings stay where they land (no frame field, no starfield on the
+  print); extended-art Nyx printings DO print the starfield in the frame
+  field and the crown's strip, and have their own dress since TODO 4.72
+  (`extendedartnyx`, followed as `m15nyx` is, with `extendedart` as its
+  base; `extendedartsnow` not followed by the creator (no Snow follow), as
+  `m15snow`). `docs/FRAMES.md`
+  "The Nyx dress".
 - The constellation crown (template `nyx`, owner 2026-10-13): every print of
   the Theros constellation showcase (THB #258–268, all legendary) wears the
   STANDARD 2015 crown in the card's colour with the Nyx starfield strip

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
+import { FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 import { frameBrief, frameColorKeysOf, frameFitOf, frameMoveNotice, frameRedoNote } from "@/lib/ai/frame-brief";
 import { ART_BRIEF_TEMPLATES, frameArtBrief } from "@/lib/ai/frame-art-brief";
 import {
@@ -248,6 +248,13 @@ describe("the fit check — the frame picked, never a random draw (owner: redo, 
     );
     expect(frameRedoNote("m15", null)).toContain("COULD NOT BE PUT ON THIS FRAME AT ALL");
     expect(frameMoveNotice({ picked: "m15", landed: "m15", cardType: "creature" })).toBeNull();
+  });
+
+  it("names the kind once: an enchantment moved onto a Nyx dress is \"an Enchantment\", a creature \"an Enchantment Creature\"", () => {
+    expect(frameMoveNotice({ picked: "m15", landed: "m15nyx", cardType: "enchantment" })).toBe(`Designed as an Enchantment, so it's on ${FRAME_TEMPLATE_LABELS.m15nyx}.`);
+    expect(frameMoveNotice({ picked: "extendedart", landed: "extendedartnyx", cardType: "enchantment" })).toBe("Designed as an Enchantment, so it's on Extended Art Nyx.");
+    expect(frameMoveNotice({ picked: "extendedart", landed: "extendedartnyx", cardType: "creature" })).toBe("Designed as an Enchantment Creature, so it's on Extended Art Nyx.");
+    expect(frameMoveNotice({ picked: "m15artifact", landed: "m15vehicle", cardType: "artifact" })).toBe(`Designed as a Vehicle, so it's on ${FRAME_TEMPLATE_LABELS.m15vehicle}.`);
   });
 });
 

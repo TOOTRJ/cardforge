@@ -341,6 +341,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "m15ub/main", "m15ubartifact/main", "m15ubland/main",
       // …and their extended-art dress: the extended frames' boxes.
       "extendedartub/main", "extendedartubland/main",
+      // …and extended art's Nyx and snow dresses (4.72): the extended frame's box.
+      "extendedartnyx/main", "extendedartsnow/main",
       // 4.11's Zendikar Rising hedron showcase: the CC-framed M15 box (layout v63).
       "fullart/main",
       // 5.7's borderless double-faced bodies: m15borderless's box.
