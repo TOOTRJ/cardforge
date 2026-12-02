@@ -247,6 +247,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/ub-extended-art.test.ts.
   "extendedartub",
   "extendedartubland",
+  // …and extended art's Nyx and snow dresses (TODO 4.72): two new
+  // templates — pinned in tests/unit/creator/extended-nyx-snow-frame.test.ts
+  // (the kinds, the follow, the gallery, the import) and
+  // tests/unit/frames/extended-nyx-snow.test.ts.
+  "extendedartnyx",
+  "extendedartsnow",
   // …and the Innistrad: Double Feature frame and its land dress (TODO 5.9):
   // new templates in a new showcase set — pinned in
   // tests/unit/scryfall/dbl-double-feature-imports.test.ts (DBL's one-faced
@@ -259,23 +265,44 @@ const STATION_DRESSES: readonly string[] = [
   // .test.ts (the kinds, the profile, the import of the six light-box
   // printings) and tests/unit/frames/borderless-light.test.ts.
   "m15borderlesslight",
+  // …and the Universes Beyond full-art basic (TODO 4.25 / 4.39): a new
+  // template in the Full Art set, basic lands only — pinned in
+  // tests/unit/creator/fullart-basics-ub-snow.test.ts (the kinds, the
+  // profile, the stamp, and the import of eight of its printings and of
+  // the gaps beside it).
+  "m15fullartlandub",
+  // …and the borderless textless frame (TODO 4.37): a new template in the
+  // Full Art set — pinned in tests/unit/creator/borderless-textless-frame
+  // .test.ts (the kinds, the profile, the import of the borderless textless
+  // printings) and tests/unit/frames/borderless-textless.test.ts — but
+  // NEVER from an import's match or its chooser's first frames
+  // (IMPORT_VISIBLE, below): those show the real chooser, which offers it
+  // to a borderless textless printing alone.
+  "m15borderlesstextless",
 ];
+/** New templates whose name an import row keeps in its match and its
+ *  chooser's FIRST frames (`options`): only "Show all frames"
+ *  (`moreOptions`), which every new template of the kind joins, drops it —
+ *  so a frame offered where it shouldn't be (a black-bordered textless
+ *  promo's first frames, TODO 4.37) fails here. */
+const IMPORT_VISIBLE: readonly string[] = ["m15borderlesstextless"];
 function withoutStationDresses(dump: Dump): Dump {
-  const named = (text: string) => STATION_DRESSES.some((t) => text === t || text.startsWith(`${t}|`));
+  const named = (text: string, keep: readonly string[]) =>
+    STATION_DRESSES.some((t) => !keep.includes(t) && (text === t || text.startsWith(`${t}|`)));
   // (…recursing into an import row's plan: the chooser's more options list a
   // DFC kind's every front body, the borderless ones since TODO 5.7.)
-  const strip = (value: unknown): unknown =>
+  const strip = (value: unknown, keep: readonly string[]): unknown =>
     Array.isArray(value)
-      ? value.filter((v) => !(typeof v === "string" && named(v))).map(strip)
+      ? value.filter((v) => !(typeof v === "string" && named(v, keep))).map((v) => strip(v, keep))
       : value && typeof value === "object"
-        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, strip(v)]))
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, strip(v, k === "moreOptions" ? [] : keep)]))
         : value;
   const out: Dump = {};
   for (const [section, rows] of Object.entries(dump)) {
     out[section] = {};
     for (const [key, value] of Object.entries(rows)) {
       if (key.split("|").some((part) => STATION_DRESSES.includes(part))) continue;
-      out[section][key] = value === undefined ? undefined : strip(value);
+      out[section][key] = value === undefined ? undefined : strip(value, section === "imports" ? IMPORT_VISIBLE : []);
     }
   }
   return out;
@@ -739,12 +766,26 @@ describe("the frame picker's groups: a classification change only", () => {
       expect(raw.imports[`${policy}|blb-343`], policy).toMatchObject({ frame_template: "m15", match: [policy === "all" ? "exact" : "nearest", "bloomanime", "m15"] });
     }
     expect(raw.imports["all|blb-343"]).toMatchObject({ plan: { options: ["m15*", "bloomanime", "bloomburrow"] } });
+    // …and the borderless textless spells (TODO 4.37): MSH #385 names the
+    // borderless textless frame once verified, its landing main's, the
+    // frame among its first choices beside the textless promo frame (the
+    // dump keeps its name there: IMPORT_VISIBLE). A black-bordered textless
+    // promo (SCH #3, PF19 #1, below) is never offered it.
+    expect(raw.imports["all|msh-385"]).toMatchObject({
+      frame_template: "m15textless",
+      match: ["nearest", "m15borderlesstextless", "m15textless"],
+      plan: { options: ["m15textless*", "m15borderlesstextless", "m15artifact"] },
+    });
     expect(changed("imports")).toEqual([
       "all|blb-295",
       "all|blb-316",
       "all|blb-343",
       "all|ltr-306",
       "all|ltr-482",
+      // MSH #385 The Mind Stone, a borderless textless headliner: NAMES the
+      // borderless textless frame once it is verified (TODO 4.37, "all"
+      // alone) — nearest, landing on the textless promo frame as on main.
+      "all|msh-385",
       "all|mul-1",
       // MUL #5 Kwende, a Dominaria legend: on the Stained Glass frame since
       // TODO 4.11 wave 2 (exact once verified; nearest on it until then) —

@@ -177,6 +177,19 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
   },
   // …and its land dress: the three crowned lands in print — blue, black and
   // the any-colour gold.
+  // Extended art's Nyx dress (TODO 4.72): the crowned extended Nyx prints —
+  // the floating crown with the starfield strip inside it (Marvel Super
+  // Heroes Commander's Folk Hero, Lorwyn Eclipsed's Mornsong Aria, Kamigawa:
+  // Neon Dynasty's Shigeki), a three-colour gold one (Commander Masters'
+  // Anikthea) and March of the Machine: The Aftermath's G|W Calix for the
+  // split crown. No crowned blue or red print exists.
+  extendedartnyx: {
+    w: ref("Folk Hero", "msc", "305", "c241aaf1-0d60-4e5e-a73e-958e86b0498d"),
+    b: ref("Mornsong Aria", "ecl", "361", "05a553f3-3ff4-4601-bbf6-2f8b5ca6aaca"),
+    g: ref("Shigeki, Jukai Visionary", "neo", "480", "bdd634f0-2373-4747-8b16-92dbf279e1ff"),
+    m: ref("Anikthea, Hand of Erebos", "cmm", "773", "a71221a0-c474-4da1-9970-bb5adaad4f4d"),
+    gw: ref("Calix, Guided by Fate", "mat", "165", "581e61d0-95b2-433b-b835-86f00bfb840b"),
+  },
   extendedartubland: {
     u: ref("Trenzalore Clocktower", "who", "1054", "7f517d29-aa30-4890-ba4e-b572ac873bb4"),
     b: ref("The Black Gate", "ltc", "160", "d6f6dca3-c618-4916-b93c-17c83ac3af0b"),

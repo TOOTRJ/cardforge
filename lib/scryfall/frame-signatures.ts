@@ -199,7 +199,14 @@ const FULL_ART_BASIC_OLDER_BARS = ["one", "mom"] as const;
  *  each checked on every printing (Scryfall PNGs, 2026-10-14):
  *  the stone ring (`m15fullartlandzen`'s own: 52 printings), */
 const SPLIT_BAR_STONE_BASIC_SETS = ["bfz", "ogw", "akh", "hou", "znr"] as const;
-/** …the same design with snow-covered bars, "Basic Snow Land" (MH1 #250–254), */
+/** …the same design on MH1's snow basics, "Basic Snow Land" (MH1 #250–254):
+ *  the stone ring's own bars — measured 2026-11-30 (the tone pass's method)
+ *  within 8 levels a channel of `m15fullartlandzen`'s masters on the title
+ *  and type bars of every colour (the white type bar's blue 16 under), and
+ *  closer to them than BFZ's own printings; the geometry within 1–3 px, as
+ *  AKH / HOU print it. Card Conjurer's 'Fullart Snow Basics' is NOT this
+ *  look (a snow field round the window where MH1 prints the stone, frosted
+ *  bars 30–55 levels lighter on U / B / G). */
 const SPLIT_BAR_SNOW_BASIC_SETS = ["mh1"] as const;
 /** …the white ring round the art, no stone (`m15fullartlandsnc`'s own: SNC
  *  #272–281), */
@@ -217,6 +224,33 @@ const SPLIT_BAR_BASIC_2003_SETS = ["zen", "j14"] as const;
 const PLAIN_BAR_BASIC_SETS = ["thb", "2xm", "dmu", "spm", "sos", "plg25"] as const;
 /** Per-set full-art basic designs (4.11). */
 const PER_SET_BASIC_SETS = ["ugl", "unh", "und", "neo", "lci"] as const;
+/** The Universes Beyond full-art basics, by printing (`m15fullartlandub`'s
+ *  own: 87, each read 2026-11-30): every LTR, PIP, ACR, FIN, FIC and REX
+ *  full-art basic the triangle stamps, and the Secret Lair's that print the
+ *  disc — SLD #795★ (a Wastes) and #1939–1943. An ALLOW-list: a Secret Lair
+ *  drop not read yet keeps the generic rule's nearest landing until it is
+ *  read (#448–452, #704–706 and #1088–1092 print no disc). */
+const UB_BASIC_SETS = ["ltr", "pip", "acr", "fin", "fic", "rex"] as const;
+const UB_BASIC_SLD_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[795, 795], [1939, 1943]],
+};
+/** The Secret Lair Universes Beyond basics that print the Universes Beyond
+ *  bars with NO symbol disc (2022: SLD #448–452, #704–706 the Wastes,
+ *  #1088–1092 — 13 printings, checked by eye 2026-11-30): not the
+ *  'Fullart Basics (Universes Beyond)' design. */
+const UB_NO_DISC_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[448, 452], [704, 706], [1088, 1092]],
+};
+/** The 2022 design with SNOW-covered bars and disc — frosted white, tinted
+ *  by the colour (SLD #1473–1477 and their ★, 2023; MH3 #309 Snow-Covered
+ *  Wastes, 2024: 11 printings, checked by eye 2026-11-30). Card Conjurer's
+ *  'Fullart Snow Basics' carries the same frost (its title bars within 5
+ *  levels of SLD's on w, u, b and g) but on the Zendikar geometry — a
+ *  medallion, not the 2022 design's disc — so no pack draws them. */
+const SNOW_2022_BASIC_RUNS: Readonly<Record<string, readonly Range[]>> = {
+  sld: [[1473, 1477]],
+  mh3: [[309, 309]],
+};
 
 /** The day Core Set 2020 was released. Tokens printed from then on wear the
  *  full-art token design (frames plan 4.48); the `frame: 2015` tokens before
@@ -737,7 +771,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -772,6 +806,13 @@ type Outcome = {
    *  only for a gap that frame doesn't draw either (FrameMatch
    *  .onceVerifiedMatch; the M20 token design, TODO 4.48). */
   exactOnceVerified?: true;
+  /** What a match that stays NEAREST says once `onceVerified` takes over,
+   *  where its reason and item differ on that frame (FrameMatch
+   *  .onceVerifiedMatch, status `nearest`): the borderless textless spells
+   *  (TODO 4.37) lack a type bar and a borderless edge on the textless
+   *  promo frame (4.37's), and only their own design on the borderless
+   *  textless frame (4.11's). */
+  nearestOnceVerified?: { reason: Text; blockedBy?: BlockedBy };
   /** FrameMatch.landOnOnceVerified: the frame the import lands on once it is
    *  verified, for the printings `match` holds on — `template` stays the
    *  printing's own frame and the status its own. A match whose reason is
@@ -1159,6 +1200,13 @@ const FAMILIES: Record<
     produces: ["m15textlessland", "m15textless"],
     pick: ({ facts }) => (facts.kind === "land" ? "m15textlessland" : "m15textless"),
   },
+  // The borderless textless frame (TODO 4.37): named once verified in the
+  // place of the textless promo frame for a spell (`borderless/textless`);
+  // a land keeps the textless land frame — no land prints the look.
+  borderlesstextless: {
+    produces: ["m15textlessland", "m15borderlesstextless"],
+    pick: ({ facts }) => (facts.kind === "land" ? "m15textlessland" : "m15borderlesstextless"),
+  },
   // The extended-art frame and its land dress (TODO 4.7, owner Round 63):
   // a land prints the pack's land frames (FDN #487, NEO #501–505), every
   // other kind the spell frame.
@@ -1259,6 +1307,9 @@ const BORDERED_EQUIVALENT: Partial<Record<FrameTemplate, FrameTemplate>> = {
   // more its rows are just shorter (3.13).
   m15borderlesspw: "m15pw",
   m15borderlesspwtall: "m15pw",
+  // The borderless textless frame (TODO 4.37): the textless promo frame,
+  // whose window is the nearest to its art (no type bar, no box).
+  m15borderlesstextless: "m15textless",
 };
 
 /** The bordered frame an import of this edge-to-edge one lands on (1.18),
@@ -1823,6 +1874,48 @@ const UB_EXTENDED_DRAWS: Match = {
     { typeWordsAny: ["artifact"], colorCount: { min: 1 } },
     { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
   ],
+};
+
+/**
+ * The extended-art printings the extended-art NYX frame draws (TODO 4.72;
+ * Scryfall 2026-12-01: 140 printings carry `frame:extendedart
+ * frame:nyxtouched` — THB 2020 → TRC 2026): a plain black-bordered,
+ * one-faced creature, enchantment or artifact on the 2015 frame, the
+ * starfield in the extended frame's field (116 of the 140: DSK #368, FDN
+ * #449, MSC #301, CMM #772…). Never a Universes Beyond TRIANGLE printing —
+ * FIC's six print the streaked dress with the starfield, which neither the
+ * Nyx nor the Universes Beyond extended frame draws (they keep the
+ * extended-art rule and its `universes-beyond` gap) — nor a foil-etched or
+ * inverted dress, a Vehicle, a Station card, a layout (2 adventures) or a
+ * double-faced card (16): those keep the extended-art rule and its gaps.
+ */
+const EXTENDED_NYX_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAll: ["extendedart", "enchantment"],
+  effectsNone: ["etched", "inverted"],
+  kinds: ["creature", "enchantment", "artifact"],
+  layouts: ["normal"],
+  noneOf: [UB_DRESS, GAPS.vehicle.match, GAPS.station.match],
+};
+
+/**
+ * The extended-art printings the extended-art SNOW frame draws (TODO 4.72;
+ * Scryfall 2026-12-01: 9 printings carry `frame:extendedart frame:snow`, all
+ * Kaldheim 2021 — KHM #340 w, #341 / #344 / #345 u, #348 / #351 b, #361 r,
+ * #362 g and the snow land #371): a plain black-bordered, one-faced
+ * creature, instant, sorcery or enchantment on the 2015 frame in the snow
+ * dress. The snow LAND (KHM #371 Faceless Haven) has no frame of its own
+ * here (not built): it keeps the extended-art rule and its landing.
+ */
+const EXTENDED_SNOW_DRAWS: Match = {
+  frames: ["2015"],
+  borders: ["black"],
+  effectsAll: ["extendedart", "snow"],
+  effectsNone: ["etched", "inverted"],
+  kinds: ["creature", "instant", "sorcery", "enchantment"],
+  layouts: ["normal"],
+  noneOf: [UB_DRESS],
 };
 
 // Most visible first: the first gap that holds names the reason.
@@ -2469,40 +2562,64 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // The borderless textless spells and lands (Scryfall 2026-11-30: MSH #385,
   // SPM #242, TRK #1701–1706 and #1701D, TLA #359–362, FIN #551f, SLD #806): each a
   // headliner or showcase design of its own — a title bar and a type bar
-  // over art to the card's edge, no text box. The nearest is still the
-  // textless frame: no text drawn, the art down to the foot (Scryfall crops
-  // a textless printing tall); the borderless frame would print the rules
-  // in a box these never print. It is the black-bordered promos' look, so
-  // the reason says what differs, and the borderless textless variant is
-  // 4.37's.
+  // over art to the card's edge, no text box. Their nearest is PipGlyph's
+  // BORDERLESS textless frame once it is verified in the card's colour
+  // (TODO 4.37: the textless look those designs share, measured on them —
+  // nearest, as none is that design), the textless promo frame until then
+  // (no text drawn either). The import LANDS on the textless promo frame
+  // both ways (1.18: thirteen of the fifteen crop to the 626 × 457 window;
+  // MSH #385 and FIN #551f crop tall), and the creator offers the borderless
+  // textless frame (printingTreatmentOffer). A land keeps the textless land
+  // frame (the family's pick): SLD #806 Command Tower is a design of its own.
+  // What the match SAYS follows the frame it names: on the textless promo
+  // frame, main's difference (its black border, no type bar) and 4.37 —
+  // the item whose frame, once verified, takes over; on the borderless
+  // textless frame, the printing's own design and 4.11
+  // (`nearestOnceVerified`, swapped in with the frame). The land, which no
+  // frame of 4.37 takes over, waits on 4.11 from the start.
+  // OTHER_DESIGN_SIGNATURES: once the borderless frame is named, the toast
+  // and the chooser name the printing's own design, never a cropped window.
   {
     key: "borderless/textless",
-    exactLabel: "Textless borderless frame",
+    exactLabel: "Borderless textless showcase frame",
     match: { borders: ["borderless"], textless: true },
     outcome: {
       status: "nearest",
       template: { family: "textless" },
+      onceVerified: { family: "borderlesstextless" },
       reason: "this printing is borderless with a type bar, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim, no type bar)",
-      blockedBy: "4.37",
+      blockedBy: (template) => (template === "m15textlessland" ? "4.11" : "4.37"),
+      nearestOnceVerified: {
+        reason: "this printing's borderless textless design is its own (a headliner or showcase run), which PipGlyph doesn't have",
+        blockedBy: "4.11",
+      },
     },
   },
   // …and the textless borderless printings Scryfall doesn't flag `textless`
   // (BORDERLESS_TEXTLESS_UNFLAGGED_PINS: the Zndrsplt / Okaun thick cards):
-  // the same answer, the textless frame named — in words of their own (they
-  // print NO type bar: the title bar and the P/T plate over the art) — and
-  // the landing they always had kept (`landOn`: the kind's M15 standard,
-  // where the borderless frame's 1.18 landing put them), never moved onto
-  // the textless frame by a relabel.
+  // the same two states, in words of their own — they print NO type bar,
+  // only the title bar and the P/T plate over the art, so they stay nearest
+  // on the borderless textless frame too (its type bar is the difference;
+  // their design is their own, 4.11) — and the landing they always had kept
+  // (`landOn`: the kind's M15 standard, where the borderless frame's 1.18
+  // landing put them) in both states, never moved onto either textless
+  // frame by a relabel (keepsRuleLanding in resolveFrameSignature).
+  // OTHER_DESIGN_SIGNATURES, as `borderless/textless`.
   {
     key: "borderless/textless/unflagged",
-    exactLabel: "Textless borderless frame",
+    exactLabel: "Borderless textless showcase frame",
     match: { borders: ["borderless"], collectorIds: BORDERLESS_TEXTLESS_UNFLAGGED_PINS },
     outcome: {
       status: "nearest",
       template: { family: "textless" },
+      onceVerified: { family: "borderlesstextless" },
       landOn: { family: "m15" },
       reason: "this printing is borderless with only its title bar and P/T plate over the art, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim)",
       blockedBy: "4.37",
+      nearestOnceVerified: {
+        reason: "this printing's borderless textless design is its own (a thick card: its title bar and P/T plate over the art, no type bar), which PipGlyph doesn't have",
+        blockedBy: "4.11",
+      },
     },
   },
   // A transform / modal printing with a PLANESWALKER face (TODO 5.4; owner
@@ -2909,6 +3026,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["znr-type-line"],
   ),
+  // MH1's snow basics print the stone ring's own bars (measured 2026-11-30,
+  // SPLIT_BAR_SNOW_BASIC_SETS): exact on it once verified in the colour —
+  // "Basic Snow Land" is the split type line's left half.
   {
     key: "fullart/basic/split-bar/snow",
     exactLabel: "Zendikar-style full-art snow basic land (split type bar)",
@@ -2917,7 +3037,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       status: "nearest",
       template: "m15fullartland",
       onceVerified: "m15fullartlandzen",
-      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Zendikar full-art basic isn't verified yet",
       blockedBy: "4.40",
     },
   },
@@ -2969,6 +3090,58 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       exactOnceVerified: true,
       reason: "PipGlyph's plain-bar full-art basic isn't verified yet",
       blockedBy: "4.41",
+    },
+  },
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
+  // in the Universes Beyond bars with the triangle stamp under the type bar
+  // — the 87 printings read (UB_BASIC_SETS, UB_BASIC_SLD_RUNS: LTR, PIP,
+  // ACR, FIN, FIC, REX and SLD #795★ / #1939–1943), triangle-stamped
+  // (UB_DRESS). An allow-list: a Secret Lair drop not read yet keeps the
+  // generic rule's landing. Until `m15fullartlandub` is verified in the
+  // card's colour the 2022 design is its landing, as it always was —
+  // nearest now, the dress it doesn't draw (it read exact before); once it
+  // is, exact there.
+  {
+    key: "fullart/basic/ub",
+    exactLabel: "Universes Beyond full-art basic land",
+    match: {
+      fullArt: true,
+      singleBasic: true,
+      borders: ["black"],
+      allOf: [UB_DRESS],
+      anyOf: [{ sets: UB_BASIC_SETS }, { collectors: UB_BASIC_SLD_RUNS }],
+    },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      onceVerified: "m15fullartlandub",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Universes Beyond full-art basic isn't verified yet",
+      blockedBy: "4.25",
+    },
+  },
+  {
+    key: "fullart/basic/ub/no-disc",
+    exactLabel: "Universes Beyond full-art basic land (no symbol disc)",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: UB_NO_DISC_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "this printing's Universes Beyond bars carry no symbol disc, and PipGlyph's Universes Beyond full-art basic does",
+      blockedBy: "4.25",
+    },
+  },
+  // The 2022 design with snow-covered bars (SNOW_2022_BASIC_RUNS): no Card
+  // Conjurer pack draws it; the 2022 design is its landing.
+  {
+    key: "fullart/basic/2022/snow",
+    exactLabel: "Full-art snow basic land",
+    match: { fullArt: true, singleBasic: true, borders: ["black"], collectors: SNOW_2022_BASIC_RUNS },
+    outcome: {
+      status: "nearest",
+      template: "m15fullartland",
+      reason: "PipGlyph doesn't print this design's snow-covered bars yet",
+      blockedBy: "4.39",
     },
   },
   {
@@ -3489,6 +3662,44 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       exactOnceVerified: true,
       reason: "PipGlyph's Universes Beyond extended-art frame isn't verified yet",
       blockedBy: "4.25",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
+  // An extended-art Nyx or snow printing (TODO 4.72; EXTENDED_NYX_DRAWS,
+  // EXTENDED_SNOW_DRAWS) prints the starfield in the extended frame's field,
+  // or Kaldheim's frosted bars and box around its black type bar. Until the
+  // dress is verified in the card's colour the extended-art frame is the
+  // nearest — where the import always landed (as `exact`: the dress went
+  // unread); once it is, the rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`): the Nyx dress draws the crown (its starfield
+  // strip) and the gold-split pairs, the snow dress the crown; a hybrid
+  // Nyx card (none printed) and a two-colour snow card (none printed) stay
+  // `nearest` there for their gap.
+  {
+    key: "nyx/extendedart",
+    exactLabel: "Extended-art Nyx frame",
+    match: EXTENDED_NYX_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartnyx",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art Nyx frame isn't verified yet",
+      blockedBy: "4.72",
+    },
+    gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
+  },
+  {
+    key: "snow/extendedart",
+    exactLabel: "Extended-art snow frame",
+    match: EXTENDED_SNOW_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "extended" },
+      onceVerified: "extendedartsnow",
+      exactOnceVerified: true,
+      reason: "PipGlyph's extended-art snow frame isn't verified yet",
+      blockedBy: "4.72",
     },
     gapsOnceVerified: ["crown", "two-colour", "two-colour-hybrid"],
   },
@@ -4167,7 +4378,17 @@ export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m
  *  frame were there (lib/creator/import-frame-choice.ts
  *  importSubstitutionMessage). Every other edge-to-edge family keeps the
  *  cropped-art wording (FRA #382's two-bar basics ARE `fullartland`). */
-export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set(["borderless/basic/textless", "borderless/basic/textless/eoe"]);
+// (…and the borderless textless spells, TODO 4.37: once the borderless
+// textless frame is verified the match names it, landing on the textless
+// promo frame — the printing's design is still its own, never that frame's
+// art "cropped".)
+export const OTHER_DESIGN_SIGNATURES: ReadonlySet<string> = new Set([
+  "borderless/basic/textless",
+  "borderless/basic/textless/eoe",
+  "borderless/textless",
+  // The Zndrsplt / Okaun thick cards (TODO 4.37), as their sibling.
+  "borderless/textless/unflagged",
+]);
 
 const textOf = (text: Text | undefined, ctx: Ctx): string | null =>
   text === undefined ? null : typeof text === "string" ? text : text(ctx);
@@ -4262,33 +4483,43 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // A rule that names its own landing (a double-faced printing whose
   // colourless face can't wear the body yet, 5.11): the import lands there.
   const ruleLanding = rule.outcome.landOn;
-  if (!landOn && ruleLanding) {
-    landOn = typeof ruleLanding === "string" ? ruleLanding : FAMILIES[ruleLanding.family].pick(ctx);
+  const ruleLandingTemplate = ruleLanding
+    ? typeof ruleLanding === "string"
+      ? ruleLanding
+      : FAMILIES[ruleLanding.family].pick(ctx)
+    : undefined;
+  if (!landOn && ruleLandingTemplate) {
+    landOn = ruleLandingTemplate;
   }
 
   // The frame named instead once verified: only one that dresses this card
   // as it stands, on no other frame (no kind or edge landing to redo) — or
-  // an edge-to-edge frame named in place of another that lands where it
-  // does (the borderless light box for the borderless frame, TODO 4.37:
-  // both land on the bordered frame, 1.18, and the swap only names the
-  // frame the import offers).
+  // an EDGE-TO-EDGE frame whose bordered landing is the frame this import
+  // lands on already (the borderless textless frame in the place of the
+  // textless promo frame, TODO 4.37): the import keeps landing there
+  // (withVerification, lib/creator/frame-resolve.ts) and the creator offers
+  // the frame.
   const laterSpec = rule.outcome.onceVerified;
   const later = laterSpec
     ? typeof laterSpec === "string"
       ? laterSpec
       : FAMILIES[laterSpec.family].pick(ctx)
     : undefined;
-  const sameEdgeLanding = (frame: FrameTemplate) =>
-    landOn !== undefined &&
-    landOn === BORDERED_EQUIVALENT[template] &&
-    landOn === BORDERED_EQUIVALENT[frame] &&
-    artReachesCardEdge(getFrameProfile(template)) &&
-    artReachesCardEdge(getFrameProfile(frame));
+  const landsWhereItWould = (frame: FrameTemplate) =>
+    artReachesCardEdge(getFrameProfile(frame)) &&
+    BORDERED_EQUIVALENT[frame] === (landOn ?? template) &&
+    (!landOn || landOn === BORDERED_EQUIVALENT[template]);
+  // …or an EDGE-TO-EDGE frame in the place of a frame whose landing the RULE
+  // names (`outcome.landOn`: the Zndrsplt / Okaun thick cards, TODO 4.37 —
+  // the borderless textless frame named, the landing they always had, the
+  // M15 standard, kept): the import keeps the rule's landing, as above.
+  const keepsRuleLanding = (frame: FrameTemplate) =>
+    artReachesCardEdge(getFrameProfile(frame)) && ruleLandingTemplate !== undefined && landOn === ruleLandingTemplate;
   const onceVerified =
     later &&
     later !== template &&
     !(kind && kindMisfit(later, kind, ctx)) &&
-    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || sameEdgeLanding(later))
+    ((!landOn && !artReachesCardEdge(getFrameProfile(later))) || landsWhereItWould(later) || keepsRuleLanding(later))
       ? later
       : undefined;
 
@@ -4349,6 +4580,13 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
     } else {
       onceVerifiedMatch = { status: "exact", reason: null };
     }
+  }
+  // …and a match that stays nearest but says something else there (the
+  // borderless textless spells, TODO 4.37: their own design, 4.11).
+  const nearestAfter = rule.outcome.nearestOnceVerified;
+  if (onceVerified && !onceVerifiedMatch && nearestAfter) {
+    const item = blockedByOn(nearestAfter.blockedBy, onceVerified);
+    onceVerifiedMatch = { status: "nearest", reason: textOf(nearestAfter.reason, ctx), ...(item ? { blockedBy: item } : {}) };
   }
 
   // The Nyx dress's stand-in (TODO 4.51): a Nyx token names the dress of its

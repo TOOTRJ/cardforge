@@ -218,6 +218,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // stored card — the extended frames' slots — so they joined without a bump.
   "extendedartub",
   "extendedartubland",
+  // Extended art in the Nyx and snow dresses (TODO 4.72): new templates, no
+  // stored card — the extended frame's slots — so they joined without a bump.
+  "extendedartnyx",
+  "extendedartsnow",
   "expeditionland",
   // The 2015 Expeditions (TODO 4.11 wave 1, CC 'BFZ Expeditions (2015)'): a
   // new template, no stored card — the family's sizes, as the 2020 look —
@@ -231,6 +235,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "fullart",
   "m15textless",
   "m15textlessland",
+  // The borderless textless frame (TODO 4.37): a new template, no stored
+  // card — the dark borderless frame's slots and sizes — so it joined
+  // without a bump.
+  "m15borderlesstextless",
   // The full-art basics (Card Conjurer 'Fullart Basics (2022)', 4.39).
   "m15fullartland",
   "fullartland",
@@ -239,4 +247,7 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  // …and the Universes Beyond one (TODO 4.25 / 4.39): the 2022 design's
+  // slots (M15FULLARTLAND).
+  "m15fullartlandub",
 ];

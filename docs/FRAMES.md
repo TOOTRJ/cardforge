@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 78 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 82 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -268,6 +268,12 @@ into `.frames-build/` — 78 templates today (`CC_TEMPLATES` in
   ([The extended-art and textless frames from Card
   Conjurer](#the-extended-art-and-textless-frames-from-card-conjurer-47--435-v58));
 
+- the borderless textless frame (4.37, an addition): m15borderlesstextless —
+  the 'Textless Generic Showcase' pack moved and toned onto the borderless
+  textless prints (its type bar 32 px lower, its strip and fins erased, the
+  bars' face dark), its stamp's dome lifted from its own masters
+  ([The borderless textless frame](#the-borderless-textless-frame-437-resolving-435-a));
+
 - the Zendikar Expeditions (4.11 wave 1, layout v64): expeditionland — the
   'ZNR Expeditions (2020)' pack whole, the ZNE look — and expeditionlandbfz
   — the 'BFZ Expeditions (2015)' land frame with a colour in its pinline,
@@ -291,6 +297,14 @@ into `.frames-build/` — 78 templates today (`CC_TEMPLATES` in
   recipes over its files with the pair masters, its own plates, its crown
   band (`m15ubcrown`) and the triangle stamp's notch (`m15ubholostamp`)
   ([The Universes Beyond frames](#the-universes-beyond-frames-425));
+- extended art in the Nyx and snow dresses (4.72, additions):
+  extendedartnyx and extendedartsnow — extendedart's master of each letter
+  RECOLOURED in the dress's regions (its alpha and type bar kept): the older
+  'Extended Art (Regular)' pack's starfield through the Frame mask, the
+  accurate snow pack through the Frame, Rules, Title and Pinline masks; the
+  Nyx dress's gold-split pairs and its crown band with the starfield strip
+  (`extendedartnyxcrown`) ([Extended art in the Nyx and snow
+  dresses](#extended-art-in-the-nyx-and-snow-dresses-472-2026-12-01));
 - the Universes Beyond extended-art frames (4.25, an addition):
   extendedartub and extendedartubland — the 'Universes Beyond (Extended
   art)' pack (`m15/ub/extended/`, 1500 px native, the regular M15 pack's
@@ -346,6 +360,13 @@ into `.frames-build/` — 78 templates today (`CC_TEMPLATES` in
   — both with the ZEN pack's medallion symbols at `<template>/symbol/` —
   and m15fullartlandthb from 'Fullart Basics (THB)', as drawn ([The older
   full-art basics](#the-older-full-art-basics-440--441));
+- the Universes Beyond full-art basic (4.25 / 4.39, an addition):
+  m15fullartlandub from 'Fullart Basics (Universes Beyond)' — the 2022
+  design's alpha value for value, its files toned onto print, the 2022
+  pack's discs at `<template>/symbol/` — and the triangle stamp's notch on
+  the pack's one 'Gray Holo Stamp' piece (`m15fullartlandubholostamp`)
+  ([The Universes Beyond and snow full-art
+  basics](#the-universes-beyond-and-snow-full-art-basics-425--439--440));
 - the 2014–19 text-box tokens from 'Regular (Bordered M15)' (4.49 (b)):
   m15tokentext and its artifact dress m15tokenartifacttext;
 - the full-art tokens (M20 → today) from the 'Textless', 'Short' and 'Tall'
@@ -3550,6 +3571,14 @@ Not moved, on purpose:
   field left to carry a starfield (NEO #480 / #483, DFT #382, INR #306, SLD
   #1279 read): the bordered twin or the extended-art frame stays their
   landing. Unlike a Vehicle's plate, nothing of the dress is lost there.
+  *Corrected for extended art by 4.72 (2026-12-01):* an extended-art Nyx
+  print DOES carry the starfield — in the narrow frame field beside its
+  title bar, type bar and box, and in its crown's strip (DSK #368, FDN
+  #449, MSC #301; DFT #382 too, read at 1500 px) — so it has a frame of its
+  own now, `extendedartnyx`, which the import names once verified ([Extended
+  art in the Nyx and snow
+  dresses](#extended-art-in-the-nyx-and-snow-dresses-472-2026-12-01)).
+  Borderless stays as written.
 - **Showcase (66)** — each set's own frame (4.11) — **masterpieces** (9:
   OMB, SPG), **sagas** (4.5d's textured saga), **double-faced** printings,
   classes, cases, adventures, **tokens** (4.51) and the **2003 frame**.
@@ -5495,8 +5524,11 @@ is coloured). As every edge-to-edge frame both land on the bordered frame
 (1.18); the creator then offers "Use Borderless Light Box" instead of
 "Use Borderless" (`printingTreatmentOffer` reads the finalized match).
 `resolveFrameSignature` lets `onceVerified` name an edge-to-edge frame
-only in place of another that lands on the same bordered frame
-(`BORDERED_EQUIVALENT`: `m15borderlesslight` → `m15`). Over the 1,440
+only where the import keeps its landing: in place of a frame that lands on
+the same bordered frame (`BORDERED_EQUIVALENT`: `m15borderlesslight` →
+`m15`), or of the bordered frame it lands on (4.37's borderless textless
+frame, `landsWhereItWould`), or of a frame whose landing the RULE names
+(`keepsRuleLanding`: the thick cards below). Over the 1,440
 non-`inverted` and 3,894 `inverted` borderless printings: with no light
 combo ticked, 0 answers and 0 landings change; with every combo ticked
 the six name the light box and no landing changes. The light
@@ -5528,9 +5560,12 @@ nickname gap), only the six are a light box:
   TEXTLESS — the dark borderless title bar and the P/T plate over the art,
   no type bar or box — though Scryfall doesn't flag them so:
   `borderless/textless/unflagged` (`BORDERLESS_TEXTLESS_UNFLAGGED_PINS`,
-  beside `borderless/textless`) names the textless frame, 4.37, in words
-  of its own — no type bar on these, so not `borderless/textless`'s — and
-  keeps their landing (`landOn`: the M15 standard).
+  beside `borderless/textless`, with its two states in words of their own
+  — no type bar on these) names the textless frame, 4.37, and once the
+  borderless textless frame is verified in the colour names THAT,
+  `nearest` (no type bar: their design is their own, 4.11); it keeps their
+  landing in both states (`landOn`: the M15 standard), and is one of
+  `OTHER_DESIGN_SIGNATURES`.
 - **FRC #2** is pinned as a dark box (`UNFLAGGED_DARK_BOX_PINS`, read by
   the `light-box` gap's match): the borderless frame's own,
   `borderless/standard` — exact once verified in gold, where it was
@@ -7877,7 +7912,7 @@ Three black-bordered full-art basic designs older than the 2022 one
 
 | Template | The look | Printings it reproduces | Nearest only |
 |---|---|---|---|
-| `m15fullartlandzen` | a brown stone ring round the window, the title bar, "Basic Land" left of a centred medallion and the subtype right of it | BFZ, OGW (the Wastes), AKH, HOU — 37 | ZNR's type line (15), MH1's snow bars, ZEN / J14 on the 2003 frame |
+| `m15fullartlandzen` | a brown stone ring round the window, the title bar, "Basic Land" left of a centred medallion and the subtype right of it | BFZ, OGW (the Wastes), AKH, HOU — 37; MH1's snow basics — 5 (since 2026-11-30, [below](#the-universes-beyond-and-snow-full-art-basics-425--439--440)) | ZNR's type line (15), ZEN / J14 on the 2003 frame |
 | `m15fullartlandsnc` | the same bars and medallion over the art, a white ring round the window, no stone | SNC — 10 | BRO (no ring, the bars ~80 px lower), MID / VOW (dark bars) |
 | `m15fullartlandthb` | the title bar and a plain "Basic Land — Plains" bar, no symbol | THB, 2XM, DMU, SPM, SOS, PLG25 — 31 | — |
 
@@ -7928,19 +7963,125 @@ halves, cut at the em dash; a Wastes prints "Basic Land" alone.
 **Imports** (`lib/scryfall/frame-signatures.ts`): each printing lands on
 `m15fullartland` as before until its own template is verified in the
 card's colour, then on it (`onceVerified`): exact for the looks above
-(`fullart/basic/split-bar`, `…/split-bar/ring`, `fullart/basic/plain-bar`),
-nearest for the ones it only comes closest to (`…/split-bar+znr-type-line`,
-`…/split-bar/snow`, `…/bro`, `…/dark`, `…/split-bar/2003`). No other
-full-art basic moves: of all 680 full-art and borderless basics, 158 move
-once everything is verified — 78 exact (the stone ring 37: BFZ 25, OGW 2,
-AKH 5, HOU 5; SNC 10; the plain bar 31) and 80 nearest (ZNR 15, MH1 5,
-BRO 10, MID / VOW 25, ZEN / J14 25).
+(`fullart/basic/split-bar`, `…/split-bar/ring`, `fullart/basic/plain-bar`,
+and MH1's `…/split-bar/snow` since 2026-11-30), nearest for the ones it
+only comes closest to (`…/split-bar+znr-type-line`, `…/bro`, `…/dark`,
+`…/split-bar/2003`). No other full-art basic moves: of all 680 full-art and
+borderless basics, 158 move once everything is verified — 83 exact (the
+stone ring 42: BFZ 25, OGW 2, AKH 5, HOU 5, MH1 5; SNC 10; the plain bar
+31) and 75 nearest (ZNR 15, BRO 10, MID / VOW 25, ZEN / J14 25). (The
+Universes Beyond full-art basic's 87 are counted below.)
 
 **Rollout.** ADDITIONS: no stored card sits on them, so no layout bump, no
 sweep and no badge; their visual cases are new. The owner verifies each
 colour (references: `lib/cards/frame-references.json`); `m` is never
 verified (no multicolour basic), nor `c` on the SNC and plain-bar frames
 (no such Wastes was printed).
+
+### The Universes Beyond and snow full-art basics (4.25 / 4.39 / 4.40)
+
+Item (5) of the easy Card Conjurer batch (owner approval 2026-11-30). Read
+on print first — every black-bordered full-art basic Scryfall has, 776
+full-art and borderless basics in all, the scans read at 1500 × 2100 — then
+against the two packs Card Conjurer offers.
+
+**Universes Beyond.** `m15fullartlandub`, a STORED template in the Full Art
+set, basic lands only (`BASIC_ONLY_TEMPLATES`): Card Conjurer's 'Fullart
+Basics (Universes Beyond)' (`textless/2022/ub/`, 15 files: seven frames,
+the 2022 pack's six discs, a gold and a grey stamp) — the 2022 design
+(`m15fullartland`: a title bar, then "Basic Land — Plains" with the
+symbol in a disc at its left end) painted in the smooth streaked
+Universes Beyond bars, with the triangle stamp under the type bar.
+
+| What print shows | Printings | Here |
+|---|---|---|
+| The 2022 design in the Universes Beyond bars, the triangle stamp under the type bar | LTR #272–281, #713–722 (20); PIP #317–326, #845–854 (20); ACR #101–110 (10); FIN #294–309 (#309 the Wastes), #572–576 (21); FIC #478–482 (5); SLD #795★ (a Wastes), #1939–1943 (6); REX #21–25, both faces of a reversible card (5) — 87 | `m15fullartlandub`: exact once verified in the colour (`fullart/basic/ub`) |
+| The Universes Beyond bars with NO symbol disc | SLD #448–452, #704–706 (Wastes), #1088–1092 — 13 | nearest on `m15fullartland` (`fullart/basic/ub/no-disc`): no pack draws it |
+
+- **Geometry.** Every file's ALPHA is the 2022 pack's value for value
+  (0 of 3,150,000 pixels differ on w, u and l), and the prints' bars, the
+  band of art under the type bar and the black border sit where FDN's 2022
+  printings put them (the same rows within 1 px at x 400 on LTR, PIP, ACR,
+  FIN and FDN #286) — so the profile is `m15fullartland`'s slots, sizes and
+  disc box, and the discs the 2022 pack's own files (the pack names them).
+  The art slot is the plain bar's (60–1440 × 60–1933 px with 1.05 px of
+  overscan), not `m15fullartland`'s 2.81 % top, its known art-window
+  failure.
+- **Tones** (owner Round 57's rule for the family: toned onto the FILE
+  before the first tick; `UB_BASIC_PRINT_TONES` through
+  `UB_BASIC_SOURCE_TONES`, the tone pass's method — 16 prints a colour, FIC
+  set aside for a cast of its own). The title bars carry the accurate
+  Universes Beyond pack's paint value for value and take the bordered
+  family's correction: blue +15 in red, green +20 / +2 / +18, the Wastes'
+  land grey onto `UB_PRINT_TONES.l`'s target (FIN #309 reads it within 1);
+  white, black and red within 6 are left alone. The TYPE bar — and the
+  disc's face, which the pack's Type mask holds — is painted lighter than
+  the title bar in every file, where every print darkens it: each colour's
+  is toned onto its prints' median (white 233,225,207 → 217,208,188). The
+  control: the 2022 pack against FDN / DSK / TDM reads within 2–8 on both
+  bars. `m` (never offered) is as drawn.
+- **The stamp.** Print hangs the triangle under the type bar in a black
+  notch the border runs up into, across the band of art under the bar.
+  The pack's 'Gray Holo Stamp' is that notch — a black trapezoid from the
+  bar's foot to the border with the stamp's shape in it — so
+  `m15fullartlandubholostamp` is that ONE piece for every key, 1:1 at its
+  bounds (657 / 1907 px), its grey triangle (a capture) blacked out and the
+  Universes Beyond hole (`UB_STAMP_HOLE`) cut clear with its ring, our
+  triangle art over it (`M15FULLARTLANDUB_HOLO_STAMP`, a 190 × 100 box at
+  655, 1905). The prints' triangle sits there within 3 px (top edge
+  1920–1921, apex 1988–1991 on LTR #276 / #277, PIP #321, ACR #105, FIN
+  #300). "auto" stamps every rarity on a triangle frame, so a basic's
+  common draws the matte face — as every LTR / PIP / ACR / FIN basic
+  prints it. Not drawn: the Secret Lair rares' GOLD hologram (SLD
+  #1939–1943 and #795★, our silver face there: owner Round 57's silver
+  rule for the Universes Beyond frames, so no gap) — the pack's 'Gold Holo
+  Stamp' is a capture and is not read.
+- **Imports.** The 87 printings read, by name (`UB_BASIC_SETS`,
+  `UB_BASIC_SLD_RUNS`: an allow-list, triangle-stamped — a Secret Lair drop
+  not read yet keeps the generic rule's nearest landing): on
+  `m15fullartland` until `m15fullartlandub` is verified in the card's
+  colour — nearest, "not yet verified" (it read exact before: the dress
+  wasn't drawn), so the creator's import opens the frame chooser with the
+  2022 design preselected and logs a frame request, where it landed
+  silently; a deck's pre-fill stays silent — then exact on it. The Universes Beyond printings after Marvel's Spider-Man (TLA, TMT,
+  MSH, HOB; no stamp) print the plain 2022 design and keep
+  `fullart/basic/2022`. References: LTR / PIP / ACR / FIN per colour, the
+  Wastes FIN #309 and SLD #795★.
+
+**Snow.** Card Conjurer's 'Fullart Snow Basics' (`textless/snowBasics`,
+ten frames: `w2`–`g2` the pack's, `w`–`g` beside them; each paints its
+mana symbol into the medallion) draws the Zendikar geometry with a SNOW
+field round the window and frosted bars. No printing wears it:
+
+| What print shows | Printings | Here |
+|---|---|---|
+| The Zendikar stone ring, "Basic Snow Land" | MH1 #250–254 — 5 | `m15fullartlandzen`, exact once verified (`fullart/basic/split-bar/snow`) — production has ticked it in every colour |
+| The 2022 design with frosted bars and disc | SLD #1473–1477 and their ★ (10), MH3 #309 Snow-Covered Wastes (1) | nearest on `m15fullartland` (`fullart/basic/2022/snow`): no pack draws it |
+| The same, white-bordered | MB2 #121 Snow-Covered Wastes — 1 | the coloured-border rule (4.30), as before |
+
+- **MH1 is the stone ring's own.** Its stone and its bars read within 8
+  levels a channel of `m15fullartlandzen`'s masters on every colour (the
+  white type bar's blue 16 under; the tone pass's method) — closer to them
+  than BFZ's own printings — and its geometry within 1–3 px, as AKH / HOU
+  print it. Its "snow bars" (4.40's word) are not a dress: the snow pack's
+  frosted bars read 30–55 levels lighter than MH1's on U / B / G (blue
+  title 218,233,241 against 187,206,237), and the pack paints snow where
+  MH1 prints the stone. "Basic Snow Land" is the split type line's left
+  half.
+- **The 2022 snow design has no pack.** Its frost IS the snow pack's (the
+  title bars within 5 levels of SLD #1473–1477's on w, u, b and g; red's
+  reading is crossed by its name) — but on
+  the Zendikar geometry, a medallion where those print the 2022 design's
+  disc. A pack that doesn't fit a printing is not its frame: a PipGlyph
+  composite (the 2022 masters with the snow pack's frost through their
+  masks) is the owner's call, not built here.
+- Not snow full-art basics: SLD #325–329 (the textless pixel-art drop) and
+  the Arena-only PANA prints.
+
+**Rollout.** ADDITIONS: no stored card sits on `m15fullartlandub`, so no
+layout bump, no sweep and no badge; its visual cases are new. The owner
+verifies w u b r g and `c` (FIN #309); `m` is never verified. MH1's
+change is the registry's alone — no frame moves.
 
 ### Printed pieces a card switches on
 
@@ -8687,6 +8828,199 @@ textless pair (owner SQL 2026-10-14) and neither is ticked.
   cases; parity `extendedart/wu/creature-long@pair-crown`
   and `m15textless/u/creature-long@crown`.
 
+#### Extended art in the Nyx and snow dresses (4.72, 2026-12-01)
+
+Owner approval 2026-12-01 (item 6 of the easy Card Conjurer batch).
+`extendedartnyx` and `extendedartsnow` are the extended-art twins of
+`m15nyx` and `m15snow`: the art to the card's side edges between the title
+bar and the BLACK type bar, in the printed enchantment frame's starfield
+or Kaldheim's frosted snow dress. Additions: no stored card sits on them,
+no bump, no sweep, no badge.
+
+**Which printings** (Scryfall 2026-12-01). `frame:extendedart
+frame:nyxtouched`: 140 — 116 plain one-faced black-bordered printings on
+the 2015 frame (THB 2020 → TRC 2026: 30 enchantment creatures, 73
+enchantments, 13 Auras; w 22, u 14, b 22, r 12, g 32, 11 two-colour gold
+cards and 3 of three colours; 8 legendary; no colourless, no hybrid, no
+enchantment artifact), 6 Universes Beyond triangle printings (FIC #101 /
+#108 / #109 / #113 / #115 / #123: the streaked dress with the starfield),
+16 double-faced (NEO's nine transforming sagas, FIN's seven Dominants) and
+2 adventures (HOB #289, PW26 #14). `frame:extendedart frame:snow`: 9, all
+Kaldheim (KHM #340 w, #341 / #344 / #345 u, #348 / #351 b, #361 r, #362
+g, #371 the colourless snow land Faceless Haven); a tenth `t:snow`
+printing, PUMA #U35 Dark Depths, prints the plain extended land frame (no
+`snow` effect: the masterpiece rule takes it).
+
+**What the prints show** (Scryfall PNGs at 1500 × 2100; the median |ΔRGB|
+over the candidate's opaque, non-black pixels, whole and inside the
+accurate pack's Frame mask, best of ±4 px):
+
+- *Nyx.* The starfield is in the FRAME FIELD only — the strips between the
+  card's black border and the title bar, type bar and box (x 58–90 at
+  1500 px beside the box) — with extendedart's own bars, box, pinline and
+  black type bar, and in a legendary card's crown the starfield strip
+  between the arch and the title bar (MSC #305, ECL #361, NEO #480, CMM
+  #773, MAT #165, THB #311 / #325, MSC #403: all eight). Card Conjurer's
+  older 'Extended Art (Regular)' pack (packM15BoxTopper.js) has the dress
+  (`extended/regular/nyx/<k>.png`, w u b r g m a, 1500 px) on the REGULAR
+  M15 geometry. Inside the Frame mask its starfield is the closest drawing
+  of print's (six prints a colour: w 8.7–9.0, u 12.0–13.0, b 9.3–10.0, r
+  12.0–12.3, g 11.0–12.7, gold 12.0) — the accurate Nyx pack's (m15nyx's)
+  13.3–18.7, today's extendedart master 34.0–58.0 — but its FILE whole is
+  not: its bars and box are the regular geometry's (green 27.7–31.0 over
+  the whole master, against 13.7–17.0). Two-colour cards print the gold
+  starfield with the split box and pinline (FDN #477, TRC #335 / #328 /
+  #319, MSC #408 / #397 / #391, ECL #377, TRK #476, MSH #417, MAT #165):
+  the pair master 11.7–15.3 over the whole master, the gold one 14.0–25.0.
+- *Snow.* The snow pack's frosted title bar, box, pinline and field around
+  the extended frame's BLACK type bar with white type ink (KHM #340 /
+  #341 / #345 / #348 / #351 / #362; the plain snow frame's type bar is
+  white). The older pack's snow files draw that on the regular geometry;
+  the accurate snow pack (m15snow's) laid into the accurate extended file
+  reads as close over the whole master (11.3–23.0 against 10.7–22.7) and
+  closer in the frame field (11.3–18.7 against 11.7–21.7) and the pinline
+  (black 13.7 / 15.7, green 14.7 against 23.3 / 17.7 / 33.0);
+  extendedart's master 15.7–50.0, m15snow's whole 14.0–28.7.
+- *The short box.* Thirteen of these printings (THB #299 / #310 / #311 /
+  #315 / #325 / #326 / #330, MH2 #462, NEO #483, KHM #344 / #361 / #371,
+  PUMA #U35) print the extended frame's SHORT text box — the type bar
+  ~90 px lower, the box top at row ~1392 against ~1300 — as many short-text
+  extended-art cards of 2019–22 do. Neither extendedart nor these dresses
+  draw it (Card Conjurer's 'Extended Art (Shorter Textbox)', 4.70); the
+  registry has never read it on the extended frame, so those printings
+  import as their tall-box twins do.
+
+**The masters** (`scripts/lib/cc-frames.mjs`, `CC_TEMPLATES.extendedartnyx`
+/ `.extendedartsnow`; 2010 × 2814, downscaled once):
+
+- every key = the accurate extended pack's file (`new/extended/<k>.png`,
+  extendedart's master) RECOLOURED by the dress through masks — a
+  `recolour` layer: the colour of the layers below is replaced, their
+  ALPHA kept, so the art still runs to the side edges and every master's
+  alpha is extendedart's of its letter byte for byte (the edge contract is
+  `EXTENDED_ART_EDGES`, the art-window check passes as extendedart's);
+- Nyx: the older pack's starfield of the same letter through the accurate
+  Frame mask (`extendedNyxLayers`); `c` = the extended pack's artifact
+  frame with the artifact starfield, as m15nyx's colourless key (no
+  see-through master, no art under the frame); the ten gold-split pairs =
+  extendedart's pair recipe with the GOLD starfield in the field
+  (`extendedNyxPairLayers`); no hybrid dress (none printed);
+- snow: the accurate snow pack's file of the same letter through the
+  Frame, Rules and Title masks and the extended pack's own Pinline — never
+  the Type mask (`extendedSnowLayers`), and then the extended file laid
+  back IN PLACE (`replace`) through the Type mask grown 8 pack rows up and
+  down (`maskDilateRows`, `EXTENDED_SNOW_TYPE_BAND_DILATE`: the downscale
+  reads ±4 pack rows round each written row), so the bar's whole band —
+  rows 1178–1307 between its caps, its edge rows and the pinline ring the
+  Rules and Pinline masks reach into — is extendedart's pixel for pixel
+  (the snow pack's light inner ring had left a 1 px grey line along the
+  bar's foot, row 1300: 43 against 0); the frame field beside the caps
+  stays the snow's; `c` = the extended artifact frame
+  recoloured by the snow ARTIFACT frame, as m15snow's; no pairs (none
+  printed);
+- plates: M15's for the Nyx dress (the profile keeps extendedart's
+  `/frames/m15/pt`, m15nyx's bytes), m15snow's for the snow dress
+  (`/frames/m15snow/pt`: its colourless one the artifact plate) — no
+  objects of their own.
+
+**The crown.** The Nyx dress's band, `extendedartnyxcrown/<key>`
+(`EXTENDED_NYX_CROWN`, `EXTENDED_NYX_CROWN_BAND`): extendedcrown's recipe
+and slot — the black cover strip, CC's floating crown, the outline on top,
+1:1 at 1500 × 2100, rows 0–259 — with Card Conjurer's older Nyx inner
+crown (`m15/innerCrowns/m15InnerCrown<L>Nyx.png`, 1008 × 50 at 16.4 /
+2.39 / 67.2 × 2.39 %, 1:1) between the crown and the outline, as CC's
+autoExtendedArtFrame draws a legendary Nyx card. On the eight crowned
+prints the band with the strip reads 11.0–56.0, without it 14.3–57.0
+(lower on seven, equal on one); the accurate pack's strip (m15nyxcrown's)
+within 0.4. Keys w u b r g m, the ten pairs (crowns and strips lerped
+across 40→60 %W) and `c`: a colourless card wears extended art's grey C
+crown with NO strip — extendedcrown/c's layers, its bytes — as owner Round
+67 has a colourless card on extended art wear it whatever master it paints
+(the crown is keyed by the card's colour, never the artifact starfield the
+`c` master is; no colourless extended Nyx card is printed and Card
+Conjurer draws no C Nyx strip). The snow dress keeps
+extendedart's band (`EXTENDED_CROWN`): no crowned extended snow card is
+printed; the plain snow dress wears the standard band (owner round 20).
+No stamp notch, no collector line, no nickname plate: extendedart draws
+none yet. 24 masters and 17 crown bands — 41 PNGs and their WebPs, 82 objects — in
+the dev bucket.
+
+**Who gets it.**
+
+- *Variations.* Both sit in the extended-art treatments beside
+  `extendedart` (`FRAME_TEMPLATE_SET` "extended"), offered where verified
+  in the card's colour: the Nyx dress to the kinds an enchantment can be
+  (`TREATMENT_KINDS`: creature, enchantment, artifact) for a card whose
+  type words say Enchantment (`ENCHANTMENT_DRESSES`, the server's kind
+  gate) — a creature and an artifact BORROW it (`BORROWED_TREATMENTS`:
+  picking it writes "Enchantment", as m15nyx); the snow dress to the kinds
+  m15snow re-dresses (creature, instant, sorcery, enchantment), any card
+  of them, as m15snow.
+- *The Nyx dress follows the type words, as m15nyx does.* Its base is
+  `extendedart` for all three kinds (`ENCHANTMENT_DRESSES.extendedartnyx`),
+  so `enchantmentFrameFor` — the creator's Nyx effect (a NEW card, real
+  edits, only when the words change, never an unverified combo) and
+  `resolveGeneratedFrame` (an AI card asked onto extended art, by name or
+  at random) — moves a new card on extended art whose words say
+  Enchantment onto it where it is verified in the card's colour, and back
+  to extended art when the words stop saying it; never a Saga, Class,
+  Case or Room (`followsEnchantmentDress`), never a token or a land (no
+  base). "Extended Art" in Variations is the way back; a pick by hand
+  sticks; a stored card keeps its frame.
+- *The snow dress is a pick, as m15snow is.* The creator follows no Snow
+  word onto m15snow today, and the AI deck's snow follow
+  (`resolveDeckCardFrame`) moves a deck card off an M15 STANDARD only —
+  no deck card lands on extended art — so nothing follows onto
+  `extendedartsnow`: Variations, an AI request by name, an import.
+- *Imports follow the printing.* The registry's `nyx/extendedart`
+  (`EXTENDED_NYX_DRAWS`: a plain black-bordered one-faced creature,
+  enchantment or artifact with the `extendedart` and `enchantment` effects
+  on the 2015 frame — no Universes Beyond triangle, foil-etched or inverted
+  dress, Vehicle, Station card, layout or double-faced card) and
+  `snow/extendedart` (`EXTENDED_SNOW_DRAWS`: the same with `snow`, a
+  creature, instant, sorcery or enchantment) rules, before the extended-art
+  rule, are `nearest` on the extended-art frame — where those printings
+  always landed, until now as `exact` with the dress unread — until the
+  dress is verified in the card's colour, then name it and are `exact`
+  (`onceVerified`, `exactOnceVerified`; the crown and the Nyx pairs are
+  drawn there, `gapsOnceVerified`). 116 Nyx and 8 snow printings; the AI
+  deck remix follows (`remixFrameFor` finalizes the same match). Every
+  other printing keeps its rule and landing: FIC's six (the
+  `universes-beyond` gap), the double-faced and adventure printings, the
+  snow land KHM #371 (extendedartland, as before) and PUMA #U35.
+- *The import chooser* (`lib/creator/import-frame-choice.ts` `familyOf`):
+  its first row lists a printing's own family — for an extended-art
+  printing the extended-art treatments — but a WORD's dress of the family
+  (`WORD_DRESSES`: the snow dress for a type line that says Snow, the Nyx
+  dress for one that says Enchantment) only where the printing's words say
+  it, so FIN #501 Omega or a Universes Beyond see-through card is never
+  offered the snow dress there ("Show all frames" still lists it).
+
+*Reference printings* (`lib/cards/frame-references.json`): extendedartnyx
+w DSK #368, FDN #449, MSC #301; u DSK #373, DFT #382, EOE #327; b DSK
+#377, TDC #67, CMM #762; r DSK #380, FDN #467, MH3 #457; g DSK #383, FDN
+#475, CMM #772; m MSC #424; c none (no colourless extended Nyx card).
+extendedartsnow w KHM #340; u KHM #345, #341; b KHM #348, #351; r KHM
+#361 (the short box: read its bars above the box, its field and pinline);
+g KHM #362; c and m none. Crowned (`CROWN_REFERENCES.extendedartnyx`): w
+MSC #305, b ECL #361, g NEO #480, m CMM #773, G|W MAT #165.
+
+*Tests*: `tests/unit/frames/extended-nyx-snow.test.ts` (the recipe, the
+crown band, the edges, provenance, the published objects' alpha and
+regions), `tests/unit/creator/extended-nyx-snow-frame.test.ts` (the
+templates, the profiles, the kind gate, the follow, the import and the
+remix), the visual matrix's new cases and parity
+`extendedartnyx/wu/creature-long@pair-crown` and
+`extendedartsnow/u/creature-short@wide`.
+
+*Not built* (follow-ups, in 4.72): the snow LAND dress (one printing, KHM
+#371, which also prints the short box — it keeps extendedartland and the
+registry still calls it exact, as before); the hybrid Nyx dress and the
+snow pairs (no printing); the Universes Beyond extended Nyx (FIC's six:
+the streaked dress with the starfield); the extended frame's short box
+(4.70, thirteen of these printings); a creator follow for the Snow word
+(neither m15snow nor this dress has one — an owner question).
+
 #### The textless frames' references and imports (4.42 / 4.42a / 4.37, 2026-11-30)
 
 Owner-approved. No pixel changes (the masters are right), no layout bump, no
@@ -8742,7 +9076,11 @@ from.
 - **Borderless.** The textless spells and nonbasic lands (MSH, SPM, TRK,
   TLA, FIN, SLD #806: a type bar over art to the edge, each a design of its
   own) stay `nearest` the textless frame (`borderless/textless`, 4.37 — the
-  borderless frame would print the rules these never print). The 50
+  borderless frame would print the rules these never print). Since 4.37's
+  own frame they name it once it is verified, still landing here and still
+  nearest, the reason then their own design and the item 4.11; the land
+  (SLD #806), which no frame of 4.37 takes over, is 4.11 from the start —
+  the next section. The 50
   borderless textless BASICS land as the borderless basics do: the
   borderless full-art basic, the import on the land frame (1.18), the
   creator offering the borderless full-art basic (`printingTreatmentOffer`)
@@ -8756,6 +9094,121 @@ from.
   `tests/unit/cards/frame-reference-signatures.test.ts` (each textless
   reference exact on its own frame once verified),
   `tests/unit/frames/requested-frames.test.ts` (the rows' statuses).
+
+#### The borderless textless frame (4.37, resolving 4.35 (a))
+
+Owner approval 2026-12-01 (the frames-audit order, step 5 item 7). ONE new
+template, `m15borderlesstextless` ("Borderless Textless", in the Full Art set
+beside the textless promos' frame): art to the card's top and side edges, a
+title bar and a type bar over it, NO text box, the art down to a black
+bottom bar. An ADDITION: no layout bump, no sweep, no badge, no stored card
+on it; a Variations pick or the import's offer, never a new card's default.
+
+- **Measured first** (Scryfall PNGs resampled to 1500 × 2100, 2026-12-01).
+  Scryfall's borderless textless spells (`is:textless border:borderless`,
+  the basics, tokens and posters aside) are 15 printings of five designs,
+  each its own: the Star Trek headliner autograph cards (TRK #1701–1706 /
+  #1701D), the Avatar neon run (TLA #359–362), the Infinity Stones (MSH
+  #385, SPM #242), the serialized Chocobo (FIN #551f) and the Miku Command
+  Tower (SLD #806). None is Card Conjurer's 'Textless Generic Showcase'
+  (packTextlessGenericShowcase.js), which is the dark borderless frame's
+  geometry with its type bar moved down (the title bar again, 1612 px
+  lower), a see-through strip in a coloured outline under it, the fins up
+  the side edges, its bars a translucent face IN the colour and the
+  textured nickname plates. What the prints share — and what the recipe
+  moves the drawing onto, before the first tick:
+  - the title bar where the pack draws it (rims at 84–88 / 226–235 px on
+    TRK and TLA; the pack's 89–99 / 222–232);
+  - the type bar **32 px lower** (its two rims: TRK 1737–1741 / 1868–1872,
+    TLA 1739 / 1873–1874, MSH 1733 / 1863.5 — the pack's 1706 / 1839; the
+    median of the eleven, SPM #242 +15 and FIN #551f −2.5 the outliers);
+  - **no strip and no fins**: the art runs down to the black bar (its top
+    edge straight at 1945–1947 px on TRK, the pack's 1948);
+  - **dark bars**, the colour on the rims only (the faces read 33–73 luma at
+    the card on TRK whatever their colour — the Stones 63 and 14 with GOLD
+    rims, the Chocobo 47; the Avatar faces are translucent and tinted by
+    their art);
+  - the P/T plate hanging under the type bar's right end (TRK x 1169–1421 ×
+    1871–1985): a dark face in the colour's rim — the dark borderless
+    frame's own plates, not the pack's nickname plates;
+  - the stamp's oval on the black bar's top edge with the bar raised into a
+    dome round it, and the collector line in the black bar (TRK, MSH, SPM).
+- **Masters** (`CC_TEMPLATES.m15borderlesstextless`, numbers and the pass
+  in `scripts/lib/borderless-textless.mjs`): per key, the pack's frame whole,
+  its rows 237–1947 erased with CC's own erase (the pack's type bar, strip
+  and fins), and the frame drawn again 1644 px lower (its title bar as the
+  type bar, whole rows); then the master pass tones the bars' translucent
+  face (α 229 — the gold's 230 — the only paint in them that isn't opaque)
+  by its luminance onto print's dark face 44 / 39 / 40 (the bevel rows keep
+  their shading, the light ones at most × 1.25) and zeroes the colour under
+  α 0 that the erase leaves. The rims, outlines and black bar are Card
+  Conjurer's pixels. Keys w u b r g m and `c` = the pack's 'Artifact Frame'
+  (the silver rim, as the textless promos' colourless key); its 'Colorless
+  Frame' (a brown rim) is not imported. No pair masters and no crown: no
+  print wears either (a legendary print's ornament is its family's; a
+  multicoloured one wears one rim — gold `m` here).
+- **The stamp's notch** (`m15borderlesstextlessholostamp/c`): the
+  borderless frames' arch (`scripts/build-borderless-stamp.mjs`,
+  `ARCH_LIFT_PX`) over these masters, which lifts the black bar itself
+  into the printed dome. ONE piece for every key (the build checks the
+  six other masters share it where it reads; the slot's keyMap sends them
+  to `c`).
+- **Profile** (`M15BORDERLESSTEXTLESS`): the dark borderless frame's, slot
+  for slot (white ink, the keyline'd set symbol, the cost row, the footer
+  and collector line in the same black bar), with `textless` +
+  `textlessTypeLine` (3.24 / 4.48: no rules, flavour or box — the card
+  keeps its text and prints it on any other frame — but the type line and
+  its set symbol), the type line moved down with its bar
+  (`BORDERLESS_TEXTLESS_TYPE_BAR_DY_PX`, 563 px below the dark frame's: a
+  unit test holds it to the recipe), the art to row 1951 (the bar's first
+  row, 1948, with the art-window check's 0.05 % to spare) and the plate
+  `m15borderlessartifact/pt/<key>` (the colour's plate, the silver artifact
+  plate under `c`) at the dark frame's box, its top over the type bar's
+  lower rim as the prints hang it. Neither renderer changed. Edge contract:
+  `BORDERLESS_TEXTLESS_EDGES` (art on the top and sides down to 92.7 %H,
+  the bar 7.2 % deep). Not `rulesAlign` (textless), so the remix guard
+  (1.24) and `frameHidesRulesBoxText` read it.
+- **Kinds:** creature, instant, sorcery, enchantment, artifact
+  (`TREATMENT_KINDS`) — never a land (SLD #806 is a design of its own; a
+  borderless textless basic is the full-art basics', 1.18).
+- **Import** (`borderless/textless`): names the frame once verified in the
+  card's colour (`onceVerified: { family: "borderlesstextless" }` — a land
+  keeps the textless land frame), `nearest` either way (no print is the
+  design). What the match says follows the frame it names: on the textless
+  promo frame, main's difference ("…borderless with a type bar, and
+  PipGlyph's textless frame is the black-bordered promos' …") and 4.37;
+  once the new frame is named, "this printing's borderless textless design
+  is its own …" and 4.11 (`Outcome.nearestOnceVerified`, a nearest
+  `onceVerifiedMatch` `withVerification` swaps in with the frame). The
+  land, which no frame of 4.37 takes over, says main's words with 4.11 from
+  the start (`blockedBy` a function of the frame). The import LANDS on the
+  textless promo frame both ways — 13 of the 15 crop to the 626 × 457
+  window (1.18) — and `resolveFrameSignature` now lets `onceVerified` name
+  an edge-to-edge frame whose bordered landing (`BORDERED_EQUIVALENT`:
+  `m15borderlesstextless → m15textless`) is the frame the import lands on
+  already; `withVerification` keeps that landing after the swap.
+  `OTHER_DESIGN_SIGNATURES` lists the rule, so neither the toast nor the
+  chooser's note says the art is cropped to the bordered window (MSH #385
+  and FIN #551f crop tall; the borderless textless basics take the same
+  rule in the chooser now). The creator offers "Use Borderless Textless"
+  (`printingTreatmentOffer`: a textless borderless spell, the frame
+  published in its colour; before that the offers as before), and the
+  chooser lists it among a borderless textless printing's first frames —
+  its own family (`FAMILY_OVERRIDE`), never a BLACK-bordered textless
+  promo's (FRA #402, PF26 #15, SCH #32, SLP #52 keep main's first frames;
+  the new frame only under "Show all frames").
+- **References:** w u r g are the Star Trek headliners (Picard, Spock /
+  Geordi, Kirk, Janeway; foil-only, tier 2) — score the title bar's own
+  rim, the type bar, the plate and the black bar, never the headliner's
+  ornament, signature box or "AUTOGRAPH CARD" line. b, c and m have no
+  print in the colour's rim: documented nulls, the black, silver and gold
+  rims stand-ins the owner accepts by eye.
+- **Tests:** `tests/unit/frames/borderless-textless.test.ts` (the recipe,
+  the pass, the provenance and the manifest; on the published masters the
+  bars, the erased rows and the bottom bar),
+  `tests/unit/creator/borderless-textless-frame.test.ts` (the template, the
+  kinds, the profile, the stamp slot, the import before and after the tick
+  with the offer); parity `m15borderlesstextless/u/creature-long@stamp-hd`.
 
 #### Devoid and snow (4.6f, wave 2c)
 
@@ -12120,7 +12573,8 @@ before anyone pays. Additions: 0 stored cards change, no bump, no sweep.
   | Landing | Reached by | Textless profile? | With text, the frame verified |
   |---|---|---|---|
   | `m20token`, `m20tokenartifact` | `token/m20`, its gap rules (`+nyx-dress`, `+border`, `+crown`, `+two-colour`, `+two-colour-hybrid`) and `borderless/token`, all `onceVerified`; an own token kept on them | yes | the regular / tall box, else the arch's text box (the height rule, unchanged); with NO text box in the colour: the arch (`m15token` / `m15tokenartifact`, its scrim) — an own card the same, the default frame only where the arch isn't published either |
-  | `m15textless`, `m15textlessland` | `textless/2015/headliner`, `textless/2015/one-off`, `textless/2015/land`, `textless/future`, `borderless/textless` (static), `borderless/textless/unflagged` (static, but its `landOn` is `m15`: the thick cards SLD #379★ / #380★, 4.37), `textless/2015` and its `+grey-rim` (`onceVerified`, 4.42a — 2026-11-30; `borderless/basic/textless` lands on the land frame since), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
+  | `m15textless`, `m15textlessland` | `textless/2015/headliner`, `textless/2015/one-off`, `textless/2015/land`, `textless/future`, `borderless/textless` (static; since 4.37 it NAMES the borderless textless frame once verified and still lands here), `borderless/textless/unflagged` (static, the same once verified — but its `landOn` is `m15`: the thick cards SLD #379★ / #380★, 4.37), `textless/2015` and its `+grey-rim` (`onceVerified`, 4.42a — 2026-11-30; `borderless/basic/textless` lands on the land frame since), `textless/old-frame` (`onceVerified`, A9); an own card kept on them | **yes** since layout v58 (the black-bordered textless promos, 4.35 / 4.42) | the stand-in: `m15`, `m15land`, `m15artifact`; `modern` for the 2003 promos |
+  | `m15borderlesstextless` | never an import's landing (edge to edge, 1.18); an own card kept on it | **yes** (TODO 4.37, `textless` + `textlessTypeLine`) | an own card: the default landing (`ownCardTextStandIn`) |
 
   Production (2026-10-13) ticks every colour of all six full-art token
   templates and both arches, and neither "M15 Textless" frame. Flagging
@@ -12933,12 +13387,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 99 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 103 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

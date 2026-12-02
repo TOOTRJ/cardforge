@@ -174,6 +174,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // frame's window, no see-through master.
   extendedartub: { front: [1500, 1142] },
   extendedartubland: { front: [1500, 1142] },
+  // Extended art in the Nyx and snow dresses (TODO 4.72): the extended
+  // frame's window, no see-through master.
+  extendedartnyx: { front: [1500, 1142] },
+  extendedartsnow: { front: [1500, 1142] },
   m15fullartland: { front: [1382, 1875] },
   fullartland: { front: [1500, 2100] },
   // The older full-art basics (TODO 4.40 / 4.41): the stone ring's window,
@@ -181,8 +185,14 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15fullartlandzen: { front: [1278, 1520] },
   m15fullartlandsnc: { front: [1382, 1880] },
   m15fullartlandthb: { front: [1382, 1876] },
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022
+  // design's window, the plain bar's slot.
+  m15fullartlandub: { front: [1382, 1876] },
   m15textless: { front: [1314, 1816] },
   m15textlessland: { front: [1314, 1816] },
+  // The borderless textless frame (TODO 4.37): art to the top and side
+  // edges, down to the black bottom bar (row 1948, 0.05 % to spare).
+  m15borderlesstextless: { front: [1500, 1951] },
   // The Expeditions (TODO 4.11 wave 1, layout v64): CC's window + the
   // translucent rules panel under the same picture, both looks.
   expeditionland: { front: [1382, 1500] },
@@ -301,9 +311,11 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // column, 636 × 1152; 49 before its double-faced back, TODO 4.5d part B:
     // the same column.)
     // (…and 51 with the textured saga, TODO 4.5d: the saga's column; 52
-    // with the borderless light box, TODO 4.37: the dark frame's full-bleed
-    // window.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(52);
+    // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
+    // design's window, 1382 × 1876; 53 with the borderless textless frame,
+    // TODO 4.37: art to the edges; 54 with the borderless light box,
+    // TODO 4.37: the dark frame's full-bleed window.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(54);
   });
 });
 

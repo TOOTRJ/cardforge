@@ -118,6 +118,8 @@ const DOCUMENTED_NULLS = new Set([
   "m15fullartlandzen/m",
   "m15fullartlandsnc/c", "m15fullartlandsnc/m",
   "m15fullartlandthb/c", "m15fullartlandthb/m",
+  // …and the Universes Beyond one (4.25 / 4.39): no basic is multicolour.
+  "m15fullartlandub/m",
   // The textless promos' land frame (TODO 4.42): Urza's Saga SCH #29 (`c`)
   // is the one land printed in the design — no coloured or gold one (the
   // black-bordered textless Command Towers print the full-art basic design,
@@ -207,10 +209,20 @@ const DOCUMENTED_NULLS = new Set([
   // artifact dress) — no other colour printed it.
   "m15tokentall/u", "m15tokentall/g", "m15tokentall/c", "m15tokentall/m",
   "m15tokenartifacttall/w", "m15tokenartifacttall/u", "m15tokenartifacttall/b", "m15tokenartifacttall/r", "m15tokenartifacttall/g", "m15tokenartifacttall/m",
+  // Extended art's Nyx and snow dresses (TODO 4.72; Scryfall 2026-12-01): no
+  // colourless extended Nyx card, and the nine extended snow printings are
+  // KHM's w / u / b / r / g spells and a colourless land — no colourless or
+  // gold snow spell.
+  "extendedartnyx/c", "extendedartsnow/c", "extendedartsnow/m",
   // The Universes Beyond extended-art land (TODO 4.25): its 214 printings
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.
   "extendedartubland/r", "extendedartubland/g",
+  // The borderless textless frame (TODO 4.37): no borderless textless print
+  // wears a black, silver or gold rim on this look (Scryfall 2026-12-01: the
+  // Infinity Stones' rims are gold whatever their colour, the Avatar run's
+  // neon) — stand-ins the owner accepts by eye.
+  "m15borderlesstextless/b", "m15borderlesstextless/c", "m15borderlesstextless/m",
   // The borderless light box (TODO 4.37): no gold and no colourless print
   // sets the light borderless look (Scryfall 2026-11-30: the light fronts
   // are white, blue, black and green, the one-faced run w u b r g).

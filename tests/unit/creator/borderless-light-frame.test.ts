@@ -16,6 +16,7 @@ import {
   BORDERLESS_ONE_OFF_PINS,
   BORDERLESS_TEXTLESS_UNFLAGGED_PINS,
   FRAME_SIGNATURE_KEYS,
+  OTHER_DESIGN_SIGNATURES,
   UNFLAGGED_DARK_BOX_PINS,
   borderedLandingOf,
 } from "@/lib/scryfall/frame-signatures";
@@ -260,18 +261,32 @@ describe("the light-box gap names light-box printings only (owner decision 2026-
     expect(finalizeImportMatch(patch, NO_LIGHT).frame_template, key).toBe(landOn);
   });
 
-  it("the Zndrsplt / Okaun thick cards are textless: the textless frame named, the landing they always had kept", () => {
+  it("the Zndrsplt / Okaun thick cards are textless: the textless frame named, the borderless textless frame once verified, the landing they always had kept in both states", () => {
     expect(FRAME_SIGNATURE_KEYS.indexOf("borderless/textless/unflagged")).toBe(FRAME_SIGNATURE_KEYS.indexOf("borderless/textless") + 1);
+    expect(OTHER_DESIGN_SIGNATURES.has("borderless/textless/unflagged")).toBe(true);
+    const NO_BORDERLESS_TEXTLESS = new Set([...EVERY].filter((combo) => !combo.startsWith("m15borderlesstextless/")));
     for (const key of ["sld-379★", "sld-380★"]) {
       const match = frameMatchFromScryfall(printing(key));
       expect(match, key).toMatchObject({
         signature: "borderless/textless/unflagged",
+        exactLabel: "Borderless textless showcase frame",
         status: "nearest",
         template: "m15textless",
         landOn: "m15",
+        onceVerified: "m15borderlesstextless",
         reason: "this printing is borderless with only its title bar and P/T plate over the art, and PipGlyph's textless frame is the black-bordered promos' (a black border and a coloured rim)",
         blockedBy: "4.37",
       });
+      // Once the borderless textless frame is verified: named, nearest (no
+      // type bar on these), their own design and 4.11 — landing still M15.
+      const thick = "this printing's borderless textless design is its own (a thick card: its title bar and P/T plate over the art, no type bar), which PipGlyph doesn't have";
+      expect(match.onceVerifiedMatch, key).toEqual({ status: "nearest", reason: thick, blockedBy: "4.11" });
+      const colorKey = key === "sld-379★" ? "u" : "r";
+      const after = withVerification(match, colorKey, EVERY);
+      expect(after, key).toMatchObject({ template: "m15borderlesstextless", status: "nearest", landOn: "m15", reason: thick, blockedBy: "4.11" });
+      const before = withVerification(match, colorKey, NO_BORDERLESS_TEXTLESS);
+      expect(before, key).toMatchObject({ template: "m15textless", landOn: "m15", blockedBy: "4.37" });
+      expect(finalizeImportMatch(mapScryfallToFormPatch(printing(key)), NO_BORDERLESS_TEXTLESS).frame_template, key).toBe("m15");
       const patch = mapScryfallToFormPatch(printing(key));
       expect(finalizeImportMatch(patch, EVERY).frame_template, key).toBe("m15");
       expect(finalizeImportMatch(patch, NO_LIGHT).frame_template, key).toBe("m15");

@@ -70,6 +70,8 @@ describe("the switch values", () => {
       "m15borderlesslight",
       "m15borderlessland",
       "m15borderlessstation",
+      // The borderless textless frame (TODO 4.37): the same black bottom bar.
+      "m15borderlesstextless",
       // …and the borderless walkers (owner Round 70): the © on line 2.
       "m15borderlesspw",
       "m15borderlesspwtall",

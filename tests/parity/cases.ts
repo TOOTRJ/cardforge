@@ -198,6 +198,11 @@ const PICKS: readonly Pick[] = [
   // under the extended frame's slots, its floating crown band and its own
   // triangle notch.
   { from: "extendedartub/wu/creature-long@stamp-pair-crown", why: "Universes Beyond extended art: the gold-split pair master, the split floating UB crown band and the pack's own triangle notch, white type ink on the black bar" },
+  // …and extended art's Nyx and snow dresses (TODO 4.72): extendedart's
+  // masters recoloured in the dress's regions, the Nyx crown band with its
+  // starfield strip.
+  { from: "extendedartnyx/wu/creature-long@pair-crown", why: "extended art's Nyx dress: the gold-starfield pair master under the split floating crown with the starfield strip, white type ink on the black bar" },
+  { from: "extendedartsnow/u/creature-short@wide", why: "extended art's snow dress: the frosted title bar and box around the black type bar, m15snow's plate under 12/12" },
   { from: "extendedartubland/c/land-long@crown", why: "Universes Beyond extended art: the grey land master (toned), no cost, the land grey floating crown" },
   // --- art away from its default position (a coded picture) ----------------
   {
@@ -383,6 +388,8 @@ const PICKS: readonly Pick[] = [
   { from: "m15fullartlandzen/w/land-short", why: "3.24 / 4.40: the Zendikar split type line — \"Basic Land\" left, the subtype centred right — and the medallion's symbol" },
   { from: "m15fullartlandsnc/u/land-short", why: "4.40: the split bar and the medallion moved apart onto SNC's prints (the symbol box rides the medallion)" },
   { from: "m15fullartlandthb/g/land-short", why: "4.41: the plain bar — a basic's symbol slot that draws nothing, no watermark on the art" },
+  { from: "m15fullartlandub/g/land-short@stamp-auto-common", why: "4.25 / 4.39: the Universes Beyond full-art basic — the 2022 disc, and the matte triangle in its black notch under the type bar (\"auto\" on a common)" },
+  { from: "m15fullartlandub/c/land-short@stamp-c", why: "4.25 / 4.39: the Universes Beyond full-art basic's Wastes — the toned land grey, the colourless disc, the stamp on its own key" },
   { from: "m15land/w/land-short", why: "3.24: the m15land Plains — its watermark, unchanged by the disc slot" },
   { from: "m15textless/g/creature-long", why: "3.24: a textless creature — rules kept in the data, hidden in both renderers" },
   // The extended-art frame from Card Conjurer (TODO 4.7, layout v58).
@@ -459,6 +466,8 @@ const PICKS: readonly Pick[] = [
   // --- the borderless light box (TODO 4.37) --------------------------------
   { from: "m15borderlesslight/r/creature-long@stamp-hd", why: "borderless light box: DARK ink on a borderless frame (name, type line, rules, flavour bar), no set-symbol keyline, M15's silver plate at M15's box, the light bevel's own arch" },
   { from: "m15borderlesslight/w/instant-short@stamp-collector-2015", why: "borderless light box: the collector line and mark in the black bottom bar beside the arch, with no plate" },
+  // --- the borderless textless frame (TODO 4.37) ----------------------------
+  { from: "m15borderlesstextless/u/creature-long@stamp-hd", why: "borderless textless: a textless frame that keeps its type line on a SPELL (textlessTypeLine, until now the full-art token's alone) — no rules or flavour, the type line and the keylined set symbol 563 px lower on the moved bar, the dark borderless plate hanging over the bar's lower rim, the black bar's dome over the oval" },
   // --- the borderless walkers' stamp and collector line (TODO 4.9d, owner Round 70)
   { from: "m15borderlesspw/u/planeswalker-long@stamp-arch", why: "borderless walker: the window's arch drawn ABOVE the rows, the last row's text held up over it (its bottom padding)" },
   { from: "m15borderlesspw/r/planeswalker-long@stamp-collector-hd", why: "borderless walker: the arch, the oval and the collector line with the mark on line 2 beside the shield" },

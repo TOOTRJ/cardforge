@@ -63,8 +63,12 @@ describe("scope", () => {
       "m15fullartlandzen",
       "m15fullartlandsnc",
       "m15fullartlandthb",
+      // …and the Universes Beyond one (TODO 4.25 / 4.39).
+      "m15fullartlandub",
       "m15textless",
       "m15textlessland",
+      // The borderless textless frame (TODO 4.37).
+      "m15borderlesstextless",
     ]);
     expect(templatesForTreatment("nyxset")).toEqual(["nyx"]);
   });

@@ -45,15 +45,17 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
       "fullart",
       "m15textless",
       "m15textlessland",
+      // The borderless textless frame (TODO 4.37): art to the edges, no box.
+      "m15borderlesstextless",
     ],
   },
   {
     brief: "A wide composition that runs to both side edges of the card, the subject centred.",
-    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland"],
+    templates: ["extendedart", "extendedartland", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow"],
   },
   {
     brief: BASIC_LANDSCAPE,
-    templates: ["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"],
+    templates: ["m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub"],
   },
   {
     brief: "A dramatic landscape of ancient, monumental stone filling the whole card, with open sky at the top.",
