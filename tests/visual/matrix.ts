@@ -750,6 +750,13 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // strip inside it (m15nyxcrown), in every colour that picks a different
   // band: w u b r g, c (the silver: the frame maps c → a), wu and wub (gold).
   ["m15nyx", ["w", "u", "b", "r", "g", "c", "wu", "wub"]],
+  // TODO 4.72: extended art's Nyx dress — the floating crown with the
+  // starfield strip (extendedartnyxcrown) in every colour that picks a
+  // different band: w u b r g, c (the artifact silver: c → a) and wub (gold;
+  // the split crown is "@pair-crown"); its snow dress wears extendedart's
+  // band (the snow's colour, the grey C on its artifact silver).
+  ["extendedartnyx", ["w", "u", "b", "r", "g", "c", "wub"]],
+  ["extendedartsnow", ["u", "c"]],
   // The Nyx Constellation frame's crown (owner 2026-10-13; THB #258–268):
   // the Nyx crown band with its arms faded into the MSE masters' rim
   // (nyxcrown), in every colour that picks a different band — w u b r g, c
@@ -1442,6 +1449,15 @@ const KIND_ANATOMY_CASES: readonly [FrameTemplate, CardKind, VisualColour, strin
   // creature: its `c` master is the pack's artifact frame, and the plate the
   // silver artifact one (WHO #1071 Solemn Simulacrum), never the grey.
   ["extendedartub", "creature", "c", "@artifact", { supertype: "Artifact", subtypes: ["Golem"], power: "2", toughness: "2" }],
+  // TODO 4.72: extended art's Nyx dress as the cards that wear it — an
+  // Enchantment Creature with its plate at its widest and a colourless
+  // Enchantment Artifact on the artifact starfield; its snow dress on a Snow
+  // Creature with m15snow's plate at its widest and a colourless one (the
+  // snow artifact frame, the artifact plate).
+  ["extendedartnyx", "creature", "w", "@nyx-wide", { supertype: "Enchantment", subtypes: ["Glimmer"], power: "12", toughness: "12" }],
+  ["extendedartnyx", "artifact", "c", "@nyx-silver", { supertype: "Enchantment", subtypes: ["Equipment"] }],
+  ["extendedartsnow", "creature", "u", "@wide", { supertype: "Snow", subtypes: ["Kraken"], power: "12", toughness: "12" }],
+  ["extendedartsnow", "creature", "c", "@artifact", { supertype: "Snow Artifact", subtypes: ["Golem"], power: "2", toughness: "2" }],
   // TODO 4.11: the Lord of the Rings scroll's plate at its widest, and the
   // colourless artifact creature on the light-blue artifact master and plate
   // (LTR #700 Shire Scarecrow).
@@ -2254,6 +2270,13 @@ export function visualCases(): VisualCase[] {
   add("m15ub", "creature", "u", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   add("m15ubartifact", "artifact", "c", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("m15ubartifact", "auto", { rarity: "uncommon" }) });
   add("m15ub", "creature", "r", "long", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15ub", "auto", { rarity: "common" }) });
+  // TODO 4.25 / 4.39: the Universes Beyond full-art basic (a new template,
+  // no stored card: new cases, no bump) — a basic's common on "auto" (the
+  // matte triangle every LTR / PIP / ACR / FIN basic prints), the Wastes'
+  // own key, and the stored bake's size.
+  add("m15fullartlandub", "land", "g", "short", { suffix: "@stamp-auto-common", row: stampRow("m15fullartlandub", "auto", { rarity: "common" }) });
+  add("m15fullartlandub", "land", "c", "short", { suffix: "@stamp-c", row: stampRow("m15fullartlandub", "auto", { rarity: "common", title: "Wastes", card_type: "land", supertype: "Basic", subtypes: [] }) });
+  add("m15fullartlandub", "land", "b", "short", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15fullartlandub", "auto", { rarity: "common" }) });
   // TODO 4.11: the Lord of the Rings scroll's notch — the matte face on a
   // common, the colourless artifact's light-blue piece over its `a` master
   // (LTR #697 The One Ring) and the colourless land's brown one (#712 Shire
@@ -2890,6 +2913,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.27b: the Prepare frame's (its own lifted foot) and its extended-
   // art dress's (the same pieces).
   "prepare", "extendedartprepare",
+  // TODO 4.25 / 4.39: the Universes Beyond full-art basic's triangle (the
+  // pack's one black notch under the type bar).
+  "m15fullartlandub",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's
@@ -3421,6 +3447,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // …and their Universes Beyond dress (TODO 4.25): the same dresses over
   // the Universes Beyond extended pack.
   "extendedartub", "extendedartubland",
+  // …and its Nyx dress (TODO 4.72): the gold-split pair over the gold
+  // starfield (no hybrid dress).
+  "extendedartnyx",
   // The double-faced spell faces (5.1d): their cases carry a back face
   // (the DFC block below), never the generic pair loop's rows.
   "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback",

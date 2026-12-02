@@ -27,7 +27,8 @@ import { setSymbolSize, setSymbolSource } from "@/lib/cards/set-symbol-size";
 // ---------------------------------------------------------------------------
 
 describe("opt-in profile fields", () => {
-  const FULL_ART_BASICS = ["m15fullartland", "fullartland"];
+  // …and the Universes Beyond one (TODO 4.25 / 4.39), the 2022 design's slots.
+  const FULL_ART_BASICS = ["m15fullartland", "fullartland", "m15fullartlandub"];
   // The older designs (TODO 4.40 / 4.41) set the basic-symbol slot too (the
   // medallion, or "none" on the plain bar), and the split bars their type line's split.
   const OLDER_FULL_ART_BASICS = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb"];
@@ -224,8 +225,8 @@ describe("the set symbol's keyline on a dark type bar (4.32, owner evidence 2026
   // …and the Zendikar Rising hedron showcase (TODO 4.11): ZNR rings the
   // symbol in white on every bar, the black key's too.
   // …and the Universes Beyond extended-art frames (TODO 4.25), on extended
-  // art's black type bar.
-  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"];
+  // art's black type bar — and its Nyx and snow dresses (TODO 4.72).
+  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"];
 
   it("is set by the borderless M15 frames and extended art only — every other profile draws the glyph as before", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {

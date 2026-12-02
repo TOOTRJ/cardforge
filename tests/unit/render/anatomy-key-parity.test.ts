@@ -93,9 +93,10 @@ describe("bake path = preview path", () => {
     // …and the saga's 10 (4.6f: the gold-split, the ribbon in its two colours).
     // …and the Innistrad: Double Feature land's 10 (TODO 5.9: the duals' split pinline).
     // …and the textured saga's 10 (TODO 4.5d: the saga's gold-split over its masters).
+    // …and extended art's Nyx dress's 10 (TODO 4.72: the gold-split).
     // …and the Modern Horizons 2 sketch's 30 (TODO 4.67: the spell frame's two
     // dresses, the artifact dress's gold-bar split).
-    expect(pairKeys).toBe(590);
+    expect(pairKeys).toBe(600);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -233,6 +234,9 @@ describe("bake path = preview path", () => {
                                     : template === "prepare" || template === "extendedartprepare"
                                       ? // …and the Prepare frame's lifted foot, both looks (4.27b).
                                         "prepareholostamp"
+                                    : template === "m15fullartlandub"
+                                      ? // …and the Universes Beyond full-art basic's black notch (4.25 / 4.39).
+                                        "m15fullartlandubholostamp"
                                       : "m15holostamp"
               : template === "fullart"
                 ? // The Zendikar Rising hedron showcase's crown band (4.11).
@@ -242,6 +246,12 @@ describe("bake path = preview path", () => {
                 : template === "extendedartub" || template === "extendedartubland"
                 ? // The Universes Beyond extended-art floating crown (4.25).
                   "extendedartubcrown"
+                : template === "extendedartnyx"
+                ? // Extended art's Nyx crown: the band with the starfield strip (4.72).
+                  "extendedartnyxcrown"
+                : template === "extendedartsnow"
+                ? // …and its snow dress: extended art's own band (4.72).
+                  "extendedcrown"
                 : ub
                   ? "m15ubcrown"
                 : template === "m15nyx"
@@ -360,9 +370,11 @@ describe("bake path = preview path", () => {
     // keys + 10 pairs on each of its two entries.
     // …and the Innistrad: Double Feature's (TODO 5.9): 8 spell keys, 7 land
     // keys + 10 pairs.
+    // …and the Universes Beyond full-art basic's (TODO 4.25 / 4.39): the
+    // pack's one notch under its 7 keys, no pairs.
     // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67): 7 keys + 10
     // pairs on each of its two entries.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + (7 + 10) * 2);
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + (7 + 10) * 2);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

@@ -360,6 +360,12 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }
+      // …and extended art's Nyx dress (TODO 4.72): the gold-split over the
+      // gold starfield, no hybrid (tests/unit/frames/extended-nyx-snow.test.ts).
+      if (template === "extendedartnyx") {
+        expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
+        continue;
+      }
       // …and the MKM dossier's ten (TODO 4.11 wave 2): the pack's two colour
       // frames lerped across print's ramp (tests/unit/frames/mkm-dossier-importer.test.ts);
       // …and the Doctor Who TARDIS's ten: its frames and braces lerped

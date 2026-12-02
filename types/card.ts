@@ -665,6 +665,16 @@ export const FRAME_TEMPLATE_VALUES = [
   // pick or an import; no new card starts on them.
   "extendedartub",
   "extendedartubland",
+  // Extended art in the Nyx and snow dresses (TODO 4.72, owner 2026-12-01):
+  // the printed enchantment frame's starfield in the extended frame's field
+  // (THB 2020 → today, 116 plain printings) and Kaldheim's frosted snow
+  // dress around its black type bar (KHM 2021) — extendedart's master of
+  // each letter recoloured in the dress's regions (frames bucket). The Nyx
+  // one follows the type words as m15nyx does (ENCHANTMENT_DRESSES); the
+  // snow one is a pick, as m15snow is. Additions: no stored card sits on
+  // either.
+  "extendedartnyx",
+  "extendedartsnow",
   // Full-art basic lands, Card Conjurer 'Fullart Basics (2022)' (frames plan
   // 4.39): the black-bordered frame of ONE / MOM / … (2023+) and the same
   // frame without its border (fullartland, borderless — owner decision
@@ -680,6 +690,11 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15fullartlandzen",
   "m15fullartlandsnc",
   "m15fullartlandthb",
+  // The Universes Beyond full-art basic (TODO 4.25 / 4.39): the 2022 design
+  // in the Universes Beyond bars with the triangle stamp under the type bar
+  // (LTR, PIP, ACR, FIN, FIC, REX, SLD). Card Conjurer's pack, basic lands
+  // only. An addition: no stored card sits on it.
+  "m15fullartlandub",
   "m15textless",
   "m15textlessland",
   // The Zendikar Expeditions (TODO 4.11 wave 1, Card Conjurer, frames
@@ -838,6 +853,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   extendedartland: "Extended Art Land",
   extendedartub: "Extended Art Universes Beyond",
   extendedartubland: "Extended Art Universes Beyond Land",
+  extendedartnyx: "Extended Art Nyx",
+  extendedartsnow: "Extended Art Snow",
   // Set-relative like the other showcase labels: the picker prints
   // "Zendikar Rising — Hedron" (setQualifiedFrameLabel).
   fullart: "Hedron",
@@ -852,6 +869,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15fullartlandzen: "Zendikar Full-Art Basic Land",
   m15fullartlandsnc: "New Capenna Full-Art Basic Land",
   m15fullartlandthb: "Plain-Bar Full-Art Basic Land",
+  m15fullartlandub: "Universes Beyond Full-Art Basic Land",
   m15textless: "Textless",
   m15textlessland: "Textless Land",
   expeditionland: "Land",
@@ -1027,6 +1045,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   extendedartland: "extended",
   extendedartub: "extended",
   extendedartubland: "extended",
+  extendedartnyx: "extended",
+  extendedartsnow: "extended",
   fullart: "zendikarrising",
   dndsourcebook: "dnd",
   m15fullartland: "fullartset",
@@ -1034,6 +1054,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15fullartlandzen: "fullartset",
   m15fullartlandsnc: "fullartset",
   m15fullartlandthb: "fullartset",
+  m15fullartlandub: "fullartset",
   m15textless: "fullartset",
   m15textlessland: "fullartset",
   expeditionland: "expeditions",

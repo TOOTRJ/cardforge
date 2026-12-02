@@ -103,6 +103,8 @@ describe("the declared pair masters", () => {
       // …and the Universes Beyond extended-art dress (TODO 4.25): the
       // extended frames' dresses over the Universes Beyond extended pack.
       extendedartub: 20, extendedartubland: 10,
+      // …and extended art's Nyx dress (TODO 4.72): the gold-split alone.
+      extendedartnyx: 10,
       // …and the adventure's twenty (TODO 4.6f): 4.6b's two dresses on the
       // pack's own masks, each storybook page split
       // (tests/unit/frames/adventure-crown-pairs.test.ts).

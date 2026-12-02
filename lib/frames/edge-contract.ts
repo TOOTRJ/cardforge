@@ -298,6 +298,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // (Extended art)', frames bucket): the art to the side edges, the type
   // bar's shade from 56.95 %H (UB_EXTENDED_ART_EDGES).
   extendedartub: UB_EXTENDED_ART_EDGES,
+  // Extended art in the Nyx and snow dresses (TODO 4.72): extendedart's
+  // masters recoloured, their alpha kept — the same edges.
+  extendedartnyx: EXTENDED_ART_EDGES,
+  extendedartsnow: EXTENDED_ART_EDGES,
   extendedartubland: UB_EXTENDED_ART_EDGES,
   // The black-bordered textless promos (TODO 4.35 / 4.42, CC 'Magic Fest
   // Promos', frames bucket): the black ring on every edge, as SCH / PF print
@@ -462,6 +466,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15fullartlandzen: ALL_BORDER,
   m15fullartlandsnc: ALL_BORDER,
   m15fullartlandthb: ALL_BORDER,
+  // The Universes Beyond full-art basic (4.25 / 4.39; CC's 'Fullart Basics
+  // (Universes Beyond)', frames bucket): the 2022 design's black border.
+  m15fullartlandub: ALL_BORDER,
 };
 
 /**
