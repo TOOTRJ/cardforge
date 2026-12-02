@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { CC_COMMIT, CC_TEMPLATES, MH2, MH2_PLATE_RIMS, MH2_PLATE_RIM_TRACE } from "../../../scripts/lib/cc-frames.mjs";
 import { MARGIN, clearOutsideRimRgba8, insidePolygon, rimCoverage, simplifyPolygon, traceRimPolygon } from "../../../scripts/lib/plate-rim.mjs";
+import { outlineBites, publishedSourceAlpha } from "../../../scripts/lib/plate-rim-check.mjs";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import { PLATE_INK } from "@/lib/cards/plate-ink";
 
@@ -14,13 +15,15 @@ import { PLATE_INK } from "@/lib/cards/plate-ink";
 // each plate's OWN rim. The outlines are data (MH2_PLATE_RIMS), traced on the
 // pack's seven 'Power/Toughness' files by scripts/lib/plate-rim.mjs
 // (scripts/trace-plate-rims.mjs prints them). Here: the data's shape and use
-// everywhere; and where this machine has the importer's source cache
-// (~/.cache/pipglyph-cc/<commit>, CC_CACHE) the outlines are re-traced and
-// held to the rule that no pixel of a rim loses alpha — every pixel the
-// tracer reads as the plate's (the black side's non-black pixels, the paper
-// side's outline and its anti-aliasing) is kept whole on all seven plates;
-// and, where a local build holds the manifest's plates, each built plate is
-// the source's colour with alpha × the outline's coverage, byte for byte.
+// everywhere. NO PIXEL OF THE OUTLINE LOSES ALPHA is judged by
+// scripts/lib/plate-rim-check.mjs outlineBites, which reads pixels only and
+// never calls the tracer: on the PUBLISHED plates wherever the frames are
+// fetched (FRAMES_BUILD_DIR — the unit job's .frames-cache — else
+// .frames-build, each file at the manifest's sha256), and on the pack's files
+// cleared by the recorded outlines where this machine has the importer's
+// source cache (~/.cache/pipglyph-cc/<commit>, CC_CACHE), where the outlines
+// are also re-traced (recorded == traced) and each built plate held to the
+// source's colour with alpha × the outline's coverage, byte for byte.
 // ---------------------------------------------------------------------------
 
 const W = 306;
@@ -70,9 +73,11 @@ describe("the MH2 sketch plates' own rims (data)", () => {
     expect(ink.left * W).toBeLessThanOrEqual(minX + 1e-6);
     expect(ink.top * H).toBeGreaterThanOrEqual(Math.floor(minY - MARGIN) - 0.05);
     expect(ink.top * H).toBeLessThanOrEqual(minY + 1e-6);
-    // Well clear of the old whole-patch keep-out (0 / 0): ≥ 35 px in, ≥ 10 down.
+    // Clear of the old whole-patch keep-out (0 / 0): ≥ 35 px in (the black
+    // plate's outline, where a stroke runs into it at rows 44–46), ≥ 4 down
+    // (the gold plate's top-right, where its outline meets the patch's black).
     expect(ink.left * W).toBeGreaterThanOrEqual(34.9);
-    expect(ink.top * H).toBeGreaterThanOrEqual(10);
+    expect(ink.top * H).toBeGreaterThanOrEqual(3.9);
   });
 
   it("clearOutsideRimRgba8: alpha × the coverage within MARGIN px, colour untouched", () => {
@@ -91,6 +96,111 @@ describe("the MH2 sketch plates' own rims (data)", () => {
   });
 });
 
+describe("outlineBites (scripts/lib/plate-rim-check.mjs): a cut into an outline, read from pixels alone", () => {
+  // 306 × 151 of paper (luma 240) with a plate from column 120 / row 60 on:
+  // its outline 3 px of black (luma 20) on the left and the top, its face
+  // luma 150 inside — opaque everywhere, as the pack's five opaque plates.
+  const plate = () => {
+    const d = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y += 1) {
+      for (let x = 0; x < W; x += 1) {
+        const inPlate = x >= 120 && y >= 60;
+        const outline = inPlate && (x < 123 || y < 63);
+        const v = !inPlate ? 240 : outline ? 20 : 150;
+        d.set([v, v, v, 255], (y * W + x) * 4);
+      }
+    }
+    return d;
+  };
+  const opaque = () => 255;
+  const box = (x0: number, y0: number): [number, number][] => [[x0, y0], [W, y0], [W, H], [x0, H]];
+  const scan = { rows: [70, 140] as [number, number], cols: [130, 290] as [number, number], fromX: 200, fromY: 100 };
+
+  it("an outline kept whole (the cut 1 px past it, in the paper) is no bite", () => {
+    expect(outlineBites(clearOutsideRimRgba8(plate(), W, H, box(120, 60)), W, H, opaque, scan)).toEqual([]);
+  });
+
+  it("an outline cut 3 px in (the margin keeping its inner pixel) is a bite on every row and column of it — the left side and the top alike", () => {
+    const bites = outlineBites(clearOutsideRimRgba8(plate(), W, H, box(123, 63)), W, H, opaque, scan);
+    expect(bites.filter((b) => b.startsWith("row "))).toHaveLength(71);
+    expect(bites.filter((b) => b.startsWith("column "))).toHaveLength(161);
+    // …and so read back from the published file alone.
+    const out = clearOutsideRimRgba8(plate(), W, H, box(123, 63));
+    const readBack = publishedSourceAlpha(out, W, rimCoverage(W, H, box(123, 63)), { opaqueSource: true });
+    expect(outlineBites(out, W, H, readBack, scan)).toEqual(bites);
+  });
+
+  it("a cut that leaves the outline whole and takes a stroke standing apart from it (paper between) is no bite", () => {
+    const d = plate();
+    for (let y = 70; y <= 140; y += 1) for (const x of [112, 113]) d.set([20, 20, 20, 255], (y * W + x) * 4);
+    expect(outlineBites(clearOutsideRimRgba8(d, W, H, box(120, 60)), W, H, opaque, scan)).toEqual([]);
+  });
+
+  it("the gold and silver plates (clear on the paper): a cut into the outline through the margin's soft edge, read back from the file, is a bite", () => {
+    // Read back, such a plate's source alpha is known only where coverage is
+    // left (alpha ÷ coverage): a cut shows where the margin left an opaque
+    // outline pixel less than half drawn — here, slanted edges off the pixel
+    // grid, inside the plate's own ink box (a fringe past it is cleared).
+    const d = plate();
+    for (let i = 0; i < W * H; i += 1) if (d[i * 4] === 240) d[i * 4 + 3] = 0;
+    const lenient = { ...scan, minLost: 1, lostBelow: 128 };
+    const cut: [number, number][] = [[122.8, 62.8], [W, 61.9], [W, H], [121.9, H]];
+    const out = clearOutsideRimRgba8(new Uint8Array(d), W, H, cut);
+    const bites = outlineBites(out, W, H, publishedSourceAlpha(out, W, rimCoverage(W, H, cut), { opaqueSource: false }), lenient);
+    expect(bites.filter((b) => b.startsWith("row ")).length).toBeGreaterThan(5);
+    expect(bites.filter((b) => b.startsWith("column ")).length).toBeGreaterThan(20);
+    const kept = box(120, 60);
+    const whole = clearOutsideRimRgba8(new Uint8Array(d), W, H, kept);
+    expect(outlineBites(whole, W, H, publishedSourceAlpha(whole, W, rimCoverage(W, H, kept), { opaqueSource: false }), lenient)).toEqual([]);
+  });
+});
+
+const manifest = manifestJson as { files: Record<string, { sha256: string }> };
+const buildDir = process.env.FRAMES_BUILD_DIR ?? path.join(process.cwd(), ".frames-build");
+const built = (key: string, template = "mh2sketch") => {
+  const rel = `${template}/pt/${key}.png`;
+  const file = path.join(buildDir, rel);
+  if (!fs.existsSync(file) || !manifest.files[rel]) return null;
+  return createHash("sha256").update(fs.readFileSync(file)).digest("hex") === manifest.files[rel]!.sha256 ? file : null;
+};
+const KEYS = ["w", "u", "b", "r", "g", "c", "m"] as const;
+const TEMPLATES = [
+  ["mh2sketch", (k: string) => (k === "c" ? "a" : k)],
+  ["mh2sketchartifact", () => "a"],
+] as const;
+const builtAll = KEYS.every((k) => built(k) && built(k, "mh2sketchartifact"));
+
+describe.skipIf(!builtAll)("the PUBLISHED MH2 sketch plates (FRAMES_BUILD_DIR, at the manifest's sha256)", () => {
+  it("no pixel of a plate's outline lost alpha (outlineBites, the source alpha read back from the file and its recorded outline)", async () => {
+    for (const [template, letterOf] of TEMPLATES) {
+      for (const key of KEYS) {
+        const letter = letterOf(key);
+        const out = await raw(built(key, template)!);
+        const opaqueSource = letter !== "m" && letter !== "a";
+        const srcAlpha = publishedSourceAlpha(out, W, rimCoverage(W, H, rims[letter]!), { opaqueSource });
+        expect(outlineBites(out, W, H, srcAlpha, opaqueSource ? {} : { minLost: 1, lostBelow: 128 }), `${template}/pt/${key}`).toEqual([]);
+      }
+    }
+  });
+
+  it("nothing drawn lies outside the plate's keep-out (PLATE_INK): no faint fringe past it", async () => {
+    for (const [template] of TEMPLATES) {
+      const ink = PLATE_INK[`/frames/${template}/pt/{color}.png`]!;
+      for (const key of KEYS) {
+        const out = await raw(built(key, template)!);
+        const outside: string[] = [];
+        for (let y = 0; y < H; y += 1) {
+          for (let x = 0; x < W; x += 1) {
+            if (out[(y * W + x) * 4 + 3] === 0) continue;
+            if (x + 1 <= ink.left * W || x >= ink.right * W || y + 1 <= ink.top * H || y >= ink.bottom * H) outside.push(`${x},${y}`);
+          }
+        }
+        expect(outside, `${template}/pt/${key}`).toEqual([]);
+      }
+    }
+  });
+});
+
 describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's files (the importer's source cache)", () => {
   it("each recorded outline is its plate traced (scripts/trace-plate-rims.mjs --check)", async () => {
     for (const letter of LETTERS) {
@@ -101,7 +211,15 @@ describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's fi
     }
   });
 
-  it("no pixel of a rim loses alpha — every pixel the tracer reads as the plate's is kept whole, on all seven plates", async () => {
+  it("no pixel of an outline loses alpha — each pack file cleared by its recorded outline, judged by outlineBites against the source's own alpha", async () => {
+    for (const letter of LETTERS) {
+      const src = await raw(sourceOf(letter));
+      const out = clearOutsideRimRgba8(new Uint8Array(src), W, H, rims[letter]!);
+      expect(outlineBites(out, W, H, (x, y) => src[(y * W + x) * 4 + 3]!), letter).toEqual([]);
+    }
+  });
+
+  it("the tracer's own reading: every pixel inside its staircase (and the black side's) is kept whole, on all seven plates", async () => {
     for (const letter of LETTERS) {
       const data = await raw(sourceOf(letter));
       const p = (MH2_PLATE_RIM_TRACE as Record<string, unknown>)[letter];
@@ -137,21 +255,9 @@ describe.skipIf(!haveSource)("the MH2 sketch plates' rims, held to the pack's fi
     expect(keep("m", 56, 125)).toBe(1);
   });
 
-  const manifest = manifestJson as { files: Record<string, { sha256: string }> };
-  const buildDir = process.env.FRAMES_BUILD_DIR ?? path.join(process.cwd(), ".frames-build");
-  const built = (key: string, template = "mh2sketch") => {
-    const rel = `${template}/pt/${key}.png`;
-    const file = path.join(buildDir, rel);
-    if (!fs.existsSync(file) || !manifest.files[rel]) return null;
-    return createHash("sha256").update(fs.readFileSync(file)).digest("hex") === manifest.files[rel]!.sha256 ? file : null;
-  };
-  const builtAll = ["w", "u", "b", "r", "g", "c", "m"].every((k) => built(k) && built(k, "mh2sketchartifact"));
   it.skipIf(!builtAll)("each published plate is its source's colour with alpha × its own outline's coverage (the local build, at the manifest's sha256)", async () => {
-    for (const [template, keyOf] of [
-      ["mh2sketch", (k: string) => (k === "c" ? "a" : k)],
-      ["mh2sketchartifact", () => "a"],
-    ] as const) {
-      for (const key of ["w", "u", "b", "r", "g", "c", "m"]) {
+    for (const [template, keyOf] of TEMPLATES) {
+      for (const key of KEYS) {
         const letter = keyOf(key);
         const src = await raw(sourceOf(letter));
         const out = await raw(built(key, template)!);

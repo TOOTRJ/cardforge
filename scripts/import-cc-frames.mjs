@@ -960,7 +960,7 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
           plateRims: Object.fromEntries(
             Object.entries(def.plateRims).map(([key, rim]) => [
               key,
-              `alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a ${rim.length}-point outline, within ${RIM_MARGIN} px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs): the paper, box foot and border round the plate cleared, rim and face kept as drawn`,
+              `alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a ${rim.length}-point outline, within ${RIM_MARGIN} px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), a faint pixel that leaves outside the plate's own ink box (alpha ≥ 128) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn`,
             ]),
           ),
         }

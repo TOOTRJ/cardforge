@@ -1,11 +1,12 @@
 // ---------------------------------------------------------------------------
-// plate-rim.mjs — a plate drawn as an OPAQUE patch of the card's corner, its
-// paper cleared outside the plate's own RIM (TODO 4.67, the MH2 sketch plates;
-// owner 2026-12-02). Pure, no I/O. The importer applies a RECORDED outline
-// per plate (scripts/lib/cc-frames.mjs MH2_PLATE_RIMS — data); the tracer
-// that recorded it (scripts/trace-plate-rims.mjs) and the test that holds the
-// data to the pack's files (tests/unit/frames/mh2-sketch-importer.test.ts)
-// read the same rule, traceRimPolygon:
+// plate-rim.mjs — a plate drawn as a patch of the card's corner, its paper
+// cleared outside the plate's own RIM (TODO 4.67, the MH2 sketch plates; owner
+// 2026-12-02). Pure, no I/O. The importer applies a RECORDED outline per plate
+// (scripts/lib/cc-frames.mjs MH2_PLATE_RIMS — data); the tracer that recorded
+// it (scripts/trace-plate-rims.mjs) reads the rule below, traceRimPolygon,
+// and tests/unit/frames/mh2-plate-rims.test.ts holds the result to a rule of
+// its own that never calls the tracer (scripts/lib/plate-rim-check.mjs
+// outlineBites, on the pack's files and on the published plates):
 //
 //   • where the plate meets the patch's BLACK border (the lower-left bevel
 //     below the box foot, the bottom, the right curve): the black is flooded
@@ -13,40 +14,65 @@
 //     pure black, 0, on every plate of the pack), so every pixel it doesn't
 //     reach — the anti-aliased edge included — is the plate's;
 //   • where it meets the PAPER (the left side above the box foot's black,
-//     the top-left bevel, the top): the plate's own outer edge, followed row
-//     by row down a GUIDE (the left side: the edge nearest the guide's x,
-//     within WINDOW px) and column by column along another (the top: the
-//     edge nearest its guide within TOP_WINDOW px, so a wobbly line is
-//     followed and a hatch stroke above it isn't). An edge is where the
-//     plate begins: a pixel and the next both darker than DARK_LUMA after
-//     one that isn't (`mode: "outline"`, the opaque patches: the outline or
-//     a dark rim's band), or both at least half opaque after one that isn't
-//     (`mode: "alpha"`: the gold and silver plates, whose pack files are
-//     already clear outside the rim); the pixel before is taken too when it
-//     is half way there (the anti-aliasing). Where no edge is in reach (a
-//     dark rim meeting the dark box foot) the guide's place stands. Hatch
-//     strokes on the paper, the box foot and
-//     the outline's overshoots past the top line are not the rim.
+//     the top-left bevel, the top): from the INK pixel nearest a GUIDE — row
+//     by row on the left (within WINDOW px of the guide's x), column by
+//     column on the top (within TOP_WINDOW px) — the ink is followed out to
+//     its end (ink: darker than the plate's `core` luma, `mode:
+//     "outline"`, the opaque patches; or at least half opaque, `mode:
+//     "alpha"`, the gold and silver plates, whose pack files are already
+//     clear outside the rim), and one pixel more where it is the
+//     anti-aliasing. Then the outline is COMPLETED: past that edge, if the
+//     paper (luma ≥ PAPER_LUMA, or clear) is within REACH px and the pixels
+//     before it hold the outline's own dark (luma < OUTLINE_LUMA), the
+//     outline runs on through them — a second stroke of it, a dark stroke
+//     run into it — and the edge moves out to the outermost of them; again
+//     from there, and again wherever the 1 px margin keeps a neighbouring
+//     row's or column's pixels past this one's edge. A lighter stub, a
+//     stroke beyond the paper, a dark run with no paper that near (the box
+//     foot, a tab) are not the outline and are cleared. Ink running on past
+//     INK_REACH px is the dark box foot (or the frame column): the row or
+//     column before's edge stands there, as where no ink is near the guide.
+//     Last the TEETH: where no paper lies within REACH + 1 px past an edge
+//     (shaded paper, a hatch stroke run into the outline with more hatching
+//     beyond it) nothing tells the outline from the stroke, and the edge
+//     reaches no farther out than the median of the TOOTH_SPAN lines either
+//     side of it.
 //
-// A rim pixel never loses alpha: the recorded outline IS the traced rim (a
-// staircase on the pixels' edges, simplified by at most SIMPLIFY px) and the
-// importer keeps everything within MARGIN px of it (rimCoverage).
+// The recorded outline is the traced rim (a staircase on the pixels' edges,
+// simplified by at most SIMPLIFY px) and the importer keeps everything within
+// MARGIN px of it whole (rimCoverage); a faint pixel the margin leaves
+// outside the plate's own ink box (alpha ≥ 128) is cleared too
+// (clearOutsideRimRgba8), so nothing drawn lies outside the keep-out. That
+// no pixel of the OUTLINE loses alpha is not taken on the tracer's word:
+// outlineBites judges the cleared plates by their pixels alone.
 // ---------------------------------------------------------------------------
 
 /** The patch's black border: darker than this (it is 0 on every MH2 plate). */
 export const BLACK_LUMA = 8;
-/** The outline (and a dark rim's band): darker than this. */
-export const DARK_LUMA = 160;
 /** A pixel this much darker than the paper is the outline's anti-aliasing. */
-export const HALF_DARK = 30;
+export const HALF_DARK = 35;
 /** Kept round the traced rim (whose anti-aliasing it already holds), px. */
 export const MARGIN = 1;
 /** The traced staircase is simplified by at most this, px. */
 export const SIMPLIFY = 0.8;
-/** The traces look this far either side of their guides, px: the left
- *  side (a steady outline) and the top (a wobblier line). */
-export const WINDOW = 3;
+/** The traces look for the outline this far either side of their guides,
+ *  px: the left side (outward 6 — the guide sits on the outline's inner half
+ *  — and inward 3) and the top (a wobblier line, 4 either way). */
+export const WINDOW = Object.freeze({ out: 6, in: 3 });
 export const TOP_WINDOW = 4;
+/** The ink is followed out this far from the guide at most, px — past it
+ *  it is the dark box foot or the frame column, not the outline. */
+export const INK_REACH = 6;
+/** Past the ink's end the outline runs on through its own dark (luma <
+ *  OUTLINE_LUMA) wherever the paper (luma ≥ PAPER_LUMA, or clear) is within
+ *  REACH px — the same three numbers scripts/lib/plate-rim-check.mjs judges a
+ *  cut by. */
+export const OUTLINE_LUMA = 60;
+export const PAPER_LUMA = 200;
+export const REACH = 6;
+/** A tooth (an edge no paper vouches for) is held to the median of this
+ *  many lines either side of it. */
+export const TOOTH_SPAN = 3;
 
 const lumaAt = (data, width, x, y) => {
   const o = (y * width + x) * 4;
@@ -93,50 +119,150 @@ function guideAt(guide, t) {
 /**
  * The plate's rim, traced (see above): `{ polygon, black, top, left }` — the
  * polygon a staircase on the pixels' edges, clockwise from the top-left
- * corner. `p`: { mode, paper, seeds, left: { guide: [[y, x], …], to }, top:
- * { guide: [[x, y], …], from, to, cap } } — the left side traced from guide[0]'s
- * row to `to` (the last row above the box foot's black), the top from column
- * `from` (the top-left corner) to `to` (the top line's end, where the frame
- * column above meets the black; never above row `cap`: an outline stroke
- * running on up past the top line is an overshoot).
+ * corner. `p`: { mode, core, paper, seeds, left: { guide: [[y, x], …], to },
+ * top: { guide: [[x, y], …], from, to } } — the left side traced from
+ * guide[0]'s row to `to` (the last row above the box foot's black), the top
+ * from column `from` (the top-left corner) to `to` (the top line's end,
+ * where the frame column above meets the black).
  */
 export function traceRimPolygon(data, width, height, p) {
   const L = (x, y) => lumaAt(data, width, x, y);
   const A = (x, y) => alphaAt(data, width, x, y);
-  const plateish = p.mode === "alpha" ? (x, y) => A(x, y) >= 128 : (x, y) => A(x, y) >= 128 && L(x, y) < DARK_LUMA;
+  const ink = p.mode === "alpha" ? (x, y) => A(x, y) >= 128 : (x, y) => A(x, y) >= 128 && L(x, y) < p.core;
   const halfway = p.mode === "alpha" ? (x, y) => A(x, y) > 0 : (x, y) => A(x, y) >= 128 && L(x, y) < p.paper - HALF_DARK;
+  const paperish = p.mode === "alpha" ? (x, y) => A(x, y) === 0 : (x, y) => A(x, y) < 128 || L(x, y) >= p.paper - HALF_DARK;
   const black = blackFlood(data, width, height, p.seeds);
-  // An edge along a line of pixels `at(i)`, coming from the low (outside) end.
-  const edges = (at, lo, hi) => {
-    const out = [];
-    for (let i = Math.max(1, lo); i <= hi; i += 1) {
-      const [a, b, c] = [at(i - 1), at(i), at(i + 1)];
-      if (!plateish(...a) && plateish(...b) && plateish(...c)) out.push(i);
+  /**
+   * The outline's outer edge along one line of pixels (`at(i)`, i falling
+   * outward): from the ink pixel nearest `g` in [g − out, g + inward], out
+   * through everything that isn't paper; the outermost ink pixel on the way
+   * — and its anti-aliased pixel — or null where no ink is near the guide
+   * or the walk runs on past `reach` (then the caller keeps the line
+   * before's edge).
+   */
+  const isBlack = (x, y) => black[y * width + x] === 1;
+  // The outline's own dark: what a cut must never leave behind with paper
+  // just past it (OUTLINE_LUMA, opaque).
+  const outlineDark = (x, y) => A(x, y) >= 128 && L(x, y) < OUTLINE_LUMA;
+  const paperOf = (x, y) => A(x, y) < 128 || L(x, y) >= PAPER_LUMA;
+  /**
+   * One line of pixels (`at(i)`, i falling outward): where the plate's
+   * outline ends, from the ink nearest the guide `g` (within [g − out,
+   * g + inward]) followed out to its end; null where no ink is near or it
+   * runs on past INK_REACH (the dark box foot, the frame column).
+   */
+  const inkEnd = (at, g, out, inward, lo, skipBlack) => {
+    let s = null;
+    for (let d = 0; d <= Math.max(out, inward) && s === null; d += 1) {
+      for (const i of [g - d, g + d]) {
+        if (s === null && i >= g - out && i <= g + inward && i >= lo && !(skipBlack && isBlack(...at(i))) && ink(...at(i))) s = i;
+      }
     }
-    return out;
+    if (s === null) return null;
+    let e = s;
+    while (e - 1 >= lo && ink(...at(e - 1))) {
+      e -= 1;
+      if (s - e > INK_REACH) return null;
+    }
+    if (e - 2 >= lo && halfway(...at(e - 1)) && paperish(...at(e - 2))) e -= 1;
+    return e;
   };
-  const nearest = (list, target) => list.reduce((best, i) => (best === null || Math.abs(i - target) < Math.abs(best - target) ? i : best), null);
+  /**
+   * Past edge `e` on that line, the pixels up to the paper: when the paper
+   * is within REACH px and they hold the outline's dark, the outline runs on
+   * through them (a second stroke of it, a stroke run into it) — the
+   * outermost such pixel (and its anti-aliased neighbour) is the edge;
+   * else `e` stands (a lighter stub is cleared; a dark run with no paper
+   * that near is the box foot or a tab).
+   */
+  const complete = (at, e, lo) => {
+    let edge = e;
+    for (let guard = 0; guard < 8; guard += 1) {
+      let paperAt = null;
+      for (let i = edge - 1; i >= lo && edge - i <= REACH + 1; i -= 1) {
+        if (paperOf(...at(i))) {
+          paperAt = i;
+          break;
+        }
+      }
+      if (paperAt === null) return edge;
+      let outer = null;
+      for (let i = edge - 1; i > paperAt; i -= 1) if (outlineDark(...at(i))) outer = i;
+      if (outer === null) return edge;
+      edge = outer;
+      if (edge - 2 >= lo && halfway(...at(edge - 1)) && paperish(...at(edge - 2))) edge -= 1;
+    }
+    return edge;
+  };
 
-  // The top, column by column along its guide: the edge nearest the guide
-  // within TOP_WINDOW px (a wobbly line is followed; a hatch stroke above it
-  // is farther from the guide than the line).
+  // The top, column by column along its guide (i = the row, outward = up).
   const top = new Map();
+  let prevTop = Math.round(guideAt(p.top.guide, p.top.from));
   for (let x = p.top.from; x <= p.top.to; x += 1) {
     const g = Math.round(guideAt(p.top.guide, x));
-    const e = nearest(edges((i) => [x, i], g - TOP_WINDOW, g + TOP_WINDOW), g);
-    const y = e ?? g;
-    top.set(x, Math.max(p.top.cap ?? 0, y > 0 && halfway(x, y - 1) ? y - 1 : y));
+    const e = inkEnd((i) => [x, i], g, TOP_WINDOW, TOP_WINDOW, 0, false);
+    prevTop = complete((i) => [x, i], e ?? prevTop, 0);
+    top.set(x, prevTop);
   }
 
-  // The left side, row by row down its guide.
+  // The left side, row by row down its guide (i = the column, outward = left).
   const left = new Map();
   const firstRow = p.left.guide[0][0];
+  let prevLeft = Math.round(guideAt(p.left.guide, firstRow));
   for (let y = firstRow; y <= p.left.to; y += 1) {
     const g = Math.round(guideAt(p.left.guide, y));
-    const e = nearest(edges((i) => [i, y], g - WINDOW, g + WINDOW), g);
-    const x = e ?? g;
-    left.set(y, x > 0 && halfway(x - 1, y) ? x - 1 : x);
+    const e = inkEnd((i) => [i, y], g, WINDOW.out, WINDOW.in, 0, true);
+    // Where the ink met the box foot, the row before's edge (completed).
+    prevLeft = complete((i) => [i, y], e ?? prevLeft, 0);
+    left.set(y, prevLeft);
   }
+
+  // The margin keeps a neighbour's pixels too: where a row (column) beside
+  // reaches farther out, this one is kept that far, and the outline's dark
+  // past THAT edge, paper just beyond, is completed the same way — until
+  // nothing moves.
+  for (let pass = 0; pass < 12; pass += 1) {
+    let moved = false;
+    for (let y = firstRow; y <= p.left.to; y += 1) {
+      const k = Math.min(left.get(y), left.get(y - 1) ?? Infinity, left.get(y + 1) ?? Infinity);
+      const e = complete((i) => [i, y], k, 0);
+      if (e < left.get(y) && e < k) {
+        left.set(y, e);
+        moved = true;
+      }
+    }
+    for (let x = p.top.from; x <= p.top.to; x += 1) {
+      const k = Math.min(top.get(x), top.get(x - 1) ?? Infinity, top.get(x + 1) ?? Infinity);
+      const e = complete((i) => [x, i], k, 0);
+      if (e < top.get(x) && e < k) {
+        top.set(x, e);
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+
+  // TEETH: a line whose edge no paper vouches for (none within REACH + 1 px
+  // past it — the paper there is shaded, and a hatch stroke runs into the
+  // outline with more hatching beyond) can't tell its outline from the
+  // stroke, so it reaches no farther out than the median of the TOOTH_SPAN
+  // lines either side of it (b's stroke at rows 67–69 met the outline so).
+  const vouched = (at, e) => {
+    for (let i = e - 1; i >= 0 && e - i <= REACH + 1; i -= 1) if (paperOf(...at(i))) return true;
+    return false;
+  };
+  const detooth = (edges, at) => {
+    const was = new Map(edges);
+    for (const [t, e] of was) {
+      if (vouched(at(t), e)) continue;
+      const near = [];
+      for (let d = -TOOTH_SPAN; d <= TOOTH_SPAN; d += 1) if (was.has(t + d)) near.push(was.get(t + d));
+      near.sort((a, b) => a - b);
+      edges.set(t, Math.max(e, near[near.length >> 1]));
+    }
+  };
+  detooth(left, (y) => (i) => [i, y]);
+  detooth(top, (x) => (i) => [x, i]);
 
   // The black side: below the box foot the first pixel the black doesn't
   // reach from the left (a pixel the pack left less than half opaque is
@@ -163,8 +289,10 @@ export function traceRimPolygon(data, width, height, p) {
   // Top, left to right.
   for (let x = p.top.from; x <= p.top.to; x += 1) poly.push([x, top.get(x)], [x + 1, top.get(x)]);
   // Right, top to bottom.
+  const rightFrom = p.rightFrom ?? 20;
   for (let y = rightTop; y <= bottom; y += 1) {
-    const x1 = lastNonBlack(y) + 1;
+    const reachedX = [...top.entries()].filter(([, ty]) => ty <= y).map(([x]) => x);
+    const x1 = (y < rightFrom ? Math.max(...reachedX, p.top.to) : lastNonBlack(y)) + 1;
     poly.push([x1, y], [x1, y + 1]);
   }
   // Left, bottom to top: the black side, then the traced left.
@@ -306,6 +434,24 @@ export function clearOutsideRimRgba8(data, width, height, polygon, options = {})
   const cov = rimCoverage(width, height, polygon, options);
   for (let p = 0; p < width * height; p += 1) {
     if (cov[p] < 1) data[p * 4 + 3] = Math.round(data[p * 4 + 3] * cov[p]);
+  }
+  // A faint pixel (alpha < 128) outside the box of the half-opaque ones is
+  // drawn where the keep-out (that box, scripts/measure-plate-ink.mjs) can't
+  // see it: cleared too.
+  let [x0, y0, x1, y1] = [width, height, -1, -1];
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (data[(y * width + x) * 4 + 3] < 128) continue;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+    }
+  }
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (x < x0 || x > x1 || y < y0 || y > y1) data[(y * width + x) * 4 + 3] = 0;
+    }
   }
   return data;
 }

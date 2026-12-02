@@ -67,8 +67,8 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/ravnicacity/pt/{color}.png": { w: "bfc4ad754eb5", u: "6eacae89c5c3", b: "c3d5e69b4fac", r: "6e3a99414ceb", g: "e054f2aa75fa", c: "cfe2a8849923", m: "c14a9873a179", a: "19fef31116ab" },
   "/frames/breakingnews/pt/{color}.png": { w: "704c31e043df", u: "60c2387eaedd", b: "0160148b8c29", r: "47dc439f730a", g: "320ce931734d", c: "1f264195ffde", m: "f838f35a8afe" },
   "/frames/doublefeature/pt/{color}.png": { w: "23e38cc8b163", u: "5e8a219a74c3", b: "9d02389bed67", r: "25109e5175ed", g: "2345300f9cb7", c: "e3003443a312", m: "9aaccda25eb8" },
-  "/frames/mh2sketch/pt/{color}.png": { w: "a85d473be9f9", u: "ae2b846bccae", b: "141c41053a6a", r: "ae96fb17cfb4", g: "3a8ad72e304d", c: "5ada6f8c7a43", m: "d160c7e74f78" },
-  "/frames/mh2sketchartifact/pt/{color}.png": { w: "5ada6f8c7a43", u: "5ada6f8c7a43", b: "5ada6f8c7a43", r: "5ada6f8c7a43", g: "5ada6f8c7a43", c: "5ada6f8c7a43", m: "5ada6f8c7a43" },
+  "/frames/mh2sketch/pt/{color}.png": { w: "9ce1bc8ee33d", u: "c20ae1d85b66", b: "91fc4430f85d", r: "1304fe5407c4", g: "8f08f8b81a86", c: "c38dabe59c2c", m: "818fd0b01be5" },
+  "/frames/mh2sketchartifact/pt/{color}.png": { w: "c38dabe59c2c", u: "c38dabe59c2c", b: "c38dabe59c2c", r: "c38dabe59c2c", g: "c38dabe59c2c", c: "c38dabe59c2c", m: "c38dabe59c2c" },
   "/frames/enchantingtales/pt/{color}.png": { w: "2c961d4b54c9", u: "12e32a5d7361", b: "c42ea1b5197b", r: "c1440201173b", g: "eed2b3699d5c", c: "2c961d4b54c9", m: "30ab59fe1985" },
   "/frames/lotr/pt/{color}.png": { w: "caa4db7dc77d", u: "50e582ea8089", b: "ae34f219042a", r: "3e5c61ae9f6a", g: "25fa07910ca3", c: "e577c1bacc6e", m: "3be4849e81cb" },
 };
