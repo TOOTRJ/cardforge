@@ -45,12 +45,55 @@ import type { TextSlot } from "@/lib/cards/template-layout";
 // bar, every key of every template that declares the plate: one palette —
 // tests/unit/cards/nickname.test.ts reads it back off the masters when the
 // frame cache is present).
+//
+// THE BORDERLESS PLATE (TODO 6.3a, owner 2026-12-01). The borderless
+// flavour-name printings — IKO #275 / #370–387 (Godzilla), every Secret Lair
+// drop with a flavour name, LTC #348–407, SDS, SCH, FIC, LTR, PCEL, PF23,
+// PF25 #5, RFIN, the VOW Dracula series (528 of the 666 borderless
+// flavour-name printings on Scryfall, 2026-12-02) — print the SAME plate:
+// one shape, one name line, measured on 40 Scryfall PNGs at HD. It hangs
+// from the bottom rim of the FLOATING title pill (rows 222–236 on our
+// masters) instead of the art window's pinline, and its centre line is
+// 6.3's cubic to ±2 px on every clean print (SLD #675 / #1672 / #2291, IKO
+// #370, FIC #483: 169.5 @ 240, 184 @ 250, 193.5 @ 260, 200.5 @ 270, 205.5
+// @ 280, 209.5 @ 290; the bottom rim 293–302), and the name sits where 6.3's
+// does (caps 243 → baseline 273–275, MPlantin italic, 54 px). What differs:
+//   * the rim is the PILL's own colour (rows 222–232 of the borderless
+//     masters — another palette from M15's pinline), a pair's two over its
+//     masters' ramp (600 → 900 px; the land's 585 → 915);
+//   * the wash is darker on the Secret Lair prints: α 0.67 (the median of
+//     twelve SLD drops, 0.61–0.74; LTC reads ≈0.83 and IKO's Godzilla run
+//     ≈0.42 — one wash for all, the SLD majority's);
+//   * a LEGENDARY card's crown band is the plate's top: print cuts the
+//     crown's lower skirt away where the plate hangs (SLD #1557 / #1695 /
+//     #2833, IKO #275, LTC #348, SDS #21). Our crowned masters (CC's
+//     floating crown) carry that skirt down to y 257, so the card draws its
+//     crowned master ABOVE row 236 and its plain master below
+//     (NICKNAME_CROWN_CUT_PX — the frame-split machinery's horizontal seam,
+//     components/cards/frame-layer.tsx nicknameCrownSplitFor), and the
+//     crown's two feet the cut would take are that crowned master's own
+//     pixels, through windows beside the plate (NICKNAME_CROWN_FOOT_WINDOWS):
+//     outside the plate the card IS its crowned master.
+// The look is an ADDITION drawn only with the card's switch on
+// (`frame_style.nicknamePlate === true`): a borderless card stored with a
+// nickname before it keeps the look it has (its name in the pill, no
+// plate) until its owner switches it on; a new card starts on.
 // ---------------------------------------------------------------------------
 
 /** Declared on a PROFILES entry: the frame prints the nickname plate.
  *  `keyMap` re-reads a master key's colour (a land frame's `c` is the land
- *  grey, `l`). Code-owned; never on a base another profile spreads. */
-export type NicknameSlot = { keyMap?: Readonly<Partial<Record<string, string>>> };
+ *  grey, `l`). Code-owned; never on a base another profile spreads.
+ *  `floating` (TODO 6.3a): the borderless dress — the plate hangs from the
+ *  floating title pill, in the pill's colours, and is drawn only on a card
+ *  whose switch is on (`frame_style.nicknamePlate`). */
+export type NicknameSlot = {
+  keyMap?: Readonly<Partial<Record<string, string>>>;
+  floating?: FloatingNicknameSlot;
+};
+
+/** The borderless plate (TODO 6.3a): `ramp` is the pair masters' rim ramp
+ *  (HD px; absent = the spells' 600 → 900). */
+export type FloatingNicknameSlot = { ramp?: readonly [number, number] };
 
 type Rgb = readonly [number, number, number];
 
@@ -69,9 +112,51 @@ export const NICKNAME_PINLINE: Readonly<Record<string, Rgb>> = {
   l: [165, 152, 138],
 };
 
+/** The borderless masters' title-pill rim per key (TODO 6.3a; rows 224–230
+ *  at x 280–320 / 1180–1220 — one palette across m15borderless,
+ *  m15borderlessartifact and m15borderlessland but their colourless masters:
+ *  `a` the artifact frame's silver, `l` the land's grey). */
+export const BORDERLESS_NICKNAME_RIM: Readonly<Record<string, Rgb>> = {
+  w: [252, 254, 255],
+  u: [0, 117, 190],
+  b: [39, 38, 36],
+  r: [239, 56, 39],
+  g: [0, 123, 67],
+  m: [246, 210, 98],
+  c: [192, 191, 188],
+  a: [197, 203, 217],
+  l: [174, 151, 135],
+};
+
+/** …and the CROWNED twins' band (`<key>-legendary`, rows 224–230 at x
+ *  150–330: the crown's own tone, which the plate's rim takes on a
+ *  legendary card — SLD #1557 / #1695). */
+export const BORDERLESS_NICKNAME_CROWN_RIM: Readonly<Record<string, Rgb>> = {
+  w: [250, 247, 244],
+  u: [0, 131, 189],
+  b: [59, 56, 54],
+  r: [228, 82, 54],
+  g: [0, 131, 88],
+  m: [243, 218, 129],
+  c: [203, 203, 202],
+  a: [239, 237, 246],
+};
+
+/** The row the crowned borderless master is cut at under the plate (TODO
+ *  6.3a, HD px): the crowned master above, the plain master below — the
+ *  plain pill's last keyline row, so the crown keeps its band and the
+ *  centre keyline and loses the skirt the plate hangs over (rows 236–257
+ *  at the sides). Even: a whole px at the 750 px bake too. */
+export const NICKNAME_CROWN_CUT_PX = 236;
+export const NICKNAME_CROWN_CUT_PCT = (NICKNAME_CROWN_CUT_PX / 2100) * 100;
+
 /** The plate's drawn box (HD px): even edges, so it lands on whole px at
  *  the 750 px target too. */
 export const NICKNAME_PLATE_BOX = { x: 120, y: 216, w: 1260, h: 92 } as const;
+
+/** The borderless plate's box (TODO 6.3a): wide enough for the crown's two
+ *  feet the plate redraws (from x 84). Even edges. */
+export const FLOATING_NICKNAME_PLATE_BOX = { x: 80, y: 216, w: 1340, h: 92 } as const;
 
 /** The name line's box (HD px): x 230–1270, y 238–280 — a line box centred
  *  in it sets MPlantin italic's baseline at 273.7 px at 54 px. */
@@ -98,6 +183,7 @@ function rectOf(box: { x: number; y: number; w: number; h: number }) {
 }
 
 export const NICKNAME_PLATE_RECT = rectOf(NICKNAME_PLATE_BOX);
+export const FLOATING_NICKNAME_PLATE_RECT = rectOf(FLOATING_NICKNAME_PLATE_BOX);
 export const NICKNAME_LINE_RECT = rectOf(NICKNAME_LINE_BOX);
 
 /** The nickname a card prints: its text, trimmed; null for none / blank. */
@@ -128,26 +214,81 @@ export function cardTitleWithNickname(name: string, nickname: string | null | un
 export function nicknamePageLine(
   nickname: string | null | undefined,
   layout: { nickname?: NicknameSlot },
+  /** The card's frame style: the borderless plate is printed only with the
+   *  card's switch on (TODO 6.3a). */
+  frameStyle?: NicknamePlateStyle | null,
 ): { label: "Printed as" | "Also known as"; nickname: string } | null {
   const shown = cardNickname(nickname);
   if (!shown) return null;
-  return { label: frameDrawsNickname(layout) ? "Printed as" : "Also known as", nickname: shown };
+  return { label: frameDrawsNickname(layout, frameStyle) ? "Printed as" : "Also known as", nickname: shown };
 }
 
-/** Whether a frame prints a nickname plate at all (the creator's note under
- *  the field reads it). */
-export function frameDrawsNickname(layout: { nickname?: NicknameSlot }): boolean {
-  return Boolean(layout.nickname);
+/** The frame style keys the plate reads (FrameStyle's): the borderless
+ *  plate's switch (TODO 6.3a). */
+export type NicknamePlateStyle = { nicknamePlate?: unknown };
+
+/** The borderless plate's switch is on (TODO 6.3a): exactly `true` — absent
+ *  and `false` are a stored card's look before the plate (its name in the
+ *  pill), as every anatomy switch reads (lib/cards/anatomy.ts anatomyOn). */
+export function nicknamePlateOn(frameStyle: NicknamePlateStyle | null | undefined): boolean {
+  return frameStyle?.nicknamePlate === true;
+}
+
+/** Whether a frame prints the nickname WHATEVER the card's switch says —
+ *  the bordered frames' plate (6.3), never the borderless one (6.3a), which
+ *  its owner may switch off. What an import's short-form `~` is judged by
+ *  (lib/scryfall/import-mapper.ts everyLandingPrintsNickname, independent
+ *  check S1): on a frame whose plate can be switched off, `~` would draw
+ *  the FULL name where Oracle reads the short one. */
+export function frameAlwaysDrawsNickname(layout: { nickname?: NicknameSlot }): boolean {
+  return Boolean(layout.nickname) && !layout.nickname?.floating;
+}
+
+/** Whether a card on this frame PRINTS its nickname (the creator's note
+ *  under the field, the card page's line, `~`): a frame that declares the
+ *  plate — a borderless one (TODO 6.3a) only with the card's switch on. */
+export function frameDrawsNickname(layout: { nickname?: NicknameSlot }, frameStyle?: NicknamePlateStyle | null): boolean {
+  if (!layout.nickname) return false;
+  return !layout.nickname.floating || nicknamePlateOn(frameStyle);
+}
+
+/** Whether a card draws the BORDERLESS plate (TODO 6.3a): a floating slot,
+ *  a nickname, the switch on. What the crowned master's cut reads
+ *  (components/cards/frame-layer.tsx nicknameCrownSplitFor). */
+export function floatingNicknameDrawn(
+  layout: { nickname?: NicknameSlot },
+  nickname: string | null | undefined,
+  frameStyle: NicknamePlateStyle | null | undefined,
+): boolean {
+  return Boolean(layout.nickname?.floating) && cardNickname(nickname) !== null && nicknamePlateOn(frameStyle);
+}
+
+/** The two rim colours of a master key (`wu` → w | u, `wu-h` the same,
+ *  `g` → g | g) in `palette`, through the slot's keyMap; an unknown key
+ *  reads as `c`. */
+function rimOf(palette: Readonly<Record<string, Rgb>>, masterKey: string, keyMap?: NicknameSlot["keyMap"]): readonly [Rgb, Rgb] {
+  const key = masterKey.replace(/-legendary$/, "").replace(/-h$/, "");
+  const colour = (k: string): Rgb => palette[keyMap?.[k] ?? k] ?? palette.c;
+  if (key.length === 2 && palette[key[0]] && palette[key[1]]) return [colour(key[0]), colour(key[1])];
+  const one = colour(key);
+  return [one, one];
 }
 
 /** The two pinline colours of a master key (`wu` → w | u, `wu-h` the same,
  *  `g` → g | g), through the slot's keyMap; an unknown key reads as `c`. */
 export function nicknamePinlineOf(masterKey: string, keyMap?: NicknameSlot["keyMap"]): readonly [Rgb, Rgb] {
-  const key = masterKey.replace(/-legendary$/, "").replace(/-h$/, "");
-  const colour = (k: string): Rgb => NICKNAME_PINLINE[keyMap?.[k] ?? k] ?? NICKNAME_PINLINE.c;
-  if (key.length === 2 && NICKNAME_PINLINE[key[0]] && NICKNAME_PINLINE[key[1]]) return [colour(key[0]), colour(key[1])];
-  const one = colour(key);
-  return [one, one];
+  return rimOf(NICKNAME_PINLINE, masterKey, keyMap);
+}
+
+/** Whether a master key is a CROWNED twin (`r-legendary`, TODO 4.6f). */
+export function isCrownedMasterKey(masterKey: string): boolean {
+  return masterKey.endsWith("-legendary");
+}
+
+/** The borderless plate's two rim colours (TODO 6.3a): the pill's rim, or
+ *  — on a crowned master — the crown band's. */
+export function floatingNicknameRimOf(masterKey: string, keyMap?: NicknameSlot["keyMap"]): readonly [Rgb, Rgb] {
+  return rimOf(isCrownedMasterKey(masterKey) ? BORDERLESS_NICKNAME_CROWN_RIM : BORDERLESS_NICKNAME_RIM, masterKey, keyMap);
 }
 
 const svgUrl = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
@@ -190,6 +331,124 @@ export function nicknamePlateArt(masterKey: string, keyMap?: NicknameSlot["keyMa
   return url;
 }
 
+/** The plate's left centre line (PLATE_PATH's first cubic), as HD px. */
+const PLATE_CURVE = [
+  [148, 227],
+  [177, 251],
+  [192, 240],
+  [212, 297.5],
+] as const;
+
+/** The left centre line's x at row `y` (HD px), from 227 down to 297.5. */
+export function plateCurveXAt(y: number): number {
+  const [p0, p1, p2, p3] = PLATE_CURVE;
+  const at = (t: number, k: 0 | 1) => {
+    const u = 1 - t;
+    return u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k];
+  };
+  // The curve's y rises on [0, 1] past y 241 (it bulges near the top), so
+  // the LAST crossing is the side the plate's rim shows.
+  let x = p3[0];
+  for (let i = 0; i < 400; i += 1) {
+    const t0 = i / 400;
+    const t1 = (i + 1) / 400;
+    const y0 = at(t0, 1);
+    const y1 = at(t1, 1);
+    if ((y0 - y) * (y1 - y) <= 0 && y0 !== y1) {
+      const f = (y - y0) / (y1 - y0);
+      x = at(t0, 0) + f * (at(t1, 0) - at(t0, 0));
+    }
+  }
+  return x;
+}
+
+/** The plate's rim stroke half-width with its keyline (HD px): the black
+ *  stroke is 16 wide under the 10 px rim, so anything within ±8 px of the
+ *  centre line is under it. */
+const RIM_STROKE_HALF_PX = 8;
+
+/** The crown's two FEET the cut takes back (TODO 6.3a): windows onto the
+ *  CROWNED master itself, rows 236–260 (its feet end at row 257; the two
+ *  masters are the same pixels from 258), from x 80 to the plate's rim —
+ *  a staircase of 4-row steps whose right edges each lie under the rim's
+ *  stroke on every row of the step (never past the plate's interior, never
+ *  short of the stroke's outer edge), so the master's own bevel, texture
+ *  and outline run on below the seam with no edge of ours to see. Mirrored
+ *  about x 750 for the right foot.
+ *  The SEAM row itself (236) is drawn once already — the split's top half
+ *  runs a px past its seam (FRAME_SPLIT_OVERLAP_PX) — so its window starts
+ *  inside the crown's outline, at x 90 (x 1410 on the right): the outline's
+ *  anti-aliased pixels there (α 6 / 238 / 254 at x 84 / 88 / 89) drawn a
+ *  second time would darken; the plain master under it is see-through
+ *  there, and its pill keyline from x 104 is what the window covers. Every
+ *  other row is drawn once. The renderers round each EDGE (never a size),
+ *  so the windows tile the rows at 750 px too. */
+export const NICKNAME_CROWN_FOOT_WINDOWS_PX: readonly { x: number; y: number; w: number; h: number }[] = (() => {
+  const left: { x: number; y: number; w: number; h: number }[] = [];
+  for (let y0 = NICKNAME_CROWN_CUT_PX; y0 < 260; y0 += 4) {
+    const right = 2 * Math.ceil((plateCurveXAt(y0 + 4) - (RIM_STROKE_HALF_PX - 1)) / 2);
+    if (y0 === NICKNAME_CROWN_CUT_PX) {
+      left.push({ x: 90, y: y0, w: right - 90, h: 1 }, { x: 80, y: y0 + 1, w: right - 80, h: 3 });
+    } else {
+      left.push({ x: 80, y: y0, w: right - 80, h: 4 });
+    }
+  }
+  return [...left, ...left.map((box) => ({ ...box, x: 1500 - box.x - box.w }))];
+})();
+
+/** …as card rects (the renderers' windows). */
+export const NICKNAME_CROWN_FOOT_WINDOWS = NICKNAME_CROWN_FOOT_WINDOWS_PX.map((box) => rectOf(box));
+
+/** The whole card, a frame master's own box (a window's image). */
+export const FULL_CARD_RECT = { leftPct: 0, topPct: 0, widthPct: 100, heightPct: 100 } as const;
+
+const floatingArtCache = new Map<string, string>();
+
+/** The BORDERLESS plate (TODO 6.3a) as an inline SVG `data:` URL over
+ *  FLOATING_NICKNAME_PLATE_RECT — 6.3's shape, hung from the floating
+ *  pill's bottom rim: the wash (α 0.67, below the pill's keyline, y ≥ 237),
+ *  the black keylines (y ≥ 233: never over the pill's rim, rows 222–232),
+ *  the rim in the pill's colours (y ≥ 222: it joins the pill's). On a
+ *  CROWNED master (`-legendary`, drawn cut at NICKNAME_CROWN_CUT_PX) the
+ *  rim is the crown's colour and a keyline closes the cut crown band inside
+ *  the plate (rows 233–237); the crown's two feet the cut took are the
+ *  master's own pixels (NICKNAME_CROWN_FOOT_WINDOWS, drawn by the
+ *  renderers right after the frame), never drawn here. */
+export function floatingNicknamePlateArt(
+  masterKey: string,
+  slot: Pick<NicknameSlot, "keyMap"> & { floating?: FloatingNicknameSlot },
+): string {
+  const [left, right] = floatingNicknameRimOf(masterKey, slot.keyMap);
+  const crowned = isCrownedMasterKey(masterKey);
+  const [rampFrom, rampTo] = slot.floating?.ramp ?? [600, 900];
+  const id = `${rgb(left)}|${rgb(right)}|${crowned ? "crown" : "pill"}|${rampFrom}-${rampTo}`;
+  let url = floatingArtCache.get(id);
+  if (url) return url;
+  const { x, y, w, h } = FLOATING_NICKNAME_PLATE_BOX;
+  const same = left.every((v, i) => v === right[i]);
+  const rim = same ? rgb(left) : "url(#rim)";
+  const keylineFrom = crowned ? 237 : 233;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">` +
+    `<defs>` +
+    `<clipPath id="wash"><rect x="${x}" y="237" width="${w}" height="${y + h - 237}"/></clipPath>` +
+    `<clipPath id="keyline"><rect x="${x}" y="${keylineFrom}" width="${w}" height="${y + h - keylineFrom}"/></clipPath>` +
+    `<clipPath id="pinline"><rect x="${x}" y="222" width="${w}" height="${y + h - 222}"/></clipPath>` +
+    (crowned ? `<clipPath id="inside"><path d="${PLATE_PATH} Z"/></clipPath>` : "") +
+    (same
+      ? ""
+      : `<linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="${rampFrom}" y1="0" x2="${rampTo}" y2="0"><stop offset="0" stop-color="${rgb(left)}"/><stop offset="1" stop-color="${rgb(right)}"/></linearGradient>`) +
+    `</defs>` +
+    `<path d="${PLATE_PATH} Z" fill="rgb(16,16,22)" fill-opacity="0.67" clip-path="url(#wash)"/>` +
+    `<path d="${PLATE_PATH}" fill="none" stroke="rgb(0,0,0)" stroke-width="16" stroke-linejoin="round" clip-path="url(#keyline)"/>` +
+    (crowned ? `<rect x="${x}" y="233" width="${w}" height="4" fill="rgb(0,0,0)" clip-path="url(#inside)"/>` : "") +
+    `<path d="${PLATE_PATH}" fill="none" stroke="${rim}" stroke-width="10" stroke-linejoin="round" clip-path="url(#pinline)"/>` +
+    `</svg>`;
+  url = svgUrl(svg);
+  floatingArtCache.set(id, url);
+  return url;
+}
+
 /** The name line fitted to the plate: the text both renderers draw (cut
  *  with one "…" only past the floor) and its size as a fraction of the
  *  card's width (an even HD px: whole at the 750 px target). */
@@ -214,6 +473,11 @@ export type NicknameDrawing = {
   titleText: string;
   plate: { href: string; rect: typeof NICKNAME_PLATE_RECT };
   line: { text: string; sizePct: number; rect: typeof NICKNAME_LINE_RECT };
+  /** The windows onto the card's own (crowned) master the renderers draw
+   *  right after the frame (TODO 6.3a): the crown's two feet, which the
+   *  crowned master's cut under the plate would take
+   *  (NICKNAME_CROWN_FOOT_WINDOWS). Empty on every other card. */
+  crownFeet: readonly (typeof NICKNAME_CROWN_FOOT_WINDOWS)[number][];
 };
 
 /** The name line as a text slot both renderers' bands draw: MPlantin
@@ -230,18 +494,29 @@ export function nicknameLineSlot(drawing: NicknameDrawing): TextSlot {
   };
 }
 
+/** What both renderers draw for a card's nickname, from its frame's slot:
+ *  6.3's plate on the bordered frames, the borderless plate (TODO 6.3a)
+ *  where the card's switch is on (`frameStyle.nicknamePlate === true`) —
+ *  null otherwise, so a card without one (or a stored borderless card that
+ *  never switched it on) draws exactly as before. */
 export function resolveNickname(
   layout: { nickname?: NicknameSlot },
   nickname: string | null | undefined,
   title: string,
   masterKey: string,
+  frameStyle?: NicknamePlateStyle | null,
 ): NicknameDrawing | null {
   const shown = cardNickname(nickname);
-  if (!layout.nickname || !shown) return null;
+  const slot = layout.nickname;
+  if (!slot || !shown) return null;
+  if (slot.floating && !nicknamePlateOn(frameStyle)) return null;
   const line = fitNicknameLine(title);
   return {
     titleText: shown,
-    plate: { href: nicknamePlateArt(masterKey, layout.nickname.keyMap), rect: NICKNAME_PLATE_RECT },
+    plate: slot.floating
+      ? { href: floatingNicknamePlateArt(masterKey, slot), rect: FLOATING_NICKNAME_PLATE_RECT }
+      : { href: nicknamePlateArt(masterKey, slot.keyMap), rect: NICKNAME_PLATE_RECT },
     line: { ...line, rect: NICKNAME_LINE_RECT },
+    crownFeet: slot.floating && isCrownedMasterKey(masterKey) ? NICKNAME_CROWN_FOOT_WINDOWS : [],
   };
 }

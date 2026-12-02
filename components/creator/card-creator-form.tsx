@@ -407,7 +407,9 @@ import { drawsPartColor } from "@/lib/cards/part-color";
 import { fitArtToWindow } from "@/lib/cards/art-fit";
 import { artPositionerWindows } from "@/lib/cards/art-positioner-window";
 import {
+  ANATOMY_HINTS,
   AnatomyPanel,
+  useNicknamePlateFollow,
   useTwoColorPairFollow,
   useSecondPartColorFollow,
 } from "@/components/creator/panels/anatomy-panel";
@@ -1371,6 +1373,9 @@ export function CardCreatorForm({
   const partColorVerifiedKeys = useMemo(() => new Set(verifiedFrameKeys), [verifiedFrameKeys]);
   const partColorFollow = useSecondPartColorFollow({ control, setValue }, mode !== "edit", partColorVerifiedKeys);
   const markPartColorTouched = partColorFollow.markTouched;
+  // A new card on a borderless frame starts with the nickname plate on
+  // (TODO 6.3a) — a stored card's edit never switches it.
+  useNicknamePlateFollow({ control, setValue }, mode !== "edit");
   // A new card's tags follow its rules text and subtypes (every face's)
   // until the Tags field changes under anything else
   // (lib/creator/auto-tags-follow.ts). Never a deck-card proxy
@@ -5962,7 +5967,24 @@ export function CardCreatorForm({
                   layoutTypes={layoutTypeChoice}
                   nicknamePrinted={frameDrawsNickname(
                     resolveFrameProfile(normalizeFrameTemplate(watched.frame_style?.template), profileOverrides),
+                    watched.frame_style,
                   )}
+                  // The borderless plate's switch (TODO 6.3a): where the
+                  // frame draws it; a stored card that never set it shows
+                  // the one-line hint.
+                  nicknamePlateSwitch={
+                    frameAnatomyOf(watched.frame_style?.template).nicknamePlate
+                      ? {
+                          hint:
+                            isEdit && card && typeof (card.frame_style as { nicknamePlate?: unknown } | null)?.nicknamePlate !== "boolean"
+                              ? (ANATOMY_HINTS.nicknamePlate ?? null)
+                              : null,
+                          // A new card or a remix: the switch turns on by
+                          // itself once a nickname is typed.
+                          defaultOn: !isEdit,
+                        }
+                      : null
+                  }
                 />
                 {/* The printed-details switches (TODO 4.6.0): the crown
                     beside the Legendary supertype; on an edit or a remix —

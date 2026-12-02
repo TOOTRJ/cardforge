@@ -781,10 +781,24 @@ describe("the frame picker's groups: a classification change only", () => {
       match: ["nearest", "m15borderlesstextless", "m15textless"],
       plan: { options: ["m15textless*", "m15borderlesstextless", "m15artifact"] },
     });
+    // …and the borderless nickname plate (TODO 6.3a): the flavour-name
+    // printings on the borderless spell and land frames (IKO #275 Godzilla,
+    // LTC #361 / #366) name their frame EXACT now — the plate drawn there —
+    // under every policy; the landing (1.18), the chooser and the remix are
+    // main's.
+    for (const policy of ["all", "prodPlusMoved", "prod"]) {
+      expect(raw.imports[`${policy}|iko-275`], policy).toMatchObject({ frame_template: "m15", match: ["exact", "m15borderless", "m15"], remix: "m15|creature" });
+      for (const key of ["ltc-361", "ltc-366"]) {
+        expect(raw.imports[`${policy}|${key}`], `${policy}|${key}`).toMatchObject({ frame_template: "m15land", match: ["exact", "m15borderlessland", "m15land"], remix: "m15land|land" });
+      }
+    }
     expect(changed("imports")).toEqual([
       "all|blb-295",
       "all|blb-316",
       "all|blb-343",
+      "all|iko-275",
+      "all|ltc-361",
+      "all|ltc-366",
       "all|ltr-306",
       "all|ltr-482",
       // MSH #385 The Mind Stone, a borderless textless headliner: NAMES the
@@ -808,8 +822,8 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|tmkm-10", "all|tmkm-13", "all|tmom-16", "all|tsoi-11",
       "all|unf-235",
       "all|zne-1",
-      "prodPlusMoved|blb-343", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
-      "prod|blb-343", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
+      "prodPlusMoved|blb-343", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
+      "prod|blb-343", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
     // …and the textless printings (TODO 4.42a, owner 2026-11-30): a
     // black-bordered promo of the textless frames' design (SCH #3, PF19 #1)

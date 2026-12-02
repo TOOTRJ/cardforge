@@ -553,7 +553,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // on its entry (4.56) — the land's, like m15land's — with no crown
     // (no crowned twin); the collector slot and the stamp's notch since
     // 4.9d.
-    expect(frameAnatomyOf("m15borderlessland")).toEqual({ crown: false, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("m15borderlessland")).toEqual({ crown: false, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, nicknamePlate: true });
     expect(getFrameProfile("m15borderlessland").twoColorForLands).toBe(true);
     expect(getFrameProfile("m15borderlessland").crownMasters).toBeUndefined();
     expect(getFrameProfile("m15borderlessland").overlays?.map((slot) => slot.anatomy)).toEqual(["holoStamp"]);
@@ -663,7 +663,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and each part in its own colour (TODO 4.26) on split, aftermath
       // and the Prepare frame.
       const part = template === "split" || template === "aftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" ? { partColor: true as const } : {};
-      expect(anatomyDefaults(template), template).toEqual({ ...(crown ? { crown: true } : {}), ...(pair ? { twoColor: true } : {}), ...line, ...stamp, ...family, ...part });
+      // …and the borderless nickname plate (TODO 6.3a) on the three
+      // borderless entries that declare it.
+      const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};
+      expect(anatomyDefaults(template), template).toEqual({ ...(crown ? { crown: true } : {}), ...(pair ? { twoColor: true } : {}), ...line, ...stamp, ...family, ...part, ...plate });
       expect(normalizeAnatomy({ template, finish: "foil", crown: true, twoColor: false, stamp: "oval" }, template, "creature"), template).toEqual({
         template,
         finish: "foil",
@@ -680,6 +683,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
         ...stamp,
         ...family,
         ...part,
+        ...plate,
       });
     }
     // The AI jobs send no frame_style: the default template (m15) draws both.
@@ -714,6 +718,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
   });
 });
 
+/** The frames that declare the borderless nickname plate (TODO 6.3a). */
+const NICKNAME_PLATE_TEMPLATES: readonly string[] = ["m15borderless", "m15borderlessartifact", "m15borderlessland"];
+
 describe("a crown baked into the masters (4.6f: FrameProfile.crownMasters)", () => {
   const legend = { cardType: "creature", supertype: "Legendary Creature" };
   const on = { crown: true };
@@ -721,7 +728,7 @@ describe("a crown baked into the masters (4.6f: FrameProfile.crownMasters)", () 
   it("counts as the crown the template draws — the switch, the hint, the default and the registry gap read it", () => {
     expect(frameAnatomyOf("m15borderless").crown).toBe(true);
     // (…with the collector line and the stamp since 4.9d.)
-    expect(anatomyDefaults("m15borderless")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
+    expect(anatomyDefaults("m15borderless")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto", nicknamePlate: true });
     expect(normalizeAnatomy({ template: "m15borderless", crown: true, twoColor: true }, "m15borderless", "creature")).toEqual({
       template: "m15borderless",
       crown: true,

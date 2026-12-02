@@ -73,7 +73,7 @@ describe("the profile", () => {
     const light = getFrameProfile("m15borderlesslight");
     const dark = getFrameProfile("m15borderless");
     const m15 = getFrameProfile("m15");
-    const { label, title, type, rules, pt, setSymbolKeyline, overlays, crownMasters, twoColorMasters, ...rest } = light;
+    const { label, title, type, rules, pt, setSymbolKeyline, overlays, crownMasters, twoColorMasters, nickname, ...rest } = light;
     const {
       label: darkLabel,
       title: darkTitle,
@@ -84,6 +84,7 @@ describe("the profile", () => {
       overlays: darkOverlays,
       crownMasters: darkCrown,
       twoColorMasters: darkPairs,
+      nickname: darkNickname,
       ...darkRest
     } = dark;
     expect(rest).toEqual(darkRest);
@@ -111,6 +112,11 @@ describe("the profile", () => {
     expect(twoColorMasters).toBeUndefined();
     expect(darkCrown).toBe(true);
     expect(darkPairs).toEqual(["split", "hybrid"]);
+    // The borderless nickname plate (6.3a) hangs from the dark frame's pill
+    // only: no light-box printing has a flavour name (none of the six in
+    // Scryfall's `is:flavorname border:borderless`, 2026-12-02).
+    expect(nickname).toBeUndefined();
+    expect(darkNickname).toEqual({ floating: {} });
     expect(light.collector).toEqual(dark.collector);
     expect(artReachesCardEdge(light)).toBe(true);
     expect(EDGE_CONTRACTS.m15borderlesslight).toEqual(EDGE_CONTRACTS.m15borderless);

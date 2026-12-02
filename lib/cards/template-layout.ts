@@ -8989,9 +8989,21 @@ const M15BORDERLESSMDFCBACK: FrameProfile = {
  *  colourless master is the land grey. Not on devoid (its patterned bars
  *  carry no pinline there), the station frames (one picture under the
  *  whole frame), the tokens (another title pill) or the borderless family
- *  (another plate on print: IKO #275 — a follow-up). */
+ *  (the same plate hung from another bar: NICKNAME_BORDERLESS_SLOT below,
+ *  TODO 6.3a). */
 const NICKNAME_SLOT: NicknameSlot = {};
 const NICKNAME_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" } };
+/** The BORDERLESS plate (TODO 6.3a, lib/cards/nickname.ts): 6.3's shape
+ *  hung from the floating title pill, in the pill's colours (the artifact
+ *  frame's colourless master is its silver `a`, the land's its grey `l`,
+ *  whose pairs ramp over 585 → 915 px), opt-in per card
+ *  (`frame_style.nicknamePlate`). On the three entries below only — the
+ *  borderless walkers' pill and the double-faced bodies' icon well are
+ *  other pills (a follow-up), and the textless and station dresses print
+ *  no flavour name. */
+const NICKNAME_BORDERLESS_SLOT: NicknameSlot = { floating: {} };
+const NICKNAME_BORDERLESS_ARTIFACT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
+const NICKNAME_BORDERLESS_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" }, floating: { ramp: [585, 915] } };
 
 const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // Colourless M15 is CC's see-through "Eldrazi" frame: art under the frame
@@ -9329,12 +9341,17 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // (M15BORDERLESS_HOLO_STAMP, our own lifted pinline) and the two lines in
   // the black bottom bar exactly where the bordered frame prints them
   // (M15_COLLECTOR, white on the black). Additions, opt-in per card.
+  //
+  // The nickname plate (TODO 6.3a): print's borderless plate under the
+  // floating pill, opt-in per card (NICKNAME_BORDERLESS_SLOT) — on the
+  // three entries here, never on M15BORDERLESS, which the dresses spread.
   m15borderless: {
     ...M15BORDERLESS,
     crownMasters: true,
     twoColorMasters: ["split", "hybrid"],
     overlays: [M15BORDERLESS_HOLO_STAMP],
     collector: M15_COLLECTOR,
+    nickname: NICKNAME_BORDERLESS_SLOT,
   },
   // The artifact dress: the same crowned twins and split pairs (its
   // colourless twin wears CC's artifact crown on the artifact frame); a
@@ -9346,6 +9363,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split"],
     overlays: [{ ...M15BORDERLESS_HOLO_STAMP, keyMap: { c: "a" } }],
     collector: M15_COLLECTOR,
+    nickname: NICKNAME_BORDERLESS_ARTIFACT_SLOT,
   },
   // The light box (TODO 4.37): the oval stamp's notch lifted from its own
   // masters (M15BORDERLESSLIGHT_HOLO_STAMP: the light bevel and the
@@ -9377,6 +9395,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorForLands: true,
     overlays: [M15BORDERLESSLAND_HOLO_STAMP],
     collector: M15_COLLECTOR,
+    nickname: NICKNAME_BORDERLESS_LAND_SLOT,
   },
   // The borderless walkers' stamp and collector line (TODO 4.9d, owner
   // Round 70: "Build them next"): the window's arch over the oval

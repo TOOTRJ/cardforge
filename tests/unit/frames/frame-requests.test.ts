@@ -29,22 +29,23 @@ const IMPORTS = importPrintings as unknown as Record<string, ScryfallCard>;
 const patchOf = (key: string) => mapScryfallToFormPatch(SIGNATURE[key] ?? IMPORTS[key]);
 
 describe("frameRequestFromImport", () => {
-  it("logs Zilortha IKO #275 (borderless + nickname) with its art window-cropped", () => {
+  it("logs NEO #413 (a crowned borderless land) with its art window-cropped", () => {
     // Sheoldred DMU #435 was the example until Borderless drew its crown
-    // (4.6f, wave 2a): it imports exact now (below).
-    const row = frameRequestFromImport(patchOf("iko-275"), {
+    // (4.6f, wave 2a), Zilortha IKO #275 until it drew the nickname plate
+    // (6.3a): both import exact now.
+    const row = frameRequestFromImport(patchOf("neo-413"), {
       artImported: true,
       source: "import",
     });
     expect(row).toEqual({
-      signature: "borderless/standard+nickname",
-      label: "Borderless frame",
-      setCode: "iko",
-      collectorNumber: "275",
-      scryfallId: SIGNATURE["iko-275"].id,
+      signature: "borderless/land+crown",
+      label: "Borderless land",
+      setCode: "neo",
+      collectorNumber: "413",
+      scryfallId: SIGNATURE["neo-413"].id,
       status: "nearest",
       cause: "missing",
-      template: "m15",
+      template: "m15land",
       artFlag: "window-cropped",
       source: "import",
     });
@@ -104,10 +105,10 @@ describe("frameRequestFromImport", () => {
   });
 
   it("files the registry's own nearest and unsupported answers as 'missing', verified or not", () => {
-    const everything = new Set([frameComboKey("m15", "b"), frameComboKey("m15borderless", "b")]);
+    const everything = new Set([frameComboKey("m15land", "w"), frameComboKey("m15borderlessland", "w")]);
     for (const verifiedKeys of [undefined, new Set<string>(), everything]) {
       expect(
-        frameRequestFromImport(patchOf("iko-275"), { artImported: false, source: "import", verifiedKeys })
+        frameRequestFromImport(patchOf("neo-413"), { artImported: false, source: "import", verifiedKeys })
           ?.cause,
       ).toBe("missing");
     }
@@ -237,7 +238,7 @@ describe("artFlagForImport (TODO 1.18)", () => {
 });
 
 describe("frameRequestSchema", () => {
-  const valid = frameRequestFromImport(patchOf("iko-275"), { artImported: true, source: "import" })!;
+  const valid = frameRequestFromImport(patchOf("neo-413"), { artImported: true, source: "import" })!;
 
   it("accepts a real row", () => {
     expect(frameRequestSchema.safeParse(valid).success).toBe(true);
