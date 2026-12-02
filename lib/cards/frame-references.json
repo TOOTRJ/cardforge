@@ -6865,6 +6865,39 @@
       ]
     }
   },
+  "ravnicacity": {
+    "note": "The Ravnica City showcase (TODO 4.61): Scryfall's `ravnicacity` promo type — MUL #35, #45, #46, #53, #61 (and their halo-foil / serialized twins), MOM #303, MAT #90 / #219 and MKM #317–323 (and their serialized twins) — never MUL's etched twins of the same legends. Every printing is a legend of two colours or more, so only 'm' has printings; w u b r g c have none (the masters are the same city, the colour on its rims, roofs and crests). 'm' the five-colour Niv-Mizzet (MUL #53, gold, mythic: the stamp), the three-colour Borborygmos (MOM #303, gold) and two two-colour legends — the pair masters, the split dress, ride the gold key: Lazav (MKM #318, U/B) and Juri (MUL #46, B/R: the one uncommon, no stamp). Every printing wears the crown (the domed roofline over the title bar).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": null,
+      "m": [
+        {
+          "name": "Niv-Mizzet Reborn",
+          "set": "mul",
+          "scryfallId": "cf0d7769-d98e-4cf2-900e-11dc74142c0d"
+        },
+        {
+          "name": "Borborygmos and Fblthp",
+          "set": "mom",
+          "scryfallId": "df48f1c0-b336-4c68-8d11-41bceb36c83c"
+        },
+        {
+          "name": "Lazav, Wearer of Faces",
+          "set": "mkm",
+          "scryfallId": "a7f43e9f-8a0e-4534-ba4d-14cde33df864"
+        },
+        {
+          "name": "Juri, Master of the Revue",
+          "set": "mul",
+          "scryfallId": "c94cd726-8d67-4510-ad56-3ead1931214b"
+        }
+      ]
+    }
+  },
   "avatar": {
     "colors": {
       "w": [

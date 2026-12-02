@@ -199,7 +199,8 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Innistrad: Double Feature frame and its land dress (TODO 5.9:
     //   the M15 frame's opaque masters, no sample).
     // + the textured saga (TODO 4.5d: the saga's opaque master, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(105);
+    // + the Ravnica City (TODO 4.61: an opaque city round its window, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(106);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

@@ -368,6 +368,13 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }
+      // …and the Ravnica City's ten (TODO 4.61): its colour frames lerped
+      // across print's ramp under the gold parchment, `a` its artifact frame
+      // (tests/unit/frames/ravnica-city-importer.test.ts).
+      if (template === "ravnicacity") {
+        expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["a", "w", "u", "b", "r", "g", "c", "m", ...pairs]);
+        continue;
+      }
       // …and the Dominaria United stained glass's ten (TODO 4.11 wave 2;
       // tests/unit/frames/stained-glass-importer.test.ts).
       if (template === "stainedglass") {

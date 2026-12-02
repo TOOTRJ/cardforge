@@ -87,9 +87,11 @@ function onDisk(rel: string): Buffer | null {
  *  mystical-archive-importer.test.ts; the Doctor Who TARDIS's the pack's
  *  one trapezoid, who-tardis-importer.test.ts; the Innistrad: Double
  *  Feature's the pack's pieces, a dual's two lerped, TODO 5.9:
- *  dbl-double-feature-importer.test.ts). */
-const { lotrscrollholostamp: _scrollNotch, lotrholostamp: _ringNotch, tarkirdragonholostamp: _tarkirNotch, dndsourcebookholostamp: _dndNotch, dossierholostamp: _dossierNotch, enchantingtalesholostamp: _etalesNotch, mysticalarchiveholostamp: _archiveNotch, tardisholostamp: _tardisNotch, breakingnewsholostamp: _breakingNewsNotch, doublefeatureholostamp: _dblNotch, doublefeaturelandholostamp: _dblLandNotch, ...TINTED_NOTCHES } = HOLO_STAMP_NOTCHES;
+ *  dbl-double-feature-importer.test.ts; the Ravnica City's the pack's one
+ *  arch, TODO 4.61: ravnica-city-importer.test.ts). */
+const { lotrscrollholostamp: _scrollNotch, lotrholostamp: _ringNotch, tarkirdragonholostamp: _tarkirNotch, dndsourcebookholostamp: _dndNotch, dossierholostamp: _dossierNotch, enchantingtalesholostamp: _etalesNotch, mysticalarchiveholostamp: _archiveNotch, tardisholostamp: _tardisNotch, ravnicacityholostamp: _ravnicaNotch, breakingnewsholostamp: _breakingNewsNotch, doublefeatureholostamp: _dblNotch, doublefeaturelandholostamp: _dblLandNotch, ...TINTED_NOTCHES } = HOLO_STAMP_NOTCHES;
 void _scrollNotch;
+void _ravnicaNotch;
 void _tarkirNotch;
 void _ringNotch;
 void _dndNotch;

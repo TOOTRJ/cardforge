@@ -341,6 +341,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // strip, and its pair masters (the colour frames lerped across print's
       // ramp) with the crown's pairs.
       "dossier",
+      // …and the Ravnica City (TODO 4.61): the pack's roofline, and its pair
+      // masters (the colour frames lerped across print's ramp under the gold
+      // parchment) with the crown's pairs.
+      "ravnicacity",
       // …and the Dominaria United stained glass (TODO 4.11 wave 2): the
       // pack's glass dome, its pair masters the gold frame with the box split.
       "stainedglass",
@@ -508,6 +512,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // and braces lerped across a span of identical pixels; no hybrid
       // printing.
       tardis: ["split"],
+      // The Ravnica City (4.61): the pack's two colour frames lerped across
+      // print's ramp; no hybrid printing.
+      ravnicacity: ["split"],
       // The OTJ Breaking News (4.11 wave 2): the same, across print's split.
       breakingnews: ["split"],
       // The saga (4.6f): the gold-split, the ribbon in its two colours; no
@@ -609,6 +616,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "mysticalarchive",
     // …and the Doctor Who TARDIS (4.11 wave 2): the pack's one trapezoid, the Universes Beyond hole.
     "tardis",
+    // …and the Ravnica City (4.61): the pack's one arch.
+    "ravnicacity",
     // …and the OTJ Breaking News (4.11 wave 2): the pack's one oval tab.
     "breakingnews",
     // …and the Universes Beyond extended-art frames (4.25): the triangle on the pack's own piece.

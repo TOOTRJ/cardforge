@@ -77,6 +77,8 @@ describe("which card draws the crown", () => {
       "sncartdeco",
       // …and the MKM dossier (TODO 4.11 wave 2): the pack's torn colour strip, its pairs lerped.
       "dossier",
+      // …and the Ravnica City (TODO 4.61): the pack's domed roofline, its pairs split down the dome's rib.
+      "ravnicacity",
       // …and the Dominaria United stained glass (TODO 4.11 wave 2): the pack's glass dome.
       "stainedglass",
       // …and the OTJ Breaking News (TODO 4.11 wave 2): the pack's notched rule, its pairs lerped.

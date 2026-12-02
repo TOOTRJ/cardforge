@@ -193,6 +193,7 @@ import {
   flattenNearToneRgba8,
   solidifyRowsRgba8,
   toneSourceRegions,
+  layThroughMasksAt,
   describeSourceTones,
   describeFileTones,
   toRgba8,
@@ -398,7 +399,7 @@ async function writeCutout(bytes, box, pngFile) {
   await image.clone().webp(WEBP).toFile(pngFile.replace(/\.png$/, ".webp"));
 }
 
-async function writePlate(src, pngFile, gain = null, tone = null) {
+async function writePlate(src, pngFile, gain = null, tone = null, gems = null) {
   fs.mkdirSync(path.dirname(pngFile), { recursive: true });
   // Plates keep their native size; the renderer scales them into the slot.
   let image = sharp(await fetchCached(src));
@@ -407,6 +408,19 @@ async function writePlate(src, pngFile, gain = null, tone = null) {
   if (sourceTonesOf(src)) {
     const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     image = sharp(await toneLoaded(src, data, info.width, info.height), { raw: { width: info.width, height: info.height, channels: 4 } });
+  }
+  // Another plate's pixels laid in through card-sized masks at the plate's
+  // place (TODO 4.61: the Ravnica City plate — the gold plate's face, the
+  // colour's gems), the layer toned as it loads like any file.
+  if (gems) {
+    const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const gemFile = await fetchCached(gems.src);
+    const meta = await sharp(gemFile).metadata();
+    if (meta.width !== info.width || meta.height !== info.height) throw new Error(`${gems.src} is ${meta.width}×${meta.height}, its base plate ${info.width}×${info.height}`);
+    if (info.width !== gems.at.width || info.height !== gems.at.height) throw new Error(`${src}: the plate is ${info.width}×${info.height}, its place ${gems.at.width}×${gems.at.height}`);
+    const layerData = await toneLoaded(gems.src, await rgba(gemFile, info.width, info.height), info.width, info.height);
+    const masks = await Promise.all(gems.masks.map(async (m) => rgba(await fetchCached(m), OUT_W, OUT_H)));
+    image = sharp(layThroughMasksAt(data, layerData, info.width, info.height, masks, OUT_W, gems.at), { raw: { width: info.width, height: info.height, channels: 4 } });
   }
   // A plate toned onto its prints' (TODO 4.10b: the 2003 plates): a
   // per-channel gain on the raw pixels, alpha untouched.
@@ -846,7 +860,7 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
   if (plates && !dryRun) {
     // The colour keys, and the artifact plate `a` where the recipe names
     // one (TODO 4.25's Universes Beyond extended art: FRAME_PLATE_KEYS).
-    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null);
+    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null);
     console.log(`wrote ${template} plates`);
   }
   const symbols = def.symbols ? { ...def.symbols } : undefined;
@@ -915,6 +929,13 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
     ...(def.finish ? { finish: def.finish.map(describeFinish) } : {}),
     ...(def.excluded ? { excluded: def.excluded } : {}),
     ...(plates ? { plates } : {}),
+    ...(def.plateGems
+      ? {
+          plateGems: Object.fromEntries(
+            Object.entries(def.plateGems).map(([key, g]) => [key, `${g.src} laid over the plate through ${g.masks.join(" + ")} (their alpha at ${g.at.x},${g.at.y}, the plate's place on the card)`]),
+          ),
+        }
+      : {}),
     ...(def.plateGains ? { plateGains: def.plateGains } : {}),
     ...(def.plateTone ? { plateTone: { ...def.plateTone } } : {}),
     ...(symbols ? { symbols: { ...symbols, output: "symbol/<colour>.png, native size" } } : {}),

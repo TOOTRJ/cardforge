@@ -254,6 +254,11 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/dbl-double-feature-importer.test.ts.
   "doublefeature",
   "doublefeatureland",
+  // …and the Ravnica City showcase (TODO 4.61): a new template in the
+  // Multiverse Legends set — pinned in
+  // tests/unit/scryfall/ravnica-city-imports.test.ts (its printings land
+  // there once verified) and tests/unit/frames/ravnica-city-importer.test.ts.
+  "ravnicacity",
 ];
 function withoutStationDresses(dump: Dump): Dump {
   const named = (text: string) => STATION_DRESSES.some((t) => text === t || text.startsWith(`${t}|`));

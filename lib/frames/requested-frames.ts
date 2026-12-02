@@ -100,6 +100,7 @@ const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   "showcase/dmu/stained-glass": "Dominaria United stained-glass showcase",
   "showcase/afr/sourcebook": "D&D Sourcebook showcase (Forgotten Realms, Baldur's Gate)",
   "showcase/thb/constellation": "Theros constellation showcase",
+  "showcase/ravnica-city": "Ravnica City showcase (Multiverse Legends, Murders at Karlov Manor)",
   masterpiece: "Masterpiece Series frames",
   showcase: "A set's showcase frame",
   "layout/2015": "Saga, adventure, split and other layout frames",

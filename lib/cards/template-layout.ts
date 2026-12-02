@@ -5480,6 +5480,69 @@ const TARDIS: FrameProfile = {
   },
 };
 
+// The RAVNICA CITY showcase (TODO 4.61) — Card Conjurer's 'Ravnica City
+// (MOM)' pack (packRavnica.js, 1500 × 2100 native; scripts/lib/cc-frames.mjs
+// RAVNICA), the city skyline of Multiverse Legends' Ravnica legends, MOM
+// #303, MAT #90 / #219 and MKM #317–323: towers and domes in the card's
+// colour round the art, one beige parchment for the bars and the box in
+// every colour, a domed roofline over the title bar on every (legendary)
+// print. An ADDITION: a new template, no stored card. The pack's text layout
+// is the accurate M15 pack's number for number (title 8.54 / 5.22, type 8.54
+// / 56.64, rules 8.6 / 63.03 / 82.8 × 28.75, the P/T box 79.28 / 90.2, the
+// set symbol 0.9213 / 0.591) and its bars are M15's rows, so the profile is
+// M15's slots at the M15-era family's sizes with the Card Conjurer M15 cost
+// row, each slot measured on the run's 14 plain printings (Scryfall PNGs at
+// 1500 × 2100, registered on the pack's drawing) against our bakes of the
+// same names, types and costs — RAVNICACITY_* below. Print sets the name and
+// the type line in Beleren and the rules in MPlantin, as PipGlyph does.
+/** The art slot: the masters' window — see-through (α = 0) on 109–1388 ×
+ *  239–1164 px, its anti-aliased rim (α < 250) on 108–1389 × 237–1166, on
+ *  every key (CC's artBounds 108 / 237, 1283 × 930) — with the art-window
+ *  check's 0.05 % to spare: 107–1391 × 236–1168. The towers and domes hide
+ *  the rect's lower corners. */
+export const RAVNICACITY_ART_SLOT: Rect = { topPct: (236 / 2100) * 100, leftPct: (107 / 1500) * 100, widthPct: (1284 / 1500) * 100, heightPct: (932 / 2100) * 100 };
+/** The pack's P/T plate at its ptBounds (1152 / 1855, 287 × 145 px, 1:1). */
+const RAVNICACITY_PLATE_RECT: Rect = { topPct: (1855 / 2100) * 100, leftPct: (1152 / 1500) * 100, widthPct: (287 / 1500) * 100, heightPct: (145 / 2100) * 100 };
+// The measured nudges, HD px (the run's 14 plain printings, registered on
+// the pack, against our bakes of the same names, types and costs):
+/** The name's baseline 2 px above M15's: print's 186 on 12 of the 14
+ *  (185–187), ours sat on 188. */
+const RAVNICACITY_TITLE_DY = -2;
+/** The CC M15 disc row as it is: print's last disc ends and centres where
+ *  ours does (within 2 px; its discs ~67 px against the family's 70). */
+const RAVNICACITY_COST_DY = 0;
+/** The type line 2 px under the CC baseline: print's full-size lines sit on
+ *  1259–1261 (the median card 2 px under ours, 1258–1259). Print sets a long
+ *  line smaller and CENTRED (MKM #318's "Shapeshifter Detective" on 1256),
+ *  where PipGlyph keeps a shrunk line on its band's baseline. */
+const RAVNICACITY_TYPE_DY = 2;
+/** M15's digit box on the pack's plate 3.5 px right: print's digits' ink
+ *  centres on 1289.5–1293.5 × 1927–1929 (61 px tall), ours on 1284.5–1292.5
+ *  × 1928 (59) for the same digits — the median card 3.5 px left. */
+const RAVNICACITY_PT_DX = 3.5;
+const RAVNICACITY_PT_DY = 0;
+/** The collector lines 3 / 3 px above M15's rows (RAVNICACITY_COLLECTOR). */
+const RAVNICACITY_COLL1_DY = -3;
+const RAVNICACITY_COLL2_DY = -3;
+const RAVNICACITY: FrameProfile = {
+  ...M15,
+  label: "Ravnica City",
+  ...CC_M15_COST,
+  costDy: CC_M15_COST_DY + RAVNICACITY_COST_DY / 1500,
+  artSlot: RAVNICACITY_ART_SLOT,
+  // A colourless ARTIFACT paints the pack's 'Artifact Frame'; any other
+  // colourless card its 'Colorless Frame' `c` (the run prints neither).
+  artifactMasterKeys: { c: "a" },
+  title: { ...M15.title, dy: M15.title.dy! + RAVNICACITY_TITLE_DY / 1500 },
+  type: { ...M15.type, dy: CC_M15_TYPE_DY + RAVNICACITY_TYPE_DY / 1500 },
+  pt: {
+    ...M15.pt!,
+    rect: { ...M15.pt!.rect, topPct: M15.pt!.rect.topPct + (RAVNICACITY_PT_DY / 2100) * 100, leftPct: M15.pt!.rect.leftPct + (RAVNICACITY_PT_DX / 1500) * 100 },
+    plateRect: RAVNICACITY_PLATE_RECT,
+    plateAssetPathTemplate: "/frames/ravnicacity/pt/{color}.png",
+  },
+};
+
 // The Innistrad: DOUBLE FEATURE frame (TODO 5.9, its one-faced part) — Card
 // Conjurer's 'Double Feature (DBL)' pack (packDoubleFeature.js, 2010 × 2814,
 // downscaled once; scripts/lib/cc-frames.mjs DBL), the black-and-white
@@ -7237,6 +7300,68 @@ export const LOTRSCROLL_HOLO_STAMP: FrameOverlaySlot = {
   keyMap: { c: "l" },
   artifactKeyMap: { c: "a" },
   stamp: { shape: "triangle", oval: M15UB_HOLO_STAMP_BOX, keepOut: LOTRSCROLL_HOLO_STAMP_KEEP_OUT },
+};
+
+/**
+ * The Ravnica City crown (TODO 4.61): `ravnicacitycrown/<key>.png`, Card
+ * Conjurer's Ravnica 'Crown' — the domed roofline above the title bar every
+ * print of the run carries (all 32 printings are legendary) — at the pack's
+ * bounds, 1500 × 87 (rows 0–86: the file's last rows are the title bar's
+ * rim, which the master draws). Keys: the masters' w u b r g m c, the
+ * artifact's `a` (artifactKeyMap: a colourless artifact's master is `a`) and
+ * the ten pairs, split hard down the dome's centre rib as print splits it
+ * (a card drawn as its pair master: resolveTwoColor). Set on the
+ * `ravnicacity` entry only; opt-in per card like every crown
+ * (FrameStyle.crown).
+ */
+export const RAVNICACITY_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  rect: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: (87 / 2100) * 100 },
+  assetPathTemplate: "/frames/ravnicacitycrown/{key}.png",
+  // RAVNICA_CROWN_BAND.keys in scripts/lib/cc-frames.mjs (a unit test holds
+  // them together).
+  keys: ["w", "u", "b", "r", "g", "m", "c", "a", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  artifactKeyMap: { c: "a" },
+};
+/** The Ravnica City stamp oval (scripts/lib/cc-frames.mjs
+ *  RAVNICA_STAMP_OVAL_PX: 685–815 × 1922–1989 px) — the PRINTS' hologram,
+ *  130 × 67, where the stamped MKM prints set it (all seven within 1 px). */
+export const RAVNICACITY_HOLO_STAMP_OVAL: Rect = { leftPct: (685 / 1500) * 100, topPct: (1922 / 2100) * 100, widthPct: (130 / 1500) * 100, heightPct: (67 / 2100) * 100 };
+/** The rules box keeps out of the arch: its top (1893 px at the centre)
+ *  down to the box's foot (1933), over the arch's 660–840 px. */
+export const RAVNICACITY_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (660 / 1500) * 100, topPct: (1893 / 2100) * 100, widthPct: (180 / 1500) * 100, heightPct: (40 / 2100) * 100 };
+/**
+ * The Ravnica City OVAL stamp notch (TODO 4.61): the pack's one 'Holo Stamp'
+ * — the box's foot arched up round a black well — 1:1, a 189 × 110 box at
+ * 655, 1885 px (RAVNICA_NOTCH_BOX in scripts/lib/cc-frames.mjs), the pack's
+ * capture blacked out and the prints' oval cut clear for our oval art. The
+ * rares and mythics of the run print it (`security_stamp: oval`), the one
+ * uncommon (MUL #46 Juri) doesn't: "auto" = a rare or mythic, as on M15.
+ * Keys: the masters' and the ten pairs' (one piece under every key: every
+ * master is the same box foot under the arch). Set on the `ravnicacity`
+ * entry only.
+ */
+export const RAVNICACITY_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  rect: { leftPct: (655 / 1500) * 100, topPct: (1885 / 2100) * 100, widthPct: (189 / 1500) * 100, heightPct: (110 / 2100) * 100 },
+  assetPathTemplate: "/frames/ravnicacityholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  stamp: { shape: "oval", oval: RAVNICACITY_HOLO_STAMP_OVAL, keepOut: RAVNICACITY_HOLO_STAMP_KEEP_OUT },
+};
+/**
+ * The collector line on the Ravnica City showcase (TODO 4.61): M15's slot
+ * (the pen x, the brush column, the sizes, the © slot's right end) on the
+ * run's own rows, measured on its 14 plain printings registered on the pack
+ * (each line's baseline: the last row holding ≥ 35 % of the line's widest
+ * row of ink): line 1 on 1990–1993 px (MKM's seven on 1990, MUL's on 1992;
+ * median 1990.5), line 2 on 2028–2031 (2028.5), where M15's slot sits on
+ * 1993.5 / 2032 — so 3 px above M15's on both (our bakes: 1990 / 2028). The
+ * pen: print's first ink at 95–97 px, within M15's own 96–101, kept.
+ */
+export const RAVNICACITY_COLLECTOR: CollectorSlot = {
+  ...M15_COLLECTOR,
+  line1BaselinePct: M15_COLLECTOR.line1BaselinePct + (RAVNICACITY_COLL1_DY / 2100) * 100,
+  line2BaselinePct: M15_COLLECTOR.line2BaselinePct + (RAVNICACITY_COLL2_DY / 2100) * 100,
 };
 
 /**
@@ -9287,6 +9412,11 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // pack calls its crown is on every print of the run, so the masters draw
   // it.
   tardis: { ...TARDIS, overlays: [TARDIS_HOLO_STAMP], collector: TARDIS_COLLECTOR, twoColorMasters: ["split"] },
+  // The Ravnica City showcase (TODO 4.61): the crown, the oval stamp and the
+  // collector line, opt-in per card, and the two-colour "split" dress (the
+  // ten pair masters: print draws a pair's rims, roofs and crests in its
+  // first colour on the left and its second on the right).
+  ravnicacity: { ...RAVNICACITY, overlays: [RAVNICACITY_CROWN, RAVNICACITY_HOLO_STAMP], collector: RAVNICACITY_COLLECTOR, twoColorMasters: ["split"] },
   // The Enchanting Tales showcase (TODO 4.11 wave 2): the stamp and the
   // collector line, opt-in per card; no crown (none prints, the pack has
   // none).

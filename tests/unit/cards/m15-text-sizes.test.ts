@@ -112,7 +112,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 5.9's Innistrad: Double Feature frame and its land dress
     // (new templates: no bump).
     // …and TODO 4.5d's textured saga (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(98);
+    // …and TODO 4.61's Ravnica City (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(99);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -205,6 +206,9 @@ describe("one M15-era display size (layout v32)", () => {
         t === "mysticalarchive" ||
         t === "enchantingtales" ||
         t === "tardis" ||
+        // …and the Ravnica City (TODO 4.61), a new template, the CC M15 row
+        // as it is.
+        t === "ravnicacity" ||
         t === "breakingnews" ||
         // …and the Innistrad: Double Feature pair (TODO 5.9), new templates,
         // the CC M15 row on the run's prints.
@@ -519,6 +523,11 @@ describe("baselines (TextSlot.dy)", () => {
     // every printing), the type line 2 px under the CC baseline (print's
     // full-size lines on 1261–1263).
     ["tardis", base.title - 3 / 1500, cc + 2 / 1500],
+    // The Ravnica City (TODO 4.61, a new template): M15's slots on M15's
+    // rows — the name 2 px up (print's baseline 186 on 12 of the 14 plain
+    // printings), the type line 2 px under the CC baseline (print's
+    // full-size lines on 1259–1261).
+    ["ravnicacity", base.title - 2 / 1500, cc + 2 / 1500],
     // The OTJ Breaking News (TODO 4.11 wave 2, a new template): M15's name
     // and the CC type line's dy, their RECTS on the page's own bands (the
     // name centred under the masthead, print's capitals on 298 px; the type

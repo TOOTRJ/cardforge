@@ -115,6 +115,10 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // the pack's ptBounds — the box and its side tabs, its drop shadow below
   // and left left out (α < 128).
   "/frames/tardis/pt/{color}.png": { left: 0.0501, top: 0.0173, right: 0.9867, bottom: 0.9133 },
+  // The Ravnica City plates (TODO 4.61): Card Conjurer's gold plate (287 ×
+  // 145) with each colour's gems laid in, drawn at the pack's ptBounds —
+  // the scrollwork plate fills the image but for its anti-aliased rim.
+  "/frames/ravnicacity/pt/{color}.png": { left: 0.0069, top: 0.0068, right: 0.9966, bottom: 0.9932 },
   // The OTJ Breaking News box (TODO 4.11 wave 2): Card Conjurer's
   // 'Power/Toughness Box' per key (406 × 200), drawn at the pack's ptBounds —
   // the torn paper box fills the image but for its shadow on the left and

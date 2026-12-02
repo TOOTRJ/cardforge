@@ -844,6 +844,9 @@ export function sourceTonesOf(src) {
   if (Object.hasOwn(TARKIR_SOURCE_TONES, src)) return TARKIR_SOURCE_TONES[src];
   // …and the New Capenna Art Deco gold (TODO 4.11 wave 2, SNC_DECO_SOURCE_TONES).
   if (Object.hasOwn(SNC_DECO_SOURCE_TONES, src)) return SNC_DECO_SOURCE_TONES[src];
+  // …and the Ravnica City's rims, roofs, box, crowns and gems (TODO 4.61,
+  // RAVNICA_SOURCE_TONES).
+  if (Object.hasOwn(RAVNICA_SOURCE_TONES, src)) return RAVNICA_SOURCE_TONES[src];
   // …and the Mystical Archive (TODO 4.11 wave 2, MA_SOURCE_TONES).
   if (Object.hasOwn(MA_SOURCE_TONES, src)) return MA_SOURCE_TONES[src];
   // …and the adventure's left-page paper (TODO 4.26a, ADVENTURE_SOURCE_TONES).
@@ -5304,6 +5307,390 @@ export const TARDIS_NOTCH = Object.freeze({
 });
 
 // ---------------------------------------------------------------------------
+// TODO 4.61: the RAVNICA CITY showcase (`ravnicacity`; Scryfall's
+// `ravnicacity` promo type) from Card Conjurer's 'Ravnica City (MOM)' pack
+// (packRavnica.js, `img/frames/ravnica/`, 1500 × 2100 NATIVE: nothing is
+// resampled). An ADDITION: a new template, no stored card sits on it.
+// Self-contained: the template, its crown band and its stamp notch read only
+// the constants below.
+//
+// Printings (Scryfall 2026-12-01): Multiverse Legends' five Ravnica legends
+// ×3 (MUL #35, #45, #46, #53, #61, their halo-foil twins #165, #175, #176,
+// #183, #191 and the serialized "z" printings), March of the Machine #303
+// Borborygmos and Fblthp, The Aftermath #90 / #219 Niv-Mizzet, Supreme, and
+// Murders at Karlov Manor #317–323 with their serialized twins (#317z keeps
+// the promo type, #318z–#323z drop it) — 32 printings, every one a
+// black-bordered LEGENDARY CREATURE on the 2015 frame, every one two colours
+// or more (rw, br ×3, wb ×2, ub, gw, gu; Niv-Mizzet ×3 five colours,
+// Borborygmos three).
+//
+// Measured on the prints first (Scryfall PNGs at 1500 × 2100; the plain
+// printings, the foil twins' scans left out — their foil noise):
+//   • GEOMETRY: print IS the pack's drawing. Each print registered on the
+//     pack's master by an affine per axis (gradient match on 8 vertical and
+//     6 horizontal frame patches: the pillars at four heights a side, the
+//     title and type bars, the box's foot) leaves every patch within 1.5 px
+//     — the residual of a uniform scan scale (MUL / MOM / MAT 2023 scans
+//     ×1.0062–1.0068 tall, MKM 2024's ×0.9983), never a part drawn apart.
+//     MKM's run is the same drawing as MUL's: nothing is re-cut;
+//   • the TWO-COLOUR SPLIT: print draws a two-colour card's coloured pieces
+//     — the bars' rims, the towers' and domes' roofs, the pillars' crests,
+//     the crown, the P/T plate's gems — in its first colour on the left and
+//     its second on the right (pair order, all 10 two-colour printings), the
+//     bars' rims ramping 10 / 50 / 90 % at 45.3 / 51.8 / 57.2 %W (medians
+//     over 4 rims × 10 prints; each rim column projected between the rim's
+//     own left- and right-end colours, smoothed over 15 px) — RAVNICA_PAIR_RAMP;
+//     the crown's dome splits HARD down its cream centre rib
+//     (RAVNICA_CROWN_RAMP);
+//   • the BARS AND THE BOX are ONE parchment for every colour: print's title
+//     and type bars read 224,196,136 / 220,196,145 and its box 213,204,190
+//     on every printing, gold and two-colour alike (the halves of a
+//     blue-black Lazav as beige as a gold Niv-Mizzet's) — the pack's GOLD
+//     file's bars within 4 levels of print — where the pack tints them per
+//     colour (blue bars on u.png, pink on r.png …: Card Conjurer's own, no
+//     printing wears them). So every master's title bar, type bar and text
+//     box is m.png's, through the pack's own inner masks (RAVNICA_FILL_MASKS);
+//   • the P/T PLATE's face is the gold plate's beige on every print (the
+//     pack tints it per colour too); only its four gems take the colour —
+//     so every plate is pt/m.png with the colour's gems laid in through the
+//     pack's own Highlights masks (RAVNICA_PLATE_GEMS);
+//   • TONES: the ring's one rule — raw scan medians on the recipe's own
+//     regions, a region ≥ 9 levels off is toned (RAVNICA_PRINT_TONES), as
+//     each FILE loads.
+// ---------------------------------------------------------------------------
+export const RAVNICA = "img/frames/ravnica";
+const RAVNICA_PACK = "packRavnica.js 'Ravnica City (MOM)' (the Ravnica City showcase of Multiverse Legends, March of the Machine, The Aftermath and Murders at Karlov Manor; Card Conjurer's showcase group)";
+/** A colour key's pack file: w u b r g m, `a` the pack's 'Artifact Frame',
+ *  `c` its 'Colorless Frame'. */
+export const ravnicaFile = (dir, k) => `${RAVNICA}/${dir}${k}.png`;
+/** The pack's inner masks the bars' and the box's parchment is laid through
+ *  (packRavnica.js: Title, Type, Rules). */
+export const RAVNICA_FILL_MASKS = Object.freeze({
+  title: `${RAVNICA}/maskTitleInner.png`,
+  type: `${RAVNICA}/maskTypeInner.png`,
+  rules: `${RAVNICA}/maskRules.png`,
+});
+/** The two-colour split, % of the card's width (scripts/lib/pair-ramp.mjs
+ *  blendPair, linear): print's rims cross 10 / 50 / 90 % at 45.3 / 51.8 /
+ *  57.2 %W → 44 → 58.5 (45.45 / 51.25 / 57.05). */
+export const RAVNICA_PAIR_RAMP = Object.freeze([44, 58.5]);
+/** The crown's split: HARD down the dome's cream centre rib (746–752 px on
+ *  the crown's row 50, the same cream in every colour's crown), as every
+ *  two-colour print splits it — the 6 px ramp lies on the rib. */
+export const RAVNICA_CROWN_RAMP = Object.freeze([49.75, 50.15]);
+/**
+ * The pack's colours against print (the ring's rule: raw scan medians, a
+ * region ≥ 9 levels off is toned; Scryfall PNGs at 1500 × 2100, each print
+ * registered on the pack by its affine; a two-colour print's first colour
+ * read on x < 560, its second on x > 940; the 14 plain printings — n = the
+ * halves read). Regions, as the recipe draws them (RAVNICA_SOURCE_TONES):
+ *   • `rim` — the rims of the bars and the box: where the colour's file
+ *     differs from c.png (16 → 40 levels, max channel) on the title bar's
+ *     rows 80–239, the type bar's 1160–1321 and the box's from 1322 down,
+ *     each bar's and the box's inner mask left out (the parchment);
+ *   • `accent` — the towers', domes', roofs' and crests' colour along the
+ *     window: the same difference on rows 240–1159;
+ *   • `rules` — m.png's text box through the pack's Rules mask (the bars
+ *     through Title / Type read 224,197,140 / 221,195,145 against print's
+ *     224,196,136 / 220,196,145, n 14: as drawn);
+ *   • `crown` — where crowns/<k>.png differs from the reference crown (u.png
+ *     for w, w.png for the rest; 16 → 40);
+ *   • `gems` — pt/<k>.png through the Highlights masks (the plate's face,
+ *     pt/m.png, reads 227,208,162 against print's 224,203,159: as drawn).
+ * Medians (file → print, q1–q3 of the prints):
+ *   w  rim 209,203,196 → 227,219,206 (217–231) · accent 194,188,180 vs
+ *      189,181,175 (as drawn) · crown 198,192,184 → 207,200,191 · gems
+ *      218,217,216 → 212,209,201 (n 5)
+ *   u  rim 40,91,164 → 52,94,156 · accent 38,85,151 → 77,94,143 · crown
+ *      40,89,157 → 58,90,147 · gems 32,71,126 → 62,102,162 (n 2)
+ *   b  rim 83,75,80 → 68,64,72 · accent 77,69,71 vs 70,62,71 (as drawn) ·
+ *      crown 82,74,77 → 60,55,64 · gems 88,78,77 → 85,83,90 (n 6)
+ *   r  rim 176,52,20 → 164,35,37 · accent 141,43,24 → 140,51,50 · crown
+ *      166,49,22 → 149,42,41 · gems 197,65,26 → 163,50,50 (n 5)
+ *   g  rim 30,101,20 → 68,116,58 · accent 25,82,25 → 70,103,65 · crown
+ *      29,90,22 → 59,96,56 · gems 32,121,26 → 80,132,65 (n 2)
+ *   m  rim 201,163,56 → 185,150,50 · accent 174,136,69 → 164,126,59 ·
+ *      crown 176,136,62 → 161,126,54 · gems 216,193,73 → 188,174,68 · rules
+ *      222,214,204 → 213,204,190 (n 8; rules n 14)
+ * The artifact (`a`) and colourless (`c`) files have no print (no artifact
+ * or colourless card of the run): as drawn.
+ */
+export const RAVNICA_PRINT_TONES = Object.freeze({
+  frame: Object.freeze({
+    w: Object.freeze({ rim: Object.freeze({ from: [209, 203, 196], to: [227, 219, 206] }) }),
+    u: Object.freeze({ rim: Object.freeze({ from: [40, 91, 164], to: [52, 94, 156] }), accent: Object.freeze({ from: [38, 85, 151], to: [77, 94, 143] }) }),
+    b: Object.freeze({ rim: Object.freeze({ from: [83, 75, 80], to: [68, 64, 72] }) }),
+    r: Object.freeze({ rim: Object.freeze({ from: [176, 52, 20], to: [164, 35, 37] }), accent: Object.freeze({ from: [141, 43, 24], to: [140, 51, 50] }) }),
+    g: Object.freeze({ rim: Object.freeze({ from: [30, 101, 20], to: [68, 116, 58] }), accent: Object.freeze({ from: [25, 82, 25], to: [70, 103, 65] }) }),
+    m: Object.freeze({
+      rim: Object.freeze({ from: [201, 163, 56], to: [185, 150, 50] }),
+      accent: Object.freeze({ from: [174, 136, 69], to: [164, 126, 59] }),
+      rules: Object.freeze({ from: [222, 214, 204], to: [213, 204, 190] }),
+    }),
+  }),
+  crown: Object.freeze({
+    w: Object.freeze({ from: [198, 192, 184], to: [207, 200, 191] }),
+    u: Object.freeze({ from: [40, 89, 157], to: [58, 90, 147] }),
+    b: Object.freeze({ from: [82, 74, 77], to: [60, 55, 64] }),
+    r: Object.freeze({ from: [166, 49, 22], to: [149, 42, 41] }),
+    g: Object.freeze({ from: [29, 90, 22], to: [59, 96, 56] }),
+    m: Object.freeze({ from: [176, 136, 62], to: [161, 126, 54] }),
+  }),
+  gems: Object.freeze({
+    w: Object.freeze({ from: [218, 217, 216], to: [212, 209, 201] }),
+    u: Object.freeze({ from: [32, 71, 126], to: [62, 102, 162] }),
+    b: Object.freeze({ from: [88, 78, 77], to: [85, 83, 90] }),
+    r: Object.freeze({ from: [197, 65, 26], to: [163, 50, 50] }),
+    g: Object.freeze({ from: [32, 121, 26], to: [80, 132, 65] }),
+    m: Object.freeze({ from: [216, 193, 73], to: [188, 174, 68] }),
+  }),
+});
+/** A colour piece of a frame or crown file: where it differs from the
+ *  reference file by `none` → `full` levels (max channel). */
+export const RAVNICA_COLOUR_DIFF = Object.freeze({ full: 40, none: 16 });
+/** The rims' rows — the title bar's, the type bar's and the box's (each
+ *  with its inner mask left out: the parchment); the window's rows between
+ *  are `accent` (the towers, domes and crests). */
+export const RAVNICA_RIM_ROWS = Object.freeze({ title: Object.freeze([80, 240]), type: Object.freeze([1160, 1322]), box: Object.freeze([1322, 2100]) });
+const ravnicaFrameTone = (k) => {
+  const t = RAVNICA_PRINT_TONES.frame[k];
+  if (!t) return null;
+  const geom = {};
+  const tones = {};
+  const clip = {};
+  const masks = {};
+  const piece = (rows) => Object.freeze({ a: ravnicaFile("", k), b: ravnicaFile("", "c"), ...RAVNICA_COLOUR_DIFF, rows: Object.freeze([...rows]) });
+  if (t.rim) {
+    for (const [region, rows, mask] of [
+      ["rimTitle", RAVNICA_RIM_ROWS.title, RAVNICA_FILL_MASKS.title],
+      ["rimType", RAVNICA_RIM_ROWS.type, RAVNICA_FILL_MASKS.type],
+      ["rimBox", RAVNICA_RIM_ROWS.box, RAVNICA_FILL_MASKS.rules],
+    ]) {
+      geom[region] = piece(rows);
+      clip[region] = Object.freeze({ notMask: mask });
+      tones[region] = t.rim;
+    }
+  }
+  if (t.accent) {
+    geom.accent = piece([RAVNICA_RIM_ROWS.title[1], RAVNICA_RIM_ROWS.type[0]]);
+    tones.accent = t.accent;
+  }
+  if (t.rules) {
+    masks.rules = RAVNICA_FILL_MASKS.rules;
+    tones.rules = t.rules;
+  }
+  return Object.freeze({
+    ...(Object.keys(masks).length ? { masks: Object.freeze(masks) } : {}),
+    ...(Object.keys(geom).length ? { geom: Object.freeze(geom) } : {}),
+    ...(Object.keys(clip).length ? { clip: Object.freeze(clip) } : {}),
+    tones: Object.freeze(tones),
+    table: `RAVNICA_PRINT_TONES.frame.${k}`,
+  });
+};
+/** The P/T plate's place on the card (packRavnica.js ptBounds 1152 / 1855,
+ *  287 × 145 — the file's own size, 1:1). */
+export const RAVNICA_PT_AT = Object.freeze({ x: 1152, y: 1855, width: 287, height: 145 });
+/** The pack's two gem masks (packRavnica.js ptMasks 'Highlights (Left)' /
+ *  '(Right)'), card-sized: the plate's four gems. */
+export const RAVNICA_GEM_MASKS = Object.freeze([`${RAVNICA}/pt/highlightsLeft.png`, `${RAVNICA}/pt/highlightsRight.png`]);
+export const RAVNICA_SOURCE_TONES = Object.freeze({
+  ...Object.fromEntries(
+    ["w", "u", "b", "r", "g", "m"].flatMap((k) => {
+      const frame = ravnicaFrameTone(k);
+      return [
+        ...(frame ? [[ravnicaFile("", k), frame]] : []),
+        [
+          ravnicaFile("crowns/", k),
+          Object.freeze({
+            diff: Object.freeze({ crown: Object.freeze({ file: ravnicaFile("crowns/", k === "w" ? "u" : "w"), ...RAVNICA_COLOUR_DIFF }) }),
+            tones: Object.freeze({ crown: RAVNICA_PRINT_TONES.crown[k] }),
+            table: `RAVNICA_PRINT_TONES.crown.${k}`,
+          }),
+        ],
+        [
+          ravnicaFile("pt/", k),
+          Object.freeze({
+            masks: Object.freeze({ gemsLeft: RAVNICA_GEM_MASKS[0], gemsRight: RAVNICA_GEM_MASKS[1] }),
+            maskAt: Object.freeze({ x: RAVNICA_PT_AT.x, y: RAVNICA_PT_AT.y }),
+            tones: Object.freeze({ gemsLeft: RAVNICA_PRINT_TONES.gems[k], gemsRight: RAVNICA_PRINT_TONES.gems[k] }),
+            table: `RAVNICA_PRINT_TONES.gems.${k}`,
+          }),
+        ],
+      ];
+    }),
+  ),
+});
+/** Every master's parchment: m.png laid over the colour's frame through the
+ *  pack's inner Title, Type and Rules masks (the pixels REPLACE the
+ *  colour's tinted bars and box). */
+const ravnicaFills = () => [
+  replacing(ravnicaFile("", "m"), RAVNICA_FILL_MASKS.title),
+  replacing(ravnicaFile("", "m"), RAVNICA_FILL_MASKS.type),
+  replacing(ravnicaFile("", "m"), RAVNICA_FILL_MASKS.rules),
+];
+/** A master's layers: the colour's file (a pair's two lerped across
+ *  RAVNICA_PAIR_RAMP), then the gold file's parchment (m.png is its own). */
+export function ravnicaMasterLayers(key) {
+  if (TWO_COLOR_PAIRS.includes(key)) {
+    const [a, b] = pairSides(key);
+    return [{ src: ravnicaFile("", a), right: ravnicaFile("", b), ramp: [...RAVNICA_PAIR_RAMP] }, ...ravnicaFills()];
+  }
+  if (!["w", "u", "b", "r", "g", "m", "c", "a"].includes(key)) throw new Error(`ravnicaMasterLayers: no master for key ${key}`);
+  return key === "m" ? [layer(ravnicaFile("", "m"))] : [layer(ravnicaFile("", key)), ...ravnicaFills()];
+}
+/** The plates: pt/m.png (the beige face every print wears) with the colour
+ *  plate's gems laid in through the Highlights masks; `c` the colourless
+ *  plate's gems, `a` the artifact's (the plate follows the colour key, so a
+ *  colourless card's plate is `c`'s — plateKeyFor). The gold plate is the
+ *  file itself. */
+export const RAVNICA_PT = Object.freeze({ ...perColor(() => ravnicaFile("pt/", "m")), a: ravnicaFile("pt/", "m") });
+export const RAVNICA_PLATE_GEMS = Object.freeze(
+  Object.fromEntries(
+    ["w", "u", "b", "r", "g", "c", "a"].map((k) => [k, Object.freeze({ src: ravnicaFile("pt/", k), masks: RAVNICA_GEM_MASKS, at: RAVNICA_PT_AT })]),
+  ),
+);
+/**
+ * A plate with another plate's pixels laid in through card-sized masks
+ * (TODO 4.61: the Ravnica City plate's gems): `base` and `layer` are 8-bit
+ * RGBA at the plate's own size (`width` × `height`), drawn at `at` on the
+ * card; each mask is the card's (`cardWidth` wide), its alpha read at the
+ * plate's place, the masks' union (max) the layer's share — every channel
+ * lerped base → layer by it. Pure: returns a new buffer.
+ */
+export function layThroughMasksAt(base, layer, width, height, masks, cardWidth, at) {
+  if (base.length !== width * height * 4 || layer.length !== base.length) throw new Error(`layThroughMasksAt: the plates are not ${width}x${height} RGBA`);
+  const out = Buffer.from(base);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const m = (at.y + y) * cardWidth + at.x + x;
+      let share = 0;
+      for (const mask of masks) share = Math.max(share, mask[m * 4 + 3] / 255);
+      if (share === 0) continue;
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 4; c += 1) out[o + c] = Math.round(base[o + c] + (layer[o + c] - base[o + c]) * share);
+    }
+  }
+  return out;
+}
+const RAVNICA_NOTES = [
+  "w u b r g = the pack's colour frames (ravnica/<k>.png, 1500x2100 NATIVE — no resample) with the GOLD file's title bar, type bar and text box laid over them through the pack's inner masks (maskTitleInner / maskTypeInner / maskRules, replacing): every Ravnica City print wears one beige parchment whatever its colours (title 224,196,136, type 220,196,145, box 213,204,190 on all 14 plain printings, gold and two-colour alike) where the pack tints them per colour; m = the gold file whole",
+  "a = the pack's 'Artifact Frame' (ravnica/a.png): the master a colourless ARTIFACT paints (FrameProfile.artifactMasterKeys { c: 'a' }); c = the pack's 'Colorless Frame' (ravnica/c.png) — each with the gold parchment. The run prints neither (every printing is a two-, three- or five-colour legend): the colour pieces as drawn",
+  `the ten pairs (wu wb ub ur br bg rg rw gw gu, the "split" dress, opt-in per card like every two-colour dress) = the pair's two colour files lerped across ${RAVNICA_PAIR_RAMP[0]} → ${RAVNICA_PAIR_RAMP[1]} %W (scripts/lib/pair-ramp.mjs blendPair), the gold parchment laid over: print draws a two-colour card's rims, roofs and crests in its first colour on the left and its second on the right, the rims crossing 10 / 50 / 90 % at 45.3 / 51.8 / 57.2 %W (4 rims × 10 two-colour prints) — the pack's own 'Right Half' replacement mask (ravnica/maskRight.png, 41 → 60 %W) is wider than print and is not read`,
+  "a real black border all round, cut at the one card corner (print's border is black on every scan)",
+  `plates = the gold plate (ravnica/pt/m.png, 287x145 at its ptBounds ${RAVNICA_PT_AT.x}/${RAVNICA_PT_AT.y} px, 1:1) — the beige face every print wears — with the colour plate's four gems laid in through the pack's Highlights masks (pt/highlightsLeft.png + pt/highlightsRight.png, at the plate's place); m = the gold plate whole; c / a the colourless and artifact plates' gems (no print). A two-colour card drawn as its pair master paints the gold plate (plateKeyFor): print sets its first colour's gems left and its second's right — not built`,
+  "toned onto the prints by the ring's rule (raw scan medians on the recipe's own regions, each print registered on the pack's drawing, a region ≥ 9 levels off is toned — RAVNICA_PRINT_TONES through RAVNICA_SOURCE_TONES, recorded under sourceTones), as each FILE loads, so the masters, pairs, crowns and plates drawn from it agree: every colour's rims (the bars' and the box's, their parchment left out), the towers' and domes' colour of u r g and gold (w and b within 7: as drawn), the gold box, every colour's crown and every colour's gems; the bars, the gold plate's face, the stone and the border within 5 levels, as drawn",
+  "geometry as drawn: print IS the pack's drawing (each print's affine registration onto the pack leaves every frame patch within 1.5 px; MKM's 2024 run is the same drawing as MUL's) — nothing is re-cut",
+];
+/**
+ * The Ravnica City crown (TODO 4.61): the pack's 'Crown' (`ravnica/crowns/
+ * <k>.png`, 1318 × 91 at crownBounds 91 / 0 px, 1:1) — the domed roofline
+ * above the title bar every print of the run carries (all 32 are legendary).
+ * The file is opaque (RGB): its ornament on the border's black, and its last
+ * four rows (87–90) the title bar's rim, which the master draws itself — so
+ * the band is cropped to rows 0–86 and the master's own rim (a pair's split
+ * across the frame's ramp) shows under it. Keys: the masters' w u b r g m c
+ * a and the ten pairs, the first colour's crown left and the second's right
+ * across RAVNICA_CROWN_RAMP. Toned as each file loads (RAVNICA_SOURCE_TONES).
+ */
+export const RAVNICA_CROWN_BAND = Object.freeze({
+  source: `${RAVNICA}/crowns`,
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "c", "a", ...TWO_COLOR_PAIRS]),
+  crown: Object.freeze({ leftPct: (91 / 1500) * 100, topPct: 0, widthPct: (1318 / 1500) * 100, heightPct: (91 / 2100) * 100 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  rows: 87,
+});
+/** The Ravnica City crown band's one layer for a key (a pair's two crowns
+ *  lerped across RAVNICA_CROWN_RAMP). */
+export function ravnicaCrownLayers(key) {
+  if (!RAVNICA_CROWN_BAND.keys.includes(key)) throw new Error(`ravnicaCrownLayers: no crown for key ${key}`);
+  if (TWO_COLOR_PAIRS.includes(key)) {
+    const [a, b] = pairSides(key);
+    return [placed(ravnicaFile("crowns/", a), RAVNICA_CROWN_BAND.crown, { right: ravnicaFile("crowns/", b), ramp: [...RAVNICA_CROWN_RAMP] })];
+  }
+  return [placed(ravnicaFile("crowns/", key), RAVNICA_CROWN_BAND.crown)];
+}
+/**
+ * What the importer checks on the full 1500 × 2100 Ravnica-crown composite
+ * (pure): the crown opaque over its bounds' rows 0–86 (x 91–1408: the file
+ * is RGB — its ornament on the border's black); clear outside x 91–1408 and
+ * below row 90 (the file's own last row), so it never repaints the border's
+ * shoulders or the master below the band.
+ */
+export function ravnicaCrownFindings(buf, width, height, rows) {
+  let lastAlphaRow = -1;
+  for (let y = height - 1; y >= 0 && lastAlphaRow < 0; y -= 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (buf[(y * width + x) * 4 + 3] > 0) {
+        lastAlphaRow = y;
+        break;
+      }
+    }
+  }
+  let minInside = 255;
+  let outside = 0;
+  for (let y = 0; y < rows; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const a = buf[(y * width + x) * 4 + 3];
+      if (x >= 91 && x <= 1408) minInside = Math.min(minInside, a);
+      else outside = Math.max(outside, a);
+    }
+  }
+  const failures = [];
+  if (lastAlphaRow > 90) failures.push(`alpha down to row ${lastAlphaRow}, past the crown's last row (90)`);
+  if (minInside < 255) failures.push(`the crown is α ${minInside} inside its bounds (x 91–1408, rows 0–${rows - 1}): the file is opaque`);
+  if (outside > 0) failures.push(`α ${outside} outside the crown's bounds (x 91–1408)`);
+  return { lastAlphaRow, peakRow: 0, failures, summary: `α ≥ ${minInside} inside the bounds, ${outside} outside; the file's rows ${rows}–90 (the title bar's rim) cropped` };
+}
+/**
+ * The Ravnica City OVAL stamp notch (TODO 4.61): the pack's one 'Holo Stamp'
+ * (`ravnica/stamp.png`, 187 × 96 at its bounds 656 / 1886, 1:1 — the box's
+ * foot arched up round a black well, the arch's top on 1893 px) cut to
+ * RAVNICA_NOTCH_BOX: 1 px round the piece and 13 px past its foot, so the
+ * prints' oval and its ring fit. The pack paints a capture of WotC's oval in
+ * the well (688–813 × 1916–1978 px), 6–11 px ABOVE where print sets it:
+ * every lit pixel of it is painted opaque black first (grown 2 px — the well
+ * is black round the hologram on print), then the prints' oval plus 2 px cut
+ * clear and the 2 px round it painted black. Our own oval art covers the cut
+ * (lib/cards/holo-stamp-art.ts). One piece under every key, the ten pairs'
+ * too (every master is the same box foot under the arch).
+ */
+export const RAVNICA_NOTCH_BOX = Object.freeze({ x: 655, y: 1885, width: 189, height: 110 });
+/** The stamp's oval, card px: the PRINTS' hologram — lit from 685 to 814 on
+ *  its middle row and from 1922/1923 to 1988 down the card's centre on the
+ *  seven MKM prints (every one the same within 1 px; the MUL / MOM / MAT
+ *  scans' darker holograms agree within their noise) — 130 × 67 at 685,
+ *  1922. */
+export const RAVNICA_STAMP_OVAL_PX = Object.freeze({ x: 685, y: 1922, width: 130, height: 67 });
+/** The pack's capture in the well, card px (686–815 × 1916–1978 lit). */
+export const RAVNICA_CAPTURE_PX = Object.freeze({ x: 686, y: 1916, width: 130, height: 63 });
+export const RAVNICA_NOTCH = Object.freeze({
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS]),
+  pieces: Object.freeze(Object.fromEntries(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS].map((k) => [k, `${RAVNICA}/stamp.png`]))),
+  placeAt: Object.freeze({ x: 656, y: 1886, width: 187, height: 96 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  shape: Object.freeze({
+    size: Object.freeze({ width: RAVNICA_NOTCH_BOX.width, height: RAVNICA_NOTCH_BOX.height }),
+    bounds: Object.freeze({
+      leftPct: (RAVNICA_NOTCH_BOX.x / 1500) * 100,
+      topPct: (RAVNICA_NOTCH_BOX.y / 2100) * 100,
+      widthPct: (RAVNICA_NOTCH_BOX.width / 1500) * 100,
+      heightPct: (RAVNICA_NOTCH_BOX.height / 2100) * 100,
+    }),
+  }),
+  oval: Object.freeze({
+    leftPct: (RAVNICA_STAMP_OVAL_PX.x / 1500) * 100,
+    topPct: (RAVNICA_STAMP_OVAL_PX.y / 2100) * 100,
+    widthPct: (RAVNICA_STAMP_OVAL_PX.width / 1500) * 100,
+    heightPct: (RAVNICA_STAMP_OVAL_PX.height / 2100) * 100,
+  }),
+  /** The capture's pixels in the notch box: the well's lit pixels (luma >
+   *  60) inside the ellipse inscribed in box x 27–164, rows 27–98 — the
+   *  capture (686–815 × 1916–1978 px) and 4 px round it; the arch's rim,
+   *  above and beside it, lies outside the ellipse. */
+  capture: Object.freeze({ x0: 27, x1: 164, y0: 27, y1: 98, minLuma: 60, oval: true }),
+});
+
+// ---------------------------------------------------------------------------
 // TODO 4.11 (showcase rebuild, wave 2): the Outlaws of Thunder Junction
 // BREAKING NEWS showcase (`breakingnews`; the bonus sheet OTP #1–65, "The
 // Prosperity Post" front page) from Card Conjurer's 'Breaking News' pack
@@ -7706,6 +8093,22 @@ export const CC_TEMPLATES = {
     pack: TARDIS_PACK,
     notes: TARDIS_NOTES,
   },
+  // TODO 4.61: the Ravnica City showcase (see RAVNICA above) — the colour
+  // frames under the gold parchment, the artifact frame `a`, and the ten
+  // two-colour pairs, lerped; the plates the gold plate with each colour's
+  // gems.
+  ravnicacity: {
+    colors: {
+      ...perColor((k) => ravnicaMasterLayers(k)),
+      a: ravnicaMasterLayers("a"),
+      ...Object.fromEntries(TWO_COLOR_PAIRS.map((pair) => [pair, ravnicaMasterLayers(pair)])),
+    },
+    plates: RAVNICA_PT,
+    plateGems: RAVNICA_PLATE_GEMS,
+    pack: RAVNICA_PACK,
+    transforms: "native 1500x2100, no resample; each file toned as it loads (RAVNICA_SOURCE_TONES); corners rounded to the importer radius",
+    notes: RAVNICA_NOTES,
+  },
   // TODO 5.9 (one-faced): the Innistrad: Double Feature frame (see DBL
   // above) — the pack's colour frames whole, `a` and `c` its artifact frame.
   doublefeature: {
@@ -9883,6 +10286,11 @@ export function sourceFilesFor(def) {
   // stained glass's Rules mask).
   if (def.notch?.mask) files.add(def.notch.mask);
   for (const plate of Object.values(def.plates ?? {})) files.add(plate);
+  // A plate's gems laid in through masks (TODO 4.61: the Ravnica City).
+  for (const gems of Object.values(def.plateGems ?? {})) {
+    files.add(gems.src);
+    for (const mask of gems.masks) files.add(mask);
+  }
   for (const symbol of Object.values(def.symbols ?? {})) files.add(symbol);
   if (def.shield) files.add(def.shield.mask);
   for (const src of Object.values(def.ptCut?.image ?? {})) files.add(src);
@@ -10661,6 +11069,21 @@ export const CC_OVERLAY_BANDS = {
       "its field toned with the masters' (RING_SOURCE_TONES)",
     ],
   },
+  // TODO 4.61: the Ravnica City crown — a generic band, the pack's opaque
+  // roofline at its own bounds, 1:1, cropped above the title bar's rim; the
+  // pairs split hard down the dome's rib (RAVNICA_CROWN_BAND).
+  ravnicacitycrown: {
+    pack: RAVNICA_PACK,
+    band: RAVNICA_CROWN_BAND,
+    keys: RAVNICA_CROWN_BAND.keys,
+    layers: ravnicaCrownLayers,
+    findings: ravnicaCrownFindings,
+    notes: [
+      `the Ravnica City showcase's crown (TODO 4.61): the pack's 'Crown' (ravnica/crowns/<k>.png, 1318x91, RGB — its domed roofline on the border's black) at its crownBounds (91/1500, 0) on a clear 1500x2100 canvas, 1:1 (no resample), cropped to rows 0–${RAVNICA_CROWN_BAND.rows - 1}: the file's last four rows are the title bar's top rim, which the master draws itself (a pair's rim split across the frame's ramp) — every print of the run (32, all legendary) carries it`,
+      `keys = the masters' w u b r g m, c (the 'Colorless Crown'), a (the 'Artifact Crown': artifactKeyMap { c: 'a' }) and the ten pairs, the first colour's crown left and the second's right across ${RAVNICA_CROWN_RAMP[0]} → ${RAVNICA_CROWN_RAMP[1]} %W — the dome's cream centre rib, where every two-colour print splits its crown hard`,
+      "every crown but the colourless and artifact ones toned onto print as the file loads (RAVNICA_PRINT_TONES.crown: the pixels where it differs from the reference crown)",
+    ],
+  },
   // TODO 4.11 wave 2: the dossier's crown — a generic band, the pack's
   // crown at its own bounds, the pairs lerped (DOSSIER_CROWN_BAND).
   dossiercrown: {
@@ -11371,6 +11794,26 @@ export const HOLO_STAMP_NOTCHES = {
       `the TARDIS showcase's triangle stamp notch (TODO 4.11): the pack's one 'Gold Holo Stamp' (tardis/stamp.png, 176x80) — a black trapezoid over the box's foot round the stamp — at its stampBounds (662/1909 px), 1:1 (the pack is 1500 px native), cut to its box ${TARDIS_NOTCH_BOX.width}x${TARDIS_NOTCH_BOX.height} at ${TARDIS_NOTCH_BOX.x},${TARDIS_NOTCH_BOX.y} px — 1 px round the piece and 9 px past its foot, so the stamp hole's apex (1992.5) and its ring fit; below the piece the box is clear but for that ring, over the master's black border`,
       "keys = the masters' w u b r g m c and the ten pairs, every one the same piece (every master is the same box under the trapezoid)",
       "the hologram: the pack paints a capture of WotC's hologram in the trapezoid (its triangle 693–806 × 1922–1985 px) — every lit pixel of it is painted opaque black first (grown 1 px), then the Universes Beyond hole (lib/cards/holo-stamp.ts UB_STAMP_HOLE: the run's prints set the stamp there, 686–816 px wide at row 1925, 708–793 at 1950, the apex on 1990–1991) plus 2 px cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own triangle bitmap (lib/cards/holo-stamp-art.ts) covers the cut. The pack's 'Gray Holo Stamp' is not read",
+    ],
+  },
+  // TODO 4.61: the Ravnica City's OVAL notch — the pack's one piece, 1:1,
+  // its capture blacked out, the prints' oval cut (RAVNICA_NOTCH).
+  ravnicacityholostamp: {
+    pack: RAVNICA_PACK,
+    pieces: RAVNICA_NOTCH.pieces,
+    keys: RAVNICA_NOTCH.keys,
+    shape: RAVNICA_NOTCH.shape,
+    placeAt: RAVNICA_NOTCH.placeAt,
+    compositeSize: RAVNICA_NOTCH.compositeSize,
+    oval: RAVNICA_NOTCH.oval,
+    capture: RAVNICA_NOTCH.capture,
+    blackoutCapturePx: 2,
+    cutMarginPx: 2,
+    blackoutPx: 2,
+    notes: [
+      `the Ravnica City showcase's oval stamp notch (TODO 4.61): the pack's one 'Holo Stamp' (ravnica/stamp.png, 187x96) — the box's foot arched up round a black well, its top on 1893 px — at its bounds (656/1886 px), 1:1 (the pack is 1500 px native), cut to its box ${RAVNICA_NOTCH_BOX.width}x${RAVNICA_NOTCH_BOX.height} at ${RAVNICA_NOTCH_BOX.x},${RAVNICA_NOTCH_BOX.y} px — 1 px round the piece and 13 px past its foot, so the prints' oval and its ring fit; below the piece the box is clear but for that ring, over the master's black border`,
+      "keys = the masters' w u b r g m c and the ten pairs, every one the same piece (every master is the same box foot under the arch)",
+      `the hologram: the pack paints a capture of WotC's oval in the well (${RAVNICA_CAPTURE_PX.x}–${RAVNICA_CAPTURE_PX.x + RAVNICA_CAPTURE_PX.width - 1} × ${RAVNICA_CAPTURE_PX.y}–${RAVNICA_CAPTURE_PX.y + RAVNICA_CAPTURE_PX.height - 1} px), 6–11 px above where print sets it — every lit pixel of it is painted opaque black first (grown 2 px; print's well is black round the hologram), then the prints' oval (${RAVNICA_STAMP_OVAL_PX.width} × ${RAVNICA_STAMP_OVAL_PX.height} at ${RAVNICA_STAMP_OVAL_PX.x}, ${RAVNICA_STAMP_OVAL_PX.y} — the seven MKM prints, all within 1 px) plus 2 px is cut to transparent and the 2 px round it painted black: no pixel of the capture is published; our own oval bitmap (lib/cards/holo-stamp-art.ts) covers the cut`,
     ],
   },
   // TODO 4.11 wave 2: the dossier's OVAL notch — the pack's one piece,

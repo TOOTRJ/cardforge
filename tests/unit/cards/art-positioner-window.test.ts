@@ -155,6 +155,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // The Doctor Who TARDIS showcase (TODO 4.11 wave 2): the police box's
   // window covered with the art-window check's spare.
   tardis: { front: [1273, 902] },
+  // The Ravnica City showcase (TODO 4.61): the city's window covered with
+  // the art-window check's spare.
+  ravnicacity: { front: [1284, 932] },
   // The OTJ Breaking News showcase (TODO 4.11 wave 2): the page's
   // round-cornered window with the art-window check's spare.
   breakingnews: { front: [1347, 850] },

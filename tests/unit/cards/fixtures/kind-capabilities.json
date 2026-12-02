@@ -110,7 +110,8 @@
   { "template": "sagacreaturedfcback", "change": "new-template", "capabilities": ["pt", "chapters"], "reason": "TODO 4.5d, part B: a NEW template — the saga creature's double-faced BACK (FIN's Dominants' summons; PipGlyph's own composite of the published sagacreature and m15dfcback masters, frames bucket only): the saga creature's slots (its chapter rail, its second box, the P/T on the dark back's plate) with the ▼ back's white ink, no cost and the colour dot on its raised type row — the saga creature's capabilities. Never a card's own template (templateRefusesKind refuses every kind on a back body). An addition: no stored card sits on it." },
   { "template": "doublefeature", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 5.9 (one-faced; owner 2026-11-25, the easy Card Conjurer batch): a NEW template — the Innistrad: Double Feature frame (DBL 2022), Card Conjurer's 'Double Feature (DBL)' pack (frames bucket only): the M15 frame's anatomy on the pack's own (regular M15) geometry with its P/T box — P/T only: no walker, battle or layout body (the walkers and the transform cards keep their landing). Creatures, instants, sorceries, enchantments and artifacts (TREATMENT_KINDS); every artifact on its artifact master. An addition: no stored card sits on it." },
   { "template": "doublefeatureland", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 5.9 (one-faced): a NEW template — the Innistrad: Double Feature LAND frame, the pack's grey stone and its land tints: M15LAND's anatomy, so a land creature draws the spell frame's P/T box (Dryad Arbor's kind). Lands only (TREATMENT_KINDS). An addition: no stored card sits on it." },
-  { "template": "saganyx", "change": "new-template", "capabilities": ["chapters"], "reason": "TODO 4.5d (owner 2026-09-29 / 2026-11-30): a NEW template — the TEXTURED saga (Card Conjurer's 'Nyx Frames' saga pack, frames bucket only), the saga's print from Tarkir: Dragonstorm (2025-04) on: the saga's profile on the textured masters — the saga's capabilities. The Saga kind's alone (TREATMENT_KINDS), a Variations skin of the saga frame; a new saga starts on it where it is verified in its colour. An addition: no stored card sits on it." }
+  { "template": "saganyx", "change": "new-template", "capabilities": ["chapters"], "reason": "TODO 4.5d (owner 2026-09-29 / 2026-11-30): a NEW template — the TEXTURED saga (Card Conjurer's 'Nyx Frames' saga pack, frames bucket only), the saga's print from Tarkir: Dragonstorm (2025-04) on: the saga's profile on the textured masters — the saga's capabilities. The Saga kind's alone (TREATMENT_KINDS), a Variations skin of the saga frame; a new saga starts on it where it is verified in its colour. An addition: no stored card sits on it." },
+  { "template": "ravnicacity", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.61: a NEW template — the Ravnica City showcase (MUL #35 … #61 and twins, MOM #303, MAT #90 / #219, MKM #317–323 and twins), Card Conjurer's 'Ravnica City (MOM)' pack (frames bucket only): M15's anatomy on M15's rows with the pack's P/T plate — the IP showcases' capabilities (P/T only: no walker, battle or layout body). Every kind its body draws but the land (TREATMENT_KINDS: the pack has no land frame). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -199,6 +200,7 @@
   "stainedglass": ["pt"],
   "mysticalarchive": ["pt"],
   "tardis": ["pt"],
+  "ravnicacity": ["pt"],
   "breakingnews": ["pt"],
   "doublefeature": ["pt"],
   "doublefeatureland": ["pt"],

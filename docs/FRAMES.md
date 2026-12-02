@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 77 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 78 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -237,6 +237,14 @@ into `.frames-build/` — 77 templates today (`CC_TEMPLATES` in
   run) drawn in, ten two-colour pairs lerped, its one plate and its
   triangle stamp notch (`tardisholostamp`); no crown ([The Doctor Who TARDIS
   showcase](#the-doctor-who-tardis-showcase-411-wave-2));
+- the Ravnica City showcase (4.61, an addition): ravnicacity — the 'Ravnica
+  City (MOM)' pack's colour frames at their native size under the gold
+  file's parchment (`a` its artifact frame, `c` its colourless one), ten
+  two-colour pairs lerped across print's ramp, the gold plate with each
+  colour's gems, the crown band (`ravnicacitycrown`, cropped above the rim,
+  the pairs split down the dome's rib) and its oval stamp notch
+  (`ravnicacityholostamp`), toned onto print as each file loads
+  ([The Ravnica City showcase](#the-ravnica-city-showcase-461));
 
 - the OTJ Breaking News showcase (4.11 wave 2, an addition): breakingnews —
   the 'Breaking News' pack's frames downscaled once (`a` its artifact frame,
@@ -3662,7 +3670,8 @@ in `lib/scryfall/import-mapper.ts`) imports with the crown switch ON — but
 the crown it prints is its OWN frame's piece (the ring's scallops, the
 scroll's rolled edge, the Tarkir wings, the hedron's pill ends, the
 woodland's leaves, the anime's flourish, the dossier's torn strip, the
-Art Deco's arch, the stained glass's dome), never M15's standard crown. So the switch is on only
+Art Deco's arch, the stained glass's dome, the Ravnica City's roofline),
+never M15's standard crown. So the switch is on only
 where the card lands on — or is switched to, the import chooser's tile
 included — the frame the signature's registry rule names
 (`ownCrownFramesOf` → `printed_crown_frames`, read from the rule by
@@ -6643,8 +6652,9 @@ An ADDITION: a new template — no layout bump, no sweep, no badge; nobody
 can pick it until a colour is verified.
 
 - **Scope.** NOT MKM's 'magnified' showcase (#287–316: the round
-  magnifying-glass frame, another design, MSE only) and not its Ravnica
-  City legends (#317–323): both stay `showcase`. NOT the Secret Lair's four
+  magnifying-glass frame, another design, MSE only), which stays
+  `showcase`, and not its Ravnica City legends (#317–323: since TODO 4.61
+  their own frame, [The Ravnica City showcase](#the-ravnica-city-showcase-461)). NOT the Secret Lair's four
   dossier legends either (SLD #1566–1569 and their rainbow-foil twins, also
   `dossier` on Scryfall): the same page on a NAVY border — 0,21,34 on every
   edge of all eight scans, where MKM's reads 0,0,0 — with their own blue
@@ -6906,6 +6916,189 @@ bump, no sweep, no badge; nobody can pick it until a colour is verified.
   Jane Smith, K-9, Dalek Squadron, Yasmin Khan, Davros / The War Doctor as
   the pair riding the gold key, Cyberman Patrol); `g` has none (green only
   in pairs) — do not tick it.
+
+### The Ravnica City showcase (4.61)
+
+`ravnicacity` — "Ravnica City" in the Multiverse Legends set
+(`multiverselegends`, showcase era): the city skyline of every printing
+Scryfall gives the `ravnicacity` promo type — Multiverse Legends' five
+Ravnica legends (MUL #35 Aurelia, #45 Judith, #46 Juri, #53 Niv-Mizzet
+Reborn, #61 Teysa), their halo-foil twins (#165, #175, #176, #183, #191) and
+the serialized "z" printings, March of the Machine #303 Borborygmos and
+Fblthp, The Aftermath #90 / #219 Niv-Mizzet, Supreme, and Murders at Karlov
+Manor #317–323 with their serialized twins (#317z keeps the promo type;
+#318z–#323z, which Scryfall leaves without it, print the same frame and the
+rule names them by collector number) — 32 printings (Scryfall 2026-12-01),
+every one a black-bordered LEGENDARY CREATURE on the 2015 frame, every one
+two colours or more (rw, br ×3, wb ×2, ub, gw, gu; five-colour Niv-Mizzet
+×3, three-colour Borborygmos). Card Conjurer's 'Ravnica City (MOM)' pack
+(packRavnica.js, `img/frames/ravnica/`, 1500 × 2100 NATIVE — nothing is
+resampled), frames bucket only, through `scripts/import-cc-frames.mjs`
+(`CC_TEMPLATES.ravnicacity`, the `RAVNICA` block of
+`scripts/lib/cc-frames.mjs`). An ADDITION: a new template — no layout bump,
+no sweep, no badge; nobody can pick it until a colour is verified.
+
+- **Scope.** NOT MUL's etched twins of the same legends (#100, #110, #111,
+  #118, #126: the etched frame, `showcase/mul`), nor MKM's 'magnified'
+  showcase (#287–316) or its dossier (#336–389). The halo-foil, serialized
+  and double-rainbow twins print the same frame under a finish: exact like
+  the rest; only the 14 plain printings are read for tones and slots.
+- **MKM's run is the same drawing as MUL's.** Each print registered on the
+  pack by an affine per axis (a gradient match on 8 vertical patches — the
+  pillars at four heights a side — and 6 horizontal ones — the title and
+  type bars, the box's foot) leaves every patch within 1.5 px: what differs
+  between the sets is the scans' own scale (MUL / MOM / MAT 2023 ×1.0062–
+  1.0068 tall, MKM 2024 ×0.9983), never a part drawn elsewhere. So the
+  2024 run joins the rule, and nothing is re-cut: print IS the pack's
+  drawing.
+- **Masters.** The pack's colour frames w u b r g, each with the GOLD file's
+  title bar, type bar and text box laid over it through the pack's own
+  inner masks (`maskTitleInner`, `maskTypeInner`, `maskRules`; the layer
+  replaces): every print wears ONE beige parchment whatever its colours —
+  title bar 224,196,136, type bar 220,196,145, box 213,204,190 on all 14
+  plain printings, gold and two-colour alike (the halves of a blue-black
+  Lazav as beige as a gold Niv-Mizzet's) — where the pack tints the bars and
+  the box per colour (blue on u.png, pink on r.png …: Card Conjurer's own,
+  no printing wears them). `m` is the gold file whole; `a` the pack's
+  'Artifact Frame' (the master a colourless ARTIFACT paints,
+  `artifactMasterKeys { c: "a" }`) and `c` its 'Colorless Frame', each with
+  the gold parchment — the run prints neither. A real black border all
+  round, cut at the one card corner.
+- **The two-colour dress** (`twoColorMasters: ["split"]`, opt-in per card
+  like every two-colour dress; an import of a two-colour printing names
+  it). Print draws a two-colour card's coloured pieces — the bars' and the
+  box's rims, the towers' and domes' roofs, the pillars' crests, the crown,
+  the plate's gems — in its FIRST colour on the left and its second on the
+  right (pair order, all ten two-colour printings: Aurelia R|W, Judith B|R,
+  Teysa W|B, Lazav U|B, Trostani G|W, Vannifar G|U …). The ten pair masters
+  are the two colour files lerped across `RAVNICA_PAIR_RAMP`, 44 → 58.5 %W,
+  under the gold parchment: each rim column projected between the rim's
+  own left- and right-end colours crosses 10 / 50 / 90 % at 45.3 / 51.8 /
+  57.2 %W (medians over 4 rims × 10 prints; 45.45 / 51.25 / 57.05 on the
+  masters). The pack's own 'Right Half' replacement mask (41 → 60 %W) is
+  wider than print and is not read.
+- **The window.** See-through (α = 0) on 109–1388 × 239–1164 px, its rim
+  (α < 250) on 108–1389 × 237–1166 on every key (Card Conjurer's artBounds
+  108 / 237, 1283 × 930). The art slot covers it with the art-window check's
+  0.05 % to spare: 107–1391 × 236–1168; the towers and domes hide its lower
+  corners.
+- **Tones** — the ring's one rule (raw scan medians on the recipe's own
+  regions, each print registered on the pack; a two-colour print's first
+  colour read on x < 560, its second on x > 940; a region ≥ 9 levels off is
+  toned, `RAVNICA_PRINT_TONES`), applied to each pack FILE as it loads
+  (`RAVNICA_SOURCE_TONES`), so the masters, the pairs, the crowns and the
+  plates drawn from it agree. The regions: a file's colour pieces are where
+  it differs from `c.png` by 16 → 40 levels (max channel) — the RIMS on the
+  bars' and the box's rows with their parchment left out (the inner masks,
+  `clip.notMask`), the ACCENT (towers, domes, crests) on the window's rows
+  240–1159; the gold file's BOX through its Rules mask; a crown's colour
+  where it differs from the reference crown (u for w, w for the rest); a
+  plate's GEMS through the Highlights masks.
+
+  | | rims | accent | crown | gems |
+  |---|---|---|---|---|
+  | w | 209,203,196 → 227,219,206 | as drawn (5) | 198,192,184 → 207,200,191 | 218,217,216 → 212,209,201 |
+  | u | 40,91,164 → 52,94,156 | 38,85,151 → 77,94,143 | 40,89,157 → 58,90,147 | 32,71,126 → 62,102,162 |
+  | b | 83,75,80 → 68,64,72 | as drawn (7) | 82,74,77 → 60,55,64 | 88,78,77 → 85,83,90 |
+  | r | 176,52,20 → 164,35,37 | 141,43,24 → 140,51,50 | 166,49,22 → 149,42,41 | 197,65,26 → 163,50,50 |
+  | g | 30,101,20 → 68,116,58 | 25,82,25 → 70,103,65 | 29,90,22 → 59,96,56 | 32,121,26 → 80,132,65 |
+  | m | 201,163,56 → 185,150,50 | 174,136,69 → 164,126,59 | 176,136,62 → 161,126,54 | 216,193,73 → 188,174,68 |
+
+  — and the gold box 222,214,204 → 213,204,190. As drawn: the bars'
+  parchment (within 4), the gold plate's face (227,208,162 against print's
+  224,203,159), the stone and the border; the artifact and colourless files
+  have no print. Print's green and blue roofs are lighter and greyer than
+  the pack's (g's +45 / +21 / +40). Halves read: w 5, u 2, b 6, r 5, g 2,
+  gold 8 (blue and green appear only in MKM's pairs).
+- **Slots** (M15's — the pack's text layout is the accurate M15 pack's
+  number for number — at the M15-era family's sizes, `fit: "measured"`;
+  the family joined without a bump), each measured on the 14 plain prints
+  registered on the pack, against our HD bakes of the same names, types,
+  costs, texts and P/T:
+
+  | | print (median) | ours |
+  |---|---|---|
+  | name baseline | 186 (185–187) | 186 |
+  | cost row: last disc's right end / centre row | 1385–1387 / 159–160 | the same within 2 px |
+  | type baseline (a full-size line) | 1261 (1259–1261) | 1260–1261 |
+  | P/T digits' ink centre | (1291, 1928), 61 px tall | (1291, 1928), 59 px |
+  | collector line 1 / 2 baseline | 1990.5 / 2028.5 | 1990 / 2028 |
+
+  — the name 2 px above M15's (`RAVNICACITY_TITLE_DY`), the type line 2 px
+  under the CC baseline, the CC M15 cost row as it is (print's discs are
+  ~67 px against the family's 70: the family's), M15's digit box 3.5 px
+  right on the pack's plate (at its ptBounds 1152 / 1855, 287 × 145, 1:1),
+  the collector line 3 px above M15's rows on both lines
+  (`RAVNICACITY_COLLECTOR`), M15's pen and rules box.
+- **Flagged, not changed:** print sets a long type line SMALLER and centred
+  in the bar (MKM #318's "Shapeshifter Detective" on 1256), where PipGlyph
+  keeps a shrunk line on its band's baseline, as on every M15-era frame.
+- **Plates** (`ravnicacity/pt/<key>.png`, 287 × 145): print's P/T plate
+  face is the gold plate's BEIGE on every printing, whatever its colours;
+  only its four gems take the colour — the first colour's two on the left
+  and the second's on the right on a pair (Aurelia: red | white). Card
+  Conjurer tints the face per colour. So every plate is the gold plate
+  (`pt/m.png`) with its colour plate's gems laid in through the pack's
+  own 'Highlights (Left)' + '(Right)' masks at the plate's place
+  (`layThroughMasksAt`, the recipe's `plateGems`); `m` is the gold plate,
+  `c` / `a` the colourless and artifact plates' gems (no print). **Not
+  built:** a pair's plate — a card drawn as its pair master paints the gold
+  plate (`plateKeyFor`: the split dress keeps the colour key, `m`), where
+  print sets each half's gems in its colour; a pair plate key is a new
+  plate key for every renderer path (`FRAME_PLATE_KEYS`), its own change.
+- **Crown** (`RAVNICACITY_CROWN`, `ravnicacitycrown/<key>.png`, 1500 × 87):
+  the pack's 'Crown' (`crowns/<k>.png`, 1318 × 91 at 91 / 0, 1:1) — the domed
+  roofline over the title bar every printing of the run carries (all 32 are
+  legendary). The file is OPAQUE (RGB: its ornament on the border's
+  black), and its last four rows (87–90) are the title bar's top rim, which
+  the master draws itself — so the band is cropped to rows 0–86, and a
+  pair's rim under it ramps with the frame. Keys: w u b r g m, c (the
+  'Colorless Crown'), a (the 'Artifact Crown': `artifactKeyMap { c: "a" }`,
+  a colourless artifact's master is `a`) and the ten pairs, split HARD
+  down the dome's cream centre rib as every two-colour print splits it
+  (`RAVNICA_CROWN_RAMP`, 49.75 → 50.15 %W: the rib is 746–752 px, the same
+  cream in every crown). The showcase is in `CROWNED_SHOWCASE_SIGNATURES`:
+  an import names the crown ON — on this frame only ([A showcase's crown is
+  its own frame's](#a-showcases-crown-is-its-own-frames)); on the M15
+  stand-in it lands on before a colour is verified the crown is off, as
+  before. An ADDITION, opt-in per card.
+- **Stamp** (`RAVNICACITY_HOLO_STAMP`, `ravnicacityholostamp/<key>.png`):
+  the run's rares and mythics wear the OVAL (`security_stamp: oval`, 29 of
+  32), its one uncommon (MUL #46 Juri and twins) none — "auto" is a rare or
+  mythic, as on M15. The notch is the pack's one 'Holo Stamp' (`stamp.png`,
+  187 × 96 at 656 / 1886, 1:1) — the box's foot arched up round a black
+  well, its top on 1893 px — cut to a 189 × 110 box at 655, 1885, one piece
+  under every key and pair. The pack paints a capture of the hologram in
+  the well 6–11 px ABOVE where print sets it (688–813 × 1916–1978 against
+  the prints' 685–814 × 1922–1988: all seven MKM prints within 1 px; the
+  MUL / MOM / MAT scans' darker holograms agree within their noise): every
+  lit pixel of it inside its ellipse is painted opaque black first (grown 2
+  px; the arch's rim lies outside the ellipse), then the prints' oval
+  (130 × 67 at 685, 1922) + 2 px cut clear and the 2 px round it painted
+  black — no pixel of the capture is published; our oval art covers the
+  cut. The arch is a rules keep-out (660–840 × 1893–1933). An ADDITION,
+  opt-in per card.
+- **Imports.** `showcase/ravnica-city` (the `ravnicacity` promo type, or
+  MKM #317–323 by collector number for the serialized twins): the import
+  lands where it always did — the kind's M15 frame, `nearest` (before this
+  frame MUL's legends were `showcase/mul` and the others `showcase`, nearest
+  on M15) — until the frame is verified in the card's colour; then the rule
+  names it (`onceVerified`) and is exact (`exactOnceVerified`). No gap:
+  the crown, the split dress, the stamp and the collector line are drawn
+  there (the pair plate's gems are a detail, above). Every printing keeps
+  its real colour (a pair's colours, gold for three or more); every other
+  fixture's outcome is unchanged.
+- **Creator.** In the Showcase & Universes Beyond era as "Multiverse Legends
+  — Ravnica City", for every kind its body draws but the land
+  (`TREATMENT_KINDS`: the pack has no land frame, and its pair masters are
+  a spell frame's split, which a land never wears); offered only in a
+  ticked colour, and the AI's random pool reaches it only there. The AI
+  art brief: an art-nouveau poster.
+- **References** (`lib/cards/frame-references.json`): only `m` has
+  printings — Niv-Mizzet Reborn (MUL #53, five colours, the stamp), Borborygmos
+  and Fblthp (MOM #303, three colours) and two pairs riding the gold key,
+  Lazav (MKM #318, U/B) and Juri (MUL #46, B/R, the uncommon: no stamp); w u
+  b r g c are documented nulls (no mono or colourless printing exists).
 
 ### The Enchanting Tales showcase (4.11 wave 2)
 
@@ -12713,12 +12906,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 98 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 99 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63), 4.40 / 4.41's three older full-art basics, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

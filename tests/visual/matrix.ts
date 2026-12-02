@@ -797,6 +797,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // colour, `c` (the gold crown: no colourless print), a pair's gold crown
   // with its dome split (its pair master is "@pair-crown") and gold.
   ["stainedglass", ["w", "u", "b", "r", "g", "c", "wu", "wub"]],
+  // TODO 4.61: the Ravnica City roofline — each colour, the colourless
+  // crown (c), gold and a pair's gold crown (its split crown over the pair
+  // master is "@pair-crown"); the artifact's is "@crown-artifact" below.
+  ["ravnicacity", ["w", "u", "b", "r", "g", "c", "wu", "wub"]],
   // TODO 5.9: the Innistrad: Double Feature crown (the card's whole top, in
   // the field's colour) — each colour, `c` (the artifact's: the master is the
   // artifact frame) and gold (a pair prints gold: no pair masters).
@@ -1480,6 +1484,10 @@ const KIND_ANATOMY_CASES: readonly [FrameTemplate, CardKind, VisualColour, strin
   // #550 Cyberman Patrol).
   ["tardis", "creature", "r", "@wide", { power: "12", toughness: "12" }],
   ["tardis", "creature", "c", "@artifact", { supertype: "Artifact", subtypes: ["Cyberman"], power: "2", toughness: "2" }],
+  // TODO 4.61: the Ravnica City plate at its widest, and a colourless
+  // artifact creature on the pack's artifact master (no print has one).
+  ["ravnicacity", "creature", "r", "@wide", { power: "12", toughness: "12" }],
+  ["ravnicacity", "creature", "c", "@artifact", { supertype: "Artifact", subtypes: ["Construct"], power: "4", toughness: "4" }],
   // TODO 5.9: the Innistrad: Double Feature plate at its widest, and a
   // COLOURED artifact on the frame's artifact master (every artifact of the
   // run prints it: DBL #23 Hedgewitch's Mask, white) — and a coloured
@@ -1737,6 +1745,11 @@ export function visualCases(): VisualCase[] {
   // #111 Mask of Griselbrand, black).
   add("doublefeature", "creature", "w", "long", { crown: true, preset: "hd", suffix: "@crown-hd" });
   add("doublefeature", "artifact", "b", "long", { crown: true, suffix: "@crown-artifact" });
+  // TODO 4.61: the Ravnica City roofline at the stored bake's size, and a
+  // colourless ARTIFACT's (the artifact crown over the artifact master:
+  // artifactKeyMap / artifactMasterKeys).
+  add("ravnicacity", "creature", "wu", "long", { crown: true, preset: "hd", suffix: "@crown-hd" });
+  add("ravnicacity", "artifact", "c", "long", { crown: true, suffix: "@crown-artifact" });
   // TODO 4.48's last pieces: the full-art token's floating crown round its
   // name pill (m20tokencrown/<key>), opt-in per card — NEW cases, no stored
   // token names the switch. A Legendary token on each height, the artifact
@@ -2321,6 +2334,12 @@ export function visualCases(): VisualCase[] {
   add("tardis", "creature", "b", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("tardis", "auto", { rarity: "uncommon" }) });
   add("tardis", "creature", "wub", "long", { suffix: "@stamp-m", row: stampRow("tardis", "auto", { rarity: "mythic" }) });
   add("tardis", "creature", "u", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("tardis", "auto", { rarity: "rare" }) });
+  // TODO 4.61: the Ravnica City's OVAL notch — none on an uncommon (MUL #46
+  // Juri prints none), a gold legend's (MUL #53 Niv-Mizzet: the gold key's
+  // piece), the HD bake.
+  add("ravnicacity", "creature", "b", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("ravnicacity", "auto", { rarity: "uncommon" }) });
+  add("ravnicacity", "creature", "wub", "long", { suffix: "@stamp-m", row: stampRow("ravnicacity", "auto", { rarity: "mythic" }) });
+  add("ravnicacity", "creature", "r", "long", { suffix: "@stamp-hd", preset: "hd", row: stampRow("ravnicacity", "auto", { rarity: "rare" }) });
   // TODO 5.9: the Innistrad: Double Feature OVAL notches — an uncommon (no
   // stamp, as DBL prints it), a rare on the gold frame, the grey land's
   // (the land's duals — the arch split from the first colour into the
@@ -2862,6 +2881,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "stainedglass",
   // …and the Doctor Who TARDIS's triangle (TODO 4.11 wave 2: the pack's one trapezoid).
   "tardis",
+  // …and the Ravnica City's oval (TODO 4.61: the pack's one arch).
+  "ravnicacity",
   // …and the OTJ Breaking News' oval (TODO 4.11 wave 2: the pack's one tab).
   "breakingnews",
   // …and the Innistrad: Double Feature's ovals (TODO 5.9: the pack's pieces,
@@ -2897,6 +2918,8 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // …and the Doctor Who TARDIS — its pair masters under the pack's one
   // trapezoid (a pair draws m's).
   "tardis",
+  // …and the Ravnica City — its pair masters under the pack's one arch.
+  "ravnicacity",
   // TODO 4.11 wave 2: the OTJ Breaking News — its pair masters under the
   // pack's one notch tab.
   "breakingnews",
@@ -3428,6 +3451,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The Doctor Who TARDIS (TODO 4.11 wave 2): its two colour frames and
   // braces lerped.
   "tardis",
+  // The Ravnica City (TODO 4.61): its two colour frames lerped across
+  // print's ramp under the gold parchment, and its crown's pairs.
+  "ravnicacity",
   // The OTJ Breaking News (TODO 4.11 wave 2): the same across print's
   // split, and its crown's pairs.
   "breakingnews",

@@ -93,7 +93,8 @@ describe("bake path = preview path", () => {
     // …and the saga's 10 (4.6f: the gold-split, the ribbon in its two colours).
     // …and the Innistrad: Double Feature land's 10 (TODO 5.9: the duals' split pinline).
     // …and the textured saga's 10 (TODO 4.5d: the saga's gold-split over its masters).
-    expect(pairKeys).toBe(560);
+    // …and the Ravnica City's 10 (TODO 4.61: its colour frames lerped under the gold parchment).
+    expect(pairKeys).toBe(570);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -216,6 +217,9 @@ describe("bake path = preview path", () => {
                                     : template === "tardis"
                                       ? // …and the Doctor Who TARDIS's trapezoid (4.11 wave 2).
                                         "tardisholostamp"
+                                    : template === "ravnicacity"
+                                      ? // …and the Ravnica City's arch (TODO 4.61).
+                                        "ravnicacityholostamp"
                                     : template === "breakingnews"
                                       ? // …and the OTJ Breaking News' oval tab (4.11 wave 2).
                                         "breakingnewsholostamp"
@@ -272,6 +276,9 @@ describe("bake path = preview path", () => {
                                 : template === "dossier"
                                   ? // …and the MKM dossier's torn strip (4.11 wave 2).
                                     "dossiercrown"
+                                : template === "ravnicacity"
+                                  ? // …and the Ravnica City's roofline (TODO 4.61).
+                                    "ravnicacitycrown"
                                 : template === "stainedglass"
                                   ? // …and the Dominaria United stained glass's dome (4.11 wave 2).
                                     "stainedglasscrown"
@@ -352,7 +359,9 @@ describe("bake path = preview path", () => {
     // keys + 10 pairs on each of its two entries.
     // …and the Innistrad: Double Feature's (TODO 5.9): 8 spell keys, 7 land
     // keys + 10 pairs.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10));
+    // …and the Ravnica City's (TODO 4.61): the pack's one arch under 7 keys
+    // + 10 pairs.
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + (7 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

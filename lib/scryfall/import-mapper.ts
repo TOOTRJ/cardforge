@@ -1926,6 +1926,12 @@ const CROWNED_SHOWCASE_SIGNATURES: ReadonlySet<string> = new Set([
   // (CROWN_OWN_FRAMES → breakingnews): off on the m15 stand-in an
   // unverified import lands on.
   "showcase/otp/breaking-news",
+  // The Ravnica City showcase (TODO 4.61): all 32 printings are legendary
+  // and print the domed roofline over the title bar (MUL #35 … #61 and
+  // twins, MOM #303, MAT #90 / #219, MKM #317–323 and twins). Its own
+  // frame's crown only (CROWN_OWN_FRAMES → ravnicacity): off on the m15
+  // stand-in an unverified legend lands on.
+  "showcase/ravnica-city",
 ]);
 
 /** The crowned showcases whose crown IS the standard 2015 crown, so it

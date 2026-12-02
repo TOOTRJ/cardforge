@@ -604,6 +604,12 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // its pair masters are a SPELL frame's split, which a land never wears. So
   // every kind its body draws but the land.
   tardis: ["creature", "instant", "sorcery", "enchantment", "artifact", "token"],
+  // The Ravnica City showcase (TODO 4.61) is new — no stored card sits on
+  // it. Print dresses legendary creatures alone (MUL, MOM #303, MAT #90 /
+  // #219, MKM #317–323), and the pack draws no land frame: its pair masters
+  // are a SPELL frame's split, which a land never wears. So every kind its
+  // body draws but the land, as the dossier.
+  ravnicacity: ["creature", "instant", "sorcery", "enchantment", "artifact", "token"],
   // (The OTJ Breaking News showcase, TODO 4.11 wave 2, has NO row, on
   // purpose — the capability rule alone, as the scroll and the sourcebook:
   // OTP #1–65 print it on instants, sorceries, enchantments, artifacts — a
