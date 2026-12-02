@@ -1250,6 +1250,34 @@ Rules and gotchas:
   Station card, the Nyx field, an etched or inverted printing, a layout or
   a double-faced card); `docs/FRAMES.md` "The Universes Beyond extended-art
   frames".
+- The source-material frame (`sourcematerial`; TODO 4.36 part A): every
+  `promo_types: sourcematerial` printing's look (MAR, TLE, FCA, PZA) — the
+  name, cost, type line, rules and P/T on edge-to-edge art in white with a
+  round black stroke, only the black bottom bar (collector line, the stamp's
+  dome). Masters are PipGlyph's own drawing from data
+  (`scripts/build-source-material-frames.mjs`, numbers in
+  `scripts/lib/source-material.mjs`; bucket only). The stroke is ONE
+  description, `lib/cards/text-outline.ts` (`TextSlot.outline` /
+  `StatSlot.outline`, card px of 750): the bake draws stroked copies of the
+  text under its ink (`WebkitTextStroke` at four widths — one leaves cairo's
+  holes round an i's dot) and ringed black discs under the pips; the
+  preview draws ONE copy of the slot one layer down through an SVG filter
+  (`outlineFilter`: offset copies merged into a regular octagon, lengths in
+  fractions of the box, `primitiveUnits="objectBoundingBox"`) — never a CSS
+  `drop-shadow()` chain (Chromium floors its offset to a whole CSS px; the
+  polygon collapsed), `feMorphology` (radius rounded to device px), the
+  browser's own text stroke (a spike on every V) or offset copies /
+  text-shadows (they comb a thin serif). A stroked copy is never clipped:
+  Satori masks a clipped box's text to the glyphs' box ± 10 % and cut the
+  stroke flat. The flavour bar is never outlined. `noSetSymbol` (neither
+  renderer draws one; the type line gets the band), `symbolStyle: "flat"`
+  (M15's discs, no cost shadow), the rules hanging from the type line at
+  68 px in print's column, a plate-less end-aligned P/T, the dome a
+  glyph-level keep-out. Imports: `borderless/sourcematerial` exact once
+  verified, landing by kind on M15 / the artifact / the land frame
+  (`EDGE_FRAME_LANDINGS`, 1.18), gaps for the italic real-name line, FCA's
+  triangle and the media inserts. An ADDITION: no bump, no sweep.
+  `docs/FRAMES.md` "The source-material frame (4.36)".
 - The older full-art basics (`m15fullartlandzen`, `m15fullartlandsnc`,
   `m15fullartlandthb`; TODO 4.40 / 4.41): STORED templates of their own in
   the Full Art set, basic lands only (`BASIC_ONLY_TEMPLATES`), from Card
