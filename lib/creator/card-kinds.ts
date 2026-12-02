@@ -1138,6 +1138,124 @@ export function enchantmentFrameFor(kind: CardKind, template: FrameTemplate, typ
 }
 
 // ---------------------------------------------------------------------------
+// The snow dresses' follow (owner 2026-12-01). Since Kaldheim (2021) a plain
+// snow card prints on the snow frame: 86 snow spells and 42 snow lands on
+// the 2015 frame wear it (KHM, CLB, J22, DMR, MB2, MH3…; the snow printings
+// that don't are full-art, borderless, older or a few Commander reprints),
+// as the registry already reads a printing (a snow land → m15snowland, a
+// snow spell → m15snow) and the AI deck already lands its snow cards
+// (resolveDeckCardFrame). So a NEW card whose type words say Snow — the word
+// in `supertype`, never `printed_types` (no card type is Snow) — follows
+// onto the snow dress of its frame where that dress is verified in its
+// colour: m15 → m15snow, extended art → its snow dress (4.72), the land
+// frame → m15snowland. An ADDITION: no bump, no sweep, no badge; a stored
+// card keeps its frame.
+//
+// Unlike the Nyx dress the snow dresses dress ANY card of their kinds (no
+// gate: a maker may put a non-snow card on them), so the follow only moves
+// a card back to its base when the FOLLOW put it there — the creator keeps
+// that memory (components/creator/card-creator-form.tsx); a snow dress
+// picked by hand, asked for by name or brought by an import is never moved.
+// And where a card's words say Snow AND Enchantment, the SNOW dress wins
+// (owner 2026-12-01: print's three snow enchantments, KHM #171 and J22
+// #319 / #374, all wear the snow frame) wherever it is verified in the
+// card's colour; where only the Nyx dress is, the Nyx follow takes the card
+// as before (`wordDressFor`: snow first, then the enchantment dress — the
+// one answer the creator, resolveGeneratedFrame and the AI deck give).
+// ---------------------------------------------------------------------------
+
+/** Each snow dress and the frame it re-dresses, per kind: the kinds the
+ *  dress is offered to (framesForKind), never the artifact kind's frame (the
+ *  Artifact kind can't take m15snow, and a creature on the artifact frame
+ *  wears a word that frame wrote — leaving it would take the word out). */
+const SNOW_DRESSES: Partial<Record<FrameTemplate, { bases: Partial<Record<CardKind, FrameTemplate>> }>> = {
+  m15snow: { bases: { creature: "m15", instant: "m15", sorcery: "m15", enchantment: "m15" } },
+  extendedartsnow: { bases: { creature: "extendedart", instant: "extendedart", sorcery: "extendedart", enchantment: "extendedart" } },
+  m15snowland: { bases: { land: "m15land" } },
+};
+
+/** True when the template is a snow dress (m15snow, m15snowland, extended
+ *  art's snow dress). */
+export function isSnowDress(template: FrameTemplate): boolean {
+  return SNOW_DRESSES[template] !== undefined;
+}
+
+/** True when a card's type words say Snow: a `supertype` word ("Snow",
+ *  "Legendary Snow", "Basic Snow") — never `printed_types`. */
+export function saysSnow(type: Pick<TypeWordsFace, "supertype">): boolean {
+  return supertypeHasWord(type.supertype, "Snow");
+}
+
+/** The snow dress a NEW card of `kind` on `template` follows onto — the
+ *  dress when the template is its base for the kind and the words say Snow,
+ *  whatever else they say (Snow wins over Enchantment, owner 2026-12-01);
+ *  else the template as it is. The follow's way ON only: a card is never
+ *  moved off a snow dress by its words (snowDressBaseOf is the way back,
+ *  for the creator's own follow alone). Where the snow dress isn't verified
+ *  in the card's colour the Nyx dress may still take the card:
+ *  wordDressFor. */
+export function snowFrameFor(kind: CardKind, template: FrameTemplate, type: TypeWordsFace): FrameTemplate {
+  if (!saysSnow(type)) return template;
+  for (const [dress, { bases }] of Object.entries(SNOW_DRESSES) as [FrameTemplate, { bases: Partial<Record<CardKind, FrameTemplate>> }][]) {
+    if (bases[kind] === template) return dress;
+  }
+  return template;
+}
+
+/** The frame a snow dress re-dresses for `kind` (m15snow → m15), or null
+ *  when the template is no snow dress of that kind. */
+export function snowDressBaseOf(kind: CardKind, template: FrameTemplate): FrameTemplate | null {
+  return SNOW_DRESSES[template]?.bases[kind] ?? null;
+}
+
+/** The frame an enchantment dress re-dresses for `kind` (m15nyx → m15 for a
+ *  creature, m15artifact for an artifact), or null when the template is no
+ *  enchantment dress of that kind. */
+export function enchantmentDressBaseOf(kind: CardKind, template: FrameTemplate): FrameTemplate | null {
+  return ENCHANTMENT_DRESSES[template]?.bases[kind] ?? null;
+}
+
+/**
+ * The dress a NEW card's type words take it to from `template`, in the
+ * owner's order (2026-12-01): the SNOW dress where the words say Snow and it
+ * is published (`available`: verified in the card's colour), else the
+ * enchantment dress where the words say Enchantment and IT is published,
+ * else the template. The ONE precedence the creator's follows,
+ * resolveGeneratedFrame and the AI deck share — a Snow Enchantment Creature
+ * lands on the snow frame where both are verified, on Nyx where only Nyx
+ * is, on its base where neither is. (On an enchantment dress whose words no
+ * longer say Enchantment it is enchantmentFrameFor's way back.)
+ */
+export function wordDressFor(
+  kind: CardKind,
+  template: FrameTemplate,
+  type: TypeWordsFace,
+  available: (template: FrameTemplate) => boolean,
+  colorKey?: string,
+): FrameTemplate {
+  const snow = snowFrameFor(kind, template, type);
+  if (snow !== template && available(snow)) return snow;
+  const nyx = enchantmentFrameFor(kind, template, type, colorKey);
+  if (nyx !== template && available(nyx)) {
+    // The Nyx follow's way back (a Nyx dress whose words no longer say
+    // Enchantment) lands on its base — and a base the words dress in snow
+    // goes on to the snow dress (a Snow creature asked onto Nyx by name).
+    if (!isEnchantmentDress(nyx)) {
+      const snowOfBase = snowFrameFor(kind, nyx, type);
+      if (snowOfBase !== nyx && available(snowOfBase)) return snowOfBase;
+    }
+    return nyx;
+  }
+  return template;
+}
+
+/** True when the kind has a snow dress at all (creature, instant, sorcery,
+ *  enchantment, land): the kinds the snow follow ever moves. */
+export function kindHasSnowDress(kind: CardKind): boolean {
+  return Object.values(SNOW_DRESSES).some((dress) => dress?.bases[kind] !== undefined);
+}
+
+// ---------------------------------------------------------------------------
 // The saga creature (TODO 4.5d). Final Fantasy's "Summon:" cards (FIN / FIC
 // / PFIN 2025, every one-faced saga that prints a P/T) are sagas whose type
 // words say Creature ("Enchantment Creature — Saga Knight": the enchantment

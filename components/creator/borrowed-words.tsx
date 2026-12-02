@@ -25,7 +25,7 @@
 // locked), so nothing is ever remembered there and nothing is ever removed.
 // It is not form state and never travels with a save.
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { borrowedTypeWord, withoutTypeWord, type BorrowedTypeWord, type CardKind } from "@/lib/creator/card-kinds";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
@@ -81,17 +81,32 @@ export function useProvidedBorrowedWordSeeds(): BorrowedWordSeeds | null {
  */
 export function useBorrowedWordSeedsOwner(
   { getValues, setValue }: Pick<UseFormReturn<FormValues>, "getValues" | "setValue">,
-  input: { kind: CardKind; template: string | null | undefined; enabled: boolean },
+  input: {
+    kind: CardKind;
+    template: string | null | undefined;
+    enabled: boolean;
+    /** Told the supertype a leave wrote, just before it is written: a word
+     *  change a FRAME PICK made, which the creator's word follows don't
+     *  read as the maker's typing (the snow follow, #849). */
+    onLeave?: (supertype: string) => void;
+  },
 ): BorrowedWordSeeds {
-  const { kind, template, enabled } = input;
+  const { kind, template, enabled, onLeave } = input;
   const [seeds] = useState(createBorrowedWordSeeds);
+  // The latest callback, read when a leave happens (never an effect dep).
+  const onLeaveRef = useRef(onLeave);
+  useEffect(() => {
+    onLeaveRef.current = onLeave;
+  }, [onLeave]);
   useEffect(() => {
     if (!enabled) return;
     const left = seeds.leave(kind, normalizeFrameTemplate((template ?? DEFAULT_FRAME_TEMPLATE) as FrameTemplate));
     if (left.length === 0) return;
     const before = getValues("supertype") ?? "";
     const next = left.reduce<string>((acc, word) => withoutTypeWord(acc, word), before);
-    if (next !== before) setValue("supertype", next, { shouldDirty: true });
+    if (next === before) return;
+    onLeaveRef.current?.(next);
+    setValue("supertype", next, { shouldDirty: true });
   }, [seeds, enabled, kind, template, getValues, setValue]);
   return seeds;
 }
