@@ -62,10 +62,12 @@ describe("set symbol", () => {
     // ink start in both (fitTypeLineBand; its old path's box × 1.3 reads the
     // same box), and both pull a measured band's inline symbol by the same
     // amount (inlineSymbolPullPct) and never shrink it.
+    // (A frame that prints no set symbol — FrameProfile.noSetSymbol, the
+    // source-material frame, TODO 4.36 — reserves none, in both.)
     for (const src of [PREVIEW, BAKE]) {
-      expect(src).toContain("symbolWidthPct: setSymbol.drawnWidthPct,");
-      expect(src).toContain("symbolInkLeftPct: setSymbol.inkLeftPct,");
-      expect(src).toContain("const symbolPull = inlineSymbolPullPct(layout, setSymbol);");
+      expect(src).toContain("symbolWidthPct: layout.noSetSymbol ? null : setSymbol.drawnWidthPct,");
+      expect(src).toContain("symbolInkLeftPct: layout.noSetSymbol ? 0 : setSymbol.inkLeftPct,");
+      expect(src).toContain("const symbolPull = inlineSymbolPullPct(layout, layout.noSetSymbol ? null : setSymbol);");
     }
     expect(PREVIEW).toContain('? { flexShrink: 0, ...(symbolPull ? { marginLeft: `-${cqw(symbolPull)}` } : {}) }');
     expect(BAKE).toContain("? { flexShrink: 0, ...(symbolPull ? { marginLeft: -Math.round(symbolPull * width) } : {}) }");
@@ -399,11 +401,12 @@ describe("the measured fits (TODO 4.20, layout v32)", () => {
       // The type band, the adventure panel, a measured second face.
       expect(src.match(/fitTypeLineBand\(\{/g)).toHaveLength(3);
     }
+    // (The comment lines between are the frame with no set symbol's, TODO 4.36.)
     expect(PREVIEW).toMatch(
-      /fitTypeLineBand\(\{\s*layout,\s*text: typeLine,\s*symbolWidthPct: setSymbol\.drawnWidthPct,\s*symbolInkLeftPct: setSymbol\.inkLeftPct,\s*orientation: orientationFromAspect\(aspect\),/,
+      /fitTypeLineBand\(\{\s*layout,\s*text: typeLine,\s*(?:\/\/[^\n]*\n\s*)*symbolWidthPct: layout\.noSetSymbol \? null : setSymbol\.drawnWidthPct,\s*symbolInkLeftPct: layout\.noSetSymbol \? 0 : setSymbol\.inkLeftPct,\s*orientation: orientationFromAspect\(aspect\),/,
     );
     expect(BAKE).toMatch(
-      /fitTypeLineBand\(\{\s*layout,\s*text: typeLine,\s*symbolWidthPct: setSymbol\.drawnWidthPct,\s*symbolInkLeftPct: setSymbol\.inkLeftPct,\s*orientation,/,
+      /fitTypeLineBand\(\{\s*layout,\s*text: typeLine,\s*(?:\/\/[^\n]*\n\s*)*symbolWidthPct: layout\.noSetSymbol \? null : setSymbol\.drawnWidthPct,\s*symbolInkLeftPct: layout\.noSetSymbol \? 0 : setSymbol\.inkLeftPct,\s*orientation,/,
     );
     // The span's max-width is the fit's room in both.
     expect(PREVIEW).toContain("...(typeFit.widthPct !== null ? { maxWidth: cqw(typeFit.widthPct) } : {}),");
@@ -654,7 +657,9 @@ describe("rules text (layout v33, TODO 3.29)", () => {
   });
 
   it("draw the layout's lines — never wrap them — in both renderers", () => {
-    const bake = fn(BAKE, "RulesBoxBake") + fn(BAKE, "RulesBoxLineBake");
+    // (RulesBoxBake draws its box through RulesBoxDrawBake — once, or with
+    // the on-art stroke's copies under it, TODO 4.36.)
+    const bake = fn(BAKE, "RulesBoxBake") + fn(BAKE, "RulesBoxDrawBake") + fn(BAKE, "RulesBoxLineBake");
     const preview = fn(PREVIEW, "RulesBox") + fn(PREVIEW, "RulesBoxLine");
     // The bake at its own target (the 750 px or the HD bake), the preview at
     // the HD bake's px in cqw.

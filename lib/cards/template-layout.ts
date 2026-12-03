@@ -67,6 +67,9 @@ import {
   MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE,
   PREPARE_HOLO_STAMP_KEEP_OUT,
   PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE,
+  SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
+  SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE,
+  SOURCE_MATERIAL_HOLO_STAMP_OVAL,
   type HoloStampArt,
 } from "@/lib/cards/holo-stamp";
 import { baseMasterKey } from "@/lib/cards/master-key";
@@ -115,6 +118,7 @@ import {
 } from "@/lib/cards/typography";
 import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
+import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
@@ -280,6 +284,14 @@ export type TextSlot = {
    *  baseline. Unset = the name as typed (every other profile). Code-owned:
    *  not part of the override schema. */
   smallCaps?: number;
+  /** The on-art STROKE (TODO 4.36, the source-material frame): a round
+   *  outline of `px` card px outside every glyph and pip of the slot, drawn
+   *  as an outline layer UNDER all of its ink by both renderers
+   *  (lib/cards/text-outline.ts). Read on the front face's title and type
+   *  bands (the name's pips too) and its main rules box (its pips too,
+   *  never the flavour bar). Unset = no outline (every other profile). Code-owned:
+   *  not part of the override schema. */
+  outline?: TextOutline;
 };
 
 /** TextSlot.fit's policies. */
@@ -356,6 +368,9 @@ export type StatSlot = {
    *  master whether or not a value is drawn (lib/cards/rules-layout.ts
    *  statKeepOuts). Code-owned: not part of the override schema. */
   paintedRect?: Rect;
+  /** The on-art STROKE round the value (TODO 4.36) — TextSlot.outline's
+   *  twin, drawn under the value by both renderers. Code-owned. */
+  outline?: TextOutline;
 };
 
 /** A frame colour key — the {color} of every frame asset
@@ -952,6 +967,12 @@ export type FrameProfile = {
    *  band's right edge — lets the symbol move independently of the type
    *  line. Front face only; editable via the layout editor ("set symbol"). */
   symbolRect?: Rect;
+  /** The frame prints NO set symbol (TODO 4.36: the source-material
+   *  prints set the type line alone on the art): neither renderer draws
+   *  one, inline or in a `symbolRect`, and the measured type line has the
+   *  whole band (fitTypeLineBand with no symbol). Unset = the symbol as
+   *  ever. Code-owned: not part of the override schema. */
+  noSetSymbol?: true;
   /** Set-symbol BOX (fraction of card width), right-aligned in the type band
    *  or the symbolRect (layout v32, TODO 4.20; lib/cards/set-symbol-size.ts):
    *  an uploaded icon and the default mark draw contained in a square of
@@ -1513,8 +1534,11 @@ export function shadowDrawsAsCopies(shadowCss: string): boolean {
   return textShadowCopies(shadowCss, 1, 1) !== null;
 }
 
-/** One layer of a multi-layer text shadow, in px at the text's font size. */
-export type TextShadowCopy = { dx: number; dy: number; color: string };
+/** One layer of a multi-layer text shadow, in px at the text's font size —
+ *  or (`strokePx`) one STROKE of an on-art outline (TODO 4.36,
+ *  lib/cards/text-outline.ts): the text in `color`, stroked that wide, not
+ *  moved. */
+export type TextShadowCopy = { dx: number; dy: number; color: string; strokePx?: number };
 
 const SHADOW_LENGTH = /^(-?(?:\d+\.?\d*|\.\d+))(px|em|cqw)?$/;
 
@@ -6896,6 +6920,99 @@ const M15BORDERLESSTEXTLESS: FrameProfile = {
   pt: { ...M15BORDERLESS.pt!, plateAssetPathTemplate: "/frames/m15borderlessartifact/pt/{color}.png" },
 };
 
+// ---------------------------------------------------------------------------
+// The source-material frame (TODO 4.36 part A): name, cost, type line, rules
+// and P/T set straight on the art in white with a round black STROKE, no
+// title bar, type bar or text box — only a black bottom bar (the collector
+// line, the stamp). Every `promo_types: sourcematerial` printing (247: MAR
+// #1–100, FCA #1–64, TLE #1–61, PZA #1–20 and two PMEI media inserts;
+// Scryfall 2026-12-02), all one design: creatures, spells and nonbasic lands
+// alike (no walker, saga, battle, token or two-faced card prints it), no
+// colour anywhere in the frame, no set symbol, no crown on a legendary. Its
+// masters are PipGlyph's own (scripts/build-source-material-frames.mjs: the
+// bar as data, no Card Conjurer file, no scan). Measured on Scryfall's PNGs
+// at 1500 × 2100 (MAR #9 / #24 / #27 / #30 / #41, TLE #37 / #53 / #56, PZA
+// #20, FCA #1 / #17 / #62): the M15 family's sizes (the name 80 px, the type
+// line 68, the rules 68 — RULES_SIZE_PX.reduced — stepping down on a long
+// text), the M15 slots' columns, the type line at one fixed place
+// (baseline 1259.5 px on every print, short text or long) with the rules
+// hanging from it (vAlign "start": first baseline 1373; a whole bake laid
+// over the print lands the name within 1 px, the type line within 0 and the
+// first rules line within 0 after the 2 px this column takes up), the P/T
+// set against x 1386 above the bar (baseline ≈ 1910), the bar from row 1951.
+// Print sets a LONG text at the same 68 px with a tighter line pitch (MAR #1
+// 59 px, MAR #24 ≈ 54); ours steps the size down as every frame does — an
+// owner question (TODO 4.36).
+// docs/FRAMES.md "The source-material frame".
+// ---------------------------------------------------------------------------
+
+/** The stroke round every text of the frame (lib/cards/text-outline.ts):
+ *  11 HD px, the prints' (the dark run from the fill to the art, mode
+ *  10–12 px on MAR #9, TLE #53, FCA #1 / #62). */
+export const SOURCE_MATERIAL_OUTLINE: TextOutline = { px: 5.5, colorHex: "#000000" };
+/** The bar's first row (HD px): MAR / TLE / PZA 1951, FCA 1947 (one
+ *  printer's 4 px; the 64 FCA prints keep the majority's). The build's copy
+ *  is scripts/lib/source-material.mjs SOURCE_MATERIAL_BAR_TOP_PX (a unit
+ *  test holds the two equal). */
+export const SOURCE_MATERIAL_BAR_TOP_PX = 1951;
+/** The rules box's padding (HD px): M15's column (4 px inside the rect)
+ *  plus room for the stroke on every side — the bake strokes the words
+ *  inside the box's clip, so the column keeps the outline's 11 px (and a
+ *  px) clear of it. */
+const SOURCE_MATERIAL_RULES_PAD_PX = { x: 4 + 12, y: 12 } as const;
+/** The rules column (HD px): M15's 131.5 → 1368.5 (print's ink starts at
+ *  133–134 on every scan and ends by 1366), from just under the type line
+ *  (the first baseline on print's, ±1 px) down to 1904 — print's lowest ink
+ *  on its longest texts (MAR #1, MAR #24, FCA #17: 1858–1900), 47 px above
+ *  the bar; the rect is it grown by the padding. */
+const SOURCE_MATERIAL_RULES_COLUMN_PX = { left: 131.5, right: 1368.5, top: 1321, bottom: 1904 } as const;
+const SOURCE_MATERIAL: FrameProfile = {
+  ...M15BORDERLESS,
+  label: "Source Material",
+  // M15's symbols with a FLAT cost: the stroke rings every disc and print
+  // draws no shadow under it (lib/cards/symbol-style.ts "flat").
+  symbolStyle: "flat",
+  // The art runs to the card's top and side edges and down under the bar's
+  // first row (the art-window check's 0.05 % to spare).
+  artSlot: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: 93 },
+  title: { ...M15BORDERLESS.title, outline: SOURCE_MATERIAL_OUTLINE },
+  type: { ...M15BORDERLESS.type, outline: SOURCE_MATERIAL_OUTLINE },
+  // No set symbol: the prints set the type line alone (and so no keyline
+  // for one).
+  noSetSymbol: true,
+  setSymbolKeyline: undefined,
+  rules: {
+    ...M15BORDERLESS.rules,
+    rect: {
+      leftPct: ((SOURCE_MATERIAL_RULES_COLUMN_PX.left - SOURCE_MATERIAL_RULES_PAD_PX.x) / 1500) * 100,
+      topPct: ((SOURCE_MATERIAL_RULES_COLUMN_PX.top - SOURCE_MATERIAL_RULES_PAD_PX.y) / 2100) * 100,
+      widthPct:
+        ((SOURCE_MATERIAL_RULES_COLUMN_PX.right - SOURCE_MATERIAL_RULES_COLUMN_PX.left + 2 * SOURCE_MATERIAL_RULES_PAD_PX.x) / 1500) * 100,
+      heightPct:
+        ((SOURCE_MATERIAL_RULES_COLUMN_PX.bottom - SOURCE_MATERIAL_RULES_COLUMN_PX.top + 2 * SOURCE_MATERIAL_RULES_PAD_PX.y) / 2100) * 100,
+    },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.reduced),
+    vAlign: "start",
+    padPx: SOURCE_MATERIAL_RULES_PAD_PX,
+    outline: SOURCE_MATERIAL_OUTLINE,
+  },
+  // The P/T with no plate: white digits stroked like the text, set against
+  // x 1386 (the prints' right ink edge, MAR #41 1384, TLE #53 1386) on a
+  // baseline ≈ 1910, 78 px (TLE #53 "8/8" 77, FCA #49 "7/7" 80). The rect
+  // is the rules' keep-out too (statInkRect: a value with no plate keeps
+  // the text out of its rect): its left and top edges stand well clear of
+  // the digits and their stroke, so no rules line meets the P/T's outline.
+  pt: {
+    rect: { topPct: (1840 / 2100) * 100, leftPct: (1150 / 1500) * 100, widthPct: ((1386 - 1150) / 1500) * 100, heightPct: (88 / 2100) * 100 },
+    sizePct: 78 / 1500,
+    colorHex: BORDERLESS_INK,
+    weight: 700,
+    align: "end",
+    endKerned: true,
+    outline: SOURCE_MATERIAL_OUTLINE,
+  },
+};
+
 /**
  * The standard legendary crown (TODO 4.6a; design 2026-09-29 §1.1) — Card
  * Conjurer's M15 crown over its black "Legend Crown Border Cover", built by
@@ -8330,6 +8447,32 @@ export const M15BORDERLESSTEXTLESS_HOLO_STAMP: FrameOverlaySlot = {
   assetPathTemplate: "/frames/m15borderlesstextlessholostamp/{key}.png",
   keys: ["c"],
   keyMap: { w: "c", u: "c", b: "c", r: "c", g: "c", m: "c" },
+};
+
+/** …and the SOURCE-MATERIAL frame's (TODO 4.36): its black bottom bar
+ *  lifted into the dome every stamped print raises round the oval (46 px
+ *  at the centre, lib/cards/holo-stamp.ts SOURCE_MATERIAL_DOME_LIFT_PX) —
+ *  PipGlyph's own piece (scripts/build-source-material-frames.mjs: the
+ *  dome as data, black over clear), ONE for every key (the masters are one
+ *  bar). Its oval is print's (SOURCE_MATERIAL_HOLO_STAMP_OVAL); the
+ *  keep-out follows the dome. A triangle draws nothing here (the 64 FCA
+ *  prints' Universes Beyond triangle has no notch cut yet: an owner
+ *  question). Opt-in per card: declaring it changes no stored card. */
+export const SOURCE_MATERIAL_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // SOURCE_MATERIAL_NOTCH_BOX in scripts/lib/source-material.mjs (a unit
+  // test holds them together).
+  rect: { leftPct: (660 / 1500) * 100, topPct: (1896 / 2100) * 100, widthPct: (180 / 1500) * 100, heightPct: (56 / 2100) * 100 },
+  assetPathTemplate: "/frames/sourcematerialholostamp/{key}.png",
+  keys: ["c"],
+  keyMap: { w: "c", u: "c", b: "c", r: "c", g: "c", m: "c" },
+  stamp: {
+    shape: "oval",
+    oval: SOURCE_MATERIAL_HOLO_STAMP_OVAL,
+    keepOut: SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
+    keepOutShape: SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE,
+    ownShapeOnly: true,
+  },
 };
 
 /** …and the borderless STATION's (TODO 4.9d; EOC #1 / #2 print it): the
@@ -9936,6 +10079,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // headliners', the Infinity Stones'), and a multicoloured one wears one
   // rim (TLA #360 BRW: red; the Stones: gold) — gold `m` here.
   m15borderlesstextless: { ...M15BORDERLESSTEXTLESS, overlays: [M15BORDERLESSTEXTLESS_HOLO_STAMP], collector: M15_COLLECTOR },
+  // TODO 4.36 part A: the source-material frame (PipGlyph's own masters):
+  // every stamped print's oval in its dome (SOURCE_MATERIAL_HOLO_STAMP)
+  // and the collector line in the black bar, as print sets them — no crown
+  // (no legendary print wears one), no pair masters (no colour in the
+  // frame), no nickname plate (the prints' flavour name under the title is
+  // TODO 6.3a's).
+  sourcematerial: { ...SOURCE_MATERIAL, overlays: [SOURCE_MATERIAL_HOLO_STAMP], collector: M15_COLLECTOR },
   m15fullartlandzen: M15FULLARTLANDZEN,
   m15fullartlandsnc: M15FULLARTLANDSNC,
   m15fullartlandthb: M15FULLARTLANDTHB,

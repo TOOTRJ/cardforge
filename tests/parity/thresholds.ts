@@ -112,6 +112,67 @@ const ZOOMED_ART_CASES = /^m15\/r\/creature-short@(art-zero|art-zoom|art-zoom-3|
 const ZOOMED_ART_WHY =
   "Art at a zoom above 1 sits further RIGHT in the preview: +1 px at 750 and +2 at HD (+1 on one HD case on macOS) on every zoomed case — zooms 1.2, 1.3, 1.6 and 3, focal points 0, 0.3, 0.5 and 0.8 — and 0 at zoom 1 whatever the focal point. Measured on the coded picture's grid lines (2026-10-13, darwin): the BAKE's zoomed picture is where the arithmetic puts it in the whole-pixel window yoga lays out (58 + 635 px for the M15 window's 57.525 + 635.7 at 750: the centre line of a 3× zoom at 377.95 against 377.88 computed); the PREVIEW's is +0.6 CSS px from that at zoom 1.3, +0.7 at 1.6 and +1.0 at 3, the same at both sizes. Both renderers are given the same three declarations (object-position, scale(), transform-origin), so it is not a disagreement of ours in one line: Chromium snaps an untransformed picture's box to whole pixels (as yoga does — hence 0 at zoom 1) and scales a transformed one from its fractional box, and the zoom magnifies that sub-pixel difference. It grows slowly with the zoom, so at the maximum (4) it may pass the HD limit — no case measures that yet. Not fixed here: either renderer's fix is a layout question.";
 
+/** The source-material frame's long boxes (TODO 4.36): the matrix's long
+ *  text, Centred, and ~1,200 characters at the floor. */
+const SOURCE_MATERIAL_LONG = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor)?$/;
+/** …and the print-length case, whose shorter type line ("Creature — Human
+ *  Soldier") sits AT the HD type mad limit (17.8 on darwin). */
+const SOURCE_MATERIAL_TYPE_LINE = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor|@print)?$/;
+const SOURCE_MATERIAL_PITCH_WHY =
+  "The source-material frame's long boxes at 750 px: the rules sit up to 5 px HIGHER in the preview, more the further down the box. The 750 px bake places each line at ITS OWN whole-px pitch (lib/cards/rules-layout.ts metricsFor: round(0.98 em) per target — 24 px at 48 HD px, where the HD bake's is 47, i.e. 23.5 at 750) and the preview draws the HD bake's positions on every frame; a long box drifts 0.5 px a line (measured 2026-12-02: line 9 of the matrix's long text 4 px apart, the floor's ~1,200 characters 6). Recorded (darwin / linux): the rules region's dy −3 / −3 (long, Centred) and −5 / −5 (floor), mad 32.2–45.6 / 32.4–46.3, hot 27–38 % / 28–39 %; the card's mad 9.2–12.4 / 9.3–12.7; the floor's worst tile 97.5 / 98.3, in the rules box at 300,925. On a plain box the drift stays inside the limits; the on-art outline (white ink in an 11 HD px black ring) doubles the contrast of every misplaced edge — the rules region's dy, mad and hot, and the card's mad with them. A fix is the shared rules layout's (a layout bump on every frame), not this frame's.";
+const SOURCE_MATERIAL_RISE_WHY =
+  "The source-material type line at HD: the preview's text sits 3 px above the bake's (hd-text-rise, as on every borderless frame — m15borderless's \"Instant\" too), and the on-art outline's black ring under the white ink doubles the contrast of that rise into the type region's mad and hot on a long full-size line (\"Legendary Creature — Human Soldier Wizard Advisor\"; 49 of the 247 printings are legendary creatures): type mad 23.0 / 23.6 and hot 18.2 / 18.5 % (darwin / linux). The print-length case's shorter line (\"Creature — Human Soldier\") sits at the mad limit — 17.8 on darwin, linux's a little higher as every value here — so the mad entry names it too. Not traced further (hd-text-rise).";
+
+const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
+  { name: "source-material-750-pitch-dy", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "dy", min: -6, max: -3, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-mad", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "mad", min: 31, max: 51, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-hot", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "hot", min: 0.25, max: 0.43, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-card", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["card"], metric: "cardMad", min: 7.5, max: 14, why: SOURCE_MATERIAL_PITCH_WHY },
+  {
+    name: "source-material-750-floor-tile",
+    size: "750",
+    cases: /^sourcematerial\/r\/creature-long@stamp-hd@floor$/,
+    regions: ["card"],
+    metric: "tileMad",
+    min: 95,
+    max: 108,
+    tilesIn: "rules",
+    why: `${SOURCE_MATERIAL_PITCH_WHY} At the floor the worst tile is in the rules box (\`tilesIn\`: one anywhere else fails the run).`,
+  },
+  { name: "source-material-hd-type-mad", size: "hd", cases: SOURCE_MATERIAL_TYPE_LINE, regions: ["type"], metric: "mad", min: 18, max: 26, why: SOURCE_MATERIAL_RISE_WHY },
+  { name: "source-material-hd-type-hot", size: "hd", cases: SOURCE_MATERIAL_LONG, regions: ["type"], metric: "hot", min: 0.17, max: 0.21, why: SOURCE_MATERIAL_RISE_WHY },
+  {
+    name: "source-material-hd-floor-rules-mad",
+    size: "hd",
+    cases: /^sourcematerial\/r\/creature-long@stamp-hd@floor$/,
+    regions: ["rules"],
+    metric: "mad",
+    min: 18,
+    max: 28,
+    why: `${SOURCE_MATERIAL_RISE_WHY} At the floor's 42 px the rules' own rise (1–2 px, hd-text-rise) over twenty-odd outlined lines does the same to the rules region.`,
+  },
+  {
+    name: "source-material-hd-floor-rules-hot",
+    size: "hd",
+    cases: /^sourcematerial\/r\/creature-long@stamp-hd@floor$/,
+    regions: ["rules"],
+    metric: "hot",
+    min: 0.17,
+    max: 0.23,
+    why: `${SOURCE_MATERIAL_RISE_WHY} At the floor's 42 px the rules' own rise (1–2 px) over twenty-odd outlined lines does the same to the rules region.`,
+  },
+  {
+    name: "source-material-hd-floor-card",
+    size: "hd",
+    cases: /^sourcematerial\/r\/creature-long@stamp-hd@floor$/,
+    regions: ["card"],
+    metric: "cardMad",
+    min: 5.8,
+    max: 9.3,
+    why: `${SOURCE_MATERIAL_RISE_WHY} At the floor's 42 px the whole card's mad follows its rules region.`,
+  },
+];
+
 /** Every text slot a profile can name (tests/parity/regions.ts). */
 const TEXT_REGIONS = ["title", "cost", "type", "symbol", "rules", "stat", "second.title", "second.type", "second.rules", "page.title", "page.rules"] as const;
 
@@ -250,6 +311,11 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     tilesIn: "stat",
     why: "The worst tile of the same card is the P/T's (hd-kerned-pt-centre: the digits 6 px apart): 66.8 on macOS, over the 65 limit by that tile alone — scoped to it (`tilesIn`: every tile over the limit touches the P/T's region; one anywhere else fails the run).",
   },
+  // The source-material frame's on-art outline (TODO 4.36): a black outline
+  // under white text turns two places the renderers set a text differently
+  // on EVERY frame into regions over their limits — never the outline's
+  // own shape (the @print and @symbols cases are inside every limit).
+  ...SOURCE_MATERIAL_KNOWN_DIFFERENCES,
 ];
 
 /**
@@ -299,8 +365,18 @@ export const BASELINE_MARGIN = {
 const TILE_STEP = 2;
 const TILE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 const encodeTile = (mad: number) => TILE_DIGITS[Math.min(TILE_DIGITS.length - 1, Math.floor(mad / TILE_STEP))];
-/** The upper bound of a recorded tile's step. */
-const decodeTile = (digit: string) => (TILE_DIGITS.indexOf(digit) + 1) * TILE_STEP;
+/** The upper bound of a recorded tile's step — none for the last, OPEN-ENDED
+ *  step ("z": 70 or more). The file cannot say how far past 70 such a tile
+ *  was, so the baseline holds it to nothing; the limit layer does
+ *  (LIMITS.tileMad — 95 at 750, 65 at HD, both under "z"'s old reading — or
+ *  a bounded `tileMad` known difference). Read as 72 it allowed
+ *  72 × 1.3 + 4 = 97.6 whatever had been recorded: a tile measured over
+ *  that failed its own fresh baseline on every run (the source-material
+ *  floor case's 98.3 on linux, TODO 4.36). */
+const decodeTile = (digit: string) => {
+  const step = TILE_DIGITS.indexOf(digit);
+  return step === TILE_DIGITS.length - 1 ? Number.POSITIVE_INFINITY : (step + 1) * TILE_STEP;
+};
 
 /** One case at one size as the baseline records it (one line of
  *  tests/parity/baseline/<platform>/<case>.json): per region

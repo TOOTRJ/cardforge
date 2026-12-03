@@ -1187,6 +1187,10 @@ export type PrintingDetail = {
   /** `full_art`, or the `fullart` frame effect. */
   fullArt: boolean;
   textless: boolean;
+  /** A source-material printing (`promo_types` holds "sourcematerial",
+   *  TODO 4.36): the creator offers the source-material frame. Absent = no
+   *  (and on an older payload). */
+  sourceMaterial?: true;
 };
 
 /** The printing facts for printing_detail, or undefined for a printing the
@@ -1198,6 +1202,7 @@ export function printingDetailFromScryfall(card: ScryfallCard): PrintingDetail |
     set: card.set ? card.set.toLowerCase() : null,
     fullArt: card.full_art === true || effects.includes("fullart"),
     textless: card.textless === true,
+    ...((card.promo_types ?? []).some((p) => p.toLowerCase() === "sourcematerial") ? { sourceMaterial: true as const } : {}),
   };
 }
 
@@ -1593,6 +1598,17 @@ export function printingTreatmentOffer(
     });
   const offer = (() => {
     if (treatment === "borderless") {
+      // A SOURCE-MATERIAL printing (TODO 4.36): the source-material frame
+      // where its kind wears it — its nonbasic lands too — and it is
+      // published in the card's colour: every text on the art, as printed
+      // (until then the offers below).
+      if (
+        detail?.sourceMaterial &&
+        !templateRefusesKind("sourcematerial", kind) &&
+        isFrameComboAvailable("sourcematerial", pickFrameColorKey(patch.color_identity ? [...patch.color_identity] : undefined), verifiedKeys)
+      ) {
+        return { template: "sourcematerial" as const, frameLabel: "Source Material" };
+      }
       if (kind === "land") {
         // A borderless full-art basic: the borderless full-art basic frame —
         // a TEXTLESS one too since 2026-11-30 (the registry names it there,

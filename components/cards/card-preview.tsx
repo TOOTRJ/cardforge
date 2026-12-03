@@ -2,6 +2,7 @@
 
 import { createContext, Fragment, useContext, useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { frameUrl } from "@/lib/frames/frame-url";
+import { outlineRingCss, outlineTextShadowCss, type TextOutline } from "@/lib/cards/text-outline";
 import { RotateCw } from "lucide-react";
 import { cn, clamp } from "@/lib/utils";
 import { isBillingEnabled } from "@/lib/billing/flags";
@@ -10,6 +11,7 @@ import {
   CardPip,
   cardPipDraws,
   ManaCostGlyphs,
+  type PipOutline,
 } from "@/components/cards/mana-cost-glyphs";
 import {
   pipOverrideForSuffix,
@@ -341,6 +343,37 @@ const CARD_FONT = TYPE_FACES.body.previewFamily;
 // a prop of the CARD's uses only), the inline pips (RulesPip) and the fits
 // that measure a cost row. The bake hands the same spec down as a prop.
 const SymbolStyleContext = createContext<SymbolStyleSpec>(symbolStyle(undefined));
+
+// The on-art stroke (TODO 4.36, lib/cards/text-outline.ts): which drawing
+// of an outlined slot a pip is in — the outline layer (its disc grown into
+// the outline, black) or the slot's ink (a disc-less symbol's light ink) —
+// for the pips of the cost row and the rules text (CardPip's `outline`).
+// Null everywhere else.
+const PipOutlineContext = createContext<PipOutline | null>(null);
+
+/** An outlined slot's outline layer (TODO 4.36): its every text in the
+ *  outline's colour with the rings of zero-blur text-shadows that grow it
+ *  into the outline (outlineTextShadowCss) — through two CSS variables the
+ *  `[data-outline-layer]` rule of app/globals.css forces on every
+ *  descendant, whatever colour or shadow a child sets itself. */
+function outlineLayerVars(outline: TextOutline): CSSProperties {
+  return {
+    ["--pg-outline-color" as string]: outline.colorHex,
+    ["--pg-outline-shadow" as string]: outlineTextShadowCss(outline),
+  } as CSSProperties;
+}
+
+/** A card's cost row inside a band: its pips follow the band's drawing (the
+ *  outline layer's grown discs or the ink's light disc-less ink, TODO 4.36). */
+function LayerCostGlyphs(props: Omit<React.ComponentProps<typeof ManaCostGlyphs>, "outline">) {
+  const outline = useContext(PipOutlineContext);
+  return <ManaCostGlyphs {...props} outline={outline} />;
+}
+
+/** The pips of an outline layer: each disc grown by the outline's ring. */
+function pipSilhouetteOf(outline: TextOutline): PipOutline {
+  return { silhouette: { ring: outlineRingCss(outline), colorHex: outline.colorHex } };
+}
 
 // The collector line's face (TODO 4.9b; the "CollectorLine" @font-face in
 // globals.css — the same subset TTF the bake registers).
@@ -1285,8 +1318,10 @@ function CardFace({
   const typeFit = fitTypeLineBand({
     layout,
     text: typeLine,
-    symbolWidthPct: setSymbol.drawnWidthPct,
-    symbolInkLeftPct: setSymbol.inkLeftPct,
+    // A frame that prints no set symbol (FrameProfile.noSetSymbol, TODO
+    // 4.36): the line has the whole band — the bake's twin.
+    symbolWidthPct: layout.noSetSymbol ? null : setSymbol.drawnWidthPct,
+    symbolInkLeftPct: layout.noSetSymbol ? 0 : setSymbol.inkLeftPct,
     orientation: orientationFromAspect(aspect),
   });
   const typeSizePct =
@@ -1295,7 +1330,7 @@ function CardFace({
       : typeFit.sizePct;
   // A measured band's inline set symbol is pulled left over the band gap
   // (inlineSymbolPullPct; it stays where it was) and never shrinks.
-  const symbolPull = inlineSymbolPullPct(layout, setSymbol);
+  const symbolPull = inlineSymbolPullPct(layout, layout.noSetSymbol ? null : setSymbol);
   const inlineSymbolStyle: CSSProperties | undefined =
     layout.type.fit === "measured"
       ? { flexShrink: 0, ...(symbolPull ? { marginLeft: `-${cqw(symbolPull)}` } : {}) }
@@ -1600,7 +1635,7 @@ function CardFace({
             : displayLine(titleFit ? titleFit.text : safeTitle)}
         </span>
         {showCost && !layout.costRect ? (
-          <ManaCostGlyphs
+          <LayerCostGlyphs
             cost={face.cost}
             disc={costDisc(layout.costSizePct ?? layout.title.sizePct, orientationFromAspect(aspect), symbols)}
             overrides={pipOverrides}
@@ -1679,7 +1714,7 @@ function CardFace({
         >
           {displayLine(typeFit.text)}
         </span>
-        {!layout.symbolRect ? (
+        {!layout.symbolRect && !layout.noSetSymbol ? (
           <SetSymbol
             rarity={rarity}
             namesRarity={cardTypeHasRarity(face.cardType)}
@@ -1693,7 +1728,7 @@ function CardFace({
         ) : null}
       </BandSlot>
       )}
-      {layout.symbolRect ? (
+      {layout.symbolRect && !layout.noSetSymbol ? (
         <div
           style={{
             ...rectStyle(layout.symbolRect),
@@ -1862,6 +1897,7 @@ function CardFace({
           colorHex={layout.rules.colorHex}
           overrides={pipOverrides}
           opacity={rulesPlaceholder ? 0.5 : undefined}
+          outline={layout.rules.outline}
         />
       ) : null}
 
@@ -2055,38 +2091,50 @@ function BandSlot({
   italic?: boolean;
   children: ReactNode;
 }) {
+  const style: CSSProperties = {
+    ...rectStyle(slot.rect),
+    zIndex: 20,
+    display: "flex",
+    alignItems: "center",
+    // "center"/"end" align the single element (e.g. a centered token title);
+    // the default spreads the name + cost / type + symbol to the edges.
+    justifyContent:
+      slot.align === "center"
+        ? "center"
+        : slot.align === "end"
+          ? "flex-end"
+          : "space-between",
+    gap: "2cqw",
+    fontFamily: slotFace(slot).previewFamily,
+    fontSize: cqw(slot.sizePct),
+    fontWeight: slot.weight ?? 600,
+    fontStyle: italic || slot.italic ? "italic" : "normal",
+    letterSpacing: `${slot.letterSpacingEm ?? 0}em`,
+    textTransform: slot.uppercase ? "uppercase" : "none",
+    color: slot.colorHex,
+    // A zero-blur outline (OUTLINE_SHADOW) is the text's alone — set by
+    // bandTextStyle on the name / type line, never on the band, whose
+    // pips would inherit it (layout v74, TODO 3.25: the bake draws it
+    // as copies of the text only).
+    ...(slot.shadowCss && !shadowDrawsAsCopies(slot.shadowCss) ? { textShadow: slot.shadowCss } : {}),
+  };
+  const band = <div style={style}>{children}</div>;
+  // The on-art stroke (TextSlot.outline, TODO 4.36): the band again, under
+  // every text layer (z 19), its text grown into the outline by the rings
+  // of text-shadows and its pips into grown discs (lib/cards/text-outline.ts)
+  // — the bake's stroke copies (bandTextCopies) are its twin; the band's own
+  // pips take the light ink where they have no disc. Never a small-caps
+  // name (the bake's copies skip one).
+  if (!slot.outline || slot.smallCaps) return band;
   return (
-    <div
-      style={{
-        ...rectStyle(slot.rect),
-        zIndex: 20,
-        display: "flex",
-        alignItems: "center",
-        // "center"/"end" align the single element (e.g. a centered token title);
-        // the default spreads the name + cost / type + symbol to the edges.
-        justifyContent:
-          slot.align === "center"
-            ? "center"
-            : slot.align === "end"
-              ? "flex-end"
-              : "space-between",
-        gap: "2cqw",
-        fontFamily: slotFace(slot).previewFamily,
-        fontSize: cqw(slot.sizePct),
-        fontWeight: slot.weight ?? 600,
-        fontStyle: italic || slot.italic ? "italic" : "normal",
-        letterSpacing: `${slot.letterSpacingEm ?? 0}em`,
-        textTransform: slot.uppercase ? "uppercase" : "none",
-        color: slot.colorHex,
-        // A zero-blur outline (OUTLINE_SHADOW) is the text's alone — set by
-        // bandTextStyle on the name / type line, never on the band, whose
-        // pips would inherit it (layout v74, TODO 3.25: the bake draws it
-        // as copies of the text only).
-        ...(slot.shadowCss && !shadowDrawsAsCopies(slot.shadowCss) ? { textShadow: slot.shadowCss } : {}),
-      }}
-    >
-      {children}
-    </div>
+    <>
+      <div aria-hidden data-outline-layer="" style={{ ...style, zIndex: 19, pointerEvents: "none", ...outlineLayerVars(slot.outline) }}>
+        <PipOutlineContext.Provider value={pipSilhouetteOf(slot.outline)}>{children}</PipOutlineContext.Provider>
+      </div>
+      <div style={style}>
+        <PipOutlineContext.Provider value={{ bareInk: slot.colorHex }}>{children}</PipOutlineContext.Provider>
+      </div>
+    </>
   );
 }
 
@@ -2670,6 +2718,7 @@ function StatOverlay({
   // one that fits keeps the profile size — the same fitStatSizePct() as the
   // bake.
   const sizePct = fitStatSizePct(slot, value, orientation);
+  const valueSpan = <StatValueSpan slot={slot} sizePct={sizePct} ink={ink} value={value} />;
   return (
     <div
       className="pointer-events-none absolute flex items-center"
@@ -2699,6 +2748,37 @@ function StatOverlay({
         </picture>
       ) : null}
       {plateFoil(slot.rect, { top: 0, left: 0, width: "100%", height: "100%" })}
+      {/* The on-art stroke (StatSlot.outline, TODO 4.36): the value again
+          under itself, grown into the outline by the rings of text-shadows
+          — the bake's stroked copies' twin. */}
+      {slot.outline ? (
+        <div
+          aria-hidden
+          data-outline-layer=""
+          className="absolute inset-0 flex items-center"
+          style={{ justifyContent: statJustify(slot), ...outlineLayerVars(slot.outline) }}
+        >
+          {valueSpan}
+        </div>
+      ) : null}
+      {valueSpan}
+    </div>
+  );
+}
+
+/** A stat's value as StatOverlay draws it (and its outline layer). */
+function StatValueSpan({
+  slot,
+  sizePct,
+  ink,
+  value,
+}: {
+  slot: StatSlot;
+  sizePct: number;
+  ink: { colorHex: string; shadowCss?: string };
+  value: string;
+}) {
+  return (
       <span
         className="relative"
         style={{
@@ -2721,7 +2801,6 @@ function StatOverlay({
       >
         {value}
       </span>
-    </div>
   );
 }
 
@@ -3511,6 +3590,7 @@ function RulesPip({
   // A pip in the rules text: the style's shadow only where an inline pip
   // carries one (inlineSymbolStyle — the bake's RulesItemBake twin).
   const symbols = inlineSymbolStyle(useContext(SymbolStyleContext));
+  const pipOutline = useContext(PipOutlineContext);
   const overrideSrc = pipOverrideForSuffix(suffix, overrides);
   // A symbol the font has no glyph for: the bake draws no disc and keeps
   // neither its room nor its gap (ManaGem) — nor does this.
@@ -3527,7 +3607,7 @@ function RulesPip({
         ...(gapBefore ? { paddingLeft: gapBefore } : {}),
       }}
     >
-      <CardPip suffix={suffix} discPx={discPx} symbols={symbols} overrideSrc={overrideSrc} />
+      <CardPip suffix={suffix} discPx={discPx} symbols={symbols} overrideSrc={overrideSrc} outline={pipOutline} />
     </span>
   );
 }
@@ -3549,6 +3629,9 @@ function RulesBox({
   zIndex = 20,
   rotation = 0,
   opacity,
+  outline,
+  outlineLayer,
+  bareInk,
 }: {
   layout: RulesLayout;
   colorHex: string;
@@ -3557,16 +3640,35 @@ function RulesBox({
   rotation?: number;
   /** An editor placeholder's muted ink. */
   opacity?: number;
+  /** The on-art stroke (TextSlot.outline, TODO 4.36): the box again under
+   *  itself (one z lower), its text grown into the outline by the rings of
+   *  text-shadows and its pips into grown discs (lib/cards/text-outline.ts)
+   *  — the bake's stroked copies' twin; the box's own disc-less pips take
+   *  its light ink. */
+  outline?: TextOutline;
+  /** Internal: this drawing IS the outline layer (its outline). */
+  outlineLayer?: TextOutline;
+  /** Internal: the ink of an outlined box (a disc-less pip's light ink). */
+  bareInk?: string;
 }) {
   const d = rulesDraw(layout, "hd");
   const hd = (px: number) => cqw(px / RULES_HD_WIDTH[layout.orientation]);
-  return (
+  if (outline) {
+    return (
+      <>
+        <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex - 1} rotation={rotation} opacity={opacity} outlineLayer={outline} />
+        <RulesBox layout={layout} colorHex={colorHex} overrides={overrides} zIndex={zIndex} rotation={rotation} opacity={opacity} bareInk={colorHex} />
+      </>
+    );
+  }
+  const pipOutline: PipOutline | null = outlineLayer ? pipSilhouetteOf(outlineLayer) : bareInk ? { bareInk } : null;
+  const box = (
     <div
-      data-testid="rules-box"
-      data-rules-size={layout.sizePx}
+      {...(outlineLayer ? { "aria-hidden": true, "data-outline-layer": "" } : { "data-testid": "rules-box", "data-rules-size": layout.sizePx })}
       style={{
         ...rectStyle(layout.input.rect),
         zIndex,
+        ...(outlineLayer ? { ...outlineLayerVars(outlineLayer), pointerEvents: "none" as const } : {}),
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
@@ -3607,9 +3709,16 @@ function RulesBox({
                     width: hd(b.bar.width),
                     marginTop: hd(b.bar.above),
                     ...(b.bar.inset > 0 ? { marginLeft: hd(b.bar.inset) } : {}),
-                    backgroundImage: `url("${flavorBarArt(colorHex, b.bar.width, b.bar.thickness)}")`,
-                    backgroundSize: "100% 100%",
-                    backgroundRepeat: "no-repeat",
+                    // The on-art stroke's outline layer (TODO 4.36) keeps
+                    // the bar's place and draws nothing: the bar is never
+                    // outlined — the bake's stroke copies skip it too.
+                    ...(outlineLayer
+                      ? {}
+                      : {
+                          backgroundImage: `url("${flavorBarArt(colorHex, b.bar.width, b.bar.thickness)}")`,
+                          backgroundSize: "100% 100%",
+                          backgroundRepeat: "no-repeat",
+                        }),
                   }}
                 />
               ) : null}
@@ -3631,6 +3740,7 @@ function RulesBox({
       </div>
     </div>
   );
+  return pipOutline ? <PipOutlineContext.Provider value={pipOutline}>{box}</PipOutlineContext.Provider> : box;
 }
 
 // One drawn line: a nowrap row of runs, the line box tall, each run the line

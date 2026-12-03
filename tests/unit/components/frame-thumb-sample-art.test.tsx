@@ -54,6 +54,8 @@ const ART_FIRST: FrameTemplate[] = [
   "m15fullartlandub",
   // …and the borderless textless frame (TODO 4.37): art to the top and side edges.
   "m15borderlesstextless",
+  // …and the source-material frame (TODO 4.36): the same.
+  "sourcematerial",
 ];
 /** The full-art tokens (4.48 / 4.50), in FRAME_TEMPLATE_VALUES order. */
 const M20_TOKENS: FrameTemplate[] = [
@@ -103,6 +105,8 @@ const SAMPLED: FrameTemplate[] = [
   "m15textlessland",
   // The borderless textless frame (TODO 4.37): art-first by rule.
   "m15borderlesstextless",
+  // The source-material frame (TODO 4.36): art-first by rule.
+  "sourcematerial",
   "nyx",
 ];
 /** Tiles between the six on window size and brightness that stay as they
@@ -162,7 +166,7 @@ describe("pickerSampleArt — the owner's six near-black tiles (and the full-art
 });
 
 describe("FrameThumb — art-first and opted-in tiles draw a sample art under the master", () => {
-  it("draws the sample on exactly 35 of the 106 templates, on every colour and type dress", () => {
+  it("draws the sample on exactly 40 of the 112 templates, on every colour and type dress", () => {
     const drawn = new Set<FrameTemplate>();
     for (const template of FRAME_TEMPLATE_VALUES) {
       const counts = { with: 0, without: 0 };
@@ -217,9 +221,10 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the borderless textless frame (TODO 4.37: art-first, the sample drawn).
     // + the borderless light box (TODO 4.37: art-first, the sample drawn).
     // + the Ravnica City (TODO 4.61: an opaque city round its window, no sample).
+    // + the source-material frame (TODO 4.36: art-first, the sample drawn).
     // + the Modern Horizons 2 sketch pair (TODO 4.67: the M15 frame's opaque
     //   masters, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(113);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(114);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

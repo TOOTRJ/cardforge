@@ -70,7 +70,9 @@ describe("the shared list", () => {
         expect(undrawableSymbols(token, { symbols: style }), `${token} (${style.id})`).toEqual([]);
       }
     }
-    expect(Object.keys(SYMBOL_STYLES).sort()).toEqual(["1997", "2003", "modern", "original"]);
+    // (…and the source-material frame's "flat", TODO 4.36: M15's symbols
+    // with no shadow under the cost.)
+    expect(Object.keys(SYMBOL_STYLES).sort()).toEqual(["1997", "2003", "flat", "modern", "original"]);
   });
 
   it("never offers the colourless Phyrexian symbol no renderer draws", () => {

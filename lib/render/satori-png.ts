@@ -66,8 +66,28 @@ export type PngRenderOptions = {
   onNodeDetected?: (node: SatoriNode) => void;
 };
 
+/**
+ * Satori clips the content of an `overflow: hidden` box twice: a clip PATH
+ * (the box, in user space) and an overflow MASK whose region is SVG's
+ * default — the masked group's own bounding box ± 10 %. A group's bounding
+ * box is its FILL's: a stroked text's stroke runs past it, and the mask cut
+ * the stroke flat at a word's edges — a box round every word (the on-art
+ * outline's copies, TODO 4.36; lib/cards/text-outline.ts). For a group that
+ * holds a stroked text and nothing else (`paint-order="stroke"`: Satori
+ * writes it for `WebkitTextStroke` only, which nothing but the outline's
+ * copies sets) the mask is dropped: the clip path still cuts it at the box
+ * (the outline's boxes have square corners, which is all the mask adds).
+ * Every other group is left byte for byte.
+ */
+export function unmaskStrokedText(svg: string): string {
+  return svg.replace(
+    /<g((?: [a-z-]+="[^"]*")*?) mask="url\(#[^)"]+\)"((?: [a-z-]+="[^"]*")*)>(<path [^>]*paint-order="stroke"[^>]*\/>)<\/g>/g,
+    "<g$1$2>$3</g>",
+  );
+}
+
 export async function renderPng(element: ReactNode, options: PngRenderOptions): Promise<Buffer> {
-  const svg = await satori(element, {
+  const svg = unmaskStrokedText(await satori(element, {
     width: options.width,
     height: options.height,
     debug: false,
@@ -77,7 +97,7 @@ export async function renderPng(element: ReactNode, options: PngRenderOptions): 
     fonts: [...options.fonts],
     loadAdditionalAsset: loadLocalAdditionalAsset,
     ...(options.onNodeDetected ? { onNodeDetected: options.onNodeDetected } : {}),
-  });
+  }));
   const raster = sharp(new TextEncoder().encode(svg)).resize(options.outputWidth ?? options.width);
   if (options.cornerRadiusPx === undefined) return raster.png().toBuffer();
   // Straight (unpremultiplied) RGBA out of the rasterizer, the corner cut

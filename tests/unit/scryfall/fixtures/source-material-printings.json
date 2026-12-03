@@ -1,0 +1,356 @@
+{
+ "mar-30": {
+  "id": "a6e83b7b-07df-4ff0-8942-8fdb3f1502f9",
+  "name": "Winds of Change",
+  "layout": "normal",
+  "set": "mar",
+  "set_name": "Marvel Universe",
+  "set_type": "masterpiece",
+  "collector_number": "30",
+  "released_at": "2025-09-26",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond",
+   "boosterfun"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [],
+  "type_line": "Sorcery",
+  "mana_cost": "{R}",
+  "oracle_text": "Each player shuffles the cards from their hand into their library, then draws that many cards.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ]
+ },
+ "mar-24": {
+  "id": "08eb1bef-b00d-490b-a631-2849e0d1fd8e",
+  "name": "Najeela, the Blade-Blossom",
+  "flavor_name": "Spider-Gwen, Web-Warrior",
+  "layout": "normal",
+  "set": "mar",
+  "set_name": "Marvel Universe",
+  "set_type": "masterpiece",
+  "collector_number": "24",
+  "released_at": "2025-09-26",
+  "frame": "2015",
+  "frame_effects": [
+   "legendary",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond",
+   "boosterfun"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [],
+  "type_line": "Legendary Creature — Human Warrior",
+  "mana_cost": "{2}{R}",
+  "oracle_text": "Whenever a Warrior attacks, you may have its controller create a 1/1 white Warrior creature token that's tapped and attacking.\n{W}{U}{B}{R}{G}: Untap all attacking creatures. They gain trample, lifelink, and haste until end of turn. After this phase, there is an additional combat phase. Activate only during combat.",
+  "power": "3",
+  "toughness": "2",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "B",
+   "G",
+   "R",
+   "U",
+   "W"
+  ]
+ },
+ "mar-85": {
+  "id": "7d2f262a-dc38-4414-8c66-0ef5eac7ad20",
+  "name": "Anthem of Champions",
+  "layout": "normal",
+  "set": "mar",
+  "set_name": "Marvel Universe",
+  "set_type": "masterpiece",
+  "collector_number": "85",
+  "released_at": "2026-06-26",
+  "frame": "2015",
+  "frame_effects": [
+   "enchantment",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [],
+  "type_line": "Enchantment",
+  "mana_cost": "{G}{W}",
+  "oracle_text": "Creatures you control get +1/+1.",
+  "colors": [
+   "G",
+   "W"
+  ],
+  "color_identity": [
+   "G",
+   "W"
+  ]
+ },
+ "mar-99": {
+  "id": "6d3c06a5-a0b2-47a2-a583-d579c24a44c9",
+  "name": "Roaming Throne",
+  "flavor_name": "Doom Variant",
+  "layout": "normal",
+  "set": "mar",
+  "set_name": "Marvel Universe",
+  "set_type": "masterpiece",
+  "collector_number": "99",
+  "released_at": "2026-06-26",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [
+   "Ward"
+  ],
+  "type_line": "Artifact Creature — Golem",
+  "mana_cost": "{4}",
+  "oracle_text": "Ward {2}\nAs this creature enters, choose a creature type.\nThis creature is the chosen type in addition to its other types.\nIf a triggered ability of another creature you control of the chosen type triggers, it triggers an additional time.",
+  "power": "4",
+  "toughness": "4",
+  "colors": [],
+  "color_identity": []
+ },
+ "tle-37": {
+  "id": "1d5a5e01-bfe1-474a-82b7-4b4981c3b2f4",
+  "name": "Volcanic Torrent",
+  "layout": "normal",
+  "set": "tle",
+  "set_name": "Avatar: The Last Airbender Eternal",
+  "set_type": "eternal",
+  "collector_number": "37",
+  "released_at": "2025-11-21",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond",
+   "boosterfun"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [
+   "Cascade"
+  ],
+  "type_line": "Sorcery",
+  "mana_cost": "{4}{R}",
+  "oracle_text": "Cascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)\nVolcanic Torrent deals X damage to each creature and planeswalker your opponents control, where X is the number of spells you've cast this turn.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ]
+ },
+ "tle-57": {
+  "id": "b10e1e95-414b-446a-bc36-56f116abfa78",
+  "name": "Fabled Passage",
+  "layout": "normal",
+  "set": "tle",
+  "set_name": "Avatar: The Last Airbender Eternal",
+  "set_type": "eternal",
+  "collector_number": "57",
+  "released_at": "2025-11-21",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond",
+   "boosterfun"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [],
+  "type_line": "Land",
+  "mana_cost": "",
+  "oracle_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle. Then if you control four or more lands, untap that land.",
+  "colors": [],
+  "color_identity": []
+ },
+ "fca-4": {
+  "id": "e1e48b21-1a4f-4708-a4b4-e2e296df924c",
+  "name": "Counterspell",
+  "flavor_name": "Wild Rose Rebellion",
+  "layout": "normal",
+  "set": "fca",
+  "set_name": "Final Fantasy: Through the Ages",
+  "set_type": "masterpiece",
+  "collector_number": "4",
+  "released_at": "2025-06-13",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "ffii",
+   "sourcematerial",
+   "universesbeyond",
+   "boosterfun"
+  ],
+  "security_stamp": "triangle",
+  "rarity": "uncommon",
+  "keywords": [],
+  "type_line": "Instant",
+  "mana_cost": "{U}{U}",
+  "oracle_text": "Counter target spell.",
+  "colors": [
+   "U"
+  ],
+  "color_identity": [
+   "U"
+  ]
+ },
+ "fca-62": {
+  "id": "d0e53c71-6a58-4ea1-a550-f3cbd749eafd",
+  "name": "Smuggler's Copter",
+  "flavor_name": "The Strahl",
+  "layout": "normal",
+  "set": "fca",
+  "set_name": "Final Fantasy: Through the Ages",
+  "set_type": "masterpiece",
+  "collector_number": "62",
+  "released_at": "2025-06-13",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "ffxii",
+   "sourcematerial",
+   "universesbeyond",
+   "boosterfun"
+  ],
+  "security_stamp": "triangle",
+  "rarity": "rare",
+  "keywords": [
+   "Flying",
+   "Crew"
+  ],
+  "type_line": "Artifact — Vehicle",
+  "mana_cost": "{2}",
+  "oracle_text": "Flying\nWhenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+  "power": "3",
+  "toughness": "3",
+  "colors": [],
+  "color_identity": []
+ },
+ "pza-20": {
+  "id": "19545db3-8be5-41e5-8d13-dec4f96fe624",
+  "name": "Undercity Sewers",
+  "layout": "normal",
+  "set": "pza",
+  "set_name": "Teenage Mutant Ninja Turtles Source Material",
+  "set_type": "masterpiece",
+  "collector_number": "20",
+  "released_at": "2026-03-06",
+  "frame": "2015",
+  "frame_effects": [
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "universesbeyond"
+  ],
+  "security_stamp": "oval",
+  "rarity": "mythic",
+  "keywords": [
+   "Surveil"
+  ],
+  "type_line": "Land — Island Swamp",
+  "mana_cost": "",
+  "oracle_text": "({T}: Add {U} or {B}.)\nThis land enters tapped.\nWhen this land enters, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+  "colors": [],
+  "color_identity": [
+   "B",
+   "U"
+  ]
+ },
+ "pmei-2026-6": {
+  "id": "80afdcf9-728e-4514-baa7-a373360094af",
+  "name": "Warstorm Surge",
+  "layout": "normal",
+  "set": "pmei",
+  "set_name": "Media and Collaboration Promos",
+  "set_type": "promo",
+  "collector_number": "2026-6",
+  "released_at": "2026-06-10",
+  "frame": "2015",
+  "frame_effects": [
+   "enchantment",
+   "inverted"
+  ],
+  "border_color": "borderless",
+  "full_art": true,
+  "textless": false,
+  "promo_types": [
+   "sourcematerial",
+   "mediainsert",
+   "universesbeyond"
+  ],
+  "security_stamp": "oval",
+  "rarity": "rare",
+  "keywords": [],
+  "type_line": "Enchantment",
+  "mana_cost": "{5}{R}",
+  "oracle_text": "Whenever a creature you control enters, it deals damage equal to its power to any target.",
+  "colors": [
+   "R"
+  ],
+  "color_identity": [
+   "R"
+  ]
+ }
+}

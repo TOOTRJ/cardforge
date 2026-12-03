@@ -181,8 +181,10 @@ describe("stat slots, by path (isStatSlotPath)", () => {
     // their plates since TODO 4.11 — the tenth and the ninth, the Avatar
     // elemental's and Bloomburrow woodland's — MSE's plates since layout v69
     // — the eighth and the seventh, and the Bloomburrow anime's — MSE's
-    // outline since v70 — the sixth).
-    expect(missed).toHaveLength(5);
+    // outline since v70 — the sixth). The source-material frame's P/T (TODO
+    // 4.36) is a sixth again: stroked digits on the art, no plate.
+    expect(missed).toContain("sourcematerial/pt");
+    expect(missed).toHaveLength(6);
     expect(missed).not.toContain("bloomanime/pt");
     expect(missed).not.toContain("lotrscroll/pt");
     expect(missed).not.toContain("lotr/pt");

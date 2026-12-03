@@ -188,6 +188,9 @@ describe("bake path = preview path", () => {
                     : template === "m15borderlesstextless"
                       ? // …and the borderless textless frame's (4.37): ONE piece, its black bar's dome.
                         "m15borderlesstextlessholostamp"
+                    : template === "sourcematerial"
+                      ? // …and the source-material frame's (4.36): ONE piece, its black bar's dome.
+                        "sourcematerialholostamp"
                       : template === "m15borderlessstation"
                         ? "m15borderlessstationholostamp"
                         : template === "lotrscroll"
@@ -392,9 +395,10 @@ describe("bake path = preview path", () => {
     // …and the borderless light box's (TODO 4.37): its 7 keys, no pair.
     // …and the Ravnica City's (TODO 4.61): the pack's one arch under 7 keys
     // + 10 pairs.
+    // …and the source-material frame's (TODO 4.36): its ONE piece.
     // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67): 7 keys + 10
     // pairs on each of its two entries.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + (7 + 10) * 2);
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",
