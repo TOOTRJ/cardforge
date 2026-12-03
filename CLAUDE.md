@@ -1153,6 +1153,39 @@ Rules and gotchas:
   `prepare`, else the creature on `extendedart`); the stamp's rules
   keep-out follows the arch (`PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE`). `docs/FRAMES.md` "The Prepare frame (4.27)" and "…stamp,
   collector line and extended-art dress (4.27b)".
+- The Omen frame (`omen`; TODO 4.27, the layout family's first step, owner
+  Round 79: Omen before Room): Tarkir: Dragonstorm's Omen cards — a creature
+  and the Omen spell it can be cast as instead (the spell shuffles the card
+  back) — the PREPARE page MIRRORED: the spell on a page on the LEFT (light
+  name bar with its cost, dark type bar, darker box), the creature's rules in
+  M15's box on the right. It is the `adventure` capability on its own rects
+  (`OMEN`, both renderers draw the page from `profile.adventure`), and the
+  Omen KIND, a creature: `TREATMENT_KINDS.omen` + `EXCLUSIVE_KINDS` keep it,
+  the Prepare frame and the adventure frame apart (same anatomy, never each
+  other's cards). The spell is the second part ("Creature | Omen spell", no
+  picture of its own). Print is NOT a pure mirror: the page runs down to the
+  box's foot (no frame-field strip; the P/T plate is the creature box's) and
+  is outlined ALL ROUND, its bars' left ends a curve of print's past the
+  pinline; both boxes print at most 64 px (`RULES_SIZE_PX.compact`).
+  Masters: PipGlyph's own derivation (`scripts/build-prepare-frames.mjs
+  --only omen`, numbers `scripts/lib/omen-2025.mjs`: the published m15
+  masters with the adventure master's page bars, the outline drawn by the
+  distance from the rim's edge; bucket only). The page in the spell's colour
+  is 4.26's `partPage` (`omen/page/<key>`, every pixel the page build
+  painted, clear elsewhere — the outline over the frame field is the
+  creature master's; a two-colour spell gold, `keyMap`); the notch
+  `omenholostamp/<key>` lifts each master's own foot along the PREPARE arch
+  from each side's own row (`ArchSpec.liftTopBySide`: the page's 1915, the
+  creature box's 1927 — `OMEN_LIFT_TOP_PX`), the keep-out reaching BOTH boxes
+  (`omenArchKeepOut`); M15's collector line and crown (opt-in; no Omen is
+  legendary in print); no pair masters (no paper two-colour Omen creature).
+  Imports: an Omen printing (layout "adventure", its second face an Omen —
+  `isOmenCard`) is the Omen kind, EXACT on `omen` once verified in the card's
+  colour; short of it main's landing, the ADVENTURE kind on the adventure
+  frame (`finalizeImportMatch`); the draconic showcase nearest on `omen`, the
+  borderless reversible printings (a `reversible_card`: the creature alone)
+  nearest with the `omen` gap. An ADDITION: no bump, no sweep.
+  `docs/FRAMES.md` "The Omen frame (4.27)".
 - The saga creature (`sagacreature`; TODO 4.5d): FIN / FIC's "Summon:"
   cards — a saga whose type words say Creature (the card type or a
   supertype word, never `printed_types`), the Saga kind's third layout frame
