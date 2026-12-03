@@ -1030,6 +1030,9 @@ export function sourceTonesOf(src) {
   // …the Innistrad: Double Feature fields, stone, pinlines, rims, crowns and
   // land stamps (TODO 5.9, DBL_SOURCE_TONES)…
   if (Object.hasOwn(DBL_SOURCE_TONES, src)) return DBL_SOURCE_TONES[src];
+  // …the Modern Horizons 2 sketch's bars and fields (TODO 4.67,
+  // MH2_SOURCE_TONES)…
+  if (Object.hasOwn(MH2_SOURCE_TONES, src)) return MH2_SOURCE_TONES[src];
   // …and the MUL Tarkir dragon wings (TODO 4.11, TARKIR_SOURCE_TONES).
   if (Object.hasOwn(TARKIR_SOURCE_TONES, src)) return TARKIR_SOURCE_TONES[src];
   // …and the New Capenna Art Deco gold (TODO 4.11 wave 2, SNC_DECO_SOURCE_TONES).
@@ -6738,6 +6741,367 @@ export const DBL_LAND_NOTCH = Object.freeze({
 });
 
 // ---------------------------------------------------------------------------
+// TODO 4.67: the Modern Horizons 2 SKETCH showcase (`mh2sketch` and its
+// artifact dress `mh2sketchartifact`; MH2 #327–380, 2021 — Scryfall's
+// `set:mh2 frame:showcase`, 54 printings) from Card Conjurer's 'Sketch Cards
+// (MH2)' pack (packMH2.js, `img/frames/mh2/`, 1500 × 2100 NATIVE: nothing is
+// resampled). ADDITIONS: two new templates, no stored card sits on them.
+// Self-contained: the templates, the crown band and the plates read only the
+// constants below (the stamp's notch is the published masters' own foot
+// lifted: scripts/lib/borderless-stamp.mjs MH2_SKETCH_STAMP_FOLDERS).
+//
+// Print read 2026-12-01 on the 54 Scryfall PNGs (745 × 1040, read at
+// 1500 × 2100, each registered on the pack's master by the frame's side
+// strips and the window's columns — measuring only; no scan is read by a
+// build):
+//   • the run is 48 printings of this frame and SIX of other designs, which
+//     keep their landing: the three walkers (#363 Dakkon, #367 Geyadrone
+//     Dihada, #368 Grist — a sketch WALKER body), #376 Road // Ruin (a
+//     sketch AFTERMATH card), #380 Urza's Saga (a sketch SAGA) and #378
+//     Dermotaxi (a sketch VEHICLE: a riveted brown frame — the pack's
+//     'Vehicle Frame' is commented out and 404s at the pinned commit);
+//   • geometry: the pack is the regular M15 frame's — its window 115–1384 ×
+//     237–1165 px on every key (the accurate masters' 116–1383 × 238–1164),
+//     its text layout the M15 pack's (packMH2.js loadTextOptions) — so
+//     nothing is re-cut, and the profiles keep the Card Conjurer M15 slots;
+//   • masters: the pack's colour frames whole (w u b r g, m gold: three
+//     colours or more — #365 Garth One-Eye — and a pair with the two-colour
+//     switch off); `c` = the pack's 'Artifact Frame' (a.png, the steel-grey
+//     sketch): the run's colourless printings are artifacts (#379 Kaldra
+//     Compleat; #378 is the Vehicle), and the pack draws no colourless
+//     frame;
+//   • a COLOURED ARTIFACT prints the artifact frame's field under the
+//     colour's bars, box and pinline (#328 Esper Sentinel w, #341 Thought
+//     Monitor u — their side fields the artifact's grey, read against #330 /
+//     #340's colour fields) on the ARTIFACT plate (all four artifact
+//     creatures on this frame read silver, #328 / #341 / #360 / #364):
+//     `mh2sketchartifact`, CC's own recipe for a coloured artifact over this
+//     pack's masks (a.png whole, the colour through Pinline, Title and Type);
+//   • two colours (FrameProfile.twoColorMasters): the gold-split dress — the
+//     gold field and bars, the pinline and the box in the pair's two colours,
+//     the first on the left (#361, #366, #369–374, #377: 9 prints) on the
+//     gold plate (#366, #373) — and the hybrid dress, #375 Ravenous
+//     Squirrel ({B/G}): the two colours' fields split down the card under the
+//     ARTIFACT frame's silver bars (its title bar 239,237,249 against a.png's
+//     245,243,252 — the land frame's warm grey reads 224,221,217) on the
+//     silver plate. A two-colour ARTIFACT (#360 Arcbound Shikari, #362
+//     Combine Chrysalis, #364 Ethersworn Sphinx) is the artifact field under
+//     GOLD bars, the split box and pinline, on the silver plate. The split
+//     follows 4.6b's untilted ramp (pinline 40 → 60 %W), NOT the pack's
+//     'Pinline/Rules (Right Half)' mask: print's box foot turns from the
+//     first colour to the second at ~740 px (#369, #371, #373, #374, under
+//     the stamp's arch on #371), where the pack's mask turns it at 533 px; on
+//     the box the mask's own ramp (667 → 875) and print agree with 40 → 60
+//     within the texture;
+//   • the crown (`mh2sketchcrown`, opt-in per card; legendary printings
+//     import with it on): the pack's 'Legend Crown' per key at its bounds
+//     (0 / 0, 1500 × 391, 1:1) — the black top of the card and the sketched
+//     arch over the title bar, the bar itself clear — as every legend of the
+//     run prints it (#365 gold, #366 r|w, #370 g|u, #377 g|w, #379 the
+//     artifact's); a pair's two crowns are BLENDED across the card, the
+//     first colour's spatter fading into the second's (#366's red over white,
+//     #370's green over blue, #377's green over white): the two crowns
+//     lerped across the same 40 → 60 %W, not the pack's hard 'Right Half for
+//     Legend Crowns' seam (x 748–778). No land crown (the pack draws none;
+//     no land prints the frame);
+//   • plates: the pack's seven 'Power/Toughness' boxes (<k>pt.png, 306 × 151
+//     at its bounds 0.748 / 0.8796 = 1122, 1847 px, 1:1): the colour's on a
+//     mono card, gold on a gold-split pair, the artifact's (silver) on every
+//     artifact (both templates' `c`, and every key of the artifact dress)
+//     and on the hybrid dress (the spell frame's pt/c); each a patch of
+//     the card's corner round the plate (opaque; the gold and silver ones
+//     clear on the paper only), its paper, box foot and black cleared outside
+//     each plate's own rim as the importer writes it (MH2_PLATE_RIMS,
+//     owner 2026-12-02);
+//   • the stamp: an oval on every rare and mythic (24 of the 48), the box's
+//     foot — its ink line, the colour strip and the black under it — lifted
+//     over the hologram (MH2_SKETCH_STAMP_FOLDERS); no collector line change
+//     (the 2021 footer, M15's rows);
+//   • tones (MH2_PRINT_TONES): the ring's one rule — raw scan medians, a
+//     region ≥ 9 levels off on a channel is toned (the scans' own black reads
+//     22,19,14 and their whitest paper 251–254: the scanner's points, not
+//     print's).
+// ---------------------------------------------------------------------------
+export const MH2 = "img/frames/mh2";
+const MH2_PACK = "packMH2.js 'Sketch Cards (MH2)' (the Modern Horizons 2 sketch showcase; groupShowcase-5.js 'Sketch Cards (MH2)')";
+/** A recipe letter → the pack's file: w u b r g m, `a` the artifact frame
+ *  (also the colourless key's — mh2FrameFile("c") is a.png). */
+export const mh2FrameFile = (letter) => `${MH2}/${letter === "c" ? "a" : letter}.png`;
+/** The pack's masks (packMH2.js `masks`): its own 'Pinline/Rules' (the
+ *  pinline AND the text box, one mask), Title, Type and Frame, and the
+ *  regular M15 pack's Border — 1500 × 2100 like the frames. */
+export const MH2_MASK = Object.freeze({
+  pinline: `${MH2}/pinline.png`,
+  title: `${MH2}/title.png`,
+  type: `${MH2}/type.png`,
+  frame: `${MH2}/frame.png`,
+  border: `${REG}/m15MaskBorder.png`,
+});
+/**
+ * The pack's colours onto print by the ring's one rule (raw scan medians, a
+ * region ≥ 9 levels off on a channel is toned; a region read on fewer than
+ * three prints is left as drawn — one scan is no median). Measured
+ * 2026-12-01 on the run's printings (Scryfall PNGs at 1500 × 2100), each
+ * registered on the pack's master of its key; each region the pack's own
+ * mask shrunk 6 px, read as the per-channel median of its paper — the pixels
+ * from its 40th to its 95th luma percentile (ink, rims and specks left out);
+ * the pack read the same way at the SCANS' resolution (745 px and back), so
+ * a textured region blurs alike on both:
+ *   • TONED — the black title bar 250,245,254 → 240,237,250 (7 prints),
+ *     the red 254,248,252 → 247,235,237 (5: print's bar pinker), the red
+ *     FIELD 244,210,200 → 235,204,194 (5), the green field 221,227,224 →
+ *     214,218,216 (6), and the GOLD type bar 251,243,238 → 244,237,228 (13:
+ *     #365 and the twelve gold-split prints' bars, the artifact pairs' too
+ *     — print's gold is warmer); the gold TITLE bar (255,254,253 →
+ *     249,244,239, 13) by the type bar's tone, the same paint: its paper
+ *     reads white on the pack, and no gain can be read from white;
+ *   • as drawn: the WHITE title bar (254,254,255 → 248,245,248, 6 prints —
+ *     9 off on one channel, but white paper on the pack: nothing to tone
+ *     from, and print's bar is that paper a shade darker, as the scans' own
+ *     blank paper is); within 8 levels: every key's text box (print's blank paper
+ *     reads 252–254 where the pack's is 255: the scans' white point), the
+ *     other bars (blue title 8, blue type 5, white type 8, black type 6, red
+ *     type 6, green title 7, green type 5), the white, blue and black fields
+ *     (1, 5, 8), the gold field (5–6, 10 prints); the artifact frame, the
+ *     crowns and the plates (one print a key at most: no median).
+ * Through toneSourceRegions: a per-channel gain at the region's tone (on
+ * these near-white bars the gain itself), fading to the neutral (luma) gain
+ * toward white; as each FILE loads, so the masters, pairs and coloured
+ * artifacts drawn from it agree.
+ */
+export const MH2_PRINT_TONES = Object.freeze({
+  b: Object.freeze({ title: Object.freeze({ from: [250, 245, 254], to: [240, 237, 250] }) }),
+  r: Object.freeze({
+    title: Object.freeze({ from: [254, 248, 252], to: [247, 235, 237] }),
+    frame: Object.freeze({ from: [244, 210, 200], to: [235, 204, 194] }),
+  }),
+  g: Object.freeze({ frame: Object.freeze({ from: [221, 227, 224], to: [214, 218, 216] }) }),
+  // The gold title bar by the gold TYPE bar's tone (the same paint): its own
+  // paper reads white on the pack (luma > 254), from which no gain can be
+  // read (toneSourceRegions' gain fades to neutral at white).
+  m: Object.freeze({
+    title: Object.freeze({ from: [251, 243, 238], to: [244, 237, 228] }),
+    type: Object.freeze({ from: [251, 243, 238], to: [244, 237, 228] }),
+  }),
+});
+/** The MH2 pack's toned files (MH2_PRINT_TONES): each region through the
+ *  pack's own mask of that name. */
+export const MH2_SOURCE_TONES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(MH2_PRINT_TONES).map(([letter, tones]) => [
+      mh2FrameFile(letter),
+      Object.freeze({
+        masks: Object.freeze(Object.fromEntries(Object.keys(tones).map((region) => [region, MH2_MASK[region]]))),
+        tones,
+        table: `MH2_PRINT_TONES.${letter}`,
+      }),
+    ]),
+  ),
+);
+/** The two-colour split's ramp, % of the card's width: 4.6b's untilted
+ *  pinline ramp, for the pinline and the box (one mask in this pack) and the
+ *  crown alike (see above). */
+export const MH2_PAIR_RAMP = Object.freeze([...PAIR_RAMPS.pinline]);
+/** A hybrid's two colour fields: 4.6b's frame ramp. */
+export const MH2_HYBRID_FIELD_RAMP = Object.freeze([...PAIR_RAMPS.frame]);
+/** The spell frame's plates by colour key: the colour's; `c` (the colourless
+ *  key, and the hybrid dress's plate) the artifact's silver. */
+const MH2_PT = Object.freeze(perColor((k) => `${MH2}/${k === "c" ? "a" : k}pt.png`));
+/** The artifact dress's plates: the artifact's silver under every key, as
+ *  every artifact of the run prints it (#328, #341, #360, #364). */
+const MH2_ARTIFACT_PT = Object.freeze(perColor(() => `${MH2}/apt.png`));
+/**
+ * The plates' RIM (TODO 4.67, owner 2026-12-02): each of the pack's
+ * 'Power/Toughness' images is a 306 × 151 patch of the card's corner — the
+ * text box's paper above and left of the plate, the box foot, the black
+ * border; opaque on five of them, the gold and silver plates already clear
+ * on the paper but not on the box foot or the black — drawn over the rules
+ * text, so the rules kept out of the whole patch (a long text fell to the
+ * 42 px floor). Each plate is cleared outside its OWN rim (alpha × the
+ * coverage of its outline within MARGIN px — scripts/lib/plate-rim.mjs; the
+ * colour is never touched, and the master under it shows): the outline is
+ * traced on that plate's pixels by traceRimPolygon with the inputs below and
+ * recorded as data (MH2_PLATE_RIMS, printed by scripts/trace-plate-rims.mjs,
+ * which --check holds to the pack's files; so does
+ * tests/unit/frames/mh2-plate-rims.test.ts where the source cache is). No
+ * pixel of the OUTLINE loses alpha — the black side's every non-black
+ * pixel, and on the paper side the outline's dark (luma < 60) out to the
+ * paper past it, whatever runs into it with no paper between — judged by
+ * scripts/lib/plate-rim-check.mjs outlineBites, which reads pixels only
+ * (never the tracer), on the pack's files and on the published plates
+ * (that test). The paper, the hatch strokes standing apart from the
+ * outline, lighter stubs, the box foot and the patch's black go.
+ *
+ * Per plate, by its letter in the pack (`a` the artifact's silver, which the
+ * spell frame's `c` and every key of the artifact dress draw): `mode` (the
+ * opaque plates' outline, or the gold and silver plates' own alpha edge),
+ * the paper's luma beside the outline, the black border's seeds, the left
+ * side's GUIDE (rows → x, read on the plate: the outline's place, within
+ * WINDOW px) down to the last row above the box foot's black, and the top's
+ * guide (columns → y) from the top-left corner to the top line's end;
+ * `top.soft` (b: its top line blurs into the paper — the edge follows the
+ * blur), `top.clip` (the gold plate's double rule, below) and
+ * `overFrameDark` (the regions cut although the outline's rule would keep
+ * them), each with its reason.
+ */
+/**
+ * The gold plate's right side runs on up past its top line into the patch's
+ * black corner (plate x 280–283, rows 4–12: black, its tip anti-aliased,
+ * with the pack's clear paper above it). The outline's rule keeps it — a cut
+ * leaves black under paper in column 281 — and it alone set the keep-out's
+ * top 3 px above the gold posts' (PLATE_INK top 4 px, not 7), so a long
+ * text fell from 52 px to 44 on every key. It lies over every master that
+ * draws the gold plate's pure black (the frame's dark column: m and the ten
+ * gold-split pairs, luma 0), so cutting it changes nothing visible (owner
+ * 2026-12-02, option 2): the tracer puts the top there at the region's foot
+ * and scripts/lib/plate-rim-check.mjs outlineBites allows a bite only when
+ * every pixel it lost lies inside the region (tests/unit/frames/
+ * mh2-plate-rims.test.ts proves the master's black under it).
+ */
+/**
+ * The gold plate's top is a DOUBLE RULE: an upper stroke at rows 7–8 joined
+ * to the main line (rows 13–14) by short posts. Kept whole from the upper
+ * stroke's top, row 7, and cut above it — EVERY stroke tip that rises past
+ * row 7 is cut there (rows 4–6: 59 half-opaque pixels over 35 columns, the
+ * corner's black at x 277–279 among them; the stroke itself dips to them at
+ * x 82–83 and 243–245). Cutting the upper stroke between the posts left black knobs
+ * standing on the line (the independent check, 2026-12-02); row 7 is the
+ * posts' own top, so the keep-out loses nothing (a long text keeps 52 px).
+ * The tracer sets the top line there; outlineBites allows a bite only above
+ * it (`overFrameDark`'s rule: every pixel lost inside the region).
+ */
+export const MH2_GOLD_DOUBLE_RULE = Object.freeze({
+  row: 7,
+  reason: "the gold plate's double rule kept whole from its upper stroke's top, row 7, and every stroke tip cut above it: the posts' own top, where a long text keeps 52 px",
+});
+export const MH2_GOLD_TOP_RIGHT_RUN = Object.freeze({
+  x: Object.freeze([280, 283]),
+  y: Object.freeze([4, 12]),
+  reason: "the gold plate's right side running up past its top line into the patch's black corner, over the masters' pure black (owner 2026-12-02: cut so a long text keeps 52 px)",
+});
+export const MH2_PLATE_RIM_TRACE = Object.freeze({
+  w: Object.freeze({ mode: "outline", core: 60, paper: 235, seeds: [[0, 150], [305, 150], [305, 60]], left: { guide: [[19, 59], [25, 56], [30, 53], [35, 51], [40, 48], [45, 46], [50, 45], [60, 44], [101, 44], [102, 47]], to: 102 }, top: { guide: [[59, 18], [278, 18]], from: 59, to: 252 } }),
+  u: Object.freeze({ mode: "outline", core: 100, paper: 235, seeds: [[0, 150], [305, 150], [305, 60]], left: { guide: [[19, 60], [22, 58], [28, 53], [35, 50], [40, 48], [45, 46], [50, 45], [101, 45], [102, 46]], to: 102 }, top: { guide: [[60, 18], [200, 18], [228, 16], [278, 16]], from: 60, to: 252 } }),
+  b: Object.freeze({ mode: "outline", core: 60, paper: 235, seeds: [[0, 150], [305, 150], [305, 60]], left: { guide: [[16, 58], [20, 54], [25, 51], [30, 48], [35, 46], [40, 44], [50, 42], [60, 40], [101, 40], [102, 44]], to: 102 }, top: { guide: [[58, 17], [278, 16]], from: 58, to: 252, soft: true } }),
+  r: Object.freeze({ mode: "outline", core: 60, paper: 235, seeds: [[0, 150], [305, 150], [305, 60]], left: { guide: [[15, 57], [18, 56], [22, 53], [30, 50], [40, 49], [50, 48], [60, 47], [80, 47], [90, 48], [99, 50], [102, 51]], to: 102 }, top: { guide: [[57, 16], [150, 15], [278, 14]], from: 57, to: 252 } }),
+  g: Object.freeze({ mode: "outline", core: 60, paper: 235, seeds: [[0, 150], [305, 150], [305, 60]], left: { guide: [[18, 60], [20, 57], [25, 54], [30, 51], [35, 49], [40, 47], [45, 46], [50, 45], [55, 44], [101, 44], [102, 46]], to: 102 }, top: { guide: [[60, 19], [278, 19]], from: 60, to: 252 } }),
+  m: Object.freeze({
+    mode: "alpha",
+    paper: 235,
+    seeds: [[0, 150], [305, 150], [305, 60]],
+    left: { guide: [[14, 53], [16, 52], [18, 50], [20, 49], [24, 47], [28, 46], [30, 45], [40, 43], [50, 40], [60, 39], [70, 37], [99, 38], [100, 38]], to: 100 },
+    top: { guide: [[53, 14], [278, 14]], from: 53, to: 282, clip: MH2_GOLD_DOUBLE_RULE },
+    overFrameDark: Object.freeze([MH2_GOLD_TOP_RIGHT_RUN]),
+  }),
+  a: Object.freeze({ mode: "alpha", paper: 235, seeds: [[0, 150], [305, 150], [305, 60]], left: { guide: [[20, 60], [22, 57], [26, 57], [30, 55], [40, 49], [50, 46], [60, 44], [70, 41], [100, 42]], to: 100 }, top: { guide: [[60, 15], [120, 14], [216, 13], [278, 14]], from: 60, to: 282 } }),
+});
+const rimOutline = (points) => Object.freeze(points.map((p) => Object.freeze(p)));
+/** The traced outlines in the plate image's px (data: `node
+ *  scripts/trace-plate-rims.mjs` prints this block). */
+export const MH2_PLATE_RIMS = Object.freeze({
+  w: rimOutline([[59,18],[60,18],[60,16],[73,16],[73,20],[80,21],[80,18],[83,15],[85,15],[85,21],[94,21],[94,20],[110,21],[110,19],[111,19],[111,21],[113,21],[113,20],[114,21],[115,20],[117,20],[117,21],[126,21],[126,19],[127,19],[127,21],[133,21],[133,19],[135,21],[139,21],[139,20],[141,20],[141,21],[146,21],[146,20],[147,21],[152,21],[152,19],[155,20],[157,17],[159,17],[160,20],[164,20],[164,18],[168,18],[168,19],[171,19],[172,21],[174,21],[174,19],[176,20],[176,18],[178,18],[178,19],[184,19],[184,18],[190,18],[190,19],[191,18],[193,18],[193,19],[194,18],[204,18],[204,19],[207,19],[207,18],[210,18],[210,19],[217,19],[217,20],[218,20],[218,18],[221,19],[221,20],[222,20],[222,18],[226,18],[226,19],[230,18],[230,19],[235,19],[236,21],[239,21],[239,19],[243,19],[243,18],[250,18],[250,19],[253,18],[253,20],[259,20],[259,19],[280,20],[280,19],[285,19],[285,20],[279,20],[279,21],[283,21],[284,24],[287,24],[287,26],[289,27],[291,33],[293,34],[293,37],[294,37],[293,39],[294,39],[295,45],[297,45],[296,47],[297,47],[297,51],[299,53],[299,60],[300,60],[300,63],[301,63],[301,94],[300,94],[300,100],[299,100],[299,107],[298,107],[298,110],[297,110],[297,115],[295,117],[295,121],[293,122],[293,126],[291,127],[291,130],[289,131],[289,134],[286,137],[287,140],[285,140],[284,143],[270,143],[270,144],[68,144],[68,143],[66,143],[65,140],[63,139],[63,137],[61,136],[56,124],[55,124],[55,121],[54,121],[54,118],[53,118],[53,115],[52,115],[52,111],[51,111],[50,103],[44,103],[44,100],[40,100],[41,98],[43,98],[43,91],[42,91],[43,64],[44,64],[43,50],[46,49],[45,45],[48,42],[51,41],[51,40],[47,40],[47,38],[50,37],[49,36],[49,31],[51,31],[52,28],[54,28],[54,26],[51,25],[51,24],[59,23],[59,21],[58,21]]),
+  u: rimOutline([[60,18],[66,18],[66,21],[67,21],[70,16],[72,18],[75,18],[75,19],[77,19],[77,17],[78,18],[92,17],[93,19],[96,19],[96,18],[102,18],[102,19],[105,19],[105,18],[106,19],[110,19],[110,18],[113,18],[113,19],[118,19],[118,18],[122,18],[122,19],[128,19],[128,18],[141,19],[141,17],[145,17],[145,19],[147,19],[147,18],[150,18],[150,19],[153,19],[153,18],[154,19],[165,19],[165,18],[166,19],[170,19],[170,18],[171,19],[172,18],[196,19],[196,17],[201,18],[201,16],[203,17],[203,15],[204,16],[208,16],[208,15],[209,16],[224,16],[224,15],[249,16],[249,14],[250,15],[253,14],[253,16],[257,15],[258,17],[262,17],[263,15],[267,15],[267,17],[275,17],[277,15],[285,15],[285,22],[287,23],[288,27],[290,28],[290,30],[291,30],[291,32],[294,36],[294,39],[296,41],[296,45],[298,47],[300,60],[301,60],[301,66],[302,66],[301,102],[300,102],[300,108],[299,108],[299,111],[298,111],[298,116],[296,118],[296,122],[294,124],[294,127],[293,127],[290,135],[288,136],[288,138],[287,138],[287,140],[284,144],[67,144],[66,141],[64,140],[64,138],[62,137],[60,131],[58,130],[57,126],[56,126],[55,120],[54,120],[53,115],[52,115],[52,110],[51,110],[50,103],[43,103],[43,91],[42,91],[42,88],[40,88],[40,81],[42,81],[42,72],[43,72],[43,66],[41,65],[41,60],[45,59],[45,55],[44,55],[43,50],[48,45],[48,42],[49,42],[48,37],[51,36],[51,29],[53,28],[53,27],[50,27],[51,26],[50,24],[53,23],[53,22],[57,22],[58,20],[60,20]]),
+  b: rimOutline([[58,12],[60,11],[60,17],[65,17],[65,20],[66,19],[71,19],[71,21],[73,21],[73,15],[75,17],[79,17],[82,14],[82,17],[83,17],[85,12],[86,12],[86,21],[91,21],[91,15],[94,16],[95,18],[101,18],[101,19],[106,18],[106,17],[107,18],[114,17],[114,18],[124,18],[124,19],[126,19],[127,16],[129,16],[130,18],[133,18],[133,17],[141,18],[141,17],[148,17],[148,16],[153,17],[155,15],[157,15],[159,17],[161,17],[161,16],[173,17],[175,15],[187,16],[187,15],[200,15],[200,14],[204,14],[206,16],[221,16],[221,15],[223,15],[223,16],[230,16],[230,15],[233,16],[233,15],[241,15],[242,12],[243,12],[243,18],[246,18],[246,12],[247,12],[247,15],[250,15],[250,18],[251,17],[253,17],[253,18],[283,18],[283,21],[284,21],[285,25],[287,26],[290,37],[292,39],[295,39],[295,41],[296,41],[298,51],[299,51],[299,54],[297,54],[297,55],[300,55],[301,69],[302,69],[302,96],[301,96],[300,109],[299,109],[299,114],[298,114],[295,126],[294,126],[289,138],[287,139],[287,141],[284,144],[67,144],[64,141],[64,139],[62,138],[62,136],[61,136],[60,132],[58,131],[58,128],[57,128],[57,126],[55,124],[50,103],[37,103],[37,80],[39,79],[38,64],[40,63],[41,58],[42,58],[42,56],[40,56],[40,52],[43,50],[43,47],[36,47],[36,46],[38,44],[40,44],[41,42],[43,42],[44,39],[46,39],[48,34],[40,34],[40,33],[42,33],[46,29],[50,29],[50,25],[58,17]]),
+  r: rimOutline([[57,20],[59,18],[59,15],[60,16],[77,16],[77,15],[79,15],[79,17],[81,19],[83,14],[84,14],[84,11],[85,11],[85,17],[93,16],[93,18],[97,18],[97,16],[98,16],[98,18],[101,18],[101,16],[107,16],[107,17],[112,16],[113,17],[113,15],[115,15],[116,18],[121,18],[121,16],[129,16],[129,17],[133,18],[133,16],[136,17],[136,15],[138,15],[139,18],[143,18],[143,15],[145,15],[145,17],[146,16],[149,17],[149,15],[150,15],[151,18],[155,18],[155,15],[158,17],[158,15],[161,16],[161,14],[165,14],[165,16],[168,16],[168,14],[174,14],[174,18],[177,18],[177,17],[181,16],[181,14],[184,14],[184,16],[187,16],[187,14],[190,14],[191,17],[193,17],[193,15],[195,16],[195,14],[199,14],[199,17],[201,17],[202,14],[205,14],[205,16],[208,16],[208,14],[217,14],[218,17],[220,17],[221,14],[224,14],[224,16],[225,16],[225,14],[230,14],[230,16],[232,16],[232,14],[238,14],[239,18],[241,18],[244,15],[244,13],[245,13],[245,16],[247,16],[247,15],[251,16],[251,13],[252,13],[253,16],[275,16],[275,17],[276,16],[285,16],[285,20],[273,20],[273,21],[286,22],[287,25],[289,26],[293,36],[294,36],[294,40],[291,40],[291,41],[274,41],[274,42],[295,42],[298,46],[299,53],[300,53],[301,67],[302,67],[302,94],[301,94],[300,106],[299,106],[299,109],[298,109],[298,111],[299,111],[298,112],[298,117],[297,117],[296,123],[294,125],[294,128],[293,128],[290,136],[288,137],[288,139],[286,140],[286,142],[284,144],[67,144],[65,142],[64,138],[62,137],[62,135],[60,134],[60,128],[58,127],[58,124],[57,124],[57,122],[56,122],[56,120],[54,118],[51,103],[42,103],[42,91],[41,91],[41,86],[42,85],[47,85],[47,82],[42,82],[42,78],[41,78],[41,70],[48,70],[48,69],[41,69],[41,67],[43,67],[42,64],[44,64],[43,63],[44,49],[46,47],[46,42],[48,40],[48,36],[50,36],[49,34],[51,34],[50,29],[53,29],[52,27],[53,27],[53,25],[55,25],[55,24],[52,24],[52,23],[56,23],[56,20],[58,20],[57,19],[58,16],[57,16]]),
+  g: rimOutline([[60,22],[69,22],[69,21],[80,22],[80,20],[83,20],[83,21],[85,20],[86,22],[207,22],[207,19],[212,19],[212,20],[216,20],[216,19],[219,19],[219,20],[228,20],[228,19],[229,20],[285,20],[286,24],[290,28],[290,30],[291,30],[291,32],[294,36],[294,39],[296,41],[298,51],[299,51],[299,54],[300,54],[301,68],[302,68],[302,96],[301,96],[301,104],[300,104],[299,114],[298,114],[298,118],[296,120],[295,126],[294,126],[289,138],[286,140],[286,142],[284,144],[66,144],[66,142],[64,141],[64,139],[60,135],[60,133],[58,131],[58,128],[57,128],[57,126],[55,124],[55,121],[54,121],[54,118],[53,118],[53,115],[52,115],[52,111],[51,111],[50,103],[40,103],[41,77],[42,77],[41,65],[44,65],[44,63],[45,63],[45,55],[46,55],[45,50],[47,50],[48,44],[50,42],[50,38],[53,35],[53,31],[54,31],[54,29],[56,27],[56,24],[60,24]]),
+  m: rimOutline([[53,7],[280,7],[280,13],[283,13],[283,20],[286,24],[286,27],[288,28],[288,31],[290,33],[290,36],[291,36],[291,39],[292,39],[292,42],[293,42],[293,45],[294,45],[294,48],[295,48],[295,51],[296,51],[295,55],[297,55],[298,79],[299,79],[299,87],[294,92],[294,93],[297,93],[297,97],[295,98],[295,100],[296,100],[295,108],[294,108],[290,123],[289,123],[283,137],[281,139],[273,140],[273,141],[251,141],[251,142],[229,142],[229,143],[67,143],[67,142],[65,142],[66,138],[62,138],[62,136],[60,135],[60,133],[59,133],[57,127],[56,127],[56,124],[55,124],[55,121],[54,121],[54,118],[53,118],[53,115],[52,115],[50,103],[46,103],[45,101],[38,101],[40,96],[39,96],[39,86],[38,86],[38,83],[37,83],[37,67],[39,65],[39,55],[40,55],[41,45],[42,45],[42,42],[43,42],[44,32],[45,32],[45,30],[47,28],[47,24],[48,24],[50,18],[53,15]]),
+  a: rimOutline([[60,17],[61,16],[70,16],[70,15],[113,16],[113,15],[162,15],[162,14],[211,14],[211,13],[255,13],[255,14],[263,14],[263,15],[283,15],[283,16],[285,16],[285,21],[288,24],[288,26],[290,27],[290,29],[291,29],[294,37],[295,37],[295,40],[297,42],[297,45],[298,45],[298,48],[299,48],[299,53],[300,53],[300,58],[301,58],[301,64],[302,64],[302,96],[301,96],[301,102],[300,102],[300,107],[299,107],[299,110],[298,110],[298,114],[297,114],[295,123],[292,127],[293,130],[292,130],[290,136],[288,137],[288,139],[286,140],[286,142],[284,144],[67,144],[65,142],[65,140],[63,139],[62,135],[60,134],[60,131],[59,131],[57,125],[56,125],[57,122],[55,122],[55,116],[53,115],[53,110],[52,110],[52,107],[51,107],[51,103],[42,103],[44,95],[41,93],[44,90],[43,89],[44,86],[42,84],[42,79],[43,79],[43,76],[44,76],[43,66],[42,65],[45,64],[45,62],[46,62],[46,58],[47,58],[47,54],[48,54],[48,50],[49,50],[48,47],[50,47],[49,43],[51,43],[51,39],[56,34],[56,31],[58,29],[57,26],[59,26]]),
+});
+/** A template's plates' outlines by colour key — the files MH2_PT and
+ *  MH2_ARTIFACT_PT draw. */
+const MH2_PT_RIMS = Object.freeze(perColor((k) => MH2_PLATE_RIMS[k === "c" ? "a" : k]));
+const MH2_ARTIFACT_PT_RIMS = Object.freeze(perColor(() => MH2_PLATE_RIMS.a));
+/** A coloured artifact (the artifact dress's w u b r g m): the artifact
+ *  frame whole, then the colour's pinline and box, title bar and type bar
+ *  through the pack's masks — CC's own recipe (creator-23.js
+ *  cardFrameProperties), as #328 / #341 print it. */
+const mh2ColouredArtifact = (k) => [layer(mh2FrameFile("a")), layer(mh2FrameFile(k), MH2_MASK.pinline), layer(mh2FrameFile(k), MH2_MASK.title), layer(mh2FrameFile(k), MH2_MASK.type)];
+/** The split pinline and box (one mask in this pack): the pair's two files
+ *  lerped across MH2_PAIR_RAMP through the Pinline/Rules mask. */
+const mh2SplitPinline = (a, b) => ({ src: mh2FrameFile(a), right: mh2FrameFile(b), ramp: [...MH2_PAIR_RAMP], mask: MH2_MASK.pinline });
+/**
+ * The layers of one MH2 pair master. `kind` "m15" (the spell frame) or
+ * "artifact" (its artifact dress); `dress` "split" or "hybrid" (the spell
+ * frame only):
+ *   • split: the gold frame whole, the split pinline and box;
+ *   • hybrid: the two colour frames lerped across the frame ramp, the
+ *     ARTIFACT frame's title and type bars (#375 Ravenous Squirrel), the
+ *     split pinline and box;
+ *   • artifact: the artifact frame whole, the GOLD title and type bars, the
+ *     split pinline and box (#360, #362, #364).
+ */
+export function mh2PairLayers(pair, dress, kind) {
+  const [a, b] = pairSides(pair);
+  if (kind === "artifact") {
+    if (dress !== "split") throw new Error(`mh2PairLayers: the artifact dress draws the split pair only (${dress})`);
+    return [layer(mh2FrameFile("a")), layer(mh2FrameFile("m"), MH2_MASK.title), layer(mh2FrameFile("m"), MH2_MASK.type), mh2SplitPinline(a, b)];
+  }
+  if (kind !== "m15") throw new Error(`mh2PairLayers: unknown kind ${kind}`);
+  if (dress === "hybrid") {
+    return [
+      { src: mh2FrameFile(a), right: mh2FrameFile(b), ramp: [...MH2_HYBRID_FIELD_RAMP] },
+      layer(mh2FrameFile("a"), MH2_MASK.title),
+      layer(mh2FrameFile("a"), MH2_MASK.type),
+      mh2SplitPinline(a, b),
+    ];
+  }
+  if (dress !== "split") throw new Error(`mh2PairLayers: unknown dress ${dress}`);
+  return [layer(mh2FrameFile("m")), mh2SplitPinline(a, b)];
+}
+const MH2_TONE_NOTE =
+  "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels";
+const MH2_NOTES = [
+  "w u b r g m = the pack's colour frames whole (mh2/<k>.png, 1500x2100 NATIVE — no resample), as the Modern Horizons 2 sketch showcase prints them (MH2 #327–380 but the walkers #363 / #367 / #368, the aftermath #376, the saga #380 and the Vehicle #378: 48 printings); the pack's window, bars, box and plate are the regular M15 frame's, so nothing is re-cut",
+  "c = the pack's 'Artifact Frame' (mh2/a.png, the steel-grey sketch): the pack draws no colourless frame, and the run's colourless printing is an artifact that prints it (#379 Kaldra Compleat)",
+  `two-colour pair masters (the split dress: #361, #366, #369–374, #377 — the gold field and bars, the pinline and box in the pair's colours, first on the left; the hybrid dress <pair>-h: #375 Ravenous Squirrel — the two colour fields lerped across ${MH2_HYBRID_FIELD_RAMP[0]} → ${MH2_HYBRID_FIELD_RAMP[1]} %W under the artifact frame's silver bars): the split pinline and box are the pair's two files lerped across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W (4.6b's untilted pinline ramp) through the pack's one Pinline/Rules mask — not the pack's 'Pinline/Rules (Right Half)' mask, which turns the box's foot at 533 px where print turns it at ~740 (#369, #371, #373, #374)`,
+  "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m; each is a patch of the card's corner, its paper, box foot and border cleared outside that plate's own traced rim (MH2_PLATE_RIMS, owner 2026-12-02) so the rules keep out of the plate alone",
+  MH2_TONE_NOTE,
+];
+const MH2_ARTIFACT_NOTES = [
+  "c = the pack's 'Artifact Frame' whole (mh2/a.png): #379 Kaldra Compleat; coloured artifacts (w u b r g m) = that frame with the colour's pinline and text box, title bar and type bar through the pack's Pinline/Rules, Title and Type masks — CC's own coloured-artifact recipe over this pack, as #328 Esper Sentinel (w) and #341 Thought Monitor (u) print it: the artifact's grey field, the colour's bars and box",
+  `the ten pairs (the split dress) = the artifact frame whole, the GOLD title and type bars (mh2/m.png through Title and Type), the pinline and box lerped between the pair's two files across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W through the Pinline/Rules mask (#360 Arcbound Shikari r|w, #362 Combine Chrysalis g|u, #364 Ethersworn Sphinx w|u); no hybrid dress (no hybrid artifact is printed)`,
+  "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364); its paper cleared outside its own traced rim (MH2_PLATE_RIMS.a)",
+  MH2_TONE_NOTE,
+];
+/**
+ * The sketch showcase's legendary crown (TODO 4.67): the pack's 'Legend
+ * Crown' per key (`mh2/crowns/<k>.png`, 1500 × 391 at its bounds 0 / 0 of the
+ * 1500 × 2100 card: 1:1) — the card's black top and the sketched arch over
+ * the title bar, the bar itself clear — cut at the one card corner and
+ * cropped to rows 0–390. Keys: w u b r g, m (gold), a (the artifact's: the
+ * colourless key maps c → a) and the ten pairs, the first colour's crown and
+ * the second's lerped across MH2_PAIR_RAMP (print blends a pair's crowns:
+ * #366, #370, #377).
+ */
+export const MH2_CROWN_BAND = Object.freeze({
+  source: `${MH2}/crowns`,
+  keys: Object.freeze(["w", "u", "b", "r", "g", "m", "a", ...TWO_COLOR_PAIRS]),
+  crown: Object.freeze({ leftPct: 0, topPct: 0, widthPct: 100, heightPct: (391 / 2100) * 100 }),
+  compositeSize: Object.freeze({ width: 1500, height: 2100 }),
+  rows: 391,
+});
+/** The MH2 crown band's one layer for a key (a pair's two crowns lerped). */
+export function mh2CrownLayers(key) {
+  if (!MH2_CROWN_BAND.keys.includes(key)) throw new Error(`mh2CrownLayers: no crown for key ${key}`);
+  if (TWO_COLOR_PAIRS.includes(key)) {
+    const [a, b] = pairSides(key);
+    return [placed(`${MH2_CROWN_BAND.source}/${a}.png`, MH2_CROWN_BAND.crown, { right: `${MH2_CROWN_BAND.source}/${b}.png`, ramp: [...MH2_PAIR_RAMP] })];
+  }
+  return [placed(`${MH2_CROWN_BAND.source}/${key}.png`, MH2_CROWN_BAND.crown)];
+}
+/**
+ * What the importer checks on the full 1500 × 2100 MH2 crown composite
+ * (pure): nothing at or below the band's last row; the crown opaque across
+ * the card's top (α ≥ 250 at (750, 20), the border's black, and at (40, 150),
+ * the side border beside the bar — the pack draws the whole top); and the
+ * title bar's interior clear (α 0 at (750, 160): the master's own bar shows
+ * there).
+ */
+export function mh2CrownFindings(buf, width, height, rows) {
+  return dblCrownFindings(buf, width, height, rows);
+}
+
+// ---------------------------------------------------------------------------
 // TODO 4.11 (showcase rebuild, wave 1): the Lord of the Rings RING showcase
 // (`lotr`; LTR #302–331 and their surge-foil twins #794–823 — sixty
 // printings, every one a legendary creature) from Card Conjurer's 'Ring'
@@ -8562,6 +8926,32 @@ export const CC_TEMPLATES = {
     },
     pack: DBL_PACK,
     notes: DBL_LAND_NOTES,
+  },
+  // TODO 4.67: the Modern Horizons 2 sketch showcase (see MH2 above) — the
+  // pack's colour frames whole, `c` its artifact frame, and the two-colour
+  // dresses (gold-split and hybrid) through the pack's masks.
+  mh2sketch: {
+    colors: {
+      ...perColor((k) => [layer(mh2FrameFile(k))]),
+      ...pairMasters("m15", ["split", "hybrid"], mh2PairLayers),
+    },
+    plates: MH2_PT,
+    plateRims: MH2_PT_RIMS,
+    pack: MH2_PACK,
+    notes: MH2_NOTES,
+  },
+  // …and its artifact dress: the artifact frame's field under the colour's
+  // bars and box (CC's coloured-artifact recipe), the gold-bar pairs.
+  mh2sketchartifact: {
+    colors: {
+      c: [layer(mh2FrameFile("a"))],
+      ...perColor((k) => mh2ColouredArtifact(k), WUBRGM),
+      ...pairMasters("artifact", ["split"], mh2PairLayers),
+    },
+    plates: MH2_ARTIFACT_PT,
+    plateRims: MH2_ARTIFACT_PT_RIMS,
+    pack: MH2_PACK,
+    notes: MH2_ARTIFACT_NOTES,
   },
   // TODO 4.11 wave 2: the Wilds of Eldraine Enchanting Tales showcase (see
   // ETALES above) — the pack's six frames, `c` the white one.
@@ -11667,6 +12057,20 @@ export const CC_OVERLAY_BANDS = {
       "the Double Feature legendary crown (TODO 5.9): the pack's 'Legend Crown' (doubleFeature/crowns/<k>.png, 2010x341 at crownBounds 0/0 of the 2010x2814 card) on a clear 2010x2814 canvas, downscaled once to 1500x2100 (Lanczos), the card corner cut, cropped to rows 0–257 — the whole top of the card (the black border, the crown's arch over the title bar in the card's colour, the bar's frame; the bar itself left clear) that every legendary DBL print carries (#1 Adeline, #59 Lier, #103 Gisa, #223 Florian, #252 The Celestus; plain: #8, #43)",
       "keys = the pack's seven crowns: w u b r g, m (gold), a (the artifact's — every artifact of the run, any colour, prints the artifact frame: the profile's artifactKeyMap, and keyMap c → a); the pack's land crown 404s, so the land frame draws none",
       "toned onto the prints as the file loads (DBL_PRINT_TONES.crown: the crowns' colour where it differs from another key's crown): Card Conjurer drew them far brighter than print; the red crown, which no DBL print shows, as drawn",
+    ],
+  },
+  // TODO 4.67: the sketch showcase's crown — a generic band, the pack's
+  // crown at its own bounds (1:1), the pairs lerped (MH2_CROWN_BAND).
+  mh2sketchcrown: {
+    pack: MH2_PACK,
+    band: MH2_CROWN_BAND,
+    keys: MH2_CROWN_BAND.keys,
+    layers: mh2CrownLayers,
+    findings: mh2CrownFindings,
+    notes: [
+      "the sketch showcase's legendary crown (TODO 4.67): the pack's 'Legend Crown' (mh2/crowns/<k>.png, 1500x391 at crownBounds 0/0 of the 1500x2100 card) at 1:1, the card corner cut, cropped to rows 0–390 — the card's black top and the sketched arch over the title bar, the bar itself left clear — that every legend of the run prints (MH2 #365 Garth One-Eye gold, #366 General Ferrous Rokiric r|w, #370 Lonis g|u, #377 Sythis g|w, #379 Kaldra Compleat the artifact's)",
+      `keys = the pack's seven crowns (w u b r g, m gold, a the artifact's — the colourless key maps c → a) and the ten pairs, the first colour's crown and the second's lerped across ${MH2_PAIR_RAMP[0]} → ${MH2_PAIR_RAMP[1]} %W: print blends a two-colour legend's crowns, the first colour's spatter fading into the second's (#366, #370, #377) — not the pack's hard 'Right Half for Legend Crowns' seam (mh2/crowns/rightHalf.png, x 748–778)`,
+      "no land crown: the pack draws none and no land prints the frame",
     ],
   },
   // TODO 4.11 wave 2: the Breaking News crown — a generic band, the pack's

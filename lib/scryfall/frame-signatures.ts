@@ -3412,6 +3412,60 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // rainbow-foil twins, also `dossier` on Scryfall): the same page on a
   // NAVY border (0,21,34 on every one, where MKM's reads 0,0,0) with their
   // own blue and black accents, so they keep their landing.
+  // The Modern Horizons 2 SKETCH showcase (TODO 4.67; Card Conjurer's 'Sketch
+  // Cards (MH2)' pack): MH2 #327–380 (`set:mh2 frame:showcase`, 54
+  // printings), every one black-bordered on the 2015 frame. 48 are this
+  // frame: the creatures, instants, sorceries and enchantments on the spell
+  // frame (`mh2sketch`), the artifacts — and the Artifact Creatures — on its
+  // artifact dress (`mh2sketchartifact`: the artifact frame's field under the
+  // colour's bars, #328, #341, #360, #362, #364, #379). Each names its frame
+  // once verified in the card's colour (`onceVerified`, exact: the crown —
+  // CROWNED_SHOWCASE_SIGNATURES —, the two-colour dresses and the oval stamp
+  // are drawn there) and, until then, lands where it always did, nearest,
+  // logging an "unverified" row — under keys of their OWN: the rows the
+  // generic `showcase` rule logged before this frame are the run's other
+  // six printings' as much as these. Those six keep that rule: the walkers
+  // #363 / #367 / #368 (a sketch walker body), #376 Road // Ruin (a sketch
+  // aftermath card), #380 Urza's Saga (a sketch saga) and #378 Dermotaxi (a
+  // sketch Vehicle frame: riveted brown — the pack's Vehicle frame 404s).
+  {
+    key: "showcase/mh2/sketch/artifact",
+    exactLabel: "Modern Horizons 2 sketch showcase (artifact)",
+    match: {
+      collectors: { mh2: [[327, 380]] },
+      frames: ["2015"],
+      layouts: ["normal"],
+      kinds: ["artifact", "creature"],
+      typeWordsAny: ["artifact"],
+      noneOf: [{ subtypesAny: ["Vehicle"] }],
+    },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "mh2sketchartifact",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+      blockedBy: "4.67",
+    },
+  },
+  {
+    key: "showcase/mh2/sketch",
+    exactLabel: "Modern Horizons 2 sketch showcase",
+    match: {
+      collectors: { mh2: [[327, 380]] },
+      frames: ["2015"],
+      layouts: ["normal"],
+      kinds: ["creature", "instant", "sorcery", "enchantment"],
+    },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "mh2sketch",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+      blockedBy: "4.67",
+    },
+  },
   {
     key: "showcase/mkm/dossier",
     exactLabel: "Murders at Karlov Manor dossier showcase",

@@ -8236,6 +8236,140 @@
       ]
     }
   },
+  "mh2sketch": {
+    "note": "The Modern Horizons 2 sketch showcase (TODO 4.67): MH2 #327–380 (`set:mh2 frame:showcase`) on its spell frame — NOT the walkers #363 / #367 / #368, #376 Road // Ruin (aftermath), #380 Urza's Saga or #378 Dermotaxi (a Vehicle): other sketch designs. A common or uncommon and a stamped rare or mythic per colour; no 'c' reference: the run's one colourless printing, #379 Kaldra Compleat, is an artifact and wears the artifact dress (mh2sketchartifact/c, the same master — the pack's artifact frame); 'm' the five-colour #365 Garth One-Eye (gold, legendary) and the two-colour cards the pair masters ride: #373 Prophetic Titan (u|r, gold-split), #366 General Ferrous Rokiric (r|w legendary: the pair crown) and #375 Ravenous Squirrel ({B/G}: the hybrid dress, the silver bars).",
+    "colors": {
+      "w": [
+        {
+          "name": "Lens Flare",
+          "set": "mh2",
+          "scryfallId": "09d044aa-abed-47dd-b3a1-268fab03f8af"
+        },
+        {
+          "name": "Serra's Emissary",
+          "set": "mh2",
+          "scryfallId": "8de657fb-e68e-4400-9a12-60aaaa075fc4"
+        }
+      ],
+      "u": [
+        {
+          "name": "Rise and Shine",
+          "set": "mh2",
+          "scryfallId": "f9011c3a-c9db-4e92-89d5-29f139017573"
+        },
+        {
+          "name": "Murktide Regent",
+          "set": "mh2",
+          "scryfallId": "ad586c86-6d5b-49ac-8908-098eddae26e6"
+        }
+      ],
+      "b": [
+        {
+          "name": "Underworld Hermit",
+          "set": "mh2",
+          "scryfallId": "735a5082-72f4-4812-adcc-d8095d8eee51"
+        },
+        {
+          "name": "Magus of the Bridge",
+          "set": "mh2",
+          "scryfallId": "fec0c309-5e11-40b2-a38f-66503b357f5d"
+        }
+      ],
+      "r": [
+        {
+          "name": "Flametongue Yearling",
+          "set": "mh2",
+          "scryfallId": "e4d35091-c272-4679-aa20-7889e9cdcd41"
+        },
+        {
+          "name": "Obsidian Charmaw",
+          "set": "mh2",
+          "scryfallId": "89b7a09e-a28f-4153-81b0-c8dbb1aaa0e7"
+        }
+      ],
+      "g": [
+        {
+          "name": "Timeless Witness",
+          "set": "mh2",
+          "scryfallId": "8a0f47b0-2254-4df2-b3dc-74c1d3811d2f"
+        },
+        {
+          "name": "Ignoble Hierarch",
+          "set": "mh2",
+          "scryfallId": "3139cce8-3467-4c50-add2-5b78fb33b90a"
+        }
+      ],
+      "c": null,
+      "m": [
+        {
+          "name": "Garth One-Eye",
+          "set": "mh2",
+          "scryfallId": "c92aed86-4786-42c5-a599-7b3178eed478"
+        },
+        {
+          "name": "Prophetic Titan",
+          "set": "mh2",
+          "scryfallId": "b27e8b65-16ec-4aef-ac26-8afd78d8bfe5"
+        },
+        {
+          "name": "General Ferrous Rokiric",
+          "set": "mh2",
+          "scryfallId": "b0a0636e-cf3c-4bf2-8d01-b830bed999ef"
+        },
+        {
+          "name": "Ravenous Squirrel",
+          "set": "mh2",
+          "scryfallId": "505b77d0-8651-4b40-a2e9-6dd00ac3c575"
+        }
+      ]
+    }
+  },
+  "mh2sketchartifact": {
+    "note": "The Modern Horizons 2 sketch showcase's artifact dress (TODO 4.67): the artifact frame's grey field under the colour's bars, box and pinline, as every artifact of the run prints it — #328 Esper Sentinel (w), #341 Thought Monitor (u); no black, red or green artifact is printed. 'c' #379 Kaldra Compleat (legendary: the artifact's crown); 'm' the two-colour artifacts, which the pair masters ride (the gold bars over the artifact field): #364 Ethersworn Sphinx (w|u), #360 Arcbound Shikari (r|w), #362 Combine Chrysalis (g|u). Not #378 Dermotaxi: the Vehicle prints its own brown frame.",
+    "colors": {
+      "w": [
+        {
+          "name": "Esper Sentinel",
+          "set": "mh2",
+          "scryfallId": "676758ee-dac8-4c97-8a62-fff25bcbb6df"
+        }
+      ],
+      "u": [
+        {
+          "name": "Thought Monitor",
+          "set": "mh2",
+          "scryfallId": "55c98ef7-be05-4bcf-be4b-62a437297330"
+        }
+      ],
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": [
+        {
+          "name": "Kaldra Compleat",
+          "set": "mh2",
+          "scryfallId": "a5a0ae99-d84a-4f27-bed8-889747c78529"
+        }
+      ],
+      "m": [
+        {
+          "name": "Ethersworn Sphinx",
+          "set": "mh2",
+          "scryfallId": "5f3a54c0-98f0-47be-aae1-608479f4b9cf"
+        },
+        {
+          "name": "Arcbound Shikari",
+          "set": "mh2",
+          "scryfallId": "896eceec-7dcc-48fb-acc2-1ca5ee28ea3b"
+        },
+        {
+          "name": "Combine Chrysalis",
+          "set": "mh2",
+          "scryfallId": "d7ac6ff5-4caa-48ee-a9a4-de7c1300e326"
+        }
+      ]
+    }
+  },
   "extendedartnyx": {
     "note": "The extended-art Nyx dress (TODO 4.72): plain black-bordered, non-legendary extended-art printings on the 2015 frame with the starfield in the extended frame's field — an enchantment creature (Duskmourn 2024, with its P/T plate), a plain enchantment or Aura from Foundations 2024 on, then another. m: three colours (a two-colour card prints the split box and pinline over the gold starfield: the pair masters ride this tick). c: no colourless extended Nyx card is printed (the master is the artifact starfield, as m15nyx's).",
     "colors": {

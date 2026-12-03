@@ -190,7 +190,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 83 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 85 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -262,6 +262,15 @@ into `.frames-build/` — 83 templates today (`CC_TEMPLATES` in
   band (`doublefeaturecrown`) and its two oval stamp notches
   (`doublefeatureholostamp`, `doublefeaturelandholostamp` — a dual's pieces
   lerped) ([The Innistrad: Double Feature frame](#the-innistrad-double-feature-frame-59-one-faced));
+
+- the Modern Horizons 2 sketch showcase (4.67, an addition): mh2sketch and
+  mh2sketchartifact — the 'Sketch Cards (MH2)' pack's frames whole (1500 px
+  native: `c` its artifact frame), the artifact dress as Card Conjurer's
+  coloured-artifact recipe over the pack's masks, the gold-split and hybrid
+  pairs through its Pinline/Rules mask on 4.6b's ramp, toned onto print, its
+  P/T boxes and its crown band (`mh2sketchcrown`, the pairs lerped); the
+  stamp's notch is PipGlyph's own lifted foot (`mh2sketchholostamp`)
+  ([The Modern Horizons 2 sketch showcase](#the-modern-horizons-2-sketch-showcase-467));
 
 - the textured saga (4.5d, an addition): saganyx — the 'Nyx Frames' saga
   pack whole (`c` its artifact frame standing in), u b g m toned onto print
@@ -8135,6 +8144,229 @@ no sweep, no badge; nobody can pick either until a colour is verified.
   asked for in black and white, as every DBL printing's art is
   (`lib/ai/frame-art-brief.ts`).
 
+### The Modern Horizons 2 sketch showcase (4.67)
+
+`mh2sketch` and its artifact dress `mh2sketchartifact` — "Sketch" and
+"Sketch Artifact" in the Modern Horizons 2 set (`modernhorizons2`, showcase
+era): the pencil-and-wash frame of MH2's showcase run (2021, MH2 #327–380,
+`set:mh2 frame:showcase`, 54 printings) — sketched bars and box, a field in
+the card's colour drawn as loose hatching, the art mostly the concept
+sketch. Card Conjurer's 'Sketch Cards (MH2)' pack (packMH2.js, groupShowcase-5.js,
+`img/frames/mh2/`, 1500 × 2100 NATIVE: nothing is resampled), frames bucket
+only, through `scripts/import-cc-frames.mjs` (`CC_TEMPLATES.mh2sketch` /
+`mh2sketchartifact`, the `MH2` block of `scripts/lib/cc-frames.mjs`).
+ADDITIONS: two new templates — no layout bump, no sweep, no badge; nobody
+can pick either until a colour is verified.
+
+**What print shows** (the 54 Scryfall PNGs at 1500 × 2100, 2026-12-01, each
+registered on the pack's master by a scale and a shift per axis — measuring
+only; no scan is read by a build):
+
+- **The run.** 48 printings are this frame. Six are other sketch designs
+  and keep their landing under the generic `showcase` rule: the walkers #363
+  Dakkon, #367 Geyadrone Dihada and #368 Grist (a sketch walker body), #376
+  Road // Ruin (a sketch aftermath card), #380 Urza's Saga (a sketch saga)
+  and #378 Dermotaxi (a sketch Vehicle: a riveted brown frame — the pack's
+  'Vehicle Frame' is commented out and 404s at the pinned commit).
+- **Geometry.** The pack is the regular M15 frame's: its window 115–1384 ×
+  237–1165 px on every key (the accurate masters' 116–1383 × 238–1164), its
+  text layout the M15 pack's (packMH2.js `loadTextOptions`). Nothing is
+  re-cut. The window is a px wider and taller than the accurate masters'
+  that `CC_M15_ART_SLOT` is cut for, so the art slot is the pack's own
+  (`MH2SKETCH_ART_SLOT`: its artBounds moved out to 114 / 235.2 px on the
+  left and top, the art-window check's 0.05 % to spare).
+- **Masters.** The spell frame: the pack's colour frames whole — w u b r g,
+  m (gold: #365 Garth One-Eye, five colours, and a pair with the two-colour
+  switch off) — and `c` = the pack's 'Artifact Frame' (`a.png`, the
+  steel-grey sketch: the pack draws no colourless frame, and the run's
+  colourless printing is an artifact, #379 Kaldra Compleat, which lands on
+  the artifact dress's `c`, the same master). So a colourless card wears the
+  spell frame only when its words say Artifact — 4.25's rule,
+  `COLORLESS_ARTIFACT_FRAMES` (`colorlessFrameFits`: the server's kind gate,
+  the creator's frame and colour chips, the AI's pool and the remix); a
+  colourless Eldrazi never lands on the artifact frame, ticked or not.
+- **The artifact dress.** A COLOURED artifact prints the artifact frame's
+  grey field under the colour's bars, box and pinline (#328 Esper Sentinel
+  w, #341 Thought Monitor u — their side fields read against #330 / #340's
+  colour fields), on the silver ARTIFACT plate (all four artifact creatures
+  on this frame: #328, #341, #360, #364). `mh2sketchartifact` is Card Conjurer's own coloured-artifact recipe
+  over this pack: `a.png` whole, then the colour through the pack's
+  Pinline/Rules, Title and Type masks; `c` the artifact frame whole. It is
+  the Artifact kind's, and an Artifact Creature borrows it
+  (`BORROWED_SHOWCASES`: picking it writes "Artifact"; #328, #341, #360,
+  #364 are artifact creatures).
+- **Two colours** (`twoColorMasters`, opt-in per card). The gold-split dress
+  — the gold field and bars, the pinline and the box in the pair's two
+  colours, the first on the left (#361, #366, #369–374, #377) — on the gold
+  plate; the hybrid dress — #375 Ravenous Squirrel ({B/G}): the two colours'
+  fields split down the card (4.6b's frame ramp, 44 → 57 %W) under the
+  ARTIFACT frame's silver bars (its title bar 239,237,249 against
+  `a.png`'s 245,243,252; the land frame's warm grey reads 224,221,217), on
+  the silver plate (`pt/c`); a two-colour ARTIFACT (#360, #362, #364) the
+  artifact field under GOLD bars, the split box and pinline, the silver
+  plate. The split follows 4.6b's untilted pinline ramp (40 → 60 %W) through
+  the pack's one Pinline/Rules mask, NOT the pack's 'Pinline/Rules (Right
+  Half)' mask: print's box foot turns from the first colour to the second
+  at ~740 px (#369, #371 — under the stamp's arch —, #373, #374), where
+  that mask turns it at 533 px (on the box itself the mask's own ramp,
+  667 → 875 px, and print agree with 40 → 60 within the texture).
+- **The crown** (`mh2sketchcrown`, opt-in per card; a legend imports with it
+  on). The pack's 'Legend Crown' per key at its bounds (0 / 0, 1500 × 391,
+  1:1), the card corner cut — the card's black top and the sketched arch
+  over the title bar, the bar itself clear — as every legend of the run
+  prints it (#365 gold, #366 r|w, #370 g|u, #377 g|w, #379 the artifact's).
+  Keys w u b r g, m, `a` (the colourless key maps c → a) and the ten pairs:
+  print BLENDS a two-colour legend's crowns, the first colour's spatter
+  fading into the second's (#366's red over white, #370's green over blue),
+  so the two crowns are lerped across 40 → 60 %W, not cut at the pack's hard
+  'Right Half for Legend Crowns' seam (x 748–778). No land crown (the pack
+  draws none; no land prints the frame).
+- **Plates.** The pack's 'Power/Toughness' boxes (`<k>pt.png`, 306 × 151 at
+  its bounds 0.748 / 0.8796 → 1122 / 1847 px, 1:1): the colour's on a mono
+  card, gold on a gold-split pair, the artifact's silver on `c`, the hybrid
+  dress and every key of the artifact dress. The digits' box is the pack's
+  own (`MH2SKETCH_PT_RECT`, 4.8 px right of and 1.9 px under M15's), their
+  span the plate's face between its inner outline (1192–1403 px). The
+  pack draws each plate as a patch of the card's corner (the text box's
+  paper, the box foot, the border round it — opaque on five of them, the
+  gold and silver ones clear on the paper only), drawn over the rules text
+  — so the rules kept out of the whole patch and a long text fell to the
+  42 px floor. The importer clears each plate outside its OWN RIM (owner
+  2026-12-02): `MH2_PLATE_RIMS` in `scripts/lib/cc-frames.mjs`, one outline
+  per plate of the pack (w u b r g m and the silver `a` the spell frame's
+  `c` and the artifact dress draw), as data, traced on that plate by
+  `scripts/lib/plate-rim.mjs` (`traceRimPolygon` with
+  `MH2_PLATE_RIM_TRACE`; `scripts/trace-plate-rims.mjs` prints the block and
+  `--check`s it): the black side is every pixel the patch's pure black
+  doesn't reach — the bevel's anti-aliasing included — and the paper side
+  the plate's outer outline (or the gold and silver plates' own alpha
+  edge) from the ink nearest a guide, out to its end and on through the
+  outline's own dark (luma < 60) wherever paper lies within 6 px past it:
+  an outline drawn as two strokes, and a dark stroke run into it with no
+  paper between, are the outline; a lighter stub, a stroke standing apart
+  past paper and a dark run with no paper near (the box foot, a tab) are
+  not, and where no paper lies near an edge at all (shaded paper, hatching
+  run into the outline) the edge goes no farther out than the rows round
+  it (a tooth). Alpha × the outline's coverage within 1 px (sampled
+  4 × 4), colour untouched — within the rim's own ink box only (the
+  half-opaque pixels inside the outline): what the margin would keep past
+  it is cleared, so the margin never sets the keep-out. NO PIXEL OF THE
+  OUTLINE LOSES ALPHA is checked apart from the tracer, by pixels alone:
+  `scripts/lib/plate-rim-check.mjs` (`outlineBites`: row by row on the
+  left, column by column on the top, a dark run touching the kept rim with
+  paper within 6 px past it must be kept whole) in
+  `tests/unit/frames/mh2-plate-rims.test.ts`, on the PUBLISHED plates
+  wherever the frames are fetched (the unit job's `.frames-cache`; the gold
+  and silver plates' source alpha read back from the file and its outline)
+  and on the pack's files where the source cache is — with the outline
+  moved 3 px into the rim it fails (60 bites on the red plate). ONE region
+  is cut although the rule would keep it, as data with its reason
+  (`MH2_GOLD_TOP_RIGHT_RUN`, the gold plate's trace input
+  `overFrameDark`; owner 2026-12-02): the gold plate's right side running
+  on up past its top line into the patch's black (plate x 280–283, rows
+  4–12). It lies over every master that draws the gold plate (m and the
+  ten gold-split pairs) where the master is pure black, so the cut changes
+  nothing visible (the pack's run differs from the bare master by ≤ 6
+  levels but at its anti-aliased tip, 27) — and it alone had set the
+  keep-out's top at 4 px, a long text falling to 44 px. `outlineBites`
+  takes it as an explicit allow-list entry (a bite goes only when every
+  pixel it lost is inside it); the test proves the black under it, that
+  the rest of the gold plate has no bite without it, and that the gold
+  outline nudged 3 px anywhere else still fails. The gold plate's top is a
+  DOUBLE RULE — an upper stroke at rows 7–8 on short posts down to the main
+  line — kept whole from row 7, and every stroke tip that rises past row 7
+  cut there (rows 4–6: 59 half-opaque pixels over 35 columns; the stroke
+  itself dips to them at x 82–83 and 243–245) (`MH2_GOLD_DOUBLE_RULE`, the
+  trace input's `top.clip`, allowed by name the same way); cutting the
+  stroke between the posts had left black knobs standing on the line. The black plate's top line is a blur into the
+  paper (`top.soft`): its edge follows that gradient up to the paper, the
+  line only. Where the top meets the right side, the top LINE is carried
+  on to the black side — its dark and the margin's pixel of it, never the
+  pale row above it, which lies over the master's darker frame column —
+  and the silver plate keeps its last column (x 284, rows 15–18: a notch
+  before). A 1 px slit the coverage leaves (one drawn pixel cleared
+  between two kept ones — b's soft top had one at x 244) is the pack's own
+  pixel again; a gap the pack itself leaves stays. DEEP cuts and LIGHT rims — a band taken whole, a light rim, a
+  black-side pixel — outlineBites can't see; `edgeCuts` (same file) holds
+  every line's KEPT EDGE (the farthest half-opaque pixel out from inside
+  the plate, on the left, the top, the right, the bottom and the left below
+  the box foot) to its record, `tests/unit/frames/fixtures/
+  mh2-plate-kept-edges.json` (`node scripts/trace-plate-rims.mjs --edges`;
+  the reviewed plates, re-measured on the pack's files where the source
+  cache is): short of it by more than 2 px on the paper side, or at all on
+  the black side, is a cut — run on every published plate. The guide moved
+  in (gold +9, green +12, blue +9, red +12) fails it on 71–117 lines; the
+  silver plate as 4b12b7ba2 published it fails on its corner. The paper,
+  the hatch strokes standing apart, the box foot and the patch's black go,
+  so the master's own box foot runs into the plate. The keep-out
+  (`PLATE_INK`, re-measured by `scripts/measure-plate-ink.mjs`) is the
+  seven rims' union: from 1158 / 1854 HD px (the black plate's outline on
+  the left, where a stroke runs into it; the gold double rule's top on
+  top). The long text below sets 52 px on every key (the artifact dress,
+  its own silver box, 54).
+- **The stamp** (opt-in per card; "auto" = a rare or mythic, as the run
+  prints it — 24 of the 48 carry the oval, every rare and mythic). The pack draws no stamp piece:
+  `mh2sketchholostamp/<key>` is PipGlyph's own derivation
+  (`scripts/build-borderless-stamp.mjs`, `MH2_SKETCH_STAMP_FOLDERS` in
+  `scripts/lib/borderless-stamp.mjs`) — each published master's own foot
+  (the ink line, the colour strip and the black under it) LIFTED along
+  print's arch: 39 px at the centre, rising from x 660 to 840, the black's
+  top read column by column on 14 stamped prints (straight at 1948, the
+  masters' own; `MH2_SKETCH_ARCH_LIFT_PX`, the app's copy in
+  `lib/cards/holo-stamp.ts`, held equal by a test). 188 × 68 px at 656, 1880,
+  1:1. Keys: the spell frame's seven and ten pairs; the artifact dress's
+  masters and the hybrid pairs hold the same foot (checked by the build). The
+  rules box keeps out of the arch's own shape (`mh2SketchArchKeepOut`, the
+  Prepare frame's rule). The oval is M15's.
+- **Tones** (`MH2_PRINT_TONES` through `MH2_SOURCE_TONES`, as each FILE
+  loads) — the ring's one rule (raw scan medians over three prints or more,
+  a region ≥ 9 levels off on a channel is toned; the scans' own black reads
+  22,19,14 and their blank paper 251–254, the scanner's points): the black
+  title bar (250,245,254 → 240,237,250), the red title bar (254,248,252 →
+  247,235,237: print's pinker) and red field (244,210,200 → 235,204,194),
+  the green field (221,227,224 → 214,218,216) and the gold type bar
+  (251,243,238 → 244,237,228, 13 prints: print's gold is warmer) — the gold
+  title bar by the type bar's tone (the same paint: its own paper reads
+  white on the pack, and no gain can be read from white). As drawn: the
+  white title bar (6–9 off on white paper), every text box, the other bars
+  and fields (≤ 8), the gold field (5–6), the artifact frame, the crowns and
+  the plates (one print a key at most).
+- **Slots** — the Card Conjurer M15 frames' (m15ub's: `CC_M15_COST`,
+  `CC_M15_TYPE_DY`; the art slot is the pack's own, `MH2SKETCH_ART_SLOT`,
+  above) in dark ink, the collector line on
+  M15's rows (`M15_COLLECTOR`), measured on 14 mono-colour creature
+  printings against our bake of the same frame, each scan registered on the
+  pack's master, each line's baseline the last row holding ≥ 35 % of its
+  peak ink: the name 3 px up (print's 183–185, median 184, against our 187;
+  `MH2SKETCH_TITLE_DY`), the type line 3 px down (1258–1263, median 1260,
+  against 1257 — MH2 is a pre-2023 print, which sets its type line lower
+  than the 2023+ prints `CC_M15_TYPE_DY` is measured on; Double Feature's 5
+  px, 2022). Kept: the collector line's rows (print's 1993 / 2031 against
+  our 1991 / 2031, within the scans' spread) and the P/T — print sets the
+  plate 3 px higher than the pack draws it (its face's outline 1886 / 1970
+  against 1889 / 1973) and the digits with it, but the pack's plate is a
+  patch of the card's corner (its box foot and border are the master's own
+  pixels), so it stays as drawn and the digits stay on its face. Print sets
+  the name and type line in Beleren and the rules in MPlantin, as PipGlyph
+  does: no font is added.
+- **Imports.** Rules of their own, `showcase/mh2/sketch` ("Modern Horizons 2
+  sketch showcase": the creatures, instants, sorceries and enchantments of
+  MH2 #327–380) and `showcase/mh2/sketch/artifact` (its artifacts and
+  Artifact Creatures, not the Vehicle): each names its frame once verified
+  in the card's colour (`onceVerified`, exact — the crown, the two-colour
+  dresses and the oval are drawn there) and, until then, lands where it
+  always did, nearest, logging an "unverified" row. Keys of their own: the
+  rows the generic `showcase` rule logged before this frame are the run's
+  other six printings' as much as these. A legend imports with the crown on
+  (`CROWNED_SHOWCASE_SIGNATURES`; on this frame only), a rare or mythic with
+  the oval, a two-colour card with its pair dress (#375 the hybrid one).
+- **Creator.** In the Showcase & Universes Beyond era as "Modern Horizons 2
+  — Sketch" / "— Sketch Artifact": the spell frame for creatures, instants,
+  sorceries and enchantments, the artifact dress for artifacts and Artifact
+  Creatures (`TREATMENT_KINDS`; no land, no token: the pack draws neither);
+  offered only in a ticked colour. An AI picture on either is asked for as a
+  concept sketch (`lib/ai/frame-art-brief.ts`).
+
 ### The Zendikar Rising hedron showcase (4.11, layout v63)
 
 TODO 4.11, wave 1 (owner-approved 2026-10-22). `fullart` is the Zendikar
@@ -13820,12 +14052,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 104 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 106 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

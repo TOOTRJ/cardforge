@@ -36,6 +36,7 @@ import {
   ARCH_LIFT_STEP_PX,
   BORDERLESS_ARCH,
   BORDERLESS_STAMP_FOLDERS,
+  MH2_SKETCH_STAMP_FOLDERS,
   PREPARE_STAMP_FOLDERS,
   SHARED_TOLERANCE,
   SNC_DECO_STAMP_FOLDERS,
@@ -63,8 +64,9 @@ const MAX_LIFT_ERROR = 5;
 /** Every folder this script builds: the spells', artifact's, land's and
  *  station's (TODO 4.9d) and the borderless walkers' (their own arch, owner
  *  Round 70). */
-// …and the Prepare frame's (TODO 4.27b: its opaque masters' foot, lifted).
-const FOLDERS = { ...BORDERLESS_STAMP_FOLDERS, ...WALKER_STAMP_FOLDERS, ...SNC_DECO_STAMP_FOLDERS, ...PREPARE_STAMP_FOLDERS };
+// …and the Prepare frame's (TODO 4.27b: its opaque masters' foot, lifted),
+// and the Modern Horizons 2 sketch showcase's (TODO 4.67, the same way).
+const FOLDERS = { ...BORDERLESS_STAMP_FOLDERS, ...WALKER_STAMP_FOLDERS, ...SNC_DECO_STAMP_FOLDERS, ...PREPARE_STAMP_FOLDERS, ...MH2_SKETCH_STAMP_FOLDERS };
 const archOf = (def) => def.arch ?? BORDERLESS_ARCH;
 
 if (only) {

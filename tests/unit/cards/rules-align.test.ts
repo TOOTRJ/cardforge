@@ -175,7 +175,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and extended art's Nyx and snow dresses, TODO 4.72, as extended art.)
     // (…and the borderless light box, TODO 4.37, as the dark one.)
     // (…and the Ravnica City, TODO 4.61, as every showcase.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(91);
+    // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(93);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

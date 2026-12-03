@@ -146,6 +146,9 @@ describe("the switch values", () => {
       // second 4 px higher.
       "doublefeature",
       "doublefeatureland",
+      // …and the Modern Horizons 2 sketch pair (TODO 4.67): M15's rows.
+      "mh2sketch",
+      "mh2sketchartifact",
     ]);
   });
 });

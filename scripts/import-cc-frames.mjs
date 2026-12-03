@@ -205,6 +205,7 @@ import {
   stripRiderSourceOf,
 } from "./lib/cc-frames.mjs";
 import { blendPair, lerpLayers, rampMask } from "./lib/pair-ramp.mjs";
+import { MARGIN as RIM_MARGIN, clearOutsideRimRgba8 } from "./lib/plate-rim.mjs";
 // The edge contract (TODO 7.7) and its corner check (TODO 3.26) — the same
 // checks CI runs on every master (tests/unit/frames/edge-contract.test.ts),
 // here after the downscale and the corner cut.
@@ -400,7 +401,7 @@ async function writeCutout(bytes, box, pngFile) {
   await image.clone().webp(WEBP).toFile(pngFile.replace(/\.png$/, ".webp"));
 }
 
-async function writePlate(src, pngFile, gain = null, tone = null, gems = null) {
+async function writePlate(src, pngFile, gain = null, tone = null, gems = null, rim = null) {
   fs.mkdirSync(path.dirname(pngFile), { recursive: true });
   // Plates keep their native size; the renderer scales them into the slot.
   let image = sharp(await fetchCached(src));
@@ -437,6 +438,18 @@ async function writePlate(src, pngFile, gain = null, tone = null, gems = null) {
   if (tone) {
     const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     tonePlateRgba8(data, tone);
+    image = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
+  }
+  // …and a plate drawn as a patch of the card's corner, its paper cleared
+  // outside its own rim (TODO 4.67: MH2_PLATE_RIMS, an outline traced on that
+  // plate — scripts/lib/plate-rim.mjs), last: colour untouched, alpha × the
+  // outline's coverage within RIM_MARGIN px.
+  if (rim) {
+    const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const xs = rim.map(([x]) => x);
+    const ys = rim.map(([, y]) => y);
+    if (Math.max(...xs) > info.width || Math.max(...ys) > info.height) throw new Error(`${src}: its rim runs past the ${info.width}×${info.height} plate`);
+    clearOutsideRimRgba8(data, info.width, info.height, rim);
     image = sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } });
   }
   await image.clone().png({ compressionLevel: 9 }).toFile(pngFile);
@@ -864,7 +877,7 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
   if (plates && !dryRun) {
     // The colour keys, and the artifact plate `a` where the recipe names
     // one (TODO 4.25's Universes Beyond extended art: FRAME_PLATE_KEYS).
-    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null);
+    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null, def.plateRims?.[key] ?? null);
     console.log(`wrote ${template} plates`);
   }
   const symbols = def.symbols ? { ...def.symbols } : undefined;
@@ -942,6 +955,16 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
       : {}),
     ...(def.plateGains ? { plateGains: def.plateGains } : {}),
     ...(def.plateTone ? { plateTone: { ...def.plateTone } } : {}),
+    ...(def.plateRims
+      ? {
+          plateRims: Object.fromEntries(
+            Object.entries(def.plateRims).map(([key, rim]) => [
+              key,
+              `alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a ${rim.length}-point outline, within ${RIM_MARGIN} px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn`,
+            ]),
+          ),
+        }
+      : {}),
     ...(symbols ? { symbols: { ...symbols, output: "symbol/<colour>.png, native size" } } : {}),
     ...(def.symbolShading ? { symbolShading: Object.fromEntries(Object.entries(def.symbolShading).map(([k, s]) => [k, describeWhiteMedallionSymbol(s)])) } : {}),
     ...(def.shield ? { shield: { mask: def.shield.mask, box: def.shield.box, output: "loyalty/<colour>.png" } } : {}),

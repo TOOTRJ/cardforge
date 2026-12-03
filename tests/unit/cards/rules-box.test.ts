@@ -182,6 +182,9 @@ describe("the main box on every template", () => {
         // …and the Innistrad: Double Feature pair (TODO 5.9): M15's box.
         "doublefeature",
         "doublefeatureland",
+        // …and the Modern Horizons 2 sketch pair (TODO 4.67): M15's box.
+        "mh2sketch",
+        "mh2sketchartifact",
       ].sort(),
     );
     for (const t of withPrintMargins) expect(getFrameProfile(t).rules.padPx, t).toEqual({ x: 4, y: 0 });

@@ -476,6 +476,77 @@ export const PREPARE_HOLO_STAMP_KEEP_OUT: Rect = (() => {
   return { leftPct: left, topPct: top, widthPct: right - left, heightPct: bottom - top };
 })();
 
+/**
+ * The Modern Horizons 2 SKETCH arch (TODO 4.67) — how far the text box's foot
+ * (its ink line, the colour strip and the black under it) is lifted (HD px)
+ * at |x − 750| = 0, 2, 4, … px (linear between; nothing from the last entry
+ * on): 14 stamped prints measured 2026-12-01, 39 px at the centre, from x 660
+ * to x 840. The build's own copy is scripts/lib/borderless-stamp.mjs
+ * MH2_SKETCH_ARCH_LIFT_PX (the pieces are lifted by it); a unit test holds
+ * the two equal.
+ */
+export const MH2_SKETCH_ARCH_LIFT_PX: readonly number[] = [
+  39.0, 38.9, 38.8, 38.8, 38.5, 38.0, 37.6, 37.5, 37.4, 37.1, 36.8, 36.5, 36.1, 35.8, 35.6, 35.0, 34.4, 33.9, 33.2, 32.5,
+  32.0, 31.4, 30.6, 29.9, 29.0, 28.0, 27.1, 26.4, 25.5, 24.6, 23.6, 22.4, 21.1, 20.0, 18.9, 17.5, 16.1, 14.8, 13.0, 11.0,
+  9.2, 7.8, 6.0, 3.8, 1.8, 0.5, 0,
+];
+
+/** The sketch arch's lift at card column `x` (HD px, the pixel's centre). */
+export function mh2SketchArchLiftAt(x: number): number {
+  const d = Math.abs(x + 0.5 - 750) / 2;
+  const i = Math.floor(d);
+  if (i >= MH2_SKETCH_ARCH_LIFT_PX.length - 1) return 0;
+  const t = d - i;
+  return MH2_SKETCH_ARCH_LIFT_PX[i]! * (1 - t) + MH2_SKETCH_ARCH_LIFT_PX[i + 1]! * t;
+}
+
+/** The sketch masters' first lifted row (MH2_SKETCH_LIFT_TOP: the highest
+ *  first row of the ink line over the colour strip across the seven
+ *  masters — a hair conservative where the line starts lower). */
+const MH2_SKETCH_LIFT_TOP_PX = 1921;
+/** Past the rules rect's bottom (M15's, 1923.6). */
+const MH2_SKETCH_ARCH_KEEP_OUT_BOTTOM_PX = 1925;
+
+/**
+ * The sketch stamp's keep-out as the ARCH'S SHAPE (TODO 4.67, the Prepare
+ * frame's rule — prepareArchKeepOut): 4 px columns over the piece's 656–844
+ * px, each from BORDERLESS_ARCH_AIR_PX above the lifted foot's top in that
+ * column down past the rules box, so a line steps down only where its
+ * glyphs would really meet the arch. Columns whose top falls below the box
+ * are left out.
+ */
+export function mh2SketchArchKeepOut(air = BORDERLESS_ARCH_AIR_PX): Rect[] {
+  const out: Rect[] = [];
+  for (let x0 = 656; x0 < 844; x0 += BORDERLESS_ARCH_STRIP_PX) {
+    let lift = 0;
+    for (let x = x0; x < x0 + BORDERLESS_ARCH_STRIP_PX; x += 1) lift = Math.max(lift, mh2SketchArchLiftAt(x));
+    const top = MH2_SKETCH_LIFT_TOP_PX - lift - air;
+    if (top >= MH2_SKETCH_ARCH_KEEP_OUT_BOTTOM_PX) continue;
+    out.push({
+      leftPct: pctX(x0),
+      topPct: pctY(top),
+      widthPct: pctX(BORDERLESS_ARCH_STRIP_PX),
+      heightPct: pctY(MH2_SKETCH_ARCH_KEEP_OUT_BOTTOM_PX - top),
+    });
+  }
+  return out;
+}
+
+/** The sketch arch's keep-out columns (HoloStampArt.keepOutShape). */
+export const MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE: readonly Rect[] = mh2SketchArchKeepOut();
+
+/** …and their bounds (HoloStampArt.keepOut): from 2 px over the lifted
+ *  foot's top at the centre (1921 − 39 − 2 = 1880) past the rules rect
+ *  (1925). */
+export const MH2SKETCH_HOLO_STAMP_KEEP_OUT: Rect = (() => {
+  const shape = MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE;
+  const left = Math.min(...shape.map((r) => r.leftPct));
+  const top = Math.min(...shape.map((r) => r.topPct));
+  const right = Math.max(...shape.map((r) => r.leftPct + r.widthPct));
+  const bottom = Math.max(...shape.map((r) => r.topPct + r.heightPct));
+  return { leftPct: left, topPct: top, widthPct: right - left, heightPct: bottom - top };
+})();
+
 /** What a `holoStamp` overlay slot declares beside its notch image
  *  (FrameOverlaySlot, lib/cards/template-layout.ts). */
 export type HoloStampArt = {

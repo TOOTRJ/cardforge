@@ -98,7 +98,9 @@ describe("bake path = preview path", () => {
     // …and the textured saga's 10 (TODO 4.5d: the saga's gold-split over its masters).
     // …and extended art's Nyx dress's 10 (TODO 4.72: the gold-split).
     // …and the Ravnica City's 10 (TODO 4.61: its colour frames lerped under the gold parchment).
-    expect(pairKeys).toBe(580);
+    // …and the Modern Horizons 2 sketch's 30 (TODO 4.67: the spell frame's two
+    // dresses, the artifact dress's gold-bar split).
+    expect(pairKeys).toBe(610);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -239,6 +241,9 @@ describe("bake path = preview path", () => {
                                     : template === "doublefeatureland"
                                       ? // …and its land's, a tint's arch per colour, the duals' lerped.
                                         "doublefeaturelandholostamp"
+                                    : template === "mh2sketch" || template === "mh2sketchartifact"
+                                      ? // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67).
+                                        "mh2sketchholostamp"
                                     : template === "prepare" || template === "extendedartprepare"
                                       ? // …and the Prepare frame's lifted foot, both looks (4.27b).
                                         "prepareholostamp"
@@ -310,6 +315,9 @@ describe("bake path = preview path", () => {
                                 : template === "doublefeature"
                                   ? // …and the Innistrad: Double Feature's (TODO 5.9: the card's whole top).
                                     "doublefeaturecrown"
+                                : template === "mh2sketch" || template === "mh2sketchartifact"
+                                  ? // …and the Modern Horizons 2 sketch's (TODO 4.67: the card's black top and the sketched arch).
+                                    "mh2sketchcrown"
                                   : (dfcCrown ?? "m15crown");
         for (const key of slot.keys) {
           expect(slot.assetPathTemplate.replace("{key}", key), `${template} ${slot.anatomy}`).toBe(`/frames/${folder}/${key}.png`);
@@ -384,7 +392,9 @@ describe("bake path = preview path", () => {
     // …and the borderless light box's (TODO 4.37): its 7 keys, no pair.
     // …and the Ravnica City's (TODO 4.61): the pack's one arch under 7 keys
     // + 10 pairs.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10));
+    // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67): 7 keys + 10
+    // pairs on each of its two entries.
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + (7 + 10) * 2);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

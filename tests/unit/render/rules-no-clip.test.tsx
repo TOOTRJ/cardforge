@@ -380,6 +380,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // TODO 5.9's Innistrad: Double Feature frame and its land dress:
       // M15's box.
       "doublefeature/main", "doublefeatureland/main",
+      // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
+      "mh2sketch/main", "mh2sketchartifact/main",
     ],
     ["1200 chars"],
   ],
