@@ -1277,8 +1277,15 @@ Rules and gotchas:
   `feMorphology` (radius rounded to device px) or the browser's own text
   stroke (Chromium mitres every corner: a spike on every V);
   `tests/parity/outline-engines.parity.spec.ts` (projects `outline-chromium`
-  / `outline-webkit`; CI's Preview parity job installs WebKit) holds the
-  outline on its text at DPR 1, 2 and 3 in both engines. A disc-less pip
+  / `outline-webkit`) holds the outline on its text at DPR 1, 2 and 3 in
+  both engines. CI's Preview parity job runs it in Chromium on every run and
+  installs WebKit only where the classifier's `webkit` output says so
+  (`webkitFor`, `scripts/lib/ci-docs-only.mjs`): a pull request touching
+  `OUTLINE_WEBKIT_FILES`, a full run on main, and the nightly run, which
+  runs the guard alone (`node scripts/parity.mjs --outline-only`). Never
+  install it on every pull request: WebKit's ~138 MB of apt takes the
+  required job past its timeout on a slow-mirror day. A new file the
+  outline is drawn by joins `OUTLINE_WEBKIT_FILES`. A disc-less pip
   ({E}) on an outlined slot takes the slot's light ink in both renderers
   (`bareInk`); the untap symbol keeps its black disc. The flavour bar is
   never outlined. `noSetSymbol` (neither renderer draws one; the type line
