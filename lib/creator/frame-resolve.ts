@@ -771,6 +771,7 @@ export function finalizeImportMatch<
     // back). So the fallback is main's import, the anatomy included.
     const landingVerdict = partColourVerdict(landing, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
     const { printed_part_color: _omenVerdict, ...unjudged } = finalized;
+    void _omenVerdict;
     const partColour = landingVerdict.drawn && !landingVerdict.ok ? false : given.printed_part_color;
     // (A layout kind keeps its frame_template as the patch had it — the
     // kind fixes the frame, as main's adventure import did.)

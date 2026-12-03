@@ -1,5 +1,11 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/omen-printings.json";
+import mainLandings from "./fixtures/omen-main-landings.json";
+import { importedAnatomy } from "@/lib/cards/anatomy";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { frameMatchFromScryfall, kindFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
@@ -24,6 +30,27 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //     nearest on the borderless frame with the `omen` gap (Scryfall files
 //     them as reversible cards: the creature alone).
 // ---------------------------------------------------------------------------
+
+/** The combos supabase/seed.sql verifies (production's list). */
+function seedVerifiedKeys(): Set<string> {
+  const sql = readFileSync(join(process.cwd(), "supabase/seed.sql"), "utf8");
+  const block = /-- frame_reviews:begin\n([\s\S]*?)-- frame_reviews:end/.exec(sql)?.[1].replace(/--.*$/gm, "");
+  if (!block) throw new Error("frame_reviews block missing from seed.sql");
+  const everyColour = /unnest\(array\[([^\]]*)\]\)\s+as t/.exec(block)?.[1] ?? "";
+  const keys = new Set<string>();
+  for (const [, template] of everyColour.matchAll(/'([^']+)'/g)) for (const colour of ["w", "u", "b", "r", "g", "c", "m"]) keys.add(frameComboKey(template, colour));
+  for (const [, template, colour] of block.matchAll(/\('([^']+)',\s*'([wubrgcm])',\s*true/g)) keys.add(frameComboKey(template, colour));
+  return keys;
+}
+/** JSON with every object's keys sorted (undefined dropped, as JSON does) —
+ *  the probe's, which wrote omen-main-landings.json. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, (v as Record<string, unknown>)[k]])) : v,
+  );
+}
+type MainLanding = { kind: string; frame_template: string | null; printed_part_color: false | null; style: Record<string, unknown>; colorIdentity: string[] | null; patch: string };
+const MAIN = mainLandings as unknown as { main: string; sets: Record<string, Record<string, MainLanding>> };
 
 const PRINTINGS = (fixture as unknown as { printings: Record<string, ScryfallCard> }).printings;
 const card = (key: string) => {
@@ -126,6 +153,62 @@ describe("the Omen printings, imported", () => {
     const greenOnly = new Set([...OMEN_UNVERIFIED, "omen/g"]);
     expect(finalizeImportMatch(mapScryfallToFormPatch(card("tdm-136")), greenOnly).kind).toBe("omen");
     expect(finalizeImportMatch(mapScryfallToFormPatch(card("tdm-51")), greenOnly).kind).toBe("adventure");
+  });
+
+  // The independent check of #856: the fallback kept the OMEN frame's
+  // part-colour verdict (off wherever the Omen frame isn't verified) on the
+  // adventure landing, where main left the look on — 14 printings lost the
+  // page in the spell's colour. The fallback is main's import, field for
+  // field: main's own code's output, captured (omen-main-landings.json).
+  it("short of the frame, imports exactly as main did: the whole patch, the part colour and the anatomy", () => {
+    const withoutOmen = (keys: ReadonlySet<string>) => new Set([...keys].filter((k) => !k.startsWith("omen/")));
+    const sets: Record<string, Set<string>> = {
+      seed: withoutOmen(seedVerifiedKeys()),
+      all: OMEN_UNVERIFIED,
+      "all-but-adventure-b": new Set([...OMEN_UNVERIFIED].filter((k) => k !== "adventure/b")),
+    };
+    expect(Object.keys(MAIN.sets).sort()).toEqual(Object.keys(sets).sort());
+    const stormbroods = ["tdm-178", "tdm-213", "tdm-221", "tdm-232", "tdm-234", "ytdm-5", "ytdm-26"];
+    for (const [name, verified] of Object.entries(sets)) {
+      const rows = MAIN.sets[name]!;
+      expect(Object.keys(rows).sort(), name).toEqual(KEYS.filter((k) => !isReversible(k)).sort());
+      for (const [key, want] of Object.entries(rows)) {
+        const { frame_match: match, ...patch } = finalizeImportMatch(mapScryfallToFormPatch(card(key)), verified);
+        // (The match still names the Omen frame: what the chooser and the
+        // request log say is missing — the one intended difference.)
+        expect(match?.landOn, `${name} ${key}`).toBe("adventure");
+        const anatomy = importedAnatomy(patch, patch.frame_template ?? "adventure");
+        expect(
+          {
+            kind: patch.kind,
+            frame_template: patch.frame_template ?? null,
+            printed_part_color: patch.printed_part_color ?? null,
+            style: anatomy.style,
+            colorIdentity: anatomy.colorIdentity ?? null,
+            patch: createHash("sha256").update(canonical(patch)).digest("hex").slice(0, 16),
+          },
+          `${name} ${key}`,
+        ).toEqual(want);
+      }
+      // Not vacuous: the page in the spell's colour stays ON where main's
+      // was (every set but the one without the adventure's black page).
+      for (const key of stormbroods.filter((k) => rows[k])) {
+        if (name !== "all-but-adventure-b") expect(rows[key]!.printed_part_color, `${name} ${key}`).toBeNull();
+      }
+    }
+    expect(Object.values(MAIN.sets["all-but-adventure-b"]!).filter((r) => r.printed_part_color === false).length).toBeGreaterThan(0);
+  });
+
+  // A future "omen" layout value (isOmenCard) is read everywhere the kind
+  // is: the part colours, the page's colour, the registry's facts.
+  it("reads a future \"omen\" layout as today's Omen printings", () => {
+    for (const key of KEYS.filter((k) => !isReversible(k))) {
+      const printing = card(key);
+      const future = { ...printing, layout: "omen" } as ScryfallCard;
+      expect(kindFromScryfall(future), key).toBe("omen");
+      expect(mapScryfallToFormPatch(future), key).toEqual(mapScryfallToFormPatch(printing));
+      expect(frameMatchFromScryfall(future), key).toEqual(frameMatchFromScryfall(printing));
+    }
   });
 
   it("a page of another colour needs that colour verified too, or the look goes off (M1)", () => {

@@ -1,0 +1,1357 @@
+{
+  "about": "main's import of every captured Omen printing (tests/unit/scryfall/fixtures/omen-printings.json; the three borderless reversible printings left out), run on origin/main 7d1655729's own code (before TODO 4.27): mapScryfallToFormPatch → finalizeImportMatch under three verified sets (seed = supabase/seed.sql's frame_reviews block; all = every template in every colour; all-but-adventure-b = all without adventure/b), with the patch's frame_match left out. Per printing: kind, frame_template, printed_part_color, importedAnatomy's style and colour on the landed frame, and the sha256 (16 hex) of the whole patch as canonical JSON (keys sorted). An Omen printing short of the Omen frame in its colour must import exactly as this says (tests/unit/scryfall/omen-imports.test.ts).",
+  "main": "7d1655729",
+  "sets": {
+    "seed": {
+      "plst-TDM-178": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "685d659f089c524e"
+      },
+      "plst-TDM-232": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "19ad7f619f0b8d2d"
+      },
+      "ptdm-51p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "77da7c7ba02b106f"
+      },
+      "ptdm-51s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "597375dccbd7eb03"
+      },
+      "ptdm-90p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "525ea35b18a16ff3"
+      },
+      "ptdm-90s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "ec081519458ce9c6"
+      },
+      "ptdm-136p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "44ce2ddca4342777"
+      },
+      "ptdm-136s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "054fe4f26728558c"
+      },
+      "tdm-21": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "46b9a69e9f55ba73"
+      },
+      "tdm-40": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "1eb1bdf84b89cc1c"
+      },
+      "tdm-51": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "1188e48e2e8f8ff5"
+      },
+      "tdm-80": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "aac82bba0551da34"
+      },
+      "tdm-90": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "5c0b5170bf5e3792"
+      },
+      "tdm-124": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "7072d99b7e35be98"
+      },
+      "tdm-136": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "983b092764ad9e86"
+      },
+      "tdm-157": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "ff2dd121f86599d8"
+      },
+      "tdm-178": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "7ffa7b6945c2bf62"
+      },
+      "tdm-213": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "287a5018c5dd6c22"
+      },
+      "tdm-221": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "74678c5107b708e4"
+      },
+      "tdm-232": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "a893ac51e82db18e"
+      },
+      "tdm-234": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "9251d417f38429c7"
+      },
+      "tdm-292": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "120df63a0b8943d5"
+      },
+      "tdm-294": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "c5d62605497dc570"
+      },
+      "tdm-298": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "b612f412fe05a2c3"
+      },
+      "tdm-304": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "86904a1d668a652c"
+      },
+      "tdm-306": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "1b79543b0ba712de"
+      },
+      "tdm-310": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "0310cff8ca1bc5aa"
+      },
+      "tdm-315": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "9f1b8ad91a865c90"
+      },
+      "tdm-316": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "590b76de59e42441"
+      },
+      "tdm-320": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "261aeeb623712ec4"
+      },
+      "tdm-322": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "244f400c652073bd"
+      },
+      "ytdm-4": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "2af4705397e8918b"
+      },
+      "ytdm-5": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "c67ad3786f7087c7"
+      },
+      "ytdm-26": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "multicolor"
+        ],
+        "patch": "25d9de2a3456f591"
+      }
+    },
+    "all": {
+      "plst-TDM-178": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "685d659f089c524e"
+      },
+      "plst-TDM-232": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "19ad7f619f0b8d2d"
+      },
+      "ptdm-51p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "77da7c7ba02b106f"
+      },
+      "ptdm-51s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "597375dccbd7eb03"
+      },
+      "ptdm-90p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "525ea35b18a16ff3"
+      },
+      "ptdm-90s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "ec081519458ce9c6"
+      },
+      "ptdm-136p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "44ce2ddca4342777"
+      },
+      "ptdm-136s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "054fe4f26728558c"
+      },
+      "tdm-21": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "46b9a69e9f55ba73"
+      },
+      "tdm-40": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "1eb1bdf84b89cc1c"
+      },
+      "tdm-51": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "1188e48e2e8f8ff5"
+      },
+      "tdm-80": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "aac82bba0551da34"
+      },
+      "tdm-90": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "5c0b5170bf5e3792"
+      },
+      "tdm-124": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "7072d99b7e35be98"
+      },
+      "tdm-136": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "983b092764ad9e86"
+      },
+      "tdm-157": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "ff2dd121f86599d8"
+      },
+      "tdm-178": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "7ffa7b6945c2bf62"
+      },
+      "tdm-213": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "287a5018c5dd6c22"
+      },
+      "tdm-221": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "74678c5107b708e4"
+      },
+      "tdm-232": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "a893ac51e82db18e"
+      },
+      "tdm-234": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "9251d417f38429c7"
+      },
+      "tdm-292": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "120df63a0b8943d5"
+      },
+      "tdm-294": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "c5d62605497dc570"
+      },
+      "tdm-298": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "b612f412fe05a2c3"
+      },
+      "tdm-304": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "86904a1d668a652c"
+      },
+      "tdm-306": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "1b79543b0ba712de"
+      },
+      "tdm-310": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "0310cff8ca1bc5aa"
+      },
+      "tdm-315": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "9f1b8ad91a865c90"
+      },
+      "tdm-316": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "590b76de59e42441"
+      },
+      "tdm-320": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "261aeeb623712ec4"
+      },
+      "tdm-322": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "244f400c652073bd"
+      },
+      "ytdm-4": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "2af4705397e8918b"
+      },
+      "ytdm-5": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "c67ad3786f7087c7"
+      },
+      "ytdm-26": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "multicolor"
+        ],
+        "patch": "25d9de2a3456f591"
+      }
+    },
+    "all-but-adventure-b": {
+      "plst-TDM-178": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "1a22ea288c9f25ef"
+      },
+      "plst-TDM-232": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "19ad7f619f0b8d2d"
+      },
+      "ptdm-51p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "77da7c7ba02b106f"
+      },
+      "ptdm-51s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "597375dccbd7eb03"
+      },
+      "ptdm-90p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "0ddf42a074647d57"
+      },
+      "ptdm-90s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "8666d4f2a5b62440"
+      },
+      "ptdm-136p": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "44ce2ddca4342777"
+      },
+      "ptdm-136s": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "star": true,
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "054fe4f26728558c"
+      },
+      "tdm-21": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "46b9a69e9f55ba73"
+      },
+      "tdm-40": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "1eb1bdf84b89cc1c"
+      },
+      "tdm-51": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "1188e48e2e8f8ff5"
+      },
+      "tdm-80": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "513c12090c454f14"
+      },
+      "tdm-90": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "c3a78da8b13c41e8"
+      },
+      "tdm-124": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "7072d99b7e35be98"
+      },
+      "tdm-136": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "oval"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "983b092764ad9e86"
+      },
+      "tdm-157": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "ff2dd121f86599d8"
+      },
+      "tdm-178": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "b9ebb74ddbd9ddc7"
+      },
+      "tdm-213": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "a509b620e11774f3"
+      },
+      "tdm-221": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "74678c5107b708e4"
+      },
+      "tdm-232": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "a893ac51e82db18e"
+      },
+      "tdm-234": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "9251d417f38429c7"
+      },
+      "tdm-292": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "120df63a0b8943d5"
+      },
+      "tdm-294": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "c5d62605497dc570"
+      },
+      "tdm-298": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "3d51e8d98856e246"
+      },
+      "tdm-304": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "86904a1d668a652c"
+      },
+      "tdm-306": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "1b79543b0ba712de"
+      },
+      "tdm-310": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "green"
+        ],
+        "patch": "bdee137a386e3df5"
+      },
+      "tdm-315": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": false,
+        "style": {
+          "collector": "2023",
+          "stamp": "none",
+          "partColor": false
+        },
+        "colorIdentity": [
+          "black"
+        ],
+        "patch": "be25aa1317caf9c2"
+      },
+      "tdm-316": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "red"
+        ],
+        "patch": "590b76de59e42441"
+      },
+      "tdm-320": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "white"
+        ],
+        "patch": "261aeeb623712ec4"
+      },
+      "tdm-322": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "244f400c652073bd"
+      },
+      "ytdm-4": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "2af4705397e8918b"
+      },
+      "ytdm-5": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "blue"
+        ],
+        "patch": "c67ad3786f7087c7"
+      },
+      "ytdm-26": {
+        "kind": "adventure",
+        "frame_template": null,
+        "printed_part_color": null,
+        "style": {
+          "collector": "2023",
+          "stamp": "none"
+        },
+        "colorIdentity": [
+          "multicolor"
+        ],
+        "patch": "25d9de2a3456f591"
+      }
+    }
+  }
+}
