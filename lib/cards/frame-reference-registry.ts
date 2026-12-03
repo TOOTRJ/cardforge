@@ -264,6 +264,15 @@ function sampleBackFace(template: FrameTemplate, colorKey: FrameColorKey) {
         card_type: "sorcery",
         rules_text: "Sample spell text on the page.",
       };
+    // The Omen frame (TODO 4.27): the spell on the left-hand page.
+    case "omen":
+      return {
+        title: "Sample Omen",
+        cost: SAMPLE_COST[colorKey],
+        card_type: "sorcery",
+        subtypes: ["Omen"],
+        rules_text: "Sample Omen text on the page. (Then shuffle this card into its owner's library.)",
+      };
     case "flip":
       return {
         title: "Sample, Flipped",

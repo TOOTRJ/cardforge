@@ -948,6 +948,14 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
   return pickFrameColorKey(first) === pickFrameColorKey([...wholeColors]) ? undefined : first;
 }
 
+/** True for an Omen printing (Tarkir: Dragonstorm, TODO 4.27): Scryfall's
+ *  layout "adventure" whose second face is an Omen — its type line says so
+ *  ("Sorcery — Omen") — or a future "omen" layout. */
+function isOmenCard(card: ScryfallCard): boolean {
+  if ((card.layout ?? "").toLowerCase() === "omen") return true;
+  return typeLineWords(card.card_faces?.[1]?.type_line).subtypes.includes("Omen");
+}
+
 /**
  * Derive the card KIND from a Scryfall card. Multi-signal by necessity —
  * `layout` alone can't do it (verified against the live API):
@@ -960,9 +968,12 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
  *   • Rooms are layout "split" but are not split cards: the first door
  *     imports as the standard kind of its type line (an enchantment) and the
  *     second door rides along as the back face, until 4.27's Room template
- *   • Omens (Tarkir: Dragonstorm) are layout "adventure" on Scryfall: the
- *     omen spell is the storybook page, the nearest frame until 4.27's Omen
- *     template. A future "omen" layout value lands there too.
+ *   • Omens (Tarkir: Dragonstorm) are layout "adventure" on Scryfall, the
+ *     second face an Omen (its type line's subtype): the Omen kind (TODO
+ *     4.27) — the creature front, the Omen spell its page, which the Omen
+ *     frame draws on the left. A future "omen" layout value is one too.
+ *     (A borderless REVERSIBLE Omen printing, TDM #378–381, is layout
+ *     "reversible_card": its faces are the two sides, the creature kind.)
  *   • a Prepare card (Secrets of Strixhaven, layout "prepare") is the
  *     Prepare kind (TODO 4.27): the creature front, its spell the page —
  *     the second face rides along as the back face, which the frame draws.
@@ -990,7 +1001,7 @@ export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
   // imports on the token kind (TODO 1.23, the owner's override of 1.21's B2
   // for Roles only; Kamigawa's flip cards keep the flip kind).
   if (layout === "flip") return isTokenTypeLine(frontTypeLine(card)) ? "token" : "flip";
-  if (layout === "adventure" || layout === "omen") return "adventure";
+  if (layout === "adventure" || layout === "omen") return isOmenCard(card) ? "omen" : "adventure";
   if (layout === "prepare" && card.textless !== true) return "prepare";
   // A transform or modal printing lands on the double-faced bodies (TODO
   // 5.4) when both faces can wear one: the Transform / Modal kind. A

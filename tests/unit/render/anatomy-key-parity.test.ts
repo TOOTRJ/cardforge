@@ -247,6 +247,9 @@ describe("bake path = preview path", () => {
                                     : template === "prepare" || template === "extendedartprepare"
                                       ? // …and the Prepare frame's lifted foot, both looks (4.27b).
                                         "prepareholostamp"
+                                    : template === "omen"
+                                      ? // …and the Omen frame's lifted foot (4.27).
+                                        "omenholostamp"
                                     : template === "m15fullartlandub"
                                       ? // …and the Universes Beyond full-art basic's black notch (4.25 / 4.39).
                                         "m15fullartlandubholostamp"
@@ -394,7 +397,8 @@ describe("bake path = preview path", () => {
     // + 10 pairs.
     // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67): 7 keys + 10
     // pairs on each of its two entries.
-    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + (7 + 10) * 2);
+    // …and the Omen frame's lifted foot (TODO 4.27): its 7 keys, no pairs.
+    expect(notches).toBe((9 + 10) * 11 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + (7 + 10) * 2 + 7);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

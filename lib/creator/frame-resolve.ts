@@ -752,6 +752,27 @@ export function finalizeImportMatch<
     else fallbackMatch.landOn = landing;
     return { ...finalized, kind: "creature", frame_template: landing, frame_match: fallbackMatch };
   }
+  // An Omen printing (TODO 4.27) is the Omen kind only where the Omen frame
+  // is published in its colour — the kind wears that frame alone
+  // (EXCLUSIVE_KINDS). Short of it the import is main's: the ADVENTURE kind
+  // on the adventure frame, the Omen spell drawn as its storybook page (the
+  // spell kept), and the match still names the Omen frame — the draconic
+  // showcase's too (it lands on the Omen frame, nearest) — so the chooser
+  // and the request log say what is missing.
+  if (finalized.kind === "omen" && !isFrameComboAvailable("omen", prepareKey, verifiedKeys)) {
+    const landing: FrameTemplate = match.template === "omen" || match.landOn === "omen" ? "adventure" : match.template;
+    const fallbackMatch: FrameMatch = { ...match };
+    if (landing === match.template) delete fallbackMatch.landOn;
+    else fallbackMatch.landOn = landing;
+    // (A layout kind keeps its frame_template as the patch had it — the
+    // kind fixes the frame, as main's adventure import did.)
+    return {
+      ...finalized,
+      kind: "adventure",
+      ...(finalized.frame_template !== undefined ? { frame_template: landing } : {}),
+      frame_match: fallbackMatch,
+    };
+  }
   // A double-faced landing (TODO 5.4) is verified on BOTH faces: the front
   // body in the front's colour (withVerification, above) and the back body
   // in the back's (dfcImportLanding). Short of either, the import lands as

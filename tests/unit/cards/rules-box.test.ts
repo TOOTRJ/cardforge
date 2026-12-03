@@ -122,6 +122,9 @@ describe("the main box on every template", () => {
         // the prints' margins (ink from x 127, M15's 4 px inside the rect) —
         // and its extended-art dress's (TODO 4.27b), the same box.
         "prepare", "extendedartprepare",
+        // The Omen frame (TODO 4.27): the creature's half of M15's box on
+        // the right, the same margins.
+        "omen",
         // The saga creature (TODO 4.5d): M15's box under the raised bar —
         // and its double-faced back's (part B), the same box.
         "sagacreature", "sagacreaturedfcback",

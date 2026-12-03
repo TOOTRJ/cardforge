@@ -50,6 +50,7 @@
 //                                            light box's bevel, TODO 4.37)
 // ---------------------------------------------------------------------------
 
+import { OMEN_STAMP } from "./omen-2025.mjs";
 import { PREPARE_STAMP } from "./prepare-2026.mjs";
 
 /** The ten two-colour pairs in printed order (TWO_COLOR_PAIRS). */
@@ -154,7 +155,7 @@ export const READ_ROWS = Object.freeze([BORDERLESS_NOTCH_BOX.y, BLACK_BAR_TOP]);
 /** The borderless spells', artifact's, land's and station's arch: the lift
  *  table, the first black row under the pinline and the piece's box — what
  *  every function below reads (their default). */
-/** @typedef {{ lift: readonly number[]; barTop: number; box: { x: number; y: number; width: number; height: number }; boxAlphaRow?: number; liftTop?: number }} ArchSpec */
+/** @typedef {{ lift: readonly number[]; barTop: number; box: { x: number; y: number; width: number; height: number }; boxAlphaRow?: number; liftTop?: number; liftTopBySide?: { split: number; page: number; creature: number } }} ArchSpec */
 /** @type {ArchSpec} */
 export const BORDERLESS_ARCH = Object.freeze({ lift: ARCH_LIFT_PX, barTop: BLACK_BAR_TOP, box: BORDERLESS_NOTCH_BOX });
 
@@ -228,7 +229,10 @@ const PINLINE_ALPHA_STEP = 10;
  */
 export function pinlineTop(m, width, x, arch = BORDERLESS_ARCH) {
   // An OPAQUE master names its foot's first row (the Prepare frame, TODO
-  // 4.27b: no alpha step to find it by).
+  // 4.27b: no alpha step to find it by) — or one per side of a split (the
+  // Omen frame, TODO 4.27: its page's foot is 12 rows above the creature
+  // box's).
+  if (arch.liftTopBySide) return x < arch.liftTopBySide.split ? arch.liftTopBySide.page : arch.liftTopBySide.creature;
   if (arch.liftTop !== undefined) return arch.liftTop;
   // The box's own alpha, read on its box row — or (the New Capenna Art Deco
   // box, whose ornaments are opaque where the arch rises) on the arch's
@@ -558,6 +562,46 @@ export const PREPARE_STAMP_FOLDERS = {
       "PipGlyph's own derivation (TODO 4.27b): the holofoil stamp's notch on the Prepare frame — the text box's foot (its bottom bevel, the pinline and the black border) arched over the oval across the creature's box and the strip under the page, as every stamped Prepare print draws it (79 of 119 paper printings, every rare and mythic). M15's piece (Card Conjurer's m15holostamp) is cut for one box: the page's outline and strip run through it. No CC piece and no scan is read by the build — every painted pixel is the published master's own bevel, pinline and black, moved up.",
       "The arch is scripts/lib/prepare-2026.mjs PREPARE_STAMP.lift: 35 stamped plain prints measured 2026-10-28 (the rim's lower edge lifted 37.4 px at the centre against the straight 1947.5, its upper edge 34.3 — the lift is their mean, 35.8 — rising from x 657 to x 843); the same set's plain M15 mythic arches the same within 1 px.",
       "Each piece is built over its master and checked over the other master drawn under its key — the extended-art Prepare dress — by building it there too (sharePiece); the two pair dresses each have their own piece (their strips differ where the lifted bevel's top edge is cut). The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece.",
+    ],
+  },
+};
+
+// ---------------------------------------------------------------------------
+// The OMEN frame's arch (TODO 4.27): print arches the box's foot — the page's
+// bottom bevel, rim and outline on the page's side, the creature box's bevel
+// on its right, M15's pinline and the black under both — over the oval, the
+// page's right outline ending on the arch. The lift is the Prepare arch's
+// (M15's printed arch: the six stamped Omen prints read the same within 0.5–1
+// px, scripts/lib/omen-2025.mjs OMEN_STAMP); the masters are opaque, so the
+// foot starts on NAMED rows — the page's bevel (moved 12 rows up) on its
+// side, the creature box's on the other.
+// ---------------------------------------------------------------------------
+
+/** The Omen arch: the Prepare lift, the two sides' first rows, the first
+ *  black row and the piece's box. */
+/** @type {ArchSpec} */
+export const OMEN_ARCH = Object.freeze({
+  lift: Object.freeze([...PREPARE_STAMP.lift]),
+  barTop: OMEN_STAMP.barTop,
+  box: Object.freeze({ ...OMEN_STAMP.box }),
+  liftTopBySide: Object.freeze({ ...OMEN_STAMP.liftTop }),
+});
+
+const OMEN_KEYS = ["w", "u", "b", "r", "g", "m", "c"];
+
+/** The Omen pieces: omenholostamp/<key> over omen/<key> — the seven keys (no
+ *  pair masters: no two-colour Omen creature is printed). */
+export const OMEN_STAMP_FOLDERS = {
+  omenholostamp: {
+    keys: Object.fromEntries(OMEN_KEYS.map((k) => [k, `omen/${k}`])),
+    sharedBy: {},
+    arch: OMEN_ARCH,
+    liftTable: "PREPARE_STAMP.lift (scripts/lib/prepare-2026.mjs; the Omen prints' arch, scripts/lib/omen-2025.mjs OMEN_STAMP)",
+    derivedFrom: 'the published Omen masters named per key below (PipGlyph\'s own: see "omen")',
+    notes: [
+      "PipGlyph's own derivation (TODO 4.27): the holofoil stamp's notch on the Omen frame — the box's foot (the page's bottom bevel, rim and outline, the creature box's bevel, M15's pinline and the black border) arched over the oval, as every stamped Omen print draws it (TDM #51, #90, #136 and their six PTDM promos: the rares). M15's piece (Card Conjurer's m15holostamp) is cut for one box: the page's outline runs through it. No CC piece and no scan is read by the build — every painted pixel is the published master's own foot, moved up.",
+      "The arch is scripts/lib/prepare-2026.mjs PREPARE_STAMP.lift (M15's printed arch): the six stamped Omen prints read the same within 0.5–1 px (scripts/lib/omen-2025.mjs OMEN_STAMP, measured 2026-12-02). The lift starts on the page's bevel (row 1915) left of x 750 and on the creature box's (1927) right of it.",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece.",
     ],
   },
 };

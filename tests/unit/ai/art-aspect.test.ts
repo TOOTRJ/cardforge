@@ -107,6 +107,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   sagacreaturedfcback: ["752x1360", "9:16", 0.552],
   adventure: ["1184x864", "4:3", 1.364],
   prepare: ["1184x864", "4:3", 1.366],
+  omen: ["1184x864", "4:3", 1.366],
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],

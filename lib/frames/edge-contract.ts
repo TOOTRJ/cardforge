@@ -284,6 +284,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The Prepare frame (TODO 4.27): M15's own border, whole (its masters are
   // m15/<key> and m15artifact/c with the text area re-dressed).
   prepare: ALL_BORDER,
+  // …and the Omen frame (TODO 4.27): M15's own border, whole (its masters are
+  // m15/<key> and m15artifact/c with the text area re-dressed).
+  omen: ALL_BORDER,
   flip: ALL_BORDER,
   aftermath: ALL_BORDER,
   fullart: ALL_BORDER,

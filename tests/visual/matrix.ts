@@ -168,6 +168,8 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   adventure: "g",
   // A Prepare card (TODO 4.27): SOS #109's red.
   prepare: "r",
+  // An Omen card (TODO 4.27): TDM #136 Bloomvine Regent's green.
+  omen: "g",
   split: "wu",
   aftermath: "b",
   flip: "r",
@@ -395,6 +397,33 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
           rules_text: long
             ? "Put a +1/+1 counter on target creature. It gains flying until end of turn. Draw a card."
             : "Add {R}{R}{R}{R}{R}.",
+        },
+      };
+    case "omen":
+      // The Omen card (TODO 4.27): TDM #136 Bloomvine Regent // Claim
+      // Territory short; long, a Legendary (the crown cases draw its crown —
+      // no Omen is legendary in print) with a long name, a full right box and
+      // a spell long enough to fill the page (it steps its size down, as TDM
+      // #136's).
+      return {
+        title: long ? "Bloomvine Regent of the Sunlit Tarkir Highlands" : "Bloomvine Regent",
+        card_type: "creature",
+        supertype: long ? "Legendary" : null,
+        subtypes: ["Dragon"],
+        cost: pips(colour, 3, 2),
+        rules_text: long
+          ? "Flying, vigilance\nWhenever this creature or another Dragon you control enters, you gain 3 life and scry 1.\nAt the beginning of your end step, if you gained life this turn, put a +1/+1 counter on target Dragon you control."
+          : "Flying\nWhenever this creature or another Dragon you control enters, you gain 3 life.",
+        power: "4",
+        toughness: "5",
+        back_face: {
+          title: long ? "Claim the Territory of the Ancestral Spirit Dragons" : "Claim Territory",
+          cost: pips(colour, 2, 1),
+          card_type: long ? "instant" : "sorcery",
+          subtypes: ["Omen"],
+          rules_text: long
+            ? "Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle. You gain 2 life. (Also shuffle this card.)"
+            : "Create a 2/2 white Soldier creature token. (Then shuffle this card into its owner's library.)",
         },
       };
     case "adventure":
@@ -863,6 +892,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // TODO 4.27b: the extended-art Prepare dress's extended-art band: a
   // colour (SOS #318 Jadzi's blue), gold.
   ["extendedartprepare", ["u", "wub"]],
+  // TODO 4.27: the Omen frame's crown (no Omen is legendary in print; the
+  // Prepare frame's choice) — a colour, the artifact silver on a colourless
+  // card (c → a), gold.
+  ["omen", ["g", "c", "wub"]],
 ];
 /** Square corners (print): a black border, a ring, art to the edge, landscape. */
 /** No art (`art_url` null): the empty-art box, and no under-frame layer on a
@@ -1953,6 +1986,15 @@ export function visualCases(): VisualCase[] {
   // lower half is the Prepare master's, so the page overlays serve it).
   partCase("extendedartprepare", "prepare", "r", "short", "@part-u", { colors: ["blue"], cost: "{1}{U}" });
   partCase("extendedartprepare", "prepare", "wu", "long", "@pair-part-hybrid", { colors: ["white", "blue"], cost: "{1}{W/U}" }, { style: { twoColor: true } });
+  // TODO 4.27: the Omen page in its spell's colour — TDM #178's black page
+  // beside a green creature, #232's red beside white, a gold spell's gold
+  // page (no two-colour Omen spell prints: the adventure's rule), the foil
+  // mask over a page of another colour, and HD.
+  partCase("omen", "omen", "g", "short", "@part-b", { colors: ["black"], cost: "{1}{B}" });
+  partCase("omen", "omen", "w", "long", "@part-r", { colors: ["red"], cost: "{1}{R}" });
+  partCase("omen", "omen", "u", "short", "@part-m", { colors: ["white", "black"], cost: "{1}{W}{B}" });
+  partCase("omen", "omen", "b", "short", "@part-w-foil", { colors: ["white"], cost: "{1}{W}" }, { finish: "foil" });
+  partCase("omen", "omen", "r", "long", "@part-u-hd", { colors: ["blue"], cost: "{1}{U}" }, { preset: "hd" });
   // Split's right half and aftermath's lower part in their own colour (Fire
   // // Ice; Cut // Ribbons): the seam, at the default bake and HD, and both
   // finishes' masks on it; a gold second half.
@@ -2295,6 +2337,14 @@ export function visualCases(): VisualCase[] {
     add(template, "prepare", "g", "long", { suffix: "@stamp-collector-hd", preset: "hd", row: { ...stamped, ...collectorRow(template, "2023", stamped) } });
   }
   add("extendedartprepare", "prepare", "u", "short", { suffix: "@stamp-foil", finish: "foil", row: stampRow("extendedartprepare", "auto", { rarity: "rare", frame_style: { finish: "foil" } as CardRowForBake["frame_style"] }) });
+  // TODO 4.27: the Omen notch — both boxes' last lines by the arch (the
+  // page's and the creature's), the collector line beside it at the stored
+  // bake's size, and a page of another colour over the lifted foot.
+  add("omen", "omen", "u", "long", { suffix: "@stamp-arch", row: stampRow("omen", "auto", { rarity: "rare", rules_text: STAMP_ARCH_RULES, flavor_text: null }) });
+  {
+    const stamped = stampRow("omen", "auto", { rarity: "mythic" });
+    add("omen", "omen", "g", "long", { suffix: "@stamp-collector-hd", preset: "hd", row: { ...stamped, ...collectorRow("omen", "2023", stamped) } });
+  }
   add("m15", "creature", "wu", "long", { suffix: "@stamp-pair-hd", preset: "hd", row: stampRow("m15", "auto", { rarity: "rare", frame_style: { twoColor: true } as CardRowForBake["frame_style"] }) });
   add("m15", "creature", "wu", "short", { suffix: "@stamp-pair-foil", finish: "foil", row: stampRow("m15", "auto", { rarity: "rare", frame_style: { finish: "foil", twoColor: true } as CardRowForBake["frame_style"] }) });
   // TODO 4.25: the Universes Beyond TRIANGLE (new templates, no stored
@@ -3006,6 +3056,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.27b: the Prepare frame's (its own lifted foot) and its extended-
   // art dress's (the same pieces).
   "prepare", "extendedartprepare",
+  // TODO 4.27: the Omen frame's (its page's foot and the creature box's,
+  // each lifted from its own row).
+  "omen",
   // TODO 4.25 / 4.39: the Universes Beyond full-art basic's triangle (the
   // pack's one black notch under the type bar).
   "m15fullartlandub",

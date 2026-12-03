@@ -184,6 +184,10 @@ const DOCUMENTED_NULLS = new Set([
   // 4.6f) and no colourless Prepare card. The two masters exist so no
   // colour resolves to a missing master.
   "prepare/m", "prepare/c",
+  // The Omen frame (TODO 4.27): no paper gold Omen creature (YTDM #26 is an
+  // Alchemy card) and no colourless one; the masters exist so no colour
+  // resolves to a missing master.
+  "omen/m", "omen/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black

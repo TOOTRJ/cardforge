@@ -5523,7 +5523,7 @@ export function CardCreatorForm({
         thumb: !faceTabs ? undefined : partTabs && !partOwnArt ? (
           <FaceThumb
             glyph={
-              isAdventureFrame || kind === "prepare" ? (
+              isAdventureFrame || kind === "prepare" || kind === "omen" ? (
                 <BookOpen className="h-3.5 w-3.5" aria-hidden />
               ) : (
                 <RotateCw className="h-3.5 w-3.5" aria-hidden />

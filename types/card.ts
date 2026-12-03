@@ -564,6 +564,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // PipGlyph's own derivation (scripts/build-prepare-frames.mjs): no Card
   // Conjurer or MSE source. An addition: no stored card changes.
   "prepare",
+  // The Omen frame (TODO 4.27, Tarkir: Dragonstorm 2025): the Prepare page
+  // MIRRORED — the Omen spell on a page on the LEFT (its name, cost and type
+  // bars and its box, outlined all round, down to the box's foot), the
+  // creature's rules in M15's box on the right. PipGlyph's own derivation
+  // (scripts/build-prepare-frames.mjs --only omen): no Card Conjurer or MSE
+  // source. An addition: no stored card changes.
+  "omen",
   "flip",
   "split",
   "aftermath",
@@ -841,6 +848,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   sagacreaturedfcback: "Saga creature (transform back)",
   adventure: "Adventure",
   prepare: "Prepare",
+  omen: "Omen",
   flip: "Flip",
   split: "Split",
   aftermath: "Aftermath",
@@ -1049,6 +1057,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   sagacreaturedfcback: "m15",
   adventure: "m15",
   prepare: "m15",
+  omen: "m15",
   flip: "m15",
   split: "m15",
   aftermath: "m15",

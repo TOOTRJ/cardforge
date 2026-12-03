@@ -12,7 +12,7 @@ import {
 } from "@/lib/cards/anatomy";
 import { frameGateColors, partColorFromCost, partColourVerdict } from "@/lib/cards/part-color";
 import { cardFrameSplit, frameColorKeysFor, frameSplitClipPaths, partColorSplitFor } from "@/components/cards/frame-layer";
-import { ADVENTURE_PAGE, AFTERMATH_PART_SEAM, PREPARE_PAGE, PREPARE_PAGE_KEYS, SPLIT_PART_SEAM, getFrameProfile } from "@/lib/cards/template-layout";
+import { ADVENTURE_PAGE, AFTERMATH_PART_SEAM, OMEN_PAGE, PREPARE_PAGE, PREPARE_PAGE_KEYS, SPLIT_PART_SEAM, getFrameProfile } from "@/lib/cards/template-layout";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import { frameAnatomyPatchFor } from "@/lib/creator/revise";
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type FrameStyle } from "@/types/card";
@@ -30,8 +30,10 @@ const MANIFEST = (manifestJson as { files: Record<string, { width: number; heigh
 describe("the declaration", () => {
   it("is on split, aftermath, prepare (and its extended-art dress) and adventure alone", () => {
     const drawing = FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).partColor);
-    // (…the extended-art Prepare dress since TODO 4.27b: the same page overlays.)
-    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "prepare", "split"]);
+    // (…the extended-art Prepare dress since TODO 4.27b: the same page
+    // overlays; the Omen frame since TODO 4.27: its own page overlays.)
+    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "omen", "prepare", "split"]);
+    expect((getFrameProfile("omen").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([OMEN_PAGE]);
     expect((getFrameProfile("extendedartprepare").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([PREPARE_PAGE]);
     expect((getFrameProfile("adventure").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([ADVENTURE_PAGE]);
     expect(getFrameProfile("split").partColorSeam).toEqual(SPLIT_PART_SEAM);

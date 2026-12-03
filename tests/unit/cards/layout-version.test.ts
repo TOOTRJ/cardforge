@@ -483,6 +483,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
+  // TODO 4.27's Omen frame.
+  "omen",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -561,6 +563,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
+  // TODO 4.27's Omen frame.
+  "omen",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -980,6 +984,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "m15borderlesslight",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
       "m15borderlesstextless",
+      // …and TODO 4.27's Omen frame: a new template, no stored card — no bump.
+      "omen",
     ];
     // An EXISTING template that joined brought its own bump: the battle
     // (TODO 4.21b), with layout v43 — its Card Conjurer master and the
@@ -3379,12 +3385,13 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "mh2sketch", "mh2sketchartifact"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "mh2sketch", "mh2sketchartifact", "omen"];
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
     // the dark borderless frame's CC M15 row — no bump.)
     // (…and the borderless light box, TODO 4.37, on the dark borderless
     // frame's — no bump.)
-    // (…and the Ravnica City, TODO 4.61, on the CC M15 row — no bump.)
+    // (…and the Ravnica City, TODO 4.61, on the CC M15 row — no bump; and
+    // the Omen frame, TODO 4.27, a new template BORN on it — no bump.)
     const ownRow = ["fullart", "nyx", "tarkirghostfire", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews"];
     const drawn = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).costSizePct === 70 / 1500);
     expect([...drawn].filter((t) => !later.includes(t)).sort()).toEqual([...lv.COST_ROW_PRINT_TEMPLATES].sort());
@@ -4023,7 +4030,8 @@ describe("v74 — rendering corrections, round 1 (TODO 3.5 / 3.16 / 3.19 / 3.22 
     // (A template born after v74 — the extended-art Prepare dress, TODO
     // 4.27b, the Prepare page's ADV_SHADOW — has no card a v74 sweep could
     // re-bake: the frozen list never names it.)
-    const BORN_AFTER_V74 = ["extendedartprepare"];
+    // (…and the Omen frame, TODO 4.27: its page's ADV_SHADOW, no stored card.)
+    const BORN_AFTER_V74 = ["extendedartprepare", "omen"];
     const declared = FRAME_TEMPLATE_VALUES.filter((t) => JSON.stringify(getFrameProfile(t)).includes("cqw") && !BORN_AFTER_V74.includes(t));
     expect([...V74_SHADOW_TEMPLATES].sort()).toEqual([...declared].sort());
   });

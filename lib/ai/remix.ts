@@ -86,6 +86,9 @@ export const SECOND_HALF_RELATIONSHIP: Record<RemixSecondHalfLayout, string> = {
   // The Prepare card (TODO 4.27): the spell on the page beside the creature.
   prepare:
     "The second half is the creature's Prepare spell: a spell printed beside it on the same card, which the creature lets its controller cast a copy of while it is prepared. Name it as that subject's technique, lesson or song, never a second character.",
+  // The Omen card (TODO 4.27): the spell on the page beside the creature.
+  omen:
+    "The second half is the creature's Omen: a spell printed beside it on the same card, cast instead of the creature, after which the card is shuffled back into its owner's library. Name it as the subject's sign or portent — its call, its shadow, its coming — never a second character.",
   split:
     "The halves are two spells printed side by side on one card. Name them as a matched pair (opposites, or two beats of one idea), similar in shape and length.",
   aftermath:

@@ -4492,6 +4492,68 @@
       "m": null
     }
   },
+  "omen": {
+    "note": "The Omen frame (TODO 4.27): Tarkir: Dragonstorm's (2025) black-bordered Omen creatures — M15's frame with the Omen spell on a page on the LEFT, outlined all round, the creature's rules in M15's box on the right. Each reference is a mono-coloured creature whose Omen is its own colour (a spell of another colour prints its own page colour, 4.26 — TDM #178 and the other Stormbroods); the first of each is an unstamped common, the rares after it oval-stamped (the notch is drawn with the stamp on). m and c: no paper printing (YTDM #26, an Alchemy card, is the one gold Omen creature; none is colourless).",
+    "colors": {
+      "w": [
+        {
+          "name": "Riling Dawnbreaker // Signaling Roar",
+          "set": "tdm",
+          "scryfallId": "312f7072-3bf8-449f-bfb7-93727ef26c66",
+          "curated": true
+        }
+      ],
+      "u": [
+        {
+          "name": "Dirgur Island Dragon // Skimming Strike",
+          "set": "tdm",
+          "scryfallId": "b1d21a9a-6b0c-4fbc-a427-81be885d326b",
+          "curated": true
+        },
+        {
+          "name": "Marang River Regent // Coil and Catch",
+          "set": "tdm",
+          "scryfallId": "f890bdc7-32e6-4492-bac7-7cabf54a8bfd"
+        }
+      ],
+      "b": [
+        {
+          "name": "Feral Deathgorger // Dusk Sight",
+          "set": "tdm",
+          "scryfallId": "a147b94f-dfcf-44ce-8a73-b2fe6c4efc0e",
+          "curated": true
+        },
+        {
+          "name": "Scavenger Regent // Exude Toxin",
+          "set": "tdm",
+          "scryfallId": "0d4b46a3-847a-44a7-9f68-2cb4657cad61"
+        }
+      ],
+      "r": [
+        {
+          "name": "Stormshriek Feral // Flush Out",
+          "set": "tdm",
+          "scryfallId": "0ec92c44-7cf0-48a5-a3ca-bc633496d887",
+          "curated": true
+        }
+      ],
+      "g": [
+        {
+          "name": "Sagu Wildling // Roost Seek",
+          "set": "tdm",
+          "scryfallId": "d8b43b00-f4d1-436c-bf3f-6d414cd4ce38",
+          "curated": true
+        },
+        {
+          "name": "Bloomvine Regent // Claim Territory",
+          "set": "tdm",
+          "scryfallId": "10e0a9a3-f63a-4f92-a083-9d181580e498"
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
   "extendedartprepare": {
     "note": "The Prepare frame's extended-art dress (TODO 4.27b): Secrets of Strixhaven's extended-art Prepare creatures (SOS #309–342, the SOC commander decks' #63–98, FRA #425–430) — the extended-art pack's bars and black type bar over the Prepare frame's lower half (the creature's box, the spell's page). Every listed print is mono-coloured and oval-stamped (the stamp drawn with it on: the notch is the Prepare frame's, TODO 4.27b). m and c: no such printing (SOC #93–98 are two-colour, judged with the gold key's tick as on the plain frame; none is colourless).",
     "colors": {

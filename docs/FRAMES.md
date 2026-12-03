@@ -4691,6 +4691,170 @@ where the import does.
 // Ancestral Recall, FRA #402 Bloodline Recollector // Ancestral Craving: a
 full-art look of their own, 2 printings) — logged in TODO, built on request.
 
+### The Omen frame (4.27)
+
+TODO 4.27, the layout family's first step (owner Round 79: Omen before
+Room). Tarkir: Dragonstorm (2025) prints its **Omen** cards — a creature and
+the Omen spell it can be cast as instead (the spell shuffles the card back
+into its owner's library) — on the M15 frame with the lower text area split
+in two: the Omen spell on a **page** on the LEFT — a light name bar with its
+cost, a dark type bar and a darker box of its own, in the SPELL's colour,
+white ink on the bars — and the creature's rules in M15's box on the RIGHT.
+It is the Prepare page mirrored, drawn with the same anatomy: `omen` is a
+profile with the `adventure` capability on its own rects (`OMEN`,
+`lib/cards/template-layout.ts`). Reference: TDM #136 Bloomvine Regent //
+Claim Territory; TDM #21 Riling Dawnbreaker // Signaling Roar. Until the
+owner verifies a colour nobody is offered the frame (an admin:
+`?previewFrames=omen`).
+
+**The printings** (Scryfall `t:omen`, 2026-12-02: 37 printings of 16
+cards, every creature a Dragon):
+
+| dress | printings | landing |
+| --- | --- | --- |
+| plain (2015 frame, black border) | 24 — TDM #21–234 (13), PTDM #51 / #90 / #136 p + s (6), PLST TDM-178 / TDM-232 (2), YTDM #4 / #5 / #26 (3, Alchemy) | `omen`, exact once verified in the card's colour |
+| TDM draconic showcase | 10 — TDM #292–322 | `tarkirdraconic`, nearest, landing on `omen` |
+| borderless reversible | 3 — TDM #378 / #379 / #381 | the creature on `m15borderless`, nearest (the `omen` gap: Scryfall files them as reversible cards, the Omen face carrying the creature's text) |
+
+The plain look is ONE design. Part colour is printed: the five
+Stormbroods (TDM #178 / #213 / #221 / #232 / #234) and PLST's two print the
+page in the SPELL's colour beside a creature of another (Disruptive
+Stormbrood: a green creature, a black page), and so do YTDM #5 / #26. Every
+rare is oval-stamped (TDM #51 / #90 / #136 and their six PTDM promos); the
+collector line sits on M15's rows (TDM #21 / #136 against the set's plain #3
+/ #150, ink for ink). No Omen is legendary, no Omen creature two-colour in
+paper (YTDM #26, Alchemy, is gold), none colourless, and none extended-art.
+
+**What the prints show** (the 21 paper plain printings, each Scryfall PNG at
+1500 × 2100; geometry the median image, tones the medians per page colour
+and per creature colour; the numbers are `scripts/lib/omen-2025.mjs`).
+Scryfall's TDM renders draw the text box ~7 px narrower than the masters
+(the left bevel 3–4 px further in, the right shading 4 px): the card's
+middle maps 1:1, its left edge is read against TDM's own M15 box on the
+same renders.
+- The page runs from M15's pinline (its rim starts on it, 97.6) to a thin
+  black outline at x 747–752 (centre 750), from a thin outline under the
+  type bar (centre 1316) down to one over M15's bottom pinline (centre
+  1937): the page is OUTLINED ALL ROUND, with no frame-field strip under it
+  (the Prepare page's strip is not printed: the P/T plate is the creature
+  box's, as on M15). On its left the outline is M15's shadow line made
+  black (10–11 px at half depth, with its soft edge), and it wraps the
+  bars' ends.
+- The bars: name 1326–1417, type 1428–1518 (outlines centred 1327.6 /
+  1416.2 and 1429.3 / 1517.3, 3 px), their RIGHT ends square at x 739.3
+  (the outline centred 738), their LEFT ends a curve reaching past the
+  box's pinline into the frame field — flat at x 86.1 for 20 rows, rising
+  14 px over the last 30 rows to each corner (`bars.endLift`, the median
+  over both bars and both halves) — wrapped by 8.6 px of rim (7.7 over the
+  name bar) and the thick outline. The rim is the pinline's colour.
+- The page's box: the paper from 1538 to 1916 and from x ≈ 109 to 730, the
+  top's shadow 1529–1538, the bottom bevel 1917–1925 (TDM's own box bottom
+  12 rows up), the right shading 731–740; M15's paper at about 0.8 of the
+  creature box's (print's page box ÷ creature box per key, the creature box
+  being M15's paper on print). Its bars' tones match the Prepare page's
+  within a few levels (W name 168/160/145 against SOS's 172/167/154).
+- The creature's box: M15's from the outline, its own left bevel at 754
+  (the M15 box's left edge moved right; no pinline between).
+- Text: the page's name baseline 1388 and type line 1490 (the Prepare
+  page's and the adventure panel's, 62 px), ink from x 131 on the render
+  (≈ 128 on the master), the cost's pips ending at 711; the page's text in
+  its box at most 64 px (pitch 62 on most cards; TDM #136 steps to 52); the
+  creature's text from x 782 at most 64 px too — print sets even a three-line
+  creature text at pitch 62–63 (TDM #124, #232): the 7.5 pt ceiling on both
+  boxes, the fit stepping a long text down.
+
+| key | name bar (print) | type bar | page box | creature box |
+| --- | --- | --- | --- | --- |
+| w | 168 160 145 | 122 111 94 | 215 209 197 | 241 241 233 |
+| u | 13 123 160 | 0 81 112 | 169 196 215 | 217 231 241 |
+| b | 87 83 81 | 53 46 46 | 167 165 161 | 230 229 227 |
+| r | 177 79 59 | 133 42 31 | 211 175 162 | 239 220 209 |
+| g | 46 93 56 | 2 54 21 | 166 183 172 | 210 226 217 |
+
+**Masters are PipGlyph's own derivation** (`scripts/build-prepare-frames.mjs
+--only omen`, the Prepare builder's second recipe; numbers
+`scripts/lib/omen-2025.mjs` `OMEN_RECIPE`; neither Card Conjurer nor MSE has
+the frame): `omen/<w u b r g m>` from the published `m15/<key>`, `omen/c` from
+`m15artifact/c`, the bars from the published `adventure/<key>` (the Prepare
+recipe's sources and rules: toned onto print, lit by print's bevel). The run
+moves the M15 box's left edge right onto the creature's box (cols 108.. →
+752..), fills the page's rim with the base's pinline inside the outline (the
+page's rectangle and the bars dilated round their ends), lays the page's box
+as the base box's own pixels moved as ONE map (its left edge read 4 px
+right, its right edge from M15's 1383–1390, its top shadow 215 rows up, its
+bottom bevel 12 rows down — the corners come with their edges) under a
+per-key gain, draws the bars with print's ends, and the outline by the
+distance from the rim's edge (thin on the top, right and bottom; thick on
+the left, blended by how far the edge faces left). The drawn geometry is the
+two outlines (flat black at print's coverage) and the bars' left ends
+(print's curve) — said so in provenance (`frame-sources.json`, `source:
+"pipglyph"`). Every WebP's alpha is checked equal to its PNG's; the bucket is
+the only home. `m` and `c` exist so that no colour resolves to a missing
+master: no plain gold or colourless Omen is printed in paper.
+
+**Profile.** M15's slots, cost lift, type baseline, art window
+(`CC_M15_ART_SLOT`) and P/T plate on the creature's box; the creature's rules
+rect from x 778 to M15's 1372.5 (pad 4), the page's name and type rects
+125–716 at the Prepare page's band centres, its rules 121–733 × 1541–1913,
+both boxes at `RULES_SIZE_PX.compact` (64) — the page's slots say "Omen" and
+their own editor hint. M15's crown (opt-in; the colourless key's crown the
+artifact's) — no Omen is legendary in print, kept as on the Prepare frame.
+No pair masters (no two-colour Omen creature in paper: a gold creature
+wears `m`).
+
+**The page in its own colour** (`OMEN_PAGE`, `omen/page/<key>`, TODO 4.26's
+`partPage` machinery): every pixel each master's page build painted — rim,
+box, bars and the outline over them — cut out at cols 54..753 × rows
+1300..1941 (even px, whole at the 750 bake), clear elsewhere: the outline's
+soft edge over the frame field and M15's bottom pinline are the creature
+master's own, the same on every key. Keys: the seven; a two-colour spell's
+page is gold (`keyMap`, the adventure's rule — no two-colour Omen spell is
+printed). Opt-in per card (`frame_style.partColor`): a new Omen card starts
+on, an import follows its printing.
+
+**The holofoil stamp's notch** (`OMEN_HOLO_STAMP`, `omenholostamp/<key>`).
+Print arches the box's foot — the page's bottom bevel, rim and outline on
+its side, the creature box's bevel on the other, M15's pinline and the black
+under both — over the oval; the page's right outline ends on the arch. The
+six stamped paper prints arch as the Prepare frame does within 0.5–1 px
+(M15's printed arch), so the lift is `PREPARE_STAMP.lift`, applied to each
+Omen master's OWN foot (`scripts/build-borderless-stamp.mjs`, `OMEN_ARCH`)
+from its page's bevel (row 1915) left of x 750 and from the creature box's
+(1927) right of it (`ArchSpec.liftTopBySide`) — 192 × 72 px at 654, 1878.
+The rules keep-out follows the arch from each side's own foot
+(`omenArchKeepOut`): both boxes reach it. M15's oval. Opt-in per card ("auto"
+= a rare or mythic); imports follow `security_stamp`.
+
+**The collector line** (`collector: M15_COLLECTOR`): M15's slot, unchanged.
+
+**Kind.** `omen` is a layout kind (`KIND_DEFS.omen`: a creature, the one
+card type every print has) whose template is `omen`. The kind gate keeps the
+Omen, Prepare and adventure frames apart by trade dress, though all three
+draw the same page anatomy: `TREATMENT_KINDS.omen = ["omen"]` and `omen` is
+an EXCLUSIVE kind. The spell is the card's second part: the creator's
+"Creature | Omen spell" switch (`SECOND_PART_WORDS.omen`, a sorcery to
+start), its fields on the steps of its creature twin, the never-drawn fields
+hidden (no picture of its own), the outline on the left page.
+
+**Import.** An Omen printing (Scryfall layout "adventure" whose second face
+is an Omen, or a future "omen" layout) is the Omen kind and keeps its spell
+as the back face, which the frame draws as its page; main imported it as an
+adventure on the adventure frame, nearest with the `omen` gap. The plain
+printings are EXACT on `omen` once it is verified in the card's colour (the
+Stormbroods' pages too: the `part-colour` gap is drawn there); short of it
+the import is main's — the ADVENTURE kind on the adventure frame, the Omen
+spell its storybook page (`finalizeImportMatch`) — and the match still names
+the Omen frame. The draconic showcase lands on the Omen frame, nearest; the
+borderless reversible printings import the creature on the borderless
+frame, nearest with the `omen` gap. Over all 37: 24 exact, 10 showcase, 3
+borderless (`tests/unit/scryfall/omen-imports.test.ts`). The AI deck remix
+lands where the import does and names the spell as the creature's Omen
+(`SECOND_HALF_RELATIONSHIP.omen`); the AI does not design Omen cards.
+
+**Left for later** (TODO 4.27): the draconic showcase's Omen page and the
+borderless reversible look (their own frames); two-colour Omen creatures
+(pair masters, no paper print); the AI's layout fill for the kind; Room.
+
 ### Each part in its own colour (4.26)
 
 TODO 4.26 (owner 2026-10-21, Prepare first). Print colours each part of a
@@ -14052,12 +14216,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 106 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 107 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of
