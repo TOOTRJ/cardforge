@@ -16,8 +16,8 @@ import parts from "./fixtures/part-colour-printings.json";
 // colour, the grid's match IS the finalized patch's.
 //   • a Room (TODO 4.27): on the Room frame once ticked in its FIRST door's
 //     colour — a two-colour Room too (it read "not yet verified in
-//     multicolor") — else "nearest", landing on main's M15 (it said
-//     "nearest · Room frame" with no landing);
+//     multicolor") — else main's import, its match too: an unmodelled
+//     layout on M15 (it said "nearest · Room frame" with no landing);
 //   • a Prepare creature (TODO 4.27): the creature on M15 short of the frame;
 //   • a split / aftermath card drawn in each half's colour (TODO 4.26):
 //     verified per part, as the import does.
@@ -69,9 +69,9 @@ describe("a two-colour Room in the grid (TODO 4.27)", () => {
     expect(match.reason ?? "").not.toMatch(/multicolor/);
   });
 
-  it("short of the frame, lands on main's M15", () => {
+  it("short of the frame, says what main's import says: no Room layout yet, on M15", () => {
     const match = verifiedFrameMatchFromScryfall(office, PROD);
-    expect(match.template).toBe("room");
-    expect(match.landOn).toBe("m15");
+    expect(match.landOn ?? match.template).toBe("m15");
+    expect(match.reason).toMatch(/no Room layout yet/);
   });
 });

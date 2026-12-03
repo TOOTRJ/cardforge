@@ -4844,16 +4844,18 @@ split's), its first door's own colour beside it
 (`printed_first_part_color`) and its second door's on the part: each door
 in its own colour; it is on the frame once its FIRST door's colour is
 verified there (and the second door's, for the look). Short of the frame
-the import is EXACTLY main's — the enchantment on M15 for every printing
-(main landed the borderless ten on M15 too, `borderless/layout`), the
-colour fields main's mapper wrote (`printed_room_fallback`: the first
-door's colour, pair and two-colour switch — so no two-colour frame on a
-one-colour door), no part colour, the second door a legacy back, the
-reminder kept — but for the match, which names `room` and why it isn't
-drawn ("not yet verified in white"; main's said "PipGlyph has no Room
-layout yet"): the creator, Bulk Customize and the deck remix, field for
-field, against main's recorded outcome
-(`tests/unit/scryfall/room-fallback-main.test.ts`). The printings grid
+the import is EXACTLY main's: the mapper records what main's wrote
+(`printed_room_fallback` — the first door's standard kind, the static match
+and landing the registry gives a Room read as before its frame,
+`frameMatchFromScryfall(card, { roomAsBefore: true })`: the `layout` gap,
+"PipGlyph has no Room layout yet", and `borderless/layout` for the
+borderless ten, both on M15 — and the first door's colour, pair and
+two-colour switch, so no two-colour frame on a one-colour door) and
+`finalizeImportMatch` finalizes THAT patch (`roomMainPatch`): no part
+colour, the second door a legacy back, the reminder kept, main's match,
+chip, frame chooser and request-log gap. The creator, Bulk Customize and
+the deck remix, field for field, match included, against main's recorded
+outcome (`tests/unit/scryfall/room-fallback-main.test.ts`). The printings grid
 says what the import does (`verifiedFrameMatchFromScryfall` finalizes a
 Room — and a Prepare creature and a split / aftermath card drawn in each
 half's colour — as the import does; `printing-grid-layout-kinds.test.ts`).

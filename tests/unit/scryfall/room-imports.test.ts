@@ -128,9 +128,11 @@ describe("the Room printings, imported", () => {
       expect(patch, key).not.toHaveProperty("printed_room_fallback");
       expect(patch.color_pair, key).toBeUndefined();
       expect(patch.printed_two_color, key).toBeUndefined();
-      // The match still names the Room frame (the chooser, the request log).
-      expect(patch.frame_match?.template, key).toBe("room");
+      // …and main's match: an unmodelled layout (the chooser, the chip and
+      // the request log as before the Room frame).
+      expect(patch.frame_match?.template, key).not.toBe("room");
       expect(patch.frame_match?.status, key).toBe("nearest");
+      expect(patch.frame_match?.blockedBy, key).toBe(printing.border_color === "borderless" ? "4.38" : "4.27");
       // The doors' texts as Oracle prints them, the second door a legacy
       // back of no colour of its own, the card its first door's colour.
       expect(patch.rules_text, key).toBe(printing.card_faces![0]!.oracle_text);

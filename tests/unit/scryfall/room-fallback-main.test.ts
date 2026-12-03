@@ -26,12 +26,10 @@ import fixture from "./fixtures/room-printings.json";
 //     rules — lib/ai/generation-jobs.ts);
 //   • Bulk Customize (planCustomizedCard on the finalized patch).
 // …against fixtures/room-main-outcomes.json, recorded on origin/main
-// d18499509 by this file with ROOM_MAIN_CAPTURE set. The one field left out
-// is the finalized patch's `frame_match`: main's said "PipGlyph has no Room
-// layout yet" (the `layout` gap, 4.27); the branch's names the Room frame
-// and why it isn't drawn ("not yet verified in white") — what the creator's
-// chip and the frame-request log should say once the frame exists. That
-// match is asserted below on its own.
+// 7d1655729 by this file with ROOM_MAIN_CAPTURE set: the whole finalized
+// patch, its frame match too ("PipGlyph has no Room layout yet", the
+// `layout` gap — what the creator's chip, its frame chooser and the
+// frame-request log read).
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as { printings: Record<string, ScryfallCard> }).printings;
@@ -65,11 +63,9 @@ const plain = <T,>(value: T): T => JSON.parse(canonical(value)) as T;
 /** Every path's outcome for one printing on one list, as JSON. */
 function outcomeOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
-  const { frame_match: _match, ...patch } = finalized;
-  void _match;
   const landed = (finalized.frame_template ?? "m15") as FrameTemplate;
   return plain({
-    patch,
+    patch: finalized,
     anatomy: importedAnatomy(finalized, landed),
     remix: scryfallRemixMechanics(mapScryfallToFormPatch(card, { oracleRules: true }), card.name, verified),
     bulk: planCustomizedCard({
@@ -91,7 +87,7 @@ describe.skipIf(!capture)("recording (on origin/main)", () => {
     const lines = Object.entries(PRINTINGS).flatMap(([key, card]) =>
       Object.entries(STATES).map(([state, verified]) => `  ${JSON.stringify(`${key}|${state}`)}: ${JSON.stringify(outcomeOf(card, verified))}`),
     );
-    fs.writeFileSync(capture!, `{\n "base": "origin/main d18499509",\n "outcomes": {\n${lines.join(",\n")}\n }\n}\n`);
+    fs.writeFileSync(capture!, `{\n "base": "origin/main 7d1655729",\n "outcomes": {\n${lines.join(",\n")}\n }\n}\n`);
   });
 });
 
@@ -123,14 +119,14 @@ describe.skipIf(Boolean(capture))("a Room short of the Room frame imports as on 
     expect(changed).toEqual([]);
   });
 
-  it("…the match naming the Room frame it is short of, on main's M15", () => {
+  it("…its match main's: an unmodelled layout, on M15", () => {
     for (const [key, card] of Object.entries(PRINTINGS)) {
       const match = finalizeImportMatch(mapScryfallToFormPatch(card), STATES.prod!).frame_match;
-      expect(match?.template, key).toBe("room");
-      expect(match?.landOn, key).toBe("m15");
-      // The borderless ten are the Room frame's nearest (their own dress is
-      // not built); the 53 others its exact frame, not yet ticked.
-      expect(match?.reason ?? "", key).toMatch(card.border_color === "borderless" ? /borderless/ : /not yet verified/);
+      expect(match?.template, key).not.toBe("room");
+      expect(match?.landOn ?? match?.template, key).toBe("m15");
+      // The borderless ten main's `borderless/layout`, the 53 others the
+      // `layout` gap.
+      expect(match?.reason ?? "", key).toMatch(card.border_color === "borderless" ? /borderless layout/ : /no Room layout yet/);
     }
   });
 

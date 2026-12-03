@@ -173,6 +173,13 @@ export type PrintingFacts = {
    *  dfcImportOf): the bodies each face wears, or what blocks the landing;
    *  null for any other layout. */
   dfc: DfcImportFacts | null;
+  /** A Room read as the registry read it BEFORE the Room frame (TODO 4.27):
+   *  an unmodelled layout — the `layout` gap ("PipGlyph has no Room layout
+   *  yet"), the borderless ones `borderless/layout`. Only the mapper's
+   *  record of main's import sets it (frameMatchFromScryfall's
+   *  `roomAsBefore`: ScryfallImportPatch.printed_room_fallback), so a Room
+   *  short of the frame imports exactly as before it. */
+  roomBeforeFrame?: true;
 };
 
 // ---------------------------------------------------------------------------
@@ -711,6 +718,8 @@ type Match = {
   noKind?: true;
   typeWordsAny?: readonly CardType[];
   subtypesAny?: readonly string[];
+  /** A Room read as before its frame (PrintingFacts.roomBeforeFrame). */
+  roomBeforeFrame?: true;
   /** Scryfall's `keywords` holds one of these ("Station"), whatever the
    *  case. */
   keywordsAny?: readonly string[];
@@ -962,6 +971,7 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.notKinds && facts.kind && match.notKinds.includes(facts.kind)) return false;
   if (match.typeWordsAny && !match.typeWordsAny.some((t) => facts.cardTypes.has(t))) return false;
   if (match.subtypesAny && !match.subtypesAny.some((s) => facts.subtypes.includes(s))) return false;
+  if (match.roomBeforeFrame && !facts.roomBeforeFrame) return false;
   if (match.keywordsAny) {
     const keywords = lower(card.keywords);
     if (!match.keywordsAny.some((keyword) => keywords.has(keyword.toLowerCase()))) return false;
@@ -1605,10 +1615,11 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   },
   layout: {
     match: {
-      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }],
+      // (…and a Room read as before its frame: main's import, TODO 4.27.)
+      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }],
     },
     reason: ({ card, facts }) => {
-      const room = facts.subtypes.find((s) => (UNMODELLED_SUBTYPES as readonly string[]).includes(s));
+      const room = facts.roomBeforeFrame ? "Room" : facts.subtypes.find((s) => (UNMODELLED_SUBTYPES as readonly string[]).includes(s));
       return `PipGlyph has no ${room ?? card.layout ?? "layout"} layout yet`;
     },
     blockedBy: "4.27",
@@ -2825,6 +2836,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         { kinds: LAYOUT_KINDS },
         { layouts: UNMODELLED_LAYOUTS },
         { subtypesAny: UNMODELLED_SUBTYPES },
+        { roomBeforeFrame: true },
       ],
     },
     outcome: {

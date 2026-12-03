@@ -175,13 +175,24 @@ const SCRYFALL_RARITY: Record<string, Rarity> = {
   bonus: "mythic",
 };
 
-/** A Room's colour fields as the import wrote them before the Room frame
- *  (TODO 4.27; ScryfallImportPatch.printed_room_fallback). */
+/** A Room as the import wrote it before the Room frame (TODO 4.27;
+ *  ScryfallImportPatch.printed_room_fallback): every field main's mapper
+ *  wrote otherwise — its kind (the first door's standard kind), its static
+ *  frame match and landing (the `layout` gap, `borderless/layout`), and its
+ *  first door's colour fields. */
 export type RoomImportFallback = {
+  kind?: CardKind;
+  frame_template?: FrameTemplate;
+  frame_match: FrameMatch;
   color_identity?: ColorIdentity[];
   color_pair?: TwoColorPair;
   printed_two_color?: true;
 };
+
+/** How the mapper reads a Room (TODO 4.27): as the Room kind (default), or
+ *  `roomAsBefore` — as main read it before the Room frame, the first door's
+ *  standard kind on an unmodelled layout. */
+export type RoomReading = { roomAsBefore?: boolean };
 
 export type ScryfallImportPatch = {
   title?: string;
@@ -993,7 +1004,7 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
  * take the standard kind of the front face's type line, so an exotic import
  * degrades to a standard kind instead of failing.
  */
-export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
+export function kindFromScryfall(card: ScryfallCard, options: RoomReading = {}): CardKind | undefined {
   const layout = (card.layout ?? "").toLowerCase();
   if (layout === "saga" || typeLineWords(frontTypeLine(card)).subtypes.includes("Saga")) {
     return "saga";
@@ -1008,7 +1019,7 @@ export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
   if (layout === "flip") return isTokenTypeLine(frontTypeLine(card)) ? "token" : "flip";
   // A Room (TODO 4.27): its two doors on the Room frame — the first door the
   // card, the second its second part.
-  if (layout === "split" && isRoomCard(card)) return "room";
+  if (layout === "split" && isRoomCard(card) && !options.roomAsBefore) return "room";
   if (layout === "adventure" || layout === "omen") return "adventure";
   if (layout === "prepare" && card.textless !== true) return "prepare";
   // A transform or modal printing lands on the double-faced bodies (TODO
@@ -1044,8 +1055,8 @@ export function isTextlessSagaLand(card: ScryfallCard): boolean {
 /** The kind the signature registry and the reference check read: the
  *  import's (kindFromScryfall), but a textless Saga that says Land is the
  *  land it prints (isTextlessSagaLand) — the frame its printing wears. */
-export function registryKindFromScryfall(card: ScryfallCard): CardKind | undefined {
-  return isTextlessSagaLand(card) ? "land" : kindFromScryfall(card);
+export function registryKindFromScryfall(card: ScryfallCard, options: RoomReading = {}): CardKind | undefined {
+  return isTextlessSagaLand(card) ? "land" : kindFromScryfall(card, options);
 }
 
 /**
@@ -1055,7 +1066,8 @@ export function registryKindFromScryfall(card: ScryfallCard): CardKind | undefin
  * importer's own rules (TODO 1.2 / 1.3), so the registry and the import
  * agree on every card.
  */
-export function printingFacts(card: ScryfallCard): PrintingFacts {
+export function printingFacts(card: ScryfallCard, options: RoomReading = {}): PrintingFacts {
+  const roomBefore = options.roomAsBefore === true && isRoomCard(card);
   const front = card.card_faces?.[0];
   const typeLine = frontTypeLine(card);
   const { words, subtypes } = typeLineWords(typeLine);
@@ -1065,7 +1077,7 @@ export function printingFacts(card: ScryfallCard): PrintingFacts {
   const back = card.card_faces?.[1];
   const backWords = typeLineWords(back?.type_line);
   return {
-    kind: registryKindFromScryfall(card),
+    kind: registryKindFromScryfall(card, options),
     cardTypes: new Set(words.flatMap((w) => (w.cardType ? [w.cardType] : []))),
     supertypes: new Set(words.filter((w) => !w.cardType).map((w) => w.word)),
     subtypes,
@@ -1076,7 +1088,7 @@ export function printingFacts(card: ScryfallCard): PrintingFacts {
       title: front?.name ?? card.name,
       rulesText: front?.oracle_text ?? card.oracle_text,
     }),
-    colors: frontFaceColors(card),
+    colors: roomBefore ? roomFirstDoorColors(card) : frontFaceColors(card),
     colorIndicator: indicator.length > 0,
     omen: backWords.subtypes.includes("Omen"),
     // The second face, for the double-faced rules (TODO 5.4): its card type
@@ -1084,14 +1096,15 @@ export function printingFacts(card: ScryfallCard): PrintingFacts {
     backType: back ? parseTypeLine(back.type_line).card_type : undefined,
     backSubtypes: backWords.subtypes,
     dfc: dfcImportOf(card),
+    ...(roomBefore ? { roomBeforeFrame: true as const } : {}),
   };
 }
 
 /** THIS PRINTING's frame signature: the registry's static match (TODO 1.4).
  *  withVerification (lib/creator/frame-resolve.ts) finalizes it against the
  *  verified combos. */
-export function frameMatchFromScryfall(card: ScryfallCard): FrameMatch {
-  return resolveFrameSignature(card, printingFacts(card));
+export function frameMatchFromScryfall(card: ScryfallCard, options: RoomReading = {}): FrameMatch {
+  return resolveFrameSignature(card, printingFacts(card, options));
 }
 
 /** THIS PRINTING's match as the user sees it: the registry's static match
@@ -1951,15 +1964,21 @@ function pairOfLetters(colors: readonly string[]): TwoColorPair | null {
     : null;
 }
 
-/** A Room's colour fields as main's import wrote them (TODO 4.27,
- *  ScryfallImportPatch.printed_room_fallback): its first door's colour —
- *  read the way frontFaceColors read a Room before 4.27 — its pair and its
- *  two-colour switch, each by the mapper's own rule. */
+/** A Room as main's import wrote it (TODO 4.27,
+ *  ScryfallImportPatch.printed_room_fallback): its kind, static frame match
+ *  and landing read as before the Room frame (`roomAsBefore`), its first
+ *  door's colour — read the way frontFaceColors read a Room before 4.27 —
+ *  its pair and its two-colour switch, each by the mapper's own rule. */
 function roomImportFallbackOf(card: ScryfallCard): RoomImportFallback {
   const letters = roomFirstDoorColors(card);
   const colors = frameColorsOfLetters(letters);
   const pair = pairOfLetters(letters);
+  const match = frameMatchFromScryfall(card, { roomAsBefore: true });
+  const kind = kindFromScryfall(card, { roomAsBefore: true });
   return {
+    ...(kind ? { kind } : {}),
+    frame_template: kind ? match.landOn ?? match.template : undefined,
+    frame_match: match,
     ...(colors.length > 0 ? { color_identity: colors } : {}),
     ...(pair ? { color_pair: pair } : {}),
     ...(printsTwoColorFrame(card, pair) ? { printed_two_color: true as const } : {}),

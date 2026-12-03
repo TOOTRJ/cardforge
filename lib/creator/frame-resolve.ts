@@ -662,24 +662,23 @@ type RoomPatchFields = Partial<
   Pick<ScryfallImportPatch, "kind" | "back_face" | "rules_text" | "color_pair" | "printed_two_color" | "printed_first_part_color" | "printed_part_color" | "printed_room_fallback">
 >;
 
-/** A Room import short of the Room frame (TODO 4.27): EXACTLY main's import
- *  — the enchantment on M15 (every printing: main landed the borderless
- *  ones, `borderless/layout`, on M15 too), the colour fields main's mapper
- *  wrote (`printed_room_fallback`: the first door's colour, its pair, its
- *  two-colour switch), no part colour, the second door a legacy back with
- *  no colour of its own, Scryfall's text as it is — but for the MATCH, which
- *  names the Room frame and why it isn't drawn ("not yet verified in …";
- *  main's said "PipGlyph has no Room layout yet", 4.27), so the creator's
- *  chip and the frame-request log say what is missing. Every field but the
- *  match is held to main's recorded outcome (creator, Bulk Customize, the
- *  deck remix) by tests/unit/scryfall/room-fallback-main.test.ts. */
-function roomFallbackLanding<
+/** A Room import as main's mapper wrote it (TODO 4.27): the Room's own
+ *  fields swapped for those main wrote (`printed_room_fallback`: the first
+ *  door's standard kind, the static match and landing of an unmodelled
+ *  layout, the first door's colour fields), no part colour, the second door
+ *  a legacy back with no colour of its own, Scryfall's text as it is — so
+ *  finalizing it is main's import EXACTLY (finalizeImportMatch's Room
+ *  fallback; held to main's recorded outcome — the creator, Bulk Customize,
+ *  the deck remix, the match and its chooser — by
+ *  tests/unit/scryfall/room-fallback-main.test.ts). Null without the
+ *  record (a patch the mapper did not write). */
+function roomMainPatch<
   P extends {
     frame_match?: FrameMatch;
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & RoomPatchFields,
->(finalized: P, match: FrameMatch): P {
+>(given: P): P | null {
   const {
     printed_room_fallback: main,
     printed_first_part_color: _first,
@@ -687,23 +686,30 @@ function roomFallbackLanding<
     color_pair: _pair,
     printed_two_color: _two,
     color_identity: _colour,
+    kind: _kind,
+    frame_template: _template,
+    frame_match: _match,
     ...rest
-  } = finalized;
+  } = given;
   void _first;
   void _part;
   void _pair;
   void _two;
   void _colour;
+  void _kind;
+  void _template;
+  void _match;
+  if (!main) return null;
   const back = rest.back_face ? { ...rest.back_face } : undefined;
   if (back) delete (back as { color_identity?: unknown }).color_identity;
   return {
     ...(rest as P),
-    kind: "enchantment",
-    frame_template: "m15",
-    frame_match: { ...match, landOn: "m15" },
-    ...(main?.color_identity ? { color_identity: [...main.color_identity] } : {}),
-    ...(main?.color_pair ? { color_pair: main.color_pair } : {}),
-    ...(main?.printed_two_color ? { printed_two_color: true as const } : {}),
+    ...(main.kind ? { kind: main.kind } : {}),
+    ...(main.frame_template ? { frame_template: main.frame_template } : {}),
+    frame_match: main.frame_match,
+    ...(main.color_identity ? { color_identity: [...main.color_identity] } : {}),
+    ...(main.color_pair ? { color_pair: main.color_pair } : {}),
+    ...(main.printed_two_color ? { printed_two_color: true as const } : {}),
     ...(back ? { back_face: back } : {}),
   };
 }
@@ -817,11 +823,17 @@ export function finalizeImportMatch<
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the
   // card's colour is both doors', M2). The kind wears that frame alone
-  // (EXCLUSIVE_KINDS), so short of it the import is what it was before 4.27
-  // (roomFallbackLanding).
+  // (EXCLUSIVE_KINDS), so short of it the import is EXACTLY what it was
+  // before 4.27: main's patch, finalized as main finalized it
+  // (roomMainPatch — never the Room kind again, so this runs once).
   if (finalized.kind === "room") {
     const roomKey = pickFrameColorKey(partVerdict.drawn ? [...partVerdict.frameColors] : [...(finalized.color_identity ?? [])]);
-    if (!isFrameComboAvailable("room", roomKey, verifiedKeys)) return roomFallbackLanding(finalized, match);
+    if (!isFrameComboAvailable("room", roomKey, verifiedKeys)) {
+      const mainPatch = roomMainPatch(given);
+      if (mainPatch) return finalizeImportMatch(mainPatch, allVerifiedKeys);
+      // (A Room patch the mapper did not write: the enchantment on M15.)
+      return { ...finalized, kind: "enchantment", frame_template: "m15", frame_match: { ...match, landOn: "m15" } };
+    }
     return roomFrameLanding(finalized);
   }
   // A double-faced landing (TODO 5.4) is verified on BOTH faces: the front
