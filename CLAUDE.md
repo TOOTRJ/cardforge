@@ -1258,26 +1258,37 @@ Rules and gotchas:
   (`scripts/build-source-material-frames.mjs`, numbers in
   `scripts/lib/source-material.mjs`; bucket only). The stroke is ONE
   description, `lib/cards/text-outline.ts` (`TextSlot.outline` /
-  `StatSlot.outline`, card px of 750): the bake draws stroked copies of the
+  `StatSlot.outline`, card px of 750). The BAKE draws stroked copies of the
   text under its ink (`WebkitTextStroke` at four widths — one leaves cairo's
-  holes round an i's dot) and ringed black discs under the pips; the
-  preview draws ONE copy of the slot one layer down through an SVG filter
-  (`outlineFilter`: offset copies merged into a regular octagon, lengths in
-  fractions of the box, `primitiveUnits="objectBoundingBox"`) — never a CSS
-  `drop-shadow()` chain (Chromium floors its offset to a whole CSS px; the
-  polygon collapsed), `feMorphology` (radius rounded to device px), the
-  browser's own text stroke (a spike on every V) or offset copies /
-  text-shadows (they comb a thin serif). A stroked copy is never clipped:
-  Satori masks a clipped box's text to the glyphs' box ± 10 % and cut the
-  stroke flat. The flavour bar is never outlined. `noSetSymbol` (neither
-  renderer draws one; the type line gets the band), `symbolStyle: "flat"`
-  (M15's discs, no cost shadow), the rules hanging from the type line at
-  68 px in print's column, a plate-less end-aligned P/T, the dome a
-  glyph-level keep-out. Imports: `borderless/sourcematerial` exact once
-  verified, landing by kind on M15 / the artifact / the land frame
-  (`EDGE_FRAME_LANDINGS`, 1.18), gaps for the italic real-name line, FCA's
-  triangle and the media inserts. An ADDITION: no bump, no sweep.
-  `docs/FRAMES.md` "The source-material frame (4.36)".
+  holes round an i's dot) and grown black discs under the pips
+  (`PipSilhouetteDisc`: the pip's disc plus twice the ring, never a
+  box-shadow spread); `renderPng` drops Satori's per-group mask (the fill
+  box ± 10 %, which cut the stroke flat round every word at the 42 px
+  floor) from a group holding only a stroked text (`unmaskStrokedText`,
+  `lib/render/satori-png.ts`), so a stroked copy is clipped only where its
+  ink is, by the box's clip path. The PREVIEW draws ONE copy of the slot one
+  layer down (`[data-outline-layer]`): its text in the outline's colour with
+  rings of zero-blur text-shadows (`outlineTextShadowCss`, every length in
+  `cqw`) and grown discs under the pips; the `[data-outline-layer]` rule in
+  `app/globals.css` forces the colour, the shadows and `overflow: visible`
+  on every descendant. Never a CSS `drop-shadow()` chain (Chromium floors
+  each offset to a whole CSS px), an SVG filter (WebKit misplaces an
+  `objectBoundingBox` filter at DPR ≥ 2, and it repaints slowly),
+  `feMorphology` (radius rounded to device px) or the browser's own text
+  stroke (Chromium mitres every corner: a spike on every V);
+  `tests/parity/outline-engines.parity.spec.ts` (projects `outline-chromium`
+  / `outline-webkit`; CI's Preview parity job installs WebKit) holds the
+  outline on its text at DPR 1, 2 and 3 in both engines. A disc-less pip
+  ({E}) on an outlined slot takes the slot's light ink in both renderers
+  (`bareInk`); the untap symbol keeps its black disc. The flavour bar is
+  never outlined. `noSetSymbol` (neither renderer draws one; the type line
+  gets the band), `symbolStyle: "flat"` (M15's discs, no cost shadow), the
+  rules hanging from the type line at 68 px in print's column, a plate-less
+  end-aligned P/T, the dome a glyph-level keep-out. Imports:
+  `borderless/sourcematerial` exact once verified, landing by kind on M15 /
+  the artifact / the land frame (`EDGE_FRAME_LANDINGS`, 1.18), gaps for the
+  italic real-name line, FCA's triangle and the media inserts. An ADDITION:
+  no bump, no sweep. `docs/FRAMES.md` "The source-material frame (4.36)".
 - The older full-art basics (`m15fullartlandzen`, `m15fullartlandsnc`,
   `m15fullartlandthb`; TODO 4.40 / 4.41): STORED templates of their own in
   the Full Art set, basic lands only (`BASIC_ONLY_TEMPLATES`), from Card
