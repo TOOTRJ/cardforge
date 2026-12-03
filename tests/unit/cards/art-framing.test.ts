@@ -146,6 +146,8 @@ describe("the Etched finish on edge-to-edge frames", () => {
       "fullartland",
       // The borderless textless frame (TODO 4.37): art to the top and side edges.
       "m15borderlesstextless",
+      // The source-material frame (TODO 4.36): the same.
+      "sourcematerial",
     ]);
     // The Avatar elemental showcase's art runs out of the top edge (TODO
     // 4.11, layout v69) in a window wider than tall under opaque bars: like

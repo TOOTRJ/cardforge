@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { classifyChange, coverageFor, DOCS_READING_TESTS, isNotesFile, NOTES_ALLOW_LIST, TIERS, tierOutputs } from "@/scripts/lib/ci-docs-only.mjs";
+import { classifyChange, coverageFor, DOCS_READING_TESTS, isNotesFile, NOTES_ALLOW_LIST, OUTLINE_WEBKIT_FILES, TIERS, tierOutputs, webkitFor } from "@/scripts/lib/ci-docs-only.mjs";
 import { FULL_RUN_JOBS } from "@/scripts/lib/ci-runs.mjs";
 
 // ---------------------------------------------------------------------------
@@ -190,7 +190,7 @@ describe("the tier", () => {
     for (const t of ["verified", "idle", "draft", "notes", "light", "", "FULL"]) {
       for (const event of ["push", "schedule", "pull_request"]) expect(coverageFor(t, event), `${t} ${event}`).toBe(false);
     }
-    expect(tierOutputs("full", "pull_request")).toEqual({
+    expect(tierOutputs("full", "pull_request", ["lib/code.ts"])).toEqual({
       tier: "full",
       static: "true",
       unit: "true",
@@ -199,9 +199,68 @@ describe("the tier", () => {
       warm: "false",
       docs: "false",
       coverage: "false",
+      webkit: "false",
     });
     expect(tierOutputs("full", "push").coverage).toBe("true");
     expect(() => tierOutputs("light", "push")).toThrow(/unknown tier/);
+  });
+
+  // TODO 4.36: WebKit and its system packages are ~138 MB of apt against
+  // Chromium's 21.5 MB — on a slow-mirror day (47.7 kB/s) ~48 minutes, past
+  // the required Preview parity job's timeout. So only where the outline's
+  // WebKit check can catch something.
+  it("webkit: the nightly run, a full run on main, and a full pull request run that touches the outline's code", () => {
+    const outline = [
+      "lib/cards/text-outline.ts",
+      "components/cards/card-preview.tsx",
+      "components/cards/mana-cost-glyphs.tsx",
+      "app/globals.css",
+      "app/dev/parity/page.parity.tsx",
+      "app/dev/parity/parity-harness.tsx",
+      "tests/parity/outline-engines.parity.spec.ts",
+      "tests/parity/playwright.config.ts",
+      "tests/parity/shared.ts",
+    ];
+    for (const file of outline) {
+      expect(webkitFor("full", "pull_request", [file]), file).toBe(true);
+      expect(webkitFor("full", "pull_request", ["TODO.md", "lib/code.ts", file]), file).toBe(true);
+    }
+    // Every file the guard's code paths are made of is on the list…
+    for (const file of outline) expect(existsSync(join(ROOT, file)), file).toBe(true);
+    expect(OUTLINE_WEBKIT_FILES).toHaveLength(8);
+    // …and nothing near them that is not.
+    for (const file of [
+      "lib/cards/text-outline.test.ts",
+      "lib/cards/text-outline.tsx",
+      "lib/render/card-image.tsx",
+      "lib/cards/template-layout.ts",
+      "components/cards/card-preview.tsx.orig",
+      "app/globals.scss",
+      "app/dev/parity/nested/page.tsx",
+      "tests/parity/cases.ts",
+      "tests/parity/baseline/linux/m15__r__creature-short.json",
+      "xlib/cards/text-outline.ts",
+    ]) {
+      expect(webkitFor("full", "pull_request", [file]), file).toBe(false);
+    }
+    // A full pull request run whose diff could not be read, or is empty: installed.
+    expect(webkitFor("full", "pull_request", null)).toBe(true);
+    expect(webkitFor("full", "pull_request", undefined)).toBe(true);
+    expect(webkitFor("full", "pull_request", [])).toBe(true);
+    // Main's full runs and any other event's: always.
+    for (const event of ["push", "workflow_dispatch", "", undefined]) {
+      expect(webkitFor("full", event, ["lib/code.ts"]), String(event)).toBe(true);
+    }
+    // The nightly run: the parity job runs the outline guard alone there.
+    expect(webkitFor("nightly", "schedule", null)).toBe(true);
+    // No parity job, no WebKit.
+    for (const t of ["verified", "idle", "draft", "notes", "light", ""]) {
+      for (const event of ["push", "schedule", "pull_request"]) expect(webkitFor(t, event, ["lib/cards/text-outline.ts"]), `${t} ${event}`).toBe(false);
+    }
+    expect(tierOutputs("full", "pull_request", ["app/globals.css"]).webkit).toBe("true");
+    expect(tierOutputs("full", "pull_request").webkit).toBe("true");
+    expect(tierOutputs("nightly", "schedule").webkit).toBe("true");
+    expect(tierOutputs("draft", "pull_request", ["app/globals.css"]).webkit).toBe("false");
   });
 
   it("a pull request is notes when EVERY changed file is notes — draft or ready", () => {
@@ -301,18 +360,23 @@ describe("scripts/ci-classify-change.mjs", { timeout: 60_000 }, () => {
     for (const server of servers) server.close();
   });
 
-  const out = (tier: string, on: Record<string, boolean>, coverage: boolean) =>
-    `tier=${tier}\n${["static", "unit", "heavy", "frames", "warm", "docs"].map((g) => `${g}=${on[g] ? "true" : "false"}`).join("\n")}\ncoverage=${coverage}\n`;
+  const out = (tier: string, on: Record<string, boolean>, coverage: boolean, webkit = false) =>
+    `tier=${tier}\n${["static", "unit", "heavy", "frames", "warm", "docs"].map((g) => `${g}=${on[g] ? "true" : "false"}`).join("\n")}\ncoverage=${coverage}\nwebkit=${webkit}\n`;
+  /** A ready pull request whose change does not touch the outline's code. */
   const FULL_PR = out("full", { static: true, unit: true, heavy: true, frames: true }, false);
-  const FULL_MAIN = out("full", { static: true, unit: true, heavy: true, frames: true }, true);
+  /** …one that does, or whose diff could not be read: WebKit too. */
+  const FULL_PR_WEBKIT = out("full", { static: true, unit: true, heavy: true, frames: true }, false, true);
+  const FULL_MAIN = out("full", { static: true, unit: true, heavy: true, frames: true }, true, true);
   const VERIFIED = out("verified", { frames: true, warm: true }, false);
   const DRAFT = out("draft", { static: true, docs: true }, false);
   const NOTES = out("notes", { docs: true }, false);
-  const NIGHTLY = out("nightly", { unit: true, frames: true }, true);
+  const NIGHTLY = out("nightly", { unit: true, frames: true }, true, true);
   const IDLE = out("idle", { frames: true }, false);
 
   it("the expected outputs are the library's own", () => {
-    expect(FULL_PR).toBe(`${Object.entries(tierOutputs("full", "pull_request")).map(([k, v]) => `${k}=${v}`).join("\n")}\n`);
+    expect(FULL_PR).toBe(`${Object.entries(tierOutputs("full", "pull_request", ["lib/code.ts"])).map(([k, v]) => `${k}=${v}`).join("\n")}\n`);
+    expect(FULL_PR_WEBKIT).toBe(`${Object.entries(tierOutputs("full", "pull_request", null)).map(([k, v]) => `${k}=${v}`).join("\n")}\n`);
+    expect(FULL_MAIN).toBe(`${Object.entries(tierOutputs("full", "push", ["lib/code.ts"])).map(([k, v]) => `${k}=${v}`).join("\n")}\n`);
     expect(VERIFIED).toBe(`${Object.entries(tierOutputs("verified", "push")).map(([k, v]) => `${k}=${v}`).join("\n")}\n`);
     expect(NIGHTLY).toBe(`${Object.entries(tierOutputs("nightly", "schedule")).map(([k, v]) => `${k}=${v}`).join("\n")}\n`);
   });
@@ -594,7 +658,7 @@ describe("scripts/ci-classify-change.mjs", { timeout: 60_000 }, () => {
 
   it("an empty change, a HEAD that is no merge commit, another event and no repository at all → full", () => {
     for (const [event, FULL] of [
-      ["pull_request", FULL_PR],
+      ["pull_request", FULL_PR_WEBKIT],
       ["push", FULL_MAIN],
     ] as const) {
       expect(run(repo(() => {}), event, { PR_DRAFT: "true" }).output, event).toBe(FULL);
@@ -658,7 +722,7 @@ describe("the workflow", () => {
     const job = jobOf("changes");
     expect(job).not.toMatch(/^ {4}(if|needs):/m);
     expect(job).toMatch(/^ {4}timeout-minutes: \d+$/m);
-    for (const output of ["tier", "static", "unit", "heavy", "frames", "warm", "docs", "coverage"]) {
+    for (const output of ["tier", "static", "unit", "heavy", "frames", "warm", "docs", "coverage", "webkit"]) {
       expect(job, output).toContain(`\n      ${output}: \${{ steps.classify.outputs.${output} }}\n`);
     }
     // HEAD^1 must be there: the diff is the merge commit's against its base.
@@ -686,18 +750,72 @@ describe("the workflow", () => {
         // `!cancelled()`: with no status function a FAILED `changes` would
         // skip the job, and a skipped required check counts as passing.
         // `!= 'false'`: an empty output (no verdict) runs the job.
-        expect(job.match(/^ {4}if: .*$/gm), id).toEqual([`    if: \${{ !cancelled() && needs.changes.outputs.${group} != 'false' }}`]);
+        // Preview parity also runs on the nightly run: the outline guard
+        // alone (TODO 4.36; "Preview parity: …" below).
+        const want =
+          id === "parity"
+            ? "    if: ${{ !cancelled() && (needs.changes.outputs.heavy != 'false' || needs.changes.outputs.tier == 'nightly') }}"
+            : `    if: \${{ !cancelled() && needs.changes.outputs.${group} != 'false' }}`;
+        expect(job.match(/^ {4}if: .*$/gm), id).toEqual([want]);
         const needs = /^ {4}needs: (.+)$/m.exec(job)?.[1] ?? "";
         expect(needs.replace(/[[\]]/g, "").split(", "), id).toContain("changes");
       }
     }
     // Nothing else reads the classifier: these conditions, the unit shards'
     // two runs and their upload (ci-unit-shards.test.ts), the notes job's,
-    // the gate's name, its TIER and its COVERAGE.
+    // the gate's name, its TIER and its COVERAGE, and Preview parity's six
+    // (its nightly run, and its steps: below).
     const skippable = ["static", "unit", "coverage", "heavy", "frames", "warm"].reduce((n, g) => n + GROUP_JOBS[g as keyof typeof GROUP_JOBS].length, 0);
-    expect(yaml.match(/needs\.changes\.outputs\.\w+/g)).toHaveLength(skippable + 3 + 4);
-    expect(yaml.match(/needs\.changes\.outputs\.\w+ != 'false'/g)).toHaveLength(skippable + 2);
+    expect(yaml.match(/needs\.changes\.outputs\.\w+/g)).toHaveLength(skippable + 3 + 4 + 6);
+    expect(yaml.match(/needs\.changes\.outputs\.\w+ != 'false'/g)).toHaveLength(skippable + 2 + 4);
     expect(yaml.match(/needs\.changes\.outputs\.coverage == 'false'/g)).toHaveLength(1);
+  });
+
+  // TODO 4.36 (the re-check of #855): WebKit and its system packages are
+  // ~138 MB of apt against Chromium's 21.5 MB, ~48 minutes on the slow-mirror
+  // day this job's timeout was set for — on every pull request that would
+  // block them all. Chromium everywhere; WebKit only where `webkit` says.
+  it("Preview parity: Chromium everywhere, WebKit only where `webkit` says; the nightly run is the outline guard alone", () => {
+    const parity = jobOf("parity");
+    const steps = parity.split("\n      - ").slice(1);
+    const step = (name: string) => {
+      const found = steps.filter((text) => text.startsWith(`name: ${name}\n`) || text.includes(`\n        name: ${name}\n`));
+      expect(found, name).toHaveLength(1);
+      return found[0];
+    };
+    // The browsers: Chromium on every run of the job, WebKit behind `webkit`.
+    const installs = [...parity.matchAll(/npx playwright install .*/g)].map((m) => m[0]);
+    expect(installs).toEqual(["npx playwright install --with-deps chromium", "npx playwright install --with-deps webkit"]);
+    expect(step("Install Playwright browser")).not.toMatch(/\n {8}if:/);
+    expect(step("Install WebKit for the outline guard")).toContain("\n        if: needs.changes.outputs.webkit != 'false'\n");
+    // The comparison (the outline-chromium project with it) on the full tier,
+    // the WebKit project only where WebKit was installed.
+    const compare = step("Compare the preview with the bake");
+    expect(compare).toContain("\n        if: needs.changes.outputs.heavy != 'false'\n");
+    expect(compare).toContain("\n          PARITY_OUTLINE_WEBKIT: ${{ needs.changes.outputs.webkit != 'false' && '1' || '0' }}\n");
+    expect(compare).toContain("\n        run: node scripts/parity.mjs\n");
+    // The nightly run: no bake, the guard in both engines.
+    const nightly = step("The outline guard in Chromium and WebKit");
+    expect(nightly).toContain("\n        if: needs.changes.outputs.heavy == 'false'\n");
+    expect(nightly).toContain("\n        run: node scripts/parity.mjs --outline-only\n");
+    // The frame cache is the bake's alone.
+    expect(step("Restore the frame cache")).toContain("\n        if: needs.changes.outputs.heavy != 'false'\n");
+    expect(parity).not.toMatch(/continue-on-error|\|\| true/);
+    // The tiers that run the job: full (heavy) and nightly — and `webkit`
+    // is on in both (nightly always; full by `webkitFor`).
+    expect(Object.entries(TIERS).filter(([, t]) => t.heavy).map(([name]) => name)).toEqual(["full"]);
+    expect(tierOutputs("nightly", "schedule").heavy).toBe("false");
+    expect(tierOutputs("nightly", "schedule").webkit).toBe("true");
+    // The Playwright config reads the two switches the job sets.
+    const config = read("tests/parity/playwright.config.ts");
+    expect(config).toContain('const OUTLINE_WEBKIT = process.env.PARITY_OUTLINE_WEBKIT !== "0";');
+    expect(config).toContain('const OUTLINE_ONLY = process.env.PARITY_OUTLINE_ONLY === "1";');
+    expect(config).toMatch(/\.\.\.\(OUTLINE_WEBKIT \? \[\{ name: "outline-webkit"/);
+    expect(read("scripts/parity.mjs")).toContain('PARITY_OUTLINE_ONLY: "1"');
+    // parity-record.yml records baselines: Chromium alone, WebKit left out.
+    const record = read(".github/workflows/parity-record.yml");
+    expect([...record.matchAll(/npx playwright install .*/g)].map((m) => m[0])).toEqual(["npx playwright install --with-deps chromium"]);
+    expect(record).toContain('\n          PARITY_OUTLINE_WEBKIT: "0"\n        run: node scripts/parity.mjs\n');
   });
 
   it("the cache warm-up saves the very caches the pull request jobs restore — same keys, same paths", () => {

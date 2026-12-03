@@ -24,7 +24,10 @@ tests/parity/baseline/
 The file's name is the case id with `/` and `@` as `__`
 (`parityFileName`); a line per compared size; per region
 `[dx, dy, mad, hot]`, the card's `[mad, hot]`, and every 25 px tile's mad as
-one character. `linux/` is CI's and the one that gates a PR; `darwin/` is
+one character — steps of 2 (`0` … `y`), the last one, `z`, open-ended (70
+or more): a `z` tile is held by the limits alone (`LIMITS.tileMad`, or a
+bounded `tileMad` known difference), since the file cannot say how far past
+70 it was. `linux/` is CI's and the one that gates a PR; `darwin/` is
 what a run on a Mac is held to. A platform with no directory is held to the
 limits and the known differences only.
 

@@ -107,7 +107,15 @@ describe(BASELINE_DIR, () => {
             expect(known, `${platform} ${key} ${region}: ${metric} ${value} is over the limit and unnamed`).toBe(true);
           }
         }
-        expect(recorded.card[0], `${platform} ${key}: card mad`).toBeLessThanOrEqual(limits.cardMad);
+        // The whole card's mad over its limit is named the same way (a
+        // "cardMad" entry, bounded): the run judges it so (overLimits).
+        const cardMad = recorded.card[0];
+        if (cardMad > limits.cardMad) {
+          const known = KNOWN_DIFFERENCES.some(
+            (k) => k.size === size && k.metric === "cardMad" && k.cases.test(id) && cardMad >= k.min && cardMad <= k.max,
+          );
+          expect(known, `${platform} ${key}: card mad ${cardMad} is over the limit and unnamed`).toBe(true);
+        }
       }
     }
   });

@@ -648,6 +648,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "m15fullartlandub",
     // …and the borderless textless frame's (TODO 4.37): its black bar lifted into the dome.
     "m15borderlesstextless",
+    // …and the source-material frame's (TODO 4.36): its black bar lifted into the dome.
+    "sourcematerial",
     // …and the Modern Horizons 2 sketch pair's (TODO 4.67): each master's own
     // foot lifted along print's arch.
     "mh2sketch", "mh2sketchartifact"];

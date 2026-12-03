@@ -83,6 +83,8 @@ describe("the hedron frame lives in its own Zendikar Rising set", () => {
       "m15fullartland", "fullartland", "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub", "m15textless", "m15textlessland",
       // …and the borderless textless frame (TODO 4.37), beside the textless promo frame.
       "m15borderlesstextless",
+      // …and the source-material frame (TODO 4.36), text on edge-to-edge art.
+      "sourcematerial",
     ]);
   });
 

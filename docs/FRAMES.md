@@ -182,6 +182,11 @@ Where every frame came from, and the rules that follow from it:
     home that allows, recorded here BEFORE it ships. The old cards' own
     typefaces (Magic Medieval, Matrix) and the 2016 Beleren build are not in
     the repo and are not being added (owner 2026-10-07; TODO 4.8c, 4.8d).
+- **PipGlyph's own drawings → the bucket.** A master drawn from data by a
+  builder under `scripts/` (the station frames' cuts, the stamp notches, the
+  source-material frame's bar and dome — 4.36, nothing read but numbers) is
+  published to the bucket like the rest; its provenance names the builder
+  and `"source": "pipglyph"` in `lib/cards/frame-sources.json`.
 - **A new source** is recorded before its first frame ships: where it came
   from (repo and commit, or pack and style), what licence it carries, and
   which home that allows. A source with no licence the owner has cleared
@@ -290,6 +295,11 @@ into `.frames-build/` — 85 templates today (`CC_TEMPLATES` in
   textless prints (its type bar 32 px lower, its strip and fins erased, the
   bars' face dark), its stamp's dome lifted from its own masters
   ([The borderless textless frame](#the-borderless-textless-frame-437-resolving-435-a));
+
+- the source-material frame (4.36, an addition): sourcematerial — NOT Card
+  Conjurer's: PipGlyph's own drawing from data (the black bottom bar and the
+  stamp's dome, `scripts/build-source-material-frames.mjs`), bucket only
+  like every master ([The source-material frame](#the-source-material-frame-436));
 
 - the Zendikar Expeditions (4.11 wave 1, layout v64): expeditionland — the
   'ZNR Expeditions (2020)' pack whole, the ZNE look — and expeditionlandbfz
@@ -8825,6 +8835,193 @@ layout bump, no sweep and no badge; its visual cases are new. The owner
 verifies w u b r g and `c` (FIN #309); `m` is never verified. MH1's
 change is the registry's alone — no frame moves.
 
+### The source-material frame (4.36)
+
+Owner approval 2026-12-02 (the frames-audit order, step 6; part A — the TDM
+clan showcase is part B). ONE new template, `sourcematerial` ("Source
+Material", in the Full Art set beside the borderless textless frame —
+Scryfall flags every print `full_art`): the name, the cost, the type line, the
+rules and the P/T set straight on the art in white with a round black
+STROKE, no title bar, type bar or text box — only the black bottom bar with
+the collector line and the stamp. An ADDITION: no layout bump, no sweep, no
+badge, no stored card on it; a Variations pick or the import's offer, never
+a new card's default.
+
+- **Measured first** (Scryfall 2026-12-02, its PNGs resampled to 1500 ×
+  2100). `is:sourcematerial` is 247 printings — MAR #1–100 (two releases,
+  2025-09 and 2026-06), FCA #1–64, TLE #1–61, PZA #1–20 and two PMEI media
+  inserts — every one borderless, single-faced, `frame: 2015`, full art,
+  mythic, rare or uncommon. ONE design across all of them: creatures,
+  instants, sorceries, enchantments, artifacts and nonbasic lands alike (no
+  walker, saga, battle, token or two-faced card prints it), no colour
+  anywhere in the frame, no set symbol, no crown on a legendary print. What
+  differs: FCA stamps Final Fantasy's Universes Beyond TRIANGLE in a
+  trapezoid notch (the 64 FCA prints; the others the oval in a dome) and its
+  bar starts 4 px higher (1947 against 1951); every flavour-named print sets
+  the card's own name in italics under the flavour name (no plate); the two
+  PMEI media inserts set the type line and the text from the foot up. Neither
+  Card Conjurer's pinned fork (2024-06) nor the MSE packs have the frame.
+- **The text** — the M15 family's sizes and the dark borderless frame's
+  slots: the name at 80 px and the type line at 68 on their bands (a whole
+  bake laid over MAR #27 / #41, TLE #37 and PZA #20 lands each within 1 px),
+  the cost's 70 px discs at M15's place, **no set symbol**
+  (`FrameProfile.noSetSymbol`: neither renderer draws one and the measured
+  type line has the whole band). The rules at 68 px (`RULES_SIZE_PX.reduced`,
+  print's size on every short text: 67–68 by the width of "This land enters
+  tapped." on PZA #20, "Whenever you gain life, put a +1/+1" on MAR #41),
+  in M15's column (131.5 → 1368.5 px: print's ink starts at 133–134 and
+  ends by 1366), HANGING from the type line (`vAlign: "start"`, first
+  baseline 1373 — the type line sits at ONE place on every print, short text
+  or long) down to 1904, print's lowest ink on its longest texts. The P/T
+  with no plate, 78 px, set against x 1386 (`align: "end"`, `endKerned`)
+  above the bar. The cost's discs are FLAT (`symbolStyle: "flat"`: M15's
+  symbols with no shadow under the cost — the stroke rings them evenly).
+- **The stroke** (`TextSlot.outline` / `StatSlot.outline`,
+  `SOURCE_MATERIAL_OUTLINE`: 5.5 card px = 11 HD px, print's — the dark run
+  from the fill to the art, mode 10–12 px on MAR #9, TLE #53, FCA #1 / #62)
+  rings every glyph and pip of the name, the type line, the rules and the
+  P/T — never the flavour bar, a faint divider (30 % of the ink), which
+  neither renderer outlines. ONE description, `lib/cards/text-outline.ts`,
+  drawn as an OUTLINE LAYER under all of a slot's ink in both renderers —
+  the same geometry two ways:
+  - the bake strokes the slot's text black (`WebkitTextStroke`: Satori
+    writes round joins, so the outline is the ink grown by a disc, as print
+    draws it) at FOUR widths (`OUTLINE_STROKE_FRACTIONS`: cairo's stroker
+    leaves a HOLE round a contour tighter than the stroke's half width — an
+    i's dot, a period — and the narrower strokes fill it; measured
+    2026-12-02), and draws each pip as a black disc grown by the outline's
+    radius (`PipSilhouetteDisc`: a disc of its own, absolutely placed in the
+    pip's box — a box-shadow spread is a stroke, which an overflow-hidden
+    box's mask cut square). A stroked copy is clipped only where the ink is:
+    the bands' copies are unclipped (the measured fit already cut the text),
+    the rules box's copies by the box, as its ink — Satori adds to an
+    overflow-hidden box's every group a MASK whose region is the group's
+    FILL box ± 10 %, which cut the stroke flat round every word (and at the
+    42 px floor boxed them all); `renderPng` drops that mask from a group
+    that holds a stroked text and nothing else (`unmaskStrokedText`,
+    `lib/render/satori-png.ts`: `paint-order="stroke"`, which Satori writes
+    for `WebkitTextStroke` alone), the box's clip PATH still cutting it.
+    So the stroke stays round at the floor, cut at the box's edge with its
+    ink;
+  - the preview draws ONE copy of the slot under it (one z lower,
+    `[data-outline-layer]`): its text in the outline's colour with
+    ZERO-BLUR TEXT-SHADOWS on concentric rings that fill the outline's disc
+    (`outlineShadowRings` / `outlineTextShadowCss`, 141 copies at 5.5: no
+    point of the disc further than 1.2 HD px from a copy — under half the
+    floor's thinnest hairline — and its edge within 0.1 HD px), every length
+    in `cqw`; each pip a disc grown by the ring (`PipSilhouette` in
+    `components/cards/mana-cost-glyphs.tsx`, `CardPip`'s `outline`); a
+    disc-less glyph is text the rings grow. The `[data-outline-layer]` rule
+    of `app/globals.css` forces the colour and the shadows on every
+    descendant and lifts a descendant's clip (an ellipsis span cut its
+    shadows). The same in every engine at every device scale — a frame's
+    paint at DPR 2 in Chromium and WebKit, headless.
+    `tests/parity/outline-engines.parity.spec.ts` holds its place on its text
+    in Chromium AND WebKit at DPR 1, 2 and 3. CI's Preview parity job runs
+    it in Chromium on every run and installs WebKit only where that can
+    catch something (`webkitFor`, `scripts/lib/ci-docs-only.mjs`): a pull
+    request that touches the outline's code or its guard
+    (`OUTLINE_WEBKIT_FILES`), a full run on main, and the nightly run, where
+    the job runs the guard alone (`node scripts/parity.mjs --outline-only`)
+    — WebKit's system packages are ~138 MB of apt against Chromium's
+    21.5 MB, ~48 minutes on a slow-mirror day, past the required job's
+    timeout. Rejected, each measured 2026-12-02: a browser's
+    own text stroke (Chromium mitres its corners whatever `stroke-linejoin`
+    says — a spike on every V — and its text-shadow never carries a stroke);
+    a chain of CSS `drop-shadow()`s (Chromium floors a drop-shadow's offset
+    to a whole CSS px, 0.9 → 0: the first build's polygon collapsed to a
+    shifted black copy, which Preview parity caught); an SVG filter in
+    fractions of its box (WebKit drew it ~25 CSS px off and 1.5× too big at
+    DPR 2 — every iPhone, iPad and Retina Mac — and it repainted in 1.9–12 s
+    headless where the rings take a frame); `feMorphology` (its radius
+    rounded to device px).
+  The rules box's padding (`padPx` 16 / 12) keeps the stroke inside its
+  box. A small-caps name draws no outline (no profile has both). A
+  disc-less symbol ({E}) on an outlined slot takes the slot's light ink in
+  both renderers (`bareInk`): its own dark ink merged into the black
+  outline. No print sets {E} or untap on the frame; the untap symbol keeps
+  its black disc (its white arrow reads on the outline; a light disc would
+  read as tap).
+- **Masters** (`scripts/build-source-material-frames.mjs`, the numbers in
+  `scripts/lib/source-material.mjs`): PipGlyph's OWN drawing from data — no
+  Card Conjurer file, no MSE pack, no scan. `sourcematerial/<w u b r g m c>`
+  is ONE drawing (the frame has no colour): clear above row 1951, the bar
+  opaque `#000` from it (the borderless frames' black), the card corner cut.
+  The bar starts where MAR / TLE / PZA print it; FCA's 4 px higher is not
+  drawn (the majority is kept). Bucket only, like every master.
+- **The stamp** (`SOURCE_MATERIAL_HOLO_STAMP`, `sourcematerialholostamp/c`):
+  the bar lifted into print's dome round the oval — 46 px at the centre,
+  meeting the bar at x 666 / 834 (MAR #9 and TLE #53: the black's top edge
+  per column, both halves folded, within 0.5 px of each other;
+  `SOURCE_MATERIAL_DOME_LIFT_PX` in `lib/cards/holo-stamp.ts`, the one copy
+  the build imports) — one piece for every key, the oval at print's place
+  (`SOURCE_MATERIAL_HOLO_STAMP_OVAL`: 687.8–815.0 × 1921.4–1986.0 px, 5 px
+  higher than M15's), the rules' keep-out the dome's shape in 4 px columns
+  with 4 px of air. A triangle draws nothing here (`ownShapeOnly`): FCA's
+  notch is a follow-up (owner decision 1, TODO 4.36a). The collector line is M15's in the bar, as
+  print sets it (`COLLECTOR_TEMPLATES`). No crown (no legendary print wears
+  one), no pair masters (no colour in the frame), no nickname plate.
+- **Kinds** (`TREATMENT_KINDS`): creature, instant, sorcery, enchantment,
+  artifact and land (TLE #56–61, FCA #64 and PZA #20 are nonbasic lands; a
+  land prints no cost anyway). Never a walker, saga, battle, token or
+  emblem. The text-alignment switch is offered (`profileOffersRulesAlign`).
+- **Import** (`borderless/sourcematerial`, with gaps): nearest on the
+  borderless frame until the frame is verified in the card's colour (main's
+  answer), then the frame is named (`onceVerified`) and EXACT
+  (`exactOnceVerified`) — but for its gaps, each naming 4.36: a
+  flavour-named printing's italic name line (`source-material-name`, the
+  MAR / FCA / TLE legends and their nicknamed spells), FCA's triangle
+  (`source-material-triangle`), a media insert's bottom-up text
+  (`source-material-insert`). The import LANDS where the borderless frame's
+  would, by kind — M15, the M15 artifact frame or the M15 land frame
+  (1.18: the `art_crop` is the bordered window, 626 × 457, FCA's 625 × 682)
+  — through `EDGE_FRAME_LANDINGS` (an edge-to-edge frame named once
+  verified that stands in for several bordered landings; `BORDERED_EQUIVALENT`
+  names M15 for a request row). The creator offers "Use Source Material"
+  (`printingTreatmentOffer`, `PrintingDetail.sourceMaterial`) once the frame
+  is published in the card's colour; the chooser lists it only for a
+  source-material printing (`FAMILY_OVERRIDE`).
+- **Long text.** Print keeps 68 px on a long text and tightens the LINE
+  PITCH (MAR #1 Comeuppance: ten lines at 59 px; MAR #24 ≈ 54) down to
+  ≈ 1900; ours steps the size down as every frame does (the shared rules
+  layout has no pitch squeeze) — kept (owner decision 3; a pitch squeeze is
+  possible later). Legibility over busy art
+  rests on the stroke, which keeps white ink off the art on every glyph at
+  every size (`tests/unit/render/source-material-bake.test.tsx` holds it on a
+  light, busy art at both bakes; the close-up sheet shows it on a light and a
+  dark art).
+- **Owner decisions (2026-12-02)** — the six PR questions, answered as
+  recommended:
+  1. FCA's triangle notch (its 64 printings) is a follow-up, TODO 4.36a;
+     until then FCA imports stay nearest with `source-material-triangle`.
+  2. The italic real-name line under a flavour name (98 printings) is a
+     follow-up, TODO 4.36b — this frame's own stroked italic line on the
+     art, not 6.3's plate or 6.3a's; until then `source-material-name`.
+  3. Long texts keep the shared rules layout: the size steps down where
+     print tightens the line pitch; a pitch squeeze is possible later.
+  4. The two PMEI media inserts stay nearest (`source-material-insert`).
+  5. The bar's top stays at 1951 (MAR / TLE / PZA; FCA's 1947 not drawn).
+  6. The rules ceiling stays at 68 px (`RULES_SIZE_PX.reduced`; print
+     measures 67–68 — TLE #37 wraps one line where print doesn't).
+- **Tests:** `tests/unit/creator/source-material-frame.test.ts` (the
+  template, the kinds, the profile, the dome, the import before and after the
+  tick with the offer), `tests/unit/frames/source-material.test.ts` (the
+  recipe and, on the published objects, their pixels),
+  `tests/unit/render/source-material-bake.test.tsx` (the stroke in the bake),
+  `tests/unit/cards/text-outline.test.ts` (the outline's numbers),
+  `tests/unit/render/satori-unmask.test.ts` (the mask dropped from a stroked
+  group alone), `tests/parity/outline-engines.parity.spec.ts` (the preview's
+  outline on its text in Chromium and WebKit at DPR 1–3); parity
+  `sourcematerial/r/creature-long@stamp-hd` (the matrix's long box under a
+  long legendary type line), `…@print` (a print-length text), `…@centred`,
+  `…@floor` (~1,200 characters clipped at 42 px) and
+  `sourcematerial/u/instant-short@stamp@symbols` (every symbol, {E} in the
+  light ink). The outline doubles the contrast of two places the renderers
+  set a text differently on every frame — the 750 px bake's own line pitch
+  on a long box, and the HD type line's 3 px rise (`hd-text-rise`) — the
+  `source-material-…` entries of `KNOWN_DIFFERENCES`
+  (`tests/parity/thresholds.ts`), with their bounds.
+
 ### Printed pieces a card switches on
 
 TODO 4.6.0. The legendary crown (4.6a) and the two-colour frames (4.6b) are
@@ -14235,12 +14432,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 106 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 107 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of
@@ -14395,6 +14592,13 @@ How rules text is sized and set:
   every glyph through Latin Extended-A; a character a face lacks is budgeted
   a full em). Text that doesn't fit at the floor clips, set from the box's
   top so the clip takes the tail, never the first line.
+- **On the art** (TODO 4.36): a slot may declare an on-art stroke
+  (`TextSlot.outline`: the source-material frame's rules box, name and type
+  line; `StatSlot.outline`: its P/T) — an outline layer under all of the
+  box's ink, the bake's strokes and the preview's rings of text-shadows
+  (`lib/cards/text-outline.ts`; [The source-material
+  frame](#the-source-material-frame-436)). The layout is the same; the box's
+  padding holds the stroke.
 - **Spacing**: 0.98 em line pitch (rules, flavor and attribution alike), a
   fixed 24 HD px between abilities, 29 + 4 + 28 px around the flavor bar
   (42 px on a frame without one) — the v33 hairline's 30 + 1 + 30, the bar

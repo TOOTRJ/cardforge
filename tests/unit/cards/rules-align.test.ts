@@ -175,9 +175,12 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and extended art's Nyx and snow dresses, TODO 4.72, as extended art.)
     // (…and the borderless light box, TODO 4.37, as the dark one.)
     // (…and the Ravnica City, TODO 4.61, as every showcase.)
+    // (…and the source-material frame, TODO 4.36: print sets its rules on
+    // the art left-aligned; centred, they keep clear of the P/T and the
+    // stamp's dome as on every box.)
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
     // (…and the Room, TODO 4.27: both doors' boxes, as split's halves.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(94);
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(95);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

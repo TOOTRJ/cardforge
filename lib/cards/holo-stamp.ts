@@ -240,6 +240,89 @@ export const M15BORDERLESS_HOLO_STAMP_KEEP_OUT: Rect = (() => {
 })();
 
 /**
+ * The SOURCE-MATERIAL frame's dome (TODO 4.36): every stamped print raises
+ * its black bottom bar into a dome round the oval — 46 px at the centre,
+ * from x 666 to x 834 (MAR #9 and TLE #53, Scryfall's PNGs at 1500 px,
+ * measured 2026-12-02: the black's top edge per column, the art above it
+ * light, both halves folded; the two agree within 0.5 px). How far the bar's
+ * first row is lifted (HD px) at |x − 750| = 0, 2, 4, … px (linear between;
+ * nothing from the last entry on). The build's own copy is
+ * scripts/lib/source-material.mjs DOME_LIFT_PX (a unit test holds the two
+ * equal): the notch piece is the bar lifted along it.
+ */
+export const SOURCE_MATERIAL_DOME_LIFT_PX: readonly number[] = [
+  46.1, 46, 46, 46, 46, 45.9, 45.6, 45.2, 45, 44.6, 44.5, 44.4, 44.2, 43.9, 43.7, 43.1, 42.7, 42.3, 42, 41.5, 40.7, 40.2,
+  39.7, 38.6, 38.2, 37.3, 36.5, 35.7, 34.7, 33.7, 32.2, 30.8, 29.7, 28, 26.1, 24.1, 22.1, 19.8, 17.1, 14, 9.1, 1.2, 0,
+];
+
+/** The dome's lift at card column `x` (HD px, the pixel's centre). */
+export function sourceMaterialDomeLiftAt(x: number): number {
+  const d = Math.abs(x + 0.5 - 750) / 2;
+  const i = Math.floor(d);
+  if (i >= SOURCE_MATERIAL_DOME_LIFT_PX.length - 1) return 0;
+  const t = d - i;
+  return SOURCE_MATERIAL_DOME_LIFT_PX[i]! * (1 - t) + SOURCE_MATERIAL_DOME_LIFT_PX[i + 1]! * t;
+}
+
+/** The source-material bar's first row (HD px) — the dome's base; the
+ *  profile's SOURCE_MATERIAL_BAR_TOP_PX (a unit test holds them equal). */
+const SOURCE_MATERIAL_BAR_TOP_PX = 1951;
+/** The air a glyph keeps over the dome, HD px: a little more than the
+ *  borderless arch's — the glyph's own stroke meets the dome's black, but
+ *  its white never touches it. */
+export const SOURCE_MATERIAL_DOME_AIR_PX = 4;
+/** Past the source-material rules box's bottom (1916 px). */
+const SOURCE_MATERIAL_KEEP_OUT_BOTTOM_PX = 1918;
+
+/**
+ * The source-material keep-out as the DOME'S SHAPE: 4 px columns over the
+ * dome, each from SOURCE_MATERIAL_DOME_AIR_PX above its top in that column
+ * down past the rules box — the borderless arch's rule
+ * (borderlessArchKeepOut) over the frame's own dome. Glyph-level, like
+ * every badge (lib/cards/rules-box.ts DrawnStats.stamp).
+ */
+export function sourceMaterialDomeKeepOut(air = SOURCE_MATERIAL_DOME_AIR_PX): Rect[] {
+  const out: Rect[] = [];
+  for (let x0 = 660; x0 < 840; x0 += BORDERLESS_ARCH_STRIP_PX) {
+    let lift = 0;
+    for (let x = x0; x < x0 + BORDERLESS_ARCH_STRIP_PX; x += 1) lift = Math.max(lift, sourceMaterialDomeLiftAt(x));
+    const top = SOURCE_MATERIAL_BAR_TOP_PX - lift - air;
+    if (lift <= 0 || top >= SOURCE_MATERIAL_KEEP_OUT_BOTTOM_PX) continue;
+    out.push({
+      leftPct: (x0 / 1500) * 100,
+      topPct: (top / 2100) * 100,
+      widthPct: (BORDERLESS_ARCH_STRIP_PX / 1500) * 100,
+      heightPct: ((SOURCE_MATERIAL_KEEP_OUT_BOTTOM_PX - top) / 2100) * 100,
+    });
+  }
+  return out;
+}
+
+/** The dome's keep-out columns (HoloStampArt.keepOutShape). */
+export const SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE: readonly Rect[] = sourceMaterialDomeKeepOut();
+
+/** …and their bounds (HoloStampArt.keepOut). */
+export const SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT: Rect = (() => {
+  const shape = SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT_SHAPE;
+  const left = Math.min(...shape.map((r) => r.leftPct));
+  const top = Math.min(...shape.map((r) => r.topPct));
+  const right = Math.max(...shape.map((r) => r.leftPct + r.widthPct));
+  const bottom = Math.max(...shape.map((r) => r.topPct + r.heightPct));
+  return { leftPct: left, topPct: top, widthPct: right - left, heightPct: bottom - top };
+})();
+
+/** The source-material prints' oval: 687.8–815.0 × 1921.4–1986.0 px on
+ *  every stamped scan read (MAR #9 / #24 / #27 / #41, TLE #1 / #53 / #56,
+ *  PZA #20; 2026-12-02) — smaller than M15's (683–817 × 1926–1993) and
+ *  5 px higher, in the dome's middle. */
+export const SOURCE_MATERIAL_HOLO_STAMP_OVAL: Rect = {
+  leftPct: (687.8 / 1500) * 100,
+  topPct: (1921.4 / 2100) * 100,
+  widthPct: (127.2 / 1500) * 100,
+  heightPct: (64.6 / 2100) * 100,
+};
+
+/**
  * The BORDERLESS WALKERS' arch (TODO 4.9d, owner Round 70: "Build them
  * next") — how far the ability window's bottom outline and rim are lifted
  * (HD px) at |x − 750| = 0, 2, 4, … px (linear between; nothing from the

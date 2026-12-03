@@ -381,6 +381,11 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // TODO 5.9's Innistrad: Double Feature frame and its land dress:
       // M15's box.
       "doublefeature/main", "doublefeatureland/main",
+      // TODO 4.36's source-material frame: the prints' text column on the
+      // art (1321–1904 px, the outline's room round it), the P/T and the
+      // stamp's dome kept out — it holds the run's fullest texts and the
+      // level-up card, not 1,200 characters.
+      "sourcematerial/main",
       // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
       "mh2sketch/main", "mh2sketchartifact/main",
     ],

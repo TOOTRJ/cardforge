@@ -601,6 +601,12 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // textless nonbasic land (SLD #806) is a design of its own, and a
   // borderless textless basic is the full-art basics' (1.18).
   m15borderlesstextless: ["creature", "instant", "sorcery", "enchantment", "artifact"],
+  // The source-material frame (TODO 4.36) is new — no stored card sits on
+  // it — and dresses what its 247 prints are: creatures, instants,
+  // sorceries, enchantments, artifacts and nonbasic lands (TLE #56–61, FCA
+  // #64, PZA #20) — never a walker, saga, battle, token or emblem (none
+  // prints it; its body draws no loyalty, chapters or defense anyway).
+  sourcematerial: ["creature", "instant", "sorcery", "enchantment", "artifact", "land"],
   // The extended-art frame and its land dress (TODO 4.7, owner Round 63
   // 2026-10-14): a land on extended art prints the pack's LAND frames
   // (FDN #487, NEO #501–505), so the land kind wears `extendedartland`
