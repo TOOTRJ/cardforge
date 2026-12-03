@@ -1995,6 +1995,15 @@ export function visualCases(): VisualCase[] {
   partCase("omen", "omen", "u", "short", "@part-m", { colors: ["white", "black"], cost: "{1}{W}{B}" });
   partCase("omen", "omen", "b", "short", "@part-w-foil", { colors: ["white"], cost: "{1}{W}" }, { finish: "foil" });
   partCase("omen", "omen", "r", "long", "@part-u-hd", { colors: ["blue"], cost: "{1}{U}" }, { preset: "hd" });
+  // …and stamped (the independent check of #856): the page runs down into
+  // the arch, so the notch is the master's foot WITH the page on it
+  // (`omenholostamp/<key>/page-<page>`) — TDM #178's black page beside a
+  // green creature, a rare (the default "auto"); a mythic's red page beside
+  // white in foil (the notch inside both finish masks); a gold creature's
+  // white page at HD (YTDM #26's shape).
+  partCase("omen", "omen", "g", "short", "@part-b-stamp", { colors: ["black"], cost: "{1}{B}" }, { style: { stamp: "auto" }, row: { rarity: "rare" } });
+  partCase("omen", "omen", "w", "long", "@part-r-stamp-foil", { colors: ["red"], cost: "{1}{R}" }, { finish: "foil", style: { stamp: "auto" }, row: { rarity: "mythic" } });
+  partCase("omen", "omen", "wub", "long", "@part-w-stamp-hd", { colors: ["white"], cost: "{1}{W}" }, { preset: "hd", style: { stamp: "oval" }, row: { rarity: "rare" } });
   // Split's right half and aftermath's lower part in their own colour (Fire
   // // Ice; Cut // Ribbons): the seam, at the default bake and HD, and both
   // finishes' masks on it; a gold second half.

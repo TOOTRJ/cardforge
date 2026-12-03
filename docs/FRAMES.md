@@ -4835,6 +4835,22 @@ The rules keep-out follows the arch from each side's own foot
 (`omenArchKeepOut`): both boxes reach it. M15's oval. Opt-in per card ("auto"
 = a rare or mythic); imports follow `security_stamp`.
 
+The page runs down INTO the arch, so a card whose spell's page is drawn in
+its own colour (`OMEN_PAGE`, below) cannot use its master's own piece: that
+piece lifts the master's page, and over another colour's page it painted the
+creature's page foot — rim, bevel, paper and the outline's end (the
+independent check of #856: a green creature with a black page, 2,634 px off
+by more than 8 levels; Prepare is safe — its page ends at 1876, above the
+notch). The slot is PAGE-KEYED (`FrameOverlaySlot.pageKeyed`): where the
+page overlay is drawn (`drawnPartPageKey`, the ONE answer the page and the
+notch share), the notch is `omenholostamp/<key>/page-<page>` — the piece
+built over the master WITH that page drawn on it (`OMEN_STAMP_FOLDERS`
+`pageOver` / `pageAt`, `withPageOver`): the page's foot in the PAGE's
+colour, M15's pinline under it in the CREATURE's, which no one-colour piece
+can be. 7 × 6 pairs (`OMEN_NOTCH_PAGE_KEYS`; a two-colour spell's page is
+gold `m`); the seven own pieces are unchanged. A piece drawn over the page
+side alone would not do: its lifted rows carry the creature's pinline.
+
 **The collector line** (`collector: M15_COLLECTOR`): M15's slot, unchanged.
 
 **Kind.** `omen` is a layout kind (`KIND_DEFS.omen`: a creature, the one
@@ -4853,12 +4869,18 @@ adventure on the adventure frame, nearest with the `omen` gap. The plain
 printings are EXACT on `omen` once it is verified in the card's colour (the
 Stormbroods' pages too: the `part-colour` gap is drawn there); short of it
 the import is main's — the ADVENTURE kind on the adventure frame, the Omen
-spell its storybook page (`finalizeImportMatch`) — and the match still names
-the Omen frame. The draconic showcase lands on the Omen frame, nearest; the
+spell its storybook page (`finalizeImportMatch`), the page in the spell's
+colour judged on the ADVENTURE frame as main judged it (never the Omen
+frame's verdict, off wherever the Omen frame isn't verified: the field for
+field comparison with main's own output is
+`tests/unit/scryfall/fixtures/omen-main-landings.json`) — and the match
+still names the Omen frame. The draconic showcase lands on the Omen frame, nearest; the
 borderless reversible printings import the creature on the borderless
 frame, nearest with the `omen` gap. Over all 37: 24 exact, 10 showcase, 3
-borderless (`tests/unit/scryfall/omen-imports.test.ts`). The AI deck remix
-lands where the import does and names the spell as the creature's Omen
+borderless (`tests/unit/scryfall/omen-imports.test.ts`). A future "omen"
+layout value is read as these (`isOmenCard` — the registry's `omen` fact,
+the part-colour layouts and the `part-colour` gap's layouts alike). The AI
+deck remix lands where the import does and names the spell as the creature's Omen
 (`SECOND_HALF_RELATIONSHIP.omen`); the AI does not design Omen cards.
 
 **Owner decisions (2026-12-02, as recommended).** Verified in `w u b r g`;

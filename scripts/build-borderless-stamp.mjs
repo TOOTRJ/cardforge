@@ -44,6 +44,7 @@ import {
   WALKER_STAMP_FOLDERS,
   buildBorderlessNotch,
   liftError,
+  withPageOver,
 } from "./lib/borderless-stamp.mjs";
 
 const args = process.argv.slice(2);
@@ -146,7 +147,16 @@ for (const [folder, def] of Object.entries(FOLDERS)) {
   for (const [key, rel] of Object.entries(def.keys)) {
     const src = published(rel);
     sourceFiles.add(`${rel}.png`);
-    const master = await raw(src.file);
+    // A page-keyed piece (the Omen frame, TODO 4.27: FrameOverlaySlot
+    // .pageKeyed) is built over its master with the part page drawn on it,
+    // as both renderers draw that page before the notch.
+    const pageRel = def.pageOver?.[key];
+    const page = pageRel ? published(pageRel) : null;
+    if (pageRel) sourceFiles.add(`${pageRel}.png`);
+    const pageMeta = page ? await sharp(page.file).metadata() : null;
+    const master = page
+      ? withPageOver(await raw(src.file), W, await raw(page.file, pageMeta.width, pageMeta.height), pageMeta.width, def.pageAt)
+      : await raw(src.file);
     const { piece, outside } = buildBorderlessNotch(master, W, arch);
     const shared = [];
     for (const other of def.sharedBy[key] ?? []) {
@@ -172,7 +182,9 @@ for (const [folder, def] of Object.entries(FOLDERS)) {
       }
     }
     colors[key] = [
-      `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}): its pinline lifted along the printed arch; worst ${worst.toFixed(2)} levels from the lifted master over four flat arts`,
+      page
+        ? `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}) with ${pageRel}.png (published, sha256 ${page.sha.slice(0, 12)}) drawn on it at ${def.pageAt.x},${def.pageAt.y}: its foot lifted along the printed arch; worst ${worst.toFixed(2)} levels from the lifted master over four flat arts`
+        : `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}): its pinline lifted along the printed arch; worst ${worst.toFixed(2)} levels from the lifted master over four flat arts`,
       ...shared.map((s) => `drawn over ${s} too`),
     ];
     if (!dryRun) {

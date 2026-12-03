@@ -350,3 +350,61 @@ describe("the owner rule through the plumbing", () => {
     }
   });
 });
+
+// The Omen frame (TODO 4.27): its page runs down into the arch, so a card
+// whose spell's page is in its own colour (4.26) draws the notch built over
+// its master WITH that page on it — never the master's own notch, which
+// painted the creature's page foot over the other colour's page (the
+// independent check of #856: a green creature, a black page, 2,634 px).
+describe("the Omen notch follows the page drawn", () => {
+  const omen = getFrameProfile("omen");
+  const greenCreature = (over: Record<string, unknown> = {}) =>
+    facts({ colors: ["green"], cost: "{4}{G}{G}", colorKey: "g", part: { colors: ["black"], cost: "{1}{B}" }, ...over });
+  const paths = (style: Parameters<typeof resolveFrameOverlays>[1], f: ReturnType<typeof facts>) =>
+    resolveFrameOverlays(omen, style, f).map((o) => `${o.anatomy} ${o.path}`);
+
+  it("keys the notch by both colours where the page is drawn in its own", () => {
+    expect(paths({ stamp: "auto", partColor: true }, greenCreature())).toEqual([
+      "partPage /frames/omen/page/b.png",
+      "holoStamp /frames/omenholostamp/g/page-b.png",
+    ]);
+    // The stamp resolves through it (the oval is never drawn without it).
+    expect(resolveHoloStamp(omen, { stamp: "auto", partColor: true }, greenCreature())?.notch.key).toBe("g/page-b");
+  });
+
+  it("keeps the master's own notch wherever no page is drawn over it", () => {
+    // The look off: the creature's page, its own notch.
+    expect(paths({ stamp: "auto", partColor: false }, greenCreature())).toEqual(["holoStamp /frames/omenholostamp/g.png"]);
+    // A spell of the creature's colour: no page overlay, the master's notch.
+    expect(paths({ stamp: "auto", partColor: true }, greenCreature({ part: { colors: ["green"], cost: "{1}{G}" } }))).toEqual([
+      "holoStamp /frames/omenholostamp/g.png",
+    ]);
+    // No stamp: the page alone.
+    expect(paths({ stamp: "none", partColor: true }, greenCreature())).toEqual(["partPage /frames/omen/page/b.png"]);
+  });
+
+  it("follows the page's own key: a two-colour spell's gold page, a gold creature's other page", () => {
+    // A two-colour spell's page is gold (OMEN_PAGE's keyMap).
+    expect(paths({ stamp: "oval", partColor: true }, greenCreature({ part: { colors: ["white", "blue"], cost: "{W}{U}" } }))).toEqual([
+      "partPage /frames/omen/page/m.png",
+      "holoStamp /frames/omenholostamp/g/page-m.png",
+    ]);
+    // YTDM #26's shape: a gold creature, a mono page.
+    expect(paths({ stamp: "oval", partColor: true }, greenCreature({ colors: ["green", "white"], colorKey: "m", part: { colors: ["white"], cost: "{W}" } }))).toEqual([
+      "partPage /frames/omen/page/w.png",
+      "holoStamp /frames/omenholostamp/m/page-w.png",
+    ]);
+  });
+
+  it("publishes every pair the page can draw, and no other profile keys a notch by its page", () => {
+    const slot = (omen.overlays ?? []).find((s) => s.anatomy === "holoStamp");
+    const page = (omen.overlays ?? []).find((s) => s.anatomy === "partPage");
+    const keys = ["w", "u", "b", "r", "g", "m", "c"];
+    expect(slot?.keys).toEqual([...keys, ...keys.flatMap((k) => keys.filter((p) => p !== k).map((p) => `${k}/page-${p}`))]);
+    expect(page?.keys).toEqual(keys);
+    for (const template of FRAME_TEMPLATE_VALUES) {
+      const keyed = (getFrameProfile(template).overlays ?? []).some((s) => s.anatomy === "holoStamp" && s.pageKeyed === true);
+      expect(keyed, template).toBe(template === "omen");
+    }
+  });
+});

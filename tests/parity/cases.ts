@@ -301,6 +301,7 @@ const PICKS: readonly Pick[] = [
   { from: "omen/u/omen-long", why: "omen: a long name before the page's pips, two full boxes at the 64 px ceiling" },
   { from: "omen/g/omen-short@part-b", why: "part colour: the Omen spell's black page over a green Omen master (the page overlay, the outline all round)" },
   { from: "omen/g/omen-long@stamp-collector-hd", why: "omen: the arch lifting the page's foot and the creature box's, the oval, the collector line beside the plate" },
+  { from: "omen/g/omen-short@part-b-stamp", why: "omen: a stamped card whose spell's black page sits on a green master — the notch keyed by both colours, the page's foot lifted in the page's colour" },
   { from: "split/r/split-long@part-u-hd", why: "part colour: split's right half in its own colour, a vertical seam (the long card: the short split's turned footer sits 3 px off at 750 on main already)" },
   { from: "aftermath/r/aftermath-short@part-b", why: "part colour: aftermath's lower part in its own colour, a horizontal seam" },
   // …and the adventure's storybook page in its spell's colour (owner

@@ -41,7 +41,7 @@ function real(rel: string): Buffer | null {
 
 const KEYS = ["w", "u", "b", "r", "g", "m", "c"] as const;
 const WANTED = [
-  ...Object.keys(REAL).filter((rel) => /^(omen\/[a-z]+|omen\/page\/[a-z]+|omenholostamp\/[a-z]+|m15crown\/[a-z]+|m15\/pt\/[a-z]+)\.png$/.test(rel)),
+  ...Object.keys(REAL).filter((rel) => /^(omen\/[a-z]+|omen\/page\/[a-z]+|omenholostamp\/[a-z]+(\/page-[a-z])?|m15crown\/[a-z]+|m15\/pt\/[a-z]+)\.png$/.test(rel)),
   // (…and, for the review set, the adventure frame an import lands on before
   // the tick.)
   ...KEYS.map((k) => `adventure/${k}.png`),
@@ -51,7 +51,7 @@ for (const rel of WANTED) {
   const bytes = real(rel);
   if (bytes) served.set(rel, bytes);
 }
-const haveMasters = KEYS.every((k) => served.has(`omen/${k}.png`)) && served.has("omen/page/b.png") && served.has("omenholostamp/g.png") && served.has("m15/pt/g.png");
+const haveMasters = KEYS.every((k) => served.has(`omen/${k}.png`)) && served.has("omen/page/b.png") && served.has("omenholostamp/g.png") && served.has("omenholostamp/g/page-b.png") && served.has("m15/pt/g.png");
 
 let restore: () => void = () => {};
 beforeAll(async () => {
@@ -229,11 +229,61 @@ describe.skipIf(!haveMasters || CASES_FILE !== null)("the Omen frame, baked", ()
     for (let i = 0; i < 3; i++) expect(Math.abs(a[i]! - b[i]!)).toBeLessThanOrEqual(1);
   }, 120_000);
 
+  // The independent check of #856: the page runs down into the arch, and the
+  // green master's own notch painted ITS page's foot over the black page
+  // (2,634 px). The notch keyed by both colours lifts the foot the card
+  // really paints — the black page's, M15's pinline in green under it.
+  it("a stamped card whose spell's page is another colour lifts THAT page's foot", async () => {
+    const stormbrood = card({
+      rarity: "rare",
+      frameStyle: { template: "omen", finish: "regular", partColor: true, stamp: "auto" },
+      backFace: { title: "Petty Revenge", cost: "{1}{B}", card_type: "sorcery", subtypes: ["Omen"], rules_text: "Destroy target creature with power 3 or less.", color_identity: ["black"] },
+    } as never);
+    const hd = await bake(stormbrood, "hd", "g-stormbrood-b-page-stamped");
+    const rgba = async (rel: string) => sharp(served.get(rel)!).ensureAlpha().raw().toBuffer();
+    // The card's frame where the notch sits: the green master, the black
+    // page on it, then a notch piece.
+    const green = await rgba("omen/g.png");
+    const page = await rgba("omen/page/b.png");
+    const at = (piece: Buffer, x: number, y: number): [number, number, number] => {
+      const m = (y * 1500 + x) * 4;
+      let c: [number, number, number] = [green[m]!, green[m + 1]!, green[m + 2]!];
+      if (x >= 54 && x < 754 && y >= 1300 && y < 1942) {
+        const p = ((y - 1300) * 700 + (x - 54)) * 4;
+        if (page[p + 3] === 255) c = [page[p]!, page[p + 1]!, page[p + 2]!];
+      }
+      const n = ((y - 1878) * 192 + (x - 654)) * 4;
+      const a = piece[n + 3]! / 255;
+      return [0, 1, 2].map((i) => piece[n + i]! * a + c[i]! * (1 - a)) as [number, number, number];
+    };
+    const right = await rgba("omenholostamp/g/page-b.png");
+    const wrong = await rgba("omenholostamp/g.png");
+    let checked = 0;
+    let likeWrong = 0;
+    // The page's side of the notch, clear of the oval and its margin.
+    for (let y = 1878; y < 1950; y++) {
+      for (let x = 654; x < 750; x++) {
+        if (x >= 676 && y >= 1918) continue;
+        const got = px(hd, x, y);
+        const want = at(right, x, y);
+        for (let i = 0; i < 3; i++) expect(Math.abs(got[i]! - want[i]!), `${x},${y}: ${got} against ${want.map(Math.round)}`).toBeLessThanOrEqual(2);
+        const old = at(wrong, x, y);
+        if ([0, 1, 2].some((i) => Math.abs(got[i]! - old[i]!) > 8)) likeWrong += 1;
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(4000);
+    // …where the creature's own notch would have painted a green page.
+    expect(likeWrong).toBeGreaterThan(500);
+  }, 120_000);
+
   it("warms M15's plate, the page and the notch; the page's own words", () => {
     const paths = frameAssetPathsFor(card({ frameStyle: { template: "omen", finish: "regular", stamp: "auto", partColor: true }, backFace: { title: "x", cost: "{1}{B}", card_type: "sorcery", subtypes: ["Omen"], rules_text: "", color_identity: ["black"] } } as never));
     expect(paths.some((p) => p.startsWith("/frames/m15/pt/"))).toBe(true);
     expect(paths).toContain("/frames/omen/page/b.png");
-    expect(paths).toContain("/frames/omenholostamp/g.png");
+    // The notch keyed by both colours (the page is drawn in its own).
+    expect(paths).toContain("/frames/omenholostamp/g/page-b.png");
+    expect(paths).not.toContain("/frames/omenholostamp/g.png");
     expect(getFrameProfile("omen").adventure?.placeholderName).toBe("Omen");
   });
 });

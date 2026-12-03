@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "81d837fdc5e31740"
+    "manifest": "d82b0bf68e410787"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -2763,6 +2763,7 @@
     "omen/g/omen-long@stamp-collector-hd": "169a8007ad54a771:89b66e86",
     "omen/g/omen-short": "6215b9179531f824:bf0af88f",
     "omen/g/omen-short@part-b": "474d4d521a9df4ca:5e253850",
+    "omen/g/omen-short@part-b-stamp": "1657c5d287ee9f52:cc700550",
     "omen/r/omen-long": "e57221d05767f254:b53015e0",
     "omen/r/omen-long@part-u-hd": "c31a25d237f87817:ebfc5aeb",
     "omen/r/omen-short": "f5ff17085dcbbc45:e8aedffa",
@@ -2774,11 +2775,13 @@
     "omen/u/omen-short@stamp": "65f827d66c6f2410:6d76df99",
     "omen/w/omen-long": "1b6fa1a3d2a3a2cd:69f2723d",
     "omen/w/omen-long@part-r": "f11507204610906e:d9c52db2",
+    "omen/w/omen-long@part-r-stamp-foil": "683ceab9b8cfb130:f688b3c9",
     "omen/w/omen-short": "f4bc3ee53954ca4f:9c095e81",
     "omen/wu/omen-long": "676d0b3443e1c200:835efdb5",
     "omen/wu/omen-short": "a768f14e031f8251:f15b978f",
     "omen/wub/omen-long": "bd464ceb74a8fe2b:884424a1",
     "omen/wub/omen-long@crown": "84f0c89da7c78691:dfc2eadf",
+    "omen/wub/omen-long@part-w-stamp-hd": "037e5c73deb9b42c:0abb8f5a",
     "omen/wub/omen-short": "05fd943e336cddab:6e0c79b9",
     "prepare/b/prepare-long": "3b29dc0527e7cbaf:ee91654a",
     "prepare/b/prepare-long@part-gw-h-hd": "d063828ed341aaaf:8e6683c3",

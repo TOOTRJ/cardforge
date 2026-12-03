@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { OMEN_RECIPE as O, OMEN_STAMP } from "../../../scripts/lib/omen-2025.mjs";
 import { PREPARE_STAMP } from "../../../scripts/lib/prepare-2026.mjs";
-import { OMEN_ARCH, OMEN_STAMP_FOLDERS } from "../../../scripts/lib/borderless-stamp.mjs";
+import { OMEN_ARCH, OMEN_STAMP_FOLDERS, buildBorderlessNotch, withPageOver } from "../../../scripts/lib/borderless-stamp.mjs";
 import provenanceJson from "@/lib/cards/frame-sources.json";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import { OMEN_HOLO_STAMP, OMEN_PAGE, getFrameProfile, type Rect } from "@/lib/cards/template-layout";
@@ -161,7 +161,24 @@ describe("the Omen recipe", () => {
     for (const v of [box.x, box.y, box.width, box.height]) expect(v % 2, String(v)).toBe(0);
     const folder = OMEN_STAMP_FOLDERS.omenholostamp;
     expect(Object.keys(folder.keys)).toEqual([...OMEN_HOLO_STAMP.keys]);
-    for (const [key, master] of Object.entries(folder.keys)) expect(master, key).toBe(`omen/${key}`);
+    // The seven masters' own pieces, and each with each other colour's page
+    // drawn on it at the page overlay's own place (the slot is page-keyed).
+    expect(OMEN_HOLO_STAMP.anatomy === "holoStamp" && OMEN_HOLO_STAMP.pageKeyed).toBe(true);
+    expect({ ...folder.pageAt }).toEqual({ x: O.page.cols[0], y: O.page.rows[0] });
+    for (const [key, master] of Object.entries(folder.keys)) {
+      const [own, page] = key.split("/page-");
+      expect(master, key).toBe(`omen/${own}`);
+      expect(folder.pageOver[key], key).toBe(page === undefined ? undefined : `omen/page/${page}`);
+      if (page !== undefined) expect(page, key).not.toBe(own);
+    }
+    expect(Object.keys(folder.pageOver)).toHaveLength(7 * 6);
+    for (const key of OMEN_HOLO_STAMP.keys) {
+      for (const ext of ["png", "webp"]) {
+        const notch = MANIFEST[`omenholostamp/${key}.${ext}`];
+        expect(notch, `omenholostamp/${key}.${ext}`).toBeDefined();
+        expect([notch!.width, notch!.height]).toEqual([box.width, box.height]);
+      }
+    }
     // The keep-out reaches both boxes: columns left of 750 down to the page's
     // rules rect, right of it to the creature's.
     const shape = OMEN_HOLO_STAMP_KEEP_OUT_SHAPE.map(px);
@@ -213,4 +230,50 @@ describe.skipIf(!haveMasters)("the Omen masters", () => {
       for (let c = 0; c < 3; c++) expect(Math.abs(box[c]! - p.pageBox[c]!), `${key} page box ${box} vs ${p.pageBox}`).toBeLessThanOrEqual(12);
     }
   });
+
+  // The page runs down into the arch (the independent check of #856): over a
+  // page of ANOTHER colour the master's own notch painted its own page's
+  // foot; the page-keyed piece is the foot of the master and page the card
+  // really paints, lifted.
+  it("a page-keyed notch is the lifted foot of its master with the page drawn on it", async () => {
+    const rgba = async (rel: string) => {
+      const file = path.join(BUILD, rel);
+      expect(MANIFEST[rel], rel).toBeDefined();
+      const bytes = fs.readFileSync(file);
+      expect(createHash("sha256").update(bytes).digest("hex"), rel).toBe(MANIFEST[rel]!.sha256);
+      const { data, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      return { data, width: info.width };
+    };
+    const folder = OMEN_STAMP_FOLDERS.omenholostamp;
+    const box = OMEN_STAMP.box;
+    const over = (piece: Buffer, base: Buffer) => {
+      const out = Buffer.from(base);
+      for (let y = 0; y < box.height; y++) {
+        for (let x = 0; x < box.width; x++) {
+          const s = (y * box.width + x) * 4;
+          const a = piece[s + 3]! / 255;
+          const d = ((box.y + y) * W + box.x + x) * 4;
+          for (let c = 0; c < 3; c++) out[d + c] = Math.round(piece[s + c]! * a + out[d + c]! * (1 - a));
+        }
+      }
+      return out;
+    };
+    // TDM #178's look (a green creature, a black page) and three more.
+    for (const [own, page] of [["g", "b"], ["w", "u"], ["m", "w"], ["c", "r"]] as const) {
+      const key = `${own}/page-${page}`;
+      const pageImage = await rgba(`omen/page/${page}.png`);
+      const drawn = withPageOver((await rgba(`omen/${own}.png`)).data, W, pageImage.data, pageImage.width, folder.pageAt);
+      const piece = (await rgba(`omenholostamp/${key}.png`)).data;
+      expect(Buffer.compare(piece, buildBorderlessNotch(drawn, W, OMEN_ARCH).piece), key).toBe(0);
+      // …and the master's own piece over the same card is the bug it fixes:
+      // the page side painted in the creature's page colour.
+      const wrong = over((await rgba(`omenholostamp/${own}.png`)).data, drawn);
+      const right = over(piece, drawn);
+      let differ = 0;
+      for (let i = 0; i < right.length; i += 4) {
+        if (Math.max(Math.abs(right[i]! - wrong[i]!), Math.abs(right[i + 1]! - wrong[i + 1]!), Math.abs(right[i + 2]! - wrong[i + 2]!)) > 8) differ += 1;
+      }
+      expect(differ, key).toBeGreaterThan(500);
+    }
+  }, 30_000);
 });

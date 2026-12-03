@@ -602,6 +602,16 @@ export type FrameOverlaySlot =
        *  against the strip under the page, which the two dresses paint
        *  differently. Absent: one piece per pair serves both dresses. */
       keyByMaster?: true;
+      /** Key the notch by the part PAGE too, where the profile's `partPage`
+       *  slot draws one (`<key>/page-<page>`, lib/cards/anatomy.ts
+       *  resolveFrameOverlays): the Omen notch (TODO 4.27) lifts the box's
+       *  foot, and its page side is the page's own foot — the page's bevel,
+       *  rim and outline in the PAGE's colour, M15's pinline under it in the
+       *  creature's. A piece built over one master would paint that
+       *  master's page over another colour's: each pair is built over the
+       *  master with the page drawn on it. Absent: the notch is the
+       *  master's alone. */
+      pageKeyed?: true;
     });
 
 export type FrameOverlayAnatomy = FrameOverlaySlot["anatomy"];
@@ -7731,17 +7741,25 @@ export const PREPARE_HOLO_STAMP: FrameOverlaySlot = {
  * foot LIFTED along the Prepare arch (M15's printed arch; the Omen prints
  * read the same within 0.5–1 px), from the page's bevel (1915) left of x 750
  * and the creature box's (1927) right of it — 192 × 72 px at 654, 1878, 1:1
- * at HD. Keys: the seven masters (no pair masters). The oval is M15's. Opt-in
- * per card like every stamp ("auto" = a rare or mythic). Set on the omen
- * entry only.
+ * at HD. Keys: the seven masters (no pair masters) — and, since the page
+ * runs down into the arch, each master with each OTHER colour's page drawn
+ * on it (`<key>/page-<page>`, `pageKeyed`: a card whose spell's page is in
+ * its own colour, OMEN_PAGE; the piece built over the master with that page
+ * on it — the page's foot in the page's colour, M15's pinline under it in
+ * the creature's). The oval is M15's. Opt-in per card like every stamp
+ * ("auto" = a rare or mythic). Set on the omen entry only.
  */
+export const OMEN_NOTCH_PAGE_KEYS: readonly string[] = OMEN_PAGE_KEYS.flatMap((key) =>
+  OMEN_PAGE_KEYS.filter((page) => page !== key).map((page) => `${key}/page-${page}`),
+);
 export const OMEN_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
   // OMEN_STAMP.box in scripts/lib/omen-2025.mjs (a unit test holds them
   // together).
   rect: { leftPct: (654 / 1500) * 100, topPct: (1878 / 2100) * 100, widthPct: (192 / 1500) * 100, heightPct: (72 / 2100) * 100 },
   assetPathTemplate: "/frames/omenholostamp/{key}.png",
-  keys: ["w", "u", "b", "r", "g", "m", "c"],
+  keys: [...OMEN_PAGE_KEYS, ...OMEN_NOTCH_PAGE_KEYS],
+  pageKeyed: true,
   // The keep-out FOLLOWS THE ARCH (the Prepare rule, from each side's own
   // foot — omenArchKeepOut); `keepOut` is its bounds. Both boxes reach it:
   // the page's text and the creature's.
