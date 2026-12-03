@@ -764,14 +764,23 @@ export function finalizeImportMatch<
     const fallbackMatch: FrameMatch = { ...match };
     if (landing === match.template) delete fallbackMatch.landOn;
     else fallbackMatch.landOn = landing;
+    // The page in the spell's colour is judged on the frame the card LANDS
+    // on, as main judged it (4.26, M1): the adventure's pages verified in
+    // both colours keep the look on — never the Omen frame's verdict, which
+    // is off wherever the Omen frame isn't verified (the reason it fell
+    // back). So the fallback is main's import, the anatomy included.
+    const landingVerdict = partColourVerdict(landing, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+    const { printed_part_color: _omenVerdict, ...unjudged } = finalized;
+    const partColour = landingVerdict.drawn && !landingVerdict.ok ? false : given.printed_part_color;
     // (A layout kind keeps its frame_template as the patch had it — the
     // kind fixes the frame, as main's adventure import did.)
     return {
-      ...finalized,
+      ...unjudged,
+      ...(partColour !== undefined ? { printed_part_color: partColour } : {}),
       kind: "adventure",
       ...(finalized.frame_template !== undefined ? { frame_template: landing } : {}),
       frame_match: fallbackMatch,
-    };
+    } as P;
   }
   // A double-faced landing (TODO 5.4) is verified on BOTH faces: the front
   // body in the front's colour (withVerification, above) and the back body

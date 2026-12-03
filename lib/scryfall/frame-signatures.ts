@@ -1456,8 +1456,10 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // colour's page — and PipGlyph paints it in the card's one colour. The
   // adventure's storybook page too (WOE #221: a red page beside a black
   // frame) — drawn since 4.26's adventure pages, so no gap on the frame.
+  // The Omen's page (TODO 4.27; filed as an adventure, a future "omen"
+  // layout value too — isOmenCard) is drawn on the Omen frame.
   "part-colour": {
-    match: { layouts: ["prepare", "adventure"], partColourDiffers: true },
+    match: { layouts: ["prepare", "adventure", "omen"], partColourDiffers: true },
     reason: "its spell's page prints the spell's own colour, and PipGlyph paints it in the card's",
     blockedBy: "4.26",
   },

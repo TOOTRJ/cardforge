@@ -916,12 +916,14 @@ function isRoomCard(card: ScryfallCard): boolean {
  *  parts' own costs (TODO 4.26): split and aftermath — each half its own
  *  colour's frame — and Prepare and adventure — the spell's page in the
  *  spell's colour (WOE #221 Callous Sell-Sword: a red page beside a black
- *  frame; the creature's colours are Scryfall's card `colors` already). A
- *  Room (layout split) is read by isRoomCard first. */
-const PART_COLOUR_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath", "prepare", "adventure"]);
+ *  frame; the creature's colours are Scryfall's card `colors` already). An
+ *  Omen (TODO 4.27) is filed as an adventure, and a future "omen" layout
+ *  value is one too (isOmenCard). A Room (layout split) is read by
+ *  isRoomCard first. */
+const PART_COLOUR_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath", "prepare", "adventure", "omen"]);
 /** Of those, the layouts whose FIRST part is the card's own colour (the
  *  creature, its frame the card's master): no first part's colour. */
-const PAGE_PART_LAYOUTS: ReadonlySet<string> = new Set(["prepare", "adventure"]);
+const PAGE_PART_LAYOUTS: ReadonlySet<string> = new Set(["prepare", "adventure", "omen"]);
 function isPartColourLayout(card: ScryfallCard): boolean {
   // (A Room — layout split, TODO 4.27 — is no split card: its doors are
   // its own frame's, never a part colour; L1.)
@@ -1070,7 +1072,8 @@ export function printingFacts(card: ScryfallCard): PrintingFacts {
     }),
     colors: frontFaceColors(card),
     colorIndicator: indicator.length > 0,
-    omen: backWords.subtypes.includes("Omen"),
+    // (The one test the kind reads — a future "omen" layout value too.)
+    omen: isOmenCard(card),
     // The second face, for the double-faced rules (TODO 5.4): its card type
     // and subtypes, and where the printing lands (dfcImportOf).
     backType: back ? parseTypeLine(back.type_line).card_type : undefined,
