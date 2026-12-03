@@ -1569,7 +1569,12 @@ Rules and gotchas:
   the preload); the Prepare spell's page is a `partPage` overlay
   (`prepare/page/<key>`, `partPageKeyOf`) over the creature's master or its
   pair master. The second colour is gated in its own colour
-  (`partColorGateError`). Adventure and flip: not built (owner decision).
+  (`partColorGateError`). The creator's import resolve reads the same gate
+  colour (`importFrameColorKey`: the first part's wherever the import keeps
+  the look on — never the gold `m`, which no part paints), an import's kind
+  change is judged in it where its frame has it, and a resolve never stands
+  an EXCLUSIVE kind (emblem, Prepare, Room — `isExclusiveKind`) in on a
+  frame it refuses. Adventure and flip: not built (owner decision).
 - The art's automatic fit (TODO 3b.18): a picture that lands on a card
   (upload, a real card's art, an import, an AI picture) takes
   `fitArtToWindow()` (`lib/cards/art-fit.ts`: fill the window, show the
