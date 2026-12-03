@@ -4851,9 +4851,17 @@ borderless (`tests/unit/scryfall/omen-imports.test.ts`). The AI deck remix
 lands where the import does and names the spell as the creature's Omen
 (`SECOND_HALF_RELATIONSHIP.omen`); the AI does not design Omen cards.
 
+**Owner decisions (2026-12-02, as recommended).** Verified in `w u b r g`;
+`m` and `c` stay unticked (no paper printing). The borderless reversible
+printings stay nearest with the `omen` gap. The crown stays opt-in, though
+no Omen is legendary in print. No two-colour pair masters until a paper
+print exists. Both boxes at most 64 px, as print. The AI designing Omen
+cards is a follow-up, only if wanted.
+
 **Left for later** (TODO 4.27): the draconic showcase's Omen page and the
 borderless reversible look (their own frames); two-colour Omen creatures
-(pair masters, no paper print); the AI's layout fill for the kind; Room.
+(pair masters, only once a paper print exists); the AI's layout fill for the
+kind (a follow-up only if wanted, owner 2026-12-02); Room.
 
 ### Each part in its own colour (4.26)
 
