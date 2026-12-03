@@ -17013,6 +17013,586 @@
       "no crown, pair, stamp or nickname piece of its own: a legendary colourless non-artifact modal face was never printed (the crown overlay keeps its `c` → `a` band)"
     ]
   },
+  "mh2sketch": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packMH2.js 'Sketch Cards (MH2)' (the Modern Horizons 2 sketch showcase; groupShowcase-5.js 'Sketch Cards (MH2)')",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/mh2/w.png"
+      ],
+      "u": [
+        "img/frames/mh2/u.png"
+      ],
+      "b": [
+        "img/frames/mh2/b.png"
+      ],
+      "r": [
+        "img/frames/mh2/r.png"
+      ],
+      "g": [
+        "img/frames/mh2/g.png"
+      ],
+      "c": [
+        "img/frames/mh2/a.png"
+      ],
+      "m": [
+        "img/frames/mh2/m.png"
+      ],
+      "wu": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/w.png | img/frames/mh2/u.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "wb": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/w.png | img/frames/mh2/b.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "ub": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/u.png | img/frames/mh2/b.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "ur": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/u.png | img/frames/mh2/r.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "br": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/b.png | img/frames/mh2/r.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "bg": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/b.png | img/frames/mh2/g.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "rg": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/r.png | img/frames/mh2/g.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "rw": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/r.png | img/frames/mh2/w.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "gw": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/g.png | img/frames/mh2/w.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "gu": [
+        "img/frames/mh2/m.png",
+        "(img/frames/mh2/g.png | img/frames/mh2/u.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "wu-h": [
+        "(img/frames/mh2/w.png | img/frames/mh2/u.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/w.png | img/frames/mh2/u.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "wb-h": [
+        "(img/frames/mh2/w.png | img/frames/mh2/b.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/w.png | img/frames/mh2/b.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "ub-h": [
+        "(img/frames/mh2/u.png | img/frames/mh2/b.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/u.png | img/frames/mh2/b.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "ur-h": [
+        "(img/frames/mh2/u.png | img/frames/mh2/r.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/u.png | img/frames/mh2/r.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "br-h": [
+        "(img/frames/mh2/b.png | img/frames/mh2/r.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/b.png | img/frames/mh2/r.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "bg-h": [
+        "(img/frames/mh2/b.png | img/frames/mh2/g.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/b.png | img/frames/mh2/g.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "rg-h": [
+        "(img/frames/mh2/r.png | img/frames/mh2/g.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/r.png | img/frames/mh2/g.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "rw-h": [
+        "(img/frames/mh2/r.png | img/frames/mh2/w.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/r.png | img/frames/mh2/w.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "gw-h": [
+        "(img/frames/mh2/g.png | img/frames/mh2/w.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/g.png | img/frames/mh2/w.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "gu-h": [
+        "(img/frames/mh2/g.png | img/frames/mh2/u.png across procedural:ramp(44→57 %W))",
+        "img/frames/mh2/a.png through img/frames/mh2/title.png",
+        "img/frames/mh2/a.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/g.png | img/frames/mh2/u.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/mh2/wpt.png",
+      "u": "img/frames/mh2/upt.png",
+      "b": "img/frames/mh2/bpt.png",
+      "r": "img/frames/mh2/rpt.png",
+      "g": "img/frames/mh2/gpt.png",
+      "c": "img/frames/mh2/apt.png",
+      "m": "img/frames/mh2/mpt.png"
+    },
+    "plateRims": {
+      "w": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 189-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "u": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 156-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "b": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 147-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "r": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 208-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "g": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 90-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "c": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "m": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 91-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn"
+    },
+    "sourceTones": {
+      "img/frames/mh2/b.png": {
+        "table": "MH2_PRINT_TONES.b",
+        "title": "through img/frames/mh2/title.png: × 0.960 / 0.967 / 0.984 (250, 245, 254 → 240, 237, 250), fading to × 0.967 on every channel at white"
+      },
+      "img/frames/mh2/g.png": {
+        "table": "MH2_PRINT_TONES.g",
+        "frame": "through img/frames/mh2/frame.png: × 0.968 / 0.960 / 0.964 (221, 227, 224 → 214, 218, 216), fading to × 0.962 on every channel at white"
+      },
+      "img/frames/mh2/m.png": {
+        "table": "MH2_PRINT_TONES.m",
+        "title": "through img/frames/mh2/title.png: × 0.972 / 0.975 / 0.958 (251, 243, 238 → 244, 237, 228), fading to × 0.973 on every channel at white",
+        "type": "through img/frames/mh2/type.png: × 0.972 / 0.975 / 0.958 (251, 243, 238 → 244, 237, 228), fading to × 0.973 on every channel at white"
+      },
+      "img/frames/mh2/r.png": {
+        "table": "MH2_PRINT_TONES.r",
+        "title": "through img/frames/mh2/title.png: × 0.972 / 0.948 / 0.940 (254, 248, 252 → 247, 235, 237), fading to × 0.952 on every channel at white",
+        "frame": "through img/frames/mh2/frame.png: × 0.963 / 0.971 / 0.970 (244, 210, 200 → 235, 204, 194), fading to × 0.969 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/mh2/a.png",
+      "img/frames/mh2/apt.png",
+      "img/frames/mh2/b.png",
+      "img/frames/mh2/bpt.png",
+      "img/frames/mh2/frame.png",
+      "img/frames/mh2/g.png",
+      "img/frames/mh2/gpt.png",
+      "img/frames/mh2/m.png",
+      "img/frames/mh2/mpt.png",
+      "img/frames/mh2/pinline.png",
+      "img/frames/mh2/r.png",
+      "img/frames/mh2/rpt.png",
+      "img/frames/mh2/title.png",
+      "img/frames/mh2/type.png",
+      "img/frames/mh2/u.png",
+      "img/frames/mh2/upt.png",
+      "img/frames/mh2/w.png",
+      "img/frames/mh2/wpt.png"
+    ],
+    "notes": [
+      "w u b r g m = the pack's colour frames whole (mh2/<k>.png, 1500x2100 NATIVE — no resample), as the Modern Horizons 2 sketch showcase prints them (MH2 #327–380 but the walkers #363 / #367 / #368, the aftermath #376, the saga #380 and the Vehicle #378: 48 printings); the pack's window, bars, box and plate are the regular M15 frame's, so nothing is re-cut",
+      "c = the pack's 'Artifact Frame' (mh2/a.png, the steel-grey sketch): the pack draws no colourless frame, and the run's colourless printing is an artifact that prints it (#379 Kaldra Compleat)",
+      "two-colour pair masters (the split dress: #361, #366, #369–374, #377 — the gold field and bars, the pinline and box in the pair's colours, first on the left; the hybrid dress <pair>-h: #375 Ravenous Squirrel — the two colour fields lerped across 44 → 57 %W under the artifact frame's silver bars): the split pinline and box are the pair's two files lerped across 40 → 60 %W (4.6b's untilted pinline ramp) through the pack's one Pinline/Rules mask — not the pack's 'Pinline/Rules (Right Half)' mask, which turns the box's foot at 533 px where print turns it at ~740 (#369, #371, #373, #374)",
+      "plates = the pack's 'Power/Toughness' boxes (mh2/<k>pt.png, 306x151 at its bounds 1122/1847 px, 1:1): the colour's; c = the artifact's silver (apt.png) — the colourless key's and the hybrid dress's plate (#375 prints it); a gold-split pair draws pt/m; each is a patch of the card's corner, its paper, box foot and border cleared outside that plate's own traced rim (MH2_PLATE_RIMS, owner 2026-12-02) so the rules keep out of the plate alone",
+      "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels"
+    ]
+  },
+  "mh2sketchartifact": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packMH2.js 'Sketch Cards (MH2)' (the Modern Horizons 2 sketch showcase; groupShowcase-5.js 'Sketch Cards (MH2)')",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/w.png through img/frames/mh2/pinline.png",
+        "img/frames/mh2/w.png through img/frames/mh2/title.png",
+        "img/frames/mh2/w.png through img/frames/mh2/type.png"
+      ],
+      "u": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/u.png through img/frames/mh2/pinline.png",
+        "img/frames/mh2/u.png through img/frames/mh2/title.png",
+        "img/frames/mh2/u.png through img/frames/mh2/type.png"
+      ],
+      "b": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/b.png through img/frames/mh2/pinline.png",
+        "img/frames/mh2/b.png through img/frames/mh2/title.png",
+        "img/frames/mh2/b.png through img/frames/mh2/type.png"
+      ],
+      "r": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/r.png through img/frames/mh2/pinline.png",
+        "img/frames/mh2/r.png through img/frames/mh2/title.png",
+        "img/frames/mh2/r.png through img/frames/mh2/type.png"
+      ],
+      "g": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/g.png through img/frames/mh2/pinline.png",
+        "img/frames/mh2/g.png through img/frames/mh2/title.png",
+        "img/frames/mh2/g.png through img/frames/mh2/type.png"
+      ],
+      "c": [
+        "img/frames/mh2/a.png"
+      ],
+      "m": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/pinline.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png"
+      ],
+      "wu": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/w.png | img/frames/mh2/u.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "wb": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/w.png | img/frames/mh2/b.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "ub": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/u.png | img/frames/mh2/b.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "ur": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/u.png | img/frames/mh2/r.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "br": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/b.png | img/frames/mh2/r.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "bg": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/b.png | img/frames/mh2/g.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "rg": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/r.png | img/frames/mh2/g.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "rw": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/r.png | img/frames/mh2/w.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "gw": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/g.png | img/frames/mh2/w.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ],
+      "gu": [
+        "img/frames/mh2/a.png",
+        "img/frames/mh2/m.png through img/frames/mh2/title.png",
+        "img/frames/mh2/m.png through img/frames/mh2/type.png",
+        "(img/frames/mh2/g.png | img/frames/mh2/u.png across procedural:ramp(40→60 %W)) through img/frames/mh2/pinline.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/mh2/apt.png",
+      "u": "img/frames/mh2/apt.png",
+      "b": "img/frames/mh2/apt.png",
+      "r": "img/frames/mh2/apt.png",
+      "g": "img/frames/mh2/apt.png",
+      "c": "img/frames/mh2/apt.png",
+      "m": "img/frames/mh2/apt.png"
+    },
+    "plateRims": {
+      "w": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "u": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "b": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "r": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "g": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "c": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn",
+      "m": "alpha × the coverage (4×4 samples a px) of the plate's own traced rim, a 108-point outline, within 1 px (MH2_PLATE_RIMS, scripts/trace-plate-rims.mjs), nothing the margin keeps past the rim's own ink box (the half-opaque pixels inside the outline) cleared too: the paper, box foot and border round the plate cleared, rim and face kept as drawn"
+    },
+    "sourceTones": {
+      "img/frames/mh2/b.png": {
+        "table": "MH2_PRINT_TONES.b",
+        "title": "through img/frames/mh2/title.png: × 0.960 / 0.967 / 0.984 (250, 245, 254 → 240, 237, 250), fading to × 0.967 on every channel at white"
+      },
+      "img/frames/mh2/g.png": {
+        "table": "MH2_PRINT_TONES.g",
+        "frame": "through img/frames/mh2/frame.png: × 0.968 / 0.960 / 0.964 (221, 227, 224 → 214, 218, 216), fading to × 0.962 on every channel at white"
+      },
+      "img/frames/mh2/m.png": {
+        "table": "MH2_PRINT_TONES.m",
+        "title": "through img/frames/mh2/title.png: × 0.972 / 0.975 / 0.958 (251, 243, 238 → 244, 237, 228), fading to × 0.973 on every channel at white",
+        "type": "through img/frames/mh2/type.png: × 0.972 / 0.975 / 0.958 (251, 243, 238 → 244, 237, 228), fading to × 0.973 on every channel at white"
+      },
+      "img/frames/mh2/r.png": {
+        "table": "MH2_PRINT_TONES.r",
+        "title": "through img/frames/mh2/title.png: × 0.972 / 0.948 / 0.940 (254, 248, 252 → 247, 235, 237), fading to × 0.952 on every channel at white",
+        "frame": "through img/frames/mh2/frame.png: × 0.963 / 0.971 / 0.970 (244, 210, 200 → 235, 204, 194), fading to × 0.969 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/mh2/a.png",
+      "img/frames/mh2/apt.png",
+      "img/frames/mh2/b.png",
+      "img/frames/mh2/frame.png",
+      "img/frames/mh2/g.png",
+      "img/frames/mh2/m.png",
+      "img/frames/mh2/pinline.png",
+      "img/frames/mh2/r.png",
+      "img/frames/mh2/title.png",
+      "img/frames/mh2/type.png",
+      "img/frames/mh2/u.png",
+      "img/frames/mh2/w.png"
+    ],
+    "notes": [
+      "c = the pack's 'Artifact Frame' whole (mh2/a.png): #379 Kaldra Compleat; coloured artifacts (w u b r g m) = that frame with the colour's pinline and text box, title bar and type bar through the pack's Pinline/Rules, Title and Type masks — CC's own coloured-artifact recipe over this pack, as #328 Esper Sentinel (w) and #341 Thought Monitor (u) print it: the artifact's grey field, the colour's bars and box",
+      "the ten pairs (the split dress) = the artifact frame whole, the GOLD title and type bars (mh2/m.png through Title and Type), the pinline and box lerped between the pair's two files across 40 → 60 %W through the Pinline/Rules mask (#360 Arcbound Shikari r|w, #362 Combine Chrysalis g|u, #364 Ethersworn Sphinx w|u); no hybrid dress (no hybrid artifact is printed)",
+      "plates = the pack's artifact plate (mh2/apt.png, 306x151 at 1122/1847 px, 1:1) under every key: every artifact of the run prints the silver plate whatever its colour (#328, #341, #360, #364); its paper cleared outside its own traced rim (MH2_PLATE_RIMS.a)",
+      "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels"
+    ]
+  },
+  "mh2sketchcrown": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packMH2.js 'Sketch Cards (MH2)' (the Modern Horizons 2 sketch showcase; groupShowcase-5.js 'Sketch Cards (MH2)')",
+    "converter": "scripts/import-cc-frames.mjs",
+    "kind": "overlay",
+    "output": "1500x391 overlay band: rows 0–390 of a 1500x2100 card composited at 1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/mh2/crowns/w.png at 0/0/100×18.619047619047617 %"
+      ],
+      "u": [
+        "img/frames/mh2/crowns/u.png at 0/0/100×18.619047619047617 %"
+      ],
+      "b": [
+        "img/frames/mh2/crowns/b.png at 0/0/100×18.619047619047617 %"
+      ],
+      "r": [
+        "img/frames/mh2/crowns/r.png at 0/0/100×18.619047619047617 %"
+      ],
+      "g": [
+        "img/frames/mh2/crowns/g.png at 0/0/100×18.619047619047617 %"
+      ],
+      "m": [
+        "img/frames/mh2/crowns/m.png at 0/0/100×18.619047619047617 %"
+      ],
+      "a": [
+        "img/frames/mh2/crowns/a.png at 0/0/100×18.619047619047617 %"
+      ],
+      "wu": [
+        "(img/frames/mh2/crowns/w.png | img/frames/mh2/crowns/u.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "wb": [
+        "(img/frames/mh2/crowns/w.png | img/frames/mh2/crowns/b.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "ub": [
+        "(img/frames/mh2/crowns/u.png | img/frames/mh2/crowns/b.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "ur": [
+        "(img/frames/mh2/crowns/u.png | img/frames/mh2/crowns/r.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "br": [
+        "(img/frames/mh2/crowns/b.png | img/frames/mh2/crowns/r.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "bg": [
+        "(img/frames/mh2/crowns/b.png | img/frames/mh2/crowns/g.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "rg": [
+        "(img/frames/mh2/crowns/r.png | img/frames/mh2/crowns/g.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "rw": [
+        "(img/frames/mh2/crowns/r.png | img/frames/mh2/crowns/w.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "gw": [
+        "(img/frames/mh2/crowns/g.png | img/frames/mh2/crowns/w.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ],
+      "gu": [
+        "(img/frames/mh2/crowns/g.png | img/frames/mh2/crowns/u.png across procedural:ramp(40→60 %W)) at 0/0/100×18.619047619047617 %"
+      ]
+    },
+    "sourceFiles": [
+      "img/frames/mh2/crowns/a.png",
+      "img/frames/mh2/crowns/b.png",
+      "img/frames/mh2/crowns/g.png",
+      "img/frames/mh2/crowns/m.png",
+      "img/frames/mh2/crowns/r.png",
+      "img/frames/mh2/crowns/u.png",
+      "img/frames/mh2/crowns/w.png"
+    ],
+    "notes": [
+      "the sketch showcase's legendary crown (TODO 4.67): the pack's 'Legend Crown' (mh2/crowns/<k>.png, 1500x391 at crownBounds 0/0 of the 1500x2100 card) at 1:1, the card corner cut, cropped to rows 0–390 — the card's black top and the sketched arch over the title bar, the bar itself left clear — that every legend of the run prints (MH2 #365 Garth One-Eye gold, #366 General Ferrous Rokiric r|w, #370 Lonis g|u, #377 Sythis g|w, #379 Kaldra Compleat the artifact's)",
+      "keys = the pack's seven crowns (w u b r g, m gold, a the artifact's — the colourless key maps c → a) and the ten pairs, the first colour's crown and the second's lerped across 40 → 60 %W: print blends a two-colour legend's crowns, the first colour's spatter fading into the second's (#366, #370, #377) — not the pack's hard 'Right Half for Legend Crowns' seam (mh2/crowns/rightHalf.png, x 748–778)",
+      "no land crown: the pack draws none and no land prints the frame"
+    ]
+  },
+  "mh2sketchholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-borderless-stamp.mjs",
+    "derivedFrom": "the published Modern Horizons 2 sketch masters named per key below (Card Conjurer imports: see \"mh2sketch\")",
+    "output": "188x68 at 656,1880 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the master's own column, read 2-px samples of MH2_SKETCH_ARCH_LIFT_PX rows further down (|x - 750| = 0, 2, 4, …; linear between): 39 38.9 38.8 38.8 38.5 38 37.6 37.5 37.4 37.1 36.8 36.5 36.1 35.8 35.6 35 34.4 33.9 33.2 32.5 32 31.4 30.6 29.9 29 28 27.1 26.4 25.5 24.6 23.6 22.4 21.1 20 18.9 17.5 16.1 14.8 13 11 9.2 7.8 6 3.8 1.8 0.5 0",
+      "layer": "per pixel, the layer that over the master gives the lifted master (premultiplied): alpha (want − under) / (1 − under), clear where the master already shows it; rows from the black bar (1948) down are the master's black"
+    },
+    "colors": {
+      "w": [
+        "mh2sketch/w.png (published, sha256 ac4d023e7108): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/w.png (sha256 25db967bff8d; within 0 levels) too"
+      ],
+      "u": [
+        "mh2sketch/u.png (published, sha256 34eeb645e7fb): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/u.png (sha256 27937ab90d56; within 0 levels) too"
+      ],
+      "b": [
+        "mh2sketch/b.png (published, sha256 5c800d7efaf0): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/b.png (sha256 a88f2678627f; within 0 levels) too"
+      ],
+      "r": [
+        "mh2sketch/r.png (published, sha256 e55f8434a2db): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/r.png (sha256 825adb8d3fcf; within 0 levels) too"
+      ],
+      "g": [
+        "mh2sketch/g.png (published, sha256 e90b9d8a1c21): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/g.png (sha256 efc28a462c80; within 0 levels) too"
+      ],
+      "m": [
+        "mh2sketch/m.png (published, sha256 d92dd61f8015): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/m.png (sha256 1166ea455836; within 0 levels) too"
+      ],
+      "c": [
+        "mh2sketch/c.png (published, sha256 a58008520343): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketchartifact/c.png (sha256 a58008520343; within 0 levels) too"
+      ],
+      "wu": [
+        "mh2sketch/wu.png (published, sha256 a78473711a6e): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/wu-h.png (sha256 111f4b89947d; within 0 levels) too",
+        "drawn over mh2sketchartifact/wu.png (sha256 d11bb9e56020; within 0 levels) too"
+      ],
+      "wb": [
+        "mh2sketch/wb.png (published, sha256 c4082992f122): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/wb-h.png (sha256 8b9337af11f6; within 0 levels) too",
+        "drawn over mh2sketchartifact/wb.png (sha256 af769f906a9b; within 0 levels) too"
+      ],
+      "ub": [
+        "mh2sketch/ub.png (published, sha256 5e5ef0b56103): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/ub-h.png (sha256 9cab836376f0; within 0 levels) too",
+        "drawn over mh2sketchartifact/ub.png (sha256 836d12061382; within 0 levels) too"
+      ],
+      "ur": [
+        "mh2sketch/ur.png (published, sha256 9e817558b5b7): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/ur-h.png (sha256 3f81f49c9977; within 0 levels) too",
+        "drawn over mh2sketchartifact/ur.png (sha256 03aa7ab531eb; within 0 levels) too"
+      ],
+      "br": [
+        "mh2sketch/br.png (published, sha256 44431b3f0b71): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/br-h.png (sha256 d30914ac348a; within 0 levels) too",
+        "drawn over mh2sketchartifact/br.png (sha256 11960a4ae8f1; within 0 levels) too"
+      ],
+      "bg": [
+        "mh2sketch/bg.png (published, sha256 5e20a78de1ed): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/bg-h.png (sha256 51643fd27fb5; within 0 levels) too",
+        "drawn over mh2sketchartifact/bg.png (sha256 563e1a0c1baa; within 0 levels) too"
+      ],
+      "rg": [
+        "mh2sketch/rg.png (published, sha256 d310eeaf55e0): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/rg-h.png (sha256 eafe7f2a27da; within 0 levels) too",
+        "drawn over mh2sketchartifact/rg.png (sha256 d9241c119cff; within 0 levels) too"
+      ],
+      "rw": [
+        "mh2sketch/rw.png (published, sha256 8fd508911b15): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/rw-h.png (sha256 9b3ab45b47f3; within 0 levels) too",
+        "drawn over mh2sketchartifact/rw.png (sha256 6896e54a1bb7; within 0 levels) too"
+      ],
+      "gw": [
+        "mh2sketch/gw.png (published, sha256 931d4ef07b10): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/gw-h.png (sha256 6d939c370c9c; within 0 levels) too",
+        "drawn over mh2sketchartifact/gw.png (sha256 b86d5693533e; within 0 levels) too"
+      ],
+      "gu": [
+        "mh2sketch/gu.png (published, sha256 abaa5c81a608): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts",
+        "drawn over mh2sketch/gu-h.png (sha256 bc3a268c7aa6; within 0 levels) too",
+        "drawn over mh2sketchartifact/gu.png (sha256 5ad3e7bae339; within 0 levels) too"
+      ]
+    },
+    "sourceFiles": [
+      "mh2sketch/b.png",
+      "mh2sketch/bg-h.png",
+      "mh2sketch/bg.png",
+      "mh2sketch/br-h.png",
+      "mh2sketch/br.png",
+      "mh2sketch/c.png",
+      "mh2sketch/g.png",
+      "mh2sketch/gu-h.png",
+      "mh2sketch/gu.png",
+      "mh2sketch/gw-h.png",
+      "mh2sketch/gw.png",
+      "mh2sketch/m.png",
+      "mh2sketch/r.png",
+      "mh2sketch/rg-h.png",
+      "mh2sketch/rg.png",
+      "mh2sketch/rw-h.png",
+      "mh2sketch/rw.png",
+      "mh2sketch/u.png",
+      "mh2sketch/ub-h.png",
+      "mh2sketch/ub.png",
+      "mh2sketch/ur-h.png",
+      "mh2sketch/ur.png",
+      "mh2sketch/w.png",
+      "mh2sketch/wb-h.png",
+      "mh2sketch/wb.png",
+      "mh2sketch/wu-h.png",
+      "mh2sketch/wu.png",
+      "mh2sketchartifact/b.png",
+      "mh2sketchartifact/bg.png",
+      "mh2sketchartifact/br.png",
+      "mh2sketchartifact/c.png",
+      "mh2sketchartifact/g.png",
+      "mh2sketchartifact/gu.png",
+      "mh2sketchartifact/gw.png",
+      "mh2sketchartifact/m.png",
+      "mh2sketchartifact/r.png",
+      "mh2sketchartifact/rg.png",
+      "mh2sketchartifact/rw.png",
+      "mh2sketchartifact/u.png",
+      "mh2sketchartifact/ub.png",
+      "mh2sketchartifact/ur.png",
+      "mh2sketchartifact/w.png",
+      "mh2sketchartifact/wb.png",
+      "mh2sketchartifact/wu.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.67): the holofoil stamp's notch on the Modern Horizons 2 sketch showcase — the text box's foot (its ink line, the colour strip and the black border) arched over the oval as every stamped print of the run draws it (MH2 #327–380: the rares and mythics, `security_stamp: oval`). Card Conjurer's 'Sketch Cards (MH2)' pack has no stamp piece; no CC piece and no scan is read by the build — every painted pixel is the published master's own ink line, strip and black, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs MH2_SKETCH_ARCH_LIFT_PX: 14 stamped prints measured 2026-12-01 (the strip's lower edge lifted 39 px at the centre against the straight 1948, rising from x 660 to x 840). Above it the box keeps its own pixels.",
+      "Each piece is built over mh2sketch/<key> and checked over the other masters drawn under the key (the artifact dress's, the hybrid pairs): their foot is the same strip. The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
+    ]
+  },
   "modern": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

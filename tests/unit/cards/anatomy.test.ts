@@ -357,6 +357,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and the Innistrad: Double Feature (TODO 5.9): the pack's crown, the
       // card's whole top (its land dress none: the pack's land crown 404s).
       "doublefeature",
+      // …and the Modern Horizons 2 sketch pair (TODO 4.67): the pack's
+      // sketched crown, its pairs lerped, and their pair masters.
+      "mh2sketch", "mh2sketchartifact",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15mdfcfront", "m15mdfcback",
       // The borderless double-faced bodies (TODO 5.7): the floating crown in their crowned twins.
       "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback",
@@ -534,6 +537,11 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The Innistrad: Double Feature land (TODO 5.9): the duals' split
       // pinline (every two-colour DBL spell prints gold: no pairs there).
       doublefeatureland: ["split"],
+      // The Modern Horizons 2 sketch (TODO 4.67): both dresses on the spell
+      // frame (#375 Ravenous Squirrel the hybrid one), the gold-split on its
+      // artifact dress (the gold bars over the artifact field).
+      mh2sketch: ["split", "hybrid"],
+      mh2sketchartifact: ["split"],
     });
     // The borderless frames draw their crown from the crowned twins, not a
     // band (4.6f): no crown slot, crownMasters set. (Their one overlay is
@@ -641,7 +649,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and the borderless textless frame's (TODO 4.37): its black bar lifted into the dome.
     "m15borderlesstextless",
     // …and the source-material frame's (TODO 4.36): its black bar lifted into the dome.
-    "sourcematerial"];
+    "sourcematerial",
+    // …and the Modern Horizons 2 sketch pair's (TODO 4.67): each master's own
+    // foot lifted along print's arch.
+    "mh2sketch", "mh2sketchartifact"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

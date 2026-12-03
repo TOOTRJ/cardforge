@@ -63,6 +63,8 @@ import {
   M15PW_HOLO_STAMP_OVAL,
   M15_HOLO_STAMP_KEEP_OUT,
   M15_HOLO_STAMP_OVAL,
+  MH2SKETCH_HOLO_STAMP_KEEP_OUT,
+  MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE,
   PREPARE_HOLO_STAMP_KEEP_OUT,
   PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
@@ -5697,6 +5699,82 @@ const DOUBLEFEATURELAND: FrameProfile = {
   pt: DOUBLEFEATURE_PT,
 };
 
+// The Modern Horizons 2 SKETCH showcase (TODO 4.67) — Card Conjurer's
+// 'Sketch Cards (MH2)' pack (packMH2.js, 1500 × 2100 native; scripts/lib/
+// cc-frames.mjs MH2), the pencil-and-wash frame of MH2 #327–380 — and its
+// artifact dress (the artifact frame's field under the colour's bars and
+// box, as the run's coloured artifacts print it). ADDITIONS: two new
+// templates, no stored card. The pack is drawn on the regular M15 frame's
+// geometry (its window 115–1384 × 237–1165 px, a px wider and taller than
+// the accurate masters', and the M15 pack's text layout), so the text layout
+// is the Card Conjurer M15 frames' — the cost row (CC_M15_COST) and the type
+// line's baseline (CC_M15_TYPE_DY) — with the art slot the pack's own window
+// (MH2SKETCH_ART_SLOT: CC_M15_ART_SLOT misses its extra px), the plate at the
+// pack's bounds and the nudges measured on the run's printings against our
+// bakes of the same cards (MH2SKETCH_* below). Print sets the name and the type line in Beleren and
+// the rules in MPlantin, as PipGlyph does; no font is added.
+/** The pack's P/T box at its bounds (0.748 / 0.8796, 0.204 × 0.072 of the
+ *  card → 1122 / 1847.2, 306 × 151.2 px): the plate's face in a rim of the
+ *  card's colour, a sketched shadow under it. */
+const MH2SKETCH_PLATE_RECT: Rect = { leftPct: 74.8, topPct: 87.96, widthPct: 20.4, heightPct: 7.2 };
+/** The plate's face on the digits' rows: between its inner outline's two
+ *  sides (the pack's x 67–71 and 278–288 of 306 → 1192–1403 px). */
+const MH2SKETCH_PT_INK_SPAN = { leftPct: (1192 / 1500) * 100, rightPct: (1403 / 1500) * 100 };
+/** The digits' box: the pack's own text bounds (packMH2.js `pt`: 0.796 /
+ *  0.9029, 0.1367 × 0.0372), 4.8 px right of and 1.9 px under M15's — the
+ *  plate's face sits there. */
+const MH2SKETCH_PT_RECT: Rect = { leftPct: 79.6, topPct: 90.29, widthPct: 13.67, heightPct: 3.72 };
+const MH2SKETCH_PT = {
+  ...M15.pt!,
+  rect: MH2SKETCH_PT_RECT,
+  inkSpanPct: MH2SKETCH_PT_INK_SPAN,
+  plateRect: MH2SKETCH_PLATE_RECT,
+  plateAssetPathTemplate: "/frames/mh2sketch/pt/{color}.png",
+} satisfies FrameProfile["pt"];
+/** The pack's art window (115–1384 × 237–1165 px on every master, one px
+ *  left of and above the accurate masters' that CC_M15_ART_SLOT is cut for)
+ *  covered with the art-window check's 0.05 % to spare: the pack's own
+ *  artBounds (0.0767 / 0.1129 / 0.8476 × 0.4429 → 115.05–1386.45 ×
+ *  237.09–1167.18 px) moved out to 114 / 235.2 px on its left and top, its
+ *  right and bottom kept (overscan 1 / 1.45 / 1.8 / 1.6 px). */
+const MH2SKETCH_ART_SLOT: Rect = { topPct: 11.2, leftPct: 7.6, widthPct: 84.83, heightPct: 44.38 };
+// The measured nudges, HD px — 14 mono-colour creature printings (MH2 #333,
+// #335, #337, #339, #343, #344, #347, #350–353, #355, #356, #358; Scryfall
+// PNGs at 1500 × 2100) against our bake of the same frame, each print
+// registered on the pack's master by a scale and a shift per axis, each
+// line's baseline the last row holding ≥ 35 % of its peak ink:
+/** The name's baseline 3 px above M15's: print's 183–185 (median 184)
+ *  against our 187. */
+const MH2SKETCH_TITLE_DY = -3;
+/** The type line 3 px under the CC M15 baseline: print's 1258–1263 (median
+ *  1260) against our 1257 — MH2 (2021) is a pre-2023 print, which sets its
+ *  type line lower than the 2023+ prints CC_M15_TYPE_DY is measured on (the
+ *  Double Feature frame's 5 px, 2022). */
+const MH2SKETCH_TYPE_DY = 3;
+// Kept: the collector line's rows (print's 1993 / 2031 against our 1991 /
+// 2031 — within the scans' spread, 1991–1996 / 2028–2033), and the P/T: print
+// sets the plate 3 px higher than the pack draws it (its face's outline at
+// 1886 / 1970 against 1889 / 1973) and the digits with it (1954 against
+// 1957), but the pack's plate is a patch of the card's corner — its box
+// foot and border are the master's own pixels — so it stays as drawn, and
+// the digits on its face.
+const MH2SKETCH: FrameProfile = {
+  ...M15,
+  label: "Sketch",
+  ...CC_M15_COST,
+  artSlot: MH2SKETCH_ART_SLOT,
+  title: { ...M15.title, dy: M15.title.dy! + MH2SKETCH_TITLE_DY / 1500 },
+  type: { ...M15.type, dy: CC_M15_TYPE_DY + MH2SKETCH_TYPE_DY / 1500 },
+  pt: MH2SKETCH_PT,
+};
+/** Its artifact dress: the same slots; the artifact's silver plate under
+ *  every key (`mh2sketchartifact/pt/<key>`, one image). */
+const MH2SKETCHARTIFACT: FrameProfile = {
+  ...MH2SKETCH,
+  label: "Sketch Artifact",
+  pt: { ...MH2SKETCH_PT, plateAssetPathTemplate: "/frames/mh2sketchartifact/pt/{color}.png" },
+};
+
 // The Wilds of Eldraine ENCHANTING TALES showcase (TODO 4.11 wave 2) — Card
 // Conjurer's 'Enchanting Tales' pack (packEnchantingTales.js, 2010 × 2814,
 // downscaled once; scripts/lib/cc-frames.mjs ETALES), the swirled storybook
@@ -7838,6 +7916,60 @@ export const DOUBLEFEATURE_HOLO_STAMP: FrameOverlaySlot = {
   stamp: { shape: "oval", oval: M15_HOLO_STAMP_OVAL, keepOut: DOUBLEFEATURE_HOLO_STAMP_KEEP_OUT },
 };
 /**
+ * The Modern Horizons 2 sketch showcase's legendary crown (TODO 4.67):
+ * `mh2sketchcrown/<key>.png`, Card Conjurer's 'Legend Crown' of the pack —
+ * the card's black top and the sketched arch over the title bar, the bar
+ * itself clear — at its bounds (0 / 0, 1500 × 391: 1:1), the card corner
+ * cut (scripts/lib/cc-frames.mjs MH2_CROWN_BAND). Keys: w u b r g, m (gold),
+ * a (the artifact's: the colourless key maps c → a) and the ten pairs, the
+ * two crowns blended across the card as print's two-colour legends draw
+ * them (MH2 #366, #370, #377). Set on the two mh2sketch entries; opt-in per
+ * card like every crown.
+ */
+export const MH2SKETCH_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  rect: { topPct: 0, leftPct: 0, widthPct: 100, heightPct: (391 / 2100) * 100 },
+  assetPathTemplate: "/frames/mh2sketchcrown/{key}.png",
+  // MH2_CROWN_BAND.keys in scripts/lib/cc-frames.mjs (a unit test holds them
+  // together).
+  keys: ["w", "u", "b", "r", "g", "m", "a", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  keyMap: { c: "a" },
+};
+
+/**
+ * The holofoil stamp's notch on the Modern Horizons 2 sketch showcase (TODO
+ * 4.67): print arches the text box's foot — its ink line, the colour strip
+ * and the black border — over the oval on every rare and mythic of the run
+ * (`security_stamp: oval`; the commons and uncommons run the foot straight).
+ * Card Conjurer's pack has no stamp piece, so ours is PipGlyph's own
+ * derivation (scripts/build-borderless-stamp.mjs, the arch in
+ * scripts/lib/borderless-stamp.mjs MH2_SKETCH_ARCH): each master's own foot
+ * LIFTED along print's arch (39 px at the centre, from x 660 to 840),
+ * 188 × 68 px at 656, 1880, 1:1 at HD. Keys: the spell frame's seven and
+ * the ten pairs; the artifact dress's masters and the hybrid pairs hold the
+ * same foot (checked by the build). The oval is M15's (print's physical
+ * hologram where the bordered frame sets it). Opt-in per card like every
+ * stamp ("auto" = a rare or mythic). Set on the two mh2sketch entries.
+ */
+export const MH2SKETCH_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // MH2_SKETCH_NOTCH_BOX in scripts/lib/borderless-stamp.mjs (a unit test
+  // holds them together).
+  rect: { leftPct: (656 / 1500) * 100, topPct: (1880 / 2100) * 100, widthPct: (188 / 1500) * 100, heightPct: (68 / 2100) * 100 },
+  assetPathTemplate: "/frames/mh2sketchholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  // The keep-out FOLLOWS THE ARCH (the Prepare frame's rule): 4 px columns
+  // from 2 px above the lifted foot (mh2SketchArchKeepOut); `keepOut` is
+  // their bounds.
+  stamp: {
+    shape: "oval",
+    oval: M15_HOLO_STAMP_OVAL,
+    keepOut: MH2SKETCH_HOLO_STAMP_KEEP_OUT,
+    keepOutShape: MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE,
+  },
+};
+
+/**
  * …and the land's (TODO 5.9): the pack's 'Land Holo Stamp' per colour — the
  * pinline in the land's colour arched up round the hologram, toned with the
  * pinline (DBL_PRINT_TONES.stamp) — the grey land the spell piece (its
@@ -9839,6 +9971,12 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // and the ten duals (the pinline split, as every dual of the run prints
   // it). No crown (the pack's land crown 404s; no legendary land printed).
   doublefeatureland: { ...DOUBLEFEATURELAND, overlays: [DOUBLEFEATURELAND_HOLO_STAMP], collector: DOUBLEFEATURE_COLLECTOR, twoColorMasters: ["split"], twoColorForLands: true },
+  // The Modern Horizons 2 sketch showcase (TODO 4.67): the crown, the oval
+  // stamp and the collector line, opt-in per card, and both two-colour
+  // dresses (the gold-split pairs, MH2 #361 … #377, and the hybrid one,
+  // #375); its artifact dress the same, but the hybrid (no print).
+  mh2sketch: { ...MH2SKETCH, overlays: [MH2SKETCH_CROWN, MH2SKETCH_HOLO_STAMP], collector: M15_COLLECTOR, twoColorMasters: ["split", "hybrid"] },
+  mh2sketchartifact: { ...MH2SKETCHARTIFACT, overlays: [MH2SKETCH_CROWN, MH2SKETCH_HOLO_STAMP], collector: M15_COLLECTOR, twoColorMasters: ["split"] },
   tarkirdragon: { ...TARKIRDRAGON, overlays: [TARKIRDRAGON_CROWN, TARKIRDRAGON_HOLO_STAMP], collector: EXPEDITION_ZNR_COLLECTOR },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the stamp and the
   // collector line, opt-in per card; no crown (none prints).

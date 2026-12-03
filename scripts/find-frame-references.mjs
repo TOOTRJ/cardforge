@@ -477,6 +477,19 @@ const TEMPLATES = {
           ? "set:dbl t:land (id>=2 or produces>=2)"
           : null,
   },
+  // The Modern Horizons 2 sketch showcase (TODO 4.67): MH2 #327–380 but the
+  // walkers, the aftermath card, the saga and the Vehicle (other sketch
+  // designs). The spell frame its non-artifacts (no colourless one: `c` is
+  // the artifact dress's); the artifact dress its artifacts and Artifact
+  // Creatures (w, u, the colourless #379; `m` the two-colour ones).
+  mh2sketch: {
+    confirm: "MH2 sketch showcase — confirm the thumbnail is the pencil-and-wash frame (#327–380), not a walker, Road // Ruin, Urza's Saga or Dermotaxi.",
+    q: (k) => (k === "c" ? null : `set:mh2 is:showcase -t:artifact -t:planeswalker -t:saga -is:split ${spellColor(k)}`),
+  },
+  mh2sketchartifact: {
+    confirm: "MH2 sketch showcase — an artifact on the artifact frame's grey field under the colour's bars (not #378 Dermotaxi, the brown Vehicle).",
+    q: (k) => `set:mh2 is:showcase t:artifact -t:vehicle ${spellColor(k)}`,
+  },
   tarkirdraconic: {
     confirm: "TDM black-border showcase run (#292–326) — confirm the thumbnail shows the draconic clan treatment.",
     q: (k) => `set:tdm is:showcase border:black ${spellColor(k)}`,

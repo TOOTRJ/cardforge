@@ -319,8 +319,10 @@ describe("a colourless card on the spell frame paints the silver artifact plate"
 });
 
 describe("a colourless card wears the spell frame only as an artifact (its `c` is the artifact frame)", () => {
-  it("the rule: colourless + no Artifact word is refused on extendedartub alone — never on a coloured card, the land frame or extended art", () => {
-    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["extendedartub"]);
+  it("the rule: colourless + no Artifact word is refused on extendedartub (and the MH2 sketch spell frame) — never on a coloured card, the land frame or extended art", () => {
+    // (…and the MH2 sketch spell frame, TODO 4.67, whose `c` is the pack's artifact
+    // frame too: tests/unit/scryfall/mh2-sketch-imports.test.ts.)
+    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["mh2sketch", "extendedartub"]);
     for (const key of ["w", "u", "b", "r", "g", "m"]) expect(colorlessFrameFits("extendedartub", key, { cardType: "creature" }), key).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "artifact" })).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "creature", supertype: "Artifact" })).toBe(true);

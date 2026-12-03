@@ -222,7 +222,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the borderless light box (TODO 4.37: art-first, the sample drawn).
     // + the Ravnica City (TODO 4.61: an opaque city round its window, no sample).
     // + the source-material frame (TODO 4.36: art-first, the sample drawn).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(112);
+    // + the Modern Horizons 2 sketch pair (TODO 4.67: the M15 frame's opaque
+    //   masters, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(114);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

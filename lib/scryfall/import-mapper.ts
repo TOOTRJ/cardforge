@@ -1939,6 +1939,14 @@ const CROWNED_SHOWCASE_SIGNATURES: ReadonlySet<string> = new Set([
   // torn colour strip above the title band (#337, #344, #350, #352 and the
   // run's legendary pairs and gold card; the plain #336, #343, #358 don't).
   "showcase/mkm/dossier",
+  // The Modern Horizons 2 sketch showcase (TODO 4.67): every legendary
+  // printing wears the pack's sketched crown over the title bar (#365 Garth
+  // One-Eye, #366 General Ferrous Rokiric, #370 Lonis, #377 Sythis, #379
+  // Kaldra Compleat — the walkers #363 / #367 / #368 are another body). Its
+  // own frame's crown only (CROWN_OWN_FRAMES → mh2sketch /
+  // mh2sketchartifact): off on the m15 stand-in an unverified legend lands on.
+  "showcase/mh2/sketch",
+  "showcase/mh2/sketch/artifact",
   "showcase/mul/tarkir",
   "showcase/znr/hedron",
   // The Bloomburrow woodland (TODO 4.11, layout v69): every legendary

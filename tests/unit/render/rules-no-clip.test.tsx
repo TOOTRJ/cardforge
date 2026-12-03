@@ -385,6 +385,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // stamp's dome kept out — it holds the run's fullest texts and the
       // level-up card, not 1,200 characters.
       "sourcematerial/main",
+      // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
+      "mh2sketch/main", "mh2sketchartifact/main",
     ],
     ["1200 chars"],
   ],

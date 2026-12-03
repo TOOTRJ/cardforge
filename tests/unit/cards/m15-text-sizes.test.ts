@@ -118,8 +118,10 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.37's borderless textless frame (a new template: no bump).
     // …and TODO 4.37's borderless light box (a new template: no bump).
     // …and TODO 4.61's Ravnica City (a new template: no bump).
-    // …and TODO 4.36's source-material frame (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(105);
+    // …and TODO 4.36's source-material frame (a new template: no bump)
+    // and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
+    // bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(107);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -220,6 +222,10 @@ describe("one M15-era display size (layout v32)", () => {
         // the CC M15 row on the run's prints.
         t === "doublefeature" ||
         t === "doublefeatureland" ||
+        // …and the Modern Horizons 2 sketch pair (TODO 4.67), new templates,
+        // the CC M15 row on the run's prints.
+        t === "mh2sketch" ||
+        t === "mh2sketchartifact" ||
         t === "lotrscroll" ||
         t === "lotr" ||
         t === "tarkirdragon" ||
@@ -567,6 +573,12 @@ describe("baselines (TextSlot.dy)", () => {
     // 1264: DBL is a pre-2023 print).
     ["doublefeature", base.title - 2 / 1500, cc + 5 / 1500],
     ["doublefeatureland", base.title - 2 / 1500, cc + 5 / 1500],
+    // The Modern Horizons 2 sketch pair (TODO 4.67, new templates): the CC
+    // M15 slots — the name 3 px up (print's baseline 184 on 14 printings),
+    // the type line 3 px under the CC baseline (print's 1260: MH2 is a
+    // pre-2023 print).
+    ["mh2sketch", base.title - 3 / 1500, cc + 3 / 1500],
+    ["mh2sketchartifact", base.title - 3 / 1500, cc + 3 / 1500],
     // The Theros constellation (TODO 4.11, layout v66): MSE-framed, its name
     // 2 px up onto THB #258–268's baseline; its type line rides the band,
     // whose RECT moves 10 px down (the text's dy is M15's).

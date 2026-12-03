@@ -165,6 +165,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // The Innistrad: Double Feature frames (TODO 5.9): the CC M15 window.
   doublefeature: { front: M15_WINDOW },
   doublefeatureland: { front: M15_WINDOW },
+  // The Modern Horizons 2 sketch frames (TODO 4.67): the pack's window, a
+  // px wider and taller than the accurate masters' (MH2SKETCH_ART_SLOT).
+  mh2sketch: { front: [1272, 932] },
+  mh2sketchartifact: { front: [1272, 932] },
   fullart: { front: [1383, 1819] },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the window's torn,
   // half-transparent edges covered with the art-window check's spare.

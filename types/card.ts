@@ -648,6 +648,15 @@ export const FRAME_TEMPLATE_VALUES = [
   // colours). Additions: no stored card sits on either.
   "doublefeature",
   "doublefeatureland",
+  // The Modern Horizons 2 SKETCH showcase (TODO 4.67, Card Conjurer's
+  // 'Sketch Cards (MH2)' pack, frames bucket): the pencil-and-wash frame of
+  // MH2 #327–380 (48 of its 54 printings: not the walkers, the aftermath
+  // card, Urza's Saga or the Vehicle) — the spell frame, and its artifact
+  // dress (the artifact frame's field under the colour's bars and box, as
+  // MH2 #328 / #341 / #360 / #362 / #364 print a coloured artifact).
+  // Additions: no stored card sits on either.
+  "mh2sketch",
+  "mh2sketchartifact",
   // Variation treatments (2026-07): extended/full art, premium lands, Nyx.
   "extendedart",
   // Its land dress (TODO 4.7, owner Round 63): the pack's land frames, as
@@ -872,6 +881,9 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   // Set-relative: the picker prints "Innistrad: Double Feature — Double Feature".
   doublefeature: "Double Feature",
   doublefeatureland: "Double Feature Land",
+  // Set-relative: the picker prints "Modern Horizons 2 — Sketch".
+  mh2sketch: "Sketch",
+  mh2sketchartifact: "Sketch Artifact",
   extendedart: "Extended Art",
   extendedartland: "Extended Art Land",
   extendedartub: "Extended Art Universes Beyond",
@@ -931,6 +943,7 @@ export const FRAME_SET_VALUES = [
   "doctorwho",
   "thunderjunction",
   "doublefeatureset",
+  "modernhorizons2",
   "extended",
   "fullartset",
   "expeditions",
@@ -969,6 +982,8 @@ export const FRAME_SET_LABELS: Record<FrameSet, string> = {
   thunderjunction: "Outlaws of Thunder Junction",
   // Innistrad: Double Feature (DBL 2022): every card in the black-and-white frame.
   doublefeatureset: "Innistrad: Double Feature",
+  // Modern Horizons 2 (MH2 2021): its sketch showcase.
+  modernhorizons2: "Modern Horizons 2",
   extended: "Extended Art",
   fullartset: "Full Art",
   expeditions: "Expeditions",
@@ -1063,6 +1078,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   breakingnews: "thunderjunction",
   doublefeature: "doublefeatureset",
   doublefeatureland: "doublefeatureset",
+  mh2sketch: "modernhorizons2",
+  mh2sketchartifact: "modernhorizons2",
   extendedart: "extended",
   extendedartland: "extended",
   extendedartub: "extended",
@@ -1173,6 +1190,8 @@ export const FRAME_SET_ERA: Record<FrameSet, FrameEra> = {
   // The Double Feature frame (DBL 2022: one product in its own dress, as a
   // showcase is — Scryfall flags it `inverted`, not `showcase`).
   doublefeatureset: "showcase",
+  // The sketch showcase (MH2 #327–380).
+  modernhorizons2: "showcase",
   // One block's masterpiece series (BFZ / OGW 2015–16, 45 printings).
   expeditions: "showcase",
   // Theros Beyond Death's constellation SHOWCASE (THB #258–268: Scryfall

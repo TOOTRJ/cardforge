@@ -476,6 +476,9 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
+  // TODO 4.67's Modern Horizons 2 sketch pair.
+  "mh2sketch",
+  "mh2sketchartifact",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -553,6 +556,9 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // TODO 5.9's Innistrad: Double Feature pair.
   "doublefeature",
   "doublefeatureland",
+  // TODO 4.67's Modern Horizons 2 sketch pair.
+  "mh2sketch",
+  "mh2sketchartifact",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -971,6 +977,9 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and TODO 5.9's Innistrad: Double Feature pair: the same, no bump.
       "doublefeature",
       "doublefeatureland",
+      // …and TODO 4.67's Modern Horizons 2 sketch pair: the same, no bump.
+      "mh2sketch",
+      "mh2sketchartifact",
       // …and TODO 4.37's borderless light box: the same, no bump.
       "m15borderlesslight",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
@@ -3377,8 +3386,9 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // (…and the Universes Beyond extended-art frames, TODO 4.25: new
     // templates BORN on the extended frames' CC M15 row — no bump; and the
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
-    // row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial"];
+    // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
+    // templates BORN on the CC M15 row — no bump.)
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact"];
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
     // the dark borderless frame's CC M15 row — no bump.)
     // (…and the borderless light box, TODO 4.37, on the dark borderless

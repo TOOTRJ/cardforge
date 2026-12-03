@@ -208,6 +208,11 @@ export const COLLECTOR_TEMPLATES = [
   // in the black border under the box on M15's rows (M15_COLLECTOR).
   "doublefeature",
   "doublefeatureland",
+  // …and the Modern Horizons 2 sketch showcase and its artifact dress (TODO
+  // 4.67, Card Conjurer's 'Sketch Cards (MH2)'): MH2 #327–380 set both lines
+  // in the black border under the box on M15's rows (M15_COLLECTOR).
+  "mh2sketch",
+  "mh2sketchartifact",
 ] as const;
 
 export type CollectorLetter = "T" | "E" | "L" | "C" | "U" | "R" | "M";

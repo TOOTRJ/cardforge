@@ -290,6 +290,12 @@ const STATION_DRESSES: readonly string[] = [
   // and tests/unit/frames/source-material.test.ts; kept in an import's
   // match and first frames as the borderless textless frame (IMPORT_VISIBLE).
   "sourcematerial",
+  // …and the Modern Horizons 2 sketch showcase and its artifact dress (TODO
+  // 4.67): new templates in a new showcase set — pinned in
+  // tests/unit/scryfall/mh2-sketch-imports.test.ts (the run's printings land
+  // there once verified) and tests/unit/frames/mh2-sketch-importer.test.ts.
+  "mh2sketch",
+  "mh2sketchartifact",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"

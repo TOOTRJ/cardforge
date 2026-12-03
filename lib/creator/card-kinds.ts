@@ -650,6 +650,16 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // frame for lands. DBL prints no token (nor a token frame in the pack).
   doublefeature: ["creature", "instant", "sorcery", "enchantment", "artifact"],
   doublefeatureland: ["land"],
+  // The Modern Horizons 2 sketch showcase (TODO 4.67) is new — no stored card
+  // sits on it — and is two bodies, as the Universes Beyond frames are: the
+  // spell frame for the creatures, instants, sorceries and enchantments MH2
+  // #327–380 print on it, the artifact dress for an artifact (the artifact
+  // frame's field under the colour's bars: #328, #341, #362, #379) — which an
+  // Artifact Creature borrows (BORROWED_SHOWCASES, below: #328, #341, #360,
+  // #364). The pack draws no land frame (and no land prints it: Urza's Saga
+  // is a saga) and no token.
+  mh2sketch: ["creature", "instant", "sorcery", "enchantment"],
+  mh2sketchartifact: ["artifact", "creature"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
   // The light box (TODO 4.37) dresses what its dark twin dresses: a new
@@ -1312,11 +1322,14 @@ export function sagaCreatureDressReason(template: FrameTemplate): string | null 
 // frame: the server's kind gate (lib/cards/frame-kind-gate.ts), the
 // creator's frame and colour chips, resolveGeneratedFrame's pool and the
 // remix landings (through the kind gate). A coloured card, and every other
-// template, is untouched.
+// template, is untouched. The MH2 sketch spell frame (TODO 4.67) is the same
+// case: its `c` is the pack's Artifact Frame (the pack draws no colourless
+// frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
+// artifact), so a colourless Eldrazi creature never wears it.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {
@@ -1422,8 +1435,13 @@ const KIND_SKIN_VARIANTS: Partial<
 // all enchantments, and a creature wears it only as an Enchantment Creature
 // (picking it writes "Enchantment"; a random or stand-in pick skips it
 // unless the card says so).
+// The Modern Horizons 2 sketch showcase's artifact dress (TODO 4.67) too: an
+// ARTIFACT Creature prints on it (MH2 #328 Esper Sentinel, #341 Thought
+// Monitor, #360 Arcbound Shikari, #364 Ethersworn Sphinx), so a creature
+// wears it only as an Artifact Creature (picking it writes "Artifact", as the
+// M15 artifact frame does).
 const BORROWED_SHOWCASES: Partial<Record<CardKind, readonly FrameTemplate[]>> = {
-  creature: ["nyx", "enchantingtales"],
+  creature: ["nyx", "enchantingtales", "mh2sketchartifact"],
 };
 
 // M15 treatments a kind borrows the same way (TODO 4.72): extended art's Nyx
@@ -1446,6 +1464,7 @@ const BORROWED_TYPE_WORD: Partial<Record<FrameTemplate, BorrowedTypeWord>> = {
   m15artifact: "Artifact",
   m15borderlessartifact: "Artifact",
   m15ubartifact: "Artifact",
+  mh2sketchartifact: "Artifact",
   nyx: "Enchantment",
   m15nyx: "Enchantment",
   enchantingtales: "Enchantment",
