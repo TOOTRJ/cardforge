@@ -4855,7 +4855,13 @@ two-colour switch, so no two-colour frame on a one-colour door) and
 colour, the second door a legacy back, the reminder kept, main's match,
 chip, frame chooser and request-log gap. The creator, Bulk Customize and
 the deck remix, field for field, match included, against main's recorded
-outcome (`tests/unit/scryfall/room-fallback-main.test.ts`). The printings grid
+outcome (`tests/unit/scryfall/room-fallback-main.test.ts`). On the frame,
+the creator keeps it there: a two-colour Room is resolved in its first
+door's colour (`importFrameColorKey`) — `room/m` is unticked by the owner's
+decision 6, and the creator's own resolve used to ask for it and move the
+nine two-colour printings onto M15 — and a Room is never stood in on a
+frame its exclusive kind refuses (4.26's "Each part in its own colour"
+below). The printings grid
 says what the import does (`verifiedFrameMatchFromScryfall` finalizes a
 Room — and a Prepare creature and a split / aftermath card drawn in each
 half's colour — as the import does; `printing-grid-layout-kinds.test.ts`).
@@ -4947,6 +4953,23 @@ colour IS the first half's — a colour picked by hand after an import drops
 the import's). The frame is gated in the colour it draws
 (`frameGateColors`: the first half's with the look on, else the card's).
 With the look OFF a card draws main's look exactly (Fire // Ice gold).
+So is the CREATOR's import (TODO 4.27's review): its own resolve
+(`resolveImportFrame` → `importFrameColorKey`, the chooser and the toast
+too) asks for the first part's colour wherever the import keeps the look
+on (`printed_first_part_color`, no `printed_part_color: false`), and an
+import's kind change is judged in that colour where the kind's frame has
+it. It asked for the card's whole colour — the gold `m`, no part's — and,
+`m` unticked, stood M15 in: with split ticked w u b r g and gold not, Fire
+// Ice, Assault // Battery, Night // Day, Wear // Tear and Who // What //
+When // Where // Why (the fixtures' two-colour split printings) landed on
+M15 in the creator although the import (finalizeImportMatch), Bulk
+Customize, the deck remix and the printings grid put them on split. On
+production's ticks (split ticked in no colour) no split import moves; the
+aftermath printings keep their landing (aftermath is ticked in gold), now
+judged in the first part's colour. And a resolve never stands an
+EXCLUSIVE kind (an emblem, a Prepare creature, a Room —
+`isExclusiveKind`) in on a frame it refuses
+(`creator-part-colour-landing.test.tsx`).
 
 Import: a split or aftermath printing (Scryfall layout `split`, aftermath
 with the Aftermath keyword; a Room too since TODO 4.27 gave it a frame of

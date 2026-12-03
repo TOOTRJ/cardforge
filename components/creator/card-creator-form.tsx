@@ -238,6 +238,7 @@ import {
   basicOnlyFrameFallback,
   describeFrame,
   importFrameColorKey,
+  type ImportFrameColors,
   resolveImportFrame,
   resolvePublishedFrame,
 } from "@/lib/creator/frame-resolve";
@@ -2664,22 +2665,31 @@ export function CardCreatorForm({
   // kind in this colour, else the planned template in a colour it has —
   // and say which of those happened. Never an unpublished pair.
   // An emblem's frame is silver in every colour: it resolves in `c`.
-  const resolveKindPatchFrame = (patch: KindChangePatch) => {
-    const currentColorKey = frameColorKeyForKind(
-      kindFromCard(patch.card_type, patch.template),
-      pickFrameColorKey(getValues("color_identity")) as FrameColorKey,
-    );
+  const resolveKindPatchFrame = (patch: KindChangePatch, importColors?: ImportFrameColors) => {
+    const kind = kindFromCard(patch.card_type, patch.template);
+    // (Read for the card's new type, as the save's gate will: an artifact
+    // reads a frame that dresses its colour as the artifact master —
+    // Double Feature, TODO 5.9 — as published only with `c` ticked too.)
+    const verifiedKeys = verifiedKeysForType(new Set(verifiedFrameKeys), {
+      cardType: patch.card_type,
+      supertype: getValues("supertype"),
+    });
+    // An import's kind change is judged in the IMPORT's frame colour where
+    // that is published on the kind's frame (importFrameColorKey: a Room's
+    // first door, TODO 4.27) — the form's colour is the card before it, and
+    // a fresh form's colourless card switched a Room (no `room/c`) to white
+    // and said so, a moment before the import set its own colour. Short of
+    // that, the form's colour as before.
+    const importKey = importColors ? frameColorKeyForKind(kind, importFrameColorKey(patch.template, importColors)) : null;
+    const currentColorKey =
+      importKey && isFrameComboAvailable(patch.template, importKey, verifiedKeys)
+        ? importKey
+        : frameColorKeyForKind(kind, pickFrameColorKey(getValues("color_identity")) as FrameColorKey);
     const resolution = resolvePublishedFrame({
-      kind: kindFromCard(patch.card_type, patch.template),
+      kind,
       candidates: [patch.template],
       colorKey: currentColorKey,
-      // (Read for the card's new type, as the save's gate will: an artifact
-      // reads a frame that dresses its colour as the artifact master —
-      // Double Feature, TODO 5.9 — as published only with `c` ticked too.)
-      verifiedKeys: verifiedKeysForType(new Set(verifiedFrameKeys), {
-        cardType: patch.card_type,
-        supertype: getValues("supertype"),
-      }),
+      verifiedKeys,
       prefer: "frame",
     });
     return { currentColorKey, resolution };
@@ -2703,8 +2713,8 @@ export function CardCreatorForm({
    *  (TODO 5.5 (b)) is the maker's pick — the Faces row or a Frame tile. */
   const sagaFramePickRef = useRef(false);
 
-  const applyKindPatch = (patch: KindChangePatch, options: { byUser?: boolean } = {}) => {
-    const { currentColorKey, resolution } = resolveKindPatchFrame(patch);
+  const applyKindPatch = (patch: KindChangePatch, options: { byUser?: boolean; importColors?: ImportFrameColors } = {}) => {
+    const { currentColorKey, resolution } = resolveKindPatchFrame(patch, options.importColors);
     // Snapshot BEFORE the writes — the row fold and the land auto-identity
     // below must judge the state the user is leaving, not the one we're
     // creating.
@@ -3169,7 +3179,7 @@ export function CardCreatorForm({
    *  importedCardTypeForKind), so the P/T / loyalty gating and the default
    *  watermark follow it; the kind is unchanged, since a layout template
    *  decides the kind whatever the card type. */
-  const applyKindProgrammatic = (nextKind: CardKind, cardType?: CardType) => {
+  const applyKindProgrammatic = (nextKind: CardKind, cardType?: CardType, importColors?: ImportFrameColors) => {
     const plan = planKindChange(nextKind, {
       cardType: watched.card_type,
       template: getValues("frame_style.template"),
@@ -3180,6 +3190,7 @@ export function CardCreatorForm({
     const dfcBody = cardType ? dfcFrontBodyFor(nextKind, cardType) : null;
     applyKindPatch(
       cardType ? { ...plan.patch, card_type: cardType, ...(dfcBody ? { template: dfcBody } : {}) } : plan.patch,
+      importColors ? { importColors } : {},
     );
     if (plan.action === "confirm") {
       toast.info("Switched to the M15 frame to fit the card's type.");
@@ -3419,6 +3430,9 @@ export function CardCreatorForm({
       applyKindProgrammatic(
         importedKind,
         importedCardTypeForKind(importedKind, patch.card_type),
+        // (…judged in the import's own frame colour where its kind's frame
+        // has it: resolveKindPatchFrame.)
+        patch,
       );
     }
 

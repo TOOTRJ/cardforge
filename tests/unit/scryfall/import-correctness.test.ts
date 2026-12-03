@@ -194,7 +194,10 @@ function landing(
   // against the verified combos — the landing (TODO 5.4) falls back to the
   // front's standard kind and frame until BOTH bodies are ticked. Every
   // other patch is read as it always was here (the registry's static match).
-  const patch = isDfcImportPatch(rawPatch) ? finalizeImportMatch(rawPatch, verifiedKeys) : rawPatch;
+  // (…and a Room, TODO 4.27: the Room kind on its frame only where that is
+  // ticked in its first door's colour, else main's import — finalized, as
+  // the creator is handed it.)
+  const patch = isDfcImportPatch(rawPatch) || rawPatch.kind === "room" ? finalizeImportMatch(rawPatch, verifiedKeys) : rawPatch;
   const kind = patch.kind!;
   const def = KIND_DEFS[kind];
   const { colorKey, resolution } = resolveImportFrame({

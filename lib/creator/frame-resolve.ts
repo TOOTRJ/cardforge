@@ -45,7 +45,9 @@ import {
   isRowDress,
   isTypeWordDress,
   kindFromCard,
+  isExclusiveKind,
   templateIsBasicOnly,
+  templateRefusesKind,
   isSubtypeDress,
   isEnchantmentDress,
   isSagaCreatureDress,
@@ -114,6 +116,11 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const available = (template: FrameTemplate, key: FrameColorKey) =>
     isFrameComboAvailable(template, key, verifiedKeys);
+  // A kind that wears only its own templates (an emblem, a Prepare
+  // creature, a Room — isExclusiveKind) is never stood in on a frame it
+  // refuses: a Room moved onto M15 saved a gold enchantment with a legacy
+  // back (TODO 4.27). Every other kind's candidates as before.
+  const fits = (template: FrameTemplate) => !isExclusiveKind(kind) || !templateRefusesKind(template, kind);
 
   // The wanted frame in the wanted colour needs no change at all.
   if (available(wanted, colorKey)) {
@@ -127,7 +134,7 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const keepColour = (): FrameResolution | null => {
     for (const candidate of candidates.slice(1)) {
-      if (available(candidate, keyFor(candidate))) {
+      if (fits(candidate) && available(candidate, keyFor(candidate))) {
         return {
           status: "frame-switched",
           template: candidate,
@@ -178,6 +185,7 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const keepFrame = (): FrameResolution | null => {
     for (const candidate of candidates) {
+      if (!fits(candidate)) continue;
       const key = firstColourOf(candidate);
       if (key) {
         return candidate === wanted
@@ -439,6 +447,11 @@ export function resolveImportFrame(input: {
     /** A two-colour Expedition (TODO 4.11): resolved in its plain land
      *  master `c` (frameGateColors), its colour untouched. */
     printed_plain_land_master?: true;
+    /** Each part in its own colour (TODO 4.26 / 4.27): a split, aftermath
+     *  or Room import resolved in its FIRST part's colour where the look
+     *  stays on (importFrameColorKey). */
+    printed_first_part_color?: readonly ColorIdentity[] | null;
+    printed_part_color?: false;
   };
   /** The imported kind (patch.kind, else the card type's). */
   kind: CardKind | null;
@@ -482,23 +495,44 @@ export function resolveImportFrame(input: {
   return { wanted, colorKey, resolution };
 }
 
+/** The colour facts of an import patch its frame is judged by
+ *  (importFrameColorKey). */
+export type ImportFrameColors = {
+  color_identity?: readonly ColorIdentity[] | null;
+  printed_plain_land_master?: true;
+  printed_first_part_color?: readonly ColorIdentity[] | null;
+  printed_part_color?: false;
+};
+
 /**
  * The key an imported card is gated, verified and painted in on `template`
  * — its colour's, but a two-colour Expedition's plain land master `c` on a
  * frame that stands it in (TODO 4.11, owner 2026-10-22: frameGateColors,
- * plainLandMasterDrawn). The ONE answer for the import's chooser, its
- * landing, its toast and its request row; the card's colour is never
- * rewritten.
+ * plainLandMasterDrawn), and on a frame that draws each part in its own
+ * colour (split, aftermath, the Room — TODO 4.26 / 4.27) its FIRST part's
+ * colour wherever the import keeps that look on (`printed_first_part_color`,
+ * and no `printed_part_color: false` — finalizeImportMatch's verdict that a
+ * part's colour isn't verified there): the masters the card paints, the
+ * save's gate (frameGateColors) — never "multicolor" for Fire // Ice or a
+ * two-colour Room, whose gold master is no part's. The ONE answer for the
+ * import's chooser, its landing, its toast and its request row; the card's
+ * colour is never rewritten.
  */
 export function importFrameColorKey(
   template: FrameTemplate | string | null | undefined,
-  patch: {
-    color_identity?: readonly ColorIdentity[] | null;
-    printed_plain_land_master?: true;
-  },
+  patch: ImportFrameColors,
 ): FrameColorKey {
+  const first = patch.printed_first_part_color;
+  const partLook = patch.printed_part_color !== false && Boolean(first && first.length > 0);
   return pickFrameColorKey(
-    frameGateColors(template, { plainLandMaster: patch.printed_plain_land_master }, patch.color_identity ?? []),
+    frameGateColors(
+      template,
+      {
+        plainLandMaster: patch.printed_plain_land_master,
+        ...(partLook ? { partColor: true, firstPartColor: [...first!] } : {}),
+      },
+      patch.color_identity ?? [],
+    ),
   ) as FrameColorKey;
 }
 

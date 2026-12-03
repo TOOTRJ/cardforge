@@ -783,6 +783,13 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 /** Kinds that wear ONLY a template whose trade dress names them. */
 const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "room"]);
 
+/** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
+ *  emblem, the Prepare creature, the Room): no resolve may stand another
+ *  frame in for it (resolvePublishedFrame). */
+export function isExclusiveKind(kind: CardKind): boolean {
+  return EXCLUSIVE_KINDS.has(kind);
+}
+
 /** True when the capability rule judges the template: a showcase, an M15
  *  treatment or a Borderless skin — the bodies whose anatomy decides their
  *  kinds. */
