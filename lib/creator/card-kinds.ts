@@ -828,6 +828,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The textured saga (TODO 4.5d): the saga's own types — a saga whose
   // words say Creature prints on the saga creature body (FIN's summons).
   saganyx: LAYOUT_KIND_CARD_TYPES.saga,
+  // The Room (TODO 4.27): an enchantment, every printing — new, so no
+  // stored card of another type predates it.
+  room: LAYOUT_KIND_CARD_TYPES.room,
 };
 
 /** The card type a layout template judged by the kind gate refuses

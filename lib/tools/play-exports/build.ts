@@ -1,6 +1,7 @@
 import { cardTextFacesOf, type CardTextFace } from "@/lib/cards/card-text-faces";
 import { dfcBodyOf } from "@/lib/cards/dfc";
 import { manaValueOfCost } from "@/lib/cards/mana-value";
+import { sumsPartsManaValue } from "@/lib/cards/part-mana-value";
 import type { OwnerSymbols, SymbolMeanings } from "@/lib/symbols/symbol-token";
 import { isStoredRenderUrl, toRenderCdnUrl, uprightRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { isLandscapeTemplateName } from "@/lib/cards/upright";
@@ -106,9 +107,6 @@ const WORD_LETTER: Readonly<Record<string, ColorLetter>> = {
 };
 
 const RARITIES: ReadonlySet<string> = new Set(["common", "uncommon", "rare", "mythic"]);
-// The split cards (CR 709.4): split, aftermath and the Room's two doors
-// (TODO 4.27) — their mana value the halves' sum.
-const SPLIT_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath", "room"]);
 
 function absolute(baseUrl: string, path: string): string {
   return /^https?:\/\//.test(path) ? path : `${baseUrl}${path}`;
@@ -197,7 +195,8 @@ export function customCardOf(card: PlayCardRow, name: string, ctx: BuildContext)
   const layout: PlayLayout = back ? (dfcBodyOf(template)?.layout === "modal" ? "modal" : "transform") : secondPart ? "split" : "normal";
   const frontValue = manaValueOfCost(front.cost, meanings) ?? 0;
   const manaValue =
-    secondPart && SPLIT_TEMPLATES.has(template ?? "")
+    // (The split cards — CR 709.4: lib/cards/part-mana-value.ts.)
+    secondPart && sumsPartsManaValue(template)
       ? frontValue + (manaValueOfCost(secondPart.cost, meanings) ?? 0)
       : frontValue;
   const rarity: PlayRarity = card.rarity && RARITIES.has(card.rarity) ? (card.rarity as PlayRarity) : "common";

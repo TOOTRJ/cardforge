@@ -13,7 +13,7 @@ import {
 } from "@/types/card";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
 import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
-import { roomDoorText } from "@/lib/cards/room";
+import { withRoomDoorTexts } from "@/lib/cards/room";
 import { SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
@@ -657,6 +657,67 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
   return { ...patch, frame_match: { ...match, template: "m15textlessland", landOn: "saga" } };
 }
 
+/** The fields a Room's two landings rewrite (TODO 4.27). */
+type RoomPatchFields = Partial<
+  Pick<ScryfallImportPatch, "kind" | "back_face" | "rules_text" | "color_pair" | "printed_two_color" | "printed_first_part_color" | "printed_part_color" | "printed_room_fallback">
+>;
+
+/** A Room import short of the Room frame (TODO 4.27): EXACTLY main's import
+ *  — the enchantment on M15 (every printing: main landed the borderless
+ *  ones, `borderless/layout`, on M15 too), the colour fields main's mapper
+ *  wrote (`printed_room_fallback`: the first door's colour, its pair, its
+ *  two-colour switch), no part colour, the second door a legacy back with
+ *  no colour of its own, Scryfall's text as it is — but for the MATCH, which
+ *  names the Room frame and why it isn't drawn ("not yet verified in …";
+ *  main's said "PipGlyph has no Room layout yet", 4.27), so the creator's
+ *  chip and the frame-request log say what is missing. Every field but the
+ *  match is held to main's recorded outcome (creator, Bulk Customize, the
+ *  deck remix) by tests/unit/scryfall/room-fallback-main.test.ts. */
+function roomFallbackLanding<
+  P extends {
+    frame_match?: FrameMatch;
+    frame_template?: FrameTemplate;
+    color_identity?: readonly ColorIdentity[];
+  } & RoomPatchFields,
+>(finalized: P, match: FrameMatch): P {
+  const {
+    printed_room_fallback: main,
+    printed_first_part_color: _first,
+    printed_part_color: _part,
+    color_pair: _pair,
+    printed_two_color: _two,
+    color_identity: _colour,
+    ...rest
+  } = finalized;
+  void _first;
+  void _part;
+  void _pair;
+  void _two;
+  void _colour;
+  const back = rest.back_face ? { ...rest.back_face } : undefined;
+  if (back) delete (back as { color_identity?: unknown }).color_identity;
+  return {
+    ...(rest as P),
+    kind: "enchantment",
+    frame_template: "m15",
+    frame_match: { ...match, landOn: "m15" },
+    ...(main?.color_identity ? { color_identity: [...main.color_identity] } : {}),
+    ...(main?.color_pair ? { color_pair: main.color_pair } : {}),
+    ...(main?.printed_two_color ? { printed_two_color: true as const } : {}),
+    ...(back ? { back_face: back } : {}),
+  };
+}
+
+/** A Room landing on its frame (TODO 4.27): the frame prints the unlock
+ *  reminder once, in its band — each door keeps its own abilities (Scryfall
+ *  repeats the reminder under each door: lib/cards/room.ts) — and main's
+ *  colour fields, which only the fallback reads, are dropped. */
+function roomFrameLanding<P extends RoomPatchFields>(patch: P): P {
+  const { printed_room_fallback: _main, ...rest } = patch;
+  void _main;
+  return withRoomDoorTexts(rest as P);
+}
+
 /**
  * An import patch with its frame match finalized (withVerification, in the
  * patch's own colour) — what /api/scryfall/named returns. `frame_template`
@@ -665,55 +726,13 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
  * without a match, or a layout kind's (no frame_template), keeps its own.
  * Pure: returns a new patch.
  */
-/** A Room import short of the Room frame (TODO 4.27): main's import — the
- *  enchantment on the printing's own standard (M15, the borderless M15 frame
- *  for a borderless printing), its first door's colour, its second door a
- *  legacy back with no colour of its own — and the match still names the
- *  Room frame, so the chooser and the request log say what is missing. */
-function roomFallbackLanding<
-  P extends {
-    frame_match?: FrameMatch;
-    frame_template?: FrameTemplate;
-    color_identity?: readonly ColorIdentity[];
-  } & Partial<Pick<ScryfallImportPatch, "kind" | "back_face" | "printed_first_part_color" | "printed_part_color">>,
->(finalized: P, match: FrameMatch): P {
-  const landing: FrameTemplate =
-    match.template !== "room" ? match.template : match.signature.startsWith("borderless/") ? "m15borderless" : "m15";
-  const fallbackMatch: FrameMatch = { ...match, landOn: landing };
-  const { printed_first_part_color: first, printed_part_color: _drop, ...rest } = finalized;
-  void _drop;
-  const back = rest.back_face ? { ...rest.back_face } : undefined;
-  if (back) delete (back as { color_identity?: unknown }).color_identity;
-  return {
-    ...(rest as P),
-    kind: "enchantment",
-    frame_template: landing,
-    frame_match: fallbackMatch,
-    ...(first && first.length > 0 ? { color_identity: [...first] } : {}),
-    ...(back ? { back_face: back } : {}),
-  };
-}
-
-/** A Room landing on its frame (TODO 4.27): the frame prints the unlock
- *  reminder once, in its band — each door keeps its own abilities (Scryfall
- *  repeats the reminder under each door: lib/cards/room.ts). */
-function withRoomDoorTexts<P extends Partial<Pick<ScryfallImportPatch, "rules_text" | "back_face">>>(patch: P): P {
-  const front = roomDoorText(patch.rules_text);
-  const back = patch.back_face ? roomDoorText(patch.back_face.rules_text) : null;
-  return {
-    ...patch,
-    ...(patch.rules_text != null ? { rules_text: front ?? undefined } : {}),
-    ...(patch.back_face ? { back_face: { ...patch.back_face, rules_text: back ?? patch.back_face.rules_text } } : {}),
-  };
-}
-
 export function finalizeImportMatch<
   P extends {
     frame_match?: FrameMatch;
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback">
   >,
 >(given: P, allVerifiedKeys: ReadonlySet<string>): P {
   if (!given.frame_match) return given;
@@ -803,7 +822,7 @@ export function finalizeImportMatch<
   if (finalized.kind === "room") {
     const roomKey = pickFrameColorKey(partVerdict.drawn ? [...partVerdict.frameColors] : [...(finalized.color_identity ?? [])]);
     if (!isFrameComboAvailable("room", roomKey, verifiedKeys)) return roomFallbackLanding(finalized, match);
-    return withRoomDoorTexts(finalized);
+    return roomFrameLanding(finalized);
   }
   // A double-faced landing (TODO 5.4) is verified on BOTH faces: the front
   // body in the front's colour (withVerification, above) and the back body

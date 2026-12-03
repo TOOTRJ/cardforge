@@ -115,6 +115,7 @@ import {
 import { IdentityPanel } from "@/components/creator/panels/identity-panel";
 import { useTypesFieldSync } from "@/components/creator/types-field";
 import { BorrowedWordSeedsProvider, useBorrowedWordSeedsOwner } from "@/components/creator/borrowed-words";
+import { sharedTypeLineOf } from "@/lib/creator/shared-type-line";
 import { BackIsOwnFaceContext, DerivedBackBodyContext, LegendaryFrameContext } from "@/components/creator/panels/legendary-variation";
 import { PipsPanel } from "@/components/creator/panels/pips-panel";
 import { RarityPanel } from "@/components/creator/panels/rarity-panel";
@@ -4613,6 +4614,10 @@ export function CardCreatorForm({
             storedFamily: storedDfcFamily,
           })
       : null;
+    // A frame that prints ONE type line for both parts (the Room, TODO
+    // 4.27): the second part's type words are the first part's, derived
+    // here at every save — never a value of their own.
+    const sharedBackType = sharedTypeLineOf(submitTemplate, values);
     const backFaceContent = values.has_back_face
       ? {
           title: values.back_face.title.trim(),
@@ -4640,6 +4645,7 @@ export function CardCreatorForm({
           ...(drawsPartColor(submitTemplate) && values.back_face.color_identity.length > 0
             ? { color_identity: [...values.back_face.color_identity] }
             : {}),
+          ...(sharedBackType ?? {}),
         }
       : null;
     // A double-sided token (TODO 5.5 (c)): its back on the token template

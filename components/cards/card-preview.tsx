@@ -1453,6 +1453,7 @@ function CardFace({
                   href: frameImageUrl(template, frameSplit.rightKey),
                   atPct: frameSplit.atPct,
                   ...(frameSplit.axis ? { axis: frameSplit.axis } : {}),
+                  ...(frameSplit.exact ? { exact: true as const } : {}),
                 }
               : null
           }
@@ -1484,7 +1485,12 @@ function CardFace({
           frameHref={frameImageUrl(template, frameSplit?.leftKey ?? masterKey)}
           split={
             frameSplit
-              ? { href: frameImageUrl(template, frameSplit.rightKey), atPct: frameSplit.atPct, ...(frameSplit.axis ? { axis: frameSplit.axis } : {}) }
+              ? {
+                  href: frameImageUrl(template, frameSplit.rightKey),
+                  atPct: frameSplit.atPct,
+                  ...(frameSplit.axis ? { axis: frameSplit.axis } : {}),
+                  ...(frameSplit.exact ? { exact: true as const } : {}),
+                }
               : null
           }
           art={foilArtLayers({

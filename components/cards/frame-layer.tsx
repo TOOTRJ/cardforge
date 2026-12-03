@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { frameUrl } from "@/lib/frames/frame-url";
 import { canonicalColorSequence } from "@/lib/cards/mana-order";
@@ -94,7 +95,15 @@ export function twoColorFrameKeys(
  *  card's width), `rightKey`'s right of it — or, with `axis: "y"` (TODO
  *  4.26: aftermath's lower part in its own colour), `leftKey`'s ABOVE
  *  `atPct` (% of the card's height) and `rightKey`'s below it. */
-export type FrameSplit = { leftKey: string; rightKey: string; atPct: number; axis?: "y" };
+export type FrameSplit = {
+  leftKey: string;
+  rightKey: string;
+  atPct: number;
+  axis?: "y";
+  /** The halves meet with NO overlap (PartColorSeam.exact: a seam across
+   *  translucent pixels, where an overlapped column doubles the alpha). */
+  exact?: true;
+};
 
 /** How far the LEFT half runs past the seam, in px (CSS px in the preview,
  *  image px in the bake). It sits under the right half there, so a seam on
@@ -116,6 +125,33 @@ export function frameSplitClipPaths(split: FrameSplit): { left: string; right: s
   return {
     left: `inset(0 calc(${100 - split.atPct}% - ${FRAME_SPLIT_OVERLAP_PX}px) 0 0)`,
     right: `inset(0 0 0 ${split.atPct}%)`,
+  };
+}
+
+/** The two halves' own styles (FrameLayer): frameSplitClipPaths' clip-paths
+ *  — or, for an `exact` seam (the Room's, across its translucent bar and
+ *  band), two complementary hard-stop gradient MASKS. A clip-path edge on a
+ *  fractional pixel is anti-aliased on both halves (a lighter column), and
+ *  the overlap that hides that doubles a translucent column's alpha (a
+ *  darker one); a hard stop is evaluated at each pixel's centre, so every
+ *  pixel belongs to exactly one half — the bake's whole-px cut. */
+export function frameSplitHalfStyles(split: FrameSplit): { left: CSSProperties; right: CSSProperties } {
+  if (!split.exact) {
+    const clips = frameSplitClipPaths(split);
+    return { left: { clipPath: clips.left }, right: { clipPath: clips.right } };
+  }
+  const to = split.axis === "y" ? "to bottom" : "to right";
+  const mask = (image: string): CSSProperties => ({
+    maskImage: image,
+    WebkitMaskImage: image,
+    maskSize: "100% 100%",
+    WebkitMaskSize: "100% 100%",
+    maskRepeat: "no-repeat",
+    WebkitMaskRepeat: "no-repeat",
+  });
+  return {
+    left: mask(`linear-gradient(${to}, #000 ${split.atPct}%, transparent ${split.atPct}%)`),
+    right: mask(`linear-gradient(${to}, transparent ${split.atPct}%, #000 ${split.atPct}%)`),
   };
 }
 
@@ -188,7 +224,13 @@ export function partColorSplitFor(
       )
     : leftKey;
   if (leftKey === own && rightKey === own) return null;
-  return { leftKey, rightKey, atPct: seam.atPct, ...(seam.axis === "y" ? { axis: "y" as const } : {}) };
+  return {
+    leftKey,
+    rightKey,
+    atPct: seam.atPct,
+    ...(seam.axis === "y" ? { axis: "y" as const } : {}),
+    ...(seam.exact ? { exact: true as const } : {}),
+  };
 }
 
 /**
@@ -386,8 +428,8 @@ export function FrameLayer({
   );
   const zStyle = zIndex === undefined ? {} : { zIndex };
   if (split) {
-    const clips = frameSplitClipPaths(split);
-    const half = (side: "left" | "right", key: string, clipPath: string) => (
+    const halves = frameSplitHalfStyles(split);
+    const half = (side: "left" | "right", key: string, cut: CSSProperties) => (
       <div
         data-frame-split={side}
         data-frame-key={key}
@@ -396,14 +438,14 @@ export function FrameLayer({
           backgroundImage: frameBackgroundImage(template, key),
           backgroundSize: "100% 100%",
           backgroundRepeat: "no-repeat",
-          clipPath,
+          ...cut,
         }}
       />
     );
     return (
       <div aria-hidden className={layerClass} style={zStyle}>
-        {half("left", split.leftKey, clips.left)}
-        {half("right", split.rightKey, clips.right)}
+        {half("left", split.leftKey, halves.left)}
+        {half("right", split.rightKey, halves.right)}
       </div>
     );
   }

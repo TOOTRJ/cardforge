@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Rect } from "@/lib/cards/template-layout";
+import { type SheenSplit, seamCut } from "@/lib/cards/foil-finish";
 
 // ---------------------------------------------------------------------------
 // Etched finish — ONE inline SVG shared by the live preview
@@ -67,7 +68,7 @@ export function EtchedSheen({
    *  the seam (% of the card's width). The mask then holds `frameHref` left
    *  of the seam and this image right of it — exactly the frame the face
    *  painted, so the sheen follows each half's own wings. */
-  split?: { href: string; atPct: number; axis?: "y" } | null;
+  split?: SheenSplit | null;
   /** The face's anatomy overlays (the crown band, TODO 4.6.0) — each image
    *  stretched over its card-% rect, added to the mask after the frame, so
    *  the crown etches with the frame it is drawn over. Empty = the mask is
@@ -80,6 +81,9 @@ export function EtchedSheen({
   // A horizontal seam (TODO 4.26: aftermath's lower part): the first image
   // above it, the second below.
   const seamY = split?.axis === "y" ? (vh * split.atPct) / 100 : null;
+  // An exact seam (the Room's) meets on one edge, never doubled.
+  const overlap = split?.exact ? 0 : SPLIT_OVERLAP;
+  const crisp = seamCut(split);
   const p = ETCH_PERIOD;
   const h = p / 2;
   // Two diagonals per tile, each continued across the tile edges so the
@@ -109,20 +113,20 @@ export function EtchedSheen({
         </linearGradient>
         {split && seamY !== null ? (
           <clipPath id={`${id}-left`}>
-            <rect x="0" y="0" width={vw} height={seamY + SPLIT_OVERLAP} />
+            <rect x="0" y="0" width={vw} height={seamY + overlap} {...crisp} />
           </clipPath>
         ) : split ? (
           <clipPath id={`${id}-left`}>
-            <rect x="0" y="0" width={seamX + SPLIT_OVERLAP} height={vh} />
+            <rect x="0" y="0" width={seamX + overlap} height={vh} {...crisp} />
           </clipPath>
         ) : null}
         {split && seamY !== null ? (
           <clipPath id={`${id}-right`}>
-            <rect x="0" y={seamY} width={vw} height={vh - seamY} />
+            <rect x="0" y={seamY} width={vw} height={vh - seamY} {...crisp} />
           </clipPath>
         ) : split ? (
           <clipPath id={`${id}-right`}>
-            <rect x={seamX} y="0" width={vw - seamX} height={vh} />
+            <rect x={seamX} y="0" width={vw - seamX} height={vh} {...crisp} />
           </clipPath>
         ) : null}
         {/* An overlay drawn only inside its window (a masthead's paper piece,

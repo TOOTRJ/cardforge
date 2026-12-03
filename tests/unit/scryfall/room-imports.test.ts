@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/room-printings.json";
 import { frameMatchFromScryfall, kindFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { ROOM_REMINDER_TEXT, roomDoorText } from "@/lib/cards/room";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
@@ -117,11 +118,16 @@ describe("the Room printings, imported", () => {
   });
 
   it("is main's import short of the frame in its colour", () => {
+    // (Field for field, every path: room-fallback-main.test.ts.)
     for (const key of KEYS) {
       const printing = card(key);
       const patch = finalizeImportMatch(mapScryfallToFormPatch(printing), ROOM_UNVERIFIED);
       expect(patch.kind, key).toBe("enchantment");
-      expect(patch.frame_template, key).toBe(printing.border_color === "borderless" ? "m15borderless" : "m15");
+      // M15 for every printing: main landed the borderless ten there too.
+      expect(patch.frame_template, key).toBe("m15");
+      expect(patch, key).not.toHaveProperty("printed_room_fallback");
+      expect(patch.color_pair, key).toBeUndefined();
+      expect(patch.printed_two_color, key).toBeUndefined();
       // The match still names the Room frame (the chooser, the request log).
       expect(patch.frame_match?.template, key).toBe("room");
       expect(patch.frame_match?.status, key).toBe("nearest");
@@ -136,6 +142,41 @@ describe("the Room printings, imported", () => {
     // One colour short is short too: a blue Room before room/u's tick.
     expect(finalizeImportMatch(mapScryfallToFormPatch(card("dsk-43")), BLUE_UNVERIFIED).kind).toBe("enchantment");
     expect(finalizeImportMatch(mapScryfallToFormPatch(card("dsk-3")), BLUE_UNVERIFIED).kind).toBe("room");
+  });
+});
+
+describe("the AI deck remix of a Room (TODO 4.27)", () => {
+  // The remix reads the printing mapped with Oracle's rules
+  // (lib/ai/generation-jobs.ts); a Room lands where its import does.
+  const remix = (key: string, verified: ReadonlySet<string>) => {
+    const printing = card(key);
+    const result = scryfallRemixMechanics(mapScryfallToFormPatch(printing, { oracleRules: true }), printing.name, verified);
+    if (!result.ok) throw new Error(`${key}: ${result.error}`);
+    return result.mechanics;
+  };
+
+  it("on the Room frame: both doors, each with its own abilities — the band prints the reminder", () => {
+    const fold = (text: string | null | undefined) => (text ?? "").replace(/[’‘]/g, "'");
+    for (const key of KEYS.filter((k) => card(k).border_color !== "borderless")) {
+      const m = remix(key, ALL_VERIFIED);
+      expect(m.frame_template, key).toBe("room");
+      expect(fold(m.rules_text), key).not.toContain(fold(ROOM_REMINDER_TEXT));
+      expect(fold(m.back_face?.rules_text), key).not.toContain(fold(ROOM_REMINDER_TEXT));
+      expect(m.rules_text, key).toBe(roomDoorText(card(key).card_faces![0]!.oracle_text));
+      expect(m.back_face?.rules_text, key).toBe(roomDoorText(card(key).card_faces![1]!.oracle_text));
+    }
+    // A two-colour Room: both doors' colour, each door its own.
+    const office = remix("dsk-227", ALL_VERIFIED);
+    // (The look on: no "off" — a new card's default is on, as the import's.)
+    expect(office.anatomy.partColor).not.toBe(false);
+    expect(office.anatomy.firstPartColor).toEqual(["white"]);
+    expect(office.back_face?.color_identity).toEqual(["blue"]);
+  });
+
+  it("short of the frame: main's remix, Oracle's text as it is", () => {
+    const m = remix("dsk-43", ROOM_UNVERIFIED);
+    expect(m.frame_template).toBe("m15");
+    expect(m.rules_text).toBe(card("dsk-43").card_faces![0]!.oracle_text);
   });
 });
 

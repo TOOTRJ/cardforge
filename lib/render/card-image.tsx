@@ -606,10 +606,17 @@ function CardImage({
   // Whole pixels: the seam is a hard edge in both renderers.
   const splitAxisY = frameSplit?.axis === "y";
   const splitX = frameSplit ? Math.round(((splitAxisY ? height : width) * frameSplit.atPct) / 100) : 0;
-  // The mask's split, on the seam's axis.
+  // The mask's split, on the seam's axis. An `exact` seam (the Room's,
+  // across its translucent bar and band) is cut with no overlap, in the
+  // masks on the very pixel boundary the frame's halves meet at (`splitX`).
   const maskSplit =
     frameSplit && splitDataUrl
-      ? { href: splitDataUrl, atPct: frameSplit.atPct, ...(splitAxisY ? { axis: "y" as const } : {}) }
+      ? {
+          href: splitDataUrl,
+          atPct: frameSplit.exact ? (splitX * 100) / (splitAxisY ? height : width) : frameSplit.atPct,
+          ...(splitAxisY ? { axis: "y" as const } : {}),
+          ...(frameSplit.exact ? { exact: true as const } : {}),
+        }
       : null;
   // Per-frame-master footer ink — the same footerInk() the preview resolves
   // (outlined when the profile prints it on the art, footerOnArt).
@@ -1094,7 +1101,7 @@ function CardImage({
         <FrameSlice
           src={frameDataUrl}
           x0={0}
-          x1={splitX + FRAME_SPLIT_OVERLAP_PX}
+          x1={splitX + (frameSplit?.exact ? 0 : FRAME_SPLIT_OVERLAP_PX)}
           width={width}
           height={height}
           axisY={splitAxisY}

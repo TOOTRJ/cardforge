@@ -4774,7 +4774,20 @@ layout (`reminderBandLayout`), every line centred. The artist credit and
 the brand mark are the landscape pair's, down the left border
 (`LANDSCAPE_FOOTER`, `LANDSCAPE_COPYRIGHT`): print's Rooms set their
 collector block and © line there as split and battle do. Each door in its
-own colour (TODO 4.26): `partColorSeam` at the gutter's centre, 1096 px.
+own colour (TODO 4.26): `partColorSeam` at the gutter's centre, 1096 px —
+an EXACT seam (`PartColorSeam.exact`): unlike split's and aftermath's,
+which run through flat black, it crosses the translucent bar and band, so
+the halves meet with NO overlap (split's left half runs 1 px under the
+right, `FRAME_SPLIT_OVERLAP_PX`, and the finish masks' `SPLIT_OVERLAP` 2 —
+there that column's alpha doubled: a dark line down the bar and band, luma
+43 against 61). Each renderer cuts both halves on one pixel boundary: the
+bake's whole-px `FrameSlice`, the preview's two complementary hard-stop
+gradient masks (`frameSplitHalfStyles`: a hard stop is read at each pixel's
+centre, so every pixel is one half's — a clip-path edge on a fractional
+pixel is anti-aliased on both), and crisp clip rects in both finish masks
+(`seamCut`). Split's and aftermath's are drawn as before, byte for byte;
+`room-bake.test.tsx` holds a two-colour Room's bar and band at the seam to
+a one-colour Room's, at both bake sizes and in every finish.
 The text alignment switch is offered (both doors' boxes alike).
 
 **Kind.** `room` is a layout kind (`KIND_DEFS.room`: an enchantment, the
@@ -4783,10 +4796,19 @@ one card type every print has) whose template is `room`; it is EXCLUSIVE
 and the Room frame never a split card. The right door is the card's second
 part: the creator's "Left door | Right door" switch
 (`SECOND_PART_WORDS.room`), its fields on the steps of its left twin, the
-never-drawn fields hidden (no picture of its own), one line under its type
-fields saying the left door's type line is the card's, the outline on each
-door. A Room's mana value is both doors' (CR 709.4: a Room is a split card)
-in the deck stats and the play exports.
+never-drawn fields hidden (no picture of its own), the outline on each
+door. The right door has NO type of its own: the card prints one type line,
+so the door's card type, supertype, printed types and subtypes are the left
+door's, derived at every save (`sharedTypeLineOf`,
+`lib/creator/shared-type-line.ts`) — the card page, the deck views and the
+play exports read each part's stored type and say what the card prints —
+and its tab shows no type fields, one line instead saying the left door's
+prints. The save's kind gate lets the frame dress an enchantment alone
+(`LAYOUT_FRAME_CARD_TYPES.room`). A Room's mana value is both doors' (CR
+709.4: a Room is a split card) on the card page, in the deck stats and the
+play exports — ONE list, `SPLIT_MANA_VALUE_TEMPLATES`
+(`lib/cards/part-mana-value.ts`; split and aftermath's card page said the
+first half's alone before it).
 
 **Landscape.** `room` is in `LANDSCAPE_TEMPLATES` (`lib/cards/upright.ts`,
 held to the profiles by `upright.test.ts`) and every other check reads the
@@ -4800,21 +4822,46 @@ column.
 **Import.** A Room printing is the Room kind and keeps BOTH doors — the
 first the card, the second its second part (main imported the first door as
 an enchantment on M15, the second a legacy back no frame drew: the `layout`
-gap). The 53 plain printings (and the two Alchemy ones) are EXACT on `room`
-once it is verified in the colour; the 10 borderless ones are `nearest` on
-it (no borderless Room dress: 4.38). On the frame each door's text drops
-the unlock reminder Scryfall repeats under it — the band prints it
-(`roomDoorText`, in `finalizeImportMatch`). A two-colour Room (DSK #227 w|u,
-#230 r|u, #235 r|u and their promos) is both doors' colour (owner decision
-M2, as split's), its first door's own colour beside it
+gap). The 53 non-borderless printings (51 paper, 2 Alchemy) are EXACT on
+`room` once it is verified in the colour; the 10 borderless ones are
+`nearest` on it (no borderless Room dress: 4.38). On the frame each door's
+text drops the unlock reminder Scryfall repeats under it — the band prints
+it (`withRoomDoorTexts`, `lib/cards/room.ts`, in `finalizeImportMatch` and
+in `/admin/frame-compare`'s and the combo scorer's payload,
+`buildFrameComparePayload`). A two-colour Room (DSK #227 w|u, #230 r|u,
+#235 r|u and their promos) is both doors' colour (owner decision M2, as
+split's), its first door's own colour beside it
 (`printed_first_part_color`) and its second door's on the part: each door
-in its own colour. Short of the frame in the colour the import is main's —
-the enchantment on M15 (the borderless M15 frame for a borderless
-printing), the first door's colour, the second door a legacy back, the
-reminder kept — and the match still names `room`
-(`tests/unit/scryfall/room-imports.test.ts`). The AI deck remix lands where
-the import does and names the doors as two rooms of one building
-(`SECOND_HALF_RELATIONSHIP.room`); the AI does not design Rooms.
+in its own colour; it is on the frame once its FIRST door's colour is
+verified there (and the second door's, for the look). Short of the frame
+the import is EXACTLY main's — the enchantment on M15 for every printing
+(main landed the borderless ten on M15 too, `borderless/layout`), the
+colour fields main's mapper wrote (`printed_room_fallback`: the first
+door's colour, pair and two-colour switch — so no two-colour frame on a
+one-colour door), no part colour, the second door a legacy back, the
+reminder kept — but for the match, which names `room` and why it isn't
+drawn ("not yet verified in white"; main's said "PipGlyph has no Room
+layout yet"): the creator, Bulk Customize and the deck remix, field for
+field, against main's recorded outcome
+(`tests/unit/scryfall/room-fallback-main.test.ts`). The printings grid
+says what the import does (`verifiedFrameMatchFromScryfall` finalizes a
+Room — and a Prepare creature and a split / aftermath card drawn in each
+half's colour — as the import does; `printing-grid-layout-kinds.test.ts`).
+The AI deck remix lands where the import does — a Room finalized first, so
+on the frame each door has its own abilities — and names the doors as two
+rooms of one building (`SECOND_HALF_RELATIONSHIP.room`); the AI does not
+design Rooms.
+
+**Owner decisions (2026-12-02)**, the PR's seven questions, all as
+recommended: (1) the band's reminder is the frame's own fixed words; (2) a
+two-colour Room is both doors' colour (M2); (3) the rims' ramp from one
+door's colour to the other is PR 2; (4) an imported picture is zoomed to
+fill the window, the bar and the band (Scryfall's `art_crop` is the clear
+window alone); (5) pre-filling "Room" in a new Room's subtypes is a PR 2
+follow-up (a word a kind writes must come out again when the card leaves
+the kind — the borrowed-words memory, not a one-liner); (6) `room/m` and
+`room/c` stay unticked (no print); (7) the set symbol keeps the white
+keyline on the dark bar, as the borderless bars do.
 
 **Left for later** (TODO 4.27's Room PR 2): the holofoil stamp — 33 of the
 51 plain printings carry the oval, on the left border over the body's field
@@ -4823,7 +4870,8 @@ type bar's and the band's rims ramped from one door's colour to the other's
 over ~80 px as print does (ours switch at the seam); the pips 3–5 px lower
 (print centres them on 128–130, ours 125: the second face carries no
 `costDy`); the borderless "inverted" dress (DSK #334–343); the collector
-line down the left border (4.9d's, for split and battle too).
+line down the left border (4.9d's, for split and battle too); the AI
+designing Rooms; "Room" pre-filled in a new Room's subtypes.
 
 ### Each part in its own colour (4.26)
 

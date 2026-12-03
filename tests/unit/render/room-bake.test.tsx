@@ -156,6 +156,62 @@ describe.skipIf(!haveMasters)("the Room frame, baked", () => {
     expect(field[2] - field[0]).toBeGreaterThan(60);
   }, 120_000);
 
+  // The seam crosses the TRANSLUCENT bar and band, whose faces are the same
+  // pixels in every key: a two-colour Room must draw them there exactly as a
+  // one-colour Room does. The left half running 1 px under the right
+  // (FRAME_SPLIT_OVERLAP_PX / the masks' SPLIT_OVERLAP) doubled that
+  // column's alpha — a dark line down the bar and band (luma 43 against 61
+  // at the 1050 px bake, in every finish). PartColorSeam.exact.
+  describe.each([
+    ["hd", "regular"],
+    ["hd", "foil"],
+    ["hd", "etched"],
+    ["default", "regular"],
+    ["default", "foil"],
+    ["default", "etched"],
+  ] as const)("the two-colour seam at %s, %s", (preset, finish) => {
+    it("draws the bar and the band across the seam as a one-colour Room does", async () => {
+      const office = (two: boolean) =>
+        card({
+          title: "Restricted Office",
+          cost: "{2}{W}{W}",
+          colorIdentity: two ? ["multicolor"] : ["white"],
+          frameStyle: two
+            ? { template: "room", finish, partColor: true, firstPartColor: ["white"] }
+            : { template: "room", finish },
+          backFace: {
+            title: "Lecture Hall",
+            cost: "{5}{U}{U}",
+            card_type: "enchantment",
+            subtypes: ["Room"],
+            rules_text: "Other permanents you control have hexproof.",
+            ...(two ? { color_identity: ["blue"] } : {}),
+          },
+        } as never);
+      const two = await bake(office(true), `seam-${preset}-${finish}-wu`, preset);
+      const one = await bake(office(false), `seam-${preset}-${finish}-w`, preset);
+      const k = two.width / 2100;
+      const seam = Math.round((two.width * 1096) / 2100);
+      let worst = { diff: 0, at: "" };
+      // The bar's face (812–886 HD) and the band's (912–1029 HD), inside
+      // their rims, three columns either side of the seam.
+      for (const [from, to] of [[812, 886], [912, 1029]] as const) {
+        for (let y = Math.ceil(from * k) + 1; y < Math.floor(to * k) - 1; y++) {
+          for (let x = seam - 3; x <= seam + 3; x++) {
+            const diff = Math.abs(luma(px(two, x, y)) - luma(px(one, x, y)));
+            if (diff > worst.diff) worst = { diff, at: `${x},${y}` };
+          }
+        }
+      }
+      expect(worst.diff, `the seam's column against a one-colour Room (worst at ${worst.at})`).toBeLessThanOrEqual(2);
+      // …and the halves really are two colours: the bar's top rim.
+      const rimY = Math.round(803 * k);
+      expect(luma(px(two, Math.round(600 * k), rimY))).toBeGreaterThan(190);
+      const right = px(two, Math.round(1600 * k), rimY);
+      expect(right[2] - right[0]).toBeGreaterThan(100);
+    }, 240_000);
+  });
+
   it("is landscape, reads only the doors' masters, and says the reminder once", () => {
     const room = getFrameProfile("room");
     expect(room.orientation).toBe("landscape");

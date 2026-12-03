@@ -522,8 +522,16 @@ export type TwoColorSplit = {
  *  `x`: the first part's master left of `atPct` (% of the card's width),
  *  the second part's right of it; `y`: above / below `atPct` (% of the
  *  card's height). The seam runs through flat black on every master, so a
- *  whole-pixel cut at any bake size shows no line. */
-export type PartColorSeam = { axis: "x" | "y"; atPct: number };
+ *  whole-pixel cut at any bake size shows no line.
+ *  `exact`: the seam ALSO crosses translucent pixels (the Room's type bar
+ *  and reminder band, α ≈ 0.63), so the halves meet with NO overlap — the
+ *  left half's 1 px under the right (FRAME_SPLIT_OVERLAP_PX, the finish
+ *  masks' SPLIT_OVERLAP) would draw that column twice and double its alpha
+ *  (a dark line down the bar). Each renderer cuts both halves on one pixel
+ *  boundary instead (frameSplitHalfStyles: complementary hard-stop masks in
+ *  the preview; the bake's whole-px FrameSlice; crisp clip rects in both
+ *  finish masks). */
+export type PartColorSeam = { axis: "x" | "y"; atPct: number; exact?: true };
 
 /** A box of the frame's own words — see FrameProfile.reminderBand. */
 export type ReminderBandSlot = {
@@ -4921,8 +4929,10 @@ const ROOM: FrameProfile = {
     rules: roomRightDoor(ROOM_RULES),
   },
 };
-/** The Room's per-door colour seam: the gutter's centre (1096 px). */
-export const ROOM_PART_SEAM: PartColorSeam = { axis: "x", atPct: (1096 / 2100) * 100 };
+/** The Room's per-door colour seam: the gutter's centre (1096 px). It
+ *  crosses the translucent type bar and band, so it is `exact` (no overlap:
+ *  an overlapped column there drew a dark line down the bar). */
+export const ROOM_PART_SEAM: PartColorSeam = { axis: "x", atPct: (1096 / 2100) * 100, exact: true };
 
 // ---------------------------------------------------------------------------
 // Showcase set families — per-set "showcase" frame treatments from popular

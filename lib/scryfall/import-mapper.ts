@@ -175,6 +175,14 @@ const SCRYFALL_RARITY: Record<string, Rarity> = {
   bonus: "mythic",
 };
 
+/** A Room's colour fields as the import wrote them before the Room frame
+ *  (TODO 4.27; ScryfallImportPatch.printed_room_fallback). */
+export type RoomImportFallback = {
+  color_identity?: ColorIdentity[];
+  color_pair?: TwoColorPair;
+  printed_two_color?: true;
+};
+
 export type ScryfallImportPatch = {
   title?: string;
   cost?: string;
@@ -281,6 +289,12 @@ export type ScryfallImportPatch = {
    *  card lands (finalizeImportMatch — a part's colour not verified there);
    *  the card saves with the look off. */
   printed_part_color?: false;
+  /** A Room (TODO 4.27) only: the colour fields the import gave it before
+   *  the Room frame — its FIRST door's, read from that door's mana cost —
+   *  which a Room short of its frame still lands with (finalizeImportMatch's
+   *  fallback is main's import exactly). finalizeImportMatch consumes and
+   *  drops it: no finalized patch carries it, and nothing else reads it. */
+  printed_room_fallback?: RoomImportFallback;
   /** `true` for a two-colour Zendikar Expedition (TODO 4.11, owner
    *  2026-10-22; twoColourLandOnPlainFrame): its frame draws the plain land
    *  master `c` (FrameStyle.plainLandMaster) while `color_identity` stays
@@ -1091,7 +1105,20 @@ export function verifiedFrameMatchFromScryfall(
 ): FrameMatch {
   const kind = kindFromScryfall(card);
   // (…and a transforming Saga on the double-faced saga front, TODO 5.5 (b).)
-  if (kind && (dfcLayoutForKind(kind) || kind === "battle" || (kind === "saga" && dfcImportOf(card)?.kind === "saga"))) {
+  // (…and the layout kinds whose landing finalizeImportMatch decides beyond
+  // the match's own colour: a Room — the Room frame in its FIRST door's
+  // colour, else main's M15 (TODO 4.27) — a Prepare creature — the creature
+  // on M15 short of the frame — and a split / aftermath card drawn in each
+  // half's colour (TODO 4.26: verified per part, never in "multicolor").)
+  if (
+    kind &&
+    (dfcLayoutForKind(kind) ||
+      kind === "battle" ||
+      (kind === "saga" && dfcImportOf(card)?.kind === "saga") ||
+      kind === "room" ||
+      kind === "prepare" ||
+      ((kind === "split" || kind === "aftermath") && isPartColourLayout(card)))
+  ) {
     // A double-faced landing is verified on BOTH faces (TODO 5.4): the
     // front body in the front's colour and the back body in the back's —
     // the same finalization the import's patch gets (finalizeImportMatch),
@@ -1722,11 +1749,25 @@ function manaSymbolColors(text: string | null | undefined): string[] {
  * identity, as the importer always did.
  */
 export function frontFaceColors(card: ScryfallCard): string[] {
+  return frontFaceColorsRead(card, false);
+}
+
+/** frontFaceColors as it read a Room before TODO 4.27: its FIRST door's
+ *  colours, from that door's mana cost (Scryfall gives a door no colours
+ *  of its own) — main's import, which a Room short of the Room frame still
+ *  lands as (RoomImportFallback). Any other printing: frontFaceColors. */
+function roomFirstDoorColors(card: ScryfallCard): string[] {
+  return frontFaceColorsRead(card, true);
+}
+
+function frontFaceColorsRead(card: ScryfallCard, roomFirstDoor: boolean): string[] {
   const faces = card.card_faces ?? [];
   const front = faces.length >= 2 ? faces[0] : undefined;
   let printed: (string | null | undefined)[] | undefined;
   if (front?.colors) {
     printed = [...front.colors, ...(front.color_indicator ?? [])];
+  } else if (roomFirstDoor && front && isRoomCard(card)) {
+    printed = [...manaSymbolColors(front.mana_cost), ...(front.color_indicator ?? [])];
   } else if (card.colors) {
     printed = [...card.colors, ...(card.color_indicator ?? [])];
   }
@@ -1870,7 +1911,11 @@ const IDENTITY_DRESSED_LAND_ERAS: ReadonlySet<string> = new Set(["1993", "1997"]
  * not Commander identity (see ScryfallImportPatch.color_identity).
  */
 export function frameColorsFromScryfall(card: ScryfallCard): ColorIdentity[] {
-  const colors = frontFaceColors(card).map((code) => SCRYFALL_COLOR_TO_IDENTITY[code]);
+  return frameColorsOfLetters(frontFaceColors(card));
+}
+
+function frameColorsOfLetters(letters: readonly string[]): ColorIdentity[] {
+  const colors = letters.map((code) => SCRYFALL_COLOR_TO_IDENTITY[code]);
   if (colors.length > 1) return ["multicolor"];
   if (colors.length === 0) return ["colorless"];
   return colors.filter((v) =>
@@ -1881,10 +1926,28 @@ export function frameColorsFromScryfall(card: ScryfallCard): ColorIdentity[] {
 /** The front face's colour pair (frontFaceColors, exactly two colours), in
  *  printed order, or null. */
 export function frontFacePairFromScryfall(card: ScryfallCard): TwoColorPair | null {
-  const colors = frontFaceColors(card);
+  return pairOfLetters(frontFaceColors(card));
+}
+
+function pairOfLetters(colors: readonly string[]): TwoColorPair | null {
   return colors.length === 2
     ? twoColorPairOf(colors.map((code) => SCRYFALL_COLOR_TO_IDENTITY[code]))
     : null;
+}
+
+/** A Room's colour fields as main's import wrote them (TODO 4.27,
+ *  ScryfallImportPatch.printed_room_fallback): its first door's colour —
+ *  read the way frontFaceColors read a Room before 4.27 — its pair and its
+ *  two-colour switch, each by the mapper's own rule. */
+function roomImportFallbackOf(card: ScryfallCard): RoomImportFallback {
+  const letters = roomFirstDoorColors(card);
+  const colors = frameColorsOfLetters(letters);
+  const pair = pairOfLetters(letters);
+  return {
+    ...(colors.length > 0 ? { color_identity: colors } : {}),
+    ...(pair ? { color_pair: pair } : {}),
+    ...(printsTwoColorFrame(card, pair) ? { printed_two_color: true as const } : {}),
+  };
 }
 
 /** The registry's showcase signatures that carry no `showcase` frame effect
@@ -2060,8 +2123,8 @@ export const TWO_COLOUR_1997_LAND_FROM = "1999-01-01";
  *   • the 1997 frame — a land only (the frame's gold cards print one
  *     gold), and only one landFrameColors dresses as a pair (it taps for
  *     both colours and was printed from 1999 on). */
-export function printsTwoColorFrame(card: ScryfallCard): boolean {
-  if (frontFacePairFromScryfall(card) === null) return false;
+export function printsTwoColorFrame(card: ScryfallCard, pair: TwoColorPair | null = frontFacePairFromScryfall(card)): boolean {
+  if (pair === null) return false;
   const frame = (card.frame ?? "").trim();
   if (frame === "2015") return true;
   const land = typeLineWords(frontTypeLine(card)).words.some((w) => w.cardType === "land");
@@ -2323,6 +2386,9 @@ export function mapScryfallToFormPatch(
     }),
     ...(ownCrownFramesOf(frameMatch.signature) ? { printed_crown_frames: ownCrownFramesOf(frameMatch.signature) } : {}),
     printed_two_color: printsTwoColorFrame(card) ? true : undefined,
+    // A Room (TODO 4.27): the colour fields main's import gave it (its
+    // first door's), for the landing short of the Room frame.
+    ...(kind === "room" ? { printed_room_fallback: roomImportFallbackOf(card) } : {}),
     // The collector line as the printing prints it (TODO 4.9b): its style
     // (or "off" for a pre-2015 frame) and the ★ of a foil-only printing.
     printed_collector: collectorStyleOfPrinting(card),

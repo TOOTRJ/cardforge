@@ -10,6 +10,7 @@ import {
 import { loadLocalAdditionalAsset } from "@/lib/render/fallback-assets";
 import {
   adventureRulesLayout,
+  reminderBandLayout,
   mainRulesLayout,
   rulesDraw,
   secondFaceRulesLayout,
@@ -749,6 +750,35 @@ describe("rules consumers — the HD bake (subset)", () => {
       expect(small.blocks.map((b) => (b.kind === "blank" ? 0 : b.lines))).toEqual(hd.blocks.map((b) => (b.kind === "blank" ? 0 : b.lines)));
     }
   });
+});
+
+// ---------------------------------------------------------------------------
+// The Room's reminder band (TODO 4.27, FrameProfile.reminderBand): the
+// frame's own words, set through the one rules layout and drawn by the
+// bake's own RulesBoxBake — held to the same rules at both targets, and
+// every line centred on the band (its two lines, as print breaks them).
+// ---------------------------------------------------------------------------
+describe("the Room's reminder band (TODO 4.27) — the frame's own words, drawn", () => {
+  const band = reminderBandLayout(getFrameProfile("room"), 5 / 7)!;
+
+  it("fits its band unclipped, on two lines", () => {
+    expect(band.clipped).toBe(false);
+    expect(band.blocks.flatMap((b) => (b.kind === "blank" ? [] : b.lines))).toHaveLength(2);
+  });
+
+  for (const target of RULES_TARGETS) {
+    it(`draws inside its band, line for line, each line centred (${target})`, async () => {
+      const { placed, svg } = await checkDrawn(band, target, `room band @${target}`);
+      const centre = placed.box.left + placed.box.width / 2;
+      const words = wordsOf(band);
+      for (let line = 0; line < placed.lines.length; line++) {
+        const ink = svg.words.filter((b, i): b is Box => b !== null && words[i]?.line === line);
+        const mid = (Math.min(...ink.map((b) => b.x0)) + Math.max(...ink.map((b) => b.x1))) / 2;
+        // Within a few px: the italic line's own side bearings (6 HD px).
+        expect(Math.abs(mid - centre), `line ${line} centred at ${mid} (box ${centre})`).toBeLessThanOrEqual(6 * RULES_TARGET_SCALE[target]);
+      }
+    }, 60_000);
+  }
 });
 
 // ---------------------------------------------------------------------------

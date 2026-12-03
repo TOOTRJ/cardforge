@@ -22,7 +22,9 @@ import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isLandscapeTemplateName } from "@/lib/cards/upright";
 import { drawsPartColor } from "@/lib/cards/part-color";
 import { reminderBandLayout } from "@/lib/cards/rules-box";
-import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { CARD_TYPE_VALUES, FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { layoutFrameRefusedCardType } from "@/lib/creator/card-kinds";
+import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 
 // ---------------------------------------------------------------------------
 // TODO 4.27 — the Room kind and its frame through the ONE gates:
@@ -107,7 +109,23 @@ describe("the Room kind", () => {
 
   it("draws each door in its own colour", () => {
     expect(drawsPartColor("room")).toBe(true);
-    expect(getFrameProfile("room").partColorSeam).toEqual({ axis: "x", atPct: (1096 / 2100) * 100 });
+    // …the seam exact: it crosses the translucent bar and band, where an
+    // overlapped column would double their alpha (room-bake.test.tsx).
+    expect(getFrameProfile("room").partColorSeam).toEqual({ axis: "x", atPct: (1096 / 2100) * 100, exact: true });
+  });
+
+  it("the save's kind gate lets the Room frame dress an enchantment and no other card type", () => {
+    // createCardAction / updateCardAction run frameKindGateError on the
+    // payload: the layout template names its kind whatever the card type,
+    // so the frame's own card types are judged (layoutFrameRefusedCardType).
+    expect(layoutFrameRefusedCardType("room", "enchantment")).toBeNull();
+    expect(frameKindGateError("room", { cardType: "enchantment", title: "Bottomless Pool", subtypes: ["Room"] } as never)).toBeNull();
+    for (const cardType of CARD_TYPE_VALUES.filter((t) => t !== "enchantment")) {
+      expect(layoutFrameRefusedCardType("room", cardType), cardType).not.toBeNull();
+      expect(frameKindGateError("room", { cardType, title: "Bottomless Pool" } as never), cardType).toMatch(/frame doesn.t dress/);
+    }
+    // …and the Room kind's enchantment on any other template is no Room.
+    expect(frameKindGateError("split", { cardType: "sorcery", title: "Fire" } as never)).toBeNull();
   });
 
   it("names its doors as two rooms in an AI remix", () => {

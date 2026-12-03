@@ -37,3 +37,22 @@ export function roomDoorText(text: string | null | undefined): string | null {
   const joined = kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   return joined;
 }
+
+/**
+ * A Room's two doors with the band's reminder taken out of each (roomDoorText
+ * on the front's `rules_text` and the second door's `back_face.rules_text`) —
+ * what the import lands on the Room frame with (finalizeImportMatch) and what
+ * every other view of a printing on the frame shows: /admin/frame-compare and
+ * the combo scorer (buildFrameComparePayload). Every other field as it was.
+ */
+export function withRoomDoorTexts<
+  P extends { rules_text?: string | null; back_face?: ({ rules_text?: string | null } & object) | null },
+>(patch: P): P {
+  const front = roomDoorText(patch.rules_text);
+  const back = patch.back_face ? roomDoorText(patch.back_face.rules_text) : null;
+  return {
+    ...patch,
+    ...(patch.rules_text != null ? { rules_text: front ?? undefined } : {}),
+    ...(patch.back_face ? { back_face: { ...patch.back_face, rules_text: back ?? patch.back_face.rules_text } } : {}),
+  };
+}
