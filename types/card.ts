@@ -729,6 +729,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // card's default. Spells only: a borderless textless land keeps the
   // textless land frame.
   "m15borderlesstextless",
+  // The source-material frame (TODO 4.36 part A; PipGlyph's own masters):
+  // name, cost, type line, rules and P/T set straight on the art in white
+  // with a round black stroke, no bars and no text box — only the black
+  // bottom bar (MAR, FCA, TLE, PZA: every `promo_types: sourcematerial`
+  // printing; Scryfall flags them full art). In the Full Art set beside the
+  // borderless textless frame; a pick, never a new card's default.
+  "sourcematerial",
   // The Zendikar Expeditions (TODO 4.11 wave 1, Card Conjurer, frames
   // bucket): the 2020 Zendikar Rising look (ZNE) and the 2015 Battle for
   // Zendikar look (EXP), each its own template.
@@ -909,6 +916,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15textless: "Textless",
   m15textlessland: "Textless Land",
   m15borderlesstextless: "Borderless Textless",
+  sourcematerial: "Source Material",
   expeditionland: "Land",
   expeditionlandbfz: "2015 Land",
   nyx: "Constellation",
@@ -1098,6 +1106,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15textless: "fullartset",
   m15textlessland: "fullartset",
   m15borderlesstextless: "fullartset",
+  sourcematerial: "fullartset",
   expeditionland: "expeditions",
   expeditionlandbfz: "expeditions",
   nyx: "nyxset",

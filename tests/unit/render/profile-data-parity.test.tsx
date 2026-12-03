@@ -565,8 +565,12 @@ describe("the symbol style is profile data (TODO 4.8.0)", () => {
     // …and the 1993 pair since TODO 4.10c (flat discs, the 1993 drawings,
     // the tilted-T tap: tests/unit/render/alpha-1993-bake.test.tsx).
     const ALPHA_1993 = ["agclassic", "alphaland"];
+    // …and the source-material frame since TODO 4.36 (M15's discs with no
+    // shadow under the cost: the stroke rings them —
+    // tests/unit/render/source-material-bake.test.tsx).
+    const FLAT = ["sourcematerial"];
     for (const template of FRAME_TEMPLATE_VALUES) {
-      const own = RETRO_1997.includes(template) ? "1997" : MODERN_2003.includes(template) ? "2003" : ALPHA_1993.includes(template) ? "original" : undefined;
+      const own = RETRO_1997.includes(template) ? "1997" : MODERN_2003.includes(template) ? "2003" : ALPHA_1993.includes(template) ? "original" : FLAT.includes(template) ? "flat" : undefined;
       expect(getFrameProfile(template).symbolStyle, template).toBe(own);
       expect(symbolStyleOf(getFrameProfile(template)).id, template).toBe(own ?? "modern");
     }

@@ -118,10 +118,11 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.37's borderless textless frame (a new template: no bump).
     // …and TODO 4.37's borderless light box (a new template: no bump).
     // …and TODO 4.61's Ravnica City (a new template: no bump).
-    // …and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
+    // …and TODO 4.36's source-material frame (a new template: no bump)
+    // and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
     // bump).
     // …and TODO 4.27's Omen frame (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(107);
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(108);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -263,6 +264,8 @@ describe("one M15-era display size (layout v32)", () => {
         // …and the borderless textless frame (TODO 4.37), a new template on
         // the dark borderless frame's (CC M15) row.
         t === "m15borderlesstextless" ||
+        // …and the source-material frame (TODO 4.36), the same row.
+        t === "sourcematerial" ||
         ZNR_HEDRON_TEMPLATES.includes(t) ||
         NYX_GEOMETRY_TEMPLATES.includes(t)
           ? CC_M15_COST_DISC_PCT
@@ -380,6 +383,9 @@ describe("baselines (TextSlot.dy)", () => {
     // The borderless textless frame (TODO 4.37): the dark frame's slots, its
     // type line moved down with its bar (the same baseline in the band).
     ["m15borderlesstextless", base.title, cc],
+    // The source-material frame (TODO 4.36): the dark borderless frame's
+    // rows (its name and type line measured on MAR / TLE / FCA: ±1 px).
+    ["sourcematerial", base.title, cc],
     // 4.34's land: the same pack, its type line on the same prints'
     // baseline (its bars sit where the spells' do, ±1 px, on 14 prints).
     ["m15borderlessland", base.title, cc],
@@ -717,6 +723,8 @@ describe("baselines (TextSlot.dy)", () => {
       "extendedart", "extendedartland", "m15textless", "m15textlessland",
       // The borderless textless frame (TODO 4.37): the dark frame's type slot, moved with its bar.
       "m15borderlesstextless",
+      // The source-material frame (TODO 4.36): the dark frame's type slot.
+      "sourcematerial",
     ]) {
       expect((getFrameProfile(t).type.dy! - kept15) * 1500, t).toBeCloseTo(-4.2, 9);
     }

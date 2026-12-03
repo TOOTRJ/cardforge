@@ -270,7 +270,8 @@ describe("frame reference registry", () => {
     // + 4.37's borderless textless frame.
     // + 4.37's borderless light box.
     // + 4.27's Omen frame.
-    expect(m15Templates.length).toBe(83);
+    // + 4.36's source-material frame (every colour referenced).
+    expect(m15Templates.length).toBe(84);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

@@ -155,15 +155,17 @@ describe("framesForKind", () => {
       "m15textless",
       // …and the borderless textless frame (TODO 4.37), beside it.
       "m15borderlesstextless",
+      // …and the source-material frame (TODO 4.36), the Full Art set's last.
+      "sourcematerial",
     ]);
     for (const kind of ["instant", "sorcery"] as CardKind[]) {
-      expect(skinsFor(kind)).toEqual(["m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "extendedart", "extendedartub", "extendedartsnow", "m15textless", "m15borderlesstextless"]);
+      expect(skinsFor(kind)).toEqual(["m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "extendedart", "extendedartub", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial"]);
     }
     // The Nyx dress is the Enchantment kind's own skin of m15 — never an
     // instant's or a sorcery's, whose standard is m15 too.
     // (…after m15's own skins, the Universes Beyond frame among them.)
     expect(skinsFor("enchantment")).toEqual([
-      "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx", "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless",
+      "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx", "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // …and the Vehicle frame (TODO 4.5c), a subtype dress of the artifact frame.
     // …and the station frame (TODO 4.27a), a Spacecraft's, and the
@@ -173,7 +175,7 @@ describe("framesForKind", () => {
     // 2), after the station frame (the extended-art one a treatment, in
     // template order).
     expect(skinsFor("artifact")).toEqual([
-      "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartnyx", "m15textless", "m15borderlesstextless",
+      "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // The land's borderless dress (4.34) — and the station frame (TODO
     // 4.27a), a Planet's — and the Universes Beyond land frame (4.25).
@@ -187,6 +189,8 @@ describe("framesForKind", () => {
       // Universes Beyond one (TODO 4.25 / 4.39).
       "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub",
       "m15textless", "m15textlessland",
+      // …and the source-material frame (TODO 4.36), every kind it dresses.
+      "sourcematerial",
     ]);
     // The artifact dress, 4.49 (b)'s text-box variations and 4.48 / 4.50's
     // full-art heights (the artifact ones are type-word dresses: the pickers
@@ -827,6 +831,8 @@ describe("the borderless land (4.34)", () => {
       "extendedartland", "extendedartubland", "m15fullartland", "fullartland",
       "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub",
       "m15textless", "m15textlessland",
+      // …and the source-material frame (TODO 4.36): its nonbasic lands too.
+      "sourcematerial",
     ]);
     // Offered to no other kind.
     for (const kind of CARD_KIND_VALUES.filter((k) => k !== "land")) {

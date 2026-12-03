@@ -2,9 +2,10 @@
 // ---------------------------------------------------------------------------
 // CI's first job (.github/workflows/ci.yml, `changes`): which TIER is this
 // run — full, verified, nightly, idle, notes or draft? Writes `tier`, what
-// the tier runs (`static`, `unit`, `heavy`, `frames`, `warm`, `docs`) and
-// `coverage` ("true" / "false") to $GITHUB_OUTPUT, and the tier with its
-// reason to the run summary. The rule is scripts/lib/ci-docs-only.mjs.
+// the tier runs (`static`, `unit`, `heavy`, `frames`, `warm`, `docs`),
+// `coverage` and `webkit` (the outline's WebKit check, TODO 4.36) — each
+// "true" / "false" — to $GITHUB_OUTPUT, and the tier with its reason to the
+// run summary. The rule is scripts/lib/ci-docs-only.mjs.
 //
 // Fail-closed: every error ends in the FULL tier (on the schedule: the
 // nightly coverage run). The changed files are read from the checkout
@@ -130,9 +131,10 @@ let verdict;
 let outputs;
 try {
   const sameTree = event === "push" && treeIsPrHead();
+  const files = event === "pull_request" || event === "push" ? changedFiles() : null;
   verdict = classifyChange({
     event,
-    files: event === "pull_request" || event === "push" ? changedFiles() : null,
+    files,
     // The workflow passes `github.event.pull_request.draft`: "true" for a draft.
     draft: event === "pull_request" && process.env.PR_DRAFT === "true",
     treeIsPrHead: sameTree,
@@ -140,15 +142,16 @@ try {
     prRunGreen: sameTree && (await prRunGreen()),
     alreadyCovered: event === "schedule" && (await alreadyCovered()),
   });
-  outputs = tierOutputs(verdict.tier, event);
+  outputs = tierOutputs(verdict.tier, event, files);
 } catch (error) {
   const fallback = event === "schedule" ? "nightly" : "full";
   verdict = { tier: fallback, reason: `the classifier failed (${error instanceof Error ? error.message : String(error)}): the ${fallback} tier runs` };
-  outputs = tierOutputs(fallback, event);
+  outputs = tierOutputs(fallback, event, null);
 }
 
 const lines = [`**CI tier: ${verdict.tier}** — ${verdict.reason}`];
 if (outputs.coverage === "true") lines.push("", "The unit shards record coverage, and `Unit coverage` holds the floors.");
+if (outputs.webkit === "true") lines.push("", "Preview parity installs WebKit and runs the on-art outline's guard in it too (tests/parity/outline-engines.parity.spec.ts).");
 if (notes.length) lines.push("", ...notes.map((line) => `- ${line}`));
 if (verdict.code?.length && verdict.tier === "full") {
   lines.push("", ...verdict.code.slice(0, 20).map((file) => `- \`${file}\``));

@@ -2233,6 +2233,12 @@ describe("provenance and hygiene", () => {
         // of the published m15/c and modal artifact masters; its own test:
         // tests/unit/frames/mdfc-colourless.test.ts.
         "mdfccolourless",
+        // …and the source-material frame and its stamp notch (TODO 4.36):
+        // PipGlyph's own drawing from no source file
+        // (scripts/build-source-material-frames.mjs); its own test:
+        // tests/unit/frames/source-material.test.ts.
+        "sourcematerial",
+        "sourcematerialholostamp",
       ].sort(),
     );
     expect(provenance.mdfccolourless.source).toBe("pipglyph");

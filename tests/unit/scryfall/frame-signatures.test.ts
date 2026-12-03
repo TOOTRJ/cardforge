@@ -631,6 +631,12 @@ describe("full-art and textless families (TODO 1.19)", () => {
         expect(match.onceVerified, key).toBe("m15borderlesstextless");
         continue;
       }
+      // …and the source-material printings, which name the source-material
+      // frame once verified (TODO 4.36; tests/unit/creator/source-material-frame.test.ts).
+      if (match.signature.startsWith("borderless/sourcematerial")) {
+        expect(match.onceVerified, key).toBe("sourcematerial");
+        continue;
+      }
       expect(match.signature, key).toBe("textless/old-frame");
     }
   });

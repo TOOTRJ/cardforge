@@ -108,6 +108,17 @@ const BORDERLESS_TEXTLESS_EDGES: EdgeContract = {
   left: { kind: "art", except: [[92.7, 100]] },
 };
 
+/** The SOURCE-MATERIAL frame (TODO 4.36; PipGlyph's own masters, 1500 ×
+ *  2100): top and sides α 0 down to the opaque black bottom bar, rows
+ *  1951–2099 (149 px, 7.1 % H; 92.9 % H at the side edges) — no fins, no
+ *  bars: the text is drawn on the art. */
+const SOURCE_MATERIAL_EDGES: EdgeContract = {
+  top: { kind: "art" },
+  right: { kind: "art", except: [[92.9, 100]] },
+  bottom: { kind: "bar", depthPct: 7.09 },
+  left: { kind: "art", except: [[92.9, 100]] },
+};
+
 /** CC's borderless planeswalkers (4.33; measured on all fourteen masters,
  *  regular and tall): top and sides α 0, an opaque bottom bar 178 px
  *  (8.48 % H) deep, and fins up the side edges from 78.67 % H, as on
@@ -329,6 +340,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // side edges, the black bottom bar from row 1948 — no fins
   // (BORDERLESS_TEXTLESS_EDGES).
   m15borderlesstextless: BORDERLESS_TEXTLESS_EDGES,
+  // The source-material frame (TODO 4.36, PipGlyph's own masters): the art
+  // to the top and side edges, the black bottom bar from row 1951
+  // (SOURCE_MATERIAL_EDGES).
+  sourcematerial: SOURCE_MATERIAL_EDGES,
   // The only edge-to-edge master today (4.35 (a): it stays borderless).
   fullartland: ALL_ART,
   // The landscape pair (TODO 4.21b, CC's 'Split' and 'Battle' packs, in the

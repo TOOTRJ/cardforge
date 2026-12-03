@@ -79,8 +79,12 @@ describe("the main box on every template", () => {
     // The landscape pair (TODO 4.21b, layout v43): Card Conjurer's rules
     // rects lie INSIDE the paper, where the prints start their lines.
     const LANDSCAPE = ["split", "battle"];
+    // The source-material frame (TODO 4.36): its rect is the prints' text
+    // column grown by the outline's room (16 / 12 HD px) — the stroke round
+    // the first and last letters stays inside the box.
+    const ON_ART = ["sourcematerial"];
     const withPrintMargins = FRAME_TEMPLATE_VALUES.filter(
-      (t) => !LANDSCAPE.includes(t) && !TOKEN_TEXT.includes(t) && getFrameProfile(t).rules.padPx,
+      (t) => !LANDSCAPE.includes(t) && !TOKEN_TEXT.includes(t) && !ON_ART.includes(t) && getFrameProfile(t).rules.padPx,
     );
     // Split: each half's rect is the text column itself (the prints' lines
     // start 17.7–18.3 px inside the paper, the rect 17) — no border inside
@@ -93,6 +97,7 @@ describe("the main box on every template", () => {
     // TODO 4.49 (b): the 2014–19 text-box token prints set their rules from
     // x 130 to 1372 in CC's 129–1371 px box: 2 px either side, none above.
     for (const t of TOKEN_TEXT) expect(getFrameProfile(t).rules.padPx, t).toEqual({ x: 2, y: 0 });
+    expect(getFrameProfile("sourcematerial").rules.padPx).toEqual({ x: 16, y: 12 });
     expect([...withPrintMargins].sort()).toEqual(
       [
         "m15", "m15artifact", "m15devoid", "m15land", "m15snow", "m15snowland", "nyx",

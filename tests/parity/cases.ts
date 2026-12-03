@@ -59,6 +59,11 @@ type Pick = {
 const SYMBOL_COST = "{X}{2}{W/U}{2/B}{R/P}{G/U/P}{S}{C}{G}";
 /** …and in rules text: tap, untap, energy (no disc), the same hybrids and
  *  Phyrexian symbols inline, a loyalty-free plain line and a dash. */
+/** ~1,200 characters: a box past the 42 px floor on any frame (the source
+ *  material's clip at the floor, TODO 4.36). */
+const FLOOR_RULES =
+  "Flying, vigilance, lifelink, first strike, ward {2}\nWhenever this creature attacks, choose one or more — • Draw a card, then discard a card. • Create a 1/1 white Spirit creature token with flying. • Put a +1/+1 counter on each other creature you control. • Scry 2.\nWhenever another creature you control dies, you may pay {1}{W/U}. If you do, return that card to the battlefield under its owner's control at the beginning of the next end step, tapped and attacking.\n{2}{W/U}, {T}: Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order. Activate only as a sorcery.\nAt the beginning of your upkeep, if you control seven or more creatures, you win the game unless an opponent controls an artifact or enchantment that was cast this turn from anywhere other than their hand. Then each opponent loses 2 life and you gain 2 life for each creature you control with power 4 or greater.";
+
 const SYMBOL_RULES =
   "{T}, {Q}: Add {W/U}{2/B} or {R/P}{G/U/P}. You get {E}{E}.\n{S}{C}, {T}: Draw a card — then discard a card unless you pay {X}{G}.\nFlying, trample";
 
@@ -484,6 +489,47 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderlesslight/w/instant-short@stamp-collector-2015", why: "borderless light box: the collector line and mark in the black bottom bar beside the arch, with no plate" },
   // --- the borderless textless frame (TODO 4.37) ----------------------------
   { from: "m15borderlesstextless/u/creature-long@stamp-hd", why: "borderless textless: a textless frame that keeps its type line on a SPELL (textlessTypeLine, until now the full-art token's alone) — no rules or flavour, the type line and the keylined set symbol 563 px lower on the moved bar, the dark borderless plate hanging over the bar's lower rim, the black bar's dome over the oval" },
+  // --- the source-material frame (TODO 4.36 part A) -------------------------
+  // The on-art outline doubles the contrast of every place the two renderers
+  // set a text differently: the matrix's long box at 750 px (the 750 bake's
+  // own whole-px line pitch drifts from the preview's HD positions — the
+  // shared rules layout, ~0.5 px a line at 48 px) and a full-size type line
+  // at HD (the preview's text sits 3 px above the bake's on every borderless
+  // frame, "hd-text-rise") — the KNOWN_DIFFERENCES entries named
+  // "source-material-…" in tests/parity/thresholds.ts, with their bounds.
+  {
+    from: "sourcematerial/r/creature-long@stamp-hd",
+    as: "@print",
+    why: "source material, a print's length of text (MAR #41, TLE #53): every text on the art in the black on-art stroke (lib/cards/text-outline.ts) — the bake's stroked copies against the preview's rings of text-shadows — the name and its cost's discs grown, the type line with no set symbol, the rules hanging from it with a grown pip, the plate-less P/T, the dome over the oval on the black bar",
+    row: () => ({
+      supertype: null,
+      subtypes: ["Human", "Soldier"],
+      rules_text: "Flying, lifelink\nWhenever this creature attacks, put a +1/+1 counter on each other creature you control.\n{2}{W/U}, {T}: Scry 2.",
+      flavor_text: "\"The sky remembers every wing that crossed it.\"",
+    }),
+  },
+  {
+    from: "sourcematerial/r/creature-long@stamp-hd",
+    why: "source material, the matrix's long box under a long legendary type line (49 of the 247 prints are legendary creatures): the outline on every line, the 750 bake's line pitch and the HD type line's rise at the outline's contrast (known differences)",
+  },
+  {
+    from: "sourcematerial/r/creature-long@stamp-hd",
+    as: "@centred",
+    why: "source material, Centred: every line of the long box on the column's centre, the outline with it, the P/T and the dome's keep-outs held",
+    row: (row) => ({ frame_style: { ...(row.frame_style as Record<string, unknown>), rulesAlign: "center" } as never }),
+  },
+  {
+    from: "sourcematerial/r/creature-long@stamp-hd",
+    as: "@floor",
+    why: "source material at the floor: ~1,200 characters clip at 42 px — the bake's stroke cut at the box by its clip path, round, never boxed per word (renderPng's unmaskStrokedText); the preview's outline clipped with its ink",
+    row: () => ({ rules_text: FLOOR_RULES }),
+  },
+  {
+    from: "sourcematerial/u/instant-short@stamp",
+    as: "@symbols",
+    why: "source material: every symbol kind in the outline, in the cost and inline — the discs grown under the text, the disc-less {E} in the slot's light ink (its dark ink merged into the black outline), the cost row's flat discs",
+    row: () => ({ cost: SYMBOL_COST, rules_text: SYMBOL_RULES }),
+  },
   // --- the borderless walkers' stamp and collector line (TODO 4.9d, owner Round 70)
   { from: "m15borderlesspw/u/planeswalker-long@stamp-arch", why: "borderless walker: the window's arch drawn ABOVE the rows, the last row's text held up over it (its bottom padding)" },
   { from: "m15borderlesspw/r/planeswalker-long@stamp-collector-hd", why: "borderless walker: the arch, the oval and the collector line with the mark on line 2 beside the shield" },
