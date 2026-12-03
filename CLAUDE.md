@@ -1173,16 +1173,25 @@ Rules and gotchas:
   distance from the rim's edge; bucket only). The page in the spell's colour
   is 4.26's `partPage` (`omen/page/<key>`, every pixel the page build
   painted, clear elsewhere — the outline over the frame field is the
-  creature master's; a two-colour spell gold, `keyMap`); the notch
-  `omenholostamp/<key>` lifts each master's own foot along the PREPARE arch
-  from each side's own row (`ArchSpec.liftTopBySide`: the page's 1915, the
-  creature box's 1927 — `OMEN_LIFT_TOP_PX`), the keep-out reaching BOTH boxes
-  (`omenArchKeepOut`); M15's collector line and crown (opt-in; no Omen is
+  creature master's; a two-colour spell gold, `keyMap`); the notch `omenholostamp/<key>` lifts each master's own foot along the
+  PREPARE arch from each side's own row (`ArchSpec.liftTopBySide`: the page's
+  1915, the creature box's 1927 — `OMEN_LIFT_TOP_PX`), the keep-out reaching
+  BOTH boxes (`omenArchKeepOut`). The page runs down INTO the arch, so the
+  slot is `pageKeyed`: where the page overlay is drawn in another colour
+  (`drawnPartPageKey`, the one answer the page and the notch share) the notch
+  is `omenholostamp/<key>/page-<page>` — built over the master WITH that page
+  drawn on it (`OMEN_STAMP_FOLDERS.pageOver`, `withPageOver`: the page's foot
+  in the page's colour, M15's pinline under it in the creature's); never the
+  master's own piece over another colour's page (it painted the creature's
+  page foot there, #856's check); M15's collector line and crown (opt-in; no Omen is
   legendary in print); no pair masters (no paper two-colour Omen creature).
   Imports: an Omen printing (layout "adventure", its second face an Omen —
   `isOmenCard`) is the Omen kind, EXACT on `omen` once verified in the card's
-  colour; short of it main's landing, the ADVENTURE kind on the adventure
-  frame (`finalizeImportMatch`); the draconic showcase nearest on `omen`, the
+  colour; short of it main's landing, field for field — the ADVENTURE kind on the
+  adventure frame, the page in the spell's colour judged on the ADVENTURE
+  frame, never the Omen frame's verdict (`finalizeImportMatch`; held to
+  main's own output by `fixtures/omen-main-landings.json`); a future "omen"
+  layout value is read the same everywhere (`isOmenCard`); the draconic showcase nearest on `omen`, the
   borderless reversible printings (a `reversible_card`: the creature alone)
   nearest with the `omen` gap. An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Omen frame (4.27)".
