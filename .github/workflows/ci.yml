@@ -163,6 +163,7 @@ jobs:
       warm: ${{ steps.classify.outputs.warm }}
       docs: ${{ steps.classify.outputs.docs }}
       coverage: ${{ steps.classify.outputs.coverage }}
+      webkit: ${{ steps.classify.outputs.webkit }}
     steps:
       # Depth 2: HEAD is a merge commit (a pull request's test merge, or the
       # merge on main) and HEAD^1 what it was merged into — their diff is
@@ -892,17 +893,23 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # The full tier's comparison of the preview with the bake — and, on the
+  # nightly run (no bake, no comparison), the on-art outline's guard alone in
+  # Chromium and WebKit (TODO 4.36), so a Playwright or WebKit change on main
+  # is seen within a day.
   parity:
     name: Preview parity
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.heavy != 'false' }}
+    if: ${{ !cancelled() && (needs.changes.outputs.heavy != 'false' || needs.changes.outputs.tier == 'nightly') }}
     runs-on: ubuntu-24.04
     # Measured 2026-10-27 (181 attempts, 2026-10-13 → 27): the compare step
     # grows with the cases (≈ 3 min at 51, ≈ 7.3 min at 123), the rest of the
     # job is ≈ 1 min — but apt behind `playwright install --with-deps` is
     # sometimes slow (25.9 MB at 47.7 kB/s: 9–10 min), and 15 cancelled #604
     # and #610 that way (worst job ≈ 18 min). 25 = that worst case plus room
-    # for the matrix to grow.
+    # for the matrix to grow. Chromium alone is 9 packages / 21.5 MB of apt;
+    # WebKit adds ~170 / ~117 MB (138 MB in all: ~48 min on that slow day),
+    # which is why it is installed only where `webkit` says (below).
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -913,26 +920,44 @@ jobs:
       - run: npm ci
 
       # The same frame cache as the visual jobs (the manifest's PNG objects,
-      # sha-checked as they are read; never committed).
+      # sha-checked as they are read; never committed). The bake's alone.
       - name: Restore the frame cache
+        if: needs.changes.outputs.heavy != 'false'
         uses: actions/cache@v4
         with:
           path: tmp/visual/frames
           key: visual-frames-${{ hashFiles('lib/frames/frame-manifest.json') }}
           restore-keys: visual-frames-
 
-      # WebKit too: the on-art outline's place on its text is checked in
-      # Chromium AND WebKit at device scales 1–3
-      # (tests/parity/outline-engines.parity.spec.ts, TODO 4.36) — its first
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # WebKit only where the outline's WebKit check can catch something
+      # (`webkit`: scripts/lib/ci-docs-only.mjs `webkitFor` — the nightly
+      # run, a full run on main, a pull request that touches the outline's
+      # code or its guard). The on-art outline's place on its text is checked
+      # in Chromium everywhere and in WebKit here, at device scales 1–3
+      # (tests/parity/outline-engines.parity.spec.ts, TODO 4.36): its first
       # build drew ~25 CSS px off in WebKit at DPR 2 and right in Chromium.
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
+      - name: Install WebKit for the outline guard
+        if: needs.changes.outputs.webkit != 'false'
+        run: npx playwright install --with-deps webkit
 
       # Bake, then the preview in Chromium against its own dev server
       # (PARITY_HARNESS=1 — the only server /dev/parity is a route of). No
       # database, no secrets; nothing but the public frames bucket is read.
+      # PARITY_OUTLINE_WEBKIT=0 leaves the WebKit project out where WebKit
+      # was not installed.
       - name: Compare the preview with the bake
+        if: needs.changes.outputs.heavy != 'false'
+        env:
+          PARITY_OUTLINE_WEBKIT: ${{ needs.changes.outputs.webkit != 'false' && '1' || '0' }}
         run: node scripts/parity.mjs
+
+      # The nightly run: the outline guard alone, in Chromium and WebKit.
+      - name: The outline guard in Chromium and WebKit
+        if: needs.changes.outputs.heavy == 'false'
+        run: node scripts/parity.mjs --outline-only
 
       # The case files `npm run test:parity -- --update` would write for
       # linux, made on this runner — only the ones that are new or moved,

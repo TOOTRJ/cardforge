@@ -23,6 +23,10 @@
 //   --measure        record and report without judging
 //   --no-fetch       use the frame cache as it is
 //   --shards N       bake processes (default: CPUs, at most 3)
+//   --outline-only   the on-art outline's guard alone, in Chromium and
+//                    WebKit (tests/parity/outline-engines.parity.spec.ts;
+//                    CI's nightly run): no frames, bake or comparison.
+//                    PARITY_OUTLINE_WEBKIT=0 leaves WebKit out of any run.
 //   --origin a,b     frames bucket origins to fetch from (as test:visual)
 //
 // Three steps, no database, no account, no secret:
@@ -73,6 +77,10 @@ const UPDATE = flags.has("--update");
 // Bake processes (Satori is single-threaded; the cases are independent).
 const SHARDS = Math.max(1, Math.min(3, Number(flags.get("--shards") ?? Math.min(3, os.availableParallelism?.() ?? os.cpus().length))));
 const UPDATE_ALL = flags.has("--all");
+const OUTLINE_ONLY = flags.has("--outline-only");
+if (OUTLINE_ONLY && (UPDATE || ONLY || flags.has("--measure") || flags.has("--save"))) {
+  throw new Error("--outline-only runs the outline guard alone: no --update, --only, --measure or --save.");
+}
 if (UPDATE && ONLY) throw new Error("--update needs the whole matrix (drop --only).");
 if (UPDATE_ALL && !UPDATE) throw new Error("--all goes with --update (it re-records every case).");
 const ALL_BANNER = [
@@ -96,6 +104,17 @@ function run(label, args, env) {
       resolve(code ?? 1);
     });
   });
+}
+
+// --- the outline guard alone (CI's nightly run) ------------------------------
+// tests/parity/outline-engines.parity.spec.ts in Chromium and WebKit, on its
+// own dev server: no frames, no bake, no comparison, no report
+// (tests/parity/playwright.config.ts, PARITY_OUTLINE_ONLY).
+if (OUTLINE_ONLY) {
+  const code = await run("outline", [path.join(ROOT, "node_modules/@playwright/test/cli.js"), "test", "-c", "tests/parity/playwright.config.ts"], {
+    PARITY_OUTLINE_ONLY: "1",
+  });
+  process.exit(code);
 }
 
 // --- 1. frames --------------------------------------------------------------

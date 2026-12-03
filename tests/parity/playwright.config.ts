@@ -32,6 +32,23 @@ const chromium = {
 // comparison alone could never see.
 const webkit = { ...devices["Desktop Safari"] };
 
+// CI's two switches (.github/workflows/ci.yml, the parity job; the rule is
+// `webkitFor` in scripts/lib/ci-docs-only.mjs). PARITY_OUTLINE_WEBKIT=0
+// leaves the WebKit project out: a run whose change does not touch the
+// outline's code installs Chromium alone (WebKit's system packages are
+// ~138 MB of apt). PARITY_OUTLINE_ONLY=1 runs the outline guard alone, in
+// both engines — no bake, no comparison, no report (the nightly run,
+// `node scripts/parity.mjs --outline-only`). A local run has both engines
+// unless it says PARITY_OUTLINE_WEBKIT=0.
+const OUTLINE_WEBKIT = process.env.PARITY_OUTLINE_WEBKIT !== "0";
+const OUTLINE_ONLY = process.env.PARITY_OUTLINE_ONLY === "1";
+
+/** The outline layer's place on its text, at device scales 1, 2 and 3. */
+const outlineProjects = [
+  { name: "outline-chromium", testMatch: /outline-engines\.parity\.spec\.ts$/, dependencies: ["setup"], use: chromium },
+  ...(OUTLINE_WEBKIT ? [{ name: "outline-webkit", testMatch: /outline-engines\.parity\.spec\.ts$/, dependencies: ["setup"], use: webkit }] : []),
+];
+
 export default defineConfig({
   testDir: __dirname,
   outputDir: path.join(ROOT, "tmp/parity/playwright"),
@@ -48,21 +65,21 @@ export default defineConfig({
     baseURL: `http://localhost:${PARITY_PORT}`,
     trace: "off",
   },
-  projects: [
-    // setup → the two sizes side by side → report (a `teardown`: it runs
-    // after them whether they passed or not, and writes the report).
-    { name: "setup", testMatch: /setup\.parity\.spec\.ts$/, teardown: "report", use: chromium },
-    ...PARITY_SIZES.map((size) => ({
-      name: size.name,
-      testMatch: /preview\.parity\.spec\.ts$/,
-      dependencies: ["setup"],
-      use: chromium,
-    })),
-    { name: "report", testMatch: /report\.parity\.spec\.ts$/, use: chromium },
-    // The outline layer's place on its text, at device scales 1, 2 and 3.
-    { name: "outline-chromium", testMatch: /outline-engines\.parity\.spec\.ts$/, dependencies: ["setup"], use: chromium },
-    { name: "outline-webkit", testMatch: /outline-engines\.parity\.spec\.ts$/, dependencies: ["setup"], use: webkit },
-  ],
+  projects: OUTLINE_ONLY
+    ? [{ name: "setup", testMatch: /setup\.parity\.spec\.ts$/, use: chromium }, ...outlineProjects]
+    : [
+        // setup → the two sizes side by side → report (a `teardown`: it runs
+        // after them whether they passed or not, and writes the report).
+        { name: "setup", testMatch: /setup\.parity\.spec\.ts$/, teardown: "report", use: chromium },
+        ...PARITY_SIZES.map((size) => ({
+          name: size.name,
+          testMatch: /preview\.parity\.spec\.ts$/,
+          dependencies: ["setup"],
+          use: chromium,
+        })),
+        { name: "report", testMatch: /report\.parity\.spec\.ts$/, use: chromium },
+        ...outlineProjects,
+      ],
   webServer: {
     command: `node node_modules/next/dist/bin/next dev --port ${PARITY_PORT}`,
     cwd: ROOT,

@@ -31,7 +31,9 @@
 //            canary, scripts/lib/frames-check-plan.mjs — this finds an
 //            older object deleted by hand; since 2026-11-10 a pull request
 //            and a merge look up only what they add, and the sweep paces
-//            itself, so a cold CDN night covers a part of the bucket).
+//            itself, so a cold CDN night covers a part of the bucket); and
+//            the on-art outline's guard in Chromium AND WebKit (the parity
+//            job with no bake or comparison, `webkitFor`, TODO 4.36).
 //   idle     the schedule, when a run of ci.yml on this very commit already
 //            passed the coverage floors: only "Frames published" (the bucket
 //            can change with no commit).
@@ -120,16 +122,65 @@ export function coverageFor(tier, event) {
 }
 
 /**
- * Every output the classifier writes: `tier`, each group of TIERS as
- * "true" / "false", and `coverage`.
+ * The files the on-art outline's WebKit check reads (TODO 4.36;
+ * tests/parity/outline-engines.parity.spec.ts, the parity job's
+ * `outline-webkit` project): the outline itself, the preview layers and pip
+ * discs that draw it, the stylesheet rule that forces it, and the guard with
+ * its harness. Anchored at both ends, as the notes list.
+ */
+export const OUTLINE_WEBKIT_FILES = [
+  /^lib\/cards\/text-outline\.ts$/,
+  /^components\/cards\/card-preview\.tsx$/,
+  /^components\/cards\/mana-cost-glyphs\.tsx$/,
+  /^app\/globals\.css$/,
+  /^app\/dev\/parity\/[^/]+$/,
+  /^tests\/parity\/outline-engines\.parity\.spec\.ts$/,
+  /^tests\/parity\/playwright\.config\.ts$/,
+  /^tests\/parity\/shared\.ts$/,
+];
+
+/**
+ * Does this run install WebKit (and its ~170 system packages: ~138 MB of
+ * apt against Chromium's 21.5 MB — a slow-mirror day would take the
+ * required Preview parity job past its timeout) and run the outline's WebKit
+ * check? Only where it can catch something:
+ *   - the nightly run (the parity job runs the outline guard alone there —
+ *     a Playwright or WebKit change on main is seen within a day);
+ *   - a full run on main;
+ *   - a full pull request run whose diff touches OUTLINE_WEBKIT_FILES — or
+ *     whose diff could not be read or is empty.
+ * Every other tier runs no parity job at all ("false").
  * @param {string} tier
  * @param {string | undefined} event
+ * @param {string[] | null | undefined} files
+ */
+export function webkitFor(tier, event, files) {
+  if (tier === "nightly") return true;
+  if (tier !== "full") return false;
+  if (event !== "pull_request") return true;
+  // Unread or empty (the tier is full for the same doubt): installed.
+  if (!Array.isArray(files) || files.length === 0) return true;
+  return files.some((file) => typeof file === "string" && OUTLINE_WEBKIT_FILES.some((pattern) => pattern.test(file)));
+}
+
+/**
+ * Every output the classifier writes: `tier`, each group of TIERS as
+ * "true" / "false", `coverage` and `webkit` (`webkitFor`; `files` = the
+ * changed files, null or absent when unknown).
+ * @param {string} tier
+ * @param {string | undefined} event
+ * @param {string[] | null} [files]
  * @returns {Record<string, string>}
  */
-export function tierOutputs(tier, event) {
+export function tierOutputs(tier, event, files = null) {
   if (!Object.hasOwn(TIERS, tier)) throw new Error(`unknown tier "${tier}"`);
   const groups = Object.entries(TIERS[tier]).map(([group, on]) => [group, on ? "true" : "false"]);
-  return { tier, ...Object.fromEntries(groups), coverage: coverageFor(tier, event) ? "true" : "false" };
+  return {
+    tier,
+    ...Object.fromEntries(groups),
+    coverage: coverageFor(tier, event) ? "true" : "false",
+    webkit: webkitFor(tier, event, files) ? "true" : "false",
+  };
 }
 
 /**

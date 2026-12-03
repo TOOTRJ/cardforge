@@ -47,7 +47,7 @@ puts the run in one tier and says which, and why, on the run summary:
 | **draft** | a DRAFT pull request that changes code | typecheck + lint + build, and the notes tests | ~7 min (measured 2026-10-13) |
 | **notes** | every changed file is notes (PR or merge to `main`) | the notes tests (`npm run test:docs`) | ~3 min |
 | **verified** | a merge to `main` whose tree IS its PR head's tree (the branch held all of `main`) AND whose head has a GREEN FULL pull request run | the cache warm-up + Frames published (the objects the merge adds) | ~5 min (estimate) |
-| **nightly** | the schedule (03:23 UTC), on `main` as it is | the six unit shards with coverage + the floors, and the Frames published SWEEP of the whole bucket | ~38 min (estimate; a cold CDN night adds up to 20) |
+| **nightly** | the schedule (03:23 UTC), on `main` as it is | the six unit shards with coverage + the floors, the Frames published SWEEP of the whole bucket, and Preview parity's outline guard alone in Chromium + WebKit (no bake) | ~42 min (estimate; a cold CDN night adds up to 20) |
 | **idle** | the schedule, when a run on that commit already passed the floors | the Frames published sweep only (the bucket can change with no commit) | ~5 min (estimate; up to 22 on a cold CDN night) |
 
 **Working with it: open the pull request as a draft while you iterate, mark
@@ -92,6 +92,17 @@ gh pr ready 123 --undo     # back to draft: the NEXT push runs the draft tier
   (~5 min) and keeps every passed job's result; "Re-run all jobs" is a
   second full run (~70 min). In 2026-10-02 → 16, 25 whole-run re-runs —
   most of them after a promote — cost ~1,300 billed minutes.
+- **WebKit is installed only where it can catch something.** Preview
+  parity runs the on-art outline's guard
+  (`tests/parity/outline-engines.parity.spec.ts`, TODO 4.36) in Chromium on
+  every run, and installs WebKit for it — ~138 MB of apt against
+  Chromium's 21.5 MB: ~48 minutes on a slow-mirror day, past the required
+  job's timeout — only when the classifier's `webkit` output says so
+  (`webkitFor` in `scripts/lib/ci-docs-only.mjs`): a pull request that
+  touches the outline's code or its guard (`OUTLINE_WEBKIT_FILES`), a full
+  run on `main`, and the nightly run, where the job runs the guard alone
+  (`node scripts/parity.mjs --outline-only`). A new file the outline is
+  drawn by joins `OUTLINE_WEBKIT_FILES`.
 - **A new or moved parity case: record the linux half while still a
   draft.** Run `gh workflow run parity-record.yml --ref <branch>` (the
   commands are at the top of `.github/workflows/parity-record.yml`), commit
@@ -371,8 +382,10 @@ the same cards in both and compares them — what a reviewer used to do by hand
 with a throwaway page.
 
 ```bash
-npx playwright install chromium        # once
+npx playwright install chromium webkit # once (WebKit: the outline guard)
 npm run test:parity                    # frames → bake → Chromium → compare (≈ 1½ min)
+PARITY_OUTLINE_WEBKIT=0 npm run test:parity        # the same, WebKit left out
+npm run test:parity -- --outline-only  # the on-art outline's guard alone, Chromium + WebKit (≈ 30 s)
 npm run test:parity -- --only m15pw,saga --save   # a few cases; pictures in tmp/parity/out/
 npm run test:parity -- --update        # re-record THIS platform's offsets — only the cases that moved
 ```

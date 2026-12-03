@@ -32,6 +32,7 @@ import {
   domeTopAt,
 } from "@/scripts/lib/source-material.mjs";
 import { FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
+import { REFERENCE_FACE_FIELDS, REFERENCE_PRINTING_FIELDS, trimReferencePrinting, withReferencePrintings } from "@/scripts/lib/reference-printings.mjs";
 
 // ---------------------------------------------------------------------------
 // TODO 4.36 part A — the source-material frame (owner approval 2026-12-02,
@@ -272,6 +273,42 @@ describe("the import of the source-material printings", () => {
       expect(record, row.name).toBeDefined();
       expect(record.promo_types ?? [], row.name).toContain("sourcematerial");
       expect(record, row.name).not.toHaveProperty("flavor_name");
+      // The record is the trimmer's own shape: a field it drops (as an
+      // older trimmer dropped flavor_name) would show here.
+      expect(trimReferencePrinting(record as Record<string, unknown> & { id: string }), row.name).toEqual(record);
     }
+  });
+
+  // The check above holds only while the TRIMMER keeps the field: one that
+  // dropped it again would let a flavour-name printing pass as a plain one.
+  it("the fixture's trimmer keeps flavor_name — the card's and a face's — and drops what nothing reads", () => {
+    expect(REFERENCE_PRINTING_FIELDS).toContain("flavor_name");
+    expect(REFERENCE_FACE_FIELDS).toContain("flavor_name");
+    // A real flavour-name printing (MAR #24, "Spider-Gwen, Web-Warrior").
+    const najeela = printingsData["mar-24"] as unknown as Record<string, unknown> & { id: string; flavor_name: string };
+    expect(najeela.flavor_name).toBe("Spider-Gwen, Web-Warrior");
+    const trimmed = trimReferencePrinting({ ...najeela, image_uris: { png: "https://cards.scryfall.io/x.png" }, prices: { usd: "1" }, edhrec_rank: 1 });
+    expect(trimmed.flavor_name).toBe("Spider-Gwen, Web-Warrior");
+    expect(trimmed).toEqual(Object.fromEntries(REFERENCE_PRINTING_FIELDS.filter((f) => f in najeela).map((f) => [f, najeela[f]])));
+    expect(trimmed).not.toHaveProperty("image_uris");
+    expect(trimmed).not.toHaveProperty("prices");
+    // …a face's on a multi-face record, and none where there is none.
+    const faces = trimReferencePrinting({
+      id: "x",
+      name: "A // B",
+      card_faces: [
+        { name: "A", flavor_name: "Flavour A", mana_cost: "{1}", type_line: "Creature", image_uris: {} },
+        { name: "B", mana_cost: "", type_line: "Sorcery" },
+      ],
+    });
+    expect(faces.card_faces).toEqual([
+      { name: "A", flavor_name: "Flavour A", mana_cost: "{1}", type_line: "Creature" },
+      { name: "B", mana_cost: "", type_line: "Sorcery" },
+    ]);
+    expect(trimReferencePrinting({ id: "y", name: "Plain" })).toEqual({ id: "y", name: "Plain" });
+    // Written into the fixture's text, the field is on the record's line.
+    const text = withReferencePrintings('{\n  "a": {"id":"a","name":"Old"}\n}\n', [najeela]);
+    expect(JSON.parse(text)[najeela.id].flavor_name).toBe("Spider-Gwen, Web-Warrior");
+    expect(text.split("\n")[1]).toBe('  "a": {"id":"a","name":"Old"},');
   });
 });

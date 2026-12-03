@@ -8734,8 +8734,15 @@ a new card's default.
     shadows). The same in every engine at every device scale — a frame's
     paint at DPR 2 in Chromium and WebKit, headless.
     `tests/parity/outline-engines.parity.spec.ts` holds its place on its text
-    in Chromium AND WebKit at DPR 1, 2 and 3 (CI's Preview parity job
-    installs WebKit for it). Rejected, each measured 2026-12-02: a browser's
+    in Chromium AND WebKit at DPR 1, 2 and 3. CI's Preview parity job runs
+    it in Chromium on every run and installs WebKit only where that can
+    catch something (`webkitFor`, `scripts/lib/ci-docs-only.mjs`): a pull
+    request that touches the outline's code or its guard
+    (`OUTLINE_WEBKIT_FILES`), a full run on main, and the nightly run, where
+    the job runs the guard alone (`node scripts/parity.mjs --outline-only`)
+    — WebKit's system packages are ~138 MB of apt against Chromium's
+    21.5 MB, ~48 minutes on a slow-mirror day, past the required job's
+    timeout. Rejected, each measured 2026-12-02: a browser's
     own text stroke (Chromium mitres its corners whatever `stroke-linejoin`
     says — a spike on every V — and its text-shadow never carries a stroke);
     a chain of CSS `drop-shadow()`s (Chromium floors a drop-shadow's offset
