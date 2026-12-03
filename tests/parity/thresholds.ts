@@ -119,7 +119,7 @@ const SOURCE_MATERIAL_LONG = /^sourcematerial\/r\/creature-long@stamp-hd(@centre
  *  Soldier") sits AT the HD type mad limit (17.8 on darwin). */
 const SOURCE_MATERIAL_TYPE_LINE = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor|@print)?$/;
 const SOURCE_MATERIAL_PITCH_WHY =
-  "The source-material frame's long boxes at 750 px: the rules sit up to 5 px HIGHER in the preview, more the further down the box. The 750 px bake places each line at ITS OWN whole-px pitch (lib/cards/rules-layout.ts metricsFor: round(0.98 em) per target — 24 px at 48 HD px, where the HD bake's is 47, i.e. 23.5 at 750) and the preview draws the HD bake's positions on every frame; a long box drifts 0.5 px a line (measured 2026-12-02: line 9 of the matrix's long text 4 px apart, the floor's ~1,200 characters 6). Recorded (darwin / linux): the rules region's dy −3 / −3 (long, Centred) and −5 / −5 (floor), mad 32.2–45.6 / 32.4–46.3, hot 27–38 % / 28–39 %; the card's mad 9.2–12.4 / 9.3–12.7; the floor's worst tile 97.5 on darwin (linux's is inside these bounds — its run passed them — but the baseline keeps tiles in steps that end at 70). On a plain box the drift stays inside the limits; the on-art outline (white ink in an 11 HD px black ring) doubles the contrast of every misplaced edge — the rules region's dy, mad and hot, and the card's mad with them. A fix is the shared rules layout's (a layout bump on every frame), not this frame's.";
+  "The source-material frame's long boxes at 750 px: the rules sit up to 5 px HIGHER in the preview, more the further down the box. The 750 px bake places each line at ITS OWN whole-px pitch (lib/cards/rules-layout.ts metricsFor: round(0.98 em) per target — 24 px at 48 HD px, where the HD bake's is 47, i.e. 23.5 at 750) and the preview draws the HD bake's positions on every frame; a long box drifts 0.5 px a line (measured 2026-12-02: line 9 of the matrix's long text 4 px apart, the floor's ~1,200 characters 6). Recorded (darwin / linux): the rules region's dy −3 / −3 (long, Centred) and −5 / −5 (floor), mad 32.2–45.6 / 32.4–46.3, hot 27–38 % / 28–39 %; the card's mad 9.2–12.4 / 9.3–12.7; the floor's worst tile 97.5 / 98.3, in the rules box at 300,925. On a plain box the drift stays inside the limits; the on-art outline (white ink in an 11 HD px black ring) doubles the contrast of every misplaced edge — the rules region's dy, mad and hot, and the card's mad with them. A fix is the shared rules layout's (a layout bump on every frame), not this frame's.";
 const SOURCE_MATERIAL_RISE_WHY =
   "The source-material type line at HD: the preview's text sits 3 px above the bake's (hd-text-rise, as on every borderless frame — m15borderless's \"Instant\" too), and the on-art outline's black ring under the white ink doubles the contrast of that rise into the type region's mad and hot on a long full-size line (\"Legendary Creature — Human Soldier Wizard Advisor\"; 49 of the 247 printings are legendary creatures): type mad 23.0 / 23.6 and hot 18.2 / 18.5 % (darwin / linux). The print-length case's shorter line (\"Creature — Human Soldier\") sits at the mad limit — 17.8 on darwin, linux's a little higher as every value here — so the mad entry names it too. Not traced further (hd-text-rise).";
 
@@ -135,7 +135,7 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     regions: ["card"],
     metric: "tileMad",
     min: 95,
-    max: 110,
+    max: 108,
     tilesIn: "rules",
     why: `${SOURCE_MATERIAL_PITCH_WHY} At the floor the worst tile is in the rules box (\`tilesIn\`: one anywhere else fails the run).`,
   },
@@ -365,8 +365,18 @@ export const BASELINE_MARGIN = {
 const TILE_STEP = 2;
 const TILE_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 const encodeTile = (mad: number) => TILE_DIGITS[Math.min(TILE_DIGITS.length - 1, Math.floor(mad / TILE_STEP))];
-/** The upper bound of a recorded tile's step. */
-const decodeTile = (digit: string) => (TILE_DIGITS.indexOf(digit) + 1) * TILE_STEP;
+/** The upper bound of a recorded tile's step — none for the last, OPEN-ENDED
+ *  step ("z": 70 or more). The file cannot say how far past 70 such a tile
+ *  was, so the baseline holds it to nothing; the limit layer does
+ *  (LIMITS.tileMad — 95 at 750, 65 at HD, both under "z"'s old reading — or
+ *  a bounded `tileMad` known difference). Read as 72 it allowed
+ *  72 × 1.3 + 4 = 97.6 whatever had been recorded: a tile measured over
+ *  that failed its own fresh baseline on every run (the source-material
+ *  floor case's 98.3 on linux, TODO 4.36). */
+const decodeTile = (digit: string) => {
+  const step = TILE_DIGITS.indexOf(digit);
+  return step === TILE_DIGITS.length - 1 ? Number.POSITIVE_INFINITY : (step + 1) * TILE_STEP;
+};
 
 /** One case at one size as the baseline records it (one line of
  *  tests/parity/baseline/<platform>/<case>.json): per region

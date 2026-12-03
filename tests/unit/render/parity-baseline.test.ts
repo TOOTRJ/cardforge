@@ -18,7 +18,7 @@ import {
   recordedFor,
   serializeCaseFile,
 } from "@/tests/parity/baseline";
-import { BASELINE_MARGIN, LIMITS, baselineKey, judge, toBaselineCase, type BaselineCase, type Measured } from "@/tests/parity/thresholds";
+import { BASELINE_MARGIN, LIMITS, baselineFailures, baselineKey, judge, toBaselineCase, type BaselineCase, type Measured } from "@/tests/parity/thresholds";
 
 // ---------------------------------------------------------------------------
 // The parity baseline as files (TODO 7.13, tests/parity/baseline.ts): one
@@ -318,6 +318,29 @@ describe("an update", () => {
 
   it("needs both sizes of a case", () => {
     expect(() => caseFiles({ "m15/g/a@750": toBaselineCase(runOf()[0]) })).toThrow(/m15\/g\/a: no measurement at hd/);
+  });
+
+  // TODO 4.36: the source-material floor case's worst tile measures 98.3 on
+  // linux, every run. Stored as "z" and read back as 72, its tolerance was
+  // 72 × 1.3 + 4 = 97.6 — it failed the baseline it had just recorded, and
+  // re-recording wrote the same "z".
+  it("a tile in the last, open-ended step (70 or more) is held by the limits alone — never by a bound the file cannot know", () => {
+    const tileCase = (mad: number) => ({ ...measured("m15/g/a", "750", { title: [0, -1, 8, 0.05] }, [3, mad]), tile: { mad, x: 25, y: 0 } });
+    const tileFailures = (mad: number, base: ReturnType<typeof toBaselineCase>) => baselineFailures(tileCase(mad), base).filter((line) => line.startsWith("tiles:"));
+    const z = toBaselineCase(tileCase(98.3));
+    expect(z.tiles).toBe("1z");
+    // Recorded at 98.3, measured 98.3 again (or more): the baseline layer says nothing…
+    for (const mad of [98.3, 130]) expect(tileFailures(mad, z), String(mad)).toEqual([]);
+    // …and the LIMIT layer holds it: over LIMITS.tileMad, no known difference names it.
+    expect(LIMITS["750"].tileMad).toBeLessThan(97.6);
+    expect(judge(tileCase(98.3), z).some((line) => line.startsWith("card: tileMad 98.3 is over the limit"))).toBe(true);
+    // The step below still holds its tile: "y" (68–70) allows 70 × 1.3 + 4 = 95.
+    const y = toBaselineCase(tileCase(69));
+    expect(y.tiles).toBe("1y");
+    expect(tileFailures(94.9, y)).toEqual([]);
+    expect(tileFailures(95.1, y)).toHaveLength(1);
+    // A tile that grows past 70 from a step below is still a moved case.
+    expect(planUpdate({ stored: { "m15/g/a@750": y }, run: [tileCase(96)] }).changed.map((c) => c.key)).toEqual(["m15/g/a@750"]);
   });
 });
 
