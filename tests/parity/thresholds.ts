@@ -115,16 +115,19 @@ const ZOOMED_ART_WHY =
 /** The source-material frame's long boxes (TODO 4.36): the matrix's long
  *  text, Centred, and ~1,200 characters at the floor. */
 const SOURCE_MATERIAL_LONG = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor)?$/;
+/** …and the print-length case, whose shorter type line ("Creature — Human
+ *  Soldier") sits AT the HD type mad limit (17.8 on darwin). */
+const SOURCE_MATERIAL_TYPE_LINE = /^sourcematerial\/r\/creature-long@stamp-hd(@centred|@floor|@print)?$/;
 const SOURCE_MATERIAL_PITCH_WHY =
-  "The source-material frame's long boxes at 750 px: the rules sit up to 5 px HIGHER in the preview, more the further down the box. The 750 px bake places each line at ITS OWN whole-px pitch (lib/cards/rules-layout.ts metricsFor: round(0.98 em) per target — 24 px at 48 HD px, where the HD bake's is 47, i.e. 23.5 at 750) and the preview draws the HD bake's positions on every frame; a long box drifts 0.5 px a line (measured 2026-12-02: line 9 of the matrix's long text 4 px apart, the floor's ~1,200 characters 6). On a plain box the drift stays inside the limits; the on-art outline (white ink in an 11 HD px black ring) doubles the contrast of every misplaced edge — the rules region's dy, mad and hot, and the card's mad with them. A fix is the shared rules layout's (a layout bump on every frame), not this frame's.";
+  "The source-material frame's long boxes at 750 px: the rules sit up to 5 px HIGHER in the preview, more the further down the box. The 750 px bake places each line at ITS OWN whole-px pitch (lib/cards/rules-layout.ts metricsFor: round(0.98 em) per target — 24 px at 48 HD px, where the HD bake's is 47, i.e. 23.5 at 750) and the preview draws the HD bake's positions on every frame; a long box drifts 0.5 px a line (measured 2026-12-02: line 9 of the matrix's long text 4 px apart, the floor's ~1,200 characters 6). Recorded (darwin / linux): the rules region's dy −3 / −3 (long, Centred) and −5 / −5 (floor), mad 32.2–45.6 / 32.4–46.3, hot 27–38 % / 28–39 %; the card's mad 9.2–12.4 / 9.3–12.7; the floor's worst tile 97.5 on darwin (linux's is inside these bounds — its run passed them — but the baseline keeps tiles in steps that end at 70). On a plain box the drift stays inside the limits; the on-art outline (white ink in an 11 HD px black ring) doubles the contrast of every misplaced edge — the rules region's dy, mad and hot, and the card's mad with them. A fix is the shared rules layout's (a layout bump on every frame), not this frame's.";
 const SOURCE_MATERIAL_RISE_WHY =
-  "The source-material type line at HD: the preview's text sits 3 px above the bake's (hd-text-rise, as on every borderless frame — m15borderless's \"Instant\" too), and the on-art outline's black ring under the white ink doubles the contrast of that rise into the type region's mad and hot on a long full-size line (\"Legendary Creature — Human Soldier Wizard Advisor\"; 49 of the 247 printings are legendary creatures). Not traced further (hd-text-rise).";
+  "The source-material type line at HD: the preview's text sits 3 px above the bake's (hd-text-rise, as on every borderless frame — m15borderless's \"Instant\" too), and the on-art outline's black ring under the white ink doubles the contrast of that rise into the type region's mad and hot on a long full-size line (\"Legendary Creature — Human Soldier Wizard Advisor\"; 49 of the 247 printings are legendary creatures): type mad 23.0 / 23.6 and hot 18.2 / 18.5 % (darwin / linux). The print-length case's shorter line (\"Creature — Human Soldier\") sits at the mad limit — 17.8 on darwin, linux's a little higher as every value here — so the mad entry names it too. Not traced further (hd-text-rise).";
 
 const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
-  { name: "source-material-750-pitch-dy", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "dy", min: -7, max: -3, why: SOURCE_MATERIAL_PITCH_WHY },
-  { name: "source-material-750-pitch-mad", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "mad", min: 31, max: 55, why: SOURCE_MATERIAL_PITCH_WHY },
-  { name: "source-material-750-pitch-hot", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "hot", min: 0.25, max: 0.47, why: SOURCE_MATERIAL_PITCH_WHY },
-  { name: "source-material-750-pitch-card", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["card"], metric: "cardMad", min: 7.5, max: 16, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-dy", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "dy", min: -6, max: -3, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-mad", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "mad", min: 31, max: 51, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-hot", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["rules"], metric: "hot", min: 0.25, max: 0.43, why: SOURCE_MATERIAL_PITCH_WHY },
+  { name: "source-material-750-pitch-card", size: "750", cases: SOURCE_MATERIAL_LONG, regions: ["card"], metric: "cardMad", min: 7.5, max: 14, why: SOURCE_MATERIAL_PITCH_WHY },
   {
     name: "source-material-750-floor-tile",
     size: "750",
@@ -132,12 +135,12 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     regions: ["card"],
     metric: "tileMad",
     min: 95,
-    max: 115,
+    max: 110,
     tilesIn: "rules",
     why: `${SOURCE_MATERIAL_PITCH_WHY} At the floor the worst tile is in the rules box (\`tilesIn\`: one anywhere else fails the run).`,
   },
-  { name: "source-material-hd-type-mad", size: "hd", cases: /^sourcematerial\//, regions: ["type"], metric: "mad", min: 18, max: 29, why: SOURCE_MATERIAL_RISE_WHY },
-  { name: "source-material-hd-type-hot", size: "hd", cases: /^sourcematerial\//, regions: ["type"], metric: "hot", min: 0.17, max: 0.25, why: SOURCE_MATERIAL_RISE_WHY },
+  { name: "source-material-hd-type-mad", size: "hd", cases: SOURCE_MATERIAL_TYPE_LINE, regions: ["type"], metric: "mad", min: 18, max: 26, why: SOURCE_MATERIAL_RISE_WHY },
+  { name: "source-material-hd-type-hot", size: "hd", cases: SOURCE_MATERIAL_LONG, regions: ["type"], metric: "hot", min: 0.17, max: 0.21, why: SOURCE_MATERIAL_RISE_WHY },
   {
     name: "source-material-hd-floor-rules-mad",
     size: "hd",
@@ -145,7 +148,7 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     regions: ["rules"],
     metric: "mad",
     min: 18,
-    max: 31,
+    max: 28,
     why: `${SOURCE_MATERIAL_RISE_WHY} At the floor's 42 px the rules' own rise (1–2 px, hd-text-rise) over twenty-odd outlined lines does the same to the rules region.`,
   },
   {
@@ -155,7 +158,7 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     regions: ["rules"],
     metric: "hot",
     min: 0.17,
-    max: 0.28,
+    max: 0.23,
     why: `${SOURCE_MATERIAL_RISE_WHY} At the floor's 42 px the rules' own rise (1–2 px) over twenty-odd outlined lines does the same to the rules region.`,
   },
   {
@@ -165,7 +168,7 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     regions: ["card"],
     metric: "cardMad",
     min: 5.8,
-    max: 11,
+    max: 9.3,
     why: `${SOURCE_MATERIAL_RISE_WHY} At the floor's 42 px the whole card's mad follows its rules region.`,
   },
 ];
