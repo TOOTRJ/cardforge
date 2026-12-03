@@ -138,7 +138,8 @@ describe("borderless families (TODO 1.17)", () => {
     ["znr-284", "nearest", "m15mdfclandfront", undefined],
     ["tdm-383", "nearest", "saga", undefined],
     ["woe-298", "nearest", "adventure", undefined],
-    ["dsk-334", "nearest", "m15borderless", "m15"],
+    // (A borderless Room on the bordered Room frame since TODO 4.27.)
+    ["dsk-334", "nearest", "room", undefined],
     // Showcase runs by collector number. BLB #295–336 is ONE woodland run
     // (#315 and #316 print the same frame, checked by eye); the anime frame
     // is the raised-foil #343–355. Every one is capped at nearest until its

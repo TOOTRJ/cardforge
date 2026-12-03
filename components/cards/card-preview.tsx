@@ -92,6 +92,7 @@ import {
   hasRulesLines,
   mainRulesLayout,
   rulesDraw,
+  reminderBandLayout,
   rulesWordText,
   secondFaceRulesLayout,
   type DrawnStats,
@@ -1270,6 +1271,9 @@ function CardFace({
         : null,
     [layout, hasSecondFace, secondFaceText, aspect, drawnStats, rulesAlign],
   );
+  // The frame's own words in their band (the Room's unlock reminder, TODO
+  // 4.27: FrameProfile.reminderBand) — the bake's twin.
+  const reminderBand = useMemo(() => (textless ? null : reminderBandLayout(layout, aspect)), [layout, aspect, textless]);
   // The type line, and its two halves on a split type line (TextSlot.split,
   // TODO 3.24) — one size for both, the bake's twin.
   const typeLine = buildTypeLine({
@@ -1897,6 +1901,12 @@ function CardFace({
           rulesPlaceholder={adventurePlaceholder}
           pipOverrides={pipOverrides}
         />
+      ) : null}
+
+      {/* The frame's own words in their band (the Room's unlock reminder,
+          TODO 4.27: FrameProfile.reminderBand) — the bake's twin. */}
+      {layout.reminderBand && hasRulesLines(reminderBand) ? (
+        <RulesBox layout={reminderBand} colorHex={layout.reminderBand.rules.colorHex} overrides={pipOverrides} />
       ) : null}
 
       {/* Second face — the rotated bottom/right card (flip / split / aftermath). */}
@@ -3099,7 +3109,10 @@ function SecondFacePanel({
         ) : null}
       </div>
       )}
-      {faceTypeFit ? (
+      {/* One type line for both parts (FrameProfile.secondFace.sharedType,
+          the Room, TODO 4.27): the front's bar prints it; the part draws
+          none. */}
+      {slot.sharedType ? null : faceTypeFit ? (
         <BandSlot slot={{ ...slot.type, sizePct: faceTypeSizePct }}>
           <span
             data-testid="second-face-type"

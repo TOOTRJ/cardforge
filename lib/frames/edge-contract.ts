@@ -335,6 +335,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // PNG whose ring baked the root's #101015, 7.7).
   split: ALL_BORDER,
   battle: ALL_BORDER,
+  // The Room (TODO 4.27): the split masters' own black border, whole (its
+  // build moves the halves inside it).
+  room: ALL_BORDER,
   // The showcase families, declared as the treatment prints; each master's
   // transparent outer ring is 4.35's / 4.11's to fix.
   // The Bloomburrow anime (BLB #343–355), since TODO 4.11 / 4.35 (layout

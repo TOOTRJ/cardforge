@@ -305,7 +305,7 @@ export function panelConfigFor(ctx: StepContext): KindPanelConfig {
       ? kind
       : kind === "planeswalker"
         ? ("loyalty" as const)
-        : kind === "split" || kind === "aftermath"
+        : kind === "split" || kind === "aftermath" || kind === "room"
           ? ("split" as const)
           : ("standard" as const);
   return {

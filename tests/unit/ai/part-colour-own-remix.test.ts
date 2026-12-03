@@ -52,8 +52,11 @@ describe("an own split card's remix", () => {
   });
 });
 
-describe("L1: a Room names no part colour", () => {
-  it("leaves back_face.color_identity off a Room's second door", () => {
+// (L1 kept a Room's doors out of the part colour while a Room had no frame
+// of its own; since TODO 4.27 the Room frame draws each door in its own
+// colour, as split does its halves.)
+describe("a Room names its second door's colour (TODO 4.27; L1 until then)", () => {
+  it("names back_face.color_identity on a Room's second door, as on a split card's", () => {
     const room = {
       object: "card",
       id: "00000000-0000-4000-8000-000000000001",
@@ -65,8 +68,8 @@ describe("L1: a Room names no part colour", () => {
         { name: "Dusty Parlor", mana_cost: "{2}{W}", type_line: "Enchantment — Room", oracle_text: "…" },
       ],
     } as unknown as ScryfallCard;
-    expect(mapScryfallBackFacePatch(room)?.color_identity).toBeUndefined();
-    // …where a split card's second half names its own.
+    expect(mapScryfallBackFacePatch(room)?.color_identity).toEqual(["white"]);
+    // …as a split card's second half names its own.
     const split = { ...room, type_line: "Instant // Instant", card_faces: [
       { name: "Fire", mana_cost: "{1}{R}", type_line: "Instant", oracle_text: "…" },
       { name: "Ice", mana_cost: "{1}{U}", type_line: "Instant", oracle_text: "…" },

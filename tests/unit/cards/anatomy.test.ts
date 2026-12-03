@@ -672,8 +672,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // (…and the double-faced saga front, TODO 5.5 (b).)
       const family = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront" ? { dfcIcon: "arrows" as const } : {};
       // …and each part in its own colour (TODO 4.26) on split, aftermath
-      // and the Prepare frame.
-      const part = template === "split" || template === "aftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" ? { partColor: true as const } : {};
+      // and the Prepare frame (…and the Room's doors, TODO 4.27).
+      const part = template === "split" || template === "aftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "room" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
       // borderless entries that declare it.
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};

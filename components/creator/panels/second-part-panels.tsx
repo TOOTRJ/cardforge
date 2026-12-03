@@ -98,6 +98,10 @@ type SecondPartIdentityFieldsProps = {
    *  card, an adventure): its art box shows only while it holds a picture
    *  (`shown.art`), with one line saying the picture is not drawn. */
   ownArt: boolean;
+  /** The card prints ONE type line for both parts (the Room's shared bar,
+   *  TODO 4.27: FrameProfile.secondFace.sharedType): one line under the
+   *  part's type fields says the first part's prints. */
+  sharedTypeLine?: boolean;
   /** Which never-drawn fields are on screen (the art box, the artist
    *  credit) — lib/creator/second-part-fields.ts. */
   shown?: SecondPartShown;
@@ -118,6 +122,7 @@ export function SecondPartIdentityFields({
   artWindow,
   isAdventureFrame,
   ownArt,
+  sharedTypeLine = false,
   shown = EVERY_SECOND_PART_UNIT,
   partWords,
   blankSecondFace = EMPTY_BACK_FACE,
@@ -191,6 +196,11 @@ export function SecondPartIdentityFields({
           />
         </FieldGroup>
       </div>
+      {sharedTypeLine ? (
+        <p className="text-xs leading-5 text-muted" data-testid="second-part-type-line-shared">
+          {`The card prints one type line for ${partWords.both}: the ${partWords.first.toLowerCase()}'s.`}
+        </p>
+      ) : null}
 
       {afterTypeLine}
 

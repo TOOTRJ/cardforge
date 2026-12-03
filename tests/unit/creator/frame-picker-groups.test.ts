@@ -290,6 +290,11 @@ const STATION_DRESSES: readonly string[] = [
   // there once verified) and tests/unit/frames/mh2-sketch-importer.test.ts.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and the Room frame AND kind (TODO 4.27): a new template and a new
+  // kind, each the other's alone — every row naming either dropped, as the
+  // Prepare's; pinned in tests/unit/creator/room-kind.test.ts and
+  // tests/unit/scryfall/room-imports.test.ts.
+  "room",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
@@ -802,6 +807,10 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|blb-295",
       "all|blb-316",
       "all|blb-343",
+      // DSK #334 Dazzling Theater // Prop Room, a borderless Room (TODO
+      // 4.27): the Room kind on the Room frame where it is verified, its
+      // match naming it under every policy (below).
+      "all|dsk-334",
       "all|iko-275",
       "all|ltc-361",
       "all|ltc-366",
@@ -828,9 +837,19 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|tmkm-10", "all|tmkm-13", "all|tmom-16", "all|tsoi-11",
       "all|unf-235",
       "all|zne-1",
-      "prodPlusMoved|blb-343", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
-      "prod|blb-343", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
+      "prodPlusMoved|blb-343", "prodPlusMoved|dsk-334", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
+      "prod|blb-343", "prod|dsk-334", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
+    // …and the Room (TODO 4.27): DSK #334 is the Room kind on the Room frame
+    // where that is verified ("all": nearest — the borderless dress is
+    // 4.38's — the chooser offering the Room frame alone, the remix there);
+    // where it isn't (production) the import is main's — the enchantment on
+    // the borderless M15 frame, the chooser main's — and its match names the
+    // Room frame (dropped from these rows with the template's other rows).
+    expect(raw.imports["all|dsk-334"]).toMatchObject({ kind: "room", landing: "exact|room|w", plan: { options: ["room*"], preselected: { template: "room" } }, remix: "room|enchantment" });
+    for (const policy of ["prodPlusMoved", "prod"]) {
+      expect(raw.imports[`${policy}|dsk-334`], policy).toMatchObject({ kind: "enchantment", frame_template: "m15borderless", match: ["nearest", "m15borderless"], landing: "exact|m15borderless|w", remix: "m15borderless|enchantment" });
+    }
     // …and the textless printings (TODO 4.42a, owner 2026-11-30): a
     // black-bordered promo of the textless frames' design (SCH #3, PF19 #1)
     // is EXACT on the textless frame where it is verified ("all" and

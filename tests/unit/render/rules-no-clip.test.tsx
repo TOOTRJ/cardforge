@@ -404,6 +404,12 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // narrower rect, clipped all three); a full card's 1,200 characters and
   // EOE #30's three abilities still don't fit half a card.
   [["split/main", "split/second face"], ["1200 chars", "EOE #30"]],
+  // The Room's doors (TODO 4.27): each 786 × 356 px — the prints' boxes,
+  // shorter than split's halves under the shared bar and band, at 72 px.
+  // A door's text is a line or five (DSK #91's five fit); the long texts,
+  // the level-up card's paragraphs and the typed five-paragraph card clip
+  // at the floor, as on any short box.
+  [["room/main", "room/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "typed, as printed"]],
   [["aftermath/second face"], ["1200 chars", "EOE #30"]],
   // The text-box tokens' box (TODO 4.49 (b): 74.5–92.5 %H, the P/T plate in
   // its corner) holds 400 characters but not a planeswalker's worth.

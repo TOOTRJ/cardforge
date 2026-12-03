@@ -33,6 +33,8 @@ describe("the second-part words, per kind", () => {
       prepare: ["Creature", "Prepare spell", "the prepare spell"],
       split: ["Left half", "Right half", "the right half"],
       aftermath: ["Top half", "Aftermath half", "the aftermath half"],
+      // The Room (TODO 4.27).
+      room: ["Left door", "Right door", "the right door"],
       flip: ["Top side", "Flipped side", "the flipped side"],
       battle: ["Battle", "Back face", "the back face"],
       // A double-faced saga's back (TODO 5.5 (b)).

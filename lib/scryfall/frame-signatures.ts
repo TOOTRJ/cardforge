@@ -609,7 +609,9 @@ const MARK_EFFECTS = ["miracle", "companion", "lesson", "spree", "tombstone", "d
  *  a TEXTLESS one, FRA #402 / SOS #306, keeps the creature kind on the
  *  textless frames, whose own gap names it, as on main.) */
 const UNMODELLED_LAYOUTS = ["class", "case", "leveler", "prototype", "mutate", "meld", "host", "augment"] as const;
-const UNMODELLED_SUBTYPES = ["Room", "Class", "Case"] as const;
+// (Room left with TODO 4.27: its printings are the Room kind, on the Room
+// frame.)
+const UNMODELLED_SUBTYPES = ["Class", "Case"] as const;
 
 /** The templates whose border isn't true yet, capped at `nearest` so
  *  verifying one can never make it exact:
@@ -1108,7 +1110,7 @@ const FAMILIES: Record<
   // token that prints text the text-box token frame (4.49 (b)).
   m15: {
     produces: [
-      "saga", "adventure", "prepare", "split", "aftermath", "flip", "m15token",
+      "saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "m15token",
       "m15tokenartifact", "m15tokentext", "m15tokenartifacttext", "m15land",
       "m15snowland", "m15pw", "battle", "m15snow", "m15devoid", "m15artifact",
       "m15",
@@ -1156,7 +1158,7 @@ const FAMILIES: Record<
   // ability rows or more (walkerRowsFrameFor), as the prints do.
   borderless: {
     produces: [
-      "saga", "adventure", "prepare", "split", "aftermath", "flip", "m15token",
+      "saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "m15token",
       "m15borderlessland", "m15borderlesspwtall", "m15borderlesspw", "battle",
       "m15borderlessartifact", "m15borderless",
     ],
@@ -1185,11 +1187,11 @@ const FAMILIES: Record<
     },
   },
   modern: {
-    produces: ["saga", "adventure", "prepare", "split", "aftermath", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
+    produces: ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
     pick: ({ facts }) => eraPick(facts, "modern", "modernland"),
   },
   retro: {
-    produces: ["saga", "adventure", "prepare", "split", "aftermath", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
+    produces: ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
     pick: ({ facts }) => eraPick(facts, "retro", "retroland"),
   },
   alpha: {
@@ -1197,7 +1199,7 @@ const FAMILIES: Record<
     // was retired (TODO 4.54): a token is `token/old-frame`'s, on the M15
     // family, before this family is asked — eraPick's token answer is the
     // same frame.
-    produces: ["saga", "adventure", "prepare", "split", "aftermath", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
+    produces: ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
     pick: ({ facts }) => eraPick(facts, "agclassic", "alphaland"),
   },
   textless: {
@@ -2073,7 +2075,7 @@ const STATION_SHOWCASE: Partial<Record<GapKey, BlockedBy>> = { station: "4.11" }
 const showcaseLabel = ({ card, set }: Ctx) =>
   `${card.set_name ?? set.toUpperCase()} showcase`;
 
-const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "split", "aftermath", "flip"];
+const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip"];
 
 /** The M15-era gaps on a double-faced BODY (TODO 5.4): every M15-era gap but
  *  the double-faced marks, which the body draws (gapDrawnBy). */
@@ -2081,8 +2083,10 @@ const DFC_BODY_GAPS: readonly GapKey[] = M15_ERA_GAPS.filter((gap) => gap !== "d
 
 /** The layout frames whose two parts each print their own colour (TODO
  *  4.26's per-part colour): a two-colour printing on them is not the
- *  two-colour dress (4.6f) the other layout frames wait on. */
-const PER_PART_COLOUR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath"]);
+ *  two-colour dress (4.6f) the other layout frames wait on. The Room's
+ *  doors (TODO 4.27) too: every two-colour Room prints two one-colour doors
+ *  (DSK #227 w|u, #230 r|u, #235 r|u). */
+const PER_PART_COLOUR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath", "room"]);
 const LAYOUT_TWO_COLOUR_ITEM: BlockedBy = (template) => (template && PER_PART_COLOUR_TEMPLATES.has(template) ? "4.26" : "4.6f");
 
 /** The 2014–19 arch token's frames (lib/cards/token-height.ts

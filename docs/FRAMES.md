@@ -4691,6 +4691,140 @@ where the import does.
 // Ancestral Recall, FRA #402 Bloodline Recollector // Ancestral Craving: a
 full-art look of their own, 2 printings) — logged in TODO, built on request.
 
+### The Room frame (4.27)
+
+TODO 4.27's Room step (owner: "start the layout family next", 2026-12-02).
+Duskmourn (2024) prints its **Rooms** — ONE enchantment with two doors,
+each cast and unlocked on its own — LANDSCAPE, like a split card: two door
+bodies side by side, each with a name bar (name and cost) and a text box,
+under ONE picture across the card, with ONE type bar across it
+("Enchantment — Room", white on a translucent dark face the art runs under)
+and a translucent reminder band under that, where the unlock reminder prints
+once. Reference: DSK #43 Bottomless Pool // Locker Room; the two-colour DSK
+#227 Restricted Office // Lecture Hall. Until the owner verifies a colour
+nobody is offered the frame (an admin: `?previewFrames=room`).
+
+**What the prints show** (Scryfall `t:room`, 2026-12-02: 63 printings — 51
+plain paper ones (DSK 24, PDSK 20, DSC 5, PLST 2), 2 Alchemy (YDSK, Arena
+only), 10 borderless "inverted" (DSK #334–343); each Scryfall PNG turned a
+quarter turn clockwise to 2100 × 1500; the median image of each colour's
+plain printings; the numbers are `scripts/lib/room-2024.mjs`): the plain
+look is ONE design on all 51. The two door bodies are split's halves with
+three differences: the left body sits 5 px further right (the left border
+154 px, split's 147–148); the name bar's block sits 32 px higher — its rim
+right at the body's top edge, where split has a 30-row field strip above
+it — and the art window starts right under it (206 px, split's 238); the
+boxes end 4 px higher (1426, split's 1430). The window runs across both
+doors and the gutter (210–1983 × 206–795). Under it the type bar runs from
+one door's rim to the other's (the face 190–2003 × 812–886, its rounded ends
+split's), its top bevel a light grey and its face a translucent dark grey
+— the art under it darkened (α 0.50 → 0.65 down the face, grey 33; fitted
+on 28 one-colour printings' art just above the bar, row by row), its last
+ten rows a darker shadow — then the coloured rim, then the reminder band
+(207–1986 × 904–1037: a darker top shadow, the art darkened again, a grey
+left edge and a grey bottom bevel), then the coloured rim across both doors
+and the gutter, then the boxes — their paper more tinted than the split
+pack's (a per-key gain, below). Text: the names on split's baseline 32 px
+up (print 150.5, ours 150.3) and split's sizes (76 px, pips 68); the type
+line in WHITE Beleren at 50 px (its capitals 35 px; split's thin bar sets
+53), baseline 872, from x 223; the set symbol SMALLER than on DSK's other
+cards (39 px tall here, 73 on the M15 frame) — a 34 px box its ink fills
+top to bottom, the dark bar's white keyline round it (42 px in all), its
+right edge 1975; the reminder in MPlantin italic, white,
+centred, at 6 pt (50 px), breaking after "sorcery," as print does; the
+doors' text at 72 px (a four-line block 259 px from capital to baseline on
+DSK #43 / #158 — split's halves set 76), left-aligned from x 222 / 1183,
+centred down the box (ink centred on 1239–1247).
+
+| key | box paper (print ← split pack) |
+| --- | --- |
+| w | 243 244 235 ← 252 251 247 |
+| u | 220 234 244 ← 238 247 252 |
+| b | 232 232 230 ← 235 236 236 |
+| r | 241 221 210 ← 252 242 240 |
+| g | 213 229 220 ← 239 243 240 |
+
+**Masters are PipGlyph's own derivation** (`scripts/build-room-frames.mjs`;
+neither Card Conjurer, whose fork ends June 2024, nor MSE has the frame):
+`room/<w u b r g m c>` from the published `split/<key>` — its left half
+moved 5 px right, the name-bar block 32 px up (the body's own outline and
+rounded corners kept where they are), the side fields eased from that move
+back to none over the window's rows (a 6 % stretch of the field's texture),
+the window cleared across the gutter, split's two type bars' outer ends
+joined by one column of its straight bar repeated between them (the rows
+re-cut onto print's), the box block 4 px up with split's box top
+cross-faded into it, the coloured rim under the band run across the
+gutter (split's own rim column), and the box paper under a per-key gain.
+Drawn, not moved: the translucent faces of the bar and the band (flat greys
+at a per-row alpha), the band's grey left edge and bottom bevel (print's
+medians) and the light bevel round the bar's right end (said so in
+provenance, `frame-sources.json`, `source: "pipglyph"`). Every WebP's alpha
+is checked equal to its PNG's; the bucket is the only home. `m` and `c`
+exist so that no colour resolves to a missing master: no Room is printed
+gold or colourless (their paper is the pack's).
+
+**Profile** (`ROOM`, `lib/cards/template-layout.ts`). Landscape; the art
+slot is the masters' see-through span (window, bar and band: 189–2003 ×
+202–1029, + the overscan); the right door is `secondFace` — rotation 0,
+its own name, cost and box, NO picture and NO type line of its own
+(`secondFace.sharedType`: both renderers draw the front's type line alone);
+the band is `FrameProfile.reminderBand`, the frame's own words
+(`ROOM_REMINDER_TEXT`, `lib/cards/room.ts`) set through the one rules
+layout (`reminderBandLayout`), every line centred. The artist credit and
+the brand mark are the landscape pair's, down the left border
+(`LANDSCAPE_FOOTER`, `LANDSCAPE_COPYRIGHT`): print's Rooms set their
+collector block and © line there as split and battle do. Each door in its
+own colour (TODO 4.26): `partColorSeam` at the gutter's centre, 1096 px.
+The text alignment switch is offered (both doors' boxes alike).
+
+**Kind.** `room` is a layout kind (`KIND_DEFS.room`: an enchantment, the
+one card type every print has) whose template is `room`; it is EXCLUSIVE
+(`TREATMENT_KINDS.room = ["room"]`) — the split frame never dresses a Room
+and the Room frame never a split card. The right door is the card's second
+part: the creator's "Left door | Right door" switch
+(`SECOND_PART_WORDS.room`), its fields on the steps of its left twin, the
+never-drawn fields hidden (no picture of its own), one line under its type
+fields saying the left door's type line is the card's, the outline on each
+door. A Room's mana value is both doors' (CR 709.4: a Room is a split card)
+in the deck stats and the play exports.
+
+**Landscape.** `room` is in `LANDSCAPE_TEMPLATES` (`lib/cards/upright.ts`,
+held to the profiles by `upright.test.ts`) and every other check reads the
+profile's orientation, so the owner's landscape rules of 2026-11-30 hold
+without a line of their own: every PNG, JPEG, ZIP and play-export download
+upright (PDF and MPC already were), tiles upright, the deck pop-up, the
+1280 px preview pane and the creator sideways, the card page sideways with
+its Rotate button, the OG image sideways, the mark in print's legal-line
+column.
+
+**Import.** A Room printing is the Room kind and keeps BOTH doors — the
+first the card, the second its second part (main imported the first door as
+an enchantment on M15, the second a legacy back no frame drew: the `layout`
+gap). The 53 plain printings (and the two Alchemy ones) are EXACT on `room`
+once it is verified in the colour; the 10 borderless ones are `nearest` on
+it (no borderless Room dress: 4.38). On the frame each door's text drops
+the unlock reminder Scryfall repeats under it — the band prints it
+(`roomDoorText`, in `finalizeImportMatch`). A two-colour Room (DSK #227 w|u,
+#230 r|u, #235 r|u and their promos) is both doors' colour (owner decision
+M2, as split's), its first door's own colour beside it
+(`printed_first_part_color`) and its second door's on the part: each door
+in its own colour. Short of the frame in the colour the import is main's —
+the enchantment on M15 (the borderless M15 frame for a borderless
+printing), the first door's colour, the second door a legacy back, the
+reminder kept — and the match still names `room`
+(`tests/unit/scryfall/room-imports.test.ts`). The AI deck remix lands where
+the import does and names the doors as two rooms of one building
+(`SECOND_HALF_RELATIONSHIP.room`); the AI does not design Rooms.
+
+**Left for later** (TODO 4.27's Room PR 2): the holofoil stamp — 33 of the
+51 plain printings carry the oval, on the left border over the body's field
+(a landscape stamp notch, shared with split and battle's prints); the
+type bar's and the band's rims ramped from one door's colour to the other's
+over ~80 px as print does (ours switch at the seam); the pips 3–5 px lower
+(print centres them on 128–130, ours 125: the second face carries no
+`costDy`); the borderless "inverted" dress (DSK #334–343); the collector
+line down the left border (4.9d's, for split and battle too).
+
 ### Each part in its own colour (4.26)
 
 TODO 4.26 (owner 2026-10-21, Prepare first). Print colours each part of a
@@ -4755,7 +4889,8 @@ the import's). The frame is gated in the colour it draws
 With the look OFF a card draws main's look exactly (Fire // Ice gold).
 
 Import: a split or aftermath printing (Scryfall layout `split`, aftermath
-with the Aftermath keyword; never a Room, L1) keeps its whole colour and
+with the Aftermath keyword; a Room too since TODO 4.27 gave it a frame of
+its own — L1 kept it out while it had none) keeps its whole colour and
 names its first half's (`printed_first_part_color`, from that half's cost —
 Scryfall gives a split card's faces no colours of their own) and its second
 half's (`back_face.color_identity`, from its cost). A two-colour printing on

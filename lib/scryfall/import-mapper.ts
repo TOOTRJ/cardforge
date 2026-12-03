@@ -917,15 +917,14 @@ function isRoomCard(card: ScryfallCard): boolean {
  *  colour's frame — and Prepare and adventure — the spell's page in the
  *  spell's colour (WOE #221 Callous Sell-Sword: a red page beside a black
  *  frame; the creature's colours are Scryfall's card `colors` already). A
- *  Room (layout split) is read by isRoomCard first. */
+ *  Room (layout split, TODO 4.27) too: each door in its own colour (DSK
+ *  #227 Restricted Office // Lecture Hall: a white door beside a blue one). */
 const PART_COLOUR_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath", "prepare", "adventure"]);
 /** Of those, the layouts whose FIRST part is the card's own colour (the
  *  creature, its frame the card's master): no first part's colour. */
 const PAGE_PART_LAYOUTS: ReadonlySet<string> = new Set(["prepare", "adventure"]);
 function isPartColourLayout(card: ScryfallCard): boolean {
-  // (A Room — layout split, TODO 4.27 — is no split card: its doors are
-  // its own frame's, never a part colour; L1.)
-  return PART_COLOUR_LAYOUTS.has((card.layout ?? "").toLowerCase()) && !isRoomCard(card);
+  return PART_COLOUR_LAYOUTS.has((card.layout ?? "").toLowerCase());
 }
 
 /**
@@ -937,7 +936,8 @@ function isPartColourLayout(card: ScryfallCard): boolean {
  * so the card page, the filters and the deck stats are unchanged, and this
  * names the master its first half paints with each part in its own colour.
  * Undefined for any other printing (a Prepare or adventure card's creature
- * IS the card's colour; a Room is no split card).
+ * IS the card's colour). A Room's first door is read the same way (TODO
+ * 4.27).
  */
 function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentity[]): ColorIdentity[] | undefined {
   const layout = (card.layout ?? "").toLowerCase();
@@ -957,9 +957,11 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
  *   • aftermath is layout "split" + keywords ["Aftermath"]
  *   • a transforming Saga (Fable of the Mirror-Breaker) is layout
  *     "transform": the front face's Saga subtype makes it a saga (TODO 1.3)
- *   • Rooms are layout "split" but are not split cards: the first door
- *     imports as the standard kind of its type line (an enchantment) and the
- *     second door rides along as the back face, until 4.27's Room template
+ *   • Rooms are layout "split" but not the split kind: a Room is the Room
+ *     kind (TODO 4.27) — its first door the card, its second door the second
+ *     part the Room frame draws; short of the frame in its colour the import
+ *     is main's (finalizeImportMatch: the enchantment, the second door a
+ *     legacy back), as it was before 4.27's Room template
  *   • Omens (Tarkir: Dragonstorm) are layout "adventure" on Scryfall: the
  *     omen spell is the storybook page, the nearest frame until 4.27's Omen
  *     template. A future "omen" layout value lands there too.
@@ -990,6 +992,9 @@ export function kindFromScryfall(card: ScryfallCard): CardKind | undefined {
   // imports on the token kind (TODO 1.23, the owner's override of 1.21's B2
   // for Roles only; Kamigawa's flip cards keep the flip kind).
   if (layout === "flip") return isTokenTypeLine(frontTypeLine(card)) ? "token" : "flip";
+  // A Room (TODO 4.27): its two doors on the Room frame — the first door the
+  // card, the second its second part.
+  if (layout === "split" && isRoomCard(card)) return "room";
   if (layout === "adventure" || layout === "omen") return "adventure";
   if (layout === "prepare" && card.textless !== true) return "prepare";
   // A transform or modal printing lands on the double-faced bodies (TODO
@@ -1698,10 +1703,11 @@ function manaSymbolColors(text: string | null | undefined): string[] {
  *      #237 is its white front, although its identity is R/W. Faces that
  *      share one card (split, flip, adventure) use the card's `colors` —
  *      Scryfall gives an adventurer its creature's colours (Callous
- *      Sell-Sword WOE #221 is black), and a split card both halves' (one
- *      frame paints both until 4.26). A Room's doors carry no colours of
- *      their own and the card's are both doors', so its first door is read
- *      from its mana cost.
+ *      Sell-Sword WOE #221 is black), and a split card both halves' (each
+ *      half's own frame colour rides beside it since 4.26: firstPartColorOf).
+ *      A Room's doors carry no colours of their own: its colour is the
+ *      card's, both doors' (TODO 4.27, as split's — owner decision M2), its
+ *      first door's own frame colour beside it.
  *   2. A colourless front stays colourless (Thought-Knot Seer, Solemn
  *      Simulacrum, a Talisman whose rules mention coloured mana) — except
  *      a LAND or a DEVOID card, which is dressed by its mana:
@@ -1721,8 +1727,6 @@ export function frontFaceColors(card: ScryfallCard): string[] {
   let printed: (string | null | undefined)[] | undefined;
   if (front?.colors) {
     printed = [...front.colors, ...(front.color_indicator ?? [])];
-  } else if (front && isRoomCard(card)) {
-    printed = [...manaSymbolColors(front.mana_cost), ...(front.color_indicator ?? [])];
   } else if (card.colors) {
     printed = [...card.colors, ...(card.color_indicator ?? [])];
   }

@@ -228,7 +228,8 @@ describe("the 1997 footer — the centred two lines of Exodus 1998 on", () => {
 
   it("no other profile has the slot — but the 2003 pair (TODO 4.10b), the 1993 pair (TODO 4.10c) and the landscape pair's turned slot (layout v77): their mark stays on the border and their footer keeps its own custom text", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
-      const has = ["retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "split", "battle"].includes(template);
+      // (…and the Room's, TODO 4.27: the landscape pair's turned slot.)
+      const has = ["retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "split", "battle", "room"].includes(template);
       expect(Boolean(getFrameProfile(template).copyrightSlot), template).toBe(has);
       if (!has) expect(copyrightSlotLayout(getFrameProfile(template), "w", { kind: "display" }), template).toBeNull();
     }

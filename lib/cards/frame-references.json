@@ -4731,6 +4731,88 @@
     },
     "note": "aftermath/m needs TODO 4.26 (per-part colour): no gold // gold aftermath was ever printed — every two-colour one is mono // mono (HOU #157 Driven // Despair g|b, HOU #154 Reason // Believe u|g), which import as the nearest frame blocked by 4.26 (the signature registry says the same). It has NO reference: the two HOU prints stood in here until 2026-10-02, and a template’s Publish ticks every colour with a reference, so they were dropped (TODO 4.21a follow-up); the combo stays unverified until 4.26 or a print (owner decision 2026-09-29). aftermath/c has no printing: CC’s artifact frame is a render stand-in, never offered."
   },
+  "room": {
+    "note": "The Room frame (TODO 4.27): Duskmourn's (2024) black-bordered Rooms — two doors, each a name bar with its cost and a text box, under ONE picture, with one type bar and a reminder band across the card. Each reference is a one-colour common or uncommon (no holofoil stamp: the Room's notch is a follow-up). Every printed Room is one colour per door: the two-colour ones (DSK #227 Restricted Office // Lecture Hall w|u, #230 Roaring Furnace // Steaming Sauna r|u, #235 Smoky Lounge // Misty Salon r|u) print each door in its own colour (TODO 4.26's part colour), judged by their doors' one-colour references. m and c: no Room is printed gold or colourless (the gold and colourless masters are the split pack's, built the same way, and stay unverified until a print appears).",
+    "colors": {
+      "w": [
+        {
+          "name": "Grand Entryway // Elegant Rotunda",
+          "set": "dsk",
+          "scryfallId": "ef8a8ba7-f955-425d-9a16-816fc48a2a83",
+          "curated": true
+        },
+        {
+          "name": "Surgical Suite // Hospital Room",
+          "set": "dsk",
+          "scryfallId": "96b2dc14-4477-4444-a9eb-4fa4c02dfbde"
+        }
+      ],
+      "u": [
+        {
+          "name": "Bottomless Pool // Locker Room",
+          "set": "dsk",
+          "scryfallId": "606fe87c-d17b-4fa7-8e82-e7002d8229ef",
+          "curated": true
+        },
+        {
+          "name": "Meat Locker // Drowned Diner",
+          "set": "dsk",
+          "scryfallId": "b3c773f0-9e65-48de-a362-a9a943198693"
+        },
+        {
+          "name": "Underwater Tunnel // Slimy Aquarium",
+          "set": "dsk",
+          "scryfallId": "2dd69f2d-8c9c-41fc-93ea-48fc7a6d5272"
+        }
+      ],
+      "b": [
+        {
+          "name": "Defiled Crypt // Cadaver Lab",
+          "set": "dsk",
+          "scryfallId": "d94fb4da-0d3f-4d84-966b-914b84b23289",
+          "curated": true
+        },
+        {
+          "name": "Derelict Attic // Widow's Walk",
+          "set": "dsk",
+          "scryfallId": "2cae24c1-53f1-4f3f-8795-b634c46a17c4"
+        }
+      ],
+      "r": [
+        {
+          "name": "Glassworks // Shattered Yard",
+          "set": "dsk",
+          "scryfallId": "fe32f667-8d9f-4414-913e-256cbc2fbc45",
+          "curated": true
+        },
+        {
+          "name": "Painter's Studio // Defaced Gallery",
+          "set": "dsk",
+          "scryfallId": "e96901eb-5b57-43f4-a7b1-ae3b809bc36e"
+        },
+        {
+          "name": "Ticket Booth // Tunnel of Hate",
+          "set": "dsk",
+          "scryfallId": "058ffe36-ed2d-4b67-83cd-162db8383a32"
+        }
+      ],
+      "g": [
+        {
+          "name": "Greenhouse // Rickety Gazebo",
+          "set": "dsk",
+          "scryfallId": "a22e8038-0706-47ec-bfda-f421a4912774",
+          "curated": true
+        },
+        {
+          "name": "Moldering Gym // Weight Room",
+          "set": "dsk",
+          "scryfallId": "245d5a61-c40c-4039-aea8-3ad61415b8f0"
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
   "flip": {
     "note": "Two M15-frame flip printings exist, both 2015-frame reprints of Champions of Kamigawa cards: C18 #134 Budoka Gardener (green) and CM2 #71 Nezumi Graverobber (black) — the references for flip/g and flip/b (TODO 4.21a; every other printed flip is a 2003-frame Kamigawa card, listed as sample content with the era warning). flip/c (CC’s see-through colourless frame) and flip/m have no printing and stay unverified until one appears (owner decision 2026-09-29).",
     "colors": {

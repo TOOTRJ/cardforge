@@ -243,10 +243,12 @@ describe("type-line + layout precedence (TODO 1.3)", () => {
     // names; the import lands there once both faces are verified, else on
     // the saga frame (finalizeImportMatch: `landing` below).
     ["neo-141", "saga", "enchantment", undefined, "Saga", "sagadfcfront"],
-    // A Room (layout "split") is not a split card: its first door is an
-    // enchantment (m15), the second door rides as the back face.
-    ["dsk-43", "enchantment", "enchantment", undefined, "Room", "m15"],
-    ["dsk-227", "enchantment", "enchantment", undefined, "Room", "m15"],
+    // A Room (layout "split") is not a split card: it is the Room kind
+    // (TODO 4.27), an enchantment whose second door is its second part —
+    // a layout kind's template is its own (no frame_template); short of the
+    // Room frame the import is main's (`landing` below).
+    ["dsk-43", "room", "enchantment", undefined, "Room", undefined],
+    ["dsk-227", "room", "enchantment", undefined, "Room", undefined],
     // Class and Case take their front face's standard kind.
     ["afr-180", "enchantment", "enchantment", undefined, "Class", "m15"],
     ["mkm-155", "enchantment", "enchantment", undefined, "Case", "m15"],
@@ -427,7 +429,8 @@ describe("where an import lands in the creator (production's verified frames)", 
     // The double-faced saga front and back are ticked on production (5.5 (b);
     // the seed mirror of 2026-11-22): a transforming Saga lands on its front.
     expect(landing(mapScryfallToFormPatch(printing("neo-141"))).template).toBe("sagadfcfront");
-    // A Room is no longer a split card.
+    // A Room is no longer a split card — and short of the Room frame on
+    // production (TODO 4.27: not ticked yet) it lands where main lands it.
     expect(landing(mapScryfallToFormPatch(printing("dsk-43"))).template).toBe("m15");
     // KHM snow lands land on the verified snow land frame.
     expect(landing(mapScryfallToFormPatch(printing("khm-278")))).toEqual({ template: "m15snowland", colorKey: "u", status: "exact" });
@@ -535,8 +538,10 @@ describe("colour from the front face (TODO 1.2)", () => {
     // A split card is both halves' (one frame paints both until 4.26).
     ["dmr-215", ["R", "U"], "m", ["R", "U"]],
     ["chk-202", ["G"], "g", ["G"]],
-    // A Room imports its first door: Restricted Office is white.
-    ["dsk-227", ["W"], "w", ["U", "W"]],
+    // A Room is both doors' colour since TODO 4.27 (M2, as split's: each
+    // door its own on the Room frame; main's first door short of it —
+    // tests/unit/scryfall/room-imports.test.ts).
+    ["dsk-227", ["U", "W"], "m", ["U", "W"]],
     ["dsk-43", ["U"], "u", ["U"]],
     ["afr-180", ["G"], "g", ["G"]],
     ["mkm-155", ["G"], "g", ["G"]],

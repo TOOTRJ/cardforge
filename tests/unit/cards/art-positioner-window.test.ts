@@ -126,6 +126,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   split: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
   // The bottom half is drawn in this box and turned a quarter turn.
   aftermath: { front: [1273, 471], second: { size: [741, 427], rotation: 90 } },
+  // Landscape canvas (TODO 4.27): ONE picture across both doors — the
+  // window and the translucent bar and band under it; the right door has
+  // none of its own.
+  room: { front: [1818, 830] },
   // Card Conjurer's ring window (TODO 4.11, layout v65): the pack's artBounds.
   lotr: { front: [1202, 918] },
   // Card Conjurer's scroll window (TODO 4.11, layout v62).
@@ -321,8 +325,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // with the Universes Beyond full-art basic, TODO 4.25 / 4.39: the 2022
     // design's window, 1382 × 1876; 53 with the borderless textless frame,
     // TODO 4.37: art to the edges; 54 with the borderless light box,
-    // TODO 4.37: the dark frame's full-bleed window.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(54);
+    // TODO 4.37: the dark frame's full-bleed window; 55 with the Room, TODO
+    // 4.27: one picture across both doors, 1818 × 830.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(55);
   });
 });
 

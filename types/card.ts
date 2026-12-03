@@ -567,6 +567,12 @@ export const FRAME_TEMPLATE_VALUES = [
   "flip",
   "split",
   "aftermath",
+  // The Room (TODO 4.27, Duskmourn 2024): a LANDSCAPE enchantment with two
+  // doors — each a name bar with its cost and a text box — under ONE
+  // picture, with one type bar and a reminder band across the card.
+  // PipGlyph's own derivation of the split masters
+  // (scripts/build-room-frames.mjs). An addition: no stored card changes.
+  "room",
   // Showcase set families (popular recent sets).
   "lotr",
   "lotrscroll",
@@ -844,6 +850,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   flip: "Flip",
   split: "Split",
   aftermath: "Aftermath",
+  room: "Room",
   lotr: "Ring",
   lotrscroll: "Scroll",
   // Set-relative: the picker prints "Strixhaven — Mystical Archive".
@@ -1052,6 +1059,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   flip: "m15",
   split: "m15",
   aftermath: "m15",
+  room: "m15",
   lotr: "lotr",
   lotrscroll: "lotr",
   mysticalarchive: "strixhaven",

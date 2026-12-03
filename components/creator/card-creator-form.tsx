@@ -5927,6 +5927,7 @@ export function CardCreatorForm({
                         artWindow={artWindows.second ?? artWindows.front}
                         isAdventureFrame={isAdventureFrame}
                         ownArt={partOwnArt}
+                        sharedTypeLine={Boolean(partProfile?.secondFace?.sharedType)}
                         shown={secondPartFields.shown}
                         partWords={partWords}
                         blankSecondFace={blankSecondFaceFor(kind)}

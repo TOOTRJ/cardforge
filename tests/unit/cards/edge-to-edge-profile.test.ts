@@ -229,7 +229,9 @@ describe("the set symbol's keyline on a dark type bar (4.32, owner evidence 2026
   // …and the Universes Beyond extended-art frames (TODO 4.25), on extended
   // art's black type bar — and its Nyx and snow dresses (TODO 4.72).
   // …and the borderless textless frame (TODO 4.37), on m15borderless's bars.
-  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless"];
+  // …and the Room (TODO 4.27): its shared type bar is a translucent dark
+  // face over the art (DSK #43's uncommon symbol, keylined on print).
+  const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless", "room"];
 
   it("is set by the borderless M15 frames and extended art only — every other profile draws the glyph as before", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {

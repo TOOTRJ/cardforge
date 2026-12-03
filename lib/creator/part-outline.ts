@@ -65,15 +65,18 @@ export function partOutlineRects(profile: FrameProfile): PartRects | null {
   const adventure = profile.adventure;
   if (!second && !adventure) return null;
 
-  const frontSlots: Rect[] = [profile.title.rect, profile.type.rect, profile.rules.rect, ...statBox(profile.pt)];
-  // One picture that belongs to neither part (flip) stays outside both.
+  // One type line for both parts (the Room's shared bar, TODO 4.27:
+  // FrameProfile.secondFace.sharedType) belongs to neither, as one picture.
+  const sharedType = Boolean(second?.sharedType);
+  const frontSlots: Rect[] = [profile.title.rect, ...(sharedType ? [] : [profile.type.rect]), profile.rules.rect, ...statBox(profile.pt)];
+  // One picture that belongs to neither part (flip, the Room) stays outside both.
   const sharedArt = Boolean(second) && !second?.artSlot;
   if (!sharedArt) frontSlots.push(profile.artSlot);
 
   let backSlots: Rect[];
   if (second) {
     const turn = (rect: Rect) => unturnedRect(rect, second.rotation, aspect);
-    backSlots = [second.title.rect, second.type.rect, second.rules.rect, ...statBox(second.pt)].map(turn);
+    backSlots = [second.title.rect, ...(sharedType ? [] : [second.type.rect]), second.rules.rect, ...statBox(second.pt)].map(turn);
     if (second.artSlot) backSlots.push(turn(second.artSlot));
   } else {
     backSlots = [adventure!.title.rect, adventure!.type.rect, adventure!.rules.rect];

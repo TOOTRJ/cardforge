@@ -137,7 +137,8 @@ describe("what a second part's frame never draws — both renderers, every frame
   it("the frames that paint a second part on their own picture are the five kinds' own", () => {
     // (…the Prepare card's since TODO 4.27: the adventure's page anatomy.)
     // (…and its extended-art dress since TODO 4.27b.)
-    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "prepare", "split"]);
+    // (…and the Room's right door since TODO 4.27.)
+    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "prepare", "room", "split"]);
   });
 
   it("the table, per frame", () => {
@@ -154,6 +155,8 @@ describe("what a second part's frame never draws — both renderers, every frame
       aftermath: ["pt", "loyalty", "defense", "flavor", "artist"],
       flip: ["loyalty", "defense", "flavor", "artist", "art"],
       split: ["pt", "loyalty", "defense", "flavor", "artist"],
+      // The Room's right door (TODO 4.27): no picture of its own either.
+      room: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
     });
     // …and it agrees with the two helpers that already answer a part of it.
     for (const template of SECOND_PART_TEMPLATES) {

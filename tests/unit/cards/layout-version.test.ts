@@ -483,6 +483,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
+  // TODO 4.27's Room frame.
+  "room",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -561,6 +563,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
   "m15borderlesstextless",
+  // TODO 4.27's Room frame.
+  "room",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {

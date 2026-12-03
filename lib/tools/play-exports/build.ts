@@ -106,7 +106,9 @@ const WORD_LETTER: Readonly<Record<string, ColorLetter>> = {
 };
 
 const RARITIES: ReadonlySet<string> = new Set(["common", "uncommon", "rare", "mythic"]);
-const SPLIT_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath"]);
+// The split cards (CR 709.4): split, aftermath and the Room's two doors
+// (TODO 4.27) — their mana value the halves' sum.
+const SPLIT_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath", "room"]);
 
 function absolute(baseUrl: string, path: string): string {
   return /^https?:\/\//.test(path) ? path : `${baseUrl}${path}`;

@@ -260,6 +260,12 @@ const PICKS: readonly Pick[] = [
   { from: "sagacreature/g/saga-long", why: "saga creature: two abilities and a flavour in the second box, the plate a float beside them" },
   { from: "sagacreature/u/saga-short@stamp", why: "saga creature: the Universes Beyond triangle stamp over its M15 bar" },
   { from: "split/r/split-long", why: "split: two turned halves (landscape master)" },
+  // The Room (TODO 4.27): one picture under the window and the translucent
+  // bar and band, the doors' names and costs, ONE white type line, the
+  // frame's own words in the band (the reminder, centred), each door's box.
+  { from: "room/u/room-short", why: "room: one picture across the doors, ONE type line, the band's centred reminder, each door's text" },
+  { from: "room/b/room-long", why: "room: long names before the doors' pips, two full doors" },
+  { from: "room/r/room-short@part-u", why: "part colour: the right door blue past the gutter's seam, across the bar's and the band's rims" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

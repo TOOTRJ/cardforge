@@ -1,0 +1,3430 @@
+{
+ "_note": "Every Room printing on Scryfall (t:room, 63 printings), captured 2026-12-02 from GET /cards/search?q=t:room&unique=prints&include_extras=true&include_variations=true and trimmed to the fields the import mapper and the frame signature registry read. No image is kept.",
+ "printings": {
+  "dsc-10": {
+   "id": "fe050c16-9be5-42ef-988f-0531a8bb2352",
+   "name": "Secret Arcade // Dusty Parlor",
+   "layout": "split",
+   "set": "dsc",
+   "set_type": "commander",
+   "set_name": "Duskmourn: House of Horror Commander",
+   "collector_number": "10",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{4}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Secret Arcade",
+     "mana_cost": "{4}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Nonland permanents you control and permanent spells you control are enchantments in addition to their other types.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    },
+    {
+     "name": "Dusty Parlor",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever you cast an enchantment spell, put a number of +1/+1 counters equal to that spell's mana value on up to one target creature.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    }
+   ]
+  },
+  "dsc-17": {
+   "id": "7ba1e27e-ed0d-438c-9ec6-a48a04718512",
+   "name": "Cramped Vents // Access Maze",
+   "layout": "split",
+   "set": "dsc",
+   "set_type": "commander",
+   "set_name": "Duskmourn: House of Horror Commander",
+   "collector_number": "17",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{B} // {5}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Cramped Vents",
+     "mana_cost": "{3}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals 6 damage to target creature an opponent controls. You gain life equal to the excess damage dealt this way.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    },
+    {
+     "name": "Access Maze",
+     "mana_cost": "{5}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Once during each of your turns, you may cast a spell from your hand by paying life equal to its mana value rather than paying its mana cost.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    }
+   ]
+  },
+  "dsc-23": {
+   "id": "6a7c3370-6f79-417e-a98e-4341307e151b",
+   "name": "Polluted Cistern // Dim Oubliette",
+   "layout": "split",
+   "set": "dsc",
+   "set_type": "commander",
+   "set_name": "Duskmourn: House of Horror Commander",
+   "collector_number": "23",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mill"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{B} // {4}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Polluted Cistern",
+     "mana_cost": "{1}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more cards are put into your graveyard from your library, each opponent loses 1 life for each card type among those cards.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    },
+    {
+     "name": "Dim Oubliette",
+     "mana_cost": "{4}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, mill three cards, then return a creature card from your graveyard to the battlefield.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    }
+   ]
+  },
+  "dsc-28": {
+   "id": "b90164a1-8b0a-4445-a0ad-43e4c3324925",
+   "name": "Spiked Corridor // Torture Pit",
+   "layout": "split",
+   "set": "dsc",
+   "set_type": "commander",
+   "set_name": "Duskmourn: House of Horror Commander",
+   "collector_number": "28",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{R} // {3}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Spiked Corridor",
+     "mana_cost": "{3}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create three 1/1 red Devil creature tokens with \"When this token dies, it deals 1 damage to any target.\"\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    },
+    {
+     "name": "Torture Pit",
+     "mana_cost": "{3}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "If a source you control would deal noncombat damage to an opponent, it deals that much damage plus 2 instead.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    }
+   ]
+  },
+  "dsc-33": {
+   "id": "0ee64079-76f2-49da-bd62-3d22dc1ec0c0",
+   "name": "Experimental Lab // Staff Room",
+   "layout": "split",
+   "set": "dsc",
+   "set_type": "commander",
+   "set_name": "Duskmourn: House of Horror Commander",
+   "collector_number": "33",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Manifest",
+    "Manifest dread"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{G} // {2}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Experimental Lab",
+     "mana_cost": "{3}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, manifest dread, then put two +1/+1 counters and a trample counter on that creature.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    },
+    {
+     "name": "Staff Room",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a creature you control deals combat damage to a player, turn that creature face up or put a +1/+1 counter on it.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Arthur Yuan"
+    }
+   ]
+  },
+  "dsk-3": {
+   "id": "8e2fae80-60af-44cf-95b4-177837435d1a",
+   "name": "Dazzling Theater // Prop Room",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "3",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dazzling Theater",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creature spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting a creature spell pays for {1} or one mana of that creature's color.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    },
+    {
+     "name": "Prop Room",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Untap each creature you control during each other player's untap step.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    }
+   ]
+  },
+  "dsk-4": {
+   "id": "c5ee6651-9946-4bae-b21e-6cf28fa77b13",
+   "name": "Dollmaker's Shop // Porcelain Gallery",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "4",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {4}{W}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dollmaker's Shop",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Chris Cold"
+    },
+    {
+     "name": "Porcelain Gallery",
+     "mana_cost": "{4}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Chris Cold"
+    }
+   ]
+  },
+  "dsk-15": {
+   "id": "ef8a8ba7-f955-425d-9a16-816fc48a2a83",
+   "name": "Grand Entryway // Elegant Rotunda",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "15",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Grand Entryway",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a 1/1 white Glimmer enchantment creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Carlos Palma Cruchaga"
+    },
+    {
+     "name": "Elegant Rotunda",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, put a +1/+1 counter on each of up to two target creatures.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Carlos Palma Cruchaga"
+    }
+   ]
+  },
+  "dsk-34": {
+   "id": "96b2dc14-4477-4444-a9eb-4fa4c02dfbde",
+   "name": "Surgical Suite // Hospital Room",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "34",
+   "released_at": "2024-09-27",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {3}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Surgical Suite",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return target creature card with mana value 3 or less from your graveyard to the battlefield.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Titus Lunter"
+    },
+    {
+     "name": "Hospital Room",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever you attack, put a +1/+1 counter on target attacking creature.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Titus Lunter"
+    }
+   ]
+  },
+  "dsk-43": {
+   "id": "606fe87c-d17b-4fa7-8e82-e7002d8229ef",
+   "name": "Bottomless Pool // Locker Room",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "43",
+   "released_at": "2024-09-27",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{U} // {4}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Bottomless Pool",
+     "mana_cost": "{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return up to one target creature to its owner's hand.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Diana Franco"
+    },
+    {
+     "name": "Locker Room",
+     "mana_cost": "{4}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more creatures you control deal combat damage to a player, draw a card.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Diana Franco"
+    }
+   ]
+  },
+  "dsk-44": {
+   "id": "e548befc-4cd4-46be-951f-045452261cda",
+   "name": "Central Elevator // Promising Stairs",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "44",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Surveil"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{U} // {2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Central Elevator",
+     "mana_cost": "{3}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, search your library for a Room card that doesn't have the same name as a Room you control, reveal it, put it into your hand, then shuffle.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cristi Balanescu"
+    },
+    {
+     "name": "Promising Stairs",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, surveil 1. You win the game if there are eight or more different names among unlocked doors of Rooms you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cristi Balanescu"
+    }
+   ]
+  },
+  "dsk-65": {
+   "id": "b3c773f0-9e65-48de-a362-a9a943198693",
+   "name": "Meat Locker // Drowned Diner",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "65",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{U} // {3}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Meat Locker",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, tap up to one target creature and put two stun counters on it. (If a permanent with a stun counter would become untapped, remove one from it instead.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Sergey Glushakov"
+    },
+    {
+     "name": "Drowned Diner",
+     "mana_cost": "{3}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, draw three cards, then discard a card.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Sergey Glushakov"
+    }
+   ]
+  },
+  "dsk-67": {
+   "id": "c2e085dd-a448-4f5a-9cfa-5c2034234e7c",
+   "name": "Mirror Room // Fractured Realm",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "67",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{U} // {5}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Mirror Room",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a token that's a copy of target creature you control, except it's a Reflection in addition to its other creature types.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    },
+    {
+     "name": "Fractured Realm",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "If a triggered ability of a permanent you control triggers, that ability triggers an additional time.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    }
+   ]
+  },
+  "dsk-79": {
+   "id": "2dd69f2d-8c9c-41fc-93ea-48fc7a6d5272",
+   "name": "Underwater Tunnel // Slimy Aquarium",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "79",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Surveil",
+    "Manifest",
+    "Manifest dread"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{U} // {3}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Underwater Tunnel",
+     "mana_cost": "{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Titus Lunter"
+    },
+    {
+     "name": "Slimy Aquarium",
+     "mana_cost": "{3}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, manifest dread, then put a +1/+1 counter on that creature.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Titus Lunter"
+    }
+   ]
+  },
+  "dsk-91": {
+   "id": "d94fb4da-0d3f-4d84-966b-914b84b23289",
+   "name": "Defiled Crypt // Cadaver Lab",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "91",
+   "released_at": "2024-09-27",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{B} // {B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Defiled Crypt",
+     "mana_cost": "{3}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more cards leave your graveyard, create a 2/2 black Horror enchantment creature token. This ability triggers only once each turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Martin de Diego Sádaba"
+    },
+    {
+     "name": "Cadaver Lab",
+     "mana_cost": "{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return target creature card from your graveyard to your hand.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Martin de Diego Sádaba"
+    }
+   ]
+  },
+  "dsk-93": {
+   "id": "2cae24c1-53f1-4f3f-8795-b634c46a17c4",
+   "name": "Derelict Attic // Widow's Walk",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "93",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {3}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Derelict Attic",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, you draw two cards and you lose 2 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marc Simonetti"
+    },
+    {
+     "name": "Widow's Walk",
+     "mana_cost": "{3}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a creature you control attacks alone, it gets +1/+0 and gains deathtouch until end of turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marc Simonetti"
+    }
+   ]
+  },
+  "dsk-100": {
+   "id": "48237c98-5067-47a8-af74-7b9bce57c6a4",
+   "name": "Funeral Room // Awakening Hall",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "100",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {6}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Funeral Room",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Awakening Hall",
+     "mana_cost": "{6}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return all creature cards from your graveyard to the battlefield.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "dsk-118": {
+   "id": "0fb4c734-c698-46f2-bc78-5f036f472e5b",
+   "name": "Unholy Annex // Ritual Chamber",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "118",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {3}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Unholy Annex",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your end step, draw a card. If you control a Demon, each opponent loses 2 life and you gain 2 life. Otherwise, you lose 2 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Matteo Bassini"
+    },
+    {
+     "name": "Ritual Chamber",
+     "mana_cost": "{3}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a 6/6 black Demon creature token with flying.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Matteo Bassini"
+    }
+   ]
+  },
+  "dsk-129": {
+   "id": "a128e6d1-b90f-45a1-b587-f8c29bd0ec8c",
+   "name": "Charred Foyer // Warped Space",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "129",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{R} // {4}{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Charred Foyer",
+     "mana_cost": "{3}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, exile the top card of your library. You may play it this turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Andrew Mar"
+    },
+    {
+     "name": "Warped Space",
+     "mana_cost": "{4}{R}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Once each turn, you may pay {0} rather than pay the mana cost for a spell you cast from exile.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Andrew Mar"
+    }
+   ]
+  },
+  "dsk-137": {
+   "id": "fe32f667-8d9f-4414-913e-256cbc2fbc45",
+   "name": "Glassworks // Shattered Yard",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "137",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{R} // {4}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Glassworks",
+     "mana_cost": "{2}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals 4 damage to target creature an opponent controls.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Sergey Glushakov"
+    },
+    {
+     "name": "Shattered Yard",
+     "mana_cost": "{4}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your end step, this Room deals 1 damage to each opponent.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Sergey Glushakov"
+    }
+   ]
+  },
+  "dsk-147": {
+   "id": "e96901eb-5b57-43f4-a7b1-ae3b809bc36e",
+   "name": "Painter's Studio // Defaced Gallery",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "147",
+   "released_at": "2024-09-27",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{R} // {1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Painter's Studio",
+     "mana_cost": "{2}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, exile the top two cards of your library. You may play them until the end of your next turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marc Simonetti"
+    },
+    {
+     "name": "Defaced Gallery",
+     "mana_cost": "{1}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever you attack, attacking creatures you control get +1/+0 until end of turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marc Simonetti"
+    }
+   ]
+  },
+  "dsk-158": {
+   "id": "058ffe36-ed2d-4b67-83cd-162db8383a32",
+   "name": "Ticket Booth // Tunnel of Hate",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "158",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Manifest",
+    "Manifest dread"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{R} // {4}{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Ticket Booth",
+     "mana_cost": "{2}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, manifest dread.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marco Gorlei"
+    },
+    {
+     "name": "Tunnel of Hate",
+     "mana_cost": "{4}{R}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever you attack, target attacking creature gains double strike until end of turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marco Gorlei"
+    }
+   ]
+  },
+  "dsk-181": {
+   "id": "a22e8038-0706-47ec-bfda-f421a4912774",
+   "name": "Greenhouse // Rickety Gazebo",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "181",
+   "released_at": "2024-09-27",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mill"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{G} // {3}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Greenhouse",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Lands you control have \"{T}: Add one mana of any color.\"\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "John Di Giovanni"
+    },
+    {
+     "name": "Rickety Gazebo",
+     "mana_cost": "{3}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, mill four cards, then return up to two permanent cards from among them to your hand.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "John Di Giovanni"
+    }
+   ]
+  },
+  "dsk-190": {
+   "id": "245d5a61-c40c-4039-aea8-3ad61415b8f0",
+   "name": "Moldering Gym // Weight Room",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "190",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Manifest",
+    "Manifest dread"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{G} // {5}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Moldering Gym",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    },
+    {
+     "name": "Weight Room",
+     "mana_cost": "{5}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, manifest dread, then put three +1/+1 counters on that creature.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    }
+   ]
+  },
+  "dsk-205": {
+   "id": "0adcd4e5-d542-4293-8774-ace2305ef820",
+   "name": "Walk-In Closet // Forgotten Cellar",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "205",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{G} // {3}{G}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Walk-In Closet",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You may play lands from your graveyard.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Forgotten Cellar",
+     "mana_cost": "{3}{G}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, you may cast spells from your graveyard this turn, and if a card would be put into your graveyard from anywhere this turn, exile it instead.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "dsk-227": {
+   "id": "ac794b2f-b5ea-449d-bb0b-4f0e6cc145ef",
+   "name": "Restricted Office // Lecture Hall",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "227",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{W}{W} // {5}{U}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Restricted Office",
+     "mana_cost": "{2}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, destroy all creatures with power 3 or greater.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Antonio José Manzanedo"
+    },
+    {
+     "name": "Lecture Hall",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Other permanents you control have hexproof.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Antonio José Manzanedo"
+    }
+   ]
+  },
+  "dsk-230": {
+   "id": "94352ffb-d716-484d-b018-4e1c033ef2f3",
+   "name": "Roaring Furnace // Steaming Sauna",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "230",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{R} // {3}{U}{U}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Roaring Furnace",
+     "mana_cost": "{1}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals damage equal to the number of cards in your hand to target creature an opponent controls.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Steaming Sauna",
+     "mana_cost": "{3}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You have no maximum hand size.\nAt the beginning of your end step, draw a card.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "dsk-235": {
+   "id": "4700987d-fc55-44eb-bc9f-0e0316ca65e2",
+   "name": "Smoky Lounge // Misty Salon",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "235",
+   "released_at": "2024-09-27",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{R} // {3}{U}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Smoky Lounge",
+     "mana_cost": "{2}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your first main phase, add {R}{R}. Spend this mana only to cast Room spells and unlock doors.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marco Gorlei"
+    },
+    {
+     "name": "Misty Salon",
+     "mana_cost": "{3}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create an X/X blue Spirit creature token with flying, where X is the number of unlocked doors among Rooms you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marco Gorlei"
+    }
+   ]
+  },
+  "dsk-287": {
+   "id": "6ef39d0e-4caa-4808-949f-1d75e160dbc3",
+   "name": "Grand Entryway // Elegant Rotunda",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "287",
+   "released_at": "2024-09-27",
+   "rarity": "common",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Grand Entryway",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a 1/1 white Glimmer enchantment creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Carlos Palma Cruchaga"
+    },
+    {
+     "name": "Elegant Rotunda",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, put a +1/+1 counter on each of up to two target creatures.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Carlos Palma Cruchaga"
+    }
+   ]
+  },
+  "dsk-334": {
+   "id": "988219dd-1b39-4c46-a3e3-844ca38e6e26",
+   "name": "Dazzling Theater // Prop Room",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "334",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dazzling Theater",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creature spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting a creature spell pays for {1} or one mana of that creature's color.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Ivan Shavrin"
+    },
+    {
+     "name": "Prop Room",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Untap each creature you control during each other player's untap step.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Ivan Shavrin"
+    }
+   ]
+  },
+  "dsk-335": {
+   "id": "4b9225ce-f29d-4235-8e9d-98a4fd159f73",
+   "name": "Dollmaker's Shop // Porcelain Gallery",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "335",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {4}{W}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dollmaker's Shop",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cacho Rubione"
+    },
+    {
+     "name": "Porcelain Gallery",
+     "mana_cost": "{4}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cacho Rubione"
+    }
+   ]
+  },
+  "dsk-336": {
+   "id": "8634ba10-0312-4efe-9ddd-786c87d22131",
+   "name": "Central Elevator // Promising Stairs",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "336",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Surveil"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{U} // {2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Central Elevator",
+     "mana_cost": "{3}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, search your library for a Room card that doesn't have the same name as a Room you control, reveal it, put it into your hand, then shuffle.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Ivan Shavrin"
+    },
+    {
+     "name": "Promising Stairs",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, surveil 1. You win the game if there are eight or more different names among unlocked doors of Rooms you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Ivan Shavrin"
+    }
+   ]
+  },
+  "dsk-337": {
+   "id": "f0c32b23-0586-4ac2-9304-d90b4636e7ae",
+   "name": "Mirror Room // Fractured Realm",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "337",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{U} // {5}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Mirror Room",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a token that's a copy of target creature you control, except it's a Reflection in addition to its other creature types.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cacho Rubione"
+    },
+    {
+     "name": "Fractured Realm",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "If a triggered ability of a permanent you control triggers, that ability triggers an additional time.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cacho Rubione"
+    }
+   ]
+  },
+  "dsk-338": {
+   "id": "da30e940-acba-4f10-bd0e-3a0b165233f9",
+   "name": "Funeral Room // Awakening Hall",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "338",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {6}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Funeral Room",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Alexandre Chaudret"
+    },
+    {
+     "name": "Awakening Hall",
+     "mana_cost": "{6}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return all creature cards from your graveyard to the battlefield.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Alexandre Chaudret"
+    }
+   ]
+  },
+  "dsk-339": {
+   "id": "681caa94-e95e-47f0-8305-eca0ed55cb5e",
+   "name": "Unholy Annex // Ritual Chamber",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "339",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {3}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Unholy Annex",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your end step, draw a card. If you control a Demon, each opponent loses 2 life and you gain 2 life. Otherwise, you lose 2 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Alexis Ziritt"
+    },
+    {
+     "name": "Ritual Chamber",
+     "mana_cost": "{3}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a 6/6 black Demon creature token with flying.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Alexis Ziritt"
+    }
+   ]
+  },
+  "dsk-340": {
+   "id": "c802966b-642c-4560-9c8e-e04adc9f41a4",
+   "name": "Charred Foyer // Warped Space",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "340",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{R} // {4}{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Charred Foyer",
+     "mana_cost": "{3}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, exile the top card of your library. You may play it this turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Oliver Barrett"
+    },
+    {
+     "name": "Warped Space",
+     "mana_cost": "{4}{R}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Once each turn, you may pay {0} rather than pay the mana cost for a spell you cast from exile.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Oliver Barrett"
+    }
+   ]
+  },
+  "dsk-341": {
+   "id": "c2e9868b-da2a-474d-8560-8bc4eb672cd3",
+   "name": "Walk-In Closet // Forgotten Cellar",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "341",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{G} // {3}{G}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Walk-In Closet",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You may play lands from your graveyard.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Bastien Grivet"
+    },
+    {
+     "name": "Forgotten Cellar",
+     "mana_cost": "{3}{G}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, you may cast spells from your graveyard this turn, and if a card would be put into your graveyard from anywhere this turn, exile it instead.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Bastien Grivet"
+    }
+   ]
+  },
+  "dsk-342": {
+   "id": "e35b3ab8-9230-469e-8c01-5f735fea5c9e",
+   "name": "Restricted Office // Lecture Hall",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "342",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{W}{W} // {5}{U}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Restricted Office",
+     "mana_cost": "{2}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, destroy all creatures with power 3 or greater.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Scott Buoncristiano"
+    },
+    {
+     "name": "Lecture Hall",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Other permanents you control have hexproof.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Scott Buoncristiano"
+    }
+   ]
+  },
+  "dsk-343": {
+   "id": "fe8e3d06-ae97-4f92-a379-b54e183e2aa0",
+   "name": "Roaring Furnace // Steaming Sauna",
+   "layout": "split",
+   "set": "dsk",
+   "set_type": "expansion",
+   "set_name": "Duskmourn: House of Horror",
+   "collector_number": "343",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{R} // {3}{U}{U}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Roaring Furnace",
+     "mana_cost": "{1}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals damage equal to the number of cards in your hand to target creature an opponent controls.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Toni Infante"
+    },
+    {
+     "name": "Steaming Sauna",
+     "mana_cost": "{3}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You have no maximum hand size.\nAt the beginning of your end step, draw a card.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Toni Infante"
+    }
+   ]
+  },
+  "pdsk-3p": {
+   "id": "fb381cb8-71dd-4c64-8a57-c37ac16ec97f",
+   "name": "Dazzling Theater // Prop Room",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "3p",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dazzling Theater",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creature spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting a creature spell pays for {1} or one mana of that creature's color.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    },
+    {
+     "name": "Prop Room",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Untap each creature you control during each other player's untap step.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    }
+   ]
+  },
+  "pdsk-3s": {
+   "id": "4fda5116-4124-4103-a329-2b397c0d62e4",
+   "name": "Dazzling Theater // Prop Room",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "3s",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dazzling Theater",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creature spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting a creature spell pays for {1} or one mana of that creature's color.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    },
+    {
+     "name": "Prop Room",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Untap each creature you control during each other player's untap step.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    }
+   ]
+  },
+  "pdsk-4p": {
+   "id": "bb6dd879-eb15-4c31-a28b-0943f274e607",
+   "name": "Dollmaker's Shop // Porcelain Gallery",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "4p",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {4}{W}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dollmaker's Shop",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Chris Cold"
+    },
+    {
+     "name": "Porcelain Gallery",
+     "mana_cost": "{4}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Chris Cold"
+    }
+   ]
+  },
+  "pdsk-4s": {
+   "id": "507e07e7-52d1-473a-b64c-a2386551cced",
+   "name": "Dollmaker's Shop // Porcelain Gallery",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "4s",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {4}{W}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dollmaker's Shop",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever one or more non-Toy creatures you control attack a player, create a 1/1 white Toy artifact creature token.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Chris Cold"
+    },
+    {
+     "name": "Porcelain Gallery",
+     "mana_cost": "{4}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creatures you control have base power and toughness each equal to the number of creatures you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Chris Cold"
+    }
+   ]
+  },
+  "pdsk-44p": {
+   "id": "6b1850fd-7041-40e3-a352-d39b804170ce",
+   "name": "Central Elevator // Promising Stairs",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "44p",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Surveil"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{U} // {2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Central Elevator",
+     "mana_cost": "{3}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, search your library for a Room card that doesn't have the same name as a Room you control, reveal it, put it into your hand, then shuffle.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cristi Balanescu"
+    },
+    {
+     "name": "Promising Stairs",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, surveil 1. You win the game if there are eight or more different names among unlocked doors of Rooms you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cristi Balanescu"
+    }
+   ]
+  },
+  "pdsk-44s": {
+   "id": "3b6245c6-0eb3-4821-bd62-6b0adb6fd481",
+   "name": "Central Elevator // Promising Stairs",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "44s",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Surveil"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{U} // {2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Central Elevator",
+     "mana_cost": "{3}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, search your library for a Room card that doesn't have the same name as a Room you control, reveal it, put it into your hand, then shuffle.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cristi Balanescu"
+    },
+    {
+     "name": "Promising Stairs",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, surveil 1. You win the game if there are eight or more different names among unlocked doors of Rooms you control.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Cristi Balanescu"
+    }
+   ]
+  },
+  "pdsk-67p": {
+   "id": "14a3757b-e9f1-40b4-adf9-2f785a8bf5bf",
+   "name": "Mirror Room // Fractured Realm",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "67p",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{U} // {5}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Mirror Room",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a token that's a copy of target creature you control, except it's a Reflection in addition to its other creature types.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    },
+    {
+     "name": "Fractured Realm",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "If a triggered ability of a permanent you control triggers, that ability triggers an additional time.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    }
+   ]
+  },
+  "pdsk-67s": {
+   "id": "87dea881-36f5-4d5f-88d0-c6722530f9e1",
+   "name": "Mirror Room // Fractured Realm",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "67s",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{U} // {5}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Mirror Room",
+     "mana_cost": "{2}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a token that's a copy of target creature you control, except it's a Reflection in addition to its other creature types.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    },
+    {
+     "name": "Fractured Realm",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "If a triggered ability of a permanent you control triggers, that ability triggers an additional time.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Helge C. Balzer"
+    }
+   ]
+  },
+  "pdsk-100p": {
+   "id": "dbede516-796d-410f-ac65-7affa23d524b",
+   "name": "Funeral Room // Awakening Hall",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "100p",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {6}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Funeral Room",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Awakening Hall",
+     "mana_cost": "{6}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return all creature cards from your graveyard to the battlefield.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "pdsk-100s": {
+   "id": "51de1377-6f3a-4d3f-a3a4-02d77ba80372",
+   "name": "Funeral Room // Awakening Hall",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "100s",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {6}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Funeral Room",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Awakening Hall",
+     "mana_cost": "{6}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, return all creature cards from your graveyard to the battlefield.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "pdsk-118p": {
+   "id": "0fb666ce-b2a5-4af1-8112-acad88715438",
+   "name": "Unholy Annex // Ritual Chamber",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "118p",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {3}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Unholy Annex",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your end step, draw a card. If you control a Demon, each opponent loses 2 life and you gain 2 life. Otherwise, you lose 2 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Matteo Bassini"
+    },
+    {
+     "name": "Ritual Chamber",
+     "mana_cost": "{3}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a 6/6 black Demon creature token with flying.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Matteo Bassini"
+    }
+   ]
+  },
+  "pdsk-118s": {
+   "id": "c0ac772a-1246-4a52-8349-f2521ed31823",
+   "name": "Unholy Annex // Ritual Chamber",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "118s",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{B} // {3}{B}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Unholy Annex",
+     "mana_cost": "{2}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your end step, draw a card. If you control a Demon, each opponent loses 2 life and you gain 2 life. Otherwise, you lose 2 life.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Matteo Bassini"
+    },
+    {
+     "name": "Ritual Chamber",
+     "mana_cost": "{3}{B}{B}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, create a 6/6 black Demon creature token with flying.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Matteo Bassini"
+    }
+   ]
+  },
+  "pdsk-129p": {
+   "id": "53f6f7ac-d8ae-4029-9193-1d301e7fdacb",
+   "name": "Charred Foyer // Warped Space",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "129p",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{R} // {4}{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Charred Foyer",
+     "mana_cost": "{3}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, exile the top card of your library. You may play it this turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Andrew Mar"
+    },
+    {
+     "name": "Warped Space",
+     "mana_cost": "{4}{R}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Once each turn, you may pay {0} rather than pay the mana cost for a spell you cast from exile.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Andrew Mar"
+    }
+   ]
+  },
+  "pdsk-129s": {
+   "id": "2e4dcd84-f4cf-4952-81fa-168ee9e3b151",
+   "name": "Charred Foyer // Warped Space",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "129s",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{R} // {4}{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Charred Foyer",
+     "mana_cost": "{3}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "At the beginning of your upkeep, exile the top card of your library. You may play it this turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Andrew Mar"
+    },
+    {
+     "name": "Warped Space",
+     "mana_cost": "{4}{R}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Once each turn, you may pay {0} rather than pay the mana cost for a spell you cast from exile.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Andrew Mar"
+    }
+   ]
+  },
+  "pdsk-205p": {
+   "id": "78a20fd4-a1a1-4e20-b910-cb685de42525",
+   "name": "Walk-In Closet // Forgotten Cellar",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "205p",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{G} // {3}{G}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Walk-In Closet",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You may play lands from your graveyard.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Forgotten Cellar",
+     "mana_cost": "{3}{G}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, you may cast spells from your graveyard this turn, and if a card would be put into your graveyard from anywhere this turn, exile it instead.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "pdsk-205s": {
+   "id": "96b9ec37-0276-4f95-9dea-aa675bd18233",
+   "name": "Walk-In Closet // Forgotten Cellar",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "205s",
+   "released_at": "2024-09-27",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{G} // {3}{G}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Walk-In Closet",
+     "mana_cost": "{2}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You may play lands from your graveyard.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Forgotten Cellar",
+     "mana_cost": "{3}{G}{G}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, you may cast spells from your graveyard this turn, and if a card would be put into your graveyard from anywhere this turn, exile it instead.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "pdsk-227p": {
+   "id": "5912fcf3-844c-4fbe-94ff-2f04f60ed1bf",
+   "name": "Restricted Office // Lecture Hall",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "227p",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{W}{W} // {5}{U}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Restricted Office",
+     "mana_cost": "{2}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, destroy all creatures with power 3 or greater.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Antonio José Manzanedo"
+    },
+    {
+     "name": "Lecture Hall",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Other permanents you control have hexproof.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Antonio José Manzanedo"
+    }
+   ]
+  },
+  "pdsk-227s": {
+   "id": "da89596c-6348-4afa-880d-7540b8214ddd",
+   "name": "Restricted Office // Lecture Hall",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "227s",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{W}{W} // {5}{U}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Restricted Office",
+     "mana_cost": "{2}{W}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, destroy all creatures with power 3 or greater.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Antonio José Manzanedo"
+    },
+    {
+     "name": "Lecture Hall",
+     "mana_cost": "{5}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Other permanents you control have hexproof.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Antonio José Manzanedo"
+    }
+   ]
+  },
+  "pdsk-230p": {
+   "id": "455ca32e-0cf1-43dc-a4dd-8c8a8e906915",
+   "name": "Roaring Furnace // Steaming Sauna",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "230p",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{R} // {3}{U}{U}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Roaring Furnace",
+     "mana_cost": "{1}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals damage equal to the number of cards in your hand to target creature an opponent controls.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Steaming Sauna",
+     "mana_cost": "{3}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You have no maximum hand size.\nAt the beginning of your end step, draw a card.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "pdsk-230s": {
+   "id": "a6d0d033-53ea-4431-a800-7f165ec83aee",
+   "name": "Roaring Furnace // Steaming Sauna",
+   "layout": "split",
+   "set": "pdsk",
+   "set_type": "promo",
+   "set_name": "Duskmourn: House of Horror Promos",
+   "collector_number": "230s",
+   "released_at": "2024-09-27",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{R} // {3}{U}{U}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Roaring Furnace",
+     "mana_cost": "{1}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals damage equal to the number of cards in your hand to target creature an opponent controls.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    },
+    {
+     "name": "Steaming Sauna",
+     "mana_cost": "{3}{U}{U}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "You have no maximum hand size.\nAt the beginning of your end step, draw a card.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Miklós Ligeti"
+    }
+   ]
+  },
+  "plst-DSK-3": {
+   "id": "1b8e0e7a-a37b-4b20-a843-413a6da740f0",
+   "name": "Dazzling Theater // Prop Room",
+   "layout": "split",
+   "set": "plst",
+   "set_type": "masters",
+   "set_name": "The List",
+   "collector_number": "DSK-3",
+   "released_at": "2026-08-10",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{3}{W} // {2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Dazzling Theater",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creature spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting a creature spell pays for {1} or one mana of that creature's color.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    },
+    {
+     "name": "Prop Room",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Untap each creature you control during each other player's untap step.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    }
+   ]
+  },
+  "plst-DSK-147": {
+   "id": "707b23ed-7a35-427f-a0c0-48c9d14ba7d8",
+   "name": "Painter's Studio // Defaced Gallery",
+   "layout": "split",
+   "set": "plst",
+   "set_type": "masters",
+   "set_name": "The List",
+   "collector_number": "DSK-147",
+   "released_at": "2026-10-19",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{2}{R} // {1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Painter's Studio",
+     "mana_cost": "{2}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, exile the top two cards of your library. You may play them until the end of your next turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marc Simonetti"
+    },
+    {
+     "name": "Defaced Gallery",
+     "mana_cost": "{1}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever you attack, attacking creatures you control get +1/+0 until end of turn.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Marc Simonetti"
+    }
+   ]
+  },
+  "ydsk-4": {
+   "id": "e737bb37-b53e-4b15-9d59-9683dc25bd11",
+   "name": "Solitary Study // Endless Corridor",
+   "layout": "split",
+   "set": "ydsk",
+   "set_type": "alchemy",
+   "set_name": "Alchemy: Duskmourn",
+   "collector_number": "4",
+   "released_at": "2024-10-15",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Conjure"
+   ],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{1}{W} // {1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "lang": "en",
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Solitary Study",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creatures you control get +1/+0.",
+     "artist": "Leon Tukker"
+    },
+    {
+     "name": "Endless Corridor",
+     "mana_cost": "{1}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, conjure a duplicate of this Room into your hand. When you do, target creature you control gains first strike until end of turn.",
+     "artist": "Leon Tukker"
+    }
+   ]
+  },
+  "ydsk-13": {
+   "id": "5b8a677c-fa8a-4fbc-b957-7e6915169734",
+   "name": "Crude Abattoir // Unsavory Kitchen",
+   "layout": "split",
+   "set": "ydsk",
+   "set_type": "alchemy",
+   "set_name": "Alchemy: Duskmourn",
+   "collector_number": "13",
+   "released_at": "2024-10-15",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "mana_cost": "{R} // {2}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "lang": "en",
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false,
+   "card_faces": [
+    {
+     "name": "Crude Abattoir",
+     "mana_cost": "{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "When you unlock this door, this Room deals 2 damage to target creature.",
+     "artist": "Marina Ortega Lorente"
+    },
+    {
+     "name": "Unsavory Kitchen",
+     "mana_cost": "{2}{R}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Whenever a source you control deals noncombat damage to a creature, choose a creature card in your hand. It perpetually gets +2/+0 and gains haste.",
+     "artist": "Marina Ortega Lorente"
+    }
+   ]
+  }
+ }
+}

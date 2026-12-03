@@ -133,6 +133,7 @@ const KIND_HINTS: Partial<Record<CardKind, string>> = {
   prepare: "Creature + the spell it prepares",
   split: "Two side-by-side spells",
   aftermath: "Top half now, sideways half later",
+  room: "Two doors, one picture",
   flip: "Top and upside-down halves",
   // The double-faced kinds (TODO 5.2): two printed faces, one card.
   transform: "Two faces: the front transforms into its back",

@@ -37,6 +37,7 @@ import {
   hasRulesLines,
   mainRulesLayout,
   rulesDraw,
+  reminderBandLayout,
   rulesWordText,
   secondFaceRulesLayout,
   type RulesDraw,
@@ -882,6 +883,9 @@ function CardImage({
     layout.secondFace && card.backFace
       ? secondFaceRulesLayout({ layout, rulesText: card.backFace.rules_text, aspect, show: drawnStats, rulesAlign })
       : null;
+  // The frame's own words in their band (the Room's unlock reminder, TODO
+  // 4.27: FrameProfile.reminderBand) — the preview's twin.
+  const reminderBand = textless ? null : reminderBandLayout(layout, aspect);
 
   // Where the art is painted on this master (artLayersFor — the preview's
   // and the foil mask's rects): the window's slot (a see-through master's
@@ -1618,6 +1622,18 @@ function CardImage({
             symbols,
             rules: adventureRules,
             target: rulesTarget,
+          })
+        : null}
+
+      {/* The frame's own words in their band (the Room's unlock reminder,
+          TODO 4.27: FrameProfile.reminderBand) — the preview's twin. */}
+      {layout.reminderBand && hasRulesLines(reminderBand)
+        ? RulesBoxBake({
+            layout: reminderBand,
+            target: rulesTarget,
+            colorHex: layout.reminderBand.rules.colorHex,
+            overrides: card.pipOverrides,
+            symbols,
           })
         : null}
 
@@ -4061,7 +4077,10 @@ function SecondFaceBake({
         )}
       </div>
       )}
-      {faceTypeFit ? (
+      {/* One type line for both parts (FrameProfile.secondFace.sharedType,
+          the Room, TODO 4.27): the front's bar prints it; the part draws
+          none. */}
+      {slot.sharedType ? null : faceTypeFit ? (
         <Band slot={faceTypeSlot} cardWidth={cardWidth}>
           <span
             style={{

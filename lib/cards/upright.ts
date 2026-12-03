@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Upright: a landscape card (Battle, Split — FrameProfile.orientation
+// Upright: a landscape card (Battle, Split, Room — FrameProfile.orientation
 // "landscape") stood up as it is printed, a quarter turn ANTICLOCKWISE (its
 // title up the left edge, a split's first half at the bottom). Owner
 // 2026-11-30. Every download of one is turned (lib/render/portrait-download.ts)
@@ -21,7 +21,7 @@ export const UPRIGHT_TURN_DEGREES = 270;
 
 /** The frame templates whose card is 7:5 — FrameProfile.orientation
  *  "landscape" (profile overrides never change it). */
-export const LANDSCAPE_TEMPLATES: ReadonlySet<string> = new Set(["battle", "split"]);
+export const LANDSCAPE_TEMPLATES: ReadonlySet<string> = new Set(["battle", "split", "room"]);
 
 /** True when a stored `frame_style.template` names a landscape frame. A
  *  retired name never maps onto one (the test holds that too). */

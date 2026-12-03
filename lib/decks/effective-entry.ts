@@ -92,9 +92,10 @@ const WORD_LETTER: Readonly<Record<string, EntryColorLetter>> = {
 const LETTERS: ReadonlySet<string> = new Set(["W", "U", "B", "R", "G"]);
 
 /** The frames whose two halves are ONE split card, mana values summed
- *  (CR 709.4; aftermath is a split card). Adventure, flip and prepare are
- *  not: their mana value is the main part's. */
-const SPLIT_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath"]);
+ *  (CR 709.4; aftermath is a split card, and so is a Room — its two doors,
+ *  TODO 4.27). Adventure, flip and prepare are not: their mana value is the
+ *  main part's. */
+const SPLIT_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath", "room"]);
 
 function templateOf(card: EffectiveCard): string | null {
   const style = card.frame_style;
