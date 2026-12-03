@@ -698,20 +698,39 @@ Rules and gotchas:
   print, one window across the gutter, split's type-bar ends joined, the
   bar's and the band's faces flat greys at a per-row alpha fitted on print.
   Profile `ROOM`: the right door is `secondFace` (rotation 0) with NO art and
-  `sharedType` — both renderers draw the front's type line alone; the band is
-  `FrameProfile.reminderBand`, the FRAME's words (`ROOM_REMINDER_TEXT`,
-  `lib/cards/room.ts`) through the one rules layout (`reminderBandLayout`,
-  every line centred) — never a door's rules text: the import drops the
-  reminder Scryfall repeats under each door (`roomDoorText`, in
-  `finalizeImportMatch`, on the Room landing only). Kind `room`: an
-  enchantment, EXCLUSIVE (`TREATMENT_KINDS.room`), "Left door | Right door".
-  Each door in its own colour through `partColorSeam` (the gutter, 1096 px;
-  a two-colour Room's colour is both doors', M2, its first door's on
-  `firstPartColor`). Landscape everywhere through `LANDSCAPE_TEMPLATES`; its
-  mana value the doors' sum (CR 709.4: the deck's and the play exports'
-  `SPLIT_TEMPLATES`). Short of the frame verified in its first door's colour
-  the import is main's (`roomFallbackLanding`). An ADDITION: no bump, no
-  sweep. `docs/FRAMES.md` "The Room frame (4.27)".
+  `sharedType` — both renderers draw the front's type line alone, and the
+  door's type is the left door's, derived at every save (`sharedTypeLineOf`,
+  `lib/creator/shared-type-line.ts`; its tab shows no type fields) — never a
+  value of its own; the band is `FrameProfile.reminderBand`, the FRAME's
+  words (`ROOM_REMINDER_TEXT`, `lib/cards/room.ts`) through the one rules
+  layout (`reminderBandLayout`, every line centred) — never a door's rules
+  text: every view of a printing on the frame drops the reminder Scryfall
+  repeats under each door (`withRoomDoorTexts`: `finalizeImportMatch` on the
+  Room landing, `/admin/frame-compare` and the scorer's
+  `buildFrameComparePayload`; the deck remix finalizes a Room first). Kind
+  `room`: an enchantment, EXCLUSIVE (`TREATMENT_KINDS.room`; the save's gate
+  takes an enchantment alone, `LAYOUT_FRAME_CARD_TYPES.room`), "Left door |
+  Right door". Each door in its own colour through `partColorSeam` (the
+  gutter, 1096 px; a two-colour Room's colour is both doors', M2, its first
+  door's on `firstPartColor`) — an EXACT seam (`PartColorSeam.exact`): it
+  crosses the translucent bar and band, so the halves meet with no overlap
+  (the 1 px `FRAME_SPLIT_OVERLAP_PX` / masks' `SPLIT_OVERLAP` doubled that
+  column's alpha: a dark line) — the bake's whole-px cut, the preview's
+  complementary hard-stop masks (`frameSplitHalfStyles`), crisp rects in
+  both finish masks (`seamCut`); never give a seam over translucent pixels
+  an overlap. Landscape everywhere through `LANDSCAPE_TEMPLATES`; its mana
+  value the doors' sum (CR 709.4) on the card page, the deck views and the
+  play exports — ONE list, `SPLIT_MANA_VALUE_TEMPLATES`
+  (`lib/cards/part-mana-value.ts`). Short of the frame verified in its
+  first door's colour the import is main's EXACTLY, match and chooser
+  included: the mapper records what main wrote (`printed_room_fallback`,
+  `frameMatchFromScryfall(card, { roomAsBefore: true })`) and the fallback
+  finalizes that patch (`roomMainPatch`) —
+  `tests/unit/scryfall/room-fallback-main.test.ts` holds every path to a
+  recording on main; the printings grid finalizes a Room (and a Prepare
+  creature, a split / aftermath card in each half's colour) as the import
+  does. An ADDITION: no bump, no sweep. `docs/FRAMES.md` "The Room frame
+  (4.27)".
 - ONE rules layout (layout v33, TODO 3.29): `lib/cards/rules-layout.ts`
   decides the size (the even HD-px ladder `RULES_SIZE_PX` 76 / 68 / 64 → 42;
   profiles use `rulesPxToPct(RULES_SIZE_PX.*)`, never a pt literal), every
