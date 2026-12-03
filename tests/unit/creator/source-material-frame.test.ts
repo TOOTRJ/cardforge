@@ -245,6 +245,33 @@ describe("the import of the source-material printings", () => {
 
   it("the chooser lists it among a source-material printing's first frames, and no other borderless printing's", () => {
     const plan = importFramePlan(imported("mar-30", ALL), ALL, "m15");
-    if (plan.mode === "choose") expect(plan.options.map((o) => o.template)).toContain(T);
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.options.map((o) => o.template)).toContain(T);
+    // The same printing WITHOUT the source-material flag is a plain
+    // borderless spell: its first frames never name this frame (only "Show
+    // all frames" lists every frame the kind wears).
+    const plain = scryfallCardSchema.parse({
+      ...printingsData["mar-30"],
+      promo_types: (printingsData["mar-30"].promo_types ?? []).filter((p: string) => p !== "sourcematerial"),
+    });
+    const plainPlan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(plain), ALL), ALL, "m15");
+    expect(plainPlan.mode).toBe("choose");
+    if (plainPlan.mode !== "choose") return;
+    expect(plainPlan.options.map((o) => o.template)).not.toContain(T);
+    expect(plainPlan.options.map((o) => o.template)).toContain("m15borderless");
+  });
+
+  it("references only booster printings with no flavour name: their trimmed records keep the field where a printing has one", async () => {
+    const refs = (await import("@/lib/cards/frame-references.json")).default as unknown as Record<string, { colors: Record<string, { scryfallId: string; name: string }[]> }>;
+    const records = (await import("../cards/fixtures/reference-printings.json")).default as unknown as Record<string, { flavor_name?: string; promo_types?: string[] }>;
+    const rows = Object.values(refs[T].colors).flat();
+    expect(rows).toHaveLength(14);
+    for (const row of rows) {
+      const record = records[row.scryfallId];
+      expect(record, row.name).toBeDefined();
+      expect(record.promo_types ?? [], row.name).toContain("sourcematerial");
+      expect(record, row.name).not.toHaveProperty("flavor_name");
+    }
   });
 });

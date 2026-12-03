@@ -8474,33 +8474,52 @@ a new card's default.
     draws it) at FOUR widths (`OUTLINE_STROKE_FRACTIONS`: cairo's stroker
     leaves a HOLE round a contour tighter than the stroke's half width — an
     i's dot, a period — and the narrower strokes fill it; measured
-    2026-12-02), and draws each pip as a black disc with a box-shadow ring
-    of the outline's width (`PipSilhouette`). A stroked
-    copy is never clipped by its box (the rules box's padding holds the
-    stroke): Satori masks a clipped box's text with an SVG mask whose region
-    is the glyphs' own bounding box ± 10 %, and librsvg applies it to the
-    stroke too — it cut the stroke flat at a word's top and boxed a
-    one-letter word;
-  - the preview draws a copy of the slot under it (one z lower) through an
-    SVG filter (`outlineFilter`, `OutlineFilterDefs` in the preview): the
-    copy's alpha grown into a regular OCTAGON of the outline's radius — a
-    square (`feMorphology` dilate), then a diamond of eight offset copies on
-    each diagonal merged on top — flooded black: every glyph, pip and bar at
-    once, no holes, the disc to ± 0.46 HD px at 11. Its lengths are
-    fractions of the filtered box (`primitiveUnits="objectBoundingBox"`:
-    the band, the rules rect, the P/T rect), so the outline scales with the
-    card at every editor size. NOT a CSS filter: Chromium floors a CSS
-    `drop-shadow()`'s offset to a whole CSS px (2026-12-02: 0.9 px → 0 at
-    any device scale), so the first build's polygon of 24 drop-shadows
-    collapsed to a shifted black copy (Preview parity caught it), and a chain
-    of them repainted about seven times slower than the SVG filter. A
-    browser's own text stroke mitres its corners (a spike on every V) and
-    leaves the same holes, and offset text-shadow copies comb a thin serif —
-    neither matches print.
+    2026-12-02), and draws each pip as a black disc grown by the outline's
+    radius (`PipSilhouetteDisc`: a disc of its own, absolutely placed in the
+    pip's box — a box-shadow spread is a stroke, which an overflow-hidden
+    box's mask cut square). A stroked copy is clipped only where the ink is:
+    the bands' copies are unclipped (the measured fit already cut the text),
+    the rules box's copies by the box, as its ink — Satori adds to an
+    overflow-hidden box's every group a MASK whose region is the group's
+    FILL box ± 10 %, which cut the stroke flat round every word (and at the
+    42 px floor boxed them all); `renderPng` drops that mask from a group
+    that holds a stroked text and nothing else (`unmaskStrokedText`,
+    `lib/render/satori-png.ts`: `paint-order="stroke"`, which Satori writes
+    for `WebkitTextStroke` alone), the box's clip PATH still cutting it.
+    So the stroke stays round at the floor, cut at the box's edge with its
+    ink;
+  - the preview draws ONE copy of the slot under it (one z lower,
+    `[data-outline-layer]`): its text in the outline's colour with
+    ZERO-BLUR TEXT-SHADOWS on concentric rings that fill the outline's disc
+    (`outlineShadowRings` / `outlineTextShadowCss`, 141 copies at 5.5: no
+    point of the disc further than 1.2 HD px from a copy — under half the
+    floor's thinnest hairline — and its edge within 0.1 HD px), every length
+    in `cqw`; each pip a disc grown by the ring (`PipSilhouette` in
+    `components/cards/mana-cost-glyphs.tsx`, `CardPip`'s `outline`); a
+    disc-less glyph is text the rings grow. The `[data-outline-layer]` rule
+    of `app/globals.css` forces the colour and the shadows on every
+    descendant and lifts a descendant's clip (an ellipsis span cut its
+    shadows). The same in every engine at every device scale — a frame's
+    paint at DPR 2 in Chromium and WebKit, headless.
+    `tests/parity/outline-engines.parity.spec.ts` holds its place on its text
+    in Chromium AND WebKit at DPR 1, 2 and 3 (CI's Preview parity job
+    installs WebKit for it). Rejected, each measured 2026-12-02: a browser's
+    own text stroke (Chromium mitres its corners whatever `stroke-linejoin`
+    says — a spike on every V — and its text-shadow never carries a stroke);
+    a chain of CSS `drop-shadow()`s (Chromium floors a drop-shadow's offset
+    to a whole CSS px, 0.9 → 0: the first build's polygon collapsed to a
+    shifted black copy, which Preview parity caught); an SVG filter in
+    fractions of its box (WebKit drew it ~25 CSS px off and 1.5× too big at
+    DPR 2 — every iPhone, iPad and Retina Mac — and it repainted in 1.9–12 s
+    headless where the rings take a frame); `feMorphology` (its radius
+    rounded to device px).
   The rules box's padding (`padPx` 16 / 12) keeps the stroke inside its
-  clip; a band's stroked copy is drawn unclipped (the measured fit keeps its
-  text inside its room). A small-caps name draws no outline (no profile has
-  both).
+  box. A small-caps name draws no outline (no profile has both). A
+  disc-less symbol ({E}) on an outlined slot takes the slot's light ink in
+  both renderers (`bareInk`): its own dark ink merged into the black
+  outline. No print sets {E} or untap on the frame; the untap symbol keeps
+  its black disc (its white arrow reads on the outline; a light disc would
+  read as tap).
 - **Masters** (`scripts/build-source-material-frames.mjs`, the numbers in
   `scripts/lib/source-material.mjs`): PipGlyph's OWN drawing from data — no
   Card Conjurer file, no MSE pack, no scan. `sourcematerial/<w u b r g m c>`
@@ -8567,9 +8586,19 @@ a new card's default.
   tick with the offer), `tests/unit/frames/source-material.test.ts` (the
   recipe and, on the published objects, their pixels),
   `tests/unit/render/source-material-bake.test.tsx` (the stroke in the bake),
-  `tests/unit/cards/text-outline.test.ts` (the outline's numbers); parity
-  `sourcematerial/r/creature-long@stamp-hd@print` (a print-length text) and
-  `sourcematerial/u/instant-short@stamp@symbols`.
+  `tests/unit/cards/text-outline.test.ts` (the outline's numbers),
+  `tests/unit/render/satori-unmask.test.ts` (the mask dropped from a stroked
+  group alone), `tests/parity/outline-engines.parity.spec.ts` (the preview's
+  outline on its text in Chromium and WebKit at DPR 1–3); parity
+  `sourcematerial/r/creature-long@stamp-hd` (the matrix's long box under a
+  long legendary type line), `…@print` (a print-length text), `…@centred`,
+  `…@floor` (~1,200 characters clipped at 42 px) and
+  `sourcematerial/u/instant-short@stamp@symbols` (every symbol, {E} in the
+  light ink). The outline doubles the contrast of two places the renderers
+  set a text differently on every frame — the 750 px bake's own line pitch
+  on a long box, and the HD type line's 3 px rise (`hd-text-rise`) — the
+  `source-material-…` entries of `KNOWN_DIFFERENCES`
+  (`tests/parity/thresholds.ts`), with their bounds.
 
 ### Printed pieces a card switches on
 
@@ -14144,7 +14173,7 @@ How rules text is sized and set:
 - **On the art** (TODO 4.36): a slot may declare an on-art stroke
   (`TextSlot.outline`: the source-material frame's rules box, name and type
   line; `StatSlot.outline`: its P/T) — an outline layer under all of the
-  box's ink, the bake's strokes and the preview's SVG octagon filter
+  box's ink, the bake's strokes and the preview's rings of text-shadows
   (`lib/cards/text-outline.ts`; [The source-material
   frame](#the-source-material-frame-436)). The layout is the same; the box's
   padding holds the stroke.

@@ -1,21 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  OUTLINE_SEGMENT_COPIES,
-  OUTLINE_OCTAGON_APOTHEM,
+  OUTLINE_RING_SPACING,
+  OUTLINE_RING_STEP,
   OUTLINE_STROKE_FRACTIONS,
-  outlineFilter,
-  outlineOctagon,
   outlineRadiusPx,
+  outlineRingCss,
+  outlineShadowRings,
   outlineStrokeCopies,
   outlineStrokeWidthsPx,
+  outlineTextShadowCss,
 } from "@/lib/cards/text-outline";
 
 // ---------------------------------------------------------------------------
 // TODO 4.36 — the on-art stroke's numbers (lib/cards/text-outline.ts): the
-// bake's strokes and the preview's SVG filter describe the SAME disc round
-// the ink — the filter's regular octagon within 4.2 % of its radius (± 0.46 HD
-// px at the source-material frame's 11 px) — and both scale with the card
-// (card px; the filter's fractions of its box).
+// bake's strokes and the preview's rings of text-shadows describe the SAME
+// disc round the ink — the rings fill it to within 0.1 HD px of its edge at
+// the source-material frame's 11 px, no point of it further than 1.2 HD px
+// from a copy — and both scale with the card (card px; cqw).
 // ---------------------------------------------------------------------------
 
 const OUTLINE = { px: 5.5, colorHex: "#000000" };
@@ -43,65 +44,47 @@ describe("the bake's strokes", () => {
   });
 });
 
-describe("the preview's octagon", () => {
-  it("is a REGULAR octagon within 4.2 % of the disc: a square dilated by a diamond whose edges are the square's", () => {
-    const { square, diamond, apothem } = outlineOctagon(11);
-    // The diamond's edge (√2 × its half diagonal) is the square's side.
-    expect(Math.SQRT2 * diamond).toBeCloseTo(2 * square, 9);
-    // Its apothem on both axes and both diagonals.
-    expect(square + diamond).toBeCloseTo(apothem, 9);
-    expect(Math.SQRT2 * square + diamond / Math.SQRT2).toBeCloseTo(apothem, 9);
-    // Between the inscribed and the circumscribed octagon: the corners
-    // (apothem ÷ cos π/8) and the edges' middles (the apothem) within 0.46
-    // HD px of the bake's 11 px disc.
-    expect(apothem).toBeCloseTo(11 * OUTLINE_OCTAGON_APOTHEM, 9);
-    expect(Math.abs(apothem - 11)).toBeLessThan(0.46);
-    expect(Math.abs(apothem / Math.cos(Math.PI / 8) - 11)).toBeLessThan(0.46);
+describe("the preview's rings", () => {
+  const points = outlineShadowRings(OUTLINE);
+
+  it("lie inside the disc, out to its edge: the outermost ring IS the radius", () => {
+    const radii = points.map((p) => Math.hypot(p.dx, p.dy));
+    for (const r of radii) expect(r).toBeLessThanOrEqual(5.5 + 1e-3);
+    expect(Math.max(...radii)).toBeCloseTo(5.5, 3);
   });
 
-  it("copies each segment in steps no hairline shows through (1.25 HD px apart)", () => {
-    const { square, diamond } = outlineOctagon(11);
-    expect(OUTLINE_SEGMENT_COPIES).toBe(8);
-    expect((2 * square) / (OUTLINE_SEGMENT_COPIES - 1)).toBeLessThan(1.3);
-    expect((Math.SQRT2 * diamond) / (OUTLINE_SEGMENT_COPIES - 1)).toBeLessThan(1.3);
-  });
-
-  it("is an SVG filter in fractions of its box: each segment centred and doubled three times — x, y, then the diagonals", () => {
-    // The source-material P/T's rect: 236 × 88 HD px on a 1500 × 2100 card.
-    const box = { widthPct: (236 / 1500) * 100, heightPct: (88 / 2100) * 100 };
-    const f = outlineFilter(OUTLINE, box, 5 / 7);
-    const { square, diamond } = outlineOctagon(11);
-    expect(f.offsets.map((o) => o.merge)).toEqual(Array.from({ length: 4 }, () => [false, true, true, true]).flat());
-    // In the box's own px: a fraction of 236 wide, of 88 tall (HD).
-    const px = f.offsets.map((o) => [o.dx * 236, o.dy * 88]);
-    // The square's x segment, then its y segment.
-    expect(px[0][0]).toBeCloseTo(-square, 3);
-    expect(px[0][1]).toBeCloseTo(0, 6);
-    for (const [i, k] of [[1, 1], [2, 2], [3, 4]]) expect(px[i][0]).toBeCloseTo(((2 * square) / 7) * k, 3);
-    expect(px[4][1]).toBeCloseTo(-square, 3);
-    expect(px[4][0]).toBeCloseTo(0, 6);
-    // The diagonals: half the diamond's half diagonal in x and y.
-    const step = diamond / 7;
-    expect(px[8][0]).toBeCloseTo(-diamond / 2, 3);
-    expect(px[8][1]).toBeCloseTo(-diamond / 2, 3);
-    for (const [i, k] of [[9, 1], [10, 2], [11, 4]]) {
-      expect(px[i][0]).toBeCloseTo(step * k, 3);
-      expect(px[i][1]).toBeCloseTo(step * k, 3);
+  it("fill the disc: every point of it within 0.6 card px (1.2 HD px) of a copy (the ink at the centre)", () => {
+    // A point of the disc the copies leave further than the spacing's half
+    // from every copy (and the centre) would show a hairline's gap.
+    const copies = [{ dx: 0, dy: 0 }, ...points];
+    let worst = 0;
+    for (let x = -5.5; x <= 5.5; x += 0.1) {
+      for (let y = -5.5; y <= 5.5; y += 0.1) {
+        if (Math.hypot(x, y) > 5.5) continue;
+        const d = Math.min(...copies.map((c) => Math.hypot(x - c.dx, y - c.dy)));
+        worst = Math.max(worst, d);
+      }
     }
-    // The second diagonal runs the other way in y.
-    expect(px[12][1]).toBeCloseTo(diamond / 2, 3);
-    expect(px[13][1]).toBeCloseTo(-step, 3);
-    // Room round the box for the outline, and the outline's colour.
-    expect(-f.region.x * 236).toBeCloseTo(22, 3);
-    expect(-f.region.y * 88).toBeCloseTo(22, 3);
-    expect(f.colorHex).toBe("#000000");
+    expect(worst).toBeLessThanOrEqual(0.6);
   });
 
-  it("scales with the card: the same box at any size gives the same fractions; a landscape card reads its height", () => {
-    const box = { widthPct: 50, heightPct: 10 };
-    const portrait = outlineFilter(OUTLINE, box, 5 / 7);
-    const landscape = outlineFilter(OUTLINE, box, 7 / 5);
-    expect(landscape.offsets[0].dx).toBe(portrait.offsets[0].dx);
-    expect(landscape.offsets[4].dy / portrait.offsets[4].dy).toBeCloseTo(49 / 25, 4);
+  it("leave the disc's edge within 0.1 HD px: neighbours on the outer ring no further apart than the spacing", () => {
+    const rings = Math.ceil(5.5 / OUTLINE_RING_STEP);
+    const outer = points.filter((p) => Math.abs(Math.hypot(p.dx, p.dy) - 5.5) < 1e-3);
+    const chord = 2 * 5.5 * Math.sin(Math.PI / outer.length);
+    expect(chord).toBeLessThanOrEqual(OUTLINE_RING_SPACING);
+    // The scallop between two neighbours on a straight edge: r − r·cos(π/n).
+    expect(2 * 5.5 * (1 - Math.cos(Math.PI / outer.length))).toBeLessThan(0.1);
+    expect(rings).toBe(7);
+    expect(points.length).toBe(141);
+  });
+
+  it("are zero-blur text-shadows in card-width units, in the outline's colour, and the pips' ring is the radius", () => {
+    const css = outlineTextShadowCss(OUTLINE);
+    const shadows = css.split(", ");
+    expect(shadows).toHaveLength(points.length);
+    for (const sh of shadows) expect(sh).toMatch(/^-?[\d.]+cqw -?[\d.]+cqw 0 #000000$/);
+    expect(css).not.toMatch(/\dpx/);
+    expect(outlineRingCss(OUTLINE)).toBe(`${Number(((5.5 * 100) / 750).toFixed(4))}cqw`);
   });
 });

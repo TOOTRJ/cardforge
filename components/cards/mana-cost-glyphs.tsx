@@ -5,11 +5,20 @@ import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec } from "@/lib/cards/mana-ge
 import { frameUrl } from "@/lib/frames/frame-url";
 import { customSymbolCodeOfInner, customSymbolSuffix } from "@/lib/symbols/symbol-token";
 import {
+  discShadowPx,
   previewDiscShadowCss,
   styledSuffix,
   symbolStyle,
   type SymbolStyleSpec,
 } from "@/lib/cards/symbol-style";
+
+/** A pip of an on-art outline's slot (TODO 4.36, lib/cards/text-outline.ts):
+ *  in the outline LAYER every disc is drawn grown by the outline's ring
+ *  (`ring`, a CSS length) in its colour — the bake's PipSilhouetteDisc — and
+ *  a disc-less symbol ({E}) is its glyph, which the layer's text-shadows
+ *  grow; in the slot's INK a disc-less symbol takes the slot's light ink
+ *  (`bareInk`) — its own dark ink merged into the black outline. */
+export type PipOutline = { silhouette: { ring: string; colorHex: string } } | { bareInk: string };
 
 // ---------------------------------------------------------------------------
 // ManaCostGlyphs — render `{2}{R}{G/W}{R/P}{T}{S}` etc. using the open-source
@@ -60,6 +69,8 @@ type ManaCostGlyphsProps = {
    *  pickers, dialogs, deck lists and articles omit it and keep the
    *  "modern" look, whatever frame a card is on. */
   symbols?: SymbolStyleSpec;
+  /** An on-art outline's slot (CardPreview only; CardPip's `outline`). */
+  outline?: PipOutline | null;
   className?: string;
 };
 
@@ -277,6 +288,7 @@ export function CardPip({
   discPx: pipPx,
   symbols,
   overrideSrc = null,
+  outline = null,
 }: {
   /** The symbol's mana-font suffix, before the style's own {T}. */
   suffix: string;
@@ -285,7 +297,20 @@ export function CardPip({
   symbols: SymbolStyleSpec;
   /** The card owner's image for this pip, when they set one. */
   overrideSrc?: string | null;
+  /** An on-art outline's slot (PipOutline): the layer's grown disc, or the
+   *  ink's light disc-less ink. */
+  outline?: PipOutline | null;
 }) {
+  if (outline && "silhouette" in outline) {
+    // The outline layer: an owner's image is a plain disc; a gem its own
+    // disc, a disc-less symbol its glyph (grown by the layer's shadows).
+    if (overrideSrc != null) return <PipSilhouette discPx={pipPx} pipPx={pipPx} symbols={symbols} silhouette={outline.silhouette} />;
+    if (!drawsManaGem(suffix, symbols)) return null;
+    const gem = manaGemSpec(suffix, pipPx, symbols);
+    if (!(gem.kind === "solid" && gem.bg === null)) {
+      return <PipSilhouette discPx={gem.discPx} pipPx={pipPx} symbols={symbols} silhouette={outline.silhouette} />;
+    }
+  }
   if (overrideSrc != null) {
     const emPx = pipPx / MS_DISC_EM;
     return (
@@ -417,11 +442,55 @@ export function CardPip({
         borderRadius: "50%",
         // No disc at all for a bare symbol ({E}).
         ...(gem.bg === null ? {} : { backgroundColor: gem.bg }),
-        color: gem.ink,
+        // …whose ink is an outlined slot's light ink (PipOutline).
+        color: gem.bg === null && outline && "bareInk" in outline ? outline.bareInk : gem.ink,
         flexShrink: 0,
         ...(boxShadow ? { boxShadow } : {}),
       }}
     />
+  );
+}
+
+/** A pip's disc in an on-art outline's layer (TODO 4.36): the pip's box,
+ *  and in it the disc grown by the outline's ring — and, where the style
+ *  shadows the disc, that shadow grown too — in the outline's colour. The
+ *  bake's PipSilhouetteDisc twin. */
+function PipSilhouette({
+  discPx,
+  pipPx,
+  symbols,
+  silhouette,
+}: {
+  /** The disc in the HD bake's px; `pipPx` is the parent's 1 em. */
+  discPx: number;
+  pipPx: number;
+  symbols: SymbolStyleSpec;
+  silhouette: { ring: string; colorHex: string };
+}) {
+  const box = emOf(discPx, pipPx);
+  const { left, down } = discShadowPx(symbols, discPx);
+  const grown = (dx: number, dy: number, key: string) => (
+    <span
+      key={key}
+      style={{
+        position: "absolute",
+        left: `calc(${emOf(dx, pipPx)} - ${silhouette.ring})`,
+        top: `calc(${emOf(dy, pipPx)} - ${silhouette.ring})`,
+        width: `calc(100% + 2 * ${silhouette.ring})`,
+        height: `calc(100% + 2 * ${silhouette.ring})`,
+        borderRadius: "50%",
+        backgroundColor: silhouette.colorHex,
+      }}
+    />
+  );
+  return (
+    <span
+      aria-hidden
+      style={{ position: "relative", display: "inline-block", verticalAlign: "middle", width: box, height: box, flexShrink: 0 }}
+    >
+      {left || down ? grown(left ? -left : 0, down, "shadow") : null}
+      {grown(0, 0, "disc")}
+    </span>
   );
 }
 
@@ -492,6 +561,7 @@ export function ManaCostGlyphs({
   offsetY,
   offsetX,
   symbols = symbolStyle(undefined),
+  outline = null,
   className,
 }: ManaCostGlyphsProps) {
   if (!cost || !cost.trim()) return null;
@@ -538,7 +608,7 @@ export function ManaCostGlyphs({
         const suffix = tokenSuffix(token);
         if (disc) {
           if (!overrideSrc && !suffix) return null;
-          return <CardPip key={`g-${i}`} suffix={suffix ?? ""} discPx={disc.px} symbols={symbols} overrideSrc={overrideSrc} />;
+          return <CardPip key={`g-${i}`} suffix={suffix ?? ""} discPx={disc.px} symbols={symbols} overrideSrc={overrideSrc} outline={outline} />;
         }
         if (overrideSrc) {
           return <PipOverrideImg key={`g-${i}`} src={overrideSrc} symbols={symbols} />;

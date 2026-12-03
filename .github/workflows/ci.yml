@@ -921,8 +921,12 @@ jobs:
           key: visual-frames-${{ hashFiles('lib/frames/frame-manifest.json') }}
           restore-keys: visual-frames-
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      # WebKit too: the on-art outline's place on its text is checked in
+      # Chromium AND WebKit at device scales 1–3
+      # (tests/parity/outline-engines.parity.spec.ts, TODO 4.36) — its first
+      # build drew ~25 CSS px off in WebKit at DPR 2 and right in Chromium.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
 
       # Bake, then the preview in Chromium against its own dev server
       # (PARITY_HARNESS=1 — the only server /dev/parity is a route of). No

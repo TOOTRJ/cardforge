@@ -26,6 +26,12 @@ const chromium = {
   },
 };
 
+// The on-art outline's place in WebKit too (TODO 4.36,
+// outline-engines.parity.spec.ts): the outline layer's first build drew
+// ~25 CSS px off at DPR 2 there and right in Chromium, which the parity
+// comparison alone could never see.
+const webkit = { ...devices["Desktop Safari"] };
+
 export default defineConfig({
   testDir: __dirname,
   outputDir: path.join(ROOT, "tmp/parity/playwright"),
@@ -53,6 +59,9 @@ export default defineConfig({
       use: chromium,
     })),
     { name: "report", testMatch: /report\.parity\.spec\.ts$/, use: chromium },
+    // The outline layer's place on its text, at device scales 1, 2 and 3.
+    { name: "outline-chromium", testMatch: /outline-engines\.parity\.spec\.ts$/, dependencies: ["setup"], use: chromium },
+    { name: "outline-webkit", testMatch: /outline-engines\.parity\.spec\.ts$/, dependencies: ["setup"], use: webkit },
   ],
   webServer: {
     command: `node node_modules/next/dist/bin/next dev --port ${PARITY_PORT}`,

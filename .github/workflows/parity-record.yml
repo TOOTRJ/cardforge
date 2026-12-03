@@ -59,8 +59,9 @@ jobs:
           key: visual-frames-${{ hashFiles('lib/frames/frame-manifest.json') }}
           restore-keys: visual-frames-
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+      # WebKit for the outline-engines projects, as ci.yml's parity job.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
 
       # Red when a case is new or moved — that is the point here, so the
       # step's verdict is reported, not enforced.

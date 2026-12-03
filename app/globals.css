@@ -407,6 +407,23 @@ body {
   border-radius: 3.0714% / 4.3%;
 }
 
+/* The on-art stroke's outline layer (TODO 4.36, lib/cards/text-outline.ts,
+   CardPreview's outlineLayerVars): a copy of a slot under it whose every
+   text is the outline's colour with the rings of zero-blur text-shadows
+   that grow it into the outline — forced on every descendant, whatever
+   colour or shadow a child sets inline. A descendant never clips (an
+   ellipsis span's overflow cut its text's shadows at its box: the bake's
+   stroke copies are unclipped too — the measured fit already cut the text);
+   the layer itself keeps its own clip (a rules box at the floor). */
+[data-outline-layer],
+[data-outline-layer] * {
+  color: var(--pg-outline-color) !important;
+  text-shadow: var(--pg-outline-shadow) !important;
+}
+[data-outline-layer] * {
+  overflow: visible !important;
+}
+
 /* A LANDSCAPE card (7:5 — split, battle) drawn UPRIGHT inside a 5:7 box
    (owner 2026-11-30: every tile surface, so a grid or a deck reads as one
    shape; reading surfaces keep it sideways and whole). Turned the way print

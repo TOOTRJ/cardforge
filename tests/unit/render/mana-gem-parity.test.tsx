@@ -114,9 +114,10 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
   for (const node of nodes) {
     const style = (node.props.style ?? {}) as Record<string, unknown>;
     // An on-art stroke's copy of a pip (TODO 4.36, the source-material
-    // frame): its silhouette ringed by the outline, or a bare symbol's glyph
-    // stroked — the outline layer under the pips, never a pip of its own.
-    if (typeof style.boxShadow === "string" && style.boxShadow.startsWith("0 0 0 ")) continue;
+    // frame): its disc grown by the outline (PipSilhouetteDisc: absolutely
+    // placed discs in the pip's box), or a bare symbol's glyph stroked — the
+    // outline layer under the pips, never a pip of its own.
+    if (style.position === "absolute" && typeof style.width === "number" && style.borderRadius === style.width) continue;
     if (style.WebkitTextStroke !== undefined) continue;
     if (node.type === "svg" && discs.length > 0 && String(node.props.viewBox ?? "").startsWith("-")) {
       // The snow flake (its viewBox starts left of the path's box; the set
