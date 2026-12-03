@@ -688,6 +688,30 @@ Rules and gotchas:
   `landscape-upright-tiles.test.tsx` (the admin tools are its exceptions).
   Display only: never the bake, the OG image or a stored row; a landscape
   thumb is 600 px on its SHORT side (840 × 600).
+- The Room frame (`room`; TODO 4.27): Duskmourn's two-door enchantment,
+  LANDSCAPE — two door bodies (name bar + cost, text box) under ONE picture,
+  ONE type bar across the card ("Enchantment — Room", white on a
+  TRANSLUCENT dark face the art runs under) and a translucent reminder band
+  where the unlock reminder prints once. Masters: OUR OWN derivation of the
+  published `split` masters (`scripts/build-room-frames.mjs`, numbers
+  `scripts/lib/room-2024.mjs`; bucket only): split's halves moved onto
+  print, one window across the gutter, split's type-bar ends joined, the
+  bar's and the band's faces flat greys at a per-row alpha fitted on print.
+  Profile `ROOM`: the right door is `secondFace` (rotation 0) with NO art and
+  `sharedType` — both renderers draw the front's type line alone; the band is
+  `FrameProfile.reminderBand`, the FRAME's words (`ROOM_REMINDER_TEXT`,
+  `lib/cards/room.ts`) through the one rules layout (`reminderBandLayout`,
+  every line centred) — never a door's rules text: the import drops the
+  reminder Scryfall repeats under each door (`roomDoorText`, in
+  `finalizeImportMatch`, on the Room landing only). Kind `room`: an
+  enchantment, EXCLUSIVE (`TREATMENT_KINDS.room`), "Left door | Right door".
+  Each door in its own colour through `partColorSeam` (the gutter, 1096 px;
+  a two-colour Room's colour is both doors', M2, its first door's on
+  `firstPartColor`). Landscape everywhere through `LANDSCAPE_TEMPLATES`; its
+  mana value the doors' sum (CR 709.4: the deck's and the play exports'
+  `SPLIT_TEMPLATES`). Short of the frame verified in its first door's colour
+  the import is main's (`roomFallbackLanding`). An ADDITION: no bump, no
+  sweep. `docs/FRAMES.md` "The Room frame (4.27)".
 - ONE rules layout (layout v33, TODO 3.29): `lib/cards/rules-layout.ts`
   decides the size (the even HD-px ladder `RULES_SIZE_PX` 76 / 68 / 64 → 42;
   profiles use `rulesPxToPct(RULES_SIZE_PX.*)`, never a pt literal), every
