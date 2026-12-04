@@ -18,8 +18,9 @@ import { FRAME_TEMPLATE_VALUES, type FrameStyle } from "@/types/card";
 //     verified on the adventure frame (M1) — else OFF, main's look, never a
 //     save refused after the art;
 //   • the landings are main's: WOE #221 (a red page beside a black frame)
-//     exact; the Omen printings keep their gap (the crowned and two-colour
-//     ones are exact since TODO 4.6f drew the crown and the pairs).
+//     exact (the crowned and two-colour ones since TODO 4.6f drew the crown
+//     and the pairs); an Omen printing is the Omen frame's since TODO 4.27,
+//     exact there with its page in the spell's colour.
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as { printings: Record<string, ScryfallCard> }).printings;
@@ -73,12 +74,17 @@ describe("adventure printings, the spell's page in its own colour", () => {
       "mh3-196": ["exact", "layout/2015"],
       "hob-170": ["exact", "layout/2015"],
       "lci-231": ["exact", "layout/2015"],
-      "tdm-178": ["nearest", "layout/2015+omen"],
     };
     for (const [key, [status, signature]] of Object.entries(want)) {
       const m = frameMatchFromScryfall(card(key));
       expect([m.status, m.template, m.signature], key).toEqual([status, "adventure", signature]);
     }
+    // TDM #178 Disruptive Stormbrood (a green creature, a black Omen page):
+    // the Omen kind on the Omen frame since TODO 4.27 — exact, the page in
+    // the spell's colour drawn there (it was nearest on the adventure frame
+    // with the `omen` gap).
+    const omen = frameMatchFromScryfall(card("tdm-178"));
+    expect([omen.status, omen.template, omen.signature]).toEqual(["exact", "omen", "layout/2015"]);
   });
 
   it("saves the look ON where the spell's colour is verified (the new-card default)", () => {

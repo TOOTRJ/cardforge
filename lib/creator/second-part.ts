@@ -91,6 +91,15 @@ export const SECOND_PART_WORDS: Readonly<Partial<Record<CardKind, SecondPartWord
     both: "both parts",
     blankCardType: "sorcery",
   }),
+  // The Omen card (TODO 4.27): the creature, and the Omen spell on the page
+  // to its left (TDM #136 Bloomvine Regent's Claim Territory) — most are
+  // sorceries.
+  omen: words("Creature", "Omen spell", {
+    namePlaceholder: "Claim Territory",
+    rulesPlaceholder: "Search your library for a basic land card… (Also shuffle this card.)",
+    both: "both parts",
+    blankCardType: "sorcery",
+  }),
   split: words("Left half", "Right half", {
     namePlaceholder: "Ice",
     rulesPlaceholder: "Tap target permanent. Draw a card. (The right half's rules.)",

@@ -121,7 +121,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.36's source-material frame (a new template: no bump)
     // and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
     // bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(107);
+    // …and TODO 4.27's Omen frame (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(108);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -226,6 +227,8 @@ describe("one M15-era display size (layout v32)", () => {
         // the CC M15 row on the run's prints.
         t === "mh2sketch" ||
         t === "mh2sketchartifact" ||
+        // …and the Omen frame (TODO 4.27), a new template on the CC M15 row.
+        t === "omen" ||
         t === "lotrscroll" ||
         t === "lotr" ||
         t === "tarkirdragon" ||
@@ -458,6 +461,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["prepare", base.title, cc],
     // …and its extended-art dress (TODO 4.27b): the same bands.
     ["extendedartprepare", base.title, cc],
+    // The Omen frame (TODO 4.27): M15's masters above the type bar, so the
+    // CC-framed M15 profile's lines.
+    ["omen", base.title, cc],
     // The transform bodies (TODO 5.1a): CC's 'Transform' packs are the M15
     // skeleton (the bands within 1–4 px of the prints), so each face is the
     // registry's m15 entry's baselines — the name kept, the type line on

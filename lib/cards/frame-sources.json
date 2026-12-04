@@ -19437,6 +19437,260 @@
       "Owner Round 59 (2026-10-14): the `a` band's silver read as a second metal over the colourless master's bronze, so its metal is toned onto the master's rim (223,225,225 → 172,148,132; toneSourceRegions, the colour part of the gain fading out toward white so the bevel keeps its hue). The starfield strip — every pixel where the band differs from the plain m15crown/a — is the parent's byte for byte but for its soft edge against the metal (within 2 px of it: the share of the tone the crown shows through), and every alpha is the parent's. No other band is tinted."
     ]
   },
+  "omen": {
+    "source": "pipglyph",
+    "converter": "scripts/build-prepare-frames.mjs --only omen",
+    "derivedFrom": "the published m15/<key> masters (m15artifact/c for c) and the published adventure/<key> masters' page bars (Card Conjurer imports: see \"m15\", \"m15artifact\" and \"adventure\")",
+    "output": "1500x2100, the base's corners, webp q90 with the PNG's alpha exactly; page/<key> 700x642 at x 54, y 1300",
+    "recipe": {
+      "creatureEdge": "the base box's left edge (cols 108..125) moved to 752..",
+      "rim": "inside the page's outline (x 97.6..748.2, y 1318.3..1934.6, and 8.6 px round the bars): the base's pinline (row 1308) per column",
+      "pageBox": "cols 105..740 x rows 1529..1925: the base box's own pixels, its left edge read 4 px right, its right 650, its top 215 rows up, its bottom 12 down; the paper x a per-key gain",
+      "bars": "name rows 1326..1417, type 1428..1518, to x 739.3: the adventure master's page bars (rows 1323..1412 / 1424..1493) toned onto print and lit by print's bevel; the shape (print's curve at the left end from x 86.1, square at the right) and its 3 px outline DRAWN, flat black",
+      "outline": "the page's outline DRAWN, flat black at print's coverage: thin on its top, right and bottom, thick on its left (M15's shadow line, black) and round the bars' ends",
+      "page": "page/<key>: every pixel the page's build painted, cols 54..753 x rows 1300..1941; clear elsewhere"
+    },
+    "colors": {
+      "w": [
+        "m15/w.png (published, sha256 3818b6c0d274)",
+        "its page bars from adventure/w.png (published, sha256 24bd22134d04)",
+        "page box gain 0.890 / 0.867 / 0.845; name bar 151/141/126 → 168/160/145, type bar 135/121/102 → 122/111/94"
+      ],
+      "u": [
+        "m15/u.png (published, sha256 80cb122e0539)",
+        "its page bars from adventure/u.png (published, sha256 8647abf6e034)",
+        "page box gain 0.779 / 0.848 / 0.892; name bar 13/118/153 → 13/123/160, type bar 10/87/118 → 0/81/112"
+      ],
+      "b": [
+        "m15/b.png (published, sha256 d5578ecb1927)",
+        "its page bars from adventure/b.png (published, sha256 50f16eb4bd69)",
+        "page box gain 0.726 / 0.721 / 0.709; name bar 98/91/94 → 87/83/81, type bar 49/42/44 → 53/46/46"
+      ],
+      "r": [
+        "m15/r.png (published, sha256 e6cbb495cf62)",
+        "its page bars from adventure/r.png (published, sha256 45279e66b275)",
+        "page box gain 0.883 / 0.797 / 0.775; name bar 151/75/51 → 177/79/59, type bar 132/40/24 → 133/42/31"
+      ],
+      "g": [
+        "m15/g.png (published, sha256 f6d980508b95)",
+        "its page bars from adventure/g.png (published, sha256 68c72fe0d81a)",
+        "page box gain 0.788 / 0.810 / 0.793; name bar 67/92/54 → 46/93/56, type bar 6/62/30 → 2/54/21"
+      ],
+      "m": [
+        "m15/m.png (published, sha256 0b21a694ab48)",
+        "its page bars from adventure/m.png (published, sha256 288035de28fc)",
+        "page box gain 0.813 / 0.809 / 0.803; name bar 113/96/43 → 113/96/43, type bar 74/60/17 → 74/60/17 (no printing: the bars untoned, the gain the five keys' mean)"
+      ],
+      "c": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "its page bars from adventure/c.png (published, sha256 8a92af9381eb)",
+        "page box gain 0.813 / 0.809 / 0.803; name bar 150/160/163 → 150/160/163, type bar 124/143/148 → 124/143/148 (no printing: the bars untoned, the gain the five keys' mean)"
+      ]
+    },
+    "sourceFiles": [
+      "adventure/b.png",
+      "adventure/c.png",
+      "adventure/g.png",
+      "adventure/m.png",
+      "adventure/r.png",
+      "adventure/u.png",
+      "adventure/w.png",
+      "m15/b.png",
+      "m15/g.png",
+      "m15/m.png",
+      "m15/r.png",
+      "m15/u.png",
+      "m15/w.png",
+      "m15artifact/c.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.27): neither Card Conjurer (its fork ends June 2024) nor MSE has the Omen frame (Tarkir: Dragonstorm, 2025). Every painted pixel is a published master's — moved, toned or darkened — except the bars' outline and the page's outline (flat black geometry at print's coverage) and the bars' left ends (print's curve).",
+      "The numbers are scripts/lib/omen-2025.mjs (the 21 plain paper printings of t:omen (TDM #21, #40, #51, #80, #90, #124, #136, #157, #178, #213, #221, #232, #234; PTDM #51p/s, #90p/s, #136p/s; PLST TDM-178, TDM-232), measured 2026-12-02); no scan is read by the build.",
+      "m and c have no printing: they exist so that no colour resolves to a missing master and stay unticked until a print shows them; `page/m` is a gold spell's (two colours or more).",
+      "TODO 4.26: the page is the SPELL's (print colours it by the spell: TDM #178 Disruptive Stormbrood, a green creature with a black Omen page): `page/<key>` is drawn over the creature's master where the spell's page key differs (lib/cards/part-color.ts), opt-in per card (frame_style.partColor)."
+    ]
+  },
+  "omenholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-borderless-stamp.mjs",
+    "derivedFrom": "the published Omen masters named per key below (PipGlyph's own: see \"omen\")",
+    "output": "192x72 at 654,1878 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the master's own column, read 2-px samples of PREPARE_STAMP.lift (scripts/lib/prepare-2026.mjs; the Omen prints' arch, scripts/lib/omen-2025.mjs OMEN_STAMP) rows further down (|x - 750| = 0, 2, 4, …; linear between): 35.8 35.8 35.8 35.8 35.8 35.7 35.6 35.6 35.5 35.4 35.2 35 34.7 34.2 33.7 33.3 32.9 32.4 31.8 31.3 30.8 30.2 29.5 28.8 28.1 27.3 26.5 25.7 24.8 23.8 22.8 21.8 20.8 19.6 18.4 17.3 16 14.6 13.1 11.7 10.2 8.5 6.6 4.7 2.8 1.3 0.4 0",
+      "layer": "per pixel, the layer that over the master gives the lifted master (premultiplied): alpha (want − under) / (1 − under), clear where the master already shows it; rows from the black bar (1950) down are the master's black"
+    },
+    "colors": {
+      "w": [
+        "omen/w.png (published, sha256 b0d8ea09d35e): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u": [
+        "omen/u.png (published, sha256 00cfc675295a): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b": [
+        "omen/b.png (published, sha256 c5ed11a99d0d): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r": [
+        "omen/r.png (published, sha256 4441b7db7f2a): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g": [
+        "omen/g.png (published, sha256 a6440c89c69a): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m": [
+        "omen/m.png (published, sha256 e056c75be1d5): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c": [
+        "omen/c.png (published, sha256 29ac6c74cc0f): its pinline lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "w/page-u": [
+        "omen/w.png (published, sha256 b0d8ea09d35e) with omen/page/u.png (published, sha256 b39281b6cb22) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "w/page-b": [
+        "omen/w.png (published, sha256 b0d8ea09d35e) with omen/page/b.png (published, sha256 675036ed5645) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "w/page-r": [
+        "omen/w.png (published, sha256 b0d8ea09d35e) with omen/page/r.png (published, sha256 a6a9e213bbc7) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "w/page-g": [
+        "omen/w.png (published, sha256 b0d8ea09d35e) with omen/page/g.png (published, sha256 e180706d6979) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "w/page-m": [
+        "omen/w.png (published, sha256 b0d8ea09d35e) with omen/page/m.png (published, sha256 126aec70a5fb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "w/page-c": [
+        "omen/w.png (published, sha256 b0d8ea09d35e) with omen/page/c.png (published, sha256 c9107e596cde) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u/page-w": [
+        "omen/u.png (published, sha256 00cfc675295a) with omen/page/w.png (published, sha256 fe88951be7bb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u/page-b": [
+        "omen/u.png (published, sha256 00cfc675295a) with omen/page/b.png (published, sha256 675036ed5645) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u/page-r": [
+        "omen/u.png (published, sha256 00cfc675295a) with omen/page/r.png (published, sha256 a6a9e213bbc7) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u/page-g": [
+        "omen/u.png (published, sha256 00cfc675295a) with omen/page/g.png (published, sha256 e180706d6979) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u/page-m": [
+        "omen/u.png (published, sha256 00cfc675295a) with omen/page/m.png (published, sha256 126aec70a5fb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "u/page-c": [
+        "omen/u.png (published, sha256 00cfc675295a) with omen/page/c.png (published, sha256 c9107e596cde) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b/page-w": [
+        "omen/b.png (published, sha256 c5ed11a99d0d) with omen/page/w.png (published, sha256 fe88951be7bb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b/page-u": [
+        "omen/b.png (published, sha256 c5ed11a99d0d) with omen/page/u.png (published, sha256 b39281b6cb22) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b/page-r": [
+        "omen/b.png (published, sha256 c5ed11a99d0d) with omen/page/r.png (published, sha256 a6a9e213bbc7) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b/page-g": [
+        "omen/b.png (published, sha256 c5ed11a99d0d) with omen/page/g.png (published, sha256 e180706d6979) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b/page-m": [
+        "omen/b.png (published, sha256 c5ed11a99d0d) with omen/page/m.png (published, sha256 126aec70a5fb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "b/page-c": [
+        "omen/b.png (published, sha256 c5ed11a99d0d) with omen/page/c.png (published, sha256 c9107e596cde) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r/page-w": [
+        "omen/r.png (published, sha256 4441b7db7f2a) with omen/page/w.png (published, sha256 fe88951be7bb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r/page-u": [
+        "omen/r.png (published, sha256 4441b7db7f2a) with omen/page/u.png (published, sha256 b39281b6cb22) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r/page-b": [
+        "omen/r.png (published, sha256 4441b7db7f2a) with omen/page/b.png (published, sha256 675036ed5645) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r/page-g": [
+        "omen/r.png (published, sha256 4441b7db7f2a) with omen/page/g.png (published, sha256 e180706d6979) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r/page-m": [
+        "omen/r.png (published, sha256 4441b7db7f2a) with omen/page/m.png (published, sha256 126aec70a5fb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "r/page-c": [
+        "omen/r.png (published, sha256 4441b7db7f2a) with omen/page/c.png (published, sha256 c9107e596cde) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g/page-w": [
+        "omen/g.png (published, sha256 a6440c89c69a) with omen/page/w.png (published, sha256 fe88951be7bb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g/page-u": [
+        "omen/g.png (published, sha256 a6440c89c69a) with omen/page/u.png (published, sha256 b39281b6cb22) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g/page-b": [
+        "omen/g.png (published, sha256 a6440c89c69a) with omen/page/b.png (published, sha256 675036ed5645) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g/page-r": [
+        "omen/g.png (published, sha256 a6440c89c69a) with omen/page/r.png (published, sha256 a6a9e213bbc7) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g/page-m": [
+        "omen/g.png (published, sha256 a6440c89c69a) with omen/page/m.png (published, sha256 126aec70a5fb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "g/page-c": [
+        "omen/g.png (published, sha256 a6440c89c69a) with omen/page/c.png (published, sha256 c9107e596cde) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m/page-w": [
+        "omen/m.png (published, sha256 e056c75be1d5) with omen/page/w.png (published, sha256 fe88951be7bb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m/page-u": [
+        "omen/m.png (published, sha256 e056c75be1d5) with omen/page/u.png (published, sha256 b39281b6cb22) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m/page-b": [
+        "omen/m.png (published, sha256 e056c75be1d5) with omen/page/b.png (published, sha256 675036ed5645) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m/page-r": [
+        "omen/m.png (published, sha256 e056c75be1d5) with omen/page/r.png (published, sha256 a6a9e213bbc7) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m/page-g": [
+        "omen/m.png (published, sha256 e056c75be1d5) with omen/page/g.png (published, sha256 e180706d6979) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "m/page-c": [
+        "omen/m.png (published, sha256 e056c75be1d5) with omen/page/c.png (published, sha256 c9107e596cde) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c/page-w": [
+        "omen/c.png (published, sha256 29ac6c74cc0f) with omen/page/w.png (published, sha256 fe88951be7bb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c/page-u": [
+        "omen/c.png (published, sha256 29ac6c74cc0f) with omen/page/u.png (published, sha256 b39281b6cb22) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c/page-b": [
+        "omen/c.png (published, sha256 29ac6c74cc0f) with omen/page/b.png (published, sha256 675036ed5645) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c/page-r": [
+        "omen/c.png (published, sha256 29ac6c74cc0f) with omen/page/r.png (published, sha256 a6a9e213bbc7) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c/page-g": [
+        "omen/c.png (published, sha256 29ac6c74cc0f) with omen/page/g.png (published, sha256 e180706d6979) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ],
+      "c/page-m": [
+        "omen/c.png (published, sha256 29ac6c74cc0f) with omen/page/m.png (published, sha256 126aec70a5fb) drawn on it at 54,1300: its foot lifted along the printed arch; worst 0.50 levels from the lifted master over four flat arts"
+      ]
+    },
+    "sourceFiles": [
+      "omen/b.png",
+      "omen/c.png",
+      "omen/g.png",
+      "omen/m.png",
+      "omen/page/b.png",
+      "omen/page/c.png",
+      "omen/page/g.png",
+      "omen/page/m.png",
+      "omen/page/r.png",
+      "omen/page/u.png",
+      "omen/page/w.png",
+      "omen/r.png",
+      "omen/u.png",
+      "omen/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.27): the holofoil stamp's notch on the Omen frame — the box's foot (the page's bottom bevel, rim and outline, the creature box's bevel, M15's pinline and the black border) arched over the oval, as every stamped Omen print draws it (TDM #51, #90, #136 and their six PTDM promos: the rares). M15's piece (Card Conjurer's m15holostamp) is cut for one box: the page's outline runs through it. No CC piece and no scan is read by the build — every painted pixel is the published master's own foot, moved up.",
+      "The arch is scripts/lib/prepare-2026.mjs PREPARE_STAMP.lift (M15's printed arch): the six stamped Omen prints read the same within 0.5–1 px (scripts/lib/omen-2025.mjs OMEN_STAMP, measured 2026-12-02). The lift starts on the page's bevel (row 1915) left of x 750 and on the creature box's (1927) right of it.",
+      "The page runs down into the arch: a card whose spell's page is in its own colour (omen/page/<page>, TODO 4.26) draws omenholostamp/<key>/page-<page>, built over omen/<key> with that page drawn on it at its own place — the page's foot in the page's colour, M15's pinline under it in the creature's; a piece built over one master alone would paint that master's page over the other colour's.",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
+    ]
+  },
   "prepare": {
     "source": "pipglyph",
     "converter": "scripts/build-prepare-frames.mjs",

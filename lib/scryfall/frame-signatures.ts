@@ -1120,7 +1120,7 @@ const FAMILIES: Record<
   // token that prints text the text-box token frame (4.49 (b)).
   m15: {
     produces: [
-      "saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "m15token",
+      "saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "m15token",
       "m15tokenartifact", "m15tokentext", "m15tokenartifacttext", "m15land",
       "m15snowland", "m15pw", "battle", "m15snow", "m15devoid", "m15artifact",
       "m15",
@@ -1168,7 +1168,7 @@ const FAMILIES: Record<
   // ability rows or more (walkerRowsFrameFor), as the prints do.
   borderless: {
     produces: [
-      "saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "m15token",
+      "saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "m15token",
       "m15borderlessland", "m15borderlesspwtall", "m15borderlesspw", "battle",
       "m15borderlessartifact", "m15borderless",
     ],
@@ -1197,11 +1197,11 @@ const FAMILIES: Record<
     },
   },
   modern: {
-    produces: ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
+    produces: ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
     pick: ({ facts }) => eraPick(facts, "modern", "modernland"),
   },
   retro: {
-    produces: ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
+    produces: ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
     pick: ({ facts }) => eraPick(facts, "retro", "retroland"),
   },
   alpha: {
@@ -1209,7 +1209,7 @@ const FAMILIES: Record<
     // was retired (TODO 4.54): a token is `token/old-frame`'s, on the M15
     // family, before this family is asked — eraPick's token answer is the
     // same frame.
-    produces: ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
+    produces: ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
     pick: ({ facts }) => eraPick(facts, "agclassic", "alphaland"),
   },
   textless: {
@@ -1485,8 +1485,10 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // colour's page — and PipGlyph paints it in the card's one colour. The
   // adventure's storybook page too (WOE #221: a red page beside a black
   // frame) — drawn since 4.26's adventure pages, so no gap on the frame.
+  // The Omen's page (TODO 4.27; filed as an adventure, a future "omen"
+  // layout value too — isOmenCard) is drawn on the Omen frame.
   "part-colour": {
-    match: { layouts: ["prepare", "adventure"], partColourDiffers: true },
+    match: { layouts: ["prepare", "adventure", "omen"], partColourDiffers: true },
     reason: "its spell's page prints the spell's own colour, and PipGlyph paints it in the card's",
     blockedBy: "4.26",
   },
@@ -1624,9 +1626,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     },
     blockedBy: "4.27",
   },
+  // The Omen page (TODO 4.27): drawn on the bordered Omen frame (gapDrawnBy)
+  // — a gap only where a printing lands elsewhere (the borderless reversible
+  // printings, TDM #378–381, on the borderless frame).
   omen: {
     match: { omen: true },
-    reason: "an Omen prints its own layout, and PipGlyph uses the Adventure one",
+    reason: "an Omen prints its spell on a page of its own, which PipGlyph draws on the bordered Omen frame only",
     blockedBy: "4.27",
   },
   etched: {
@@ -2126,7 +2131,7 @@ const STATION_SHOWCASE: Partial<Record<GapKey, BlockedBy>> = { station: "4.11" }
 const showcaseLabel = ({ card, set }: Ctx) =>
   `${card.set_name ?? set.toUpperCase()} showcase`;
 
-const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "split", "aftermath", "room", "flip"];
+const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip"];
 
 /** The M15-era gaps on a double-faced BODY (TODO 5.4): every M15-era gap but
  *  the double-faced marks, which the body draws (gapDrawnBy). */
@@ -2913,7 +2918,10 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         match: { borders: ["borderless"] },
         outcome: { status: "exact", template: { family: "borderless" }, landOnOnceVerified: vehicleStandIn("borderless") },
       },
-      ["station", "etched", "nickname", "crown", "nyx", "vehicle", "colour-indicator", "two-colour", "two-colour-hybrid", "light-box"],
+      // (The Omen page first, TODO 4.27: a borderless reversible Omen
+      // printing, TDM #378–381, imports its creature on the borderless frame
+      // — its Omen page is no part of that frame.)
+      ["omen", "station", "etched", "nickname", "crown", "nyx", "vehicle", "colour-indicator", "two-colour", "two-colour-hybrid", "light-box"],
     ),
     {
       standIn: {
@@ -4873,6 +4881,9 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
     // whose profile declares a part in its own colour.
     case "part-colour":
       return frameAnatomyOf(template).partColor === true;
+    // The Omen page (TODO 4.27): the Omen frame draws it.
+    case "omen":
+      return template === "omen";
     case "two-colour-hybrid":
       return frameAnatomyOf(template).twoColor.includes("hybrid");
     // The double-faced marks (TODO 5.1a): a transform FRONT body draws them

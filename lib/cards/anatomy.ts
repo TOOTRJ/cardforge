@@ -858,24 +858,9 @@ export function resolveFrameOverlays(
       if (!family || !role) continue;
       key = dfcIconGlyph(family, role);
     } else if (slot.anatomy === "partPage") {
-      // The Prepare spell's page in its own colour (TODO 4.26): only with
-      // the switch on, and only where it is not the page the master
-      // already paints (the pair master's own page, or the colour's).
-      // (The adventure's page maps a two-colour spell to its gold page —
-      // the slot's keyMap; Prepare's slot has none.)
-      if (!anatomyOn(style, "partColor")) continue;
-      const pageKey = partPageKeyOf(facts.part);
-      if (!pageKey) continue;
-      const mapped = slot.keyMap?.[pageKey] ?? pageKey;
-      const look = resolveTwoColor(profile, style, facts);
-      if (mapped === (look ? look.masterKey : facts.colorKey)) continue;
-      // A slot with no page of its own for a pair (the adventure's maps it to
-      // gold) draws nothing over that pair's own master (TODO 4.6f): the
-      // adventure's pair masters paint the pair's pages themselves — MKM
-      // #212's G|U spell sits on its G|U creature's split pages — whatever
-      // the spell's dress. (Prepare publishes its pair pages: unchanged.)
-      if (look && slot.keyMap?.[pageKey] !== undefined && twoColorPairOf(facts.part?.colors) === look.pair) continue;
-      key = mapped;
+      const page = drawnPartPageKey(profile, slot, style, facts);
+      if (page === null) continue;
+      key = page;
     } else if (slot.anatomy === "mdfcStrip") {
       const other = facts.dfc?.stripKey;
       if (!other) continue;
@@ -903,11 +888,50 @@ export function resolveFrameOverlays(
       // (artifactMasterKeys) keys an artifact's overlay by its own master.
       const artifact = slot.artifactKeyMap?.[base] !== undefined && isArtifactFrameType(facts);
       key = (artifact ? slot.artifactKeyMap?.[base] : undefined) ?? slot.keyMap?.[base] ?? base;
+      // A notch whose foot holds the part page's own foot (the Omen frame,
+      // TODO 4.27: the page runs down into the arch) is keyed by BOTH
+      // colours where the page is drawn in its own — the piece built over
+      // the very master and page the card paints (`<key>/page-<page>`).
+      if (slot.anatomy === "holoStamp" && slot.pageKeyed === true) {
+        const pageSlot = slots.find((s) => s.anatomy === "partPage");
+        const page = pageSlot ? drawnPartPageKey(profile, pageSlot, style, facts) : null;
+        if (page !== null) key = `${key}/page-${page}`;
+      }
     }
     if (!slot.keys.includes(key)) continue;
     out.push({ anatomy: slot.anatomy, rect: slot.rect, key, path: slot.assetPathTemplate.replace("{key}", key) });
   }
   return out;
+}
+
+/**
+ * The key of the page a part-page slot draws on this card (TODO 4.26), or
+ * null where it draws none: the Prepare spell's page — and the adventure's,
+ * the Omen's — in its own colour, only with the switch on, and only where it
+ * is not the page the master already paints (the pair master's own page, or
+ * the colour's). (The adventure's page maps a two-colour spell to its gold
+ * page — the slot's keyMap; Prepare's slot has none.) The ONE answer the
+ * page overlay and a page-keyed notch (FrameOverlaySlot.pageKeyed) share.
+ */
+function drawnPartPageKey(
+  profile: AnatomyProfile,
+  slot: FrameOverlaySlot,
+  style: FrameAnatomyStyle | null | undefined,
+  facts: AnatomyFacts & { colorKey: string },
+): string | null {
+  if (!anatomyOn(style, "partColor")) return null;
+  const pageKey = partPageKeyOf(facts.part);
+  if (!pageKey) return null;
+  const mapped = slot.keyMap?.[pageKey] ?? pageKey;
+  const look = resolveTwoColor(profile, style, facts);
+  if (mapped === (look ? look.masterKey : facts.colorKey)) return null;
+  // A slot with no page of its own for a pair (the adventure's maps it to
+  // gold) draws nothing over that pair's own master (TODO 4.6f): the
+  // adventure's pair masters paint the pair's pages themselves — MKM
+  // #212's G|U spell sits on its G|U creature's split pages — whatever
+  // the spell's dress. (Prepare publishes its pair pages: unchanged.)
+  if (look && slot.keyMap?.[pageKey] !== undefined && twoColorPairOf(facts.part?.colors) === look.pair) return null;
+  return slot.keys.includes(mapped) ? mapped : null;
 }
 
 /** The strip key a modal face's MASTER already paints (TODO 5.1c): the

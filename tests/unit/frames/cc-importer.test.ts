@@ -1,4 +1,4 @@
-import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
+import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, OMEN_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -2157,7 +2157,8 @@ describe("provenance and hygiene", () => {
     // rim, the same script; its own test: snc-art-deco-importer.test.ts.)
     // (…and the Modern Horizons 2 sketch's, TODO 4.67: its masters' own foot
     // lifted, the same script; its own test: mh2-sketch-importer.test.ts.)
-    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS)]) {
+    // (…and the Omen frame's, TODO 4.27: the same script; omen-recipe.test.ts.)
+    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS), ...Object.keys(OMEN_STAMP_FOLDERS)]) {
       expect(provenance[folder].source, folder).toBe("pipglyph");
       expect(provenance[folder].converter, folder).toBe("scripts/build-borderless-stamp.mjs");
       expect(provenance[folder].commit, folder).toBeUndefined();
@@ -2220,6 +2221,12 @@ describe("provenance and hygiene", () => {
         // …and the Modern Horizons 2 sketch's notch (TODO 4.67): the published
         // masters' own foot lifted (scripts/build-borderless-stamp.mjs).
         ...Object.keys(MH2_SKETCH_STAMP_FOLDERS),
+        // …and the Omen frame and its notch (TODO 4.27): PipGlyph's own
+        // derivation (scripts/build-prepare-frames.mjs --only omen) of the
+        // published m15 and adventure masters, and its masters' own foot
+        // lifted; their own test: tests/unit/frames/omen-recipe.test.ts.
+        "omen",
+        ...Object.keys(OMEN_STAMP_FOLDERS),
         // …and the Breaking News masthead pieces (owner decision on #624):
         // PipGlyph's own cut (scripts/build-breaking-news-masthead.mjs) of
         // the published breakingnews masters; its own test:

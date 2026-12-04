@@ -184,6 +184,10 @@ const DOCUMENTED_NULLS = new Set([
   // 4.6f) and no colourless Prepare card. The two masters exist so no
   // colour resolves to a missing master.
   "prepare/m", "prepare/c",
+  // The Omen frame (TODO 4.27): no paper gold Omen creature (YTDM #26 is an
+  // Alchemy card) and no colourless one; the masters exist so no colour
+  // resolves to a missing master.
+  "omen/m", "omen/c",
   // The Room (TODO 4.27): no Room is printed gold or colourless (every
   // two-colour Room is two one-colour doors). The two masters exist so no
   // colour resolves to a missing master.
