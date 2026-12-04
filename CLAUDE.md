@@ -727,8 +727,8 @@ Rules and gotchas:
   `frameMatchFromScryfall(card, { roomAsBefore: true })`) and the fallback
   finalizes that patch (`roomMainPatch`) —
   `tests/unit/scryfall/room-fallback-main.test.ts` holds every path to a
-  recording on main; the printings grid finalizes a Room (and a Prepare
-  creature, a split / aftermath card in each half's colour) as the import
+  recording on main; the printings grid finalizes a Room (and a Prepare or
+  Omen creature, a split / aftermath card in each half's colour) as the import
   does. An ADDITION: no bump, no sweep. `docs/FRAMES.md` "The Room frame
   (4.27)".
 - ONE rules layout (layout v33, TODO 3.29): `lib/cards/rules-layout.ts`
@@ -1196,6 +1196,48 @@ Rules and gotchas:
   `prepare`, else the creature on `extendedart`); the stamp's rules
   keep-out follows the arch (`PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE`). `docs/FRAMES.md` "The Prepare frame (4.27)" and "…stamp,
   collector line and extended-art dress (4.27b)".
+- The Omen frame (`omen`; TODO 4.27, the layout family's first step, owner
+  Round 79: Omen before Room): Tarkir: Dragonstorm's Omen cards — a creature
+  and the Omen spell it can be cast as instead (the spell shuffles the card
+  back) — the PREPARE page MIRRORED: the spell on a page on the LEFT (light
+  name bar with its cost, dark type bar, darker box), the creature's rules in
+  M15's box on the right. It is the `adventure` capability on its own rects
+  (`OMEN`, both renderers draw the page from `profile.adventure`), and the
+  Omen KIND, a creature: `TREATMENT_KINDS.omen` + `EXCLUSIVE_KINDS` keep it,
+  the Prepare frame and the adventure frame apart (same anatomy, never each
+  other's cards). The spell is the second part ("Creature | Omen spell", no
+  picture of its own). Print is NOT a pure mirror: the page runs down to the
+  box's foot (no frame-field strip; the P/T plate is the creature box's) and
+  is outlined ALL ROUND, its bars' left ends a curve of print's past the
+  pinline; both boxes print at most 64 px (`RULES_SIZE_PX.compact`).
+  Masters: PipGlyph's own derivation (`scripts/build-prepare-frames.mjs
+  --only omen`, numbers `scripts/lib/omen-2025.mjs`: the published m15
+  masters with the adventure master's page bars, the outline drawn by the
+  distance from the rim's edge; bucket only). The page in the spell's colour
+  is 4.26's `partPage` (`omen/page/<key>`, every pixel the page build
+  painted, clear elsewhere — the outline over the frame field is the
+  creature master's; a two-colour spell gold, `keyMap`); the notch `omenholostamp/<key>` lifts each master's own foot along the
+  PREPARE arch from each side's own row (`ArchSpec.liftTopBySide`: the page's
+  1915, the creature box's 1927 — `OMEN_LIFT_TOP_PX`), the keep-out reaching
+  BOTH boxes (`omenArchKeepOut`). The page runs down INTO the arch, so the
+  slot is `pageKeyed`: where the page overlay is drawn in another colour
+  (`drawnPartPageKey`, the one answer the page and the notch share) the notch
+  is `omenholostamp/<key>/page-<page>` — built over the master WITH that page
+  drawn on it (`OMEN_STAMP_FOLDERS.pageOver`, `withPageOver`: the page's foot
+  in the page's colour, M15's pinline under it in the creature's); never the
+  master's own piece over another colour's page (it painted the creature's
+  page foot there, #856's check); M15's collector line and crown (opt-in; no Omen is
+  legendary in print); no pair masters (no paper two-colour Omen creature).
+  Imports: an Omen printing (layout "adventure", its second face an Omen —
+  `isOmenCard`) is the Omen kind, EXACT on `omen` once verified in the card's
+  colour; short of it main's landing, field for field — the ADVENTURE kind on the
+  adventure frame, the page in the spell's colour judged on the ADVENTURE
+  frame, never the Omen frame's verdict (`finalizeImportMatch`; held to
+  main's own output by `fixtures/omen-main-landings.json`); a future "omen"
+  layout value is read the same everywhere (`isOmenCard`); the draconic showcase nearest on `omen`, the
+  borderless reversible printings (a `reversible_card`: the creature alone)
+  nearest with the `omen` gap. An ADDITION: no bump, no sweep.
+  `docs/FRAMES.md` "The Omen frame (4.27)".
 - The saga creature (`sagacreature`; TODO 4.5d): FIN / FIC's "Summon:"
   cards — a saga whose type words say Creature (the card type or a
   supertype word, never `printed_types`), the Saga kind's third layout frame
@@ -1573,7 +1615,7 @@ Rules and gotchas:
   colour (`importFrameColorKey`: the first part's wherever the import keeps
   the look on — never the gold `m`, which no part paints), an import's kind
   change is judged in it where its frame has it, and a resolve never stands
-  an EXCLUSIVE kind (emblem, Prepare, Room — `isExclusiveKind`) in on a
+  an EXCLUSIVE kind (emblem, Prepare, Omen, Room — `isExclusiveKind`) in on a
   frame it refuses. Adventure and flip: not built (owner decision).
 - The art's automatic fit (TODO 3b.18): a picture that lands on a card
   (upload, a real card's art, an import, an AI picture) takes

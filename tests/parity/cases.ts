@@ -306,6 +306,15 @@ const PICKS: readonly Pick[] = [
   { from: "extendedartprepare/u/prepare-short@stamp", why: "extended-art prepare: the art to the side edges, the black type bar's white ink, the Prepare page and the same notch" },
   { from: "extendedartprepare/u/prepare-short@collector-2015", why: "extended-art prepare: the 2015 collector line under the Prepare page, the mark beside the plate" },
   { from: "extendedartprepare/r/prepare-short@part-u", why: "extended-art prepare: the spell's blue page overlay over the red dress" },
+  // The Omen frame (TODO 4.27): the Prepare page mirrored — the Omen spell's
+  // page on the LEFT (white ink on its bars, its rules in its box, the page
+  // outlined down to the box's foot), the creature's rules in the right box;
+  // the page in the spell's colour; the notch lifting both feet.
+  { from: "omen/g/omen-short", why: "omen: the Omen page on the left (name, cost and type on its bars, rules in its box), the creature's box on the right" },
+  { from: "omen/u/omen-long", why: "omen: a long name before the page's pips, two full boxes at the 64 px ceiling" },
+  { from: "omen/g/omen-short@part-b", why: "part colour: the Omen spell's black page over a green Omen master (the page overlay, the outline all round)" },
+  { from: "omen/g/omen-long@stamp-collector-hd", why: "omen: the arch lifting the page's foot and the creature box's, the oval, the collector line beside the plate" },
+  { from: "omen/g/omen-short@part-b-stamp", why: "omen: a stamped card whose spell's black page sits on a green master — the notch keyed by both colours, the page's foot lifted in the page's colour" },
   { from: "split/r/split-long@part-u-hd", why: "part colour: split's right half in its own colour, a vertical seam (the long card: the short split's turned footer sits 3 px off at 750 on main already)" },
   { from: "aftermath/r/aftermath-short@part-b", why: "part colour: aftermath's lower part in its own colour, a horizontal seam" },
   // …and the adventure's storybook page in its spell's colour (owner

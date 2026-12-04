@@ -720,7 +720,8 @@ describe("the general signatures (TODO 1.4)", () => {
     // (layout v68: the border MSE paints at render time painted under their
     // masters — off BORDER_PENDING_TEMPLATES).
     ["tdm-303", "exact", "tarkirdraconic", undefined],
-    ["tdm-320", "nearest", "tarkirdraconic", "adventure"],
+    // (An Omen since TODO 4.27: the Omen kind, its landing the Omen frame.)
+    ["tdm-320", "nearest", "tarkirdraconic", "omen"],
     // The Ghostfire walkers (Ugin #399 / #409, Elspeth #401 / #411) print
     // the frame, but it draws no loyalty shield or ability rows: they land
     // on m15pw until the walker body exists (TODO 4.5a / 4.5b).
@@ -985,9 +986,10 @@ describe("the acceptance's named cases (TODO 1.4 (e))", () => {
 
   it("layout kinds keep frame_template undefined (the kind fixes it) but carry the match", () => {
     const patch = mapScryfallToFormPatch(printing("tdm-320"));
-    expect(patch.kind).toBe("adventure");
+    // (The Omen kind since TODO 4.27, on the Omen frame.)
+    expect(patch.kind).toBe("omen");
     expect(patch.frame_template).toBeUndefined();
-    expect(patch.frame_match).toMatchObject({ template: "tarkirdraconic", landOn: "adventure" });
+    expect(patch.frame_match).toMatchObject({ template: "tarkirdraconic", landOn: "omen" });
   });
 
   it("survives the route's JSON hop", () => {

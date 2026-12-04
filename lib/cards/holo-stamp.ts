@@ -559,6 +559,52 @@ export const PREPARE_HOLO_STAMP_KEEP_OUT: Rect = (() => {
   return { leftPct: left, topPct: top, widthPct: right - left, heightPct: bottom - top };
 })();
 
+/** The OMEN masters' first lifted rows (TODO 4.27; OMEN_STAMP.liftTop in
+ *  scripts/lib/omen-2025.mjs, a unit test holds them together): the page's
+ *  side (its bottom bevel moved to 1917, two rows of its paper above) left of
+ *  x 750, the creature box's (its bevel at 1929, the Prepare frame's row) on
+ *  the right. */
+export const OMEN_LIFT_TOP_PX = { split: 750, page: 1915, creature: 1927 } as const;
+const omenLiftTopAt = (x: number) => (x < OMEN_LIFT_TOP_PX.split ? OMEN_LIFT_TOP_PX.page : OMEN_LIFT_TOP_PX.creature);
+
+/**
+ * The Omen stamp's keep-out as the ARCH'S SHAPE (TODO 4.27, the Prepare
+ * frame's rule — prepareArchKeepOut — on the Prepare arch, which the Omen
+ * prints arch the same): 4 px columns over the piece's 654–846 px, each from
+ * BORDERLESS_ARCH_AIR_PX above the lifted foot's top in that column down to
+ * 2 px above its own foot — past the page's rules rect (1913) on the page's
+ * side and the creature's (1923.6) on its right: both boxes reach the arch.
+ * Columns whose top falls below their bottom are left out.
+ */
+export function omenArchKeepOut(air = BORDERLESS_ARCH_AIR_PX): Rect[] {
+  const out: Rect[] = [];
+  for (let x0 = 654; x0 < 846; x0 += BORDERLESS_ARCH_STRIP_PX) {
+    let lift = 0;
+    for (let x = x0; x < x0 + BORDERLESS_ARCH_STRIP_PX; x += 1) lift = Math.max(lift, prepareArchLiftAt(x));
+    const liftTop = omenLiftTopAt(x0);
+    const top = liftTop - lift - air;
+    const bottom = liftTop - 2;
+    if (top >= bottom) continue;
+    out.push({ leftPct: pctX(x0), topPct: pctY(top), widthPct: pctX(BORDERLESS_ARCH_STRIP_PX), heightPct: pctY(bottom - top) });
+  }
+  return out;
+}
+
+/** The Omen arch's keep-out columns (HoloStampArt.keepOutShape). */
+export const OMEN_HOLO_STAMP_KEEP_OUT_SHAPE: readonly Rect[] = omenArchKeepOut();
+
+/** …and their bounds (HoloStampArt.keepOut): from 2 px over the page's
+ *  lifted foot at the centre (1915 − 35.8 − 2) past the creature's rules
+ *  rect (1925). */
+export const OMEN_HOLO_STAMP_KEEP_OUT: Rect = (() => {
+  const shape = OMEN_HOLO_STAMP_KEEP_OUT_SHAPE;
+  const left = Math.min(...shape.map((r) => r.leftPct));
+  const top = Math.min(...shape.map((r) => r.topPct));
+  const right = Math.max(...shape.map((r) => r.leftPct + r.widthPct));
+  const bottom = Math.max(...shape.map((r) => r.topPct + r.heightPct));
+  return { leftPct: left, topPct: top, widthPct: right - left, heightPct: bottom - top };
+})();
+
 /**
  * The Modern Horizons 2 SKETCH arch (TODO 4.67) — how far the text box's foot
  * (its ink line, the colour strip and the black under it) is lifted (HD px)

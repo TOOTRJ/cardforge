@@ -193,6 +193,11 @@ const STATION_DRESSES: readonly string[] = [
   // kind's alone — pinned in tests/unit/creator/prepare-kind.test.ts and
   // tests/unit/scryfall/prepare-imports.test.ts.
   "extendedartprepare",
+  // …and the Omen frame AND kind (TODO 4.27): a new template and a new kind,
+  // each the other's alone — every row naming either dropped, as the
+  // Prepare frame's; pinned in tests/unit/creator/omen-kind.test.ts and
+  // tests/unit/scryfall/omen-imports.test.ts.
+  "omen",
   // …and the 2015 Expeditions (TODO 4.11 wave 1): a new template in the
   // Expeditions set — pinned in tests/unit/scryfall/expedition-imports.test.ts
   // (EXP's printings land there; read below as the one Expedition frame).
@@ -778,6 +783,14 @@ describe("the frame picker's groups: a classification change only", () => {
     // under their masters).
     expect(raw.imports["all|tdm-303"]).toMatchObject({ frame_template: "tarkirdraconic", match: ["exact", "tarkirdraconic", null] });
     expect(raw.imports["all|tdm-400"]).toMatchObject({ frame_template: "tarkirghostfire", match: ["exact", "tarkirghostfire", null] });
+    // …and a draconic-showcase Omen (TDM #320, TODO 4.27): the Omen kind on
+    // the Omen frame once verified (the dump drops the new frame's name from
+    // its lists: the landing reads `omen` here), main's adventure landing
+    // where it isn't.
+    expect(raw.imports["all|tdm-320"]).toMatchObject({ kind: "omen", match: ["nearest", "tarkirdraconic"], landing: "exact|omen|w", remix: "omen|creature" });
+    for (const policy of ["prodPlusMoved", "prod"]) {
+      expect(raw.imports[`${policy}|tdm-320`], policy).toMatchObject({ kind: "adventure", match: ["nearest", "tarkirdraconic", "adventure"], landing: "exact|adventure|w", remix: "adventure|creature" });
+    }
     // …and the Bloomburrow woodland and Avatar elemental (BLB #295 / #316,
     // TLA #338, TLE #315; TODO 4.11 layout v69: the footers and title bar MSE
     // paints at render time built into their masters) — on their own frame
@@ -855,6 +868,11 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|sta-1",
       "all|takh-1",
       "all|tdm-303",
+      // TDM #320 Twinmaw Stormbrood, a draconic-showcase Omen: the Omen kind
+      // on the Omen frame once that is verified (TODO 4.27, "all" alone) —
+      // still nearest, the showcase frame named; where it isn't (production)
+      // main's adventure landing, unchanged.
+      "all|tdm-320",
       "all|tdm-400",
       "all|tdsk-10", "all|tdsk-4", "all|teoc-13",
       "all|tla-338",

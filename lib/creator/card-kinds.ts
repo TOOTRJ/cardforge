@@ -87,6 +87,10 @@ export const CARD_KIND_VALUES = [
   // and the spell it can cast a copy of while prepared, on ONE frame — the
   // adventure's two parts with the spell's page on the right.
   "prepare",
+  // The Omen card (TODO 4.27, Tarkir: Dragonstorm 2025): a creature and the
+  // Omen spell it can be cast as, on ONE frame — the Prepare page mirrored,
+  // the spell's page on the LEFT.
+  "omen",
   "split",
   "aftermath",
   // The Room (TODO 4.27, Duskmourn 2024): ONE enchantment with two doors —
@@ -218,6 +222,12 @@ const RAW_KIND_DEFS: Record<CardKind, Omit<KindDef, "inlineSecondFace">> = {
     layoutTemplates: ["prepare"],
     previewTemplate: "prepare",
   },
+  omen: {
+    label: "Omen",
+    cardType: "creature",
+    layoutTemplates: ["omen"],
+    previewTemplate: "omen",
+  },
   split: {
     label: "Split",
     cardType: "instant",
@@ -317,7 +327,7 @@ export const KIND_DEFS: Record<CardKind, KindDef> = Object.fromEntries(
 //     defense slot.
 // ---------------------------------------------------------------------------
 
-type LayoutKind = "saga" | "adventure" | "prepare" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
+type LayoutKind = "saga" | "adventure" | "prepare" | "omen" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
 
 export { DFC_FACE_TYPES };
 
@@ -328,6 +338,10 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   // 2026-10-21) — and its reminder says "this creature": the creature alone
   // (3b.14 may open more).
   prepare: ["creature"],
+  // Every printed Omen card is a creature (37 printings, Scryfall
+  // 2026-12-02: every one a Dragon) — and its Omen spell shuffles "this
+  // card" back: the creature alone.
+  omen: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   room: ["enchantment"],
@@ -750,6 +764,11 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // the Prepare frame never an adventure, though both draw the same
   // `adventure` page anatomy.
   prepare: ["prepare"],
+  // The Omen frame (TODO 4.27) is new too, and the Omen kind's alone, as the
+  // Omen kind wears it alone (EXCLUSIVE_KINDS): neither the adventure nor
+  // the Prepare frame dresses an Omen card, and the Omen frame neither of
+  // theirs, though all three draw the same `adventure` page anatomy.
+  omen: ["omen"],
   // The saga creature (TODO 4.5d) is new — no stored card sits on it — and
   // the Saga kind's alone; SAGA_CREATURE_DRESS (below) is the per-card half:
   // the type words must say Creature.
@@ -788,11 +807,12 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 }
 
 /** Kinds that wear ONLY a template whose trade dress names them. */
-const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "room"]);
+const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "omen", "room"]);
 
 /** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
- *  emblem, the Prepare creature, the Room): no resolve may stand another
- *  frame in for it (resolvePublishedFrame). */
+ *  emblem, the Prepare creature, the Omen creature, the Room): no resolve
+ *  may stand another frame in for it (resolvePublishedFrame) — an Omen moved
+ *  onto the adventure frame or M15 is a save the kind gate refuses. */
 export function isExclusiveKind(kind: CardKind): boolean {
   return EXCLUSIVE_KINDS.has(kind);
 }
@@ -844,6 +864,8 @@ export function templateRefusesKind(
 const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]>> = {
   prepare: LAYOUT_KIND_CARD_TYPES.prepare,
   extendedartprepare: LAYOUT_KIND_CARD_TYPES.prepare,
+  // The Omen frame (TODO 4.27): the Omen kind's creature.
+  omen: LAYOUT_KIND_CARD_TYPES.omen,
   sagacreature: [...LAYOUT_KIND_CARD_TYPES.saga, "creature"],
   // The textured saga (TODO 4.5d): the saga's own types — a saga whose
   // words say Creature prints on the saga creature body (FIN's summons).

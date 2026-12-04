@@ -448,6 +448,12 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // …and its extended-art dress (TODO 4.27b): the same two boxes.
   [["prepare/main", "extendedartprepare/main"], ["1200 chars", "EOE #30", "typed, as printed"]],
   [["prepare/adventure", "extendedartprepare/adventure"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "blank lines", "flavor only", "pips + reminder", "typed, as printed"]],
+  // The Omen frame (TODO 4.27): the creature's half of M15's box on the
+  // right (63.6–91.6 %H, 594 px from x 778) and the Omen page on the left
+  // (1541–1913 px, 612 px from x 121), both at the 64 px ceiling print sets —
+  // the prints' boxes; a long text clips at the floor, as on print.
+  [["omen/main"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "typed, as printed"]],
+  [["omen/adventure"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "flavor only", "typed, as printed"]],
   // The saga creature's second box (TODO 4.5d): 1742–1937 px under the
   // raised type bar, the P/T plate a float in its corner — four or five
   // lines (FIN prints ONE: an ability or its flavour). An ability with its
@@ -734,6 +740,54 @@ describe("the holofoil stamp's arch on the Prepare frame (TODO 4.27b) — the ar
     const drawn = drawnStamped();
     for (const d of drawn) await checkDrawn(d.layout, "hd", d.label);
     expect(drawn.length).toBeGreaterThan(15);
+  }, 240_000);
+});
+
+describe("the holofoil stamp's arch on the Omen frame (TODO 4.27) — the arch adds no clip, on either box", () => {
+  // The Omen notch lifts the page's foot (from 1915) and the creature box's
+  // (from 1927) along the Prepare arch; the keep-out is the ARCH'S SHAPE from
+  // each side's own foot (omenArchKeepOut). Unlike the Prepare page, the
+  // Omen page runs down to the box's foot: BOTH boxes reach the arch.
+  const template: FrameTemplate = "omen";
+  const layout = getFrameProfile(template);
+  const slot = (layout.overlays ?? []).find((o) => o.anatomy === "holoStamp");
+  if (!slot || slot.anatomy !== "holoStamp") throw new Error("omen has no notch");
+  const show: DrawnStats = { pt: Boolean(layout.pt) };
+  const stampShow: DrawnStats = { ...show, stamp: slot.stamp.keepOutShape ?? slot.stamp.keepOut };
+  const aspect = aspectOf(layout);
+  const stamped = (text: RulesCase) => {
+    const rulesText = text.rules ?? text.flavor;
+    return {
+      plain: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show }),
+      arch: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show: stampShow }),
+      pagePlain: adventureRulesLayout({ layout, rulesText, aspect, show })!,
+      pageArch: adventureRulesLayout({ layout, rulesText, aspect, show: stampShow })!,
+    };
+  };
+
+  it("clips exactly the texts each box clips without the stamp, never sets one larger", () => {
+    expect(slot.stamp.keepOutShape?.length).toBeGreaterThan(40);
+    for (const text of RULES_MATRIX) {
+      const { plain, arch, pagePlain, pageArch } = stamped(text);
+      expect(arch.clipped, `main · ${text.name}`).toBe(plain.clipped);
+      expect(arch.sizePx, `main · ${text.name}`).toBeLessThanOrEqual(plain.sizePx);
+      expect(pageArch.clipped, `page · ${text.name}`).toBe(pagePlain.clipped);
+      expect(pageArch.sizePx, `page · ${text.name}`).toBeLessThanOrEqual(pagePlain.sizePx);
+    }
+  });
+
+  it("draws every stamped layout inside its box, clear of the arch and the plate, line for line (750 px and HD)", async () => {
+    let n = 0;
+    for (const text of RULES_MATRIX) {
+      const { arch, pageArch } = stamped(text);
+      for (const [box, l] of [["main", arch], ["page", pageArch]] as const) {
+        if (l.clipped) continue;
+        await checkDrawn(l, "default", `omen stamped ${box} · ${text.name}`);
+        await checkDrawn(l, "hd", `omen stamped ${box} · ${text.name}`);
+        n += 1;
+      }
+    }
+    expect(n).toBeGreaterThan(20);
   }, 240_000);
 });
 

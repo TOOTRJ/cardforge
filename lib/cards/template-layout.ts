@@ -65,6 +65,8 @@ import {
   M15_HOLO_STAMP_OVAL,
   MH2SKETCH_HOLO_STAMP_KEEP_OUT,
   MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE,
+  OMEN_HOLO_STAMP_KEEP_OUT,
+  OMEN_HOLO_STAMP_KEEP_OUT_SHAPE,
   PREPARE_HOLO_STAMP_KEEP_OUT,
   PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE,
   SOURCE_MATERIAL_HOLO_STAMP_KEEP_OUT,
@@ -620,6 +622,16 @@ export type FrameOverlaySlot =
        *  against the strip under the page, which the two dresses paint
        *  differently. Absent: one piece per pair serves both dresses. */
       keyByMaster?: true;
+      /** Key the notch by the part PAGE too, where the profile's `partPage`
+       *  slot draws one (`<key>/page-<page>`, lib/cards/anatomy.ts
+       *  resolveFrameOverlays): the Omen notch (TODO 4.27) lifts the box's
+       *  foot, and its page side is the page's own foot — the page's bevel,
+       *  rim and outline in the PAGE's colour, M15's pinline under it in the
+       *  creature's. A piece built over one master would paint that
+       *  master's page over another colour's: each pair is built over the
+       *  master with the page drawn on it. Absent: the notch is the
+       *  master's alone. */
+      pageKeyed?: true;
     });
 
 export type FrameOverlayAnatomy = FrameOverlaySlot["anatomy"];
@@ -4392,6 +4404,123 @@ const PREPARE: FrameProfile = {
   },
 };
 
+// Omen — the M15 frame Tarkir: Dragonstorm (2025) prints its Omen cards on
+// (TODO 4.27, the layout family's first step; owner Round 79: Omen before
+// Room). The Prepare page MIRRORED: the Omen spell on a PAGE on the LEFT — a
+// light name bar (name + cost) and a dark type bar in the spell's colour,
+// white ink, and a box of its own, darker paper, the whole page outlined in
+// black down to the box's foot — and the creature's rules in M15's box on
+// the RIGHT (Bloomvine Regent // Claim Territory, TDM #136; Riling
+// Dawnbreaker // Signaling Roar, TDM #21). The `adventure` capability on its
+// own rects: the renderers draw the page from them, the creator's second
+// part is the spell, and the spell has no picture of its own.
+//
+// Masters: PipGlyph's own derivation (scripts/build-prepare-frames.mjs
+// --only omen, the numbers in scripts/lib/omen-2025.mjs) — the published
+// m15/<key> (m15artifact/c for c) with the adventure master's page bars.
+// Everything above the type bar is M15's, so M15's slots, art window, cost
+// lift and type-line baseline are the card's; the P/T is M15's plate on the
+// creature's box.
+//
+// Measured on the 21 plain paper printings (2026-12-02, 1500 × 2100; the
+// left edge of Scryfall's TDM renders read against TDM's own M15 box — they
+// draw the box ~7 px narrower than the masters):
+//   • the page's name: baseline 1388 (the Prepare page's and the adventure
+//     panel's: band centre 1367.3), 62 px, ink from x 131 on the render
+//     (≈ 128 on the master), the pips' right edge at 711; its type line
+//     baseline 1490 (band centre 1469.3); both white;
+//   • the page's text: ink x 127–728, left-aligned, in its box (paper
+//     1538–1916), pitch 62 on most cards — 64 px, the 7.5 pt ceiling (a
+//     long text steps down: TDM #136 sets 52);
+//   • the creature's text: ink from x 782, in M15's box, pitch 62–63 even on
+//     a three-line text (TDM #124, #232) — 64 px, the same ceiling;
+//   • the collector line on M15's rows (TDM #21, #136 against #3, #150).
+const OMEN_PANEL_BAND_PCT = 4.0;
+// The page's pen: ink at ≈ 128 (print's 131 on the render), the cost's pips
+// ending at 711 as print's.
+const OMEN_PAGE_LEFT_PX = 125;
+const OMEN_PAGE_RIGHT_PX = 716;
+const OMEN_PANEL_RECT = (centerPx: number): Rect => ({
+  topPct: centerPx / 21 - OMEN_PANEL_BAND_PCT / 2,
+  leftPct: OMEN_PAGE_LEFT_PX / 15,
+  widthPct: (OMEN_PAGE_RIGHT_PX - OMEN_PAGE_LEFT_PX) / 15,
+  heightPct: OMEN_PANEL_BAND_PCT,
+});
+const OMEN: FrameProfile = {
+  ...M15,
+  label: "Omen",
+  ...CC_M15_COST,
+  type: { ...M15.type, dy: CC_M15_TYPE_DY },
+  artSlot: CC_M15_ART_SLOT,
+  // The creature's rules → the RIGHT box (M15's box from the page's outline;
+  // its bevel at 754), at the 7.5 pt ceiling print sets even a short text at.
+  rules: {
+    rect: { topPct: 63.6, leftPct: 778 / 15, widthPct: (1372.5 - 778) / 15, heightPct: 28.0 },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.compact),
+    colorHex: INK_DARK,
+    vAlign: "center",
+    font: "body",
+    padPx: { x: 4, y: 0 },
+  },
+  adventure: {
+    title: {
+      rect: OMEN_PANEL_RECT(1367.3),
+      sizePct: ADVENTURE_PANEL_PCT,
+      fit: "measured",
+      colorHex: INK_LIGHT,
+      weight: 700,
+      font: "display",
+      shadowCss: ADV_SHADOW,
+    },
+    type: {
+      rect: OMEN_PANEL_RECT(1469.3),
+      sizePct: ADVENTURE_PANEL_PCT,
+      fit: "measured",
+      colorHex: INK_LIGHT,
+      weight: 600,
+      font: "display",
+      shadowCss: ADV_SHADOW,
+    },
+    // The page's box: its paper 1538–1916 down, from x 121 (ink at ≈ 126)
+    // to its shading at 733.
+    rules: {
+      rect: { topPct: 1541 / 21, leftPct: 121 / 15, widthPct: (733 - 121) / 15, heightPct: (1913 - 1541) / 21 },
+      sizePct: rulesPxToPct(RULES_SIZE_PX.compact),
+      colorHex: INK_DARK,
+      vAlign: "center",
+      font: "body",
+      padPx: { x: 4, y: 0 },
+    },
+    costSizePct: ADVENTURE_PANEL_COST_PCT,
+    placeholderName: "Omen",
+    rulesHint: "The Omen spell's rules (cast it, then shuffle the card into your library).",
+  },
+};
+
+// The Omen spell's PAGE in its own colour (TODO 4.26's machinery; print:
+// TDM #178 Disruptive Stormbrood, a green creature with a black Omen page,
+// #213 / #221 / #232 / #234 and PLST's two): `omen/page/<key>` — every pixel
+// each Omen master's page build painted (scripts/build-prepare-frames.mjs
+// omenPageOverlay), cols 54..753 × rows 1300..1941 of the HD card (even px:
+// whole px at the 750 bake); clear elsewhere (the outline over the
+// creature's own frame field is the creature master's). Keys: the seven
+// colours; a two-colour spell's page is the gold one (no two-colour Omen
+// spell is printed — the adventure's rule).
+export const OMEN_PAGE_KEYS = ["w", "u", "b", "r", "g", "m", "c"] as const;
+const OMEN_PAGE_PAIRS_TO_GOLD: Record<string, string> = Object.fromEntries(
+  ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].flatMap((pair) => [
+    [pair, "m"],
+    [`${pair}-h`, "m"],
+  ]),
+);
+export const OMEN_PAGE: FrameOverlaySlot = {
+  anatomy: "partPage",
+  rect: { topPct: (1300 / 2100) * 100, leftPct: (54 / 1500) * 100, widthPct: (700 / 1500) * 100, heightPct: (642 / 2100) * 100 },
+  assetPathTemplate: "/frames/omen/page/{key}.png",
+  keys: OMEN_PAGE_KEYS,
+  keyMap: OMEN_PAGE_PAIRS_TO_GOLD,
+};
+
 // The spell's PAGE in its own colour (TODO 4.26; docs/FRAMES.md "Each part
 // in its own colour"): `prepare/page/<key>` — the page of every Prepare
 // master (scripts/build-prepare-frames.mjs, R.page), cols 746..1413 × rows
@@ -7828,6 +7957,46 @@ export const PREPARE_HOLO_STAMP: FrameOverlaySlot = {
 };
 
 /**
+ * The holofoil stamp's notch on the OMEN frame (TODO 4.27): print arches the
+ * box's foot — the page's bottom bevel, rim and outline on the page's side,
+ * the creature box's bevel on its right, M15's pinline and the black under
+ * both — over the oval; the page's right outline ends on the arch (TDM #51,
+ * #90, #136 and their PTDM promos: every rare). PipGlyph's own derivation
+ * (scripts/build-borderless-stamp.mjs, OMEN_ARCH): each Omen master's own
+ * foot LIFTED along the Prepare arch (M15's printed arch; the Omen prints
+ * read the same within 0.5–1 px), from the page's bevel (1915) left of x 750
+ * and the creature box's (1927) right of it — 192 × 72 px at 654, 1878, 1:1
+ * at HD. Keys: the seven masters (no pair masters) — and, since the page
+ * runs down into the arch, each master with each OTHER colour's page drawn
+ * on it (`<key>/page-<page>`, `pageKeyed`: a card whose spell's page is in
+ * its own colour, OMEN_PAGE; the piece built over the master with that page
+ * on it — the page's foot in the page's colour, M15's pinline under it in
+ * the creature's). The oval is M15's. Opt-in per card like every stamp
+ * ("auto" = a rare or mythic). Set on the omen entry only.
+ */
+export const OMEN_NOTCH_PAGE_KEYS: readonly string[] = OMEN_PAGE_KEYS.flatMap((key) =>
+  OMEN_PAGE_KEYS.filter((page) => page !== key).map((page) => `${key}/page-${page}`),
+);
+export const OMEN_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // OMEN_STAMP.box in scripts/lib/omen-2025.mjs (a unit test holds them
+  // together).
+  rect: { leftPct: (654 / 1500) * 100, topPct: (1878 / 2100) * 100, widthPct: (192 / 1500) * 100, heightPct: (72 / 2100) * 100 },
+  assetPathTemplate: "/frames/omenholostamp/{key}.png",
+  keys: [...OMEN_PAGE_KEYS, ...OMEN_NOTCH_PAGE_KEYS],
+  pageKeyed: true,
+  // The keep-out FOLLOWS THE ARCH (the Prepare rule, from each side's own
+  // foot — omenArchKeepOut); `keepOut` is its bounds. Both boxes reach it:
+  // the page's text and the creature's.
+  stamp: {
+    shape: "oval",
+    oval: M15_HOLO_STAMP_OVAL,
+    keepOut: OMEN_HOLO_STAMP_KEEP_OUT,
+    keepOutShape: OMEN_HOLO_STAMP_KEEP_OUT_SHAPE,
+  },
+};
+
+/**
  * The Lord of the Rings scroll's legendary crown (TODO 4.11):
  * `lotrscrollcrown/<key>.png`, Card Conjurer's scroll 'Legendary Crown' —
  * the rolled top edge of the title scroll a legendary scroll print carries
@@ -10101,6 +10270,20 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     ...PREPARE,
     twoColorMasters: ["split", "hybrid"],
     overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, PREPARE_PAGE, PREPARE_HOLO_STAMP],
+    collector: M15_COLLECTOR,
+  },
+  // The Omen frame (TODO 4.27): the spell's page in its own colour
+  // (OMEN_PAGE: TDM #178 and the other Stormbroods print it), the holofoil
+  // stamp's notch (OMEN_HOLO_STAMP: every rare) and the collector line (TDM
+  // sets both lines on M15's rows — TDM #21 / #136 against #3 / #150) — each
+  // opt-in per card, so no stored card changes by them. M15's crown too
+  // (opt-in; no Omen is legendary in print — the Prepare frame's choice), the
+  // colourless key the artifact frame, its crown the artifact's. No pair
+  // masters: no two-colour Omen creature is printed (a gold creature wears
+  // `m`).
+  omen: {
+    ...OMEN,
+    overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, OMEN_PAGE, OMEN_HOLO_STAMP],
     collector: M15_COLLECTOR,
   },
   // …and its extended-art dress (TODO 4.27b): the extended-art crown, the

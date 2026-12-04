@@ -116,7 +116,7 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const available = (template: FrameTemplate, key: FrameColorKey) =>
     isFrameComboAvailable(template, key, verifiedKeys);
-  // A kind that wears only its own templates (an emblem, a Prepare
+  // A kind that wears only its own templates (an emblem, a Prepare or Omen
   // creature, a Room — isExclusiveKind) is never stood in on a frame it
   // refuses: a Room moved onto M15 saved a gold enchantment with a legacy
   // back (TODO 4.27). Every other kind's candidates as before.
@@ -853,6 +853,37 @@ export function finalizeImportMatch<
     if (landing === match.template) delete fallbackMatch.landOn;
     else fallbackMatch.landOn = landing;
     return { ...finalized, kind: "creature", frame_template: landing, frame_match: fallbackMatch };
+  }
+  // An Omen printing (TODO 4.27) is the Omen kind only where the Omen frame
+  // is published in its colour — the kind wears that frame alone
+  // (EXCLUSIVE_KINDS). Short of it the import is main's: the ADVENTURE kind
+  // on the adventure frame, the Omen spell drawn as its storybook page (the
+  // spell kept), and the match still names the Omen frame — the draconic
+  // showcase's too (it lands on the Omen frame, nearest) — so the chooser
+  // and the request log say what is missing.
+  if (finalized.kind === "omen" && !isFrameComboAvailable("omen", prepareKey, verifiedKeys)) {
+    const landing: FrameTemplate = match.template === "omen" || match.landOn === "omen" ? "adventure" : match.template;
+    const fallbackMatch: FrameMatch = { ...match };
+    if (landing === match.template) delete fallbackMatch.landOn;
+    else fallbackMatch.landOn = landing;
+    // The page in the spell's colour is judged on the frame the card LANDS
+    // on, as main judged it (4.26, M1): the adventure's pages verified in
+    // both colours keep the look on — never the Omen frame's verdict, which
+    // is off wherever the Omen frame isn't verified (the reason it fell
+    // back). So the fallback is main's import, the anatomy included.
+    const landingVerdict = partColourVerdict(landing, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+    const { printed_part_color: _omenVerdict, ...unjudged } = finalized;
+    void _omenVerdict;
+    const partColour = landingVerdict.drawn && !landingVerdict.ok ? false : given.printed_part_color;
+    // (A layout kind keeps its frame_template as the patch had it — the
+    // kind fixes the frame, as main's adventure import did.)
+    return {
+      ...unjudged,
+      ...(partColour !== undefined ? { printed_part_color: partColour } : {}),
+      kind: "adventure",
+      ...(finalized.frame_template !== undefined ? { frame_template: landing } : {}),
+      frame_match: fallbackMatch,
+    } as P;
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the

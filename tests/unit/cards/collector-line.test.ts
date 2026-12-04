@@ -63,6 +63,8 @@ describe("the switch values", () => {
       // The Prepare frame and its extended-art dress (TODO 4.27b): M15's rows.
       "prepare",
       "extendedartprepare",
+      // The Omen frame (TODO 4.27): M15's rows (TDM's plain cards' lines).
+      "omen",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",

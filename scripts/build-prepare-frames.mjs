@@ -25,6 +25,15 @@
 //                           above the type bar and beside the box, the
 //                           published prepare/<key> below it — a merge, no
 //                           pixel drawn (PREPARE_EXTENDED)
+//   omen/<w u b r g m c>    (TODO 4.27, `--only omen`) the Omen frame: the
+//                           Prepare page MIRRORED onto the left of the
+//                           published m15/<key> (m15artifact/c for c), down
+//                           to the box's foot and outlined all round, the
+//                           creature's box on the right — its own numbers
+//                           (scripts/lib/omen-2025.mjs OMEN_RECIPE), the
+//                           same sources and rules for the bars and paper
+//   omen/page/<key>         every Omen master's page cut out (TODO 4.26's
+//                           per-part colour: the spell's page)
 //
 // What the run does to the base master (in this order; every painted pixel
 // is a published master's, moved, toned or darkened — the only geometry it
@@ -41,8 +50,8 @@
 //   6. the page's black outline (left, top, bottom).
 //
 //   node scripts/build-prepare-frames.mjs                 # → .frames-build
-//   node scripts/build-prepare-frames.mjs --out <dir> [--masters <dir>] [--only prepare|extended] [--dry-run]
-//   npm run frames:publish -- --source .frames-build --only prepare,extendedartprepare --write
+//   node scripts/build-prepare-frames.mjs --out <dir> [--masters <dir>] [--only prepare|extended|omen] [--dry-run]
+//   npm run frames:publish -- --source .frames-build --only prepare,extendedartprepare,omen --write
 //
 // The sources are local copies of the PUBLISHED masters, each sha256-checked
 // against lib/frames/frame-manifest.json (--masters, FRAMES_BUILD_DIR,
@@ -59,6 +68,7 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { WEBP } from "./lib/cc-frames.mjs";
+import { OMEN_RECIPE } from "./lib/omen-2025.mjs";
 import { PREPARE_EXTENDED, PREPARE_RECIPE as R } from "./lib/prepare-2026.mjs";
 
 const args = process.argv.slice(2);
@@ -68,9 +78,11 @@ const flag = (name) => {
 };
 const dryRun = args.includes("--dry-run");
 // What to build: the Prepare masters and pages (`prepare`), the extended-art
-// dress (`extended`, TODO 4.27b) — both by default.
-const parts = new Set(flag("--only")?.split(",").filter(Boolean) ?? ["prepare", "extended"]);
-for (const part of parts) if (part !== "prepare" && part !== "extended") throw new Error(`--only ${part}: known prepare, extended`);
+// dress (`extended`, TODO 4.27b) and the Omen frame (`omen`, TODO 4.27: the
+// Prepare page mirrored onto the left) — all three by default.
+const PARTS = ["prepare", "extended", "omen"];
+const parts = new Set(flag("--only")?.split(",").filter(Boolean) ?? PARTS);
+for (const part of parts) if (!PARTS.includes(part)) throw new Error(`--only ${part}: known ${PARTS.join(", ")}`);
 const outDir = path.resolve(flag("--out") ?? ".frames-build");
 const PROVENANCE = "lib/cards/frame-sources.json";
 const MANIFEST = JSON.parse(fs.readFileSync("lib/frames/frame-manifest.json", "utf8")).files;
@@ -641,6 +653,360 @@ if (parts.has("extended")) {
         `The numbers are scripts/lib/prepare-2026.mjs PREPARE_EXTENDED (measured ${X.measuredOn} on the masters); no scan is read by the build.`,
         "Below the type bar the dress holds the Prepare master's pixels wherever the holofoil stamp's notch, the page overlays (prepare/page/<key>) and the P/T plate read, so those serve it unchanged.",
         "c is the pack's silver artifact frame over prepare/c (m15artifact/c's): no colourless Prepare is printed, and the see-through Eldrazi frame has no box under it.",
+      ],
+    };
+    writeProvenance(provenance);
+  }
+}
+
+// ---- TODO 4.27: the Omen frame --------------------------------------------------
+// `omen/<key>`: the Prepare page MIRRORED onto the left of the published M15
+// master (scripts/lib/omen-2025.mjs OMEN_RECIPE, measured on Tarkir:
+// Dragonstorm's plain Omen printings): the spell's page from M15's pinline to
+// the creature's box, down to the box's foot, outlined in black all round;
+// the creature's box on the right, M15's own from its moved left edge. Every
+// painted pixel is a published master's — moved, toned or darkened — but the
+// bars' outline and the page's outline (flat black at print's coverage) and
+// the bars' left ends (print's curve), said so in provenance. In this order:
+//   1. the creature box's left edge: the base box's own, moved right;
+//   2. the page's rim: the base's pinline colour inside the page's outline;
+//   3. the page's box: the base box's own pixels, its edges moved as one map,
+//      the paper under a per-key gain;
+//   4. the name and type bars: the adventure master's page bars, toned onto
+//      print and lit by print's bevel, cut to print's shape;
+//   5. the page's outline, thin and thick (the left: M15's shadow line made
+//      black), by the distance from the rim's edge.
+
+const O = OMEN_RECIPE;
+const OMEN_PRINT_KEYS = Object.keys(O.print);
+const omenMean = (field) =>
+  O.print[OMEN_PRINT_KEYS[0]][field].map((_, i) => OMEN_PRINT_KEYS.reduce((s, k) => s + O.print[k][field][i], 0) / OMEN_PRINT_KEYS.length);
+
+/** The key's bevel ratios: its own, or (m, c — no printing) the mean of the five. */
+function omenBevelOf(key) {
+  const own = O.print[key];
+  return {
+    nameTop: own?.nameTop ?? omenMean("nameTop"),
+    nameBottom: own?.nameBottom ?? omenMean("nameBottom"),
+    typeTop: own?.typeTop ?? omenMean("typeTop"),
+    typeBottom: own?.typeBottom ?? omenMean("typeBottom"),
+  };
+}
+
+/** The page box's gain: print's page box ÷ print's creature box (M15's paper
+ *  on print), per channel; m, c: the mean of the five keys' gains. */
+function omenGainOf(key) {
+  const gain = (k) => O.print[k].pageBox.map((v, i) => v / O.print[k].creatureBox[i]);
+  if (O.print[key]) return gain(key);
+  const all = OMEN_PRINT_KEYS.map(gain);
+  return [0, 1, 2].map((i) => all.reduce((s, g) => s + g[i], 0) / all.length);
+}
+
+/** A bar's centre row (its outer box's middle, between edges). */
+const omenBarCentre = (bar) => (bar.rows[0] + bar.rows[1] + 1) / 2;
+
+/** The bar's OUTER left edge at a (sub-px) row `py`: x0 + print's lift at
+ *  the row's distance from the bar's centre (linear between whole px). */
+function omenBarLeft(bar, py) {
+  const d = Math.abs(py - omenBarCentre(bar));
+  const L = O.bars.endLift;
+  const i = Math.min(Math.floor(d), L.length - 1);
+  const t = Math.min(d - i, 1);
+  return O.bars.x0 + L[i] * (1 - t) + L[Math.min(i + 1, L.length - 1)] * t;
+}
+
+const OMEN_SS = 4;
+/** The bar's shapes, sampled at OMEN_SS rows a px: the outer left edge per
+ *  sample row and the inner one (the outer shape eroded by the outline — a
+ *  disc's worth, so the curve keeps its thickness). */
+function omenBarShape(bar) {
+  const t = O.bars.outline;
+  const top = bar.rows[0];
+  const bottom = bar.rows[1] + 1;
+  const outer = new Map();
+  const inner = new Map();
+  for (let s = top * OMEN_SS; s < bottom * OMEN_SS; s++) {
+    const py = (s + 0.5) / OMEN_SS;
+    outer.set(s, omenBarLeft(bar, py));
+  }
+  for (let s = (top + t) * OMEN_SS; s < (bottom - t) * OMEN_SS; s++) {
+    const py = (s + 0.5) / OMEN_SS;
+    let left = -Infinity;
+    for (let k = -t * OMEN_SS; k <= t * OMEN_SS; k++) {
+      const dy = k / OMEN_SS;
+      const yy = py + dy;
+      if (yy < top || yy >= bottom) continue;
+      left = Math.max(left, omenBarLeft(bar, yy) + Math.sqrt(Math.max(0, t * t - dy * dy)));
+    }
+    inner.set(s, left);
+  }
+  return { top, bottom, outer, inner };
+}
+
+/** Coverage of a bar's outer and inner shapes at pixel (x, y). */
+function omenBarCoverage(x, y, shape) {
+  const t = O.bars.outline;
+  let outer = 0;
+  let inner = 0;
+  for (let sy = 0; sy < OMEN_SS; sy++) {
+    const s = y * OMEN_SS + sy;
+    const left = shape.outer.get(s);
+    if (left === undefined) continue;
+    const innerLeft = shape.inner.get(s);
+    for (let sx = 0; sx < OMEN_SS; sx++) {
+      const px = x + (sx + 0.5) / OMEN_SS;
+      if (px >= left && px <= O.bars.x1) outer++;
+      if (innerLeft !== undefined && px >= innerLeft && px <= O.bars.x1 - t) inner++;
+    }
+  }
+  return { outer: outer / (OMEN_SS * OMEN_SS), inner: inner / (OMEN_SS * OMEN_SS) };
+}
+
+/** The distance from point (px, py) to a bar's outer shape (0 inside): its
+ *  left curve (sampled), and its top and bottom edges as segments. */
+function omenBarDistance(px, py, shape) {
+  const yy = Math.floor(py * OMEN_SS);
+  const at = shape.outer.get(yy);
+  if (at !== undefined && px >= at && px <= O.bars.x1) return 0;
+  let best = Infinity;
+  for (const [s, left] of shape.outer) {
+    const sy = (s + 0.5) / OMEN_SS;
+    best = Math.min(best, Math.hypot(px - left, py - sy));
+  }
+  for (const edgeY of [shape.top, shape.bottom]) {
+    const left = omenBarLeft({ rows: [shape.top, shape.bottom - 1] }, edgeY);
+    const cx = Math.max(left, Math.min(O.bars.x1, px));
+    best = Math.min(best, Math.hypot(px - cx, py - edgeY));
+  }
+  return best;
+}
+
+/** Linear interpolation in a [[x, y], …] table (held flat past its ends). */
+function interpolate(table, v) {
+  if (v <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [x1, y1] = table[i];
+    if (v <= x1) {
+      const [x0, y0] = table[i - 1];
+      return y0 + ((y1 - y0) * (v - x0)) / (x1 - x0);
+    }
+  }
+  return table[table.length - 1][1];
+}
+
+/**
+ * One Omen master: `base` the frame the creature wears (its field, bars and
+ * box), `pageBase` the frame the page's rim and box are read from (the same
+ * for a one-colour key), `bars` the adventure master whose page bars are
+ * toned onto print (`tones`: print's fills, or null — untoned), `bevel`
+ * print's bevel ratios, `gain` the page box's gain. Returns the master and
+ * the mask of every pixel the page owns (the overlay's).
+ */
+function buildOmenMaster({ base, pageBase, bars: adv, tones, bevel, gain }) {
+  const out = Buffer.from(base);
+  const owned = new Uint8Array(W * H);
+  const get = (px, x, y) => {
+    const o = at(x, y);
+    return [px[o], px[o + 1], px[o + 2]];
+  };
+  const set = (x, y, rgb) => {
+    const o = at(x, y);
+    out[o] = clamp8(rgb[0]);
+    out[o + 1] = clamp8(rgb[1]);
+    out[o + 2] = clamp8(rgb[2]);
+    out[o + 3] = 255;
+  };
+
+  // 1. the creature box's left edge
+  const E = O.creatureEdge;
+  for (let y = E.rows[0]; y <= E.rows[1]; y++) for (let i = 0; i < E.width; i++) set(E.toCol + i, y, get(base, E.fromCol + i, y));
+
+  // The rim region's signed distance (px centres; negative inside) and the
+  // weight of its thick (left-facing) outline.
+  const shapes = { name: omenBarShape(O.bars.name), type: omenBarShape(O.bars.type) };
+  const rect = O.rim.rect;
+  const rimWidth = O.rim.rimWidth;
+  const C = O.outline.cols;
+  const Rr = O.outline.rows;
+  const y0 = Math.min(Rr[0], O.page.rows[0]);
+  const y1 = Math.max(Rr[1], O.page.rows[1]);
+  const sdf = new Float32Array((C[1] - C[0] + 3) * (y1 - y0 + 3));
+  const sAt = (x, y) => sdf[(y - y0 + 1) * (C[1] - C[0] + 3) + (x - C[0] + 1)];
+  for (let y = y0 - 1; y <= y1 + 1; y++) {
+    for (let x = C[0] - 1; x <= C[1] + 1; x++) {
+      const px = x + 0.5;
+      const py = y + 0.5;
+      const dx = Math.max(rect.x0 - px, 0, px - rect.x1);
+      const dy = Math.max(rect.y0 - py, 0, py - rect.y1);
+      let s = dx > 0 || dy > 0 ? Math.hypot(dx, dy) : -Math.min(px - rect.x0, rect.x1 - px, py - rect.y0, rect.y1 - py);
+      // The bars' dilation reaches past the rectangle only round their left
+      // ends: never above its top (print's rim over the name bar is 7.7 px,
+      // round its end 8.6 — the dilation is clipped at the rectangle's top
+      // row), within its right edge by construction.
+      if (px < rect.x0 + 40) {
+        for (const shape of Object.values(shapes)) s = Math.min(s, Math.max(omenBarDistance(px, py, shape) - rimWidth, rect.y0 - py));
+      }
+      sdf[(y - y0 + 1) * (C[1] - C[0] + 3) + (x - C[0] + 1)] = s;
+    }
+  }
+
+  // 2. the rim
+  const S = O.rim.sourceCols;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = C[0]; x <= Math.min(C[1], 750); x++) {
+      const a = Math.max(0, Math.min(1, 0.5 - sAt(x, y)));
+      if (a === 0) continue;
+      const pin = get(pageBase, Math.max(S[0], Math.min(S[1], x)), O.rim.sourceRow);
+      set(x, y, get(out, x, y).map((v, c) => v * (1 - a) + pin[c] * a));
+      owned[y * W + x] = 1;
+    }
+  }
+
+  // 3. the page's box
+  const P = O.pageBox;
+  for (let y = P.rows[0]; y <= P.rows[1]; y++) {
+    for (let x = P.cols[0]; x <= P.cols[1]; x++) {
+      const sx = x <= P.left.through ? x + P.left.dx : x >= P.right.from ? x + P.right.dx : x;
+      const sy = y <= P.top.through ? y + P.top.dy : y >= P.bottom.from ? y + P.bottom.dy : y;
+      const rgb = get(pageBase, sx, sy);
+      const ungained = (y >= P.ungained.rows[0] && y <= P.ungained.rows[1]) || (x >= P.ungained.cols[0] && x <= P.ungained.cols[1]);
+      set(x, y, ungained ? rgb : rgb.map((v, c) => v * gain[c]));
+      owned[y * W + x] = 1;
+    }
+  }
+
+  // 4. the bars
+  const barTones = {};
+  for (const name of ["name", "type"]) {
+    const bar = O.bars[name];
+    const t = O.bars.outline;
+    const innerTop = bar.rows[0] + t;
+    const innerBottom = bar.rows[1] - t;
+    const [s0, s1] = bar.sourceRows;
+    const sourceRowOf = (y) => Math.round(s0 + ((y - innerTop) * (s1 - s0)) / Math.max(1, innerBottom - innerTop));
+    const srcCol = (x) => Math.max(O.bars.sourceCols.min, Math.min(O.bars.sourceCols.max, x + O.bars.sourceCols.offset));
+    // The source bar's fill where print's was read (name 1339..1344 ×
+    // 140..560, type 1445..1500 × 580..720).
+    const sourceFill =
+      name === "name"
+        ? regionMedian(adv, srcCol(140), srcCol(560), sourceRowOf(1339), sourceRowOf(1344))
+        : regionMedian(adv, srcCol(580), srcCol(720), sourceRowOf(1445), sourceRowOf(1500));
+    const tone = toneOf(tones?.[`${name}Fill`], sourceFill);
+    const toned = sourceFill.map((v, c) => tone[c](v));
+    const level = (toned[0] + toned[1] + toned[2]) / 3;
+    const top = bevel[`${name}Top`];
+    const bottom = bevel[`${name}Bottom`];
+    barTones[name] = { sourceFill, toned };
+    const shape = name === "name" ? shapes.name : shapes.type;
+    for (let y = bar.rows[0]; y <= bar.rows[1]; y++) {
+      const ratio =
+        y >= bar.topRow && y < bar.topRow + top.length
+          ? top[y - bar.topRow]
+          : y >= bar.bottomRow && y < bar.bottomRow + bottom.length
+            ? bottom[y - bar.bottomRow]
+            : 1;
+      const sy = Math.max(s0, Math.min(s1, sourceRowOf(y)));
+      for (let x = Math.floor(O.bars.x0) - 1; x <= Math.ceil(O.bars.x1); x++) {
+        const cov = omenBarCoverage(x, y, shape);
+        if (cov.outer === 0) continue;
+        const fill = lit(get(adv, srcCol(x), sy).map((v, c) => tone[c](v)), ratio, level);
+        set(x, y, get(out, x, y).map((v, c) => v * (1 - cov.outer) + fill[c] * cov.inner));
+        owned[y * W + x] = 1;
+      }
+    }
+  }
+
+  // 5. the page's outline: thin (a line `thin.centre` outside the rim's
+  //    edge) and thick (the left's), blended by how far the edge faces left
+  const thin = O.outline.thin;
+  const thick = O.outline.thick.coverage;
+  for (let y = Rr[0]; y <= Rr[1]; y++) {
+    for (let x = C[0]; x <= C[1]; x++) {
+      const s = sAt(x, y);
+      if (s < -3) continue;
+      const gx = (sAt(x + 1, y) - sAt(x - 1, y)) / 2;
+      const w = Math.max(0, Math.min(1, -gx));
+      const c = (1 - w) * interpolate(thin.coverage, Math.abs(s - thin.centre)) + w * interpolate(thick, s);
+      if (c <= 0) continue;
+      set(x, y, get(out, x, y).map((v) => v * (1 - c)));
+    }
+  }
+  return { out, owned, barTones };
+}
+
+/** The Omen page overlay (O.page): every pixel the page owns, as built;
+ *  clear elsewhere (the creature master's own pixels show there). */
+function omenPageOverlay(built) {
+  const G = O.page;
+  const w = G.cols[1] - G.cols[0] + 1;
+  const h = G.rows[1] - G.rows[0] + 1;
+  const buf = Buffer.alloc(w * h * 4);
+  for (let y = G.rows[0]; y <= G.rows[1]; y++) {
+    for (let x = G.cols[0]; x <= G.cols[1]; x++) {
+      if (!built.owned[y * W + x]) continue;
+      const o = at(x, y);
+      const d = ((y - G.rows[0]) * w + (x - G.cols[0])) * 4;
+      for (let c = 0; c < 4; c++) buf[d + c] = built.out[o + c];
+    }
+  }
+  return { buf, w, h };
+}
+
+if (parts.has("omen")) {
+  const colors = {};
+  const sourceFiles = new Set();
+  for (const key of O.keys) {
+    const baseSrc = published(O.base[key]);
+    const barSrc = published(O.barSources[key]);
+    const base = await raw(baseSrc.file);
+    const gain = omenGainOf(key);
+    const built = buildOmenMaster({
+      base,
+      pageBase: base,
+      bars: await raw(barSrc.file),
+      tones: O.print[key] ?? null,
+      bevel: omenBevelOf(key),
+      gain,
+    });
+    sourceFiles.add(`${O.base[key]}.png`).add(`${O.barSources[key]}.png`);
+    const { name, type } = built.barTones;
+    colors[key] = [
+      `${O.base[key]}.png (published, sha256 ${baseSrc.sha.slice(0, 12)})`,
+      `its page bars from ${O.barSources[key]}.png (published, sha256 ${barSrc.sha.slice(0, 12)})`,
+      `page box gain ${gain.map((g) => g.toFixed(3)).join(" / ")}; name bar ${name.sourceFill.join("/")} → ${fmt(name.toned)}, type bar ${type.sourceFill.join("/")} → ${fmt(type.toned)}${O.print[key] ? "" : " (no printing: the bars untoned, the gain the five keys' mean)"}`,
+    ];
+    if (dryRun) {
+      console.log(`${O.template}/${key}: built (dry run)`);
+      continue;
+    }
+    const png = await write(key, built.out, W, H, O.template);
+    const overlay = omenPageOverlay(built);
+    const pagePng = await write(`page/${key}`, overlay.buf, overlay.w, overlay.h, O.template);
+    console.log(`wrote ${path.relative(process.cwd(), png)} + ${path.relative(process.cwd(), pagePng)} (+ .webp, alpha equal)`);
+  }
+  if (!dryRun) {
+    const provenance = fs.existsSync(PROVENANCE) ? JSON.parse(fs.readFileSync(PROVENANCE, "utf8")) : {};
+    provenance[O.template] = {
+      source: "pipglyph",
+      converter: "scripts/build-prepare-frames.mjs --only omen",
+      derivedFrom:
+        'the published m15/<key> masters (m15artifact/c for c) and the published adventure/<key> masters\' page bars (Card Conjurer imports: see "m15", "m15artifact" and "adventure")',
+      output: `${W}x${H}, the base's corners, webp q${WEBP.quality} with the PNG's alpha exactly; page/<key> ${O.page.cols[1] - O.page.cols[0] + 1}x${O.page.rows[1] - O.page.rows[0] + 1} at x ${O.page.cols[0]}, y ${O.page.rows[0]}`,
+      recipe: {
+        creatureEdge: `the base box's left edge (cols ${O.creatureEdge.fromCol}..${O.creatureEdge.fromCol + O.creatureEdge.width - 1}) moved to ${O.creatureEdge.toCol}..`,
+        rim: `inside the page's outline (x ${O.rim.rect.x0}..${O.rim.rect.x1}, y ${O.rim.rect.y0}..${O.rim.rect.y1}, and ${O.rim.rimWidth} px round the bars): the base's pinline (row ${O.rim.sourceRow}) per column`,
+        pageBox: `cols ${O.pageBox.cols.join("..")} x rows ${O.pageBox.rows.join("..")}: the base box's own pixels, its left edge read ${O.pageBox.left.dx} px right, its right ${O.pageBox.right.dx}, its top ${-O.pageBox.top.dy} rows up, its bottom ${O.pageBox.bottom.dy} down; the paper x a per-key gain`,
+        bars: `name rows ${O.bars.name.rows.join("..")}, type ${O.bars.type.rows.join("..")}, to x ${O.bars.x1}: the adventure master's page bars (rows ${O.bars.name.sourceRows.join("..")} / ${O.bars.type.sourceRows.join("..")}) toned onto print and lit by print's bevel; the shape (print's curve at the left end from x ${O.bars.x0}, square at the right) and its ${O.bars.outline} px outline DRAWN, flat black`,
+        outline: "the page's outline DRAWN, flat black at print's coverage: thin on its top, right and bottom, thick on its left (M15's shadow line, black) and round the bars' ends",
+        page: `page/<key>: every pixel the page's build painted, cols ${O.page.cols.join("..")} x rows ${O.page.rows.join("..")}; clear elsewhere`,
+      },
+      colors,
+      sourceFiles: [...sourceFiles].sort(),
+      notes: [
+        "PipGlyph's own derivation (TODO 4.27): neither Card Conjurer (its fork ends June 2024) nor MSE has the Omen frame (Tarkir: Dragonstorm, 2025). Every painted pixel is a published master's — moved, toned or darkened — except the bars' outline and the page's outline (flat black geometry at print's coverage) and the bars' left ends (print's curve).",
+        `The numbers are scripts/lib/omen-2025.mjs (${O.scope}, measured ${O.measuredOn}); no scan is read by the build.`,
+        "m and c have no printing: they exist so that no colour resolves to a missing master and stay unticked until a print shows them; `page/m` is a gold spell's (two colours or more).",
+        "TODO 4.26: the page is the SPELL's (print colours it by the spell: TDM #178 Disruptive Stormbrood, a green creature with a black Omen page): `page/<key>` is drawn over the creature's master where the spell's page key differs (lib/cards/part-color.ts), opt-in per card (frame_style.partColor).",
       ],
     };
     writeProvenance(provenance);

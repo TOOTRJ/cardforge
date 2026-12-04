@@ -77,6 +77,10 @@ export const COLLECTOR_TEMPLATES = [
   // FRA set both lines on M15's rows, as the set's plain M15 cards.
   "prepare",
   "extendedartprepare",
+  // The Omen frame (TODO 4.27): TDM sets both lines on M15's rows on its
+  // Omen cards as on the set's plain M15 ones (TDM #21 / #136 against #3 /
+  // #150, ink for ink).
+  "omen",
   // The borderless frames (TODO 4.9d, owner Round 66): the prints set both
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",
