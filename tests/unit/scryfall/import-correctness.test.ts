@@ -255,8 +255,9 @@ describe("type-line + layout precedence (TODO 1.3)", () => {
     // Class and Case take their front face's standard kind.
     ["afr-180", "enchantment", "enchantment", undefined, "Class", "m15"],
     ["mkm-155", "enchantment", "enchantment", undefined, "Case", "m15"],
-    // An Omen (layout "adventure" on Scryfall) is the adventure layout.
-    ["tdm-40", "adventure", "creature", undefined, "Dragon", undefined],
+    // An Omen (layout "adventure" on Scryfall, its second face an Omen) is
+    // the Omen kind since TODO 4.27.
+    ["tdm-40", "omen", "creature", undefined, "Dragon", undefined],
     // Real split / adventure / flip cards keep their layouts.
     ["dmr-215", "split", "instant", undefined, undefined, undefined],
     ["eld-115", "adventure", "creature", undefined, "Giant", undefined],
@@ -382,8 +383,10 @@ describe("type-line + layout precedence (TODO 1.3)", () => {
     expect(mapScryfallToFormPatch(icehide).supertype).toBe("Snow Artifact");
   });
 
-  it("a future Omen layout value is the adventure layout too", () => {
-    expect(kindFromScryfall(scryfallCardSchema.parse({ id: "x", name: "Omen", layout: "omen", type_line: "Creature — Dragon // Instant — Omen" }))).toBe("adventure");
+  it("a future Omen layout value is the Omen kind too (TODO 4.27)", () => {
+    expect(kindFromScryfall(scryfallCardSchema.parse({ id: "x", name: "Omen", layout: "omen", type_line: "Creature — Dragon // Instant — Omen" }))).toBe("omen");
+    // …and an adventure whose second face is no Omen stays the adventure.
+    expect(kindFromScryfall(scryfallCardSchema.parse({ id: "y", name: "A // B", layout: "adventure", type_line: "Creature — Giant // Instant — Adventure", card_faces: [{ name: "A", type_line: "Creature — Giant" }, { name: "B", type_line: "Instant — Adventure" }] }))).toBe("adventure");
   });
 });
 

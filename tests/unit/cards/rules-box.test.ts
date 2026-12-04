@@ -132,6 +132,9 @@ describe("the main box on every template", () => {
         // the prints' margins (ink from x 127, M15's 4 px inside the rect) —
         // and its extended-art dress's (TODO 4.27b), the same box.
         "prepare", "extendedartprepare",
+        // The Omen frame (TODO 4.27): the creature's half of M15's box on
+        // the right, the same margins.
+        "omen",
         // The leveler frame (TODO 4.5e): M15's margins on its top band's
         // column (the prints' lines from x 131–134).
         "m15leveler",

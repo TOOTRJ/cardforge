@@ -956,11 +956,13 @@ function isRoomCard(card: ScryfallCard): boolean {
  *  spell's colour (WOE #221 Callous Sell-Sword: a red page beside a black
  *  frame; the creature's colours are Scryfall's card `colors` already). A
  *  Room (layout split, TODO 4.27) too: each door in its own colour (DSK
- *  #227 Restricted Office // Lecture Hall: a white door beside a blue one). */
-const PART_COLOUR_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath", "prepare", "adventure"]);
+ *  #227 Restricted Office // Lecture Hall: a white door beside a blue one).
+ *  An Omen (TODO 4.27) is filed as an adventure, and a future "omen" layout
+ *  value is one too (isOmenCard). */
+const PART_COLOUR_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath", "prepare", "adventure", "omen"]);
 /** Of those, the layouts whose FIRST part is the card's own colour (the
  *  creature, its frame the card's master): no first part's colour. */
-const PAGE_PART_LAYOUTS: ReadonlySet<string> = new Set(["prepare", "adventure"]);
+const PAGE_PART_LAYOUTS: ReadonlySet<string> = new Set(["prepare", "adventure", "omen"]);
 function isPartColourLayout(card: ScryfallCard): boolean {
   return PART_COLOUR_LAYOUTS.has((card.layout ?? "").toLowerCase());
 }
@@ -986,6 +988,14 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
   return pickFrameColorKey(first) === pickFrameColorKey([...wholeColors]) ? undefined : first;
 }
 
+/** True for an Omen printing (Tarkir: Dragonstorm, TODO 4.27): Scryfall's
+ *  layout "adventure" whose second face is an Omen — its type line says so
+ *  ("Sorcery — Omen") — or a future "omen" layout. */
+function isOmenCard(card: ScryfallCard): boolean {
+  if ((card.layout ?? "").toLowerCase() === "omen") return true;
+  return typeLineWords(card.card_faces?.[1]?.type_line).subtypes.includes("Omen");
+}
+
 /**
  * Derive the card KIND from a Scryfall card. Multi-signal by necessity —
  * `layout` alone can't do it (verified against the live API):
@@ -1000,9 +1010,14 @@ function firstPartColorOf(card: ScryfallCard, wholeColors: readonly ColorIdentit
  *     part the Room frame draws; short of the frame in its colour the import
  *     is main's (finalizeImportMatch: the enchantment, the second door a
  *     legacy back), as it was before 4.27's Room template
- *   • Omens (Tarkir: Dragonstorm) are layout "adventure" on Scryfall: the
- *     omen spell is the storybook page, the nearest frame until 4.27's Omen
- *     template. A future "omen" layout value lands there too.
+ *   • Omens (Tarkir: Dragonstorm) are layout "adventure" on Scryfall, the
+ *     second face an Omen (its type line's subtype): the Omen kind (TODO
+ *     4.27) — the creature front, the Omen spell its page, which the Omen
+ *     frame draws on the left; short of the frame in its colour the import
+ *     is main's (finalizeImportMatch: the adventure kind). A future "omen"
+ *     layout value is one too. (A borderless REVERSIBLE Omen printing, TDM
+ *     #378–381, is layout "reversible_card": its faces are the two sides,
+ *     the creature kind.)
  *   • a Prepare card (Secrets of Strixhaven, layout "prepare") is the
  *     Prepare kind (TODO 4.27): the creature front, its spell the page —
  *     the second face rides along as the back face, which the frame draws.
@@ -1033,7 +1048,7 @@ export function kindFromScryfall(card: ScryfallCard, options: RoomReading = {}):
   // A Room (TODO 4.27): its two doors on the Room frame — the first door the
   // card, the second its second part.
   if (layout === "split" && isRoomCard(card) && !options.roomAsBefore) return "room";
-  if (layout === "adventure" || layout === "omen") return "adventure";
+  if (layout === "adventure" || layout === "omen") return isOmenCard(card) ? "omen" : "adventure";
   if (layout === "prepare" && card.textless !== true) return "prepare";
   // A leveler (TODO 4.5e): a level-up CREATURE on the leveler frame — its
   // oracle text is already the frame's grammar (lib/cards/leveler.ts). The
@@ -1107,7 +1122,8 @@ export function printingFacts(card: ScryfallCard, options: RoomReading = {}): Pr
     }),
     colors: roomBefore ? roomFirstDoorColors(card) : frontFaceColors(card),
     colorIndicator: indicator.length > 0,
-    omen: backWords.subtypes.includes("Omen"),
+    // (The one test the kind reads — a future "omen" layout value too.)
+    omen: isOmenCard(card),
     // The second face, for the double-faced rules (TODO 5.4): its card type
     // and subtypes, and where the printing lands (dfcImportOf).
     backType: back ? parseTypeLine(back.type_line).card_type : undefined,
@@ -1138,8 +1154,10 @@ export function verifiedFrameMatchFromScryfall(
   // (…and the layout kinds whose landing finalizeImportMatch decides beyond
   // the match's own colour: a Room — the Room frame in its FIRST door's
   // colour, else main's M15 (TODO 4.27) — a Prepare creature — the creature
-  // on M15 short of the frame — and a split / aftermath card drawn in each
-  // half's colour (TODO 4.26: verified per part, never in "multicolor").)
+  // on M15 short of the frame — an Omen creature — the adventure kind on the
+  // adventure frame short of the Omen frame (TODO 4.27) — and a split /
+  // aftermath card drawn in each half's colour (TODO 4.26: verified per
+  // part, never in "multicolor").)
   if (
     kind &&
     (dfcLayoutForKind(kind) ||
@@ -1147,6 +1165,7 @@ export function verifiedFrameMatchFromScryfall(
       (kind === "saga" && dfcImportOf(card)?.kind === "saga") ||
       kind === "room" ||
       kind === "prepare" ||
+      kind === "omen" ||
       kind === "leveler" ||
       ((kind === "split" || kind === "aftermath") && isPartColourLayout(card)))
   ) {

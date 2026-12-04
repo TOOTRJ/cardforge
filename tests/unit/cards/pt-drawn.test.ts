@@ -54,6 +54,8 @@ const INLINE_SECOND_FACE: Partial<Record<FrameTemplate, boolean>> = {
   prepare: false,
   // …and its extended-art dress (TODO 4.27b): the same page.
   extendedartprepare: false,
+  // The Omen page (TODO 4.27): a spell on the left, the same anatomy.
+  omen: false,
   flip: true,
   split: false,
   aftermath: false,

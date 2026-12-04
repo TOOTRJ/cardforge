@@ -102,6 +102,8 @@ describe("where the pieces are declared", () => {
       "prepare",
       // …and its extended-art dress (TODO 4.27b): the extended-art band.
       "extendedartprepare",
+      // The Omen frame (TODO 4.27): M15's crown band over its M15 title bar.
+      "omen",
       // The leveler frame (TODO 4.5e): M15's crown band over its M15 title bar.
       "m15leveler",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the

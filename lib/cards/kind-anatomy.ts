@@ -83,6 +83,8 @@ export const KIND_REQUIRES: Readonly<Record<CardKind, readonly AnatomyCapability
   // The Prepare card's spell is a page of the same anatomy (TODO 4.27); the
   // trade dress (card-kinds.ts TREATMENT_KINDS) keeps the two kinds apart.
   prepare: ["adventure"],
+  // …and the Omen card's (TODO 4.27): the same page anatomy, on the left.
+  omen: ["adventure"],
   // The leveler (TODO 4.5e): its base P/T on the top band's plate and the
   // two LEVEL bands; the trade dress keeps the frame the kind's alone.
   leveler: ["pt", "levels"],

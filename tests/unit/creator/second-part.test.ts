@@ -31,6 +31,7 @@ describe("the second-part words, per kind", () => {
       adventure: ["Creature", "Adventure spell", "the adventure spell"],
       // The Prepare card (TODO 4.27).
       prepare: ["Creature", "Prepare spell", "the prepare spell"],
+      omen: ["Creature", "Omen spell", "the omen spell"],
       split: ["Left half", "Right half", "the right half"],
       aftermath: ["Top half", "Aftermath half", "the aftermath half"],
       // The Room (TODO 4.27).

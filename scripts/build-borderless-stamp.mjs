@@ -37,12 +37,14 @@ import {
   BORDERLESS_ARCH,
   BORDERLESS_STAMP_FOLDERS,
   MH2_SKETCH_STAMP_FOLDERS,
+  OMEN_STAMP_FOLDERS,
   PREPARE_STAMP_FOLDERS,
   SHARED_TOLERANCE,
   SNC_DECO_STAMP_FOLDERS,
   WALKER_STAMP_FOLDERS,
   buildBorderlessNotch,
   liftError,
+  withPageOver,
 } from "./lib/borderless-stamp.mjs";
 
 const args = process.argv.slice(2);
@@ -65,8 +67,9 @@ const MAX_LIFT_ERROR = 5;
  *  station's (TODO 4.9d) and the borderless walkers' (their own arch, owner
  *  Round 70). */
 // …and the Prepare frame's (TODO 4.27b: its opaque masters' foot, lifted),
-// and the Modern Horizons 2 sketch showcase's (TODO 4.67, the same way).
-const FOLDERS = { ...BORDERLESS_STAMP_FOLDERS, ...WALKER_STAMP_FOLDERS, ...SNC_DECO_STAMP_FOLDERS, ...PREPARE_STAMP_FOLDERS, ...MH2_SKETCH_STAMP_FOLDERS };
+// and the Modern Horizons 2 sketch showcase's (TODO 4.67, the same way), and
+// the Omen frame's (TODO 4.27: its page's foot and the creature box's, lifted).
+const FOLDERS = { ...BORDERLESS_STAMP_FOLDERS, ...WALKER_STAMP_FOLDERS, ...SNC_DECO_STAMP_FOLDERS, ...PREPARE_STAMP_FOLDERS, ...MH2_SKETCH_STAMP_FOLDERS, ...OMEN_STAMP_FOLDERS };
 const archOf = (def) => def.arch ?? BORDERLESS_ARCH;
 
 if (only) {
@@ -144,7 +147,16 @@ for (const [folder, def] of Object.entries(FOLDERS)) {
   for (const [key, rel] of Object.entries(def.keys)) {
     const src = published(rel);
     sourceFiles.add(`${rel}.png`);
-    const master = await raw(src.file);
+    // A page-keyed piece (the Omen frame, TODO 4.27: FrameOverlaySlot
+    // .pageKeyed) is built over its master with the part page drawn on it,
+    // as both renderers draw that page before the notch.
+    const pageRel = def.pageOver?.[key];
+    const page = pageRel ? published(pageRel) : null;
+    if (pageRel) sourceFiles.add(`${pageRel}.png`);
+    const pageMeta = page ? await sharp(page.file).metadata() : null;
+    const master = page
+      ? withPageOver(await raw(src.file), W, await raw(page.file, pageMeta.width, pageMeta.height), pageMeta.width, def.pageAt)
+      : await raw(src.file);
     const { piece, outside } = buildBorderlessNotch(master, W, arch);
     const shared = [];
     for (const other of def.sharedBy[key] ?? []) {
@@ -170,7 +182,9 @@ for (const [folder, def] of Object.entries(FOLDERS)) {
       }
     }
     colors[key] = [
-      `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}): its pinline lifted along the printed arch; worst ${worst.toFixed(2)} levels from the lifted master over four flat arts`,
+      page
+        ? `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}) with ${pageRel}.png (published, sha256 ${page.sha.slice(0, 12)}) drawn on it at ${def.pageAt.x},${def.pageAt.y}: its foot lifted along the printed arch; worst ${worst.toFixed(2)} levels from the lifted master over four flat arts`
+        : `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}): its pinline lifted along the printed arch; worst ${worst.toFixed(2)} levels from the lifted master over four flat arts`,
       ...shared.map((s) => `drawn over ${s} too`),
     ];
     if (!dryRun) {

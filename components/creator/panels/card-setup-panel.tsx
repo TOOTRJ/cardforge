@@ -131,6 +131,7 @@ const KIND_HINTS: Partial<Record<CardKind, string>> = {
   saga: "Chapter rail (I–IV)",
   adventure: "Creature + inline adventure spell",
   prepare: "Creature + the spell it prepares",
+  omen: "Creature + the Omen spell on its page",
   split: "Two side-by-side spells",
   aftermath: "Top half now, sideways half later",
   room: "Two doors, one picture",

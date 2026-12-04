@@ -101,6 +101,8 @@ describe("which card draws the crown", () => {
       "prepare",
       // …and its extended-art dress (TODO 4.27b): the extended-art band.
       "extendedartprepare",
+      // The Omen frame (TODO 4.27): M15's band (no Omen is legendary in print).
+      "omen",
       // The leveler frame (TODO 4.5e): M15's band over its M15 title bar.
       "m15leveler",
       // The adventure frame (TODO 4.6f): M15's band, its arms faded.
