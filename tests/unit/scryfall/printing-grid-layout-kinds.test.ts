@@ -8,6 +8,7 @@ import type { ScryfallCard } from "@/lib/scryfall/client";
 import rooms from "./fixtures/room-printings.json";
 import prepares from "./fixtures/prepare-printings.json";
 import parts from "./fixtures/part-colour-printings.json";
+import omens from "./fixtures/omen-printings.json";
 
 // ---------------------------------------------------------------------------
 // The printings grid (/api/scryfall/printings → trimPrinting →
@@ -19,10 +20,13 @@ import parts from "./fixtures/part-colour-printings.json";
 //     multicolor") — else main's import, its match too: an unmodelled
 //     layout on M15 (it said "nearest · Room frame" with no landing);
 //   • a Prepare creature (TODO 4.27): the creature on M15 short of the frame;
+//   • an Omen creature (TODO 4.27): the ADVENTURE kind on the adventure
+//     frame short of the Omen frame (it said "nearest · Omen frame" with no
+//     landing);
 //   • a split / aftermath card drawn in each half's colour (TODO 4.26):
 //     verified per part, as the import does.
 // On three lists: none, production's (supabase/seed.sql), and production's
-// with every Room / Prepare colour ticked.
+// with every Room / Prepare / Omen colour ticked.
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -36,7 +40,7 @@ function productionKeys(): Set<string> {
   return out;
 }
 const PROD = productionKeys();
-const TICKED = new Set([...PROD, ...["w", "u", "b", "r", "g"].flatMap((k) => [`room/${k}`, `prepare/${k}`])]);
+const TICKED = new Set([...PROD, ...["w", "u", "b", "r", "g"].flatMap((k) => [`room/${k}`, `prepare/${k}`, `omen/${k}`])]);
 const LISTS: Record<string, ReadonlySet<string>> = { none: new Set(), prod: PROD, ticked: TICKED };
 
 const printingsOf = (data: unknown) =>
@@ -45,6 +49,7 @@ const printingsOf = (data: unknown) =>
 describe.each([
   ["Room", printingsOf(rooms)],
   ["Prepare", printingsOf(prepares)],
+  ["Omen", printingsOf(omens)],
   ["split / aftermath", printingsOf(parts)],
 ] as const)("the printings grid on a %s printing", (_label, printings) => {
   it("names the match the import finalizes", () => {
@@ -73,5 +78,19 @@ describe("a two-colour Room in the grid (TODO 4.27)", () => {
     const match = verifiedFrameMatchFromScryfall(office, PROD);
     expect(match.landOn ?? match.template).toBe("m15");
     expect(match.reason).toMatch(/no Room layout yet/);
+  });
+});
+
+describe("an Omen in the grid (TODO 4.27)", () => {
+  // TDM #178 Disruptive Stormbrood: a green creature, a black Omen page.
+  const stormbrood = printingsOf(omens).find(([key]) => key === "tdm-178")![1];
+
+  it("short of the Omen frame, lands where the import does: the adventure frame", () => {
+    const match = verifiedFrameMatchFromScryfall(stormbrood, PROD);
+    expect(match).toMatchObject({ status: "nearest", template: "omen", landOn: "adventure" });
+  });
+
+  it("is the Omen frame, exact, once its colour is ticked", () => {
+    expect(verifiedFrameMatchFromScryfall(stormbrood, TICKED)).toMatchObject({ status: "exact", template: "omen" });
   });
 });

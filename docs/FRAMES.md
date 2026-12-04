@@ -5162,7 +5162,7 @@ Customize, the deck remix and the printings grid put them on split. On
 production's ticks (split ticked in no colour) no split import moves; the
 aftermath printings keep their landing (aftermath is ticked in gold), now
 judged in the first part's colour. And a resolve never stands an
-EXCLUSIVE kind (an emblem, a Prepare creature, a Room —
+EXCLUSIVE kind (an emblem, a Prepare or Omen creature, a Room —
 `isExclusiveKind`) in on a frame it refuses
 (`creator-part-colour-landing.test.tsx`).
 

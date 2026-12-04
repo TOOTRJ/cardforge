@@ -1137,8 +1137,10 @@ export function verifiedFrameMatchFromScryfall(
   // (…and the layout kinds whose landing finalizeImportMatch decides beyond
   // the match's own colour: a Room — the Room frame in its FIRST door's
   // colour, else main's M15 (TODO 4.27) — a Prepare creature — the creature
-  // on M15 short of the frame — and a split / aftermath card drawn in each
-  // half's colour (TODO 4.26: verified per part, never in "multicolor").)
+  // on M15 short of the frame — an Omen creature — the adventure kind on the
+  // adventure frame short of the Omen frame (TODO 4.27) — and a split /
+  // aftermath card drawn in each half's colour (TODO 4.26: verified per
+  // part, never in "multicolor").)
   if (
     kind &&
     (dfcLayoutForKind(kind) ||
@@ -1146,6 +1148,7 @@ export function verifiedFrameMatchFromScryfall(
       (kind === "saga" && dfcImportOf(card)?.kind === "saga") ||
       kind === "room" ||
       kind === "prepare" ||
+      kind === "omen" ||
       ((kind === "split" || kind === "aftermath") && isPartColourLayout(card)))
   ) {
     // A double-faced landing is verified on BOTH faces (TODO 5.4): the

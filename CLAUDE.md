@@ -727,8 +727,8 @@ Rules and gotchas:
   `frameMatchFromScryfall(card, { roomAsBefore: true })`) and the fallback
   finalizes that patch (`roomMainPatch`) —
   `tests/unit/scryfall/room-fallback-main.test.ts` holds every path to a
-  recording on main; the printings grid finalizes a Room (and a Prepare
-  creature, a split / aftermath card in each half's colour) as the import
+  recording on main; the printings grid finalizes a Room (and a Prepare or
+  Omen creature, a split / aftermath card in each half's colour) as the import
   does. An ADDITION: no bump, no sweep. `docs/FRAMES.md` "The Room frame
   (4.27)".
 - ONE rules layout (layout v33, TODO 3.29): `lib/cards/rules-layout.ts`
