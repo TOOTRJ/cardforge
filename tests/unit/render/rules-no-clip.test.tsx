@@ -454,6 +454,11 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // the prints' boxes; a long text clips at the floor, as on print.
   [["omen/main"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "typed, as printed"]],
   [["omen/adventure"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "flavor only", "typed, as printed"]],
+  // The Class and Case frames' text column (TODO 4.5e: 616 × 1521 px beside
+  // the art, every section's text at one size — lib/cards/class-layout.ts):
+  // everything but a full card's 1,200 characters, as the column's own
+  // describe block below says too.
+  [["class/main", "case/main"], ["1200 chars"]],
   // The saga creature's second box (TODO 4.5d): 1742–1937 px under the
   // raised type bar, the P/T plate a float in its corner — four or five
   // lines (FIN prints ONE: an ability or its flavour). An ability with its
