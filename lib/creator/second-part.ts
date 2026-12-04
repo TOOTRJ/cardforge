@@ -96,6 +96,13 @@ export const SECOND_PART_WORDS: Readonly<Partial<Record<CardKind, SecondPartWord
     rulesPlaceholder: "Tap target permanent. Draw a card. (The right half's rules.)",
     both: "both halves",
   }),
+  // The Room (TODO 4.27): two doors of one enchantment, side by side under
+  // one picture (DSK #43 Bottomless Pool // Locker Room).
+  room: words("Left door", "Right door", {
+    namePlaceholder: "Locker Room",
+    rulesPlaceholder: "Whenever one or more creatures you control deal combat damage to a player, draw a card. (The right door's rules.)",
+    both: "both doors",
+  }),
   aftermath: words("Top half", "Aftermath half", {
     namePlaceholder: "Ribbons",
     rulesPlaceholder: "Aftermath (Cast this spell only from your graveyard. Then exile it.)",

@@ -246,6 +246,19 @@ const GLINT: ReadonlyArray<readonly [offset: number, opacity: number]> = [
  *  seam never dips the mask. */
 const SPLIT_OVERLAP = 2;
 
+/** A finish mask's split (frameSplitFor / partColorSplitFor): the right
+ *  colour's image and the seam. `exact` (PartColorSeam.exact — the Room's
+ *  seam across its translucent bar and band): NO overlap, and both clip
+ *  rects drawn crisp, so each pixel is in exactly one half and the mask's
+ *  translucent rows never double at the seam. Shared by EtchedSheen. */
+export type SheenSplit = { href: string; atPct: number; axis?: "y"; exact?: true };
+
+/** The seam rects' extra props: crisp edges on an exact seam, nothing
+ *  otherwise (every other split's mask is unchanged byte for byte). */
+export function seamCut(split: SheenSplit | null | undefined): { shapeRendering?: "crispEdges" } {
+  return split?.exact ? { shapeRendering: "crispEdges" } : {};
+}
+
 type View = { x: number; y: number; width: number; height: number };
 
 /** The HD card's pixel space (see the header). */
@@ -323,7 +336,7 @@ export function FoilSheen({
    *  of the seam and this one right of it — the frame the face painted, so
    *  each wing's sheen follows its own colour (as EtchedSheen does). Never
    *  with `region`: plates stay on the gold "m" key. */
-  split?: { href: string; atPct: number; axis?: "y" } | null;
+  split?: SheenSplit | null;
   /** The face's anatomy overlays (the crown band, TODO 4.6.0): each image
    *  over its card-% rect, added to the mask after the frame — what the face
    *  shows there — so the crown sparkles like the frame it is drawn over.
@@ -335,6 +348,9 @@ export function FoilSheen({
   // A horizontal seam (TODO 4.26: aftermath's lower part): the first image
   // above it, the second below.
   const seamY = split?.axis === "y" && !region ? (vh * split.atPct) / 100 : null;
+  // An exact seam (the Room's) meets on one edge, never doubled.
+  const overlap = split?.exact ? 0 : SPLIT_OVERLAP;
+  const crisp = seamCut(split);
   const pct = (rect: Rect) => rectBox(rect, vw, vh);
   const box = region ? pct(region) : null;
   const view = box
@@ -371,20 +387,20 @@ export function FoilSheen({
         {sheenGradients(id, vw, vh)}
         {seamY !== null ? (
           <clipPath id={`${id}-left`} clipPathUnits="userSpaceOnUse">
-            <rect x="0" y="0" width={vw} height={r2(seamY + SPLIT_OVERLAP)} />
+            <rect x="0" y="0" width={vw} height={r2(seamY + overlap)} {...crisp} />
           </clipPath>
         ) : seamX !== null ? (
           <clipPath id={`${id}-left`} clipPathUnits="userSpaceOnUse">
-            <rect x="0" y="0" width={r2(seamX + SPLIT_OVERLAP)} height={vh} />
+            <rect x="0" y="0" width={r2(seamX + overlap)} height={vh} {...crisp} />
           </clipPath>
         ) : null}
         {seamY !== null ? (
           <clipPath id={`${id}-right`} clipPathUnits="userSpaceOnUse">
-            <rect x="0" y={r2(seamY)} width={vw} height={r2(vh - seamY)} />
+            <rect x="0" y={r2(seamY)} width={vw} height={r2(vh - seamY)} {...crisp} />
           </clipPath>
         ) : seamX !== null ? (
           <clipPath id={`${id}-right`} clipPathUnits="userSpaceOnUse">
-            <rect x={r2(seamX)} y="0" width={r2(vw - seamX)} height={vh} />
+            <rect x={r2(seamX)} y="0" width={r2(vw - seamX)} height={vh} {...crisp} />
           </clipPath>
         ) : null}
         {/* An overlay drawn only inside its window (a masthead's paper piece,

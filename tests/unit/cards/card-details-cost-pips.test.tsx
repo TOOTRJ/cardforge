@@ -70,6 +70,29 @@ describe("Card details: the mana cost as pips", () => {
     expect(html).toMatch(/>Mana value<\/dt><dd[^>]*>3</);
   });
 
+  // CR 709.4: a split card's mana value is its halves' total — split,
+  // aftermath and a Room's two doors (lib/cards/part-mana-value.ts, the deck
+  // views' and the play exports' rule). It said the first half's alone.
+  it.each([
+    ["split", "{1}{R}", "{1}{U}", 4],
+    ["aftermath", "{1}{G}", "{4}{B}{B}", 8],
+    ["room", "{U}", "{4}{U}", 6],
+  ] as const)("a %s card's mana value is both parts'", (template, cost, backCost, total) => {
+    const html = renderToStaticMarkup(
+      <CardDetails card={{ ...CARD, cost, frame_style: { template }, back_face: { title: "Other", cost: backCost, card_type: "instant" } }} />,
+    );
+    expect(html).toMatch(new RegExp(`>Mana value</dt><dd[^>]*>${total}<`));
+  });
+
+  it("an adventure's, a flip card's, a Prepare card's and a double-faced card's is the first part's", () => {
+    for (const template of ["adventure", "flip", "prepare", "m15dfcfront"]) {
+      const html = renderToStaticMarkup(
+        <CardDetails card={{ ...CARD, frame_style: { template }, back_face: { title: "Other", cost: "{4}{G}", card_type: "sorcery" } }} />,
+      );
+      expect(html, template).toMatch(/>Mana value<\/dt><dd[^>]*>3</);
+    }
+  });
+
   it("a back face's cost is drawn as pips too", () => {
     const html = renderToStaticMarkup(
       <CardDetails

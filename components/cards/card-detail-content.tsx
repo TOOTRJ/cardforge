@@ -27,7 +27,7 @@ import type { PipOverrides } from "@/lib/pips/override";
 import { CardTextBlock } from "@/components/cards/card-text-block";
 import { cardTextFacesOf, colorWords } from "@/lib/cards/card-text-faces";
 import { ColorPips, pipColorOfIdentity, toPipColor, type PipColor } from "@/components/cards/color-pip";
-import { manaValueOfCost } from "@/lib/cards/mana-value";
+import { cardManaValue } from "@/lib/cards/part-mana-value";
 import { cardPageRulesText } from "@/lib/cards/page-rules-text";
 import { describeFrame } from "@/lib/creator/frame-resolve";
 import { frameAnchorId } from "@/lib/frames/frame-gallery";
@@ -1503,7 +1503,15 @@ export function CardDetails({
   // 1.2), so the row says "Color".
   const colors = card.color_identity ?? [];
   const template = normalizeFrameTemplate(frontTemplate, { rulesText: card.rules_text ?? null });
-  const manaValue = card.cost?.trim() ? manaValueOfCost(card.cost, symbolMeanings) : null;
+  // A split card's mana value is both parts' (CR 709.4: split, aftermath,
+  // a Room's two doors — lib/cards/part-mana-value.ts, the deck views' and
+  // the play exports' rule); any other card's its cost's.
+  const manaValue = cardManaValue(
+    template,
+    card.cost,
+    (card.back_face as { cost?: string | null } | null | undefined)?.cost,
+    symbolMeanings,
+  );
   const rows: Array<[string, React.ReactNode]> = [];
   // The nickname it prints in its title bar (TODO 6.3).
   const nickname = cardNickname(card.nickname);

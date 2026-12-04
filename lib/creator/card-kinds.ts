@@ -89,6 +89,10 @@ export const CARD_KIND_VALUES = [
   "prepare",
   "split",
   "aftermath",
+  // The Room (TODO 4.27, Duskmourn 2024): ONE enchantment with two doors —
+  // each its own name, cost and text — under one picture, on the landscape
+  // `room` frame (the left door the card, the right door its second part).
+  "room",
   "flip",
   // The transform double-faced card (TODO 5.1a; its editor and the kind
   // picker's chip 5.2's): two printed faces, one card — the front on a
@@ -226,6 +230,12 @@ const RAW_KIND_DEFS: Record<CardKind, Omit<KindDef, "inlineSecondFace">> = {
     layoutTemplates: ["aftermath"],
     previewTemplate: "aftermath",
   },
+  room: {
+    label: "Room",
+    cardType: "enchantment",
+    layoutTemplates: ["room"],
+    previewTemplate: "room",
+  },
   flip: {
     label: "Flip",
     cardType: "creature",
@@ -300,11 +310,14 @@ export const KIND_DEFS: Record<CardKind, KindDef> = Object.fromEntries(
 //     supertype: the line prints in that order since TODO 1.20, and its P/T
 //     is kept in the row — the body draws none until 4.5c).
 //   • split / aftermath — both halves are spells; Scryfall has no split card
-//     of another type (the Rooms are split on Scryfall but import as
-//     enchantments, not this kind).
+//     of another type (the Rooms are split on Scryfall but import as the
+//     Room kind, below).
+//   • room — every Room is an "Enchantment — Room" (63 printings, Scryfall
+//     2026-12-02): the enchantment alone; the frame draws no P/T, loyalty or
+//     defense slot.
 // ---------------------------------------------------------------------------
 
-type LayoutKind = "saga" | "adventure" | "prepare" | "split" | "aftermath" | "flip" | "transform" | "mdfc";
+type LayoutKind = "saga" | "adventure" | "prepare" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
 
 export { DFC_FACE_TYPES };
 
@@ -317,6 +330,7 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   prepare: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
+  room: ["enchantment"],
   flip: ["creature", "enchantment", "token"],
   // The transform front (TODO 5.1a; design §4): every permanent and spell
   // type a 2015-frame transform printed — creatures, artifacts (LCI #60),
@@ -745,6 +759,11 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   saganyx: ["saga"],
   // …and its extended-art dress (TODO 4.27b), the Prepare kind's alone too.
   extendedartprepare: ["prepare"],
+  // The Room frame (TODO 4.27) is new — no stored card sits on it — and the
+  // Room kind's alone, as the Room kind wears it alone (EXCLUSIVE_KINDS):
+  // the split frame never dresses a Room and the Room frame never a split
+  // card, though both are two landscape halves.
+  room: ["room"],
 };
 
 /** The extended-art frame's land dress (TODO 4.7, owner Round 63): the one
@@ -762,7 +781,14 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 }
 
 /** Kinds that wear ONLY a template whose trade dress names them. */
-const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare"]);
+const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "room"]);
+
+/** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
+ *  emblem, the Prepare creature, the Room): no resolve may stand another
+ *  frame in for it (resolvePublishedFrame). */
+export function isExclusiveKind(kind: CardKind): boolean {
+  return EXCLUSIVE_KINDS.has(kind);
+}
 
 /** True when the capability rule judges the template: a showcase, an M15
  *  treatment or a Borderless skin — the bodies whose anatomy decides their
@@ -815,6 +841,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The textured saga (TODO 4.5d): the saga's own types — a saga whose
   // words say Creature prints on the saga creature body (FIN's summons).
   saganyx: LAYOUT_KIND_CARD_TYPES.saga,
+  // The Room (TODO 4.27): an enchantment, every printing — new, so no
+  // stored card of another type predates it.
+  room: LAYOUT_KIND_CARD_TYPES.room,
 };
 
 /** The card type a layout template judged by the kind gate refuses

@@ -107,6 +107,12 @@ export function scryfallRemixMechanics(
   verifiedKeys: ReadonlySet<string>,
   options: { singleFace?: boolean } = {},
 ): { ok: true; mechanics: ScryfallRemixMechanics } | { ok: false; error: string } {
+  // A Room (TODO 4.27) remixes as it imports: finalized first, so it lands
+  // with the import's text and colours — on the Room frame each door's own
+  // abilities (the band prints the unlock reminder), short of it main's
+  // import exactly (the first door's colour, Scryfall's text). Every other
+  // printing reads its mapped patch as before (job-payloads-pinned).
+  if (patch.kind === "room") patch = finalizeImportMatch(patch, verifiedKeys);
   const landing = remixFrameFor(patch, verifiedKeys, options);
   if (!landing.ok) return landing;
 

@@ -257,6 +257,33 @@ export function secondFaceRulesLayout(input: BoxInput): RulesLayout | null {
   return face ? fitSlot(face.rules, input, { pad: SECOND_FACE_PAD_PX, rotation: face.rotation }) : null;
 }
 
+/** The frame's own words in their band (FrameProfile.reminderBand — the
+ *  Room's unlock reminder, TODO 4.27): the same layout, every line centred
+ *  on the band whatever the card's alignment switch says (print centres
+ *  them on every Room), no stat badge reaching it. Null on a frame without
+ *  one. Depends on the frame alone: both renderers set it from the profile. */
+export function reminderBandLayout(layout: FrameProfile, aspect: number): RulesLayout | null {
+  const band = layout.reminderBand;
+  if (!band) return null;
+  const slot = band.rules;
+  return fromTopWhenOverflowing(
+    fitRulesLayout({
+      rulesText: band.text,
+      flavorText: null,
+      rect: slot.rect,
+      aspect,
+      sizePct: slot.sizePct,
+      lineHeight: slot.lineHeight,
+      padPx: slot.padPx ?? RULES_BOX_PAD_PX,
+      vAlign: slot.vAlign ?? "center",
+      align: "center",
+      divider: false,
+      ...(layout.symbolStyle ? { symbolStyle: layout.symbolStyle } : {}),
+      keepOuts: [],
+    }),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Drawing geometry
 // ---------------------------------------------------------------------------

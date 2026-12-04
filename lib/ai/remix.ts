@@ -88,6 +88,9 @@ export const SECOND_HALF_RELATIONSHIP: Record<RemixSecondHalfLayout, string> = {
     "The second half is the creature's Prepare spell: a spell printed beside it on the same card, which the creature lets its controller cast a copy of while it is prepared. Name it as that subject's technique, lesson or song, never a second character.",
   split:
     "The halves are two spells printed side by side on one card. Name them as a matched pair (opposites, or two beats of one idea), similar in shape and length.",
+  // The Room (TODO 4.27): its two doors under one picture.
+  room:
+    "The halves are the two DOORS of one Room: two rooms of the same building, each unlocked on its own. Name them as two rooms or places of that one building, similar in shape and length.",
   aftermath:
     "The second half is cast later, from the graveyard. Name it as what follows the first half (its consequence or second act), so the two names read in order as one story.",
   flip:

@@ -10,6 +10,7 @@ import {
   type ScryfallImportPatch,
 } from "@/lib/scryfall/import-mapper";
 import { previewFromImportPatch } from "@/lib/scryfall/preview-from-patch";
+import { withRoomDoorTexts } from "@/lib/cards/room";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { scryfallFaceIndex, type CardFace } from "@/lib/cards/card-face";
 import {
@@ -191,9 +192,14 @@ export async function buildFrameComparePayload(
   // alone), and a back-body pin refuses it (lib/cards/frame-reference-
   // validation.ts).
   const walkerBack = patch.dropped_face === "walker-face";
+  // A Room on the Room frame (TODO 4.27) shows each door's own abilities, as
+  // the import lands them: the frame prints the unlock reminder in its band
+  // (withRoomDoorTexts — else the reference drew it three times).
   const comparePatch: ScryfallImportPatch = walkerBack
     ? { ...patch, back_face: mapScryfallBackFacePatch(card) }
-    : patch;
+    : template === "room"
+      ? withRoomDoorTexts(patch)
+      : patch;
   const hasBackScan = hasBackFaceImage(card) && (!patch.dropped_face || walkerBack);
   const faces = card.card_faces ?? [];
   const faceName = hasBackScan ? (faces[scryfallFaceIndex(face)]?.name ?? null) : null;

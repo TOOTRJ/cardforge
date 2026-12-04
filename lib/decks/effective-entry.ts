@@ -1,6 +1,7 @@
 import { buildTypeLine } from "@/lib/cards/card-display";
 import { importEditStateOf } from "@/lib/cards/import-fingerprint";
 import { manaValueOfCost } from "@/lib/cards/mana-value";
+import { sumsPartsManaValue } from "@/lib/cards/part-mana-value";
 import type { SymbolMeanings } from "@/lib/symbols/symbol-token";
 import { deckEntryStatus, type StatusCard, type StatusEntry } from "@/lib/decks/entry-status";
 import type { CardType, ColorIdentity } from "@/types/card";
@@ -91,11 +92,6 @@ const WORD_LETTER: Readonly<Record<string, EntryColorLetter>> = {
 
 const LETTERS: ReadonlySet<string> = new Set(["W", "U", "B", "R", "G"]);
 
-/** The frames whose two halves are ONE split card, mana values summed
- *  (CR 709.4; aftermath is a split card). Adventure, flip and prepare are
- *  not: their mana value is the main part's. */
-const SPLIT_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath"]);
-
 function templateOf(card: EffectiveCard): string | null {
   const style = card.frame_style;
   if (!style || typeof style !== "object") return null;
@@ -145,7 +141,9 @@ function cardCost(
   meanings: SymbolMeanings | null | undefined,
 ): { cost: string | null; manaValue: number | null } {
   const front = card.cost?.trim() ? card.cost : null;
-  const back = SPLIT_TEMPLATES.has(templateOf(card) ?? "") || splitPrinting ? backCostOf(card) : null;
+  // (The split-card frames — split, aftermath, a Room — total both parts:
+  // lib/cards/part-mana-value.ts, CR 709.4.)
+  const back = sumsPartsManaValue(templateOf(card)) || splitPrinting ? backCostOf(card) : null;
   if (!back) return { cost: front, manaValue: manaValueOfCost(front, meanings) };
   const frontValue = manaValueOfCost(front, meanings);
   const backValue = manaValueOfCost(back, meanings);

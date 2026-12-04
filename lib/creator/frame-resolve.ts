@@ -13,6 +13,7 @@ import {
 } from "@/types/card";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
 import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
+import { withRoomDoorTexts } from "@/lib/cards/room";
 import { SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
@@ -44,7 +45,9 @@ import {
   isRowDress,
   isTypeWordDress,
   kindFromCard,
+  isExclusiveKind,
   templateIsBasicOnly,
+  templateRefusesKind,
   isSubtypeDress,
   isEnchantmentDress,
   isSagaCreatureDress,
@@ -113,6 +116,11 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const available = (template: FrameTemplate, key: FrameColorKey) =>
     isFrameComboAvailable(template, key, verifiedKeys);
+  // A kind that wears only its own templates (an emblem, a Prepare
+  // creature, a Room — isExclusiveKind) is never stood in on a frame it
+  // refuses: a Room moved onto M15 saved a gold enchantment with a legacy
+  // back (TODO 4.27). Every other kind's candidates as before.
+  const fits = (template: FrameTemplate) => !isExclusiveKind(kind) || !templateRefusesKind(template, kind);
 
   // The wanted frame in the wanted colour needs no change at all.
   if (available(wanted, colorKey)) {
@@ -126,7 +134,7 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const keepColour = (): FrameResolution | null => {
     for (const candidate of candidates.slice(1)) {
-      if (available(candidate, keyFor(candidate))) {
+      if (fits(candidate) && available(candidate, keyFor(candidate))) {
         return {
           status: "frame-switched",
           template: candidate,
@@ -177,6 +185,7 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
 
   const keepFrame = (): FrameResolution | null => {
     for (const candidate of candidates) {
+      if (!fits(candidate)) continue;
       const key = firstColourOf(candidate);
       if (key) {
         return candidate === wanted
@@ -438,6 +447,11 @@ export function resolveImportFrame(input: {
     /** A two-colour Expedition (TODO 4.11): resolved in its plain land
      *  master `c` (frameGateColors), its colour untouched. */
     printed_plain_land_master?: true;
+    /** Each part in its own colour (TODO 4.26 / 4.27): a split, aftermath
+     *  or Room import resolved in its FIRST part's colour where the look
+     *  stays on (importFrameColorKey). */
+    printed_first_part_color?: readonly ColorIdentity[] | null;
+    printed_part_color?: false;
   };
   /** The imported kind (patch.kind, else the card type's). */
   kind: CardKind | null;
@@ -481,23 +495,44 @@ export function resolveImportFrame(input: {
   return { wanted, colorKey, resolution };
 }
 
+/** The colour facts of an import patch its frame is judged by
+ *  (importFrameColorKey). */
+export type ImportFrameColors = {
+  color_identity?: readonly ColorIdentity[] | null;
+  printed_plain_land_master?: true;
+  printed_first_part_color?: readonly ColorIdentity[] | null;
+  printed_part_color?: false;
+};
+
 /**
  * The key an imported card is gated, verified and painted in on `template`
  * — its colour's, but a two-colour Expedition's plain land master `c` on a
  * frame that stands it in (TODO 4.11, owner 2026-10-22: frameGateColors,
- * plainLandMasterDrawn). The ONE answer for the import's chooser, its
- * landing, its toast and its request row; the card's colour is never
- * rewritten.
+ * plainLandMasterDrawn), and on a frame that draws each part in its own
+ * colour (split, aftermath, the Room — TODO 4.26 / 4.27) its FIRST part's
+ * colour wherever the import keeps that look on (`printed_first_part_color`,
+ * and no `printed_part_color: false` — finalizeImportMatch's verdict that a
+ * part's colour isn't verified there): the masters the card paints, the
+ * save's gate (frameGateColors) — never "multicolor" for Fire // Ice or a
+ * two-colour Room, whose gold master is no part's. The ONE answer for the
+ * import's chooser, its landing, its toast and its request row; the card's
+ * colour is never rewritten.
  */
 export function importFrameColorKey(
   template: FrameTemplate | string | null | undefined,
-  patch: {
-    color_identity?: readonly ColorIdentity[] | null;
-    printed_plain_land_master?: true;
-  },
+  patch: ImportFrameColors,
 ): FrameColorKey {
+  const first = patch.printed_first_part_color;
+  const partLook = patch.printed_part_color !== false && Boolean(first && first.length > 0);
   return pickFrameColorKey(
-    frameGateColors(template, { plainLandMaster: patch.printed_plain_land_master }, patch.color_identity ?? []),
+    frameGateColors(
+      template,
+      {
+        plainLandMaster: patch.printed_plain_land_master,
+        ...(partLook ? { partColor: true, firstPartColor: [...first!] } : {}),
+      },
+      patch.color_identity ?? [],
+    ),
   ) as FrameColorKey;
 }
 
@@ -656,6 +691,73 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
   return { ...patch, frame_match: { ...match, template: "m15textlessland", landOn: "saga" } };
 }
 
+/** The fields a Room's two landings rewrite (TODO 4.27). */
+type RoomPatchFields = Partial<
+  Pick<ScryfallImportPatch, "kind" | "back_face" | "rules_text" | "color_pair" | "printed_two_color" | "printed_first_part_color" | "printed_part_color" | "printed_room_fallback">
+>;
+
+/** A Room import as main's mapper wrote it (TODO 4.27): the Room's own
+ *  fields swapped for those main wrote (`printed_room_fallback`: the first
+ *  door's standard kind, the static match and landing of an unmodelled
+ *  layout, the first door's colour fields), no part colour, the second door
+ *  a legacy back with no colour of its own, Scryfall's text as it is — so
+ *  finalizing it is main's import EXACTLY (finalizeImportMatch's Room
+ *  fallback; held to main's recorded outcome — the creator, Bulk Customize,
+ *  the deck remix, the match and its chooser — by
+ *  tests/unit/scryfall/room-fallback-main.test.ts). Null without the
+ *  record (a patch the mapper did not write). */
+function roomMainPatch<
+  P extends {
+    frame_match?: FrameMatch;
+    frame_template?: FrameTemplate;
+    color_identity?: readonly ColorIdentity[];
+  } & RoomPatchFields,
+>(given: P): P | null {
+  const {
+    printed_room_fallback: main,
+    printed_first_part_color: _first,
+    printed_part_color: _part,
+    color_pair: _pair,
+    printed_two_color: _two,
+    color_identity: _colour,
+    kind: _kind,
+    frame_template: _template,
+    frame_match: _match,
+    ...rest
+  } = given;
+  void _first;
+  void _part;
+  void _pair;
+  void _two;
+  void _colour;
+  void _kind;
+  void _template;
+  void _match;
+  if (!main) return null;
+  const back = rest.back_face ? { ...rest.back_face } : undefined;
+  if (back) delete (back as { color_identity?: unknown }).color_identity;
+  return {
+    ...(rest as P),
+    ...(main.kind ? { kind: main.kind } : {}),
+    ...(main.frame_template ? { frame_template: main.frame_template } : {}),
+    frame_match: main.frame_match,
+    ...(main.color_identity ? { color_identity: [...main.color_identity] } : {}),
+    ...(main.color_pair ? { color_pair: main.color_pair } : {}),
+    ...(main.printed_two_color ? { printed_two_color: true as const } : {}),
+    ...(back ? { back_face: back } : {}),
+  };
+}
+
+/** A Room landing on its frame (TODO 4.27): the frame prints the unlock
+ *  reminder once, in its band — each door keeps its own abilities (Scryfall
+ *  repeats the reminder under each door: lib/cards/room.ts) — and main's
+ *  colour fields, which only the fallback reads, are dropped. */
+function roomFrameLanding<P extends RoomPatchFields>(patch: P): P {
+  const { printed_room_fallback: _main, ...rest } = patch;
+  void _main;
+  return withRoomDoorTexts(rest as P);
+}
+
 /**
  * An import patch with its frame match finalized (withVerification, in the
  * patch's own colour) — what /api/scryfall/named returns. `frame_template`
@@ -670,7 +772,7 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback">
   >,
 >(given: P, allVerifiedKeys: ReadonlySet<string>): P {
   if (!given.frame_match) return given;
@@ -751,6 +853,22 @@ export function finalizeImportMatch<
     if (landing === match.template) delete fallbackMatch.landOn;
     else fallbackMatch.landOn = landing;
     return { ...finalized, kind: "creature", frame_template: landing, frame_match: fallbackMatch };
+  }
+  // A Room (TODO 4.27) is the Room kind only where the Room frame is
+  // published in its colour — its first door's (the master it paints; the
+  // card's colour is both doors', M2). The kind wears that frame alone
+  // (EXCLUSIVE_KINDS), so short of it the import is EXACTLY what it was
+  // before 4.27: main's patch, finalized as main finalized it
+  // (roomMainPatch — never the Room kind again, so this runs once).
+  if (finalized.kind === "room") {
+    const roomKey = pickFrameColorKey(partVerdict.drawn ? [...partVerdict.frameColors] : [...(finalized.color_identity ?? [])]);
+    if (!isFrameComboAvailable("room", roomKey, verifiedKeys)) {
+      const mainPatch = roomMainPatch(given);
+      if (mainPatch) return finalizeImportMatch(mainPatch, allVerifiedKeys);
+      // (A Room patch the mapper did not write: the enchantment on M15.)
+      return { ...finalized, kind: "enchantment", frame_template: "m15", frame_match: { ...match, landOn: "m15" } };
+    }
+    return roomFrameLanding(finalized);
   }
   // A double-faced landing (TODO 5.4) is verified on BOTH faces: the front
   // body in the front's colour (withVerification, above) and the back body

@@ -13,6 +13,8 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   footer  the artist / collector / © band along the bottom edge
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
+//   band    a frame's own words in a band of their own (the Room's unlock
+//           reminder, FrameProfile.reminderBand — TODO 4.27)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
 //           adventure page
 //
@@ -67,6 +69,9 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   if (profile.flipside) {
     out.push(of("strip", profile.flipside.keepOut));
   }
+  // The Room's reminder band (TODO 4.27): the frame's own words, set by the
+  // rules layout in both renderers.
+  if (profile.reminderBand) out.push(of("band", profile.reminderBand.rules.rect));
   if (profile.secondFace && profile.secondFace.rotation === 0) {
     out.push(of("second.title", profile.secondFace.title.rect));
     out.push(of("second.type", profile.secondFace.type.rect));

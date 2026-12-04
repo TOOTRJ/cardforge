@@ -78,7 +78,8 @@ describe("the main box on every template", () => {
     ];
     // The landscape pair (TODO 4.21b, layout v43): Card Conjurer's rules
     // rects lie INSIDE the paper, where the prints start their lines.
-    const LANDSCAPE = ["split", "battle"];
+    // (…and the Room, TODO 4.27: split's boxes, moved onto its own prints.)
+    const LANDSCAPE = ["split", "battle", "room"];
     // The source-material frame (TODO 4.36): its rect is the prints' text
     // column grown by the outline's room (16 / 12 HD px) — the stroke round
     // the first and last letters stays inside the box.
@@ -92,6 +93,10 @@ describe("the main box on every template", () => {
     // 33 / 38 px of textbox border: 57 / 54 px of padding).
     expect(getFrameProfile("split").rules.padPx).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
     expect(getFrameProfile("split").secondFace!.rules.padPx).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
+    // The Room's doors (TODO 4.27): the column itself, as split's (its lines
+    // from 222 px, 16 px inside the paper).
+    expect(getFrameProfile("room").rules.padPx).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
+    expect(getFrameProfile("room").secondFace!.rules.padPx).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
     // Battle: CC's box from 272 px, the prints' lines from 272–275: 1 px.
     expect(getFrameProfile("battle").rules.padPx).toEqual({ x: 1, y: 0 });
     // TODO 4.49 (b): the 2014–19 text-box token prints set their rules from

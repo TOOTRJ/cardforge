@@ -141,6 +141,9 @@ describe("frame reference registry", () => {
       // Prepare prints the split frame) and no colourless Prepare card.
       "prepare/m",
       "prepare/c",
+      // The Room (TODO 4.27): no gold or colourless Room is printed.
+      "room/m",
+      "room/c",
       // …and its extended-art dress (TODO 4.27b): the same.
       "extendedartprepare/m",
       "extendedartprepare/c",
@@ -266,7 +269,8 @@ describe("frame reference registry", () => {
     // + 4.37's borderless textless frame.
     // + 4.37's borderless light box.
     // + 4.36's source-material frame (every colour referenced).
-    expect(m15Templates.length).toBe(83);
+    // + 4.27's Room frame.
+    expect(m15Templates.length).toBe(84);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

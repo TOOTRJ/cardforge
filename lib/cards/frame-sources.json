@@ -21724,6 +21724,65 @@
       "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED — the pack's 'Dual Land' mask (nested rectangles) is not what the prints do. The finished plain land whole (its gold outer and art rings: the dual prints' rings read 174/131/56 against the plain land's 185/142/53 and a basic's 55/90/107), with the pair's two coloured lands — each the pack's drawing with its own tones, on the PLAIN land's cut — blended left to right across one straight ramp 40→60 %W inside the text box and its ring. Measured on 36 two-colour lands, Sixth Edition 1999 → Onslaught 2002: box 40.0→59.9, ring 39.9→59.5; the lands of 1997 and 1998 (Fifth Edition, Tempest, Anthologies: 11 of 11) print the plain land's orange box and are not this look"
     ]
   },
+  "room": {
+    "source": "pipglyph",
+    "converter": "scripts/build-room-frames.mjs",
+    "derivedFrom": "the published split/<key> masters (Card Conjurer's landscape pack as the importer re-cut it: see \"split\")",
+    "output": "2100x1500 (landscape), one art window across both doors, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "halves": "x < 1096: split's left half moved 5 px right; the rest its right half (the seam in the black gutter)",
+      "top": "rows 58..205: split's rows 32 lower (the name-bar block up onto print), the body's outline unmoved",
+      "window": "cleared: 210..1983 × 206..795",
+      "typeBar": "split's two type bars' outer ends (left of 260, right of 1939) with split's column 595 between them, rows re-cut onto print's; inside rows 812..886 a flat grey at a per-row alpha (fitted on print), a light bevel at the right end",
+      "band": "206..1987 × 904..1037: translucent grey (alpha 0.63, grey 30), an opaque grey left edge and bottom bevel",
+      "boxes": "from row 1038: split's box top 142 rows higher crossfaded (rows 1100..1124) into split's boxes 4 rows lower; the rim across the gutter from column 595; the paper toned by a per-channel gain onto print"
+    },
+    "colors": {
+      "w": [
+        "split/w.png (published, sha256 d84566822ac3)",
+        "box paper gain 0.964/0.972/0.951 (print 243/244/235)"
+      ],
+      "u": [
+        "split/u.png (published, sha256 3f6a70332101)",
+        "box paper gain 0.924/0.947/0.968 (print 220/234/244)"
+      ],
+      "b": [
+        "split/b.png (published, sha256 cf588c412c28)",
+        "box paper gain 0.987/0.983/0.975 (print 232/232/230)"
+      ],
+      "r": [
+        "split/r.png (published, sha256 4910c034b0af)",
+        "box paper gain 0.956/0.913/0.875 (print 241/221/210)"
+      ],
+      "g": [
+        "split/g.png (published, sha256 820028a78970)",
+        "box paper gain 0.891/0.942/0.917 (print 213/229/220)"
+      ],
+      "m": [
+        "split/m.png (published, sha256 96924d9bc59e)",
+        "box paper the pack's (no Room prints this colour)"
+      ],
+      "c": [
+        "split/c.png (published, sha256 ba57b1be3327)",
+        "box paper the pack's (no Room prints this colour)"
+      ]
+    },
+    "sourceFiles": [
+      "split/b.png",
+      "split/c.png",
+      "split/g.png",
+      "split/m.png",
+      "split/r.png",
+      "split/u.png",
+      "split/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.27): Duskmourn's Room cards (DSK, PDSK, DSC, PLST) print two doors — each a name bar with its cost and a text box — under ONE picture, with ONE type bar and a reminder band across the card. Neither Card Conjurer nor MSE has the frame; the published split masters hold every piece but the band.",
+      "The numbers are scripts/lib/room-2024.mjs (measured 2026-12-02, 51 plain paper printings (DSK, PDSK, DSC, PLST), Scryfall PNGs turned and resized to 2100 × 1500); no scan is read by the build.",
+      "Drawn, not moved: the translucent faces of the type bar and the reminder band (flat greys at an alpha, fitted on print's transfer of the art under them), the band's grey left edge and bottom bevel (print's medians), the bevel round the bar's right end, and the rim's run across the gutter (split's own rim column, repeated).",
+      "Gold and colourless print no Room: their masters are the split pack's, built the same way."
+    ]
+  },
   "saga": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

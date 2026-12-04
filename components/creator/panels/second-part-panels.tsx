@@ -98,6 +98,11 @@ type SecondPartIdentityFieldsProps = {
    *  card, an adventure): its art box shows only while it holds a picture
    *  (`shown.art`), with one line saying the picture is not drawn. */
   ownArt: boolean;
+  /** The card prints ONE type line for both parts (the Room's shared bar,
+   *  TODO 4.27: FrameProfile.secondFace.sharedType): the part shows no type
+   *  fields — its type is the first part's, derived at the save
+   *  (sharedTypeLineOf) — and one line says the first part's prints. */
+  sharedTypeLine?: boolean;
   /** Which never-drawn fields are on screen (the art box, the artist
    *  credit) — lib/creator/second-part-fields.ts. */
   shown?: SecondPartShown;
@@ -118,6 +123,7 @@ export function SecondPartIdentityFields({
   artWindow,
   isAdventureFrame,
   ownArt,
+  sharedTypeLine = false,
   shown = EVERY_SECOND_PART_UNIT,
   partWords,
   blankSecondFace = EMPTY_BACK_FACE,
@@ -155,7 +161,11 @@ export function SecondPartIdentityFields({
       </FieldGroup>
 
       {/* The part's card type: the nine chips, full width (beside another
-          field their labels ran into each other — TODO 5.14). */}
+          field their labels ran into each other — TODO 5.14). None on a
+          frame that prints one type line for both parts (the Room): the
+          part's type IS the first part's, derived at the save
+          (lib/creator/shared-type-line.ts) — one line below says so. */}
+      {sharedTypeLine ? null : (
       <FieldGroup kind="control" label="Card type" error={errors.back_face?.card_type?.message}>
         {(aria) => (
           <Controller
@@ -176,6 +186,9 @@ export function SecondPartIdentityFields({
         )}
       </FieldGroup>
 
+      )}
+
+      {sharedTypeLine ? null : (
       <div className="grid gap-4 sm:grid-cols-2" data-testid="second-part-type-line-fields">
         <TypesField face="back" />
         <FieldGroup
@@ -191,6 +204,12 @@ export function SecondPartIdentityFields({
           />
         </FieldGroup>
       </div>
+      )}
+      {sharedTypeLine ? (
+        <p className="text-xs leading-5 text-muted" data-testid="second-part-type-line-shared">
+          {`The card prints one type line for ${partWords.both}: the ${partWords.first.toLowerCase()}'s, which the ${partWords.second.toLowerCase()} takes.`}
+        </p>
+      ) : null}
 
       {afterTypeLine}
 

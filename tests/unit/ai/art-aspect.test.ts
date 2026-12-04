@@ -110,6 +110,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],
+  // The Room (TODO 4.27): ONE picture across both doors, under the window
+  // and the translucent type bar and band — 1818 × 830 px.
+  room: ["1520x688", "21:9", 2.1904],
   // The Card Conjurer ring window (TODO 4.11, v65): the pack's artBounds, 1202 × 918.
   lotr: ["1168x896", "4:3", 1.309],
   // The Card Conjurer scroll window (TODO 4.11, v62): 1280 × 941.
