@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 85 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 86 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -318,6 +318,12 @@ into `.frames-build/` — 85 templates today (`CC_TEMPLATES` in
   (Theros)' masters whole, m15's twenty pair masters over them, and
   m15nyxcrown, the crown band with the pack's Nyx inner crown on top
   ([The Nyx dress](#the-nyx-dress-47));
+- the leveler frame (4.5e, an addition): m15leveler — the published M15
+  recipe's master (m15/<k>; `c` the artifact frame) with the 'Levelers'
+  pack's box, its pinline beside the box's right edge, its two LEVEL arrows
+  and its three-plate sheet drawn over it at the pack's native 1500 × 2100
+  (`workSize`), the blue arrows and plates and the white plates toned onto
+  print ([The leveler frame](#the-leveler-frame-45e));
 - the Universes Beyond frames (4.25): m15ub, m15ubartifact and m15ubland —
   the accurate 'Universes Beyond' pack (`m15/new/ub/`, the accurate M15
   pack's geometry and masks with smooth streaked art), their M15 twins'
@@ -4890,6 +4896,124 @@ over ~80 px as print does (ours switch at the seam); the pips 3–5 px lower
 `costDy`); the borderless "inverted" dress (DSK #334–343); the collector
 line down the left border (4.9d's, for split and battle too); the AI
 designing Rooms; "Room" pre-filled in a new Room's subtypes.
+
+### The leveler frame (4.5e)
+
+TODO 4.5e's leveler half (owner decisions 1a–10a, 2026-12-04; research in
+`design-backup/leveler/research/`). Rise of the Eldrazi's (2010) **level-up
+creatures** print a text box in THREE bands: the top band (the Level up
+ability, the card's base P/T on its plate), then two LEVEL bands, each with
+a "LEVEL N–M" / "LEVEL N+" arrow at its left, its own P/T on a plate at its
+right and the abilities the card has at that level. Reference: DDP #3
+Caravan Escort (w), CMA #40 Hada Spy Patrol (u), DDP #10 Beastbreaker of
+Bala Ged (g). Until the owner verifies a colour nobody is offered the frame
+(an admin: `?previewFrames=m15leveler`).
+
+**What the prints show** (Scryfall `layout:leveler`, 2026-12-04: 63
+printings, 61 paper, 26 cards). TWO designs: the **2003 frame**'s (ROE, its
+promos, DDG, C13, The List: 45 printings, w u b r g) and the **2015
+frame**'s (DDP 2015 → LCC 2023: 14 black-bordered printings in w u g, plus
+MB2 #23 white-bordered and two Secret Lair borderless ones). The playtest
+land MB2 #620 prints its own playtest frame. Built: the 2015 design (owner
+decision 1a); the 2003 one is this item's PR 3 (optional). On the 2015
+prints the **bands are FIXED** — edges 1512 / 1714 px on all 15, whatever
+the text — the plates sit at 1165–1417 × 1354–1478 / 1552–1676 / 1760–1884,
+the arrows over the box's left pinline at 86–296 × 1541–1685 / 1755–1899,
+and the text starts at 131–134 px (top band) and 310–313 (level bands).
+Print sets the top band at its own size and the two LEVEL bands at ONE
+shared size (ROE #25: about 62 / 51 px; the 2015 prints' top band 62–68).
+
+**The masters** (Card Conjurer importer, `CC_TEMPLATES.m15leveler`;
+frames bucket only): Card Conjurer's 'Levelers (Zendikar)' pack draws the
+2015 design at 1500 × 2100 on the OLDER 'regular' M15 generation (its bars
+1–4 px off print, where the published M15 masters are 0–2). Each master is
+therefore the published recipe's M15 master — the accurate pack's file
+resampled once, as m15's own (above row 1300 it is m15/<k>'s bytes) — with
+the pack's box (`text.svg`), its pinline beside the box's RIGHT edge
+(`pinline.svg` within x 1380+, rows 1314–1936: M15's is 1–2 px narrower
+there and left a light sliver print hasn't), its two arrows (`levelMid.svg`,
+`levelBottom.svg`) and its three-plate sheet (`pt/<k>.png` at the pack's
+bounds, 1136, 1347, 282 × 560 — its own size) drawn over it at the pack's
+native size (`workSize`: the box is never resampled; `within` keeps a
+layer to a rectangle — both importer options are this recipe's). The
+colourless key is the artifact frame (the pack's `a` over the accurate
+pack's `a`): no leveler is colourless, and the pack draws no see-through
+box. Measured on the prints (design-backup/leveler/research): the pack's
+band edges within 2 px, its plates −2…+5 px, its arrows −4…+2 px, its band
+tones within 1–6 levels — and its BLUE arrows and plates 9–13 levels greyer
+and its white plates 4–14 colder, which the recipe tones onto print before
+the first tick (owner decision 6a: `LEVELER_PRINT_TONES` through
+`LEVELER_SOURCE_TONES`, applied to the pack FILE as it loads — a tone
+change after a tick is a correction). Black, red, gold and the artifact
+frame have no 2015-frame print: Card Conjurer's drawing, judged by eye
+(decision 5a; their references are documented nulls).
+
+**The profile** (`m15leveler`): M15's entry — bars, art window, type bar,
+cost row, set symbol — with `levels` (lib/cards/leveler.ts `LEVELER`: the
+geometry; the profile holds only the inks, dark everywhere), the base P/T
+as M15's `pt` slot moved onto the TOP band's plate (no plate asset: the
+master paints it), `rulesAlignSwitch: false`, and M15's crown (opt-in, no
+leveler is printed legendary — decision 10a), stamp notch and collector
+line (print has both on the 2015 design: CMA #121, MH1, C21, LCC; DDP's
+2015 line, LCC's 2023 line). Its colourless crown and notch read `a`. No
+two-colour dress (no gold leveler printed), no nickname plate.
+
+**The text** (decision 8a): Scryfall's own oracle shape in the ONE
+`rules_text` — the top band's lines, then `LEVEL 1-4`, its P/T line `2/2`
+and its abilities, then `LEVEL 5+`, its P/T and abilities
+(lib/cards/leveler.ts `parseLevelerText`: a level line is "LEVEL" and a
+range or an "N+", nothing else; the line after it is its P/T when it is
+one). The base P/T is the card's own power / toughness. No `face_content`,
+no migration: an import stores the oracle text as it is, every printed
+leveler parses into its two levels and serializes back byte for byte. Two
+levels exactly (decision 9a); a third level line stays in the second
+level's text as typed.
+
+**The layout** (lib/cards/leveler-layout.ts `cardLeveler`): the three bands
+are the master's, never moved (decision 3a); each band's text is a box of
+the ONE rules layout on its band's fixed rect (`LEVELER.textRects`, the
+blocks centred a few px below each band's middle as print sets them); the
+top band takes the largest ladder size ≤ 68 px that holds it, the two
+LEVEL bands the largest that holds BOTH (decision 4a); the stamp's arch is
+a keep-out of the last band; a flavour text (none printed) closes the last
+band. Text no fixed band holds at the 42 px floor is drawn clipped — a band
+holds about 150 characters there; the longest printed one is 95 — and the
+creator says so. The result is the station's drawing (`StationDrawing`)
+with no pieces — the two levels' P/Ts on their plates (the `pt` slot moved
+down: digits centred on print's 1616 / 1822) and each arrow's two labels
+("LEVEL" over the range, the range with an en dash, as print) — drawn by
+both renderers through the station's one path; nothing of the station
+layout changed.
+
+**The kind** (decision 7a): "Leveler", a creature, the frame's alone
+(`TREATMENT_KINDS` + `EXCLUSIVE_KINDS`, the Prepare pattern); its chip
+stays dark until a colour is verified. Capability `levels` (kind anatomy:
+the kind needs `pt` and `levels`).
+
+**The creator**: the Text step's level editor (`LevelerEditor`,
+lib/creator/leveler-rows.ts) is a VIEW of the rules text — the top band,
+two level rows (a range, a P/T and abilities; the second range starts at
+the first's end + 1), nothing written on open, every change written back in
+Scryfall's shape; a note when a band's text is really cut
+(lib/creator/leveler-fit.ts). On the frame the Card step's P/T inputs read
+"Base power / Base toughness".
+
+**The import** (decision 2a): a creature leveler is the Leveler kind. The
+14 black-bordered 2015 printings are EXACT on the frame once it is verified
+in their colour (`layout/2015`); the 45 on the 2003 frame (`leveler/older`,
+4.5e), MB2 #23 (the white border, 4.30) and the two Secret Lair borderless
+ones (4.38) NEAREST on it. Short of the frame in the colour the import is
+main's landing — the creature on m15 (modern for a 2003 printing), its text
+in the plain box (`printed_leveler_landing`, finalizeImportMatch). The
+playtest land keeps its own kind and main's landing.
+
+**The AI** (PR 2): until then no AI card lands on the frame — the kind gate
+keeps a generated creature off it, a remix of a leveler printing lands where
+main's import did (remixFrameFor) and a remix of an own leveler card keeps
+no leveler frame (keptOwnFrame).
+
+An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
+template.
 
 ### Each part in its own colour (4.26)
 
@@ -14457,12 +14581,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 107 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 108 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

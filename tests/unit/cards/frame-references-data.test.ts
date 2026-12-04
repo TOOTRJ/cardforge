@@ -188,6 +188,11 @@ const DOCUMENTED_NULLS = new Set([
   // two-colour Room is two one-colour doors). The two masters exist so no
   // colour resolves to a missing master.
   "room/m", "room/c",
+  // The leveler frame (TODO 4.5e): no leveler was printed on the 2015 frame
+  // in black, red, gold or colourless (black and red only on the 2003
+  // frame, ROE 2010 — another design). The four masters are Card
+  // Conjurer's drawing alone, judged by eye (owner decision 5a).
+  "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black

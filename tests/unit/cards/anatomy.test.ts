@@ -379,6 +379,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "prepare",
       // …and its extended-art dress (TODO 4.27b): the extended-art band, the pairs.
       "extendedartprepare",
+      // The leveler frame (TODO 4.5e): M15's crown band, no pairs.
+      "m15leveler",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
       "extendedartub", "extendedartubland",
@@ -435,8 +437,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // two-colour card is the gold master; nor the LOTR ring, the scroll's
       // way; nor the MUL Tarkir dragon wings, which split the frame itself,
       // twoColorSplit; nor extended art's snow dress, TODO 4.72: no
-      // two-colour extended snow card is printed.)
-      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && !NYX_TOKENS.includes(t)),
+      // two-colour extended snow card is printed; nor the leveler frame,
+      // TODO 4.5e: no gold leveler is printed.)
+      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15leveler" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && !NYX_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -619,6 +622,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "sncartdeco",
     // …and the Prepare frame and its extended-art dress (4.27b): its own lifted foot.
     "prepare", "extendedartprepare",
+    // …and the leveler frame (4.5e): M15's notch over its M15 bottom bar.
+    "m15leveler",
     // …and the D&D Sourcebook (4.11 wave 2): the pack's own oval piece.
     "dndsourcebook",
     // …and the MKM dossier (4.11 wave 2): the pack's one oval piece.

@@ -1,0 +1,2260 @@
+{
+ "_note": "Every leveler printing on Scryfall (layout:leveler, 63 printings), captured 2026-12-04 from GET /cards/search?q=layout:leveler&unique=prints&include_extras=true&include_variations=true and trimmed to the fields the import mapper and the frame signature registry read (scripts/lib/reference-printings.mjs). No image is kept.",
+ "printings": {
+  "roe-15": {
+   "id": "8452b0b7-8157-4a3f-8bef-a34e322b9463",
+   "name": "Caravan Escort",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "15",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n2/2\nLEVEL 5+\n5/5\nFirst strike",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Goran Josic"
+  },
+  "roe-25": {
+   "id": "c48e9f90-4b13-4281-943c-126be4ff1ce0",
+   "name": "Hedron-Field Purists",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "25",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Cleric",
+   "mana_cost": "{2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n1/4\nIf a source would deal damage to you or a creature you control, prevent 1 of that damage.\nLEVEL 5+\n2/5\nIf a source would deal damage to you or a creature you control, prevent 2 of that damage.",
+   "power": "0",
+   "toughness": "3",
+   "artist": "Scott Chou"
+  },
+  "roe-27": {
+   "id": "7e1532b1-6f3b-48d3-ada9-ec395e842b96",
+   "name": "Ikiral Outrider",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "27",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Vigilance",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Soldier",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {4} ({4}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n2/6\nVigilance\nLEVEL 4+\n3/10\nVigilance",
+   "power": "1",
+   "toughness": "2",
+   "artist": "Kekai Kotaki"
+  },
+  "roe-28": {
+   "id": "6d31551a-ab7a-4e49-b545-77afb3be72d3",
+   "name": "Kabira Vindicator",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "28",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{3}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-4\n3/6\nOther creatures you control get +1/+1.\nLEVEL 5+\n4/8\nOther creatures you control get +2/+2.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Steven Belledin"
+  },
+  "roe-29": {
+   "id": "5e8332e9-7b02-4d58-b081-11004e690524",
+   "name": "Knight of Cliffhaven",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "29",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Vigilance",
+    "Level Up"
+   ],
+   "type_line": "Creature — Kor Knight",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n2/3\nFlying\nLEVEL 4+\n4/4\nFlying, vigilance",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Matt Cavotta"
+  },
+  "roe-47": {
+   "id": "9f4df9be-324b-458a-9379-ab4aa437a6d2",
+   "name": "Student of Warfare",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "47",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up",
+    "Double strike"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {W} ({W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-6\n3/3\nFirst strike\nLEVEL 7+\n4/4\nDouble strike",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Volkan Baǵa"
+  },
+  "roe-51": {
+   "id": "6b007f42-9ec2-466b-8d6b-1d55c516080b",
+   "name": "Transcendent Master",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "51",
+   "rarity": "mythic",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Indestructible",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Cleric Avatar",
+   "mana_cost": "{1}{W}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 6-11\n6/6\nLifelink\nLEVEL 12+\n9/9\nLifelink, indestructible",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Steven Belledin"
+  },
+  "roe-57": {
+   "id": "4f8d1bea-58cd-4483-a70a-0330ad5ab4a1",
+   "name": "Coralhelm Commander",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "57",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Level Up"
+   ],
+   "type_line": "Creature — Merfolk Soldier",
+   "mana_cost": "{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n3/3\nFlying\nLEVEL 4+\n4/4\nFlying\nOther Merfolk creatures you control get +1/+1.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Jaime Jones"
+  },
+  "roe-64": {
+   "id": "abb327b4-01b0-468c-9916-129c7c64341d",
+   "name": "Echo Mage",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "64",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Wizard",
+   "mana_cost": "{1}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/4\n{U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.\nLEVEL 4+\n2/5\n{U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Matt Stewart"
+  },
+  "roe-66": {
+   "id": "20d3b541-40aa-469e-be97-20496a7632d4",
+   "name": "Enclave Cryptologist",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "66",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Merfolk Wizard",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n0/1\n{T}: Draw a card, then discard a card.\nLEVEL 3+\n0/1\n{T}: Draw a card.",
+   "power": "0",
+   "toughness": "1",
+   "artist": "Igor Kieryluk"
+  },
+  "roe-71": {
+   "id": "b3aeb6af-1727-4fa9-938f-13962efadd74",
+   "name": "Hada Spy Patrol",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "71",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Shroud",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Rogue",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {2}{U} ({2}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can't be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can't be the target of spells or abilities.)\nThis creature can't be blocked.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Zoltan Boros & Gabor Szikszai"
+  },
+  "roe-72": {
+   "id": "0ff68d2f-6758-45ee-8109-4e8909f49de8",
+   "name": "Halimar Wavewatch",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "72",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Landwalk",
+    "Level Up",
+    "Islandwalk"
+   ],
+   "type_line": "Creature — Merfolk Soldier",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n0/6\nLEVEL 5+\n6/6\nIslandwalk (This creature can't be blocked as long as defending player controls an Island.)",
+   "power": "0",
+   "toughness": "3",
+   "artist": "Matt Stewart"
+  },
+  "roe-75": {
+   "id": "3087f7e7-9163-45b5-907d-7667c1075a74",
+   "name": "Lighthouse Chronologist",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "75",
+   "rarity": "mythic",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Wizard",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {U} ({U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 4-6\n2/4\nLEVEL 7+\n3/5\nAt the beginning of each end step, if it's not your turn, take an extra turn after this one.",
+   "power": "1",
+   "toughness": "3",
+   "artist": "Steven Belledin"
+  },
+  "roe-88": {
+   "id": "be61e893-4bf5-4550-83f4-42ebe7f1e3b0",
+   "name": "Skywatcher Adept",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "88",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Level Up"
+   ],
+   "type_line": "Creature — Merfolk Wizard",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nFlying\nLEVEL 3+\n4/2\nFlying",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Tomasz Jedruszek"
+  },
+  "roe-112": {
+   "id": "72de01ef-cdf2-44ad-bf2f-a927d82a4f72",
+   "name": "Guul Draz Assassin",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "112",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Vampire Assassin",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {1}{B} ({1}{B}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/2\n{B}, {T}: Target creature gets -2/-2 until end of turn.\nLEVEL 4+\n4/4\n{B}, {T}: Target creature gets -4/-4 until end of turn.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "James Ryman"
+  },
+  "roe-119": {
+   "id": "341f4ea1-8101-4e2e-b824-4b0e88ea71f1",
+   "name": "Nirkana Cutthroat",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "119",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up",
+    "Deathtouch"
+   ],
+   "type_line": "Creature — Vampire Warrior",
+   "mana_cost": "{2}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {2}{B} ({2}{B}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n4/3\nDeathtouch\nLEVEL 3+\n5/4\nFirst strike, deathtouch",
+   "power": "3",
+   "toughness": "2",
+   "artist": "Erica Yang"
+  },
+  "roe-121": {
+   "id": "8bf39e84-a554-49e3-8f65-e304e1720818",
+   "name": "Null Champion",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "121",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Regenerate"
+   ],
+   "type_line": "Creature — Zombie Warrior",
+   "mana_cost": "{1}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n4/2\nLEVEL 4+\n7/3\n{B}: Regenerate this creature.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Chris Rahn"
+  },
+  "roe-133": {
+   "id": "1975d18a-df3f-4c1f-8fde-d11dabbc4adc",
+   "name": "Zulaport Enforcer",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "133",
+   "rarity": "common",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {4} ({4}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n3/3\nLEVEL 3+\n5/5\nThis creature can't be blocked except by black creatures.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Matt Stewart"
+  },
+  "roe-137": {
+   "id": "1f65ebef-e159-4698-8852-650b7b6a08d3",
+   "name": "Brimstone Mage",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "137",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Shaman",
+   "mana_cost": "{2}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {3}{R} ({3}{R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/3\n{T}: This creature deals 1 damage to any target.\nLEVEL 3+\n2/4\n{T}: This creature deals 3 damage to any target.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Volkan Baǵa"
+  },
+  "roe-152": {
+   "id": "b669d2d9-649b-4941-9a76-9833bdf77ca4",
+   "name": "Kargan Dragonlord",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "152",
+   "rarity": "mythic",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Level Up",
+    "Trample"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {R} ({R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 4-7\n4/4\nFlying\nLEVEL 8+\n8/8\nFlying, trample\n{R}: This creature gets +1/+0 until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Jason Chan"
+  },
+  "roe-156": {
+   "id": "b2159a7d-e37a-4c43-a7b9-1e7179a7e43b",
+   "name": "Lord of Shatterskull Pass",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "156",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Minotaur Shaman",
+   "mana_cost": "{3}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {1}{R} ({1}{R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-5\n6/6\nLEVEL 6+\n6/6\nWhenever this creature attacks, it deals 6 damage to each creature defending player controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kekai Kotaki"
+  },
+  "roe-178": {
+   "id": "b24c2406-ba46-428b-9d5c-38954818edc0",
+   "name": "Beastbreaker of Bala Ged",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "178",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Trample"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {2}{G} ({2}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n4/4\nLEVEL 4+\n6/6\nTrample",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Karl Kopinski"
+  },
+  "roe-190": {
+   "id": "1132218d-56cd-441e-9006-df3c50344491",
+   "name": "Joraga Treespeaker",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "190",
+   "rarity": "uncommon",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Elf Druid",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n1/2\n{T}: Add {G}{G}.\nLEVEL 5+\n1/4\nElves you control have \"{T}: Add {G}{G}.\"",
+   "power": "1",
+   "toughness": "1",
+   "produced_mana": [
+    "G"
+   ],
+   "artist": "Cyril Van Der Haegen"
+  },
+  "roe-191": {
+   "id": "54908d58-c7b4-46e1-9cad-3a7ea0bc7a6b",
+   "name": "Kazandu Tuskcaller",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "roe",
+   "set_name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "collector_number": "191",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Shaman",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-5\n1/1\n{T}: Create a 3/3 green Elephant creature token.\nLEVEL 6+\n1/1\n{T}: Create two 3/3 green Elephant creature tokens.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Mike Bierek"
+  },
+  "proe-112★": {
+   "id": "ddcd7db0-11fc-4a92-b705-8cb70d7734df",
+   "name": "Guul Draz Assassin",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "proe",
+   "set_name": "Rise of the Eldrazi Promos",
+   "set_type": "promo",
+   "collector_number": "112★",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "setpromo",
+    "buyabox"
+   ],
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Vampire Assassin",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {1}{B} ({1}{B}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/2\n{B}, {T}: Target creature gets -2/-2 until end of turn.\nLEVEL 4+\n4/4\n{B}, {T}: Target creature gets -4/-4 until end of turn.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Jason A. Engle"
+  },
+  "proe-156★": {
+   "id": "72c0427d-4666-407d-b5f6-03836dff52ae",
+   "name": "Lord of Shatterskull Pass",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "proe",
+   "set_name": "Rise of the Eldrazi Promos",
+   "set_type": "promo",
+   "collector_number": "156★",
+   "rarity": "rare",
+   "released_at": "2010-04-23",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "setpromo",
+    "datestamped",
+    "release"
+   ],
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Minotaur Shaman",
+   "mana_cost": "{3}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {1}{R} ({1}{R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-5\n6/6\nLEVEL 6+\n6/6\nWhenever this creature attacks, it deals 6 damage to each creature defending player controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Igor Kieryluk"
+  },
+  "prm-36871": {
+   "id": "3593abc2-18b1-4653-9db8-153ba5d22825",
+   "name": "Lord of Shatterskull Pass",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "36871",
+   "rarity": "rare",
+   "released_at": "2010-11-04",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Minotaur Shaman",
+   "mana_cost": "{3}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {1}{R} ({1}{R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-5\n6/6\nLEVEL 6+\n6/6\nWhenever this creature attacks, it deals 6 damage to each creature defending player controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Igor Kieryluk"
+  },
+  "ddg-2": {
+   "id": "f2a569c8-d51c-4414-a227-40dc05c2aed8",
+   "name": "Caravan Escort",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddg",
+   "set_name": "Duel Decks: Knights vs. Dragons",
+   "set_type": "duel_deck",
+   "collector_number": "2",
+   "rarity": "common",
+   "released_at": "2011-04-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n2/2\nLEVEL 5+\n5/5\nFirst strike",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Goran Josic"
+  },
+  "ddg-4": {
+   "id": "760f4d9c-779b-48cc-b597-05bf83fd6f9b",
+   "name": "Knight of Cliffhaven",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddg",
+   "set_name": "Duel Decks: Knights vs. Dragons",
+   "set_type": "duel_deck",
+   "collector_number": "4",
+   "rarity": "common",
+   "released_at": "2011-04-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Vigilance",
+    "Level Up"
+   ],
+   "type_line": "Creature — Kor Knight",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n2/3\nFlying\nLEVEL 4+\n4/4\nFlying, vigilance",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Matt Cavotta"
+  },
+  "ddg-16": {
+   "id": "52b1e9b3-d641-4fe5-a3bf-14d953f62e73",
+   "name": "Kabira Vindicator",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddg",
+   "set_name": "Duel Decks: Knights vs. Dragons",
+   "set_type": "duel_deck",
+   "collector_number": "16",
+   "rarity": "uncommon",
+   "released_at": "2011-04-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{3}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-4\n3/6\nOther creatures you control get +1/+1.\nLEVEL 5+\n4/8\nOther creatures you control get +2/+2.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Steven Belledin"
+  },
+  "prm-36875": {
+   "id": "b3cd4451-d872-4027-800c-62a9c607f89f",
+   "name": "Guul Draz Assassin",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "36875",
+   "rarity": "rare",
+   "released_at": "2011-05-30",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Vampire Assassin",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {1}{B} ({1}{B}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/2\n{B}, {T}: Target creature gets -2/-2 until end of turn.\nLEVEL 4+\n4/4\n{B}, {T}: Target creature gets -4/-4 until end of turn.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Jason A. Engle"
+  },
+  "c13-43": {
+   "id": "8b76ba96-9630-44fb-849e-3c3848c03876",
+   "name": "Echo Mage",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "c13",
+   "set_name": "Commander 2013",
+   "set_type": "commander",
+   "collector_number": "43",
+   "rarity": "rare",
+   "released_at": "2013-11-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Wizard",
+   "mana_cost": "{1}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/4\n{U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.\nLEVEL 4+\n2/5\n{U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Matt Stewart"
+  },
+  "c13-46": {
+   "id": "a9110a51-a83b-4af8-bd52-32d42688a26b",
+   "name": "Hada Spy Patrol",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "c13",
+   "set_name": "Commander 2013",
+   "set_type": "commander",
+   "collector_number": "46",
+   "rarity": "uncommon",
+   "released_at": "2013-11-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Shroud",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Rogue",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {2}{U} ({2}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can't be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can't be the target of spells or abilities.)\nThis creature can't be blocked.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Zoltan Boros & Gabor Szikszai"
+  },
+  "c13-152": {
+   "id": "d4de23f9-8612-4c5e-8c96-3581893976eb",
+   "name": "Kazandu Tuskcaller",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "c13",
+   "set_name": "Commander 2013",
+   "set_type": "commander",
+   "collector_number": "152",
+   "rarity": "rare",
+   "released_at": "2013-11-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Shaman",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-5\n1/1\n{T}: Create a 3/3 green Elephant creature token.\nLEVEL 6+\n1/1\n{T}: Create two 3/3 green Elephant creature tokens.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Mike Bierek"
+  },
+  "ddp-3": {
+   "id": "817602f9-0844-4ba2-bd7c-380fcd0c15ff",
+   "name": "Caravan Escort",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddp",
+   "set_name": "Duel Decks: Zendikar vs. Eldrazi",
+   "set_type": "duel_deck",
+   "collector_number": "3",
+   "rarity": "common",
+   "released_at": "2015-08-28",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n2/2\nLEVEL 5+\n5/5\nFirst strike",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Goran Josic"
+  },
+  "ddp-4": {
+   "id": "20bc9c3c-0c20-4ea6-a182-b7f3a75f5982",
+   "name": "Kabira Vindicator",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddp",
+   "set_name": "Duel Decks: Zendikar vs. Eldrazi",
+   "set_type": "duel_deck",
+   "collector_number": "4",
+   "rarity": "uncommon",
+   "released_at": "2015-08-28",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{3}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-4\n3/6\nOther creatures you control get +1/+1.\nLEVEL 5+\n4/8\nOther creatures you control get +2/+2.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Steven Belledin"
+  },
+  "ddp-5": {
+   "id": "9a1c3f32-9add-455d-bb7f-b31c430c6590",
+   "name": "Knight of Cliffhaven",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddp",
+   "set_name": "Duel Decks: Zendikar vs. Eldrazi",
+   "set_type": "duel_deck",
+   "collector_number": "5",
+   "rarity": "common",
+   "released_at": "2015-08-28",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Vigilance",
+    "Level Up"
+   ],
+   "type_line": "Creature — Kor Knight",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n2/3\nFlying\nLEVEL 4+\n4/4\nFlying, vigilance",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Matt Cavotta"
+  },
+  "ddp-10": {
+   "id": "9499b38f-5030-4348-a0ff-9002b0e46f2a",
+   "name": "Beastbreaker of Bala Ged",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "ddp",
+   "set_name": "Duel Decks: Zendikar vs. Eldrazi",
+   "set_type": "duel_deck",
+   "collector_number": "10",
+   "rarity": "uncommon",
+   "released_at": "2015-08-28",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Trample"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {2}{G} ({2}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n4/4\nLEVEL 4+\n6/6\nTrample",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Karl Kopinski"
+  },
+  "cma-40": {
+   "id": "905f1b28-8d53-4163-9118-414dad789509",
+   "name": "Hada Spy Patrol",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "cma",
+   "set_name": "Commander Anthology",
+   "set_type": "commander",
+   "collector_number": "40",
+   "rarity": "uncommon",
+   "released_at": "2017-06-09",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Shroud",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Rogue",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {2}{U} ({2}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can't be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can't be the target of spells or abilities.)\nThis creature can't be blocked.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Zoltan Boros & Gabor Szikszai"
+  },
+  "cma-121": {
+   "id": "aec3ad60-dc8a-42ba-bfee-3b9008b0c91d",
+   "name": "Kazandu Tuskcaller",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "cma",
+   "set_name": "Commander Anthology",
+   "set_type": "commander",
+   "collector_number": "121",
+   "rarity": "rare",
+   "released_at": "2017-06-09",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Shaman",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-5\n1/1\n{T}: Create a 3/3 green Elephant creature token.\nLEVEL 6+\n1/1\n{T}: Create two 3/3 green Elephant creature tokens.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Mike Bierek"
+  },
+  "mh1-168": {
+   "id": "89f5cc05-5d9d-4709-b3c5-a6249c294acc",
+   "name": "Hexdrinker",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "mh1",
+   "set_name": "Modern Horizons",
+   "set_type": "draft_innovation",
+   "collector_number": "168",
+   "rarity": "mythic",
+   "released_at": "2019-06-14",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Protection"
+   ],
+   "type_line": "Creature — Snake",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 3-7\n4/4\nProtection from instants\nLEVEL 8+\n6/6\nProtection from everything",
+   "power": "2",
+   "toughness": "1",
+   "artist": "Forrest Imel"
+  },
+  "plst-DDP-3": {
+   "id": "fd888f5c-9655-4dbf-b776-cbcf4c8a15de",
+   "name": "Caravan Escort",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DDP-3",
+   "rarity": "common",
+   "released_at": "2019-11-07",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n2/2\nLEVEL 5+\n5/5\nFirst strike",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Goran Josic"
+  },
+  "plst-DDP-5": {
+   "id": "925835da-fc8e-4020-b0a7-331f12b8b113",
+   "name": "Knight of Cliffhaven",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DDP-5",
+   "rarity": "common",
+   "released_at": "2019-11-07",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Vigilance",
+    "Level Up"
+   ],
+   "type_line": "Creature — Kor Knight",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n2/3\nFlying\nLEVEL 4+\n4/4\nFlying, vigilance",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Matt Cavotta"
+  },
+  "plst-DDP-10": {
+   "id": "547f2641-bcd6-4536-ba5a-f46170dd2803",
+   "name": "Beastbreaker of Bala Ged",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DDP-10",
+   "rarity": "uncommon",
+   "released_at": "2019-11-07",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Trample"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {2}{G} ({2}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-3\n4/4\nLEVEL 4+\n6/6\nTrample",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Karl Kopinski"
+  },
+  "plst-ROE-137": {
+   "id": "7a640c53-e820-4d65-9158-252575be5168",
+   "name": "Brimstone Mage",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-137",
+   "rarity": "uncommon",
+   "released_at": "2019-11-07",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Shaman",
+   "mana_cost": "{2}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {3}{R} ({3}{R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/3\n{T}: This creature deals 1 damage to any target.\nLEVEL 3+\n2/4\n{T}: This creature deals 3 damage to any target.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Volkan Baǵa"
+  },
+  "plst-ROE-152": {
+   "id": "20687fb9-fb0e-4a05-93b0-ef9a0bea8c52",
+   "name": "Kargan Dragonlord",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-152",
+   "rarity": "mythic",
+   "released_at": "2019-11-07",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Level Up",
+    "Trample"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Level up {R} ({R}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 4-7\n4/4\nFlying\nLEVEL 8+\n8/8\nFlying, trample\n{R}: This creature gets +1/+0 until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Jason Chan"
+  },
+  "plst-ROE-66": {
+   "id": "eda2af80-3d76-4dbb-8d70-7b652f27f29b",
+   "name": "Enclave Cryptologist",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-66",
+   "rarity": "uncommon",
+   "released_at": "2020-09-01",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Merfolk Wizard",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n0/1\n{T}: Draw a card, then discard a card.\nLEVEL 3+\n0/1\n{T}: Draw a card.",
+   "power": "0",
+   "toughness": "1",
+   "artist": "Igor Kieryluk"
+  },
+  "c21-196": {
+   "id": "f5453591-6377-40de-892c-e8dd46687d11",
+   "name": "Kazandu Tuskcaller",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "c21",
+   "set_name": "Commander 2021",
+   "set_type": "commander",
+   "collector_number": "196",
+   "rarity": "rare",
+   "released_at": "2021-04-23",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Shaman",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-5\n1/1\n{T}: Create a 3/3 green Elephant creature token.\nLEVEL 6+\n1/1\n{T}: Create two 3/3 green Elephant creature tokens.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Mike Bierek"
+  },
+  "plst-ROE-47": {
+   "id": "2f2cf48b-949e-4920-a72d-fddca05c6e98",
+   "name": "Student of Warfare",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-47",
+   "rarity": "rare",
+   "released_at": "2021-09-25",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up",
+    "Double strike"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {W} ({W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-6\n3/3\nFirst strike\nLEVEL 7+\n4/4\nDouble strike",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Volkan Baǵa"
+  },
+  "plst-ROE-112": {
+   "id": "f06edfd4-3044-41dc-b6a7-77908c2d0dc4",
+   "name": "Guul Draz Assassin",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-112",
+   "rarity": "rare",
+   "released_at": "2021-11-19",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Vampire Assassin",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {1}{B} ({1}{B}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/2\n{B}, {T}: Target creature gets -2/-2 until end of turn.\nLEVEL 4+\n4/4\n{B}, {T}: Target creature gets -4/-4 until end of turn.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "James Ryman"
+  },
+  "plst-ROE-190": {
+   "id": "de6b6d2d-c2b0-421b-aad6-41e80d325fff",
+   "name": "Joraga Treespeaker",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-190",
+   "rarity": "uncommon",
+   "released_at": "2021-11-19",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Elf Druid",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n1/2\n{T}: Add {G}{G}.\nLEVEL 5+\n1/4\nElves you control have \"{T}: Add {G}{G}.\"",
+   "power": "1",
+   "toughness": "1",
+   "produced_mana": [
+    "G"
+   ],
+   "artist": "Cyril Van Der Haegen"
+  },
+  "sld-1222": {
+   "id": "b71c2044-328a-4e29-8b3a-0eeb75fee2bf",
+   "name": "Hexdrinker",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "sld",
+   "set_name": "Secret Lair Drop",
+   "set_type": "box",
+   "collector_number": "1222",
+   "rarity": "mythic",
+   "released_at": "2023-04-14",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Protection"
+   ],
+   "type_line": "Creature — Snake",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 3-7\n4/4\nProtection from instants\nLEVEL 8+\n6/6\nProtection from everything",
+   "power": "2",
+   "toughness": "1",
+   "artist": "Boneface"
+  },
+  "sld-1281": {
+   "id": "76d71b38-c770-4d06-aa03-73d5e8381b9d",
+   "name": "Joraga Treespeaker",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "sld",
+   "set_name": "Secret Lair Drop",
+   "set_type": "box",
+   "collector_number": "1281",
+   "rarity": "rare",
+   "released_at": "2023-04-23",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Elf Druid",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Level up {1}{G} ({1}{G}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n1/2\n{T}: Add {G}{G}.\nLEVEL 5+\n1/4\nElves you control have \"{T}: Add {G}{G}.\"",
+   "power": "1",
+   "toughness": "1",
+   "produced_mana": [
+    "G"
+   ],
+   "artist": "Aya Kakeda"
+  },
+  "plst-C13-43": {
+   "id": "2b1a9de4-ee66-4942-baea-f94da666f7b1",
+   "name": "Echo Mage",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "C13-43",
+   "rarity": "rare",
+   "released_at": "2023-08-04",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Wizard",
+   "mana_cost": "{1}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n2/4\n{U}{U}, {T}: Copy target instant or sorcery spell. You may choose new targets for the copy.\nLEVEL 4+\n2/5\n{U}{U}, {T}: Copy target instant or sorcery spell twice. You may choose new targets for the copies.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Matt Stewart"
+  },
+  "lcc-148": {
+   "id": "46246d37-dfce-4977-854e-ee79d47cea05",
+   "name": "Coralhelm Commander",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "lcc",
+   "set_name": "The Lost Caverns of Ixalan Commander",
+   "set_type": "commander",
+   "collector_number": "148",
+   "rarity": "rare",
+   "released_at": "2023-11-17",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Level Up"
+   ],
+   "type_line": "Creature — Merfolk Soldier",
+   "mana_cost": "{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-3\n3/3\nFlying\nLEVEL 4+\n4/4\nFlying\nOther Merfolk creatures you control get +1/+1.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Jaime Jones"
+  },
+  "mb2-23": {
+   "id": "cf6476e5-115b-4905-901d-209285e7e240",
+   "name": "Transcendent Master",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "mb2",
+   "set_name": "Mystery Booster 2",
+   "set_type": "masters",
+   "collector_number": "23",
+   "rarity": "mythic",
+   "released_at": "2024-08-02",
+   "frame": "2015",
+   "border_color": "white",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Indestructible",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Cleric Avatar",
+   "mana_cost": "{1}{W}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 6-11\n6/6\nLifelink\nLEVEL 12+\n9/9\nLifelink, indestructible",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Steven Belledin"
+  },
+  "mb2-620": {
+   "id": "f127a058-824d-4f91-87f6-406547465b84",
+   "name": "Under-Construction Skyscraper",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "mb2",
+   "set_name": "Mystery Booster 2",
+   "set_type": "masters",
+   "collector_number": "620",
+   "rarity": "rare",
+   "released_at": "2024-08-02",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo_types": [
+    "playtest"
+   ],
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up",
+    "Scry"
+   ],
+   "type_line": "Land",
+   "mana_cost": "",
+   "colors": [],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Level up {1} ({1}: Put a level counter on this. Level up only as a sorcery.)\n{T}: Add {C}.\nLEVEL 1-7\n{T}: Add {W}, {B}, {G}, or {C}.\nLEVEL 8+\n{T}: Add {W}, {B}, {G}, or {C}. Scry 1.",
+   "produced_mana": [
+    "B",
+    "C",
+    "G",
+    "W"
+   ],
+   "artist": "Kevin Dubell"
+  },
+  "plst-DDP-4": {
+   "id": "aa167049-c205-4453-bf60-97f3062fb5e1",
+   "name": "Kabira Vindicator",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DDP-4",
+   "rarity": "uncommon",
+   "released_at": "2024-08-02",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Knight",
+   "mana_cost": "{3}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 2-4\n3/6\nOther creatures you control get +1/+1.\nLEVEL 5+\n4/8\nOther creatures you control get +2/+2.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Steven Belledin"
+  },
+  "plst-CMA-40": {
+   "id": "cfe2d590-e94f-4aa3-804c-9b6e4618bf10",
+   "name": "Hada Spy Patrol",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "CMA-40",
+   "rarity": "uncommon",
+   "released_at": "2024-08-02",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Shroud",
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Rogue",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {2}{U} ({2}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can't be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can't be the target of spells or abilities.)\nThis creature can't be blocked.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Zoltan Boros & Gabor Szikszai"
+  },
+  "plst-ROE-72": {
+   "id": "64733788-f936-4195-96e7-f0755a856ac9",
+   "name": "Halimar Wavewatch",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-72",
+   "rarity": "common",
+   "released_at": "2024-08-02",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Landwalk",
+    "Level Up",
+    "Islandwalk"
+   ],
+   "type_line": "Creature — Merfolk Soldier",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n0/6\nLEVEL 5+\n6/6\nIslandwalk (This creature can't be blocked as long as defending player controls an Island.)",
+   "power": "0",
+   "toughness": "3",
+   "artist": "Matt Stewart"
+  },
+  "plst-ROE-88": {
+   "id": "72a837c9-f8bf-41fc-8f36-671ff6858436",
+   "name": "Skywatcher Adept",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-88",
+   "rarity": "common",
+   "released_at": "2024-08-02",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Level Up"
+   ],
+   "type_line": "Creature — Merfolk Wizard",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Level up {3} ({3}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nFlying\nLEVEL 3+\n4/2\nFlying",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Tomasz Jedruszek"
+  },
+  "plst-ROE-119": {
+   "id": "5236d355-302b-4492-b6b0-119c883e9247",
+   "name": "Nirkana Cutthroat",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-119",
+   "rarity": "uncommon",
+   "released_at": "2024-08-02",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "First strike",
+    "Level Up",
+    "Deathtouch"
+   ],
+   "type_line": "Creature — Vampire Warrior",
+   "mana_cost": "{2}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {2}{B} ({2}{B}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n4/3\nDeathtouch\nLEVEL 3+\n5/4\nFirst strike, deathtouch",
+   "power": "3",
+   "toughness": "2",
+   "artist": "Erica Yang"
+  },
+  "plst-ROE-133": {
+   "id": "d82f650d-9142-4042-ba5c-503c0f80b34e",
+   "name": "Zulaport Enforcer",
+   "layout": "leveler",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-133",
+   "rarity": "common",
+   "released_at": "2024-08-02",
+   "frame": "2003",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Level Up"
+   ],
+   "type_line": "Creature — Human Warrior",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Level up {4} ({4}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n3/3\nLEVEL 3+\n5/5\nThis creature can't be blocked except by black creatures.",
+   "power": "1",
+   "toughness": "1",
+   "artist": "Matt Stewart"
+  }
+ }
+}

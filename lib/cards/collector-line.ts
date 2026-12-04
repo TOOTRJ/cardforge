@@ -77,6 +77,9 @@ export const COLLECTOR_TEMPLATES = [
   // FRA set both lines on M15's rows, as the set's plain M15 cards.
   "prepare",
   "extendedartprepare",
+  // The leveler frame (TODO 4.5e): its bottom border is M15's, pixel for
+  // pixel, and its 2015 printings carry the line (DDP 2015, LCC 2023).
+  "m15leveler",
   // The borderless frames (TODO 4.9d, owner Round 66): the prints set both
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",

@@ -49,6 +49,9 @@ export const ANATOMY_CAPABILITIES = [
   // "front") — what the Transform kind needs; a back body is never a card's
   // template and gives no kind anything.
   "dfcFront",
+  // The leveler's three bands (TODO 4.5e: FrameProfile.levels) — what the
+  // Leveler kind needs beside its base P/T.
+  "levels",
 ] as const;
 export type AnatomyCapability = (typeof ANATOMY_CAPABILITIES)[number];
 
@@ -80,6 +83,9 @@ export const KIND_REQUIRES: Readonly<Record<CardKind, readonly AnatomyCapability
   // The Prepare card's spell is a page of the same anatomy (TODO 4.27); the
   // trade dress (card-kinds.ts TREATMENT_KINDS) keeps the two kinds apart.
   prepare: ["adventure"],
+  // The leveler (TODO 4.5e): its base P/T on the top band's plate and the
+  // two LEVEL bands; the trade dress keeps the frame the kind's alone.
+  leveler: ["pt", "levels"],
   split: ["secondFace"],
   aftermath: ["secondFace"],
   // The Room's right door (TODO 4.27): a second face with no picture or
@@ -107,6 +113,7 @@ export function capabilitiesOf(profile: FrameProfile): ReadonlySet<AnatomyCapabi
   if (profile.adventure) caps.add("adventure");
   if (profile.secondFace) caps.add("secondFace");
   if (profile.basicSymbol) caps.add("basicSymbol");
+  if (profile.levels) caps.add("levels");
   // (The battle front and the double-faced saga front — TODO 5.5 — are
   // their own kinds, never a front of the Transform kind.)
   if (profile.dfc?.role === "front" && profile.dfc.battle !== true && profile.dfc.saga !== true) caps.add("dfcFront");

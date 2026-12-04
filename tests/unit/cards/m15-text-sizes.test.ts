@@ -121,7 +121,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.36's source-material frame (a new template: no bump)
     // and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
     // bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(107);
+    // …and TODO 4.5e's leveler frame (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(108);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -248,6 +249,9 @@ describe("one M15-era display size (layout v32)", () => {
         // …and the Prepare frame's extended-art dress (TODO 4.27b), a new
         // template on the Prepare frame's (CC M15) row.
         t === "extendedartprepare" ||
+        // …and the leveler frame (TODO 4.5e), a new template on M15's
+        // (CC M15) row.
+        t === "m15leveler" ||
         // …and the Universes Beyond extended-art frames (TODO 4.25), new
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
@@ -458,6 +462,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["prepare", base.title, cc],
     // …and its extended-art dress (TODO 4.27b): the same bands.
     ["extendedartprepare", base.title, cc],
+    // The leveler frame (TODO 4.5e): its masters are M15's above the box, so
+    // the CC-framed M15 profile's lines.
+    ["m15leveler", base.title, cc],
     // The transform bodies (TODO 5.1a): CC's 'Transform' packs are the M15
     // skeleton (the bands within 1–4 px of the prints), so each face is the
     // registry's m15 entry's baselines — the name kept, the type line on
@@ -708,6 +715,8 @@ describe("baselines (TextSlot.dy)", () => {
       // The station frame (TODO 4.27a): cut from the published m15artifact /
       // m15land masters, so their type bar.
       "m15station", "m15stationland",
+      // The leveler frame (TODO 4.5e): M15's masters above the box.
+      "m15leveler",
       "m15borderlesspw", "m15borderlesspwtall",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

@@ -87,6 +87,12 @@ export const CARD_KIND_VALUES = [
   // and the spell it can cast a copy of while prepared, on ONE frame — the
   // adventure's two parts with the spell's page on the right.
   "prepare",
+  // The leveler (TODO 4.5e, Rise of the Eldrazi 2010; the 2015 design): a
+  // creature whose text box is three bands — its Level up ability and base
+  // P/T, then two LEVEL bands, each with a level range, a P/T and its
+  // abilities — on the `m15leveler` frame. Its text is Scryfall's own shape
+  // in the one rules text (lib/cards/leveler.ts).
+  "leveler",
   "split",
   "aftermath",
   // The Room (TODO 4.27, Duskmourn 2024): ONE enchantment with two doors —
@@ -218,6 +224,12 @@ const RAW_KIND_DEFS: Record<CardKind, Omit<KindDef, "inlineSecondFace">> = {
     layoutTemplates: ["prepare"],
     previewTemplate: "prepare",
   },
+  leveler: {
+    label: "Leveler",
+    cardType: "creature",
+    layoutTemplates: ["m15leveler"],
+    previewTemplate: "m15leveler",
+  },
   split: {
     label: "Split",
     cardType: "instant",
@@ -317,7 +329,7 @@ export const KIND_DEFS: Record<CardKind, KindDef> = Object.fromEntries(
 //     defense slot.
 // ---------------------------------------------------------------------------
 
-type LayoutKind = "saga" | "adventure" | "prepare" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
+type LayoutKind = "saga" | "adventure" | "prepare" | "leveler" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
 
 export { DFC_FACE_TYPES };
 
@@ -328,6 +340,10 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   // 2026-10-21) — and its reminder says "this creature": the creature alone
   // (3b.14 may open more).
   prepare: ["creature"],
+  //   • leveler — every printed leveler but one playtest land (MB2 #620,
+  //     which imports as the land it is) is a creature (62 printings,
+  //     Scryfall 2026-12-04): the creature alone; its P/Ts are its point.
+  leveler: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   room: ["enchantment"],
@@ -764,6 +780,11 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // the split frame never dresses a Room and the Room frame never a split
   // card, though both are two landscape halves.
   room: ["room"],
+  // The leveler frame (TODO 4.5e) is new — no stored card sits on it — and
+  // the Leveler kind's alone, as the Leveler kind wears it alone
+  // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
+  // frame's box.
+  m15leveler: ["leveler"],
 };
 
 /** The extended-art frame's land dress (TODO 4.7, owner Round 63): the one
@@ -781,7 +802,7 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 }
 
 /** Kinds that wear ONLY a template whose trade dress names them. */
-const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "room"]);
+const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "room", "leveler"]);
 
 /** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
  *  emblem, the Prepare creature, the Room): no resolve may stand another
@@ -844,6 +865,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The Room (TODO 4.27): an enchantment, every printing — new, so no
   // stored card of another type predates it.
   room: LAYOUT_KIND_CARD_TYPES.room,
+  // The leveler (TODO 4.5e): a creature, every printing it draws — new, so
+  // no stored card of another type predates it.
+  m15leveler: LAYOUT_KIND_CARD_TYPES.leveler,
 };
 
 /** The card type a layout template judged by the kind gate refuses

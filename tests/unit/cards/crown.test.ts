@@ -101,6 +101,8 @@ describe("which card draws the crown", () => {
       "prepare",
       // …and its extended-art dress (TODO 4.27b): the extended-art band.
       "extendedartprepare",
+      // The leveler frame (TODO 4.5e): M15's band over its M15 title bar.
+      "m15leveler",
       // The adventure frame (TODO 4.6f): M15's band, its arms faded.
       "adventure",
       // The full-art tokens' own floating crown (TODO 4.48).

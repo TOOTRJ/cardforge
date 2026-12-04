@@ -378,6 +378,10 @@ function keptOwnFrame(
   // A premium frame needs a plan the save checks (none exists yet): never a
   // refusal after the art.
   if (PREMIUM_FRAME_TEMPLATES.has(template)) return {};
+  // The leveler frame (TODO 4.5e) is never kept by a remix: the AI doesn't
+  // write the levels' grammar yet (the frame's PR 2), so the remix would
+  // print empty bands — it lands as a creature, the default landing.
+  if (getFrameProfile(template).levels) return {};
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour

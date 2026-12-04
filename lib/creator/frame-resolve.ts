@@ -772,7 +772,7 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_landing">
   >,
 >(given: P, allVerifiedKeys: ReadonlySet<string>): P {
   if (!given.frame_match) return given;
@@ -853,6 +853,23 @@ export function finalizeImportMatch<
     if (landing === match.template) delete fallbackMatch.landOn;
     else fallbackMatch.landOn = landing;
     return { ...finalized, kind: "creature", frame_template: landing, frame_match: fallbackMatch };
+  }
+  // A leveler (TODO 4.5e) is the Leveler kind only where the leveler frame
+  // is published in its colour: the kind wears that frame alone
+  // (EXCLUSIVE_KINDS). Short of it the import is main's landing (owner
+  // decision 2a) — the creature on the frame main landed it on
+  // (`printed_leveler_landing`: m15, or modern for a 2003 printing), its
+  // text Scryfall's, which the plain box prints as lines — and the match
+  // still names the leveler frame, so the chooser and the request log say
+  // what is missing.
+  if (finalized.kind === "leveler" || "printed_leveler_landing" in finalized) {
+    const { printed_leveler_landing: mainLanding, ...rest } = finalized as P & { printed_leveler_landing?: FrameTemplate };
+    if (finalized.kind !== "leveler") return rest as P;
+    if (!isFrameComboAvailable("m15leveler", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
+      const landing: FrameTemplate = mainLanding ?? "m15";
+      return { ...(rest as P), kind: "creature", frame_template: landing, frame_match: { ...match, landOn: landing } };
+    }
+    return rest as P;
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the
@@ -1043,6 +1060,7 @@ export function remixFrameFor(
     | "printed_first_part_color"
     | "printed_part_color"
     | "printed_plain_land_master"
+    | "printed_leveler_landing"
   >,
   verifiedKeys: ReadonlySet<string>,
   options: {
@@ -1051,6 +1069,14 @@ export function remixFrameFor(
     singleFace?: boolean;
   } = {},
 ): RemixFrame {
+  // A leveler printing (TODO 4.5e) remixes as main imported it — the
+  // creature on its era's frame — never onto the leveler frame: the AI
+  // doesn't write the levels' grammar yet (the frame's PR 2), so its card
+  // would print empty bands. The kind gate keeps every AI card off it.
+  if (patch.kind === "leveler") {
+    const landing: FrameTemplate = patch.printed_leveler_landing ?? "m15";
+    patch = { ...patch, kind: "creature", frame_template: landing, ...(patch.frame_match ? { frame_match: { ...patch.frame_match, landOn: landing } } : {}) };
+  }
   // The mapper's landing is STATIC; the import finalizes it against the
   // verified combos (finalizeImportMatch — what /api/scryfall/named hands
   // the creator), and so does the remix, through that one function: a

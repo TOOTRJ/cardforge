@@ -221,6 +221,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // …and its extended-art dress (TODO 4.27b): a new template, no stored card
   // — the Prepare frame's slots under extendedart's top — no bump.
   "extendedartprepare",
+  // The leveler frame (TODO 4.5e): a new template, no stored card — M15's
+  // bars over Card Conjurer's leveler box — no bump.
+  "m15leveler",
   "flip",
   "aftermath",
   "extendedart",

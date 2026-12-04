@@ -192,7 +192,13 @@ export type RoomImportFallback = {
 /** How the mapper reads a Room (TODO 4.27): as the Room kind (default), or
  *  `roomAsBefore` — as main read it before the Room frame, the first door's
  *  standard kind on an unmodelled layout. */
-export type RoomReading = { roomAsBefore?: boolean };
+export type RoomReading = {
+  roomAsBefore?: boolean;
+  /** A leveler read as main read it before the leveler frame (TODO 4.5e):
+   *  the creature kind on an unmodelled layout — what its landing short of
+   *  the frame is (ScryfallImportPatch.printed_leveler_landing). */
+  levelerAsBefore?: boolean;
+};
 
 export type ScryfallImportPatch = {
   title?: string;
@@ -306,6 +312,13 @@ export type ScryfallImportPatch = {
    *  fallback is main's import exactly). finalizeImportMatch consumes and
    *  drops it: no finalized patch carries it, and nothing else reads it. */
   printed_room_fallback?: RoomImportFallback;
+  /** A leveler (TODO 4.5e) only: the frame main's import landed it on — the
+   *  creature on its era's standard frame (m15, or modern for the 2003
+   *  printings; m15 for the borderless ones) — which a leveler short of the
+   *  leveler frame in its colour still lands on (finalizeImportMatch's
+   *  fallback: main's landing, owner decision 2a). finalizeImportMatch
+   *  consumes and drops it: no finalized patch carries it. */
+  printed_leveler_landing?: FrameTemplate;
   /** `true` for a two-colour Zendikar Expedition (TODO 4.11, owner
    *  2026-10-22; twoColourLandOnPlainFrame): its frame draws the plain land
    *  master `c` (FrameStyle.plainLandMaster) while `color_identity` stays
@@ -1022,6 +1035,10 @@ export function kindFromScryfall(card: ScryfallCard, options: RoomReading = {}):
   if (layout === "split" && isRoomCard(card) && !options.roomAsBefore) return "room";
   if (layout === "adventure" || layout === "omen") return "adventure";
   if (layout === "prepare" && card.textless !== true) return "prepare";
+  // A leveler (TODO 4.5e): a level-up CREATURE on the leveler frame — its
+  // oracle text is already the frame's grammar (lib/cards/leveler.ts). The
+  // playtest land (MB2 #620) keeps its own kind.
+  if (layout === "leveler" && !options.levelerAsBefore && parseTypeLine(frontTypeLine(card)).card_type === "creature") return "leveler";
   // A transform or modal printing lands on the double-faced bodies (TODO
   // 5.4) when both faces can wear one: the Transform / Modal kind. A
   // planeswalker face, a battle or token front (their own kinds), a Saga
@@ -1130,6 +1147,7 @@ export function verifiedFrameMatchFromScryfall(
       (kind === "saga" && dfcImportOf(card)?.kind === "saga") ||
       kind === "room" ||
       kind === "prepare" ||
+      kind === "leveler" ||
       ((kind === "split" || kind === "aftermath") && isPartColourLayout(card)))
   ) {
     // A double-faced landing is verified on BOTH faces (TODO 5.4): the
@@ -1985,6 +2003,15 @@ function roomImportFallbackOf(card: ScryfallCard): RoomImportFallback {
   };
 }
 
+/** The frame main's import landed a leveler on (TODO 4.5e;
+ *  ScryfallImportPatch.printed_leveler_landing): its static match read as
+ *  before the leveler frame (`levelerAsBefore`: the creature kind, the
+ *  `layout` gap, `borderless/layout`). */
+function levelerMainLanding(card: ScryfallCard): FrameTemplate {
+  const match = frameMatchFromScryfall(card, { levelerAsBefore: true });
+  return match.landOn ?? match.template;
+}
+
 /** The registry's showcase signatures that carry no `showcase` frame effect
  *  on every printing: MUL's etched run (#66–130: `legendary` + `etched`,
  *  the Multiverse Legends frames) and the Japan showcase promos. */
@@ -2424,6 +2451,9 @@ export function mapScryfallToFormPatch(
     // A Room (TODO 4.27): the colour fields main's import gave it (its
     // first door's), for the landing short of the Room frame.
     ...(kind === "room" ? { printed_room_fallback: roomImportFallbackOf(card) } : {}),
+    // A leveler (TODO 4.5e): the frame main's import landed it on, for the
+    // landing short of the leveler frame.
+    ...(kind === "leveler" ? { printed_leveler_landing: levelerMainLanding(card) } : {}),
     // The collector line as the printing prints it (TODO 4.9b): its style
     // (or "off" for a pre-2015 frame) and the ★ of a foil-only printing.
     printed_collector: collectorStyleOfPrinting(card),

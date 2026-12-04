@@ -106,6 +106,8 @@ const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   showcase: "A set's showcase frame",
   "layout/2015": "Saga, adventure, split and other layout frames",
   "layout/older": "Layout frames on an older border",
+  // The leveler's 2003 design (TODO 4.5e: Rise of the Eldrazi 2010).
+  "leveler/older": "Leveler frame (2003 design)",
   "station/2015": "Station frame (Spacecraft and Planets)",
 };
 

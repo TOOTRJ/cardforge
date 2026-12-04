@@ -63,6 +63,8 @@ describe("the switch values", () => {
       // The Prepare frame and its extended-art dress (TODO 4.27b): M15's rows.
       "prepare",
       "extendedartprepare",
+      // The leveler frame (TODO 4.5e): M15's bottom border.
+      "m15leveler",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
