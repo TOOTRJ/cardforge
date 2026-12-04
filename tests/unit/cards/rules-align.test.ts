@@ -180,7 +180,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // stamp's dome as on every box.)
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
     // (…and the Omen frame, TODO 4.27: both boxes, as the Prepare frame's.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(95);
+    // (…and the Room, TODO 4.27: both doors' boxes, as split's halves.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(96);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

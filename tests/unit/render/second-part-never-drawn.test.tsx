@@ -138,7 +138,8 @@ describe("what a second part's frame never draws — both renderers, every frame
     // (…the Prepare card's since TODO 4.27: the adventure's page anatomy.)
     // (…and its extended-art dress since TODO 4.27b.)
     // (…and the Omen card's since TODO 4.27: the same page, on the left.)
-    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "omen", "prepare", "split"]);
+    // (…and the Room's right door since TODO 4.27.)
+    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "omen", "prepare", "room", "split"]);
   });
 
   it("the table, per frame", () => {
@@ -156,6 +157,8 @@ describe("what a second part's frame never draws — both renderers, every frame
       aftermath: ["pt", "loyalty", "defense", "flavor", "artist"],
       flip: ["loyalty", "defense", "flavor", "artist", "art"],
       split: ["pt", "loyalty", "defense", "flavor", "artist"],
+      // The Room's right door (TODO 4.27): no picture of its own either.
+      room: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
     });
     // …and it agrees with the two helpers that already answer a part of it.
     for (const template of SECOND_PART_TEMPLATES) {

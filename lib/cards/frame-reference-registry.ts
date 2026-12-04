@@ -296,6 +296,15 @@ function sampleBackFace(template: FrameTemplate, colorKey: FrameColorKey) {
         card_type: "sorcery",
         rules_text: "Sample text for the sideways half.",
       };
+    // The Room's right door (TODO 4.27): an enchantment door of its own.
+    case "room":
+      return {
+        title: "Sample Door",
+        cost: SAMPLE_COST[colorKey],
+        card_type: "enchantment",
+        subtypes: ["Room"],
+        rules_text: "Sample text for the right door.",
+      };
     default:
       return null;
   }
@@ -387,6 +396,29 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
       flavorText: null,
       power: "3",
       toughness: "3",
+      loyalty: null,
+      defense: null,
+      artistCredit: "Sample Artist",
+      artUrl: null,
+      frameStyle: sampleFrameStyle(template),
+    };
+  }
+  // A Room sample is a Room (TODO 4.27): an "Enchantment — Room" door on
+  // each side — no P/T, no flavour (no Room prints one); the band prints
+  // the frame's own reminder.
+  if (template === "room") {
+    return {
+      title: "Sample Room",
+      cost: SAMPLE_COST[colorKey],
+      cardType: "enchantment",
+      supertype: null,
+      subtypes: ["Room"],
+      rarity: "rare",
+      colorIdentity: SAMPLE_COLOR_IDENTITY[colorKey],
+      rulesText: "When you unlock this door, sample text sized to fill the left door's box.",
+      flavorText: null,
+      power: null,
+      toughness: null,
       loyalty: null,
       defense: null,
       artistCredit: "Sample Artist",

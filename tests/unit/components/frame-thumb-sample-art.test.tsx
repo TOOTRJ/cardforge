@@ -225,7 +225,8 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Modern Horizons 2 sketch pair (TODO 4.67: the M15 frame's opaque
     //   masters, no sample).
     // + the Omen frame (TODO 4.27: M15's opaque master, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(115);
+    // + the Room (TODO 4.27: its opaque bodies round one window, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(116);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

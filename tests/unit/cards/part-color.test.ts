@@ -32,7 +32,8 @@ describe("the declaration", () => {
     const drawing = FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).partColor);
     // (…the extended-art Prepare dress since TODO 4.27b: the same page
     // overlays; the Omen frame since TODO 4.27: its own page overlays.)
-    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "omen", "prepare", "split"]);
+    // (…and the Room's doors since TODO 4.27: a seam in its gutter.)
+    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "omen", "prepare", "room", "split"]);
     expect((getFrameProfile("omen").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([OMEN_PAGE]);
     expect((getFrameProfile("extendedartprepare").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([PREPARE_PAGE]);
     expect((getFrameProfile("adventure").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([ADVENTURE_PAGE]);

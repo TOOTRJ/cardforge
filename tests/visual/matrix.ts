@@ -172,6 +172,8 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   omen: "g",
   split: "wu",
   aftermath: "b",
+  // A Room (TODO 4.27): DSK #43's blue.
+  room: "u",
   flip: "r",
   // A transform card's front (TODO 5.1a): a blue Delver.
   transform: "u",
@@ -424,6 +426,31 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
           rules_text: long
             ? "Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle. You gain 2 life. (Also shuffle this card.)"
             : "Create a 2/2 white Soldier creature token. (Then shuffle this card into its owner's library.)",
+        },
+      };
+    case "room":
+      // The Room (TODO 4.27): DSK #43 Bottomless Pool // Locker Room short;
+      // long, two long names and two full doors (DSK #91's five lines).
+      return {
+        title: long ? "Restricted Office of the Long Hallway" : "Bottomless Pool",
+        card_type: "enchantment",
+        supertype: null,
+        subtypes: ["Room"],
+        cost: long ? pips(colour, 2, 2) : pips(colour, 0, 1),
+        rules_text: long
+          ? "Whenever one or more cards leave your graveyard, create a 2/2 black Horror enchantment creature token. This ability triggers only once each turn."
+          : "When you unlock this door, return up to one target creature to its owner’s hand.",
+        flavor_text: null,
+        power: null,
+        toughness: null,
+        back_face: {
+          title: long ? "Lecture Hall of the Unending Lesson" : "Locker Room",
+          cost: long ? pips(colour, 5, 2) : pips(colour, 4, 1),
+          card_type: "enchantment",
+          subtypes: ["Room"],
+          rules_text: long
+            ? "When you unlock this door, create an X/X blue Spirit creature token with flying, where X is the number of unlocked doors among Rooms you control."
+            : "Whenever one or more creatures you control deal combat damage to a player, draw a card.",
         },
       };
     case "adventure":
@@ -2016,6 +2043,14 @@ export function visualCases(): VisualCase[] {
   partCase("split", "split", "wu", "short", "@part-u", { colors: ["blue"], cost: "{2}{U}" }, { style: { firstPartColor: ["white"] } });
   partCase("split", "split", "r", "short", "@part-u-foil", { colors: ["blue"], cost: "{1}{U}" }, { finish: "foil" });
   partCase("split", "split", "r", "long", "@part-u-etched", { colors: ["blue"], cost: "{1}{U}" }, { finish: "etched" });
+  // The Room (TODO 4.27): each door in its own colour past the gutter's
+  // seam — across the type bar's and the band's rims — as the import lands
+  // DSK #235 (r | u) and #227 (w | u: the card both doors', M2), at the
+  // default bake and HD, and both finishes' masks on it.
+  partCase("room", "room", "r", "short", "@part-u", { colors: ["blue"], cost: "{3}{U}" });
+  partCase("room", "room", "wu", "long", "@part-u-hd", { colors: ["blue"], cost: "{5}{U}{U}" }, { preset: "hd", style: { firstPartColor: ["white"] } });
+  partCase("room", "room", "r", "short", "@part-u-foil", { colors: ["blue"], cost: "{3}{U}" }, { finish: "foil" });
+  partCase("room", "room", "r", "long", "@part-u-etched", { colors: ["blue"], cost: "{3}{U}" }, { finish: "etched" });
   partCase("aftermath", "aftermath", "r", "short", "@part-b", { colors: ["black"], cost: "{X}{B}{B}" });
   partCase("aftermath", "aftermath", "r", "long", "@part-b-hd", { colors: ["black"], cost: "{X}{B}{B}" }, { preset: "hd" });
   partCase("aftermath", "aftermath", "g", "short", "@part-u-foil", { colors: ["blue"], cost: "{4}{U}{U}" }, { finish: "foil" });

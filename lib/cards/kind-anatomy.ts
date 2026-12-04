@@ -84,6 +84,10 @@ export const KIND_REQUIRES: Readonly<Record<CardKind, readonly AnatomyCapability
   omen: ["adventure"],
   split: ["secondFace"],
   aftermath: ["secondFace"],
+  // The Room's right door (TODO 4.27): a second face with no picture or
+  // type line of its own; the trade dress (card-kinds.ts TREATMENT_KINDS)
+  // keeps it on its own frame.
+  room: ["secondFace"],
   flip: ["secondFace"],
   // The Transform kind (TODO 5.1a): a front body of a double-faced card —
   // its icon well, its tab and a back face of its own. The Modal kind (5.2

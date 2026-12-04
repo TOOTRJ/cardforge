@@ -141,6 +141,14 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     brief: "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
     templates: ["split", "aftermath"],
   },
+  // The Room (TODO 4.27): ONE wide picture across both doors, the left
+  // door's room on the left and the right door's on the right — a wall or
+  // doorway between them, as Duskmourn paints them; its lower part runs
+  // under the darkened type bar and reminder band.
+  {
+    brief: "ONE wide interior scene across both doors: two rooms of the same building side by side, the left door's room on the left and the right door's on the right, a wall or doorway between them; keep the subjects in the upper two thirds — the bottom runs under the type bar.",
+    templates: ["room"],
+  },
   {
     brief: "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
     // A layout's skins (TEMPLATE_SKIN_VARIANTS) share its brief, as the

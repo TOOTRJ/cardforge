@@ -75,6 +75,7 @@ import {
   type HoloStampArt,
 } from "@/lib/cards/holo-stamp";
 import { baseMasterKey } from "@/lib/cards/master-key";
+import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import type { NicknameSlot } from "@/lib/cards/nickname";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
@@ -113,6 +114,9 @@ import {
   RETRO_PT_SIZE_PCT,
   RETRO_TITLE_SIZE_PCT,
   RETRO_TYPE_SIZE_PCT,
+  ROOM_REMINDER_SIZE_PX,
+  ROOM_SET_SYMBOL_BOX_PCT,
+  ROOM_TYPE_SIZE_PCT,
   RULES_SIZE_PX,
   TYPE_SIZE_PCT,
   displayPct,
@@ -535,8 +539,24 @@ export type TwoColorSplit = {
  *  `x`: the first part's master left of `atPct` (% of the card's width),
  *  the second part's right of it; `y`: above / below `atPct` (% of the
  *  card's height). The seam runs through flat black on every master, so a
- *  whole-pixel cut at any bake size shows no line. */
-export type PartColorSeam = { axis: "x" | "y"; atPct: number };
+ *  whole-pixel cut at any bake size shows no line.
+ *  `exact`: the seam ALSO crosses translucent pixels (the Room's type bar
+ *  and reminder band, α ≈ 0.63), so the halves meet with NO overlap — the
+ *  left half's 1 px under the right (FRAME_SPLIT_OVERLAP_PX, the finish
+ *  masks' SPLIT_OVERLAP) would draw that column twice and double its alpha
+ *  (a dark line down the bar). Each renderer cuts both halves on one pixel
+ *  boundary instead (frameSplitHalfStyles: complementary hard-stop masks in
+ *  the preview; the bake's whole-px FrameSlice; crisp clip rects in both
+ *  finish masks). */
+export type PartColorSeam = { axis: "x" | "y"; atPct: number; exact?: true };
+
+/** A box of the frame's own words — see FrameProfile.reminderBand. */
+export type ReminderBandSlot = {
+  /** The box: its rect, size (the ladder's ceiling), ink and padding. */
+  rules: TextSlot;
+  /** The words, as rules text (a parenthesised reminder sets italic). */
+  text: string;
+};
 
 /** How a two-colour card's frame prints (TODO 4.6b; lib/cards/anatomy.ts
  *  twoColorDressOf): "split" — the gold frame with a split pinline and text
@@ -1122,11 +1142,18 @@ export type FrameProfile = {
    *    • Flip (180°): the upside-down bottom creature; shares the front art.
    *    • Aftermath (90°): the sideways bottom spell.
    *    • Split (0°, landscape): the right half; brings its own `artSlot`.
+   *    • Room (0°, landscape, TODO 4.27): the right door — its name, cost
+   *      and box; its type line the front's (`sharedType`: one type line
+   *      for both doors) and no art of its own (one picture across both).
    *  Both renderers draw it inline (the DFC flip is suppressed). */
   secondFace?: {
     rotation: 0 | 90 | 180 | 270;
     title: TextSlot;
     type: TextSlot;
+    /** The card prints ONE type line for both parts (the Room's shared bar,
+     *  TODO 4.27): the face's `type` is the front's own slot, and neither
+     *  renderer draws the part's type words. Code-owned. */
+    sharedType?: true;
     rules: TextSlot;
     /** Mana-cost size (fraction of card width); when set, the title band
      *  renders name + cost (split/aftermath). Omit for flip (no second cost). */
@@ -1141,6 +1168,14 @@ export type FrameProfile = {
      *  — aftermath's sideways bars are short. Code-owned. */
     fitLines?: boolean;
   };
+  /** A box of the FRAME's own words (TODO 4.27, the Room): the reminder
+   *  every Room prints once in the translucent band under its shared type
+   *  bar — the same words on all 51 plain printings, while Scryfall's
+   *  Oracle text repeats them under each door (the import drops them
+   *  there: lib/cards/room.ts). Both renderers set `text` through the ONE
+   *  rules layout (lib/cards/rules-box.ts reminderBandLayout), every line
+   *  centred on the box, and draw it like any rules box. Code-owned. */
+  reminderBand?: ReminderBandSlot;
   /** Where the pipglyph.com brand mark sits, for frames whose bottom black
    *  border is thinner than M15's — the default straddles their coloured
    *  frame edge (the Alpha, 1997, 2003, battle and split frames have since
@@ -4917,6 +4952,140 @@ const AFTERMATH: FrameProfile = {
 // 1135 to 1143 (the seam at 1140 = 54.2857 %H, 570 px at the 750 bake).
 export const SPLIT_PART_SEAM: PartColorSeam = { axis: "x", atPct: 52 };
 export const AFTERMATH_PART_SEAM: PartColorSeam = { axis: "y", atPct: (1140 / 2100) * 100 };
+
+// Room — Duskmourn's two-door enchantment (LANDSCAPE, TODO 4.27): two door
+// bodies side by side, each with its name bar (name + cost) and its text
+// box, under ONE picture across the card, with ONE type bar across it
+// ("Enchantment — Room", white on a translucent dark face the art runs
+// under) and a translucent reminder band under that, where the unlock
+// reminder prints once (FrameProfile.reminderBand). The LEFT door is the
+// card's front; the RIGHT door its second part (`back_face`) — a second
+// face with rotation 0, no type line and no picture of its own.
+// Masters: PipGlyph's own derivation from the published split masters
+// (scripts/build-room-frames.mjs, numbers scripts/lib/room-2024.mjs —
+// measured on the 51 plain paper printings: DSK 24, PDSK 20, DSC 5, PLST 2):
+// split's two halves (the left one 5 px right: the pack's −6 px where
+// split's is −11), the name-bar block 32 px up, the box block 4 px up, one
+// art window, split's type bar run across the card. Every px below is the
+// MASTER's (2100 × 1500), measured on the prints:
+//   • Names — on the name bars' faces (74–186 px), split's rect 32 px up
+//     (its baseline 150.3 px against print's 150.5, DSK #43 / #3 / #227 /
+//     #91): the ink starts 229–233 px across on the left door, 1186–1192 on
+//     the right — the rects from 225 and 1186 (ROOM_DOOR_DX: the doors'
+//     961 px apart, the pack's 958 and the halves' 3 px). The last pip ends
+//     where print's does (1026 / 1987 px: DSK #3, #227). The pips centre on
+//     125 px, print's on 128–130 (split's slot carries no costDy on its
+//     second face: a follow-up).
+//   • The type line — white Beleren at 50 px (ROOM_TYPE_SIZE_PCT), on the
+//     shared bar's face (812–886): print's baseline 872 px, its "E" from
+//     223 px. The set symbol right of it, SMALLER than on DSK's
+//     other cards (DSK's prints 39 px tall here, 73 on the M15 frame —
+//     set-symbol-prints.ts): its ink as tall as a 34 px box, the white
+//     keyline round it (the dark bar) ~3 px a side
+//     (ROOM_SET_SYMBOL_BOX_PCT, "ink-height" as split's), its right edge at
+//     print's 1975 px, centred on 852.5 (DSK #43 / #3 / #91 / #129: 1893–
+//     1975 × 833–872).
+//   • The reminder band — the frame's words (lib/cards/room.ts) in MPlantin
+//     italic, white, centred, at print's 6 pt (ROOM_REMINDER_SIZE_PX), in a
+//     1600 px column centred on print's (its first line 328–1871 px: the
+//     line breaks after "sorcery," as print's does) on the band's face rows
+//     912–1029.
+//   • The doors' text — the box paper (206–1017, 1168–1979 × 1057–1426), the
+//     lines from print's 222 px to 1008 (DSK #43 / #227 / #34 / #91 / #158:
+//     ink 222–224 → 1007; the right door's 1181–1186 → 1966), the block
+//     centred as print centres it (ink centred on 1239–1247 px), at 72 px
+//     (RULES_SIZE_PX.door: print sets the doors smaller than split's halves).
+//   • Art — ONE picture under the window (210–1983 × 206–795) AND the bar's
+//     and the band's translucent faces down to the band's bevel (1029): the
+//     rect the master's see-through pixels span (lib/frames/art-window.ts).
+//   • The artist credit and the brand mark — the landscape pair's, down the
+//     left border (LANDSCAPE_FOOTER, LANDSCAPE_COPYRIGHT): print's Room sets
+//     its collector block and © line there as split and battle do.
+// Each door in its own colour (TODO 4.26): the seam runs through the black
+// gutter between the bodies (1080–1112 px; 1096) — across the type bar's and
+// the band's rims, which print ramps from one door's colour to the other's
+// over ~80 px (DSK #227 / #230 / #235): ours switch at the seam (a
+// follow-up).
+/** How far the right door's slots sit from the left door's, px: the split
+ *  pack's halves 958 px apart, the Room's halves moved 6 and 3 px. */
+export const ROOM_DOOR_DX_PX = 961;
+const roomPx = (px: number) => px / 21;
+const ROOM_TITLE: TextSlot = {
+  rect: { topPct: (104.5 - 32) / 15, leftPct: roomPx(225), widthPct: roomPx(801), heightPct: 105 / 15 },
+  sizePct: SPLIT_TITLE_SIZE_PCT,
+  fit: "measured",
+  colorHex: INK_DARK,
+  weight: 600,
+  font: "display",
+};
+const ROOM_RULES: TextSlot = {
+  rect: { topPct: 1068 / 15, leftPct: roomPx(222), widthPct: roomPx(786), heightPct: 356 / 15 },
+  sizePct: rulesPxToPct(RULES_SIZE_PX.door, "landscape"),
+  colorHex: INK_DARK,
+  vAlign: "center",
+  font: "body",
+  padPx: SPLIT_RULES_PAD_PX,
+};
+/** The white ink of the Room's type line and reminder (print's: 241–243 on
+ *  every key). */
+const ROOM_INK_WHITE = "#f2f2f0";
+/** The shared type bar's line (both doors'). */
+const ROOM_TYPE: TextSlot = {
+  rect: { topPct: 820 / 15, leftPct: roomPx(220), widthPct: roomPx(1795 - 220), heightPct: 69 / 15 },
+  sizePct: ROOM_TYPE_SIZE_PCT,
+  fit: "measured",
+  colorHex: ROOM_INK_WHITE,
+  weight: 600,
+  font: "display",
+};
+const roomRightDoor = (slot: TextSlot): TextSlot => ({ ...slot, rect: { ...slot.rect, leftPct: slot.rect.leftPct + roomPx(ROOM_DOOR_DX_PX) } });
+/** The see-through span of the Room masters — the window (its black line's
+ *  own soft rows from 202), the bar's and the band's translucent faces: 189–
+ *  2003 × 202–1029 on every key — + 1.5 / 1 px each side
+ *  (ART_WINDOW_OVERSCAN_PCT: 1.05 / 0.75 px). */
+export const ROOM_ART_RECT: Rect = { topPct: 201 / 15, leftPct: roomPx(187.5), widthPct: roomPx(1818), heightPct: 830 / 15 };
+const ROOM: FrameProfile = {
+  label: "Room",
+  orientation: "landscape",
+  artSlot: ROOM_ART_RECT,
+  costSizePct: SPLIT_COST_DISC_PCT,
+  symbolSizePct: ROOM_SET_SYMBOL_BOX_PCT,
+  setSymbolFit: "ink-height",
+  symbolRect: { topPct: (852.5 - 20) / 15, leftPct: roomPx(1975 - 180), widthPct: roomPx(180), heightPct: 40 / 15 },
+  // A Keyrune glyph in flat rarity ink on the dark bar (a common's black):
+  // outlined in white, as print outlines it there.
+  setSymbolKeyline: SET_SYMBOL_KEYLINE,
+  title: ROOM_TITLE,
+  type: ROOM_TYPE,
+  rules: ROOM_RULES,
+  reminderBand: {
+    rules: {
+      rect: { topPct: 912 / 15, leftPct: roomPx(300), widthPct: roomPx(1600), heightPct: (1029 - 912) / 15 },
+      sizePct: rulesPxToPct(ROOM_REMINDER_SIZE_PX, "landscape"),
+      colorHex: ROOM_INK_WHITE,
+      vAlign: "center",
+      font: "body",
+      padPx: { x: 0, y: 0 },
+    },
+    text: ROOM_REMINDER_TEXT,
+  },
+  footer: LANDSCAPE_FOOTER,
+  footerTurn: 90,
+  copyrightSlot: LANDSCAPE_COPYRIGHT,
+  secondFace: {
+    rotation: 0,
+    costSizePct: SPLIT_COST_DISC_PCT,
+    title: roomRightDoor(ROOM_TITLE),
+    // One type line for both doors: the front's bar (never drawn twice).
+    type: ROOM_TYPE,
+    sharedType: true,
+    rules: roomRightDoor(ROOM_RULES),
+  },
+};
+/** The Room's per-door colour seam: the gutter's centre (1096 px). It
+ *  crosses the translucent type bar and band, so it is `exact` (no overlap:
+ *  an overlapped column there drew a dark line down the bar). */
+export const ROOM_PART_SEAM: PartColorSeam = { axis: "x", atPct: (1096 / 2100) * 100, exact: true };
 
 // ---------------------------------------------------------------------------
 // Showcase set families — per-set "showcase" frame treatments from popular
@@ -10082,6 +10251,9 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // AFTERMATH_PART_SEAM).
   split: { ...SPLIT, partColorSeam: SPLIT_PART_SEAM },
   aftermath: { ...AFTERMATH, partColorSeam: AFTERMATH_PART_SEAM },
+  // The Room (TODO 4.27): its own derivation of the split masters, each
+  // door in its own colour past the gutter's seam.
+  room: { ...ROOM, partColorSeam: ROOM_PART_SEAM },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the

@@ -198,6 +198,37 @@ export const SPLIT_COST_DISC_PCT = 68 / 2100;
 export const SPLIT_SET_SYMBOL_BOX_PCT = 48 / 2100;
 
 // ---------------------------------------------------------------------------
+// The Room's sizes (TODO 4.27; template `room`, landscape — HD px of the
+// 2100 px card), measured on Duskmourn's plain printings. The names and the
+// pips are the split card's (above: DSK #43's "Bottomless Pool" 525 px of
+// ink, ours 517); the rest are the Room's own:
+//   • the type line — "Enchantment — Room" 492 px of ink, capitals 35 px
+//     (DSK #43): 50 px, where split's thin bar sets 53;
+//   • the doors' text — 72 px (RULES_SIZE_PX.door, below): a four-line
+//     block's capitals-to-baseline 259 px on DSK #43 and #158 (3 pitches at
+//     0.98 em + a 0.66 em capital: 71.9 px), its longest line 700 px of ink
+//     where 76 px set 734;
+//   • the reminder — MPlantin italic at 6 pt: its first line's ink 1543 px
+//     wide (DSK #43), 30.32 em in our metrics (50.9 px), its lines 50 px
+//     apart — 50 px, the even px under it;
+//   • the set symbol — see ROOM_SET_SYMBOL_BOX_PCT.
+// ---------------------------------------------------------------------------
+
+/** The Room's shared type line — 50 px at HD (see above). */
+export const ROOM_TYPE_SIZE_PCT = 50 / 2100;
+
+/** The Room's reminder band — 50 px at HD (see above). */
+export const ROOM_REMINDER_SIZE_PX = 50;
+
+/** The Room's set-symbol box — 34 px at HD: a Keyrune glyph's ink fills its
+ *  height ("ink-height", as split's 48 px box), and the white keyline the
+ *  dark bar draws round it (FrameProfile.setSymbolKeyline) adds ~3 px a
+ *  side. DSK's symbol prints 39–40 px tall with its outline on the Room's
+ *  bar (80–82 wide: DSK #43 / #15 / #3 / #91 / #129; ours 42 × 76), where
+ *  DSK's other cards print it 73 px tall. */
+export const ROOM_SET_SYMBOL_BOX_PCT = 34 / 2100;
+
+// ---------------------------------------------------------------------------
 // The 1997 frame's sizes (TODO 4.10a, layout v46: `retro`, `retroland`).
 // Fractions of a portrait card's width; HD px = × 1500. Print-matched for the
 // faces the site sets them in (owner 2026-10-07: no new typeface — names stay
@@ -435,7 +466,7 @@ export const RULES_TEXT = {
 
 /**
  * The rules text's size ladder, in HD px (layout v33): a profile's ceiling is
- * one of the three named sizes (rulesPxToPct), and the fit steps down in
+ * one of the named sizes (rulesPxToPct), and the fit steps down in
  * `stepPx` to `floor`. Even HD px, so the 750 px bake draws exactly half and
  * the preview draws the HD bake's px (÷ RULES_HD_WIDTH, in cqw). The ceilings
  * are the prints' sizes at 63 mm rounded UP to an even px — 9 pt → 76,
@@ -446,6 +477,11 @@ export const RULES_SIZE_PX = {
    *  prints set 9 pt too — and, since TODO 4.21b, the split halves and the
    *  battle: TSR #161 / #186 and MOM #21 set their short texts at 76 px). */
   standard: 76,
+  /** The Room's doors (TODO 4.27): Duskmourn sets them at 8.5 pt — a
+   *  four-line block 259 px from capital to baseline on DSK #43 / #158
+   *  (71.9 px), its longest line 700 px of ink where 76 px set 734 — 72,
+   *  smaller than split's halves (above: "The Room's sizes"). */
+  door: 72,
   /** Half-width and showcase boxes that print 8 pt (the adventure creature
    *  page, the art-forward showcases, LOTR, full-art). */
   reduced: 68,

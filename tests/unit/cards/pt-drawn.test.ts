@@ -42,6 +42,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "sagadfcback",
   "split",
   "aftermath",
+  // The Room (TODO 4.27): an enchantment's two doors — no slot.
+  "room",
 ];
 
 /** Templates that paint a second face on their own master → whether that
@@ -57,6 +59,8 @@ const INLINE_SECOND_FACE: Partial<Record<FrameTemplate, boolean>> = {
   flip: true,
   split: false,
   aftermath: false,
+  // The Room's right door (TODO 4.27): no slot.
+  room: false,
 };
 
 describe("the front face, every template", () => {

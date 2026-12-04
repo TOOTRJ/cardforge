@@ -188,6 +188,10 @@ const DOCUMENTED_NULLS = new Set([
   // Alchemy card) and no colourless one; the masters exist so no colour
   // resolves to a missing master.
   "omen/m", "omen/c",
+  // The Room (TODO 4.27): no Room is printed gold or colourless (every
+  // two-colour Room is two one-colour doors). The two masters exist so no
+  // colour resolves to a missing master.
+  "room/m", "room/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black
