@@ -5200,7 +5200,8 @@ in their colour (`layout/2015`); the 45 on the 2003 frame (`leveler/older`,
 ones (4.38) NEAREST on it. Short of the frame in the colour the import is
 main's landing — the creature on m15 (modern for a 2003 printing), its text
 in the plain box (`printed_leveler_landing`, finalizeImportMatch). The
-playtest land keeps its own kind and main's landing.
+playtest land keeps its own kind and main's landing, under the `leveler`
+gap (4.5e — main named every leveler 4.27's `layout` gap).
 
 **The AI** (PR 2): until then no AI card lands on the frame — the kind gate
 keeps a generated creature off it, a remix of a leveler printing lands where

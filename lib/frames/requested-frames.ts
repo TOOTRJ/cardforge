@@ -129,6 +129,7 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "borderless-dfc-face": "Its borderless back face",
   "parchment-land-back": "Ixalan's parchment land back",
   layout: "Its own layout (Class, Case, Room, leveler, mutate…)",
+  leveler: "The leveler frame for a card that isn't a creature",
   omen: "The Omen layout",
   etched: "The foil-etched frame",
   border: "A white, silver or gold border",

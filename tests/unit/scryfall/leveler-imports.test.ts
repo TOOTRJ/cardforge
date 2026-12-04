@@ -117,6 +117,8 @@ describe("the leveler printings, imported", () => {
     expect(kindFromScryfall(printing)).toBe("land");
     const match = frameMatchFromScryfall(printing);
     expect([match.status, match.template]).toEqual(["nearest", "m15land"]);
+    // Its gap is 4.5e's (`leveler`), no longer 4.27's `layout`.
+    expect([match.signature, match.blockedBy, match.reason]).toEqual(["era/2015+leveler", "4.5e", "PipGlyph's leveler frame draws creatures only"]);
     const done = finalizeImportMatch(mapScryfallToFormPatch(printing), ALL_VERIFIED);
     expect([done.kind, done.frame_template]).toEqual(["land", "m15land"]);
   });

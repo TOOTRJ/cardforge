@@ -275,7 +275,8 @@ function consumersOf(template: FrameTemplate, text: RulesCase, rulesAlign?: "cen
   // The saga's rail replaces its box; a walker with abilities draws rows; a
   // textless frame (the full-art token's textless height) draws no box.
   // (The station frame sets its text through its own tiers layout, never this box — TODO 4.27a; "the station box" below holds its bands to the same rules.)
-  if (!layout.chapters && !layout.textless && !layout.tiers) {
+  // (…and so does the leveler frame, through its three fixed bands — TODO 4.5e; "the leveler box" below.)
+  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.levels) {
     out.push({ key: `${template}/main`, layout: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show, rulesAlign }) });
   }
   // …but the saga CREATURE's rail has a second box beside it (TODO 4.5d:
@@ -500,7 +501,7 @@ describe("rules consumers — no clip, no keep-out ink, the layout's lines (Sato
     const keys = new Set(cases.flatMap((c) => c.keys.map((k) => k.split(" · ")[0])));
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
-      if (!p.chapters && !p.textless && !p.tiers) expect(keys.has(`${t}/main`), t).toBe(true);
+      if (!p.chapters && !p.textless && !p.tiers && !p.levels) expect(keys.has(`${t}/main`), t).toBe(true);
       if (p.textless) expect(keys.has(`${t}/main`), t).toBe(false);
     }
     expect(keys.has("adventure/adventure")).toBe(true);

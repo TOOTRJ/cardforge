@@ -616,12 +616,12 @@ const MARK_EFFECTS = ["miracle", "companion", "lesson", "spree", "tombstone", "d
  *  a TEXTLESS one, FRA #402 / SOS #306, keeps the creature kind on the
  *  textless frames, whose own gap names it, as on main.) */
 const UNMODELLED_LAYOUTS = ["class", "case", "prototype", "mutate", "meld", "host", "augment"] as const;
-/** A leveler the leveler frame doesn't draw (TODO 4.5e): read as main read
- *  every leveler before the frame — the import's record of main's landing
- *  (`levelerAsBefore`: the creature kind), and the one non-creature leveler,
- *  the playtest land MB2 #620, which keeps its own kind. A leveler of the
- *  Leveler kind is a layout kind (LAYOUT_KINDS): `layout/2015`,
- *  `leveler/older`, `borderless/layout`. */
+/** A leveler the leveler frame doesn't draw (TODO 4.5e; the `leveler` gap,
+ *  4.5e's — on main every leveler was 4.27's `layout` gap): the import's
+ *  record of main's landing (`levelerAsBefore`: the creature kind), and the
+ *  one non-creature leveler, the playtest land MB2 #620, which keeps its own
+ *  kind. A leveler of the Leveler kind is a layout kind (LAYOUT_KINDS):
+ *  `layout/2015`, `leveler/older`, `borderless/layout`. */
 const UNDRAWN_LEVELER: Match = { layouts: ["leveler"], notKinds: ["leveler"] };
 // (Room left with TODO 4.27: its printings are the Room kind, on the Room
 // frame.)
@@ -1379,6 +1379,7 @@ type GapKey =
   | "dfc"
   | "parchment-land-back"
   | "layout"
+  | "leveler"
   | "omen"
   | "etched"
   | "border"
@@ -1625,13 +1626,21 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   layout: {
     match: {
       // (…and a Room read as before its frame: main's import, TODO 4.27.)
-      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }, UNDRAWN_LEVELER],
+      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }],
     },
     reason: ({ card, facts }) => {
       const room = facts.roomBeforeFrame ? "Room" : facts.subtypes.find((s) => (UNMODELLED_SUBTYPES as readonly string[]).includes(s));
       return `PipGlyph has no ${room ?? card.layout ?? "layout"} layout yet`;
     },
     blockedBy: "4.27",
+  },
+  // A leveler the leveler frame doesn't draw (TODO 4.5e): the one
+  // non-creature leveler, MB2 #620's playtest land, on main's landing (the
+  // 2015 era's) — its item is 4.5e's, no longer 4.27's `layout` gap.
+  leveler: {
+    match: UNDRAWN_LEVELER,
+    reason: "PipGlyph's leveler frame draws creatures only",
+    blockedBy: "4.5e",
   },
   // The Omen page (TODO 4.27): drawn on the bordered Omen frame (gapDrawnBy)
   // — a gap only where a printing lands elsewhere (the borderless reversible
@@ -4382,7 +4391,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         match: { frames: ["2015"] },
         outcome: { status: "exact", template: { family: "m15" } },
       },
-      M15_ERA_GAPS,
+      // (…and a leveler the leveler frame doesn't draw, TODO 4.5e: MB2
+      // #620, the one non-creature leveler, prints on the 2015 frame.)
+      ["leveler", ...M15_ERA_GAPS],
       { crown: ERA_CROWN_ITEM },
     ),
   ),
