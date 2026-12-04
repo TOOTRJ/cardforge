@@ -1040,6 +1040,188 @@
       "The numbers are scripts/lib/breaking-news-masthead.mjs; no scan is read by the build."
     ]
   },
+  "case": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packCase.js 'Case' (the same eight frames as packClass.js; its text is one box with two bars)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/class/w.png"
+      ],
+      "u": [
+        "img/frames/class/u.png"
+      ],
+      "b": [
+        "img/frames/class/b.png"
+      ],
+      "r": [
+        "img/frames/class/r.png"
+      ],
+      "g": [
+        "img/frames/class/g.png"
+      ],
+      "c": [
+        "img/frames/class/a.png"
+      ],
+      "m": [
+        "img/frames/class/m.png"
+      ]
+    },
+    "maskInputs": {
+      "Pinline": "img/frames/class/pinline.svg",
+      "Title": "img/frames/m15/regular/m15MaskTitle.png",
+      "Type": "img/frames/saga/sagaMaskType.png",
+      "Frame": "img/frames/class/frame.svg",
+      "Text": "img/frames/class/text.svg",
+      "Text, Right Half": "img/frames/class/textRight.png",
+      "Border": "img/frames/class/border.svg",
+      "output": "not published — importer inputs for a later recipe"
+    },
+    "sourceTones": {
+      "img/frames/class/b.png": {
+        "table": "CLASS_PRINT_TONES.b",
+        "text": "through img/frames/class/text.svg: × 1.000 / 0.992 / 0.987 (236, 237, 236 → 236, 235, 233), fading to × 0.993 on every channel at white"
+      },
+      "img/frames/class/g.png": {
+        "table": "CLASS_PRINT_TONES.g",
+        "text": "through img/frames/class/text.svg: × 0.917 / 0.951 / 0.930 (242, 245, 242 → 222, 233, 225), fading to × 0.942 on every channel at white"
+      },
+      "img/frames/class/m.png": {
+        "table": "CLASS_PRINT_TONES.m",
+        "text": "through img/frames/class/text.svg: × 0.984 / 0.968 / 0.908 (251, 249, 240 → 247, 241, 218), fading to × 0.967 on every channel at white"
+      },
+      "img/frames/class/r.png": {
+        "table": "CLASS_PRINT_TONES.r",
+        "text": "through img/frames/class/text.svg: × 0.972 / 0.942 / 0.908 (252, 242, 239 → 245, 228, 217), fading to × 0.946 on every channel at white"
+      },
+      "img/frames/class/u.png": {
+        "table": "CLASS_PRINT_TONES.u",
+        "text": "through img/frames/class/text.svg: × 0.933 / 0.951 / 0.976 (239, 247, 252 → 223, 235, 246), fading to × 0.949 on every channel at white"
+      },
+      "img/frames/class/w.png": {
+        "table": "CLASS_PRINT_TONES.w",
+        "text": "through img/frames/class/text.svg: × 0.984 / 0.984 / 0.968 (253, 252, 248 → 249, 248, 240), fading to × 0.983 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/class/a.png",
+      "img/frames/class/b.png",
+      "img/frames/class/border.svg",
+      "img/frames/class/frame.svg",
+      "img/frames/class/g.png",
+      "img/frames/class/m.png",
+      "img/frames/class/pinline.svg",
+      "img/frames/class/r.png",
+      "img/frames/class/text.svg",
+      "img/frames/class/textRight.png",
+      "img/frames/class/u.png",
+      "img/frames/class/w.png",
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/saga/sagaMaskType.png"
+    ],
+    "notes": [
+      "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
+      "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
+      "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
+      "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
+      "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)"
+    ]
+  },
+  "class": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packClass.js 'Class' (versionClass.js draws the level headers; packCase.js loads the same eight frames)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/class/w.png"
+      ],
+      "u": [
+        "img/frames/class/u.png"
+      ],
+      "b": [
+        "img/frames/class/b.png"
+      ],
+      "r": [
+        "img/frames/class/r.png"
+      ],
+      "g": [
+        "img/frames/class/g.png"
+      ],
+      "c": [
+        "img/frames/class/a.png"
+      ],
+      "m": [
+        "img/frames/class/m.png"
+      ]
+    },
+    "maskInputs": {
+      "Pinline": "img/frames/class/pinline.svg",
+      "Title": "img/frames/m15/regular/m15MaskTitle.png",
+      "Type": "img/frames/saga/sagaMaskType.png",
+      "Frame": "img/frames/class/frame.svg",
+      "Text": "img/frames/class/text.svg",
+      "Text, Right Half": "img/frames/class/textRight.png",
+      "Border": "img/frames/class/border.svg",
+      "output": "not published — importer inputs for a later recipe"
+    },
+    "sourceTones": {
+      "img/frames/class/b.png": {
+        "table": "CLASS_PRINT_TONES.b",
+        "text": "through img/frames/class/text.svg: × 1.000 / 0.992 / 0.987 (236, 237, 236 → 236, 235, 233), fading to × 0.993 on every channel at white"
+      },
+      "img/frames/class/g.png": {
+        "table": "CLASS_PRINT_TONES.g",
+        "text": "through img/frames/class/text.svg: × 0.917 / 0.951 / 0.930 (242, 245, 242 → 222, 233, 225), fading to × 0.942 on every channel at white"
+      },
+      "img/frames/class/m.png": {
+        "table": "CLASS_PRINT_TONES.m",
+        "text": "through img/frames/class/text.svg: × 0.984 / 0.968 / 0.908 (251, 249, 240 → 247, 241, 218), fading to × 0.967 on every channel at white"
+      },
+      "img/frames/class/r.png": {
+        "table": "CLASS_PRINT_TONES.r",
+        "text": "through img/frames/class/text.svg: × 0.972 / 0.942 / 0.908 (252, 242, 239 → 245, 228, 217), fading to × 0.946 on every channel at white"
+      },
+      "img/frames/class/u.png": {
+        "table": "CLASS_PRINT_TONES.u",
+        "text": "through img/frames/class/text.svg: × 0.933 / 0.951 / 0.976 (239, 247, 252 → 223, 235, 246), fading to × 0.949 on every channel at white"
+      },
+      "img/frames/class/w.png": {
+        "table": "CLASS_PRINT_TONES.w",
+        "text": "through img/frames/class/text.svg: × 0.984 / 0.984 / 0.968 (253, 252, 248 → 249, 248, 240), fading to × 0.983 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/class/a.png",
+      "img/frames/class/b.png",
+      "img/frames/class/border.svg",
+      "img/frames/class/frame.svg",
+      "img/frames/class/g.png",
+      "img/frames/class/m.png",
+      "img/frames/class/pinline.svg",
+      "img/frames/class/r.png",
+      "img/frames/class/text.svg",
+      "img/frames/class/textRight.png",
+      "img/frames/class/u.png",
+      "img/frames/class/w.png",
+      "img/frames/m15/regular/m15MaskTitle.png",
+      "img/frames/saga/sagaMaskType.png"
+    ],
+    "notes": [
+      "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
+      "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
+      "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
+      "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
+      "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)"
+    ]
+  },
   "dfcicon": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

@@ -2256,6 +2256,202 @@
       "width": 764,
       "height": 146
     },
+    "case/b.png": {
+      "hash": "0941a8ccc352",
+      "sha256": "0941a8ccc3522b5b8e0e6f30d6b54fdcbdd1db757388fa5288f55d04c97b6b96",
+      "bytes": 2376023,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/b.webp": {
+      "hash": "62390a047e5d",
+      "sha256": "62390a047e5d0a54659686d53c8b90a320a9d1b7488f107fc5eaf7c913726503",
+      "bytes": 86924,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/c.png": {
+      "hash": "661d91a11d36",
+      "sha256": "661d91a11d36749cb8b24108c17f0ef0b21261f06007da7584af2c2fa17e2afe",
+      "bytes": 2158416,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/c.webp": {
+      "hash": "2cff7e0cb070",
+      "sha256": "2cff7e0cb0705162a9253d25200d5d5865869054f18b0e8986e25641f552967c",
+      "bytes": 78950,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/g.png": {
+      "hash": "d1b37ba66fbf",
+      "sha256": "d1b37ba66fbf4b32a3d395d40456c8a0c540bb47a231e677e9928946e8d4a919",
+      "bytes": 2266939,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/g.webp": {
+      "hash": "8ddb159e1a69",
+      "sha256": "8ddb159e1a69dc98eff6018773bd354065e86f0d795202665fd02fcc51a197ed",
+      "bytes": 88312,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/m.png": {
+      "hash": "43a298ccab32",
+      "sha256": "43a298ccab326f7f38c99a2ad23e0e9b23314828214a7dea445fa2e71ce8dc1f",
+      "bytes": 2175689,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/m.webp": {
+      "hash": "6165ea404f75",
+      "sha256": "6165ea404f75ed8de0801421d7d9307252435beeaef498e263c1729bd5c2eb45",
+      "bytes": 87086,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/r.png": {
+      "hash": "a23f102a129c",
+      "sha256": "a23f102a129c595e1f5a26f6934f53c961bf79e6018ff949c20d70f091f19a09",
+      "bytes": 2443001,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/r.webp": {
+      "hash": "cdcaea74b1bc",
+      "sha256": "cdcaea74b1bce5ff8a669754da7df0a379f9f2dd053be0d4176d79acb77152f6",
+      "bytes": 133266,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/u.png": {
+      "hash": "109760e7e855",
+      "sha256": "109760e7e855436a39dc31a85614e9c58db58b1d300cd9de0478696474c0eae6",
+      "bytes": 1473900,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/u.webp": {
+      "hash": "dbc868227055",
+      "sha256": "dbc8682270555c8cfa8956c8fe22ac53ccd80308067b4d518bdf1e42382b7bba",
+      "bytes": 51952,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/w.png": {
+      "hash": "2392b8476ed2",
+      "sha256": "2392b8476ed2f7940f3819225e9369656ecea0cf4a1dd12e604e43a63db5213f",
+      "bytes": 1616777,
+      "width": 1500,
+      "height": 2100
+    },
+    "case/w.webp": {
+      "hash": "fa748ebbd394",
+      "sha256": "fa748ebbd3947546eb9f97b0d66c34a573a84e8b0bce905d57644ca327caf0af",
+      "bytes": 52272,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/b.png": {
+      "hash": "0941a8ccc352",
+      "sha256": "0941a8ccc3522b5b8e0e6f30d6b54fdcbdd1db757388fa5288f55d04c97b6b96",
+      "bytes": 2376023,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/b.webp": {
+      "hash": "62390a047e5d",
+      "sha256": "62390a047e5d0a54659686d53c8b90a320a9d1b7488f107fc5eaf7c913726503",
+      "bytes": 86924,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/c.png": {
+      "hash": "661d91a11d36",
+      "sha256": "661d91a11d36749cb8b24108c17f0ef0b21261f06007da7584af2c2fa17e2afe",
+      "bytes": 2158416,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/c.webp": {
+      "hash": "2cff7e0cb070",
+      "sha256": "2cff7e0cb0705162a9253d25200d5d5865869054f18b0e8986e25641f552967c",
+      "bytes": 78950,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/g.png": {
+      "hash": "d1b37ba66fbf",
+      "sha256": "d1b37ba66fbf4b32a3d395d40456c8a0c540bb47a231e677e9928946e8d4a919",
+      "bytes": 2266939,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/g.webp": {
+      "hash": "8ddb159e1a69",
+      "sha256": "8ddb159e1a69dc98eff6018773bd354065e86f0d795202665fd02fcc51a197ed",
+      "bytes": 88312,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/m.png": {
+      "hash": "43a298ccab32",
+      "sha256": "43a298ccab326f7f38c99a2ad23e0e9b23314828214a7dea445fa2e71ce8dc1f",
+      "bytes": 2175689,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/m.webp": {
+      "hash": "6165ea404f75",
+      "sha256": "6165ea404f75ed8de0801421d7d9307252435beeaef498e263c1729bd5c2eb45",
+      "bytes": 87086,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/r.png": {
+      "hash": "a23f102a129c",
+      "sha256": "a23f102a129c595e1f5a26f6934f53c961bf79e6018ff949c20d70f091f19a09",
+      "bytes": 2443001,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/r.webp": {
+      "hash": "cdcaea74b1bc",
+      "sha256": "cdcaea74b1bce5ff8a669754da7df0a379f9f2dd053be0d4176d79acb77152f6",
+      "bytes": 133266,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/u.png": {
+      "hash": "109760e7e855",
+      "sha256": "109760e7e855436a39dc31a85614e9c58db58b1d300cd9de0478696474c0eae6",
+      "bytes": 1473900,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/u.webp": {
+      "hash": "dbc868227055",
+      "sha256": "dbc8682270555c8cfa8956c8fe22ac53ccd80308067b4d518bdf1e42382b7bba",
+      "bytes": 51952,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/w.png": {
+      "hash": "2392b8476ed2",
+      "sha256": "2392b8476ed2f7940f3819225e9369656ecea0cf4a1dd12e604e43a63db5213f",
+      "bytes": 1616777,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/w.webp": {
+      "hash": "fa748ebbd394",
+      "sha256": "fa748ebbd3947546eb9f97b0d66c34a573a84e8b0bce905d57644ca327caf0af",
+      "bytes": 52272,
+      "width": 1500,
+      "height": 2100
+    },
     "dfcicon/compass.png": {
       "hash": "2834e04afc6a",
       "sha256": "2834e04afc6ad525354d19ff60fbeb5eda8d6973a1db5cdbccc39afa807b9218",

@@ -44,6 +44,9 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "aftermath",
   // The Room (TODO 4.27): an enchantment's two doors — no slot.
   "room",
+  // The Class and Case frames (TODO 4.5e): enchantments — no slot.
+  "class",
+  "case",
 ];
 
 /** Templates that paint a second face on their own master → whether that

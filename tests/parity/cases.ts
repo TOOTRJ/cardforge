@@ -271,6 +271,13 @@ const PICKS: readonly Pick[] = [
   { from: "room/u/room-short", why: "room: one picture across the doors, ONE type line, the band's centred reminder, each door's text" },
   { from: "room/b/room-long", why: "room: long names before the doors' pips, two full doors" },
   { from: "room/r/room-short@part-u", why: "part colour: the right door blue past the gutter's seam, across the bar's and the band's rims" },
+  // The Class and Case frames (TODO 4.5e): the tall art column, the pinned
+  // reminder and its bar, the level headers (rule, chevron, shade), each
+  // header's cost and "Level N", the levels at one size; a Case's three
+  // sections between two bars.
+  { from: "class/w/enchantment-short", why: "class: the pinned reminder and its bar, two level headers with their costs and Level N, three levels at one size" },
+  { from: "class/g/enchantment-long", why: "class: four full levels — three headers, the levels' size stepped down with the same air round each" },
+  { from: "case/u/enchantment-short", why: "case: the Case's text, To solve and Solved between two bars, the block on print's centre row" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

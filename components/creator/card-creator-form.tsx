@@ -258,6 +258,7 @@ import {
   type SubmittedRulesOptions,
 } from "@/lib/creator/structured-rules";
 import { isStationFrame } from "@/lib/cards/station-frame";
+import { classFrameOption } from "@/lib/cards/class-frame";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
 import { basicLandManaKey } from "@/lib/cards/watermark";
@@ -301,6 +302,7 @@ import {
   subtypeFrameFor,
   SUBTYPE_DRESS_WORDS,
   subtypesSay,
+  templateRefusesKind,
   enchantmentFrameFor,
   snowDressBaseOf,
   enchantmentDressBaseOf,
@@ -1609,6 +1611,8 @@ export function CardCreatorForm({
     ...(isEdit ? { storedRulesText: card?.rules_text ?? null } : {}),
     // The saga creature's box (TODO 4.5d): its lines after the chapters.
     sagaCreatureFrame: isSagaCreatureDress(normalizeFrameTemplate(values.frame_style?.template)),
+    // The Class and Case frames (TODO 4.5e): an edited text saves canonical.
+    ...classFrameOption(values.frame_style?.template),
   });
   // Strong language in the card's text (owner policy 2026-10-28): the save
   // goes PRIVATE, whatever the Publish step says — the same detector and
@@ -1874,8 +1878,11 @@ export function CardCreatorForm({
     // Vehicle frame, which the server refuses for it.
     const colorKey = pickFrameColorKey(getValues("color_identity"));
     const published = new Set(verifiedFrameKeys);
+    // …and only a dress of the card's own kind: the Class and Case frames
+    // (TODO 4.5e) dress the Enchantment kind's M15 frame, which a creature,
+    // an instant and a sorcery share.
     const next = subtypeFrameFor(current, parseSubtypes(getValues("subtypes_text")), (dress) =>
-      isFrameComboAvailable(dress, colorKey, published),
+      isFrameComboAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind),
     );
     if (next === current) return;
     if (!isFrameComboAvailable(next, colorKey, published)) return;

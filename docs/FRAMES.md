@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 85 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 87 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -281,6 +281,11 @@ into `.frames-build/` — 85 templates today (`CC_TEMPLATES` in
   pack whole (`c` its artifact frame standing in), u b g m toned onto print
   through the pack's own masks, the saga's gold-split pairs over its files
   ([The textured saga](#the-textured-saga-45d));
+- the Class and Case frames (4.5e, additions): class and case — the class
+  pack's eight frames (packClass.js and packCase.js load the same files),
+  w u b r g m whole with the text column's paper toned to our M15 masters'
+  (`CLASS_PRINT_TONES`), `c` its artifact frame standing in, never verified
+  ([The Class and Case frames](#the-class-and-case-frames-45e));
 
 - the extended-art frame and the textless promo pair (4.7 / 4.35 / 4.42,
   layout v58): extendedart — the accurate 'Extended Art Frames' pack whole,
@@ -4890,6 +4895,132 @@ over ~80 px as print does (ours switch at the seam); the pips 3–5 px lower
 `costDy`); the borderless "inverted" dress (DSK #334–343); the collector
 line down the left border (4.9d's, for split and battle too); the AI
 designing Rooms; "Room" pre-filled in a new Room's subtypes.
+
+### The Class and Case frames (4.5e)
+
+TODO 4.5e's class / case half (owner: "start 4.5e research", 2026-12-04;
+the owner's fourteen answers the same day, every one as recommended).
+Forgotten Realms (2021) on prints the **Class** — an enchantment whose
+levels are gained one by one — and Murders at Karlov Manor (2024) on the
+**Case** — an enchantment solved once a condition is met — on ONE body: the
+art in a tall column on the LEFT (115–747 × 237–1758 px), the text in a
+column on the RIGHT (752–1385 px), M15's title bar on top and the saga
+body's type bar at the foot. Two templates draw it: `class` (the levels)
+and `case` (To solve and Solved). Reference: BLB #6 Caretaker's Talent and
+MKM #10 Case of the Uneaten Feast. Until the owner verifies a colour nobody
+is offered either (an admin: `?previewFrames=class,case`).
+
+**What the prints show** (Scryfall `layout:class` / `layout:case`,
+2026-12-04: 73 Class printings of 35 cards — 62 plain black-bordered (AFR,
+CLB, BLB, BLC and their promos, The List), 7 textured 2026 ones (TMT, SOC:
+the starfield in the frame field, Scryfall's `enchantment` effect), 3
+borderless one-offs (SLC #67 / #98, SLP #45) and 1 Arena card; 27 Case
+printings of 15 cards — 24 plain (MKM, MKC and their promos), 1 textured
+(MBC #62) and 2 Arena cards). No Class or Case is legendary; no artifact or
+land one is printed; 21 plain Class printings are two-colour (AFR's five
+gold Classes with their promos and BLC #36), all in the GOLD-SPLIT dress —
+the gold frame and bars, the outline split in the two colours and the text
+column's paper shading from the first colour's to the second's; the one
+colourless Case (MKM #1) prints the SEE-THROUGH colourless frame. The scans,
+annotated sheets and every measurement: `design-backup/class-case/`
+(outside git).
+
+**Masters** are Card Conjurer's class pack through the importer
+(`CC_TEMPLATES.class` / `.case`, `scripts/lib/cc-frames.mjs`; frames bucket
+only, never git): every edge within 2–3 px of the prints, the frame and
+bars within 3–14 levels; its text column's paper 1–20 levels lighter than
+print — toned to OUR m15 masters' box paper (`CLASS_PRINT_TONES` through
+`CC_SOURCE_TONES`, owner decision 7: the prints read within 1–4 of M15's),
+as the file loads. `c` is the pack's artifact frame STANDING IN — never
+verified, never offered (owner decision 12): a colourless Class or Case
+keeps M15's see-through frame, and the see-through Case is a later build.
+The pack's level header (`class/header.png`) is not published.
+
+**The text is the card's rules text** (owner decision 1: no
+`face_content`, no migration), in Scryfall's own shape —
+`lib/cards/class-case.ts`:
+
+- a Class: print's reminder "(Gain the next level as a sorcery to add its
+  ability.)" as the FIRST line (word for word — any other first line is
+  level 1's), level 1's text, then each later level as a level line
+  `{cost}: Level N` with its text under it; up to FOUR levels (owner
+  decision 3: print's three, Card Conjurer's four) — a fifth level line
+  stays in the last level's text as typed;
+- a Case: its own text, then the first line that starts `To solve —`, then
+  the first that starts `Solved —` (a typed hyphen reads as the dash), each
+  section's words drawn as stored.
+
+An imported Class or Case already holds this text, so it draws on its frame
+the day it moves there.
+
+**The layout** (`lib/cards/class-layout.ts`, FrameProfile.classText),
+measured on the prints and only DRAWN by both renderers — through the
+station's drawing contract (`StationDrawing`: frame pieces, values, rules
+boxes), so neither renderer grew a path of its own:
+
+- a Class's reminder is PINNED (owner decision 4): 58 px italic, its two
+  lines on print's rows (baselines 317 / 374), its bar — the flavor bar's
+  picture — on rows 416–420 of every card, never smaller (SOC #26 sets its
+  levels at 53 px under a 58 px reminder);
+- its levels share ONE size, the largest at which the SAME air above and
+  below every level's text (owner decision 5, the station's rule) is at
+  least `minAirPx` (20 HD px: fitted on the 33 plain Classes read — print's
+  size within 1.7 px on average); past the floor they share the column;
+- each later level opens with its HEADER: our own SVG (owner decision 8,
+  `lib/cards/class-art.ts`) 100 px tall across the column — a 5 px rule
+  dipping into a chevron at the column's centre, its soft shadow, and a
+  shade darkening the paper toward the header's hard edge, as print draws
+  it — with the level's cost at 52 px at the left and "Level N" at 58 px
+  set against 1356 px (print's are Plantin bold; ours MPlantin regular,
+  owner decision 6 — the bold waits for TODO 4.8);
+- a Case's three sections share one size, a bar between each two (the
+  flavor bar's picture, print's gaps: 36 px above it and 32 under), the
+  block on print's centre row (1006 px), the largest size with 24 px to the
+  column's ends (print's size within 1.2 px on average over the 14 read).
+
+No piece sits in the text column's way: the holofoil stamp's oval bites the
+frame's foot (PR 2's notch), never the text. The frames offer no centred
+text (owner decision 14, `rulesAlignSwitch: false`) and no crown (decision
+13: none printed).
+
+**In the creator** the two frames are LOOKS of the Enchantment kind (owner
+decision 2: `SUBTYPE_DRESSES` — the Vehicle's pattern): a NEW enchantment
+whose subtypes say Class (or Case) follows onto its frame where it is
+verified in the card's colour, from the M15 frame or the Nyx dress a new
+enchantment starts on (`SUBTYPE_DRESS_FROM`); "Standard" in Variations is
+the way back, and the Nyx follow takes a card that leaves them onward. The
+Text step's rules field is the frame's EDITOR (`components/creator/panels/
+class-editor.tsx`), a VIEW of the one `rules_text` (`lib/creator/
+class-rows.ts`): a Class shows print's reminder (on or off), level 1's text
+and each later level's cost picker and text, "Add level" up to four; a Case
+its own text, To solve (print's solve reminder on or off) and Solved. A new
+card's empty text shows print's shape — the reminder and three levels, or
+both sections with the solve reminder — and writes it only when the maker
+types. A level with no cost asks for one before the save. An EDIT never
+changes what its maker did not touch: an untouched edit saves the stored
+text byte for byte; an edited text, a new card and a remix save the
+CANONICAL text (`submittedRulesOf`'s `classFrame`: Scryfall's shape, no
+blank lines).
+
+**The import** (`class/2015`, `case/2015` in `lib/scryfall/frame-signatures
+.ts`): a plain black-bordered Class or Case lands on M15 — main's landing —
+until its frame is verified in the card's colour, then EXACT on it. Still
+nearest there: the two-colour Classes (the gold frame until the gold-split
+pairs, PR 2) and the textured 2026 printings (the starfield look, PR 3); the
+colourless Case keeps main's landing (no `c` is offered). The borderless
+one-offs stay `borderless/layout` (4.38).
+
+**The AI** is held to print's shape and not yet taught it (PR 4):
+`resolveGeneratedFrame` puts a generated card on a Class frame only with a
+level line in its text, on a Case frame only with To solve and Solved
+(`classFrameFits`), else on its base. A remix of an own Class keeps its
+text, renamed — the shape with it.
+
+ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
+either template. Later (owner decisions 10–11): PR 2 the gold-split pairs
+and the oval's notch in the frame foot; PR 3 the starfield dress (a new
+Class / Case following onto it where verified) and the see-through
+colourless Case; PR 4 the AI designer and its lint.
 
 ### Each part in its own colour (4.26)
 
@@ -14457,12 +14588,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 107 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 109 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

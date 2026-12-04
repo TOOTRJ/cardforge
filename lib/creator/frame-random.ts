@@ -52,6 +52,7 @@ import { archTallStandIn, isM20TokenTemplate } from "@/lib/cards/token-height";
 import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
+import { classFrameFits } from "@/lib/cards/class-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
@@ -227,6 +228,11 @@ export function resolveGeneratedFrame(input: {
       // back as every dress does — to the base (the Artifact / Land frame,
       // where the P/T has its corner), asked for by name or at random.
       stationFrameFits(choice.template, face?.rulesText) &&
+      // …and the Class and Case frames (TODO 4.5e; PR 1 holds the AI to
+      // print's shape, PR 4 teaches it) only for a text that draws as one:
+      // a Class with a level line, a Case with To solve and Solved — a
+      // generated "Enchantment — Class" with plain text lands on its base.
+      classFrameFits(choice.template, face?.rulesText) &&
       // An enchantment dress (TODO 4.7: the Nyx frame) is for a card whose
       // type words say Enchantment — and a NEW Enchantment Creature or
       // Enchantment Artifact wears it rather than its plain frame wherever

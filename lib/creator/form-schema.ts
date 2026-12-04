@@ -18,6 +18,9 @@
 
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { stationTiersProblem } from "@/lib/creator/station-rows";
+import { classFrameSections } from "@/lib/cards/class-frame";
+import { classLevelsWithoutCost } from "@/lib/cards/class-case";
+import { classLevelCostProblem } from "@/lib/creator/class-rows";
 import { z } from "zod";
 import { cardSymbolFields } from "@/lib/validation/card-glyphs";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -476,6 +479,14 @@ export function cardFormSchemaFor(
         opened !== null && opened.rules_text === values.rules_text && (opened.station_pt_tier ?? null) === (values.station_pt_tier ?? null);
       const problem = untouched ? null : stationTiersProblem(values.rules_text);
       if (problem) ctx.addIssue({ code: "custom", path: ["rules_text"], message: problem });
+    }
+    // A Class's levels (TODO 4.5e): a level line needs its cost — a new
+    // level row has none until the maker picks one. Never asked of an
+    // untouched edit: that save keeps the stored text as it is.
+    if (classFrameSections(values.frame_style?.template) === "levels") {
+      const untouched = opened !== null && opened.rules_text === values.rules_text;
+      const missing = untouched ? [] : classLevelsWithoutCost(values.rules_text);
+      if (missing.length > 0) ctx.addIssue({ code: "custom", path: ["rules_text"], message: classLevelCostProblem(missing) });
     }
     // The owner's own symbols (PR 3): a `{*CODE}` the owner has no symbol
     // for would draw a blank disc for every viewer — the field says so, on

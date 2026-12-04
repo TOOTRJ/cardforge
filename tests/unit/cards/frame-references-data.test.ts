@@ -188,6 +188,12 @@ const DOCUMENTED_NULLS = new Set([
   // two-colour Room is two one-colour doors). The two masters exist so no
   // colour resolves to a missing master.
   "room/m", "room/c",
+  // The Class and Case frames (TODO 4.5e): no Class or Case is printed gold
+  // in one colour (every two-colour Class prints the gold-split pairs, PR 2)
+  // and the one colourless Case (MKM #1) the see-through frame (PR 3). The
+  // masters exist so no colour resolves to a missing master.
+  "class/m", "class/c",
+  "case/m", "case/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black
