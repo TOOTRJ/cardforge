@@ -72,6 +72,8 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // the same mask.
   "/frames/m15borderlesspw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   "/frames/m15borderlesspwtall/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
+  // The MH2 sketch walker (a 4.67 follow-up): the m15pw shield, inverted.
+  "/frames/mh2sketchpw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   // The 2003 frame's plates (TODO 4.10b): Card Conjurer's 8th pt/<K>.png
   // (322 × 176), drawn at MODERN.pt.plateRect — the body with its outline,
   // none of the soft shadow under and beside it.

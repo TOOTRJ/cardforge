@@ -42,6 +42,7 @@ import {
   walkerRowCount,
   walkerRowsFrameFits,
   walkerRowsFrameFor,
+  isPickOnlyFrame,
   type FrameChoice,
   type TokenFrameFace,
 } from "@/lib/creator/card-kinds";
@@ -288,6 +289,9 @@ export function resolveGeneratedFrame(input: {
     // A pick-only dress (the Spacecraft's extended-art and borderless ones,
     // TODO 4.27a step 2) is never drawn at random: asked for by name only.
     if (isPickOnlyDress(choice.template)) return false;
+    // …nor is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
+    // walker, TODO 4.67 follow-up).
+    if (isPickOnlyFrame(choice.template)) return false;
     const dress = subtypeFrameFor(choice.template, face?.subtypes);
     if (dress !== choice.template && has(dress)) return false;
     const nyx = enchantmentFrameFor(kind, choice.template, type, colorKey);

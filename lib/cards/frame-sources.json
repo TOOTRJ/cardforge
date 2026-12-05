@@ -19436,6 +19436,303 @@
       "Each piece is built over mh2sketch/<key> and checked over the other masters drawn under the key (the artifact dress's, the hybrid pairs): their foot is the same strip. The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
     ]
   },
+  "mh2sketchpw": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mh2-sketch-layout-frames.mjs",
+    "derivedFrom": "the published mh2sketch/<k> masters (Card Conjurer's 'Sketch Cards (MH2)' pack through the importer: see \"mh2sketch\"; a pair the pack's HYBRID pair master mh2sketch/<pair>-h) re-cut onto the TALL walker's geometry — the published m15pw/m master's alpha with its rows re-mapped (Card Conjurer's 'Planeswalker' pack: see \"m15pw\") — every pixel the sketch master's, moved, never resampled; the starting-loyalty shield the published m15pw/loyalty/<k> piece with its luma inverted (scripts/lib/mh2-sketch-walker.mjs)",
+    "output": "1500x2100, the tall walker shape's alpha (the m15pw master's rows re-mapped: tallWalkerShape), webp q90 with the PNG's alpha exactly; loyalty/<k> 240x154, the m15pw shield piece's alpha, its luma inverted",
+    "recipe": {
+      "shape": "the m15pw/m master's rows re-mapped: rows < 212 as they are; the window 212–1020 ← m15pw 212–1158 at even steps; the type bar and the box's top curve 1021–1221 ← +138; the box's straight rows ← m15pw 1400; rows ≥ 1841 as they are (the shield, the box's sweep, the foot)",
+      "title": "rows to 69 ← sketch +0; rows to 139 ← sketch +14; rows to 211 ← sketch +23",
+      "window": "rows 212–1020: per row the sketch's window edge (x 76–112 | 1388–1402, sketch rows 240–1160) against the shape's see-through run, the side field beyond",
+      "typeBar": "rows 1021–1175 ← sketch +145",
+      "box": "rows 1176–1921: per row the sketch's box edge (x 96–115 | 1384–1404, sketch rows 1340–1880) against the shape's run; from row 1800 the shape's own black kept",
+      "foot": "rows ≥ 1922: where the shape paints, sketch +4 to sketch row 1947, the side field below it; black elsewhere",
+      "field": "the sketch's side field x 1404–1438 tiled along the row (a 10 px cross-fade, each repeat 211 rows further down) — a mirror drew its strokes into V's",
+      "shield": "the m15pw/loyalty/<plate key> piece, its luma inverted (white face, dark rim), over the master at 1194, 1841"
+    },
+    "colors": {
+      "w": [
+        "mh2sketch/w.png@ac4d023e7108",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/w.png@d69d28d0134d (the shield, inverted)"
+      ],
+      "u": [
+        "mh2sketch/u.png@34eeb645e7fb",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/u.png@60a78b2232c6 (the shield, inverted)"
+      ],
+      "b": [
+        "mh2sketch/b.png@5c800d7efaf0",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/b.png@ca6ad18941f8 (the shield, inverted)"
+      ],
+      "r": [
+        "mh2sketch/r.png@e55f8434a2db",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/r.png@ba92609978fb (the shield, inverted)"
+      ],
+      "g": [
+        "mh2sketch/g.png@e90b9d8a1c21",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/g.png@20f3cac491c6 (the shield, inverted)"
+      ],
+      "m": [
+        "mh2sketch/m.png@d92dd61f8015",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "c": [
+        "mh2sketch/c.png@a58008520343",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/c.png@117ad7df3f73 (the shield, inverted)"
+      ],
+      "wu": [
+        "mh2sketch/wu-h.png@111f4b89947d",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "wb": [
+        "mh2sketch/wb-h.png@8b9337af11f6",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "ub": [
+        "mh2sketch/ub-h.png@9cab836376f0",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "ur": [
+        "mh2sketch/ur-h.png@3f81f49c9977",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "br": [
+        "mh2sketch/br-h.png@d30914ac348a",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "bg": [
+        "mh2sketch/bg-h.png@51643fd27fb5",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "rg": [
+        "mh2sketch/rg-h.png@eafe7f2a27da",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "rw": [
+        "mh2sketch/rw-h.png@9b3ab45b47f3",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "gw": [
+        "mh2sketch/gw-h.png@6d939c370c9c",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "gu": [
+        "mh2sketch/gu-h.png@bc3a268c7aa6",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "loyalty/w": [
+        "m15pw/loyalty/w.png@d69d28d0134d (luma inverted)"
+      ],
+      "loyalty/u": [
+        "m15pw/loyalty/u.png@60a78b2232c6 (luma inverted)"
+      ],
+      "loyalty/b": [
+        "m15pw/loyalty/b.png@ca6ad18941f8 (luma inverted)"
+      ],
+      "loyalty/r": [
+        "m15pw/loyalty/r.png@ba92609978fb (luma inverted)"
+      ],
+      "loyalty/g": [
+        "m15pw/loyalty/g.png@20f3cac491c6 (luma inverted)"
+      ],
+      "loyalty/m": [
+        "m15pw/loyalty/m.png@3437adf23b51 (luma inverted)"
+      ],
+      "loyalty/c": [
+        "m15pw/loyalty/c.png@117ad7df3f73 (luma inverted)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "u": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "b": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "r": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "g": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "m": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "c": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "wu": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "wb": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "ub": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "ur": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "br": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "bg": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "rg": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "rw": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "gw": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "gu": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      }
+    },
+    "sourceFiles": [
+      "m15pw/loyalty/b.png",
+      "m15pw/loyalty/c.png",
+      "m15pw/loyalty/g.png",
+      "m15pw/loyalty/m.png",
+      "m15pw/loyalty/r.png",
+      "m15pw/loyalty/u.png",
+      "m15pw/loyalty/w.png",
+      "m15pw/m.png",
+      "mh2sketch/b.png",
+      "mh2sketch/bg-h.png",
+      "mh2sketch/br-h.png",
+      "mh2sketch/c.png",
+      "mh2sketch/g.png",
+      "mh2sketch/gu-h.png",
+      "mh2sketch/gw-h.png",
+      "mh2sketch/m.png",
+      "mh2sketch/r.png",
+      "mh2sketch/rg-h.png",
+      "mh2sketch/rw-h.png",
+      "mh2sketch/u.png",
+      "mh2sketch/ub-h.png",
+      "mh2sketch/ur-h.png",
+      "mh2sketch/w.png",
+      "mh2sketch/wb-h.png",
+      "mh2sketch/wu-h.png"
+    ],
+    "notes": [
+      "TODO 4.67 follow-up (owner 2026-12-05: the walker rule lifted): the Modern Horizons 2 sketch showcase's planeswalkers (MH2 #363 Dakkon, Shadow Slayer; #367 Geyadrone Dihada; #368 Grist, the Hunger Tide, 2021) — Card Conjurer's sketch pack draws the regular frame only",
+      "the TALL walker: all three print a static ability over three loyalty rows on the type bar and box 138 px above the regular walker's (TALL_WALKER_SHIFT_PCT); no bordered tall walker master is published, so the shape is m15pw's alpha with its rows re-mapped",
+      "the pairs (two-colour dress, opt-in per card) are the pack's HYBRID pair masters: #368 Grist ({1}{B}{G}, gold) prints white bars over a black | green field, the hybrid master's drawing",
+      "c = the sketch pack's colourless frame (mh2sketch/c) on the opaque shape: a render stand-in (no colourless walker is printed)"
+    ]
+  },
   "mh2sketchsaga": {
     "source": "pipglyph",
     "repo": "Investigamer/cardconjurer",

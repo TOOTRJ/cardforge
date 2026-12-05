@@ -53,6 +53,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   // their layouts' profiles — no slot.
   "mh2sketchaftermath",
   "mh2sketchsaga",
+  // …and its walker (a 4.67 follow-up): the walker's — no slot.
+  "mh2sketchpw",
 ];
 
 /** Templates that paint a second face on their own master → whether that

@@ -100,7 +100,8 @@ describe("bake path = preview path", () => {
     // …and the Ravnica City's 10 (TODO 4.61: its colour frames lerped under the gold parchment).
     // …and the Modern Horizons 2 sketch's 30 (TODO 4.67: the spell frame's two
     // dresses, the artifact dress's gold-bar split).
-    expect(pairKeys).toBe(610);
+    // …and its walker's 10 (a 4.67 follow-up: the hybrid drawing as the split).
+    expect(pairKeys).toBe(620);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's

@@ -711,6 +711,11 @@ export const FRAME_TEMPLATE_VALUES = [
   // Additions: no stored card sits on either.
   "mh2sketchaftermath",
   "mh2sketchsaga",
+  // …and its walker body (TODO 4.67 follow-up, owner 2026-12-05: the walker
+  // rule lifted): MH2 #363 Dakkon, #367 Geyadrone Dihada, #368 Grist — the
+  // sketch drawing on the TALL M15 walker's geometry, PipGlyph's own re-cut.
+  // An addition: no stored card sits on it.
+  "mh2sketchpw",
   // Variation treatments (2026-07): extended/full art, premium lands, Nyx.
   "extendedart",
   // Its land dress (TODO 4.7, owner Round 63): the pack's land frames, as
@@ -953,6 +958,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   mh2sketchartifact: "Sketch Artifact",
   mh2sketchaftermath: "Sketch Aftermath",
   mh2sketchsaga: "Sketch Saga",
+  mh2sketchpw: "Sketch Planeswalker",
   extendedart: "Extended Art",
   extendedartland: "Extended Art Land",
   extendedartub: "Extended Art Universes Beyond",
@@ -1162,6 +1168,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   mh2sketchartifact: "modernhorizons2",
   mh2sketchaftermath: "modernhorizons2",
   mh2sketchsaga: "modernhorizons2",
+  mh2sketchpw: "modernhorizons2",
   extendedart: "extended",
   extendedartland: "extended",
   extendedartub: "extended",

@@ -355,6 +355,7 @@ const PICKS: readonly Pick[] = [
   { from: "mh2sketchaftermath/g/aftermath-short@part-r", why: "sketch aftermath: the top half's name, type and rules on the sketch's bars and box, the turned red half past the seam (MH2 #376)" },
   { from: "mh2sketchaftermath/b/aftermath-long", why: "sketch aftermath: a long name and a dense turned half on the re-cut masters" },
   { from: "mh2sketchsaga/c/saga-long", why: "sketch saga: the chapters, the reminder and the badges on the re-cut land frame (MH2 #380)" },
+  { from: "mh2sketchpw/wub/planeswalker-long", why: "sketch walker: the tall box's rows and the inverted shield's dark digits (MH2 #363 / #367, the gold m)" },
   // …and the adventure's storybook page in its spell's colour (owner
   // decision 2026-10-22: the pre-cut `adventure/page/<key>` through the
   // same partPage slot — WOE #221's red page beside a black frame).

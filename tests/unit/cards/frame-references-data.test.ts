@@ -163,6 +163,9 @@ const DOCUMENTED_NULLS = new Set([
   // g and r), and #380 Urza's Saga, a colourless land (c).
   "mh2sketchaftermath/w", "mh2sketchaftermath/u", "mh2sketchaftermath/b", "mh2sketchaftermath/c", "mh2sketchaftermath/m",
   "mh2sketchsaga/w", "mh2sketchsaga/u", "mh2sketchsaga/b", "mh2sketchsaga/r", "mh2sketchsaga/g", "mh2sketchsaga/m",
+  // …and its walker (a 4.67 follow-up): the run's three walkers are gold
+  // (#363 / #367 on m; #368 Grist on its pair dress, riding the m tick).
+  "mh2sketchpw/w", "mh2sketchpw/u", "mh2sketchpw/b", "mh2sketchpw/r", "mh2sketchpw/g", "mh2sketchpw/c",
   "tarkirghostfire/u", "tarkirghostfire/b",
   // The New Capenna Art Deco (TODO 4.11 wave 2): every card of the run is
   // three colours — one gold master, referenced on `m` alone.

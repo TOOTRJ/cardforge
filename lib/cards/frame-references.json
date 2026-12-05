@@ -8778,6 +8778,29 @@
       "m": null
     }
   },
+  "mh2sketchpw": {
+    "note": "The Modern Horizons 2 sketch showcase's walker body (TODO 4.67 follow-up), the TALL walker: the run's three planeswalkers are all gold — #363 Dakkon, Shadow Slayer (W U B) and #367 Geyadrone Dihada (U B R) on the gold 'm', #368 Grist, the Hunger Tide (B G) on its two-colour dress (the pack's hybrid drawing: the pair masters ride the 'm' tick). No mono-coloured or colourless sketch walker is printed: w u b r g c are built, never referenced. The loyalty badges are every walker's (print's are white) and print's pencil line between the rows is not drawn: compare the frame.",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": null,
+      "m": [
+        {
+          "name": "Dakkon, Shadow Slayer",
+          "set": "mh2",
+          "scryfallId": "05467b80-0781-4f03-8027-59dbb44d8826"
+        },
+        {
+          "name": "Geyadrone Dihada",
+          "set": "mh2",
+          "scryfallId": "ed1985f4-f3e4-4ddd-bed9-a0566e411620"
+        }
+      ]
+    }
+  },
   "extendedartnyx": {
     "note": "The extended-art Nyx dress (TODO 4.72): plain black-bordered, non-legendary extended-art printings on the 2015 frame with the starfield in the extended frame's field — an enchantment creature (Duskmourn 2024, with its P/T plate), a plain enchantment or Aura from Foundations 2024 on, then another. m: three colours (a two-colour card prints the split box and pinline over the gold starfield: the pair masters ride this tick). c: no colourless extended Nyx card is printed (the master is the artifact starfield, as m15nyx's).",
     "colors": {

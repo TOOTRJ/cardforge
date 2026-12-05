@@ -339,6 +339,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // 4.33's borderless planeswalkers: m15pw's box, and the tall one's
       // 138 px taller still can't hold them.
       "m15borderlesspw/main", "m15borderlesspw/walker", "m15borderlesspwtall/main", "m15borderlesspwtall/walker",
+      // The MH2 sketch walker (a 4.67 follow-up): the tall box again.
+      "mh2sketchpw/main", "mh2sketchpw/walker",
       "nyx/main", "retro/main", "retroland/main", "tarkirdraconic/main", "tarkirdragon/main", "tarkirghostfire/main",
       // 5.1a's transform bodies: M15's box on every face.
       "m15dfcfront/main", "m15dfcback/main", "m15dfcbackleft/main", "m15dfclandfront/main", "m15dfclandback/main",

@@ -232,6 +232,9 @@ export const COLLECTOR_TEMPLATES = [
   // in the black border under the box on M15's rows (M15_COLLECTOR).
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its walker (a 4.67 follow-up): #363 / #367 / #368 the same way,
+  // the walker's slot (M15PW_COLLECTOR: the © on line 2).
+  "mh2sketchpw",
 ] as const;
 
 export type CollectorLetter = "T" | "E" | "L" | "C" | "U" | "R" | "M";

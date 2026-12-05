@@ -484,6 +484,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // …and its sketch aftermath and saga (TODO 4.67 follow-ups).
   "mh2sketchaftermath",
   "mh2sketchsaga",
+  // …and its sketch walker (a 4.67 follow-up).
+  "mh2sketchpw",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -583,6 +585,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // …and its sketch aftermath and saga (TODO 4.67 follow-ups).
   "mh2sketchaftermath",
   "mh2sketchsaga",
+  // …and its sketch walker (a 4.67 follow-up).
+  "mh2sketchpw",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -1020,6 +1024,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and its sketch aftermath and saga (TODO 4.67 follow-ups): the same.
       "mh2sketchaftermath",
       "mh2sketchsaga",
+      // …and its walker (a 4.67 follow-up): the same.
+      "mh2sketchpw",
       // …and TODO 4.37's borderless light box: the same, no bump.
       "m15borderlesslight",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
@@ -1599,7 +1605,8 @@ describe("v36 — the second correction round: inline pips, printed set symbols,
     expect(lv.VERSION_SCOPES[36]).toBeTypeOf("function");
     // Every template that draws ability rows (the walkers) — and nothing
     // else: v36 changes no frame master (nyx's darker bar and box are v37's).
-    const rows = ALL.filter((t) => getFrameProfile(t).loyaltyRows);
+    // (The MH2 sketch walker, a 4.67 follow-up, joined after v36: no bump.)
+    const rows = ALL.filter((t) => getFrameProfile(t).loyaltyRows && !POST_V36_TEMPLATES.includes(t));
     expect(lv.V36_EVERY_CARD_TEMPLATES).toEqual(rows);
     expect(lv.V36_EVERY_CARD_TEMPLATES).not.toContain("nyx");
     // The printed-size templates: the profiles with setSymbolFit "ink" — as
@@ -2892,7 +2899,9 @@ describe("v52 — a name's room before a detached cost of Phyrexian symbols (TOD
         const p = getFrameProfile(t);
         // (A cost box off the name's rows takes none of its room — the
         // OTJ Breaking News masthead, TODO 4.11 wave 2: costRectSharesTitleRows.)
-        return Boolean(p.costRect) && !p.hideCost && costRectSharesTitleRows(p);
+        // (The MH2 sketch walker, a 4.67 follow-up, was BORN with the
+        // walker's box — a new template, no bump.)
+        return Boolean(p.costRect) && !p.hideCost && costRectSharesTitleRows(p) && t !== "mh2sketchpw";
       }).sort(),
     ).toEqual([...DETACHED].sort());
     // No second face draws its cost in a detached box: the front's cost alone is read.
@@ -3362,7 +3371,9 @@ describe("v60 — the planeswalker's cost row and name on its prints", () => {
     expect(
       FRAME_TEMPLATE_VALUES.filter((t) => {
         const p = getFrameProfile(t);
-        return p.costDy === pw.costDy && p.title.dy === pw.title.dy;
+        // (The MH2 sketch walker, a 4.67 follow-up, was BORN on the
+        // walker's rows — a new template, no bump.)
+        return p.costDy === pw.costDy && p.title.dy === pw.title.dy && t !== "mh2sketchpw";
       }),
     ).toEqual(WALKERS);
   });
@@ -3448,7 +3459,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "class", "case", "prototype"];
+    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "class", "case", "prototype"];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
@@ -3474,8 +3485,9 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
         continue;
       }
       // The family: 5 px down and 2 px right; the walkers: #597's place, 4 px right.
+      // (…and the MH2 sketch walker, a 4.67 follow-up, born on the walkers'.)
       expect([p.costSizePct, p.costDy, p.costDx], t).toEqual(
-        WALKERS.includes(t) ? [70 / 1500, 2 / 1500, 4 / 1500] : [70 / 1500, -6.6 / 1500, 2 / 1500],
+        WALKERS.includes(t) || t === "mh2sketchpw" ? [70 / 1500, 2 / 1500, 4 / 1500] : [70 / 1500, -6.6 / 1500, 2 / 1500],
       );
     }
     // The portrait layouts and the MSE-framed showcases keep their rows

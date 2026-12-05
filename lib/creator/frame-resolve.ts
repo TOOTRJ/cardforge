@@ -54,6 +54,7 @@ import {
   isSagaCreatureDress,
   isLayoutSkin,
   isAskOnlyFrame,
+  isPickOnlyFrame,
   tokenFrameFor,
   type CardKind,
   type FrameColorKey,
@@ -178,6 +179,10 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         // pair, TODO 4.15: its era sits before M15 in the gallery, and a
         // plain card must never land on Future Sight by itself).
         !isAskOnlyFrame(choice.template) &&
+        // …nor a frame that is a pick only (the MH2 sketch walker stood in
+        // for every walker whose own frames weren't verified in a colour,
+        // TODO 4.67 follow-up: PICK_ONLY_FRAMES).
+        !isPickOnlyFrame(choice.template) &&
         Boolean(dfcBodyOf(choice.template)?.land) === Boolean(dfcBodyOf(wanted)?.land) &&
         choice.availableColorKeys.includes(keyFor(choice.template)),
     );

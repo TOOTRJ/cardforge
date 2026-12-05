@@ -169,6 +169,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "class", "case",
       // The Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the saga's rail.
       "mh2sketchsaga",
+      // …and its walker (a 4.67 follow-up): the walker's rows.
+      "mh2sketchpw",
       // The Prototype frame (TODO 4.7, owner decision 9): no centred text.
       "prototype",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));

@@ -162,6 +162,8 @@ describe("the switch values", () => {
       // …and the Modern Horizons 2 sketch pair (TODO 4.67): M15's rows.
       "mh2sketch",
       "mh2sketchartifact",
+      // …and its walker (a 4.67 follow-up): the walker's slot.
+      "mh2sketchpw",
     ]);
   });
 });

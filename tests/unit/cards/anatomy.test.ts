@@ -426,6 +426,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The textured saga (TODO 4.5d): its gold-split pairs, and no crown (no
       // legendary textured saga is printed).
       t === "saganyx" ||
+      // The Modern Horizons 2 sketch walker (a 4.67 follow-up): its pairs
+      // (the hybrid drawing), and no crown (no sketch walker prints one).
+      t === "mh2sketchpw" ||
       OLD_FRAME_PAIRED.includes(t) ||
       // The Strixhaven Mystical Archive (TODO 4.11 wave 2): its pair masters
       // and no crown (no legend prints on it).
@@ -552,6 +555,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // artifact dress (the gold bars over the artifact field).
       mh2sketch: ["split", "hybrid"],
       mh2sketchartifact: ["split"],
+      // …and its walker (a 4.67 follow-up): the split dress, drawn from the
+      // pack's hybrid pair masters (#368 Grist, gold, prints that drawing).
+      mh2sketchpw: ["split"],
     });
     // The borderless frames draw their crown from the crowned twins, not a
     // band (4.6f): no crown slot, crownMasters set. (Their one overlay is
