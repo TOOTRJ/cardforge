@@ -39,7 +39,7 @@
 
 import { supertypeHasWord } from "@/lib/cards/card-display";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
-import { typeLineHasWord, type TypeWordsFace } from "@/lib/creator/card-kinds";
+import { isPlainSagaLook, typeLineHasWord, type TypeWordsFace } from "@/lib/creator/card-kinds";
 import type { FrameTemplate } from "@/types/card";
 
 /** The saga frame and its textured look — the two frames the default
@@ -50,6 +50,16 @@ export const TEXTURED_SAGA_FRAME: FrameTemplate = "saganyx";
 /** True for the saga frame or its textured look (the switch's own pair). */
 export function isSagaLookFrame(template: FrameTemplate | string | null | undefined): boolean {
   return template === SAGA_FRAME || template === TEXTURED_SAGA_FRAME;
+}
+
+/** True for every look a saga comes BACK to from the saga creature body or
+ *  the double-faced saga front — the switch's pair and every other look
+ *  for plain sagas the maker can pick (the MH2 sketch saga, TODO 4.67
+ *  follow-up): the look memory's (sagaLookToReturnTo; the #838 rule that
+ *  the maker's pick sticks). The default switch itself moves a card between
+ *  its own pair only (isSagaLookFrame). */
+export function isSagaLookToReturnTo(template: FrameTemplate | string | null | undefined): boolean {
+  return template === SAGA_FRAME || isPlainSagaLook(template);
 }
 
 /** Whether the switch may put a saga with these words, in this colour, on
@@ -91,8 +101,9 @@ export function defaultSagaFrameIn(
 /**
  * The look a saga comes BACK to from the saga creature body or the
  * double-faced saga front: the switch's answer while it is on; else the
- * look the maker last wore (`lastLook`) — the textured saga only where it
- * is verified in the colour and the words fit it, else the saga frame.
+ * look the maker last wore (`lastLook`) — a look for plain sagas (the
+ * textured saga, the MH2 sketch saga) only where it is verified in the
+ * colour and the words fit it (no Creature), else the saga frame.
  */
 export function sagaLookToReturnTo(input: {
   switchOn: boolean;
@@ -103,7 +114,8 @@ export function sagaLookToReturnTo(input: {
 }): FrameTemplate {
   if (input.switchOn) return defaultSagaFrameIn(SAGA_FRAME, input.colorKey, input.verifiedKeys, input.words) ?? SAGA_FRAME;
   const creature = input.words ? typeLineHasWord(input.words, "Creature") : false;
-  return input.lastLook === TEXTURED_SAGA_FRAME && !creature && isFrameComboAvailable(TEXTURED_SAGA_FRAME, input.colorKey, input.verifiedKeys)
-    ? TEXTURED_SAGA_FRAME
+  const last = input.lastLook;
+  return last && isPlainSagaLook(last) && !creature && isFrameComboAvailable(last as FrameTemplate, input.colorKey, input.verifiedKeys)
+    ? (last as FrameTemplate)
     : SAGA_FRAME;
 }

@@ -1405,6 +1405,12 @@ const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
  *  saga whose words say Creature prints the saga creature body instead. */
 const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEXTURED_SAGA, "mh2sketchsaga"]);
 
+/** True for a saga LOOK for plain sagas (the textured saga, the MH2 sketch
+ *  saga): a look a saga's Creature word can't stay on. */
+export function isPlainSagaLook(template: FrameTemplate | string | null | undefined): boolean {
+  return PLAIN_SAGA_LOOKS.has(template as FrameTemplate);
+}
+
 /** True when this card may wear the template as far as its type words go —
  *  the saga bodies' per-card half, both ways: the saga creature body only
  *  for a card whose words say Creature, the textured saga (TODO 4.5d) only
