@@ -167,6 +167,15 @@ describe("the leveler editor's cut note (lib/creator/leveler-fit.ts)", () => {
     expect(levelerCutNote(cut!, ["1-4", "5+"])).toMatch(/from its first line and cuts off the end/);
   });
 
+  it("says nothing on a stamped card whose last band only TOUCHES the arch — nothing is cut (#859 check, round 4)", () => {
+    const lines = ["Whenever this creature", "attacks it deals", "damage to each creature"].join("\n");
+    const rulesText = `Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nFlying\nLEVEL 3+\n3/3\n${lines}`;
+    for (const rarity of ["rare", "common"]) {
+      const card = { ...base, frameStyle: { template: "m15leveler", finish: "regular", stamp: "auto" } as never, colorIdentity: ["blue" as const], cost: "{1}{U}", rarity, rulesText, title: "X" };
+      expect(levelerCutOf(card), rarity).toBeNull();
+    }
+  });
+
   it("measures a ~ as the card's name, as the renderers draw it (#859 check 5f)", () => {
     // Eight ~s: a short name holds in the band, a 70-character one can't.
     const text = CARAVAN_ESCORT.replace("First strike", Array.from({ length: 8 }, () => "~").join(" "));

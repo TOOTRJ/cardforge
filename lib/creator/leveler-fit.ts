@@ -13,6 +13,7 @@
 import { resolveHoloStamp, type FrameAnatomyStyle } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { cardLevelerLayout } from "@/lib/cards/leveler-layout";
+import { RULES_TARGETS, type RulesLayout } from "@/lib/cards/rules-layout";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { withSelfNames } from "@/lib/cards/self-name";
 import type { CardPreviewData } from "@/components/cards/card-preview";
@@ -39,6 +40,13 @@ export type LevelerFitCard = {
   title?: string | null;
   nickname?: string | null;
 };
+
+/** A band whose text is really CUT: it runs past its band (or a run past
+ *  its column) at a bake target — never a band the layout calls clipped
+ *  for a keep-out its text merely touches, which cuts nothing. */
+function isCut(layout: RulesLayout | null | undefined): boolean {
+  return Boolean(layout?.clipped) && RULES_TARGETS.some((target) => layout!.checks[target].overflowPx > 0 || layout!.checks[target].overwideRun);
+}
 
 /** The cut bands of the creator's card, or null when every band holds its
  *  text (or the frame has no levels). */
@@ -73,8 +81,8 @@ export function levelerCutOf(card: LevelerFitCard): LevelerCut | null {
     stamp?.keepOut ?? null,
   );
   if (!layout?.clipped) return null;
-  const top = Boolean(layout.top?.clipped);
-  const levels = layout.levels.flatMap((level, i) => (level.text?.clipped ? [i] : []));
+  const top = isCut(layout.top);
+  const levels = layout.levels.flatMap((level, i) => (isCut(level.text) ? [i] : []));
   return top || levels.length > 0 ? { top, levels } : null;
 }
 

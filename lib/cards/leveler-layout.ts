@@ -112,29 +112,49 @@ function bandInput(input: LevelerLayoutInput, band: 0 | 1 | 2, rulesText: string
   };
 }
 
+/** A band's input with its keep-outs (the stamp's arch) as FLOATS, from the
+ *  band's top: the lines on the arch's rows end short of it where they are
+ *  drawn. (A keep-out alone is only judged — a size step clears it; floats
+ *  are placed with the lines, so from the top, where the breaks are made.) */
+function archAsFloat(input: RulesLayoutInput): RulesLayoutInput {
+  return { ...input, vAlign: "start", floats: [...(input.floats ?? []), ...(input.keepOuts ?? [])] };
+}
+
+/** One band at one size: as print sets it (centred, the stamp's arch a
+ *  keep-out); where the arch refuses that size, the same text from the
+ *  band's top — clear of the arch there (a short text centred on it reaches
+ *  down to the arch, from the top it doesn't), else with the arch as a
+ *  float — if that holds it. A band with no keep-out, or one the arch
+ *  doesn't touch, is never changed. */
+function bandAt(input: RulesLayoutInput, sizePx: number): RulesLayout {
+  const plain = layoutRulesAt(input, sizePx);
+  if (!plain.clipped || !input.keepOuts?.length) return plain;
+  for (const alt of [{ ...input, vAlign: "start" as const }, archAsFloat(input)]) {
+    const laid = layoutRulesAt(alt, sizePx);
+    if (!laid.clipped) return laid;
+  }
+  return plain;
+}
+
 /** The largest ladder size at which every one of `inputs` holds its text at
- *  both targets; the floor's layouts (clipped) when none does — a band that
- *  still overflows there set from its top (fromTopWhenOverflowing), never
- *  centred and cut at both ends. */
+ *  both targets — the stamped last band clearing the arch as bandAt says;
+ *  the floor's layouts (clipped) when none does — a band that still
+ *  overflows there set from its top (fromTopWhenOverflowing), never
+ *  centred and cut at both ends, its lines short of the arch. */
 function fitTogether(inputs: readonly RulesLayoutInput[], ladder: readonly number[]): { sizePx: number; layouts: RulesLayout[]; clipped: boolean } {
   let last: RulesLayout[] = [];
   let lastSize = ladder[ladder.length - 1]!;
   for (const sizePx of ladder) {
-    const layouts = inputs.map((input) => layoutRulesAt(input, sizePx));
+    const layouts = inputs.map((input) => bandAt(input, sizePx));
     last = layouts;
     lastSize = sizePx;
     if (layouts.every((layout) => !layout.clipped)) return { sizePx, layouts, clipped: false };
   }
-  // A band still overflowing at the floor is laid out again from its top,
-  // its keep-outs (the stamp's arch) as FLOATS: the lines on their rows,
-  // where they are finally drawn, end short of them. (The fit only judges a
-  // keep-out — a size step clears it — and at the floor there is no size
-  // left: the clipped text ran across the arch.)
-  const final = last.map((layout) => {
+  const final = last.map((layout, i) => {
     const fromTop = fromTopWhenOverflowing(layout);
     if (fromTop === layout) return layout;
-    const keepOuts = fromTop.input.keepOuts ?? [];
-    return layoutRulesAt(keepOuts.length ? { ...fromTop.input, floats: [...(fromTop.input.floats ?? []), ...keepOuts] } : fromTop.input, lastSize);
+    const input = inputs[i]!;
+    return layoutRulesAt(input.keepOuts?.length ? archAsFloat(input) : fromTop.input, lastSize);
   });
   return { sizePx: lastSize, layouts: final, clipped: final.some((layout) => layout.clipped) };
 }

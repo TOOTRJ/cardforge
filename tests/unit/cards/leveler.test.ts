@@ -208,6 +208,32 @@ describe("the leveler layout (lib/cards/leveler-layout.ts)", () => {
     expect(laid.levels[1]!.text!.input.vAlign).toBe("center");
   });
 
+  it("never drags the level bands to the floor for a band that only touches the stamp's arch — it clears the arch from the band's top (#859 check, round 4)", () => {
+    // Three short lines that FIT the band, but centred they touch the arch.
+    const lines = ["Whenever this creature", "attacks it deals", "damage to each creature"].join("\n");
+    const text = { intro: "Level up {1}", levels: [{ from: 1, to: 2, power: "2", toughness: "2", text: "Flying" }, { from: 3, to: null, power: "3", toughness: "3", text: lines }] };
+    const unstamped = levelerLayout({ profile, text, hasPt: true });
+    const stamped = levelerLayout({ profile, text, hasPt: true, stamp: M15_HOLO_STAMP_KEEP_OUT });
+    // The arch no longer drags both level bands to the 42 px floor: they
+    // share the largest size at which the band clears the arch — 46 px, set
+    // from the band's top. (At the unstamped 54 px the three lines fill the
+    // band, overflow −1 px, so its last line lies across the arch's rows
+    // whatever the alignment, and breaking it short of the arch adds a line
+    // the band can't hold.)
+    expect(unstamped.levelSizePx).toBe(54);
+    expect(stamped.levelSizePx).toBe(46);
+    expect(stamped.levels[0]!.text!.sizePx).toBe(46);
+    const band = stamped.levels[1]!.text!;
+    expect(band.clipped).toBe(false);
+    expect(stamped.clipped).toBe(false);
+    for (const target of ["default", "hd"] as const) expect(inkEntersRect(band, M15_HOLO_STAMP_KEEP_OUT, target), target).toBe(false);
+    // …and a band the arch doesn't touch is laid out as before: centred, no floats.
+    const first = stamped.levels[0]!.text!;
+    expect([first.input.vAlign, first.input.floats]).toEqual(["center", undefined]);
+    const plain = levelerLayout({ profile, text: { ...text, levels: [text.levels[0]!, { ...text.levels[1]!, text: "Trample" }] }, hasPt: true, stamp: M15_HOLO_STAMP_KEEP_OUT });
+    expect([plain.levels[1]!.text!.input.vAlign, plain.levels[1]!.text!.input.floats]).toEqual(["center", undefined]);
+  });
+
   it("breaks an overflowing stamped last band round the stamp's arch where its lines are drawn — from the top (#859 check, round 3)", () => {
     const long = Array.from({ length: 8 }, () => "Whenever this creature attacks, it deals 6 damage to each creature defending player controls.").join(" ");
     const laid = levelerLayout({

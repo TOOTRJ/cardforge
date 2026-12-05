@@ -5181,7 +5181,11 @@ out from the band's TOP, as every clipped box is (`fromTopWhenOverflowing`:
 the clip takes the end, never the first line), its keep-outs as floats so
 the lines on the stamp's rows end short of the arch; a band holds about
 150 characters there, the longest printed one is 95 — and the creator says
-so. The result is the station's drawing (`StationDrawing`)
+so, only when text is really cut (`levelerCutOf`: past the band, never a
+band that merely touches the arch). On a stamped card the arch never drags
+the level bands down on its own: where it alone refuses a size, the last
+band is set from its top (clear of the arch there), else with the arch as
+a float, before the shared size steps down. The result is the station's drawing (`StationDrawing`)
 with no pieces — the two levels' P/Ts on their plates (the `pt` slot moved
 down: digits centred on print's 1616 / 1822) and each arrow's two labels
 ("LEVEL" over the range, the range with an en dash, as print) — drawn by
@@ -5206,8 +5210,10 @@ rewrites ONLY its own part (`applyLevelerEdit`, by line — lib/cards/leveler.ts
 `levelerSpansOf`): every other line keeps its characters, its line end and
 its range. The second range follows the first (its end + 1) when the maker
 edits the first range, or when a card gets its first levels. Print
-typography runs on a box the maker typed in, that box alone (forgotten on
-the form's keyed reset) — and on the server an edit converts only the
+typography runs on a box the maker typed in, that box alone (forgotten
+when the text is replaced from outside — another card, a reset that
+replaces the values, an import — never on the same-card rebase after a
+save) — and on the server an edit converts only the
 parts whose text the save changed (`mapLevelerParts`: the top band and
 each level's abilities; the level and P/T lines never), as the station's
 and the walker's rows. A note says
