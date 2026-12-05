@@ -769,6 +769,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // Border eras beyond Alpha/M15 (converted from the MSE old/new/future styles).
   "retro",
   "retroland",
+  // The 1997 frame as its 2021+ REPRINTS print it (TODO 4.10e; owner
+  // 2026-12-05): Card Conjurer's Seventh drawing in the reprints' colours on
+  // the newest reprints' shape (Ravnica Remastered, MH3, Innistrad
+  // Remastered), with the 2024 colourless (Eldrazi) frame. A skin of `retro`
+  // / `retroland` under Variations — a pick, never a new card's default.
+  "retroreprint",
+  "retrolandreprint",
   "modern",
   "modernland",
 ] as const;
@@ -950,6 +957,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   nyx: "Constellation",
   retro: "Standard",
   retroland: "Land",
+  retroreprint: "2021 Reprints",
+  retrolandreprint: "2021 Reprints Land",
   modern: "Standard",
   modernland: "Land",
 };
@@ -1146,6 +1155,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   alphaland: "alpha",
   retro: "retro",
   retroland: "retro",
+  retroreprint: "retro",
+  retrolandreprint: "retro",
   modern: "modern",
   modernland: "modern",
 };
@@ -1334,6 +1345,10 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // The land kind's own borderless dress (frames plan 4.34).
   // …and the station frame (TODO 4.27a), a Planet's.
   m15land: ["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"],
+  // The 1997 frame as its 2021+ reprints print it (TODO 4.10e): a Variation
+  // of the Retro (1997) standard and land frame, a pick only.
+  retro: ["retroreprint"],
+  retroland: ["retrolandreprint"],
   // The Prepare frame's extended-art dress (TODO 4.27b): the Prepare kind's
   // one variation (its frame is its layout template — lib/creator/
   // card-kinds.ts framesForKind lists a layout template's skins).

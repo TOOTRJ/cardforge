@@ -793,7 +793,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -1096,6 +1096,11 @@ function archTokenFrame(ctx: Ctx): FrameTemplate {
 /** The kinds the Universes Beyond spell frame dresses (TODO 4.25). */
 const UB_SPELL_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "enchantment"];
 
+/** The kinds the 1997 reprint frame dresses (TODO 4.10e): a spell, a
+ *  creature, an artifact, an enchantment and a land — never a planeswalker,
+ *  a battle, a token or a layout kind (4.10g). */
+const RETRO_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "enchantment", "artifact", "land"];
+
 const FAMILIES: Record<
   Family,
   { produces: readonly FrameTemplate[]; pick: (ctx: Ctx) => FrameTemplate }
@@ -1214,6 +1219,20 @@ const FAMILIES: Record<
   retro: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
     pick: ({ facts }) => eraPick(facts, "retro", "retroland"),
+  },
+  // The 1997 frame's reprint look (TODO 4.10e): the land frame for a land,
+  // the spell frame for every other kind it dresses — named only by the
+  // `retro/reprint` rules, whose match keeps to those kinds; anything else
+  // takes the originals' retro family.
+  retroreprint: {
+    produces: ["retrolandreprint", "retroreprint"],
+    pick: (ctx) => {
+      const { facts } = ctx;
+      if (layoutTemplateOf(facts)) return FAMILIES.retro.pick(ctx);
+      if (facts.kind === "land") return "retrolandreprint";
+      if (facts.kind && RETRO_REPRINT_KINDS.includes(facts.kind)) return "retroreprint";
+      return FAMILIES.retro.pick(ctx);
+    },
   },
   alpha: {
     // No 1993-frame token was ever printed, and PipGlyph's own "alphatoken"
@@ -2219,6 +2238,55 @@ const ERA_CROWN_ITEM: BlockedBy = (template) => (template && ARCH_TOKEN_FRAMES.h
 // ---------------------------------------------------------------------------
 // The rules, in order. First match wins.
 // ---------------------------------------------------------------------------
+
+/** A 2021+ reprint on the 1997 frame (TODO 4.10e): the base match of the
+ *  `retro/reprint` rules. */
+const RETRO_REPRINT_MATCH: Match = {
+  frames: ["1997"],
+  releasedFrom: RETRO_REPRINT_COLOURS_FROM,
+  borders: ["black"],
+  layouts: ["normal"],
+  kinds: RETRO_REPRINT_KINDS,
+  notSets: ["plst", "sld", "slc"],
+};
+
+/** The four `retro/reprint` rules: each keeps the landing its printings had
+ *  before the frame existed (`template`) and names the reprint frame once it
+ *  is verified. */
+function retroReprintRules(): Rule[] {
+  const rule = (key: string, match: Match, template: TemplateSpec): Rule[] =>
+    withGaps(
+      {
+        key,
+        exactLabel: "Retro (1997) frame, 2021 reprints",
+        match: { allOf: [RETRO_REPRINT_MATCH, match] },
+        outcome: {
+          status: "nearest",
+          template,
+          onceVerified: { family: "retroreprint" },
+          exactOnceVerified: true,
+          reason: "PipGlyph's Retro (2021 reprints) frame isn't verified in this colour yet",
+          blockedBy: "4.10e",
+        },
+      },
+      OLD_ERA_GAPS,
+    );
+  return [
+    // The Brothers' War Retro Artifacts (BRR #1–126, Scryfall `masterpiece`):
+    // the retro artifact frame, the schematics' art in it.
+    ...rule("retro/reprint/masterpiece", { setTypes: ["masterpiece"] }, { family: "m15" }),
+    // The Aftermath's six retro showcases (MAT #70–99, Scryfall `showcase`).
+    ...rule("retro/reprint/showcase", { effectsAny: ["showcase"] }, { family: "m15" }),
+    // A coloured artifact prints its colour's frame on the reprints (owner
+    // answer 6: BRC #68, MH3 #401 …); the M15 artifact frame until then.
+    ...rule(
+      "retro/reprint/coloured-artifact",
+      { typeWordsAny: ["artifact"], kinds: ["artifact", "creature"], colorCount: { min: 1 } },
+      "m15artifact",
+    ),
+    ...rule("retro/reprint", {}, { family: "retro" }),
+  ];
+}
 
 export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // --- 1.19 steps 1–2: not a card; unsupported for good -------------------
@@ -3841,6 +3909,17 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.11",
     },
   },
+  // The 1997 frame's 2021+ REPRINT look (TODO 4.10e; owner 2026-12-05): a
+  // black-bordered spell, creature, artifact, enchantment or land on the
+  // frame, released from 2021, lands on the reprint frame once that is
+  // verified in the card's colour (`onceVerified`, exact) — every other
+  // old-frame gap still naming its own item (the tombstone mark, a hybrid
+  // cost …). Until then it lands where it always did: the originals' retro
+  // frame — or, for The Brothers' War Retro Artifacts (a "masterpiece" set),
+  // the Aftermath's retro showcases and a coloured artifact, the M15 frame
+  // they landed on. Secret Lair's drops (mixed designs), The List's copies
+  // and Time Spiral's timeshifted cards are not this look and never reach it.
+  ...retroReprintRules(),
   {
     key: "masterpiece",
     exactLabel: ({ card, set }) => `${card.set_name ?? set.toUpperCase()} masterpiece`,

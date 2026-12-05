@@ -469,7 +469,10 @@ async function applyPrintRecipe(recut, printRecipe, W, H, what) {
   // A JPEG source's white-window fade on the art ring (the MSE gold).
   if (printRecipe.windowHalo) printed = clearWindowHalo(printed, W, H, { reach: printRecipe.windowHalo });
   let regions = null;
-  if (printRecipe.tones) {
+  // `regionsOnly` (TODO 4.10e: the reprint lands, drawn as Card Conjurer drew
+  // them): the regions are read — a two-colour land's box is blended through
+  // them (4.6h) — and nothing is toned.
+  if (printRecipe.tones || printRecipe.regionsOnly) {
     let rings = null;
     if (printRecipe.rings) {
       const mask = await rgba(await fetchCached(printRecipe.rings), W, H);
@@ -491,7 +494,7 @@ async function applyPrintRecipe(recut, printRecipe, W, H, what) {
     } else {
       regions = seventhRegions(printed, maps, { byColour: printRecipe.byColour, rings });
     }
-    printed = toneRegions(printed, W, H, regions, printRecipe.tones);
+    if (printRecipe.tones) printed = toneRegions(printed, W, H, regions, printRecipe.tones);
   }
   return { printed, regions };
 }

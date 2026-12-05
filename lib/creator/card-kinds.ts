@@ -774,6 +774,12 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15ub: ["creature", "instant", "sorcery", "enchantment"],
   m15ubartifact: ["artifact", "creature"],
   m15ubland: ["land"],
+  // The 1997 frame's reprint look (TODO 4.10e) is new — no stored card sits
+  // on it — and a skin of the Retro standard and land frame: the kinds the
+  // 1997 standard dresses (an artifact on the spell frame, its `a` master),
+  // lands on the land frame. No token, planeswalker or layout kind (4.10g).
+  retroreprint: ["creature", "instant", "sorcery", "enchantment", "artifact"],
+  retrolandreprint: ["land"],
   // The Prepare frame (TODO 4.27) is new — no stored card sits on it — and
   // is the Prepare kind's alone, as the Prepare kind wears it alone
   // (EXCLUSIVE_KINDS): the adventure frame never dresses a Prepare card and
@@ -1089,12 +1095,18 @@ export function subtypeFrameFor(
   return next ?? (worn ? base : template);
 }
 
-/** True when the template is a subtype dress its card only ever PICKS (the
- *  Spacecraft's extended-art and borderless dresses, TODO 4.27a step 2):
- *  no new card follows its subtype onto it and no random pick lands on it
- *  — a frame named by its maker, an import or an AI request by name. */
+/** The skins a card only ever PICKS (TODO 4.10e, owner 2026-12-05: the 1997
+ *  frame's reprint look — never a new card's default, never an AI's random
+ *  pick). */
+const PICK_ONLY_SKINS: readonly FrameTemplate[] = ["retroreprint", "retrolandreprint"];
+
+/** True when the template is a dress its card only ever PICKS (the
+ *  Spacecraft's extended-art and borderless dresses, TODO 4.27a step 2; the
+ *  1997 frame's reprint look, 4.10e): no new card follows its subtype onto
+ *  it and no random pick lands on it — a frame named by its maker, an
+ *  import or an AI request by name. */
 export function isPickOnlyDress(template: FrameTemplate): boolean {
-  return SUBTYPE_DRESSES[template]?.follow === false;
+  return SUBTYPE_DRESSES[template]?.follow === false || PICK_ONLY_SKINS.includes(template);
 }
 
 /** True when the template is a subtype dress (the Vehicle frame): never a

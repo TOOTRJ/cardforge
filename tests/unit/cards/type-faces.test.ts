@@ -93,8 +93,9 @@ describe("the faces", () => {
 });
 
 /** The 1997 frame (TODO 4.10a): the first profiles to name a body-face type
- *  line, a prefix and a centred footer. */
-const RETRO_1997: readonly string[] = ["retro", "retroland"];
+ *  line, a prefix and a centred footer — and its reprint look's pair (4.10e,
+ *  RETRO's slots). */
+const RETRO_1997: readonly string[] = ["retro", "retroland", "retroreprint", "retrolandreprint"];
 /** The 1993 frame (TODO 4.10c): a body-face type line, credit AND P/T — the
  *  first profiles to name a face on a stat. */
 const ALPHA_1993: readonly string[] = ["agclassic", "alphaland"];

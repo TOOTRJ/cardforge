@@ -124,7 +124,9 @@
   { "template": "room", "change": "new-template", "capabilities": ["landscape", "secondFace"], "reason": "TODO 4.27: a NEW template — the Room frame (Duskmourn 2024; PipGlyph's own derivation of the published split masters, frames bucket only): landscape, two door bodies under ONE picture, one type bar and a reminder band across the card — split's capabilities (the right door a second face with no picture or type line of its own; no P/T, loyalty or defense). The Room kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS keep it and the split frame apart). An addition: no stored card sits on it." },
   { "template": "m15leveler", "change": "new-template", "capabilities": ["pt", "levels"], "reason": "TODO 4.5e (owner decisions 1a–10a, 2026-12-04): a NEW template — the LEVELER frame (Rise of the Eldrazi's level-up creatures, the 2015 design: DDP 2015 → LCC 2023), the published M15 masters with Card Conjurer's 'Levelers' box over them (frames bucket only): its base P/T on the top band's plate (pt) and the two fixed LEVEL bands (levels, a NEW capability: FrameProfile.levels — the Leveler kind's). The Leveler kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS). An addition: no stored card sits on it." },
   { "template": "class", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CLASS frame (Card Conjurer's class pack, frames bucket only; its paper toned to M15's): the art in a tall column on the left, the text column on the right laid out by lib/cards/class-layout.ts (FrameProfile.classText: the pinned reminder, the levels under their headers) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Class subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." },
-  { "template": "case", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CASE frame (the class pack's frames under a second template): the Class body with the Case's text, To solve and Solved divided by bars (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Case subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." }
+  { "template": "case", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CASE frame (the class pack's frames under a second template): the Class body with the Case's text, To solve and Solved divided by bars (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Case subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." },
+  { "template": "retroreprint", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.10e (owner 2026-12-05): a NEW template — the 1997 frame as its 2021+ reprints print it (Ravnica Remastered, MH3, Innistrad Remastered), Card Conjurer's Seventh drawing re-cut onto the 2024 prints (frames bucket only): RETRO's anatomy and slots — P/T only, no walker, saga or layout body. Creatures, instants, sorceries, enchantments and artifacts (TREATMENT_KINDS). An addition: no stored card sits on it." },
+  { "template": "retrolandreprint", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.10e: a NEW template — the reprint look's land frame (the plain land, the basics' boxes and the ten two-colour pairs, as retroland's): RETROLAND's anatomy, which keeps RETRO's P/T slot as retroland does. Lands only (TREATMENT_KINDS). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -244,6 +246,8 @@
   "nyx": ["pt"],
   "retro": ["pt"],
   "retroland": ["pt"],
+  "retroreprint": ["pt"],
+  "retrolandreprint": ["pt"],
   "modern": ["pt"],
   "modernland": ["pt"]
  }

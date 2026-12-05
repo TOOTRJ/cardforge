@@ -285,7 +285,9 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
     for (const [template, def] of Object.entries(CC_TEMPLATES)) {
       // …and the old frames' ten each, made of their own finished masters
       // (TODO 4.6h; tests/unit/frames/old-frame-pair-masters.test.ts).
-      if (["modern", "modernland", "retroland"].includes(template)) {
+      // (…and the 1997 land frame's reprint look's, TODO 4.10e, built as
+      // retroland's — tests/unit/frames/retro-reprint-importer.test.ts.)
+      if (["modern", "modernland", "retroland", "retrolandreprint"].includes(template)) {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }

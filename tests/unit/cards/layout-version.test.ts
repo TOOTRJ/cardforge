@@ -494,6 +494,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 4.5e's Class and Case frames.
   "class",
   "case",
+  // TODO 4.10e's reprint look of the 1997 frame.
+  "retroreprint", "retrolandreprint",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -2583,11 +2585,14 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // At the base of this bump (v48) a template drew M15's style — a shadow
     // under every text pip — unless it named a style of its own, and each
     // of those ("1997", "2003", "original") was flat already.
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => ["1997", "2003", "original"].includes(getFrameProfile(t).symbolStyle ?? "")).sort()).toEqual([...FLAT].sort());
+    // (…the 1997 frame's reprint look, TODO 4.10e, joined after with the
+    // 1997 style — NEW templates, no card baked on them before v49.)
+    const later = (t: string) => POST_V29_TEMPLATES.includes(t);
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => ["1997", "2003", "original"].includes(getFrameProfile(t).symbolStyle ?? "") && !later(t)).sort()).toEqual([...FLAT].sort());
     // (…the source-material frame, TODO 4.36, joined after with a style
     // of its own, "flat": M15's symbols, flat in the cost as well — a NEW
     // template, no card baked on it before v49.)
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && t !== "sourcematerial").sort()).toEqual([...FLAT].sort());
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && t !== "sourcematerial" && !later(t)).sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());
   });

@@ -27,7 +27,8 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "Paint it as a late-1990s fantasy card painting: traditional oil or acrylic, rich color, a classic composition.",
-    templates: ["retro", "retroland"],
+    // …and the frame's 2021+ reprint look (TODO 4.10e): the same old border.
+    templates: ["retro", "retroland", "retroreprint", "retrolandreprint"],
   },
   {
     brief: "Paint it as a 2000s fantasy card painting: dramatic, detailed and painterly.",

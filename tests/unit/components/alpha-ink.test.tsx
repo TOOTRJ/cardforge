@@ -162,7 +162,10 @@ describe("slotInk / footerInk", () => {
       // The Zendikar Rising hedron showcase (TODO 4.11): black on the white
       // key's ivory bars, white elsewhere, the P/T per plate —
       // tests/unit/frames/zendikar-rising-frame.test.ts holds them.
-      expect(inked, t).toBe(t === "agclassic" || t === "alphaland" || t === "retro" || t === "retroland" || t === "fullart");
+      // …and the 1997 frame's reprint look (TODO 4.10e): RETRO's ink.
+      expect(inked, t).toBe(
+        t === "agclassic" || t === "alphaland" || t === "retro" || t === "retroland" || t === "retroreprint" || t === "retrolandreprint" || t === "fullart",
+      );
       if (!inked) {
         for (const k of keys) {
           if (p.pt) expect(slotInk(p.pt, k)).toEqual({ colorHex: p.pt.colorHex, shadowCss: p.pt.shadowCss });

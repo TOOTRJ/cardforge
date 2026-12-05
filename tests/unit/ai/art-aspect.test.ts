@@ -192,6 +192,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   nyx: ["896x1168", "3:4", 0.768],
   retro: ["1136x912", "4:3", 1.239],
   retroland: ["1136x912", "4:3", 1.239],
+  retroreprint: ["1136x912", "4:3", 1.246],
+  retrolandreprint: ["1136x912", "4:3", 1.246],
   modern: ["1184x880", "4:3", 1.358],
   modernland: ["1184x880", "4:3", 1.358],
 };

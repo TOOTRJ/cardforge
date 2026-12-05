@@ -3750,6 +3750,8 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The old frames (TODO 4.6h): the 2003 gold card, the 2003 and the 1997
   // two-colour lands.
   "modern", "modernland", "retroland",
+  // …and the 1997 land frame's reprint look (TODO 4.10e): retroland's pairs.
+  "retrolandreprint",
   // The full-art tokens (TODO 4.48's central split): the six templates.
   "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
   // The Prepare frame (TODO 4.26): m15's pairs with the page, both dresses.

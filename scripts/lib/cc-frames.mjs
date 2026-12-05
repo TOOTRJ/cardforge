@@ -20,6 +20,7 @@ import { M15_HOLO_STAMP_OVAL, UB_STAMP_HOLE, roundTriangleDistance } from "../..
 import { GOLD_2003_NARROW_PAIRS, PAIR_RAMPS, TWO_COLOR_PAIRS, pairSides, rampName, rampShare } from "./pair-ramp.mjs";
 import { describeRegionTones, regionGain, stretchRange } from "./print-cut.mjs";
 import { SEVENTH_BOX_BY_COLOUR, SEVENTH_TONES, retroGoldCut, seventhCut } from "./seventh-1997.mjs";
+import { REPRINT_TONES, reprintCut } from "./seventh-reprint.mjs";
 import { EIGHTH_MASTER_OF, EIGHTH_PLATE_TONES, eighthPrintRecipe } from "./eighth-2003.mjs";
 import { NYX_CC_TEXT_BOX_ROWS, NYX_CC_TYPE_BAR_ROWS, NYX_TEXT_BOX_ALPHA, NYX_TYPE_BAR_ALPHA, toneNyxMaster } from "./nyx-tone.mjs";
 import { NYX_RIM_TONES, toneNyxRim } from "./nyx-frame.mjs";
@@ -4529,6 +4530,47 @@ export function seventhPrintRecipe(template, key, { cutOf = key } = {}) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// TODO 4.10e: the 1997 frame's 2021+ REPRINT look — `retroreprint`,
+// `retrolandreprint` (owner 2026-12-05) — the same Seventh drawing re-cut
+// onto the 2024 reprints (Ravnica Remastered, MH3, Innistrad Remastered),
+// its colours AS DRAWN but for blue, black and gold, which are toned onto
+// the prints with 4.10a's recipe A. The numbers: scripts/lib/seventh-
+// reprint.mjs. Every key is Card Conjurer's (gold too: on the reprints the
+// pack's gold drawing is the printed one).
+// ---------------------------------------------------------------------------
+/** Which Seventh file (and box) builds a reprint template's colour key. */
+export const REPRINT_RECIPE_OF = Object.freeze({
+  retroreprint: Object.freeze({ w: "w", u: "u", b: "b", r: "r", g: "g", m: "m", a: "a", c: "c" }),
+  retrolandreprint: Object.freeze({ w: "wl", u: "ul", b: "bl", r: "rl", g: "gl", c: "l", m: "ml" }),
+});
+
+/** A reprint master's print recipe: the re-cut onto the 2024 prints, and the
+ *  region tones where the key is toned (black's box cut by colour, as the
+ *  originals' black). `cutOf` (a two-colour land's side, 4.6h): the key's
+ *  own drawing on ANOTHER key's cut — the plain land's. */
+export function reprintPrintRecipe(template, key, { cutOf = key } = {}) {
+  const recipe = REPRINT_RECIPE_OF[template]?.[key];
+  if (recipe === undefined) throw new Error(`reprintPrintRecipe: ${template}/${key} is no reprint master`);
+  const cutRecipe = REPRINT_RECIPE_OF[template]?.[cutOf];
+  if (cutRecipe === undefined) throw new Error(`reprintPrintRecipe: ${template}/${key} can't take the cut of ${cutOf}`);
+  const tones = REPRINT_TONES[recipe];
+  return {
+    cut: reprintCut(cutRecipe),
+    ...(tones ? { tones, byColour: SEVENTH_BOX_BY_COLOUR.includes(recipe) } : {}),
+    // A land's regions are read, never toned: its two-colour pairs blend the
+    // box through them (4.6h), the rings their own region as on retroland.
+    ...(template === "retrolandreprint" ? { regionsOnly: true, rings: SEVENTH_RINGS_MASK } : {}),
+  };
+}
+
+const REPRINT_TRANSFORM =
+  "native 1500x2100 (c.png 2010x2814, worked at 1500x2100); re-cut onto the 2024 reprints edge by edge (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — outer frame, art window, text box, the columns centred on the originals' 749.7 px; Catmull-Rom, premultiplied, one resample); blue, black and gold then toned region by region (printRecipe.tones: (in − from) + to in the frame body and the text box — the drawing's texture kept — and × to ÷ from per bevel and trim side, black's near-black sides by an offset); corners rounded to the importer radius";
+const REPRINT_NOTES = [
+  "the 2021+ REPRINTS on the 1997 frame (owner 2026-12-05, TODO 4.10e), defined by the newest family — Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad Remastered, Commander Masters' basics: one identical design. The pack's drawing is theirs; as drawn it is their colour on w r g, the artifact, the colourless and the plain land (frame body / box ΔE ≤ 6.5 / 7.6), and blue, black, gold and the basic lands' boxes are toned onto them; every constant read off the per-pixel median of each key's prints once (scripts/lib/seventh-reprint.mjs) — no scan is read by the build",
+  "the originals (Mirage 1996 → Scourge 2003) are `retro` / `retroland`; Time Spiral's timeshifted 2006 redrawing is neither (it imports nearest)",
+];
+
 /** How provenance records a print recipe. */
 export function describePrintRecipe(recipe) {
   const range = (anchors) => {
@@ -4541,6 +4583,7 @@ export function describePrintRecipe(recipe) {
       localStretch: { y: range(recipe.cut.y), xUpper: range(recipe.cut.xUpper), xLower: range(recipe.cut.xLower) },
     },
     ...(recipe.tones ? { tones: describeRegionTones(recipe.tones) } : {}),
+    ...(recipe.regionsOnly ? { regions: "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's" } : {}),
     ...(recipe.squareCorners ? { corners: "the source's cut corners flattened onto black before the re-cut" } : {}),
     ...(recipe.windowHalo ? { windowHalo: `the last ${recipe.windowHalo} px of the art ring take the ring's colour ${recipe.windowHalo + 1} px out (the white window's fade on the JPEG source); alpha untouched` } : {}),
     ...(recipe.byColour ? { textBox: "cut by colour (no drawn outline), no trim ring" } : {}),
@@ -4645,6 +4688,9 @@ export function oldFramePairLayers(template, pair) {
     case "modernland":
       return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land2003], regions: ["text", "pin"] })];
     case "retroland":
+    // The reprints' two-colour lands (TODO 4.10e) print the same look: the
+    // plain land whole, the box and its ring blended in the two colours.
+    case "retrolandreprint":
       return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land1997], regions: [...SEVENTH_BOX_REGIONS], cutOf: "c" })];
     default:
       throw new Error(`oldFramePairLayers: ${template} draws no old-frame pairs`);
@@ -4661,6 +4707,8 @@ const OLD_PAIR_NOTE = {
     "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED, no Card Conjurer two-colour file exists for this frame — the finished plain land whole (its body and grey bars: the dual lands' bars read 202/190/182 against the plain land's 196/182/171 and the basics' 40 further off), with the pair's two finished coloured-land masters blended left to right across one straight ramp 42→59 %W inside the text box and the pinline (the pack's Rules and Pinline masks, moved with the cut). Measured on 36 two-colour lands, Eighth Edition 2003 → Theros 2013, all ten pairs: pinline 41.5→58.5, box 41.8→58.8",
   retroland:
     "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED — the pack's 'Dual Land' mask (nested rectangles) is not what the prints do. The finished plain land whole (its gold outer and art rings: the dual prints' rings read 174/131/56 against the plain land's 185/142/53 and a basic's 55/90/107), with the pair's two coloured lands — each the pack's drawing with its own tones, on the PLAIN land's cut — blended left to right across one straight ramp 40→60 %W inside the text box and its ring. Measured on 36 two-colour lands, Sixth Edition 1999 → Onslaught 2002: box 40.0→59.9, ring 39.9→59.5; the lands of 1997 and 1998 (Fifth Edition, Tempest, Anthologies: 11 of 11) print the plain land's orange box and are not this look",
+  retrolandreprint:
+    "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame",
 };
 
 // ---------------------------------------------------------------------------
@@ -10242,6 +10290,47 @@ export const CC_TEMPLATES = {
       "c = the plain land l.png (the orange box of Fifth Edition 1997 on); w–g = the pack's coloured land boxes (wl … gl: the land frame, the box and its rings in the colour), toned onto the seven black-bordered basics of each colour (MIR, TMP, USG, MMQ, INV, ODY, ONS); the rings (the pack's Pinline mask) are their own region",
       "m = a render STAND-IN, never ticked: the plain land with the pack's gold text box laid in through its Rules mask, the box toned onto the gold prints' box. No three-colour 1997 land was measured; two-colour lands print a blend (TODO 4.6h)",
       OLD_PAIR_NOTE.retroland,
+    ],
+  },
+  // --- TODO 4.10e: the 1997 frame's 2021+ reprint look (see reprintPrintRecipe).
+  retroreprint: {
+    colors: {
+      ...perColor((k) => [layer(`${SEVENTH}/${k}.png`)], ["w", "u", "b", "r", "g", "m"]),
+      // The 2024 COLOURLESS frame (MH3 #384–389, INR #329–332) and the
+      // artifact frame a colourless ARTIFACT paints (FrameProfile.
+      // artifactMasterKeys { c: "a" }).
+      c: [layer(`${SEVENTH}/c.png`)],
+      a: [layer(`${SEVENTH}/a.png`)],
+    },
+    // c.png is drawn at 2010 × 2814: every key is worked at the master's
+    // 1500 × 2100, where the re-cut's px are.
+    workSize: { width: 1500, height: 2100 },
+    printRecipe: (key) => reprintPrintRecipe("retroreprint", key),
+    pack: "packSeventh.js 'Seventh Edition' (w u b r g m, a, c)",
+    transforms: REPRINT_TRANSFORM,
+    notes: [
+      ...REPRINT_NOTES,
+      "c = the pack's c.png, the 2024 COLOURLESS (Eldrazi) frame, drawn at 2010 × 2814 and worked at 1500 × 2100 (Modern Horizons 3 #384–389, Innistrad Remastered #329–332: frame body / box ΔE 0.7 / 0.8, as drawn); a = the pack's ARTIFACT frame, the master a colourless artifact paints",
+      "m = the pack's GOLD drawing, toned (on the reprints the pack's gold is the printed drawing; the originals' retro/m keeps the MSE artwork)",
+    ],
+  },
+  retrolandreprint: {
+    colors: {
+      c: [layer(`${SEVENTH}/l.png`)],
+      ...perColor((k) => [layer(`${SEVENTH}/${k}l.png`)], ["w", "u", "b", "r", "g"]),
+      m: [layer(`${SEVENTH}/l.png`), replacing(`${SEVENTH}/m.png`, `${SEVENTH}/rules.svg`)],
+      ...oldFramePairs("retrolandreprint"),
+    },
+    printRecipe: (key) => reprintPrintRecipe("retrolandreprint", key),
+    // A pair's sides: the coloured land on the plain land's cut (4.6h).
+    builtSideRecipe: (key, cutOf) => reprintPrintRecipe("retrolandreprint", key, { cutOf }),
+    pack: "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl; m.png through rules.svg for the stand-in)",
+    transforms: REPRINT_TRANSFORM,
+    notes: [
+      ...REPRINT_NOTES,
+      "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
+      "m = a render STAND-IN, never ticked: the plain land with the pack's gold text box laid in through its Rules mask",
+      OLD_PAIR_NOTE.retrolandreprint,
     ],
   },
   // --- TODO 4.10b: the 2003 frame (see the section above CC_TEMPLATES).
