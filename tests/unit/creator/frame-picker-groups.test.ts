@@ -911,7 +911,7 @@ describe("the frame picker's groups: a classification change only", () => {
       "prodPlusMoved|blb-343", "prodPlusMoved|fut-18", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
       "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
-    expect(raw.imports["all|fut-18"]).toMatchObject({ frame_template: "future", match: ["exact", "future", null] });
+    expect(raw.imports["all|fut-18"]).toMatchObject({ frame_template: "future", match: ["exact", null] });
     for (const policy of ["prodPlusMoved", "prod"]) {
       expect(raw.imports[`${policy}|fut-18`], policy).toMatchObject({ frame_template: "m15", match: ["nearest", "m15", null] });
       expect((raw.imports[`${policy}|fut-18`] as { landing: string }).landing, policy).toMatch(/^exact\|m15\|w$/);
