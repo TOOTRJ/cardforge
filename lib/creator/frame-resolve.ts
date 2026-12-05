@@ -25,7 +25,8 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
-import type { LevelerImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import type { LevelerImportFallback, MutateImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
   dfcImportLanding,
   isDfcImportPatch,
@@ -167,6 +168,9 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         !isEnchantmentDress(choice.template) &&
         // …nor the saga creature body (TODO 4.5d).
         !isSagaCreatureDress(choice.template) &&
+        // …nor the mutate dress (TODO 4.7's mutate): its band is for a
+        // Mutate line — a pick or a follow, never a stand-in.
+        !isMutateFrame(choice.template) &&
         // …nor a layout's Variations skin (the extended-art Prepare dress,
         // TODO 4.27b): a pick, never a stand-in.
         !isLayoutSkin(choice.template) &&
@@ -719,6 +723,28 @@ export function levelerMainPatch<P extends { kind?: CardKind; frame_template?: F
   };
 }
 
+/**
+ * A mutate printing as main's import wrote it (TODO 4.7's mutate): its
+ * static match swapped for main's (`printed_mutate_main`: the `layout` gap
+ * on the M15 frame) and the record dropped — the very same patch for
+ * anything else. Every remix of a mutate printing reads it (remixFrameFor,
+ * scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art): the AI
+ * doesn't write the Mutate line until the frame's own PR, so a remix lands
+ * where main's import did whatever is verified — held to main's recorded
+ * outcomes by tests/unit/scryfall/mutate-fallback-main.test.ts.
+ */
+export function mutateMainPatch<P extends { frame_template?: FrameTemplate; frame_match?: FrameMatch; printed_mutate_main?: MutateImportFallback }>(
+  patch: P,
+): P {
+  const main = patch.printed_mutate_main;
+  if (!main) return patch;
+  const { printed_mutate_main: _main, frame_match: _match, frame_template: _template, ...rest } = patch;
+  void _main;
+  void _match;
+  void _template;
+  return { ...(rest as P), ...(main.frame_template ? { frame_template: main.frame_template } : {}), frame_match: main.frame_match };
+}
+
 /** The fields a Room's two landings rewrite (TODO 4.27). */
 type RoomPatchFields = Partial<
   Pick<ScryfallImportPatch, "kind" | "back_face" | "rules_text" | "color_pair" | "printed_two_color" | "printed_first_part_color" | "printed_part_color" | "printed_room_fallback">
@@ -800,7 +826,7 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_mutate_main">
   >,
 >(given: P, allVerifiedKeys: ReadonlySet<string>): P {
   if (!given.frame_match) return given;
@@ -1117,6 +1143,7 @@ export function remixFrameFor(
     | "printed_part_color"
     | "printed_plain_land_master"
     | "printed_leveler_main"
+    | "printed_mutate_main"
   >,
   verifiedKeys: ReadonlySet<string>,
   options: {
@@ -1130,6 +1157,10 @@ export function remixFrameFor(
   // doesn't write the levels' grammar yet (the frame's PR 2), so its card
   // would print empty bands. The kind gate keeps every AI card off it.
   patch = levelerMainPatch(patch);
+  // …and a mutate printing (TODO 4.7's mutate) as main imported it — on the
+  // M15 frame, never the mutate frame, whatever is verified: the AI doesn't
+  // write the Mutate line yet (the frame's own PR).
+  patch = mutateMainPatch(patch);
   // The mapper's landing is STATIC; the import finalizes it against the
   // verified combos (finalizeImportMatch — what /api/scryfall/named hands
   // the creator), and so does the remix, through that one function: a

@@ -277,6 +277,12 @@ const PICKS: readonly Pick[] = [
   { from: "m15leveler/u/leveler-short", why: "leveler: three bands' text, the LEVEL labels and three P/Ts on the master's plates" },
   { from: "m15leveler/r/leveler-long", why: "leveler: full bands — the two LEVEL bands at one shared size, a long name before the pips" },
   { from: "m15leveler/u/leveler-short@stamp", why: "leveler: the oval stamp's notch over the last band, its text clear of the arch" },
+  // The mutate frame (TODO 4.7's mutate): the Mutate line in the see-through
+  // band, the rest in the box under it, both at ONE size; the art under the
+  // see-through bars (a second layer).
+  { from: "m15mutate/g/creature-short", why: "mutate: the Mutate line in the band, the box's lines, one size, the art under the bars" },
+  { from: "m15mutate/wub/creature-long", why: "mutate: a full band and box at one shared size, a long legendary name before the pips" },
+  { from: "m15mutate/u/creature-short@stamp", why: "mutate: the oval stamp's notch under the box, the box's lines clear of the arch" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

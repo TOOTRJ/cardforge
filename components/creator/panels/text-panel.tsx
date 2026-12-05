@@ -26,6 +26,7 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
+import { MutateControl, MutateCutNoteLine } from "@/components/creator/panels/mutate-control";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -81,6 +82,10 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
   // LEVEL bands, and the level editor is the rules field (a view of the same
   // `rules_text`).
   const leveler = Boolean(profile.levels) && !textless;
+  // The mutate frame (TODO 4.7's mutate): ONE rules box as everywhere — its
+  // first line the band's Mutate line — with the Mutate cost control and the
+  // reminder tick above it (views of that line) and a note when a part cuts.
+  const mutate = Boolean(profile.mutate) && !textless;
   // The words row (TODO 6.2): the card's "this …" from its type and subtypes.
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
@@ -102,6 +107,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
           that would say "Rules text" twice (TODO 3b.24). */}
       {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
       {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
+      {mutate ? <MutateControl /> : null}
       {station || leveler ? null : (
       <FieldGroup
         kind="control"
@@ -129,6 +135,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
               rows={6}
               className={textareaClass(Boolean(fieldState.error))}
             />
+            {mutate ? <MutateCutNoteLine /> : null}
           </div>
         )}
       </FieldGroup>

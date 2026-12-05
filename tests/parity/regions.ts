@@ -14,6 +14,7 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
 //   levels  the leveler frame's box: its bands' text, labels and P/Ts
+//   mutate  the mutate frame's box: the band's Mutate line and the box's lines
 //   band    a frame's own words in a band of their own (the Room's unlock
 //           reminder, FrameProfile.reminderBand — TODO 4.27)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
@@ -64,6 +65,11 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   // the right one — wider than the rules slot, the top band alone.
   if (profile.levels) {
     out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
+  }
+  // The mutate frame's box (TODO 4.7's mutate): the band's Mutate line and
+  // the box's lines below the separator, M15's rules columns.
+  if (profile.mutate) {
+    out.push({ name: "mutate", x: 110 / 1500, y: 1314 / 2100, w: (1390 - 110) / 1500, h: (1937 - 1314) / 2100 });
   }
   const stat = profile.pt ?? profile.loyalty ?? profile.defense;
   if (stat) out.push(of("stat", stat.rect, 0.012));

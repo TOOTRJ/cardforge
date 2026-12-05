@@ -39,6 +39,8 @@ const DECLARED = [
   "m15ubartifact",
   "m15ubland",
   "m15vehicle",
+  // The mutate frame (TODO 4.7's mutate): M15's window, its top at 238 px.
+  "m15mutate",
 ];
 
 describe("which frames print the nickname plate", () => {

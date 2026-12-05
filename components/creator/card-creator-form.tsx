@@ -1,5 +1,7 @@
 "use client";
 
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { mergeMutateFill, mutateFrameFor, mutatePartsTypeset, opensWithMutateLine } from "@/lib/creator/mutate-follow";
 import { OwnSymbolsProvider, type OwnSymbolChoice } from "@/components/cards/own-symbols";
 import { aiFieldClaims, fillWrittenParts, recordAiOrigins, type AiFieldOrigins } from "@/lib/cards/ai-provenance";
 import {
@@ -1881,6 +1883,28 @@ export function CardCreatorForm({
     if (!isFrameComboAvailable(next, colorKey, published)) return;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, saysVehicle, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+  // A NEW creature whose text opens with a Mutate line takes the mutate
+  // frame (TODO 4.7's mutate, owner answer 2: an addition, the frame every
+  // such card prints, M15 one click away in Variations) — where it is
+  // verified in the card's colour; one on the mutate frame whose text stops
+  // opening with one goes back to M15. Only when the line comes or goes, so
+  // a pick in Variations sticks; real edits only (a stored card keeps its
+  // frame), never an admin's saved frame preview — the Vehicle's rule.
+  const opensMutate = opensWithMutateLine(watched.rules_text);
+  const lastMutateRef = useRef(`${kind}|${opensMutate}`);
+  useEffect(() => {
+    const key = `${kind}|${opensMutate}`;
+    if (lastMutateRef.current === key) return;
+    lastMutateRef.current = key;
+    if (isRevise || !isDirty || vehicleFramePinned) return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    const colorKey = pickFrameColorKey(getValues("color_identity"));
+    const published = new Set(verifiedFrameKeys);
+    const next = mutateFrameFor(kind, current, getValues("rules_text"), (dress) => isFrameComboAvailable(dress, colorKey, published));
+    if (next === current) return;
+    if (!isFrameComboAvailable(next, colorKey, published)) return;
+    setValue("frame_style.template", next, { shouldDirty: true });
+  }, [kind, opensMutate, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // A NEW enchantment starts on the Nyx frame (TODO 4.7, owner decision A4
   // and — for a plain enchantment and an Aura — decision 1 of Round 56,
   // 2026-10-13: an addition, the dress every enchantment prints since
@@ -4136,7 +4160,11 @@ export function CardCreatorForm({
     if (fill.cost !== undefined) setValue("cost", fill.cost, { shouldDirty: true });
     if (fill.rarity !== undefined) setValue("rarity", fill.rarity, { shouldDirty: true });
     if (fill.rules_text !== undefined) {
-      const filledRules = printTypography(fill.rules_text, "rules");
+      // On the mutate frame (TODO 4.7's mutate) the fill writes the box: the
+      // card's own Mutate line stays (the AI is kept off the frame until its
+      // own PR teaches the designer the line).
+      const typeset = printTypography(fill.rules_text, "rules");
+      const filledRules = isMutateFrame(getValues("frame_style.template")) ? mergeMutateFill(getValues("rules_text"), typeset) : typeset;
       // The maker's "power / toughness on this tier" follows its tier by
       // number into the filled text (TODO 4.27a, PR 3: a fill used to reset
       // it); a fill that also changed the card's type starts afresh.
@@ -6647,7 +6675,14 @@ export function CardCreatorForm({
       const stored = name.split(".").reduce<unknown>((at, key) => (at && typeof at === "object" ? (at as Record<string, unknown>)[key] : undefined), defaults);
       if (typeof stored === "string" && sameStoredText(value, stored)) return;
     }
-    const next = printTypography(value, field);
+    // The mutate frame's rules text is two parts (TODO 4.7's mutate): the
+    // Mutate line and the box below it — an edit converts the part it
+    // changed against the text the card OPENED with, never the other one.
+    const opened = isEdit && field === "rules" && name === "rules_text" ? defaults.rules_text : null;
+    const next =
+      typeof opened === "string" && isMutateFrame(getValues("frame_style.template"))
+        ? mutatePartsTypeset(value, opened)
+        : printTypography(value, field);
     if (next !== value) setValue(path, next as never, { shouldDirty: true });
   };
 

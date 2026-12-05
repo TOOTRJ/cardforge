@@ -8,6 +8,7 @@ import { CARD_KIND_VALUES, KIND_DEFS, framesForKind, subtypeDressOf, type CardKi
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type DfcIconFamily, type FrameTemplate } from "@/types/card";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { isDfcBackBody } from "@/lib/cards/dfc";
+import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 
 // ---------------------------------------------------------------------------
 // The visual-regression matrix (TODO 7.1 / 3.11): a FIXED list of cards baked
@@ -218,6 +219,24 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
       flavor_text: null,
       power: long ? "10" : "3",
       toughness: long ? "10" : "5",
+    };
+  }
+  // The mutate frame's cards are mutate creatures (TODO 4.7's mutate): the
+  // Mutate line in the band — IKO #155 Gemrazer short; long, a legend with
+  // a full box (IKO #190 Illuna's, the band and the box at one size).
+  if (template === "m15mutate") {
+    return {
+      title: long ? "Illuna, Apex of Wishes and Endless Tides" : "Gemrazer",
+      card_type: "creature",
+      supertype: long ? "Legendary" : null,
+      subtypes: long ? ["Beast", "Elemental", "Dinosaur"] : ["Beast"],
+      cost: pips(colour, long ? 2 : 3, long ? 3 : 1),
+      rules_text: long
+        ? `Mutate ${pips(colour, 3, 2)} ${MUTATE_REMINDER}\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.`
+        : `Mutate ${pips(colour, 1, 2)} ${MUTATE_REMINDER}\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.`,
+      flavor_text: null,
+      power: long ? "6" : "4",
+      toughness: long ? "6" : "4",
     };
   }
   if (dress === "Planet") {
@@ -946,6 +965,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // (opt-in: no leveler is printed legendary): a colour, the artifact silver
   // on a colourless card (c → a), gold.
   ["m15leveler", ["g", "c", "wub"]],
+  // TODO 4.7's mutate: the mutate frame's crown — M15's band over its M15
+  // title bar (IKO's Apexes, all gold): a colour, the artifact silver on a
+  // colourless card (c → a), gold.
+  ["m15mutate", ["g", "c", "wub"]],
 ];
 /** Square corners (print): a black border, a ring, art to the edge, landscape. */
 /** No art (`art_url` null): the empty-art box, and no under-frame layer on a
@@ -3077,6 +3100,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartstation",
   // TODO 4.5e: the leveler frame (M15's notch over its last band).
   "m15leveler",
+  // TODO 4.7's mutate: the mutate frame (M15's notch under its box).
+  "m15mutate",
   // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
   "m15ub", "m15ubartifact", "m15ubland",
   // …and their extended-art dress's (the pack's own piece).
@@ -3155,6 +3180,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
  *  that gains pairs with the notch declared joins by itself). */
 export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15artifact", "m15vehicle", "m15nyx", "m15land", "m15snow", "m15snowland",
+  // TODO 4.7's mutate: M15's pair notch over the mutate frame's pair masters.
+  "m15mutate",
   "m15ub", "m15ubartifact", "m15ubland",
   // TODO 4.25: the Universes Beyond extended-art pairs (one piece per pair,
   // the same bar on the spell, hybrid and land pair masters).
@@ -3671,6 +3698,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15vehicle",
   // The Nyx dress (TODO 4.7): m15's split and hybrid over the starfield.
   "m15nyx",
+  // The mutate frame (TODO 4.7's mutate): m15's split under its see-through
+  // bars (IKO's two-colour uncommons).
+  "m15mutate",
   // The adventure frame (TODO 4.6f): each storybook page split, both dresses.
   "adventure",
   // The Universes Beyond frames (TODO 4.25): their M15 twins' dresses.

@@ -127,6 +127,7 @@ import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
 import { cardStationLayout, stationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
+import { cardMutate } from "@/lib/cards/mutate-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
@@ -1246,7 +1247,13 @@ function CardFace({
     () => (textless ? null : cardLeveler(layout, face, stationStamp)),
     [textless, layout, face, stationStamp],
   );
-  const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : levelerBox;
+  // …or the MUTATE frame's band and box (TODO 4.7's mutate;
+  // lib/cards/mutate-layout.ts) — the bake's twin, the same path.
+  const mutateBox = useMemo(
+    () => (textless ? null : cardMutate(layout, face, drawnStats)),
+    [textless, layout, face, drawnStats],
+  );
+  const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : (levelerBox ?? mutateBox);
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1264,6 +1271,7 @@ function CardFace({
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
     !layout.levels &&
+    !layout.mutate &&
     !(layout.loyaltyRows && (loyaltyAbilities.length > 0 || (usesLoyaltyRows && staticInEditor)));
   // (Memoised: a long text's fit takes a millisecond or two, and a face
   // re-renders on every flip and hover.)

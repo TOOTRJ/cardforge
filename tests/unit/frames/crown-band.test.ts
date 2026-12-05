@@ -162,7 +162,8 @@ describe("the crown slot the profiles draw (M15_CROWN)", () => {
       // m15land's band, keyed as theirs; the Prepare frame's, TODO 4.27:
       // m15's, its colourless key the artifact's; the Omen frame's, TODO
       // 4.27, and the leveler frame's, TODO 4.5e: the same.)
-      ["m15", "m15land", "m15artifact", "m15vehicle", "m15station", "m15stationland", "m15snow", "m15snowland", "prepare", "omen", "m15leveler", "m15textless", "m15textlessland"],
+      // (…and the mutate frame's, TODO 4.7's mutate: the same.)
+      ["m15", "m15land", "m15artifact", "m15vehicle", "m15station", "m15stationland", "m15snow", "m15snowland", "prepare", "omen", "m15leveler", "m15mutate", "m15textless", "m15textlessland"],
     );
   });
 });

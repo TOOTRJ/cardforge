@@ -140,8 +140,9 @@ function bandAt(input: RulesLayoutInput, sizePx: number): RulesLayout {
  *  both targets — the stamped last band clearing the arch as bandAt says;
  *  the floor's layouts (clipped) when none does — a band that still
  *  overflows there set from its top (fromTopWhenOverflowing), never
- *  centred and cut at both ends, its lines short of the arch. */
-function fitTogether(inputs: readonly RulesLayoutInput[], ladder: readonly number[]): { sizePx: number; layouts: RulesLayout[]; clipped: boolean } {
+ *  centred and cut at both ends, its lines short of the arch. (The mutate
+ *  frame's band and box share it — TODO 4.7's mutate, lib/cards/mutate-layout.ts.) */
+export function fitTogether(inputs: readonly RulesLayoutInput[], ladder: readonly number[]): { sizePx: number; layouts: RulesLayout[]; clipped: boolean } {
   let last: RulesLayout[] = [];
   let lastSize = ladder[ladder.length - 1]!;
   for (const sizePx of ladder) {

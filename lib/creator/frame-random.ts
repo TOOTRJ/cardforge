@@ -8,6 +8,7 @@
 // (template, color) combos are ever chosen, using the color key the
 // generated card will actually render with.
 
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { ERA_TYPE_FRAME, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 import {
   artifactCreatureFrameFor,
@@ -211,6 +212,11 @@ export function resolveGeneratedFrame(input: {
   const rows = walkerRowCount({ rulesText: face?.rulesText });
   const typed = choices.filter(
     (choice) =>
+      // The mutate frame (TODO 4.7's mutate) is kept off every generated card
+      // until its AI PR teaches the designer the Mutate line: never drawn at
+      // random, never landed on by name — the request falls back as for a
+      // frame that isn't published.
+      !isMutateFrame(choice.template) &&
       choice.availableColorKeys.includes(colorKey as never) &&
       (basicLand || !templateIsBasicOnly(choice.template)) &&
       borrowedFrameFits(kind, choice.template, type) &&

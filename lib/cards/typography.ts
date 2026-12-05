@@ -489,6 +489,11 @@ export const RULES_SIZE_PX = {
    *  planeswalker text, which prints at most this (the walker prints'
    *  letters are ≤ 56.5 px, condensed). */
   compact: 64,
+  /** The mutate frame's ONE size for its band and its box (TODO 4.7's
+   *  mutate, owner answer 6): the 2020 prints' line pitch is 60 px on most
+   *  of them (56–63 in all), 61–62 px at the ladder's 0.98 em — 62, the
+   *  even px over it (lib/cards/mutate.ts MUTATE.ceilingPx). */
+  mutate: 62,
   /** The fit's last step: 5 pt (41.7 px) at the bake's whole px. Text that
    *  doesn't fit here clips (the box keeps `overflow: hidden`). */
   floor: 42,

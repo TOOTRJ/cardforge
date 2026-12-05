@@ -21,7 +21,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, levelerMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, levelerMainPatch, mutateMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
 import { bodyFor, dfcBodyOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
@@ -118,6 +118,9 @@ export function scryfallRemixMechanics(
   // patch, the deck remix the mapped one): the AI doesn't write the levels'
   // grammar until the frame's PR 2 (levelerMainPatch).
   patch = levelerMainPatch(patch);
+  // …and a mutate printing (TODO 4.7's mutate) as main's import of it: the
+  // AI doesn't write the Mutate line until the frame's own PR.
+  patch = mutateMainPatch(patch);
   const landing = remixFrameFor(patch, verifiedKeys, options);
   if (!landing.ok) return landing;
 
@@ -387,6 +390,10 @@ function keptOwnFrame(
   // write the levels' grammar yet (the frame's PR 2), so the remix would
   // print empty bands — it lands as a creature, the default landing.
   if (getFrameProfile(template).levels) return {};
+  // …nor the mutate frame (TODO 4.7's mutate): the AI doesn't write the
+  // Mutate line yet (the frame's own PR) — the remix lands as a creature on
+  // the default landing.
+  if (getFrameProfile(template).mutate) return {};
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour

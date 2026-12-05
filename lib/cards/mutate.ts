@@ -30,6 +30,7 @@
 // ---------------------------------------------------------------------------
 
 import { KEYWORD_REMINDERS } from "@/lib/cards/keyword-reminders";
+import { RULES_SIZE_PX } from "@/lib/cards/typography";
 
 /** The reminder text print sets after the cost (34 of 34 cards; CR
  *  702.140), brackets included — the keyword list's, the one source. */
@@ -142,15 +143,19 @@ export const MUTATE = {
    *  separator: the master's rows (scripts/lib/mutate-2020.mjs). */
   band: { top: 1314, bottom: 1581 },
   box: { top: 1590, bottom: 1937 },
-  /** Each part's text box, in M15's rules columns (ink 131–1373 on print):
-   *  the band's four lines from about 1340 (first ascender) to 1562 (last
-   *  baseline); the box's text centred in it. */
+  /** Each part's text box, in M15's rules columns (ink 131–1373 on print).
+   *  Print centres the band's four lines about 9 px below the band's middle
+   *  (first baseline 1382, last 1562 on the prints' median, in the M15
+   *  master's rows) and a short box text a few px below the paper's middle
+   *  (Gemrazer's three lines 1711 / 1795 / 1855): the rects are centred
+   *  there — 1456 and 1763 — the box's foot at M15's own (print's full-box
+   *  ink ends by 1927). Fitted on the bake against IKO #155 / #37 / #114. */
   textRects: [
-    { x0: 127.5, y0: 1318, x1: 1372.5, y1: 1580 },
-    { x0: 127.5, y0: 1592, x1: 1372.5, y1: 1928 },
+    { x0: 127.5, y0: 1324, x1: 1372.5, y1: 1588 },
+    { x0: 127.5, y0: 1598, x1: 1372.5, y1: 1928 },
   ],
   /** ONE size for both parts, the largest rung that holds them both, capped
    *  at print's usual size (owner answer 6: pitch 60 px on most prints —
    *  56–63 in all — which is 61–62 px at the ladder's 0.98 em). */
-  ceilingPx: 62,
+  ceilingPx: RULES_SIZE_PX.mutate,
 } as const;

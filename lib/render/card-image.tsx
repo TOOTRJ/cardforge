@@ -22,6 +22,7 @@ import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
+import { cardMutate } from "@/lib/cards/mutate-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
   NAME_COST_GAP_PCT,
@@ -871,6 +872,7 @@ function CardImage({
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
     !layout.levels &&
+    !layout.mutate &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
   // whole text box laid out once — bands, badges, plate, every band's lines
@@ -880,7 +882,14 @@ function CardImage({
   // …or the LEVELER frame's three fixed bands (TODO 4.5e;
   // lib/cards/leveler-layout.ts): the same drawing — no pieces, the master
   // paints its bands, arrows and plates — through the same path.
-  const station = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
+  // …or the MUTATE frame's band and box (TODO 4.7's mutate;
+  // lib/cards/mutate-layout.ts): the Mutate line in the band, the rest in
+  // the box, one size, the box's lines out of the drawn plate and arch.
+  const station = textless
+    ? null
+    : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ??
+      cardLeveler(layout, card, holoStamp?.keepOut ?? null) ??
+      cardMutate(layout, card, drawnStats));
   const stationPieces = station?.drawing.pieces ?? [];
   // The card's text alignment (FrameStyle.rulesAlign, TODO 4.21e): every
   // rules box of the card alike; the layout applies it only on a frame that

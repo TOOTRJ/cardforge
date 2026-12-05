@@ -106,6 +106,9 @@ describe("where the pieces are declared", () => {
       "omen",
       // The leveler frame (TODO 4.5e): M15's crown band over its M15 title bar.
       "m15leveler",
+      // The mutate frame (TODO 4.7's mutate): M15's crown band over its M15
+      // title bar, and m15's pairs under its see-through bars.
+      "m15mutate",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
       "extendedartub", "extendedartubland",

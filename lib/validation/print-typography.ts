@@ -50,6 +50,8 @@ import {
 } from "@/lib/cards/face-content";
 import { parseStationText, serializeStation } from "@/lib/cards/station";
 import { mapLevelerParts } from "@/lib/cards/leveler";
+import { mapMutateParts } from "@/lib/cards/mutate";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
@@ -451,6 +453,14 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
+  // …and a mutate card's two parts (TODO 4.7's mutate): its Mutate line and
+  // the box's text below it — the band and the box, each its own part.
+  if (stored?.rules_text && isMutateFrame(storedTemplateOf(stored))) {
+    mapMutateParts(stored.rules_text, (part) => {
+      texts.add(asResent(part));
+      return part;
+    });
+  }
   if (stored?.rules_text) {
     const text = stored.rules_text.replace(/\r/g, "");
     for (const row of loyaltyFromRulesText(text)) texts.add(asResent(row.text));
@@ -494,6 +504,11 @@ function plainTextRows(
   // the stored card already holds keeps its characters; only an edited one
   // is converted, and the level and P/T lines never are.
   if (kind === "leveler") return mapLevelerParts(text, (part) => row(part, RULES_MAX));
+  // A mutate card (TODO 4.7's mutate): its text is two parts — the Mutate
+  // line (the band's, which the Mutate cost control and the reminder tick
+  // write) and the box's text below it. A part the stored card already
+  // holds keeps its characters; only an edited one is converted.
+  if (isMutateFrame(storedTemplateOf(stored))) return mapMutateParts(text, (part) => row(part, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;
@@ -516,8 +531,13 @@ function plainTextRows(
 
 /** The stored card's kind, by its card type and frame. */
 function storedKindOf(stored: StoredTypographyText): ReturnType<typeof kindFromCard> {
+  return kindFromCard((stored.card_type ?? null) as CardType | null, storedTemplateOf(stored));
+}
+
+/** The stored card's frame template, or null. */
+function storedTemplateOf(stored: StoredTypographyText): string | null {
   const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
-  return kindFromCard((stored.card_type ?? null) as CardType | null, typeof template === "string" ? template : null);
+  return typeof template === "string" ? template : null;
 }
 
 function apply<T extends TypographyPayload>(data: T, stored: StoredTypographyText | null, changed: Changed): T {
