@@ -40,8 +40,6 @@ test.describe("admin frame requests", () => {
     await expect(
       missing.locator('tr[data-signature="retired/seed-example"]').getByText("not in registry"),
     ).toBeVisible();
-    // The Future Sight row is 120 days old: all time shows it, 30 days doesn't.
-    await expect(missing.locator('tr[data-signature="future"]')).toBeVisible();
 
     // Exact frames waiting for verification sit in their own group (D1):
     // Fire // Ice DMR #215 on the split frame, which production (and so
@@ -50,6 +48,11 @@ test.describe("admin frame requests", () => {
     await expect(unverified.locator('tr[data-signature="layout/2015"]')).toBeVisible();
     await expect(unverified.locator('tr[data-signature="layout/2015"]')).toContainText("Split frame");
     await expect(missing.locator('tr[data-signature="layout/2015"]')).toHaveCount(0);
+    // Aven Mindcensor FUT #18 waits on the Future Sight frame (4.15), which
+    // production hasn't verified. Its row is 120 days old: all time shows
+    // it, 30 days doesn't.
+    await expect(unverified.locator('tr[data-signature="future"]')).toBeVisible();
+    await expect(missing.locator('tr[data-signature="future"]')).toHaveCount(0);
 
     // The poster family sits in the collapsed "Unsupported for good" group.
     await expect(page.getByText("Artist-lettered borderless poster")).toBeHidden();
@@ -59,7 +62,8 @@ test.describe("admin frame requests", () => {
     await page.getByRole("link", { name: "30 days" }).click();
     await expect(page).toHaveURL(/\/admin\/frame-requests$/);
     await expect(
-      page.getByRole("table", { name: "Missing frames" }).locator('tr[data-signature="future"]'),
-    ).toHaveCount(0);
+      page.getByRole("table", { name: "Not yet verified" }).locator('tr[data-signature="layout/2015"]'),
+    ).toBeVisible();
+    await expect(page.locator('tr[data-signature="future"]')).toHaveCount(0);
   });
 });
