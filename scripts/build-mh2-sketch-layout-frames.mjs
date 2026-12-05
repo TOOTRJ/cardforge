@@ -25,7 +25,10 @@
 //                        master's alpha with its rows re-mapped; and
 //   mh2sketchpw/loyalty/<w u b r g m c>          the starting-loyalty plate:
 //                        the published m15pw/loyalty/<k> with its luma
-//                        inverted
+//                        inverted; and
+//   mh2sketchpw/loyalty<up down naught>          the loyalty-cost badges:
+//                        MSE's M15 badges (public/frames/m15pw) with their
+//                        luma inverted
 //
 //   node scripts/build-mh2-sketch-layout-frames.mjs                 # → .frames-build
 //   node scripts/build-mh2-sketch-layout-frames.mjs --out <dir> [--masters <dir>] [--only aftermath|saga|walker] [--dry-run]
@@ -67,10 +70,12 @@ import {
 import {
   SKETCH_WALKER,
   TALL_SHIFT_PX,
+  WALKER_BADGES,
   WALKER_KEYS,
   WALKER_PAIRS,
   WALKER_TEMPLATE,
   composeSketchWalker,
+  invertedBadge,
   invertedShield,
   tallWalkerShape,
 } from "./lib/mh2-sketch-walker.mjs";
@@ -359,6 +364,21 @@ if (parts.has("walker")) {
       written += 1;
     }
     console.log(`✓ ${WALKER_TEMPLATE}/loyalty/${key}`);
+  }
+  // The loyalty-cost badges (4.5b b3, loyaltyRows.badgeSet): print's WHITE
+  // badges with black digits — MSE's M15 badges (git: public/frames/m15pw)
+  // with their luma inverted, the same geometry (LOYALTY_BADGE_ART).
+  for (const name of WALKER_BADGES) {
+    const file = path.join("public/frames/m15pw", `${name}.png`);
+    const bytes = fs.readFileSync(file);
+    const { data: piecePx, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    record.colors[name] = [`public/frames/m15pw/${name}.png@${sha(bytes).slice(0, 12)} (luma inverted, its drop shadow kept black)`];
+    files.add(`public/frames/m15pw/${name}.png`);
+    if (!dryRun) {
+      await writePiece(WALKER_TEMPLATE, name, invertedBadge(piecePx), info.width, info.height);
+      written += 1;
+    }
+    console.log(`✓ ${WALKER_TEMPLATE}/${name}`);
   }
   record.sourceFiles = [...files].sort();
   provenance[WALKER_TEMPLATE] = record;

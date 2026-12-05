@@ -37,6 +37,7 @@ import {
   BORDERLESS_ARCH,
   BORDERLESS_STAMP_FOLDERS,
   MH2_SKETCH_STAMP_FOLDERS,
+  MH2_SKETCH_WALKER_STAMP_FOLDERS,
   OMEN_STAMP_FOLDERS,
   PREPARE_STAMP_FOLDERS,
   SHARED_TOLERANCE,
@@ -69,7 +70,9 @@ const MAX_LIFT_ERROR = 5;
 // …and the Prepare frame's (TODO 4.27b: its opaque masters' foot, lifted),
 // and the Modern Horizons 2 sketch showcase's (TODO 4.67, the same way), and
 // the Omen frame's (TODO 4.27: its page's foot and the creature box's, lifted).
-const FOLDERS = { ...BORDERLESS_STAMP_FOLDERS, ...WALKER_STAMP_FOLDERS, ...SNC_DECO_STAMP_FOLDERS, ...PREPARE_STAMP_FOLDERS, ...MH2_SKETCH_STAMP_FOLDERS, ...OMEN_STAMP_FOLDERS };
+// …and the Modern Horizons 2 sketch walker's (a TODO 4.67 follow-up: its
+// ability box's foot, lifted along the walkers' arch).
+const FOLDERS = { ...BORDERLESS_STAMP_FOLDERS, ...WALKER_STAMP_FOLDERS, ...SNC_DECO_STAMP_FOLDERS, ...PREPARE_STAMP_FOLDERS, ...MH2_SKETCH_STAMP_FOLDERS, ...MH2_SKETCH_WALKER_STAMP_FOLDERS, ...OMEN_STAMP_FOLDERS };
 const archOf = (def) => def.arch ?? BORDERLESS_ARCH;
 
 if (only) {

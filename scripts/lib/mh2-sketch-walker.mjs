@@ -38,6 +38,9 @@ export const WALKER_TEMPLATE = "mh2sketchpw";
  *  hybrid master's drawing, where the gold spells print the split. */
 export const WALKER_KEYS = Object.freeze(["w", "u", "b", "r", "g", "m", "c"]);
 export const WALKER_PAIRS = Object.freeze(["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"]);
+/** The loyalty-cost badges (4.5b b3): print's white badges, MSE's M15 set
+ *  (public/frames/m15pw/<name>.png) with its luma inverted. */
+export const WALKER_BADGES = Object.freeze(["loyaltyup", "loyaltydown", "loyaltynaught"]);
 /** How far the tall walker draws the type bar and the box's top above the
  *  regular one (lib/cards/template-layout.ts TALL_WALKER_SHIFT_PCT). */
 export const TALL_SHIFT_PX = 138;
@@ -125,6 +128,23 @@ export function seeThroughRun(master, y, width = W) {
 export function invertedShield(piece) {
   const out = Buffer.from(piece);
   for (let o = 0; o < out.length; o += 4) {
+    const v = Math.round(255 - luma(piece, o));
+    out[o] = out[o + 1] = out[o + 2] = v;
+  }
+  return out;
+}
+
+/** Under this luma a partly transparent badge pixel is its drop shadow. */
+export const BADGE_SHADOW_LUMA = 40;
+
+/** A loyalty-cost badge with its luma inverted (print's white face and dark
+ *  rim) — but its soft BLACK drop shadow (the partly transparent near-black
+ *  pixels round the M15 badge) kept black: inverted, it drew a white haze
+ *  round the badge, which print has not. Alpha kept. Pure. */
+export function invertedBadge(piece) {
+  const out = Buffer.from(piece);
+  for (let o = 0; o < out.length; o += 4) {
+    if (piece[o + 3] < 255 && luma(piece, o) < BADGE_SHADOW_LUMA) continue;
     const v = Math.round(255 - luma(piece, o));
     out[o] = out[o + 1] = out[o + 2] = v;
   }
