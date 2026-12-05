@@ -963,10 +963,19 @@ export function finalizeImportMatch<
   if (finalized.kind === "prototype" && given.printed_prototype_main && !isFrameComboAvailable("prototype", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
     const landed = finalizeImportMatch(prototypeMainPatch(given), allVerifiedKeys);
     const landing = landed.frame_template ?? landed.frame_match?.landOn ?? landed.frame_match?.template;
+    // (An extended-art printing's NEAREST answer — the Prototype frame has
+    // no extended-art dress yet — is "not yet verified" too where that frame
+    // isn't verified in the colour: the request log files it under what to
+    // VERIFY, the missing dress still said; "missing" only once the frame is
+    // verified, #863 round 3.)
+    const named =
+      match.status === "nearest" && match.unverified !== true
+        ? { ...match, unverified: true as const, reason: `not yet verified in ${colorWord(pickFrameColorKey(patch.color_identity))}; ${match.reason}` }
+        : match;
     return {
       ...landed,
       printed_prototype_main: given.printed_prototype_main,
-      frame_match: landing ? { ...match, landOn: landing } : match,
+      frame_match: landing ? { ...named, landOn: landing } : named,
     };
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is

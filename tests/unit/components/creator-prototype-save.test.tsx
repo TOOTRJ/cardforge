@@ -360,6 +360,42 @@ describe("an incomplete Prototype row never saves the line it no longer shows (#
   });
 });
 
+describe("a letter in the prototype's power or toughness (#863 round 3)", () => {
+  it("keeps the row as typed, marks the input with its own message, never writes an unreadable line — and blocks the save there", async () => {
+    renderForm("edit", prototype());
+    await type("title", "Autonomous Assembler Prime");
+    await goTo("Text & stats");
+    await setInput("prototype-power", "a");
+    const power = screen.getByTestId("prototype-power") as HTMLInputElement;
+    expect(power.value).toBe("a");
+    expect(power.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/power is a number, X or \*/);
+    // The line is the stored one, still the row's (never "— A/2" in the box).
+    expect(document.querySelector("[data-field='prototype_box']")?.textContent ?? "").not.toMatch(/Prototype/);
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_power"));
+  });
+
+  it("an X or a * is a P/T: it writes the line", async () => {
+    renderForm("edit", prototype());
+    await goTo("Text & stats");
+    await setInput("prototype-power", "*");
+    const sent = await sentUpdate();
+    expect(sent.rules_text).toBe(STORED.replace("— 2/2", "— */2"));
+  });
+});
+
+describe("a prototype cost too wide for the longest box (#863 rounds 2–3)", () => {
+  it("five large pips block a new card's save — the message on the cost, the focus there", async () => {
+    renderForm("create", prototype({ id: undefined, rules_text: `Prototype {W/U}{W/U}{W/U}{W/U}{W/U} — 2/2 ${REMINDER}\nVigilance` }));
+    await save();
+    expect(actions.createCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_cost"));
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/too wide for print's longest box/);
+  });
+});
+
 describe("a prototype cost of more than five symbols (#863 round 2, fix 6)", () => {
   const sixSymbols = `Prototype {1}{W}{W}{W}{W}{W} — 2/2 ${REMINDER}\nVigilance`;
   it("blocks a new card's save — the message on the cost, the focus there", async () => {
@@ -367,7 +403,7 @@ describe("a prototype cost of more than five symbols (#863 round 2, fix 6)", () 
     await save();
     expect(actions.createCardAction).not.toHaveBeenCalled();
     await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_cost"));
-    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/at most 5 symbols/);
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/too wide for print's longest box/);
   });
 
   it("…and an edit's — but never an untouched one", async () => {

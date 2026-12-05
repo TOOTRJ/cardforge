@@ -9,6 +9,9 @@ import {
   prototypeColorsOfText,
   prototypeRowsOfText,
   prototypeValuesComplete,
+  PROTOTYPE_POWER_ANCHOR,
+  PROTOTYPE_POWER_INVALID,
+  prototypeCostFits,
 } from "@/lib/creator/prototype-rows";
 
 // ---------------------------------------------------------------------------
@@ -99,5 +102,27 @@ describe("the colour (owner decisions 3 / 4)", () => {
   it("names a second Prototype line, which stays in the box as typed", () => {
     expect(extraPrototypeLines(`${LINE}\nPrototype {B} — 1/1`)).toEqual(["Prototype {B} — 1/1"]);
     expect(extraPrototypeLines(STORED)).toEqual([]);
+  });
+});
+
+describe("the row's values and the cost's width (#863 round 3)", () => {
+  it("a power or toughness the line can't hold is no line — a P/T is digits, X, *, + and −", () => {
+    const row = (power: string, toughness = "2") => ({ cost: "{1}{W}", power, toughness, reminder: false });
+    expect(prototypeValuesComplete(row("2"))).toBe(true);
+    expect(prototypeValuesComplete(row("x"))).toBe(true);
+    expect(prototypeValuesComplete(row("*"))).toBe(true);
+    expect(prototypeValuesComplete(row("1+*"))).toBe(true);
+    expect(prototypeValuesComplete(row("A"))).toBe(false);
+    expect(prototypeValuesComplete(row("2", "two"))).toBe(false);
+    expect(prototypeBlocked("Prototype {1}{W} — 2/2", row("A"))).toEqual({ field: PROTOTYPE_POWER_ANCHOR, message: PROTOTYPE_POWER_INVALID });
+  });
+
+  it("the cost may be as wide as the longest box: five plain symbols, four large ones — never five large", () => {
+    expect(prototypeCostFits("{1}{W}{W}{W}{W}")).toBe(true);
+    expect(prototypeCostFits("{1}{W}{W}{W}{W}{W}")).toBe(false);
+    expect(prototypeCostFits("{W/U}{W/U}{W/U}{W/U}")).toBe(true);
+    expect(prototypeCostFits("{W/U}{W/U}{W/U}{W/U}{W/U}")).toBe(false);
+    expect(prototypeCostFits("{W/P}{W/P}{W/P}{W/P}{W/P}")).toBe(false);
+    expect(prototypeBlocked("Prototype {W/U}{W/U}{W/U}{W/U}{W/U} — 2/2")?.field).toBe(PROTOTYPE_COST_ANCHOR);
   });
 });

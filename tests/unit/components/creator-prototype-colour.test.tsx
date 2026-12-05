@@ -66,7 +66,9 @@ vi.mock("@/components/creator/scryfall-import-dialog", () => ({
 vi.mock("@/components/creator/ai-fill-dialog", () => ({ AiFillDialog: () => null }));
 vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
 vi.mock("@/components/cards/card-preview", () => ({
-  CardPreview: (props: { colorIdentity?: string[] }) => <div data-testid="card-preview" data-colors={JSON.stringify(props.colorIdentity ?? [])} />,
+  CardPreview: (props: { colorIdentity?: string[]; rulesText?: string | null }) => (
+    <div data-testid="card-preview" data-colors={JSON.stringify(props.colorIdentity ?? [])} data-rules={props.rulesText ?? ""} />
+  ),
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
@@ -150,6 +152,19 @@ async function setPt(power: string, toughness: string) {
 }
 const colours = () => JSON.parse(screen.getAllByTestId("card-preview")[0]!.dataset.colors ?? "[]") as string[];
 const note = () => screen.queryByTestId("prototype-colour-note")?.textContent ?? null;
+const rules = () => screen.getAllByTestId("card-preview")[0]!.dataset.rules ?? "";
+async function startOver() {
+  await click(screen.getByRole("button", { name: /Start over/ }));
+  await click(within(screen.getByRole("dialog")).getByRole("button", { name: /Start over/ }));
+}
+/** A Variations pick on the Card step. */
+async function variation(label: RegExp) {
+  if (!screen.queryByRole("radiogroup", { name: "Frame variations" })) await goToStep(/^card/i);
+  const group = screen.getByRole("radiogroup", { name: "Frame variations" });
+  const chip = Array.from(group.querySelectorAll("[role='radio']")).find((el) => label.test(el.textContent ?? ""));
+  if (!chip) throw new Error(`no variation ${label}`);
+  await click(chip);
+}
 
 describe("a new prototype's colour, through the real form (#863 round 2, fix 3)", () => {
   it("follows the prototype's cost into a verified colour", async () => {
@@ -268,3 +283,43 @@ describe("a remix's colour (#863 round 2, fix 3 (c))", () => {
     expect(note()).toMatch(/a remix keeps the colour/);
   });
 });
+
+describe("Start over and the frame's own colour switch (#863 round 3)", () => {
+  it("Start over turns the follow back on: red picked, Start over, then a white cost — white, no \"you picked\" note", async () => {
+    renderForm("create");
+    await pickKind(/^Prototype/);
+    await pickColour(/^red$/i);
+    await startOver();
+    await pickKind(/^Prototype/);
+    await setCost(1, ["White"]);
+    await setPt("2", "2");
+    expect(colours()).toEqual(["white"]);
+    expect(note()).toBeNull();
+  });
+
+  it("a half-typed row never comes back after Start over", async () => {
+    renderForm("create");
+    await pickKind(/^Prototype/);
+    await setCost(1, ["White"]);
+    expect(rules()).toBe("");
+    await startOver();
+    await pickKind(/^Prototype/);
+    await setPt("2", "2");
+    // No cost was typed on THIS card: no line, nothing followed.
+    expect(rules()).not.toMatch(/Prototype/);
+    expect(colours()).not.toEqual(["white"]);
+  });
+
+  it("a frame pick that switched the colour BY ITSELF is no pick: the follow stays on", async () => {
+    const verified = [...["m15", "m15artifact", "prototype"].flatMap((t) => KEYS.map((k) => frameComboKey(t, k))), "m15nyx/w"];
+    renderForm("create", undefined, verified);
+    // Nyx is verified in white alone: picking it switches the card to white by itself.
+    await variation(/^Nyx/);
+    expect(colours()).toEqual(["white"]);
+    await pickKind(/^Prototype/);
+    await setCost(1, ["Blue"]);
+    await setPt("2", "2");
+    expect(colours()).toEqual(["blue"]);
+  });
+});
+

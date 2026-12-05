@@ -15,8 +15,12 @@
 // Nothing is written by opening a card. Pure and client-safe.
 // ---------------------------------------------------------------------------
 
+import { prototypeCostWidthPx } from "@/lib/cards/prototype-layout";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
+  PROTOTYPE_PT_VALUE,
   PROTOTYPE_REMINDER,
+  prototypeCostFitsBox,
   prototypeBandColors,
   prototypeLinesOf,
   prototypeSpansOf,
@@ -52,9 +56,13 @@ export type PrototypeEdit =
   /** The abilities box: every other line. */
   | { part: "rest"; text: string };
 
-/** True when the row's values make a Prototype line. */
+/** True when the row's values make a Prototype line the grammar reads: a
+ *  cost of one symbol or more, and a power and a toughness of a P/T's
+ *  characters (digits, X, *, +, −) — never a line the text would no longer
+ *  read as one (#863 round 3: "A/2" emptied the row and moved the line into
+ *  the box). */
 export function prototypeValuesComplete(values: PrototypeRowValues): boolean {
-  return /^(\{[^{}]+\})+$/.test(values.cost.trim()) && values.power.trim() !== "" && values.toughness.trim() !== "";
+  return /^(\{[^{}]+\})+$/.test(values.cost.trim()) && PROTOTYPE_PT_VALUE.test(values.power.trim()) && PROTOTYPE_PT_VALUE.test(values.toughness.trim());
 }
 
 /** The Prototype line the row's values write (Scryfall's shape; print's
@@ -107,13 +115,17 @@ export const PROTOTYPE_COST_ANCHOR = "rules_text.prototype_cost";
 export const PROTOTYPE_POWER_ANCHOR = "rules_text.prototype_power";
 export const PROTOTYPE_TOUGHNESS_ANCHOR = "rules_text.prototype_toughness";
 
-/** The most symbols a prototype's cost may hold on the frame: print's
- *  longest box run on (owner decision 7 covers one to five; a sixth would
- *  run out of the box over the band's text). A cost of LARGE pips (hybrid,
- *  Phyrexian) is wider than its count and takes the next box up — the
- *  box follows the drawn width (lib/cards/prototype.ts
- *  prototypeCostBoxFor), five large pips the longest box. */
-export const PROTOTYPE_MAX_SYMBOLS = 5;
+/** What a prototype's cost may hold on the frame: as wide as print's
+ *  longest box — five plain symbols (owner decision 7 covers one to five).
+ *  The box follows the cost's DRAWN width (lib/cards/prototype.ts
+ *  prototypeCostBoxFor): a cost of large pips (hybrid, Phyrexian: wider
+ *  discs) takes the next box up, and one too wide for the longest box —
+ *  six plain symbols, five large ones — would run out of it over the band's
+ *  text, so it is never saved (#863 round 3: the rule is the width, never a
+ *  count). */
+export function prototypeCostFits(cost: string): boolean {
+  return prototypeCostFitsBox(prototypeCostWidthPx(cost, getFrameProfile("prototype")));
+}
 
 /** What a new or edited card on the Prototype frame is asked before it
  *  saves: its prototype (a mana cost and a power / toughness). */
@@ -121,12 +133,9 @@ export const PROTOTYPE_MISSING_PROBLEM = "Give the prototype its mana cost and p
 export const PROTOTYPE_COST_MISSING = "Give the prototype its mana cost.";
 export const PROTOTYPE_POWER_MISSING = "Give the prototype its power.";
 export const PROTOTYPE_TOUGHNESS_MISSING = "Give the prototype its toughness.";
-export const PROTOTYPE_COST_TOO_LONG = `A prototype's cost holds at most ${PROTOTYPE_MAX_SYMBOLS} symbols — print's longest box. Take one out.`;
-
-/** The symbols of a mana cost ("{2}{W}{W}" → 3). */
-export function prototypeCostSymbols(cost: string | null | undefined): number {
-  return [...(cost ?? "").matchAll(/\{[^{}]+\}/g)].length;
-}
+export const PROTOTYPE_COST_TOO_LONG = "This prototype's cost is too wide for print's longest box (five plain symbols, fewer large ones) — take a symbol out.";
+export const PROTOTYPE_POWER_INVALID = "The prototype's power is a number, X or * (digits, X, *, + or −).";
+export const PROTOTYPE_TOUGHNESS_INVALID = "The prototype's toughness is a number, X or * (digits, X, *, + or −).";
 
 /** The row's values while they can't make a line (an emptied cost, power or
  *  toughness), and the text they were typed against: what the row SHOWS. */
@@ -141,9 +150,9 @@ export function activePrototypeDraft(draft: PrototypeRowDraft | null | undefined
 /** Why a card on the Prototype frame can't be saved, and the field that
  *  needs fixing (the form's message, the focus a blocked save moves to):
  *  a row the maker left incomplete — an emptied cost, power or toughness,
- *  never saved as the line it no longer shows (#863 round 2) — a text with
- *  no Prototype line, or a cost of more symbols than the longest box holds.
- *  Null when it can. */
+ *  or a power / toughness the line can't hold ("A"), never saved as the
+ *  line it no longer shows (#863 rounds 2–3) — a text with no Prototype
+ *  line, or a cost too wide for the longest box. Null when it can. */
 export function prototypeBlocked(
   rulesText: string | null | undefined,
   draft: PrototypeRowValues | null = null,
@@ -151,11 +160,13 @@ export function prototypeBlocked(
   if (draft) {
     if (!/^(\{[^{}]+\})+$/.test(draft.cost.trim())) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_COST_MISSING };
     if (draft.power.trim() === "") return { field: PROTOTYPE_POWER_ANCHOR, message: PROTOTYPE_POWER_MISSING };
+    if (!PROTOTYPE_PT_VALUE.test(draft.power.trim())) return { field: PROTOTYPE_POWER_ANCHOR, message: PROTOTYPE_POWER_INVALID };
     if (draft.toughness.trim() === "") return { field: PROTOTYPE_TOUGHNESS_ANCHOR, message: PROTOTYPE_TOUGHNESS_MISSING };
+    if (!PROTOTYPE_PT_VALUE.test(draft.toughness.trim())) return { field: PROTOTYPE_TOUGHNESS_ANCHOR, message: PROTOTYPE_TOUGHNESS_INVALID };
   }
   const line = prototypeSpansOf(rulesText).line;
   if (!line) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_MISSING_PROBLEM };
-  if (prototypeCostSymbols(line.cost) > PROTOTYPE_MAX_SYMBOLS) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_COST_TOO_LONG };
+  if (!prototypeCostFits(line.cost)) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_COST_TOO_LONG };
   return null;
 }
 

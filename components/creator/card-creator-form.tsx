@@ -129,8 +129,8 @@ import { KindChangeDialog } from "@/components/creator/kind-change-dialog";
 import { SecondPartLossDialog } from "@/components/creator/second-part-loss-dialog";
 import { ArtPanel } from "@/components/creator/panels/art-panel";
 import { TextPanel } from "@/components/creator/panels/text-panel";
-import { usePrototypeColorFollow, type PrototypeDraftStore } from "@/components/creator/panels/prototype-editor";
-import { activePrototypeDraft, applyPrototypeEdit, prototypeBlocked, prototypeRowsOfText, type PrototypeRowDraft } from "@/lib/creator/prototype-rows";
+import { createPrototypeDraftStore, usePrototypeColorFollow, type PrototypeDraftStore } from "@/components/creator/panels/prototype-editor";
+import { activePrototypeDraft, applyPrototypeEdit, prototypeBlocked, prototypeRowsOfText } from "@/lib/creator/prototype-rows";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   useArtAutoFit,
@@ -1170,15 +1170,7 @@ export function CardCreatorForm({
   // …and the Prototype row's draft (TODO 4.7, #863 round 2): an emptied
   // cost, power or toughness is the row's own state, which the save reads —
   // never the line the row no longer shows saved without a word.
-  const [prototypeDraftStore] = useState<PrototypeDraftStore>(() => {
-    let draft: PrototypeRowDraft | null = null;
-    return {
-      get: () => draft,
-      set: (next) => {
-        draft = next;
-      },
-    };
-  });
+  const [prototypeDraftStore] = useState<PrototypeDraftStore>(createPrototypeDraftStore);
   const formResolver = useMemo(
     () =>
       zodResolver(
@@ -2455,6 +2447,10 @@ export function CardCreatorForm({
       settleTokenTextFollow();
       markPairTouched();
       partColorFollow.noteImport();
+      // A card put back is OPENED, never followed (TODO 4.7, #863 round 3):
+      // its colour stays as kept, a colour other than its band's the
+      // maker's own pick.
+      prototypeFollow.noteOpening();
     },
   });
   useEffect(() => {
@@ -3190,9 +3186,6 @@ export function CardCreatorForm({
   }, [tokenColorKey, kind, isRevise, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameSet]);
 
   const handleColorIdentityChange = (next: ColorIdentity[]) => {
-    // A colour the maker picked: a new prototype's colour stops following
-    // its cost (TODO 4.7, owner decision 4).
-    prototypeFollow.markPicked();
     // A new saga still on the default switch's pick follows the colour (TODO
     // 4.5d): onto the textured saga where it is verified in that colour,
     // back to the saga frame where it isn't.
@@ -4619,6 +4612,10 @@ export function CardCreatorForm({
     stashedSecondPartRef.current = {};
     secondPartFields.forget();
     forgetBorrowedWords();
+    // …and the Prototype row's draft and colour follow (TODO 4.7, #863
+    // round 3): another card — the follow on again, no half-typed row.
+    prototypeDraftStore.set(null);
+    prototypeFollow.reset();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -5882,6 +5879,10 @@ export function CardCreatorForm({
                 onKindSelect={handleKindSelect}
                 onColorIdentityChange={handleColorIdentityChange}
                 onPairTouched={markPairTouched}
+                // A colour picked BY HAND (never a frame pick's automatic
+                // switch): a new prototype's colour stops following its
+                // cost (TODO 4.7, owner decision 4).
+                onColorPicked={prototypeFollow.markPicked}
                 colorFrameFor={
                   tokenDefaultFrame && kind === "token"
                     ? (colorKey) =>

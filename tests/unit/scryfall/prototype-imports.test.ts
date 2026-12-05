@@ -89,10 +89,11 @@ describe("the prototype printings, imported", () => {
       expect([match.template, match.status, match.landOn], key).toEqual(["prototype", "nearest", landing]);
       expect(match.signature, key).toBe(EXTENDED.includes(key) ? "prototype/extended" : "layout/2015");
       const band = BAND[(card(key).color_identity ?? [])[0]!]!;
-      if (!EXTENDED.includes(key)) {
-        expect(match.unverified, key).toBe(true);
-        expect(match.reason, key).toContain(band);
-      }
+      // Not yet verified in the band's colour — the extended-art ones too,
+      // their missing dress still said (#863 round 3).
+      expect(match.unverified, key).toBe(true);
+      expect(match.reason, key).toContain(band);
+      if (EXTENDED.includes(key)) expect(match.reason, key).toContain("no extended-art dress yet");
       // The record stays (nothing saves it); a second pass leaves the patch as it is.
       expect(finalized.printed_prototype_main, key).toBeDefined();
       expect(finalizeImportMatch(finalized, PROTOTYPE_UNVERIFIED), key).toEqual(finalized);
@@ -100,12 +101,18 @@ describe("the prototype printings, imported", () => {
       // Prototype frame — never main's generic layout gap.
       expect(verifiedFrameMatchFromScryfall(card(key), PROTOTYPE_UNVERIFIED), key).toEqual(match);
       const request = frameRequestFromImport(finalized, { artImported: false, source: "import", landedTemplate: landing, verifiedKeys: PROTOTYPE_UNVERIFIED });
-      expect(request && [request.signature, request.status, request.cause, request.template], key).toEqual([
-        match.signature,
-        "nearest",
-        EXTENDED.includes(key) ? "missing" : "unverified",
-        landing,
-      ]);
+      expect(request && [request.signature, request.status, request.cause, request.template], key).toEqual([match.signature, "nearest", "unverified", landing]);
+    }
+  });
+
+  it("an extended-art printing on the VERIFIED Prototype frame is filed as missing (its dress), never as unverified (#863 round 3)", () => {
+    for (const key of EXTENDED) {
+      const finalized = finalizeImportMatch(mapScryfallToFormPatch(card(key)), ALL_VERIFIED);
+      const match = finalized.frame_match!;
+      expect([finalized.kind, match.template, match.status, match.unverified ?? false], key).toEqual(["prototype", "prototype", "nearest", false]);
+      expect(match.reason, key).toContain("no extended-art dress yet");
+      const request = frameRequestFromImport(finalized, { artImported: false, source: "import", landedTemplate: "prototype", verifiedKeys: ALL_VERIFIED });
+      expect(request && [request.signature, request.cause], key).toEqual(["prototype/extended", "missing"]);
     }
   });
 

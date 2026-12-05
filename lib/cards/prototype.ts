@@ -43,6 +43,10 @@ export const PROTOTYPE_REMINDER =
  *  +, −). */
 const PROTOTYPE_LINE = /^(\s*)(prototype)(\s+)((?:\{[^{}]+\})+)(\s*)([-–—])(\s*)([0-9X*+\-−]{1,4})(\s*\/\s*)([0-9X*+\-−]{1,4})(?:(\s+)(\(.*\)))?(\s*)$/i;
 
+/** A P/T value the line reads (the line's own grammar): digits, X, *, +,
+ *  − — one to four of them. Anything else never makes a line. */
+export const PROTOTYPE_PT_VALUE = /^[0-9X*+\-−]{1,4}$/i;
+
 export type PrototypeLine = {
   /** The word as typed ("Prototype"). */
   word: string;
@@ -259,12 +263,28 @@ export const PROTOTYPE = {
   ptInk: { x0: 1185, x1: 1395 },
 } as const;
 
-/** The cost box a prototype cost of drawn width `widthPx` (HD px) needs:
- *  the smallest of print's lengths whose discs hold it, else the longest. */
-export function prototypeCostBoxFor(widthPx: number): (typeof PROTOTYPE.costBoxes)[number] {
+/** The drawn width (HD px) a cost box of `symbols` holds: that many plain
+ *  discs and their gaps, and 2 px to spare. */
+function costBoxHolds(symbols: number): number {
   const { discPx, gapPx } = PROTOTYPE.cost;
+  return discPx * symbols + gapPx * (symbols - 1) + 2;
+}
+
+/** The cost box a prototype cost of drawn width `widthPx` (HD px) needs:
+ *  the smallest of print's lengths whose discs hold it, else the longest. A
+ *  cost of LARGE pips (hybrid, Phyrexian: wider discs) takes the next box
+ *  up — the box follows the drawn width, never the count. */
+export function prototypeCostBoxFor(widthPx: number): (typeof PROTOTYPE.costBoxes)[number] {
   for (const box of PROTOTYPE.costBoxes) {
-    if (widthPx <= discPx * box.symbols + gapPx * (box.symbols - 1) + 2) return box;
+    if (widthPx <= costBoxHolds(box.symbols)) return box;
   }
   return PROTOTYPE.costBoxes[PROTOTYPE.costBoxes.length - 1]!;
+}
+
+/** True when a cost of drawn width `widthPx` fits print's longest box (five
+ *  plain discs): a wider one would run out of the box over the band's text
+ *  (#863 round 3 — five large pips draw about 382 px), and is never saved
+ *  on the frame. */
+export function prototypeCostFitsBox(widthPx: number): boolean {
+  return widthPx <= costBoxHolds(PROTOTYPE.costBoxes[PROTOTYPE.costBoxes.length - 1]!.symbols);
 }

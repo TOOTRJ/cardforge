@@ -5552,9 +5552,10 @@ cost's width needs is a FLOAT of it (a four- or five-symbol box runs into
 the text column: the lines on its rows break short of it) — the box follows
 the cost's DRAWN width (`prototypeCostBoxFor`), so a cost of large pips
 (hybrid, Phyrexian: wider discs) takes the next box up, as print's geometry
-asks, and five large pips the longest; a cost of more than five symbols
-(none printed: it would run out of the box over the band's text) is never
-saved on the frame (`PROTOTYPE_MAX_SYMBOLS`, the creator's block below); the cost is the
+asks; a cost too wide for the longest box — six plain symbols, or five
+large pips (about 382 px) — would run out of it over the band's text, so it
+is never saved on the frame (`prototypeCostFits`: the drawn width, never a
+count; the creator's block below); the cost is the
 cost row's discs (59 px, 7 px apart, ending at 1376, centred on 1367.5 —
 print's); the P/T is M15's P/T slot moved up onto the band's plate (digits
 white, print's 1451 px top). The result is the station's drawing
@@ -5600,10 +5601,15 @@ and a change rewrites ONLY its own part (`applyPrototypeEdit`, by line —
 keeping its characters and line ends. A save waits (`prototypeBlocked`,
 the message on the field, the focus there; never an untouched edit) for a
 new card's row (a cost, a power and a toughness), for a row the maker left
-INCOMPLETE — an emptied cost, power or toughness: the row's draft, which
+INCOMPLETE — an emptied cost, power or toughness, or a power / toughness
+the line can't hold ("A": a P/T is digits, X, *, + and −, its own
+message; never written as a line the text no longer reads): the row's
+draft, which
 the creator form holds and its save reads (#863 round 2: never the line the
-row no longer shows saved without a word) — and for a cost of more than
-five symbols.
+row no longer shows saved without a word) — and for a cost too wide for
+the longest box (the drawn width). The draft is the form's store, which
+the editor reads (`createPrototypeDraftStore`): an import or Start over
+empties it.
 Print typography runs on the box alone, on a box the maker typed in that
 no longer reads as it opened (`openedRulesText`, as the station, Class and
 Case editors); on the server an edit converts only the parts whose text

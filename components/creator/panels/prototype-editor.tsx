@@ -19,7 +19,7 @@
 // stands, its message on the field the maker emptied (#863 round 2: never
 // the line the row no longer shows saved without a word).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
@@ -32,7 +32,9 @@ import type { FormValues } from "@/lib/creator/form-types";
 import {
   PROTOTYPE_COST_ANCHOR,
   PROTOTYPE_POWER_ANCHOR,
+  PROTOTYPE_POWER_INVALID,
   PROTOTYPE_TOUGHNESS_ANCHOR,
+  PROTOTYPE_TOUGHNESS_INVALID,
   activePrototypeDraft,
   applyPrototypeEdit,
   extraPrototypeLines,
@@ -50,6 +52,7 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { ColorIdentity } from "@/types/card";
 import { pickFrameColorKey } from "@/components/cards/frame-layer";
+import { PROTOTYPE_PT_VALUE } from "@/lib/cards/prototype";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 
 export const PROTOTYPE_ROW_HELP =
@@ -71,8 +74,33 @@ type PrototypeEditorProps = {
   openedRulesText?: string | null;
 };
 
-/** The row's draft, held by the creator form (its save reads it). */
-export type PrototypeDraftStore = { get: () => PrototypeRowDraft | null; set: (draft: PrototypeRowDraft | null) => void };
+/** The row's draft, held by the creator form (its save reads it; an
+ *  import or Start over empties it) — the editor reads it as it changes. */
+export type PrototypeDraftStore = {
+  get: () => PrototypeRowDraft | null;
+  set: (draft: PrototypeRowDraft | null) => void;
+  subscribe: (listener: () => void) => () => void;
+};
+
+/** A draft store (the creator form's; a bare editor makes its own). */
+export function createPrototypeDraftStore(): PrototypeDraftStore {
+  let draft: PrototypeRowDraft | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => draft,
+    set: (next) => {
+      if (next === draft) return;
+      draft = next;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}
 
 /** What the creator form hands the Prototype editor. */
 export type PrototypeEditorContext = {
@@ -110,12 +138,10 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, context, openedR
   const lineValues: PrototypeRowValues = rows.line
     ? { cost: rows.line.cost, power: rows.line.power, toughness: rows.line.toughness, reminder: rows.line.reminder !== "" }
     : { cost: "", power: "", toughness: "", reminder: true };
-  const store = context?.draftStore;
-  const [draft, setDraftState] = useState<PrototypeRowDraft | null>(() => store?.get() ?? null);
-  const setDraft = (next: PrototypeRowDraft | null) => {
-    setDraftState(next);
-    store?.set(next);
-  };
+  const [ownStore] = useState(createPrototypeDraftStore);
+  const store = context?.draftStore ?? ownStore;
+  const draft = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const setDraft = (next: PrototypeRowDraft | null) => store.set(next);
   const active = activePrototypeDraft(draft, rulesText);
   const values = active ?? lineValues;
   const setRow = (next: PrototypeRowValues) => {
@@ -150,9 +176,13 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, context, openedR
   const rowError = blocked && blocked.message === error ? blocked : null;
   const boxError = rowError ? undefined : error;
   const errorOn = (anchor: string) => (rowError?.field === anchor ? rowError.message : null);
+  // A power / toughness the line can't hold ("A") is said at once, on its
+  // input — the row keeps it as typed and writes no line (#863 round 3).
+  const typedWrong = (value: string | undefined, message: string) =>
+    value !== undefined && value.trim() !== "" && !PROTOTYPE_PT_VALUE.test(value.trim()) ? message : null;
   const costError = errorOn(PROTOTYPE_COST_ANCHOR);
-  const powerError = errorOn(PROTOTYPE_POWER_ANCHOR);
-  const toughnessError = errorOn(PROTOTYPE_TOUGHNESS_ANCHOR);
+  const powerError = typedWrong(active?.power, PROTOTYPE_POWER_INVALID) ?? errorOn(PROTOTYPE_POWER_ANCHOR);
+  const toughnessError = typedWrong(active?.toughness, PROTOTYPE_TOUGHNESS_INVALID) ?? errorOn(PROTOTYPE_TOUGHNESS_ANCHOR);
   // Why the card's colour isn't the band's: an edit's or a remix's own
   // colour; on a new card the maker's pick, or a colour the frame isn't
   // verified in (the follow never moves a card there).
@@ -313,8 +343,9 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, context, openedR
  *     (`reset`), whose colour is its own and which the follow then keeps
  *     following;
  *   • only when the cost or the frame CHANGES under it (never by itself on
- *     mount), and a cost that names no colour (generic mana alone, a row
- *     emptied) is nothing to follow: the colour stays, nothing re-arms;
+ *     opening: on mount, or a guest's kept card put back — `noteOpening`),
+ *     and a cost that names no colour (generic mana alone, a row emptied)
+ *     is nothing to follow: the colour stays, nothing re-arms;
  *   • only into a colour the frame is verified in — else the colour stays
  *     and the editor's note says why.
  */
@@ -334,9 +365,20 @@ export function usePrototypeColorFollow(
   // changes, never on the first render.
   const signature = `${onFrame ? 1 : 0}|${keyOf(wanted)}`;
   const seen = useRef<string | null>(null);
+  // A card OPENED after mount (a guest's kept card put back, #863 round 3):
+  // the next run takes it as it is, as the first render does.
+  const opening = useRef(false);
+  const [opened, setOpened] = useState(0);
   useEffect(() => {
     const before = seen.current;
     seen.current = signature;
+    if (opening.current) {
+      opening.current = false;
+      // Its colour stays as kept; one other than its band's was the
+      // maker's own pick.
+      if (onFrame && wanted.length > 0 && keyOf(wanted) !== current) picked.current = true;
+      return;
+    }
     if (before === null || before === signature) return;
     if (!enabled || !onFrame || picked.current || wanted.length === 0) return;
     if (!verifiedKeys.has(frameComboKey("prototype", pickFrameColorKey(wanted)))) return;
@@ -345,7 +387,7 @@ export function usePrototypeColorFollow(
     // (Read through the run the signature names: the colour itself never
     // starts one.)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature, enabled]);
+  }, [signature, enabled, opened]);
   const markPicked = useCallback(() => {
     picked.current = true;
   }, []);
@@ -353,10 +395,17 @@ export function usePrototypeColorFollow(
     picked.current = false;
   }, []);
   const isPicked = useCallback(() => picked.current, []);
-  return useMemo(() => ({ markPicked, reset, picked: isPicked }), [markPicked, reset, isPicked]);
+  const noteOpening = useCallback(() => {
+    picked.current = false;
+    opening.current = true;
+    setOpened((n) => n + 1);
+  }, []);
+  return useMemo(() => ({ markPicked, reset, picked: isPicked, noteOpening }), [markPicked, reset, isPicked, noteOpening]);
 }
 
 /** What usePrototypeColorFollow hands the form: `markPicked` — the maker
- *  picked a colour (the follow stops for this card); `reset` — another card
- *  (an import, Start over); `picked` — the editor's note reads it. */
-export type PrototypeColorFollow = { markPicked: () => void; reset: () => void; picked: () => boolean };
+ *  picked a colour by hand (the follow stops for this card); `reset` —
+ *  another card (an import, Start over); `noteOpening` — a card put back
+ *  after mount (a guest's kept card), taken as it is, never followed by
+ *  opening it; `picked` — the editor's note reads it. */
+export type PrototypeColorFollow = { markPicked: () => void; reset: () => void; picked: () => boolean; noteOpening: () => void };
