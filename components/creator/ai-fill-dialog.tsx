@@ -5,6 +5,7 @@ import {
   BookOpen,
   ChevronDown,
   Coins,
+  ChevronsUp,
   Columns2,
   Dices,
   Copy,
@@ -53,7 +54,7 @@ import {
   frameColorWords,
   type AiDialogKind,
 } from "@/lib/ai/frame-choices";
-import { isAiLayoutKind, type AiLayoutKind } from "@/lib/ai/layout-design";
+import { isAiLayoutKind, layoutHasSecondPart, type AiLayoutKind } from "@/lib/ai/layout-design";
 import { DFC_KIND_LABELS, fillCreditsFor, isAiDfcKind, type AiDfcKind } from "@/lib/ai/dfc-design";
 import { KIND_DEFS, type FrameColorKey } from "@/lib/creator/card-kinds";
 import {
@@ -170,6 +171,8 @@ const LAYOUT_KIND_ICONS: Record<AiLayoutKind, LucideIcon> = {
   saga: ScrollText,
   adventure: BookOpen,
   prepare: BookOpen,
+  // The leveler (TODO 4.5e, PR 2): its levels rise up the card.
+  leveler: ChevronsUp,
   split: Columns2,
   aftermath: Rows2,
   flip: FlipVertical2,
@@ -343,7 +346,7 @@ function AiFillDialogBody({
   const kindWord = kind === SURPRISE ? "" : kindLabel(kind).toLowerCase();
   const kindArticle = /^[aeiou]/.test(kindWord) ? "an" : "a";
   // A two-part card is still ONE picture (one credit): said beside the price.
-  const onePicture = wantsType && kind !== SURPRISE && isAiLayoutKind(kind) && kind !== "saga" && want.has("art");
+  const onePicture = wantsType && kind !== SURPRISE && isAiLayoutKind(kind) && layoutHasSecondPart(kind) && want.has("art");
   // A double-faced card is TWO pictures, one credit each (PR 3) — priced
   // here, before anyone pays, as the confirm and the server price it.
   const credits = fillCreditsFor(wantsType ? kind : undefined, [...want]);
