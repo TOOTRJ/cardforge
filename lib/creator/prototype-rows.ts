@@ -116,13 +116,14 @@ export const PROTOTYPE_POWER_ANCHOR = "rules_text.prototype_power";
 export const PROTOTYPE_TOUGHNESS_ANCHOR = "rules_text.prototype_toughness";
 
 /** What a prototype's cost may hold on the frame: as wide as print's
- *  longest box — five plain symbols (owner decision 7 covers one to five).
- *  The box follows the cost's DRAWN width (lib/cards/prototype.ts
- *  prototypeCostBoxFor): a cost of large pips (hybrid, Phyrexian: wider
- *  discs) takes the next box up, and one too wide for the longest box —
- *  six plain symbols, five large ones — would run out of it over the band's
- *  text, so it is never saved (#863 round 3: the rule is the width, never a
- *  count). */
+ *  longest box holds — its first disc on the box's fill (owner decision 7
+ *  covers one to five symbols; lib/cards/prototype.ts
+ *  PROTOTYPE_COST_MAX_WIDTH_PX: five symbols with up to two large pips).
+ *  The box follows the cost's DRAWN width (prototypeCostBoxFor): a cost of
+ *  large pips (hybrid, Phyrexian: wider discs) takes the next box up, and
+ *  one too wide for the longest box — six symbols, five with three or more
+ *  large pips — would run out of it over the band's text, so it is never
+ *  saved (#863 rounds 3–4: the rule is the width, never a count). */
 export function prototypeCostFits(cost: string): boolean {
   return prototypeCostFitsBox(prototypeCostWidthPx(cost, getFrameProfile("prototype")));
 }
@@ -133,7 +134,7 @@ export const PROTOTYPE_MISSING_PROBLEM = "Give the prototype its mana cost and p
 export const PROTOTYPE_COST_MISSING = "Give the prototype its mana cost.";
 export const PROTOTYPE_POWER_MISSING = "Give the prototype its power.";
 export const PROTOTYPE_TOUGHNESS_MISSING = "Give the prototype its toughness.";
-export const PROTOTYPE_COST_TOO_LONG = "This prototype's cost is too wide for print's longest box (five plain symbols, fewer large ones) — take a symbol out.";
+export const PROTOTYPE_COST_TOO_LONG = "This prototype's cost is too wide for print's longest box (five symbols, at most two of them hybrid or Phyrexian) — take a symbol out.";
 export const PROTOTYPE_POWER_INVALID = "The prototype's power is a number, X or * (digits, X, *, + or −).";
 export const PROTOTYPE_TOUGHNESS_INVALID = "The prototype's toughness is a number, X or * (digits, X, *, + or −).";
 

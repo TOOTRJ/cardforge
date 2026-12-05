@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
+import { PROTOTYPE, PROTOTYPE_COST_MAX_WIDTH_PX, PROTOTYPE_REMINDER, prototypeCostFitsBox } from "@/lib/cards/prototype";
+import { symbolStyleOf } from "@/lib/cards/symbol-style";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   PROTOTYPE_COST_ANCHOR,
   applyPrototypeEdit,
@@ -115,6 +117,28 @@ describe("the row's values and the cost's width (#863 round 3)", () => {
     expect(prototypeValuesComplete(row("A"))).toBe(false);
     expect(prototypeValuesComplete(row("2", "two"))).toBe(false);
     expect(prototypeBlocked("Prototype {1}{W} — 2/2", row("A"))).toEqual({ field: PROTOTYPE_POWER_ANCHOR, message: PROTOTYPE_POWER_INVALID });
+  });
+
+  it("the cost may be as wide as the longest box holds — its first disc on the box's fill (#863 round 4)", () => {
+    // Five symbols with one or two large pips start on the fill (1040 and
+    // 1028 px, the fill from 1021 — gold's 1023 — and the shadow's 5 px).
+    expect(prototypeCostFits("{W/P}{1}{R}{R}{R}")).toBe(true);
+    expect(prototypeCostFits("{1}{R}{R}{R}{R/P}")).toBe(true);
+    expect(prototypeCostFits("{W/P}{W/P}{1}{R}{R}")).toBe(true);
+    expect(prototypeCostFits("{R/G}{1}{R}{R/G}{R}")).toBe(true);
+    expect(prototypeCostFits("{2/W}{2/W}{W}{W}{W}")).toBe(true);
+    // Three large among five start 1016 px: on the box's border.
+    expect(prototypeCostFits("{W/P}{W/P}{W/P}{1}{R}")).toBe(false);
+    expect(prototypeCostFits("{R/G}{R/G}{R/G}{R}{R}")).toBe(false);
+    expect(prototypeCostFits("{W/U}{W/U}{W/U}{W/U}{W}")).toBe(false);
+    // The boundary is the width, never a count.
+    const max = PROTOTYPE_COST_MAX_WIDTH_PX;
+    expect(max).toBe(PROTOTYPE.cost.rightPx - PROTOTYPE.costFillInnerPx - PROTOTYPE.costFillAirPx);
+    expect(prototypeCostFitsBox(max)).toBe(true);
+    expect(prototypeCostFitsBox(max + 1)).toBe(false);
+    // The shadow's air covers a large pip's shadow to the left.
+    const style = symbolStyleOf(getFrameProfile("prototype"));
+    expect(PROTOTYPE.costFillAirPx).toBeGreaterThanOrEqual(Math.ceil(style.discShadow!.left * PROTOTYPE.cost.discPx * style.largePipScale));
   });
 
   it("the cost may be as wide as the longest box: five plain symbols, four large ones — never five large", () => {

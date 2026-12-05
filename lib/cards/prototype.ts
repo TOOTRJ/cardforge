@@ -256,6 +256,16 @@ export const PROTOTYPE = {
   ],
   /** The boxes' rows (their alpha's). */
   costBoxRows: { y0: 1325, y1: 1419 },
+  /** The longest box's FILL on the discs' centre row: its border's inner
+   *  edge, the widest of every key's (1021 on w u b r g, 1023 on gold `m`;
+   *  prototypecost/<k>-5: past the dark border, the first column at 60 % of
+   *  the fill's light — tests/unit/render/prototype-bake.test.tsx reads the
+   *  masters). */
+  costFillInnerPx: 1023,
+  /** The air the first disc keeps from that edge: its shadow (the cost
+   *  row's, 0.06 of a disc to the LEFT — 4.3 px on a large pip's 72) stays
+   *  on the fill. */
+  costFillAirPx: 5,
   /** The prototype P/T's value box: M15's (205 × 78) moved up onto the
    *  band's plate — the digits' ink centred on 1485–1486.5 on print (about
    *  444 px above the main P/T's 1930.5; the plates are 446.5 apart in Card
@@ -284,10 +294,20 @@ export function prototypeCostBoxFor(widthPx: number): (typeof PROTOTYPE.costBoxe
   return PROTOTYPE.costBoxes[PROTOTYPE.costBoxes.length - 1]!;
 }
 
-/** True when a cost of drawn width `widthPx` fits print's longest box (five
- *  plain discs): a wider one would run out of the box over the band's text
- *  (#863 round 3 — five large pips draw 384 px), and is never saved
- *  on the frame. */
+/** The widest drawn cost (HD px) print's longest box holds: its discs,
+ *  ending at the row's right end, start on the box's fill — the first disc
+ *  and its shadow right of the fill's inner edge (costFillInnerPx +
+ *  costFillAirPx): 348 px, i.e. five symbols with up to two large pips
+ *  (324 / 336 / 348). */
+export const PROTOTYPE_COST_MAX_WIDTH_PX = PROTOTYPE.cost.rightPx - PROTOTYPE.costFillInnerPx - PROTOTYPE.costFillAirPx;
+
+/** True when a cost of drawn width `widthPx` fits print's longest box: its
+ *  first disc starts on the box's fill (PROTOTYPE_COST_MAX_WIDTH_PX). A
+ *  wider one would run out of the box over the band's text — six symbols
+ *  (390 px and up), five with three or more large pips (360 and up; five
+ *  hybrids 384) — and is never saved on the frame (#863 rounds 3–4: the
+ *  drawn width, never a count; the box CHOICE below the longest still asks
+ *  for plain discs' room, prototypeCostBoxFor). */
 export function prototypeCostFitsBox(widthPx: number): boolean {
-  return widthPx <= costBoxHolds(PROTOTYPE.costBoxes[PROTOTYPE.costBoxes.length - 1]!.symbols);
+  return widthPx <= PROTOTYPE_COST_MAX_WIDTH_PX;
 }

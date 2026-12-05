@@ -4,8 +4,8 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import { frameAssetPathsFor, renderCardImage, type RenderPreset } from "@/lib/render/card-image";
-import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
-import { PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
+import { bucketMaster, haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
+import { PROTOTYPE, PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
 import { cardPrototype } from "@/lib/cards/prototype-layout";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 
@@ -182,6 +182,54 @@ describe.skipIf(!haveMasters)("the Prototype frame, baked", () => {
     const firstLine = box(long, 120, 1335, 1080, 1400, dark);
     expect(firstLine!.x1).toBeLessThan(1072);
   }, 120_000);
+
+  it("the longest box's fill starts at costFillInnerPx; five symbols with two large pips start on it, three would not (#863 round 4)", async () => {
+    const { x: pieceX, y: pieceY } = PROTOTYPE.costPiece;
+    const piece = async (key: string) => {
+      const { data, info } = await sharp(bucketMaster(`prototypecost/${key}-5.png`)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      return (x: number, y: number) => {
+        const i = ((y - pieceY) * info.width + (x - pieceX)) * 4;
+        return { rgb: [data[i]!, data[i + 1]!, data[i + 2]!] as const, a: data[i + 3]! };
+      };
+    };
+    // The masters: on the discs' centre row the fill begins (past the dark
+    // border — gold's rim has a light outer line — the first column at 60 %
+    // of the fill's light) at 1021 on w u b r g and 1023 on gold — never
+    // right of costFillInnerPx, gold's on it.
+    const row = PROTOTYPE.cost.cyPx;
+    const edges: number[] = [];
+    for (const key of ["w", "u", "b", "r", "g", "m"]) {
+      const at = await piece(key);
+      const fill = [...Array(120).keys()].map((i) => luma(at(1080 + i, row).rgb)).sort((a, b) => a - b)[60]!;
+      let x = pieceX;
+      while (at(x, row).a === 0) x++;
+      while (luma(at(x, row).rgb) >= 0.3 * fill) x++;
+      while (luma(at(x, row).rgb) < 0.6 * fill) x++;
+      edges.push(x);
+    }
+    expect(Math.max(...edges), `the fills' inner edges ${edges.join(" ")}`).toBe(PROTOTYPE.costFillInnerPx);
+    // The bakes: left of the fill, over the discs' rows, the border is the
+    // master's own pixels with two large pips (no disc, no shadow on it) —
+    // and is not with three, which the save refuses.
+    const red = await piece("r");
+    const borderTouched = (img: Baked) => {
+      let n = 0;
+      for (let y = 1330; y <= 1406; y++) {
+        for (let x = pieceX; x < PROTOTYPE.costFillInnerPx; x++) {
+          const m = red(x, y);
+          if (m.a < 255) continue;
+          const b = px(img, x, y);
+          if (Math.max(...b.map((v, i) => Math.abs(v - m.rgb[i]!))) > 12) n++;
+        }
+      }
+      return n;
+    };
+    const red2 = { colorIdentity: ["red"] } as Partial<CardPreviewData>;
+    const two = await bake(prototypeCard({ ...red2, rulesText: `Prototype {R/P}{R/P}{1}{R}{R} — 2/2 ${PROTOTYPE_REMINDER}` }), "r-two-large");
+    const three = await bake(prototypeCard({ ...red2, rulesText: `Prototype {R/P}{R/P}{R/P}{1}{R} — 2/2 ${PROTOTYPE_REMINDER}` }), "r-three-large");
+    expect(borderTouched(two), "two large pips: the border untouched").toBe(0);
+    expect(borderTouched(three), "three large pips: over the border").toBeGreaterThan(50);
+  }, 240_000);
 
   it("draws a card with no Prototype line on an empty band", async () => {
     const hd = await bake(prototypeCard({ rulesText: "Flying" }), "u-no-line");

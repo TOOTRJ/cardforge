@@ -64,6 +64,7 @@ vi.mock("@/components/cards/card-preview", () => ({
 }));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
+import { PROTOTYPE_COST_TOO_LONG } from "@/lib/creator/prototype-rows";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
 const CARD_ID = "22222222-2222-4222-8222-222222222222";
@@ -393,6 +394,28 @@ describe("a prototype cost too wide for the longest box (#863 rounds 2–3)", ()
     expect(actions.createCardAction).not.toHaveBeenCalled();
     await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_cost"));
     expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/too wide for print's longest box/);
+  });
+});
+
+describe("five symbols with large pips: as many as the longest box holds (#863 round 4)", () => {
+  it("one or two hybrid / Phyrexian pips among five save — the discs start on the box's fill", async () => {
+    for (const cost of ["{W/P}{1}{W}{W}{W}", "{W/P}{W/P}{1}{W}{W}"]) {
+      const line = `Prototype ${cost} — 2/2 ${REMINDER}\nVigilance`;
+      renderForm("create", prototype({ id: undefined, rules_text: line }));
+      await save();
+      await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+      expect(screen.queryByTestId("prototype-row-error")).toBeNull();
+      cleanup();
+      actions.createCardAction.mockClear();
+    }
+  });
+
+  it("three large pips among five block the save, the message on the cost", async () => {
+    renderForm("create", prototype({ id: undefined, rules_text: `Prototype {W/P}{W/P}{W/P}{1}{W} — 2/2 ${REMINDER}\nVigilance` }));
+    await save();
+    expect(actions.createCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_cost"));
+    expect(screen.getByTestId("prototype-row-error").textContent).toBe(PROTOTYPE_COST_TOO_LONG);
   });
 });
 
