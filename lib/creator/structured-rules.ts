@@ -449,14 +449,17 @@ export function submittedRulesOf(
 
   // A card on a CLASS or CASE frame (TODO 4.5e; owner decision 1: the
   // rules text is the data, nothing is stored beside it). The editors are
-  // views of the text (lib/creator/class-rows.ts).
-  // - UNTOUCHED (an edit whose text is as it opened): the text as stored.
-  // - EDITED (or new, or a remix): the CANONICAL text — the text's own
-  //   reading written back in Scryfall's shape (lib/cards/class-case.ts:
-  //   "{2}{W}: Level 2", "To solve — …"; no blank lines, an empty level 1
-  //   left out). No row is ever written.
+  // views of the text (lib/creator/class-rows.ts). No row is ever written.
+  // - An EDIT (untouched or not): the text as the editor holds it — the
+  //   stored text, with only the parts its maker changed rewritten (the
+  //   editors change one part at a time; the #858 check: every other line
+  //   keeps its characters, "{W}: level 2" and a "Level 0" included).
+  // - NEW (or a remix): the CANONICAL text — the text's own reading written
+  //   back in Scryfall's shape (lib/cards/class-case.ts: "{2}{W}: Level 2",
+  //   "To solve — …"; no blank lines, an empty level 1 left out; the
+  //   reminder line as typed).
   if (options.classFrame) {
-    if (options.opened && options.opened.rules_text === values.rules_text) return { rulesText: textarea, faceContent: null };
+    if (options.opened) return { rulesText: textarea, faceContent: null };
     const canonical =
       options.classFrame === "levels"
         ? serializeClassText(parseClassText(values.rules_text))

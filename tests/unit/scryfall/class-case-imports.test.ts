@@ -17,9 +17,10 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //   • once the frame is verified: EXACT on `class` / `case` for a plain
 //     one-colour printing; NEAREST there for the two-colour Classes (the gold
 //     frame until the gold-split pairs, PR 2) and the textured 2026 printings
-//     (the starfield look, PR 3); the colourless Case keeps main's landing
-//     (no `c` is offered, owner decision 12); the borderless one-offs stay
-//     4.38's.
+//     (the starfield look, PR 3); the colourless Case (MKM #1) lands on main's
+//     M15 whatever is ticked — its print is the see-through frame (PR 3),
+//     never `case/c`'s artifact stand-in (owner decision 12; the #858
+//     check); the borderless one-offs stay 4.38's.
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as { printings: Record<string, ScryfallCard> }).printings;
@@ -71,8 +72,11 @@ describe("the Class and Case printings, imported", () => {
       "nearest m15→class class/2015+two-colour 4.5e": 21,
       "nearest m15→class class/2015+two-colour-hybrid 4.5e": 1,
       "nearest m15→class class/2015+nyx 4.5e": 7,
-      // (MKM #1's colourless Case and the two Arena Cases among them.)
-      "nearest m15→case case/2015 4.5e": 26,
+      // (The two Arena Cases among them.)
+      "nearest m15→case case/2015 4.5e": 25,
+      // MKM #1: the see-through Case (PR 3) — never exact on `case/c`, the
+      // artifact frame standing in (the #858 check).
+      "nearest case case/colourless 4.5e": 1,
       "nearest m15→case case/2015+nyx 4.5e": 1,
       "nearest m15borderless borderless/layout 4.38": 2,
       "unsupported m15borderless borderless/poster -": 1,
@@ -116,9 +120,24 @@ describe("the Class and Case printings, imported", () => {
       expect(patch.frame_template, key).toBe("m15");
       expect(patch.rules_text, key).toBe(printing.oracle_text);
       if (!plain(key)) continue;
+      if (printing.colors?.length === 0) {
+        // MKM #1: the see-through frame it waits for, landing on M15.
+        expect(patch.frame_match, key).toMatchObject({ status: "nearest", template: "case", landOn: "m15", signature: "case/colourless", blockedBy: "4.5e" });
+        continue;
+      }
       // …and the match: the Class / Case frame, not yet verified in the
       // colour (main's said "PipGlyph has no Class layout yet", 4.27).
       expect(patch.frame_match, key).toMatchObject({ status: "nearest", template: "m15", signature: expect.stringMatching(/^(class|case)\/2015/), onceVerified: printing.layout });
+    }
+  });
+
+  it("never lands the colourless Case EXACT on `case/c` — the artifact frame standing in — even with it ticked (the #858 check)", () => {
+    const printing = card("mkm-1");
+    expect(printing.colors).toEqual([]);
+    for (const verified of [VERIFIED, new Set(ALL)]) {
+      const patch = finalizeImportMatch(mapScryfallToFormPatch(printing), verified);
+      expect(patch.frame_template).toBe("m15");
+      expect(patch.frame_match).toMatchObject({ status: "nearest", template: "case", landOn: "m15", blockedBy: "4.5e" });
     }
   });
 });

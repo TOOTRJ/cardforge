@@ -1,18 +1,38 @@
 import { describe, expect, it } from "vitest";
 import fixture from "@/tests/unit/cards/fixtures/class-case-oracle.json";
-import { CASE_SOLVE_REMINDER, CLASS_REMINDER, parseClassText } from "@/lib/cards/class-case";
+import {
+  CASE_SOLVE_REMINDER,
+  CLASS_REMINDER,
+  caseDocOf,
+  caseDocText,
+  caseSectionsMissing,
+  classDocOf,
+  classDocText,
+  parseCaseText,
+  parseClassText,
+} from "@/lib/cards/class-case";
+import { caseSections } from "@/lib/cards/class-layout";
 import { classFrameFits, classFrameOption, classFrameSections } from "@/lib/cards/class-frame";
 import {
-  NEW_CASE_ROWS,
-  NEW_CLASS_ROWS,
+  NEW_CLASS_DOC,
   canAddClassLevel,
-  caseRowsOfText,
+  caseEditorDoc,
+  caseEditorView,
+  caseSectionProblem,
+  classEditorDoc,
   classLevelCostProblem,
-  classRowsOfText,
-  composeCaseText,
-  composeClassText,
+  withAddedLevel,
+  withCaseBox,
+  withCaseReminder,
+  withClassReminder,
+  withFirstLevelText,
+  withLevelCostAt,
+  withLevelText,
+  withoutLevel,
 } from "@/lib/creator/class-rows";
+import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import {
+  classCaseFrameFits,
   framesForKind,
   subtypeFrameFits,
   subtypeFrameFor,
@@ -23,9 +43,10 @@ import { submittedRulesOf, type StructuredRulesValues } from "@/lib/creator/stru
 // ---------------------------------------------------------------------------
 // TODO 4.5e — the Class and Case frames in the creator (owner decisions
 // 2026-12-04):
-//   1. the rules text is the data — the editors are VIEWS of it; an
-//      untouched edit saves the stored text byte for byte, a new card, a
-//      remix or an edited text the canonical text;
+//   1. the rules text is the data — the editors are VIEWS of it; an edit
+//      saves the text as the editor holds it — only the parts its maker
+//      changed rewritten (the #858 check), a new card or a remix the
+//      canonical text;
 //   2. looks of the Enchantment kind, followed from the Class / Case subtype
 //      (the Vehicle's SUBTYPE_DRESSES), from M15 or the Nyx dress a new
 //      enchantment starts on — "Standard" the way back;
@@ -85,61 +106,135 @@ describe("the subtype follow (decision 2)", () => {
     expect(subtypeFrameFor("m15artifact", ["Vehicle"])).toBe("m15vehicle");
   });
 
+  it("refuses a card whose words say Creature — the frames print no P/T (the #858 check)", () => {
+    const face = (supertype: string | null) => ({ cardType: "enchantment", supertype, subtypes: ["Class"], title: "X", rulesText: "Draw.\n{1}: Level 2" });
+    expect(frameKindGateError("class", face(null))).toBeNull();
+    expect(frameKindGateError("class", face("Legendary"))).toBeNull();
+    expect(frameKindGateError("class", face("Creature"))).toBe(
+      "The Class frame prints no power / toughness — it is for enchantments that are not creatures — pick another frame.",
+    );
+    expect(frameKindGateError("case", { ...face("Legendary Creature"), subtypes: ["Case"] })).toMatch(/^The Case frame prints no power/);
+    // Every other frame as it was: an Enchantment Creature on M15 or Nyx.
+    expect(frameKindGateError("m15", face("Creature"))).toBeNull();
+    expect(classCaseFrameFits("m15nyx", { cardType: "enchantment", supertype: "Creature" })).toBe(true);
+  });
+
   it("offers both frames under the Enchantment kind's Variations", () => {
-    const verified = new Set(["class:w", "case:w", "m15:w", "m15nyx:w"]);
+    const verified = new Set(["class/w", "case/w", "m15/w", "m15nyx/w"]);
     const templates = framesForKind("enchantment", verified).map((f) => f.template);
     expect(templates).toEqual(expect.arrayContaining(["class", "case"]));
     expect(framesForKind("creature", verified).map((f) => f.template)).not.toContain("class");
   });
 });
 
-describe("the Class editor's rows (decisions 1, 3, 4)", () => {
+describe("the Class editor's parts (decisions 1, 3, 4; the #858 check)", () => {
   it("shows a new Class print's shape — the reminder and three levels — and writes nothing until typed", () => {
-    expect(classRowsOfText("")).toEqual(NEW_CLASS_ROWS);
-    expect(NEW_CLASS_ROWS.reminder).toBe(true);
-    expect(NEW_CLASS_ROWS.levels).toHaveLength(2);
-    // Typing in level 1 writes the whole shape, its levels' numbers by place.
-    const typed = composeClassText({ ...NEW_CLASS_ROWS, first: "Draw a card." });
+    expect(classEditorDoc("")).toEqual(NEW_CLASS_DOC);
+    expect(NEW_CLASS_DOC.reminder).toBe(CLASS_REMINDER);
+    expect(NEW_CLASS_DOC.levels.map((l) => l.level)).toEqual([2, 3]);
+    // Typing in level 1 writes the whole shape, its levels numbered by place.
+    const typed = classDocText(withFirstLevelText(NEW_CLASS_DOC, "Draw a card."));
     expect(typed).toBe(`${CLASS_REMINDER}\nDraw a card.\n: Level 2\n: Level 3`);
-    expect(classRowsOfText(typed)).toEqual({ ...NEW_CLASS_ROWS, first: "Draw a card." });
+    expect(classEditorDoc(typed)).toEqual({ ...NEW_CLASS_DOC, first: "Draw a card." });
   });
 
-  it("reads every printed Class back as the rows that compose its own text", () => {
+  it("reads every printed Class — and any text — back byte for byte", () => {
     for (const card of cards.filter((c) => c.layout === "class")) {
-      const rows = classRowsOfText(card.oracle);
-      expect(rows.reminder, card.printing).toBe(true);
-      expect(rows.levels, card.printing).toHaveLength(2);
-      expect(composeClassText(rows), card.printing).toBe(card.oracle);
+      const doc = classDocOf(card.oracle);
+      expect(doc.reminder, card.printing).toBe(CLASS_REMINDER);
+      expect(doc.levels, card.printing).toHaveLength(2);
+      expect(classDocText(doc), card.printing).toBe(card.oracle);
+    }
+    for (const text of ["\nDraw.\n\n{W} :  level 0\n  Gain 2 life.\n", "(gain the next level as a sorcery to add its ability.)\n{1}: Level 7", "Draw.\n{1}: Level 2\n{2}: Level 3\n{3}: Level 4\n{4}: Level 5\nX"]) {
+      expect(classDocText(classDocOf(text))).toBe(text);
     }
   });
 
-  it("removes the reminder, adds levels up to four, and asks for a level's cost", () => {
-    const rows = classRowsOfText(cards.find((c) => c.layout === "class")!.oracle);
-    expect(parseClassText(composeClassText({ ...rows, reminder: false })).reminder).toBe(false);
-    const four = { ...rows, levels: [...rows.levels, { cost: "", text: "" }] };
-    expect(canAddClassLevel(rows)).toBe(true);
-    expect(canAddClassLevel(four)).toBe(false);
-    expect(parseClassText(composeClassText(four)).levels.map((l) => l.level)).toEqual([1, 2, 3, 4]);
+  it("rewrites only the part its maker changed — the number a level line holds kept", () => {
+    const stored = `${CLASS_REMINDER}\nDraw a card.\n{W}: level 0\nThat's it.\n{2}{W} :  Level 3\nGain 2 life.`;
+    const doc = classDocOf(stored);
+    expect(doc.levels.map((l) => l.level)).toEqual([0, 3]);
+    // Another level's text: "{W}: level 0" and its "That's" stay as stored.
+    expect(classDocText(withLevelText(doc, 1, "Gain 3 life."))).toBe(stored.replace("Gain 2 life.", "Gain 3 life."));
+    // A cost: that line's cost alone.
+    expect(classDocText(withLevelCostAt(doc, 0, "{1}{W}"))).toBe(stored.replace("{W}: level 0", "{1}{W}: level 0"));
+    // Level 1's text, the reminder.
+    expect(classDocText(withFirstLevelText(doc, "Scry 1."))).toBe(stored.replace("Draw a card.", "Scry 1."));
+    expect(classDocText(withClassReminder(doc, false))).toBe(stored.replace(`${CLASS_REMINDER}\n`, ""));
+    // A stored variant of the reminder is kept while on.
+    const variant = classDocOf("(gain the next level as a sorcery  to add its ability.)\nX\n{1}: Level 2");
+    expect(withClassReminder(variant, true).reminder).toBe("(gain the next level as a sorcery  to add its ability.)");
+  });
+
+  it("numbers by place only when a level is added or removed", () => {
+    const doc = classDocOf(`Draw.\n{W}: level 0\nA.\n{2}{W}: Level 3\nB.`);
+    expect(classDocText(withAddedLevel(doc))).toBe(`Draw.\n{W}: level 2\nA.\n{2}{W}: Level 3\nB.\n: Level 4`);
+    expect(classDocText(withoutLevel(doc, 0))).toBe(`Draw.\n{2}{W}: Level 2\nB.`);
+    expect(canAddClassLevel(doc)).toBe(true);
+    expect(canAddClassLevel(withAddedLevel(doc))).toBe(false);
     expect(classLevelCostProblem([4])).toBe("Pick a cost for level 4, or remove it.");
     expect(classLevelCostProblem([2, 3])).toBe("Pick a cost for levels 2 and 3, or remove them.");
   });
+
+  it("draws the reminder line as stored (print = stored)", () => {
+    expect(parseClassText("(gain the next level as a sorcery to add its ability.)\nX").reminderLine).toBe(
+      "(gain the next level as a sorcery to add its ability.)",
+    );
+  });
 });
 
-describe("the Case editor's rows", () => {
-  it("shows a new Case both sections with the solve reminder on", () => {
-    expect(caseRowsOfText("")).toEqual(NEW_CASE_ROWS);
-    expect(composeCaseText({ ...NEW_CASE_ROWS, text: "Draw a card." })).toBe(`Draw a card.\nTo solve — ${CASE_SOLVE_REMINDER}\nSolved — `);
+describe("the Case editor's parts (the #858 check)", () => {
+  it("shows a new Case its sections with the solve reminder on, and writes only what is typed", () => {
+    const doc = caseEditorDoc("");
+    expect(caseEditorView(doc)).toEqual({ text: "", toSolve: "", solveReminder: true, solved: "" });
+    // Typing the Case's own text adds no section.
+    expect(caseDocText(withCaseBox(doc, "text", "Draw a card.", true))).toBe("Draw a card.");
+    // Typing To solve writes it, with the reminder.
+    const solving = withCaseBox(withCaseBox(doc, "text", "Draw a card.", true), "toSolve", "You attacked.", true);
+    expect(caseDocText(solving)).toBe(`Draw a card.\nTo solve — You attacked. ${CASE_SOLVE_REMINDER}`);
+    expect(caseDocText(withCaseBox(solving, "solved", "Gain 2 life.", true))).toBe(`Draw a card.\nTo solve — You attacked. ${CASE_SOLVE_REMINDER}\nSolved — Gain 2 life.`);
+    // The reminder taken off before To solve is typed: written without it.
+    expect(caseDocText(withCaseBox(withCaseReminder(doc, false), "toSolve", "X.", false))).toBe("To solve — X.");
   });
 
-  it("reads every printed Case back as the rows that compose its own text", () => {
+  it("reads every printed Case back byte for byte, and changes one section alone", () => {
     for (const card of cards.filter((c) => c.layout === "case")) {
-      const rows = caseRowsOfText(card.oracle);
-      expect(composeCaseText(rows), card.printing).toBe(card.oracle);
+      const doc = caseDocOf(card.oracle);
+      expect(caseDocText(doc), card.printing).toBe(card.oracle);
+      const view = caseEditorView(doc);
+      expect(caseDocText(withCaseBox(doc, "solved", view.solved, view.solveReminder)), card.printing).toBe(card.oracle);
     }
+    const stored = "Draw.\nTo solve -- you can't lose.\nSolved - Gain 2 life.";
+    const doc = caseDocOf(stored);
+    expect(caseDocText(withCaseBox(doc, "text", "Scry 1.", false))).toBe("Scry 1.\nTo solve -- you can't lose.\nSolved - Gain 2 life.");
+  });
+
+  it("never gains a second line when Solved comes before To solve", () => {
+    const stored = "Draw.\nSolved — Gain 2 life.\nTo solve — X.";
+    const doc = caseDocOf(stored);
+    expect(doc.order).toEqual(["solved", "toSolve"]);
+    expect(caseDocText(doc)).toBe(stored);
+    const view = caseEditorView(doc);
+    expect(view.toSolve).toBe("X.");
+    const edited = caseDocText(withCaseBox(doc, "toSolve", "Y.", view.solveReminder));
+    expect(edited).toBe("Draw.\nSolved — Gain 2 life.\nTo solve — Y.");
+    expect(edited.match(/To solve/g)).toHaveLength(1);
+    // …and the frame draws it in its order, each line once.
+    expect(caseSections(stored)).toEqual(["Draw.", "Solved — Gain 2 life.", "To solve — X."]);
+    expect(parseCaseText(stored)).toEqual({ text: "Draw.", toSolve: "X.", solved: "Gain 2 life." });
+  });
+
+  it("asks for an empty To solve or Solved", () => {
+    expect(caseSectionsMissing("Draw.")).toEqual(["toSolve", "solved"]);
+    expect(caseSectionsMissing(`Draw.\nTo solve — ${CASE_SOLVE_REMINDER}\nSolved — X.`)).toEqual(["toSolve"]);
+    expect(caseSectionsMissing("To solve — Y.\nSolved — ")).toEqual(["solved"]);
+    expect(caseSectionsMissing(cards.find((c) => c.layout === "case")!.oracle)).toEqual([]);
+    expect(caseSectionProblem(["toSolve", "solved"])).toBe("Write what solves the Case (To solve) and what it does once solved (Solved).");
+    expect(caseSectionProblem(["solved"])).toBe("Write what the Case does once solved (Solved).");
   });
 });
 
-describe("the save (decision 1)", () => {
+describe("the save (decision 1; the #858 check)", () => {
   const values = (rules_text: string): StructuredRulesValues => ({
     rules_text,
     loyalty_abilities: [],
@@ -155,10 +250,14 @@ describe("the save (decision 1)", () => {
     expect(out).toEqual({ rulesText: stored.trim(), faceContent: null });
   });
 
-  it("writes the canonical text for an edited text, a new card and a remix — and never a row", () => {
+  it("keeps an edited text as the editor holds it — the lines its maker didn't touch as stored", () => {
+    const edited = `${CLASS_REMINDER}\n\nDraw two cards.\n{2}{W} :  level 0\nGain 2 life.`;
+    expect(submittedRulesOf("enchantment", values(edited), { opened: values(klass), classFrame: "levels" })).toEqual({ rulesText: edited, faceContent: null });
+  });
+
+  it("writes the canonical text for a new card and a remix — and never a row", () => {
     const typed = `${CLASS_REMINDER}\n\nDraw a card.\n{2}{W} :  level 2\nGain 2 life.`;
     const canonical = `${CLASS_REMINDER}\nDraw a card.\n{2}{W}: Level 2\nGain 2 life.`;
-    expect(submittedRulesOf("enchantment", values(typed), { opened: values(klass), classFrame: "levels" })).toEqual({ rulesText: canonical, faceContent: null });
     expect(submittedRulesOf("enchantment", values(typed), { classFrame: "levels" })).toEqual({ rulesText: canonical, faceContent: null });
     expect(submittedRulesOf("enchantment", values("Draw.\nTo solve -- X.\nSolved - Y."), { classFrame: "solve" })).toEqual({
       rulesText: "Draw.\nTo solve — X.\nSolved — Y.",

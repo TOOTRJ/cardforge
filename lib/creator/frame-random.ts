@@ -20,6 +20,7 @@ import {
   isEnchantmentDress,
   isPickOnlyDress,
   sagaCreatureFrameFits,
+  classCaseFrameFits,
   sagaCreatureFrameFor,
   enchantmentDressBaseOf,
   saysSnow,
@@ -233,6 +234,9 @@ export function resolveGeneratedFrame(input: {
       // a Class with a level line, a Case with To solve and Solved — a
       // generated "Enchantment — Class" with plain text lands on its base.
       classFrameFits(choice.template, face?.rulesText) &&
+      // …and never for a card whose words say Creature (classCaseFrameFits:
+      // the frames print no P/T).
+      classCaseFrameFits(choice.template, type) &&
       // An enchantment dress (TODO 4.7: the Nyx frame) is for a card whose
       // type words say Enchantment — and a NEW Enchantment Creature or
       // Enchantment Artifact wears it rather than its plain frame wherever

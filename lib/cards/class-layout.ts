@@ -1,5 +1,5 @@
 import { blockHeightPx, layoutRulesAt, rulesLadderPx, type RulesLayout, type RulesLayoutInput } from "@/lib/cards/rules-layout";
-import { CLASS_REMINDER, caseSectionLines, parseClassText, type ClassText } from "@/lib/cards/class-case";
+import { caseSectionLines, classReminderLine, parseClassText, type ClassText } from "@/lib/cards/class-case";
 import { CLASS_HEADER_PX, classHeaderArt } from "@/lib/cards/class-art";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import type { StationDrawing, StationPiece, StationValue } from "@/lib/cards/station-layout";
@@ -228,7 +228,9 @@ function layClass(
   const sectionTexts: (RulesLayout | null)[] = [];
   let clipped = air < 0;
   if (text.reminder) {
-    const lay = layoutRulesAt(inputFor(profile, CLASS_REMINDER, null, reminder.top, reminder.barTop, "start", reminder.sizePx / HD_W), reminder.sizePx);
+    // The line as stored (print = stored: a case or spacing variant the
+    // grammar reads as the reminder draws as typed).
+    const lay = layoutRulesAt(inputFor(profile, classReminderLine(text), null, reminder.top, reminder.barTop, "start", reminder.sizePx / HD_W), reminder.sizePx);
     texts.push(lay);
     pieces.push(barPiece(colorHex, profile, reminder.barTop));
   }
@@ -285,11 +287,12 @@ export function classLayout(profile: Profile, card: ClassCard, colorHex: string,
 // ---------------------------------------------------------------------------
 
 /** A Case's sections as the frame draws them: the Case's own text, To
- *  solve, Solved — each as stored, its words included; an empty one left
- *  out (and its bar with it). */
+ *  solve, Solved — each as stored, its words included, in the text's order
+ *  (print's is To solve first); an empty one left out (and its bar with
+ *  it). */
 export function caseSections(rulesText: string | null | undefined): string[] {
   const s = caseSectionLines(rulesText);
-  return [s.text, s.toSolve, s.solved]
+  return [s.text, ...s.order.map((key) => s[key])]
     .filter((lines): lines is string[] => lines !== null)
     .map((lines) => lines.join("\n").trim())
     .filter((section) => section !== "");

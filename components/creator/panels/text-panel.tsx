@@ -59,9 +59,13 @@ type TextPanelProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into rules_text at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** The rules text the card opened with (an edit's or a remix's starting
+   *  text; null on a new card) — the station, Class and Case editors leave a
+   *  box that still holds its opened text alone on blur. */
+  openedRulesText?: string | null;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null }: TextPanelProps) {
   const {
     control,
     register,
@@ -100,9 +104,9 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
       {/* ONE control under its toolbar: the editor is the field — named for
           it, described by the helper or the error. No group around the two
           that would say "Rules text" twice (TODO 3b.24). */}
-      {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
+      {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {ownEditor ? null : (
       <FieldGroup
         kind="control"

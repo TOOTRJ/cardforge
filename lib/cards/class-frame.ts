@@ -28,3 +28,19 @@ export function classFrameFits(template: string | null | undefined, rulesText: s
   if (sections === "solve") return caseTextFits(rulesText);
   return true;
 }
+
+/** True on a Class or Case frame (a profile with `classText`). */
+export function isClassCaseFrame(template: string | null | undefined): boolean {
+  return classFrameSections(template) !== null;
+}
+
+/** The subtype words the Class and Case frames dress (SUBTYPE_DRESSES in
+ *  lib/creator/card-kinds.ts; a test holds the two together). Until TODO
+ *  4.5e PR 4 (the AI designer and its lint) the AI is taught NEITHER frame
+ *  (the #858 check): never offered one (lib/ai/frame-choices.ts
+ *  aiFrameOptions), never told to use or avoid the words in another frame's
+ *  brief (lib/ai/frame-brief.ts — every brief is main's), and no per-field
+ *  fill writes a Class's or a Case's rules text (CLASS_CASE_UNFILLED_FIELDS,
+ *  lib/ai/card-fill-shared.ts). resolveGeneratedFrame's guard
+ *  (classFrameFits) still keeps a text outside the grammar off them. */
+export const CLASS_CASE_WORDS: readonly string[] = ["Class", "Case"];

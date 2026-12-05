@@ -9,12 +9,13 @@
 //     reminder, on or off) and "Solved —".
 //
 // Each is a VIEW of the form's ONE `rules_text` (lib/creator/class-rows.ts):
-// the rows are read from the text and every change is written back into it,
-// so nothing here can disagree with the text, nothing is written by opening
-// a card, and every other way the text arrives (an AI fill, an import, a
-// frame change away and back) shows up as rows by itself. The boxes keep the
-// maker's keystrokes as typed (a `draft`) for exactly as long as the text is
-// still the one they wrote.
+// the parts are read from the text and every change rewrites the ONE part
+// it is about, so nothing here can disagree with the text, nothing is
+// written by opening a card, an edit never changes a line its maker did not
+// touch, and every other way the text arrives (an import, a frame change
+// away and back) shows up here by itself. The boxes keep the maker's
+// keystrokes as typed (a `draft`) for exactly as long as the text is still
+// the one they wrote.
 
 import { useId, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -31,14 +32,30 @@ import type { FormValues } from "@/lib/creator/form-types";
 import {
   CLASS_LEVEL_LIMIT_NOTE,
   canAddClassLevel,
-  caseRowsOfText,
-  classRowsOfText,
-  composeCaseText,
-  composeClassText,
-  type CaseEditorRows,
-  type ClassEditorRows,
+  caseEditorDoc,
+  caseEditorView,
+  classEditorDoc,
+  withAddedLevel,
+  withCaseBox,
+  withCaseReminder,
+  withClassReminder,
+  withFirstLevelText,
+  withLevelCostAt,
+  withLevelText,
+  withoutLevel,
+  type CaseEditorView,
 } from "@/lib/creator/class-rows";
-import { CASE_SOLVE_REMINDER, CLASS_REMINDER, extraClassLevelLines } from "@/lib/cards/class-case";
+import {
+  CASE_SOLVE_REMINDER,
+  CLASS_REMINDER,
+  caseDocOf,
+  caseDocText,
+  classDocOf,
+  classDocText,
+  extraClassLevelLines,
+  type CaseDoc,
+  type ClassDoc,
+} from "@/lib/cards/class-case";
 import { printTypography } from "@/lib/validation/print-typography";
 
 export const CLASS_FIRST_LEVEL_HELP =
@@ -52,6 +69,12 @@ type EditorProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into the first box at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** The rules text the card OPENED with — an edit's stored text (the
+   *  form's own baseline, refreshed when a save's refresh resets the form),
+   *  null on a new card. Never read from the form state's `defaultValues`:
+   *  that reads as nothing once another field is dirty (the #858 check), and
+   *  every box was then "edited" and rewritten on blur. */
+  openedRulesText: string | null;
 };
 
 /** The words row's "this …" and the form's rules field. */
@@ -59,14 +82,13 @@ function useRulesField() {
   const {
     control,
     setValue,
-    formState: { errors, defaultValues },
+    formState: { errors },
   } = useFormContext<FormValues>();
   const rulesText = useWatch({ control, name: "rules_text" }) ?? "";
   const [cardType, subtypesText] = useWatch({ control, name: ["card_type", "subtypes_text"] });
   const error = errors.rules_text?.message;
-  const opened = typeof defaultValues?.rules_text === "string" ? defaultValues.rules_text : "";
   const writeText = (text: string) => setValue("rules_text", text, { shouldDirty: true, shouldValidate: Boolean(error) });
-  return { rulesText, error, opened, writeText, selfReference: selfReferenceFor(cardType, parseSubtypes(subtypesText ?? "")) };
+  return { rulesText, error, writeText, selfReference: selfReferenceFor(cardType, parseSubtypes(subtypesText ?? "")) };
 }
 
 /** Print typography when a box loses focus (TODO 6.11) — the box alone, and
@@ -76,24 +98,22 @@ function tidyFor(openedTexts: ReadonlySet<string>) {
   return (text: string) => (openedTexts.has(text.trim()) ? text : printTypography(text, "rules"));
 }
 
-export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
-  const { rulesText, error, opened, writeText, selfReference } = useRulesField();
+export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: EditorProps) {
+  const { rulesText, error, writeText, selfReference } = useRulesField();
   const faceLabel = useFaceLabel();
   const groupId = useId();
-  const [draft, setDraft] = useState<ClassEditorRows | null>(null);
+  const [draft, setDraft] = useState<ClassDoc | null>(null);
   const [refused, setRefused] = useState(false);
-  const rows = draft && composeClassText(draft) === rulesText ? draft : classRowsOfText(rulesText);
+  const doc = draft && classDocText(draft) === rulesText ? draft : classEditorDoc(rulesText);
   const lastAdded = useRef<number | null>(null);
 
-  const write = (next: ClassEditorRows) => {
+  const write = (next: ClassDoc) => {
     setDraft(next);
-    writeText(composeClassText(next));
+    writeText(classDocText(next));
   };
-  const setLevel = (index: number, patch: Partial<ClassEditorRows["levels"][number]>) =>
-    write({ ...rows, levels: rows.levels.map((l, i) => (i === index ? { ...l, ...patch } : l)) });
 
-  const openedRows = classRowsOfText(opened);
-  const tidy = tidyFor(new Set([openedRows.first, ...openedRows.levels.map((l) => l.text)].map((t) => t.trim())));
+  const opened = classDocOf(openedRulesText ?? "");
+  const tidy = tidyFor(new Set([opened.first ?? "", ...opened.levels.map((l) => l.text ?? "")].map((t) => t.trim())));
   const extra = extraClassLevelLines(rulesText);
 
   return (
@@ -101,12 +121,12 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
       <label className="flex min-h-11 items-start gap-2 text-sm text-foreground" data-testid="class-reminder">
         <input
           type="checkbox"
-          checked={rows.reminder}
-          onChange={(event) => write({ ...rows, reminder: event.target.checked })}
+          checked={doc.reminder !== null}
+          onChange={(event) => write(withClassReminder(doc, event.target.checked))}
           className="mt-1 h-4 w-4 accent-[var(--color-primary)]"
         />
         <span>
-          Print the reminder: <em>{CLASS_REMINDER}</em>
+          Print the reminder: <em>{doc.reminder?.trim() || CLASS_REMINDER}</em>
         </span>
       </label>
 
@@ -121,11 +141,12 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
                 rulesTextRef.current = handle;
               }}
               name="class_level_1"
-              value={rows.first}
-              onChange={(next) => write({ ...rows, first: next })}
+              value={doc.first ?? ""}
+              onChange={(next) => write(withFirstLevelText(doc, next))}
               onBlur={() => {
-                const next = tidy(rows.first);
-                if (next !== rows.first) write({ ...rows, first: next });
+                const first = doc.first ?? "";
+                const next = tidy(first);
+                if (next !== first) write(withFirstLevelText(doc, next));
               }}
               aria-label={faceLabel ? `${faceLabel} rules text, level 1` : "Rules text, level 1"}
               aria-describedby={aria["aria-describedby"]}
@@ -148,10 +169,14 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
           </span>
         </div>
 
-        {rows.levels.map((level, i) => {
-          const n = i + 2;
+        {doc.levels.map((level, i) => {
+          // The number the level line holds (a stored "Level 0" shows as
+          // Level 0) — its place only names the row's field.
+          const n = level.level;
+          const place = i + 2;
+          const text = level.text ?? "";
           return (
-            <div key={i} data-testid={`class-level-${n}`} className="flex flex-col gap-2 rounded-lg border border-border bg-surface/40 p-3">
+            <div key={i} data-testid={`class-level-${place}`} className="flex flex-col gap-2 rounded-lg border border-border bg-surface/40 p-3">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-sm font-semibold text-foreground">Level {n}</span>
                 <Button
@@ -162,7 +187,7 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
                   aria-label={`Remove level ${n}`}
                   onClick={() => {
                     setRefused(false);
-                    write({ ...rows, levels: rows.levels.filter((_, at) => at !== i) });
+                    write(withoutLevel(doc, i));
                   }}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
@@ -179,17 +204,17 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
                   }
                 }}
               >
-                <ManaCostPicker value={level.cost} onChange={(cost) => setLevel(i, { cost })} />
+                <ManaCostPicker value={level.cost} onChange={(cost) => write(withLevelCostAt(doc, i, cost))} />
               </div>
               <PipTextEditor
-                name={`class_level_${n}`}
-                value={level.text}
-                onChange={(next) => setLevel(i, { text: next })}
+                name={`class_level_${place}`}
+                value={text}
+                onChange={(next) => write(withLevelText(doc, i, next))}
                 onBlur={() => {
-                  const next = tidy(level.text);
-                  if (next !== level.text) setLevel(i, { text: next });
+                  const next = tidy(text);
+                  if (next !== text) write(withLevelText(doc, i, next));
                 }}
-                placeholder={n === 2 ? "Creatures you control get +1/+1." : "Whenever you attack, draw a card."}
+                placeholder={place === 2 ? "Creatures you control get +1/+1." : "Whenever you attack, draw a card."}
                 rows={2}
                 aria-label={`Level ${n} text`}
                 className={textareaClass(false)}
@@ -213,18 +238,18 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
           data-testid="class-add-level"
           aria-describedby={refused ? `${groupId}-limit` : undefined}
           onClick={() => {
-            if (!canAddClassLevel(rows)) {
+            if (!canAddClassLevel(doc)) {
               setRefused(true);
               return;
             }
-            lastAdded.current = rows.levels.length;
-            write({ ...rows, levels: [...rows.levels, { cost: "", text: "" }] });
+            lastAdded.current = doc.levels.length;
+            write(withAddedLevel(doc));
           }}
         >
           <Plus className="h-4 w-4" aria-hidden />
           Add level
         </Button>
-        {refused && !canAddClassLevel(rows) ? (
+        {refused && !canAddClassLevel(doc) ? (
           <p id={`${groupId}-limit`} role="alert" data-testid="class-level-limit" className="text-xs text-danger">
             {CLASS_LEVEL_LIMIT_NOTE}
           </p>
@@ -234,24 +259,33 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
   );
 }
 
-export function CaseEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
-  const { rulesText, error, opened, writeText, selfReference } = useRulesField();
+export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: EditorProps) {
+  const { rulesText, error, writeText, selfReference } = useRulesField();
   const faceLabel = useFaceLabel();
-  const [draft, setDraft] = useState<CaseEditorRows | null>(null);
-  const rows = draft && composeCaseText(draft) === rulesText ? draft : caseRowsOfText(rulesText);
+  const [draft, setDraft] = useState<{ doc: CaseDoc; view: CaseEditorView } | null>(null);
+  const current =
+    draft && caseDocText(draft.doc) === rulesText
+      ? draft
+      : (() => {
+          const doc = caseEditorDoc(rulesText);
+          return { doc, view: caseEditorView(doc) };
+        })();
+  const rows = current.view;
 
-  const write = (next: CaseEditorRows) => {
-    setDraft(next);
-    writeText(composeCaseText(next));
+  const write = (doc: CaseDoc, view: CaseEditorView) => {
+    setDraft({ doc, view });
+    writeText(caseDocText(doc));
   };
-  const openedRows = caseRowsOfText(opened);
-  const tidy = tidyFor(new Set([openedRows.text, openedRows.toSolve, openedRows.solved].map((t) => t.trim())));
+  const opened = caseEditorView(caseDocOf(openedRulesText ?? ""));
+  const tidy = tidyFor(new Set([opened.text, opened.toSolve, opened.solved].map((t) => t.trim())));
+  const setBox = (key: "text" | "toSolve" | "solved", value: string) =>
+    write(withCaseBox(current.doc, key, value, rows.solveReminder), { ...rows, [key]: value });
   const box = (key: "text" | "toSolve" | "solved") => ({
     value: rows[key],
-    onChange: (next: string) => write({ ...rows, [key]: next }),
+    onChange: (next: string) => setBox(key, next),
     onBlur: () => {
       const next = tidy(rows[key]);
-      if (next !== rows[key]) write({ ...rows, [key]: next });
+      if (next !== rows[key]) setBox(key, next);
     },
   });
 
@@ -298,7 +332,7 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol }: EditorProps) {
         <input
           type="checkbox"
           checked={rows.solveReminder}
-          onChange={(event) => write({ ...rows, solveReminder: event.target.checked })}
+          onChange={(event) => write(withCaseReminder(current.doc, event.target.checked), { ...rows, solveReminder: event.target.checked })}
           className="mt-1 h-4 w-4 accent-[var(--color-primary)]"
         />
         <span>

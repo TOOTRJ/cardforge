@@ -1,80 +1,106 @@
 // The Class and Case EDITORS, their data (TODO 4.5e). Pure: no form, no
-// React (tests/unit/creator/class-rows.test.ts).
+// React (tests/unit/creator/class-case-frame.test.ts).
 //
 // ONE source (owner decision 1, 2026-12-04). A Class's or a Case's text is
 // the form's `rules_text` in the grammar both renderers read (lib/cards/
-// class-case.ts) — each editor is a VIEW of that one field: it shows the rows
-// the text holds and writes every change back into it. Nothing is carried
-// beside the text that could disagree with it, so every other path that sets
-// the rules text (an AI fill, an import, a frame change away and back, a
-// remix) shows up as rows by itself, and a card that leaves the frame shows
-// the same text in the ordinary rules box.
+// class-case.ts) — each editor is a VIEW of that one field: it shows the
+// parts the text holds and writes every change back into it. Nothing is
+// carried beside the text that could disagree with it, so every other path
+// that sets the rules text (an import, a frame change away and back, a
+// remix) shows up in the editor by itself, and a card that leaves the frame
+// shows the same text in the ordinary rules box.
 //
-// An EDIT never changes what its maker did not touch: nothing here writes on
-// open — the rows are read from the text, and the text is only rewritten by
-// a change to a row. A NEW card whose text is still empty shows print's
-// shape to fill in (decisions 3 and 4: the reminder and three levels; a
-// Case's two sections with the solve reminder) and writes it only when the
-// maker types.
+// An EDIT never changes what its maker did not touch (the #858 check): the
+// editors hold the text as its parts AS STORED (ClassDoc / CaseDoc) and each
+// change rewrites the ONE part it is about — a level's text, a level line's
+// cost, the reminder line, one Case section — every other line keeps its
+// characters. A level line keeps the number it holds ("Level 0" stays 0);
+// levels are numbered by their place only when the maker adds or removes
+// one. Nothing here writes on open. A NEW card whose text is still empty
+// shows print's shape to fill in (decisions 3 and 4: the reminder and three
+// levels; a Case's sections with the solve reminder on) and writes only
+// what the maker types — a Case section the maker never typed in is never
+// added.
 
 import {
+  CASE_SECTION_HEADS,
   CLASS_MAX_LEVELS,
   CLASS_NEW_LEVELS,
   CLASS_REMINDER,
+  caseDocOf,
+  classDocOf,
   classLevelLine,
   hasSolveReminder,
-  parseCaseText,
-  parseClassText,
+  withLevelCost,
+  withLevelNumber,
   withSolveReminder,
+  type CaseDoc,
+  type ClassDoc,
 } from "@/lib/cards/class-case";
 
-export type ClassEditorLevel = { cost: string; text: string };
-export type ClassEditorRows = {
-  reminder: boolean;
-  /** Level 1's text. */
-  first: string;
-  /** Level 2 onward, in order: each its cost and text (its number is its
-   *  place: level 2, 3, 4). */
-  levels: ClassEditorLevel[];
+// ---------------------------------------------------------------------------
+// Class
+// ---------------------------------------------------------------------------
+
+/** A new Class's parts: print's reminder and three levels, empty. */
+export const NEW_CLASS_DOC: ClassDoc = {
+  reminder: CLASS_REMINDER,
+  first: null,
+  levels: Array.from({ length: CLASS_NEW_LEVELS - 1 }, (_, i) => ({ line: classLevelLine("", i + 2), cost: "", level: i + 2, text: null })),
 };
 
-/** A new Class's rows: print's reminder and three levels, empty. */
-export const NEW_CLASS_ROWS: ClassEditorRows = {
-  reminder: true,
-  first: "",
-  levels: Array.from({ length: CLASS_NEW_LEVELS - 1 }, () => ({ cost: "", text: "" })),
-};
-
-/** The rows a rules text holds, as the editor shows them — print's shape
+/** The parts a rules text holds, as the editor shows them — print's shape
  *  for a text that is still empty. */
-export function classRowsOfText(rulesText: string | null | undefined): ClassEditorRows {
-  if (!(rulesText ?? "").trim()) return NEW_CLASS_ROWS;
-  const parsed = parseClassText(rulesText);
+export function classEditorDoc(rulesText: string | null | undefined): ClassDoc {
+  return (rulesText ?? "") === "" ? NEW_CLASS_DOC : classDocOf(rulesText);
+}
+
+const textOrNull = (text: string): string | null => (text === "" ? null : text);
+
+/** The reminder put on (the stored line kept, else print's) or taken off. */
+export function withClassReminder(doc: ClassDoc, on: boolean): ClassDoc {
+  return { ...doc, reminder: on ? (doc.reminder ?? CLASS_REMINDER) : null };
+}
+
+/** Level 1's text as typed. */
+export function withFirstLevelText(doc: ClassDoc, text: string): ClassDoc {
+  return { ...doc, first: textOrNull(text) };
+}
+
+/** A later level's text as typed (`index` 0 = level 2's row). */
+export function withLevelText(doc: ClassDoc, index: number, text: string): ClassDoc {
+  return { ...doc, levels: doc.levels.map((level, i) => (i === index ? { ...level, text: textOrNull(text) } : level)) };
+}
+
+/** A later level's cost: its line's cost rewritten, nothing else. */
+export function withLevelCostAt(doc: ClassDoc, index: number, cost: string): ClassDoc {
   return {
-    reminder: parsed.reminder,
-    first: parsed.levels[0]!.text,
-    levels: parsed.levels.slice(1).map((l) => ({ cost: l.cost, text: l.text })),
+    ...doc,
+    levels: doc.levels.map((level, i) => (i === index ? { ...level, cost: cost.trim(), line: withLevelCost(level.line, cost) } : level)),
   };
 }
 
-/** The rules text of the editor's rows AS TYPED — nothing trimmed, so a
- *  space or a new line typed at the end of a box survives the round trip
- *  through the form (the save writes the canonical text). Each later level
- *  is numbered by its place. */
-export function composeClassText(rows: ClassEditorRows): string {
-  const out: string[] = [];
-  if (rows.reminder) out.push(CLASS_REMINDER);
-  if (rows.first !== "") out.push(rows.first);
-  rows.levels.forEach((level, i) => {
-    out.push(classLevelLine(level.cost, i + 2));
-    if (level.text !== "") out.push(level.text);
-  });
-  return out.join("\n");
+/** Levels numbered by their place (level 2, 3, 4) — only when the maker
+ *  adds or removes one; a line already holding its place's number is left
+ *  as it is. */
+function numberedByPlace(levels: ClassDoc["levels"]): ClassDoc["levels"] {
+  return levels.map((level, i) => (level.level === i + 2 ? level : { ...level, level: i + 2, line: withLevelNumber(level.line, i + 2) }));
+}
+
+/** One more level, empty, at the end. */
+export function withAddedLevel(doc: ClassDoc): ClassDoc {
+  const n = doc.levels.length + 2;
+  return { ...doc, levels: numberedByPlace([...doc.levels, { line: classLevelLine("", n), cost: "", level: n, text: null }]) };
+}
+
+/** A level removed (`index` 0 = level 2's row). */
+export function withoutLevel(doc: ClassDoc, index: number): ClassDoc {
+  return { ...doc, levels: numberedByPlace(doc.levels.filter((_, i) => i !== index)) };
 }
 
 /** True while a level may be added (level 1 and up to three more). */
-export function canAddClassLevel(rows: ClassEditorRows): boolean {
-  return rows.levels.length + 1 < CLASS_MAX_LEVELS;
+export function canAddClassLevel(doc: Pick<ClassDoc, "levels">): boolean {
+  return doc.levels.length + 1 < CLASS_MAX_LEVELS;
 }
 
 /** What a save says of level lines with no cost yet (the form asks for
@@ -91,7 +117,8 @@ export const CLASS_LEVEL_LIMIT_NOTE = `A Class has up to ${CLASS_MAX_LEVELS} lev
 // Case
 // ---------------------------------------------------------------------------
 
-export type CaseEditorRows = {
+/** What the Case editor's boxes show. */
+export type CaseEditorView = {
   /** The Case's own abilities. */
   text: string;
   /** What solves it, without the solve reminder. */
@@ -102,30 +129,45 @@ export type CaseEditorRows = {
   solved: string;
 };
 
-/** A new Case's rows: both sections, the solve reminder on. */
-export const NEW_CASE_ROWS: CaseEditorRows = { text: "", toSolve: "", solveReminder: true, solved: "" };
-
-/** The rows a rules text holds, as the editor shows them — print's shape
- *  for a text that is still empty. A section the text has not got shows
- *  empty, and is written only once something is typed in it (or in a box
- *  before it). */
-export function caseRowsOfText(rulesText: string | null | undefined): CaseEditorRows {
-  if (!(rulesText ?? "").trim()) return NEW_CASE_ROWS;
-  const parsed = parseCaseText(rulesText);
-  const toSolve = parsed.toSolve ?? "";
-  const reminder = parsed.toSolve === null ? true : hasSolveReminder(toSolve);
+/** The view of a Case's parts — a section the text has not got shows
+ *  empty, the solve reminder on (print's shape). */
+export function caseEditorView(doc: CaseDoc): CaseEditorView {
+  const reminder = doc.toSolve === null ? true : hasSolveReminder(doc.toSolve.body);
   return {
-    text: parsed.text,
-    toSolve: reminder && parsed.toSolve !== null ? withSolveReminder(toSolve, false) : toSolve,
+    text: doc.text ?? "",
+    toSolve: doc.toSolve === null ? "" : reminder ? withSolveReminder(doc.toSolve.body, false) : doc.toSolve.body,
     solveReminder: reminder,
-    solved: parsed.solved ?? "",
+    solved: doc.solved?.body ?? "",
   };
 }
 
-/** The rules text of the editor's rows AS TYPED (see composeClassText). */
-export function composeCaseText(rows: CaseEditorRows): string {
-  const toSolve = rows.solveReminder ? withSolveReminder(rows.toSolve, true) : rows.toSolve;
-  return [rows.text === "" ? null : rows.text, `To solve — ${toSolve}`, `Solved — ${rows.solved}`]
-    .filter((part): part is string => part !== null)
-    .join("\n");
+/** One box's text as typed. A section the text has not got is written
+ *  only now — To solve before a Solved the text has, Solved at the end —
+ *  and with the solve reminder as the view has it. */
+export function withCaseBox(doc: CaseDoc, key: "text" | "toSolve" | "solved", value: string, solveReminder: boolean): CaseDoc {
+  if (key === "text") return { ...doc, text: textOrNull(value) };
+  const body = key === "toSolve" && solveReminder ? withSolveReminder(value, true) : value;
+  const section = doc[key];
+  if (section) return { ...doc, [key]: { ...section, body } };
+  const order = key === "toSolve" ? (["toSolve", ...doc.order] as CaseDoc["order"]) : ([...doc.order, "solved"] as CaseDoc["order"]);
+  return { ...doc, [key]: { head: CASE_SECTION_HEADS[key], body }, order };
+}
+
+/** The solve reminder put on or taken off a To solve section the text has
+ *  (one it has not got is written with the reminder as the view says, once
+ *  something is typed in it). */
+export function withCaseReminder(doc: CaseDoc, on: boolean): CaseDoc {
+  return doc.toSolve ? { ...doc, toSolve: { ...doc.toSolve, body: withSolveReminder(doc.toSolve.body, on) } } : doc;
+}
+
+/** The parts a rules text holds, as the editor holds them. */
+export function caseEditorDoc(rulesText: string | null | undefined): CaseDoc {
+  return caseDocOf(rulesText);
+}
+
+/** What a save says of a Case section with nothing in it (lib/creator/
+ *  form-schema.ts; lib/cards/class-case.ts caseSectionsMissing). */
+export function caseSectionProblem(missing: readonly ("toSolve" | "solved")[]): string {
+  if (missing.length === 2) return "Write what solves the Case (To solve) and what it does once solved (Solved).";
+  return missing[0] === "toSolve" ? "Write what solves the Case (To solve)." : "Write what the Case does once solved (Solved).";
 }

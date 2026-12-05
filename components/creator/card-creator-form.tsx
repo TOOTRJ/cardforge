@@ -79,7 +79,7 @@ import { aiDialogColorKey } from "@/lib/ai/frame-choices";
 import { isAiLayoutKind, layoutSkinOf } from "@/lib/ai/layout-design";
 import { fillCreditsFor, isAiDfcKind } from "@/lib/ai/dfc-design";
 import {
-  EMBLEM_UNFILLED_FIELDS,
+  fillHiddenFieldsFor,
   FILL_PRESETS,
   fillArtFrameOf,
   type CardFillField,
@@ -258,7 +258,7 @@ import {
   type SubmittedRulesOptions,
 } from "@/lib/creator/structured-rules";
 import { isStationFrame } from "@/lib/cards/station-frame";
-import { classFrameOption } from "@/lib/cards/class-frame";
+import { classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
 import { basicLandManaKey } from "@/lib/cards/watermark";
@@ -303,6 +303,7 @@ import {
   SUBTYPE_DRESS_WORDS,
   subtypesSay,
   templateRefusesKind,
+  classCaseFrameFits,
   enchantmentFrameFor,
   snowDressBaseOf,
   enchantmentDressBaseOf,
@@ -1880,9 +1881,11 @@ export function CardCreatorForm({
     const published = new Set(verifiedFrameKeys);
     // …and only a dress of the card's own kind: the Class and Case frames
     // (TODO 4.5e) dress the Enchantment kind's M15 frame, which a creature,
-    // an instant and a sorcery share.
+    // an instant and a sorcery share — and never a card whose words say
+    // Creature (classCaseFrameFits: they print no P/T).
+    const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
     const next = subtypeFrameFor(current, parseSubtypes(getValues("subtypes_text")), (dress) =>
-      isFrameComboAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind),
+      isFrameComboAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind) && classCaseFrameFits(dress, words),
     );
     if (next === current) return;
     if (!isFrameComboAvailable(next, colorKey, published)) return;
@@ -6166,12 +6169,32 @@ export function CardCreatorForm({
                     onInsertSymbol={(token) =>
                       insertSymbol(rulesTextRef, token)
                     }
+                    // The text the card opened with (the station, Class and
+                    // Case editors' baseline): an edit's or a remix's
+                    // starting text — `defaults`, which a save's refresh
+                    // resets the form to — none on a new card.
+                    openedRulesText={mode === "create" ? null : defaults.rules_text}
                   />
                 )}
                 <AbilitiesPanel statVis={statVis} />
                 {/* AI last — below the stats. Hidden on basic lands: the
                     step is icon-only there. */}
-                {!landBasicKey ? (
+                {!landBasicKey && isClassCaseFrame(watched.frame_style?.template) ? (
+                  // A Class or a Case (TODO 4.5e): the AI doesn't write its
+                  // rules text until PR 4 (the #858 check) — the flavor only.
+                  <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
+                    <p className="text-xs leading-5 text-muted">
+                      The AI writes the flavor to fit the rest of the card. It
+                      doesn&rsquo;t write a {classFrameSections(watched.frame_style?.template) === "levels" ? "Class" : "Case"}&rsquo;s
+                      rules text yet — that stays yours.
+                    </p>
+                    <AiFillButton
+                      label="Generate flavor with AI"
+                      disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
+                      onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "stats" && f !== "rules_text"))}
+                    />
+                  </div>
+                ) : !landBasicKey ? (
                   <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
                     <p className="text-xs leading-5 text-muted">
                       Stuck on the words? The AI writes the rules
@@ -6289,7 +6312,7 @@ export function CardCreatorForm({
             onGenerate={(options) => void handleAiFill(options)}
             myDecks={aiDecks ?? myDecks}
             canDesignForDeck={canDesignForDeck}
-            hiddenFields={kind === "emblem" ? EMBLEM_UNFILLED_FIELDS : undefined}
+            hiddenFields={fillHiddenFieldsFor(kind, watched.frame_style?.template)}
           />
           <CardIdeasDialog
             open={ideasOpen}

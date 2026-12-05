@@ -278,6 +278,13 @@ const PICKS: readonly Pick[] = [
   { from: "class/w/enchantment-short", why: "class: the pinned reminder and its bar, two level headers with their costs and Level N, three levels at one size" },
   { from: "class/g/enchantment-long", why: "class: four full levels — three headers, the levels' size stepped down with the same air round each" },
   { from: "case/u/enchantment-short", why: "case: the Case's text, To solve and Solved between two bars, the block on print's centre row" },
+  { from: "case/b/enchantment-long", why: "case: three long sections filling the column, the bars between them" },
+  {
+    from: "class/r/enchantment-short",
+    as: "@no-reminder",
+    why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
+    row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
+  },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

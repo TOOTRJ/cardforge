@@ -1388,6 +1388,27 @@ export function sagaCreatureDressReason(template: FrameTemplate): string | null 
   return isSagaCreatureDress(template) ? `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are creatures` : null;
 }
 
+/** True when this card may wear the template as far as its type words go —
+ *  the Class and Case frames' per-card half (TODO 4.5e; the #858 check):
+ *  never a card whose words say Creature — the card type or a supertype
+ *  word, never `printed_types`. No Class or Case was ever printed a
+ *  creature, and the frames draw no power / toughness, so an "Enchantment
+ *  Creature — Class" would save with its P/T silently undrawn. Every other
+ *  frame, any card. The server's kind gate, the Frame chips, the import
+ *  chooser, the reference validator, the generated-frame pool and the
+ *  creator's subtype follow read it. */
+export function classCaseFrameFits(template: FrameTemplate, type: TypeWordsFace): boolean {
+  if (!getFrameProfile(template).classText) return true;
+  return !(type.cardType !== "emblem" && typeLineHasWord(type, "Creature"));
+}
+
+/** Why a Class or Case frame is refused on a card (classCaseFrameFits). */
+export function classCaseFrameReason(template: FrameTemplate): string | null {
+  return getFrameProfile(template).classText
+    ? `The ${FRAME_TEMPLATE_LABELS[template]} frame prints no power / toughness — it is for enchantments that are not creatures`
+    : null;
+}
+
 // ---------------------------------------------------------------------------
 // Colourless on an ARTIFACT frame (TODO 4.25): a template whose colourless
 // `c` master is the pack's artifact frame, with no see-through colourless

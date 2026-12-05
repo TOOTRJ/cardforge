@@ -37,6 +37,7 @@ import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isStationFrame } from "@/lib/cards/station-frame";
+import { CLASS_CASE_WORDS } from "@/lib/cards/class-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { tokenHeightOf } from "@/lib/cards/token-height";
 import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, type CardType, type FrameEra, type FrameTemplate } from "@/types/card";
@@ -123,8 +124,12 @@ export function frameBrief(
     parts.push(`Its subtypes must include "${dressWord}".`);
     if (dressWord === "Vehicle") parts.push("It prints a power and toughness and has Crew N.");
   }
+  // (The Class and Case words are left out until TODO 4.5e PR 4: the AI is
+  // taught neither frame yet, so every other frame's brief is main's — the
+  // #858 check: 308 of 5,110 briefs gained "must NOT include Class or Case",
+  // published nowhere, on every card type of M15 and Nyx.)
   const forbidden = SUBTYPE_DRESS_WORDS.filter(
-    (word) => word !== dressWord && subtypeFrameFor(template, [word]) !== template,
+    (word) => !CLASS_CASE_WORDS.includes(word) && word !== dressWord && subtypeFrameFor(template, [word]) !== template,
   );
   if (forbidden.length > 0) parts.push(`Its subtypes must NOT include ${forbidden.map((word) => `"${word}"`).join(" or ")}.`);
   if (isStationFrame(template)) {

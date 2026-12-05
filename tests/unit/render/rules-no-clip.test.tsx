@@ -275,7 +275,8 @@ function consumersOf(template: FrameTemplate, text: RulesCase, rulesAlign?: "cen
   // The saga's rail replaces its box; a walker with abilities draws rows; a
   // textless frame (the full-art token's textless height) draws no box.
   // (The station frame sets its text through its own tiers layout, never this box — TODO 4.27a; "the station box" below holds its bands to the same rules.)
-  if (!layout.chapters && !layout.textless && !layout.tiers) {
+  // (…and so do the Class and Case frames, through their column's layout — TODO 4.5e; "the Class and Case columns" below.)
+  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.classText) {
     out.push({ key: `${template}/main`, layout: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show, rulesAlign }) });
   }
   // …but the saga CREATURE's rail has a second box beside it (TODO 4.5d:
@@ -454,11 +455,6 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // the prints' boxes; a long text clips at the floor, as on print.
   [["omen/main"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "typed, as printed"]],
   [["omen/adventure"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "flavor only", "typed, as printed"]],
-  // The Class and Case frames' text column (TODO 4.5e: 616 × 1521 px beside
-  // the art, every section's text at one size — lib/cards/class-layout.ts):
-  // everything but a full card's 1,200 characters, as the column's own
-  // describe block below says too.
-  [["class/main", "case/main"], ["1200 chars"]],
   // The saga creature's second box (TODO 4.5d): 1742–1937 px under the
   // raised type bar, the P/T plate a float in its corner — four or five
   // lines (FIN prints ONE: an ability or its flavour). An ability with its
@@ -505,7 +501,9 @@ describe("rules consumers — no clip, no keep-out ink, the layout's lines (Sato
     const keys = new Set(cases.flatMap((c) => c.keys.map((k) => k.split(" · ")[0])));
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
-      if (!p.chapters && !p.textless && !p.tiers) expect(keys.has(`${t}/main`), t).toBe(true);
+      if (!p.chapters && !p.textless && !p.tiers && !p.classText) expect(keys.has(`${t}/main`), t).toBe(true);
+      // Neither renderer draws a Class's or a Case's text in the plain box.
+      if (p.classText) expect(keys.has(`${t}/main`), t).toBe(false);
       if (p.textless) expect(keys.has(`${t}/main`), t).toBe(false);
     }
     expect(keys.has("adventure/adventure")).toBe(true);

@@ -117,10 +117,10 @@ describe("a Case's text", () => {
     expect(parsed).toEqual({ text: "Draw a card.", toSolve: "You have no cards in hand.", solved: "Draw two cards." });
   });
 
-  it("opens To solve only before Solved, and each once", () => {
-    const parsed = parseCaseText("Solved — A.\nTo solve — B.");
-    expect(parsed.toSolve).toBeNull();
-    expect(parsed.solved).toBe("A.\nTo solve — B.");
+  it("opens each section once, in whichever order the text has them (the #858 check)", () => {
+    const parsed = parseCaseText("Solved — A.\nTo solve — B.\nTo solve — C.");
+    expect(parsed.toSolve).toBe("B.\nTo solve — C.");
+    expect(parsed.solved).toBe("A.");
   });
 
   it("a text without both sections is no Case (the AI guard)", () => {
