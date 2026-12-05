@@ -1473,11 +1473,16 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // template, is untouched. The MH2 sketch spell frame (TODO 4.67) is the same
 // case: its `c` is the pack's Artifact Frame (the pack draws no colourless
 // frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
-// artifact), so a colourless Eldrazi creature never wears it.
+// artifact), so a colourless Eldrazi creature never wears it. So is the
+// futureshifted frame (TODO 4.15, owner decision 6): its `c` is the
+// ARTIFACT frame (Darksteel Garrison, Whetwheel); the pack's lilac
+// colourless frame — Ghostfire, the one colourless non-artifact printing —
+// is not built (the `future-colourless` gap). Its land is no such case: the
+// plain land IS the colourless land.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "future"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

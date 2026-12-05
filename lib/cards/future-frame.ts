@@ -4,12 +4,15 @@
 // TYPE ICON — the card type's glyph in the disc at the top left. Profile
 // data (FrameProfile.costArc / .typeIcon), read by BOTH renderers through the
 // functions below — never a renderer's own copy of a socket or a rule.
-// Client-safe, no imports but types.
+// Client-safe: pure functions over profile data and the shared font
+// metrics (no renderer, no I/O).
 // ---------------------------------------------------------------------------
 
 import type { CardType } from "@/types/card";
 import type { FrameProfile } from "@/lib/cards/template-layout";
 import { displayTextWidthEm, truncateDisplayLine } from "@/lib/cards/display-metrics";
+import { RULES_TARGETS, RULES_TARGET_SCALE } from "@/lib/cards/rules-layout";
+import { RULES_HD_WIDTH } from "@/lib/cards/typography";
 import { footerFace } from "@/lib/cards/type-faces";
 
 /** One socket's centre: % of the card's width and height. */
@@ -131,25 +134,41 @@ export function typeIconInk(slot: TypeIconSlot, masterKey: string): string {
   return slot.inkByColorKey?.[masterKey] ?? slot.colorHex;
 }
 
+/** The room (in em of the footer's own size) a footer's line has after its
+ *  riding brush and the brush's gap, on a bake `cardWidth` px wide — as the
+ *  bake draws them there: the brush and the gap at that width's whole px
+ *  (card-image.tsx's FooterBake call), the line at its whole-px size
+ *  (`fpx`). */
+function inlineBrushRoomEm(
+  footer: NonNullable<FrameProfile["footer"]>,
+  brush: NonNullable<FrameProfile["footerBrush"]>,
+  cardWidth: number,
+): number {
+  const roomPx =
+    (footer.rect.widthPct / 100) * cardWidth -
+    Math.round((brush.rect.widthPct / 100) * cardWidth) -
+    Math.round(((brush.inline?.gapPct ?? 0) / 100) * cardWidth);
+  return roomPx / Math.round(footer.sizePct * cardWidth);
+}
+
 /** The artist line of a footer whose brush RIDES it (FrameProfile
  *  .footerBrush.inline — the futureshifted footer, right-aligned against the
  *  P/T): cut with ONE "…" to the room the band leaves after the brush and its
- *  gap, measured at the stored HD bake's whole px — the same text in both
- *  renderers and at every size. Neither renderer's own text-overflow decides
- *  where a long line ends (Satori cuts at a word, the browser at a letter),
- *  so a cut line ends where every line ends. Any other footer: the line as
- *  given. */
+ *  gap — the SMALLEST of the bakes' rooms (the HD bake's and the 750 one's,
+ *  RULES_TARGETS: each rounds the brush, the gap and the size to its own
+ *  whole px), so every target and the preview print the same text, as the
+ *  rules layout is checked at both bakes. Neither renderer's own
+ *  text-overflow decides where a long line ends (Satori cuts at a word, the
+ *  browser at a letter), so a cut line ends where every line ends. Any other
+ *  footer: the line as given. */
 export function inlineBrushFooterLine(profile: Pick<FrameProfile, "footer" | "footerBrush">, line: string): string {
   const { footer, footerBrush } = profile;
   if (!footer || !footerBrush?.inline) return line;
-  const HD = 1500;
-  const roomPx =
-    (footer.rect.widthPct / 100) * HD -
-    Math.round((footerBrush.rect.widthPct / 100) * HD) -
-    Math.round((footerBrush.inline.gapPct / 100) * HD);
-  const fontPx = footer.sizePct * HD;
+  const roomEm = Math.min(
+    ...RULES_TARGETS.map((target) => inlineBrushRoomEm(footer, footerBrush, RULES_HD_WIDTH.portrait * RULES_TARGET_SCALE[target])),
+  );
   const face = footerFace(footer).id;
-  return truncateDisplayLine(line, roomPx / fontPx, (s) =>
+  return truncateDisplayLine(line, roomEm, (s) =>
     displayTextWidthEm(s, { letterSpacingEm: footer.letterSpacingEm ?? 0, uppercase: footer.uppercase, face }),
   );
 }

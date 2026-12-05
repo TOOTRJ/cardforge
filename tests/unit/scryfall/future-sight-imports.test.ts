@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import printingsData from "./fixtures/future-sight-printings.json";
+import signaturePrintings from "./fixtures/signature-printings.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { frameColorsFromScryfall, frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { FUTURE_REDRAWN_FROM } from "@/lib/scryfall/frame-signatures";
@@ -7,6 +8,7 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import type { FrameTemplate } from "@/types/card";
 
@@ -163,5 +165,24 @@ describe("the futureshifted imports", () => {
     // …and the creator offers it where it is verified.
     expect(frameChoicesForType("creature", verified).find((f) => f.template === "future")?.availableColorKeys).toEqual(expect.arrayContaining([...KEYS]));
     expect(frameChoicesForType("creature", every("m15")).find((f) => f.template === "future")?.availableColorKeys ?? []).toEqual([]);
+  });
+
+  it("the import chooser never offers or preselects it for a printing that doesn't name it — it waits under Show all frames", () => {
+    // DSK #389 (a blue Japan showcase, nearest M15): with the futureshifted
+    // frame the only creature frame published in blue, the chooser's
+    // fallback (every frame of the kind) offered it first and preselected it.
+    const showcase = scryfallCardSchema.parse((signaturePrintings as Record<string, unknown>)["dsk-389"]);
+    const plan = (verified: Set<string>) => importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(showcase), verified), verified);
+    const only = plan(new Set([frameComboKey("future", "u")]));
+    if (only.mode !== "choose") throw new Error(`a choice, not ${only.mode}`);
+    expect(only.options.map((o) => o.template)).not.toContain("future");
+    expect(only.preselected).not.toEqual({ template: "future" });
+    expect(only.moreOptions.map((o) => o.template)).toContain("future");
+    // Beside another era's frame, that one is offered and preselected.
+    const both = plan(new Set([frameComboKey("retro", "u"), frameComboKey("future", "u")]));
+    if (both.mode !== "choose") throw new Error(`a choice, not ${both.mode}`);
+    expect(both.options.map((o) => o.template)).toEqual(["retro"]);
+    expect(both.preselected).toEqual({ template: "retro" });
+    expect(both.moreOptions.map((o) => o.template)).toContain("future");
   });
 });

@@ -3211,8 +3211,10 @@ lands. Its own era in the picker ("Future Sight (2007)", between the 2003
 frame and M15: `ERA_TYPE_FRAME.future`) — a frame a card wears only when
 it is ASKED for (`isAskOnlyFrame`, `lib/creator/card-kinds.ts`): never a new
 card's default, never the AI's random draw (`resolveGeneratedFrame`; a
-request by name lands there) and never another frame's stand-in
-(`resolvePublishedFrame`). It dresses the six card types Future Sight
+request by name lands there), never another frame's stand-in
+(`resolvePublishedFrame`) and never offered first by the import chooser to
+a printing that doesn't name it (`importFramePlan`: behind "Show all
+frames"). It dresses the six card types Future Sight
 printed on it and nothing else (owner decision 5): `future` the creature,
 instant, sorcery, artifact and enchantment, `futureland` the land — the
 server's kind gate refuses every other kind on both (`templateRefusesKind`,
@@ -3256,7 +3258,9 @@ regions read off the re-cut master's own outlines, `futureRegions`: the pack
 ships no masks); its soft outer rim is flattened onto black by the master
 pass (`flattenFutureRim`). All of it is `scripts/lib/future-2007.mjs`. `c`
 is the ARTIFACT frame (the pack's lilac colourless frame — Ghostfire, one
-printing — is not built: the `future-colourless` gap); `m` is the pack's
+printing — is not built: the `future-colourless` gap), so a colourless card
+wears it only when its words say Artifact (`COLORLESS_ARTIFACT_FRAMES`, as
+the MH2 sketch frame: the kind gate, the AI's asks, the remixes); `m` is the pack's
 gold, kept as drawn (Future Sight printed no gold card). `futureland/c` is
 the plain land (Zoetic Cavern); its other keys are the same land, stand-ins
 never ticked until TODO 4.15b draws the land in its colours. The P/T plates
@@ -3298,8 +3302,10 @@ artist 46 px RIGHT-aligned ending at 1109 px (baseline 1935) with the brush
 96 × 17 px riding 9 px before it (`footerBrush.inline`: the 2003 frame's
 brush drawn in the footer's own row in both renderers; a line too long for
 the room the brush and its gap leave is cut ONCE, by measure, for both
-renderers — `inlineBrushFooterLine`, `lib/cards/future-frame.ts` — so it
-ends where every line ends), the © slot 34 px right-aligned at 1108 px
+renderers and both bakes — `inlineBrushFooterLine`,
+`lib/cards/future-frame.ts`, against the SMALLER of the HD and 750 bakes'
+rooms (each rounds the brush, its gap and the size to its own whole px) — so
+it ends where every line ends), the © slot 34 px right-aligned at 1108 px
 (`copyrightSlot.endPct`). Ink: dark on the white
 frame and the artifact frame, light on the rest, no shadow; on the land the
 name and type line are dark on the tan bars. The prints set names, type

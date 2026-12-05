@@ -236,6 +236,24 @@ describe("the futureshifted frame — text on the prints' places, in the prints'
     expect(text.document.body.textContent).not.toContain(nbsp(long));
   });
 
+  // A credit between the two bakes' rooms (12.913 em at 750 — the brush,
+  // its gap and the size rounded to that width's whole px — and 12.935 em at
+  // HD) printed whole at HD and in the preview but was cut by the 750 bake:
+  // the line is cut against the SMALLER room, so every target prints the
+  // same text.
+  it("cuts a credit between the 750 and HD rooms the same way at both", async () => {
+    const credit = "Edna Edna Edna Edna Edna E";
+    const cut = inlineBrushFooterLine(future, credit);
+    expect(cut).toBe("Edna Edna Edna Edna Edn…");
+    const band = [380, 1895, 1125, 1950];
+    const [hd, small] = [inkBox(await bake(card({ artistCredit: credit }), "hd"), band, isDark)!, inkBox(await bake(card({ artistCredit: credit }), "default"), band, isDark)!];
+    // The same text: the same extent (HD px), both ending where every line ends.
+    expect(Math.abs(hd.x0 - small.x0), `${JSON.stringify(hd)} ${JSON.stringify(small)}`).toBeLessThanOrEqual(4);
+    expect(Math.abs(hd.x1 - small.x1), `${JSON.stringify(hd)} ${JSON.stringify(small)}`).toBeLessThanOrEqual(4);
+    // …the cut line, not the whole credit (which starts at 410 px).
+    expect(hd.x0, JSON.stringify(hd)).toBeGreaterThan(420);
+  }, 120_000);
+
   // An owner's own PICTURE (a W/U/B/R/G/C picture override, a `{*CODE}` with
   // a picture) sits in its socket like every pip on the arc: the ring, the
   // picture at the face's size in its middle — never a bare disc the

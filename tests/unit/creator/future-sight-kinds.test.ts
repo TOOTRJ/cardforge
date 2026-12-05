@@ -4,6 +4,7 @@ import { CARD_KIND_VALUES, templateRefusesKind, type CardKind } from "@/lib/crea
 import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
+import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import type { CardType } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -73,5 +74,41 @@ describe("the futureshifted pair is never a stand-in", () => {
     expect(
       resolvePublishedFrame({ kind: "creature", candidates: ["future"], colorKey: "r", verifiedKeys: new Set([frameComboKey("future", "r")]), prefer: "frame" }),
     ).toMatchObject({ status: "exact", template: "future" });
+  });
+});
+
+describe("a colourless card wears Future Sight only as an artifact (owner decision 6)", () => {
+  // `future/c` is the ARTIFACT frame; the pack's lilac colourless frame
+  // (Ghostfire) is not built — so a colourless creature, instant, sorcery
+  // or enchantment never wears it, verified or not (COLORLESS_ARTIFACT_FRAMES).
+  const C = new Set(["w", "u", "b", "r", "g", "c", "m"].flatMap((k) => ["m15", "m15artifact", "future"].map((t) => frameComboKey(t, k))));
+  const face = (over: Record<string, unknown> = {}) => ({ cardType: "creature" as CardType, title: "Probe", subtypes: ["Eldrazi"], ...over });
+
+  it("the server's kind gate refuses a colourless non-artifact there and lets an artifact and a coloured card through", () => {
+    for (const cardType of ["creature", "instant", "sorcery", "enchantment"] as CardType[]) {
+      expect(frameKindGateError("future", face({ cardType, colorIdentity: [] })), cardType).toMatch(/only as an artifact/);
+      expect(frameKindGateError("future", face({ cardType, colorIdentity: ["colorless"] })), cardType).toMatch(/only as an artifact/);
+    }
+    expect(frameKindGateError("future", face({ colorIdentity: [], supertype: "Artifact" }))).toBeNull();
+    expect(frameKindGateError("future", face({ cardType: "artifact", colorIdentity: [] }))).toBeNull();
+    expect(frameKindGateError("future", face({ colorIdentity: ["red"] }))).toBeNull();
+    // The plain land IS the colourless land.
+    expect(frameKindGateError("futureland", { cardType: "land", title: "Probe", colorIdentity: [] })).toBeNull();
+  });
+
+  it("an AI ask by name never lands a colourless non-artifact there, with `future/c` verified", () => {
+    const ask = (supertype: string | null, colorIdentity: string[]) =>
+      resolveGeneratedFrame({
+        cardType: "creature",
+        requested: "future",
+        colorIdentity: colorIdentity as never,
+        verifiedKeys: C,
+        face: { cardType: "creature", supertype, subtypes: [], title: "X", rulesText: "" },
+        random: () => 0,
+        fallback: "none",
+      });
+    expect(ask(null, [])).not.toBe("future");
+    expect(ask("Artifact", [])).toBe("future");
+    expect(ask(null, ["red"])).toBe("future");
   });
 });
