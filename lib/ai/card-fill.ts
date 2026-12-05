@@ -19,6 +19,7 @@ import {
   stationGapsLeftEmpty,
   stationWordOf,
 } from "@/lib/ai/station-design";
+import { LevelerTextUnfitError, levelerFillRefusal, levelerFillText } from "@/lib/ai/leveler-design";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -106,6 +107,15 @@ export async function designCardFill(
   const wantsType = input.want.includes("card_type");
   const wantsRarity = input.want.includes("rarity");
   const wantsColors = input.want.includes("color_identity");
+  // A card on the leveler frame whose own levels are in a shape the fill
+  // won't guess at (TODO 4.5e, PR 2: one LEVEL line, three or more, one with
+  // no P/T line) — refused HERE, before the AI is asked and before the job
+  // (and its credit) exists: the fill never rewrites or drops a line of them.
+  if (input.want.includes("rules_text") && input.locked.leveler_text !== undefined) {
+    const others = input.want.some((field) => field !== "rules_text");
+    const refusal = levelerFillRefusal(input.locked.leveler_text, others);
+    if (refusal) throw new LevelerTextUnfitError(others, refusal);
+  }
   const { cards } = await designCards({
     theme: input.theme,
     style: input.style,
@@ -135,6 +145,14 @@ export async function designCardFill(
   const fields = pickFillResult(designed, input.want);
   if (fields.rules_text !== undefined) {
     fields.rules_text = stationFillRules(input, designed, fields.rules_text);
+    // A card on the leveler frame (TODO 4.5e, PR 2): the text in the
+    // leveler's shape, its two levels kept; out of shape, the fill is
+    // refused HERE — at plan time, before the job (and its credit) exists.
+    if (input.locked.leveler_text !== undefined) {
+      const text = levelerFillText(input.locked.leveler_text, fields.rules_text);
+      if (text === null) throw new LevelerTextUnfitError(input.want.some((field) => field !== "rules_text"));
+      fields.rules_text = text;
+    }
   }
   if (input.layout && isAiDfcKind(input.layout)) {
     // A double-faced card's back (PR 3): the plan judges it and writes the

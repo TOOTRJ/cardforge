@@ -1,0 +1,3704 @@
+{
+ "records": {
+  "card plan · creature · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Emberwake Tyrant",
+      "cost": "{3}{R}{R}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Dragon"
+      ],
+      "rarity": "rare",
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "Flying, haste\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.",
+      "flavor_text": "Its allies learned to fly behind it.",
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "agclassic",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Emberwake Tyrant"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type creature."
+    }
+   ]
+  },
+  "card plan · creature · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Emberwake Tyrant",
+      "cost": "{3}{R}{R}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Dragon"
+      ],
+      "rarity": "rare",
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "Flying, haste\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.",
+      "flavor_text": "Its allies learned to fly behind it.",
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "agclassic",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Emberwake Tyrant"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type creature."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Emberwake Tyrant\",\"cost\":\"3RR\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Dragon\"],\"rarity\":\"rare\",\"color_identity\":[\"red\"],\"rules_text\":\"Flying, haste\\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"3RR\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "card plan · creature · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Emberwake Tyrant",
+      "cost": "3RR",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Dragon"
+      ],
+      "rarity": "rare",
+      "color_identity": [
+       "colorless"
+      ],
+      "rules_text": "Flying, haste\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.",
+      "flavor_text": "Its allies learned to fly behind it.",
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "agclassic",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Emberwake Tyrant"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type creature."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Emberwake Tyrant\",\"cost\":\"3RR\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Dragon\"],\"rarity\":\"rare\",\"color_identity\":[\"red\"],\"rules_text\":\"Flying, haste\\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"3RR\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "card plan · instant · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Riptide Calculus",
+      "cost": "{1}{U}{U}",
+      "card_type": "instant",
+      "supertype": null,
+      "subtypes": [],
+      "rarity": "rare",
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "Counter target spell unless its controller pays {2}. Draw a card.",
+      "flavor_text": "Its allies learned to fly behind it.",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "agclassic",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Riptide Calculus"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type instant."
+    }
+   ]
+  },
+  "card plan · instant · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Riptide Calculus",
+      "cost": "{1}{U}{U}",
+      "card_type": "instant",
+      "supertype": null,
+      "subtypes": [],
+      "rarity": "rare",
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "Counter target spell unless its controller pays {2}. Draw a card.",
+      "flavor_text": "Its allies learned to fly behind it.",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "agclassic",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Riptide Calculus"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type instant."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Riptide Calculus\",\"cost\":\"1UU\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"rare\",\"color_identity\":[\"blue\"],\"rules_text\":\"Counter target spell unless its controller pays {2}. Draw a card.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"1UU\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "card plan · instant · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Riptide Calculus",
+      "cost": "1UU",
+      "card_type": "instant",
+      "supertype": null,
+      "subtypes": [],
+      "rarity": "rare",
+      "color_identity": [
+       "colorless"
+      ],
+      "rules_text": "Counter target spell unless its controller pays {2}. Draw a card.",
+      "flavor_text": "Its allies learned to fly behind it.",
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "agclassic",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Riptide Calculus"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type instant."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Riptide Calculus\",\"cost\":\"1UU\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"rare\",\"color_identity\":[\"blue\"],\"rules_text\":\"Counter target spell unless its controller pays {2}. Draw a card.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"1UU\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "card plan · planeswalker · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Veyra, Tide Oracle",
+      "cost": "{2}{U}{U}",
+      "card_type": "planeswalker",
+      "supertype": "Legendary",
+      "subtypes": [
+       "Veyra"
+      ],
+      "rarity": "rare",
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "+1: Draw a card.\n-3: Return target creature to its owner's hand.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": "4",
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "m15pw",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Veyra, Tide Oracle"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type planeswalker."
+    }
+   ]
+  },
+  "card plan · planeswalker · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Veyra, Tide Oracle",
+      "cost": "{2}{U}{U}",
+      "card_type": "planeswalker",
+      "supertype": "Legendary",
+      "subtypes": [
+       "Veyra"
+      ],
+      "rarity": "rare",
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "+1: Draw a card.\n-3: Return target creature to its owner's hand.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": "4",
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "m15pw",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Veyra, Tide Oracle"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type planeswalker."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Veyra, Tide Oracle\",\"cost\":\"2UU\",\"card_type\":\"planeswalker\",\"supertype\":\"Legendary\",\"subtypes\":[\"Veyra\"],\"rarity\":\"rare\",\"color_identity\":[\"blue\"],\"rules_text\":\"+1: Draw a card.\\n-3: Return target creature to its owner's hand.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":\"4\",\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"2UU\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "card plan · planeswalker · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card",
+    "plan": {
+     "card": {
+      "title": "Veyra, Tide Oracle",
+      "cost": "2UU",
+      "card_type": "planeswalker",
+      "supertype": "Legendary",
+      "subtypes": [
+       "Veyra"
+      ],
+      "rarity": "rare",
+      "color_identity": [
+       "colorless"
+      ],
+      "rules_text": "+1: Draw a card.\n-3: Return target creature to its owner's hand.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": "4",
+      "defense": null,
+      "art_prompt": "A crimson dragon over a caldera at dawn."
+     },
+     "style": null,
+     "frame_template": "m15pw",
+     "deck_id": null,
+     "step_labels": {
+      "card:0": "Veyra, Tide Oracle"
+     }
+    },
+    "steps": [
+     {
+      "key": "card:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Theme: embers\nDesign exactly 1 card:\nCard 1: card_type planeswalker."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Veyra, Tide Oracle\",\"cost\":\"2UU\",\"card_type\":\"planeswalker\",\"supertype\":\"Legendary\",\"subtypes\":[\"Veyra\"],\"rarity\":\"rare\",\"color_identity\":[\"blue\"],\"rules_text\":\"+1: Draw a card.\\n-3: Return target creature to its owner's hand.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":\"4\",\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"2UU\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "fill plan · creature · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "rules_text",
+      "flavor_text",
+      "cost"
+     ],
+     "fields": {
+      "cost": "{3}{R}{R}",
+      "rules_text": "Flying, haste\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.",
+      "flavor_text": "Its allies learned to fly behind it."
+     },
+     "art_prompt": "A crimson dragon over a caldera at dawn.",
+     "style": null,
+     "frame_template": null,
+     "deck_id": null,
+     "step_labels": {
+      "fill:0": "Emberwake Tyrant"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: red. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Emberwake Tyrant\"; type line \"creature — Dragon\"; color identity red; stats 4/4. Design only: rules text, flavor text, mana cost — make them fit the kept parts naturally."
+    }
+   ]
+  },
+  "fill plan · creature · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "rules_text",
+      "flavor_text",
+      "cost"
+     ],
+     "fields": {
+      "cost": "{3}{R}{R}",
+      "rules_text": "Flying, haste\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.",
+      "flavor_text": "Its allies learned to fly behind it."
+     },
+     "art_prompt": "A crimson dragon over a caldera at dawn.",
+     "style": null,
+     "frame_template": null,
+     "deck_id": null,
+     "step_labels": {
+      "fill:0": "Emberwake Tyrant"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: red. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Emberwake Tyrant\"; type line \"creature — Dragon\"; color identity red; stats 4/4. Design only: rules text, flavor text, mana cost — make them fit the kept parts naturally."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Emberwake Tyrant\",\"cost\":\"3RR\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Dragon\"],\"rarity\":\"rare\",\"color_identity\":[\"red\"],\"rules_text\":\"Flying, haste\\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"3RR\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "fill plan · creature · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "rules_text",
+      "flavor_text",
+      "cost"
+     ],
+     "fields": {
+      "cost": "3RR",
+      "rules_text": "Flying, haste\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.",
+      "flavor_text": "Its allies learned to fly behind it."
+     },
+     "art_prompt": "A crimson dragon over a caldera at dawn.",
+     "style": null,
+     "frame_template": null,
+     "deck_id": null,
+     "step_labels": {
+      "fill:0": "Emberwake Tyrant"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: red. This card already exists in part. Keep these EXACTLY as given, reproducing them verbatim in your output: title \"Emberwake Tyrant\"; type line \"creature — Dragon\"; color identity red; stats 4/4. Design only: rules text, flavor text, mana cost — make them fit the kept parts naturally."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "ea552e2c1a1bb779",
+     "schema": "07b1fe6c13290f82",
+     "prompt": "Card 1: {\"title\":\"Emberwake Tyrant\",\"cost\":\"3RR\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Dragon\"],\"rarity\":\"rare\",\"color_identity\":[\"red\"],\"rules_text\":\"Flying, haste\\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each player.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A crimson dragon over a caldera at dawn.\"}\nFindings: [cost] Mana cost \"3RR\" isn't valid curly-brace notation. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "layout fill · saga · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "The Long Thaw",
+      "cost": "{2}{G}",
+      "card_type": "enchantment",
+      "supertype": null,
+      "subtypes": [
+       "Saga"
+      ],
+      "color_identity": [
+       "green"
+      ],
+      "rules_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Draw a card.\nII, III — Create a 2/2 green Bear creature token.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null
+     },
+     "art_prompt": "A frozen river cracking open under a spring sun, bears waking on its banks.",
+     "style": null,
+     "frame_template": "saga",
+     "art_face": {
+      "template": "saga",
+      "color_identity": [
+       "green"
+      ],
+      "card_type": "enchantment",
+      "supertype": null,
+      "cost": "{2}{G}"
+     },
+     "deck_id": null,
+     "art_brief": "A tall storybook scene that captures the saga's tale in one moment: one strong subject composed for a tall, narrow panel.",
+     "step_labels": {
+      "fill:0": "The Long Thaw"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "beda4ca27c9e0c6f",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type enchantment. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Saga\", the modern frame (2015 on). It is a SAGA: card_type \"enchantment\", subtypes include \"Saga\", supertype without \"Creature\", no power or toughness. Write `saga`: `chapters` — two to four rows (never more than six), chapter numbers I, II, III… in order from I with no gap or repeat, a row may cover two chapters ([1, 2] prints \"I, II —\"); each chapter ONE short effect under about 120 characters, building a small story; `intro` null (the frame prints the lore-counter reminder). rules_text: the same chapters as lines \"I — effect\"."
+    }
+   ]
+  },
+  "layout fill · saga · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "The Long Thaw",
+      "cost": "{2}{G}",
+      "card_type": "enchantment",
+      "supertype": null,
+      "subtypes": [
+       "Saga"
+      ],
+      "color_identity": [
+       "green"
+      ],
+      "rules_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Draw a card.\nII, III — Create a 2/2 green Bear creature token.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null
+     },
+     "art_prompt": "A frozen river cracking open under a spring sun, bears waking on its banks.",
+     "style": null,
+     "frame_template": "saga",
+     "art_face": {
+      "template": "saga",
+      "color_identity": [
+       "green"
+      ],
+      "card_type": "enchantment",
+      "supertype": null,
+      "cost": "{2}{G}"
+     },
+     "deck_id": null,
+     "art_brief": "A tall storybook scene that captures the saga's tale in one moment: one strong subject composed for a tall, narrow panel.",
+     "step_labels": {
+      "fill:0": "The Long Thaw"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "beda4ca27c9e0c6f",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type enchantment. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Saga\", the modern frame (2015 on). It is a SAGA: card_type \"enchantment\", subtypes include \"Saga\", supertype without \"Creature\", no power or toughness. Write `saga`: `chapters` — two to four rows (never more than six), chapter numbers I, II, III… in order from I with no gap or repeat, a row may cover two chapters ([1, 2] prints \"I, II —\"); each chapter ONE short effect under about 120 characters, building a small story; `intro` null (the frame prints the lore-counter reminder). rules_text: the same chapters as lines \"I — effect\"."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "beda4ca27c9e0c6f",
+     "prompt": "Card 1: {\"title\":\"The Long Thaw\",\"cost\":\"{2}{G}\",\"card_type\":\"enchantment\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"green\"],\"rules_text\":\"(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\\nI — Draw a card.\\nII, III — Create a 2/2 green Bear creature token.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A frozen river cracking open under a spring sun, bears waking on its banks.\",\"saga\":{\"intro\":\"(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\",\"chapters\":[{\"numerals\":[1],\"text\":\"Draw a card.\"},{\"numerals\":[2,3],\"text\":\"Create a 2/2 green Bear creature token.\"}]}}\nFindings: [supertype] A saga's subtypes include \"Saga\"."
+    }
+   ]
+  },
+  "layout fill · saga · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "The Long Thaw",
+      "cost": "{2}{G}",
+      "card_type": "enchantment",
+      "supertype": null,
+      "subtypes": [
+       "Saga"
+      ],
+      "color_identity": [
+       "green"
+      ],
+      "rules_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Draw a card.\nII, III — Create a 2/2 green Bear creature token.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null
+     },
+     "art_prompt": "A frozen river cracking open under a spring sun, bears waking on its banks.",
+     "style": null,
+     "frame_template": "saga",
+     "art_face": {
+      "template": "saga",
+      "color_identity": [
+       "green"
+      ],
+      "card_type": "enchantment",
+      "supertype": null,
+      "cost": "{2}{G}"
+     },
+     "deck_id": null,
+     "art_brief": "A tall storybook scene that captures the saga's tale in one moment: one strong subject composed for a tall, narrow panel.",
+     "step_labels": {
+      "fill:0": "The Long Thaw"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "beda4ca27c9e0c6f",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type enchantment. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Saga\", the modern frame (2015 on). It is a SAGA: card_type \"enchantment\", subtypes include \"Saga\", supertype without \"Creature\", no power or toughness. Write `saga`: `chapters` — two to four rows (never more than six), chapter numbers I, II, III… in order from I with no gap or repeat, a row may cover two chapters ([1, 2] prints \"I, II —\"); each chapter ONE short effect under about 120 characters, building a small story; `intro` null (the frame prints the lore-counter reminder). rules_text: the same chapters as lines \"I — effect\"."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "beda4ca27c9e0c6f",
+     "prompt": "Card 1: {\"title\":\"The Long Thaw\",\"cost\":\"{2}{G}\",\"card_type\":\"enchantment\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"green\"],\"rules_text\":\"(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\\nI — Draw a card.\\nII, III — Create a 2/2 green Bear creature token.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A frozen river cracking open under a spring sun, bears waking on its banks.\",\"saga\":{\"intro\":\"(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\",\"chapters\":[{\"numerals\":[1],\"text\":\"Draw a card.\"},{\"numerals\":[2,3],\"text\":\"Create a 2/2 green Bear creature token.\"}]}}\nFindings: [supertype] A saga's subtypes include \"Saga\"."
+    }
+   ]
+  },
+  "layout fill · adventure · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Hearthwood Giant",
+      "cost": "{3}{G}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Giant"
+      ],
+      "color_identity": [
+       "green"
+      ],
+      "rules_text": "Reach",
+      "flavor_text": "It never minded the birds.",
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "instant",
+       "supertype": null,
+       "subtypes": [
+        "Adventure"
+       ],
+       "title": "Stomp Through",
+       "cost": "{1}{G}",
+       "rules_text": "Target creature you control gets +2/+2 until end of turn.",
+       "color_identity": [
+        "green"
+       ]
+      },
+      "part_color": true
+     },
+     "art_prompt": "A mossy giant striding through a misty forest at dawn.",
+     "style": null,
+     "frame_template": "adventure",
+     "art_face": {
+      "template": "adventure",
+      "color_identity": [
+       "green"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{3}{G}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
+     "step_labels": {
+      "fill:0": "Hearthwood Giant // Stomp Through"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Adventure\", the modern frame (2015 on). It is an ADVENTURE card: a creature, and the adventure spell on its storybook page (\"Bonecrusher Giant // Stomp\"). The first part is the creature: card_type \"creature\" with its power and toughness. Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" whose subtypes are [\"Adventure\"], with its own mana cost and no power / toughness (null); its rules_text one short effect under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    }
+   ]
+  },
+  "layout fill · adventure · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Hearthwood Giant",
+      "cost": "{3}{G}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Giant"
+      ],
+      "color_identity": [
+       "green"
+      ],
+      "rules_text": "Reach",
+      "flavor_text": "It never minded the birds.",
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "instant",
+       "supertype": null,
+       "subtypes": [
+        "Adventure"
+       ],
+       "title": "Stomp Through",
+       "cost": "{1}{G}",
+       "rules_text": "Target creature you control gets +2/+2 until end of turn.",
+       "color_identity": [
+        "green"
+       ]
+      },
+      "part_color": true
+     },
+     "art_prompt": "A mossy giant striding through a misty forest at dawn.",
+     "style": null,
+     "frame_template": "adventure",
+     "art_face": {
+      "template": "adventure",
+      "color_identity": [
+       "green"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{3}{G}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
+     "step_labels": {
+      "fill:0": "Hearthwood Giant // Stomp Through"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Adventure\", the modern frame (2015 on). It is an ADVENTURE card: a creature, and the adventure spell on its storybook page (\"Bonecrusher Giant // Stomp\"). The first part is the creature: card_type \"creature\" with its power and toughness. Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" whose subtypes are [\"Adventure\"], with its own mana cost and no power / toughness (null); its rules_text one short effect under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Hearthwood Giant\",\"cost\":\"{3}{G}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Giant\"],\"rarity\":\"uncommon\",\"color_identity\":[\"green\"],\"rules_text\":\"Reach\",\"flavor_text\":\"It never minded the birds.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A mossy giant striding through a misty forest at dawn.\",\"second_part\":{\"title\":\"Stomp Through\",\"cost\":\"{1}{G}\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Target creature you control gets +2/+2 until end of turn.\",\"power\":null,\"toughness\":null}}\nFindings: [supertype] An adventure spell's subtypes are [\"Adventure\"]."
+    }
+   ]
+  },
+  "layout fill · adventure · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Hearthwood Giant",
+      "cost": "{3}{G}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Giant"
+      ],
+      "color_identity": [
+       "green"
+      ],
+      "rules_text": "Reach",
+      "flavor_text": "It never minded the birds.",
+      "power": "4",
+      "toughness": "4",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "instant",
+       "supertype": null,
+       "subtypes": [
+        "Adventure"
+       ],
+       "title": "Stomp Through",
+       "cost": "{1}{G}",
+       "rules_text": "Target creature you control gets +2/+2 until end of turn.",
+       "color_identity": [
+        "green"
+       ]
+      },
+      "part_color": true
+     },
+     "art_prompt": "A mossy giant striding through a misty forest at dawn.",
+     "style": null,
+     "frame_template": "adventure",
+     "art_face": {
+      "template": "adventure",
+      "color_identity": [
+       "green"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{3}{G}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
+     "step_labels": {
+      "fill:0": "Hearthwood Giant // Stomp Through"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Adventure\", the modern frame (2015 on). It is an ADVENTURE card: a creature, and the adventure spell on its storybook page (\"Bonecrusher Giant // Stomp\"). The first part is the creature: card_type \"creature\" with its power and toughness. Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" whose subtypes are [\"Adventure\"], with its own mana cost and no power / toughness (null); its rules_text one short effect under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Hearthwood Giant\",\"cost\":\"{3}{G}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Giant\"],\"rarity\":\"uncommon\",\"color_identity\":[\"green\"],\"rules_text\":\"Reach\",\"flavor_text\":\"It never minded the birds.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A mossy giant striding through a misty forest at dawn.\",\"second_part\":{\"title\":\"Stomp Through\",\"cost\":\"{1}{G}\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Target creature you control gets +2/+2 until end of turn.\",\"power\":null,\"toughness\":null}}\nFindings: [supertype] An adventure spell's subtypes are [\"Adventure\"]."
+    }
+   ]
+  },
+  "layout fill · prepare · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Lantern Scholar",
+      "cost": "{2}{W}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Human",
+       "Cleric"
+      ],
+      "color_identity": [
+       "white"
+      ],
+      "rules_text": "Flying\nThis creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)",
+      "flavor_text": "It never minded the birds.",
+      "power": "2",
+      "toughness": "3",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "sorcery",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Gentle Recall",
+       "cost": "{W}",
+       "rules_text": "You gain 3 life.",
+       "color_identity": [
+        "white"
+       ]
+      },
+      "part_color": true
+     },
+     "art_prompt": "A robed scholar holding a lantern in a library tower.",
+     "style": null,
+     "frame_template": "prepare",
+     "art_face": {
+      "template": "prepare",
+      "color_identity": [
+       "white"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{2}{W}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
+     "step_labels": {
+      "fill:0": "Lantern Scholar // Gentle Recall"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Prepare\", the modern frame (2015 on). It is a PREPARE card: a creature, and the spell on its page it can cast a copy of while it is prepared. The first part is the creature: card_type \"creature\" with its power and toughness; its rules_text says how it becomes prepared — usually the line \"This creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\" Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost, no subtypes and no power / toughness (null); its rules_text one short effect under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    }
+   ]
+  },
+  "layout fill · prepare · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Lantern Scholar",
+      "cost": "{2}{W}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Human",
+       "Cleric"
+      ],
+      "color_identity": [
+       "white"
+      ],
+      "rules_text": "Flying\nThis creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)",
+      "flavor_text": "It never minded the birds.",
+      "power": "2",
+      "toughness": "3",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "sorcery",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Gentle Recall",
+       "cost": "{W}",
+       "rules_text": "You gain 3 life.",
+       "color_identity": [
+        "white"
+       ]
+      },
+      "part_color": true
+     },
+     "art_prompt": "A robed scholar holding a lantern in a library tower.",
+     "style": null,
+     "frame_template": "prepare",
+     "art_face": {
+      "template": "prepare",
+      "color_identity": [
+       "white"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{2}{W}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
+     "step_labels": {
+      "fill:0": "Lantern Scholar // Gentle Recall"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Prepare\", the modern frame (2015 on). It is a PREPARE card: a creature, and the spell on its page it can cast a copy of while it is prepared. The first part is the creature: card_type \"creature\" with its power and toughness; its rules_text says how it becomes prepared — usually the line \"This creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\" Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost, no subtypes and no power / toughness (null); its rules_text one short effect under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Lantern Scholar\",\"cost\":\"{2}{W}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Human\",\"Cleric\"],\"rarity\":\"uncommon\",\"color_identity\":[\"white\"],\"rules_text\":\"Flying\\nThis creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\",\"flavor_text\":\"It never minded the birds.\",\"power\":\"2\",\"toughness\":\"3\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A robed scholar holding a lantern in a library tower.\",\"second_part\":{\"title\":\"Gentle Recall\",\"cost\":\"{W}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"You gain 3 life.\",\"power\":\"2\",\"toughness\":\"2\"}}\nFindings: [power] The second part has no power / toughness on this frame — use null."
+    }
+   ]
+  },
+  "layout fill · prepare · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Lantern Scholar",
+      "cost": "{2}{W}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Human",
+       "Cleric"
+      ],
+      "color_identity": [
+       "white"
+      ],
+      "rules_text": "Flying\nThis creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)",
+      "flavor_text": "It never minded the birds.",
+      "power": "2",
+      "toughness": "3",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "sorcery",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Gentle Recall",
+       "cost": "{W}",
+       "rules_text": "You gain 3 life.",
+       "color_identity": [
+        "white"
+       ]
+      },
+      "part_color": true
+     },
+     "art_prompt": "A robed scholar holding a lantern in a library tower.",
+     "style": null,
+     "frame_template": "prepare",
+     "art_face": {
+      "template": "prepare",
+      "color_identity": [
+       "white"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{2}{W}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature itself, mid-adventure — the spell on its page is told in words, not in the picture.",
+     "step_labels": {
+      "fill:0": "Lantern Scholar // Gentle Recall"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Prepare\", the modern frame (2015 on). It is a PREPARE card: a creature, and the spell on its page it can cast a copy of while it is prepared. The first part is the creature: card_type \"creature\" with its power and toughness; its rules_text says how it becomes prepared — usually the line \"This creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\" Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost, no subtypes and no power / toughness (null); its rules_text one short effect under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Lantern Scholar\",\"cost\":\"{2}{W}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Human\",\"Cleric\"],\"rarity\":\"uncommon\",\"color_identity\":[\"white\"],\"rules_text\":\"Flying\\nThis creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)\",\"flavor_text\":\"It never minded the birds.\",\"power\":\"2\",\"toughness\":\"3\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A robed scholar holding a lantern in a library tower.\",\"second_part\":{\"title\":\"Gentle Recall\",\"cost\":\"{W}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"You gain 3 life.\",\"power\":\"2\",\"toughness\":\"2\"}}\nFindings: [power] The second part has no power / toughness on this frame — use null."
+    }
+   ]
+  },
+  "layout fill · split · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Emberlash",
+      "cost": "{1}{R}",
+      "card_type": "instant",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "red",
+       "blue",
+       "multicolor"
+      ],
+      "rules_text": "Emberlash deals 2 damage to any target.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "instant",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Frostbind",
+       "cost": "{1}{U}",
+       "rules_text": "Tap target permanent. Draw a card.",
+       "color_identity": [
+        "blue"
+       ]
+      },
+      "part_color": true,
+      "first_part_color": [
+       "red"
+      ]
+     },
+     "art_prompt": "A duel of fire and ice above a frozen lake.",
+     "style": null,
+     "frame_template": "split",
+     "art_face": {
+      "template": "split",
+      "color_identity": [
+       "red",
+       "blue",
+       "multicolor"
+      ],
+      "card_type": "instant",
+      "supertype": null,
+      "cost": "{1}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
+     "step_labels": {
+      "fill:0": "Emberlash // Frostbind"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Split\", the modern frame (2015 on). It is a SPLIT card: two spells side by side, read together (\"Fire // Ice\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null). Each half: one short effect, under about 150 characters. The two halves are a matched pair: one idea told two ways, each castable on its own. color_identity covers BOTH parts' mana symbols (the whole card)."
+    }
+   ]
+  },
+  "layout fill · split · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Emberlash",
+      "cost": "{1}{R}",
+      "card_type": "instant",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "red",
+       "blue",
+       "multicolor"
+      ],
+      "rules_text": "Emberlash deals 2 damage to any target.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "instant",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Frostbind",
+       "cost": "{1}{U}",
+       "rules_text": "Tap target permanent. Draw a card.",
+       "color_identity": [
+        "blue"
+       ]
+      },
+      "part_color": true,
+      "first_part_color": [
+       "red"
+      ]
+     },
+     "art_prompt": "A duel of fire and ice above a frozen lake.",
+     "style": null,
+     "frame_template": "split",
+     "art_face": {
+      "template": "split",
+      "color_identity": [
+       "red",
+       "blue",
+       "multicolor"
+      ],
+      "card_type": "instant",
+      "supertype": null,
+      "cost": "{1}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
+     "step_labels": {
+      "fill:0": "Emberlash // Frostbind"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Split\", the modern frame (2015 on). It is a SPLIT card: two spells side by side, read together (\"Fire // Ice\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null). Each half: one short effect, under about 150 characters. The two halves are a matched pair: one idea told two ways, each castable on its own. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Emberlash\",\"cost\":\"{1}{R}\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"red\",\"blue\",\"multicolor\"],\"rules_text\":\"Emberlash deals 2 damage to any target.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A duel of fire and ice above a frozen lake.\",\"second_part\":{\"title\":\"Frostbind\",\"cost\":\"1U\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Tap target permanent. Draw a card.\",\"power\":null,\"toughness\":null}}\nFindings: [cost] The second part's mana cost \"1U\" isn't valid curly-brace notation."
+    }
+   ]
+  },
+  "layout fill · split · repaired": {
+   "out": {
+    "ok": false,
+    "error": "The AI's design didn't fit the frame you picked. Try again, or let it choose the frame with Surprise me. No credits were used."
+   },
+   "plan": null,
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Split\", the modern frame (2015 on). It is a SPLIT card: two spells side by side, read together (\"Fire // Ice\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null). Each half: one short effect, under about 150 characters. The two halves are a matched pair: one idea told two ways, each castable on its own. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Emberlash\",\"cost\":\"{1}{R}\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"red\",\"blue\",\"multicolor\"],\"rules_text\":\"Emberlash deals 2 damage to any target.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A duel of fire and ice above a frozen lake.\",\"second_part\":{\"title\":\"Frostbind\",\"cost\":\"1U\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Tap target permanent. Draw a card.\",\"power\":null,\"toughness\":null}}\nFindings: [cost] The second part's mana cost \"1U\" isn't valid curly-brace notation."
+    },
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Split\", the modern frame (2015 on). It is a SPLIT card: two spells side by side, read together (\"Fire // Ice\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null). Each half: one short effect, under about 150 characters. The two halves are a matched pair: one idea told two ways, each castable on its own. color_identity covers BOTH parts' mana symbols (the whole card). YOUR LAST DESIGN COULD NOT BE PUT ON THIS FRAME: The second part's mana cost \"1U\" isn't valid curly-brace notation. This time follow every frame rule above exactly."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Emberlash\",\"cost\":\"{1}{R}\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"red\",\"blue\",\"multicolor\"],\"rules_text\":\"Emberlash deals 2 damage to any target.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A duel of fire and ice above a frozen lake.\",\"second_part\":{\"title\":\"Frostbind\",\"cost\":\"1U\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Tap target permanent. Draw a card.\",\"power\":null,\"toughness\":null}}\nFindings: [cost] The second part's mana cost \"1U\" isn't valid curly-brace notation."
+    }
+   ]
+  },
+  "layout fill · aftermath · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Cleave",
+      "cost": "{2}{R}",
+      "card_type": "sorcery",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "red",
+       "green",
+       "multicolor"
+      ],
+      "rules_text": "Cleave deals 4 damage to target creature.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "sorcery",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Regrowth Rite",
+       "cost": "{3}{G}",
+       "rules_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nCreate two 2/2 green Wolf creature tokens.",
+       "color_identity": [
+        "green"
+       ]
+      },
+      "part_color": true,
+      "first_part_color": [
+       "red"
+      ]
+     },
+     "art_prompt": "An axe splitting a boulder, saplings sprouting from the crack.",
+     "style": null,
+     "frame_template": "aftermath",
+     "art_face": {
+      "template": "aftermath",
+      "color_identity": [
+       "red",
+       "green",
+       "multicolor"
+      ],
+      "card_type": "sorcery",
+      "supertype": null,
+      "cost": "{2}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
+     "step_labels": {
+      "fill:0": "Cleave // Regrowth Rite"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Aftermath\", the modern frame (2015 on). It is an AFTERMATH card: the top half is cast from the hand, the aftermath half from the graveyard (\"Cut // Ribbons\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null); its rules_text begins with the line \"Aftermath (Cast this spell only from your graveyard. Then exile it.)\". Each half: under about 150 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    }
+   ]
+  },
+  "layout fill · aftermath · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Cleave",
+      "cost": "{2}{R}",
+      "card_type": "sorcery",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "red",
+       "green",
+       "multicolor"
+      ],
+      "rules_text": "Cleave deals 4 damage to target creature.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "sorcery",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Regrowth Rite",
+       "cost": "{3}{G}",
+       "rules_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nCreate two 2/2 green Wolf creature tokens.",
+       "color_identity": [
+        "green"
+       ]
+      },
+      "part_color": true,
+      "first_part_color": [
+       "red"
+      ]
+     },
+     "art_prompt": "An axe splitting a boulder, saplings sprouting from the crack.",
+     "style": null,
+     "frame_template": "aftermath",
+     "art_face": {
+      "template": "aftermath",
+      "color_identity": [
+       "red",
+       "green",
+       "multicolor"
+      ],
+      "card_type": "sorcery",
+      "supertype": null,
+      "cost": "{2}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
+     "step_labels": {
+      "fill:0": "Cleave // Regrowth Rite"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Aftermath\", the modern frame (2015 on). It is an AFTERMATH card: the top half is cast from the hand, the aftermath half from the graveyard (\"Cut // Ribbons\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null); its rules_text begins with the line \"Aftermath (Cast this spell only from your graveyard. Then exile it.)\". Each half: under about 150 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Cleave\",\"cost\":\"{2}{R}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"red\",\"green\",\"multicolor\"],\"rules_text\":\"Cleave deals 4 damage to target creature.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"An axe splitting a boulder, saplings sprouting from the crack.\",\"second_part\":{\"title\":\"Regrowth Rite\",\"cost\":\"{3}{G}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Create two 2/2 green Wolf creature tokens.\",\"power\":null,\"toughness\":null}}\nFindings: [rules_text] The aftermath half's rules begin with \"Aftermath (Cast this spell only from your graveyard. Then exile it.)\"."
+    }
+   ]
+  },
+  "layout fill · aftermath · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Cleave",
+      "cost": "{2}{R}",
+      "card_type": "sorcery",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "green",
+       "red",
+       "multicolor"
+      ],
+      "rules_text": "Cleave deals 4 damage to target creature.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "sorcery",
+       "supertype": null,
+       "subtypes": [],
+       "title": "Regrowth Rite",
+       "cost": "{3}{G}",
+       "rules_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nCreate two 2/2 green Wolf creature tokens.",
+       "color_identity": [
+        "green"
+       ]
+      },
+      "part_color": true,
+      "first_part_color": [
+       "red"
+      ]
+     },
+     "art_prompt": "An axe splitting a boulder, saplings sprouting from the crack.",
+     "style": null,
+     "frame_template": "aftermath",
+     "art_face": {
+      "template": "aftermath",
+      "color_identity": [
+       "green",
+       "red",
+       "multicolor"
+      ],
+      "card_type": "sorcery",
+      "supertype": null,
+      "cost": "{2}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
+     "step_labels": {
+      "fill:0": "Cleave // Regrowth Rite"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Aftermath\", the modern frame (2015 on). It is an AFTERMATH card: the top half is cast from the hand, the aftermath half from the graveyard (\"Cut // Ribbons\"). The first part is the card's own fields: card_type \"instant\" or \"sorcery\". Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is an \"instant\" or \"sorcery\" with its own mana cost and no power / toughness (null); its rules_text begins with the line \"Aftermath (Cast this spell only from your graveyard. Then exile it.)\". Each half: under about 150 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Cleave\",\"cost\":\"{2}{R}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"red\",\"green\",\"multicolor\"],\"rules_text\":\"Cleave deals 4 damage to target creature.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"An axe splitting a boulder, saplings sprouting from the crack.\",\"second_part\":{\"title\":\"Regrowth Rite\",\"cost\":\"{3}{G}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"Create two 2/2 green Wolf creature tokens.\",\"power\":null,\"toughness\":null}}\nFindings: [rules_text] The aftermath half's rules begin with \"Aftermath (Cast this spell only from your graveyard. Then exile it.)\"."
+    }
+   ]
+  },
+  "layout fill · flip · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Ashen Apprentice",
+      "cost": "{1}{R}",
+      "card_type": "creature",
+      "supertype": "Legendary",
+      "subtypes": [
+       "Human",
+       "Wizard"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "Whenever you cast an instant or sorcery spell, put a ki counter on Ashen Apprentice. Then if it has two or more ki counters on it, flip it.",
+      "flavor_text": "It never minded the birds.",
+      "power": "1",
+      "toughness": "2",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "creature",
+       "supertype": "Legendary",
+       "subtypes": [
+        "Human",
+        "Wizard"
+       ],
+       "title": "Ashen Pyromancer",
+       "rules_text": "Whenever you cast an instant or sorcery spell, Ashen Pyromancer deals 1 damage to each opponent.",
+       "power": "3",
+       "toughness": "3"
+      }
+     },
+     "art_prompt": "A young wizard wreathed in ash and embers.",
+     "style": null,
+     "frame_template": "flip",
+     "art_face": {
+      "template": "flip",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "creature",
+      "supertype": "Legendary",
+      "cost": "{1}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature as it is now, with a hint of what it becomes when it flips.",
+     "step_labels": {
+      "fill:0": "Ashen Apprentice // Ashen Pyromancer"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Flip\", the modern frame (2015 on). It is a FLIP card: a creature that flips into another when a condition is met (the flipped side is printed upside down). The first part is the creature: card_type \"creature\" with its power and toughness; its rules_text ends with the condition that flips it (\"…, flip it.\"). Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is the flipped side: card_type \"creature\", usually supertype \"Legendary\", cost \"\" (a flipped side has no mana cost), its OWN power and toughness, rules_text under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    }
+   ]
+  },
+  "layout fill · flip · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Ashen Apprentice",
+      "cost": "{1}{R}",
+      "card_type": "creature",
+      "supertype": "Legendary",
+      "subtypes": [
+       "Human",
+       "Wizard"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "Whenever you cast an instant or sorcery spell, put a ki counter on Ashen Apprentice. Then if it has two or more ki counters on it, flip it.",
+      "flavor_text": "It never minded the birds.",
+      "power": "1",
+      "toughness": "2",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "creature",
+       "supertype": "Legendary",
+       "subtypes": [
+        "Human",
+        "Wizard"
+       ],
+       "title": "Ashen Pyromancer",
+       "rules_text": "Whenever you cast an instant or sorcery spell, Ashen Pyromancer deals 1 damage to each opponent.",
+       "power": "3",
+       "toughness": "3"
+      }
+     },
+     "art_prompt": "A young wizard wreathed in ash and embers.",
+     "style": null,
+     "frame_template": "flip",
+     "art_face": {
+      "template": "flip",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "creature",
+      "supertype": "Legendary",
+      "cost": "{1}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature as it is now, with a hint of what it becomes when it flips.",
+     "step_labels": {
+      "fill:0": "Ashen Apprentice // Ashen Pyromancer"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Flip\", the modern frame (2015 on). It is a FLIP card: a creature that flips into another when a condition is met (the flipped side is printed upside down). The first part is the creature: card_type \"creature\" with its power and toughness; its rules_text ends with the condition that flips it (\"…, flip it.\"). Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is the flipped side: card_type \"creature\", usually supertype \"Legendary\", cost \"\" (a flipped side has no mana cost), its OWN power and toughness, rules_text under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Ashen Apprentice\",\"cost\":\"{1}{R}\",\"card_type\":\"creature\",\"supertype\":\"Legendary\",\"subtypes\":[\"Human\",\"Wizard\"],\"rarity\":\"uncommon\",\"color_identity\":[\"red\"],\"rules_text\":\"Whenever you cast an instant or sorcery spell, put a ki counter on Ashen Apprentice. Then if it has two or more ki counters on it, flip it.\",\"flavor_text\":\"It never minded the birds.\",\"power\":\"1\",\"toughness\":\"2\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A young wizard wreathed in ash and embers.\",\"second_part\":{\"title\":\"Ashen Pyromancer\",\"cost\":\"{2}\",\"card_type\":\"creature\",\"supertype\":\"Legendary\",\"subtypes\":[\"Human\",\"Wizard\"],\"rules_text\":\"Whenever you cast an instant or sorcery spell, Ashen Pyromancer deals 1 damage to each opponent.\",\"power\":\"3\",\"toughness\":\"3\"}}\nFindings: [cost] A flipped side has no mana cost — use \"\"."
+    }
+   ]
+  },
+  "layout fill · flip · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Ashen Apprentice",
+      "cost": "{1}{R}",
+      "card_type": "creature",
+      "supertype": "Legendary",
+      "subtypes": [
+       "Human",
+       "Wizard"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "Whenever you cast an instant or sorcery spell, put a ki counter on Ashen Apprentice. Then if it has two or more ki counters on it, flip it.",
+      "flavor_text": "It never minded the birds.",
+      "power": "1",
+      "toughness": "2",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "card_type": "creature",
+       "supertype": "Legendary",
+       "subtypes": [
+        "Human",
+        "Wizard"
+       ],
+       "title": "Ashen Pyromancer",
+       "rules_text": "Whenever you cast an instant or sorcery spell, Ashen Pyromancer deals 1 damage to each opponent.",
+       "power": "3",
+       "toughness": "3"
+      }
+     },
+     "art_prompt": "A young wizard wreathed in ash and embers.",
+     "style": null,
+     "frame_template": "flip",
+     "art_face": {
+      "template": "flip",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "creature",
+      "supertype": "Legendary",
+      "cost": "{1}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "Show the creature as it is now, with a hint of what it becomes when it flips.",
+     "step_labels": {
+      "fill:0": "Ashen Apprentice // Ashen Pyromancer"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type creature. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Flip\", the modern frame (2015 on). It is a FLIP card: a creature that flips into another when a condition is met (the flipped side is printed upside down). The first part is the creature: card_type \"creature\" with its power and toughness; its rules_text ends with the condition that flips it (\"…, flip it.\"). Write `second_part` with: title (its OWN original name, never the first part's), cost, card_type, supertype, subtypes, rules_text, power and toughness. The second part is the flipped side: card_type \"creature\", usually supertype \"Legendary\", cost \"\" (a flipped side has no mana cost), its OWN power and toughness, rules_text under about 120 characters. color_identity covers BOTH parts' mana symbols (the whole card)."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "e6488fc9ef94d359",
+     "schema": "fc3c274c97078b15",
+     "prompt": "Card 1: {\"title\":\"Ashen Apprentice\",\"cost\":\"{1}{R}\",\"card_type\":\"creature\",\"supertype\":\"Legendary\",\"subtypes\":[\"Human\",\"Wizard\"],\"rarity\":\"uncommon\",\"color_identity\":[\"red\"],\"rules_text\":\"Whenever you cast an instant or sorcery spell, put a ki counter on Ashen Apprentice. Then if it has two or more ki counters on it, flip it.\",\"flavor_text\":\"It never minded the birds.\",\"power\":\"1\",\"toughness\":\"2\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A young wizard wreathed in ash and embers.\",\"second_part\":{\"title\":\"Ashen Pyromancer\",\"cost\":\"{2}\",\"card_type\":\"creature\",\"supertype\":\"Legendary\",\"subtypes\":[\"Human\",\"Wizard\"],\"rules_text\":\"Whenever you cast an instant or sorcery spell, Ashen Pyromancer deals 1 damage to each opponent.\",\"power\":\"3\",\"toughness\":\"3\"}}\nFindings: [cost] A flipped side has no mana cost — use \"\"."
+    }
+   ]
+  },
+  "dfc fill · transform · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Hollow Village Smith",
+      "cost": "{2}{R}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Human",
+       "Werewolf"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "At the beginning of each upkeep, if no spells were cast last turn, transform this creature.",
+      "flavor_text": null,
+      "power": "3",
+      "toughness": "2",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Moonlit Ravager",
+       "cost": "",
+       "card_type": "creature",
+       "supertype": null,
+       "subtypes": [
+        "Werewolf"
+       ],
+       "rules_text": "Trample",
+       "flavor_text": null,
+       "power": "5",
+       "toughness": "4",
+       "color_identity": [
+        "red"
+       ]
+      }
+     },
+     "art_prompt": "A soot-stained village blacksmith at a glowing forge, glancing nervously at the rising moon.",
+     "style": null,
+     "frame_template": "m15dfcfront",
+     "art_face": {
+      "template": "m15dfcfront",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{2}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
+     "back_art": {
+      "prompt": "A huge grey werewolf howling on a moonlit hill above a burning village.",
+      "face": {
+       "template": "m15dfcback",
+       "color_identity": [
+        "red"
+       ],
+       "card_type": "creature",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "Hollow Village Smith // Moonlit Ravager",
+      "fill:1": "Moonlit Ravager"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Transform front\", the modern frame (2015 on). It is a TRANSFORM double-faced card: one card with two faces — it enters front face up and transforms into its back (a villager and the beast it becomes, a hero and the legend it grows into). The front is the card's own fields: card_type \"creature\", \"artifact\", \"enchantment\", \"instant\" or \"sorcery\" (never a land on this front); its rules_text says when it transforms (\"…, transform it.\"). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — a transform back has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a PERMANENT — a creature, artifact, enchantment or land (it is what the card becomes on the battlefield) — never an instant or sorcery, a planeswalker, a saga or a battle, and no \"Saga\" subtype. A land back is colorless (color_identity [\"colorless\"]). Each face: rules text under about 200 characters."
+    }
+   ]
+  },
+  "dfc fill · transform · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Hollow Village Smith",
+      "cost": "{2}{R}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Human",
+       "Werewolf"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "At the beginning of each upkeep, if no spells were cast last turn, transform this creature.",
+      "flavor_text": null,
+      "power": "3",
+      "toughness": "2",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Moonlit Ravager",
+       "cost": "",
+       "card_type": "creature",
+       "supertype": null,
+       "subtypes": [
+        "Werewolf"
+       ],
+       "rules_text": "Trample",
+       "flavor_text": null,
+       "power": "5",
+       "toughness": "4",
+       "color_identity": [
+        "red"
+       ]
+      }
+     },
+     "art_prompt": "A soot-stained village blacksmith at a glowing forge, glancing nervously at the rising moon.",
+     "style": null,
+     "frame_template": "m15dfcfront",
+     "art_face": {
+      "template": "m15dfcfront",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{2}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
+     "back_art": {
+      "prompt": "A huge grey werewolf howling on a moonlit hill above a burning village.",
+      "face": {
+       "template": "m15dfcback",
+       "color_identity": [
+        "red"
+       ],
+       "card_type": "creature",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "Hollow Village Smith // Moonlit Ravager",
+      "fill:1": "Moonlit Ravager"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Transform front\", the modern frame (2015 on). It is a TRANSFORM double-faced card: one card with two faces — it enters front face up and transforms into its back (a villager and the beast it becomes, a hero and the legend it grows into). The front is the card's own fields: card_type \"creature\", \"artifact\", \"enchantment\", \"instant\" or \"sorcery\" (never a land on this front); its rules_text says when it transforms (\"…, transform it.\"). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — a transform back has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a PERMANENT — a creature, artifact, enchantment or land (it is what the card becomes on the battlefield) — never an instant or sorcery, a planeswalker, a saga or a battle, and no \"Saga\" subtype. A land back is colorless (color_identity [\"colorless\"]). Each face: rules text under about 200 characters."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Hollow Village Smith\",\"cost\":\"{2}{R}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Human\",\"Werewolf\"],\"rarity\":\"uncommon\",\"color_identity\":[\"red\"],\"rules_text\":\"At the beginning of each upkeep, if no spells were cast last turn, transform this creature.\",\"flavor_text\":null,\"power\":\"3\",\"toughness\":\"2\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A soot-stained village blacksmith at a glowing forge, glancing nervously at the rising moon.\",\"back_face\":{\"title\":\"Moonlit Ravager\",\"cost\":\"\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Werewolf\"],\"rules_text\":\"Trample\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"color_identity\":[],\"art_prompt\":\"A huge grey werewolf howling on a moonlit hill above a burning village.\"}}\nFindings: [power] The back face: Creatures and creature tokens need both power and toughness."
+    }
+   ]
+  },
+  "dfc fill · transform · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Hollow Village Smith",
+      "cost": "{2}{R}",
+      "card_type": "creature",
+      "supertype": null,
+      "subtypes": [
+       "Human",
+       "Werewolf"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "At the beginning of each upkeep, if no spells were cast last turn, transform this creature.",
+      "flavor_text": null,
+      "power": "3",
+      "toughness": "2",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Moonlit Ravager",
+       "cost": "",
+       "card_type": "creature",
+       "supertype": null,
+       "subtypes": [
+        "Werewolf"
+       ],
+       "rules_text": "Trample",
+       "flavor_text": null,
+       "power": "2",
+       "toughness": "2",
+       "color_identity": [
+        "red"
+       ]
+      }
+     },
+     "art_prompt": "A soot-stained village blacksmith at a glowing forge, glancing nervously at the rising moon.",
+     "style": null,
+     "frame_template": "m15dfcfront",
+     "art_face": {
+      "template": "m15dfcfront",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "creature",
+      "supertype": null,
+      "cost": "{2}{R}"
+     },
+     "deck_id": null,
+     "art_brief": "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
+     "back_art": {
+      "prompt": "A huge grey werewolf howling on a moonlit hill above a burning village.",
+      "face": {
+       "template": "m15dfcback",
+       "color_identity": [
+        "red"
+       ],
+       "card_type": "creature",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "Hollow Village Smith // Moonlit Ravager",
+      "fill:1": "Moonlit Ravager"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Transform front\", the modern frame (2015 on). It is a TRANSFORM double-faced card: one card with two faces — it enters front face up and transforms into its back (a villager and the beast it becomes, a hero and the legend it grows into). The front is the card's own fields: card_type \"creature\", \"artifact\", \"enchantment\", \"instant\" or \"sorcery\" (never a land on this front); its rules_text says when it transforms (\"…, transform it.\"). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — a transform back has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a PERMANENT — a creature, artifact, enchantment or land (it is what the card becomes on the battlefield) — never an instant or sorcery, a planeswalker, a saga or a battle, and no \"Saga\" subtype. A land back is colorless (color_identity [\"colorless\"]). Each face: rules text under about 200 characters."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Hollow Village Smith\",\"cost\":\"{2}{R}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Human\",\"Werewolf\"],\"rarity\":\"uncommon\",\"color_identity\":[\"red\"],\"rules_text\":\"At the beginning of each upkeep, if no spells were cast last turn, transform this creature.\",\"flavor_text\":null,\"power\":\"3\",\"toughness\":\"2\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A soot-stained village blacksmith at a glowing forge, glancing nervously at the rising moon.\",\"back_face\":{\"title\":\"Moonlit Ravager\",\"cost\":\"\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Werewolf\"],\"rules_text\":\"Trample\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"color_identity\":[],\"art_prompt\":\"A huge grey werewolf howling on a moonlit hill above a burning village.\"}}\nFindings: [power] The back face: Creatures and creature tokens need both power and toughness."
+    }
+   ]
+  },
+  "dfc fill · mdfc · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Tidecaller's Summons",
+      "cost": "{1}{U}",
+      "card_type": "sorcery",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "Draw two cards.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Tidecaller's Grotto",
+       "cost": "",
+       "card_type": "land",
+       "supertype": null,
+       "subtypes": [],
+       "rules_text": "This land enters tapped.\n{T}: Add {U}.",
+       "flavor_text": null,
+       "power": null,
+       "toughness": null,
+       "color_identity": [
+        "blue"
+       ]
+      }
+     },
+     "art_prompt": "A robed mage raising her arms as a great wave curls over a stone jetty.",
+     "style": null,
+     "frame_template": "m15mdfcfront",
+     "art_face": {
+      "template": "m15mdfcfront",
+      "color_identity": [
+       "blue"
+      ],
+      "card_type": "sorcery",
+      "supertype": null,
+      "cost": "{1}{U}"
+     },
+     "deck_id": null,
+     "art_brief": "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
+     "back_art": {
+      "prompt": "A hidden sea cave lit by glowing blue water, waves washing over smooth rocks.",
+      "face": {
+       "template": "m15mdfclandback",
+       "color_identity": [
+        "blue"
+       ],
+       "card_type": "land",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "Tidecaller's Summons // Tidecaller's Grotto",
+      "fill:1": "Tidecaller's Grotto"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Modal front\", the modern frame (2015 on). It is a MODAL double-faced card: one card with two faces, and its owner casts or plays EITHER face (a spell on one side and a land on the other; two sides of one legend). The front is the card's own fields: card_type \"creature\", \"artifact\", \"enchantment\", \"instant\" or \"sorcery\" (never a land on this front), with its own mana cost. Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (its OWN curly-brace mana cost — a land back has none: \"\"), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a creature, artifact, enchantment, land, instant or sorcery — never a planeswalker, saga or battle, and no \"Saga\" subtype. A land back enters tapped or asks for life, taps for one color, and its color_identity is that color. Each face: rules text under about 200 characters."
+    }
+   ]
+  },
+  "dfc fill · mdfc · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Tidecaller's Summons",
+      "cost": "{1}{U}",
+      "card_type": "sorcery",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "Draw two cards.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Tidecaller's Grotto",
+       "cost": "",
+       "card_type": "land",
+       "supertype": null,
+       "subtypes": [],
+       "rules_text": "This land enters tapped.\n{T}: Add {U}.",
+       "flavor_text": null,
+       "power": null,
+       "toughness": null,
+       "color_identity": [
+        "blue"
+       ]
+      }
+     },
+     "art_prompt": "A robed mage raising her arms as a great wave curls over a stone jetty.",
+     "style": null,
+     "frame_template": "m15mdfcfront",
+     "art_face": {
+      "template": "m15mdfcfront",
+      "color_identity": [
+       "blue"
+      ],
+      "card_type": "sorcery",
+      "supertype": null,
+      "cost": "{1}{U}"
+     },
+     "deck_id": null,
+     "art_brief": "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
+     "back_art": {
+      "prompt": "A hidden sea cave lit by glowing blue water, waves washing over smooth rocks.",
+      "face": {
+       "template": "m15mdfclandback",
+       "color_identity": [
+        "blue"
+       ],
+       "card_type": "land",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "Tidecaller's Summons // Tidecaller's Grotto",
+      "fill:1": "Tidecaller's Grotto"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Modal front\", the modern frame (2015 on). It is a MODAL double-faced card: one card with two faces, and its owner casts or plays EITHER face (a spell on one side and a land on the other; two sides of one legend). The front is the card's own fields: card_type \"creature\", \"artifact\", \"enchantment\", \"instant\" or \"sorcery\" (never a land on this front), with its own mana cost. Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (its OWN curly-brace mana cost — a land back has none: \"\"), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a creature, artifact, enchantment, land, instant or sorcery — never a planeswalker, saga or battle, and no \"Saga\" subtype. A land back enters tapped or asks for life, taps for one color, and its color_identity is that color. Each face: rules text under about 200 characters."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Tidecaller's Summons\",\"cost\":\"{1}{U}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"blue\"],\"rules_text\":\"Draw two cards.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A robed mage raising her arms as a great wave curls over a stone jetty.\",\"back_face\":{\"title\":\"Tidecaller's Grotto\",\"cost\":\"\",\"card_type\":\"land\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"This land enters tapped.\\n{T}: Add {U}.\",\"flavor_text\":null,\"power\":\"2\",\"toughness\":\"2\",\"color_identity\":[\"blue\"],\"art_prompt\":\"A hidden sea cave lit by glowing blue water, waves washing over smooth rocks.\"}}\nFindings: [power] The back face: land cards don't have power/toughness."
+    }
+   ]
+  },
+  "dfc fill · mdfc · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Tidecaller's Summons",
+      "cost": "{1}{U}",
+      "card_type": "sorcery",
+      "supertype": null,
+      "subtypes": [],
+      "color_identity": [
+       "blue"
+      ],
+      "rules_text": "Draw two cards.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Tidecaller's Grotto",
+       "cost": "",
+       "card_type": "land",
+       "supertype": null,
+       "subtypes": [],
+       "rules_text": "This land enters tapped.\n{T}: Add {U}.",
+       "flavor_text": null,
+       "power": null,
+       "toughness": null,
+       "color_identity": [
+        "blue"
+       ]
+      }
+     },
+     "art_prompt": "A robed mage raising her arms as a great wave curls over a stone jetty.",
+     "style": null,
+     "frame_template": "m15mdfcfront",
+     "art_face": {
+      "template": "m15mdfcfront",
+      "color_identity": [
+       "blue"
+      ],
+      "card_type": "sorcery",
+      "supertype": null,
+      "cost": "{1}{U}"
+     },
+     "deck_id": null,
+     "art_brief": "The FRONT face of a two-faced card: show this face's own subject as it is now — the back face has a picture of its own.",
+     "back_art": {
+      "prompt": "A hidden sea cave lit by glowing blue water, waves washing over smooth rocks.",
+      "face": {
+       "template": "m15mdfclandback",
+       "color_identity": [
+        "blue"
+       ],
+       "card_type": "land",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "Tidecaller's Summons // Tidecaller's Grotto",
+      "fill:1": "Tidecaller's Grotto"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Modal front\", the modern frame (2015 on). It is a MODAL double-faced card: one card with two faces, and its owner casts or plays EITHER face (a spell on one side and a land on the other; two sides of one legend). The front is the card's own fields: card_type \"creature\", \"artifact\", \"enchantment\", \"instant\" or \"sorcery\" (never a land on this front), with its own mana cost. Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (its OWN curly-brace mana cost — a land back has none: \"\"), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a creature, artifact, enchantment, land, instant or sorcery — never a planeswalker, saga or battle, and no \"Saga\" subtype. A land back enters tapped or asks for life, taps for one color, and its color_identity is that color. Each face: rules text under about 200 characters."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Tidecaller's Summons\",\"cost\":\"{1}{U}\",\"card_type\":\"sorcery\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"blue\"],\"rules_text\":\"Draw two cards.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A robed mage raising her arms as a great wave curls over a stone jetty.\",\"back_face\":{\"title\":\"Tidecaller's Grotto\",\"cost\":\"\",\"card_type\":\"land\",\"supertype\":null,\"subtypes\":[],\"rules_text\":\"This land enters tapped.\\n{T}: Add {U}.\",\"flavor_text\":null,\"power\":\"2\",\"toughness\":\"2\",\"color_identity\":[\"blue\"],\"art_prompt\":\"A hidden sea cave lit by glowing blue water, waves washing over smooth rocks.\"}}\nFindings: [power] The back face: land cards don't have power/toughness."
+    }
+   ]
+  },
+  "dfc fill · dfc_saga · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "The Lantern's Oath",
+      "cost": "{2}{W}",
+      "card_type": "enchantment",
+      "supertype": null,
+      "subtypes": [
+       "Saga"
+      ],
+      "color_identity": [
+       "white"
+      ],
+      "rules_text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — You gain 3 life.\nII — Exile this Saga, then return it to the battlefield transformed under your control.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Lantern Oathkeeper",
+       "cost": "",
+       "card_type": "creature",
+       "supertype": null,
+       "subtypes": [
+        "Human",
+        "Knight"
+       ],
+       "rules_text": "Vigilance",
+       "flavor_text": null,
+       "power": "3",
+       "toughness": "3",
+       "color_identity": [
+        "white"
+       ]
+      }
+     },
+     "art_prompt": "A young knight kneeling before a shrine of paper lanterns, swearing an oath at dusk.",
+     "style": null,
+     "frame_template": "sagadfcfront",
+     "art_face": {
+      "template": "sagadfcfront",
+      "color_identity": [
+       "white"
+      ],
+      "card_type": "enchantment",
+      "supertype": null,
+      "cost": "{2}{W}"
+     },
+     "deck_id": null,
+     "art_brief": "A tall storybook scene for one face of a two-faced saga: one strong subject composed for a tall, narrow panel — the other face has a picture of its own.",
+     "back_art": {
+      "prompt": "A shining knight in white armour holding a glowing lantern aloft on a mountain path.",
+      "face": {
+       "template": "m15dfcback",
+       "color_identity": [
+        "white"
+       ],
+       "card_type": "creature",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "The Lantern's Oath // Lantern Oathkeeper",
+      "fill:1": "Lantern Oathkeeper"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "286e69022311c24d",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type enchantment. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Saga (transform front)\", the modern frame (2015 on). It is a SAGA: card_type \"enchantment\", subtypes include \"Saga\", supertype without \"Creature\", no power or toughness. Write `saga`: `chapters` — two to four rows (never more than six), chapter numbers I, II, III… in order from I with no gap or repeat, a row may cover two chapters ([1, 2] prints \"I, II —\"); each chapter ONE short effect under about 120 characters, building a small story; `intro` null (the frame prints the lore-counter reminder). rules_text: the same chapters as lines \"I — effect\". It is a DOUBLE-FACED saga: its LAST chapter reads \"Exile this Saga, then return it to the battlefield transformed under your control.\" and the back is what the story becomes; the saga's intro is null (the frame prints \"(As this Saga enters and after your draw step, add a lore counter.)\"). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — the back has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a PERMANENT — a creature, artifact, enchantment or land (it is what the card becomes on the battlefield) — never an instant or sorcery, a planeswalker, a saga or a battle, and no \"Saga\" subtype. It is usually a creature with power and toughness."
+    }
+   ]
+  },
+  "dfc fill · dfc_saga · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "The Lantern's Oath",
+      "cost": "{2}{W}",
+      "card_type": "enchantment",
+      "supertype": null,
+      "subtypes": [
+       "Saga"
+      ],
+      "color_identity": [
+       "white"
+      ],
+      "rules_text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — You gain 3 life.\nII — Exile this Saga, then return it to the battlefield transformed under your control.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Lantern Oathkeeper",
+       "cost": "",
+       "card_type": "creature",
+       "supertype": null,
+       "subtypes": [
+        "Human",
+        "Knight"
+       ],
+       "rules_text": "Vigilance",
+       "flavor_text": null,
+       "power": "3",
+       "toughness": "3",
+       "color_identity": [
+        "white"
+       ]
+      }
+     },
+     "art_prompt": "A young knight kneeling before a shrine of paper lanterns, swearing an oath at dusk.",
+     "style": null,
+     "frame_template": "sagadfcfront",
+     "art_face": {
+      "template": "sagadfcfront",
+      "color_identity": [
+       "white"
+      ],
+      "card_type": "enchantment",
+      "supertype": null,
+      "cost": "{2}{W}"
+     },
+     "deck_id": null,
+     "art_brief": "A tall storybook scene for one face of a two-faced saga: one strong subject composed for a tall, narrow panel — the other face has a picture of its own.",
+     "back_art": {
+      "prompt": "A shining knight in white armour holding a glowing lantern aloft on a mountain path.",
+      "face": {
+       "template": "m15dfcback",
+       "color_identity": [
+        "white"
+       ],
+       "card_type": "creature",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "The Lantern's Oath // Lantern Oathkeeper",
+      "fill:1": "Lantern Oathkeeper"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "286e69022311c24d",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type enchantment. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Saga (transform front)\", the modern frame (2015 on). It is a SAGA: card_type \"enchantment\", subtypes include \"Saga\", supertype without \"Creature\", no power or toughness. Write `saga`: `chapters` — two to four rows (never more than six), chapter numbers I, II, III… in order from I with no gap or repeat, a row may cover two chapters ([1, 2] prints \"I, II —\"); each chapter ONE short effect under about 120 characters, building a small story; `intro` null (the frame prints the lore-counter reminder). rules_text: the same chapters as lines \"I — effect\". It is a DOUBLE-FACED saga: its LAST chapter reads \"Exile this Saga, then return it to the battlefield transformed under your control.\" and the back is what the story becomes; the saga's intro is null (the frame prints \"(As this Saga enters and after your draw step, add a lore counter.)\"). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — the back has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a PERMANENT — a creature, artifact, enchantment or land (it is what the card becomes on the battlefield) — never an instant or sorcery, a planeswalker, a saga or a battle, and no \"Saga\" subtype. It is usually a creature with power and toughness."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "286e69022311c24d",
+     "prompt": "Card 1: {\"title\":\"The Lantern's Oath\",\"cost\":\"{2}{W}\",\"card_type\":\"enchantment\",\"supertype\":null,\"subtypes\":[\"Saga\"],\"rarity\":\"uncommon\",\"color_identity\":[\"white\"],\"rules_text\":\"(As this Saga enters and after your draw step, add a lore counter.)\\nI — You gain 3 life.\\nII — Exile this Saga, then return it to the battlefield transformed under your control.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A young knight kneeling before a shrine of paper lanterns, swearing an oath at dusk.\",\"saga\":{\"intro\":\"(As this Saga enters and after your draw step, add a lore counter.)\",\"chapters\":[{\"numerals\":[1],\"text\":\"You gain 3 life.\"},{\"numerals\":[2],\"text\":\"Exile this Saga, then return it to the battlefield transformed under your control.\"}]},\"back_face\":{\"title\":\"Lantern Oathkeeper\",\"cost\":\"\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Human\",\"Knight\"],\"rules_text\":\"Vigilance\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"color_identity\":[],\"art_prompt\":\"A shining knight in white armour holding a glowing lantern aloft on a mountain path.\"}}\nFindings: [power] The back face: Creatures and creature tokens need both power and toughness."
+    }
+   ]
+  },
+  "dfc fill · dfc_saga · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "The Lantern's Oath",
+      "cost": "{2}{W}",
+      "card_type": "enchantment",
+      "supertype": null,
+      "subtypes": [
+       "Saga"
+      ],
+      "color_identity": [
+       "white"
+      ],
+      "rules_text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — You gain 3 life.\nII — Exile this Saga, then return it to the battlefield transformed under your control.",
+      "flavor_text": null,
+      "power": null,
+      "toughness": null,
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Lantern Oathkeeper",
+       "cost": "",
+       "card_type": "creature",
+       "supertype": null,
+       "subtypes": [
+        "Human",
+        "Knight"
+       ],
+       "rules_text": "Vigilance",
+       "flavor_text": null,
+       "power": "2",
+       "toughness": "2",
+       "color_identity": [
+        "white"
+       ]
+      }
+     },
+     "art_prompt": "A young knight kneeling before a shrine of paper lanterns, swearing an oath at dusk.",
+     "style": null,
+     "frame_template": "sagadfcfront",
+     "art_face": {
+      "template": "sagadfcfront",
+      "color_identity": [
+       "white"
+      ],
+      "card_type": "enchantment",
+      "supertype": null,
+      "cost": "{2}{W}"
+     },
+     "deck_id": null,
+     "art_brief": "A tall storybook scene for one face of a two-faced saga: one strong subject composed for a tall, narrow panel — the other face has a picture of its own.",
+     "back_art": {
+      "prompt": "A shining knight in white armour holding a glowing lantern aloft on a mountain path.",
+      "face": {
+       "template": "m15dfcback",
+       "color_identity": [
+        "white"
+       ],
+       "card_type": "creature",
+       "supertype": null,
+       "cost": null
+      },
+      "brief": "The BACK face of a two-faced card: show this face's own subject — what the front became, or the other side of the choice — never the front's picture again."
+     },
+     "step_labels": {
+      "fill:0": "The Lantern's Oath // Lantern Oathkeeper",
+      "fill:1": "Lantern Oathkeeper"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "286e69022311c24d",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type enchantment. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Saga (transform front)\", the modern frame (2015 on). It is a SAGA: card_type \"enchantment\", subtypes include \"Saga\", supertype without \"Creature\", no power or toughness. Write `saga`: `chapters` — two to four rows (never more than six), chapter numbers I, II, III… in order from I with no gap or repeat, a row may cover two chapters ([1, 2] prints \"I, II —\"); each chapter ONE short effect under about 120 characters, building a small story; `intro` null (the frame prints the lore-counter reminder). rules_text: the same chapters as lines \"I — effect\". It is a DOUBLE-FACED saga: its LAST chapter reads \"Exile this Saga, then return it to the battlefield transformed under your control.\" and the back is what the story becomes; the saga's intro is null (the frame prints \"(As this Saga enters and after your draw step, add a lore counter.)\"). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — the back has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is a PERMANENT — a creature, artifact, enchantment or land (it is what the card becomes on the battlefield) — never an instant or sorcery, a planeswalker, a saga or a battle, and no \"Saga\" subtype. It is usually a creature with power and toughness."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "286e69022311c24d",
+     "prompt": "Card 1: {\"title\":\"The Lantern's Oath\",\"cost\":\"{2}{W}\",\"card_type\":\"enchantment\",\"supertype\":null,\"subtypes\":[\"Saga\"],\"rarity\":\"uncommon\",\"color_identity\":[\"white\"],\"rules_text\":\"(As this Saga enters and after your draw step, add a lore counter.)\\nI — You gain 3 life.\\nII — Exile this Saga, then return it to the battlefield transformed under your control.\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A young knight kneeling before a shrine of paper lanterns, swearing an oath at dusk.\",\"saga\":{\"intro\":\"(As this Saga enters and after your draw step, add a lore counter.)\",\"chapters\":[{\"numerals\":[1],\"text\":\"You gain 3 life.\"},{\"numerals\":[2],\"text\":\"Exile this Saga, then return it to the battlefield transformed under your control.\"}]},\"back_face\":{\"title\":\"Lantern Oathkeeper\",\"cost\":\"\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Human\",\"Knight\"],\"rules_text\":\"Vigilance\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"color_identity\":[],\"art_prompt\":\"A shining knight in white armour holding a glowing lantern aloft on a mountain path.\"}}\nFindings: [power] The back face: Creatures and creature tokens need both power and toughness."
+    }
+   ]
+  },
+  "dfc fill · dfc_token · clean": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Goblin",
+      "cost": "—",
+      "card_type": "token",
+      "supertype": "Creature",
+      "subtypes": [
+       "Goblin"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "",
+      "flavor_text": null,
+      "power": "1",
+      "toughness": "1",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Soldier",
+       "cost": "",
+       "card_type": "token",
+       "supertype": "Creature",
+       "subtypes": [
+        "Soldier"
+       ],
+       "rules_text": "",
+       "flavor_text": null,
+       "power": "1",
+       "toughness": "1",
+       "color_identity": [
+        "white"
+       ]
+      }
+     },
+     "art_prompt": "A grinning goblin with a crooked spear leaping out of a cave mouth.",
+     "style": null,
+     "frame_template": "m20token",
+     "art_face": {
+      "template": "m20token",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "token",
+      "supertype": "Creature",
+      "cost": "—"
+     },
+     "deck_id": null,
+     "art_brief": "A clear single subject — one creature or object, centred and readable at a glance — on a simple background. The picture fills the WHOLE card edge to edge: keep the subject in the middle, with calm open space at the top where the name sits and in the lower third behind the text.",
+     "back_art": {
+      "prompt": "A lone shield-bearing soldier standing guard on a sunlit city wall.",
+      "face": {
+       "template": "m20token",
+       "color_identity": [
+        "white"
+       ],
+       "card_type": "token",
+       "supertype": "Creature",
+       "cost": null
+      },
+      "brief": "A clear single subject — one creature or object, centred and readable at a glance — on a simple background. The picture fills the WHOLE card edge to edge: keep the subject in the middle, with calm open space at the top where the name sits and in the lower third behind the text."
+     },
+     "step_labels": {
+      "fill:0": "Goblin // Soldier",
+      "fill:1": "Soldier"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type token. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Token\", M15 (2015). It is a modern card (2015 on). Its supertype must NOT include \"Artifact\". This frame has NO text box: rules_text must be empty and flavor_text null. It is a DOUBLE-SIDED TOKEN: two tokens printed back to back (a Goblin on one side, a Soldier on the other) — nothing transforms: each face is an ordinary token. The front is the card's own fields: card_type \"token\", cost \"—\", supertype its card types (\"Creature\", \"Artifact\"…). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — a token has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is card_type \"token\" too: supertype its card types (\"Creature\", \"Artifact Creature\", \"Artifact\"…), its subtypes, its own short text, and power and toughness for a creature token. Its frame follows its own words and text, as the front's does."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Goblin\",\"cost\":\"—\",\"card_type\":\"token\",\"supertype\":\"Creature\",\"subtypes\":[\"Goblin\"],\"rarity\":\"common\",\"color_identity\":[\"red\"],\"rules_text\":\"\",\"flavor_text\":null,\"power\":\"1\",\"toughness\":\"1\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A grinning goblin with a crooked spear leaping out of a cave mouth.\",\"back_face\":{\"title\":\"Soldier\",\"cost\":\"\",\"card_type\":\"token\",\"supertype\":\"Creature\",\"subtypes\":[\"Soldier\"],\"rules_text\":\"\",\"flavor_text\":null,\"power\":\"1\",\"toughness\":\"1\",\"color_identity\":[\"white\"],\"art_prompt\":\"A lone shield-bearing soldier standing guard on a sunlit city wall.\"}}\nFindings: [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "dfc fill · dfc_token · judged": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Goblin",
+      "cost": "—",
+      "card_type": "token",
+      "supertype": "Creature",
+      "subtypes": [
+       "Goblin"
+      ],
+      "color_identity": [
+       "red"
+      ],
+      "rules_text": "",
+      "flavor_text": null,
+      "power": "1",
+      "toughness": "1",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Soldier",
+       "cost": "",
+       "card_type": "token",
+       "supertype": "Creature",
+       "subtypes": [
+        "Soldier"
+       ],
+       "rules_text": "",
+       "flavor_text": null,
+       "power": "1",
+       "toughness": "1",
+       "color_identity": [
+        "white"
+       ]
+      }
+     },
+     "art_prompt": "A grinning goblin with a crooked spear leaping out of a cave mouth.",
+     "style": null,
+     "frame_template": "m20token",
+     "art_face": {
+      "template": "m20token",
+      "color_identity": [
+       "red"
+      ],
+      "card_type": "token",
+      "supertype": "Creature",
+      "cost": "—"
+     },
+     "deck_id": null,
+     "art_brief": "A clear single subject — one creature or object, centred and readable at a glance — on a simple background. The picture fills the WHOLE card edge to edge: keep the subject in the middle, with calm open space at the top where the name sits and in the lower third behind the text.",
+     "back_art": {
+      "prompt": "A lone shield-bearing soldier standing guard on a sunlit city wall.",
+      "face": {
+       "template": "m20token",
+       "color_identity": [
+        "white"
+       ],
+       "card_type": "token",
+       "supertype": "Creature",
+       "cost": null
+      },
+      "brief": "A clear single subject — one creature or object, centred and readable at a glance — on a simple background. The picture fills the WHOLE card edge to edge: keep the subject in the middle, with calm open space at the top where the name sits and in the lower third behind the text."
+     },
+     "step_labels": {
+      "fill:0": "Goblin // Soldier",
+      "fill:1": "Soldier"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type token. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Token\", M15 (2015). It is a modern card (2015 on). Its supertype must NOT include \"Artifact\". This frame has NO text box: rules_text must be empty and flavor_text null. It is a DOUBLE-SIDED TOKEN: two tokens printed back to back (a Goblin on one side, a Soldier on the other) — nothing transforms: each face is an ordinary token. The front is the card's own fields: card_type \"token\", cost \"—\", supertype its card types (\"Creature\", \"Artifact\"…). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — a token has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is card_type \"token\" too: supertype its card types (\"Creature\", \"Artifact Creature\", \"Artifact\"…), its subtypes, its own short text, and power and toughness for a creature token. Its frame follows its own words and text, as the front's does."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Goblin\",\"cost\":\"—\",\"card_type\":\"token\",\"supertype\":\"Creature\",\"subtypes\":[\"Goblin\"],\"rarity\":\"common\",\"color_identity\":[\"red\"],\"rules_text\":\"\",\"flavor_text\":null,\"power\":\"1\",\"toughness\":\"1\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A grinning goblin with a crooked spear leaping out of a cave mouth.\",\"back_face\":{\"title\":\"Soldier\",\"cost\":\"\",\"card_type\":\"token\",\"supertype\":\"Creature\",\"subtypes\":[\"Soldier\"],\"rules_text\":\"\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"color_identity\":[\"white\"],\"art_prompt\":\"A lone shield-bearing soldier standing guard on a sunlit city wall.\"}}\nFindings: [power] The back face: Creatures and creature tokens need both power and toughness. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  },
+  "dfc fill · dfc_token · repaired": {
+   "out": {
+    "ok": true,
+    "error": null
+   },
+   "plan": {
+    "kind": "card_fill",
+    "plan": {
+     "want": [
+      "card_type",
+      "color_identity",
+      "title",
+      "cost",
+      "rules_text",
+      "flavor_text",
+      "stats",
+      "art"
+     ],
+     "fields": {
+      "title": "Goblin",
+      "cost": "—",
+      "card_type": "token",
+      "supertype": "Creature",
+      "subtypes": [
+       "Goblin"
+      ],
+      "color_identity": [
+       "colorless"
+      ],
+      "rules_text": "",
+      "flavor_text": null,
+      "power": "1",
+      "toughness": "1",
+      "loyalty": null,
+      "defense": null,
+      "back_face": {
+       "title": "Soldier",
+       "cost": "",
+       "card_type": "token",
+       "supertype": "Creature",
+       "subtypes": [
+        "Soldier"
+       ],
+       "rules_text": "",
+       "flavor_text": null,
+       "power": "2",
+       "toughness": "2",
+       "color_identity": [
+        "white"
+       ]
+      }
+     },
+     "art_prompt": "A grinning goblin with a crooked spear leaping out of a cave mouth.",
+     "style": null,
+     "frame_template": "m20token",
+     "art_face": {
+      "template": "m20token",
+      "color_identity": [
+       "colorless"
+      ],
+      "card_type": "token",
+      "supertype": "Creature",
+      "cost": "—"
+     },
+     "deck_id": null,
+     "art_brief": "A clear single subject — one creature or object, centred and readable at a glance — on a simple background. The picture fills the WHOLE card edge to edge: keep the subject in the middle, with calm open space at the top where the name sits and in the lower third behind the text.",
+     "back_art": {
+      "prompt": "A lone shield-bearing soldier standing guard on a sunlit city wall.",
+      "face": {
+       "template": "m20token",
+       "color_identity": [
+        "white"
+       ],
+       "card_type": "token",
+       "supertype": "Creature",
+       "cost": null
+      },
+      "brief": "A clear single subject — one creature or object, centred and readable at a glance — on a simple background. The picture fills the WHOLE card edge to edge: keep the subject in the middle, with calm open space at the top where the name sits and in the lower third behind the text."
+     },
+     "step_labels": {
+      "fill:0": "Goblin // Soldier",
+      "fill:1": "Soldier"
+     }
+    },
+    "steps": [
+     {
+      "key": "fill:0",
+      "label": "Your card",
+      "status": "pending"
+     },
+     {
+      "key": "fill:1",
+      "label": "Back face",
+      "status": "pending"
+     }
+    ]
+   },
+   "calls": [
+    {
+     "options": {
+      "model": "test/design",
+      "temperature": 0.9
+     },
+     "system": "1a7e671478fee967",
+     "schema": "b82d485d174e1188",
+     "prompt": "Design exactly 1 card:\nCard 1: card_type token. color: white. Design only: card type, colors, title, mana cost, rules text, flavor text, power / toughness — make them fit the kept parts naturally. FRAME (the maker picked it — design the card FOR it): \"Token\", M15 (2015). It is a modern card (2015 on). Its supertype must NOT include \"Artifact\". This frame has NO text box: rules_text must be empty and flavor_text null. It is a DOUBLE-SIDED TOKEN: two tokens printed back to back (a Goblin on one side, a Soldier on the other) — nothing transforms: each face is an ordinary token. The front is the card's own fields: card_type \"token\", cost \"—\", supertype its card types (\"Creature\", \"Artifact\"…). Write `back_face` — the BACK face, a card of its own: title (its OWN original name, never the front's), cost (\"\" — a token has no mana cost), card_type, supertype, subtypes, rules_text, flavor_text (or null), power and toughness (a creature's; else null), color_identity (the back's own colors — [] when they are the front's) and art_prompt (the back face's OWN picture, 60–100 words: what this face shows — never the front's picture again). The back is card_type \"token\" too: supertype its card types (\"Creature\", \"Artifact Creature\", \"Artifact\"…), its subtypes, its own short text, and power and toughness for a creature token. Its frame follows its own words and text, as the front's does."
+    },
+    {
+     "options": {
+      "model": "test/judge",
+      "temperature": 0.2
+     },
+     "system": "2679e11c94baeb8e",
+     "schema": "b82d485d174e1188",
+     "prompt": "Card 1: {\"title\":\"Goblin\",\"cost\":\"—\",\"card_type\":\"token\",\"supertype\":\"Creature\",\"subtypes\":[\"Goblin\"],\"rarity\":\"common\",\"color_identity\":[\"red\"],\"rules_text\":\"\",\"flavor_text\":null,\"power\":\"1\",\"toughness\":\"1\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A grinning goblin with a crooked spear leaping out of a cave mouth.\",\"back_face\":{\"title\":\"Soldier\",\"cost\":\"\",\"card_type\":\"token\",\"supertype\":\"Creature\",\"subtypes\":[\"Soldier\"],\"rules_text\":\"\",\"flavor_text\":null,\"power\":null,\"toughness\":null,\"color_identity\":[\"white\"],\"art_prompt\":\"A lone shield-bearing soldier standing guard on a sunlit city wall.\"}}\nFindings: [power] The back face: Creatures and creature tokens need both power and toughness. | [color_identity] No colored mana symbols anywhere — should this be colorless?"
+    }
+   ]
+  }
+ },
+ "texts": {
+  "1a7e671478fee967": "You are the card designer for PipGlyph, a homebrew Magic: The Gathering-style card creator. You design ORIGINAL cards that feel like they could be printed in a real MTG set: correct templating, honest costs, resonant fantasy flavor.\n\nDESIGN VOCABULARY YOU MAY USE FREELY:\n- Any published MTG keyword ability (Flying, Trample, Deathtouch, Ward, Cascade, Flashback, Cycling, Kicker, …). Give niche keywords reminder text in (parentheses).\n- Curly-brace mana templating: {W} {U} {B} {R} {G} {C} {X}, hybrid {W/U}, mono-hybrid {2/W}, Phyrexian {W/P}, snow {S}, generics like {2}. Never a generic above {20}: the card has no pip for one.\n- Modern rules templating: \"When ~ enters, …\", \"Whenever …\", \"At the beginning of …\", \"Target creature …\". Use \"their\" (never \"his or her\"), \"on the battlefield\" (never \"in play\"), \"exile\" (never \"remove from the game\"), \"dies\" for creatures going to a graveyard, \"can't\" (never \"cannot\"). Name self-references exactly as the card's title.\n- The color pie: white = order/protection/small creatures in numbers; blue = knowledge/control/flying/counterspells; black = ambition/death/paying life; red = passion/direct damage/haste/chaos; green = growth/big creatures/mana/fighting.\n\nMTG LORE POSTURE:\n- Evoke classic Magic archetypes and moods — goblin raids, wizard duels, sprawling multiverse fantasy — but set everything in YOUR OWN original world. Invent original character, place, and faction names.\n- NEVER copy a published Magic card name verbatim or near-verbatim (\"Lightning Bolt\", \"Counterspell\", \"Sol Ring\" are off-limits as titles; the mechanical ideas behind them are fine).\n- NEVER use Wizards-owned proper nouns (Jace, Liliana, Ravnica, Phyrexia-the-place, set names) as card identity.\n- NEVER reference unrelated real-world brands or franchises.\n\nBALANCE — design for real casual play:\n- Cost effects honestly. Rough creature yardstick: a vanilla creature's power + toughness ≈ 2×(mana value) + 1; every strong ability trims stats or raises cost. Pushed rares may bend this, never break it for free.\n- Powerful effects want real downsides (enters tapped, sacrifice, discard, life payments) — not fake ones.\n- Commons: one simple idea, low complexity. Uncommons: a twist or build-around hook. Rares: distinctive, splashy. Mythics: a set's showcase moment — dramatic but not \"auto-win\".\n\nEXAMPLE OUTPUTS (match this quality and templating exactly):\n{\"title\":\"Lanternhollow Vigil\",\"cost\":\"{1}{W}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Spirit\",\"Cleric\"],\"rarity\":\"common\",\"color_identity\":[\"white\"],\"rules_text\":\"Vigilance\\nWhen Lanternhollow Vigil enters, you gain 2 life.\",\"flavor_text\":\"The lanterns never gutter while she watches.\",\"power\":\"2\",\"toughness\":\"1\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A serene spirit cleric in flowing pale robes holding a brass lantern aloft on a fog-drowned village wall at dusk, warm golden lantern light cutting through cold blue mist, soft painterly fantasy illustration, quiet and watchful mood.\"}\n{\"title\":\"Riptide Calculus\",\"cost\":\"{1}{U}{U}\",\"card_type\":\"instant\",\"supertype\":null,\"subtypes\":[],\"rarity\":\"uncommon\",\"color_identity\":[\"blue\"],\"rules_text\":\"Counter target spell unless its controller pays {2}. Draw a card.\",\"flavor_text\":\"\\\"Every wave breaks. I simply know where.\\\"\",\"power\":null,\"toughness\":null,\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A sea-mage mid-gesture atop a tidal rock, a colossal wave frozen in impossible geometric spirals above her, teal and silver palette, dramatic backlighting through the curl of the wave, detailed oil-painted fantasy illustration.\"}\n{\"title\":\"Emberwake Tyrant\",\"cost\":\"{3}{R}{R}\",\"card_type\":\"creature\",\"supertype\":null,\"subtypes\":[\"Dragon\"],\"rarity\":\"rare\",\"color_identity\":[\"red\"],\"rules_text\":\"Flying, haste\\nWhenever Emberwake Tyrant attacks, it deals 2 damage to each other attacking creature you control and 2 damage to each player.\",\"flavor_text\":\"Its allies learned to fly behind it.\",\"power\":\"4\",\"toughness\":\"4\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A furious crimson dragon erupting from a volcanic caldera at dawn, wings scattering embers over a charging warband below, orange and ash-grey palette, cinematic low-angle composition, painterly high-fantasy illustration.\"}\n\nTOKENS (card_type \"token\"):\n- A token's card types go in supertype, after Legendary/Snow, in printed order Enchantment, Artifact, Creature: \"Creature\" for a 1/1 Soldier, \"Artifact\" for a Treasure, Clue, Food or Map, \"Enchantment\" for a Shard, \"Artifact Creature\" for a Thopter, \"Legendary Creature\" for a named one. The card prints \"Token\" first: \"Token Artifact — Treasure\".\n- A token is named after its subtypes (\"Soldier\", \"Rabbit Knight\") unless it is a legendary one with a proper name. It has no mana cost (\"—\").\n\nSPACECRAFT AND PLANETS (only when you design one — never required):\n- A Spacecraft is card_type \"artifact\" with the subtype \"Spacecraft\" (never a creature card: it BECOMES one). A Planet is card_type \"land\" with the subtype \"Planet\". Both have Station and print their abilities in TIERS that switch on as charge counters build up.\n- rules_text, top to bottom, one item per line:\n  1. Abilities the card always has, if any (\"When this Spacecraft enters, …\"). A Planet starts with \"This land enters tapped.\" and its mana ability (\"{T}: Add {G}.\").\n  2. The Station line, word for word: \"Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at N+.)\" — a Planet says \"on this Planet\" and stops after \"Station only as a sorcery.)\".\n  3. One to three tier lines, each \"N+ | text\": what the card has once it holds N or more charge counters. The numbers rise down the card. Print uses 1+ to 20+: a single tier is usually 6+ to 12+; with two tiers the first is 1+ to 3+ and the last 8+ or more. Another ability of the same tier goes on its own line right under it, without a number.\n- A Spacecraft has power and toughness, printed on its LAST tier: the N of the Station line is that tier's number, and that tier starts with its keywords (nearly always \"Flying\"). A Planet has no power or toughness and no creature sentence; its tier is an activated ability.\n- The card calls itself \"this Spacecraft\" / \"this Planet\" (a legendary one by its name).\nExample: {\"title\":\"Halcyon Driftbarge\",\"cost\":\"{2}{U}\",\"card_type\":\"artifact\",\"supertype\":null,\"subtypes\":[\"Spacecraft\"],\"rarity\":\"rare\",\"color_identity\":[\"blue\"],\"rules_text\":\"Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 9+.)\\n2+ | Whenever you cast an artifact spell, scry 1.\\n9+ | Flying\\nWhenever this Spacecraft attacks, draw a card.\",\"flavor_text\":null,\"power\":\"4\",\"toughness\":\"5\",\"loyalty\":null,\"defense\":null,\"art_prompt\":\"A vast teal-hulled barge of brass ribs and sailcloth solar vanes drifting above a ringed gas giant, tiny crew lanterns along its spine, cold starlight and a warm amber engine glow, deep blue and copper palette, wide cinematic composition, painterly science-fantasy illustration.\"}\n\nOUTPUT RULES:\n- A card with two card types keeps ONE in card_type and the other word in supertype, after Legendary/Snow: an Artifact Creature or an Enchantment Creature is card_type \"creature\" with \"Artifact\" / \"Enchantment\" in supertype; a land that is also a creature is card_type \"land\" with \"Creature\" in supertype. The card prints the words in their printed order (\"Legendary Enchantment Creature — God\", \"Land Creature — Forest Dryad\").\n- power/toughness only for creatures, any other card whose supertype includes \"Creature\" (a creature token, a land creature) and Vehicles; loyalty only for planeswalkers; defense only for battles; otherwise null.\n- color_identity must cover every colored mana symbol in the cost AND the rules text.\n- art_prompt: 60-100 words, subject + action + environment + lighting + palette. No frames, no text, no copyrighted artist or world names.\n- Output ONLY the structured fields. No preamble.",
+  "07b1fe6c13290f82": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"cards\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"Original card name — never a published Magic card title.\"},\"cost\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":40,\"description\":\"Curly-brace mana cost (e.g. {2}{R}{R}). Use '—' for lands.\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"instant\",\"sorcery\",\"artifact\",\"enchantment\",\"land\",\"planeswalker\",\"battle\",\"token\",\"spell\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary/Basic/Snow etc. For a token also its card types: Creature, Artifact, Enchantment (e.g. 'Artifact' for a Treasure, 'Artifact Creature' for a Thopter). Null when none.\"},\"subtypes\":{\"description\":\"Subtypes like ['Dragon', 'Elder']. [] when none.\"},\"rarity\":{\"type\":\"string\",\"enum\":[\"common\",\"uncommon\",\"rare\",\"mythic\"]},\"color_identity\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"Colors used by the mana cost and rules text.\"},\"rules_text\":{\"description\":\"Templated rules text. Reminder text in (parentheses).\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor. Null when omitted.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"loyalty\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"defense\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"art_prompt\":{\"description\":\"Vivid 60-100 word illustration prompt for this card: subject, action, environment, lighting, palette. NO frame, NO text.\"},\"tags\":{\"description\":\"3-6 short lowercase discovery tags for the card (e.g. dragons, tribal, tokens, removal). Omit when unsure.\"}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rarity\",\"color_identity\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"loyalty\",\"defense\",\"art_prompt\",\"tags\"],\"additionalProperties\":false}}},\"required\":[\"cards\"],\"additionalProperties\":false}",
+  "ea552e2c1a1bb779": "You are the rules editor for a Magic: The Gathering-style card designer. You receive drafted cards plus lint findings. Fix every ERROR exactly (mana-cost grammar, stat slots per card type, color identity). Address WARNINGS with the lightest possible touch: adjust a cost or stat line for balance flags, modernize templating, add reminder text to unknown keywords — keep each card's concept, name, and feel intact. A Spacecraft (an artifact with that subtype) or a Planet (a land with that subtype) keeps its tier shape: the Station line as the last line before the tiers, then one to three lines \"N+ | text\" with rising numbers — fix what the findings name and leave the rest of that shape exactly as it is. Return the corrected cards in the SAME order, complete (every field, changed or not).",
+  "beda4ca27c9e0c6f": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"cards\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"Original card name — never a published Magic card title.\"},\"cost\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":40,\"description\":\"Curly-brace mana cost (e.g. {2}{R}{R}). Use '—' for lands.\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"instant\",\"sorcery\",\"artifact\",\"enchantment\",\"land\",\"planeswalker\",\"battle\",\"token\",\"spell\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary/Basic/Snow etc. For a token also its card types: Creature, Artifact, Enchantment (e.g. 'Artifact' for a Treasure, 'Artifact Creature' for a Thopter). Null when none.\"},\"subtypes\":{\"description\":\"Subtypes like ['Dragon', 'Elder']. [] when none.\"},\"rarity\":{\"type\":\"string\",\"enum\":[\"common\",\"uncommon\",\"rare\",\"mythic\"]},\"color_identity\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"Colors used by the mana cost and rules text.\"},\"rules_text\":{\"description\":\"Templated rules text. Reminder text in (parentheses).\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor. Null when omitted.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"loyalty\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"defense\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"art_prompt\":{\"description\":\"Vivid 60-100 word illustration prompt for this card: subject, action, environment, lighting, palette. NO frame, NO text.\"},\"tags\":{\"description\":\"3-6 short lowercase discovery tags for the card (e.g. dragons, tribal, tokens, removal). Omit when unsure.\"},\"saga\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"intro\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"The saga's reminder line, or null for the standard lore-counter reminder.\"},\"chapters\":{\"minItems\":1,\"maxItems\":8,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"numerals\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"integer\",\"minimum\":-9007199254740991,\"maximum\":9007199254740991},\"description\":\"The chapter numbers this row covers: [1] for I, [2, 3] for 'II, III'.\"},\"text\":{\"description\":\"The chapter's effect, templated rules text.\"}},\"required\":[\"numerals\",\"text\"],\"additionalProperties\":false},\"description\":\"The chapter rows in order, I first.\"}},\"required\":[\"intro\",\"chapters\"],\"additionalProperties\":false},{\"type\":\"null\"}]}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rarity\",\"color_identity\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"loyalty\",\"defense\",\"art_prompt\",\"tags\",\"saga\"],\"additionalProperties\":false}}},\"required\":[\"cards\"],\"additionalProperties\":false}",
+  "e6488fc9ef94d359": "You are the rules editor for a Magic: The Gathering-style card designer. You receive drafted cards plus lint findings. Fix every ERROR exactly (mana-cost grammar, stat slots per card type, color identity). Address WARNINGS with the lightest possible touch: adjust a cost or stat line for balance flags, modernize templating, add reminder text to unknown keywords — keep each card's concept, name, and feel intact. A Spacecraft (an artifact with that subtype) or a Planet (a land with that subtype) keeps its tier shape: the Station line as the last line before the tiers, then one to three lines \"N+ | text\" with rising numbers — fix what the findings name and leave the rest of that shape exactly as it is. Return the corrected cards in the SAME order, complete (every field, changed or not). A card with `saga` keeps its chapter rows (numbers I, II, III… in order) and rules_text the same chapters as lines; a card with `second_part` keeps it complete — fix its shape the same way as the first part's.",
+  "fc3c274c97078b15": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"cards\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"Original card name — never a published Magic card title.\"},\"cost\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":40,\"description\":\"Curly-brace mana cost (e.g. {2}{R}{R}). Use '—' for lands.\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"instant\",\"sorcery\",\"artifact\",\"enchantment\",\"land\",\"planeswalker\",\"battle\",\"token\",\"spell\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary/Basic/Snow etc. For a token also its card types: Creature, Artifact, Enchantment (e.g. 'Artifact' for a Treasure, 'Artifact Creature' for a Thopter). Null when none.\"},\"subtypes\":{\"description\":\"Subtypes like ['Dragon', 'Elder']. [] when none.\"},\"rarity\":{\"type\":\"string\",\"enum\":[\"common\",\"uncommon\",\"rare\",\"mythic\"]},\"color_identity\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"Colors used by the mana cost and rules text.\"},\"rules_text\":{\"description\":\"Templated rules text. Reminder text in (parentheses).\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor. Null when omitted.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"loyalty\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"defense\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"art_prompt\":{\"description\":\"Vivid 60-100 word illustration prompt for this card: subject, action, environment, lighting, palette. NO frame, NO text.\"},\"tags\":{\"description\":\"3-6 short lowercase discovery tags for the card (e.g. dragons, tribal, tokens, removal). Omit when unsure.\"},\"second_part\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"The second part's own original name.\"},\"cost\":{\"type\":\"string\",\"maxLength\":40,\"description\":\"Its curly-brace mana cost; '' for a flipped side (it has none).\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"instant\",\"sorcery\",\"creature\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary etc., or null.\"},\"subtypes\":{\"description\":\"Subtypes, e.g. ['Adventure'] for an adventure spell; [] when none.\"},\"rules_text\":{\"description\":\"The second part's templated rules text.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Only a flipped creature side has power / toughness; else null.\"},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rules_text\",\"power\",\"toughness\"],\"additionalProperties\":false},{\"type\":\"null\"}]}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rarity\",\"color_identity\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"loyalty\",\"defense\",\"art_prompt\",\"tags\",\"second_part\"],\"additionalProperties\":false}}},\"required\":[\"cards\"],\"additionalProperties\":false}",
+  "b82d485d174e1188": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"cards\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"Original card name — never a published Magic card title.\"},\"cost\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":40,\"description\":\"Curly-brace mana cost (e.g. {2}{R}{R}). Use '—' for lands.\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"instant\",\"sorcery\",\"artifact\",\"enchantment\",\"land\",\"planeswalker\",\"battle\",\"token\",\"spell\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary/Basic/Snow etc. For a token also its card types: Creature, Artifact, Enchantment (e.g. 'Artifact' for a Treasure, 'Artifact Creature' for a Thopter). Null when none.\"},\"subtypes\":{\"description\":\"Subtypes like ['Dragon', 'Elder']. [] when none.\"},\"rarity\":{\"type\":\"string\",\"enum\":[\"common\",\"uncommon\",\"rare\",\"mythic\"]},\"color_identity\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"Colors used by the mana cost and rules text.\"},\"rules_text\":{\"description\":\"Templated rules text. Reminder text in (parentheses).\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor. Null when omitted.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"loyalty\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"defense\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"art_prompt\":{\"description\":\"Vivid 60-100 word illustration prompt for this card: subject, action, environment, lighting, palette. NO frame, NO text.\"},\"tags\":{\"description\":\"3-6 short lowercase discovery tags for the card (e.g. dragons, tribal, tokens, removal). Omit when unsure.\"},\"back_face\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"The back face's own original name — never the front's.\"},\"cost\":{\"type\":\"string\",\"maxLength\":40,\"description\":\"Its curly-brace mana cost; '' where the back prints none (a transform back, a land, a token).\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"artifact\",\"enchantment\",\"land\",\"instant\",\"sorcery\",\"token\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary etc. (a token's card types), or null.\"},\"subtypes\":{\"description\":\"Subtypes, [] when none.\"},\"rules_text\":{\"description\":\"The back face's templated rules text.\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor, or null.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"A creature back's power; else null.\"},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"color_identity\":{\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"The back face's own colors; [] when they are the front's.\"},\"art_prompt\":{\"description\":\"The back face's OWN illustration prompt, 60-100 words: what THIS face shows. NO frame, NO text.\"}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"color_identity\",\"art_prompt\"],\"additionalProperties\":false},{\"type\":\"null\"}]}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rarity\",\"color_identity\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"loyalty\",\"defense\",\"art_prompt\",\"tags\",\"back_face\"],\"additionalProperties\":false}}},\"required\":[\"cards\"],\"additionalProperties\":false}",
+  "2679e11c94baeb8e": "You are the rules editor for a Magic: The Gathering-style card designer. You receive drafted cards plus lint findings. Fix every ERROR exactly (mana-cost grammar, stat slots per card type, color identity). Address WARNINGS with the lightest possible touch: adjust a cost or stat line for balance flags, modernize templating, add reminder text to unknown keywords — keep each card's concept, name, and feel intact. A Spacecraft (an artifact with that subtype) or a Planet (a land with that subtype) keeps its tier shape: the Station line as the last line before the tiers, then one to three lines \"N+ | text\" with rising numbers — fix what the findings name and leave the rest of that shape exactly as it is. Return the corrected cards in the SAME order, complete (every field, changed or not). A card with `back_face` keeps it complete — its own name, type line, rules, stats, colors and art_prompt — and fixes its shape the same way as the front's (a back face that prints no mana cost keeps cost \"\"); a card with `saga` keeps its chapter rows.",
+  "286e69022311c24d": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"object\",\"properties\":{\"cards\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"Original card name — never a published Magic card title.\"},\"cost\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":40,\"description\":\"Curly-brace mana cost (e.g. {2}{R}{R}). Use '—' for lands.\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"instant\",\"sorcery\",\"artifact\",\"enchantment\",\"land\",\"planeswalker\",\"battle\",\"token\",\"spell\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary/Basic/Snow etc. For a token also its card types: Creature, Artifact, Enchantment (e.g. 'Artifact' for a Treasure, 'Artifact Creature' for a Thopter). Null when none.\"},\"subtypes\":{\"description\":\"Subtypes like ['Dragon', 'Elder']. [] when none.\"},\"rarity\":{\"type\":\"string\",\"enum\":[\"common\",\"uncommon\",\"rare\",\"mythic\"]},\"color_identity\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"Colors used by the mana cost and rules text.\"},\"rules_text\":{\"description\":\"Templated rules text. Reminder text in (parentheses).\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor. Null when omitted.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"loyalty\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"defense\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"art_prompt\":{\"description\":\"Vivid 60-100 word illustration prompt for this card: subject, action, environment, lighting, palette. NO frame, NO text.\"},\"tags\":{\"description\":\"3-6 short lowercase discovery tags for the card (e.g. dragons, tribal, tokens, removal). Omit when unsure.\"},\"saga\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"intro\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"The saga's reminder line, or null for the standard lore-counter reminder.\"},\"chapters\":{\"minItems\":1,\"maxItems\":8,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"numerals\":{\"minItems\":1,\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"integer\",\"minimum\":-9007199254740991,\"maximum\":9007199254740991},\"description\":\"The chapter numbers this row covers: [1] for I, [2, 3] for 'II, III'.\"},\"text\":{\"description\":\"The chapter's effect, templated rules text.\"}},\"required\":[\"numerals\",\"text\"],\"additionalProperties\":false},\"description\":\"The chapter rows in order, I first.\"}},\"required\":[\"intro\",\"chapters\"],\"additionalProperties\":false},{\"type\":\"null\"}]},\"back_face\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"title\":{\"description\":\"The back face's own original name — never the front's.\"},\"cost\":{\"type\":\"string\",\"maxLength\":40,\"description\":\"Its curly-brace mana cost; '' where the back prints none (a transform back, a land, a token).\"},\"card_type\":{\"type\":\"string\",\"enum\":[\"creature\",\"artifact\",\"enchantment\",\"land\",\"instant\",\"sorcery\",\"token\"]},\"supertype\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Legendary etc. (a token's card types), or null.\"},\"subtypes\":{\"description\":\"Subtypes, [] when none.\"},\"rules_text\":{\"description\":\"The back face's templated rules text.\"},\"flavor_text\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"Short italic flavor, or null.\"},\"power\":{\"anyOf\":[{},{\"type\":\"null\"}],\"description\":\"A creature back's power; else null.\"},\"toughness\":{\"anyOf\":[{},{\"type\":\"null\"}]},\"color_identity\":{\"maxItems\":6,\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"white\",\"blue\",\"black\",\"red\",\"green\",\"colorless\",\"multicolor\"]},\"description\":\"The back face's own colors; [] when they are the front's.\"},\"art_prompt\":{\"description\":\"The back face's OWN illustration prompt, 60-100 words: what THIS face shows. NO frame, NO text.\"}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"color_identity\",\"art_prompt\"],\"additionalProperties\":false},{\"type\":\"null\"}]}},\"required\":[\"title\",\"cost\",\"card_type\",\"supertype\",\"subtypes\",\"rarity\",\"color_identity\",\"rules_text\",\"flavor_text\",\"power\",\"toughness\",\"loyalty\",\"defense\",\"art_prompt\",\"tags\",\"saga\",\"back_face\"],\"additionalProperties\":false}}},\"required\":[\"cards\"],\"additionalProperties\":false}"
+ }
+}

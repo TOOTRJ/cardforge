@@ -23,6 +23,7 @@ import {
   STATION_DESIGN_RULES,
   STATION_JUDGE_RULE,
 } from "@/lib/ai/station-design";
+import { LEVELER_JUDGE_RULE } from "@/lib/ai/leveler-design";
 import { repairStructuredText, structuredCall } from "@/lib/ai/structured-output";
 import { varietyPromptLines, type DesignVariety } from "@/lib/ai/design-variety";
 import { designSymbolMeanings, ownSymbolPromptLines, withoutUnknownSymbols, type DesignOwnSymbol } from "@/lib/ai/own-symbols";
@@ -181,7 +182,10 @@ export function designedCardsSchema(allowEmblem: boolean, layout?: DesignLayout 
         : base.extend({ back_face: backFaceDesignSchema.nullable() })
     : layoutDesignPart(layout) === "saga"
       ? base.extend({ saga: sagaDesignSchema.nullable() })
-      : base.extend({ second_part: secondPartDesignSchema.nullable() });
+      : layoutDesignPart(layout) === "second_part"
+        ? base.extend({ second_part: secondPartDesignSchema.nullable() })
+        : // A leveler (TODO 4.5e, PR 2): its levels are its rules text.
+          base;
   return z
     .object({
       cards: z.array(card).min(1),
@@ -456,7 +460,7 @@ async function judgeRepair(
         generateObject({
           ...textModelOptions(judgeModel(), 0.2),
           schema: designedCardsSchema(allowEmblem, layout),
-          system: layout ? `${JUDGE_SYSTEM} ${isAiDfcKind(layout) ? DFC_JUDGE_RULE : LAYOUT_JUDGE_RULE}` : JUDGE_SYSTEM,
+          system: layout ? `${JUDGE_SYSTEM} ${isAiDfcKind(layout) ? DFC_JUDGE_RULE : layout === "leveler" ? LEVELER_JUDGE_RULE : LAYOUT_JUDGE_RULE}` : JUDGE_SYSTEM,
           prompt,
           experimental_repairText,
         }),
