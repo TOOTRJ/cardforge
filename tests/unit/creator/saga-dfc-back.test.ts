@@ -121,6 +121,13 @@ describe("which back wears it (backBodyFor)", () => {
     for (const cardType of ["creature", "artifact", "enchantment", "land", "instant", "sorcery"]) {
       for (const family of ["arrows", "sunmoon", "moon", "compass", "fan"] as const) {
         for (const layout of ["transform", "modal"] as const) {
+          // (…but a compass-family transform LAND back: the Ixalan parchment
+          // land back where offered — TODO 5.8, tests/unit/creator/ixalan-land-back.test.ts.)
+          if (layout === "transform" && cardType === "land" && family === "compass") {
+            expect(backBodyFor(layout, { cardType, subtypes: ["Aura"] }, family)).toBe("ixalanlandback");
+            expect(backBodyFor(layout, { cardType, subtypes: ["Aura"] }, family, "bordered", () => false)).toBe(bodyFor(layout, "back", cardType, family));
+            continue;
+          }
           expect(backBodyFor(layout, { cardType, subtypes: ["Aura"] }, family)).toBe(bodyFor(layout, "back", cardType, family));
         }
       }

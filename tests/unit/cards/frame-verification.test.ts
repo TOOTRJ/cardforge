@@ -286,7 +286,8 @@ describe("frame reference registry", () => {
     // + 4.36's source-material frame (every colour referenced).
     // + 4.27's Room frame.
     // + 4.5e's leveler frame, and its Class and Case frames.
-    expect(m15Templates.length).toBe(88);
+    // + 5.8's Ixalan parchment land back.
+    expect(m15Templates.length).toBe(89);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

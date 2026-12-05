@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 89 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -492,6 +492,12 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   prints (`DFC_BACK_TONES`), and the 12 icon riders (`CC_RIDERS.dfcicon`,
   CC's glyph SVGs rasterised at 220 px) — see
   [The transform bodies (5.1a)](#the-transform-bodies-51a);
+- the Ixalan parchment land back (5.8, an addition): ixalanlandback — the
+  'Ixalan Maps' pack's seven whole frames (w u b r g m, `c` its grey land),
+  copied 1:1 at 1500×2100 with the land icon in every master, toned onto
+  print through regions derived from the masters themselves
+  (`IXALAN_PRINT_TONES`) — see [The Ixalan parchment land
+  back](#the-ixalan-parchment-land-back-58);
 - the modal bodies (5.1b) from the 'Modal Regular' pack: m15mdfcfront
   (`<k>.png`) and m15mdfcback (`<k>b.png`) in w u b r g m + `a` (= `c`, the
   artifact stand-in) copied 1:1 (the housing, its ring and the flipside
@@ -11977,7 +11983,9 @@ walkthrough bakes both faces).
 Which back a card wears is the family's (`frame_style.dfcIcon`, default
 `arrows` — owner decision Q5): `arrows` → `m15dfcback`; `sunmoon`, `moon`,
 `compass`, `fan` → `m15dfcbackleft`; a land back is `m15dfclandback`
-whatever the family (the 2016–22 parchment land back is TODO 5.8).
+whatever the family — but the compass family's, which wears the Ixalan
+parchment land back where it is published (`ixalanlandback`, TODO 5.8: "The
+Ixalan parchment land back", below).
 
 - **The masters.** CC's whole images 1:1 (the icon well with its white
   ring, the grey pentagonal tab and the ▼ are the master's); `c` = the
@@ -12106,7 +12114,7 @@ whatever the family (the 2016–22 parchment land back is TODO 5.8).
   it lands, a transform import whose front body is verified lands on the
   front body with a LEGACY back, drawn on the front's master: tick after
   5.4, or accept that window); the modal bodies (5.1b); the parchment land
-  back (5.8); see-through colourless faces (5.11); two-colour fronts (5.12);
+  back (5.8, built: below); see-through colourless faces (5.11); two-colour fronts (5.12);
   the walker faces (5.13, ask first); DFC crowns (4.6f).
 
 ### The modal bodies (5.1b)
@@ -12368,7 +12376,7 @@ them, no sweep, no badge).
 | `m15dfcbackleft` | `m15dfccrown` (`c` → `a`) | split | VOW #21 w, #65 u, MID #109 b; pairs MID #246 R|G, #233 U|B; uncrowned pairs MID #218 W|U, #231 R|G backs (no r, g, m or a back was printed crowned in a left-well family — corrected in 5.0d, below the table) |
 | `m15dfcback` | `m15dfccrownright` (RIGHT well; `c` → `a`) | split | FIN #39 w, MOM #63 u, #114 b, ECL #105 r, MOM #190 g, FIN #231 m, #272 a; pairs MOM #200 G|W, #75 U|B; uncrowned pair MOM #43 G|W |
 | `m15dfclandfront` | `m15dfccrown` (`c` → `l`) | none | SLX #9 Havengul Laboratory (a colourless legendary land front: the land grey) |
-| `m15dfclandback` | none | none | no legendary land back on this frame: LCI's / XLN's are the parchment back (5.8), SLX #9's the 2016–22 dark one |
+| `m15dfclandback` | none | none | no legendary land back on this frame: XLN's / RIX's are the Ixalan parchment back (`ixalanlandback`, 5.8 — no crown printed there either), LCI's its own parchment back (no source), SLX #9's the 2016–22 dark one |
 | `m15mdfcfront` | `m15mdfccrown` (the housing; `c` → `a`) | split + hybrid | KHM #15 w, #40 u, #112 b, #123 r, #168 g; pairs MSH #219 W|U, STX #149 W|B (crowned, split); MH3 #252–261 (the ten hybrid fronts) |
 | `m15mdfcback` | `m15mdfccrown` (`c` → `a`) | split | KHM #15 w, #40 u, #112 b, #123 r, #181 g, #168 m (gold); pairs MSH #219 W|U, #23 R|W, #49 R|G, #80 U|R, #18 G|W; STX #149's uncrowned B|R back |
 | the modal land pair | none | none | no crowned or two-colour modal land face in print (the pathways and the MH3 land backs are mono) |
@@ -13371,6 +13379,150 @@ summon back saved before it keeps the ▼ back, or its legacy back).
   ▼ back FIN #39 Hydaelyn reads the same 148.5), not this body's — left as
   the ▼ back draws it.
 
+### The Ixalan parchment land back (5.8)
+
+TODO 5.8, 2026-12-05 (`feat/ixalan-land-back`; owner decisions 2026-12-05).
+An ADDITION: a new back body, `ixalanlandback`, no layout bump, no sweep, no
+badge; stored cards keep their look (a compass-family card saved on the
+plain land back keeps it).
+
+- **What it dresses.** The LAND back Ixalan and Rivals of Ixalan print
+  behind every compass-family card (Scryfall's `compasslanddfc`): 54
+  printings — XLN #22 / #74 / #90 / #173 / #191 / #234 / #235 / #243 / #249
+  / #250, RIX #158 / #160 / #165 / #166 / #173 / #176 / #179, their
+  prerelease (PXLN, PRIX), Buy-a-Box (PXTC: the art a map), From the Vault
+  (V17 #2), Judge (P22 #10) and The List twins. Every compass-family
+  printing has a land back, and every one prints this frame. The fronts
+  are ordinary transform fronts with the compass in the well.
+- **What print shows** (Scryfall's PNGs at 1500 × 2100,
+  `design-backup/ixalan-land-back/research`): the land icon (the compass
+  family's back glyph) at the top left; the name CENTRED in Beleren small
+  caps (capitals 56 px, small capitals 42 — 0.75 — baseline 175–176 px);
+  the set symbol centred under the name, over the art's torn edge (XLN
+  #74's ink 703–792 × 202–289), with a black keyline; the art from border
+  to border (60–1439 × 230–1180 px); the type line centred on a scroll
+  banner (Beleren Bold, baseline 1261–1262); an OPAQUE parchment page for
+  the rules (the Buy-a-Box map art draws the same page), the column 175–1325
+  px; the "(Transforms from …)" line first; no P/T, no crown, no holofoil
+  stamp, no colour dot; M15's collector line (rows within 2 px). The rims
+  wear the colour of the mana the LAND makes — not the front's: Lost Vale
+  and Sanctum of the Sun (any colour) gold behind colourless artifact
+  fronts, Treasure Cove ({C}) grey, every Rivals of Ixalan two-colour
+  card's land gold (it taps for any colour). No back prints a two-colour
+  dress.
+- **The masters** are Card Conjurer's 'Ixalan Maps' pack (packIxalan.js,
+  in its Showcase group — our gap audit had filed it under 4.70 as "not
+  mapped to a printing"), seven whole frames at 1500 × 2100 NATIVE through
+  the importer (`CC_TEMPLATES.ixalanlandback`): keys w u b r g m from the
+  colour files, `c` its grey land (`ixalanFrameL.png`); the land icon is in
+  every master, as the ▼ is in the ▼ back's (no rider). Registered on 19
+  prints, every feature within the scans' own offset: nothing re-cut.
+  Colour-matched onto print before the first tick (`IXALAN_PRINT_TONES`
+  through `IXALAN_SOURCE_TONES`, recorded under `sourceTones`), the regions
+  derived from the masters themselves — the title bar's and the box's
+  parchment where a file is the SAME as its reference file, the rims where
+  it DIFFERS — so no scan is read by a build: the white, blue, red and gold
+  title parchment, the gold box, and the blue, black, red, green and gold
+  rims (a rim SHIFTED, never a gain: a gain lit the red rim's thin edge
+  pink); everything within 8 levels of print as drawn. Rivals of Ixalan's
+  scans read 8–12 darker on every parchment (gold and grey alike): the
+  gold paper's target is Ixalan's. The drawing is SOFT at full size (Card
+  Conjurer's file looks like an upscale of a ~750 px drawing — MSE's 'M15
+  Treasure Maps' style is the same drawing at 746 px): at display sizes it
+  is invisible; a print-size export shows it.
+- **The profile** (`IXALANLANDBACK`) is the plain land back's skeleton with
+  its own art slot over the window, the name centred in synthesized small
+  caps (`TextSlot.smallCaps` 0.75, tracking 0.058 em) on the prints'
+  baseline, the type line centred on the banner, Card Conjurer's set-symbol
+  box (180 × 86 about 750, 244) with the symbol CENTRED in it
+  (`FrameProfile.symbolAlign: "center"`, both renderers) and a black
+  keyline, and the rules box 175–1325 × 1340–1907 with M15's spacing. The
+  PROFILES entry adds M15's collector line; no crown, no pairs, no stamp.
+- **Which back wears it** — ONE answer, `backBodyFor` (`lib/cards/dfc.ts`):
+  `ixalanLandBackBodyFor` — a TRANSFORM LAND back of the COMPASS family on
+  the bordered look — wears it where it is published in the colour the back
+  wears; short of that, the plain land back exactly as before. `bodyFor`'s
+  table is unchanged. The server's gate, the creator (`creatorBackBodyFor`:
+  on an edit the stored body wins until the family changes, as the gate's)
+  and the reference validator read it. The GREY master is the colourless
+  land's alone (Treasure Cove, Spires of Orazca): where the caller knows
+  the colour the back wears and its rules text (the gate, the creator), a
+  colourless back whose "Add …" sentences say a colour keeps the plain land
+  back — never grey parchment behind a blue land (a family switched on an
+  edit, a colour the parchment isn't published in yet, a remix that can't
+  move). Lost Caverns of Ixalan's parchment
+  back (the ▼ at the right, cave paintings, no source) is another drawing:
+  the arrows family, which Final Fantasy's plain land back shares, so
+  nothing on a card could pick it — it stays nearest on the plain land
+  back (owner decision 3).
+- **The back's colour** is the land's own mana (owner decision 5):
+  `landManaColorIdentity` (`lib/cards/land-mana-colour.ts`) reads the
+  back's "Add …" sentences — one colour, gold for "any colour" or two,
+  colourless for {C} or none; never a cost (Winged Temple's {1}{G}{U}) and
+  never Scryfall's card-level `produced_mana` (Treasure Map's Treasures);
+  "the color of your choice" and "any of the exiled card's colors" read as
+  any colour, and a reminder inside a reminder as nothing. The import
+  (`dfcFaceColorIdentity`), the creator, the AI fill's fit (`dfcFitOf`)
+  and the gate's grey rule share it. (The one-click move,
+  `adoptedBackColorIdentity`, has a parchment branch that no move reaches:
+  the move always stamps the arrows family, whose land back is the plain
+  one.) In the creator a
+  NEW compass card's land back follows its text onto the parchment where
+  that is published in the colour, colourless (the plain land back)
+  elsewhere, until the maker picks a colour
+  (`lib/creator/land-back-colour.ts`, `useLandBackColourFollow`); leaving
+  the compass family puts a colour the follow wrote or kept back to
+  colourless, the plain land back's one colour — also where an import or
+  the AI fill wrote the land's colour together with the land type (the
+  follow starts from colourless, never from the colour it finds). A colour
+  the maker picked by hand stays theirs. The back's colour lock holds with ONE
+  exception (owner decision 6, "Arrows is the way back"): an edit that
+  moves a back off the parchment onto the plain land back — its family off
+  the compass, on the TRANSFORM layout — may set it colourless
+  (`resolveDfcBackFace`; the creator's
+  `useOffParchmentColour` writes it, and gives the saved colour back if
+  the icons return). The AI fill's land back takes its land's colour where
+  the parchment is published in it, as a new card's. A REMIX is a new card: a compass land back it
+  MOVES onto the parchment (its source saved on the plain land back,
+  colourless) takes its land's colour the same way where the parchment is
+  published in it — the creator's remix through the same follow (the form's
+  step, never the maker's change: it marks nothing dirty), the deck AI's
+  own-card remix through `remixLandBackColour` (`ownCardRemixFrame`); short
+  of it, the colour it was saved with, on the plain land back. A back
+  already on the parchment keeps its parent's colour.
+- **"(Transforms from …)"** is Oracle text — the first line of the back's
+  rules on every parchment printing — and stays plain text (owner decision
+  7): imported as the back's rules, typed by a maker, never derived, never
+  rewritten when the front is renamed. It draws as every reminder does.
+- **The import** (`dfcImportOf`): the 54 compass printings land on
+  `m15dfcfront` and this body in the land's colour once BOTH combos are
+  verified; short of the parchment's tick in the back's colour,
+  `finalizeImportMatch` lands them on the plain land back, colourless —
+  byte for byte origin/main's patch (`withPlainLandBack`) — and the match
+  names THIS body (`transform/parchment/2015`, "Not yet verified", 5.8).
+  The rule (`Match.dfcBackBodies`) sits ahead of `transform/2015`; its gaps
+  are the M15 era's without the parchment (Conqueror's Galleon keeps
+  `vehicle`). The other 32 land-back printings (Lost Caverns' 27 — the
+  showcase fronts' and the extended-art ones too — Havengul, REX #7,
+  SLD #1502, FIN #31) land exactly as on main
+  (`tests/unit/scryfall/ixalan-land-back-imports.test.ts` holds all 86).
+  Every remix path lands as the import lands (`remixFrameFor`), its back
+  the LANDING's too (`scryfallRemixMechanics` reads the finalized back,
+  never the mapped one, which names the parchment unverified):
+  `tests/unit/ai/remix-ixalan-land-back.test.ts` puts the 54 through the
+  save's gates under four frame lists.
+- **Stored cards** keep their look (owner decision 4): an edit keeps the
+  stored body; there is no one-click move onto the parchment.
+- **A parchment tick withdrawn** after cards were saved on it: a remix of
+  such a card opens on the plain land back in the old colour, which that
+  body isn't published in; Arrows recovers it (left as is).
+- **An admin's frame-preview save** of a compass land back can be refused
+  where the creator's preview offers the parchment the gate doesn't derive
+  — the same pattern as the saga backs on main; left as is.
+- **References** (face 1, every key printed): w XLN #22, u #74, b #90
+  (V17 #2), r #173, g #191 (P22 #10), m XLN #235 / RIX #158, c XLN #250 /
+  #249; the validator judges a row by the land's mana colour.
+
 ### The textured saga (4.5d)
 
 TODO 4.5d, 2026-11-30 (`feat/saga-textured`, #838). An
@@ -14136,9 +14288,10 @@ before anyone pays. Additions: 0 stored cards change, no bump, no sweep.
 - **The registry** (`lib/scryfall/frame-signatures.ts`): `transform/2015`
   and `modal/2015` are EXACT on the front body (the family `dfc` pick is the
   printing's front body); the M15-era gaps hold on it but the double-faced
-  marks (the body draws them), plus `parchment-land-back` (XLN / RIX /
-  LCI's land backs print the parchment frame — nearest on `m15dfclandback`,
-  5.8) and the `vehicle` gap read on the BACK too (a BOT convert's Vehicle
+  marks (the body draws them), plus `parchment-land-back` (LCI's land backs
+  print their own parchment frame, which has no source — nearest on
+  `m15dfclandback`; XLN / RIX's land on the Ixalan parchment back under
+  `transform/parchment/2015` once it is verified, 5.8) and the `vehicle` gap read on the BACK too (a BOT convert's Vehicle
   back, 5.10). `dfc/2003` (ISD / DKA / AVR) is nearest on the M15 bodies;
   `dfc/devoid` / `dfc/snow` nearest on the body for the dress, landing on
   the devoid / snow frame (5.11); `borderless/dfc` nearest on the body (5.7,
@@ -15032,11 +15185,11 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 111 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 112 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
-land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
+land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
 bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through

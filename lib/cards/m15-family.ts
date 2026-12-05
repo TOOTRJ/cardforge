@@ -107,6 +107,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): a new
+  // template, no stored card — the family's name, type and set-symbol sizes,
+  // the name in small caps — no bump.
+  "ixalanlandback",
   // The modal bodies (TODO 5.1b, CC's 'Modal Regular' pack): new
   // templates, no stored card — the same family sizes — so they joined
   // without a bump too.

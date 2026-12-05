@@ -192,7 +192,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
     // (…and the Omen frame, TODO 4.27: both boxes, as the Prepare frame's.)
     // (…and the Room, TODO 4.27: both doors' boxes, as split's halves.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(96);
+    // (…and the Ixalan parchment land back, TODO 5.8: its page, as M15's box.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(97);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

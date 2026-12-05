@@ -15,12 +15,14 @@ import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { scryfallFaceIndex, type CardFace } from "@/lib/cards/card-face";
 import {
   DEFAULT_DFC_ICON,
+  IXALAN_LAND_BACK_BODY,
   bodyFor,
   dfcBodyOf,
   dfcIconFamilyFromEffects,
   frontBodyFor,
   isDfcBackBody,
 } from "@/lib/cards/dfc";
+import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { backPreviewData, frontPreviewData } from "@/lib/cards/faces";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import type { CardPreviewData } from "@/components/cards/card-preview";
@@ -260,7 +262,12 @@ export async function buildFrameComparePayload(
           backFace: {
             ...front.backFace,
             frame_style: { template },
-            color_identity: referenceBackColorIdentity(card),
+            // (The Ixalan parchment land back, TODO 5.8: in the colour of
+            // the mana the land makes — the import's rule.)
+            color_identity:
+              template === IXALAN_LAND_BACK_BODY
+                ? landManaColorIdentity(card.card_faces?.[1]?.oracle_text)
+                : referenceBackColorIdentity(card),
           },
         }
       : front;

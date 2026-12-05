@@ -99,6 +99,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15dfcbackleft: { front: DFC_WINDOW },
   m15dfclandfront: { front: DFC_WINDOW },
   m15dfclandback: { front: DFC_WINDOW },
+  // The Ixalan parchment land back (TODO 5.8): the art from border to border.
+  ixalanlandback: { front: [1383, 954] },
   m15mdfcfront: { front: DFC_WINDOW },
   m15mdfcback: { front: DFC_WINDOW },
   m15borderlessdfcfront: { front: BORDERLESS },

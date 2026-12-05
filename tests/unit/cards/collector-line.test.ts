@@ -111,6 +111,7 @@ describe("the switch values", () => {
       // and its double-faced back's (part B).
       "sagacreature",
       "sagacreaturedfcback",
+      "ixalanlandback",
       // The Class and Case frames (TODO 4.5e): M15's two lines in the black
       // bar under the saga's type bar.
       "class",

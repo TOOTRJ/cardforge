@@ -4988,6 +4988,84 @@
       "m = the pack's 'Multicolored Frame' m.png, built so the key keeps a master (the MSE build dressed m as colourless); no multicolour basic exists, so no symbol disc and never offered"
     ]
   },
+  "ixalanlandback": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packIxalan.js 'Ixalan Maps' (groupShowcase-5.js)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/ixalan/ixalanFrameW.png"
+      ],
+      "u": [
+        "img/frames/ixalan/ixalanFrameU.png"
+      ],
+      "b": [
+        "img/frames/ixalan/ixalanFrameB.png"
+      ],
+      "r": [
+        "img/frames/ixalan/ixalanFrameR.png"
+      ],
+      "g": [
+        "img/frames/ixalan/ixalanFrameG.png"
+      ],
+      "c": [
+        "img/frames/ixalan/ixalanFrameL.png"
+      ],
+      "m": [
+        "img/frames/ixalan/ixalanFrameM.png"
+      ]
+    },
+    "sourceTones": {
+      "img/frames/ixalan/ixalanFrameB.png": {
+        "table": "IXALAN_PRINT_TONES.b",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 16–40 levels (max channel; full from 40): +14 / +17 / +15 (44, 31, 20 → 58, 48, 35), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameG.png": {
+        "table": "IXALAN_PRINT_TONES.g",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 16–40 levels (max channel; full from 40): +2 / +13 / +4 (59, 59, 21 → 61, 72, 25), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameM.png": {
+        "table": "IXALAN_PRINT_TONES.m",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 40, none from 60): × 0.981 / 0.962 / 0.897 (209, 184, 136 → 205, 177, 122), fading to × 0.963 on every channel at white",
+        "box": "inside 140,1335 1220×610 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 40, none from 60): × 0.995 / 0.985 / 0.947 (209, 194, 169 → 208, 191, 160), fading to × 0.985 on every channel at white",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 40–60 levels (max channel; full from 60): +2 / +0 / -9 (124, 100, 46 → 126, 100, 37), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameR.png": {
+        "table": "IXALAN_PRINT_TONES.r",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 16, none from 40): × 1.000 / 0.972 / 0.925 (205, 179, 133 → 205, 174, 123), fading to × 0.976 on every channel at white",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 16–40 levels (max channel; full from 40): +19 / +18 / +7 (88, 17, 3 → 107, 35, 10), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameU.png": {
+        "table": "IXALAN_PRINT_TONES.u",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameR.png (max channel ≤ 16, none from 40): × 0.956 / 0.966 / 0.955 (205, 179, 133 → 196, 173, 127), fading to × 0.963 on every channel at white",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameR.png by 16–40 levels (max channel; full from 40): +17 / +14 / +11 (37, 45, 72 → 54, 59, 83), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameW.png": {
+        "table": "IXALAN_PRINT_TONES.w",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 16, none from 40): × 1.005 / 1.000 / 0.918 (206, 180, 134 → 207, 180, 123), fading to × 0.997 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/ixalan/ixalanFrameB.png",
+      "img/frames/ixalan/ixalanFrameG.png",
+      "img/frames/ixalan/ixalanFrameL.png",
+      "img/frames/ixalan/ixalanFrameM.png",
+      "img/frames/ixalan/ixalanFrameR.png",
+      "img/frames/ixalan/ixalanFrameU.png",
+      "img/frames/ixalan/ixalanFrameW.png"
+    ],
+    "notes": [
+      "source: CC 'Ixalan Maps' pack (packIxalan.js, groupShowcase-5.js): seven whole frames, 1500 × 2100 NATIVE — the parchment title bar with the land icon at its left, the art window (60–1439 × 230–1180 px, torn edges, the same on all seven), the scroll banner and the opaque parchment page, the rims in the land's mana colour: the land back Ixalan and Rivals of Ixalan print behind every compass-family card (XLN / RIX, 2017–18: 54 printings with the prerelease, Buy-a-Box, From the Vault, Judge and The List twins). Our gap audit had filed the pack under 4.70 as 'not mapped to a printing'",
+      "keys: w u b r g m = the pack's colour frames (ixalanFrameW … M.png); c = its grey land (ixalanFrameL.png) — the rim a land that taps for colourless prints (XLN #234 / #249 / #250); a land that taps for any colour prints gold (m), two-colour fronts included (RIX #158 …): no pairs",
+      "registered on 19 prints (the icon, the torn edges, the banner's ends, the box's rims and foot): within the scans' own +1…+6 px offset, the icon 4 px further right on print — nothing re-cut",
+      "toned onto the prints before the first tick (IXALAN_PRINT_TONES through IXALAN_SOURCE_TONES, recorded under sourceTones): the regions derived from the masters themselves — the title bar's and the box's parchment where a file is the same as its reference file, the rims where it differs (no scan is read by a build) — a parchment by a per-channel gain, a rim shifted; the banners, the grey land and every region within 8 levels of print as drawn",
+      "the land icon is the masters' (the compass family's back glyph, drawn into every file as the ▼ is into the ▼ back's); the pack's type icons (for customs) and P/T plates are not built: a land back prints neither; no crown (no legendary parchment back prints one), no stamp (never on a back)"
+    ]
+  },
   "lotr": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
