@@ -85,8 +85,8 @@ export function prototypeCostWidthPx(cost: string, profile: Pick<FrameProfile, "
   return manaCostWidthPct(cost, PROTOTYPE.cost.discPx / HD_W, spec) * HD_W;
 }
 
-/** The frame's symbol style with the band's gap (9 px between 57 px
- *  discs: print's, wider than the style's 0.12 of a disc). */
+/** The frame's symbol style with the band's gap (7 px between 59 px
+ *  discs: print's, as measured on the printings — PROTOTYPE.cost). */
 function prototypeCostSymbols(profile: Pick<FrameProfile, "symbolStyle">) {
   return { ...symbolStyleOf(profile), costGapDiscs: PROTOTYPE.cost.gapPx / PROTOTYPE.cost.discPx };
 }
@@ -177,7 +177,12 @@ export function prototypeDrawing(
     pieces.push({ kind: "box", href: "", path: piecePath, rect: pct(p.x, p.y, p.x + p.width, p.y + p.height) });
   }
   if (profile.pt && (line.power !== "" || line.toughness !== "")) {
-    values.push({ slot: prototypePtSlot(profile.pt, inks.digitColorHex), value: `${line.power}/${line.toughness}` });
+    // On a master with no band (`c`: no prototype of no colour is printed,
+    // never offered — a colourless card in the creator before its colour
+    // follows the cost) the band's words sit on the plain box: the P/T in
+    // the text's ink, as white would be lost there.
+    const digits = PROTOTYPE_BAND_KEYS.includes(masterKey) ? inks.digitColorHex : inks.textColorHex;
+    values.push({ slot: prototypePtSlot(profile.pt, digits), value: `${line.power}/${line.toughness}` });
   }
   const { cost } = PROTOTYPE;
   const costs = layout.box

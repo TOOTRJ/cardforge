@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
+import { useEffect } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { usePrototypeColorFollow } from "@/components/creator/panels/prototype-editor";
@@ -13,11 +14,14 @@ import type { FormValues } from "@/lib/creator/form-types";
 // ---------------------------------------------------------------------------
 
 let form: UseFormReturn<FormValues> | null = null;
+const keep = (methods: UseFormReturn<FormValues>) => {
+  form = methods;
+};
 function Harness({ enabled, template }: { enabled: boolean; template: string }) {
   const methods = useForm<FormValues>({
     defaultValues: { rules_text: "", color_identity: ["colorless"], frame_style: { template } } as unknown as FormValues,
   });
-  form = methods;
+  useEffect(() => keep(methods), [methods]);
   usePrototypeColorFollow(methods, enabled);
   return null;
 }

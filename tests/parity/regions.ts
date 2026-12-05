@@ -1,3 +1,4 @@
+import { PROTOTYPE } from "@/lib/cards/prototype";
 import { STATION } from "@/lib/cards/station";
 import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 
@@ -14,6 +15,8 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
 //   levels  the leveler frame's box: its bands' text, labels and P/Ts
+//   prototype  the Prototype frame's band: its text, the cost in its box
+//           and the prototype's P/T on the band's plate
 //   band    a frame's own words in a band of their own (the Room's unlock
 //           reminder, FrameProfile.reminderBand — TODO 4.27)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
@@ -64,6 +67,13 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   // the right one — wider than the rules slot, the top band alone.
   if (profile.levels) {
     out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
+  }
+  // The Prototype frame's band (TODO 4.7): its text, the prototype's cost
+  // in its box and its P/T on the band's plate — set by the band's layout
+  // in both renderers (the box under it is the rules slot).
+  if (profile.prototype) {
+    const { band } = PROTOTYPE;
+    out.push({ name: "prototype", x: band.x0 / 1500, y: band.y0 / 2100, w: (band.x1 - band.x0) / 1500, h: (band.y1 - band.y0) / 2100 });
   }
   const stat = profile.pt ?? profile.loyalty ?? profile.defense;
   if (stat) out.push(of("stat", stat.rect, 0.012));

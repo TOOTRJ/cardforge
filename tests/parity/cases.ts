@@ -277,6 +277,13 @@ const PICKS: readonly Pick[] = [
   { from: "m15leveler/u/leveler-short", why: "leveler: three bands' text, the LEVEL labels and three P/Ts on the master's plates" },
   { from: "m15leveler/r/leveler-long", why: "leveler: full bands — the two LEVEL bands at one shared size, a long name before the pips" },
   { from: "m15leveler/u/leveler-short@stamp", why: "leveler: the oval stamp's notch over the last band, its text clear of the arch" },
+  // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
+  // prototype's cost as the cost row's discs in its box (a bucket piece),
+  // its P/T white on the band's plate; the plain rules box under the band.
+  { from: "prototype/w/prototype-short", why: "prototype: the band's text, a two-symbol cost in the short box, the white P/T on the band's plate, the box under the band" },
+  { from: "prototype/r/prototype-long", why: "prototype: the run-on box (four symbols), the band's first line short of it, a long name, a full box with flavour" },
+  { from: "prototype/wub/prototype-long@crown", why: "prototype: the gold band, M15 artifact's crown over the master" },
+  { from: "prototype/u/prototype-short@stamp", why: "prototype: the oval stamp's notch under the box, its text clear of the arch" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

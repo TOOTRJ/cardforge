@@ -125,9 +125,9 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
-import { cardStationLayout, stationDrawing, type StationPiece } from "@/lib/cards/station-layout";
+import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
-import { cardPrototype, prototypeBoxRulesText } from "@/lib/cards/prototype-layout";
+import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
@@ -1252,17 +1252,11 @@ function CardFace({
   );
   // …or the PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout
   // .ts) — the bake's twin: its text, its cost in its box (a frames-bucket
-  // piece) and its P/T.
-  const prototypeBand = useMemo(
-    () => (textless ? null : cardPrototype(layout, face, masterKey)),
-    [textless, layout, face, masterKey],
-  );
+  // piece, its `path` resolved here as every frame image) and its P/T.
+  const prototypeLaid = useMemo(() => (textless ? null : cardPrototypeLayout(layout, face)), [textless, layout, face]);
+  const prototypeBand = prototypeLaid ? prototypePreviewDrawing(prototypeLaid, layout, masterKey) : null;
   const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : (levelerBox ?? prototypeBand);
-  const stationPieces = useMemo(
-    () =>
-      (station?.drawing.pieces ?? NO_STATION_PIECES).map((piece) => (piece.path ? { ...piece, href: frameOverlayImageUrl(piece.path) } : piece)),
-    [station],
-  );
+  const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
   const nicknamePieces = nicknameDrawn ? [nicknameDrawn.plate] : NO_NICKNAME_PIECES;
@@ -2880,6 +2874,15 @@ function StatValueSpan({
 // ---------------------------------------------------------------------------
 
 const NO_STATION_PIECES: readonly StationPiece[] = [];
+
+/** The prototype band's drawing for the preview (TODO 4.7): the bake's
+ *  prototypeDrawing with its cost box piece's bucket `path` resolved as
+ *  every frame image is (frameOverlayImageUrl). */
+function prototypePreviewDrawing(laid: PrototypeLayout, profile: FrameProfile, masterKey: string): { layout: PrototypeLayout; drawing: StationDrawing } {
+  const drawing = prototypeDrawing(laid, profile, masterKey);
+  const pieces = drawing.pieces.map((piece) => (piece.path ? { ...piece, href: frameOverlayImageUrl(piece.path) } : piece));
+  return { layout: laid, drawing: { ...drawing, pieces } };
+}
 
 /** The station frame's drawn pieces (TODO 4.27a): each an inline SVG of
  *  lib/cards/station-art.ts stretched over its even HD box — the bake's

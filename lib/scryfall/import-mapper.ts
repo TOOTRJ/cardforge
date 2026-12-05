@@ -2037,6 +2037,17 @@ export function frameColorsFromScryfall(card: ScryfallCard): ColorIdentity[] {
   return frameColorsOfLetters(frontFaceColors(card));
 }
 
+/** The colour the import gives a printing (mapScryfallToFormPatch's
+ *  `color_identity`): frameColorsFromScryfall — but a prototype's (TODO 4.7,
+ *  owner decision 3) is its BAND's, the prototype cost's (the card itself
+ *  is colourless, CR 719.4; main's import's colour, which its fallback
+ *  keeps). The reference check and the compare page read the same. */
+export function importColorsFromScryfall(card: ScryfallCard, kind: CardKind | null | undefined = kindFromScryfall(card)): ColorIdentity[] {
+  const prototypeLine = kind === "prototype" ? parsePrototypeText(card.oracle_text).prototype : null;
+  const prototypeColors = prototypeLine ? prototypeBandColors(prototypeLine.cost) : [];
+  return prototypeColors.length > 0 ? prototypeColors : frameColorsFromScryfall(card);
+}
+
 function frameColorsOfLetters(letters: readonly string[]): ColorIdentity[] {
   const colors = letters.map((code) => SCRYFALL_COLOR_TO_IDENTITY[code]);
   if (colors.length > 1) return ["multicolor"];
@@ -2347,7 +2358,7 @@ export function referenceColorIdentity(card: ScryfallCard): ColorIdentity[] {
   const colors = frontFaceColors(card);
   return colors.length === 2
     ? colors.map((code) => SCRYFALL_COLOR_TO_IDENTITY[code])
-    : frameColorsFromScryfall(card);
+    : importColorsFromScryfall(card);
 }
 
 /** The same for the printing's BACK face (TODO 5.0b): backFaceColors in the
@@ -2456,12 +2467,8 @@ export function mapScryfallToFormPatch(
     cardType: kind ? KIND_DEFS[kind].cardType : undefined,
   });
   // A prototype (TODO 4.7, owner decision 3): the card's colour is its
-  // BAND's — the prototype cost's (Scryfall's colour identity; the card
-  // itself is colourless, CR 719.4 — main's import's colour, which its
-  // fallback keeps).
-  const prototypeLine = kind === "prototype" ? parsePrototypeText(card.oracle_text).prototype : null;
-  const prototypeColors = prototypeLine ? prototypeBandColors(prototypeLine.cost) : [];
-  const colorIdentity = prototypeColors.length > 0 ? prototypeColors : frameColorsFromScryfall(card);
+  // BAND's (importColorsFromScryfall).
+  const colorIdentity = importColorsFromScryfall(card, kind);
   const rarity =
     card.rarity && SCRYFALL_RARITY[card.rarity]
       ? SCRYFALL_RARITY[card.rarity]

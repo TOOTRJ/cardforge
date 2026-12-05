@@ -1,7 +1,7 @@
 import { hasBackFaceImage, type ScryfallCard } from "@/lib/scryfall/client";
 import {
   droppedFaceOf,
-  frameColorsFromScryfall,
+  importColorsFromScryfall,
   frameMatchFromScryfall,
   registryKindFromScryfall,
   parseTypeLine,
@@ -269,7 +269,7 @@ export function validateReferenceForCombo(
     );
   }
 
-  const cardColor = pickFrameColorKey(frameColorsFromScryfall(card));
+  const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
   if (cardColor !== colorKey) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,

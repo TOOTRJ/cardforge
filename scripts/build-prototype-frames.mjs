@@ -157,7 +157,7 @@ const masters = {
     base: `${BASE_MASTER} (published, sha256 ${base.sha.slice(0, 12)}) as it is — the accurate pack's artifact frame, already 1500 x 2100: no resample`,
     band: `rules<K>.png source-over at 0,0 (alpha box ${CC_LAYOUT.band.x0}–${CC_LAYOUT.band.x1 - 1} x ${CC_LAYOUT.band.y0}–${CC_LAYOUT.band.y1 - 1}: the band, its outline, its bevels and its drop shadow)`,
     plate: `pt<K>.png source-over at 0,0 (alpha box ${CC_LAYOUT.plate.x0}–${CC_LAYOUT.plate.x1 - 1} x ${CC_LAYOUT.plate.y0}–${CC_LAYOUT.plate.y1 - 1})`,
-    cost: `no cost box in the master: the box's length follows the prototype cost (${COST_FOLDER}/<k>-<n>, drawn by the profile's prototypeCost overlay)`,
+    cost: `no cost box in the master: the box's length follows the prototype cost (${COST_FOLDER}/<k>-<n>, drawn as a piece of the band's drawing: lib/cards/prototype-layout.ts)`,
     c: "c = the base alone: no prototype of no colour is printed and the pack draws no band for one (never verified, never offered — it keeps a colourless preview from drawing nothing)",
   },
   colors: {},
@@ -200,13 +200,18 @@ for (const key of PROTOTYPE_KEYS) {
 files.add(`cc:${CC_OUTLINE_MASK}`);
 // The card's own P/T plate: the artifact's, byte for byte under every key.
 const plate = published(BASE_PLATE);
-masters.plates = `${TEMPLATE}/pt/<k> = ${BASE_PLATE}.png (published, sha256 ${plate.sha.slice(0, 12)}) byte for byte under every key (the WebP its sibling's settings): every prototype prints its own P/T on the artifact's silver plate, whatever the band's colour`;
+masters.plates = Object.fromEntries(PROTOTYPE_KEYS.map((key) => [key, `${BASE_PLATE}.png`]));
+masters.notes.push(
+  `${TEMPLATE}/pt/<k> = ${BASE_PLATE}.png (published, sha256 ${plate.sha.slice(0, 12)}) byte for byte under every key (the WebP its sibling's settings): every prototype prints its own P/T on the artifact's silver plate, whatever the band's colour`,
+);
 files.add(`${BASE_PLATE}.png`);
 for (const key of PROTOTYPE_KEYS) {
   if (dryRun) continue;
   const pngFile = path.join(outDir, TEMPLATE, "pt", `${key}.png`);
   fs.mkdirSync(path.dirname(pngFile), { recursive: true });
-  fs.copyFileSync(plate.file, pngFile);
+  // Bytes, never the cache file's read-only mode (a second run must overwrite it).
+  fs.rmSync(pngFile, { force: true });
+  fs.writeFileSync(pngFile, fs.readFileSync(plate.file));
   await sharp(plate.file).webp(WEBP).toFile(pngFile.replace(/\.png$/, ".webp"));
 }
 masters.sourceFiles = [...files].sort();

@@ -6,6 +6,8 @@ import type { CardPreviewData } from "@/components/cards/card-preview";
 import { frameAssetPathsFor, renderCardImage, type RenderPreset } from "@/lib/render/card-image";
 import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
 import { PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
+import { cardPrototype } from "@/lib/cards/prototype-layout";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
 // TODO 4.7 — the Prototype frame in the Satori BAKE, on the REAL published
@@ -123,6 +125,17 @@ describe("the cost box a bake warms", () => {
     expect(frameAssetPathsFor(prototypeCard())).toContain("/frames/prototype/pt/u.png");
     // No line, no box.
     expect(frameAssetPathsFor(prototypeCard({ rulesText: "Flying" })).filter((p) => p.includes("prototypecost"))).toEqual([]);
+  });
+});
+
+describe("the prototype's P/T ink", () => {
+  it("is white on a band; the text's ink on `c`, the master with no band", () => {
+    const profile = getFrameProfile("prototype");
+    const ink = (key: string) => cardPrototype(profile, { rulesText: "Prototype {1}{W} — 2/2" }, key)!.drawing.values[0]!.slot.colorHex;
+    for (const key of ["w", "u", "b", "r", "g", "m"]) expect(ink(key), key).toBe(profile.prototype!.digitColorHex);
+    expect(ink("c")).toBe(profile.prototype!.textColorHex);
+    // …and `c` warms no cost box (none is published for it).
+    expect(cardPrototype(profile, { rulesText: "Prototype {1}{W} — 2/2" }, "c")!.drawing.pieces).toEqual([]);
   });
 });
 
