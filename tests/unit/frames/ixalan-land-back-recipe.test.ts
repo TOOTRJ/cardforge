@@ -95,7 +95,7 @@ describe("the recipe", () => {
   });
 
   it("records its provenance: the pinned pack, the seven files and each toned file's table", () => {
-    const entry = (frameSources as Record<string, { source: string; pack: string; colors: Record<string, string[]>; sourceTones?: Record<string, { table: string }> }>).ixalanlandback;
+    const entry = (frameSources as unknown as Record<string, { source: string; pack: string; colors: Record<string, string[]>; sourceTones?: Record<string, { table: string }> }>).ixalanlandback;
     expect(entry.source).toBe("cardconjurer");
     expect(entry.pack).toContain("packIxalan.js");
     expect(entry.colors.c).toEqual([`${IXALAN}/ixalanFrameL.png`]);
@@ -106,7 +106,7 @@ describe("the recipe", () => {
   it("the profile: a land back with no P/T, crown, pairs or stamp", () => {
     const profile = getFrameProfile("ixalanlandback");
     expect(profile.pt).toBeUndefined();
-    expect(profile.holoStamp).toBeUndefined();
+    expect((profile.overlays ?? []).some((overlay) => overlay.anatomy === "holoStamp")).toBe(false);
     expect(frameAnatomyOf("ixalanlandback")).toMatchObject({ crown: false, twoColor: [] });
   });
 });

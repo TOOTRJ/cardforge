@@ -65,7 +65,7 @@ describe("the profile", () => {
     const anatomy = frameAnatomyOf(IXALAN_LAND_BACK_BODY);
     expect(anatomy.crown).toBe(false);
     expect(anatomy.twoColor).toEqual([]);
-    expect(profile.holoStamp).toBeUndefined();
+    expect((profile.overlays ?? []).some((overlay) => overlay.anatomy === "holoStamp")).toBe(false);
     expect(profile.collector).toBeDefined();
   });
 
