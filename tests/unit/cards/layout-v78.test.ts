@@ -60,9 +60,9 @@ describe("v78 — the MH2 sketch walker's own white loyalty badges", () => {
   it("the auto-rebake's read: every other card stamped under v78 is STAMPED, never re-baked — only a sketch walker would be", () => {
     for (const t of ["m15pw", "m15borderlesspw", "m15borderlesspwtall", "m15", "split", "battle"]) {
       expect(classifyForSweep(row(t)), t).toBe("stamp");
-      expect(rebakeVerdictFor(row(t), { kind: "sweep" }), t).toBe("stamp");
+      expect(rebakeVerdictFor(row(t) as never, { kind: "sweep" }), t).toBe("stamp");
     }
-    expect(rebakeVerdictFor(row("mh2sketchpw"), { kind: "sweep" })).toBe("rebake");
+    expect(rebakeVerdictFor(row("mh2sketchpw") as never, { kind: "sweep" })).toBe("rebake");
     // A bake stamped v78 owes nothing.
     expect(classifyForSweep(row("mh2sketchpw", V))).toBe("current");
   });
