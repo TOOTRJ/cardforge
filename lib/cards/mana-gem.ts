@@ -174,7 +174,18 @@ export type SnowFlakeSpec = {
  *  square past it, as the prints' are. */
 export const SNOW_FLAKE_MITRE = 2.5;
 
-export type ManaGemSpec =
+/** A socketed pip's ring (SymbolStyleSpec.costRing, TODO 4.15: the
+ *  futureshifted cost). The pip's BOX is the ring's outer diameter; the
+ *  spec's own `discPx` is then the face inside it, centred. */
+export type ManaGemRing = {
+  /** The pip's box — the ring's outer diameter — whole px. */
+  outerPx: number;
+  /** The ring (and, for a face it paints, the face) as ONE inline SVG data
+   *  URL: the same string in both renderers. */
+  href: string;
+};
+
+export type ManaGemSpec = (
   | {
       /** A PLACEHOLDER (layout v76): the card owner's own symbol (`{*CODE}`,
        *  suffix `*code`) with no picture in their map — a plain colourless
@@ -228,7 +239,77 @@ export type ManaGemSpec =
       halfPx: number;
       top: ManaGemHalf;
       bottom: ManaGemHalf;
-    };
+    }
+) & {
+  /** Set on a COST pip of a style with a `costRing` (the futureshifted
+   *  frame): the socket drawn round the pip, which is drawn at `discPx`
+   *  inside it. */
+  ring?: ManaGemRing;
+};
+
+// ---------------------------------------------------------------------------
+// The futureshifted cost pip (TODO 4.15; SymbolStyleSpec.costRing): a pip in
+// a socket — a bevelled ring round a face. Read off the Future Sight 2007
+// prints (FUT #31 {2}{W}{W}, #52 {X}{U}{U}, #91 {6}{B}{B}, #122 {4}{R}, #153
+// {1}{G}, #167 {2}; design-backup/future-sight/research): about 105 HD px
+// across, the face 0.76 of it; a one-colour pip's face a darker shade of its
+// colour, lighter up-left, under a light glyph of the same hue; a generic
+// pip's face silver under a black numeral; the ring bevelled light up-left
+// and dark down-right in the pip's colour — a generic, colourless, hybrid or
+// other pip's ring in the FRAME's colour (#52's {X} blue, #122's {4} red).
+// ---------------------------------------------------------------------------
+
+/** A tone pair: the colour up-left, the colour down-right. */
+type ToneStops = readonly [string, string];
+
+export const FUTURE_PIP = {
+  /** The faces a ring paints, per kind of symbol, with the glyph's ink. */
+  faces: {
+    w: { face: ["#e2dfd2", "#a6a291"], glyph: "#f8f6ee" },
+    u: { face: ["#7fa4d0", "#365b8f"], glyph: "#dde9f6" },
+    b: { face: ["#4c4c4e", "#18181a"], glyph: "#d2cfce" },
+    r: { face: ["#e69670", "#ab482c"], glyph: "#fbe1d3" },
+    g: { face: ["#80a985", "#325c3a"], glyph: "#e1efdc" },
+    generic: { face: ["#d6d9de", "#8b919a"], glyph: "#141414" },
+  } satisfies Record<string, { face: ToneStops; glyph: string }>,
+  /** The ring's bevel per colour key (a one-colour pip's own; any other
+   *  pip's the frame's: `c` the artifact frame's grey, `m` the gold). */
+  rings: {
+    w: ["#f5f2e7", "#8c8877"],
+    u: ["#abc8ea", "#284a7a"],
+    b: ["#a2a2a4", "#1e1e20"],
+    r: ["#f6bb9d", "#83301b"],
+    g: ["#b4d6b2", "#22472a"],
+    c: ["#eeeeee", "#727477"],
+    m: ["#f4e4a9", "#8c6a20"],
+  } satisfies Record<string, ToneStops>,
+  /** The thin dark line round the ring, and the one between ring and face. */
+  outline: "#1c1b19",
+  innerLine: "#2a2824",
+} as const;
+
+/** The generic face's symbols: numbers, the variables and {C}. */
+const isGenericFace = (suffix: string) => /^\d+$/.test(suffix) || ["x", "y", "z", "c"].includes(suffix);
+
+/** The socket as ONE SVG (viewBox 0 0 100 100; the face, when `face` is
+ *  given, painted in it — else left to the pip drawn on top). Its text is
+ *  fixed for the inputs, so both renderers draw the same picture. */
+export function futureRingHref(ring: ToneStops, face: ToneStops | null): string {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+    `<defs><linearGradient id="r" x1="0.15" y1="0.1" x2="0.85" y2="0.9">` +
+    `<stop offset="0" stop-color="${ring[0]}"/><stop offset="1" stop-color="${ring[1]}"/></linearGradient>` +
+    (face
+      ? `<radialGradient id="f" cx="0.4" cy="0.36" r="0.72"><stop offset="0" stop-color="${face[0]}"/><stop offset="1" stop-color="${face[1]}"/></radialGradient>`
+      : "") +
+    `</defs>` +
+    `<circle cx="50" cy="50" r="50" fill="${FUTURE_PIP.outline}"/>` +
+    `<circle cx="50" cy="50" r="47.6" fill="url(#r)"/>` +
+    `<circle cx="50" cy="50" r="39.4" fill="${FUTURE_PIP.innerLine}"/>` +
+    (face ? `<circle cx="50" cy="50" r="38" fill="url(#f)"/>` : "") +
+    `</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
 
 /** The flake for a disc `discPx` wide: the path's box plus its outline
  *  spans a square SNOW_GEM.flakeOfDisc of the disc, centred in it. */
@@ -257,7 +338,33 @@ function snowFlakeSpec(discPx: number): SnowFlakeSpec {
  *  the caller's to ask (the bake: its codepoint map; the preview:
  *  hasManaGlyph) — a solid pip without one is not drawn at all, a split disc
  *  always is. */
-export function manaGemSpec(symbol: string, pipPx: number, symbols: SymbolStyleSpec): ManaGemSpec {
+export function manaGemSpec(symbol: string, pipPx: number, symbols: SymbolStyleSpec, ringKey?: string | null): ManaGemSpec {
+  const ring = symbols.costRing;
+  if (!ring) return plainManaGemSpec(symbol, pipPx, symbols);
+  // A socketed cost pip (the futureshifted frame): the box is the ring's,
+  // the pip inside it at the face's size.
+  const outerPx = pipDiscPx(styledSuffix(symbols, symbol), pipPx, symbols);
+  const facePx = Math.round(outerPx * ring.faceOfDisc);
+  const inner = plainManaGemSpec(symbol, facePx, symbols);
+  const suffix = inner.suffix;
+  const own = ["w", "u", "b", "r", "g"].includes(suffix) ? suffix : null;
+  const rings = FUTURE_PIP.rings as Record<string, ToneStops>;
+  const ringTone = rings[own ?? ringKey ?? "c"] ?? rings.c;
+  const faceTone = inner.kind === "solid" && !inner.flake && suffix !== "untap" && suffix !== "e" && !/p$/.test(suffix)
+    ? own
+      ? FUTURE_PIP.faces[own as "w"]
+      : isGenericFace(suffix)
+        ? FUTURE_PIP.faces.generic
+        : null
+    : null;
+  const href = futureRingHref(ringTone, faceTone ? faceTone.face : null);
+  if (faceTone && inner.kind === "solid") {
+    return { ...inner, bg: "transparent", ink: faceTone.glyph, glyphPx: Math.round(facePx * ring.glyphOfFace), ring: { outerPx, href } };
+  }
+  return { ...inner, ring: { outerPx, href } };
+}
+
+function plainManaGemSpec(symbol: string, pipPx: number, symbols: SymbolStyleSpec): ManaGemSpec {
   const suffix = styledSuffix(symbols, symbol);
   // An owner's own symbol with no picture: the placeholder disc.
   if (isCustomSymbolSuffix(suffix)) return { kind: "blank", suffix, discPx: pipPx, bg: MANA_GEM_BG.c };

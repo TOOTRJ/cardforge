@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import sharp from "sharp";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
-import { bakedShadowHex, discShadowPx, SYMBOL_STYLES, type SymbolStyle, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
+import { bakedShadowHex, discShadowPx, inlineSymbolStyle, SYMBOL_STYLES, type SymbolStyle, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { RULES_HD_WIDTH } from "@/lib/cards/typography";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 
@@ -94,6 +94,10 @@ type Disc = {
   /** A style's own symbol IMAGE — the whole pip, no fill and no glyph of
    *  ours (TODO 4.10c: the 1993 frame's five colour symbols). */
   image?: true;
+  /** A socketed cost pip's ring (TODO 4.15, the futureshifted frame:
+   *  SymbolStyleSpec.costRing) — the inline SVG drawn round the pip, which
+   *  is then the disc above at its face's size. */
+  ring?: string;
 };
 
 type BakeNode = { type: string; props: Record<string, unknown>; textContent?: string; left?: number; top?: number };
@@ -111,6 +115,9 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
   });
   lastBake = Buffer.from(await response.arrayBuffer());
   const discs: Array<Disc & { x: number; y: number }> = [];
+  // A socketed pip's ring comes first (ManaGem: the ring's image, then the
+  // pip on its face): it belongs to the next disc.
+  let ring: string | undefined;
   for (const node of nodes) {
     const style = (node.props.style ?? {}) as Record<string, unknown>;
     // An on-art stroke's copy of a pip (TODO 4.36, the source-material
@@ -119,6 +126,10 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
     // outline layer under the pips, never a pip of its own.
     if (style.position === "absolute" && typeof style.width === "number" && style.borderRadius === style.width) continue;
     if (style.WebkitTextStroke !== undefined) continue;
+    if (node.type === "img" && String(node.props.src ?? "").startsWith("data:image/svg+xml") && style.borderRadius === undefined) {
+      ring = String(node.props.src);
+      continue;
+    }
     if (node.type === "svg" && discs.length > 0 && String(node.props.viewBox ?? "").startsWith("-")) {
       // The snow flake (its viewBox starts left of the path's box; the set
       // symbol's and the brand mark's start at 0).
@@ -141,7 +152,9 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
         ...(typeof style.marginTop === "number" ? { lineTop: style.marginTop } : {}),
         shadow: shadow ? [Number(shadow[1]), Number(shadow[2]), shadow[3]] : null,
         glyphs: [],
+        ...(ring ? { ring } : {}),
       });
+      ring = undefined;
     } else if (style.fontFamily === '"Mana"' && discs.length > 0 && typeof node.textContent === "string") {
       discs[discs.length - 1].glyphs.push({
         glyph: node.textContent,
@@ -181,9 +194,13 @@ async function previewDiscs(card: CardPreviewData): Promise<Disc[]> {
   // Never a pip of the on-art stroke's outline layer (TODO 4.36): a copy
   // of the slot under it, its ink turned black.
   const pips = (Array.from(window.document.body.querySelectorAll("[data-pip]")) as unknown as Element[]).filter((pip) => !pip.closest("[data-outline-layer]"));
-  return pips.map((pip) => {
+  return pips.map((pip) => withRing(pip, (() => {
     // 1 em of the pip's parent is a PLAIN pip's disc, in cqw of the card.
-    const emCqw = unit(css(pip.parentElement!, "font-size"), "cqw");
+    // (A socketed pip — TODO 4.15 — sits in its ring's wrapper: the em is
+    // its arc box's, the nearest ancestor that names a size.)
+    let sized = pip.parentElement!;
+    while (!css(sized, "font-size") && sized.parentElement) sized = sized.parentElement;
+    const emCqw = unit(css(sized, "font-size"), "cqw");
     const pipPx = (emCqw * RULES_HD_WIDTH.portrait) / 100;
     // A pip in the rules text sits in RulesPip's wrapper, at the layout's top.
     const top = css(pip.parentElement!, "margin-top");
@@ -272,11 +289,18 @@ async function previewDiscs(card: CardPreviewData): Promise<Disc[]> {
       shadow: shadowOf(fontPx),
       glyphs: [{ glyph: glyphOf(pip), fontPx, color: css(pip, "color") }],
     };
-  });
+  })()));
+}
+
+/** A disc with its socket's ring, where the preview drew one. */
+function withRing(pip: Element, disc: Disc): Disc {
+  const ringed = pip.closest("[data-pip-ring]");
+  return ringed ? { ...disc, ring: ringed.querySelector("img")?.getAttribute("src") ?? "" } : disc;
 }
 
 function expectSameDisc(preview: Disc, bake: Disc, label: string) {
   expect(preview.size, `${label}: disc`).toBeCloseTo(bake.size, 1);
+  expect(preview.ring ?? null, `${label}: the socket's ring`).toBe(bake.ring ?? null);
   expect(Boolean(preview.image), `${label}: an image pip in both`).toBe(Boolean(bake.image));
   expect(preview.background?.toLowerCase() ?? null, `${label}: fill`).toBe(bake.background?.toLowerCase() ?? null);
   if (bake.lineTop !== undefined) expect(preview.lineTop, `${label}: top in the line`).toBeCloseTo(bake.lineTop, 1);
@@ -695,7 +719,15 @@ describe("the symbols as printed (v49): the numbers, in both renderers and in th
     const { manaGemSpec, UNTAP_GEM } = await import("@/lib/cards/mana-gem");
     expect(UNTAP_GEM).toEqual({ bg: "#211f23", ink: "#ffffff", glyphOfDisc: 0.9 });
     for (const style of Object.values(SYMBOL_STYLES)) {
-      expect(manaGemSpec("untap", 60, style), style.id).toEqual({ kind: "solid", suffix: "untap", discPx: 60, bg: "#211f23", ink: "#ffffff", glyphPx: 54 });
+      // A socketed cost (the futureshifted frame) sets the same pip in its
+      // ring, at the face's size; its rules pips are the plain one.
+      const plain = style.costRing ? inlineSymbolStyle(style) : style;
+      expect(manaGemSpec("untap", 60, plain), style.id).toEqual({ kind: "solid", suffix: "untap", discPx: 60, bg: "#211f23", ink: "#ffffff", glyphPx: 54 });
+      if (style.costRing) {
+        const { ring, ...inner } = manaGemSpec("untap", 60, style, "u");
+        expect(ring?.outerPx, style.id).toBe(60);
+        expect(inner, style.id).toEqual(manaGemSpec("untap", Math.round(60 * style.costRing.faceOfDisc), plain));
+      }
     }
     const { cells: [untap, tap] } = await cells(rules("{Q}, {T}: Draw a card."));
     // The PNG: the disc's own colour edge to edge, the arrow pure white.

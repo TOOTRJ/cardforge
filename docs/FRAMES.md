@@ -3185,6 +3185,108 @@ bakes at 750 and HD — and the published symbols),
 `tests/unit/frames/alpha-1993-importer.test.ts` (the recipe, provenance) and
 the preview twin under `components/`.
 
+### The Future Sight frame (4.15)
+
+The futureshifted frame of Future Sight (FUT, 2007): `future` for
+creatures, instants, sorceries, artifacts and enchantments, `futureland` for
+lands. Its own era in the picker ("Future Sight (2007)", between the 2003
+frame and M15: `ERA_TYPE_FRAME.future`) — never a new card's default, and
+the AI lands a card on it only when asked for it by name
+(`resolveGeneratedFrame` leaves the era out of its random draw). An
+ADDITION: no layout bump, no sweep; nobody can pick it until the owner
+ticks it colour by colour.
+
+**The reference** (owner 2026-12-05) is Future Sight's own printing. The
+frame was printed again from 2024 (Mystery Booster 2, Mystery Booster
+Commander, the MagicFest promos) in a REDRAWING on the same geometry (3.4 px
+RMS apart over six edge features): brighter colours, a blue-silver artifact
+frame, the name 13 px and the type line 9 px lower. Those printings import
+as the nearest (the `future-redrawn` gap, `FUTURE_REDRAWN_FROM`) until TODO
+4.15d.
+
+**One design for every card type** (253 printings, `frame:future`,
+2026-12-05; research in `design-backup/future-sight/research`):
+
+- the art in a ROUND window (a circle centred on 751, 697 px, radius 614,
+  cut by the title bar and the right border) that also shows through the
+  title bar's lower half, the type bar and the top of the text box — the
+  masters are see-through there, and the art slot covers all of it
+  (70–1430 × 150–1410 px; the land frame's box top is clearer, to 1472);
+- the cost on SOCKETS down the window's left arc, one pip each — never in
+  the title bar, so the name has the whole bar;
+- the card type's ICON in a disc at the top left;
+- the footer set against the P/T plate on the RIGHT, the brush before the
+  artist.
+
+**Masters**: the frames bucket. Card Conjurer's 'Future Shifted' pack
+(744 px; the better source — median ΔE2000 4.6 against MSE `magic-future`'s
+8.0, 7.4 px off the prints as drawn against MSE's 8.8, at twice MSE's
+resolution, and it draws the see-through type bar MSE paints opaque) is
+upscaled once to 1500 × 2100 (the recipe's `workSize`), its soft round
+corners flattened onto black (`squareCorners`), RE-CUT onto the 2007 prints
+with one piecewise-linear map per axis (`FUTURE_CUT`: the frame box 8 px
+thin on every side, the text box 4 px wider than the bars above it) and
+TONED per region — the title bar, the text box, the rest of the opaque frame
+— onto the per-pixel median of each colour's prints (`FUTURE_TONES`; the
+regions read off the re-cut master's own outlines, `futureRegions`: the pack
+ships no masks); its soft outer rim is flattened onto black by the master
+pass (`flattenFutureRim`). All of it is `scripts/lib/future-2007.mjs`. `c`
+is the ARTIFACT frame (the pack's lilac colourless frame — Ghostfire, one
+printing — is not built: the `future-colourless` gap); `m` is the pack's
+gold, kept as drawn (Future Sight printed no gold card). `futureland/c` is
+the plain land (Zoetic Cavern); its other keys are the same land, stand-ins
+never ticked until TODO 4.15b draws the land in its colours. The P/T plates
+are the pack's (129 × 81), drawn at the printed box through `plateRect`.
+
+**The cost** (`FrameProfile.costArc`, `lib/cards/future-frame.ts`): six
+sockets, circles fitted to 16 prints' pips — 239,348 · 183,480 · 161,628 ·
+159,782 · 188,942 · 280,1092 px — each pip 106 px across with its ring.
+`costArcPlacements` is the ONE answer both renderers place by: a cost of six
+symbols or fewer fills the first sockets as printed; a longer one (never
+printed) is spread along the same arc by length, its pips shrunk to fit
+(owner 2026-12-05). A pip is SOCKETED (`symbolStyle: "future"`,
+`SymbolStyleSpec.costRing`): a bevelled ring round a face 0.76 of it — one
+inline SVG, the same string in both renderers
+(`lib/cards/mana-gem.ts` `futureRingHref`) — with the Mana font's symbol on
+it. A one-colour pip's face is a darker shade of its colour under a light
+glyph, a generic one's silver under a black numeral (`FUTURE_PIP.faces`);
+the ring is the pip's colour, a generic, colourless or two-colour pip's the
+FRAME's (`ringKey`: FUT #52's {X} is ringed blue, #122's {4} red). Any other
+symbol — a hybrid, a Phyrexian, snow, an owner's own — is the plain pip at
+the face's size inside the frame's ring. Rules-text pips are the flat M15
+ones (`inlineSymbolStyle` drops the ring).
+
+**The type icon** (`FrameProfile.typeIcon`): the Mana font's card-type
+glyph — the same drawings Future Sight printed, OFL, already in both
+renderers — centred in the master's disc (95–175 × 100–180 px), dark on the
+white and artifact frames and light on the rest. `typeIconSuffix` picks it
+from what the card IS (its card type and the card-type words of its
+supertype, never `printed_types`): two card types or more, Kindred
+included, print the multitype diamond, as FUT #20, #24, #56 and #174 do.
+
+**Text** (`FUTURE_*` in `lib/cards/typography.ts`, 18 prints): the name
+76 px from 268 px (baseline 195), the type line 62 px from 188 px (baseline
+1258), the rules column 158–1343 px, the P/T 80 px centred on 1261 px, the
+artist 46 px RIGHT-aligned ending at 1109 px (baseline 1935) with the brush
+96 × 17 px riding 9 px before it (`footerBrush.inline`: the 2003 frame's
+brush drawn in the footer's own row in both renderers), the © slot 34 px
+right-aligned at 1108 px (`copyrightSlot.endPct`). Ink: dark on the white
+frame and the artifact frame, light on the rest, no shadow; on the land the
+name and type line are dark on the tan bars. The prints set names, type
+lines, P/T and the artist in Matrix Bold: Beleren Bold stands in, as on the
+2003 frame.
+
+**Import** (`lib/scryfall/frame-signatures.ts`, the `future` rule): a
+printing on the frame lands where main landed it — the M15 frame — until
+its template is verified in the card's colour, then on `future` /
+`futureland`, exact: the 2007 drawing's plain cards (84 of its 93 with a
+text box, and Magic Online's three renders). Nearest, each with its reason: the 2024 redrawing
+(`future-redrawn`, 4.15d), the lilac colourless card (`future-colourless`)
+and the lands in their colours (`future-land-colour`, both 4.15b), the
+two-colour cards; the textless printings keep `textless/future`'s landing
+(4.15c). The key stays `future`, so the request log keeps counting the ask.
+Every remix path lands where the import lands.
+
 ### Two colours on the old frames (4.6h)
 
 An ADDITION ([above](#additions-vs-corrections)): the card's own

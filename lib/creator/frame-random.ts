@@ -8,7 +8,7 @@
 // (template, color) combos are ever chosen, using the color key the
 // generated card will actually render with.
 
-import { ERA_TYPE_FRAME, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
+import { ERA_TYPE_FRAME, FRAME_SET_ERA, FRAME_TEMPLATE_SET, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 import {
   artifactCreatureFrameFor,
   borrowedFrameFits,
@@ -262,7 +262,12 @@ export function resolveGeneratedFrame(input: {
   // token landed on one about 9 times in 10. The token rules below (the
   // Artifact word, the box and height, the Nyx follow) pick among these; a
   // colour with none of them published falls back as before.
-  const drawable = kind === "token" ? typed.filter((choice) => tokenDesignOf(choice.template) !== null) : typed;
+  // …and the futureshifted frame (TODO 4.15, owner 2026-12-05) is never
+  // drawn at random either: the AI lands a card on it only when it is asked
+  // for by name (`typed`, below) — main's draw, frame for frame.
+  const drawable = (kind === "token" ? typed.filter((choice) => tokenDesignOf(choice.template) !== null) : typed).filter(
+    (choice) => FRAME_SET_ERA[FRAME_TEMPLATE_SET[choice.template]] !== "future",
+  );
   // …the frame the token's rules pick, or — for the arch's tall box (TODO
   // 4.55) while it isn't published — its regular text box standing in
   // (archTallStandIn), never the textless arch's scrim.

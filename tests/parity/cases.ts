@@ -568,6 +568,16 @@ const PICKS: readonly Pick[] = [
   { from: "retro/r/creature-long", why: "1997: shadowed white ink, flat discs, centred © slot" },
   { from: "modern/g/creature-long", why: "2003: shadowed cost discs, the brush, two-line footer" },
   { from: "modern/wu/creature-short@pair", why: "the synthesised old-frame pair master" },
+  // --- the futureshifted frame (TODO 4.15): its four pieces in both renderers
+  { from: "future/g/creature-long", why: "Future Sight: the cost on its sockets down the art's arc (ringed pips), the type icon, the right-aligned artist with the brush riding it, the P/T plate" },
+  { from: "future/w/creature-short", why: "Future Sight's dark ink on the white frame: the type icon, the name, the footer and the pips' cream rings" },
+  {
+    from: "future/u/instant-short",
+    as: "@arc-8",
+    why: "Future Sight: eight symbols — more than the six sockets — spread along the arc and shrunk; a hybrid and a generic pip inside the frame's blue ring",
+    row: () => ({ cost: "{X}{X}{2}{G}{U}{U}{B/G}{W}" }),
+  },
+  { from: "futureland/c/land-short", why: "Future Sight's plain land: the land icon, no cost, the light footer" },
   // --- a name fitted against a DETACHED cost of ×1.2 discs (TODO 6.16d, v52) -
   // The walker's twin (TODO 3.37): at 750 px its row of five ×1.2 discs is
   // the widest cost row of the matrix; the two renderers disagreed about it
