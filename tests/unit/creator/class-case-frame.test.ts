@@ -21,6 +21,7 @@ import {
   caseSectionProblem,
   classEditorDoc,
   classLevelCostProblem,
+  firstLevelText,
   withAddedLevel,
   withCaseBox,
   withCaseReminder,
@@ -130,18 +131,19 @@ describe("the subtype follow (decision 2)", () => {
 describe("the Class editor's parts (decisions 1, 3, 4; the #858 check)", () => {
   it("shows a new Class print's shape — the reminder and three levels — and writes nothing until typed", () => {
     expect(classEditorDoc("")).toEqual(NEW_CLASS_DOC);
-    expect(NEW_CLASS_DOC.reminder).toBe(CLASS_REMINDER);
+    expect(NEW_CLASS_DOC.reminder?.text).toBe(CLASS_REMINDER);
     expect(NEW_CLASS_DOC.levels.map((l) => l.level)).toEqual([2, 3]);
     // Typing in level 1 writes the whole shape, its levels numbered by place.
     const typed = classDocText(withFirstLevelText(NEW_CLASS_DOC, "Draw a card."));
     expect(typed).toBe(`${CLASS_REMINDER}\nDraw a card.\n: Level 2\n: Level 3`);
-    expect(classEditorDoc(typed)).toEqual({ ...NEW_CLASS_DOC, first: "Draw a card." });
+    expect(firstLevelText(classEditorDoc(typed))).toBe("Draw a card.");
+    expect(classDocText(classEditorDoc(typed))).toBe(typed);
   });
 
   it("reads every printed Class — and any text — back byte for byte", () => {
     for (const card of cards.filter((c) => c.layout === "class")) {
       const doc = classDocOf(card.oracle);
-      expect(doc.reminder, card.printing).toBe(CLASS_REMINDER);
+      expect(doc.reminder?.text, card.printing).toBe(CLASS_REMINDER);
       expect(doc.levels, card.printing).toHaveLength(2);
       expect(classDocText(doc), card.printing).toBe(card.oracle);
     }
@@ -163,7 +165,23 @@ describe("the Class editor's parts (decisions 1, 3, 4; the #858 check)", () => {
     expect(classDocText(withClassReminder(doc, false))).toBe(stored.replace(`${CLASS_REMINDER}\n`, ""));
     // A stored variant of the reminder is kept while on.
     const variant = classDocOf("(gain the next level as a sorcery  to add its ability.)\nX\n{1}: Level 2");
-    expect(withClassReminder(variant, true).reminder).toBe("(gain the next level as a sorcery  to add its ability.)");
+    expect(withClassReminder(variant, true).reminder?.text).toBe("(gain the next level as a sorcery  to add its ability.)");
+  });
+
+  it("keeps every untouched line's own line end — a CRLF text stays CRLF (the #858 check, round 3)", () => {
+    const stored = `${CLASS_REMINDER}\r\nDraw a card.\r\n{W}: Level 2\r\nGain 2 life.\r\n{2}{W}: Level 3\r\nScry 1.`;
+    const doc = classDocOf(stored);
+    expect(classDocText(doc)).toBe(stored);
+    expect(classDocText(withLevelText(doc, 1, "Scry 2."))).toBe(stored.replace("Scry 1.", "Scry 2."));
+    expect(classDocText(withLevelCostAt(doc, 0, "{1}{W}"))).toBe(stored.replace("{W}: Level 2", "{1}{W}: Level 2"));
+    // A part that gains a line: its new line ends as the text does.
+    expect(classDocText(withFirstLevelText(doc, "Draw a card.\nScry 1."))).toBe(stored.replace("Draw a card.\r\n", "Draw a card.\r\nScry 1.\r\n"));
+    expect(classDocText(withAddedLevel(doc))).toBe(`${stored}\r\n: Level 4`);
+    const kase = `Draw.\r\nTo solve -- X.\r\nSolved - Y.`;
+    const caseDoc = caseDocOf(kase);
+    expect(caseDocText(caseDoc)).toBe(kase);
+    expect(caseDocText(withCaseBox(caseDoc, "solved", "Z.", false))).toBe(kase.replace("Y.", "Z."));
+    expect(caseDocText(withCaseBox(caseDoc, "text", "Scry 1.", false))).toBe(kase.replace("Draw.", "Scry 1."));
   });
 
   it("numbers by place only when a level is added or removed", () => {

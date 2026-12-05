@@ -258,7 +258,8 @@ import {
   type SubmittedRulesOptions,
 } from "@/lib/creator/structured-rules";
 import { isStationFrame } from "@/lib/cards/station-frame";
-import { classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
+import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
+import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
 import { basicLandManaKey } from "@/lib/cards/watermark";
@@ -3346,7 +3347,21 @@ export function CardCreatorForm({
     setIfPresent("supertype", patch.supertype);
     setIfPresent("subtypes_text", patch.subtypes_text);
     setIfPresent("rarity", patch.rarity);
-    setIfPresent("rules_text", patch.rules_text);
+    // A Class or a Case (TODO 4.5e; the #858 check — the AI is taught
+    // neither frame until PR 4): an idea's text outside the frame's grammar
+    // never sits on it as level 1. A new card goes back to the standard
+    // frame (the dress's base), as an idea without the subtype already does
+    // through the subtype follow; a card whose frame is locked (an edit, a
+    // remix) keeps its own text.
+    const classTemplate = normalizeFrameTemplate(getValues("frame_style.template"));
+    const ideaOffClassFrame =
+      patch.rules_text !== undefined && isClassCaseFrame(classTemplate) && !classFrameFits(classTemplate, patch.rules_text);
+    if (ideaOffClassFrame && isRevise) {
+      toast.info(`The idea's rules text isn't laid out as a ${classFrameSections(classTemplate) === "levels" ? "Class's levels" : "Case's sections"} — the card keeps its own.`);
+    } else {
+      setIfPresent("rules_text", patch.rules_text);
+      if (ideaOffClassFrame) setValue("frame_style.template", subtypeFrameFor(classTemplate, []), { shouldDirty: true });
+    }
     // (A text that ARRIVES plates its own tier: lib/creator/station-rows.ts.)
     if (patch.rules_text !== undefined) setValue("station_pt_tier", null, { shouldDirty: true });
     setIfPresent("flavor_text", patch.flavor_text);
@@ -3357,7 +3372,7 @@ export function CardCreatorForm({
 
     // The AI writes rules_text — mirror it into the row editors when the
     // card is a walker/saga so the Text step reflects the patch.
-    if (patch.rules_text !== undefined) {
+    if (patch.rules_text !== undefined && !(ideaOffClassFrame && isRevise)) {
       const patchedKind = kindFromCard(
         getValues("card_type"),
         getValues("frame_style.template"),
@@ -3369,10 +3384,12 @@ export function CardCreatorForm({
 
     // The idea's parts, as the AI wrote them (TODO CP1). The type line is
     // locked while revising, so a revise never takes it.
+    // (…not the rules text an idea left out on a locked Class / Case, above.)
+    const written = ideaOffClassFrame && isRevise ? { ...patch, rules_text: undefined } : patch;
     recordAiOrigins(
       aiOrigins.parts,
-      fillWrittenParts(patch, { revise: isRevise }),
-      { ...patch, subtypes: patch.subtypes_text !== undefined ? parseSubtypes(patch.subtypes_text) : undefined },
+      fillWrittenParts(written, { revise: isRevise }),
+      { ...written, subtypes: written.subtypes_text !== undefined ? parseSubtypes(written.subtypes_text) : undefined },
     );
   };
 
@@ -3609,7 +3626,21 @@ export function CardCreatorForm({
       setIfPresent("subtypes_text", patch.subtypes_text);
     }
     setIfPresent("rarity", patch.rarity);
-    setIfPresent("rules_text", patch.rules_text);
+    // A Class or a Case (TODO 4.5e; the #858 check — the AI is taught
+    // neither frame until PR 4): an idea's text outside the frame's grammar
+    // never sits on it as level 1. A new card goes back to the standard
+    // frame (the dress's base), as an idea without the subtype already does
+    // through the subtype follow; a card whose frame is locked (an edit, a
+    // remix) keeps its own text.
+    const classTemplate = normalizeFrameTemplate(getValues("frame_style.template"));
+    const ideaOffClassFrame =
+      patch.rules_text !== undefined && isClassCaseFrame(classTemplate) && !classFrameFits(classTemplate, patch.rules_text);
+    if (ideaOffClassFrame && isRevise) {
+      toast.info(`The idea's rules text isn't laid out as a ${classFrameSections(classTemplate) === "levels" ? "Class's levels" : "Case's sections"} — the card keeps its own.`);
+    } else {
+      setIfPresent("rules_text", patch.rules_text);
+      if (ideaOffClassFrame) setValue("frame_style.template", subtypeFrameFor(classTemplate, []), { shouldDirty: true });
+    }
     // (A text that ARRIVES plates its own tier: lib/creator/station-rows.ts.)
     if (patch.rules_text !== undefined) setValue("station_pt_tier", null, { shouldDirty: true });
     setIfPresent("flavor_text", patch.flavor_text);
@@ -6701,7 +6732,14 @@ export function CardCreatorForm({
       // chapter group takes it (its step opened, scrolled to the middle of
       // the view — clear of the sticky bars).
       const sagaRow = first === "saga_chapters" ? sagaNumeralsErrorRows(formErrors)[0] : undefined;
+      // …and a Class's level with no cost, a Case's empty To solve or Solved
+      // (TODO 4.5e; the #858 check): the box that needs fixing takes it —
+      // the level's cost group, the section's box — the same reading that
+      // puts the message under it (classCaseBlocked).
+      const classSections = first === "rules_text" ? classFrameSections(getValues("frame_style.template")) : null;
+      const classBlocked = classSections ? classCaseBlocked(classSections, getValues("rules_text")) : null;
       if (sagaRow !== undefined) goToField(sagaNumeralsField(sagaRow));
+      else if (classBlocked && formErrors.rules_text?.message === classBlocked.message) goToField(classBlocked.field);
       else if (first) showField(first);
     },
   );

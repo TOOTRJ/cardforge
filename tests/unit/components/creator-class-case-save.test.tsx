@@ -269,3 +269,52 @@ describe("a stored Case", () => {
     expect(document.body.textContent).toContain("Write what the Case does once solved (Solved).");
   });
 });
+
+/** The data-field names of the nearest ancestor of `text`'s element that
+ *  holds a box — the box a message sits under. */
+const boxesBeside = (text: string): string[] => {
+  const el = screen.getByText(text);
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    const boxes = [...node.querySelectorAll("[data-field], [data-field-anchor]")];
+    if (boxes.length > 0) return boxes.map((b) => b.getAttribute("data-field-anchor") ?? b.getAttribute("data-field") ?? "");
+  }
+  return [];
+};
+const focusedAnchor = () => (document.activeElement as HTMLElement | null)?.getAttribute("data-field-anchor") ?? null;
+
+describe("a blocked Class / Case save (the #858 check, round 3): the focus and the message on the box to fix", () => {
+  it("a level with no cost: its cost group takes the focus and the message sits under it — not under level 1", async () => {
+    renderForm("edit", classCard(CLASS_TEXT));
+    await goTo("Text & stats");
+    await typeRich("class_level_2", "Creatures you control get +2/+2.");
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(focusedAnchor()).toBe("rules_text.level_3_cost"));
+    // (In level 3's row: under its cost group, above its text box.)
+    expect(boxesBeside("Pick a cost for level 3, or remove it.")).toEqual(["rules_text.level_3_cost", "class_level_3"]);
+    expect(document.querySelector('[data-field="class_level_1"]')?.getAttribute("aria-invalid")).not.toBe("true");
+    expect(screen.getByTestId("class-level-3-error").textContent).toBe("Pick a cost for level 3, or remove it.");
+    expect(screen.getByRole("group", { name: "Level 3 cost" }).getAttribute("aria-describedby")).toBe(screen.getByTestId("class-level-3-error").id);
+  });
+
+  it("a Case with no To solve: the To solve box takes the focus and the message", async () => {
+    renderForm("edit", caseCard("When this Case enters, draw a card."));
+    await goTo("Text & stats");
+    await typeRich("case_solved", "Gain 2 life.");
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(focusedAnchor()).toBe("rules_text.case_to_solve"));
+    expect(boxesBeside("Write what solves the Case (To solve).")).toEqual(["rules_text.case_to_solve"]);
+    expect(document.querySelector('[data-field="case_to_solve"]')?.getAttribute("aria-invalid")).toBe("true");
+    expect(document.querySelector('[data-field="case_text"]')?.getAttribute("aria-invalid")).not.toBe("true");
+  });
+
+  it("a Case with no Solved: the Solved box takes the focus and the message", async () => {
+    renderForm("edit", caseCard("When this Case enters, draw a card."));
+    await goTo("Text & stats");
+    await typeRich("case_to_solve", "You attacked this turn.");
+    await save();
+    await waitFor(() => expect(focusedAnchor()).toBe("rules_text.case_solved"));
+    expect(boxesBeside("Write what the Case does once solved (Solved).")).toEqual(["rules_text.case_solved"]);
+  });
+});

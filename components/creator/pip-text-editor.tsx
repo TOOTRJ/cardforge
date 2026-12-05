@@ -82,6 +82,9 @@ type PipTextEditorProps = {
   id?: string;
   /** Form field name — exposed as `data-field` for tests and tooling. */
   name?: string;
+  /** Where a blocked save puts the focus (`data-field-anchor`,
+   *  lib/creator/focus-field.ts) when this box is the one to fix. */
+  fieldAnchor?: string;
   "aria-label"?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -546,6 +549,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
       className,
       id,
       name,
+      fieldAnchor,
       "aria-label": ariaLabel,
       "aria-invalid": ariaInvalid,
       "aria-describedby": ariaDescribedBy,
@@ -801,6 +805,7 @@ export const PipTextEditor = forwardRef<PipTextEditorHandle, PipTextEditorProps>
         aria-describedby={ariaDescribedBy}
         aria-placeholder={placeholder}
         data-field={name}
+        data-field-anchor={fieldAnchor}
         data-placeholder={placeholder}
         contentEditable
         suppressContentEditableWarning

@@ -44,3 +44,17 @@ export function isClassCaseFrame(template: string | null | undefined): boolean {
  *  lib/ai/card-fill-shared.ts). resolveGeneratedFrame's guard
  *  (classFrameFits) still keeps a text outside the grammar off them. */
 export const CLASS_CASE_WORDS: readonly string[] = ["Class", "Case"];
+
+/** The verified combos with the Class and Case frames' left out — what an
+ *  AI path lands a card by until TODO 4.5e PR 4 (the #858 check, round 3:
+ *  no AI path puts a card on either frame in PR 1 — the card job, the deck
+ *  AI, a fill, a remix of a printing; the design stays on the frame main
+ *  gave it). resolveGeneratedFrame and remixFrameFor read through it; a
+ *  remix of the user's OWN card on one keeps it only through the save's own
+ *  gates (ownCardRemixFrame). */
+export function withoutClassCaseFrames(verifiedKeys: ReadonlySet<string>): ReadonlySet<string> {
+  let any = false;
+  for (const key of verifiedKeys) if (isClassCaseFrame(key.split("/")[0])) any = true;
+  if (!any) return verifiedKeys;
+  return new Set([...verifiedKeys].filter((key) => !isClassCaseFrame(key.split("/")[0])));
+}

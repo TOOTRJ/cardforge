@@ -38,9 +38,13 @@
 // text.
 //
 // An EDIT never changes what its maker did not touch: nothing here writes;
-// the editors write the text only when a field changes, and the save writes
-// the CANONICAL text (serializeClassText / serializeCaseText) only for a new
-// card, a remix or a text that was edited (lib/creator/structured-rules.ts).
+// the editors write the text only when a field changes — one part at a time,
+// every other line and line end as stored (the documents below) — and an
+// edit saves the text as the editor holds it. The CANONICAL text
+// (serializeClassText / serializeCaseText) is written for a new card or a
+// remix only (lib/creator/structured-rules.ts); the server's print
+// typography converts only the parts an edit changed (mapClassCaseParts,
+// lib/validation/print-typography.ts).
 // ---------------------------------------------------------------------------
 
 /** Print's Class reminder, word for word (every printed Class). */
@@ -261,62 +265,113 @@ export function caseSectionsMissing(rulesText: string | null | undefined): ("toS
 }
 
 // ---------------------------------------------------------------------------
-// The editors' DOCUMENTS (TODO 4.5e, the #858 check) — the text AS STORED,
-// part by part, so an EDIT rewrites only the part its maker changed: every
-// other line keeps its characters ("{W}: level 2" stays lower-case, a
-// "Level 0" stays 0, a blank line stays). `…DocOf` reads a text and
-// `…DocText` writes it back byte for byte (line breaks as "\n"); the
-// creator's editors (lib/creator/class-rows.ts) change one part at a time.
+// The editors' DOCUMENTS (TODO 4.5e, the #858 checks) — the text AS STORED,
+// part by part and LINE BY LINE, each line with its own line end ("\n",
+// "\r\n", "\r"), so an EDIT rewrites only the part its maker changed: every
+// other line keeps its characters and its line end ("{W}: level 2" stays
+// lower-case, a "Level 0" stays 0, a blank line and a CRLF stay).
+// `…DocOf` reads a text and `…DocText` writes it back byte for byte; the
+// creator's editors (lib/creator/class-rows.ts) change one part at a time,
+// and the server's print typography converts only the parts a save changed
+// (mapClassCaseParts).
 // ---------------------------------------------------------------------------
+
+/** One line of a text and the line end after it (the last line's is ""). */
+export type DocLine = { text: string; end: string };
+
+/** A text as its lines, each with its own line end. */
+export function docLinesOf(text: string): DocLine[] {
+  const out: DocLine[] = [];
+  const ends = /\r\n|\r|\n/g;
+  let at = 0;
+  for (let match = ends.exec(text); match; match = ends.exec(text)) {
+    out.push({ text: text.slice(at, match.index), end: match[0] });
+    at = match.index + match[0].length;
+  }
+  out.push({ text: text.slice(at), end: "" });
+  return out;
+}
+
+/** The line end a document writes where it adds a line: the text's own
+ *  first one, else "\n". */
+function eolOf(text: string): string {
+  return /\r\n|\r|\n/.exec(text)?.[0] ?? "\n";
+}
+
+/** A part's text as its editor box shows it: its lines joined by "\n". */
+export function docPartText(lines: readonly DocLine[] | null): string {
+  return lines ? lines.map((line) => line.text).join("\n") : "";
+}
+
+/** A part's lines with its text changed to `value` (a box's text, lines by
+ *  "\n"): line for line where the count holds — each keeping its own line
+ *  end — else new lines ending in `eol`, the last in the part's own end.
+ *  Null for an empty value (no line). */
+export function withDocPartText(lines: readonly DocLine[] | null, value: string, eol: string): DocLine[] | null {
+  if (value === "") return null;
+  const fresh = value.split(/\r\n|\r|\n/);
+  if (lines && fresh.length === lines.length) return fresh.map((text, i) => ({ text, end: lines[i]!.end }));
+  const lastEnd = lines?.[lines.length - 1]?.end ?? eol;
+  return fresh.map((text, i) => ({ text, end: i === fresh.length - 1 ? lastEnd : eol }));
+}
+
+/** Lines back into a text: every line but the last ends (a line that had
+ *  none — the old last line, a new one — takes `eol`), the last has none. */
+function joinDocLines(lines: readonly DocLine[], eol: string): string {
+  return lines.map((line, i) => line.text + (i === lines.length - 1 ? "" : line.end || eol)).join("");
+}
 
 /** One level line and its lines, as stored. */
 export type ClassDocLevel = {
-  /** The level line as stored ("{2}{W}: Level 2"). */
-  line: string;
+  /** The level line as stored ("{2}{W}: Level 2") and its line end. */
+  line: DocLine;
   cost: string;
   /** The number the line holds — never its place. */
   level: number;
-  /** Its lines as stored, joined; null when it has none. */
-  text: string | null;
+  /** Its lines as stored; null when it has none. */
+  text: DocLine[] | null;
 };
 export type ClassDoc = {
+  /** The line end the text writes where a line is added. */
+  eol: string;
   /** The reminder line as stored, or null. */
-  reminder: string | null;
-  /** Level 1's lines as stored, joined; null when it has none. */
-  first: string | null;
+  reminder: DocLine | null;
+  /** Level 1's lines as stored; null when it has none. */
+  first: DocLine[] | null;
   levels: ClassDocLevel[];
 };
 
-const joined = (lines: string[]): string | null => (lines.length === 0 ? null : lines.join("\n"));
+const linesOrNull = (lines: DocLine[]): DocLine[] | null => (lines.length === 0 ? null : lines);
 
 /** A Class's text as its parts, as stored (the grammar above). */
 export function classDocOf(rulesText: string | null | undefined): ClassDoc {
-  if (!rulesText) return { reminder: null, first: null, levels: [] };
-  const lines = rulesText.split(LINE_BREAK);
-  const reminder = isClassReminderLine(lines[0]!) ? lines[0]! : null;
-  const groups: { head: ClassDocLevel | null; lines: string[] }[] = [{ head: null, lines: [] }];
+  if (!rulesText) return { eol: "\n", reminder: null, first: null, levels: [] };
+  const lines = docLinesOf(rulesText);
+  const reminder = isClassReminderLine(lines[0]!.text) ? lines[0]! : null;
+  const groups: { head: Omit<ClassDocLevel, "text"> | null; lines: DocLine[] }[] = [{ head: null, lines: [] }];
   for (const line of lines.slice(reminder === null ? 0 : 1)) {
-    const match = groups.length < CLASS_MAX_LEVELS ? LEVEL_LINE.exec(line.trim()) : null;
-    if (match) groups.push({ head: { line, cost: match[1] ?? "", level: Number(match[2]), text: null }, lines: [] });
+    const match = groups.length < CLASS_MAX_LEVELS ? LEVEL_LINE.exec(line.text.trim()) : null;
+    if (match) groups.push({ head: { line, cost: match[1] ?? "", level: Number(match[2]) }, lines: [] });
     else groups[groups.length - 1]!.lines.push(line);
   }
   return {
+    eol: eolOf(rulesText),
     reminder,
-    first: joined(groups[0]!.lines),
-    levels: groups.slice(1).map((group) => ({ ...group.head!, text: joined(group.lines) })),
+    first: linesOrNull(groups[0]!.lines),
+    levels: groups.slice(1).map((group) => ({ ...group.head!, text: linesOrNull(group.lines) })),
   };
 }
 
 /** The parts back into the text, byte for byte. */
 export function classDocText(doc: ClassDoc): string {
-  const out: string[] = [];
-  if (doc.reminder !== null) out.push(doc.reminder);
-  if (doc.first !== null) out.push(doc.first);
+  const lines: DocLine[] = [];
+  if (doc.reminder !== null) lines.push(doc.reminder);
+  if (doc.first !== null) lines.push(...doc.first);
   for (const level of doc.levels) {
-    out.push(level.line);
-    if (level.text !== null) out.push(level.text);
+    lines.push(level.line);
+    if (level.text !== null) lines.push(...level.text);
   }
-  return out.join("\n");
+  return joinDocLines(lines, doc.eol);
 }
 
 /** A level line with its cost changed and nothing else ("{W}: level 2" →
@@ -332,11 +387,14 @@ export function withLevelNumber(line: string, level: number): string {
 }
 
 /** One Case section as stored: its words (the line's start up to and with
- *  the dash and one space, "To solve — ") and the rest. */
-export type CaseDocSection = { head: string; body: string };
+ *  the dash and one space, "To solve — ") and its lines — the first one
+ *  the rest of the words' line. */
+export type CaseDocSection = { head: string; lines: DocLine[] };
 export type CaseDoc = {
-  /** The Case's own lines as stored, joined; null when it has none. */
-  text: string | null;
+  /** The line end the text writes where a line is added. */
+  eol: string;
+  /** The Case's own lines as stored; null when it has none. */
+  text: DocLine[] | null;
   toSolve: CaseDocSection | null;
   solved: CaseDocSection | null;
   /** The order the text has the two sections in. */
@@ -352,24 +410,66 @@ export const CASE_SECTION_HEADS: Record<"toSolve" | "solved", string> = { toSolv
 
 /** A Case's text as its parts, as stored (caseSectionLines' reading). */
 export function caseDocOf(rulesText: string | null | undefined): CaseDoc {
-  if (!rulesText) return { text: null, toSolve: null, solved: null, order: [] };
-  const sections = caseSectionLines(rulesText);
-  const section = (key: "toSolve" | "solved"): CaseDocSection | null => {
-    const lines = sections[key];
-    if (lines === null) return null;
-    const head = HEAD_OF[key].exec(lines[0]!)![1]!;
-    return { head, body: [lines[0]!.slice(head.length), ...lines.slice(1)].join("\n") };
-  };
-  return { text: joined(sections.text ?? []), toSolve: section("toSolve"), solved: section("solved"), order: sections.order };
+  if (!rulesText) return { eol: "\n", text: null, toSolve: null, solved: null, order: [] };
+  const out: CaseDoc = { eol: eolOf(rulesText), text: null, toSolve: null, solved: null, order: [] };
+  const text: DocLine[] = [];
+  let open: DocLine[] = text;
+  for (const line of docLinesOf(rulesText)) {
+    const trimmed = line.text.trim();
+    const key = out.toSolve === null && TO_SOLVE.test(trimmed) ? "toSolve" : out.solved === null && SOLVED.test(trimmed) ? "solved" : null;
+    if (key) {
+      const head = HEAD_OF[key].exec(line.text)![1]!;
+      const section: CaseDocSection = { head, lines: [{ text: line.text.slice(head.length), end: line.end }] };
+      out[key] = section;
+      out.order.push(key);
+      open = section.lines;
+    } else {
+      open.push(line);
+    }
+  }
+  out.text = linesOrNull(text);
+  return out;
 }
 
 /** The parts back into the text, byte for byte. */
 export function caseDocText(doc: CaseDoc): string {
-  const out: string[] = [];
-  if (doc.text !== null) out.push(doc.text);
+  const lines: DocLine[] = [...(doc.text ?? [])];
   for (const key of doc.order) {
     const section = doc[key];
-    if (section) out.push(`${section.head}${section.body}`);
+    if (!section) continue;
+    const [first, ...rest] = section.lines;
+    lines.push({ text: section.head + (first?.text ?? ""), end: first?.end ?? "" }, ...rest);
   }
-  return out.join("\n");
+  return joinDocLines(lines, doc.eol);
+}
+
+/** A Case section's text as its box shows it (its lines after the words). */
+export function caseSectionText(section: CaseDocSection | null): string {
+  return section ? docPartText(section.lines) : "";
+}
+
+/**
+ * `rulesText` with each of its PARTS — the boxes of the Class / Case editor:
+ * level 1's text and each level's (a Class), the Case's own text and its
+ * two sections after their words (a Case) — passed through `part`, and every
+ * other line (the reminder, a level line, a section's words) and every line
+ * end as it is. A part `part` returns unchanged keeps its lines byte for
+ * byte. What the server's print typography reads a Class's or a Case's text
+ * by (lib/validation/print-typography.ts): a save converts the parts it
+ * changed, never the whole text.
+ */
+export function mapClassCaseParts(rulesText: string, sections: "levels" | "solve", part: (text: string) => string): string {
+  const each = (lines: DocLine[] | null, eol: string): DocLine[] | null => {
+    if (!lines) return lines;
+    const text = docPartText(lines);
+    const next = part(text);
+    return next === text ? lines : (withDocPartText(lines, next, eol) ?? lines);
+  };
+  if (sections === "levels") {
+    const doc = classDocOf(rulesText);
+    return classDocText({ ...doc, first: each(doc.first, doc.eol), levels: doc.levels.map((level) => ({ ...level, text: each(level.text, doc.eol) })) });
+  }
+  const doc = caseDocOf(rulesText);
+  const section = (s: CaseDocSection | null): CaseDocSection | null => (s ? { ...s, lines: each(s.lines, doc.eol) ?? s.lines } : null);
+  return caseDocText({ ...doc, text: each(doc.text, doc.eol), toSolve: section(doc.toSolve), solved: section(doc.solved) });
 }

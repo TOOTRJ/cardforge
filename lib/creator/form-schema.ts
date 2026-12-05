@@ -19,8 +19,7 @@
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { stationTiersProblem } from "@/lib/creator/station-rows";
 import { classFrameSections } from "@/lib/cards/class-frame";
-import { caseSectionsMissing, classLevelsWithoutCost } from "@/lib/cards/class-case";
-import { caseSectionProblem, classLevelCostProblem } from "@/lib/creator/class-rows";
+import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { z } from "zod";
 import { cardSymbolFields } from "@/lib/validation/card-glyphs";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -489,15 +488,10 @@ export function cardFormSchemaFor(
     const classSections = classFrameSections(values.frame_style?.template);
     if (classSections) {
       const untouched = opened !== null && opened.rules_text === values.rules_text;
-      if (classSections === "levels") {
-        const missing = untouched ? [] : classLevelsWithoutCost(values.rules_text);
-        if (missing.length > 0) ctx.addIssue({ code: "custom", path: ["rules_text"], message: classLevelCostProblem(missing) });
-      } else {
-        // (A Case with no text at all is asked nothing, as a Class with none
-        // is: there is no section to fill in yet.)
-        const missing = untouched || !values.rules_text.trim() ? [] : caseSectionsMissing(values.rules_text);
-        if (missing.length > 0) ctx.addIssue({ code: "custom", path: ["rules_text"], message: caseSectionProblem(missing) });
-      }
+      // (One reading for the message, the box it sits under and the focus a
+      // blocked save moves to: lib/creator/class-rows.ts classCaseBlocked.)
+      const blocked = untouched ? null : classCaseBlocked(classSections, values.rules_text);
+      if (blocked) ctx.addIssue({ code: "custom", path: ["rules_text"], message: blocked.message });
     }
     // The owner's own symbols (PR 3): a `{*CODE}` the owner has no symbol
     // for would draw a blank disc for every viewer — the field says so, on

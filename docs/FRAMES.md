@@ -5198,19 +5198,25 @@ its own text, To solve (print's solve reminder on or off) and Solved. A new
 card's empty text shows print's shape — the reminder and three levels, or
 both sections with the solve reminder — and writes it only when the maker
 types. A level with no cost, and a new or edited Case with nothing in To solve or
-Solved, asks for it before the save (never an untouched edit). An EDIT
+Solved, asks for it before the save (never an untouched edit): the focus
+goes to the box that needs fixing — the level's cost group, the section's
+box (`data-field-anchor`, `classCaseBlocked`: one reading for the message,
+the box it sits under and the focus). An EDIT
 never changes what its maker did not touch (the #858 check): the editors
-hold the text part by part AS STORED (`ClassDoc` / `CaseDoc`,
-`lib/cards/class-case.ts`) and each change rewrites the ONE part it is
-about — every other line keeps its characters ("{W}: level 2", a "Level 0",
-a blank line); levels are numbered by their place only when the maker adds
+hold the text part by part and line by line AS STORED (`ClassDoc` /
+`CaseDoc`, `lib/cards/class-case.ts`) and each change rewrites the ONE part
+it is about — every other line keeps its characters and its line end
+("{W}: level 2", a "Level 0", a blank line, a CRLF); levels are numbered by their place only when the maker adds
 or removes one, and a Case section is written only once something is typed
 in it. A box still holding the text the card opened with is left alone on
 blur — the opened text is the FORM's baseline (`openedRulesText`), never
 `formState.defaultValues`, which reads as nothing once another field is
 dirty (the station's tier editor had the same bug). An edit saves the text
-as the editor holds it; a new card and a remix save the CANONICAL text
-(`submittedRulesOf`'s `classFrame`: Scryfall's shape, no blank lines).
+as the editor holds it, and the server's print typography converts only the
+boxes it changed (`mapClassCaseParts` in `lib/validation/print-typography.ts`,
+as the leveler's parts and a walker's rows); a new card and a remix save the
+CANONICAL text (`submittedRulesOf`'s `classFrame`: Scryfall's shape, no
+blank lines), converted whole.
 
 **The import** (`class/2015`, `case/2015` in `lib/scryfall/frame-signatures
 .ts`): a plain black-bordered Class or Case lands on M15 — main's landing —
@@ -5227,11 +5233,17 @@ after the #858 check): the dialog never offers them (`aiFrameOptions`), no
 other frame's brief names Class or Case (`CLASS_CASE_WORDS`, left out of
 `frameBrief`'s subtype list: every brief is main's), and no per-field fill
 writes a Class's or a Case's rules text (`CLASS_CASE_UNFILLED_FIELDS` —
-the Text step offers the flavor alone there). What it does produce is held
-to print's shape: `resolveGeneratedFrame` puts a generated card on a Class
-frame only with a level line in its text, on a Case frame only with To
-solve and Solved (`classFrameFits`), else on its base. A remix of an own
-Class keeps its text, renamed — the shape with it.
+the Text step offers the flavor alone there). No AI path LANDS a card on either
+frame in PR 1 (the #858 check, round 3): `resolveGeneratedFrame` (the card
+job, the deck AI, fills) and `remixFrameFor` (a remix of a printing) read
+the verified combos without them (`withoutClassCaseFrames`), so a design
+that says Class lands where main's did — held to main's answers by
+`tests/unit/ai/fixtures/class-case-ai-main.json`. A remix of the maker's OWN
+Class or Case keeps its frame only through the save's gates and the grammar
+(`ownCardRemixFrame`: `classFrameFits` on its text), else the default
+landing. A Card Idea whose text is outside the grammar moves a new card off
+the frame to its base (an edit or a remix keeps its own text). The guard
+stays for PR 4: `classFrameFits` keeps a text outside the grammar off them.
 
 ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
 either template. Later (owner decisions 10–11): PR 2 the gold-split pairs

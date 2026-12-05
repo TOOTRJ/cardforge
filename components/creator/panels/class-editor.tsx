@@ -30,11 +30,16 @@ import { FieldGroup, textareaClass, useFaceLabel } from "@/components/creator/fi
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { FormValues } from "@/lib/creator/form-types";
 import {
+  CASE_SECTION_ANCHORS,
   CLASS_LEVEL_LIMIT_NOTE,
   canAddClassLevel,
   caseEditorDoc,
   caseEditorView,
+  classCaseBlocked,
   classEditorDoc,
+  classLevelCostAnchor,
+  firstLevelText,
+  levelText,
   withAddedLevel,
   withCaseBox,
   withCaseReminder,
@@ -52,6 +57,7 @@ import {
   caseDocText,
   classDocOf,
   classDocText,
+  docPartText,
   extraClassLevelLines,
   type CaseDoc,
   type ClassDoc,
@@ -113,8 +119,14 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
   };
 
   const opened = classDocOf(openedRulesText ?? "");
-  const tidy = tidyFor(new Set([opened.first ?? "", ...opened.levels.map((l) => l.text ?? "")].map((t) => t.trim())));
+  const tidy = tidyFor(new Set([docPartText(opened.first), ...opened.levels.map((l) => docPartText(l.text))].map((t) => t.trim())));
   const extra = extraClassLevelLines(rulesText);
+  // A blocked save's message sits under the box that needs fixing — the
+  // first level with no cost (lib/creator/class-rows.ts classCaseBlocked:
+  // the form's message and its focus, one reading) — never under level 1.
+  const blocked = error ? classCaseBlocked("levels", rulesText) : null;
+  const routed = blocked && blocked.message === error ? blocked : null;
+  const first = firstLevelText(doc);
 
   return (
     <>
@@ -126,11 +138,11 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
           className="mt-1 h-4 w-4 accent-[var(--color-primary)]"
         />
         <span>
-          Print the reminder: <em>{doc.reminder?.trim() || CLASS_REMINDER}</em>
+          Print the reminder: <em>{doc.reminder?.text.trim() || CLASS_REMINDER}</em>
         </span>
       </label>
 
-      <FieldGroup kind="control" label="Rules text — level 1" error={error} helper={CLASS_FIRST_LEVEL_HELP}>
+      <FieldGroup kind="control" label="Rules text — level 1" error={routed ? undefined : error} helper={CLASS_FIRST_LEVEL_HELP}>
         {(aria) => (
           <div className="flex flex-col gap-2">
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
@@ -141,19 +153,18 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
                 rulesTextRef.current = handle;
               }}
               name="class_level_1"
-              value={doc.first ?? ""}
+              value={first}
               onChange={(next) => write(withFirstLevelText(doc, next))}
               onBlur={() => {
-                const first = doc.first ?? "";
                 const next = tidy(first);
                 if (next !== first) write(withFirstLevelText(doc, next));
               }}
               aria-label={faceLabel ? `${faceLabel} rules text, level 1` : "Rules text, level 1"}
               aria-describedby={aria["aria-describedby"]}
-              aria-invalid={Boolean(error)}
+              aria-invalid={Boolean(error) && !routed}
               placeholder="When this Class enters, create a 1/1 white Soldier creature token."
               rows={3}
-              className={textareaClass(Boolean(error))}
+              className={textareaClass(Boolean(error) && !routed)}
             />
           </div>
         )}
@@ -171,10 +182,13 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
 
         {doc.levels.map((level, i) => {
           // The number the level line holds (a stored "Level 0" shows as
-          // Level 0) — its place only names the row's field.
+          // Level 0) — its place only names the row's fields.
           const n = level.level;
           const place = i + 2;
-          const text = level.text ?? "";
+          const text = levelText(level);
+          const anchor = classLevelCostAnchor(place);
+          const costError = routed?.field === anchor ? routed.message : null;
+          const costErrorId = `${groupId}-cost-${place}-error`;
           return (
             <div key={i} data-testid={`class-level-${place}`} className="flex flex-col gap-2 rounded-lg border border-border bg-surface/40 p-3">
               <div className="flex flex-wrap items-center gap-3">
@@ -197,6 +211,13 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
               <div
                 role="group"
                 aria-label={`Level ${n} cost`}
+                aria-describedby={costError ? costErrorId : undefined}
+                // Where a save blocked by this level's missing cost puts the
+                // focus (lib/creator/focus-field.ts): the group itself — its
+                // name and the message under it.
+                data-field-anchor={anchor}
+                tabIndex={-1}
+                className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-bright/60"
                 ref={(node) => {
                   if (node && lastAdded.current === i) {
                     lastAdded.current = null;
@@ -206,6 +227,11 @@ export function ClassEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: E
               >
                 <ManaCostPicker value={level.cost} onChange={(cost) => write(withLevelCostAt(doc, i, cost))} />
               </div>
+              {costError ? (
+                <p id={costErrorId} data-testid={`class-level-${place}-error`} className="text-xs text-danger">
+                  {costError}
+                </p>
+              ) : null}
               <PipTextEditor
                 name={`class_level_${place}`}
                 value={text}
@@ -288,10 +314,17 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
       if (next !== rows[key]) setBox(key, next);
     },
   });
+  // A blocked save's message sits under the section that needs it (To
+  // solve, else Solved — lib/creator/class-rows.ts classCaseBlocked: the
+  // form's message and its focus, one reading), never under the Case's own
+  // text.
+  const blocked = error ? classCaseBlocked("solve", rulesText) : null;
+  const routed = blocked && blocked.message === error ? blocked : null;
+  const sectionError = (key: "toSolve" | "solved") => (routed?.field === CASE_SECTION_ANCHORS[key] ? routed.message : undefined);
 
   return (
     <>
-      <FieldGroup kind="control" label="Rules text — the Case" error={error} helper={CASE_TEXT_HELP}>
+      <FieldGroup kind="control" label="Rules text — the Case" error={routed ? undefined : error} helper={CASE_TEXT_HELP}>
         {(aria) => (
           <div className="flex flex-col gap-2">
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
@@ -304,26 +337,28 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
               {...box("text")}
               aria-label={faceLabel ? `${faceLabel} rules text, the Case` : "Rules text, the Case"}
               aria-describedby={aria["aria-describedby"]}
-              aria-invalid={Boolean(error)}
+              aria-invalid={Boolean(error) && !routed}
               placeholder="When this Case enters, draw a card."
               rows={3}
-              className={textareaClass(Boolean(error))}
+              className={textareaClass(Boolean(error) && !routed)}
             />
           </div>
         )}
       </FieldGroup>
 
-      <FieldGroup kind="control" label="To solve —" helper="What solves the Case.">
+      <FieldGroup kind="control" label="To solve —" helper="What solves the Case." error={sectionError("toSolve")}>
         {(aria) => (
           <div data-testid="case-to-solve">
             <PipTextEditor
               name="case_to_solve"
+              fieldAnchor={CASE_SECTION_ANCHORS.toSolve}
               {...box("toSolve")}
               aria-label="To solve"
               aria-describedby={aria["aria-describedby"]}
+              aria-invalid={Boolean(sectionError("toSolve"))}
               placeholder="You control three or more artifacts."
               rows={2}
-              className={textareaClass(false)}
+              className={textareaClass(Boolean(sectionError("toSolve")))}
             />
           </div>
         )}
@@ -340,17 +375,19 @@ export function CaseEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: Ed
         </span>
       </label>
 
-      <FieldGroup kind="control" label="Solved —" helper="What the Case does once it is solved.">
+      <FieldGroup kind="control" label="Solved —" helper="What the Case does once it is solved." error={sectionError("solved")}>
         {(aria) => (
           <div data-testid="case-solved">
             <PipTextEditor
               name="case_solved"
+              fieldAnchor={CASE_SECTION_ANCHORS.solved}
               {...box("solved")}
               aria-label="Solved"
               aria-describedby={aria["aria-describedby"]}
+              aria-invalid={Boolean(sectionError("solved"))}
               placeholder="Creatures you control get +1/+1."
               rows={2}
-              className={textareaClass(false)}
+              className={textareaClass(Boolean(sectionError("solved")))}
             />
           </div>
         )}

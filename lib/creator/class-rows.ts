@@ -28,9 +28,13 @@ import {
   CLASS_NEW_LEVELS,
   CLASS_REMINDER,
   caseDocOf,
+  caseSectionText,
+  caseSectionsMissing,
   classDocOf,
   classLevelLine,
+  docPartText,
   hasSolveReminder,
+  withDocPartText,
   withLevelCost,
   withLevelNumber,
   withSolveReminder,
@@ -44,9 +48,15 @@ import {
 
 /** A new Class's parts: print's reminder and three levels, empty. */
 export const NEW_CLASS_DOC: ClassDoc = {
-  reminder: CLASS_REMINDER,
+  eol: "\n",
+  reminder: { text: CLASS_REMINDER, end: "\n" },
   first: null,
-  levels: Array.from({ length: CLASS_NEW_LEVELS - 1 }, (_, i) => ({ line: classLevelLine("", i + 2), cost: "", level: i + 2, text: null })),
+  levels: Array.from({ length: CLASS_NEW_LEVELS - 1 }, (_, i) => ({
+    line: { text: classLevelLine("", i + 2), end: "\n" },
+    cost: "",
+    level: i + 2,
+    text: null,
+  })),
 };
 
 /** The parts a rules text holds, as the editor shows them — print's shape
@@ -55,28 +65,38 @@ export function classEditorDoc(rulesText: string | null | undefined): ClassDoc {
   return (rulesText ?? "") === "" ? NEW_CLASS_DOC : classDocOf(rulesText);
 }
 
-const textOrNull = (text: string): string | null => (text === "" ? null : text);
-
 /** The reminder put on (the stored line kept, else print's) or taken off. */
 export function withClassReminder(doc: ClassDoc, on: boolean): ClassDoc {
-  return { ...doc, reminder: on ? (doc.reminder ?? CLASS_REMINDER) : null };
+  return { ...doc, reminder: on ? (doc.reminder ?? { text: CLASS_REMINDER, end: doc.eol }) : null };
+}
+
+/** Level 1's text, as its box shows it. */
+export function firstLevelText(doc: ClassDoc): string {
+  return docPartText(doc.first);
+}
+
+/** A later level's text, as its box shows it. */
+export function levelText(level: ClassDoc["levels"][number]): string {
+  return docPartText(level.text);
 }
 
 /** Level 1's text as typed. */
 export function withFirstLevelText(doc: ClassDoc, text: string): ClassDoc {
-  return { ...doc, first: textOrNull(text) };
+  return { ...doc, first: withDocPartText(doc.first, text, doc.eol) };
 }
 
 /** A later level's text as typed (`index` 0 = level 2's row). */
 export function withLevelText(doc: ClassDoc, index: number, text: string): ClassDoc {
-  return { ...doc, levels: doc.levels.map((level, i) => (i === index ? { ...level, text: textOrNull(text) } : level)) };
+  return { ...doc, levels: doc.levels.map((level, i) => (i === index ? { ...level, text: withDocPartText(level.text, text, doc.eol) } : level)) };
 }
 
 /** A later level's cost: its line's cost rewritten, nothing else. */
 export function withLevelCostAt(doc: ClassDoc, index: number, cost: string): ClassDoc {
   return {
     ...doc,
-    levels: doc.levels.map((level, i) => (i === index ? { ...level, cost: cost.trim(), line: withLevelCost(level.line, cost) } : level)),
+    levels: doc.levels.map((level, i) =>
+      i === index ? { ...level, cost: cost.trim(), line: { ...level.line, text: withLevelCost(level.line.text, cost) } } : level,
+    ),
   };
 }
 
@@ -84,13 +104,18 @@ export function withLevelCostAt(doc: ClassDoc, index: number, cost: string): Cla
  *  adds or removes one; a line already holding its place's number is left
  *  as it is. */
 function numberedByPlace(levels: ClassDoc["levels"]): ClassDoc["levels"] {
-  return levels.map((level, i) => (level.level === i + 2 ? level : { ...level, level: i + 2, line: withLevelNumber(level.line, i + 2) }));
+  return levels.map((level, i) =>
+    level.level === i + 2 ? level : { ...level, level: i + 2, line: { ...level.line, text: withLevelNumber(level.line.text, i + 2) } },
+  );
 }
 
 /** One more level, empty, at the end. */
 export function withAddedLevel(doc: ClassDoc): ClassDoc {
   const n = doc.levels.length + 2;
-  return { ...doc, levels: numberedByPlace([...doc.levels, { line: classLevelLine("", n), cost: "", level: n, text: null }]) };
+  return {
+    ...doc,
+    levels: numberedByPlace([...doc.levels, { line: { text: classLevelLine("", n), end: doc.eol }, cost: "", level: n, text: null }]),
+  };
 }
 
 /** A level removed (`index` 0 = level 2's row). */
@@ -132,12 +157,13 @@ export type CaseEditorView = {
 /** The view of a Case's parts — a section the text has not got shows
  *  empty, the solve reminder on (print's shape). */
 export function caseEditorView(doc: CaseDoc): CaseEditorView {
-  const reminder = doc.toSolve === null ? true : hasSolveReminder(doc.toSolve.body);
+  const toSolve = caseSectionText(doc.toSolve);
+  const reminder = doc.toSolve === null ? true : hasSolveReminder(toSolve);
   return {
-    text: doc.text ?? "",
-    toSolve: doc.toSolve === null ? "" : reminder ? withSolveReminder(doc.toSolve.body, false) : doc.toSolve.body,
+    text: docPartText(doc.text),
+    toSolve: doc.toSolve === null ? "" : reminder ? withSolveReminder(toSolve, false) : toSolve,
     solveReminder: reminder,
-    solved: doc.solved?.body ?? "",
+    solved: caseSectionText(doc.solved),
   };
 }
 
@@ -145,19 +171,22 @@ export function caseEditorView(doc: CaseDoc): CaseEditorView {
  *  only now — To solve before a Solved the text has, Solved at the end —
  *  and with the solve reminder as the view has it. */
 export function withCaseBox(doc: CaseDoc, key: "text" | "toSolve" | "solved", value: string, solveReminder: boolean): CaseDoc {
-  if (key === "text") return { ...doc, text: textOrNull(value) };
+  if (key === "text") return { ...doc, text: withDocPartText(doc.text, value, doc.eol) };
   const body = key === "toSolve" && solveReminder ? withSolveReminder(value, true) : value;
   const section = doc[key];
-  if (section) return { ...doc, [key]: { ...section, body } };
+  const lines = withDocPartText(section?.lines ?? null, body, doc.eol) ?? [{ text: "", end: section?.lines[section.lines.length - 1]?.end ?? doc.eol }];
+  if (section) return { ...doc, [key]: { ...section, lines } };
   const order = key === "toSolve" ? (["toSolve", ...doc.order] as CaseDoc["order"]) : ([...doc.order, "solved"] as CaseDoc["order"]);
-  return { ...doc, [key]: { head: CASE_SECTION_HEADS[key], body }, order };
+  return { ...doc, [key]: { head: CASE_SECTION_HEADS[key], lines }, order };
 }
 
 /** The solve reminder put on or taken off a To solve section the text has
  *  (one it has not got is written with the reminder as the view says, once
  *  something is typed in it). */
 export function withCaseReminder(doc: CaseDoc, on: boolean): CaseDoc {
-  return doc.toSolve ? { ...doc, toSolve: { ...doc.toSolve, body: withSolveReminder(doc.toSolve.body, on) } } : doc;
+  if (!doc.toSolve) return doc;
+  const lines = withDocPartText(doc.toSolve.lines, withSolveReminder(caseSectionText(doc.toSolve), on), doc.eol) ?? [{ text: "", end: doc.toSolve.lines[doc.toSolve.lines.length - 1]!.end }];
+  return { ...doc, toSolve: { ...doc.toSolve, lines } };
 }
 
 /** The parts a rules text holds, as the editor holds them. */
@@ -170,4 +199,33 @@ export function caseEditorDoc(rulesText: string | null | undefined): CaseDoc {
 export function caseSectionProblem(missing: readonly ("toSolve" | "solved")[]): string {
   if (missing.length === 2) return "Write what solves the Case (To solve) and what it does once solved (Solved).";
   return missing[0] === "toSolve" ? "Write what solves the Case (To solve)." : "Write what the Case does once solved (Solved).";
+}
+
+// ---------------------------------------------------------------------------
+// A blocked save (the #858 check, round 3): the ONE box that needs fixing
+// ---------------------------------------------------------------------------
+
+/** The anchor (`data-field-anchor`, lib/creator/focus-field.ts) of a Class
+ *  level's cost group, by its row's place (2 = the first later level). Under
+ *  `rules_text.` so the field's step is the rules text's. */
+export const classLevelCostAnchor = (place: number) => `rules_text.level_${place}_cost`;
+/** The anchors of a Case's two section boxes. */
+export const CASE_SECTION_ANCHORS = { toSolve: "rules_text.case_to_solve", solved: "rules_text.case_solved" } as const;
+
+/** Why a new or edited Class / Case text can't be saved, and the box that
+ *  needs fixing: a level with no cost (the first such row), a Case with
+ *  nothing in To solve (else Solved) — the form's message (lib/creator/
+ *  form-schema.ts), the focus a blocked save moves to, and the box the
+ *  editor puts the message under. Null when the text can be saved; a Case
+ *  with no text at all is asked nothing. */
+export function classCaseBlocked(sections: "levels" | "solve", rulesText: string | null | undefined): { field: string; message: string } | null {
+  if (sections === "levels") {
+    const missing = classDocOf(rulesText)
+      .levels.map((level, i) => ({ level: level.level, place: i + 2, cost: level.cost.trim() }))
+      .filter((row) => row.cost === "");
+    return missing.length === 0 ? null : { field: classLevelCostAnchor(missing[0]!.place), message: classLevelCostProblem(missing.map((row) => row.level)) };
+  }
+  if (!(rulesText ?? "").trim()) return null;
+  const missing = caseSectionsMissing(rulesText);
+  return missing.length === 0 ? null : { field: CASE_SECTION_ANCHORS[missing[0]!], message: caseSectionProblem(missing) };
 }

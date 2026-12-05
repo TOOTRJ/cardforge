@@ -46,6 +46,7 @@ import { serializeLoyalty, serializeSaga } from "@/lib/cards/face-content";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isArchTallTokenTemplate } from "@/lib/cards/token-height";
 import { stationOpenText } from "@/lib/creator/station-rows";
+import { classFrameFits } from "@/lib/cards/class-frame";
 
 export type ScryfallRemixMechanics = {
   title: string;
@@ -384,6 +385,10 @@ function keptOwnFrame(
   // so, TODO 5.9 — the save's own type rule.)
   if (frameGateError(template, partFrameColors ?? frameGateColors(template, { plainLandMaster: storedAnatomyOf(source.frame_style).plainLandMaster }, colours), verifiedKeys, { cardType: source.card_type, supertype: source.supertype }) !== null) return {};
   if (frameKindGateError(template, cardFieldsFace(source)) !== null) return {};
+  // A Class or a Case (TODO 4.5e) keeps its frame only with a text in the
+  // frame's grammar (the kind gate above refused a Creature word): the
+  // remix keeps the source's text, renamed — else the default landing.
+  if (!classFrameFits(template, source.rules_text)) return {};
 
   const back = (source.back_face ?? null) as CardBackFace | null;
   // A battle with no back of its own (TODO 5.5: none, or a legacy back)
