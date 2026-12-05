@@ -152,7 +152,7 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
       [ROAD, "mh2sketchaftermath"],
     ] as const) {
       const patch = finalizeImportMatch(mapScryfallToFormPatch(card(key)), SETS.seed!);
-      const face = cardFieldsFace({ card_type: patch.card_type, supertype: patch.supertype, subtypes: patch.subtypes, title: patch.title, rules_text: patch.rules_text, color_identity: patch.color_identity });
+      const face = cardFieldsFace({ card_type: patch.card_type, supertype: patch.supertype, subtypes: patch.subtypes_text ? patch.subtypes_text.split(", ") : [], title: patch.title, rules_text: patch.rules_text, color_identity: patch.color_identity });
       expect(frameKindGateError(template, face), key).toBeNull();
     }
   });
