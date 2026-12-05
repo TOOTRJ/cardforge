@@ -9366,8 +9366,14 @@ line and the two-colour dress are opt-in per card. No crown (none prints).
   keep-out is the borderless walkers'. Opt-in per card ("auto" = a rare or
   mythic).
 
-Both are additions to a frame no card is saved on: the owner ticks
-`mh2sketchpw` only after they merge, so no layout bump.
+The badges come with **layout v78** (`MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION`,
+"sweep", template-scoped to `mh2sketchpw`): the 21 sketch-walker visual
+cases change hash and the visual gate holds main's baseline. It re-bakes
+NOTHING — the owner ticks `mh2sketchpw` only after it merges, and an
+unticked frame saves no card (the save's verification gate) — while the
+auto-rebake STAMPS every other public or unlisted card to v78, as every
+scoped bump does (`tests/unit/cards/layout-v78.test.ts`). The stamp notch
+is an addition, opt-in per card.
 
 **Not drawn:** print's pencil line between the rows (no renderer draws a
 divider between ability rows).
