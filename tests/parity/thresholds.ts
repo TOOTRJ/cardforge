@@ -173,8 +173,12 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
   },
 ];
 
-/** Every text slot a profile can name (tests/parity/regions.ts). */
-const TEXT_REGIONS = ["title", "cost", "type", "symbol", "rules", "stat", "second.title", "second.type", "second.rules", "page.title", "page.rules"] as const;
+/** Every text slot a profile can name (tests/parity/regions.ts) — and the
+ *  Prototype frame's band (TODO 4.7), a box of the ONE rules layout with its
+ *  cost and P/T: its text rises with every other text at HD (the five-symbol
+ *  case, darwin 2026-12-05: −3, its glyphs the region's weight; the other
+ *  prototype cases −1). */
+const TEXT_REGIONS = ["title", "cost", "type", "symbol", "rules", "stat", "second.title", "second.type", "second.rules", "page.title", "page.rules", "prototype"] as const;
 
 /**
  * Every entry is a difference between the two renderers that exists TODAY
