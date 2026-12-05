@@ -29,7 +29,6 @@ import { colorlessFaceFits, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, isDe
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { eraGroupFrameLabel } from "@/lib/creator/frame-resolve";
 import { FRAME_TEMPLATE_LABELS, type FrameTemplate } from "@/types/card";
-import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
 // Sanity checks for a printing pinned as a (template, colour) reference in
@@ -81,6 +80,13 @@ const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${
 
 /** The colour keys of a two-part printing's parts (its two faces' mana
  *  costs, each read alone), or none. */
+/** The frames a two-part printing may verify in EITHER part's colour (TODO
+ *  4.67 follow-up): the Modern Horizons 2 sketch aftermath alone, whose one
+ *  printing (MH2 #376 Road // Ruin, green over red) references g and r.
+ *  Every other frame that draws each part in its own colour keeps the whole
+ *  card's colour (an owner question: tests/unit/cards/part-colour-references.test.ts). */
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath"]);
+
 function partColourKeysOf(card: ScryfallCard): string[] {
   const faces = card.card_faces ?? [];
   if (faces.length !== 2) return [];
@@ -283,11 +289,12 @@ export function validateReferenceForCombo(
   }
 
   const cardColor = pickFrameColorKey(frameColorsFromScryfall(card));
-  // A frame that draws each part in its own colour (TODO 4.26's seam: the
-  // Modern Horizons 2 sketch aftermath, whose one printing is green over
-  // red) is verified part by part: a two-part printing references the
-  // colour of either part (its note names the part).
-  const partColours = getFrameProfile(template).partColorSeam ? partColourKeysOf(card) : [];
+  // The Modern Horizons 2 sketch aftermath, whose one printing is green
+  // over red, is verified part by part: a two-part printing references the
+  // colour of either part (its note names the part). Scoped to it
+  // (PART_BY_PART_REFERENCE_TEMPLATES) — split, aftermath and the Room keep
+  // the whole card's colour until the owner says otherwise.
+  const partColours = PART_BY_PART_REFERENCE_TEMPLATES.has(template) ? partColourKeysOf(card) : [];
   if (cardColor !== colorKey && !partColours.includes(colorKey)) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,
