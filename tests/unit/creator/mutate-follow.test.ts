@@ -6,6 +6,8 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { templateRefusesKind } from "@/lib/creator/card-kinds";
 import { withPrintTypographyUpdate } from "@/lib/validation/print-typography";
+import { aiFrameOptions } from "@/lib/ai/frame-choices";
+import { withoutMutateFrame } from "@/lib/cards/mutate-frame";
 
 // ---------------------------------------------------------------------------
 // TODO 4.7's mutate — the creator's and the server's halves of the frame:
@@ -71,6 +73,18 @@ describe("the AI is kept off the frame (PR 1)", () => {
       fallback: "none",
     });
     expect(named).not.toBe("m15mutate");
+  });
+
+  it("…and is never offered by the AI dialog, and the verified combos the AI reads leave it out (the Class / Case pattern)", () => {
+    const options = aiFrameOptions("creature", verified, null).map((o) => o.template);
+    expect(options).toContain("m15");
+    expect(options).not.toContain("m15mutate");
+    const kept = withoutMutateFrame(verified);
+    expect([...kept].some((key) => key.startsWith("m15mutate/"))).toBe(false);
+    expect(kept.has(frameComboKey("m15", "g"))).toBe(true);
+    // A list without the frame comes back as it is.
+    const plain = new Set([frameComboKey("m15", "g")]);
+    expect(withoutMutateFrame(plain)).toBe(plain);
   });
 
   it("a fill of the rules text keeps the card's own Mutate line and writes the box", () => {
