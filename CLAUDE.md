@@ -1672,6 +1672,36 @@ Rules and gotchas:
   #378 Dermotaxi's riveted Vehicle frame is NOT built: it is a drawing of
   its own. `docs/FRAMES.md` "The Modern Horizons 2 sketch aftermath and
   saga".
+- The Modern Horizons 2 sketch walker (TODO 4.67 follow-up, owner
+  2026-12-05: the walker rule lifted): `mh2sketchpw` (MH2 #363 Dakkon, #367
+  Geyadrone Dihada, #368 Grist) is a chip in the Frame section's Modern
+  Horizons 2 showcase group, beside `mh2sketch`, never an `m15pw` skin, on
+  the TALL walker. It is a pick only (`PICK_ONLY_FRAMES`): never a stand-in
+  (`resolvePublishedFrame`'s fallback) and never a random frame
+  (`resolveGeneratedFrame`'s draw).
+  All three print a static ability over three loyalty rows, so the type bar
+  and the box's top sit `TALL_WALKER_SHIFT_PCT` higher; the profile is
+  `M15PW` with that shift and m15pw's art slot. The slot's centre falls on
+  the tall type bar, so `FrameProfile.artWindowSeed` (code-owned, read by
+  the art-window check alone) names a point in the window — never move the
+  slot to suit the check.
+  Its masters are PipGlyph's own re-cut
+  (`scripts/build-mh2-sketch-layout-frames.mjs --only walker`, numbers in
+  `scripts/lib/mh2-sketch-walker.mjs`):
+  - the SHAPE is the published `m15pw/m` alpha with its rows re-mapped
+    (`tallWalkerShape`): no bordered tall walker master exists;
+  - the pixels are the sketch master's, moved and never resampled;
+  - the pairs are the pack's HYBRID drawing, because Grist is gold and
+    prints it (`twoColorMasters: ["split"]` over those masters);
+  - the shield is the `m15pw` piece's luma inverted, published as
+    `mh2sketchpw/loyalty/<k>`, with dark digits and no outline (drop the
+    `shadowCss` key, never `undefined`).
+  The loyalty-cost badges stay every walker's until 4.5b b3's `badgeSet`;
+  print's are white — they and the oval stamp's notch are the follow-up
+  (owner 2026-12-05), and the frame is not ticked until it lands, so no
+  card is saved on it before (no bump). Print's pencil row divider is not
+  drawn. `showcase/mh2/sketch/walker` is exact once verified, nearest on
+  `m15pw` until then. `docs/FRAMES.md` "The Modern Horizons 2 sketch walker".
 - The older full-art basics (`m15fullartlandzen`, `m15fullartlandsnc`,
   `m15fullartlandthb`; TODO 4.40 / 4.41): STORED templates of their own in
   the Full Art set, basic lands only (`BASIC_ONLY_TEMPLATES`), from Card
