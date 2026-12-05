@@ -94,9 +94,8 @@ describe("the leveler printings, imported", () => {
       expect(done.frame_match?.template, key).toBe("m15leveler");
       expect(done.frame_match?.landOn, key).toBeUndefined();
       expect(done.frame_match?.status, key).toBe(BLACK_2015.includes(key) ? "exact" : "nearest");
-      // main's import stays on the patch for the remixes (Bulk Customize and
-      // Re-art remix this finalized patch: levelerMainPatch).
-      expect(done.printed_leveler_main?.frame_template, key).toBe(card(key).frame === "2003" ? "modern" : "m15");
+      // (main's landing stays on the finalized patch, for a second pass.)
+      expect(done.printed_leveler_main, key).toEqual({ frame_template: card(key).frame === "2003" ? "modern" : "m15" });
     }
   });
 
@@ -110,7 +109,31 @@ describe("the leveler printings, imported", () => {
       expect(done.frame_match?.landOn, key).toBe(main);
       expect(done.frame_match?.status, key).toBe("nearest");
       expect(done.rules_text, key).toBe(printing.oracle_text);
-      expect(done.printed_leveler_main?.frame_template, key).toBe(main);
+      expect(done.printed_leveler_main, key).toEqual({ frame_template: main });
+    }
+  });
+
+  it("finalized twice — Bulk Customize and Re-art finalize the import, then the remix again — lands as once with the second list, or stays where it fell (#861 round 2)", () => {
+    // The 2003 printings are the ones whose main landing is NOT the m15
+    // default: a second pass that lost the record landed them on m15.
+    const older = CREATURES.filter((key) => card(key).frame === "2003");
+    expect(older.length).toBeGreaterThan(0);
+    for (const key of CREATURES) {
+      const mapped = mapScryfallToFormPatch(card(key));
+      const once = (keys: ReadonlySet<string>) => finalizeImportMatch(mapped, keys);
+      const twice = (a: ReadonlySet<string>, b: ReadonlySet<string>) => finalizeImportMatch(finalizeImportMatch(mapped, a), b);
+      // A wider list, then a narrower one: the narrower one's landing.
+      expect(twice(ALL_VERIFIED, LEVELER_UNVERIFIED), key).toEqual(once(LEVELER_UNVERIFIED));
+      // The same list twice: the same patch.
+      expect(twice(ALL_VERIFIED, ALL_VERIFIED), key).toEqual(once(ALL_VERIFIED));
+      expect(twice(LEVELER_UNVERIFIED, LEVELER_UNVERIFIED), key).toEqual(once(LEVELER_UNVERIFIED));
+      // Fallen back once, it stays there whatever the second list: never
+      // the creature kind on the leveler frame.
+      expect(twice(LEVELER_UNVERIFIED, ALL_VERIFIED), key).toEqual(once(LEVELER_UNVERIFIED));
+    }
+    for (const key of older) {
+      const done = finalizeImportMatch(finalizeImportMatch(mapScryfallToFormPatch(card(key)), ALL_VERIFIED), LEVELER_UNVERIFIED);
+      expect([done.kind, done.frame_template, done.frame_match?.landOn], key).toEqual(["creature", "modern", "modern"]);
     }
   });
 
@@ -125,14 +148,19 @@ describe("the leveler printings, imported", () => {
     expect([done.kind, done.frame_template]).toEqual(["land", "m15land"]);
   });
 
-  it("never lands an AI remix on the leveler frame — the creature, where main's import did", () => {
+  it("an AI remix lands where the import does (PR 2): the leveler frame once verified in its colour, main's landing short of it", () => {
     for (const key of CREATURES) {
       const printing = card(key);
       const remix = remixFrameFor(mapScryfallToFormPatch(printing), ALL_VERIFIED);
       expect(remix.ok, key).toBe(true);
       if (!remix.ok) continue;
-      expect(remix.template, key).toBe(printing.frame === "2003" ? "modern" : "m15");
+      expect(remix.template, key).toBe("m15leveler");
       expect(remix.card_type, key).toBe("creature");
+      const before = remixFrameFor(mapScryfallToFormPatch(printing), LEVELER_UNVERIFIED);
+      expect(before.ok, key).toBe(true);
+      if (!before.ok) continue;
+      expect(before.template, key).toBe(printing.frame === "2003" ? "modern" : "m15");
+      expect(before.card_type, key).toBe("creature");
     }
   });
 });
