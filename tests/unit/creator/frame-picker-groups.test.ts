@@ -308,6 +308,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/frames/mh2-sketch-layouts.test.ts.
   "mh2sketchaftermath",
   "mh2sketchsaga",
+  // …and its walker (a 4.67 follow-up): a new template in the same showcase
+  // set — pinned in tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts
+  // and tests/unit/frames/mh2-sketch-walker.test.ts.
+  "mh2sketchpw",
   // …and the Room frame AND kind (TODO 4.27): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // Prepare's; pinned in tests/unit/creator/room-kind.test.ts and

@@ -78,17 +78,14 @@ describe("the Modern Horizons 2 sketch showcase imports", () => {
     }
   });
 
-  it("leaves the walkers and the Vehicle on the generic showcase rule — each on its landing of today, ticked or not; the aftermath card and the saga on their own rules (TODO 4.67 follow-ups: tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts)", () => {
+  it("leaves the Vehicle on the generic showcase rule — on its landing of today, ticked or not; the aftermath card, the saga and the walkers on their own rules (TODO 4.67 follow-ups: tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts)", () => {
     // [key, the rule's landing, the patch's frame_template (a layout kind's
     // import leaves it to the creator's kind: none)]
     const OTHER: [string, FrameTemplate, FrameTemplate | null][] = [
-      ["mh2-363", "m15pw", "m15pw"], // Dakkon, Shadow Slayer: a sketch walker body
-      ["mh2-367", "m15pw", "m15pw"], // Geyadrone Dihada
-      ["mh2-368", "m15pw", "m15pw"], // Grist, the Hunger Tide
       ["mh2-378", "m15artifact", "m15artifact"], // Dermotaxi: the sketch Vehicle (riveted brown)
     ];
-    expect(OTHER.map(([key]) => key)).toEqual(OTHER_DESIGNS.filter((key) => key !== "mh2-376" && key !== "mh2-380"));
-    const EVERYTHING = new Set([...STANDARDS, ...every("m15pw"), ...every("aftermath"), ...every("saga"), ...every("m15vehicle"), ...every("mh2sketch"), ...every("mh2sketchartifact"), ...every("mh2sketchaftermath"), ...every("mh2sketchsaga")]);
+    expect(OTHER.map(([key]) => key)).toEqual(["mh2-378"]);
+    const EVERYTHING = new Set([...STANDARDS, ...every("m15pw"), ...every("aftermath"), ...every("saga"), ...every("m15vehicle"), ...every("mh2sketch"), ...every("mh2sketchartifact"), ...every("mh2sketchaftermath"), ...every("mh2sketchsaga"), ...every("mh2sketchpw")]);
     for (const [key, landing, template] of OTHER) {
       const match = frameMatchFromScryfall(card(key));
       expect(

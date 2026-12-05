@@ -46,7 +46,7 @@ const sha16 = (v: unknown) => createHash("sha256").update(canonical(v)).digest("
 
 const printings = printingsData as Record<string, unknown>;
 const card = (key: string) => scryfallCardSchema.parse(printings[key]);
-const NEW: FrameTemplate[] = ["mh2sketchaftermath", "mh2sketchsaga"];
+const NEW: FrameTemplate[] = ["mh2sketchaftermath", "mh2sketchsaga", "mh2sketchpw"];
 const KEYS = ["w", "u", "b", "r", "g", "m", "c"];
 const ALL = new Set(FRAME_TEMPLATE_VALUES.filter((t) => !NEW.includes(t)).flatMap((t) => KEYS.map((k) => `${t}/${k}`)));
 const SETS: Record<string, Set<string>> = {
@@ -57,6 +57,9 @@ const SETS: Record<string, Set<string>> = {
 const MAIN = mainLandings as unknown as { main: string; sets: Record<string, Record<string, Record<string, unknown>>> };
 const ROAD = "mh2-376";
 const URZA = "mh2-380";
+/** The walkers (#363 Dakkon, #367 Geyadrone Dihada, #368 Grist): their own
+ *  rule since the sketch walker body (`showcase/mh2/sketch/walker`). */
+const WALKERS = ["mh2-363", "mh2-367", "mh2-368"];
 
 /** What the fixture records, on this branch's code. */
 function landing(key: string, verified: ReadonlySet<string>) {
@@ -96,9 +99,9 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
       expect(Object.keys(rows).sort(), name).toEqual(Object.keys(printings).sort());
       for (const [key, want] of Object.entries(rows)) {
         const got = landing(key, verified);
-        if (key === ROAD || key === URZA) {
+        if (key === ROAD || key === URZA || WALKERS.includes(key)) {
           // The one intended difference: the match's key (and so its sha).
-          const signature = key === ROAD ? "showcase/mh2/sketch/aftermath" : "showcase/mh2/sketch/saga";
+          const signature = key === ROAD ? "showcase/mh2/sketch/aftermath" : key === URZA ? "showcase/mh2/sketch/saga" : "showcase/mh2/sketch/walker";
           const { match: wantMatch, ...wantRest } = want as { match: Record<string, unknown> };
           const { match: gotMatch, ...gotRest } = got;
           expect(gotRest, `${name} ${key}`).toEqual(wantRest);
@@ -108,6 +111,26 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
         expect(got, `${name} ${key}`).toEqual(want);
       }
     }
+  });
+
+  it("names the sketch walker once verified in the walkers' colour (the gold m) — exact, the remix there too; Grist on its two-colour dress", () => {
+    for (const key of WALKERS) {
+      const before = landing(key, SETS.seed!);
+      expect(before.match, key).toMatchObject({ signature: "showcase/mh2/sketch/walker", status: "nearest", template: "m15pw" });
+      for (const base of Object.values(SETS)) {
+        const ticked = landing(key, new Set([...base, "mh2sketchpw/m"]));
+        expect(ticked.match, key).toMatchObject({ signature: "showcase/mh2/sketch/walker", status: "exact", template: "mh2sketchpw" });
+        expect(ticked.kind, key).toBe("planeswalker");
+        expect(ticked.frame_template, key).toBe("mh2sketchpw");
+        if (base.has("m15pw/m")) expect(ticked.remix, key).toBe("mh2sketchpw");
+        // A tick in another colour moves nothing.
+        expect(landing(key, new Set([...base, "mh2sketchpw/w"])), key).toEqual(landing(key, base));
+      }
+    }
+    // Grist (B/G, gold) prints the two-colour frame: its import turns the
+    // dress on, drawn from the walker's pair masters (the hybrid drawing).
+    const grist = landing("mh2-368", new Set([...SETS.seed!, "mh2sketchpw/m"]));
+    expect(grist.style).toMatchObject({ twoColor: true });
   });
 
   it("names the sketch saga once verified in Urza's Saga's colour (c) — exact, the remix there too", () => {
