@@ -159,8 +159,9 @@ describe("the tones onto print", () => {
     }
     for (const f of ["w", "b", "r", "a", "wl", "bl", "rl", "v"]) expect(sourceTonesOf(`${UBX}/${f}.png`), f).toBeNull();
     // The bordered family's own table is untouched.
-    // (…beside it, the textured saga's alone, TODO 4.5d.)
-    expect(Object.keys(CC_SOURCE_TONES).every((file) => file.startsWith("img/frames/m15/new/ub/") || file.startsWith("img/frames/saga/nyx/"))).toBe(true);
+    // (…beside it, the textured saga's alone, TODO 4.5d — and the Class and
+    // Case body's paper, TODO 4.5e.)
+    expect(Object.keys(CC_SOURCE_TONES).every((file) => file.startsWith("img/frames/m15/new/ub/") || file.startsWith("img/frames/saga/nyx/") || file.startsWith("img/frames/class/"))).toBe(true);
   });
 });
 

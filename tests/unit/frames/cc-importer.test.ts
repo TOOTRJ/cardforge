@@ -163,6 +163,9 @@ describe("Card Conjurer recipe", () => {
       "battle",
       // The OTJ Breaking News showcase (TODO 4.11 wave 2; tests/unit/frames/otp-breaking-news-importer.test.ts).
       "breakingnews",
+      // The Class and Case frames (TODO 4.5e; tests/unit/frames/class-case-importer.test.ts).
+      "case",
+      "class",
       // The D&D Sourcebook showcase (TODO 4.11 wave 2; tests/unit/frames/dnd-sourcebook-importer.test.ts).
       "dndsourcebook",
       // The MKM dossier showcase (TODO 4.11 wave 2; tests/unit/frames/mkm-dossier-importer.test.ts).
@@ -221,6 +224,8 @@ describe("Card Conjurer recipe", () => {
       "m15fullartlandub",
       "m15fullartlandzen",
       "m15land",
+      // The leveler frame (TODO 4.5e; tests/unit/frames/leveler-recipe.test.ts).
+      "m15leveler",
       // The modal bodies (TODO 5.1b; tests/unit/frames/mdfc-importer.test.ts).
       "m15mdfcback",
       "m15mdfcfront",
@@ -1160,8 +1165,9 @@ describe("the saga (4.21c)", () => {
     expect(published).toEqual(want);
     expect(published.some((k) => /mask/i.test(k))).toBe(false);
     // No other template records masks this way — but the textured saga, the
-    // same pack's masks (TODO 4.5d).
-    expect(Object.entries(templates).filter(([, d]) => d.maskInputs).map(([t]) => t)).toEqual(["saga", "saganyx"]);
+    // same pack's masks (TODO 4.5d), and the Class and Case frames, the class
+    // pack's own (TODO 4.5e: CLASS_MASK_INPUTS).
+    expect(Object.entries(templates).filter(([, d]) => d.maskInputs).map(([t]) => t).sort()).toEqual(["case", "class", "saga", "saganyx"]);
   });
 });
 

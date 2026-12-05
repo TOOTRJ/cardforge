@@ -76,6 +76,7 @@ import {
 } from "@/lib/cards/holo-stamp";
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
+import { LEVELER } from "@/lib/cards/leveler";
 import type { NicknameSlot } from "@/lib/cards/nickname";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
@@ -894,6 +895,29 @@ export type FrameProfile = {
    *  text alignment. The geometry is STATION's (measured on the prints);
    *  the profile holds only the inks. Code-owned: not in the override schema. */
   tiers?: { textColorHex: string; digitColorHex: string };
+  /** The Class and Case frames' text column (TODO 4.5e; lib/cards/class-case
+   *  .ts is the text's grammar, lib/cards/class-layout.ts its layout):
+   *  `levels` — a Class: print's reminder pinned in a band of its own, then
+   *  level 1 and every later level under its drawn level header (its cost
+   *  and "Level N"); `solve` — a Case: the Case's own text, then To solve
+   *  and Solved, each after a bar. A frame that declares it sets ALL its
+   *  rules text through class-layout.ts (one size for every section, the
+   *  ONE rules layout's lines) — both renderers only draw: the headers and
+   *  bars are frame pieces under the finishes, as the station's bands. Such
+   *  a frame has no `pt` slot and offers no text alignment. The geometry is
+   *  CLASS_LAYOUT's (measured on the prints); the profile holds the ink.
+   *  Code-owned: not in the override schema. */
+  classText?: { sections: "levels" | "solve"; textColorHex: string };
+  /** The LEVELER frame's text box (TODO 4.5e; lib/cards/leveler-layout.ts):
+   *  three FIXED bands the master paints — the top band, then two LEVEL
+   *  bands, each with its "LEVEL N-M" arrow and a P/T plate (print's rule:
+   *  the bands never move with the text, owner decision 3a). The layout sets
+   *  each band's text, the two levels' P/Ts on their plates and the arrows'
+   *  labels; the top band's P/T is the profile's own `pt` slot (the card's
+   *  base power / toughness). The geometry is LEVELER's (lib/cards/
+   *  leveler.ts, measured on the prints); the profile holds only the inks.
+   *  Code-owned: not in the override schema. */
+  levels?: { textColorHex: string; digitColorHex: string };
   /** The nickname plate (TODO 6.3; lib/cards/nickname.ts): a card with a
    *  nickname prints it in the title bar and its own name on a plate
    *  hanging from the art window's top, as every black-bordered
@@ -3067,6 +3091,24 @@ const UNDER_FRAME_RECT: Rect = { topPct: 2.7, leftPct: 3.7, widthPct: 92.6, heig
  *  under the right border as it starts under the left one (55.5 / 58). */
 const STATION_ART_RECT: Rect = { ...UNDER_FRAME_RECT, widthPct: 92.8 };
 const STATION_INKS = { textColorHex: "#000000", digitColorHex: "#ffffff" } as const;
+/** The leveler frame (TODO 4.5e): black text, the arrows' labels and the
+ *  plates' digits dark as M15's plates' (every print). */
+const LEVELER_INKS = { textColorHex: INK_DARK, digitColorHex: INK_DARK } as const;
+/** The leveler's BASE P/T (TODO 4.5e): M15's slot on the TOP band's plate,
+ *  which the master paints (no plate asset) — the digits' ink centred on
+ *  1416 px on print (lib/cards/leveler.ts LEVELER.ptTops), the face from
+ *  1182 to 1384 px (Card Conjurer's plate sheet). The level bands' P/Ts are
+ *  the same slot moved down (lib/cards/leveler-layout.ts). */
+const LEVELER_PT: StatSlot = (() => {
+  const slot: StatSlot = {
+    ...M15.pt!,
+    rect: { ...M15.pt!.rect, topPct: (LEVELER.ptTops[0] / 2100) * 100 },
+    inkSpanPct: { leftPct: (LEVELER.ptInk.x0 / 1500) * 100, rightPct: (LEVELER.ptInk.x1 / 1500) * 100 },
+  };
+  delete slot.plateAssetPathTemplate;
+  delete slot.plateRect;
+  return slot;
+})();
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
 function withoutPt(profile: FrameProfile): FrameProfile {
@@ -4166,6 +4208,49 @@ const SAGA: FrameProfile = {
     font: "display",
   },
 };
+
+// The Class and Case body (TODO 4.5e; owner decisions 2026-12-04) — ONE
+// body under two templates: the art in a tall column on the LEFT, the text
+// in a column on the RIGHT, the M15 title bar on top and the saga body's
+// type bar at the foot (Card Conjurer's class pack: packClass.js and
+// packCase.js load the same eight frames — the frames bucket, never git;
+// scripts/lib/cc-frames.mjs CC_TEMPLATES.class / .case, the text column's
+// paper toned to M15's). Measured on 62 plain Class printings (AFR 2021,
+// CLB, BLB / BLC 2024) and 24 plain Case printings (MKM / MKC 2024) at
+// 1500 × 2100: every edge within 2–3 px of the masters'; the title, type
+// line, pips and set symbol where the saga's are (the type line's baseline
+// 1853 px on BLB / MKM against the saga slot's 1855, the symbol's box the
+// saga's); the collector line on M15's rows (line 1 ink 1965–1988, line 2
+// 1999–2027 on every BLB / BLC / MKM / TMT print). The text column is laid
+// out by lib/cards/class-layout.ts (FrameProfile.classText). ADDITIONS: new
+// templates no stored card sits on — no bump, no sweep, no badge.
+const CLASS_BODY: Omit<FrameProfile, "label" | "classText"> = {
+  ...CC_M15_COST,
+  // The masters' window + 0.1 % (115–747 × 237–1758 px on every colour —
+  // the saga's window mirrored: the same 0.4247 W × 0.7253 H, packClass.js
+  // artBounds 0.0753 / 0.1124 sit flush with it).
+  artSlot: { topPct: 11.19, leftPct: 7.57, widthPct: 42.4, heightPct: 72.68 },
+  symbolSizePct: SAGA.symbolSizePct,
+  setSymbolFit: SAGA.setSymbolFit,
+  symbolRect: SAGA.symbolRect,
+  title: SAGA.title,
+  type: SAGA.type,
+  // The text column (752–1385 px, the paper): the rules slot the layout
+  // reads its column, ceiling and ink from — x 758–1374 with 4 px of
+  // padding a side, so the text's pen starts at 762 (the prints' ink from
+  // 764–770 px: a capital's side bearing) and its lines end by 1370 (Card
+  // Conjurer's 0.5093 + 0.404 W); top to bottom the column's paper.
+  rules: {
+    rect: { topPct: (237 / 2100) * 100, leftPct: (758 / 1500) * 100, widthPct: (616 / 1500) * 100, heightPct: ((1758 - 237) / 2100) * 100 },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.standard),
+    colorHex: INK_DARK,
+    font: "body",
+  },
+  footer: SAGA.footer,
+  rulesAlignSwitch: false,
+};
+const CLASS: FrameProfile = { ...CLASS_BODY, label: "Class", classText: { sections: "levels", textColorHex: INK_DARK } };
+const CASE: FrameProfile = { ...CLASS_BODY, label: "Case", classText: { sections: "solve", textColorHex: INK_DARK } };
 
 // Adventure — the M15 Eldraine frame. The creature uses the M15 title + type
 // bars and art window, but the lower text area is an open storybook: the
@@ -9875,6 +9960,40 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // An ADDITION: a new template no stored card sits on — an enchantment
   // stored on m15 keeps its frame until its owner picks this one
   // (lib/creator/card-kinds.ts ENCHANTMENT_DRESSES).
+  // The LEVELER frame (TODO 4.5e; owner decisions 2026-12-04): Rise of the
+  // Eldrazi's level-up creatures in their 2015 design (DDP 2015 → LCC 2023,
+  // 14 black-bordered printings). The masters are the published M15 masters
+  // with Card Conjurer's 'Levelers' box drawn over them through its own
+  // masks — three bands, two LEVEL arrows, three P/T plates (scripts/lib/
+  // cc-frames.mjs, the CC importer) — so M15's title bar, art window, type
+  // bar, crown, stamp notch and collector line. The colourless key is the
+  // artifact frame (CC's 'a'), so the crown and the notch read `a` there.
+  // The text box is `levels` (lib/cards/leveler-layout.ts): three FIXED
+  // bands, each band's text laid out on its own rect. No text alignment
+  // choice, no nickname plate, no two-colour dress (none printed). A NEW
+  // template no stored card sits on: an addition, no bump, no sweep.
+  m15leveler: {
+    ...M15,
+    label: "M15 Leveler",
+    ...CC_M15_COST,
+    artSlot: CC_M15_ART_SLOT,
+    type: { ...M15.type, dy: CC_M15_TYPE_DY },
+    rules: {
+      ...M15.rules,
+      rect: {
+        leftPct: (LEVELER.textRects[0].x0 / 1500) * 100,
+        topPct: (LEVELER.textRects[0].y0 / 2100) * 100,
+        widthPct: ((LEVELER.textRects[0].x1 - LEVELER.textRects[0].x0) / 1500) * 100,
+        heightPct: ((LEVELER.textRects[0].y1 - LEVELER.textRects[0].y0) / 2100) * 100,
+      },
+      sizePct: rulesPxToPct(LEVELER.ceilingPx),
+    },
+    pt: LEVELER_PT,
+    levels: LEVELER_INKS,
+    rulesAlignSwitch: false,
+    overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
+    collector: M15_COLLECTOR,
+  },
   m15nyx: {
     ...M15,
     label: "M15 Nyx",
@@ -10254,6 +10373,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // The Room (TODO 4.27): its own derivation of the split masters, each
   // door in its own colour past the gutter's seam.
   room: { ...ROOM, partColorSeam: ROOM_PART_SEAM },
+  // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
+  // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,
+  // line 2 1999–2027, from x 97–99), opt-in per card. No crown (no legendary
+  // Class or Case is printed), no pairs and no stamp notch yet (TODO 4.5e
+  // PR 2).
+  class: { ...CLASS, collector: M15_COLLECTOR },
+  case: { ...CASE, collector: M15_COLLECTOR },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the

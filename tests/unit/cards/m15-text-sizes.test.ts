@@ -122,7 +122,9 @@ describe("one M15-era display size (layout v32)", () => {
     // and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
     // bump).
     // …and TODO 4.27's Omen frame (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(108);
+    // …and TODO 4.5e's leveler frame and its Class and Case frames (new
+    // templates: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(111);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -248,9 +250,16 @@ describe("one M15-era display size (layout v32)", () => {
         t === "sagacreaturedfcback" ||
         // …and the textured saga (TODO 4.5d), a new template: the saga's row.
         t === "saganyx" ||
+        // …and the Class and Case frames (TODO 4.5e), new templates on the
+        // saga body's bars: the saga's row.
+        t === "class" ||
+        t === "case" ||
         // …and the Prepare frame's extended-art dress (TODO 4.27b), a new
         // template on the Prepare frame's (CC M15) row.
         t === "extendedartprepare" ||
+        // …and the leveler frame (TODO 4.5e), a new template on M15's
+        // (CC M15) row.
+        t === "m15leveler" ||
         // …and the Universes Beyond extended-art frames (TODO 4.25), new
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
@@ -299,6 +308,10 @@ describe("one M15-era display size (layout v32)", () => {
       sagacreaturedfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the textured saga (TODO 4.5d): the saga's box.
       saganyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and the Class and Case frames (TODO 4.5e): the saga's box on the
+      // same type bar.
+      class: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      case: SET_SYMBOL_BOX_PCT_THIN_BAR,
     };
     expect(SET_SYMBOL_BOX_PCT_THIN_BAR).toBe(0.0533);
     for (const t of M15_FAMILY_TEMPLATES) {
@@ -464,6 +477,9 @@ describe("baselines (TextSlot.dy)", () => {
     // The Omen frame (TODO 4.27): M15's masters above the type bar, so the
     // CC-framed M15 profile's lines.
     ["omen", base.title, cc],
+    // The leveler frame (TODO 4.5e): its masters are M15's above the box, so
+    // the CC-framed M15 profile's lines.
+    ["m15leveler", base.title, cc],
     // The transform bodies (TODO 5.1a): CC's 'Transform' packs are the M15
     // skeleton (the bands within 1–4 px of the prints), so each face is the
     // registry's m15 entry's baselines — the name kept, the type line on
@@ -608,6 +624,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["sagacreaturedfcback", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and the textured saga (TODO 4.5d): the saga's bars.
     ["saganyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    // …and the Class and Case frames (TODO 4.5e): the saga's bars.
+    ["class", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    ["case", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // Flip (layout v38, TODO 4.21a): packFlip.js's bars, the name and type
     // line set onto C18 #134 / CM2 #71's baselines from CC's box centres
     // (−9.2 px and −4.9 px at HD).
@@ -714,6 +733,8 @@ describe("baselines (TextSlot.dy)", () => {
       // The station frame (TODO 4.27a): cut from the published m15artifact /
       // m15land masters, so their type bar.
       "m15station", "m15stationland",
+      // The leveler frame (TODO 4.5e): M15's masters above the box.
+      "m15leveler",
       "m15borderlesspw", "m15borderlesspwtall",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

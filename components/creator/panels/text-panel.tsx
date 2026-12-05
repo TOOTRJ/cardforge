@@ -25,6 +25,8 @@ import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
+import { CaseEditor, ClassEditor } from "@/components/creator/panels/class-editor";
+import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -58,9 +60,13 @@ type TextPanelProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into rules_text at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** The rules text the card opened with (an edit's or a remix's starting
+   *  text; null on a new card) — the station, Class and Case editors leave a
+   *  box that still holds its opened text alone on blur. */
+  openedRulesText?: string | null;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null }: TextPanelProps) {
   const {
     control,
     register,
@@ -76,6 +82,14 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
   // The station frame (TODO 4.27a): its text box is a top band over tiers,
   // and the tier editor is the rules field (a view of the same `rules_text`).
   const station = Boolean(profile.tiers) && !textless;
+  // The leveler frame (TODO 4.5e): its text box is a top band over two
+  // LEVEL bands, and the level editor is the rules field (a view of the same
+  // `rules_text`).
+  const leveler = Boolean(profile.levels) && !textless;
+  // The Class and Case frames (TODO 4.5e): their editors are the rules
+  // field too (views of the same `rules_text`).
+  const classSections = textless ? null : (profile.classText?.sections ?? null);
+  const ownEditor = station || leveler || classSections !== null;
   // The words row (TODO 6.2): the card's "this …" from its type and subtypes.
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
@@ -95,8 +109,11 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
       {/* ONE control under its toolbar: the editor is the field — named for
           it, described by the helper or the error. No group around the two
           that would say "Rules text" twice (TODO 3b.24). */}
-      {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {station ? null : (
+      {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
+      {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {ownEditor ? null : (
       <FieldGroup
         kind="control"
         label="Rules text"

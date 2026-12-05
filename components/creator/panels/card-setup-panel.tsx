@@ -73,6 +73,8 @@ import {
   isEnchantmentDress,
   sagaCreatureDressReason,
   sagaCreatureFrameFits,
+  classCaseFrameFits,
+  classCaseFrameReason,
   templateIsBasicOnly,
   TOKEN_PICKER_WORDS,
   toggleTokenWord,
@@ -649,6 +651,9 @@ export function CardSetupPanel({
             // The saga creature body (TODO 4.5d) is for a saga whose type
             // words say Creature — the server's rule too.
             const sagaCreatureRefused = !sagaCreatureFrameFits(choice.template, { cardType, supertype });
+            // The Class and Case frames (TODO 4.5e) print no P/T: never a
+            // card whose words say Creature — the server's rule too.
+            const classCaseRefused = !classCaseFrameFits(choice.template, { cardType, supertype });
             // A frame whose colourless `c` is an artifact frame only (TODO
             // 4.25: the Universes Beyond extended-art frame) is for a
             // colourless card only when its words say Artifact — the
@@ -665,6 +670,8 @@ export function CardSetupPanel({
                   ? (enchantmentDressReason(choice.template) ?? undefined)
                 : sagaCreatureRefused
                   ? (sagaCreatureDressReason(choice.template) ?? undefined)
+                : classCaseRefused
+                  ? (classCaseFrameReason(choice.template) ?? undefined)
                 : colorlessRefused
                   ? (colorlessFrameReason(choice.template) ?? undefined)
                 : !available
@@ -709,7 +716,7 @@ export function CardSetupPanel({
                   anatomy={frameAnatomy}
                 />
               ),
-              disabled: !available || basicOnlyRefused || subtypeRefused || enchantmentRefused || sagaCreatureRefused || colorlessRefused,
+              disabled: !available || basicOnlyRefused || subtypeRefused || enchantmentRefused || sagaCreatureRefused || classCaseRefused || colorlessRefused,
               badge: available ? undefined : <SoonBadge />,
             };
           };

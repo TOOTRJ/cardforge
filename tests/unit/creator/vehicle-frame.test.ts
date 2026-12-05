@@ -85,7 +85,8 @@ describe("the subtype dress", () => {
     // (Alone until the station frame, TODO 4.27a: a Spacecraft's and a
     // Planet's dress — tests/unit/creator/station-frame-gate.test.ts.)
     // (…and the Spacecraft's two dresses, 4.27a step 2.)
-    expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(["m15vehicle", "m15station", "m15stationland", "m15borderlessstation", "extendedartstation"]);
+    // (…and the Class and Case frames, TODO 4.5e: the Enchantment kind's.)
+    expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(["m15vehicle", "m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation"]);
     expect(subtypeDressOf("m15vehicle")).toBe("Vehicle");
     expect(subtypeDressOf("m15artifact")).toBeNull();
     expect(TEMPLATE_SKIN_VARIANTS.m15artifact).toEqual(["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact"]);
@@ -119,7 +120,8 @@ describe("the subtype dress", () => {
       // (A Planet's frame under a card that says Vehicle and not Planet goes
       // back to ITS base, the land frame.)
       // (…and the Spacecraft's dresses, 4.27a step 2, to theirs.)
-      const base: Partial<Record<string, string>> = { m15stationland: "m15land", extendedartstation: "extendedart", m15borderlessstation: "m15borderlessartifact" };
+      // (…and the Class and Case frames, TODO 4.5e, to M15.)
+      const base: Partial<Record<string, string>> = { m15stationland: "m15land", extendedartstation: "extendedart", m15borderlessstation: "m15borderlessartifact", class: "m15", case: "m15" };
       expect(subtypeFrameFor(t, ["Vehicle"]), t).toBe(base[t] ?? t);
     }
   });

@@ -1,0 +1,4083 @@
+{
+ "_note": "Every Class and Case printing on Scryfall (layout:class 73, layout:case 27), captured 2026-12-04 from GET /cards/search?q=layout:class|layout:case&unique=prints&include_extras=true&include_variations=true and trimmed to the fields the import mapper and the frame signature registry read. No image is kept.",
+ "printings": {
+  "afr-6": {
+   "id": "47ce8b7e-d8e1-489a-a69e-99089eeb8739",
+   "name": "Cleric Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "6",
+   "released_at": "2021-07-23",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nIf you would gain life, you gain that much life plus 1 instead.\n{3}{W}: Level 2\nWhenever you gain life, put a +1/+1 counter on target creature you control.\n{4}{W}: Level 3\nWhen this Class becomes level 3, return target creature card from your graveyard to the battlefield. You gain life equal to that creature's toughness.",
+   "artist": "Alayna Danner",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-29": {
+   "id": "5bf81fb1-7992-4ae9-b1a8-80c31579a2bf",
+   "name": "Paladin Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "29",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nSpells your opponents cast during your turn cost {1} more to cast.\n{2}{W}: Level 2\nCreatures you control get +1/+1.\n{4}{W}: Level 3\nWhenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike.",
+   "artist": "Campbell White",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-81": {
+   "id": "d1f629fb-b097-4240-8560-ef47f5678f48",
+   "name": "Wizard Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "81",
+   "released_at": "2021-07-23",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nYou have no maximum hand size.\n{2}{U}: Level 2\nWhen this Class becomes level 2, draw two cards.\n{4}{U}: Level 3\nWhenever you draw a card, put a +1/+1 counter on target creature you control.",
+   "artist": "Marta Nael",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-125": {
+   "id": "b7faf899-96b7-454e-b634-6684c2d72f26",
+   "name": "Warlock Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "125",
+   "released_at": "2021-07-23",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of your end step, if a creature died this turn, each opponent loses 1 life.\n{1}{B}: Level 2\nWhen this Class becomes level 2, look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.\n{6}{B}: Level 3\nAt the beginning of your end step, each opponent loses life equal to the life they lost this turn. (Damage causes loss of life.)",
+   "artist": "Kieran Yanner",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-131": {
+   "id": "647c2269-bdc7-4455-9158-73abbff6e50e",
+   "name": "Barbarian Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "131",
+   "released_at": "2021-07-23",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nIf you would roll one or more dice, instead roll that many dice plus one and ignore the lowest roll.\n{1}{R}: Level 2\nWhenever you roll one or more dice, target creature you control gets +2/+0 and gains menace until end of turn.\n{2}{R}: Level 3\nCreatures you control have haste.",
+   "artist": "Campbell White",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-180": {
+   "id": "09278e95-eaae-4cd4-a0d8-a2d15b0abb58",
+   "name": "Druid Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "180",
+   "released_at": "2021-07-23",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Landfall"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLandfall — Whenever a land you control enters, you gain 1 life.\n{2}{G}: Level 2\nYou may play an additional land on each of your turns.\n{4}{G}: Level 3\nWhen this Class becomes level 3, target land you control becomes a creature with haste and \"This creature's power and toughness are each equal to the number of lands you control.\" It's still a land.",
+   "artist": "Svetlin Velinov",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-202": {
+   "id": "7ca392ca-3219-4694-9a74-aa079c76b91e",
+   "name": "Ranger Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "202",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/2 green Wolf creature token.\n{1}{G}: Level 2\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{3}{G}: Level 3\nYou may look at the top card of your library any time.\nYou may cast creature spells from the top of your library.",
+   "artist": "Suzanne Helmigh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-217": {
+   "id": "37d6343a-c514-4ca6-a415-62d1a473ae20",
+   "name": "Bard Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "217",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{G}",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLegendary creatures you control enter with an additional +1/+1 counter on them.\n{R}{G}: Level 2\nLegendary spells you cast cost {R}{G} less to cast. This effect reduces only the amount of colored mana you pay.\n{3}{R}{G}: Level 3\nWhenever you cast a legendary spell, exile the top two cards of your library. You may play them this turn.",
+   "artist": "Andrew Mar",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-222": {
+   "id": "d54a8329-b940-42c9-8ace-1d74407d14cb",
+   "name": "Fighter Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "222",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{W}",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "artist": "Volkan Baǵa",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-228": {
+   "id": "b2edd708-46ee-4963-b7e6-b631616d78fe",
+   "name": "Monk Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "228",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nThe second spell you cast each turn costs {1} less to cast.\n{W}{U}: Level 2\nWhen this Class becomes level 2, return up to one target nonland permanent to its owner's hand.\n{1}{W}{U}: Level 3\nAt the beginning of your upkeep, exile the top card of your library. For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\"",
+   "artist": "Randy Vargas",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-230": {
+   "id": "0727f65b-cfbe-47d5-87c6-239cf8d93ca6",
+   "name": "Rogue Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "230",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{B}",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control deals combat damage to a player, exile the top card of that player's library face down. You may look at it for as long as it remains exiled.\n{1}{U}{B}: Level 2\nCreatures you control have menace.\n{2}{U}{B}: Level 3\nYou may play cards exiled with this Class, and you may spend mana as though it were mana of any color to cast those spells.",
+   "artist": "Véronique Meignaud",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "afr-233": {
+   "id": "f754b385-a28d-48de-a91f-2b4f33cc47f7",
+   "name": "Sorcerer Class",
+   "layout": "class",
+   "set": "afr",
+   "set_type": "expansion",
+   "set_name": "Adventures in the Forgotten Realms",
+   "collector_number": "233",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{R}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, draw two cards, then discard two cards.\n{U}{R}: Level 2\nCreatures you control have \"{T}: Add {U} or {R}. Spend this mana only to cast an instant or sorcery spell or to gain a Class level.\"\n{3}{U}{R}: Level 3\nWhenever you cast an instant or sorcery spell, that spell deals damage to each opponent equal to the number of instant and sorcery spells you've cast this turn.",
+   "artist": "Alexander Mokhov",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "pafr-29a": {
+   "id": "1575f6c4-ee71-435f-94e8-f81f3e40ca48",
+   "name": "Paladin Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "29a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nSpells your opponents cast during your turn cost {1} more to cast.\n{2}{W}: Level 2\nCreatures you control get +1/+1.\n{4}{W}: Level 3\nWhenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike.",
+   "artist": "Campbell White",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-29p": {
+   "id": "83d73f9a-888c-47d3-b000-b0408124db0e",
+   "name": "Paladin Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "29p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nSpells your opponents cast during your turn cost {1} more to cast.\n{2}{W}: Level 2\nCreatures you control get +1/+1.\n{4}{W}: Level 3\nWhenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike.",
+   "artist": "Campbell White",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-29s": {
+   "id": "86295ee4-479f-41c9-9f17-8b613ee9b078",
+   "name": "Paladin Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "29s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nSpells your opponents cast during your turn cost {1} more to cast.\n{2}{W}: Level 2\nCreatures you control get +1/+1.\n{4}{W}: Level 3\nWhenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike.",
+   "artist": "Campbell White",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-202a": {
+   "id": "2cc78a8f-91c5-49b0-9033-3351847c09d5",
+   "name": "Ranger Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "202a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/2 green Wolf creature token.\n{1}{G}: Level 2\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{3}{G}: Level 3\nYou may look at the top card of your library any time.\nYou may cast creature spells from the top of your library.",
+   "artist": "Suzanne Helmigh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-202p": {
+   "id": "98cfff0f-d73e-40a3-acc3-537100bdb4c5",
+   "name": "Ranger Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "202p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/2 green Wolf creature token.\n{1}{G}: Level 2\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{3}{G}: Level 3\nYou may look at the top card of your library any time.\nYou may cast creature spells from the top of your library.",
+   "artist": "Suzanne Helmigh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-202s": {
+   "id": "a07b06a6-b7ef-45da-beb3-5479dc7fdb0a",
+   "name": "Ranger Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "202s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/2 green Wolf creature token.\n{1}{G}: Level 2\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{3}{G}: Level 3\nYou may look at the top card of your library any time.\nYou may cast creature spells from the top of your library.",
+   "artist": "Suzanne Helmigh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-217a": {
+   "id": "a4b683a3-15a9-42ce-8641-2df3a8eec44a",
+   "name": "Bard Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "217a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{G}",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLegendary creatures you control enter with an additional +1/+1 counter on them.\n{R}{G}: Level 2\nLegendary spells you cast cost {R}{G} less to cast. This effect reduces only the amount of colored mana you pay.\n{3}{R}{G}: Level 3\nWhenever you cast a legendary spell, exile the top two cards of your library. You may play them this turn.",
+   "artist": "Andrew Mar",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-217p": {
+   "id": "fb088162-f819-4abc-8ae9-5088c5a5b8a8",
+   "name": "Bard Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "217p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{G}",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLegendary creatures you control enter with an additional +1/+1 counter on them.\n{R}{G}: Level 2\nLegendary spells you cast cost {R}{G} less to cast. This effect reduces only the amount of colored mana you pay.\n{3}{R}{G}: Level 3\nWhenever you cast a legendary spell, exile the top two cards of your library. You may play them this turn.",
+   "artist": "Andrew Mar",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-217s": {
+   "id": "ea5f41ac-12ae-476a-a86f-e06946137f2f",
+   "name": "Bard Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "217s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{G}",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLegendary creatures you control enter with an additional +1/+1 counter on them.\n{R}{G}: Level 2\nLegendary spells you cast cost {R}{G} less to cast. This effect reduces only the amount of colored mana you pay.\n{3}{R}{G}: Level 3\nWhenever you cast a legendary spell, exile the top two cards of your library. You may play them this turn.",
+   "artist": "Andrew Mar",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-222a": {
+   "id": "f6690ef1-7d6c-47e2-aeac-f1125d0996f4",
+   "name": "Fighter Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "222a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{W}",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "artist": "Volkan Baǵa",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-222p": {
+   "id": "5051d145-ff13-4416-9dc2-d19834336bd2",
+   "name": "Fighter Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "222p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{W}",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "artist": "Volkan Baǵa",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-222s": {
+   "id": "42fdbe43-3546-40dd-8ac6-e2985bed5a17",
+   "name": "Fighter Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "222s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{W}",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "artist": "Volkan Baǵa",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-228a": {
+   "id": "d62edb8e-9b3c-4421-a008-8801c7693a3d",
+   "name": "Monk Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "228a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nThe second spell you cast each turn costs {1} less to cast.\n{W}{U}: Level 2\nWhen this Class becomes level 2, return up to one target nonland permanent to its owner's hand.\n{1}{W}{U}: Level 3\nAt the beginning of your upkeep, exile the top card of your library. For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\"",
+   "artist": "Randy Vargas",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-228p": {
+   "id": "d308cfb4-05a8-4ec3-89e8-45ae17188b4e",
+   "name": "Monk Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "228p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nThe second spell you cast each turn costs {1} less to cast.\n{W}{U}: Level 2\nWhen this Class becomes level 2, return up to one target nonland permanent to its owner's hand.\n{1}{W}{U}: Level 3\nAt the beginning of your upkeep, exile the top card of your library. For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\"",
+   "artist": "Randy Vargas",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-228s": {
+   "id": "430d7b22-3cea-4034-bd33-af8a2f62a1e6",
+   "name": "Monk Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "228s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}{U}",
+   "colors": [
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "U",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nThe second spell you cast each turn costs {1} less to cast.\n{W}{U}: Level 2\nWhen this Class becomes level 2, return up to one target nonland permanent to its owner's hand.\n{1}{W}{U}: Level 3\nAt the beginning of your upkeep, exile the top card of your library. For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\"",
+   "artist": "Randy Vargas",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-230a": {
+   "id": "58b7fe53-7478-4e1d-9eb3-d106eb8e70b1",
+   "name": "Rogue Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "230a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{B}",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control deals combat damage to a player, exile the top card of that player's library face down. You may look at it for as long as it remains exiled.\n{1}{U}{B}: Level 2\nCreatures you control have menace.\n{2}{U}{B}: Level 3\nYou may play cards exiled with this Class, and you may spend mana as though it were mana of any color to cast those spells.",
+   "artist": "Véronique Meignaud",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-230p": {
+   "id": "3abc00ae-d418-4d48-88f8-8030faaf64f2",
+   "name": "Rogue Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "230p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{B}",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control deals combat damage to a player, exile the top card of that player's library face down. You may look at it for as long as it remains exiled.\n{1}{U}{B}: Level 2\nCreatures you control have menace.\n{2}{U}{B}: Level 3\nYou may play cards exiled with this Class, and you may spend mana as though it were mana of any color to cast those spells.",
+   "artist": "Véronique Meignaud",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-230s": {
+   "id": "14c1cfd0-81a0-4745-9288-15fcd7c5b0f2",
+   "name": "Rogue Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "230s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{B}",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control deals combat damage to a player, exile the top card of that player's library face down. You may look at it for as long as it remains exiled.\n{1}{U}{B}: Level 2\nCreatures you control have menace.\n{2}{U}{B}: Level 3\nYou may play cards exiled with this Class, and you may spend mana as though it were mana of any color to cast those spells.",
+   "artist": "Véronique Meignaud",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-233a": {
+   "id": "f843f0f9-0801-4467-8f46-84ac0b4958b5",
+   "name": "Sorcerer Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "233a",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "embossed",
+    "instore"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{R}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, draw two cards, then discard two cards.\n{U}{R}: Level 2\nCreatures you control have \"{T}: Add {U} or {R}. Spend this mana only to cast an instant or sorcery spell or to gain a Class level.\"\n{3}{U}{R}: Level 3\nWhenever you cast an instant or sorcery spell, that spell deals damage to each opponent equal to the number of instant and sorcery spells you've cast this turn.",
+   "artist": "Alexander Mokhov",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-233p": {
+   "id": "7f647096-f6b8-439a-948f-c49a851aa3b1",
+   "name": "Sorcerer Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "233p",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{R}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, draw two cards, then discard two cards.\n{U}{R}: Level 2\nCreatures you control have \"{T}: Add {U} or {R}. Spend this mana only to cast an instant or sorcery spell or to gain a Class level.\"\n{3}{U}{R}: Level 3\nWhenever you cast an instant or sorcery spell, that spell deals damage to each opponent equal to the number of instant and sorcery spells you've cast this turn.",
+   "artist": "Alexander Mokhov",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pafr-233s": {
+   "id": "ef7ff54c-0094-4b62-a8a2-11a03eb49967",
+   "name": "Sorcerer Class",
+   "layout": "class",
+   "set": "pafr",
+   "set_type": "promo",
+   "set_name": "Adventures in the Forgotten Realms Promos",
+   "collector_number": "233s",
+   "released_at": "2021-07-23",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}{R}",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, draw two cards, then discard two cards.\n{U}{R}: Level 2\nCreatures you control have \"{T}: Add {U} or {R}. Spend this mana only to cast an instant or sorcery spell or to gain a Class level.\"\n{3}{U}{R}: Level 3\nWhenever you cast an instant or sorcery spell, that spell deals damage to each opponent equal to the number of instant and sorcery spells you've cast this turn.",
+   "artist": "Alexander Mokhov",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "clb-663": {
+   "id": "cf4e9335-06e3-4b27-8fd8-3e44ece89a36",
+   "name": "Artificer Class",
+   "layout": "class",
+   "set": "clb",
+   "set_type": "draft_innovation",
+   "set_name": "Commander Legends: Battle for Baldur's Gate",
+   "collector_number": "663",
+   "released_at": "2022-06-10",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nThe first artifact spell you cast each turn costs {1} less to cast.\n{1}{U}: Level 2\nWhen this Class becomes level 2, reveal cards from the top of your library until you reveal an artifact card. Put that card into your hand and the rest on the bottom of your library in a random order.\n{5}{U}: Level 3\nAt the beginning of your end step, create a token that's a copy of target artifact you control.",
+   "artist": "Jim Nelson",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "plst-AFR-81": {
+   "id": "715cf105-edf8-4d75-9279-c83431c087c6",
+   "name": "Wizard Class",
+   "layout": "class",
+   "set": "plst",
+   "set_type": "masters",
+   "set_name": "The List",
+   "collector_number": "AFR-81",
+   "released_at": "2022-06-10",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nYou have no maximum hand size.\n{2}{U}: Level 2\nWhen this Class becomes level 2, draw two cards.\n{4}{U}: Level 3\nWhenever you draw a card, put a +1/+1 counter on target creature you control.",
+   "artist": "Marta Nael",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "blb-5": {
+   "id": "15fa581a-724e-4196-a9a3-ff84c54bdb7d",
+   "name": "Builder's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "5",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 0/4 white Wall creature token with defender.\n{W}: Level 2\nWhenever one or more noncreature, nonland permanents you control enter, put a +1/+1 counter on target creature you control.\n{4}{W}: Level 3\nWhen this Class becomes level 3, return target noncreature, nonland permanent card from your graveyard to the battlefield.",
+   "artist": "Ovidio Cartagena",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-6": {
+   "id": "ad5ea98a-e36e-4ab9-b4da-cc572f3777db",
+   "name": "Caretaker's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "6",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.\n{W}: Level 2\nWhen this Class becomes level 2, create a token that's a copy of target token you control.\n{3}{W}: Level 3\nCreature tokens you control get +2/+2.",
+   "artist": "Lindsey Look",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-51": {
+   "id": "b299889a-03d6-4659-b0e1-f0830842e40f",
+   "name": "Gossip's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "51",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Surveil"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control enters, surveil 1.\n{1}{U}: Level 2\nWhenever you attack, target attacking creature with power 3 or less can't be blocked this turn.\n{3}{U}: Level 3\nWhenever a creature you control deals combat damage to a player, you may exile it, then return it to the battlefield under its owner's control.",
+   "artist": "Andrea Sipl",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-75": {
+   "id": "a36e682d-b43d-4e08-bf5b-70d7e924dbe5",
+   "name": "Stormchaser's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "75",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 1/1 blue and red Otter creature token with prowess.\n{3}{U}: Level 2\nWhen this Class becomes level 2, return target instant or sorcery card from your graveyard to your hand.\n{5}{U}: Level 3\nWhenever you cast an instant or sorcery spell, create a 1/1 blue and red Otter creature token with prowess.",
+   "artist": "Christina Kraus",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-83": {
+   "id": "485dc8d8-9e44-4a0f-9ff6-fa448e232290",
+   "name": "Bandit's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "83",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, each opponent discards two cards unless they discard a nonland card.\n{B}: Level 2\nAt the beginning of each opponent's upkeep, if that player has one or fewer cards in hand, they lose 2 life.\n{3}{B}: Level 3\nAt the beginning of your draw step, draw an additional card for each opponent who has one or fewer cards in hand.",
+   "artist": "Volkan Baǵa",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-111": {
+   "id": "9a52b7fe-87ae-425b-85fd-b24e6e0395f1",
+   "name": "Scavenger's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "111",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Food",
+    "Mill"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more creatures you control die, create a Food token. This ability triggers only once each turn.\n{1}{B}: Level 2\nWhenever you sacrifice a permanent, target player mills two cards.\n{2}{B}: Level 3\nAt the beginning of your end step, you may sacrifice three other nonland permanents. If you do, return a creature card from your graveyard to the battlefield with a finality counter on it.",
+   "artist": "Chris Seaman",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-124": {
+   "id": "8b9e51d9-189b-4dd6-87cb-628ea6373e81",
+   "name": "Artist's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "124",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever you cast a noncreature spell, you may discard a card. If you do, draw a card.\n{2}{R}: Level 2\nNoncreature spells you cast cost {1} less to cast.\n{2}{R}: Level 3\nIf a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.",
+   "artist": "Lars Grant-West",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-125": {
+   "id": "4bb318fa-481d-40a7-978e-f01b49101ae0",
+   "name": "Blacksmith's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "125",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a colorless Equipment artifact token named Sword with \"Equipped creature gets +1/+1\" and equip {2}.\n{2}{R}: Level 2\nAt the beginning of combat on your turn, attach target Equipment you control to up to one target creature you control.\n{3}{R}: Level 3\nDuring your turn, equipped creatures you control have double strike and haste.",
+   "artist": "Vincent Christiaens",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-179": {
+   "id": "e9a31863-9649-4a4f-99e4-c93729938bd7",
+   "name": "Hunter's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "179",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, target creature you control deals damage equal to its power to target creature you don't control.\n{1}{G}: Level 2\nWhenever you attack, target attacking creature gets +1/+0 and gains trample until end of turn.\n{3}{G}: Level 3\nAt the beginning of your end step, if you control a creature with power 4 or greater, draw a card.",
+   "artist": "Kisung Koh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blb-180": {
+   "id": "941b0afc-0e8f-45f2-ae7f-07595e164611",
+   "name": "Innkeeper's Talent",
+   "layout": "class",
+   "set": "blb",
+   "set_type": "expansion",
+   "set_name": "Bloomburrow",
+   "collector_number": "180",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control.\n{G}: Level 2\nPermanents you control with counters on them have ward {1}.\n{3}{G}: Level 3\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.",
+   "artist": "Alix Branwyn",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "blc-14": {
+   "id": "a1d43877-20ab-4e84-a597-4b5e03a6bf90",
+   "name": "Fortune Teller's Talent",
+   "layout": "class",
+   "set": "blc",
+   "set_type": "commander",
+   "set_name": "Bloomburrow Commander",
+   "collector_number": "14",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nYou may look at the top card of your library any time.\n{3}{U}: Level 2\nAs long as you've cast a spell this turn, you may play cards from the top of your library.\n{2}{U}: Level 3\nSpells you cast from anywhere other than your hand cost {2} less to cast.",
+   "artist": "Jarel Threat",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "blc-22": {
+   "id": "2fb8dace-c604-40fc-bbd4-5add5deb041a",
+   "name": "Alchemist's Talent",
+   "layout": "class",
+   "set": "blc",
+   "set_type": "commander",
+   "set_name": "Bloomburrow Commander",
+   "collector_number": "22",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Treasure"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{3}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create two tapped Treasure tokens.\n{1}{R}: Level 2\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"\n{4}{R}: Level 3\nWhenever you cast a spell, if mana from a Treasure was spent to cast it, this Class deals damage equal to that spell's mana value to each opponent.",
+   "artist": "Milivoj Ćeran",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "blc-31": {
+   "id": "89670a1b-a6f1-491d-bbb4-92e3382da653",
+   "name": "Gourmand's Talent",
+   "layout": "class",
+   "set": "blc",
+   "set_type": "commander",
+   "set_name": "Bloomburrow Commander",
+   "collector_number": "31",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nDuring your turn, artifacts you control are Foods in addition to their other types and have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\"\n{2}{G}: Level 2\nWhenever you gain life for the first time each turn, create a 3/3 green Raccoon creature token.\n{3}{G}: Level 3\nWhenever you gain life for the first time each turn, put a +1/+1 counter on each creature you control.",
+   "artist": "Fiona Hsieh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "blc-36": {
+   "id": "47f0e0b9-d137-46ac-a6e4-13a529e30bb5",
+   "name": "Fisher's Talent",
+   "layout": "class",
+   "set": "blc",
+   "set_type": "commander",
+   "set_name": "Bloomburrow Commander",
+   "collector_number": "36",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{2}{G}{U}",
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of your upkeep, look at the top card of your library. You may reveal it if it's a land card. Create a 1/1 blue Fish creature token if you revealed it this way. Then draw a card.\n{G}{U}: Level 2\nIf you would create a Fish token, create a 3/3 blue Shark creature token instead.\n{2}{G}{U}: Level 3\nIf you would create a Shark token, create an 8/8 blue Octopus creature token instead.",
+   "artist": "Allen Douglas",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "blc-112": {
+   "id": "6b429f7a-da0c-4570-87ed-9945a657fe11",
+   "name": "Wizard Class",
+   "layout": "class",
+   "set": "blc",
+   "set_type": "commander",
+   "set_name": "Bloomburrow Commander",
+   "collector_number": "112",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nYou have no maximum hand size.\n{2}{U}: Level 2\nWhen this Class becomes level 2, draw two cards.\n{4}{U}: Level 3\nWhenever you draw a card, put a +1/+1 counter on target creature you control.",
+   "artist": "Milivoj Ćeran",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "plst-AFR-6": {
+   "id": "48e8de7c-3e9a-4569-8968-c4a5fc81acaa",
+   "name": "Cleric Class",
+   "layout": "class",
+   "set": "plst",
+   "set_type": "masters",
+   "set_name": "The List",
+   "collector_number": "AFR-6",
+   "released_at": "2024-08-02",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nIf you would gain life, you gain that much life plus 1 instead.\n{3}{W}: Level 2\nWhenever you gain life, put a +1/+1 counter on target creature you control.\n{4}{W}: Level 3\nWhen this Class becomes level 3, return target creature card from your graveyard to the battlefield. You gain life equal to that creature's toughness.",
+   "artist": "Alayna Danner",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-6p": {
+   "id": "3dd18584-f075-4679-aed4-6ea6ae7f4f77",
+   "name": "Caretaker's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "6p",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.\n{W}: Level 2\nWhen this Class becomes level 2, create a token that's a copy of target token you control.\n{3}{W}: Level 3\nCreature tokens you control get +2/+2.",
+   "artist": "Lindsey Look",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-6s": {
+   "id": "5fa98bc8-4582-4145-aa5c-a5a9bb0bd74d",
+   "name": "Caretaker's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "6s",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{2}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.\n{W}: Level 2\nWhen this Class becomes level 2, create a token that's a copy of target token you control.\n{3}{W}: Level 3\nCreature tokens you control get +2/+2.",
+   "artist": "Lindsey Look",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-75p": {
+   "id": "d1e5014d-e99a-4795-a7f3-456594ce296f",
+   "name": "Stormchaser's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "75p",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "stamped",
+    "promopack"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 1/1 blue and red Otter creature token with prowess.\n{3}{U}: Level 2\nWhen this Class becomes level 2, return target instant or sorcery card from your graveyard to your hand.\n{5}{U}: Level 3\nWhenever you cast an instant or sorcery spell, create a 1/1 blue and red Otter creature token with prowess.",
+   "artist": "Christina Kraus",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-75s": {
+   "id": "5306ea4d-fa1d-46d1-a611-103d9569d2fb",
+   "name": "Stormchaser's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "75s",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 1/1 blue and red Otter creature token with prowess.\n{3}{U}: Level 2\nWhen this Class becomes level 2, return target instant or sorcery card from your graveyard to your hand.\n{5}{U}: Level 3\nWhenever you cast an instant or sorcery spell, create a 1/1 blue and red Otter creature token with prowess.",
+   "artist": "Christina Kraus",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-111p": {
+   "id": "faa3f7e2-2cb1-4936-9577-4a00169bb3e5",
+   "name": "Scavenger's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "111p",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [
+    "Food",
+    "Mill"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more creatures you control die, create a Food token. This ability triggers only once each turn.\n{1}{B}: Level 2\nWhenever you sacrifice a permanent, target player mills two cards.\n{2}{B}: Level 3\nAt the beginning of your end step, you may sacrifice three other nonland permanents. If you do, return a creature card from your graveyard to the battlefield with a finality counter on it.",
+   "artist": "Chris Seaman",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-111s": {
+   "id": "e3150f4f-2ec5-483c-ac8a-306b6f99e65a",
+   "name": "Scavenger's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "111s",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [
+    "Food",
+    "Mill"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more creatures you control die, create a Food token. This ability triggers only once each turn.\n{1}{B}: Level 2\nWhenever you sacrifice a permanent, target player mills two cards.\n{2}{B}: Level 3\nAt the beginning of your end step, you may sacrifice three other nonland permanents. If you do, return a creature card from your graveyard to the battlefield with a finality counter on it.",
+   "artist": "Chris Seaman",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-124p": {
+   "id": "46d740a1-db2f-49d3-bd01-74d463afb729",
+   "name": "Artist's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "124p",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever you cast a noncreature spell, you may discard a card. If you do, draw a card.\n{2}{R}: Level 2\nNoncreature spells you cast cost {1} less to cast.\n{2}{R}: Level 3\nIf a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.",
+   "artist": "Lars Grant-West",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-124s": {
+   "id": "8dbffb11-749b-469d-945d-c9aba6e935b0",
+   "name": "Artist's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "124s",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever you cast a noncreature spell, you may discard a card. If you do, draw a card.\n{2}{R}: Level 2\nNoncreature spells you cast cost {1} less to cast.\n{2}{R}: Level 3\nIf a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.",
+   "artist": "Lars Grant-West",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-180p": {
+   "id": "fa35cd95-0904-4bf8-a4e8-62fd2aca716a",
+   "name": "Innkeeper's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "180p",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control.\n{G}: Level 2\nPermanents you control with counters on them have ward {1}.\n{3}{G}: Level 3\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.",
+   "artist": "Alix Branwyn",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pblb-180s": {
+   "id": "b97babab-5e66-4e9c-8b44-53ce1ef0bd07",
+   "name": "Innkeeper's Talent",
+   "layout": "class",
+   "set": "pblb",
+   "set_type": "promo",
+   "set_name": "Bloomburrow Promos",
+   "collector_number": "180s",
+   "released_at": "2024-08-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control.\n{G}: Level 2\nPermanents you control with counters on them have ward {1}.\n{3}{G}: Level 3\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.",
+   "artist": "Alix Branwyn",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "slp-45": {
+   "id": "8ec0033b-d71b-4389-88fe-45c247354546",
+   "name": "Innkeeper's Talent",
+   "layout": "class",
+   "set": "slp",
+   "set_type": "promo",
+   "set_name": "Secret Lair Promo",
+   "collector_number": "45",
+   "released_at": "2026-01-24",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "borderless",
+   "full_art": true,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "poster"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control.\n{G}: Level 2\nPermanents you control with counters on them have ward {1}.\n{3}{G}: Level 3\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.",
+   "artist": "Ben Newman",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "tmt-13": {
+   "id": "4cbcb622-1aff-460f-b8fa-4502d991e0ad",
+   "name": "Leader's Talent",
+   "layout": "class",
+   "set": "tmt",
+   "set_type": "expansion",
+   "set_name": "Teenage Mutant Ninja Turtles",
+   "collector_number": "13",
+   "released_at": "2026-03-06",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{2}{W}: Level 2\nWhenever a creature you control leaves the battlefield, if it had a counter on it, you gain 2 life.\n{3}{W}: Level 3\nWhenever you cast a spell, put a +1/+1 counter on each creature you control.",
+   "artist": "Manuel Castañón",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "tmt-34": {
+   "id": "989da63a-2cbd-41a9-9bbb-99f4ad1c6a25",
+   "name": "Does Machines",
+   "layout": "class",
+   "set": "tmt",
+   "set_type": "expansion",
+   "set_name": "Teenage Mutant Ninja Turtles",
+   "collector_number": "34",
+   "released_at": "2026-03-06",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "keywords": [
+    "Mill"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, mill two cards, draw two cards, then discard two cards.\n{1}{U}: Level 2\nWhen this Class becomes level 2, return up to two target artifact cards from your graveyard to your hand.\n{4}{U}: Level 3\nAt the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it isn't a creature, it becomes a 0/0 Robot creature in addition to its other types.",
+   "artist": "Aeron Ng",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "tmt-67": {
+   "id": "0825a28f-f60b-4f80-83e3-cad6f9b266ce",
+   "name": "Ninja Teen",
+   "layout": "class",
+   "set": "tmt",
+   "set_type": "expansion",
+   "set_name": "Teenage Mutant Ninja Turtles",
+   "collector_number": "67",
+   "released_at": "2026-03-06",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{2}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control leaves the battlefield, each opponent loses 1 life.\n{1}{B}: Level 2\nCreatures you control get +1/+0 and have menace.\n{B}: Level 3\nCreature cards in your graveyard have sneak {3}{B}.\nYou may cast creature spells from your graveyard using their sneak abilities.",
+   "artist": "Justyna Dura",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "tmt-89": {
+   "id": "a566ab2d-6ec8-4833-8ad6-210378b1a20e",
+   "name": "Cool but Rude",
+   "layout": "class",
+   "set": "tmt",
+   "set_type": "expansion",
+   "set_name": "Teenage Mutant Ninja Turtles",
+   "collector_number": "89",
+   "released_at": "2026-03-06",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhenever you attack, you may discard a card. If you do, draw a card.\n{1}{R}: Level 2\nWhenever you discard a card, this Class deals 2 damage to each opponent.\n{1}{R}: Level 3\nWhen this Class becomes level 3, search your library for a card, put it into your hand, shuffle, then discard a card at random.",
+   "artist": "Lordigan",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "tmt-128": {
+   "id": "d27b6f2a-84df-4097-a66a-8e463db47f58",
+   "name": "Party Dude",
+   "layout": "class",
+   "set": "tmt",
+   "set_type": "expansion",
+   "set_name": "Teenage Mutant Ninja Turtles",
+   "collector_number": "128",
+   "released_at": "2026-03-06",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "keywords": [
+    "Food"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, each player creates a Food token.\n{1}{G}: Level 2\nWhenever an artifact an opponent controls is put into a graveyard from the battlefield, draw a card.\n{4}{G}: Level 3\nWhenever one or more of your opponents are attacked, up to one target attacking creature gets +X/+X until end of turn, where X is the number of cards in your hand.",
+   "artist": "Gabriel Rubio",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "soc-26": {
+   "id": "d60c64aa-57a9-4082-82f4-af0d89c1a52d",
+   "name": "Intermediate Chirography",
+   "layout": "class",
+   "set": "soc",
+   "set_type": "commander",
+   "set_name": "Secrets of Strixhaven Commander",
+   "collector_number": "26",
+   "released_at": "2026-04-24",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/1 white and black Inkling creature token with flying.\n{1}{B}: Level 2\nWhenever you lose life for the first time each turn, put a +1/+1 counter on target creature you control.\n{2}{B}: Level 3\nAt the beginning of each end step, if a modified creature died under your control this turn, create a 2/1 white and black Inkling creature token with flying. (Equipment, Auras you control, and counters are modifications.)",
+   "artist": "Randy Gallegos",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "soc-30": {
+   "id": "cc912fec-827d-4deb-8430-79f5ea31ca9b",
+   "name": "Advanced Reconstruction",
+   "layout": "class",
+   "set": "soc",
+   "set_type": "commander",
+   "set_name": "Secrets of Strixhaven Commander",
+   "collector_number": "30",
+   "released_at": "2026-04-24",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mill"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{3}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of your first main phase, mill a card, then exile a card from your graveyard at random. You may play the exiled card this turn.\n{1}{R}: Level 2\nWhenever one or more cards leave your graveyard, this Class deals 2 damage to each opponent.\n{1}{R}: Level 3\nSpells you cast from anywhere other than your hand cost {2} less to cast.",
+   "artist": "Randy Gallegos",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "ysos-13": {
+   "id": "3cc71026-9de6-4f89-8ed1-32bf4ce949fa",
+   "name": "Advanced Floral Invocations",
+   "layout": "class",
+   "set": "ysos",
+   "set_type": "alchemy",
+   "set_name": "Alchemy: Secrets of Strixhaven",
+   "collector_number": "13",
+   "released_at": "2026-05-19",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "arena",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mill",
+    "Landfall"
+   ],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{B/G}",
+   "colors": [
+    "B",
+    "G"
+   ],
+   "color_identity": [
+    "B",
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nLandfall — Whenever a land you control enters, mill two cards.\n{B/G}: Level 2\nWhenever a land you control enters, creature cards in your graveyard perpetually get +1/+1.\n{4}{B/G}{B/G}: Level 3\nYou may play lands and cast creature spells from your graveyard. If you cast a spell this way, that creature enters with a finality counter on it.",
+   "artist": "Filip Burburan",
+   "lang": "en",
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false
+  },
+  "plst-BLB-179": {
+   "id": "3bab8b04-97d0-4a82-b24a-028f9254b01f",
+   "name": "Hunter's Talent",
+   "layout": "class",
+   "set": "plst",
+   "set_type": "masters",
+   "set_name": "The List",
+   "collector_number": "BLB-179",
+   "released_at": "2026-10-19",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{1}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, target creature you control deals damage equal to its power to target creature you don't control.\n{1}{G}: Level 2\nWhenever you attack, target attacking creature gets +1/+0 and gains trample until end of turn.\n{3}{G}: Level 3\nAt the beginning of your end step, if you control a creature with power 4 or greater, draw a card.",
+   "artist": "Kisung Koh",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "slc-67": {
+   "id": "d617fd56-b594-4baf-a4c2-318724044a52",
+   "name": "Fighter Class",
+   "layout": "class",
+   "set": "slc",
+   "set_type": "box",
+   "set_name": "Secret Lair Countdown",
+   "collector_number": "67",
+   "released_at": "2026-11-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "borderless",
+   "full_art": true,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{W}",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "artist": "Benjamin Ee",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "slc-98": {
+   "id": "0302a2d9-fa2a-4061-bea0-9fcde9ec9941",
+   "name": "Fighter Class",
+   "layout": "class",
+   "set": "slc",
+   "set_type": "box",
+   "set_name": "Secret Lair Countdown",
+   "collector_number": "98",
+   "released_at": "2026-11-02",
+   "rarity": "rare",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "borderless",
+   "full_art": true,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "surgefoil",
+    "universesbeyond"
+   ],
+   "keywords": [],
+   "type_line": "Enchantment — Class",
+   "mana_cost": "{R}{W}",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "artist": "Benjamin Ee",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "mkc-19": {
+   "id": "65463a1b-39c1-4fc8-8de2-85224de810ac",
+   "name": "Case of the Shifting Visage",
+   "layout": "case",
+   "set": "mkc",
+   "set_type": "commander",
+   "set_name": "Murders at Karlov Manor Commander",
+   "collector_number": "19",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Surveil",
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{U}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "At the beginning of your upkeep, surveil 1.\nTo solve — There are fifteen or more cards in your graveyard. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you cast a nonlegendary creature spell, copy that spell. (The copy becomes a token.)",
+   "artist": "Chris Seaman",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-1": {
+   "id": "2a70f0ae-d49b-4cc8-9f76-895039c3dc39",
+   "name": "Case of the Shattered Pact",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "1",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}",
+   "colors": [],
+   "color_identity": [],
+   "oracle_text": "When this Case enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nTo solve — There are five colors among permanents you control. (If unsolved, solve at the beginning of your end step.)\nSolved — At the beginning of combat on your turn, target creature you control gains flying, double strike, and vigilance until end of turn.",
+   "artist": "Peter Polach",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "mkm-8": {
+   "id": "0862bf07-8a76-4e80-bba2-20d22f8eee30",
+   "name": "Case of the Gateway Express",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "8",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "When this Case enters, choose target creature you don't control. Each creature you control deals 1 damage to that creature.\nTo solve — Three or more creatures attacked this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Creatures you control get +1/+0.",
+   "artist": "Edgar Sánchez Hidalgo",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "mkm-9": {
+   "id": "32927bf2-63c1-4402-99dc-3a0f2f8e0f9c",
+   "name": "Case of the Pilfered Proof",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "9",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Whenever a Detective you control enters or is turned face up, put a +1/+1 counter on it.\nTo solve — You control three or more Detectives. (If unsolved, solve at the beginning of your end step.)\nSolved — If one or more tokens would be created under your control, those tokens plus a Clue token are created instead. (It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+   "artist": "Joshua Cairos",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-10": {
+   "id": "ac63941b-3f78-4bd3-8b05-ca12aaaa006c",
+   "name": "Case of the Uneaten Feast",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "10",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Whenever a creature you control enters, you gain 1 life.\nTo solve — You've gained 5 or more life this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Sacrifice this Case: Creature cards in your graveyard gain \"You may cast this card from your graveyard\" until end of turn.",
+   "artist": "Titus Lunter",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "mkm-44": {
+   "id": "266be5bd-71ba-4511-8b71-d0b03885a28d",
+   "name": "Case of the Filched Falcon",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "44",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Investigate",
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "When this Case enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nTo solve — You control three or more artifacts. (If unsolved, solve at the beginning of your end step.)\nSolved — {2}{U}, Sacrifice this Case: Put four +1/+1 counters on target noncreature artifact. It becomes a 0/0 Bird creature with flying in addition to its other types.",
+   "artist": "Julia Metzger",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-45": {
+   "id": "16a9a596-61de-4fcf-aae0-41836c3deca5",
+   "name": "Case of the Ransacked Lab",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "45",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Instant and sorcery spells you cast cost {1} less to cast.\nTo solve — You've cast four or more instant and sorcery spells this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you cast an instant or sorcery spell, draw a card.",
+   "artist": "Borja Pindado",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-79": {
+   "id": "45e4c07a-3205-4193-8163-b0e63e6242a4",
+   "name": "Case of the Gorgon's Kiss",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "79",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "When this Case enters, destroy up to one target creature that was dealt damage this turn.\nTo solve — Three or more creature cards were put into graveyards from anywhere this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types.",
+   "artist": "Peter Polach",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-79dagger": {
+   "id": "0d7ead0e-477b-4b3d-b6bf-b2598ddc6f04",
+   "name": "Case of the Gorgon's Kiss",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "79†",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "When this Case enters, destroy up to one target creature that was dealt damage this turn.\nTo solve — Three or more creature cards were put into graveyards from anywhere this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types.",
+   "artist": "Peter Polach",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-80": {
+   "id": "4b120cbe-f0af-46c5-863f-03ecadf0435c",
+   "name": "Case of the Stashed Skeleton",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "80",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved",
+    "Suspect"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "When this Case enters, create a 2/1 black Skeleton creature token and suspect it. (It has menace and can't block.)\nTo solve — You control no suspected Skeletons. (If unsolved, solve at the beginning of your end step.)\nSolved — {1}{B}, Sacrifice this Case: Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery.",
+   "artist": "Camille Alquier",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-113": {
+   "id": "29ee07df-215f-45a6-9a5a-708143d73e45",
+   "name": "Case of the Burning Masks",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "113",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{R}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "When this Case enters, it deals 3 damage to target creature an opponent controls.\nTo solve — Three or more sources you controlled dealt damage this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Sacrifice this Case: Exile the top three cards of your library. Choose one of them. You may play that card this turn.",
+   "artist": "Bastien L. Deharme",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "arena",
+    "mtgo"
+   ],
+   "oversized": false
+  },
+  "mkm-114": {
+   "id": "bb18b1de-bc08-4522-b891-6117a8271534",
+   "name": "Case of the Crimson Pulse",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "114",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "When this Case enters, discard a card, then draw two cards.\nTo solve — You have no cards in hand. (If unsolved, solve at the beginning of your end step.)\nSolved — At the beginning of your upkeep, discard your hand, then draw two cards.",
+   "artist": "Adam Paquette",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "mkm-155": {
+   "id": "0929a1bd-e35c-4ca5-8c8c-dd304cf4b830",
+   "name": "Case of the Locked Hothouse",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "155",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{3}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "You may play an additional land on each of your turns.\nTo solve — You control seven or more lands. (If unsolved, solve at the beginning of your end step.)\nSolved — You may look at the top card of your library any time, and you may play lands and cast creature and enchantment spells from the top of your library.",
+   "artist": "Leanna Crossan",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "mkm-156": {
+   "id": "9e80f5c7-ae29-473c-ac64-04bcbc629385",
+   "name": "Case of the Trampled Garden",
+   "layout": "case",
+   "set": "mkm",
+   "set_type": "expansion",
+   "set_name": "Murders at Karlov Manor",
+   "collector_number": "156",
+   "released_at": "2024-02-09",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "When this Case enters, distribute two +1/+1 counters among one or two target creatures you control.\nTo solve — Creatures you control have total power 8 or greater. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you attack, put a +1/+1 counter on target attacking creature. It gains trample until end of turn.",
+   "artist": "Maxime Minard",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false
+  },
+  "pmkm-10p": {
+   "id": "d300e93e-e122-4e98-a271-a491c0b800e2",
+   "name": "Case of the Uneaten Feast",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "10p",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Whenever a creature you control enters, you gain 1 life.\nTo solve — You've gained 5 or more life this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Sacrifice this Case: Creature cards in your graveyard gain \"You may cast this card from your graveyard\" until end of turn.",
+   "artist": "Titus Lunter",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-10s": {
+   "id": "199b1671-b001-4cbe-9811-8b116e36132f",
+   "name": "Case of the Uneaten Feast",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "10s",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{W}",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Whenever a creature you control enters, you gain 1 life.\nTo solve — You've gained 5 or more life this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Sacrifice this Case: Creature cards in your graveyard gain \"You may cast this card from your graveyard\" until end of turn.",
+   "artist": "Titus Lunter",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-45p": {
+   "id": "d6faf668-d7b4-4020-8835-d290ccdabac2",
+   "name": "Case of the Ransacked Lab",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "45p",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Instant and sorcery spells you cast cost {1} less to cast.\nTo solve — You've cast four or more instant and sorcery spells this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you cast an instant or sorcery spell, draw a card.",
+   "artist": "Borja Pindado",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-45s": {
+   "id": "e2163769-4d51-47ae-aa8b-c993392254b8",
+   "name": "Case of the Ransacked Lab",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "45s",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Instant and sorcery spells you cast cost {1} less to cast.\nTo solve — You've cast four or more instant and sorcery spells this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you cast an instant or sorcery spell, draw a card.",
+   "artist": "Borja Pindado",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-80p": {
+   "id": "2d8ada4f-2f2d-4072-8447-7da0d9664e76",
+   "name": "Case of the Stashed Skeleton",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "80p",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [
+    "Solved",
+    "Suspect"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "When this Case enters, create a 2/1 black Skeleton creature token and suspect it. (It has menace and can't block.)\nTo solve — You control no suspected Skeletons. (If unsolved, solve at the beginning of your end step.)\nSolved — {1}{B}, Sacrifice this Case: Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery.",
+   "artist": "Camille Alquier",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-80s": {
+   "id": "6bef6111-6362-4bc6-92fc-b9844e3f52f5",
+   "name": "Case of the Stashed Skeleton",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "80s",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [
+    "Solved",
+    "Suspect"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{B}",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "When this Case enters, create a 2/1 black Skeleton creature token and suspect it. (It has menace and can't block.)\nTo solve — You control no suspected Skeletons. (If unsolved, solve at the beginning of your end step.)\nSolved — {1}{B}, Sacrifice this Case: Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery.",
+   "artist": "Camille Alquier",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-114p": {
+   "id": "89a184b5-5a70-470a-86be-d1cba913870b",
+   "name": "Case of the Crimson Pulse",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "114p",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "When this Case enters, discard a card, then draw two cards.\nTo solve — You have no cards in hand. (If unsolved, solve at the beginning of your end step.)\nSolved — At the beginning of your upkeep, discard your hand, then draw two cards.",
+   "artist": "Adam Paquette",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-114s": {
+   "id": "b7e403a8-605e-459c-8efa-855c7669f949",
+   "name": "Case of the Crimson Pulse",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "114s",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{2}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "When this Case enters, discard a card, then draw two cards.\nTo solve — You have no cards in hand. (If unsolved, solve at the beginning of your end step.)\nSolved — At the beginning of your upkeep, discard your hand, then draw two cards.",
+   "artist": "Adam Paquette",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-155p": {
+   "id": "2332cd42-0918-4987-bd6a-580466b36a93",
+   "name": "Case of the Locked Hothouse",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "155p",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{3}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "You may play an additional land on each of your turns.\nTo solve — You control seven or more lands. (If unsolved, solve at the beginning of your end step.)\nSolved — You may look at the top card of your library any time, and you may play lands and cast creature and enchantment spells from the top of your library.",
+   "artist": "Leanna Crossan",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "pmkm-155s": {
+   "id": "f73b2012-f54d-42ec-b161-776660cf46a3",
+   "name": "Case of the Locked Hothouse",
+   "layout": "case",
+   "set": "pmkm",
+   "set_type": "promo",
+   "set_name": "Murders at Karlov Manor Promos",
+   "collector_number": "155s",
+   "released_at": "2024-02-09",
+   "rarity": "rare",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "oval",
+   "finishes": [
+    "foil"
+   ],
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{3}{G}",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "You may play an additional land on each of your turns.\nTo solve — You control seven or more lands. (If unsolved, solve at the beginning of your end step.)\nSolved — You may look at the top card of your library any time, and you may play lands and cast creature and enchantment spells from the top of your library.",
+   "artist": "Leanna Crossan",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  },
+  "ymkm-4": {
+   "id": "ebf67000-a68a-4305-a6f7-9ed75bbddf9b",
+   "name": "Case of the Lost Witness",
+   "layout": "case",
+   "set": "ymkm",
+   "set_type": "alchemy",
+   "set_name": "Alchemy: Murders at Karlov Manor",
+   "collector_number": "4",
+   "released_at": "2024-03-05",
+   "rarity": "mythic",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Solved",
+    "Conjure"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "When this Case enters, conjure four cards named Fblthp, the Lost into your library, then shuffle. Draw a card.\nTo solve — You control a legendary Homunculus.\nSolved — You may look at the top card of your library any time and you may play lands and cast spells from the top of your library.",
+   "artist": "Yeong-Hao Han",
+   "lang": "en",
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false
+  },
+  "ymkm-13": {
+   "id": "277801e8-f464-4712-bf71-586330af1a62",
+   "name": "Case of the Market Melee",
+   "layout": "case",
+   "set": "ymkm",
+   "set_type": "alchemy",
+   "set_name": "Alchemy: Murders at Karlov Manor",
+   "collector_number": "13",
+   "released_at": "2024-03-05",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "promo_types": [
+    "alchemy"
+   ],
+   "keywords": [
+    "Solved"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{R}",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "When this Case enters, it deals 1 damage to any target.\nDamage isn't removed from creatures during cleanup steps.\nTo solve — Three or more creatures are damaged.\nSolved — Whenever you attack with one or more creatures, this Case deals that much damage divided as you choose among any number of targets.",
+   "artist": "Carlos Palma Cruchaga",
+   "lang": "en",
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false
+  },
+  "mbc-62": {
+   "id": "4c2abf39-90f5-46c2-b52c-49f2f43fce22",
+   "name": "Case of the Lost Witness",
+   "layout": "case",
+   "set": "mbc",
+   "set_type": "draft_innovation",
+   "set_name": "Mystery Booster Commander Edition",
+   "collector_number": "62",
+   "released_at": "2026-10-19",
+   "rarity": "uncommon",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "security_stamp": "acorn",
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Solved",
+    "Conjure"
+   ],
+   "type_line": "Enchantment — Case",
+   "mana_cost": "{1}{U}",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "When this Case enters, conjure four cards named Fblthp, the Lost into your library, then shuffle. Draw a card.\nTo solve — You control a legendary Homunculus.\nSolved — You may look at the top card of your library any time and you may play lands and cast spells from the top of your library.",
+   "artist": "Yeong-Hao Han",
+   "lang": "en",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false
+  }
+ }
+}

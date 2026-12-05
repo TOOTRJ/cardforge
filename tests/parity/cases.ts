@@ -271,6 +271,26 @@ const PICKS: readonly Pick[] = [
   { from: "room/u/room-short", why: "room: one picture across the doors, ONE type line, the band's centred reminder, each door's text" },
   { from: "room/b/room-long", why: "room: long names before the doors' pips, two full doors" },
   { from: "room/r/room-short@part-u", why: "part colour: the right door blue past the gutter's seam, across the bar's and the band's rims" },
+  // The leveler frame (TODO 4.5e): three FIXED bands' text on their own
+  // rects, each arrow's "LEVEL" and range, the levels' P/Ts on the master's
+  // plates (the base P/T in the profile's own slot).
+  { from: "m15leveler/u/leveler-short", why: "leveler: three bands' text, the LEVEL labels and three P/Ts on the master's plates" },
+  { from: "m15leveler/r/leveler-long", why: "leveler: full bands — the two LEVEL bands at one shared size, a long name before the pips" },
+  { from: "m15leveler/u/leveler-short@stamp", why: "leveler: the oval stamp's notch over the last band, its text clear of the arch" },
+  // The Class and Case frames (TODO 4.5e): the tall art column, the pinned
+  // reminder and its bar, the level headers (rule, chevron, shade), each
+  // header's cost and "Level N", the levels at one size; a Case's three
+  // sections between two bars.
+  { from: "class/w/enchantment-short", why: "class: the pinned reminder and its bar, two level headers with their costs and Level N, three levels at one size" },
+  { from: "class/g/enchantment-long", why: "class: four full levels — three headers, the levels' size stepped down with the same air round each" },
+  { from: "case/u/enchantment-short", why: "case: the Case's text, To solve and Solved between two bars, the block on print's centre row" },
+  { from: "case/b/enchantment-long", why: "case: three long sections filling the column, the bars between them" },
+  {
+    from: "class/r/enchantment-short",
+    as: "@no-reminder",
+    why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
+    row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
+  },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

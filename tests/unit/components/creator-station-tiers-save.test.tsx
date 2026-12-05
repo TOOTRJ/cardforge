@@ -170,6 +170,17 @@ const typeRich = async (name: string, value: string) => {
     fireEvent.input(el);
   });
 };
+/** Focus each rich box and leave it, typing nothing. */
+const blurEvery = async (names: readonly string[]) => {
+  for (const name of names) {
+    const el = document.querySelector(`[data-field="${name}"]`);
+    if (!el) throw new Error(`no editor named ${name}`);
+    await act(async () => {
+      fireEvent.focus(el);
+      fireEvent.blur(el);
+    });
+  }
+};
 const goTo = async (step: string) => {
   await act(async () => {
     fireEvent.click(screen.getAllByTitle(`Go to ${step}`)[0]);
@@ -358,6 +369,23 @@ describe("a station card stored WITH rows (the plate on a tier the text would no
     // Nothing about the tiers was changed: the card stays as stored.
     expect("face_content" in sent).toBe(false);
     expect(sent.rules_text).toBe(TEXT);
+  });
+
+  it("ANOTHER FIELD EDITED, then every box focused and left (the #858 check): the text and the rows as stored", async () => {
+    // The editor read the card's opened text from the form state's
+    // `defaultValues`, which reads as nothing once another field is dirty:
+    // every tier box was then "edited", and leaving it set it in print
+    // typography — 9+'s straight quotes curled on a save that never touched
+    // them.
+    const card = craft(TEXT, ROWS);
+    renderForm("edit", card);
+    await type("title", "Lumen-Class Cruiser");
+    await goTo("Text & stats");
+    await blurEvery(["station_intro", "station_tier_0", "station_tier_1", "station_tier_2"]);
+    const sent = await sentUpdate();
+    expect(sent.title).toBe("Lumen-Class Cruiser");
+    expect(sent.rules_text).toBe(TEXT);
+    expect("face_content" in sent).toBe(false);
   });
 
   it("a remix (a new card) carries the rows and the plate's tier", async () => {

@@ -29,8 +29,14 @@ import { sagaRail, sagaRailDrawing, type SagaRail } from "@/lib/cards/saga-rail"
 import { M15_HOLO_STAMP_KEEP_OUT } from "@/lib/cards/holo-stamp";
 import { STATION, parseStationText, type StationText } from "@/lib/cards/station";
 import { stationLayout, type StationLayout } from "@/lib/cards/station-layout";
+import { levelerLayout, type LevelerLayout } from "@/lib/cards/leveler-layout";
+import { LEVELER, parseLevelerText } from "@/lib/cards/leveler";
+import levelerOracle from "@/tests/unit/scryfall/fixtures/leveler-printings.json";
 import { isFlavorBarArt } from "@/lib/cards/flavor-bar";
 import stationOracle from "@/tests/unit/cards/fixtures/station-oracle.json";
+import classCaseOracle from "@/tests/unit/cards/fixtures/class-case-oracle.json";
+import { cardClassCase, type ClassLayout } from "@/lib/cards/class-layout";
+import { CLASS_REMINDER } from "@/lib/cards/class-case";
 import { getFrameProfile, profileOffersRulesAlign, type FrameProfile } from "@/lib/cards/template-layout";
 import { RULES_HD_WIDTH, RULES_SIZE_PX } from "@/lib/cards/typography";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
@@ -272,7 +278,9 @@ function consumersOf(template: FrameTemplate, text: RulesCase, rulesAlign?: "cen
   // The saga's rail replaces its box; a walker with abilities draws rows; a
   // textless frame (the full-art token's textless height) draws no box.
   // (The station frame sets its text through its own tiers layout, never this box — TODO 4.27a; "the station box" below holds its bands to the same rules.)
-  if (!layout.chapters && !layout.textless && !layout.tiers) {
+  // (…and so does the leveler frame, through its three fixed bands — TODO 4.5e; "the leveler box" below.)
+  // (…and so do the Class and Case frames, through their column's layout — TODO 4.5e; "the Class and Case columns" below.)
+  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.levels && !layout.classText) {
     out.push({ key: `${template}/main`, layout: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show, rulesAlign }) });
   }
   // …but the saga CREATURE's rail has a second box beside it (TODO 4.5d:
@@ -497,7 +505,9 @@ describe("rules consumers — no clip, no keep-out ink, the layout's lines (Sato
     const keys = new Set(cases.flatMap((c) => c.keys.map((k) => k.split(" · ")[0])));
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
-      if (!p.chapters && !p.textless && !p.tiers) expect(keys.has(`${t}/main`), t).toBe(true);
+      if (!p.chapters && !p.textless && !p.tiers && !p.levels && !p.classText) expect(keys.has(`${t}/main`), t).toBe(true);
+      // Neither renderer draws a Class's or a Case's text in the plain box.
+      if (p.classText) expect(keys.has(`${t}/main`), t).toBe(false);
       if (p.textless) expect(keys.has(`${t}/main`), t).toBe(false);
     }
     expect(keys.has("adventure/adventure")).toBe(true);
@@ -1125,6 +1135,147 @@ describe("the station box — the top band and every tier band (TODO 4.27a)", ()
     for (const [name, laid] of stations()) {
       for (const text of [laid.top, ...laid.tiers.map((t) => t.text)]) {
         if (!text) continue;
+        const [a, b] = [rulesDraw(text, "hd"), rulesDraw(text, "default")];
+        expect(b.fontPx * 2, name).toBe(a.fontPx);
+        expect(b.blocks.map((x) => (x.kind === "blank" ? 0 : x.lines))).toEqual(a.blocks.map((x) => (x.kind === "blank" ? 0 : x.lines)));
+      }
+    }
+  });
+});
+
+describe("the leveler box — the top band and the two LEVEL bands (TODO 4.5e)", () => {
+  const PROFILE = getFrameProfile("m15leveler");
+  const LEVEL_UP = "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)";
+  /** A matrix text as a leveler: the Level up line, then its paragraphs dealt
+   *  on the two levels (the rest in the second), stamped. */
+  function levelerOf(text: RulesCase): LevelerLayout {
+    const paragraphs = text.name === "non-Latin + emoji" ? [text.rules!] : (text.rules ?? "Flying").split(/\n+/).filter((p) => p.trim());
+    return levelerLayout({
+      profile: PROFILE,
+      text: {
+        intro: LEVEL_UP,
+        levels: [
+          { from: 1, to: 4, power: "2", toughness: "2", text: paragraphs[0] ?? "" },
+          { from: 5, to: null, power: "5", toughness: "5", text: paragraphs.slice(1).join("\n") },
+        ],
+      },
+      flavorText: text.flavor,
+      hasPt: true,
+      stamp: M15_HOLO_STAMP_KEEP_OUT,
+    });
+  }
+  const printed = (levelerOracle as { printings: Record<string, { name: string; oracle_text: string; type_line: string }> }).printings;
+  const PRINTED: [string, LevelerLayout][] = Object.values(printed)
+    .filter((card) => card.type_line.startsWith("Creature"))
+    .map((card) => [card.name, levelerLayout({ profile: PROFILE, text: parseLevelerText(card.oracle_text), hasPt: true, stamp: M15_HOLO_STAMP_KEEP_OUT })]);
+  const levelers = (): [string, LevelerLayout][] => [...RULES_MATRIX.map((text): [string, LevelerLayout] => [text.name, levelerOf(text)]), ...PRINTED];
+
+  it("holds every printed leveler's text — and clips only what no fixed band can hold at the floor (owner decision 3a)", () => {
+    for (const [name, laid] of PRINTED) expect(laid.clipped, name).toBe(false);
+    const clipped = levelers().filter(([, laid]) => laid.clipped).map(([name]) => name).sort();
+    // A fixed band is a third of a box (about 150 characters at the 42 px
+    // floor): the matrix's long texts are cut there — a 200-character
+    // paragraph in one level, the two multi-paragraph EOE / TLA texts dealt
+    // on two levels, the long flavour in the last band — and the editor says
+    // so (lib/creator/leveler-fit.ts). The longest printed band (Lord of
+    // Shatterskull Pass, 95 characters) is far inside it.
+    expect(clipped).toEqual(["1200 chars", "200 chars", "400 chars", "EOE #30", "TLA #112", "flavor only", "level up", "typed, as printed"]);
+  });
+
+  for (const target of ["default", "hd"] as const) {
+    it(`draws every fitted band's text inside its own band, clear of the stamp, line for line (${target})`, async () => {
+      let boxes = 0;
+      const scale = RULES_TARGET_SCALE[target];
+      const edges = [LEVELER.box.top, LEVELER.bandEdges[0], LEVELER.bandEdges[1], LEVELER.box.bottom];
+      for (const [name, laid] of levelers()) {
+        if (laid.clipped) continue;
+        const texts = [laid.top, ...laid.levels.map((l) => l.text)];
+        for (const [i, text] of texts.entries()) {
+          if (!text || text.blocks.every((b) => b.lines.length === 0)) continue;
+          const { placed } = await checkDrawn(text, target, `leveler · ${name} · band ${i}`);
+          expect(placed.box.top, `${name} band ${i}`).toBeGreaterThanOrEqual(edges[i]! * scale - EPS);
+          expect(placed.box.top + placed.box.height, `${name} band ${i}`).toBeLessThanOrEqual(edges[i + 1]! * scale + EPS);
+          boxes += 1;
+        }
+      }
+      expect(boxes).toBeGreaterThan(60);
+    }, 300_000);
+  }
+});
+
+// The Class and Case frames' text column (TODO 4.5e; lib/cards/
+// class-layout.ts): every printed Class and Case (their oracle text), every
+// matrix text dealt into a Class's three levels and a Case's three sections,
+// and the longest Class a maker can type — each block of text drawn inside
+// its own box, line for line, at both bake targets. A Class's reminder is
+// pinned at 58 px; its levels share one size, as a Case's sections do.
+describe("the Class and Case columns (TODO 4.5e)", () => {
+  const CLASS = getFrameProfile("class");
+  const CASE = getFrameProfile("case");
+  const sentence = "When this Class enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.";
+  /** A matrix text as a Class: the reminder, then its paragraphs dealt on
+   *  three levels (the last takes the rest and the flavour). */
+  const classOf = (text: RulesCase): ClassLayout => {
+    const paragraphs = (text.rules ?? "Flying").split(/\n+/).filter((p) => p.trim());
+    const levels = [paragraphs[0] ?? "Flying", paragraphs[1] ?? "Vigilance", paragraphs.slice(2).join("\n") || "Trample"];
+    return cardClassCase(CLASS, { rulesText: `${CLASS_REMINDER}\n${levels[0]}\n{1}{W}: Level 2\n${levels[1]}\n{2}{W}: Level 3\n${levels[2]}`, flavorText: text.flavor })!;
+  };
+  const caseOf = (text: RulesCase): ClassLayout => {
+    const paragraphs = (text.rules ?? "Flying").split(/\n+/).filter((p) => p.trim());
+    const rules = `${paragraphs[0] ?? "Flying"}\nTo solve — ${paragraphs[1] ?? "You control three artifacts."}\nSolved — ${paragraphs.slice(2).join("\n") || "Draw a card."}`;
+    return cardClassCase(CASE, { rulesText: rules, flavorText: text.flavor })!;
+  };
+  const printed = (classCaseOracle as { cards: { layout: string; printing: string; oracle: string }[] }).cards.map((card): [string, ClassLayout] => [
+    card.printing,
+    cardClassCase(card.layout === "class" ? CLASS : CASE, { rulesText: card.oracle })!,
+  ]);
+  const longest: [string, ClassLayout] = [
+    "four full levels",
+    cardClassCase(CLASS, {
+      rulesText: [CLASS_REMINDER, `${sentence} Scry 2.`, "{1}{G}: Level 2", `${sentence} Scry 2.`, "{2}{G}: Level 3", `${sentence} Scry 2.`, "{3}{G}: Level 4", `${sentence} Scry 2.`].join("\n"),
+    })!,
+  ];
+  const columns = (): [string, ClassLayout][] => [
+    ...RULES_MATRIX.map((text): [string, ClassLayout] => [`class · ${text.name}`, classOf(text)]),
+    ...RULES_MATRIX.map((text): [string, ClassLayout] => [`case · ${text.name}`, caseOf(text)]),
+    ...printed,
+    longest,
+  ];
+
+  it("fits every printed card and the four-level Class, and clips only texts no box holds at the floor", () => {
+    const clipped = columns().filter(([, laid]) => laid.clipped).map(([name]) => name);
+    for (const [name] of printed) expect(clipped, name).not.toContain(name);
+    expect(clipped).not.toContain("four full levels");
+    expect(clipped.sort()).toEqual(["case · 1200 chars", "class · 1200 chars"]);
+    for (const [name, laid] of columns()) {
+      if (laid.sections !== "levels") continue;
+      // The reminder pinned; the levels at one size.
+      expect(laid.drawing.texts[0]!.sizePx, name).toBe(58);
+      const sizes = new Set(laid.sectionTexts.filter((t) => t !== null).map((t) => t!.sizePx));
+      expect(sizes.size, name).toBe(1);
+    }
+  });
+
+  for (const target of ["default", "hd"] as const) {
+    it(`draws every fitted block inside its box, line for line (${target})`, async () => {
+      let boxes = 0;
+      for (const [name, laid] of columns()) {
+        if (laid.clipped) continue;
+        // The HD bake: the matrix and the four-level Class; the printed cards at 750 px only.
+        if (target === "hd" && printed.some(([n]) => n === name)) continue;
+        for (const [i, text] of laid.drawing.texts.entries()) {
+          if (text.blocks.every((b) => b.lines.length === 0)) continue;
+          await checkDrawn(text, target, `${name} · block ${i}`);
+          boxes += 1;
+        }
+      }
+      expect(boxes).toBeGreaterThan(target === "hd" ? 100 : 200);
+    }, 300_000);
+  }
+
+  it("draws the same lines at both targets, the 750 font exactly half the HD one", () => {
+    for (const [name, laid] of columns()) {
+      for (const text of laid.drawing.texts) {
         const [a, b] = [rulesDraw(text, "hd"), rulesDraw(text, "default")];
         expect(b.fontPx * 2, name).toBe(a.fontPx);
         expect(b.blocks.map((x) => (x.kind === "blank" ? 0 : x.lines))).toEqual(a.blocks.map((x) => (x.kind === "blank" ? 0 : x.lines)));

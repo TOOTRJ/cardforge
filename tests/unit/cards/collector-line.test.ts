@@ -65,6 +65,8 @@ describe("the switch values", () => {
       "extendedartprepare",
       // The Omen frame (TODO 4.27): M15's rows (TDM's plain cards' lines).
       "omen",
+      // The leveler frame (TODO 4.5e): M15's bottom border.
+      "m15leveler",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
@@ -109,6 +111,10 @@ describe("the switch values", () => {
       // and its double-faced back's (part B).
       "sagacreature",
       "sagacreaturedfcback",
+      // The Class and Case frames (TODO 4.5e): M15's two lines in the black
+      // bar under the saga's type bar.
+      "class",
+      "case",
       // The Lord of the Rings scroll (TODO 4.11): M15's slot on its border.
       "lotrscroll",
       // …and the Strixhaven Mystical Archive (TODO 4.11 wave 2): M15's slot

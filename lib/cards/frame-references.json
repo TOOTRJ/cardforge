@@ -4793,6 +4793,69 @@
     },
     "note": "aftermath/m needs TODO 4.26 (per-part colour): no gold // gold aftermath was ever printed — every two-colour one is mono // mono (HOU #157 Driven // Despair g|b, HOU #154 Reason // Believe u|g), which import as the nearest frame blocked by 4.26 (the signature registry says the same). It has NO reference: the two HOU prints stood in here until 2026-10-02, and a template’s Publish ticks every colour with a reference, so they were dropped (TODO 4.21a follow-up); the combo stays unverified until 4.26 or a print (owner decision 2026-09-29). aftermath/c has no printing: CC’s artifact frame is a render stand-in, never offered."
   },
+  "m15leveler": {
+    "note": "The leveler frame (TODO 4.5e): Rise of the Eldrazi's level-up creatures in their 2015 design (DDP 2015 → LCC 2023) — M15's bars over a text box in three fixed bands, two LEVEL arrows and three P/T plates. The references are the black-bordered 2015 printings of each colour (no flavour-name printing exists). b, r, m, c: no leveler was printed on the 2015 frame in black, red, gold or colourless (black and red exist only on the 2003 frame, ROE 2010 — another design, TODO 4.5e's PR 3); those masters are Card Conjurer's drawing alone, judged by eye (owner decision 5a).",
+    "colors": {
+      "w": [
+        {
+          "name": "Caravan Escort",
+          "set": "ddp",
+          "scryfallId": "817602f9-0844-4ba2-bd7c-380fcd0c15ff",
+          "curated": true
+        },
+        {
+          "name": "Kabira Vindicator",
+          "set": "ddp",
+          "scryfallId": "20bc9c3c-0c20-4ea6-a182-b7f3a75f5982"
+        },
+        {
+          "name": "Knight of Cliffhaven",
+          "set": "ddp",
+          "scryfallId": "9a1c3f32-9add-455d-bb7f-b31c430c6590"
+        }
+      ],
+      "u": [
+        {
+          "name": "Hada Spy Patrol",
+          "set": "cma",
+          "scryfallId": "905f1b28-8d53-4163-9118-414dad789509",
+          "curated": true
+        },
+        {
+          "name": "Coralhelm Commander",
+          "set": "lcc",
+          "scryfallId": "46246d37-dfce-4977-854e-ee79d47cea05"
+        }
+      ],
+      "b": null,
+      "r": null,
+      "g": [
+        {
+          "name": "Beastbreaker of Bala Ged",
+          "set": "ddp",
+          "scryfallId": "9499b38f-5030-4348-a0ff-9002b0e46f2a",
+          "curated": true
+        },
+        {
+          "name": "Kazandu Tuskcaller",
+          "set": "cma",
+          "scryfallId": "aec3ad60-dc8a-42ba-bfee-3b9008b0c91d"
+        },
+        {
+          "name": "Hexdrinker",
+          "set": "mh1",
+          "scryfallId": "89f5cc05-5d9d-4709-b3c5-a6249c294acc"
+        },
+        {
+          "name": "Kazandu Tuskcaller",
+          "set": "c21",
+          "scryfallId": "f5453591-6377-40de-892c-e8dd46687d11"
+        }
+      ],
+      "m": null,
+      "c": null
+    }
+  },
   "room": {
     "note": "The Room frame (TODO 4.27): Duskmourn's (2024) black-bordered Rooms — two doors, each a name bar with its cost and a text box, under ONE picture, with one type bar and a reminder band across the card. Each reference is a one-colour common or uncommon (no holofoil stamp: the Room's notch is a follow-up). Every printed Room is one colour per door: the two-colour ones (DSK #227 Restricted Office // Lecture Hall w|u, #230 Roaring Furnace // Steaming Sauna r|u, #235 Smoky Lounge // Misty Salon r|u) print each door in its own colour (TODO 4.26's part colour), judged by their doors' one-colour references. m and c: no Room is printed gold or colourless (the gold and colourless masters are the split pack's, built the same way, and stay unverified until a print appears).",
     "colors": {
@@ -8751,6 +8814,130 @@
           "scryfallId": "a1b11ef2-2285-40eb-b11c-223c159e3d1f"
         }
       ]
+    }
+  },
+  "class": {
+    "note": "The Class frame (TODO 4.5e): the black-bordered Class body (AFR 2021, CLB, BLB / BLC 2024) — the art in a tall column on the left, the text column on the right with print's reminder and the level headers. Each reference is a one-colour uncommon (no holofoil stamp: the frame's notch is TODO 4.5e PR 2), Bloomburrow's first (the best scans), Forgotten Realms' beside it. m and c: no Class is printed gold in one colour or colourless (every two-colour Class prints the gold-split pairs, PR 2), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "colors": {
+      "w": [
+        {
+          "name": "Builder's Talent",
+          "set": "blb",
+          "scryfallId": "15fa581a-724e-4196-a9a3-ff84c54bdb7d",
+          "curated": true
+        },
+        {
+          "name": "Cleric Class",
+          "set": "afr",
+          "scryfallId": "47ce8b7e-d8e1-489a-a69e-99089eeb8739"
+        }
+      ],
+      "u": [
+        {
+          "name": "Gossip's Talent",
+          "set": "blb",
+          "scryfallId": "b299889a-03d6-4659-b0e1-f0830842e40f",
+          "curated": true
+        },
+        {
+          "name": "Wizard Class",
+          "set": "afr",
+          "scryfallId": "d1f629fb-b097-4240-8560-ef47f5678f48"
+        }
+      ],
+      "b": [
+        {
+          "name": "Bandit's Talent",
+          "set": "blb",
+          "scryfallId": "485dc8d8-9e44-4a0f-9ff6-fa448e232290",
+          "curated": true
+        },
+        {
+          "name": "Warlock Class",
+          "set": "afr",
+          "scryfallId": "b7faf899-96b7-454e-b634-6684c2d72f26"
+        }
+      ],
+      "r": [
+        {
+          "name": "Blacksmith's Talent",
+          "set": "blb",
+          "scryfallId": "4bb318fa-481d-40a7-978e-f01b49101ae0",
+          "curated": true
+        },
+        {
+          "name": "Barbarian Class",
+          "set": "afr",
+          "scryfallId": "647c2269-bdc7-4455-9158-73abbff6e50e"
+        }
+      ],
+      "g": [
+        {
+          "name": "Hunter's Talent",
+          "set": "blb",
+          "scryfallId": "e9a31863-9649-4a4f-99e4-c93729938bd7",
+          "curated": true
+        },
+        {
+          "name": "Druid Class",
+          "set": "afr",
+          "scryfallId": "09278e95-eaae-4cd4-a0d8-a2d15b0abb58"
+        }
+      ],
+      "m": null,
+      "c": null
+    }
+  },
+  "case": {
+    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the frame's notch is TODO 4.5e PR 2). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "colors": {
+      "w": [
+        {
+          "name": "Case of the Gateway Express",
+          "set": "mkm",
+          "scryfallId": "0862bf07-8a76-4e80-bba2-20d22f8eee30",
+          "curated": true
+        },
+        {
+          "name": "Case of the Pilfered Proof",
+          "set": "mkm",
+          "scryfallId": "32927bf2-63c1-4402-99dc-3a0f2f8e0f9c"
+        }
+      ],
+      "u": [
+        {
+          "name": "Case of the Filched Falcon",
+          "set": "mkm",
+          "scryfallId": "266be5bd-71ba-4511-8b71-d0b03885a28d",
+          "curated": true
+        }
+      ],
+      "b": [
+        {
+          "name": "Case of the Gorgon's Kiss",
+          "set": "mkm",
+          "scryfallId": "45e4c07a-3205-4193-8163-b0e63e6242a4",
+          "curated": true
+        }
+      ],
+      "r": [
+        {
+          "name": "Case of the Burning Masks",
+          "set": "mkm",
+          "scryfallId": "29ee07df-215f-45a6-9a5a-708143d73e45",
+          "curated": true
+        }
+      ],
+      "g": [
+        {
+          "name": "Case of the Trampled Garden",
+          "set": "mkm",
+          "scryfallId": "9e80f5c7-ae29-473c-ac64-04bcbc629385",
+          "curated": true
+        }
+      ],
+      "m": null,
+      "c": null
     }
   }
 }

@@ -13,6 +13,7 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   footer  the artist / collector / © band along the bottom edge
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
+//   levels  the leveler frame's box: its bands' text, labels and P/Ts
 //   band    a frame's own words in a band of their own (the Room's unlock
 //           reminder, FrameProfile.reminderBand — TODO 4.27)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
@@ -57,6 +58,12 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
     const { box, badge, plate } = STATION;
     const left = badge.cx - badge.rRing;
     out.push({ name: "tiers", x: left / 1500, y: box.top / 2100, w: (plate.x1 - left) / 1500, h: (box.bottom - box.top) / 2100 });
+  }
+  // The leveler frame's box (TODO 4.5e): its three bands' text, the arrows'
+  // labels over the left pinline and the levels' P/Ts on their plates past
+  // the right one — wider than the rules slot, the top band alone.
+  if (profile.levels) {
+    out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
   }
   const stat = profile.pt ?? profile.loyalty ?? profile.defense;
   if (stat) out.push(of("stat", stat.rect, 0.012));

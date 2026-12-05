@@ -165,7 +165,10 @@ describe("framesForKind", () => {
     // instant's or a sorcery's, whose standard is m15 too.
     // (…after m15's own skins, the Universes Beyond frame among them.)
     expect(skinsFor("enchantment")).toEqual([
-      "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx", "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
+      "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx",
+      // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses.
+      "class", "case",
+      "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // …and the Vehicle frame (TODO 4.5c), a subtype dress of the artifact frame.
     // …and the station frame (TODO 4.27a), a Spacecraft's, and the
@@ -601,7 +604,7 @@ describe("frames with no walker or battle anatomy (TODO 4.5a)", () => {
     expect(leaks).toEqual([]);
   });
 
-  it("refuses exactly planeswalker, battle, the layout kinds (the two double-faced kinds among them, 5.1a / 5.2; the Prepare and Omen kinds and the Room, 4.27) and the emblem on the eight — 104 pairs — and keeps every standard kind", () => {
+  it("refuses exactly planeswalker, battle, the layout kinds (the two double-faced kinds among them, 5.1a / 5.2; the Prepare and Omen kinds and the Room, 4.27; the Leveler, 4.5e) and the emblem on the eight — 112 pairs — and keeps every standard kind", () => {
     const refused: string[] = [];
     for (const template of STAT_LESS_SHOWCASES) {
       for (const kind of CARD_KIND_VALUES) {
@@ -616,7 +619,7 @@ describe("frames with no walker or battle anatomy (TODO 4.5a)", () => {
         if (!standard) refused.push(`${template}/${kind}`);
       }
     }
-    expect(refused).toHaveLength(104);
+    expect(refused).toHaveLength(112);
   });
 
   it("drops them from the planeswalker and battle galleries only", () => {

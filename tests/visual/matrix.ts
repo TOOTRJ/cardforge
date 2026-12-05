@@ -170,6 +170,7 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   prepare: "r",
   // An Omen card (TODO 4.27): TDM #136 Bloomvine Regent's green.
   omen: "g",
+  leveler: "u",
   split: "wu",
   aftermath: "b",
   // A Room (TODO 4.27): DSK #43's blue.
@@ -230,6 +231,64 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
         ? `This land enters tapped.\n{T}: Add one mana of any color.\n${stationReminder("Planet", null)}\n12+ | {1}{R}, {T}, Sacrifice a land: Create a 2/2 colorless Robot artifact creature token, then creatures you control get +1/+0 and gain haste until end of turn.`
         : `This land enters tapped.\n{T}: Add {G}.\n${stationReminder("Planet", null)}\n12+ | {G}, {T}: Add {G} for each creature you control.`,
       flavor_text: null,
+    };
+  }
+  // …and the Class and Case frames (TODO 4.5e): a Class (BLB #6 Caretaker's
+  // Talent short; long, four full levels) or a Case (MKM #10 Case of the
+  // Uneaten Feast short; long, MKM #8's full first section).
+  if (dress === "Class") {
+    const level = (n: number) => pips(colour, n, 1);
+    return {
+      title: long ? "Artificer of the Endless Workshop Class" : "Caretaker's Talent",
+      card_type: "enchantment",
+      supertype: null,
+      subtypes: ["Class"],
+      cost: long ? pips(colour, 2, 1) : pips(colour, 2, 1),
+      rules_text: long
+        ? [
+            "(Gain the next level as a sorcery to add its ability.)",
+            "When this Class enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+            `${level(1)}: Level 2`,
+            "Whenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.",
+            `${level(3)}: Level 3`,
+            "When this Class becomes level 3, return target creature card from your graveyard to the battlefield.",
+            `${level(5)}: Level 4`,
+            "Creature tokens you control get +2/+2 and have vigilance and trample.",
+          ].join("\n")
+        : [
+            "(Gain the next level as a sorcery to add its ability.)",
+            "Whenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.",
+            `${pips(colour, 0, 1)}: Level 2`,
+            "When this Class becomes level 2, create a token that’s a copy of target token you control.",
+            `${level(3)}: Level 3`,
+            "Creature tokens you control get +2/+2.",
+          ].join("\n"),
+      flavor_text: null,
+      power: null,
+      toughness: null,
+    };
+  }
+  if (dress === "Case") {
+    return {
+      title: long ? "Case of the Gateway Express Long Haul" : "Case of the Uneaten Feast",
+      card_type: "enchantment",
+      supertype: null,
+      subtypes: ["Case"],
+      cost: long ? pips(colour, 1, 1) : pips(colour, 0, 1),
+      rules_text: long
+        ? [
+            "When this Case enters, choose target creature you don’t control. Each creature you control deals 1 damage to that creature.",
+            "To solve — Three or more creatures attacked this turn. (If unsolved, solve at the beginning of your end step.)",
+            "Solved — Creatures you control get +1/+0 and have first strike as long as it’s your turn.",
+          ].join("\n")
+        : [
+            "Whenever a creature you control enters, you gain 1 life.",
+            "To solve — You’ve gained 5 or more life this turn. (If unsolved, solve at the beginning of your end step.)",
+            "Solved — Sacrifice this Case: Creature cards in your graveyard gain “You may cast this card from your graveyard” until end of turn.",
+          ].join("\n"),
+      flavor_text: null,
+      power: null,
+      toughness: null,
     };
   }
   switch (kind) {
@@ -427,6 +486,24 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
             ? "Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle. You gain 2 life. (Also shuffle this card.)"
             : "Create a 2/2 white Soldier creature token. (Then shuffle this card into its owner's library.)",
         },
+      };
+    case "leveler":
+      // The leveler (TODO 4.5e): CMA #40 Hada Spy Patrol short (its oracle
+      // text, Scryfall's shape); long, a Legendary creature (the crown cases
+      // draw its crown) with every band full — Lord of Shatterskull Pass's
+      // last band, the longest printed.
+      return {
+        title: long ? "Kargan Dragonlord of the Shatterskull Pass" : "Hada Spy Patrol",
+        card_type: "creature",
+        supertype: long ? "Legendary" : null,
+        subtypes: long ? ["Minotaur", "Shaman"] : ["Human", "Rogue"],
+        cost: pips(colour, long ? 3 : 1, 1),
+        rules_text: long
+          ? `Level up ${pips(colour, 1, 1)} (${pips(colour, 1, 1)}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-5\n6/6\nFlying, trample\n{R}: This creature gets +1/+0 until end of turn.\nLEVEL 6+\n6/6\nWhenever this creature attacks, it deals 6 damage to each creature defending player controls.`
+          : `Level up ${pips(colour, 2, 1)} (${pips(colour, 2, 1)}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can’t be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can’t be the target of spells or abilities.)\nThis creature can’t be blocked.`,
+        flavor_text: null,
+        power: long ? "3" : "1",
+        toughness: long ? "3" : "1",
       };
     case "room":
       // The Room (TODO 4.27): DSK #43 Bottomless Pool // Locker Room short;
@@ -923,6 +1000,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // Prepare frame's choice) — a colour, the artifact silver on a colourless
   // card (c → a), gold.
   ["omen", ["g", "c", "wub"]],
+  // TODO 4.5e: the leveler frame's crown — M15's band over its M15 title bar
+  // (opt-in: no leveler is printed legendary): a colour, the artifact silver
+  // on a colourless card (c → a), gold.
+  ["m15leveler", ["g", "c", "wub"]],
 ];
 /** Square corners (print): a black border, a ring, art to the edge, landscape. */
 /** No art (`art_url` null): the empty-art box, and no under-frame layer on a
@@ -3052,6 +3133,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "m15snow", "m15devoid", "m15pw",
   // TODO 4.27a step 2: the Spacecraft's extended-art dress (M15's bottom border).
   "extendedartstation",
+  // TODO 4.5e: the leveler frame (M15's notch over its last band).
+  "m15leveler",
   // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
   "m15ub", "m15ubartifact", "m15ubland",
   // …and their extended-art dress's (the pack's own piece).

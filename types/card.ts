@@ -571,6 +571,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // (scripts/build-prepare-frames.mjs --only omen): no Card Conjurer or MSE
   // source. An addition: no stored card changes.
   "omen",
+  // The LEVELER frame (TODO 4.5e; Rise of the Eldrazi's level-up creatures,
+  // the 2015 design: DDP 2015 → LCC 2023): the M15 frame with its text box
+  // in three bands — the top band (Level up and the base P/T), then the two
+  // LEVEL bands, each with its "LEVEL N-M" arrow and a P/T plate of its own.
+  // Card Conjurer's 'Levelers' box over the published M15 masters
+  // (scripts/lib/cc-frames.mjs, the CC importer). An addition: no stored
+  // card changes.
+  "m15leveler",
   "flip",
   "split",
   "aftermath",
@@ -580,6 +588,16 @@ export const FRAME_TEMPLATE_VALUES = [
   // PipGlyph's own derivation of the split masters
   // (scripts/build-room-frames.mjs). An addition: no stored card changes.
   "room",
+  // The Class and Case frames (TODO 4.5e: AFR 2021 → today, MKM 2024 →
+  // today): ONE body — the art in a tall column on the left, the text in a
+  // column on the right — under two templates: `class` draws the level
+  // headers, `case` the To solve / Solved dividers (lib/cards/class-layout
+  // .ts). Card Conjurer's class pack with its paper toned to M15's. Looks
+  // of the Enchantment kind a card's Class / Case subtype follows onto
+  // (lib/creator/card-kinds.ts SUBTYPE_DRESSES). Additions: no stored card
+  // changes.
+  "class",
+  "case",
   // Showcase set families (popular recent sets).
   "lotr",
   "lotrscroll",
@@ -862,10 +880,13 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   adventure: "Adventure",
   prepare: "Prepare",
   omen: "Omen",
+  m15leveler: "Leveler",
   flip: "Flip",
   split: "Split",
   aftermath: "Aftermath",
   room: "Room",
+  class: "Class",
+  case: "Case",
   lotr: "Ring",
   lotrscroll: "Scroll",
   // Set-relative: the picker prints "Strixhaven — Mystical Archive".
@@ -1073,10 +1094,13 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   adventure: "m15",
   prepare: "m15",
   omen: "m15",
+  m15leveler: "m15",
   flip: "m15",
   split: "m15",
   aftermath: "m15",
   room: "m15",
+  class: "m15",
+  case: "m15",
   lotr: "lotr",
   lotrscroll: "lotr",
   mysticalarchive: "strixhaven",

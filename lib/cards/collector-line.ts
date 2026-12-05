@@ -81,6 +81,9 @@ export const COLLECTOR_TEMPLATES = [
   // Omen cards as on the set's plain M15 ones (TDM #21 / #136 against #3 /
   // #150, ink for ink).
   "omen",
+  // The leveler frame (TODO 4.5e): its bottom border is M15's, pixel for
+  // pixel, and its 2015 printings carry the line (DDP 2015, LCC 2023).
+  "m15leveler",
   // The borderless frames (TODO 4.9d, owner Round 66): the prints set both
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",
@@ -136,6 +139,11 @@ export const COLLECTOR_TEMPLATES = [
   // …and its double-faced back (TODO 4.5d, part B): FIN #16's back sets
   // both lines on the same rows.
   "sagacreaturedfcback",
+  // The Class and Case frames (TODO 4.5e): every BLB / BLC / MKM / TMT print
+  // sets both lines on M15's rows (line 1 ink 1965–1988, line 2 1999–2027,
+  // from x 97–99) — the body's black foot is M15's.
+  "class",
+  "case",
   // The Lord of the Rings scroll (TODO 4.11, Card Conjurer's 'Scroll'): its
   // black bottom border is the M15 pack's, and LTR / LTC set both lines
   // there within 1–2 px of M15's slot (LTR #470, #712, LTC #422).

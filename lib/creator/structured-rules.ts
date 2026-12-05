@@ -89,6 +89,7 @@ import {
   unreadableMarkerParts,
 } from "@/lib/cards/face-content";
 import { parseStationText, serializeStation } from "@/lib/cards/station";
+import { parseCaseText, parseClassText, serializeCaseText, serializeClassText } from "@/lib/cards/class-case";
 import { stationPlatedTier } from "@/lib/creator/station-rows";
 import { faceContentSchema } from "@/lib/validation/card";
 import type { CardKind } from "@/lib/creator/card-kinds";
@@ -136,6 +137,11 @@ export type SubmittedRulesOptions = {
    *  Planet's rows used to carry `pt: true` on the last tier: never drawn,
    *  noise in the row — the independent check of #549.) */
   stationShowsPt?: boolean;
+  /** The card is on a CLASS (`levels`) or CASE (`solve`) frame (TODO
+   *  4.5e; FrameProfile.classText): its editor is a view of the rules text.
+   *  An edit saves the text as the editor holds it (only the parts its
+   *  maker changed rewritten); a new card or a remix the canonical text. */
+  classFrame?: "levels" | "solve";
   /** The card is on the SAGA CREATURE frame (TODO 4.5d): an untouched
    *  edit's dual write must draw the same box too (lib/cards/saga-creature.ts).
    *  (`saga_creature_text` is written after the last chapter on any frame
@@ -440,6 +446,26 @@ export function submittedRulesOf(
     const hidden = sagaFromRulesText(values.rules_text);
     if (hidden.chapters.length > 0 || (hidden.intro ?? "") !== introText) return { rulesText: introText, faceContent: null };
     return { rulesText: textarea, faceContent: null };
+  }
+
+  // A card on a CLASS or CASE frame (TODO 4.5e; owner decision 1: the
+  // rules text is the data, nothing is stored beside it). The editors are
+  // views of the text (lib/creator/class-rows.ts). No row is ever written.
+  // - An EDIT (untouched or not): the text as the editor holds it — the
+  //   stored text, with only the parts its maker changed rewritten (the
+  //   editors change one part at a time; the #858 check: every other line
+  //   keeps its characters, "{W}: level 2" and a "Level 0" included).
+  // - NEW (or a remix): the CANONICAL text — the text's own reading written
+  //   back in Scryfall's shape (lib/cards/class-case.ts: "{2}{W}: Level 2",
+  //   "To solve — …"; no blank lines, an empty level 1 left out; the
+  //   reminder line as typed).
+  if (options.classFrame) {
+    if (options.opened) return { rulesText: textarea, faceContent: null };
+    const canonical =
+      options.classFrame === "levels"
+        ? serializeClassText(parseClassText(values.rules_text))
+        : serializeCaseText(parseCaseText(values.rules_text));
+    return { rulesText: canonical, faceContent: null };
   }
 
   // A card on a STATION frame (TODO 4.27a, PR 2 — the tier editor). The

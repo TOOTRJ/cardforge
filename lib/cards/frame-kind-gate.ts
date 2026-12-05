@@ -15,6 +15,8 @@ import {
   type CardKind,
   sagaCreatureDressReason,
   sagaCreatureFrameFits,
+  classCaseFrameFits,
+  classCaseFrameReason,
   subtypeDressReason,
   subtypeFrameFits,
   templateIsBasicOnly,
@@ -124,6 +126,11 @@ export function frameKindGateError(
   // Creature — the card type or a supertype word.
   if (!sagaCreatureFrameFits(resolved, face)) {
     return `${sagaCreatureDressReason(resolved)} — pick another frame.`;
+  }
+  // The Class and Case frames (TODO 4.5e) never dress a card whose type
+  // words say Creature: they print no P/T, and no printing has one.
+  if (!classCaseFrameFits(resolved, face)) {
+    return `${classCaseFrameReason(resolved)} — pick another frame.`;
   }
   // A frame whose colourless `c` is an artifact frame only (TODO 4.25)
   // dresses a colourless card only when its words say Artifact.

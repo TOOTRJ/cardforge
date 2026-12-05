@@ -135,6 +135,11 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // The textured saga (TODO 4.5d): a new template, no stored card — the
   // saga's slots on the textured masters and the family's sizes — no bump.
   "saganyx",
+  // The Class and Case frames (TODO 4.5e): new templates, no stored card —
+  // the saga's title and type slots on the class body and the family's
+  // sizes — no bump.
+  "class",
+  "case",
   // The battle (TODO 4.21b, CC's 'Battle' pack; layout v43): the family's
   // sizes on a landscape card — it joined WITH its bump (0 stored public or
   // unlisted cards).
@@ -224,6 +229,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // The Omen frame (TODO 4.27): a new template, no stored card — M15's bars
   // and the adventure panel's sizes, as the Prepare frame — no bump.
   "omen",
+  // The leveler frame (TODO 4.5e): a new template, no stored card — M15's
+  // bars over Card Conjurer's leveler box — no bump.
+  "m15leveler",
   "flip",
   "aftermath",
   "extendedart",
