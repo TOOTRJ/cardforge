@@ -24,7 +24,7 @@ import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
 import { finalizeImportMatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
-import { bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
 import {
   FRAME_TEMPLATE_VALUES,
   PREMIUM_FRAME_TEMPLATES,
@@ -185,8 +185,17 @@ export function scryfallRemixMechanics(
   // mapper's, which the save's gate derives again (lib/cards/dfc-gate.ts);
   // a transform back carries no cost (withTransformBackShape, the gate's
   // rule, applied here so the payload is what is stored).
-  const backBody = doubleFaced ? (tokenBack ?? patch.back_face?.frame_style) : undefined;
-  const backColour = doubleFaced ? patch.back_face?.color_identity : undefined;
+  // The Ixalan parchment land back (TODO 5.8): the mapper names it in the
+  // land's colour, verified or not; the import's LANDING keeps it only where
+  // it is published in that colour, else origin/main's plain land back,
+  // colourless (withPlainLandBack) — the remix's back is the landing's,
+  // never the mapped patch's, or the save's gate refuses it after the art.
+  const landedBack =
+    doubleFaced && patch.back_face?.frame_style?.template === IXALAN_LAND_BACK_BODY
+      ? finalizeImportMatch(patch, verifiedKeys).back_face
+      : null;
+  const backBody = doubleFaced ? (tokenBack ?? landedBack?.frame_style ?? patch.back_face?.frame_style) : undefined;
+  const backColour = doubleFaced ? (landedBack ? landedBack.color_identity : patch.back_face?.color_identity) : undefined;
   const layout = doubleFaced ? (dfcBodyOf(frame.template)?.layout ?? null) : null;
 
   return {

@@ -12,9 +12,10 @@
 // `produced_mana` counts Treasure Map's Treasures, so Treasure Cove would
 // read every colour).
 //
-// ONE answer for the import (lib/scryfall/import-mapper.ts), the one-click
-// move (lib/cards/dfc-adopt.ts) and the creator's follow
-// (lib/creator/land-back-colour.ts). Pure and client-safe.
+// ONE answer for the import (lib/scryfall/import-mapper.ts), the creator's
+// follow and a remix's move (lib/creator/land-back-colour.ts), the AI fill's
+// fit (lib/ai/dfc-design.ts) and the gate's grey-master rule
+// (lib/cards/dfc.ts ixalanLandBackBodyFor). Pure and client-safe.
 // ---------------------------------------------------------------------------
 
 import type { ColorIdentity } from "@/types/card";
@@ -29,14 +30,21 @@ const LETTER_COLOUR: Readonly<Record<string, ColorIdentity>> = {
 const WUBRG = ["W", "U", "B", "R", "G"] as const;
 
 /** "Add one mana of any color", "… of any one color", "… any combination of
- *  colors", "… of the chosen color", "… mana of any type". */
-const ANY_COLOUR = /\bany (?:one )?colou?r\b|\bany combination of colou?rs\b|\bchosen colou?r\b|\bmana of any type\b/i;
+ *  colors", "… of the chosen color", "… of the color of your choice",
+ *  "… of any of the exiled card's colors", "… mana of any type". */
+const ANY_COLOUR =
+  /\bany (?:one )?colou?r\b|\bany combination of colou?rs\b|\bchosen colou?r\b|\bcolou?r of your choice\b|\bany of\b[^.\n]*\bcolou?rs\b|\bmana of any type\b/i;
 
 /** The coloured mana a land's text adds, as WUBRG letters in that order, and
  *  whether it adds any colour. Reminder text (in parentheses) is read as
  *  nothing. */
 export function landManaLetters(rulesText: string | null | undefined): { letters: string[]; anyColour: boolean } {
-  const text = (rulesText ?? "").replace(/\([^()]*\)/g, " ");
+  // (Innermost first, until none is left: a reminder inside a reminder.)
+  let text = rulesText ?? "";
+  for (let before = ""; before !== text; ) {
+    before = text;
+    text = text.replace(/\([^()]*\)/g, " ");
+  }
   const found = new Set<string>();
   let anyColour = false;
   for (const clause of text.matchAll(/\badd\b([^.\n]*)/gi)) {

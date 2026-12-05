@@ -61,6 +61,7 @@
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import {
   DEFAULT_DFC_ICON,
+  IXALAN_LAND_BACK_BODY,
   backBodyFor,
   bodyFor,
   colorlessFaceAllowed,
@@ -396,10 +397,22 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   if (storedHasBody) {
     const storedColour = backColourOf(input.stored?.back, input.frontColorIdentity);
     const sent = back.color_identity;
-    if (sent && sent.length > 0 && !sameColorIdentity(sent, storedColour)) {
+    // The ONE exception (TODO 5.8, owner decision 6 — "Arrows is the way
+    // back"): a back that leaves the Ixalan parchment for the plain land
+    // back — its family changed off the compass — may be set colourless,
+    // the one key that body is published in; the lock holds every other
+    // colour change.
+    const leavesParchment =
+      storedBody === IXALAN_LAND_BACK_BODY &&
+      template !== IXALAN_LAND_BACK_BODY &&
+      template === bodyFor(layout, "back", "land", family, dfcLookOf(front));
+    if (leavesParchment && sent && sameColorIdentity(sent, ["colorless"])) {
+      colour = ["colorless"];
+    } else if (sent && sent.length > 0 && !sameColorIdentity(sent, storedColour)) {
       return { ok: false, field: "back_face.color_identity", message: DFC_BACK_COLOR_SET };
+    } else {
+      colour = storedColour;
     }
-    colour = storedColour;
   } else {
     colour = backColourOf(back, input.frontColorIdentity);
   }

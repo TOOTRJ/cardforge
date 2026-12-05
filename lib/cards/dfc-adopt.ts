@@ -119,9 +119,10 @@ export function adoptedBackColorIdentity(
 ): ColorIdentity[] {
   // The Ixalan parchment land back (TODO 5.8) is one master per colour, its
   // rims the colour of the mana the land makes — the import's rule
-  // (landManaColorIdentity over the back's own "Add …" sentences). (The move
-  // stamps the default family, whose land back is the plain one: no move
-  // lands here today; the rule is the one rule all the same.)
+  // (landManaColorIdentity over the back's own "Add …" sentences).
+  // UNREACHABLE today: the move always stamps the default (arrows) family,
+  // whose land back is the plain one — kept only so a future move onto the
+  // parchment can't colour it otherwise.
   if (backBody === IXALAN_LAND_BACK_BODY) return landManaColorIdentity(backRulesText);
   // The TRANSFORM land back only: the modal land back (5.1b) is one land
   // tint per colour, verified per colour like any back, so it keeps the

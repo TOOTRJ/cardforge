@@ -17,9 +17,12 @@ import type { DfcIconFamily, DfcLayout, DfcLook } from "@/lib/cards/dfc";
 import type { FormValues } from "@/lib/creator/form-types";
 import {
   NEW_LAND_BACK_COLOUR_FOLLOW,
+  NEW_OFF_PARCHMENT_COLOUR,
   landBackColourFor,
   stepLandBackColourFollow,
+  stepOffParchmentColour,
   type LandBackColourFollow,
+  type OffParchmentColour,
 } from "@/lib/creator/land-back-colour";
 import type { ColorIdentity } from "@/types/card";
 
@@ -43,8 +46,50 @@ export function useLandBackColourFollow(
     if (!enabled) return;
     const wanted = landBackColourFor({ layout, backType, family, look, rulesText: backRules, verifiedKeys });
     const current = (getValues("back_face.color_identity") ?? []) as ColorIdentity[];
-    const { state, write } = stepLandBackColourFollow(follow.current, current, wanted);
+    // (A transform land back leaving the compass family gives back the
+    // colour the follow took: the plain land back is published on `c`.)
+    const restoreOnLeave = layout === "transform" && backType === "land";
+    const { state, write } = stepLandBackColourFollow(follow.current, current, wanted, { restoreOnLeave });
     follow.current = state;
     if (write) setValue("back_face.color_identity", write, { shouldDirty: dirty });
   }, [enabled, dirty, layout, family, look, verifiedKeys, backType, backRules, backColour, getValues, setValue]);
+}
+
+/**
+ * An EDIT or a REMIX of a back saved ON the Ixalan parchment (TODO 5.8):
+ * leaving the compass family puts it on the plain land back, so the back
+ * goes colourless (on an edit, the one colour change the server's lock
+ * allows), and returning gives the saved colour back
+ * (lib/creator/land-back-colour.ts stepOffParchmentColour).
+ */
+export function useOffParchmentColour(
+  form: Pick<UseFormReturn<FormValues>, "control" | "setValue" | "getValues">,
+  enabled: boolean,
+  card: {
+    layout: DfcLayout | null;
+    family: DfcIconFamily;
+    look: DfcLook;
+    verifiedKeys: ReadonlySet<string>;
+    storedBackTemplate: string | null | undefined;
+    storedColour: readonly ColorIdentity[] | null | undefined;
+  },
+  options: { dirty: boolean },
+): void {
+  const { control, setValue, getValues } = form;
+  const [backType, backRules, backColour] = useWatch({
+    control,
+    name: ["back_face.card_type", "back_face.rules_text", "back_face.color_identity"],
+  });
+  const step = useRef<OffParchmentColour>(NEW_OFF_PARCHMENT_COLOUR);
+  const { layout, family, look, verifiedKeys, storedBackTemplate, storedColour } = card;
+  const { dirty } = options;
+  useEffect(() => {
+    if (!enabled) return;
+    const transformLand = layout === "transform" && backType === "land";
+    const leaving = transformLand && landBackColourFor({ layout, backType, family, look, rulesText: backRules, verifiedKeys }) === null;
+    const current = (getValues("back_face.color_identity") ?? []) as ColorIdentity[];
+    const next = stepOffParchmentColour(step.current, { storedBackTemplate, storedColour, leaving, current });
+    step.current = next.state;
+    if (next.write) setValue("back_face.color_identity", next.write, { shouldDirty: dirty });
+  }, [enabled, dirty, layout, family, look, verifiedKeys, storedBackTemplate, storedColour, backType, backRules, backColour, getValues, setValue]);
 }

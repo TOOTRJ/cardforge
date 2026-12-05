@@ -13459,14 +13459,26 @@ plain land back keeps it).
   `landManaColorIdentity` (`lib/cards/land-mana-colour.ts`) reads the
   back's "Add …" sentences — one colour, gold for "any colour" or two,
   colourless for {C} or none; never a cost (Winged Temple's {1}{G}{U}) and
-  never Scryfall's card-level `produced_mana` (Treasure Map's Treasures).
-  The import (`dfcFaceColorIdentity`), the one-click move
-  (`adoptedBackColorIdentity`) and the creator share it. In the creator a
+  never Scryfall's card-level `produced_mana` (Treasure Map's Treasures);
+  "the color of your choice" and "any of the exiled card's colors" read as
+  any colour, and a reminder inside a reminder as nothing. The import
+  (`dfcFaceColorIdentity`), the creator, the AI fill's fit (`dfcFitOf`)
+  and the gate's grey rule share it. (The one-click move,
+  `adoptedBackColorIdentity`, has a parchment branch that no move reaches:
+  the move always stamps the arrows family, whose land back is the plain
+  one.) In the creator a
   NEW compass card's land back follows its text onto the parchment where
   that is published in the colour, colourless (the plain land back)
   elsewhere, until the maker picks a colour
-  (`lib/creator/land-back-colour.ts`, `useLandBackColourFollow`); the back's
-  colour lock is unchanged. A REMIX is a new card: a compass land back it
+  (`lib/creator/land-back-colour.ts`, `useLandBackColourFollow`); leaving
+  the compass family gives back the colour the follow took (colourless —
+  never a blue plain land back). The back's colour lock holds with ONE
+  exception (owner decision 6, "Arrows is the way back"): an edit that
+  moves a back off the parchment onto the plain land back — its family off
+  the compass — may set it colourless (`resolveDfcBackFace`; the creator's
+  `useOffParchmentColour` writes it, and gives the saved colour back if
+  the icons return). The AI fill's land back takes its land's colour where
+  the parchment is published in it, as a new card's. A REMIX is a new card: a compass land back it
   MOVES onto the parchment (its source saved on the plain land back,
   colourless) takes its land's colour the same way where the parchment is
   published in it — the creator's remix through the same follow (the form's
@@ -13490,9 +13502,16 @@ plain land back keeps it).
   showcase fronts' and the extended-art ones too — Havengul, REX #7,
   SLD #1502, FIN #31) land exactly as on main
   (`tests/unit/scryfall/ixalan-land-back-imports.test.ts` holds all 86).
-  Every remix path lands as the import lands (`remixFrameFor`).
+  Every remix path lands as the import lands (`remixFrameFor`), its back
+  the LANDING's too (`scryfallRemixMechanics` reads the finalized back,
+  never the mapped one, which names the parchment unverified):
+  `tests/unit/ai/remix-ixalan-land-back.test.ts` puts the 54 through the
+  save's gates under four frame lists.
 - **Stored cards** keep their look (owner decision 4): an edit keeps the
   stored body; there is no one-click move onto the parchment.
+- **An admin's frame-preview save** of a compass land back can be refused
+  where the creator's preview offers the parchment the gate doesn't derive
+  — the same pattern as the saga backs on main; left as is.
 - **References** (face 1, every key printed): w XLN #22, u #74, b #90
   (V17 #2), r #173, g #191 (P22 #10), m XLN #235 / RIX #158, c XLN #250 /
   #249; the validator judges a row by the land's mana colour.

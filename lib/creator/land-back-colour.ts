@@ -85,9 +85,13 @@ export type LandBackColourFollow = {
   /** The colour the follow last saw or wrote (its key); null = not read
    *  since the back became a land back. */
   seen: string | null;
+  /** The colour the back held when the follow took it (colourless on a new
+   *  card, the stored colour on a remix): what it gives back when the back
+   *  leaves the compass family with the follow's colour still on it. */
+  origin?: ColorIdentity[] | null;
 };
 
-export const NEW_LAND_BACK_COLOUR_FOLLOW: LandBackColourFollow = Object.freeze({ following: true, seen: null }) as LandBackColourFollow;
+export const NEW_LAND_BACK_COLOUR_FOLLOW: LandBackColourFollow = Object.freeze({ following: true, seen: null, origin: null }) as LandBackColourFollow;
 
 const keyOf = (colour: readonly ColorIdentity[] | null | undefined): string => JSON.stringify([...(colour ?? [])].sort());
 
@@ -99,21 +103,74 @@ const keyOf = (colour: readonly ColorIdentity[] | null | undefined): string => J
  * (colourless, what the type sets) or already the rule's; any other colour —
  * "follows the front" (nothing) included — is a pick, and the follow never
  * starts over it.
+ *
+ * A transform LAND back that leaves the compass family (`restoreOnLeave`:
+ * Arrows, the borderless look) leaves the parchment for the plain land back,
+ * published on `c` alone: a colour the FOLLOW wrote and nobody changed since
+ * goes back to the colour it took (colourless on a new card, the stored one
+ * on a remix) — never a back left blue on the plain land back. A colour the
+ * maker picked stays theirs.
  */
 export function stepLandBackColourFollow(
   state: LandBackColourFollow,
   current: readonly ColorIdentity[] | null | undefined,
   wanted: readonly ColorIdentity[] | null,
+  options: { restoreOnLeave?: boolean } = {},
 ): { state: LandBackColourFollow; write: ColorIdentity[] | null } {
-  if (wanted === null) return { state: NEW_LAND_BACK_COLOUR_FOLLOW, write: null };
   const now = keyOf(current);
-  if (!state.following) return { state: { following: false, seen: now }, write: null };
+  if (wanted === null) {
+    const origin = state.origin;
+    const wrote = state.following && state.seen !== null && now === state.seen && origin != null && keyOf(origin) !== now;
+    return { state: NEW_LAND_BACK_COLOUR_FOLLOW, write: options.restoreOnLeave && wrote ? [...origin!] : null };
+  }
+  if (!state.following) return { state: { following: false, seen: now, origin: null }, write: null };
+  let origin = state.origin ?? null;
   if (state.seen === null) {
     const untouched = now === keyOf(["colorless"]) || now === keyOf(wanted);
-    if (!untouched) return { state: { following: false, seen: now }, write: null };
+    if (!untouched) return { state: { following: false, seen: now, origin: null }, write: null };
+    origin = [...(current ?? [])];
   } else if (now !== state.seen) {
-    return { state: { following: false, seen: now }, write: null };
+    return { state: { following: false, seen: now, origin: null }, write: null };
   }
-  if (now === keyOf(wanted)) return { state: { following: true, seen: now }, write: null };
-  return { state: { following: true, seen: keyOf(wanted) }, write: [...wanted] };
+  if (now === keyOf(wanted)) return { state: { following: true, seen: now, origin }, write: null };
+  return { state: { following: true, seen: keyOf(wanted), origin }, write: [...wanted] };
+}
+
+export type OffParchmentColour = {
+  /** True while the colourless on the back is the form's own write. */
+  wrote: boolean;
+};
+
+export const NEW_OFF_PARCHMENT_COLOUR: OffParchmentColour = Object.freeze({ wrote: false }) as OffParchmentColour;
+
+/**
+ * An EDIT or a REMIX of a back SAVED on the Ixalan parchment (TODO 5.8,
+ * owner decision 6: "Arrows is the way back"). Leaving the compass family
+ * (`leaving`: a transform land back whose icons or look no longer wear the
+ * parchment) puts it on the plain land back, published on `c` alone, so the
+ * form sets the back colourless — on an edit the one colour change the
+ * server's back-colour lock allows (lib/cards/dfc-gate.ts) — and gives the
+ * saved colour back when the icons return to the compass. Nothing for any
+ * other back, or a colour that is already colourless.
+ */
+export function stepOffParchmentColour(
+  state: OffParchmentColour,
+  input: {
+    storedBackTemplate: string | null | undefined;
+    storedColour: readonly ColorIdentity[] | null | undefined;
+    leaving: boolean;
+    current: readonly ColorIdentity[] | null | undefined;
+  },
+): { state: OffParchmentColour; write: ColorIdentity[] | null } {
+  if (input.storedBackTemplate !== IXALAN_LAND_BACK_BODY) return { state: NEW_OFF_PARCHMENT_COLOUR, write: null };
+  const stored = [...(input.storedColour ?? [])];
+  const now = keyOf(input.current);
+  if (input.leaving) {
+    if (!state.wrote && now === keyOf(stored) && pickFrameColorKey(stored) !== "c") {
+      return { state: { wrote: true }, write: ["colorless"] };
+    }
+    return { state, write: null };
+  }
+  if (state.wrote && now === keyOf(["colorless"])) return { state: NEW_OFF_PARCHMENT_COLOUR, write: stored };
+  return { state: NEW_OFF_PARCHMENT_COLOUR, write: null };
 }

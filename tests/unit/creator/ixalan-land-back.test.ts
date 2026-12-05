@@ -18,7 +18,14 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { KIND_DEFS, templateRefusesKind, type CardKind } from "@/lib/creator/card-kinds";
-import { NEW_LAND_BACK_COLOUR_FOLLOW, landBackColourFor, remixLandBackColour, stepLandBackColourFollow } from "@/lib/creator/land-back-colour";
+import {
+  NEW_LAND_BACK_COLOUR_FOLLOW,
+  NEW_OFF_PARCHMENT_COLOUR,
+  landBackColourFor,
+  remixLandBackColour,
+  stepLandBackColourFollow,
+  stepOffParchmentColour,
+} from "@/lib/creator/land-back-colour";
 import { creatorBackBodyFor } from "@/lib/creator/saga-back";
 
 // ---------------------------------------------------------------------------
@@ -108,6 +115,12 @@ describe("the land's colour (its own \"Add …\" sentences)", () => {
     ["a hybrid", "{T}: Add {W/U}.", ["multicolor"]],
     ["two colours", "{T}: Add {R} or {G}.", ["multicolor"]],
     ["nothing", null, ["colorless"]],
+    // Custom wordings for any colour (the independent check of #865):
+    ["the color of your choice", "{T}: Add one mana of the color of your choice.", ["multicolor"]],
+    ["any of the exiled card's colors", "{T}: Add one mana of any of the exiled card's colors.", ["multicolor"]],
+    // A reminder inside a reminder is read as nothing, all of it.
+    ["a nested reminder", "{T}: Add {U}. (Nested (reminder) text: Add {R}.)", ["blue"]],
+    ["a Treasure's reminder", "{T}: Add {C}.\n{2}, {T}: Create a Treasure token. (It's an artifact with “{T}, Sacrifice this artifact: Add one mana of any color.”)", ["colorless"]],
   ])("%s", (_label, text, colour) => {
     expect(landManaColorIdentity(text)).toEqual(colour);
   });
@@ -285,6 +298,37 @@ describe("the creator", () => {
     expect(stepLandBackColourFollow(step.state, ["green"], ["red"]).write).toBeNull();
     // Leaving the land back starts it again.
     expect(stepLandBackColourFollow(step.state, ["green"], null).state).toEqual(NEW_LAND_BACK_COLOUR_FOLLOW);
+  });
+
+  it("leaving the compass family gives back the colour the follow took (colourless on a new card, the stored one on a remix) — never a maker's pick", () => {
+    const leave = { restoreOnLeave: true };
+    // The follow takes colourless and writes blue…
+    let step = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["blue"], leave);
+    expect(step.write).toEqual(["blue"]);
+    // …Arrows: blue goes back to colourless.
+    expect(stepLandBackColourFollow(step.state, ["blue"], null, leave).write).toEqual(["colorless"]);
+    // (Only for a transform land back still on the plain land back's side: a
+    // back that left the land type, or the modal layout, is left alone.)
+    expect(stepLandBackColourFollow(step.state, ["blue"], null).write).toBeNull();
+    // A maker's pick after the follow stays theirs.
+    step = stepLandBackColourFollow(step.state, ["green"], ["blue"], leave);
+    expect(stepLandBackColourFollow(step.state, ["green"], null, leave).write).toBeNull();
+    // A follow that wrote nothing gives nothing back.
+    const same = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["colorless"], leave);
+    expect(stepLandBackColourFollow(same.state, ["colorless"], null, leave).write).toBeNull();
+  });
+
+  it("an edit or remix of a back saved ON the parchment: off the compass it goes colourless, back on it the saved colour returns", () => {
+    const input = { storedBackTemplate: IXALAN_LAND_BACK_BODY, storedColour: ["blue" as const] };
+    let step = stepOffParchmentColour(NEW_OFF_PARCHMENT_COLOUR, { ...input, leaving: false, current: ["blue"] });
+    expect(step.write).toBeNull();
+    step = stepOffParchmentColour(step.state, { ...input, leaving: true, current: ["blue"] });
+    expect(step.write).toEqual(["colorless"]);
+    expect(stepOffParchmentColour(step.state, { ...input, leaving: true, current: ["colorless"] }).write).toBeNull();
+    expect(stepOffParchmentColour(step.state, { ...input, leaving: false, current: ["colorless"] }).write).toEqual(["blue"]);
+    // Nothing for a back saved on another body, or a grey parchment.
+    expect(stepOffParchmentColour(NEW_OFF_PARCHMENT_COLOUR, { ...input, storedBackTemplate: "m15dfclandback", leaving: true, current: ["blue"] }).write).toBeNull();
+    expect(stepOffParchmentColour(NEW_OFF_PARCHMENT_COLOUR, { ...input, storedColour: ["colorless"], leaving: true, current: ["colorless"] }).write).toBeNull();
   });
 
   it("the follow never starts over a colour the maker set (\"follows the front\" included), and writes nothing where the rule agrees", () => {

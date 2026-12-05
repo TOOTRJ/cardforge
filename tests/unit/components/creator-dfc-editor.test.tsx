@@ -528,6 +528,109 @@ describe("a remix of a compass card saved before the Ixalan parchment land back 
   });
 });
 
+describe("the compass family's land-back colour on and off the parchment (TODO 5.8)", () => {
+  const parchment = (...colours: string[]) => [...TRANSFORM_VERIFIED, ...colours.map((k) => frameComboKey("ixalanlandback", k))];
+  const AZCANTA_TEXT = "(Transforms from Search for Azcanta.)\n{T}: Add {U}.";
+  /** The Card step (an edit or a remix may open on it: the rail draws the
+   *  active step as no button). */
+  async function toCard() {
+    if (screen.queryByRole("radiogroup", { name: "Transform icon family" })) return;
+    await goTo(/^card$/i);
+  }
+  async function typeBackRules(value: string) {
+    await goTo(/^text/i);
+    await faceTab(/^Back face/);
+    const el = document.querySelector<HTMLElement>("[name='back_face.rules_text'], [data-field='back_face.rules_text']");
+    if (!el) throw new Error("no back rules field");
+    await act(async () => {
+      if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
+        fireEvent.change(el, { target: { value } });
+      } else {
+        el.textContent = value;
+        fireEvent.input(el);
+      }
+      fireEvent.blur(el);
+    });
+  }
+  const azcanta = (back: Record<string, unknown>, family: string) =>
+    savedCard({
+      title: "Search for Azcanta",
+      slug: "search-for-azcanta",
+      cost: "{1}{U}",
+      card_type: "enchantment",
+      supertype: "Legendary",
+      subtypes: [],
+      rules_text: "At the beginning of your upkeep, surveil 1.",
+      power: null,
+      toughness: null,
+      frame_style: { finish: "regular", template: "m15dfcfront", dfcIcon: family, collector: "2023" },
+      back_face: {
+        title: "Azcanta, the Sunken Ruin",
+        card_type: "land",
+        supertype: "Legendary",
+        subtypes: [],
+        rules_text: AZCANTA_TEXT,
+        art_url: "https://example.com/back.png",
+        ...back,
+      },
+    });
+
+  it("a NEW card: the follow's blue goes back to colourless when the icons leave the compass — never a blue plain land back", async () => {
+    renderForm({ verifiedFrameKeys: parchment("c", "u") });
+    await clickChip("Card type", /^Transform/);
+    await clickChip("Color identity", /^blue/i);
+    await clickChip("Transform icon family", /Compass/);
+    await faceTab(/^Back face/);
+    await clickChip("Back face type", /^Land/);
+    await typeBackRules("{T}: Add {U}.");
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }));
+    await toCard();
+    await clickChip("Transform icon family", /^Arrows/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] }));
+    // …and back on the compass, the follow takes it again.
+    await clickChip("Transform icon family", /Compass/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }));
+  });
+
+  it("a REMIX of an arrows card: arrows → compass → arrows comes back to the plain land back, colourless — no dead end", async () => {
+    renderForm({ mode: "remix", card: azcanta({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] }, "arrows"), verifiedFrameKeys: parchment("c", "u") });
+    await toCard();
+    await clickChip("Transform icon family", /Compass/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }));
+    await clickChip("Transform icon family", /^Arrows/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] }));
+  });
+
+  it("an EDIT of a card saved on the blue parchment: Arrows is the way back — the plain land back, colourless, and the save sends it", async () => {
+    actions.updateCardAction.mockResolvedValue({ ok: true, cardId: CARD_ID, slug: "search-for-azcanta" });
+    renderForm({ mode: "edit", card: azcanta({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }, "compass"), verifiedFrameKeys: parchment("c", "u") });
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] });
+    await toCard();
+    await clickChip("Transform icon family", /^Arrows/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] }));
+    // Back on the compass: the saved colour, the saved body.
+    await clickChip("Transform icon family", /Compass/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }));
+    await clickChip("Transform icon family", /^Arrows/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ color_identity: ["colorless"] }));
+    await act(async () => {
+      fireEvent.click(saveButton());
+    });
+    await waitFor(() => expect(actions.updateCardAction).toHaveBeenCalledTimes(1));
+    const payload = actions.updateCardAction.mock.calls[0][1] as Record<string, unknown>;
+    expect(payload.frame_anatomy).toEqual({ dfcIcon: "arrows" });
+    expect(payload.back_face).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] });
+  });
+
+  it("a REMIX of a card saved on the blue parchment keeps its colour on the compass, and goes colourless off it", async () => {
+    renderForm({ mode: "remix", card: azcanta({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }, "compass"), verifiedFrameKeys: parchment("c", "u") });
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] });
+    await toCard();
+    await clickChip("Transform icon family", /^Arrows/);
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] }));
+  });
+});
+
 describe("an imported double-faced card (the Q3 hint)", () => {
   const legacy = () =>
     savedCard({
