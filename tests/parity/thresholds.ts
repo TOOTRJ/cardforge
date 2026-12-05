@@ -174,11 +174,9 @@ const SOURCE_MATERIAL_KNOWN_DIFFERENCES: readonly KnownDifference[] = [
 ];
 
 /** Every text slot a profile can name (tests/parity/regions.ts) — and the
- *  Prototype frame's band (TODO 4.7), a box of the ONE rules layout with its
- *  cost and P/T: its text rises with every other text at HD (the five-symbol
- *  case, darwin 2026-12-05: −3, its glyphs the region's weight; the other
- *  prototype cases −1). */
-const TEXT_REGIONS = ["title", "cost", "type", "symbol", "rules", "stat", "second.title", "second.type", "second.rules", "page.title", "page.rules", "prototype"] as const;
+ *  Prototype frame's band TEXT (TODO 4.7; never its cost or its P/T, regions
+ *  of their own held to the limits alone). */
+const TEXT_REGIONS = ["title", "cost", "type", "symbol", "rules", "stat", "second.title", "second.type", "second.rules", "page.title", "page.rules", "prototype.text"] as const;
 
 /**
  * Every entry is a difference between the two renderers that exists TODAY
@@ -197,7 +195,7 @@ export const KNOWN_DIFFERENCES: readonly KnownDifference[] = [
     min: -4,
     max: -3,
     why:
-      "At HD the preview's text sits ABOVE the bake's: by 1 px on 57 regions, 2 px on 58 and 3 px (1.5 CSS px) on 33 of 276 — names, type lines, rules and set symbols on most templates (the short M15 creature: name, type line and rules all −3). The 750 px comparison shows the same rise as −1 / −2. Seen on every text face; not traced further (the two engines place a line's baseline from the font's metrics independently). The frame, the art and the plates do not move with it.",
+      "At HD the preview's text sits ABOVE the bake's by 1 to 3 px (1.5 CSS px) — names, type lines, rules and set symbols on most templates (the short M15 creature: name, type line and rules all −3), and the Prototype band's text (TODO 4.7) at its 60 px rung (the five-symbol case's −3; at its 62 px the band reads −1). The 750 px comparison shows the same rise as −1 / −2. How many regions rise by how much moves with the matrix (tmp/parity/report.md is the record; the 2026-10 counts this entry once gave are gone). Seen on every text face; not traced further (the two engines place a line's baseline from the font's metrics independently). The frame, the art, the plates and the band's cost and P/T (regions of their own) do not move with it.",
   },
   {
     name: "750-emblem-title-end",
