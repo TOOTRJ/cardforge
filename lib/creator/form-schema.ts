@@ -355,6 +355,7 @@ export function cardFormSchemaFor(
             look: dfcLook,
             backColorIdentity: back.color_identity,
             frontColorIdentity: values.color_identity,
+            backRulesText: back.rules_text ?? null,
             verifiedKeys: backBody.verifiedKeys,
             storedBackTemplate: backBody.storedBackTemplate,
             storedFamily: backBody.storedFamily,

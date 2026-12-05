@@ -399,6 +399,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "sourcematerial/main",
       // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
       "mh2sketch/main", "mh2sketchartifact/main",
+      // TODO 5.8's Ixalan parchment land back: its page (1340–1907 px, 21
+      // px shorter than M15's) — a land's text is a line or four.
+      "ixalanlandback/main",
     ],
     ["1200 chars"],
   ],

@@ -88,6 +88,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15dfcbackleft: ["1184x864", "4:3", 1.365],
   m15dfclandfront: ["1184x864", "4:3", 1.365],
   m15dfclandback: ["1184x864", "4:3", 1.365],
+  // The Ixalan parchment land back (TODO 5.8): the art from border to border.
+  ixalanlandback: ["1232x848", "3:2", 1.45],
   m15mdfcfront: ["1184x864", "4:3", 1.365],
   m15mdfcback: ["1184x864", "4:3", 1.365],
   m15mdfclandfront: ["1184x864", "4:3", 1.365],

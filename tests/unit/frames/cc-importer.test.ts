@@ -193,6 +193,8 @@ describe("Card Conjurer recipe", () => {
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63; tests/unit/frames/zendikar-rising-frame.test.ts).
       "fullart",
       "fullartland",
+      // The Ixalan parchment land back (TODO 5.8; tests/unit/frames/ixalan-land-back-recipe.test.ts).
+      "ixalanlandback",
       // The Lord of the Rings ring (TODO 4.11, layout v65; tests/unit/frames/lotr-ring-importer.test.ts).
       "lotr",
       // The Lord of the Rings scroll (TODO 4.11, layout v62; tests/unit/frames/lotr-scroll-importer.test.ts).

@@ -233,10 +233,15 @@ describe("the set symbol's keyline on a dark type bar (4.32, owner evidence 2026
   // face over the art (DSK #43's uncommon symbol, keylined on print).
   const BORDERLESS = ["fullart", "m15borderless", "m15borderlessartifact", "m15borderlessland", "extendedart", "extendedartland", "extendedartstation", "extendedartprepare", "extendedartub", "extendedartubland", "extendedartnyx", "extendedartsnow", "m15borderlessstation", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback", "m15borderlesstextless", "room"];
 
+  // The Ixalan parchment land back (TODO 5.8) rings its symbol in BLACK —
+  // the same eight layers — over the parchment and the art's torn edge.
+  const BLACK_RING = ["ixalanlandback"];
+
   it("is set by the borderless M15 frames and extended art only — every other profile draws the glyph as before", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(template);
       if (BORDERLESS.includes(template)) expect(p.setSymbolKeyline, template).toBe(SET_SYMBOL_KEYLINE);
+      else if (BLACK_RING.includes(template)) expect(p.setSymbolKeyline, template).toBe(SET_SYMBOL_KEYLINE.replace(/#ffffff/g, "#000000"));
       else expect(p.setSymbolKeyline, template).toBeUndefined();
     }
   });

@@ -129,7 +129,7 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "nyx-saga-front": "The Nyx saga front",
   "dfc-token-transform": "Tokens that transform",
   "borderless-dfc-face": "Its borderless back face",
-  "parchment-land-back": "Ixalan's parchment land back",
+  "parchment-land-back": "Lost Caverns of Ixalan's parchment land back",
   layout: "Its own layout (Class, Case, Room, leveler, mutate…)",
   leveler: "The leveler frame for a card that isn't a creature",
   omen: "The Omen layout",
