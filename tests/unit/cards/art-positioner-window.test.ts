@@ -133,6 +133,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // window and the translucent bar and band under it; the right door has
   // none of its own.
   room: { front: [1818, 830] },
+  // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
+  class: { front: [636, 1526] },
+  case: { front: [636, 1526] },
   // Card Conjurer's ring window (TODO 4.11, layout v65): the pack's artBounds.
   lotr: { front: [1202, 918] },
   // Card Conjurer's scroll window (TODO 4.11, layout v62).
@@ -334,7 +337,8 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // TODO 4.37: the dark frame's full-bleed window; 55 with the
     // source-material frame, TODO 4.36: art to the edges too; 56 with the
     // Room, TODO 4.27: one picture across both doors, 1818 × 830.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(56);
+    // (+2: the Class and Case frames' tall column, TODO 4.5e — the saga's.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(58);
   });
 });
 

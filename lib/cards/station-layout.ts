@@ -216,8 +216,10 @@ export function stationLayout(
 // ---------------------------------------------------------------------------
 
 /** A frame piece: an <img> of `href` stretched over `rect` — right after the
- *  frame, under both finishes (and in their masks). */
-export type StationPiece = { kind: "band" | "badge" | "plate"; href: string; rect: Rect };
+ *  frame, under both finishes (and in their masks). The Class and Case
+ *  frames' headers and bars (TODO 4.5e, lib/cards/class-layout.ts) are drawn
+ *  through the same contract. */
+export type StationPiece = { kind: "band" | "badge" | "plate" | "header" | "bar"; href: string; rect: Rect };
 /** A value set by the stat fit in `slot` (StatBake / StatOverlay). */
 export type StationValue = { slot: StatSlot; value: string };
 

@@ -39,6 +39,7 @@ import {
   type FrameEra,
   type FrameTemplate,
 } from "@/types/card";
+import { isClassCaseFrame } from "@/lib/cards/class-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
  *  standard kind: its card type is the kind itself. */
@@ -117,6 +118,10 @@ export function aiFrameOptions(
     // A layout kind is made on its one frame (the double-faced saga front
     // is PR 3's).
     .filter((choice) => !isAiLayoutKind(kind) || choice.template === LAYOUT_TEMPLATE[kind])
+    // The Class and Case frames are not offered until TODO 4.5e PR 4 teaches
+    // the designer their shape (the #858 check: a design asked for one would
+    // miss it, be redone, then land on M15).
+    .filter((choice) => !isClassCaseFrame(choice.template))
     .filter((choice) => choice.availableColorKeys.length > 0)
     .map((choice) => ({
       template: choice.template,

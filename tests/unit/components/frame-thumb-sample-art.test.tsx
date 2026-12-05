@@ -227,7 +227,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Omen frame (TODO 4.27: M15's opaque master, no sample).
     // + the Room (TODO 4.27: its opaque bodies round one window, no sample).
     // + the leveler frame (TODO 4.5e: M15's opaque masters, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(117);
+    // + the Class and Case frames (TODO 4.5e: opaque bodies round their tall
+    //   column, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(119);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

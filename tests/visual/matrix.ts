@@ -233,6 +233,64 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
       flavor_text: null,
     };
   }
+  // …and the Class and Case frames (TODO 4.5e): a Class (BLB #6 Caretaker's
+  // Talent short; long, four full levels) or a Case (MKM #10 Case of the
+  // Uneaten Feast short; long, MKM #8's full first section).
+  if (dress === "Class") {
+    const level = (n: number) => pips(colour, n, 1);
+    return {
+      title: long ? "Artificer of the Endless Workshop Class" : "Caretaker's Talent",
+      card_type: "enchantment",
+      supertype: null,
+      subtypes: ["Class"],
+      cost: long ? pips(colour, 2, 1) : pips(colour, 2, 1),
+      rules_text: long
+        ? [
+            "(Gain the next level as a sorcery to add its ability.)",
+            "When this Class enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+            `${level(1)}: Level 2`,
+            "Whenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.",
+            `${level(3)}: Level 3`,
+            "When this Class becomes level 3, return target creature card from your graveyard to the battlefield.",
+            `${level(5)}: Level 4`,
+            "Creature tokens you control get +2/+2 and have vigilance and trample.",
+          ].join("\n")
+        : [
+            "(Gain the next level as a sorcery to add its ability.)",
+            "Whenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.",
+            `${pips(colour, 0, 1)}: Level 2`,
+            "When this Class becomes level 2, create a token that’s a copy of target token you control.",
+            `${level(3)}: Level 3`,
+            "Creature tokens you control get +2/+2.",
+          ].join("\n"),
+      flavor_text: null,
+      power: null,
+      toughness: null,
+    };
+  }
+  if (dress === "Case") {
+    return {
+      title: long ? "Case of the Gateway Express Long Haul" : "Case of the Uneaten Feast",
+      card_type: "enchantment",
+      supertype: null,
+      subtypes: ["Case"],
+      cost: long ? pips(colour, 1, 1) : pips(colour, 0, 1),
+      rules_text: long
+        ? [
+            "When this Case enters, choose target creature you don’t control. Each creature you control deals 1 damage to that creature.",
+            "To solve — Three or more creatures attacked this turn. (If unsolved, solve at the beginning of your end step.)",
+            "Solved — Creatures you control get +1/+0 and have first strike as long as it’s your turn.",
+          ].join("\n")
+        : [
+            "Whenever a creature you control enters, you gain 1 life.",
+            "To solve — You’ve gained 5 or more life this turn. (If unsolved, solve at the beginning of your end step.)",
+            "Solved — Sacrifice this Case: Creature cards in your graveyard gain “You may cast this card from your graveyard” until end of turn.",
+          ].join("\n"),
+      flavor_text: null,
+      power: null,
+      toughness: null,
+    };
+  }
   switch (kind) {
     case "transform":
       // (The borderless front's back is the borderless back, TODO 5.7.)

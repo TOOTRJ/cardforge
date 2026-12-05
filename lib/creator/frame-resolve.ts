@@ -56,6 +56,7 @@ import {
   type CardKind,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
+import { withoutClassCaseFrames } from "@/lib/cards/class-frame";
 
 // ---------------------------------------------------------------------------
 // One resolver for every programmatic frame write in the creator — kind
@@ -1143,7 +1144,10 @@ export function remixFrameFor(
   // match (an older caller, a test fixture) passes through untouched.
   // (An artifact on a frame that dresses its colour as the artifact master
   // needs that master's review too, TODO 5.9 — the save's gate.)
-  verifiedKeys = verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype });
+  // …and never onto the Class or Case frames until TODO 4.5e PR 4 (the
+  // #858 check: no AI path lands a card on either) — a Class printing's
+  // remix lands where main's did, M15.
+  verifiedKeys = withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

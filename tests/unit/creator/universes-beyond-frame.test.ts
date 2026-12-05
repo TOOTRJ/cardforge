@@ -115,7 +115,9 @@ describe("three templates of their own", () => {
     // (the Nyx dress an Enchantment Artifact borrows, the Enchantment kind's
     // own — TODO 4.7) is listed after them.
     expect(skins("artifact", EVERY).slice(-2)).toEqual(["m15ubartifact", "m15nyx"]);
-    expect(skins("enchantment", EVERY).slice(-2)).toEqual(["m15ub", "m15nyx"]);
+    // (…and the Class and Case frames, TODO 4.5e: the Enchantment kind's
+    // subtype dresses, after its Nyx dress.)
+    expect(skins("enchantment", EVERY).slice(-4)).toEqual(["m15ub", "m15nyx", "class", "case"]);
     const verifiedInRed = framesForKind("instant", keys(["m15", "r"], ["m15ub", "r"])).find((f) => f.template === "m15ub");
     expect(verifiedInRed?.availableColorKeys).toEqual(["r"]);
   });

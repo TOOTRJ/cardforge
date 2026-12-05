@@ -21,6 +21,7 @@ import { squareCornerFills } from "@/lib/frames/square-corners";
 import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
+import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
@@ -870,6 +871,7 @@ function CardImage({
     !isBasicLand &&
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
+    !layout.classText &&
     !layout.levels &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
@@ -880,7 +882,12 @@ function CardImage({
   // …or the LEVELER frame's three fixed bands (TODO 4.5e;
   // lib/cards/leveler-layout.ts): the same drawing — no pieces, the master
   // paints its bands, arrows and plates — through the same path.
-  const station = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
+  // …or the Class and Case frames' text column (TODO 4.5e; lib/cards/
+  // class-layout.ts): its level headers and bars are frame pieces, "Level N"
+  // is ink, every block of text a rules box — the preview's twin.
+  const stationCard = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
+  const classCase = textless || stationCard ? null : cardClassCase(layout, card);
+  const station = stationCard ?? (classCase ? { drawing: classCase.drawing } : null);
   const stationPieces = station?.drawing.pieces ?? [];
   // The card's text alignment (FrameStyle.rulesAlign, TODO 4.21e): every
   // rules box of the card alike; the layout applies it only on a frame that
