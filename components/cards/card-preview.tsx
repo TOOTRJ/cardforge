@@ -126,6 +126,7 @@ import {
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
 import { cardStationLayout, stationDrawing, type StationPiece } from "@/lib/cards/station-layout";
+import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardMutate } from "@/lib/cards/mutate-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
@@ -1247,13 +1248,22 @@ function CardFace({
     () => (textless ? null : cardLeveler(layout, face, stationStamp)),
     [textless, layout, face, stationStamp],
   );
+  // …or the Class and Case frames' text column (TODO 4.5e; lib/cards/
+  // class-layout.ts): the same contract — its headers and bars frame pieces,
+  // "Level N" ink, every block a rules box — the bake's twin.
+  const classCase = useMemo(
+    () => (textless || stationLaid ? null : cardClassCase(layout, face)),
+    [textless, stationLaid, layout, face],
+  );
   // …or the MUTATE frame's band and box (TODO 4.7's mutate;
   // lib/cards/mutate-layout.ts) — the bake's twin, the same path.
   const mutateBox = useMemo(
     () => (textless ? null : cardMutate(layout, face, drawnStats)),
     [textless, layout, face, drawnStats],
   );
-  const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : (levelerBox ?? mutateBox);
+  const station = stationLaid
+    ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) }
+    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? mutateBox);
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1270,6 +1280,7 @@ function CardFace({
     !isBasicLand &&
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
+    !layout.classText &&
     !layout.levels &&
     !layout.mutate &&
     !(layout.loyaltyRows && (loyaltyAbilities.length > 0 || (usesLoyaltyRows && staticInEditor)));
@@ -1583,7 +1594,7 @@ function CardFace({
               colorKey={plateKey}
               masterKey={masterKey}
               orientation={orientationFromAspect(aspect)}
-              testId={i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
+              testId={classCase ? "class-level-value" : i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
             />
           ))
         : null}

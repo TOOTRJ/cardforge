@@ -117,6 +117,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The Room (TODO 4.27): ONE picture across both doors, under the window
   // and the translucent type bar and band — 1818 × 830 px.
   room: ["1520x688", "21:9", 2.1904],
+  // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
+  class: ["656x1584", "9:21", 0.417],
+  case: ["656x1584", "9:21", 0.417],
   // The Card Conjurer ring window (TODO 4.11, v65): the pack's artBounds, 1202 × 918.
   lotr: ["1168x896", "4:3", 1.309],
   // The Card Conjurer scroll window (TODO 4.11, v62): 1280 × 941.

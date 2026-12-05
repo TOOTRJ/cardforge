@@ -896,6 +896,19 @@ export type FrameProfile = {
    *  text alignment. The geometry is STATION's (measured on the prints);
    *  the profile holds only the inks. Code-owned: not in the override schema. */
   tiers?: { textColorHex: string; digitColorHex: string };
+  /** The Class and Case frames' text column (TODO 4.5e; lib/cards/class-case
+   *  .ts is the text's grammar, lib/cards/class-layout.ts its layout):
+   *  `levels` — a Class: print's reminder pinned in a band of its own, then
+   *  level 1 and every later level under its drawn level header (its cost
+   *  and "Level N"); `solve` — a Case: the Case's own text, then To solve
+   *  and Solved, each after a bar. A frame that declares it sets ALL its
+   *  rules text through class-layout.ts (one size for every section, the
+   *  ONE rules layout's lines) — both renderers only draw: the headers and
+   *  bars are frame pieces under the finishes, as the station's bands. Such
+   *  a frame has no `pt` slot and offers no text alignment. The geometry is
+   *  CLASS_LAYOUT's (measured on the prints); the profile holds the ink.
+   *  Code-owned: not in the override schema. */
+  classText?: { sections: "levels" | "solve"; textColorHex: string };
   /** The LEVELER frame's text box (TODO 4.5e; lib/cards/leveler-layout.ts):
    *  three FIXED bands the master paints — the top band, then two LEVEL
    *  bands, each with its "LEVEL N-M" arrow and a P/T plate (print's rule:
@@ -4212,6 +4225,49 @@ const SAGA: FrameProfile = {
     font: "display",
   },
 };
+
+// The Class and Case body (TODO 4.5e; owner decisions 2026-12-04) — ONE
+// body under two templates: the art in a tall column on the LEFT, the text
+// in a column on the RIGHT, the M15 title bar on top and the saga body's
+// type bar at the foot (Card Conjurer's class pack: packClass.js and
+// packCase.js load the same eight frames — the frames bucket, never git;
+// scripts/lib/cc-frames.mjs CC_TEMPLATES.class / .case, the text column's
+// paper toned to M15's). Measured on 62 plain Class printings (AFR 2021,
+// CLB, BLB / BLC 2024) and 24 plain Case printings (MKM / MKC 2024) at
+// 1500 × 2100: every edge within 2–3 px of the masters'; the title, type
+// line, pips and set symbol where the saga's are (the type line's baseline
+// 1853 px on BLB / MKM against the saga slot's 1855, the symbol's box the
+// saga's); the collector line on M15's rows (line 1 ink 1965–1988, line 2
+// 1999–2027 on every BLB / BLC / MKM / TMT print). The text column is laid
+// out by lib/cards/class-layout.ts (FrameProfile.classText). ADDITIONS: new
+// templates no stored card sits on — no bump, no sweep, no badge.
+const CLASS_BODY: Omit<FrameProfile, "label" | "classText"> = {
+  ...CC_M15_COST,
+  // The masters' window + 0.1 % (115–747 × 237–1758 px on every colour —
+  // the saga's window mirrored: the same 0.4247 W × 0.7253 H, packClass.js
+  // artBounds 0.0753 / 0.1124 sit flush with it).
+  artSlot: { topPct: 11.19, leftPct: 7.57, widthPct: 42.4, heightPct: 72.68 },
+  symbolSizePct: SAGA.symbolSizePct,
+  setSymbolFit: SAGA.setSymbolFit,
+  symbolRect: SAGA.symbolRect,
+  title: SAGA.title,
+  type: SAGA.type,
+  // The text column (752–1385 px, the paper): the rules slot the layout
+  // reads its column, ceiling and ink from — x 758–1374 with 4 px of
+  // padding a side, so the text's pen starts at 762 (the prints' ink from
+  // 764–770 px: a capital's side bearing) and its lines end by 1370 (Card
+  // Conjurer's 0.5093 + 0.404 W); top to bottom the column's paper.
+  rules: {
+    rect: { topPct: (237 / 2100) * 100, leftPct: (758 / 1500) * 100, widthPct: (616 / 1500) * 100, heightPct: ((1758 - 237) / 2100) * 100 },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.standard),
+    colorHex: INK_DARK,
+    font: "body",
+  },
+  footer: SAGA.footer,
+  rulesAlignSwitch: false,
+};
+const CLASS: FrameProfile = { ...CLASS_BODY, label: "Class", classText: { sections: "levels", textColorHex: INK_DARK } };
+const CASE: FrameProfile = { ...CLASS_BODY, label: "Case", classText: { sections: "solve", textColorHex: INK_DARK } };
 
 // Adventure — the M15 Eldraine frame. The creature uses the M15 title + type
 // bars and art window, but the lower text area is an open storybook: the
@@ -10374,6 +10430,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // The Room (TODO 4.27): its own derivation of the split masters, each
   // door in its own colour past the gutter's seam.
   room: { ...ROOM, partColorSeam: ROOM_PART_SEAM },
+  // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
+  // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,
+  // line 2 1999–2027, from x 97–99), opt-in per card. No crown (no legendary
+  // Class or Case is printed), no pairs and no stamp notch yet (TODO 4.5e
+  // PR 2).
+  class: { ...CLASS, collector: M15_COLLECTOR },
+  case: { ...CASE, collector: M15_COLLECTOR },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the

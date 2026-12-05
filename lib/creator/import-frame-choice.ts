@@ -16,6 +16,7 @@ import {
   colorlessFrameFits,
   enchantmentFrameFits,
   sagaCreatureFrameFits,
+  classCaseFrameFits,
   subtypeFrameFits,
   framesForKind,
   isSingleBasicLand,
@@ -178,6 +179,8 @@ export function frameFitsImport(
   if (!enchantmentFrameFits(template, { cardType: patch.card_type, supertype: patch.supertype })) return false;
   // The saga creature body (TODO 4.5d) for a saga whose words say Creature.
   if (!sagaCreatureFrameFits(template, { cardType: patch.card_type, supertype: patch.supertype })) return false;
+  // The Class and Case frames (TODO 4.5e) for a card whose words don't say Creature.
+  if (!classCaseFrameFits(template, { cardType: patch.card_type, supertype: patch.supertype })) return false;
   // A frame whose colourless `c` is an artifact frame only (TODO 4.25: the
   // Universes Beyond extended-art frame) for a colourless card that says
   // Artifact — FIN #421, WHO #923 / #332 print a see-through frame.

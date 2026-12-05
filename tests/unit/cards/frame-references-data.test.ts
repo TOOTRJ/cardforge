@@ -197,6 +197,12 @@ const DOCUMENTED_NULLS = new Set([
   // frame, ROE 2010 — another design). The four masters are Card
   // Conjurer's drawing alone, judged by eye (owner decision 5a).
   "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
+  // The Class and Case frames (TODO 4.5e): no Class or Case is printed gold
+  // in one colour (every two-colour Class prints the gold-split pairs, PR 2)
+  // and the one colourless Case (MKM #1) the see-through frame (PR 3). The
+  // masters exist so no colour resolves to a missing master.
+  "class/m", "class/c",
+  "case/m", "case/c",
   // The mutate frame (TODO 4.7's mutate): no colourless mutate card was
   // printed; the colourless key is the artifact frame (owner answer 8).
   "m15mutate/c",

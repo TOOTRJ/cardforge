@@ -229,7 +229,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the leveler frame (TODO 4.5e: M15's opaque masters, no sample).
     // + the mutate frame (TODO 4.7's mutate: M15's masters, the art window
     //   opaque round it — the see-through bars are under the window: no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(118);
+    // + the Class and Case frames (TODO 4.5e: opaque bodies round their tall
+    //   column, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(120);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

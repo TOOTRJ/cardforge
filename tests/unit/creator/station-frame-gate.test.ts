@@ -121,6 +121,10 @@ describe("where the subtype sends a card (subtypeFrameFor)", () => {
 
   it("returns every other template unchanged, whatever the subtype", () => {
     const families = ["m15artifact", "m15vehicle", "m15station", "m15land", "m15stationland", "extendedartstation", "m15borderlessstation"];
+    // (The Class and Case frames, TODO 4.5e, are dresses of the M15 frame:
+    // their own family, held in tests/unit/creator/class-case-frame.test.ts
+    // — a card on one whose subtypes say neither goes back to M15.)
+    families.push("class", "case");
     for (const t of FRAME_TEMPLATE_VALUES) {
       if (families.includes(t)) continue;
       for (const subtypes of [["Spacecraft"], ["Planet"], ["Vehicle"], []]) {
@@ -219,7 +223,8 @@ describe("the follow and its words (TODO 4.27a, PR 2)", () => {
     expect(subtypeDressReason("m15stationland")).toBe("The Planet frame is for Planets");
     expect(subtypeDressReason("m15vehicle")).toBe("The Vehicle frame is for Vehicles");
     expect(subtypeDressReason("m15artifact")).toBeNull();
-    expect([...SUBTYPE_DRESS_WORDS].sort()).toEqual(["Planet", "Spacecraft", "Vehicle"]);
+    // (…and the Class and Case frames' words, TODO 4.5e.)
+    expect([...SUBTYPE_DRESS_WORDS].sort()).toEqual(["Case", "Class", "Planet", "Spacecraft", "Vehicle"]);
   });
 
   it("a new artifact follows Spacecraft, a new land Planet — only onto a frame the card can wear, and back to the base", async () => {

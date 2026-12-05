@@ -312,6 +312,13 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/leveler-imports.test.ts.
   "m15leveler",
   "leveler",
+  // …and the Class and Case frames (TODO 4.5e): two new templates, looks of
+  // the Enchantment kind a Class / Case subtype follows onto — every row
+  // naming either dropped; pinned in tests/unit/creator/class-case-frame
+  // .test.ts (the kinds, the follow, the gallery, the save) and
+  // tests/unit/scryfall/class-case-imports.test.ts (the import).
+  "class",
+  "case",
   // …and the mutate frame (TODO 4.7's mutate): a new creature dress under
   // M15's Variations — pinned in tests/unit/creator/mutate-follow.test.ts
   // (the kinds, the follow, the AI kept off) and
