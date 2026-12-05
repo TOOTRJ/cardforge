@@ -18,6 +18,7 @@ import {
   kindFromCard,
   subtypeDressOf,
   sagaCreatureFrameFits,
+  classCaseFrameFits,
   subtypeFrameFits,
   templateIsBasicOnly,
   templateSupportsKind,
@@ -317,6 +318,10 @@ export function validateReferenceForCombo(
     errors.push(
       `${card.name} isn't a ${subtypeDressOf(template)}; the ${label} frame dresses ${subtypeDressOf(template)}s only.`,
     );
+  } else if (!classCaseFrameFits(template, referenceTypeWords(card))) {
+    // The Class and Case frames (TODO 4.5e) print no P/T: never verified
+    // against a creature.
+    errors.push(`${card.name} is a creature; the ${label} frame dresses enchantments that are not creatures only.`);
   } else if (!sagaCreatureFrameFits(template, referenceTypeWords(card))) {
     // The saga creature body (TODO 4.5d) is verified against saga
     // CREATURES only — a plain saga never prints on it.

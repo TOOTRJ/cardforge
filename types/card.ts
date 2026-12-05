@@ -596,6 +596,16 @@ export const FRAME_TEMPLATE_VALUES = [
   // PipGlyph's own derivation of the split masters
   // (scripts/build-room-frames.mjs). An addition: no stored card changes.
   "room",
+  // The Class and Case frames (TODO 4.5e: AFR 2021 → today, MKM 2024 →
+  // today): ONE body — the art in a tall column on the left, the text in a
+  // column on the right — under two templates: `class` draws the level
+  // headers, `case` the To solve / Solved dividers (lib/cards/class-layout
+  // .ts). Card Conjurer's class pack with its paper toned to M15's. Looks
+  // of the Enchantment kind a card's Class / Case subtype follows onto
+  // (lib/creator/card-kinds.ts SUBTYPE_DRESSES). Additions: no stored card
+  // changes.
+  "class",
+  "case",
   // Showcase set families (popular recent sets).
   "lotr",
   "lotrscroll",
@@ -884,6 +894,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   split: "Split",
   aftermath: "Aftermath",
   room: "Room",
+  class: "Class",
+  case: "Case",
   lotr: "Ring",
   lotrscroll: "Scroll",
   // Set-relative: the picker prints "Strixhaven — Mystical Archive".
@@ -1097,6 +1109,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   split: "m15",
   aftermath: "m15",
   room: "m15",
+  class: "m15",
+  case: "m15",
   lotr: "lotr",
   lotrscroll: "lotr",
   mysticalarchive: "strixhaven",

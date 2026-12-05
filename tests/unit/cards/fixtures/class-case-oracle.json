@@ -1,0 +1,437 @@
+{
+ "_source": "Scryfall oracle text, one printing per card (paper; the first printing), 2026-12-04 — TODO 4.5e. printSizePx: the print's level / section text size read off its Scryfall PNG at 1500 x 2100 (line pitch / 0.98); null where the scan was not read.",
+ "cards": [
+  {
+   "layout": "class",
+   "printing": "AFR #6",
+   "name": "Cleric Class",
+   "colors": "W",
+   "cost": "{W}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nIf you would gain life, you gain that much life plus 1 instead.\n{3}{W}: Level 2\nWhenever you gain life, put a +1/+1 counter on target creature you control.\n{4}{W}: Level 3\nWhen this Class becomes level 3, return target creature card from your graveyard to the battlefield. You gain life equal to that creature's toughness.",
+   "printSizePx": 65.5
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #29",
+   "name": "Paladin Class",
+   "colors": "W",
+   "cost": "{W}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nSpells your opponents cast during your turn cost {1} more to cast.\n{2}{W}: Level 2\nCreatures you control get +1/+1.\n{4}{W}: Level 3\nWhenever you attack, until end of turn, target attacking creature gets +1/+1 for each other attacking creature and gains double strike.",
+   "printSizePx": 67.4
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #81",
+   "name": "Wizard Class",
+   "colors": "U",
+   "cost": "{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nYou have no maximum hand size.\n{2}{U}: Level 2\nWhen this Class becomes level 2, draw two cards.\n{4}{U}: Level 3\nWhenever you draw a card, put a +1/+1 counter on target creature you control.",
+   "printSizePx": 72.1
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #125",
+   "name": "Warlock Class",
+   "colors": "B",
+   "cost": "{B}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of your end step, if a creature died this turn, each opponent loses 1 life.\n{1}{B}: Level 2\nWhen this Class becomes level 2, look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.\n{6}{B}: Level 3\nAt the beginning of your end step, each opponent loses life equal to the life they lost this turn. (Damage causes loss of life.)",
+   "printSizePx": 59.1
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #131",
+   "name": "Barbarian Class",
+   "colors": "R",
+   "cost": "{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nIf you would roll one or more dice, instead roll that many dice plus one and ignore the lowest roll.\n{1}{R}: Level 2\nWhenever you roll one or more dice, target creature you control gets +2/+0 and gains menace until end of turn.\n{2}{R}: Level 3\nCreatures you control have haste.",
+   "printSizePx": 72.0
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #180",
+   "name": "Druid Class",
+   "colors": "G",
+   "cost": "{1}{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nLandfall — Whenever a land you control enters, you gain 1 life.\n{2}{G}: Level 2\nYou may play an additional land on each of your turns.\n{4}{G}: Level 3\nWhen this Class becomes level 3, target land you control becomes a creature with haste and \"This creature's power and toughness are each equal to the number of lands you control.\" It's still a land.",
+   "printSizePx": 59.4
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #202",
+   "name": "Ranger Class",
+   "colors": "G",
+   "cost": "{1}{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/2 green Wolf creature token.\n{1}{G}: Level 2\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{3}{G}: Level 3\nYou may look at the top card of your library any time.\nYou may cast creature spells from the top of your library.",
+   "printSizePx": 65.5
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #217",
+   "name": "Bard Class",
+   "colors": "GR",
+   "cost": "{R}{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nLegendary creatures you control enter with an additional +1/+1 counter on them.\n{R}{G}: Level 2\nLegendary spells you cast cost {R}{G} less to cast. This effect reduces only the amount of colored mana you pay.\n{3}{R}{G}: Level 3\nWhenever you cast a legendary spell, exile the top two cards of your library. You may play them this turn.",
+   "printSizePx": 63.4
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #222",
+   "name": "Fighter Class",
+   "colors": "RW",
+   "cost": "{R}{W}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{R}{W}: Level 2\nEquip abilities you activate cost {2} less to activate.\n{3}{R}{W}: Level 3\nWhenever a creature you control attacks, up to one target creature blocks it this combat if able.",
+   "printSizePx": 65.5
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #228",
+   "name": "Monk Class",
+   "colors": "UW",
+   "cost": "{W}{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nThe second spell you cast each turn costs {1} less to cast.\n{W}{U}: Level 2\nWhen this Class becomes level 2, return up to one target nonland permanent to its owner's hand.\n{1}{W}{U}: Level 3\nAt the beginning of your upkeep, exile the top card of your library. For as long as it remains exiled, it has \"You may cast this card from exile as long as you've cast another spell this turn.\"",
+   "printSizePx": 59.2
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #230",
+   "name": "Rogue Class",
+   "colors": "BU",
+   "cost": "{U}{B}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control deals combat damage to a player, exile the top card of that player's library face down. You may look at it for as long as it remains exiled.\n{1}{U}{B}: Level 2\nCreatures you control have menace.\n{2}{U}{B}: Level 3\nYou may play cards exiled with this Class, and you may spend mana as though it were mana of any color to cast those spells.",
+   "printSizePx": 56.6
+  },
+  {
+   "layout": "class",
+   "printing": "AFR #233",
+   "name": "Sorcerer Class",
+   "colors": "RU",
+   "cost": "{U}{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, draw two cards, then discard two cards.\n{U}{R}: Level 2\nCreatures you control have \"{T}: Add {U} or {R}. Spend this mana only to cast an instant or sorcery spell or to gain a Class level.\"\n{3}{U}{R}: Level 3\nWhenever you cast an instant or sorcery spell, that spell deals damage to each opponent equal to the number of instant and sorcery spells you've cast this turn.",
+   "printSizePx": 56.9
+  },
+  {
+   "layout": "class",
+   "printing": "CLB #663",
+   "name": "Artificer Class",
+   "colors": "U",
+   "cost": "{1}{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nThe first artifact spell you cast each turn costs {1} less to cast.\n{1}{U}: Level 2\nWhen this Class becomes level 2, reveal cards from the top of your library until you reveal an artifact card. Put that card into your hand and the rest on the bottom of your library in a random order.\n{5}{U}: Level 3\nAt the beginning of your end step, create a token that's a copy of target artifact you control.",
+   "printSizePx": 59.2
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #5",
+   "name": "Builder's Talent",
+   "colors": "W",
+   "cost": "{1}{W}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 0/4 white Wall creature token with defender.\n{W}: Level 2\nWhenever one or more noncreature, nonland permanents you control enter, put a +1/+1 counter on target creature you control.\n{4}{W}: Level 3\nWhen this Class becomes level 3, return target noncreature, nonland permanent card from your graveyard to the battlefield.",
+   "printSizePx": 59.1
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #6",
+   "name": "Caretaker's Talent",
+   "colors": "W",
+   "cost": "{2}{W}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more tokens you control enter, draw a card. This ability triggers only once each turn.\n{W}: Level 2\nWhen this Class becomes level 2, create a token that's a copy of target token you control.\n{3}{W}: Level 3\nCreature tokens you control get +2/+2.",
+   "printSizePx": 65.3
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #51",
+   "name": "Gossip's Talent",
+   "colors": "U",
+   "cost": "{1}{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control enters, surveil 1.\n{1}{U}: Level 2\nWhenever you attack, target attacking creature with power 3 or less can't be blocked this turn.\n{3}{U}: Level 3\nWhenever a creature you control deals combat damage to a player, you may exile it, then return it to the battlefield under its owner's control.",
+   "printSizePx": 65.4
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #75",
+   "name": "Stormchaser's Talent",
+   "colors": "U",
+   "cost": "{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 1/1 blue and red Otter creature token with prowess.\n{3}{U}: Level 2\nWhen this Class becomes level 2, return target instant or sorcery card from your graveyard to your hand.\n{5}{U}: Level 3\nWhenever you cast an instant or sorcery spell, create a 1/1 blue and red Otter creature token with prowess.",
+   "printSizePx": 61.0
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #83",
+   "name": "Bandit's Talent",
+   "colors": "B",
+   "cost": "{1}{B}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, each opponent discards two cards unless they discard a nonland card.\n{B}: Level 2\nAt the beginning of each opponent's upkeep, if that player has one or fewer cards in hand, they lose 2 life.\n{3}{B}: Level 3\nAt the beginning of your draw step, draw an additional card for each opponent who has one or fewer cards in hand.",
+   "printSizePx": 61.3
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #111",
+   "name": "Scavenger's Talent",
+   "colors": "B",
+   "cost": "{B}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever one or more creatures you control die, create a Food token. This ability triggers only once each turn.\n{1}{B}: Level 2\nWhenever you sacrifice a permanent, target player mills two cards.\n{2}{B}: Level 3\nAt the beginning of your end step, you may sacrifice three other nonland permanents. If you do, return a creature card from your graveyard to the battlefield with a finality counter on it.",
+   "printSizePx": 57.0
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #124",
+   "name": "Artist's Talent",
+   "colors": "R",
+   "cost": "{1}{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever you cast a noncreature spell, you may discard a card. If you do, draw a card.\n{2}{R}: Level 2\nNoncreature spells you cast cost {1} less to cast.\n{2}{R}: Level 3\nIf a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead.",
+   "printSizePx": 61.2
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #125",
+   "name": "Blacksmith's Talent",
+   "colors": "R",
+   "cost": "{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a colorless Equipment artifact token named Sword with \"Equipped creature gets +1/+1\" and equip {2}.\n{2}{R}: Level 2\nAt the beginning of combat on your turn, attach target Equipment you control to up to one target creature you control.\n{3}{R}: Level 3\nDuring your turn, equipped creatures you control have double strike and haste.",
+   "printSizePx": 56.9
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #179",
+   "name": "Hunter's Talent",
+   "colors": "G",
+   "cost": "{1}{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, target creature you control deals damage equal to its power to target creature you don't control.\n{1}{G}: Level 2\nWhenever you attack, target attacking creature gets +1/+0 and gains trample until end of turn.\n{3}{G}: Level 3\nAt the beginning of your end step, if you control a creature with power 4 or greater, draw a card.",
+   "printSizePx": 59.1
+  },
+  {
+   "layout": "class",
+   "printing": "BLB #180",
+   "name": "Innkeeper's Talent",
+   "colors": "G",
+   "cost": "{1}{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control.\n{G}: Level 2\nPermanents you control with counters on them have ward {1}.\n{3}{G}: Level 3\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.",
+   "printSizePx": 61.3
+  },
+  {
+   "layout": "class",
+   "printing": "BLC #14",
+   "name": "Fortune Teller's Talent",
+   "colors": "U",
+   "cost": "{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nYou may look at the top card of your library any time.\n{3}{U}: Level 2\nAs long as you've cast a spell this turn, you may play cards from the top of your library.\n{2}{U}: Level 3\nSpells you cast from anywhere other than your hand cost {2} less to cast.",
+   "printSizePx": 67.4
+  },
+  {
+   "layout": "class",
+   "printing": "BLC #22",
+   "name": "Alchemist's Talent",
+   "colors": "R",
+   "cost": "{3}{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create two tapped Treasure tokens.\n{1}{R}: Level 2\nTreasures you control have \"{T}, Sacrifice this artifact: Add two mana of any one color.\"\n{4}{R}: Level 3\nWhenever you cast a spell, if mana from a Treasure was spent to cast it, this Class deals damage equal to that spell's mana value to each opponent.",
+   "printSizePx": 60.9
+  },
+  {
+   "layout": "class",
+   "printing": "BLC #31",
+   "name": "Gourmand's Talent",
+   "colors": "G",
+   "cost": "{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nDuring your turn, artifacts you control are Foods in addition to their other types and have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\"\n{2}{G}: Level 2\nWhenever you gain life for the first time each turn, create a 3/3 green Raccoon creature token.\n{3}{G}: Level 3\nWhenever you gain life for the first time each turn, put a +1/+1 counter on each creature you control.",
+   "printSizePx": 59.0
+  },
+  {
+   "layout": "class",
+   "printing": "BLC #36",
+   "name": "Fisher's Talent",
+   "colors": "GU",
+   "cost": "{2}{G}{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of your upkeep, look at the top card of your library. You may reveal it if it's a land card. Create a 1/1 blue Fish creature token if you revealed it this way. Then draw a card.\n{G}{U}: Level 2\nIf you would create a Fish token, create a 3/3 blue Shark creature token instead.\n{2}{G}{U}: Level 3\nIf you would create a Shark token, create an 8/8 blue Octopus creature token instead.",
+   "printSizePx": 57.0
+  },
+  {
+   "layout": "class",
+   "printing": "TMT #13",
+   "name": "Leader's Talent",
+   "colors": "W",
+   "cost": "{1}{W}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever you attack, put a +1/+1 counter on target attacking creature.\n{2}{W}: Level 2\nWhenever a creature you control leaves the battlefield, if it had a counter on it, you gain 2 life.\n{3}{W}: Level 3\nWhenever you cast a spell, put a +1/+1 counter on each creature you control.",
+   "printSizePx": null
+  },
+  {
+   "layout": "class",
+   "printing": "TMT #34",
+   "name": "Does Machines",
+   "colors": "U",
+   "cost": "{1}{U}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, mill two cards, draw two cards, then discard two cards.\n{1}{U}: Level 2\nWhen this Class becomes level 2, return up to two target artifact cards from your graveyard to your hand.\n{4}{U}: Level 3\nAt the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it isn't a creature, it becomes a 0/0 Robot creature in addition to its other types.",
+   "printSizePx": null
+  },
+  {
+   "layout": "class",
+   "printing": "TMT #67",
+   "name": "Ninja Teen",
+   "colors": "B",
+   "cost": "{2}{B}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever a creature you control leaves the battlefield, each opponent loses 1 life.\n{1}{B}: Level 2\nCreatures you control get +1/+0 and have menace.\n{B}: Level 3\nCreature cards in your graveyard have sneak {3}{B}.\nYou may cast creature spells from your graveyard using their sneak abilities.",
+   "printSizePx": null
+  },
+  {
+   "layout": "class",
+   "printing": "TMT #89",
+   "name": "Cool but Rude",
+   "colors": "R",
+   "cost": "{1}{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhenever you attack, you may discard a card. If you do, draw a card.\n{1}{R}: Level 2\nWhenever you discard a card, this Class deals 2 damage to each opponent.\n{1}{R}: Level 3\nWhen this Class becomes level 3, search your library for a card, put it into your hand, shuffle, then discard a card at random.",
+   "printSizePx": null
+  },
+  {
+   "layout": "class",
+   "printing": "TMT #128",
+   "name": "Party Dude",
+   "colors": "G",
+   "cost": "{G}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, each player creates a Food token.\n{1}{G}: Level 2\nWhenever an artifact an opponent controls is put into a graveyard from the battlefield, draw a card.\n{4}{G}: Level 3\nWhenever one or more of your opponents are attacked, up to one target attacking creature gets +X/+X until end of turn, where X is the number of cards in your hand.",
+   "printSizePx": null
+  },
+  {
+   "layout": "class",
+   "printing": "SOC #26",
+   "name": "Intermediate Chirography",
+   "colors": "B",
+   "cost": "{1}{B}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nWhen this Class enters, create a 2/1 white and black Inkling creature token with flying.\n{1}{B}: Level 2\nWhenever you lose life for the first time each turn, put a +1/+1 counter on target creature you control.\n{2}{B}: Level 3\nAt the beginning of each end step, if a modified creature died under your control this turn, create a 2/1 white and black Inkling creature token with flying. (Equipment, Auras you control, and counters are modifications.)",
+   "printSizePx": 53.4
+  },
+  {
+   "layout": "class",
+   "printing": "SOC #30",
+   "name": "Advanced Reconstruction",
+   "colors": "R",
+   "cost": "{3}{R}",
+   "oracle": "(Gain the next level as a sorcery to add its ability.)\nAt the beginning of your first main phase, mill a card, then exile a card from your graveyard at random. You may play the exiled card this turn.\n{1}{R}: Level 2\nWhenever one or more cards leave your graveyard, this Class deals 2 damage to each opponent.\n{1}{R}: Level 3\nSpells you cast from anywhere other than your hand cost {2} less to cast.",
+   "printSizePx": 59.0
+  },
+  {
+   "layout": "case",
+   "printing": "MKC #19",
+   "name": "Case of the Shifting Visage",
+   "colors": "U",
+   "cost": "{1}{U}{U}",
+   "oracle": "At the beginning of your upkeep, surveil 1.\nTo solve — There are fifteen or more cards in your graveyard. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you cast a nonlegendary creature spell, copy that spell. (The copy becomes a token.)",
+   "printSizePx": 73.8
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #1",
+   "name": "Case of the Shattered Pact",
+   "colors": "",
+   "cost": "{2}",
+   "oracle": "When this Case enters, search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nTo solve — There are five colors among permanents you control. (If unsolved, solve at the beginning of your end step.)\nSolved — At the beginning of combat on your turn, target creature you control gains flying, double strike, and vigilance until end of turn.",
+   "printSizePx": 65.6
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #8",
+   "name": "Case of the Gateway Express",
+   "colors": "W",
+   "cost": "{1}{W}",
+   "oracle": "When this Case enters, choose target creature you don't control. Each creature you control deals 1 damage to that creature.\nTo solve — Three or more creatures attacked this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Creatures you control get +1/+0.",
+   "printSizePx": 73.9
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #9",
+   "name": "Case of the Pilfered Proof",
+   "colors": "W",
+   "cost": "{1}{W}",
+   "oracle": "Whenever a Detective you control enters or is turned face up, put a +1/+1 counter on it.\nTo solve — You control three or more Detectives. (If unsolved, solve at the beginning of your end step.)\nSolved — If one or more tokens would be created under your control, those tokens plus a Clue token are created instead. (It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+   "printSizePx": 61.1
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #10",
+   "name": "Case of the Uneaten Feast",
+   "colors": "W",
+   "cost": "{W}",
+   "oracle": "Whenever a creature you control enters, you gain 1 life.\nTo solve — You've gained 5 or more life this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Sacrifice this Case: Creature cards in your graveyard gain \"You may cast this card from your graveyard\" until end of turn.",
+   "printSizePx": 69.5
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #44",
+   "name": "Case of the Filched Falcon",
+   "colors": "U",
+   "cost": "{U}",
+   "oracle": "When this Case enters, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nTo solve — You control three or more artifacts. (If unsolved, solve at the beginning of your end step.)\nSolved — {2}{U}, Sacrifice this Case: Put four +1/+1 counters on target noncreature artifact. It becomes a 0/0 Bird creature with flying in addition to its other types.",
+   "printSizePx": 63.1
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #45",
+   "name": "Case of the Ransacked Lab",
+   "colors": "U",
+   "cost": "{2}{U}",
+   "oracle": "Instant and sorcery spells you cast cost {1} less to cast.\nTo solve — You've cast four or more instant and sorcery spells this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you cast an instant or sorcery spell, draw a card.",
+   "printSizePx": 76.0
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #79",
+   "name": "Case of the Gorgon's Kiss",
+   "colors": "B",
+   "cost": "{B}",
+   "oracle": "When this Case enters, destroy up to one target creature that was dealt damage this turn.\nTo solve — Three or more creature cards were put into graveyards from anywhere this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — This Case is a 4/4 Gorgon creature with deathtouch and lifelink in addition to its other types.",
+   "printSizePx": 65.6
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #80",
+   "name": "Case of the Stashed Skeleton",
+   "colors": "B",
+   "cost": "{1}{B}",
+   "oracle": "When this Case enters, create a 2/1 black Skeleton creature token and suspect it. (It has menace and can't block.)\nTo solve — You control no suspected Skeletons. (If unsolved, solve at the beginning of your end step.)\nSolved — {1}{B}, Sacrifice this Case: Search your library for a card, put it into your hand, then shuffle. Activate only as a sorcery.",
+   "printSizePx": 61.1
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #113",
+   "name": "Case of the Burning Masks",
+   "colors": "R",
+   "cost": "{1}{R}{R}",
+   "oracle": "When this Case enters, it deals 3 damage to target creature an opponent controls.\nTo solve — Three or more sources you controlled dealt damage this turn. (If unsolved, solve at the beginning of your end step.)\nSolved — Sacrifice this Case: Exile the top three cards of your library. Choose one of them. You may play that card this turn.",
+   "printSizePx": 69.5
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #114",
+   "name": "Case of the Crimson Pulse",
+   "colors": "R",
+   "cost": "{2}{R}",
+   "oracle": "When this Case enters, discard a card, then draw two cards.\nTo solve — You have no cards in hand. (If unsolved, solve at the beginning of your end step.)\nSolved — At the beginning of your upkeep, discard your hand, then draw two cards.",
+   "printSizePx": 75.8
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #155",
+   "name": "Case of the Locked Hothouse",
+   "colors": "G",
+   "cost": "{3}{G}",
+   "oracle": "You may play an additional land on each of your turns.\nTo solve — You control seven or more lands. (If unsolved, solve at the beginning of your end step.)\nSolved — You may look at the top card of your library any time, and you may play lands and cast creature and enchantment spells from the top of your library.",
+   "printSizePx": 71.6
+  },
+  {
+   "layout": "case",
+   "printing": "MKM #156",
+   "name": "Case of the Trampled Garden",
+   "colors": "G",
+   "cost": "{2}{G}",
+   "oracle": "When this Case enters, distribute two +1/+1 counters among one or two target creatures you control.\nTo solve — Creatures you control have total power 8 or greater. (If unsolved, solve at the beginning of your end step.)\nSolved — Whenever you attack, put a +1/+1 counter on target attacking creature. It gains trample until end of turn.",
+   "printSizePx": 65.5
+  },
+  {
+   "layout": "case",
+   "printing": "MBC #62",
+   "name": "Case of the Lost Witness",
+   "colors": "U",
+   "cost": "{1}{U}",
+   "oracle": "When this Case enters, conjure four cards named Fblthp, the Lost into your library, then shuffle. Draw a card.\nTo solve — You control a legendary Homunculus.\nSolved — You may look at the top card of your library any time and you may play lands and cast spells from the top of your library.",
+   "printSizePx": 72.3
+  }
+ ]
+}

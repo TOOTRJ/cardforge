@@ -25,6 +25,7 @@ import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
+import { CaseEditor, ClassEditor } from "@/components/creator/panels/class-editor";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
 import { PrototypeEditor } from "@/components/creator/panels/prototype-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
@@ -60,11 +61,15 @@ type TextPanelProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into rules_text at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** The rules text the card opened with (an edit's or a remix's starting
+   *  text; null on a new card) — the station, Class, Case and Prototype
+   *  editors leave a box that still holds its opened text alone on blur. */
+  openedRulesText?: string | null;
   /** An edit of a stored card (the Prototype editor's colour note). */
   editMode?: boolean;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol, editMode = false }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, editMode = false }: TextPanelProps) {
   const {
     control,
     register,
@@ -88,6 +93,10 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, editMode = false }: Te
   // box under it — the Prototype editor is the rules field (a view of the
   // same `rules_text`).
   const prototype = Boolean(profile.prototype) && !textless;
+  // The Class and Case frames (TODO 4.5e): their editors are the rules
+  // field too (views of the same `rules_text`).
+  const classSections = textless ? null : (profile.classText?.sections ?? null);
+  const ownEditor = station || leveler || prototype || classSections !== null;
   // The words row (TODO 6.2): the card's "this …" from its type and subtypes.
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
@@ -107,10 +116,12 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, editMode = false }: Te
       {/* ONE control under its toolbar: the editor is the field — named for
           it, described by the helper or the error. No group around the two
           that would say "Rules text" twice (TODO 3b.24). */}
-      {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
+      {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} editMode={editMode} /> : null}
-      {station || leveler || prototype ? null : (
+      {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} editMode={editMode} openedRulesText={openedRulesText} /> : null}
+      {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
+      {ownEditor ? null : (
       <FieldGroup
         kind="control"
         label="Rules text"

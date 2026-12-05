@@ -54,9 +54,13 @@ type PrototypeEditorProps = {
   onInsertSymbol: (token: string) => void;
   /** An edit (the card's colour is locked: the note says so). */
   editMode?: boolean;
+  /** The rules text the card opened with (an edit's or a remix's; null on a
+   *  new card): a box that still holds its opened text is left alone on
+   *  blur, as the station, Class and Case editors leave theirs. */
+  openedRulesText?: string | null;
 };
 
-export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false }: PrototypeEditorProps) {
+export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false, openedRulesText = null }: PrototypeEditorProps) {
   const {
     control,
     setValue,
@@ -204,6 +208,8 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
               onBlur={() => {
                 if (!typedIn.current) return;
                 typedIn.current = false;
+                // (Typed in and put back: the box is the card's as opened.)
+                if (openedRulesText !== null && rows.rest === prototypeRowsOfText(openedRulesText).rest) return;
                 const next = printTypography(rows.rest, "rules");
                 if (next !== rows.rest) write(applyPrototypeEdit(rulesText, { part: "rest", text: next }));
               }}

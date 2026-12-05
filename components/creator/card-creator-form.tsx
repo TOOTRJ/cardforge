@@ -79,7 +79,7 @@ import { aiDialogColorKey } from "@/lib/ai/frame-choices";
 import { isAiLayoutKind, layoutSkinOf } from "@/lib/ai/layout-design";
 import { fillCreditsFor, isAiDfcKind } from "@/lib/ai/dfc-design";
 import {
-  EMBLEM_UNFILLED_FIELDS,
+  fillHiddenFieldsFor,
   FILL_PRESETS,
   fillArtFrameOf,
   type CardFillField,
@@ -130,7 +130,7 @@ import { SecondPartLossDialog } from "@/components/creator/second-part-loss-dial
 import { ArtPanel } from "@/components/creator/panels/art-panel";
 import { TextPanel } from "@/components/creator/panels/text-panel";
 import { usePrototypeColorFollow } from "@/components/creator/panels/prototype-editor";
-import { prototypeBlocked } from "@/lib/creator/prototype-rows";
+import { applyPrototypeEdit, prototypeBlocked, prototypeRowsOfText } from "@/lib/creator/prototype-rows";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   useArtAutoFit,
@@ -261,6 +261,9 @@ import {
   type SubmittedRulesOptions,
 } from "@/lib/creator/structured-rules";
 import { isStationFrame } from "@/lib/cards/station-frame";
+import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
+import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
+import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
 import { basicLandManaKey } from "@/lib/cards/watermark";
@@ -304,6 +307,8 @@ import {
   subtypeFrameFor,
   SUBTYPE_DRESS_WORDS,
   subtypesSay,
+  templateRefusesKind,
+  classCaseFrameFits,
   enchantmentFrameFor,
   snowDressBaseOf,
   enchantmentDressBaseOf,
@@ -1618,6 +1623,8 @@ export function CardCreatorForm({
     ...(isEdit ? { storedRulesText: card?.rules_text ?? null } : {}),
     // The saga creature's box (TODO 4.5d): its lines after the chapters.
     sagaCreatureFrame: isSagaCreatureDress(normalizeFrameTemplate(values.frame_style?.template)),
+    // The Class and Case frames (TODO 4.5e): an edited text saves canonical.
+    ...classFrameOption(values.frame_style?.template),
   });
   // Strong language in the card's text (owner policy 2026-10-28): the save
   // goes PRIVATE, whatever the Publish step says — the same detector and
@@ -1883,8 +1890,13 @@ export function CardCreatorForm({
     // Vehicle frame, which the server refuses for it.
     const colorKey = pickFrameColorKey(getValues("color_identity"));
     const published = new Set(verifiedFrameKeys);
+    // …and only a dress of the card's own kind: the Class and Case frames
+    // (TODO 4.5e) dress the Enchantment kind's M15 frame, which a creature,
+    // an instant and a sorcery share — and never a card whose words say
+    // Creature (classCaseFrameFits: they print no P/T).
+    const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
     const next = subtypeFrameFor(current, parseSubtypes(getValues("subtypes_text")), (dress) =>
-      isFrameComboAvailable(dress, colorKey, published),
+      isFrameComboAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind) && classCaseFrameFits(dress, words),
     );
     if (next === current) return;
     if (!isFrameComboAvailable(next, colorKey, published)) return;
@@ -3359,7 +3371,30 @@ export function CardCreatorForm({
     setIfPresent("supertype", patch.supertype);
     setIfPresent("subtypes_text", patch.subtypes_text);
     setIfPresent("rarity", patch.rarity);
-    setIfPresent("rules_text", patch.rules_text);
+    // A Class or a Case (TODO 4.5e; the #858 check — the AI is taught
+    // neither frame until PR 4): an idea's text outside the frame's grammar
+    // never sits on it as level 1. A new card goes back to the standard
+    // frame (the dress's base), as an idea without the subtype already does
+    // through the subtype follow; a card whose frame is locked (an edit, a
+    // remix) keeps its own text.
+    const classTemplate = normalizeFrameTemplate(getValues("frame_style.template"));
+    const ideaOffClassFrame =
+      patch.rules_text !== undefined && isClassCaseFrame(classTemplate) && !classFrameFits(classTemplate, patch.rules_text);
+    // …and the Prototype frame (TODO 4.7, owner decision 10 — the AI
+    // doesn't write the Prototype line until the frame's AI PR): an idea's
+    // rules text with no Prototype line goes into the box under the band,
+    // the card's own Prototype line kept (applyPrototypeEdit: that part
+    // alone).
+    const ideaIntoPrototypeBox =
+      patch.rules_text !== undefined && isPrototypeFrame(classTemplate) && prototypeRowsOfText(patch.rules_text).line === null;
+    if (ideaOffClassFrame && isRevise) {
+      toast.info(`The idea's rules text isn't laid out as a ${classFrameSections(classTemplate) === "levels" ? "Class's levels" : "Case's sections"} — the card keeps its own.`);
+    } else if (ideaIntoPrototypeBox) {
+      setValue("rules_text", applyPrototypeEdit(getValues("rules_text") ?? "", { part: "rest", text: patch.rules_text! }), { shouldDirty: true });
+    } else {
+      setIfPresent("rules_text", patch.rules_text);
+      if (ideaOffClassFrame) setValue("frame_style.template", subtypeFrameFor(classTemplate, []), { shouldDirty: true });
+    }
     // (A text that ARRIVES plates its own tier: lib/creator/station-rows.ts.)
     if (patch.rules_text !== undefined) setValue("station_pt_tier", null, { shouldDirty: true });
     setIfPresent("flavor_text", patch.flavor_text);
@@ -3370,7 +3405,7 @@ export function CardCreatorForm({
 
     // The AI writes rules_text — mirror it into the row editors when the
     // card is a walker/saga so the Text step reflects the patch.
-    if (patch.rules_text !== undefined) {
+    if (patch.rules_text !== undefined && !(ideaOffClassFrame && isRevise)) {
       const patchedKind = kindFromCard(
         getValues("card_type"),
         getValues("frame_style.template"),
@@ -3382,10 +3417,12 @@ export function CardCreatorForm({
 
     // The idea's parts, as the AI wrote them (TODO CP1). The type line is
     // locked while revising, so a revise never takes it.
+    // (…not the rules text an idea left out on a locked Class / Case, above.)
+    const written = ideaOffClassFrame && isRevise ? { ...patch, rules_text: undefined } : patch;
     recordAiOrigins(
       aiOrigins.parts,
-      fillWrittenParts(patch, { revise: isRevise }),
-      { ...patch, subtypes: patch.subtypes_text !== undefined ? parseSubtypes(patch.subtypes_text) : undefined },
+      fillWrittenParts(written, { revise: isRevise }),
+      { ...written, subtypes: written.subtypes_text !== undefined ? parseSubtypes(written.subtypes_text) : undefined },
     );
   };
 
@@ -6183,12 +6220,47 @@ export function CardCreatorForm({
                       insertSymbol(rulesTextRef, token)
                     }
                     editMode={mode === "edit"}
+                    // The text the card opened with (the station, Class,
+                    // Case and Prototype editors' baseline): an edit's or a
+                    // remix's starting text — `defaults`, which a save's
+                    // refresh resets the form to — none on a new card.
+                    openedRulesText={mode === "create" ? null : defaults.rules_text}
                   />
                 )}
                 <AbilitiesPanel statVis={statVis} />
                 {/* AI last — below the stats. Hidden on basic lands: the
                     step is icon-only there. */}
-                {!landBasicKey ? (
+                {!landBasicKey && isClassCaseFrame(watched.frame_style?.template) ? (
+                  // A Class or a Case (TODO 4.5e): the AI doesn't write its
+                  // rules text until PR 4 (the #858 check) — the flavor only.
+                  <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
+                    <p className="text-xs leading-5 text-muted">
+                      The AI writes the flavor to fit the rest of the card. It
+                      doesn&rsquo;t write a {classFrameSections(watched.frame_style?.template) === "levels" ? "Class" : "Case"}&rsquo;s
+                      rules text yet — that stays yours.
+                    </p>
+                    <AiFillButton
+                      label="Generate flavor with AI"
+                      disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
+                      onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "stats" && f !== "rules_text"))}
+                    />
+                  </div>
+                ) : !landBasicKey && isPrototypeFrame(watched.frame_style?.template) ? (
+                  // The Prototype frame (TODO 4.7, owner decision 10): the AI
+                  // doesn't write the Prototype line until the frame's AI
+                  // PR — the flavor and the card's own power / toughness only.
+                  <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
+                    <p className="text-xs leading-5 text-muted">
+                      The AI writes the flavor{hasStats ? ` and ${statsLabel.toLowerCase()}` : ""} to fit the
+                      rest of the card. It doesn&rsquo;t write a prototype&rsquo;s rules text yet — that stays yours.
+                    </p>
+                    <AiFillButton
+                      label={hasStats ? `Generate flavor & ${statsLabel.toLowerCase()} with AI` : "Generate flavor with AI"}
+                      disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
+                      onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "rules_text" && (hasStats || f !== "stats")))}
+                    />
+                  </div>
+                ) : !landBasicKey ? (
                   <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
                     <p className="text-xs leading-5 text-muted">
                       Stuck on the words? The AI writes the rules
@@ -6306,7 +6378,7 @@ export function CardCreatorForm({
             onGenerate={(options) => void handleAiFill(options)}
             myDecks={aiDecks ?? myDecks}
             canDesignForDeck={canDesignForDeck}
-            hiddenFields={kind === "emblem" ? EMBLEM_UNFILLED_FIELDS : undefined}
+            hiddenFields={fillHiddenFieldsFor(kind, watched.frame_style?.template)}
           />
           <CardIdeasDialog
             open={ideasOpen}
@@ -6702,8 +6774,15 @@ export function CardCreatorForm({
         first === "rules_text" && getFrameProfile(normalizeFrameTemplate(getValues("frame_style.template"))).prototype
           ? prototypeBlocked(getValues("rules_text"))
           : null;
+      // …and a Class's level with no cost, a Case's empty To solve or Solved
+      // (TODO 4.5e; the #858 check): the box that needs fixing takes it —
+      // the level's cost group, the section's box — the same reading that
+      // puts the message under it (classCaseBlocked).
+      const classSections = first === "rules_text" ? classFrameSections(getValues("frame_style.template")) : null;
+      const classBlocked = classSections ? classCaseBlocked(classSections, getValues("rules_text")) : null;
       if (sagaRow !== undefined) goToField(sagaNumeralsField(sagaRow));
       else if (prototypeHold && formErrors.rules_text?.message === prototypeHold.message) goToField(prototypeHold.field);
+      else if (classBlocked && formErrors.rules_text?.message === classBlocked.message) goToField(classBlocked.field);
       else if (first) showField(first);
     },
   );

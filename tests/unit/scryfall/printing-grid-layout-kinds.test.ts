@@ -10,6 +10,7 @@ import prepares from "./fixtures/prepare-printings.json";
 import parts from "./fixtures/part-colour-printings.json";
 import omens from "./fixtures/omen-printings.json";
 import levelers from "./fixtures/leveler-printings.json";
+import classCases from "./fixtures/class-case-printings.json";
 
 // ---------------------------------------------------------------------------
 // The printings grid (/api/scryfall/printings → trimPrinting →
@@ -28,9 +29,11 @@ import levelers from "./fixtures/leveler-printings.json";
 //     verified per part, as the import does;
 //   • a leveler (TODO 4.5e): the leveler frame once ticked in its colour,
 //     else main's landing (m15, or modern for a 2003 printing) — all 63
-//     printings, the playtest land among them.
+//     printings, the playtest land among them;
+//   • a Class or a Case (TODO 4.5e): M15 short of the frame in its colour,
+//     the frame once ticked; the colourless Case on M15 whatever is ticked.
 // On three lists: none, production's (supabase/seed.sql), and production's
-// with every Room / Prepare / Omen / leveler colour ticked.
+// with every Room / Prepare / Omen / leveler / Class / Case colour ticked.
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -44,7 +47,7 @@ function productionKeys(): Set<string> {
   return out;
 }
 const PROD = productionKeys();
-const TICKED = new Set([...PROD, ...["w", "u", "b", "r", "g"].flatMap((k) => [`room/${k}`, `prepare/${k}`, `omen/${k}`, `m15leveler/${k}`])]);
+const TICKED = new Set([...PROD, ...["w", "u", "b", "r", "g"].flatMap((k) => [`room/${k}`, `prepare/${k}`, `omen/${k}`, `m15leveler/${k}`, `class/${k}`, `case/${k}`])]);
 const LISTS: Record<string, ReadonlySet<string>> = { none: new Set(), prod: PROD, ticked: TICKED };
 
 const printingsOf = (data: unknown) =>
@@ -56,6 +59,7 @@ describe.each([
   ["Omen", printingsOf(omens)],
   ["split / aftermath", printingsOf(parts)],
   ["leveler", printingsOf(levelers)],
+  ["Class / Case", printingsOf(classCases)],
 ] as const)("the printings grid on a %s printing", (_label, printings) => {
   it("names the match the import finalizes", () => {
     expect(printings.length).toBeGreaterThan(0);

@@ -126,6 +126,7 @@ import {
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
 import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
+import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
@@ -1250,12 +1251,21 @@ function CardFace({
     () => (textless ? null : cardLeveler(layout, face, stationStamp)),
     [textless, layout, face, stationStamp],
   );
+  // …or the Class and Case frames' text column (TODO 4.5e; lib/cards/
+  // class-layout.ts): the same contract — its headers and bars frame pieces,
+  // "Level N" ink, every block a rules box — the bake's twin.
+  const classCase = useMemo(
+    () => (textless || stationLaid ? null : cardClassCase(layout, face)),
+    [textless, stationLaid, layout, face],
+  );
   // …or the PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout
   // .ts) — the bake's twin: its text, its cost in its box (a frames-bucket
   // piece, its `path` resolved here as every frame image) and its P/T.
   const prototypeLaid = useMemo(() => (textless ? null : cardPrototypeLayout(layout, face)), [textless, layout, face]);
   const prototypeBand = prototypeLaid ? prototypePreviewDrawing(prototypeLaid, layout, masterKey) : null;
-  const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : (levelerBox ?? prototypeBand);
+  const station = stationLaid
+    ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) }
+    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? prototypeBand);
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1272,6 +1282,7 @@ function CardFace({
     !isBasicLand &&
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
+    !layout.classText &&
     !layout.levels &&
     !(layout.loyaltyRows && (loyaltyAbilities.length > 0 || (usesLoyaltyRows && staticInEditor)));
   // (Memoised: a long text's fit takes a millisecond or two, and a face
@@ -1584,7 +1595,7 @@ function CardFace({
               colorKey={plateKey}
               masterKey={masterKey}
               orientation={orientationFromAspect(aspect)}
-              testId={i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
+              testId={classCase ? "class-level-value" : i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
             />
           ))
         : null}

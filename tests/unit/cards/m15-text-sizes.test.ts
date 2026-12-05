@@ -122,9 +122,10 @@ describe("one M15-era display size (layout v32)", () => {
     // and TODO 4.67's Modern Horizons 2 sketch pair (new templates: no
     // bump).
     // …and TODO 4.27's Omen frame (a new template: no bump).
-    // …and TODO 4.5e's leveler frame (a new template: no bump).
+    // …and TODO 4.5e's leveler frame and its Class and Case frames (new
+    // templates: no bump).
     // …and TODO 4.7's Prototype frame (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(110);
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(112);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -250,6 +251,10 @@ describe("one M15-era display size (layout v32)", () => {
         t === "sagacreaturedfcback" ||
         // …and the textured saga (TODO 4.5d), a new template: the saga's row.
         t === "saganyx" ||
+        // …and the Class and Case frames (TODO 4.5e), new templates on the
+        // saga body's bars: the saga's row.
+        t === "class" ||
+        t === "case" ||
         // …and the Prepare frame's extended-art dress (TODO 4.27b), a new
         // template on the Prepare frame's (CC M15) row.
         t === "extendedartprepare" ||
@@ -307,6 +312,10 @@ describe("one M15-era display size (layout v32)", () => {
       sagacreaturedfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the textured saga (TODO 4.5d): the saga's box.
       saganyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and the Class and Case frames (TODO 4.5e): the saga's box on the
+      // same type bar.
+      class: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      case: SET_SYMBOL_BOX_PCT_THIN_BAR,
     };
     expect(SET_SYMBOL_BOX_PCT_THIN_BAR).toBe(0.0533);
     for (const t of M15_FAMILY_TEMPLATES) {
@@ -622,6 +631,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["sagacreaturedfcback", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and the textured saga (TODO 4.5d): the saga's bars.
     ["saganyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    // …and the Class and Case frames (TODO 4.5e): the saga's bars.
+    ["class", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    ["case", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // Flip (layout v38, TODO 4.21a): packFlip.js's bars, the name and type
     // line set onto C18 #134 / CM2 #71's baselines from CC's box centres
     // (−9.2 px and −4.9 px at HD).

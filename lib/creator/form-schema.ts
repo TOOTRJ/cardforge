@@ -19,6 +19,8 @@
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { stationTiersProblem } from "@/lib/creator/station-rows";
 import { prototypeBlocked } from "@/lib/creator/prototype-rows";
+import { classFrameSections } from "@/lib/cards/class-frame";
+import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { z } from "zod";
 import { cardSymbolFields } from "@/lib/validation/card-glyphs";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -486,6 +488,20 @@ export function cardFormSchemaFor(
     if (getFrameProfile(normalizeFrameTemplate(values.frame_style?.template)).prototype) {
       const untouched = opened !== null && opened.rules_text === values.rules_text;
       const blocked = untouched ? null : prototypeBlocked(values.rules_text);
+      if (blocked) ctx.addIssue({ code: "custom", path: ["rules_text"], message: blocked.message });
+    }
+    // A Class's levels (TODO 4.5e): a level line needs its cost — a new
+    // level row has none until the maker picks one. Never asked of an
+    // untouched edit: that save keeps the stored text as it is.
+    // …and a Case's two sections (the #858 check): a new or edited Case
+    // text with nothing in To solve or Solved is asked for it, as a level
+    // with no cost is — never an untouched edit.
+    const classSections = classFrameSections(values.frame_style?.template);
+    if (classSections) {
+      const untouched = opened !== null && opened.rules_text === values.rules_text;
+      // (One reading for the message, the box it sits under and the focus a
+      // blocked save moves to: lib/creator/class-rows.ts classCaseBlocked.)
+      const blocked = untouched ? null : classCaseBlocked(classSections, values.rules_text);
       if (blocked) ctx.addIssue({ code: "custom", path: ["rules_text"], message: blocked.message });
     }
     // The owner's own symbols (PR 3): a `{*CODE}` the owner has no symbol

@@ -815,6 +815,13 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // the split frame never dresses a Room and the Room frame never a split
   // card, though both are two landscape halves.
   room: ["room"],
+  // The Class and Case frames (TODO 4.5e) are new — no stored card sits on
+  // them — and the Enchantment kind's alone: every printed Class and Case is
+  // "Enchantment — Class" / "Enchantment — Case" (100 of 100 printings,
+  // Scryfall 2026-12-04); SUBTYPE_DRESSES (below) is the per-card half: the
+  // subtypes must say Class / Case.
+  class: ["enchantment"],
+  case: ["enchantment"],
   // The leveler frame (TODO 4.5e) is new — no stored card sits on it — and
   // the Leveler kind's alone, as the Leveler kind wears it alone
   // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
@@ -999,6 +1006,22 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // frame), never the M15 artifact frame.
   extendedartstation: { subtype: "Spacecraft", plural: "Spacecraft", base: "extendedart", look: "extended art, tiers in the text box", follow: false },
   m15borderlessstation: { subtype: "Spacecraft", plural: "Spacecraft", base: "m15borderlessartifact", look: "borderless, tiers in the text box", follow: false },
+  // The Class and Case frames (TODO 4.5e; owner decision 2, 2026-12-04):
+  // looks of the Enchantment kind — a NEW enchantment whose subtypes say
+  // Class (or Case) follows onto its frame where it is verified in the
+  // card's colour, from the M15 frame or the Nyx dress a new enchantment
+  // starts on (SUBTYPE_DRESS_FROM); "Standard" in Variations is the way
+  // back, and the Nyx follow takes a card that leaves them onward.
+  class: { subtype: "Class", plural: "Classes", base: "m15", look: "the picture in a tall column, the levels beside it" },
+  case: { subtype: "Case", plural: "Cases", base: "m15", look: "the picture in a tall column, To solve and Solved beside it" },
+};
+
+/** Frames a subtype dress's base stands for besides itself: a NEW
+ *  enchantment starts on the Nyx dress where it is verified (TODO 4.7), so a
+ *  Class / Case typed on one follows from there as from M15 (TODO 4.5e). A
+ *  card on one that no dress applies to stays where it is. */
+const SUBTYPE_DRESS_FROM: Partial<Record<FrameTemplate, FrameTemplate>> = {
+  m15nyx: "m15",
 };
 
 /** What a subtype dress's chip says of the frame once the card may wear it
@@ -1073,7 +1096,10 @@ export function subtypeFrameFor(
 ): FrameTemplate {
   // A base may have several dresses (m15artifact: the Vehicle frame and the
   // station frame, TODO 4.27a): the family is the base and every dress of it.
-  const base = SUBTYPE_DRESSES[template]?.base ?? template;
+  // …and a frame that stands for a base (the Nyx dress for M15, TODO 4.5e:
+  // SUBTYPE_DRESS_FROM) follows as the base does, but stays when no dress
+  // applies.
+  const base = SUBTYPE_DRESSES[template]?.base ?? SUBTYPE_DRESS_FROM[template] ?? template;
   const family = (Object.entries(SUBTYPE_DRESSES) as [FrameTemplate, { subtype: string; base: FrameTemplate; follow?: false }][]).filter(
     ([, dress]) => dress.base === base,
   );
@@ -1082,7 +1108,8 @@ export function subtypeFrameFor(
   if (worn && subtypesSay(subtypes, worn.subtype) && (available?.(template) ?? true)) return template;
   // A pick-only dress (the Spacecraft's extended-art and borderless ones,
   // `follow: false`) is never a card's destination — only kept while worn.
-  return family.find(([dress, { subtype, follow }]) => follow !== false && subtypesSay(subtypes, subtype) && (available?.(dress) ?? true))?.[0] ?? base;
+  const next = family.find(([dress, { subtype, follow }]) => follow !== false && subtypesSay(subtypes, subtype) && (available?.(dress) ?? true))?.[0];
+  return next ?? (worn ? base : template);
 }
 
 /** True when the template is a subtype dress its card only ever PICKS (the
@@ -1408,6 +1435,27 @@ export function sagaCreatureDressReason(template: FrameTemplate): string | null 
   return isSagaCreatureDress(template) ? `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are creatures` : null;
 }
 
+/** True when this card may wear the template as far as its type words go —
+ *  the Class and Case frames' per-card half (TODO 4.5e; the #858 check):
+ *  never a card whose words say Creature — the card type or a supertype
+ *  word, never `printed_types`. No Class or Case was ever printed a
+ *  creature, and the frames draw no power / toughness, so an "Enchantment
+ *  Creature — Class" would save with its P/T silently undrawn. Every other
+ *  frame, any card. The server's kind gate, the Frame chips, the import
+ *  chooser, the reference validator, the generated-frame pool and the
+ *  creator's subtype follow read it. */
+export function classCaseFrameFits(template: FrameTemplate, type: TypeWordsFace): boolean {
+  if (!getFrameProfile(template).classText) return true;
+  return !(type.cardType !== "emblem" && typeLineHasWord(type, "Creature"));
+}
+
+/** Why a Class or Case frame is refused on a card (classCaseFrameFits). */
+export function classCaseFrameReason(template: FrameTemplate): string | null {
+  return getFrameProfile(template).classText
+    ? `The ${FRAME_TEMPLATE_LABELS[template]} frame prints no power / toughness — it is for enchantments that are not creatures`
+    : null;
+}
+
 // ---------------------------------------------------------------------------
 // Colourless on an ARTIFACT frame (TODO 4.25): a template whose colourless
 // `c` master is the pack's artifact frame, with no see-through colourless
@@ -1519,7 +1567,10 @@ const BORROWED_VARIATIONS: Partial<
 const KIND_SKIN_VARIANTS: Partial<
   Record<CardKind, Partial<Record<FrameTemplate, readonly FrameTemplate[]>>>
 > = {
-  enchantment: { m15: ["m15nyx"] },
+  // …and the Class and Case frames (TODO 4.5e): subtype dresses of the
+  // Enchantment kind (SUBTYPE_DRESSES), offered to a card whose subtypes say
+  // Class / Case.
+  enchantment: { m15: ["m15nyx", "class", "case"] },
 };
 
 // Showcase frames a kind borrows the same way (owner decision A3,

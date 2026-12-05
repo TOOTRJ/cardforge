@@ -708,8 +708,51 @@ const sagaNyxSourceTone = (letter) =>
     table: `SAGA_NYX_PRINT_TONES.${letter}`,
   });
 
+/**
+ * The Class and Case body's TEXT COLUMN paper (TODO 4.5e; owner decision 7,
+ * 2026-12-04): Card Conjurer's class pack draws it 1–20 levels lighter than
+ * print, and our accurate M15 masters' box paper reads within 1–4 levels of
+ * the prints, so the pack's paper is toned to M15's. Read 2026-12-04 at
+ * 1500 × 2100, the median per channel of the pixels at or above the region's
+ * 40th luma percentile (ink left out): `from` = the pack's file inside the
+ * text column (770–1370 × 260–1740, 18 px off its rims), `to` = OUR m15
+ * master's box (150–1350 × 1320–1840). The prints, for the record (the same
+ * method on the column; every BLB / BLC / MKM print within 1 level of these):
+ *   w 247, 246, 239 (BLB #5 / #6, MKM #8 / #9 / #10)
+ *   u 227, 235, 243 (BLB #51 / #75, BLC #14, MKM #44 / #45)
+ *   b 235, 233, 232 (BLB #83 / #111, MKM #79 / #80)
+ *   r 241, 227, 217 (BLB #124 / #125, BLC #22, MKM #113 / #114)
+ *   g 222, 231, 223 (BLB #179 / #180, BLC #31, MKM #155 / #156)
+ * — m15's: w 249, 248, 240; u 223, 235, 246; b 236, 235, 233; r 245, 228,
+ * 217; g 222, 233, 225 (AFR's 2021 scans read 2–10 bluer on every colour:
+ * Scryfall's scanner, not the paper). The gold `m` has no printing of its
+ * own (every two-colour Class prints the gold-split pairs, PR 2) and takes
+ * M15's gold paper by the same rule. One region, the pack's Text mask
+ * (`class/text.svg`, rasterised), as the file is loaded: the frame, bars,
+ * pinline and border stay as Card Conjurer drew them (within 3–14 of the
+ * BLB / MKM prints).
+ */
+export const CLASS_PRINT_TONES = Object.freeze({
+  w: Object.freeze({ text: Object.freeze({ from: [253, 252, 248], to: [249, 248, 240] }) }),
+  u: Object.freeze({ text: Object.freeze({ from: [239, 247, 252], to: [223, 235, 246] }) }),
+  b: Object.freeze({ text: Object.freeze({ from: [236, 237, 236], to: [236, 235, 233] }) }),
+  r: Object.freeze({ text: Object.freeze({ from: [252, 242, 239], to: [245, 228, 217] }) }),
+  g: Object.freeze({ text: Object.freeze({ from: [242, 245, 242], to: [222, 233, 225] }) }),
+  m: Object.freeze({ text: Object.freeze({ from: [251, 249, 240], to: [247, 241, 218] }) }),
+});
+/** The class pack's folder (img/frames/class: packClass.js and packCase.js
+ *  load the same eight frames). */
+export const CLASS_DIR = "img/frames/class";
+const classSourceTone = (letter) =>
+  Object.freeze({
+    masks: Object.freeze({ text: `${CLASS_DIR}/text.svg` }),
+    tones: CLASS_PRINT_TONES[letter],
+    table: `CLASS_PRINT_TONES.${letter}`,
+  });
+
 export const CC_SOURCE_TONES = Object.freeze({
   ...Object.fromEntries(Object.keys(SAGA_NYX_PRINT_TONES).map((letter) => [`img/frames/saga/nyx/${letter}.png`, sagaNyxSourceTone(letter)])),
+  ...Object.fromEntries(Object.keys(CLASS_PRINT_TONES).map((letter) => [`${CLASS_DIR}/${letter}.png`, classSourceTone(letter)])),
   [`${UB}/g.png`]: ubSourceTone("g"),
   [`${UB}/lg.png`]: ubSourceTone("g"),
   [`${UB}/m.png`]: ubSourceTone("m"),
@@ -3331,6 +3374,43 @@ export const SAGA_MASK_INPUTS = Object.freeze({
   "Text (Right)": `${SAGA}/sagaMaskTextRight.png`,
   Border: `${SAGA}/sagaMaskBorder.png`,
 });
+// ---------------------------------------------------------------------------
+// The Class and Case body (TODO 4.5e; owner decisions 2026-12-04): Card
+// Conjurer's class pack (packClass.js, packCase.js — the SAME eight frames,
+// img/frames/class/<k>.png, 1500 × 2100 NATIVE). The art is a tall column on
+// the LEFT (115–747 × 237–1758 on every colour), the text a column on the
+// RIGHT (752–1385), the title bar M15's and the type bar the saga body's.
+// Measured on the prints first (Scryfall PNGs at 1500 × 2100, 2026-12-04:
+// AFR / CLB / BLB / BLC 62 plain Class printings, MKM / MKC 24 plain Case
+// printings): every edge within 2–3 px of the pack's, the frame and bars
+// within 3–14 levels (BLB / MKM; median |ΔRGB|), the text column's paper
+// 1–20 levels too light — toned to M15's (CLASS_PRINT_TONES).
+// ---------------------------------------------------------------------------
+/** packClass.js `masks`, by the pack's own names — importer inputs, never
+ *  published (the two-colour pairs of PR 2 draw through Pinline and Text). */
+export const CLASS_MASK_INPUTS = Object.freeze({
+  Pinline: `${CLASS_DIR}/pinline.svg`,
+  Title: `${REG}/m15MaskTitle.png`,
+  Type: `${SAGA}/sagaMaskType.png`,
+  Frame: `${CLASS_DIR}/frame.svg`,
+  Text: `${CLASS_DIR}/text.svg`,
+  "Text, Right Half": `${CLASS_DIR}/textRight.png`,
+  Border: `${CLASS_DIR}/border.svg`,
+});
+/** w u b r g m = the pack's frames whole; `c` = the pack's artifact frame
+ *  STANDING IN (never verified, never offered: owner decision 12 — the one
+ *  printed colourless Case, MKM #1, is the see-through frame, PR 3). */
+const CLASS_COLORS = Object.freeze({
+  ...perColor((k) => [layer(`${CLASS_DIR}/${k}.png`)], WUBRGM),
+  c: [layer(`${CLASS_DIR}/a.png`)],
+});
+const CLASS_NOTES = [
+  "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
+  "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
+  "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
+  "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
+  "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)",
+];
 /** The rail's bitmaps (versionSaga.js): published path under the template's
  *  folder → the pack's file. The SAGA profile's `chapters.badge.assetPath` /
  *  `chapters.divider.assetPath` name these objects (a unit test keeps them
@@ -9982,6 +10062,23 @@ export const CC_TEMPLATES = {
       SAGA_PAIR_NOTE,
       "the legendary crown (TODO 4.6f): the sagacrown overlay — our m15crown band with its arms' last rows faded (scripts/build-saga-crown.mjs), the pack's title bar on M15's rows (its Title mask is m15MaskTitle) while its pinline is the regular pack's other tone (r 239,56,39, the adventure pack's) on w, b, r, g and m (u's is the band's; the land frame's, which the colourless key wears with the land crown l, within 9 levels)",
     ],
+  },
+  // TODO 4.5e — the Class and Case body (CLASS_* above): the same eight
+  // frames under two templates — `class` draws the level headers, `case`
+  // the To solve / Solved dividers (both lib/cards/class-layout.ts).
+  class: {
+    colors: CLASS_COLORS,
+    maskInputs: CLASS_MASK_INPUTS,
+    pack: "packClass.js 'Class' (versionClass.js draws the level headers; packCase.js loads the same eight frames)",
+    transforms: NATIVE_1500,
+    notes: CLASS_NOTES,
+  },
+  case: {
+    colors: CLASS_COLORS,
+    maskInputs: CLASS_MASK_INPUTS,
+    pack: "packCase.js 'Case' (the same eight frames as packClass.js; its text is one box with two bars)",
+    transforms: NATIVE_1500,
+    notes: CLASS_NOTES,
   },
   // TODO 4.5d — the TEXTURED (Nyx) saga, the saga's print from Tarkir:
   // Dragonstorm (2025-04) on: Card Conjurer's 'Nyx Frames' saga pack

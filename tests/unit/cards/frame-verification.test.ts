@@ -228,6 +228,10 @@ describe("frame reference registry", () => {
       "sagacreature/m",
       // The textured saga (TODO 4.5d): no colourless one with a black border.
       "saganyx/c",
+      // The Class and Case frames (TODO 4.5e): no Class or Case printed gold
+      // in one colour; the one colourless Case (MKM #1) prints the
+      // see-through frame (PR 3).
+      "class/m", "class/c", "case/m", "case/c",
       // …and its back (part B): no colourless or gold summon back.
       "sagacreaturedfcback/c",
       "sagacreaturedfcback/m",
@@ -286,9 +290,9 @@ describe("frame reference registry", () => {
     // + 4.27's Omen frame.
     // + 4.36's source-material frame (every colour referenced).
     // + 4.27's Room frame.
-    // + 4.5e's leveler frame.
+    // + 4.5e's leveler frame, and its Class and Case frames.
     // + 4.7's Prototype frame.
-    expect(m15Templates.length).toBe(87);
+    expect(m15Templates.length).toBe(89);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

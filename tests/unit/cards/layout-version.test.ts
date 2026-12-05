@@ -491,6 +491,9 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "room",
   // TODO 4.5e's leveler frame.
   "m15leveler",
+  // TODO 4.5e's Class and Case frames.
+  "class",
+  "case",
   // TODO 4.7's Prototype frame.
   "prototype",
 ];
@@ -579,6 +582,9 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "room",
   // TODO 4.5e's leveler frame.
   "m15leveler",
+  // TODO 4.5e's Class and Case frames.
+  "class",
+  "case",
   // TODO 4.7's Prototype frame.
   "prototype",
 ];
@@ -1006,6 +1012,9 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "sourcematerial",
       // …and TODO 4.5e's leveler frame: the same, no bump.
       "m15leveler",
+      // …and TODO 4.5e's Class and Case frames: the same, no bump.
+      "class",
+      "case",
       // …and TODO 4.7's Prototype frame: the same, no bump.
       "prototype",
     ];
@@ -3410,7 +3419,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "omen", "m15leveler", "prototype"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "omen", "m15leveler", "class", "case", "prototype"];
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
     // the dark borderless frame's CC M15 row — no bump.)
     // (…and the borderless light box, TODO 4.37, on the dark borderless

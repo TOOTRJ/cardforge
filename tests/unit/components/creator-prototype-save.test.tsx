@@ -50,7 +50,15 @@ vi.mock("@/lib/decks/card-actions", () => ({ linkDeckCardAction: actions.linkDec
 vi.mock("@/lib/frames/frame-request-actions", () => ({ recordFrameRequestAction: actions.recordFrameRequestAction }));
 vi.mock("@/components/creator/scryfall-import-dialog", () => ({ ScryfallImportDialog: () => null, toastImportNotice: () => {} }));
 vi.mock("@/components/creator/ai-fill-dialog", () => ({ AiFillDialog: () => null }));
-vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
+// The ideas dialog needs the AI: a stand-in with ONE button that hands the
+// form an idea's rules text (no Prototype line) through the same `onApply`.
+vi.mock("@/components/creator/card-ideas-dialog", () => ({
+  CardIdeasDialog: (props: { onApply: (patch: { rules_text: string }) => void }) => (
+    <button type="button" data-testid="idea-apply" onClick={() => props.onApply({ rules_text: "Flying\nWhen this creature enters, draw a card." })}>
+      apply idea
+    </button>
+  ),
+}));
 vi.mock("@/components/cards/card-preview", () => ({
   CardPreview: () => <div data-testid="card-preview" />,
 }));
@@ -233,6 +241,27 @@ describe("a stored prototype card's edit (TODO 4.7)", () => {
     await focusAndLeave("prototype_box");
     const sent = await sentUpdate();
     expect(sent.rules_text).toBe(`Prototype {1}{W} — 2/2 ${REMINDER}\nVigilance — and “ward”`);
+  });
+
+  it("a box typed in and put back as it opened is left alone on blur — the text as stored", async () => {
+    const stored = `Prototype {1}{W} — 2/2 ${REMINDER}\nVigilance -- it's a test.`;
+    renderForm("edit", prototype({ rules_text: stored }));
+    await type("title", "Autonomous Assembler Prime");
+    await goTo("Text & stats");
+    await typeRich("prototype_box", "Vigilance -- it's a test, again.");
+    await typeRich("prototype_box", "Vigilance -- it's a test.");
+    await focusAndLeave("prototype_box");
+    const sent = await sentUpdate();
+    expect(sent.rules_text).toBe(stored);
+  });
+
+  it("an idea's rules text goes into the box under the band — the card's Prototype line kept (owner decision 10)", async () => {
+    renderForm("edit", prototype());
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("idea-apply"));
+    });
+    const sent = await sentUpdate();
+    expect(sent.rules_text).toBe(`Prototype {1}{W} — 2/2 ${REMINDER}\nFlying\nWhen this creature enters, draw a card.`);
   });
 
   it("keeps its stored colour when the prototype's cost names another, and says so", async () => {

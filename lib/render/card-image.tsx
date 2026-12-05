@@ -21,6 +21,7 @@ import { squareCornerFills } from "@/lib/frames/square-corners";
 import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
+import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardPrototype, cardPrototypeLayout, prototypeBoxRulesText, prototypeCostPiecePath } from "@/lib/cards/prototype-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
@@ -873,6 +874,7 @@ function CardImage({
     !isBasicLand &&
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
+    !layout.classText &&
     !layout.levels &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
@@ -883,15 +885,19 @@ function CardImage({
   // …or the LEVELER frame's three fixed bands (TODO 4.5e;
   // lib/cards/leveler-layout.ts): the same drawing — no pieces, the master
   // paints its bands, arrows and plates — through the same path.
+  // …or the Class and Case frames' text column (TODO 4.5e; lib/cards/
+  // class-layout.ts): its level headers and bars are frame pieces, "Level N"
+  // is ink, every block of text a rules box — the preview's twin.
   // …or the PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout
   // .ts): its text, its cost in its box and its P/T — the box a
   // frames-bucket piece (preloaded: frameAssetPathsFor), the band and its
   // plate the master's pixels.
-  const station = textless
-    ? null
-    : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ??
-      cardLeveler(layout, card, holoStamp?.keepOut ?? null) ??
-      cardPrototype(layout, card, masterKey));
+  const stationCard = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
+  const classCase = textless || stationCard ? null : cardClassCase(layout, card);
+  const prototypeBand = textless || stationCard || classCase ? null : cardPrototype(layout, card, masterKey);
+  const station = stationCard ?? (classCase ? { drawing: classCase.drawing } : null) ?? (prototypeBand ? { drawing: prototypeBand.drawing } : null);
+  // (A piece with a bucket `path` — the prototype's cost box — draws its
+  // preloaded data URL; one that isn't warmed is left out.)
   const stationPieces = (station?.drawing.pieces ?? []).flatMap((piece) => {
     if (!piece.path) return [piece];
     const href = getFrameOverlayDataUrl(piece.path);

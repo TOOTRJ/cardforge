@@ -216,11 +216,13 @@ export function stationLayout(
 // ---------------------------------------------------------------------------
 
 /** A frame piece: an <img> of `href` stretched over `rect` — right after the
- *  frame, under both finishes (and in their masks). A piece with a `path`
- *  is a frames-bucket bitmap (the Prototype frame's cost box, TODO 4.7):
- *  each renderer resolves its `href` from the path (the bake's preloaded
- *  data URL, the preview's frame URL) — `href` is "" until then. */
-export type StationPiece = { kind: "band" | "badge" | "plate" | "box"; href: string; rect: Rect; path?: string };
+ *  frame, under both finishes (and in their masks). The Class and Case
+ *  frames' headers and bars (TODO 4.5e, lib/cards/class-layout.ts) are drawn
+ *  through the same contract. A piece with a `path` is a frames-bucket
+ *  bitmap (the Prototype frame's cost box, TODO 4.7): each renderer resolves
+ *  its `href` from the path (the bake's preloaded data URL, the preview's
+ *  frame URL) — `href` is "" until then. */
+export type StationPiece = { kind: "band" | "badge" | "plate" | "header" | "bar" | "box"; href: string; rect: Rect; path?: string };
 /** A value set by the stat fit in `slot` (StatBake / StatOverlay). */
 export type StationValue = { slot: StatSlot; value: string };
 /** A mana cost drawn as the cost row draws one (its discs and their hard
