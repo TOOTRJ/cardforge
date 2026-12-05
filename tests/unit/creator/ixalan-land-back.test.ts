@@ -1,0 +1,252 @@
+import { describe, expect, it } from "vitest";
+import { frameAnatomyOf } from "@/lib/cards/anatomy";
+import { adoptedBackColorIdentity } from "@/lib/cards/dfc-adopt";
+import { DFC_BACK_BODY_MISMATCH, DFC_BACK_COLOR_SET, resolveDfcBackFace, type DfcBackFacePayload } from "@/lib/cards/dfc-gate";
+import {
+  IXALAN_LAND_BACK_BODY,
+  backBodyFor,
+  bodyFor,
+  dfcBodyOf,
+  dfcIconFamilyForBackBody,
+  frontBodyFor,
+  isDeclaredDfcBody,
+  isDfcBackBody,
+  ixalanLandBackBodyFor,
+  templateHasBackFace,
+} from "@/lib/cards/dfc";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
+import { getFrameProfile } from "@/lib/cards/template-layout";
+import { KIND_DEFS, templateRefusesKind, type CardKind } from "@/lib/creator/card-kinds";
+import { NEW_LAND_BACK_COLOUR_FOLLOW, landBackColourFor, stepLandBackColourFollow } from "@/lib/creator/land-back-colour";
+import { creatorBackBodyFor } from "@/lib/creator/saga-back";
+
+// ---------------------------------------------------------------------------
+// TODO 5.8 — the Ixalan parchment land back (`ixalanlandback`, owner
+// 2026-12-05): the LAND back of a COMPASS-family transform card. An ADDITION
+// behind verification: a compass land back wears it only where it is
+// published in the colour the back wears — else exactly the plain land back
+// it derived before — and the server's gate, the creator and the import
+// agree (`backBodyFor`). Its colour is the land's own mana (gold for "any
+// colour", the grey land for colourless). The import's half is
+// tests/unit/scryfall/ixalan-land-back-imports.test.ts, the renderers'
+// tests/unit/render/ixalan-land-back.test.tsx.
+// ---------------------------------------------------------------------------
+
+const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
+const verified = (...templates: string[]) => new Set(templates.flatMap((t) => KEYS.map((k) => frameComboKey(t, k))));
+const PLAIN = verified("m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandback");
+const WITH_BODY = verified("m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandback", IXALAN_LAND_BACK_BODY);
+
+/** XLN #74's back, as the import reads it. */
+const AZCANTA: DfcBackFacePayload = {
+  title: "Azcanta, the Sunken Ruin",
+  card_type: "land",
+  supertype: "Legendary",
+  subtypes: [],
+  rules_text:
+    "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+};
+
+describe("the profile", () => {
+  it("is a transform LAND back body with the icon at the left — never a card's own template, never a front", () => {
+    expect(dfcBodyOf(IXALAN_LAND_BACK_BODY)).toEqual({ layout: "transform", role: "back", well: "left", land: true });
+    expect(isDfcBackBody(IXALAN_LAND_BACK_BODY)).toBe(true);
+    expect(templateHasBackFace(IXALAN_LAND_BACK_BODY)).toBe(false);
+    expect(isDeclaredDfcBody(IXALAN_LAND_BACK_BODY)).toBe(true);
+    for (const kind of Object.keys(KIND_DEFS) as CardKind[]) expect(templateRefusesKind(IXALAN_LAND_BACK_BODY, kind), kind).toBe(true);
+  });
+
+  it("prints no cost, no P/T, no colour dot, no crown, no pairs, no stamp — and M15's collector line", () => {
+    const profile = getFrameProfile(IXALAN_LAND_BACK_BODY);
+    expect(profile.hideCost).toBe(true);
+    expect(profile.pt).toBeUndefined();
+    expect(profile.indicator).toBeUndefined();
+    const anatomy = frameAnatomyOf(IXALAN_LAND_BACK_BODY);
+    expect(anatomy.crown).toBe(false);
+    expect(anatomy.twoColor).toEqual([]);
+    expect(profile.holoStamp).toBeUndefined();
+    expect(profile.collector).toBeDefined();
+  });
+
+  it("sets the name and the type line CENTRED, the name in small caps, and the set symbol centred under the name", () => {
+    const profile = getFrameProfile(IXALAN_LAND_BACK_BODY);
+    expect(profile.title.align).toBe("center");
+    expect(profile.title.smallCaps).toBe(0.75);
+    expect(profile.type.align).toBe("center");
+    expect(profile.symbolAlign).toBe("center");
+    const symbol = profile.symbolRect!;
+    // Card Conjurer's box, 180 × 86 px about (750, 244).
+    expect(((symbol.leftPct + symbol.widthPct / 2) / 100) * 1500).toBeCloseTo(750, 5);
+    expect(((symbol.topPct + symbol.heightPct / 2) / 100) * 2100).toBeCloseTo(244, 5);
+  });
+
+  it("pairs with the transform FRONT (the compass family's back alone)", () => {
+    expect(frontBodyFor(IXALAN_LAND_BACK_BODY, "enchantment")).toBe("m15dfcfront");
+    expect(frontBodyFor(IXALAN_LAND_BACK_BODY, "artifact")).toBe("m15dfcfront");
+    expect(dfcIconFamilyForBackBody(IXALAN_LAND_BACK_BODY)).toBe("compass");
+  });
+});
+
+describe("the land's colour (its own \"Add …\" sentences)", () => {
+  it.each([
+    ["XLN #22 Adanto", "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.", ["white"]],
+    ["XLN #173 Spitfire Bastion (a red cost too)", "{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.", ["red"]],
+    ["XLN #235 Lost Vale", "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.", ["multicolor"]],
+    ["RIX #158 Winged Temple (a two-colour cost)", "{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying.", ["multicolor"]],
+    ["RIX #173 Vault of Catlacan ({U} too)", "{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.", ["multicolor"]],
+    ["XLN #250 Treasure Cove", "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.", ["colorless"]],
+    ["a land with no mana ability", "Lands you control have hexproof.", ["colorless"]],
+    ["a hybrid", "{T}: Add {W/U}.", ["multicolor"]],
+    ["two colours", "{T}: Add {R} or {G}.", ["multicolor"]],
+    ["nothing", null, ["colorless"]],
+  ])("%s", (_label, text, colour) => {
+    expect(landManaColorIdentity(text)).toEqual(colour);
+  });
+});
+
+describe("which back wears it", () => {
+  it("a compass-family LAND back on the bordered look — nothing else", () => {
+    expect(ixalanLandBackBodyFor("transform", { cardType: "land" }, "compass", "bordered")).toBe(IXALAN_LAND_BACK_BODY);
+    expect(ixalanLandBackBodyFor("transform", { cardType: "land" }, "arrows", "bordered")).toBeNull();
+    expect(ixalanLandBackBodyFor("transform", { cardType: "land" }, "sunmoon", "bordered")).toBeNull();
+    expect(ixalanLandBackBodyFor("transform", { cardType: "land" }, "compass", "borderless")).toBeNull();
+    expect(ixalanLandBackBodyFor("transform", { cardType: "creature" }, "compass", "bordered")).toBeNull();
+    expect(ixalanLandBackBodyFor("modal", { cardType: "land" }, "compass", "bordered")).toBeNull();
+  });
+
+  it("backBodyFor offers it where published, else the plain land back exactly as before; bodyFor (the table) is unchanged", () => {
+    expect(backBodyFor("transform", { cardType: "land" }, "compass", "bordered", () => true)).toBe(IXALAN_LAND_BACK_BODY);
+    expect(backBodyFor("transform", { cardType: "land" }, "compass", "bordered", () => false)).toBe("m15dfclandback");
+    expect(backBodyFor("transform", { cardType: "land" }, "arrows", "bordered", () => true)).toBe("m15dfclandback");
+    expect(backBodyFor("transform", { cardType: "creature" }, "compass", "bordered", () => true)).toBe("m15dfcbackleft");
+    for (const family of ["arrows", "sunmoon", "moon", "compass", "fan"] as const) {
+      expect(bodyFor("transform", "back", "land", family), family).toBe("m15dfclandback");
+    }
+  });
+});
+
+describe("the server's gate (resolveDfcBackFace)", () => {
+  const create = (back: DfcBackFacePayload, family: string, keys: ReadonlySet<string>) =>
+    resolveDfcBackFace({ frontTemplate: "m15dfcfront", back, family, frontColorIdentity: ["blue"], verifiedKeys: keys });
+
+  it("a NEW compass card's land back: the parchment where published in its colour, the plain land back otherwise", () => {
+    const on = create({ ...AZCANTA, color_identity: ["blue"] }, "compass", WITH_BODY);
+    expect(on.ok && on.back?.frame_style).toEqual({ template: IXALAN_LAND_BACK_BODY });
+    expect(on.ok && on.back?.color_identity).toEqual(["blue"]);
+    const off = create({ ...AZCANTA, color_identity: ["colorless"] }, "compass", PLAIN);
+    expect(off.ok && off.back?.frame_style).toEqual({ template: "m15dfclandback" });
+    // …a tick in another colour publishes nothing for this one.
+    const other = create({ ...AZCANTA, color_identity: ["blue"] }, "compass", new Set([...PLAIN, frameComboKey(IXALAN_LAND_BACK_BODY, "r")]));
+    expect(other.ok && other.back?.frame_style).toEqual({ template: "m15dfclandback" });
+  });
+
+  it("an arrows card's land back never wears it: a crafted payload naming it is refused", () => {
+    const crafted = create({ ...AZCANTA, color_identity: ["blue"], frame_style: { template: IXALAN_LAND_BACK_BODY } }, "arrows", WITH_BODY);
+    expect(crafted).toMatchObject({ ok: false, field: "back_face.frame_style", message: DFC_BACK_BODY_MISMATCH });
+  });
+
+  it("an EDIT keeps the stored body — a compass card saved on the plain land back stays there; only a family change re-derives", () => {
+    const stored = { ...AZCANTA, color_identity: ["colorless" as const], frame_style: { template: "m15dfclandback" } };
+    const kept = resolveDfcBackFace({
+      frontTemplate: "m15dfcfront",
+      back: { ...stored, title: "Azcanta, Renamed" },
+      family: "compass",
+      frontColorIdentity: ["blue"],
+      verifiedKeys: WITH_BODY,
+      stored: { back: stored, familyChanged: false },
+    });
+    expect(kept.ok && kept.back?.frame_style).toEqual({ template: "m15dfclandback" });
+    const moved = resolveDfcBackFace({
+      frontTemplate: "m15dfcfront",
+      back: stored,
+      family: "compass",
+      frontColorIdentity: ["blue"],
+      verifiedKeys: WITH_BODY,
+      stored: { back: { ...stored }, familyChanged: true },
+    });
+    // (The colour stays the stored one — locked, owner 2026-10-05.)
+    expect(moved.ok && moved.back?.frame_style).toEqual({ template: IXALAN_LAND_BACK_BODY });
+    expect(moved.ok && moved.back?.color_identity).toEqual(["colorless"]);
+  });
+
+  it("the back's colour is locked on an edit of a parchment back, as every back's", () => {
+    const stored = { ...AZCANTA, color_identity: ["blue" as const], frame_style: { template: IXALAN_LAND_BACK_BODY } };
+    const refused = resolveDfcBackFace({
+      frontTemplate: "m15dfcfront",
+      back: { ...stored, color_identity: ["green"] },
+      family: "compass",
+      frontColorIdentity: ["blue"],
+      verifiedKeys: WITH_BODY,
+      stored: { back: stored, familyChanged: false },
+    });
+    expect(refused).toMatchObject({ ok: false, field: "back_face.color_identity", message: DFC_BACK_COLOR_SET });
+  });
+});
+
+describe("the creator", () => {
+  const base = {
+    layout: "transform" as const,
+    backType: "land",
+    backSubtypes: [],
+    family: "compass" as const,
+    look: "bordered" as const,
+    frontColorIdentity: ["blue" as const],
+  };
+
+  it("derives the server's body: the parchment where published in the back's colour, the stored body on an edit", () => {
+    expect(creatorBackBodyFor({ ...base, mode: "create", backColorIdentity: ["blue"], verifiedKeys: WITH_BODY })).toBe(IXALAN_LAND_BACK_BODY);
+    expect(creatorBackBodyFor({ ...base, mode: "create", backColorIdentity: ["colorless"], verifiedKeys: PLAIN })).toBe("m15dfclandback");
+    expect(
+      creatorBackBodyFor({
+        ...base,
+        mode: "edit",
+        backColorIdentity: ["colorless"],
+        verifiedKeys: WITH_BODY,
+        storedBackTemplate: "m15dfclandback",
+        storedFamily: "compass",
+      }),
+    ).toBe("m15dfclandback");
+  });
+
+  it("a NEW compass land back's colour follows its text where the parchment is published, colourless otherwise", () => {
+    const input = { layout: "transform" as const, backType: "land", family: "compass" as const, look: "bordered" as const, rulesText: AZCANTA.rules_text as string };
+    expect(landBackColourFor({ ...input, verifiedKeys: WITH_BODY })).toEqual(["blue"]);
+    expect(landBackColourFor({ ...input, verifiedKeys: PLAIN })).toEqual(["colorless"]);
+    // Any other back is not the follow's: another family's land back, a spell back.
+    expect(landBackColourFor({ ...input, family: "arrows", verifiedKeys: WITH_BODY })).toBeNull();
+    expect(landBackColourFor({ ...input, backType: "creature", verifiedKeys: WITH_BODY })).toBeNull();
+    expect(landBackColourFor({ ...input, layout: "modal", verifiedKeys: WITH_BODY })).toBeNull();
+  });
+
+  it("the follow writes the rule's colour from the land type's colourless, follows the text, and ends at a pick", () => {
+    let state = NEW_LAND_BACK_COLOUR_FOLLOW;
+    let step = stepLandBackColourFollow(state, ["colorless"], ["blue"]);
+    expect(step.write).toEqual(["blue"]);
+    state = step.state;
+    // The text now adds any colour.
+    step = stepLandBackColourFollow(state, ["blue"], ["multicolor"]);
+    expect(step.write).toEqual(["multicolor"]);
+    state = step.state;
+    // The maker picks green: the follow ends.
+    step = stepLandBackColourFollow(state, ["green"], ["blue"]);
+    expect(step.write).toBeNull();
+    expect(step.state.following).toBe(false);
+    expect(stepLandBackColourFollow(step.state, ["green"], ["red"]).write).toBeNull();
+    // Leaving the land back starts it again.
+    expect(stepLandBackColourFollow(step.state, ["green"], null).state).toEqual(NEW_LAND_BACK_COLOUR_FOLLOW);
+  });
+
+  it("the follow never starts over a colour the maker set (\"follows the front\" included), and writes nothing where the rule agrees", () => {
+    expect(stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["red"], ["blue"]).write).toBeNull();
+    expect(stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, [], ["blue"]).write).toBeNull();
+    expect(stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["colorless"]).write).toBeNull();
+  });
+});
+
+describe("the one-click move", () => {
+  it("gives a parchment back its land's colour, the plain land back colourless — as before", () => {
+    expect(adoptedBackColorIdentity(IXALAN_LAND_BACK_BODY, ["blue"], AZCANTA.rules_text as string)).toEqual(["blue"]);
+    expect(adoptedBackColorIdentity("m15dfclandback", ["blue"], AZCANTA.rules_text as string)).toEqual(["colorless"]);
+  });
+});
