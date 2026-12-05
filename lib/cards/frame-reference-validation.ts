@@ -29,6 +29,7 @@ import { colorlessFaceFits, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, isDe
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { eraGroupFrameLabel } from "@/lib/creator/frame-resolve";
 import { FRAME_TEMPLATE_LABELS, type FrameTemplate } from "@/types/card";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
 // Sanity checks for a printing pinned as a (template, colour) reference in
@@ -77,6 +78,17 @@ export type ReferenceValidation = { errors: string[]; warnings: string[] };
 
 /** "a creature", "an emblem", "an artifact". */
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
+
+/** The colour keys of a two-part printing's parts (its two faces' mana
+ *  costs, each read alone), or none. */
+function partColourKeysOf(card: ScryfallCard): string[] {
+  const faces = card.card_faces ?? [];
+  if (faces.length !== 2) return [];
+  return faces.map((face) => {
+    const letters = [...new Set((face.mana_cost ?? "").match(/[WUBRG]/g) ?? [])];
+    return letters.length === 0 ? "c" : letters.length > 1 ? "m" : letters[0]!.toLowerCase();
+  });
+}
 
 const COLOR_WORD: Record<string, string> = {
   w: "white",
@@ -271,7 +283,12 @@ export function validateReferenceForCombo(
   }
 
   const cardColor = pickFrameColorKey(frameColorsFromScryfall(card));
-  if (cardColor !== colorKey) {
+  // A frame that draws each part in its own colour (TODO 4.26's seam: the
+  // Modern Horizons 2 sketch aftermath, whose one printing is green over
+  // red) is verified part by part: a two-part printing references the
+  // colour of either part (its note names the part).
+  const partColours = getFrameProfile(template).partColorSeam ? partColourKeysOf(card) : [];
+  if (cardColor !== colorKey && !partColours.includes(colorKey)) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,
     );

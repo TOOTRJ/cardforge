@@ -822,20 +822,39 @@ export function finalizeImportMatch<
     given.back_face?.color_identity,
     verifiedKeys,
   );
-  const patch: P & { frame_match: FrameMatch } =
+  let patch: P & { frame_match: FrameMatch } =
     partVerdict.drawn && !partVerdict.ok
       ? { ...given, frame_match: given.frame_match, printed_part_color: false as const }
       : { ...given, frame_match: given.frame_match };
-  const match = withVerification(
-    patch.frame_match,
-    // (…and a two-colour Expedition in its plain land master `c`, TODO 4.11.)
-    pickFrameColorKey(
-      partVerdict.drawn
-        ? [...partVerdict.frameColors]
-        : frameGateColors(patch.frame_match.landOn ?? patch.frame_match.template, { plainLandMaster: patch.printed_plain_land_master }, patch.color_identity),
-    ),
-    verifiedKeys,
-  );
+  const verify = (keys: ReadonlySet<string>) =>
+    withVerification(
+      patch.frame_match,
+      // (…and a two-colour Expedition in its plain land master `c`, TODO 4.11.)
+      pickFrameColorKey(
+        partVerdict.drawn
+          ? [...partVerdict.frameColors]
+          : frameGateColors(patch.frame_match.landOn ?? patch.frame_match.template, { plainLandMaster: patch.printed_plain_land_master }, patch.color_identity),
+      ),
+      keys,
+    );
+  let match = verify(verifiedKeys);
+  // A layout's SKIN drawn in each part's colour (the Modern Horizons 2
+  // sketch aftermath, TODO 4.67 follow-up) is named once verified only where
+  // the card can be saved on it: the parts' verdict judged on the skin, not
+  // on the layout frame the match names until then — both parts verified
+  // there (the look on), else the card's whole colour (the look off); short
+  // of both, the landing it always had.
+  const once = given.frame_match.onceVerified;
+  if (once && once !== given.frame_match.template && match.template === once && getFrameProfile(once).partColorSeam) {
+    const onSkin = partColourVerdict(once, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+    if (onSkin.drawn && !onSkin.ok) {
+      if (isFrameComboAvailable(once, pickFrameColorKey([...(given.color_identity ?? [])]), verifiedKeys)) {
+        patch = { ...patch, printed_part_color: false as const };
+      } else {
+        match = verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${once}/`))));
+      }
+    }
+  }
   // …or another landing (a borderless Vehicle onto the Vehicle frame).
   const moved =
     patch.frame_template !== undefined &&

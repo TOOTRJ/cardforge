@@ -134,12 +134,16 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   // 2026-10-28), an adventure's or Prepare's page is text on the card.
   {
     brief: "A tall storybook scene that captures the saga's tale in one moment: one strong subject composed for a tall, narrow panel.",
-    // …and its textured look (TODO 4.5d), the saga kind's Variations skin.
-    templates: ["saga", "saganyx"],
+    // …and its textured look (TODO 4.5d), the saga kind's Variations skin,
+    // and its Modern Horizons 2 sketch look (TODO 4.67 follow-up): a
+    // layout's skins carry the layout's art direction.
+    templates: ["saga", "saganyx", "mh2sketchsaga"],
   },
   {
     brief: "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
-    templates: ["split", "aftermath"],
+    // (…and the aftermath's Modern Horizons 2 sketch look, TODO 4.67
+    // follow-up: a layout's skins carry the layout's art direction.)
+    templates: ["split", "aftermath", "mh2sketchaftermath"],
   },
   // The Room (TODO 4.27): ONE wide picture across both doors, the left
   // door's room on the left and the right door's on the right — a wall or

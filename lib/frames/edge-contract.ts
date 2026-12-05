@@ -253,6 +253,10 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // it, cut at the one card corner by the importer.
   mh2sketch: ALL_BORDER,
   mh2sketchartifact: ALL_BORDER,
+  // …and its two layout skins (TODO 4.67's follow-ups): the sketch master's
+  // border, the layout master's corners — black all round.
+  mh2sketchaftermath: ALL_BORDER,
+  mh2sketchsaga: ALL_BORDER,
   m15snow: ALL_BORDER,
   m15devoid: ALL_BORDER,
   m15pw: ALL_BORDER,
