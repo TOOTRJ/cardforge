@@ -231,7 +231,13 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   column, no sample).
     // + the Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-
     //   ups: the layouts' opaque bodies round their windows, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(122);
+    // + the futureshifted pair (TODO 4.15: an opaque frame round its round
+    //   window, no sample).
+    // + the Prototype frame (TODO 4.7: M15 artifact's opaque master, no sample).
+    // + the Ixalan parchment land back (TODO 5.8: an opaque parchment round
+    //   its window, no sample — a back body).
+    // + the Modern Horizons 2 sketch walker (TODO 4.67 follow-up: no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(126);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

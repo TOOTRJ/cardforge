@@ -72,7 +72,8 @@ describe("the shared list", () => {
     }
     // (…and the source-material frame's "flat", TODO 4.36: M15's symbols
     // with no shadow under the cost.)
-    expect(Object.keys(SYMBOL_STYLES).sort()).toEqual(["1997", "2003", "flat", "modern", "original"]);
+    // (…and the futureshifted frame's "future", TODO 4.15: socketed cost pips.)
+    expect(Object.keys(SYMBOL_STYLES).sort()).toEqual(["1997", "2003", "flat", "future", "modern", "original"]);
   });
 
   it("never offers the colourless Phyrexian symbol no renderer draws", () => {

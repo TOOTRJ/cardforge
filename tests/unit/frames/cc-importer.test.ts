@@ -193,6 +193,11 @@ describe("Card Conjurer recipe", () => {
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63; tests/unit/frames/zendikar-rising-frame.test.ts).
       "fullart",
       "fullartland",
+      // The Future Sight frame (TODO 4.15; tests/unit/frames/future-sight-importer.test.ts).
+      "future",
+      "futureland",
+      // The Ixalan parchment land back (TODO 5.8; tests/unit/frames/ixalan-land-back-recipe.test.ts).
+      "ixalanlandback",
       // The Lord of the Rings ring (TODO 4.11, layout v65; tests/unit/frames/lotr-ring-importer.test.ts).
       "lotr",
       // The Lord of the Rings scroll (TODO 4.11, layout v62; tests/unit/frames/lotr-scroll-importer.test.ts).
@@ -2260,6 +2265,12 @@ describe("provenance and hygiene", () => {
         // masters on the tall walker's shape; its own test:
         // tests/unit/frames/mh2-sketch-walker.test.ts.
         "mh2sketchpw",
+        // …and the Prototype frame and its cost boxes (TODO 4.7): PipGlyph's
+        // composite (scripts/build-prototype-frames.mjs) of the published
+        // m15artifact/c master and Card Conjurer's prototype pack at the
+        // pinned commit; its own test: tests/unit/frames/prototype-recipe.test.ts.
+        "prototype",
+        "prototypecost",
       ].sort(),
     );
     expect(provenance.mdfccolourless.source).toBe("pipglyph");

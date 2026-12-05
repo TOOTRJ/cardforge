@@ -67,6 +67,8 @@ describe("the switch values", () => {
       "omen",
       // The leveler frame (TODO 4.5e): M15's bottom border.
       "m15leveler",
+      // The Prototype frame (TODO 4.7): M15 artifact's bottom border.
+      "prototype",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
@@ -111,6 +113,7 @@ describe("the switch values", () => {
       // and its double-faced back's (part B).
       "sagacreature",
       "sagacreaturedfcback",
+      "ixalanlandback",
       // The Class and Case frames (TODO 4.5e): M15's two lines in the black
       // bar under the saga's type bar.
       "class",

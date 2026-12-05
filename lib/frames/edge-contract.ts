@@ -268,6 +268,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15dfcbackleft: ALL_BORDER,
   m15dfclandfront: ALL_BORDER,
   m15dfclandback: ALL_BORDER,
+  // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): the
+  // black border on every edge of every key.
+  ixalanlandback: ALL_BORDER,
   // The modal bodies (TODO 5.1b, CC's 'Modal Regular' pack): the M15 black
   // border on every edge of every face, the land pair included (the land
   // tint replaces the body and the box only, inside the border).
@@ -282,6 +285,8 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   retroland: ALL_BORDER,
   modern: ALL_BORDER,
   modernland: ALL_BORDER,
+  future: ALL_BORDER,
+  futureland: ALL_BORDER,
   saga: ALL_BORDER,
   // The textured saga (TODO 4.5d): the textured pack's border, whole.
   saganyx: ALL_BORDER,
@@ -306,6 +311,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The leveler frame (TODO 4.5e): M15's master with Card Conjurer's
   // leveler box drawn over it — the border is M15's, black all round.
   m15leveler: ALL_BORDER,
+  // The Prototype frame (TODO 4.7): m15artifact/c with Card Conjurer's band
+  // drawn inside its text box — the border is M15's, black all round.
+  prototype: ALL_BORDER,
   flip: ALL_BORDER,
   aftermath: ALL_BORDER,
   fullart: ALL_BORDER,

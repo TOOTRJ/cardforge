@@ -23,7 +23,7 @@ import { standardFrameFor } from "@/lib/creator/frame-picker";
 import { describeFrame } from "@/lib/creator/frame-resolve";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
-import { SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
 
 // ---------------------------------------------------------------------------
@@ -615,7 +615,7 @@ const MARK_EFFECTS = ["miracle", "companion", "lesson", "spree", "tombstone", "d
  *  (`prepare` left with TODO 4.27: its printings are the Prepare kind — but
  *  a TEXTLESS one, FRA #402 / SOS #306, keeps the creature kind on the
  *  textless frames, whose own gap names it, as on main.) */
-const UNMODELLED_LAYOUTS = ["class", "case", "prototype", "mutate", "meld", "host", "augment"] as const;
+const UNMODELLED_LAYOUTS = ["class", "case", "mutate", "meld", "host", "augment"] as const;
 /** A leveler the leveler frame doesn't draw (TODO 4.5e; the `leveler` gap,
  *  4.5e's): the one non-creature leveler, the playtest land MB2 #620, which
  *  keeps its own kind. A creature leveler is the Leveler kind, a layout kind
@@ -627,6 +627,13 @@ const UNDRAWN_LEVELER: Match = { layouts: ["leveler"], notKinds: ["leveler", "cr
  *  landing short of the frame replay (ScryfallImportPatch
  *  .printed_leveler_main). Never a printing's own match. */
 const LEVELER_AS_BEFORE: Match = { layouts: ["leveler"], kinds: ["creature"] };
+/** A prototype read as main read every prototype before the Prototype frame
+ *  (`prototypeAsBefore`: the creature kind) — main's own record, the
+ *  `layout` gap's (4.27, as main named it), which the remixes and the
+ *  landing short of the frame replay (ScryfallImportPatch
+ *  .printed_prototype_main). Never a printing's own match. (A prototype is
+ *  the Prototype kind, a layout kind: `layout/2015`, `prototype/extended`.) */
+const PROTOTYPE_AS_BEFORE: Match = { layouts: ["prototype"], kinds: ["creature"] };
 // (Room left with TODO 4.27: its printings are the Room kind, on the Room
 // frame.)
 const UNMODELLED_SUBTYPES = ["Class", "Case"] as const;
@@ -793,7 +800,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "future" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -1131,7 +1138,7 @@ const FAMILIES: Record<
   // token that prints text the text-box token frame (4.49 (b)).
   m15: {
     produces: [
-      "saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "m15token",
+      "saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "m15token",
       "m15tokenartifact", "m15tokentext", "m15tokenartifacttext", "m15land",
       "m15snowland", "m15pw", "battle", "m15snow", "m15devoid", "m15artifact",
       "m15",
@@ -1179,7 +1186,7 @@ const FAMILIES: Record<
   // ability rows or more (walkerRowsFrameFor), as the prints do.
   borderless: {
     produces: [
-      "saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "m15token",
+      "saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "m15token",
       "m15borderlessland", "m15borderlesspwtall", "m15borderlesspw", "battle",
       "m15borderlessartifact", "m15borderless",
     ],
@@ -1208,11 +1215,19 @@ const FAMILIES: Record<
     },
   },
   modern: {
-    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
     pick: ({ facts }) => eraPick(facts, "modern", "modernland"),
   },
+  // The futureshifted frame (TODO 4.15): `futureland` for a land, `future`
+  // for every other kind it prints (creature, instant, sorcery, artifact,
+  // enchantment); the layouts, tokens, walkers and battles it never printed
+  // take their M15 frames (eraPick), never named by its rule.
+  future: {
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "futureland", "m15token", "m15pw", "battle", "future"],
+    pick: ({ facts }) => eraPick(facts, "future", "futureland"),
+  },
   retro: {
-    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
     pick: ({ facts }) => eraPick(facts, "retro", "retroland"),
   },
   alpha: {
@@ -1220,7 +1235,7 @@ const FAMILIES: Record<
     // was retired (TODO 4.54): a token is `token/old-frame`'s, on the M15
     // family, before this family is asked — eraPick's token answer is the
     // same frame.
-    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
     pick: ({ facts }) => eraPick(facts, "agclassic", "alphaland"),
   },
   textless: {
@@ -1414,6 +1429,9 @@ type GapKey =
   | "dfc-token-transform"
   | "part-colour"
   | "grey-rim"
+  | "future-redrawn"
+  | "future-colourless"
+  | "future-land-colour"
   | "source-material-name"
   | "source-material-triangle"
   | "source-material-insert"
@@ -1437,6 +1455,16 @@ export const RETRO_REPRINT_COLOURS_FROM = "2021-01-01";
  *  (the "timeshifted-frame" gap): 2006 — Time Spiral's timeshifted sheet was
  *  released on 2006-10-06; the last original, Scourge, on 2003-05-26. */
 export const RETRO_TIMESHIFTED_FROM = "2006-01-01";
+
+/** The first day a printing on the futureshifted frame is the 2024
+ *  REDRAWING (the "future-redrawn" gap, TODO 4.15d): Mystery Booster 2's
+ *  release, 2024-08-02 (Scryfall's `released_at`). Every futureshifted
+ *  printing since — MB2, Mystery Booster Commander 2026, the MagicFest
+ *  promos 2025–27 — is the redrawing (brighter colours, a blue-silver
+ *  artifact frame, the name and type line set lower); every one before it
+ *  — Future Sight 2007, its promos, The List and Magic Online reprints, the
+ *  30th Anniversary Japanese promo of 2022 — prints the 2007 drawing. */
+export const FUTURE_REDRAWN_FROM = "2024-08-02";
 
 /** The first day a printing on the 1993 frame counts as its LATER printing
  *  (the "two-line-footer" gap), INCLUSIVE — and it must stay Scryfall's own
@@ -1505,6 +1533,32 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: { layouts: ["prepare", "adventure", "omen"], partColourDiffers: true },
     reason: "its spell's page prints the spell's own colour, and PipGlyph paints it in the card's",
     blockedBy: "4.26",
+  },
+  // The futureshifted frame (TODO 4.15, owner 2026-12-05): PipGlyph's is the
+  // 2007 drawing — Future Sight's own printings. Its 2024 redrawing (Mystery
+  // Booster 2 on, FUTURE_REDRAWN_FROM) lands on it as its NEAREST and says
+  // why (4.15d) — as the 1997 frame's reprints do.
+  "future-redrawn": {
+    match: { frames: ["future"], releasedFrom: FUTURE_REDRAWN_FROM },
+    reason: "PipGlyph's Future Sight frame is the 2007 printing; this reprint is the 2024 redrawing (brighter colours, the name and type line set lower)",
+    blockedBy: "4.15d",
+  },
+  // …a colourless card that is no artifact prints the pack's LILAC
+  // colourless frame (FUT #115 Ghostfire, the one printing) and the frame's
+  // `c` is the artifacts' grey (owner 2026-12-05: Ghostfire stays nearest).
+  "future-colourless": {
+    match: { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
+    reason: "this colourless card prints the lilac colourless frame, and PipGlyph's colourless futureshifted frame is the artifacts' grey",
+    blockedBy: "4.15b",
+  },
+  // …and a land of a colour prints the land body in its colour — the rim,
+  // and a box split between its two colours (FUT #175–179's duals; Dryad
+  // Arbor's one green): PipGlyph's futureshifted land is the plain one
+  // (FUT #180 Zoetic Cavern) until 4.15b.
+  "future-land-colour": {
+    match: { typeWordsAny: ["land"], colorCount: { min: 1 } },
+    reason: "this land prints the futureshifted land frame in its colours, and PipGlyph's futureshifted land is the plain one",
+    blockedBy: "4.15b",
   },
   // The textless promos' colourless rim (TODO 4.42): a colourless card that
   // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
@@ -1580,10 +1634,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "PipGlyph doesn't draw the double-faced marks on this frame yet",
     blockedBy: "4.5d",
   },
-  // The Ixalan parchment land back (TODO 5.8): XLN / RIX / LCI's transform
-  // land backs print their own frame (uppercase name, a banner type line,
-  // the "(Transforms from …)" line); PipGlyph's land back is the plain one,
-  // so the import lands nearest on it (design 2026-10-02, 5.8).
+  // Lost Caverns of Ixalan's parchment land back (TODO 5.8b, split from 5.8
+  // on 2026-12-05): LCI's transform land backs print a parchment frame of
+  // their own (the ▼ at the right, cave paintings) that no source has, so
+  // the import lands nearest on the plain land back. Ixalan's and Rivals of
+  // Ixalan's (the compass family's) land on the Ixalan parchment land back
+  // under `transform/parchment/2015` (5.8), which names no such gap.
   // A dark borderless double-faced printing (TODO 5.7) whose face has no
   // borderless body yet — a land face (SLD #1502, SLD #2655's backs) or a
   // sun / moon back (VOW #332–341) — lands on the bordered bodies.
@@ -1624,17 +1680,18 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: {
       layouts: ["transform"],
       backTypes: ["land"],
-      anyOf: [{ effectsAny: ["compasslanddfc"] }, { sets: ["xln", "rix", "lci"] }],
+      sets: ["lci"],
     },
-    reason: "the Ixalan land back prints its own parchment frame, and PipGlyph draws the plain land back",
-    blockedBy: "5.8",
+    reason: "the Lost Caverns of Ixalan land back prints its own parchment frame, and PipGlyph draws the plain land back",
+    blockedBy: "5.8b",
   },
   layout: {
     match: {
       // (…and a Room read as before its frame: main's import, TODO 4.27.)
       // (…and a creature leveler read as before its frame: main's record,
       // TODO 4.5e.)
-      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }, LEVELER_AS_BEFORE],
+      // (…and a prototype read as before its frame: main's record, TODO 4.7.)
+      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }, LEVELER_AS_BEFORE, PROTOTYPE_AS_BEFORE],
     },
     reason: ({ card, facts }) => {
       const room = facts.roomBeforeFrame ? "Room" : facts.subtypes.find((s) => (UNMODELLED_SUBTYPES as readonly string[]).includes(s));
@@ -2171,7 +2228,7 @@ const STATION_SHOWCASE: Partial<Record<GapKey, BlockedBy>> = { station: "4.11" }
 const showcaseLabel = ({ card, set }: Ctx) =>
   `${card.set_name ?? set.toUpperCase()} showcase`;
 
-const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "omen", "leveler", "split", "aftermath", "room", "flip"];
+const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "omen", "leveler", "prototype", "split", "aftermath", "room", "flip"];
 
 /** The M15-era gaps on a double-faced BODY (TODO 5.4): every M15-era gap but
  *  the double-faced marks, which the body draws (gapDrawnBy). */
@@ -2905,6 +2962,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         // Leveler kind (LAYOUT_KINDS) lands on the leveler frame, and its
         // record of main's landing — the creature kind — where main did.
         { layouts: ["leveler"] },
+        // (…and a prototype, TODO 4.7 — none is printed borderless.)
+        { layouts: ["prototype"] },
       ],
     },
     outcome: {
@@ -3939,17 +3998,33 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   ),
 
   // --- 1.4: Future Sight, extended art, Nyx, coloured artifacts -----------
-  {
-    key: "future",
-    exactLabel: "Future Sight frame",
-    match: { frames: ["future"] },
-    outcome: {
-      status: "unsupported",
-      template: { family: "m15" },
-      reason: "PipGlyph doesn't have the Future Sight frame",
-      blockedBy: "4.15",
+  // The futureshifted frame (TODO 4.15, owner 2026-12-05): the 2007
+  // printings land on PipGlyph's Future Sight frame once it is verified in
+  // the card's colour (`onceVerified`, exact there: FUT's plain spells,
+  // creatures, artifacts and Zoetic Cavern — 84 of the 93 with a text box, and
+  // Magic Online's three renders);
+  // until then on the M15 frame, where they always landed, as its nearest.
+  // The 2024 redrawing, the lilac colourless card, the coloured lands and
+  // the two-colour cards keep that landing with their own reason (the gaps
+  // below, first match wins); the textless printings are `textless/future`'s
+  // (above). Its key stays `future`, so the request log keeps counting the
+  // ask.
+  ...withGaps(
+    {
+      key: "future",
+      exactLabel: "Future Sight frame",
+      match: { frames: ["future"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: { family: "future" },
+        exactOnceVerified: true,
+        reason: "PipGlyph's Future Sight frame isn't verified yet",
+        blockedBy: "4.15",
+      },
     },
-  },
+    ["future-redrawn", "future-colourless", "future-land-colour", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
+  ),
   // A Universes Beyond extended-art printing (TODO 4.25; UB_EXTENDED_DRAWS:
   // the plain spells, colourless artifacts and lands of WHO, PIP, FIN, FIC,
   // LTR, LTC and ACR, 2023–25) prints the streaked Universes Beyond dress on
@@ -4029,6 +4104,23 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // above leaves out (a Vehicle, a coloured artifact, a see-through
   // colourless card, the Nyx starfield, a layout or a double-faced card)
   // the streaked dress the extended-art frame doesn't draw (TODO 4.25).
+  // An extended-art PROTOTYPE (TODO 4.7: BRO #309–377, the seven booster-fun
+  // printings) prints the Prototype frame's band on the extended-art frame,
+  // which PipGlyph doesn't draw yet (the frame's PR 3, owner decision 11):
+  // NEAREST on the bordered Prototype frame once it is verified in the
+  // band's colour — the band is the card's mechanic — main's extended-art
+  // creature until then (finalizeImportMatch: printed_prototype_main).
+  {
+    key: "prototype/extended",
+    exactLabel: "Extended-art Prototype frame",
+    match: { effectsAny: ["extendedart"], kinds: ["prototype"] },
+    outcome: {
+      status: "nearest",
+      template: "prototype",
+      reason: "PipGlyph's Prototype frame has no extended-art dress yet",
+      blockedBy: "4.7",
+    },
+  },
   ...stationDress(
     withGaps(
       {
@@ -4175,6 +4267,28 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       undrawnGaps: ["two-colour"],
     },
     ["layout", "parchment-land-back", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
+  ),
+  // --- 5.8: the Ixalan parchment land back ----------------------------------
+  // A compass-family transform printing (Ixalan, Rivals of Ixalan and their
+  // prerelease, Buy-a-Box, From the Vault, Judge and The List twins: 54
+  // printings, every one with a LAND back) lands its back on the Ixalan
+  // parchment land back (dfcImportOf → ixalanLandBackBodyFor) — the
+  // printing's own frame, verified on both faces like every double-faced
+  // landing. A rule of its own so that, while the back body waits for its
+  // tick in the back's colour, the import names IT (finalizeImportMatch: "Not
+  // yet verified", this signature, 5.8) and lands where it did before (the
+  // plain land back, colourless). Its gaps are the M15 era's but the
+  // parchment: the body draws it. Lost Caverns of Ixalan's parchment back
+  // (the arrows family) has no source and keeps `transform/2015` with the
+  // `parchment-land-back` gap.
+  ...withGaps(
+    {
+      key: IXALAN_LAND_BACK_SIGNATURE,
+      exactLabel: "Ixalan parchment land back (transform) frame",
+      match: { frames: ["2015"], kinds: ["transform"], dfcBackBodies: ["ixalanlandback"] },
+      outcome: { status: "exact", template: { family: "dfc" }, blockedBy: "5.8" },
+    },
+    ["layout", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
   ),
   ...withGaps(
     {
@@ -4792,7 +4906,7 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  crop is the window, 1.18): a maker's pick only. (The double-faced saga
  *  BACK, TODO 5.5 (b) PR 2, is a back body like the others: a Saga back's
  *  printing resolves to its front.) */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback"];
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback"];
 
 /** Signatures whose edge-to-edge frame is ANOTHER design than the
  *  printing's own (2026-11-30): the borderless textless basics, nearest the

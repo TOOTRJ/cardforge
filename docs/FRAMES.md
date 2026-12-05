@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -298,6 +298,13 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   w u b r g m whole with the text column's paper toned to our M15 masters'
   (`CLASS_PRINT_TONES`), `c` its artifact frame standing in, never verified
   ([The Class and Case frames](#the-class-and-case-frames-45e));
+- the Future Sight frame (4.15, an addition): future and futureland — the
+  'Future Shifted' pack (744 px) upscaled once to 1500 × 2100 (`workSize`),
+  its round corners and soft outer rim flattened onto black, RE-CUT and
+  TONED region by region onto Future Sight 2007's prints
+  (`scripts/lib/future-2007.mjs`: `c` the artifact frame, the land the
+  pack's one land frame on every key), its plates as drawn
+  ([The Future Sight frame](#the-future-sight-frame-415));
 
 - the extended-art frame and the textless promo pair (4.7 / 4.35 / 4.42,
   layout v58): extendedart — the accurate 'Extended Art Frames' pack whole,
@@ -341,6 +348,13 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   and its three-plate sheet drawn over it at the pack's native 1500 × 2100
   (`workSize`), the blue arrows and plates and the white plates toned onto
   print ([The leveler frame](#the-leveler-frame-45e));
+- the Prototype frame (4.7, an addition): prototype — PipGlyph's own
+  composite (`scripts/build-prototype-frames.mjs`, numbers in
+  `scripts/lib/prototype-2022.mjs`): the published m15artifact/c master
+  under Card Conjurer's 'Prototype' band and plate in the band's colour,
+  toned onto print, and its cost boxes as pieces of their own
+  (`prototypecost/<k>-<n>`), bucket only
+  ([The Prototype frame](#the-prototype-frame-47));
 - the Universes Beyond frames (4.25): m15ub, m15ubartifact and m15ubland —
   the accurate 'Universes Beyond' pack (`m15/new/ub/`, the accurate M15
   pack's geometry and masks with smooth streaked art), their M15 twins'
@@ -504,6 +518,12 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   prints (`DFC_BACK_TONES`), and the 12 icon riders (`CC_RIDERS.dfcicon`,
   CC's glyph SVGs rasterised at 220 px) — see
   [The transform bodies (5.1a)](#the-transform-bodies-51a);
+- the Ixalan parchment land back (5.8, an addition): ixalanlandback — the
+  'Ixalan Maps' pack's seven whole frames (w u b r g m, `c` its grey land),
+  copied 1:1 at 1500×2100 with the land icon in every master, toned onto
+  print through regions derived from the masters themselves
+  (`IXALAN_PRINT_TONES`) — see [The Ixalan parchment land
+  back](#the-ixalan-parchment-land-back-58);
 - the modal bodies (5.1b) from the 'Modal Regular' pack: m15mdfcfront
   (`<k>.png`) and m15mdfcback (`<k>b.png`) in w u b r g m + `a` (= `c`, the
   artifact stand-in) copied 1:1 (the housing, its ring and the flipside
@@ -3208,6 +3228,126 @@ bakes at 750 and HD — and the published symbols),
 `tests/unit/frames/alpha-1993-importer.test.ts` (the recipe, provenance) and
 the preview twin under `components/`.
 
+### The Future Sight frame (4.15)
+
+The futureshifted frame of Future Sight (FUT, 2007): `future` for
+creatures, instants, sorceries, artifacts and enchantments, `futureland` for
+lands. Its own era in the picker ("Future Sight (2007)", between the 2003
+frame and M15: `ERA_TYPE_FRAME.future`) — a frame a card wears only when
+it is ASKED for (`isAskOnlyFrame`, `lib/creator/card-kinds.ts`): never a new
+card's default, never the AI's random draw (`resolveGeneratedFrame`; a
+request by name lands there), never another frame's stand-in
+(`resolvePublishedFrame`) and never offered first by the import chooser to
+a printing that doesn't name it (`importFramePlan`: behind "Show all
+frames"). It dresses the six card types Future Sight
+printed on it and nothing else (owner decision 5): `future` the creature,
+instant, sorcery, artifact and enchantment, `futureland` the land — the
+server's kind gate refuses every other kind on both (`templateRefusesKind`,
+`NEW_ERA_FRAME_KINDS`; the older eras' frames keep their legacy cards of any
+kind). An ADDITION: no layout bump, no sweep; nobody can pick it until the
+owner ticks it colour by colour.
+
+**The reference** (owner 2026-12-05) is Future Sight's own printing. The
+frame was printed again from 2024 (Mystery Booster 2, Mystery Booster
+Commander, the MagicFest promos) in a REDRAWING on the same geometry (3.4 px
+RMS apart over six edge features): brighter colours, a blue-silver artifact
+frame, the name 13 px and the type line 9 px lower. Those printings import
+as the nearest (the `future-redrawn` gap, `FUTURE_REDRAWN_FROM`) until TODO
+4.15d.
+
+**One design for every card type** (253 printings, `frame:future`,
+2026-12-05; research in `design-backup/future-sight/research`):
+
+- the art in a ROUND window (a circle centred on 751, 697 px, radius 614,
+  cut by the title bar and the right border) that also shows through the
+  title bar's lower half, the type bar and the top of the text box — the
+  masters are see-through there, and the art slot covers all of it
+  (70–1430 × 150–1410 px; the land frame's box top is clearer, to 1472);
+- the cost on SOCKETS down the window's left arc, one pip each — never in
+  the title bar, so the name has the whole bar;
+- the card type's ICON in a disc at the top left;
+- the footer set against the P/T plate on the RIGHT, the brush before the
+  artist.
+
+**Masters**: the frames bucket. Card Conjurer's 'Future Shifted' pack
+(744 px; the better source — median ΔE2000 4.6 against MSE `magic-future`'s
+8.0, 7.4 px off the prints as drawn against MSE's 8.8, at twice MSE's
+resolution, and it draws the see-through type bar MSE paints opaque) is
+upscaled once to 1500 × 2100 (the recipe's `workSize`), its soft round
+corners flattened onto black (`squareCorners`), RE-CUT onto the 2007 prints
+with one piecewise-linear map per axis (`FUTURE_CUT`: the frame box 8 px
+thin on every side, the text box 4 px wider than the bars above it) and
+TONED per region — the title bar, the text box, the rest of the opaque frame
+— onto the per-pixel median of each colour's prints (`FUTURE_TONES`; the
+regions read off the re-cut master's own outlines, `futureRegions`: the pack
+ships no masks); its soft outer rim is flattened onto black by the master
+pass (`flattenFutureRim`). All of it is `scripts/lib/future-2007.mjs`. `c`
+is the ARTIFACT frame (the pack's lilac colourless frame — Ghostfire, one
+printing — is not built: the `future-colourless` gap), so a colourless card
+wears it only when its words say Artifact (`COLORLESS_ARTIFACT_FRAMES`, as
+the MH2 sketch frame: the kind gate, the AI's asks, the remixes); `m` is the pack's
+gold, kept as drawn (Future Sight printed no gold card). `futureland/c` is
+the plain land (Zoetic Cavern); its other keys are the same land, stand-ins
+never ticked until TODO 4.15b draws the land in its colours. The P/T plates
+are the pack's (129 × 81), drawn at the printed box through `plateRect`.
+
+**The cost** (`FrameProfile.costArc`, `lib/cards/future-frame.ts`): six
+sockets, circles fitted to 16 prints' pips — 239,348 · 183,480 · 161,628 ·
+159,782 · 188,942 · 280,1092 px — each pip 106 px across with its ring.
+`costArcPlacements` is the ONE answer both renderers place by: a cost of six
+symbols or fewer fills the first sockets as printed; a longer one (never
+printed) is spread along the same arc by length, its pips shrunk to fit
+(owner 2026-12-05). A pip is SOCKETED (`symbolStyle: "future"`,
+`SymbolStyleSpec.costRing`): a bevelled ring round a face 0.76 of it — one
+inline SVG, the same string in both renderers
+(`lib/cards/mana-gem.ts` `futureRingHref`) — with the Mana font's symbol on
+it. A one-colour pip's face is a darker shade of its colour under a light
+glyph, a generic one's silver under a black numeral (`FUTURE_PIP.faces`);
+the ring is the pip's colour, a generic, colourless or two-colour pip's the
+FRAME's (`ringKey`: FUT #52's {X} is ringed blue, #122's {4} red). Any other
+symbol — a hybrid, a Phyrexian, snow, an owner's own placeholder — is the
+plain pip at the face's size inside the frame's ring; an owner's own PICTURE
+(a W/U/B/R/G/C picture, a `{*CODE}` with one) sits in the socket too, the
+picture at the face's size in the ring — its own colour's ring for a
+one-colour symbol, else the frame's (`pictureSocket`, both renderers).
+Rules-text pips are the flat M15 ones (`inlineSymbolStyle` drops the ring).
+
+**The type icon** (`FrameProfile.typeIcon`): the Mana font's card-type
+glyph — the same drawings Future Sight printed, OFL, already in both
+renderers — centred in the master's disc (95–175 × 100–180 px), dark on the
+white and artifact frames and on the land, light on the rest. `typeIconSuffix` picks it
+from what the card IS (its card type and the card-type words of its
+supertype, never `printed_types`): two card types or more, Kindred
+included, print the multitype diamond, as FUT #20, #24, #56 and #174 do.
+
+**Text** (`FUTURE_*` in `lib/cards/typography.ts`, 18 prints): the name
+76 px from 268 px (baseline 195), the type line 62 px from 188 px (baseline
+1258), the rules column 158–1343 px, the P/T 80 px centred on 1261 px, the
+artist 46 px RIGHT-aligned ending at 1109 px (baseline 1935) with the brush
+96 × 17 px riding 9 px before it (`footerBrush.inline`: the 2003 frame's
+brush drawn in the footer's own row in both renderers; a line too long for
+the room the brush and its gap leave is cut ONCE, by measure, for both
+renderers and both bakes — `inlineBrushFooterLine`,
+`lib/cards/future-frame.ts`, against the SMALLER of the HD and 750 bakes'
+rooms (each rounds the brush, its gap and the size to its own whole px) — so
+it ends where every line ends), the © slot 34 px right-aligned at 1108 px
+(`copyrightSlot.endPct`). Ink: dark on the white
+frame and the artifact frame, light on the rest, no shadow; on the land the
+name and type line are dark on the tan bars. The prints set names, type
+lines, P/T and the artist in Matrix Bold: Beleren Bold stands in, as on the
+2003 frame.
+
+**Import** (`lib/scryfall/frame-signatures.ts`, the `future` rule): a
+printing on the frame lands where main landed it — the M15 frame — until
+its template is verified in the card's colour, then on `future` /
+`futureland`, exact: the 2007 drawing's plain cards (84 of its 93 with a
+text box, and Magic Online's three renders). Nearest, each with its reason: the 2024 redrawing
+(`future-redrawn`, 4.15d), the lilac colourless card (`future-colourless`)
+and the lands in their colours (`future-land-colour`, both 4.15b), the
+two-colour cards; the textless printings keep `textless/future`'s landing
+(4.15c). The key stays `future`, so the request log keeps counting the ask.
+Every remix path lands where the import lands.
+
 ### Two colours on the old frames (4.6h)
 
 An ADDITION ([above](#additions-vs-corrections)): the card's own
@@ -5477,6 +5617,189 @@ either template. Later (owner decisions 10–11): PR 2 the gold-split pairs
 and the oval's notch in the frame foot; PR 3 the starfield dress (a new
 Class / Case following onto it where verified) and the see-through
 colourless Case; PR 4 the AI designer and its lint.
+
+### The Prototype frame (4.7)
+
+TODO 4.7's Prototype frame (owner decisions 1–13, 2026-12-04; research in
+`design-backup/prototype/research/`). The Brothers' War's (2022)
+**prototype** creatures (CR 719) print a second, smaller casting — a mana
+cost, a colour and a P/T — in an inset BAND across the top of the text
+box: the band in the prototype's colour, its cost in a box at its right
+end, its P/T on a plate of its own, the word "Prototype" and its reminder
+on the band's face; the rest of the text box is the artifact frame's.
+Reference: BRO #34 Autonomous Assembler (w), BRO #80 Spotter Thopter (u),
+BRO #120 Goring Warplow (b), MH3 #120 Frogmyr Enforcer (r), BRO #204 Rust
+Goliath (g). Until the owner verifies a colour
+nobody is offered the frame (an admin: `?previewFrames=prototype`).
+
+**What the prints show** (Scryfall `keyword:prototype`, 2026-12-04: 49
+printings, 40 paper, 21 cards). ONE design, the 2015 frame: 42 plain
+black-bordered printings (BRO, its promos, MH3, The List; YBRO and the
+Arena promos digital) and 7 extended-art ones (BRO's boosterfun). Every
+one is an Artifact Creature with a COLOURLESS main cost and ONE coloured
+band (w 11, u 10, b 7, r 8, g 13); none is legendary, none has a
+two-colour or colourless band, Scryfall gives no `card_faces` and its
+colour identity is the band's (CR 903.4). The prototype's cost is two
+symbols on 20 printings and three on 29 — print's SHORT box holds two, its
+LONG box three. 33 printings carry the oval stamp; 47 the reminder text.
+The band's text is set at 62 px on every printing, and so is the box under
+it (decision 13).
+
+**The masters** (frames bucket only): PipGlyph's own composite — the
+published `m15artifact/c` master (the artifact frame every prototype
+wears) with Card Conjurer's band (`rules<K>.png`) and band plate
+(`pt<K>.png`) drawn over it, source-over, at their native 1500 × 2100
+(the pack's 'Pinline' mask only tells the band's outline from its face,
+for the tones). `c` is m15artifact/c
+byte for byte (no band: no prototype is printed with a colourless band);
+gold `m` is Card Conjurer's gold band (decision 8: a band of two or more
+colours). The cost boxes are separate pieces (`prototypecost/<k>-<n>`,
+400 × 104 px at 1000, 1320; n = 2…5 symbols): print's short box for one or
+two symbols, the long box for three, and the long box RUN ON 68 px a
+symbol for four and five — its left end moved, the body filled from its
+own flat columns (`stretchCostBox`; decision 7). The card's own plate is
+the artifact's one plate under every key (`prototype/pt/<k>`, m15artifact's
+`pt/c` bytes). Measured on the prints (design-backup/prototype/research):
+Card Conjurer's band within 3 px of print, its plate and cost boxes 0–5 px
+(the BRO scans read 0.3 % larger than the masters; MH3 #120 within 1–3 px
+everywhere) — and its white band face, blue outline / plate / cost box,
+black outline, red cost box and green outline / cost box 12–25 ΔE off
+print (CIE76; every other region within 10), which the recipe tones onto
+print before the first tick (decision 6: `PROTOTYPE_PRINT_TONES`, a gain,
+a luma map or a shift per region, each region named in `TONE_REGIONS`; a
+tone change after a tick is a correction). Gold has no print: Card Conjurer's
+drawing, judged by eye (its references are documented nulls, as `c`'s).
+
+**The profile** (`prototype`): m15artifact's entry — bars, art window,
+type bar, cost row, set symbol, plate — with `prototype` (the band's inks:
+dark text, white digits; lib/cards/prototype.ts `PROTOTYPE` holds the
+geometry), the rules box moved under the band (from 1566 px) at
+`RULES_SIZE_PX.prototype` (62), `rulesAlignSwitch: false` (decision 9),
+and m15artifact's crown (opt-in; no prototype is printed legendary), stamp
+notch and collector line — their colourless key `a` under every band. No
+two-colour pair dress, no nickname plate.
+
+**The text** (decision 2): Scryfall's own oracle shape in the ONE
+`rules_text` — the first line `Prototype {1}{W} — 2/2 (reminder)`, then
+the box's lines (lib/cards/prototype.ts `parsePrototypeText`: a Prototype
+line is the word, a cost of mana symbols, a dash and a P/T, its reminder in
+brackets optional). The prototype's cost, colour and P/T live in that line
+only: no column, no `face_content`, no migration. The card's own cost and
+P/T are its own columns, and its MANA VALUE is its own cost's everywhere
+(CR 719.4: a deck's curve, the summary bar, the exports read `cost`, never
+the line). A second Prototype line stays in the box as typed.
+
+**The layout** (lib/cards/prototype-layout.ts `cardPrototype`): the band
+is the master's, never moved; its text ("Prototype" and the reminder) is a
+box of the ONE rules layout on the band's fixed rect (128–1146 × 1332–1534
+px), centred, at the largest rung ≤ 62 px that holds it; the cost box the
+cost's width needs is a FLOAT of it (a four- or five-symbol box runs into
+the text column: the lines on its rows break short of it) — the box follows
+the cost's DRAWN width (`prototypeCostBoxFor`), so a cost of large pips
+(hybrid, Phyrexian: wider discs) takes the next box up, as print's geometry
+asks; the longest box holds a cost whose first disc and its shadow start
+on the box's FILL (its border's inner edge 1021 px, gold's 1023, plus the
+shadow's 5 px: `PROTOTYPE_COST_MAX_WIDTH_PX`, 348 px — five symbols with
+up to two large pips); a wider one — six symbols, or five with three or
+more large pips (360 px and up; five hybrids 384) — would run out of it
+over the band's text, so it is never saved on the frame
+(`prototypeCostFits`: the drawn width, never a count; the creator's block
+below); the cost is the
+cost row's discs (60 px, 6 px apart, ending at 1376, centred on 1368 —
+print's; disc, gap and top even, so whole px in the 750 px bake too); the P/T is M15's P/T slot moved up onto the band's plate (digits
+white, print's 1451 px top). The result is the station's drawing
+(`StationDrawing`: the cost box as a `box` piece with its bucket `path`,
+the P/T value, the band's text and the new `costs`) drawn by both
+renderers through the station's one path — station, else leveler, else
+Class / Case, else the band, each frame its own; the box under the band is every
+card's plain rules box. A card on the frame with no Prototype line draws
+an empty band. On `c` (no band; never offered — a colourless card in the
+creator before its colour follows the cost) the band's words sit on the
+plain box with no cost box, the P/T in the text's ink.
+
+**The kind** (decision 1): "Prototype", a creature, the frame's alone
+(`TREATMENT_KINDS` + `EXCLUSIVE_KINDS`, the Prepare pattern); its chip
+stays dark until a colour is verified. Capability `prototype` (the kind
+needs `pt` and `prototype`). A NEW Prototype card starts "Artifact
+Creature" (decision 5: the type field's Artifact word, which the maker may
+remove) — remembered as a word a pick wrote (`kindTypeWord`,
+components/creator/borrowed-words.tsx): it comes out again when the card
+leaves the kind.
+
+**The colour** (decisions 3, 4): the card's colour IS the band's — one
+colour, gold for two or more — as Commander's colour identity counts it.
+A NEW card on the frame follows its prototype's cost
+(`usePrototypeColorFollow`, #863 round 2): when the cost (or the frame)
+changes — never by itself on opening — and only into a colour the frame is
+verified in (else the colour stays and the editor says why), until the
+maker PICKS a colour on the Card step (`markPicked`) for that card; a cost
+that names no colour (generic mana alone, an emptied row) is nothing to
+follow and never re-arms it; an import or Start over is another card
+(`reset`), whose colour is its own and which it follows again. An EDIT or a
+REMIX keeps the colour the card came with (nothing moves by opening one)
+and says so under the editor when the line's cost names another
+(`prototypeColorNote`, its reason: an edit's, a remix's, the maker's pick,
+or a colour not verified yet).
+
+**The creator**: the Text step's Prototype editor (`PrototypeEditor`,
+lib/creator/prototype-rows.ts) is a VIEW of the rules text — a row (the
+cost picker, power, toughness, the reminder's tick box) and the box under
+it, read again from the text on every change. Nothing is written on open,
+and a change rewrites ONLY its own part (`applyPrototypeEdit`, by line —
+`prototypeSpansOf`): the row its line, the box every other line, each
+keeping its characters and line ends. A save waits (`prototypeBlocked`,
+the message on the field, the focus there; never an untouched edit) for a
+new card's row (a cost, a power and a toughness), for a row the maker left
+INCOMPLETE — an emptied cost, power or toughness, or a power / toughness
+the line can't hold ("A": a P/T is digits, X, *, + and −, its own
+message; never written as a line the text no longer reads): the row's
+draft, which
+the creator form holds and its save reads (#863 round 2: never the line the
+row no longer shows saved without a word) — and for a cost too wide for
+the longest box (the drawn width). The draft is the form's store, which
+the editor reads (`createPrototypeDraftStore`): an import or Start over
+empties it.
+Print typography runs on the box alone, on a box the maker typed in that
+no longer reads as it opened (`openedRulesText`, as the station, Class and
+Case editors); on the server an edit converts only the parts whose text
+the save changed (`mapPrototypeParts`: the Prototype line is never
+converted).
+
+**The import** (decision 11): a creature whose oracle text opens with a
+Prototype line is the Prototype kind, its colour the band's. The 42 plain
+printings are EXACT on the frame once it is verified in their colour
+(`layout/2015`); the 7 extended-art ones NEAREST on it
+(`prototype/extended`, until its extended-art dress, PR 3). Short of the
+frame in the colour the import LANDS as main's did — the colourless
+artifact creature on m15artifact / extendedart, its text in the plain box
+(`printed_prototype_main`, finalizeImportMatch; held to main's recorded
+outcomes by tests/unit/scryfall/prototype-fallback-main.test.ts) — and its
+match still names the Prototype frame, judged in the band's colour ("not
+yet verified in white"), `landOn` main's frame, as the leveler's does: the
+chooser, the printings grid and the request log say what is missing, never
+main's generic "no prototype layout yet" (#863 round 2). The record stays
+on the patch; a second pass leaves a patch that already fell back alone.
+Already-imported cards keep their look (decision 12).
+
+**The AI** (PR 2): until then the AI is taught nothing of the frame, as
+the Class and Case frames until theirs (lib/cards/prototype-frame.ts): the
+dialog never offers it (`aiFrameOptions`); no AI path lands a card on it —
+the kind gate keeps a generated creature off it, and
+`withoutPrototypeFrames` leaves its combos out beside
+`withoutClassCaseFrames` in resolveGeneratedFrame and remixFrameFor;
+EVERY remix of a prototype printing lands where main's import did,
+whatever is verified (`prototypeMainPatch` in scryfallRemixMechanics and
+remixFrameFor); no per-field fill writes its rules text
+(`PROTOTYPE_UNFILLED_FIELDS`: the designer doesn't write the Prototype
+line — decision 10), and an idea's rules text goes into the box under the
+band, the card's Prototype line kept. Every AI landing of a design with a
+Prototype line is main's (tests/unit/ai/fixtures/prototype-ai-main.json,
+recorded on 87ded9070). A remix of an own prototype card keeps no
+Prototype frame (keptOwnFrame). The first ticks follow PR 1 (decision
+10).
+
+An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
+template.
 
 ### Each part in its own colour (4.26)
 
@@ -12172,7 +12495,9 @@ walkthrough bakes both faces).
 Which back a card wears is the family's (`frame_style.dfcIcon`, default
 `arrows` — owner decision Q5): `arrows` → `m15dfcback`; `sunmoon`, `moon`,
 `compass`, `fan` → `m15dfcbackleft`; a land back is `m15dfclandback`
-whatever the family (the 2016–22 parchment land back is TODO 5.8).
+whatever the family — but the compass family's, which wears the Ixalan
+parchment land back where it is published (`ixalanlandback`, TODO 5.8: "The
+Ixalan parchment land back", below).
 
 - **The masters.** CC's whole images 1:1 (the icon well with its white
   ring, the grey pentagonal tab and the ▼ are the master's); `c` = the
@@ -12301,7 +12626,7 @@ whatever the family (the 2016–22 parchment land back is TODO 5.8).
   it lands, a transform import whose front body is verified lands on the
   front body with a LEGACY back, drawn on the front's master: tick after
   5.4, or accept that window); the modal bodies (5.1b); the parchment land
-  back (5.8); see-through colourless faces (5.11); two-colour fronts (5.12);
+  back (5.8, built: below); see-through colourless faces (5.11); two-colour fronts (5.12);
   the walker faces (5.13, ask first); DFC crowns (4.6f).
 
 ### The modal bodies (5.1b)
@@ -12563,7 +12888,7 @@ them, no sweep, no badge).
 | `m15dfcbackleft` | `m15dfccrown` (`c` → `a`) | split | VOW #21 w, #65 u, MID #109 b; pairs MID #246 R|G, #233 U|B; uncrowned pairs MID #218 W|U, #231 R|G backs (no r, g, m or a back was printed crowned in a left-well family — corrected in 5.0d, below the table) |
 | `m15dfcback` | `m15dfccrownright` (RIGHT well; `c` → `a`) | split | FIN #39 w, MOM #63 u, #114 b, ECL #105 r, MOM #190 g, FIN #231 m, #272 a; pairs MOM #200 G|W, #75 U|B; uncrowned pair MOM #43 G|W |
 | `m15dfclandfront` | `m15dfccrown` (`c` → `l`) | none | SLX #9 Havengul Laboratory (a colourless legendary land front: the land grey) |
-| `m15dfclandback` | none | none | no legendary land back on this frame: LCI's / XLN's are the parchment back (5.8), SLX #9's the 2016–22 dark one |
+| `m15dfclandback` | none | none | no legendary land back on this frame: XLN's / RIX's are the Ixalan parchment back (`ixalanlandback`, 5.8 — no crown printed there either), LCI's its own parchment back (no source), SLX #9's the 2016–22 dark one |
 | `m15mdfcfront` | `m15mdfccrown` (the housing; `c` → `a`) | split + hybrid | KHM #15 w, #40 u, #112 b, #123 r, #168 g; pairs MSH #219 W|U, STX #149 W|B (crowned, split); MH3 #252–261 (the ten hybrid fronts) |
 | `m15mdfcback` | `m15mdfccrown` (`c` → `a`) | split | KHM #15 w, #40 u, #112 b, #123 r, #181 g, #168 m (gold); pairs MSH #219 W|U, #23 R|W, #49 R|G, #80 U|R, #18 G|W; STX #149's uncrowned B|R back |
 | the modal land pair | none | none | no crowned or two-colour modal land face in print (the pathways and the MH3 land backs are mono) |
@@ -13566,6 +13891,150 @@ summon back saved before it keeps the ▼ back, or its legacy back).
   ▼ back FIN #39 Hydaelyn reads the same 148.5), not this body's — left as
   the ▼ back draws it.
 
+### The Ixalan parchment land back (5.8)
+
+TODO 5.8, 2026-12-05 (`feat/ixalan-land-back`; owner decisions 2026-12-05).
+An ADDITION: a new back body, `ixalanlandback`, no layout bump, no sweep, no
+badge; stored cards keep their look (a compass-family card saved on the
+plain land back keeps it).
+
+- **What it dresses.** The LAND back Ixalan and Rivals of Ixalan print
+  behind every compass-family card (Scryfall's `compasslanddfc`): 54
+  printings — XLN #22 / #74 / #90 / #173 / #191 / #234 / #235 / #243 / #249
+  / #250, RIX #158 / #160 / #165 / #166 / #173 / #176 / #179, their
+  prerelease (PXLN, PRIX), Buy-a-Box (PXTC: the art a map), From the Vault
+  (V17 #2), Judge (P22 #10) and The List twins. Every compass-family
+  printing has a land back, and every one prints this frame. The fronts
+  are ordinary transform fronts with the compass in the well.
+- **What print shows** (Scryfall's PNGs at 1500 × 2100,
+  `design-backup/ixalan-land-back/research`): the land icon (the compass
+  family's back glyph) at the top left; the name CENTRED in Beleren small
+  caps (capitals 56 px, small capitals 42 — 0.75 — baseline 175–176 px);
+  the set symbol centred under the name, over the art's torn edge (XLN
+  #74's ink 703–792 × 202–289), with a black keyline; the art from border
+  to border (60–1439 × 230–1180 px); the type line centred on a scroll
+  banner (Beleren Bold, baseline 1261–1262); an OPAQUE parchment page for
+  the rules (the Buy-a-Box map art draws the same page), the column 175–1325
+  px; the "(Transforms from …)" line first; no P/T, no crown, no holofoil
+  stamp, no colour dot; M15's collector line (rows within 2 px). The rims
+  wear the colour of the mana the LAND makes — not the front's: Lost Vale
+  and Sanctum of the Sun (any colour) gold behind colourless artifact
+  fronts, Treasure Cove ({C}) grey, every Rivals of Ixalan two-colour
+  card's land gold (it taps for any colour). No back prints a two-colour
+  dress.
+- **The masters** are Card Conjurer's 'Ixalan Maps' pack (packIxalan.js,
+  in its Showcase group — our gap audit had filed it under 4.70 as "not
+  mapped to a printing"), seven whole frames at 1500 × 2100 NATIVE through
+  the importer (`CC_TEMPLATES.ixalanlandback`): keys w u b r g m from the
+  colour files, `c` its grey land (`ixalanFrameL.png`); the land icon is in
+  every master, as the ▼ is in the ▼ back's (no rider). Registered on 19
+  prints, every feature within the scans' own offset: nothing re-cut.
+  Colour-matched onto print before the first tick (`IXALAN_PRINT_TONES`
+  through `IXALAN_SOURCE_TONES`, recorded under `sourceTones`), the regions
+  derived from the masters themselves — the title bar's and the box's
+  parchment where a file is the SAME as its reference file, the rims where
+  it DIFFERS — so no scan is read by a build: the white, blue, red and gold
+  title parchment, the gold box, and the blue, black, red, green and gold
+  rims (a rim SHIFTED, never a gain: a gain lit the red rim's thin edge
+  pink); everything within 8 levels of print as drawn. Rivals of Ixalan's
+  scans read 8–12 darker on every parchment (gold and grey alike): the
+  gold paper's target is Ixalan's. The drawing is SOFT at full size (Card
+  Conjurer's file looks like an upscale of a ~750 px drawing — MSE's 'M15
+  Treasure Maps' style is the same drawing at 746 px): at display sizes it
+  is invisible; a print-size export shows it.
+- **The profile** (`IXALANLANDBACK`) is the plain land back's skeleton with
+  its own art slot over the window, the name centred in synthesized small
+  caps (`TextSlot.smallCaps` 0.75, tracking 0.058 em) on the prints'
+  baseline, the type line centred on the banner, Card Conjurer's set-symbol
+  box (180 × 86 about 750, 244) with the symbol CENTRED in it
+  (`FrameProfile.symbolAlign: "center"`, both renderers) and a black
+  keyline, and the rules box 175–1325 × 1340–1907 with M15's spacing. The
+  PROFILES entry adds M15's collector line; no crown, no pairs, no stamp.
+- **Which back wears it** — ONE answer, `backBodyFor` (`lib/cards/dfc.ts`):
+  `ixalanLandBackBodyFor` — a TRANSFORM LAND back of the COMPASS family on
+  the bordered look — wears it where it is published in the colour the back
+  wears; short of that, the plain land back exactly as before. `bodyFor`'s
+  table is unchanged. The server's gate, the creator (`creatorBackBodyFor`:
+  on an edit the stored body wins until the family changes, as the gate's)
+  and the reference validator read it. The GREY master is the colourless
+  land's alone (Treasure Cove, Spires of Orazca): where the caller knows
+  the colour the back wears and its rules text (the gate, the creator), a
+  colourless back whose "Add …" sentences say a colour keeps the plain land
+  back — never grey parchment behind a blue land (a family switched on an
+  edit, a colour the parchment isn't published in yet, a remix that can't
+  move). Lost Caverns of Ixalan's parchment
+  back (the ▼ at the right, cave paintings, no source) is another drawing:
+  the arrows family, which Final Fantasy's plain land back shares, so
+  nothing on a card could pick it — it stays nearest on the plain land
+  back (owner decision 3).
+- **The back's colour** is the land's own mana (owner decision 5):
+  `landManaColorIdentity` (`lib/cards/land-mana-colour.ts`) reads the
+  back's "Add …" sentences — one colour, gold for "any colour" or two,
+  colourless for {C} or none; never a cost (Winged Temple's {1}{G}{U}) and
+  never Scryfall's card-level `produced_mana` (Treasure Map's Treasures);
+  "the color of your choice" and "any of the exiled card's colors" read as
+  any colour, and a reminder inside a reminder as nothing. The import
+  (`dfcFaceColorIdentity`), the creator, the AI fill's fit (`dfcFitOf`)
+  and the gate's grey rule share it. (The one-click move,
+  `adoptedBackColorIdentity`, has a parchment branch that no move reaches:
+  the move always stamps the arrows family, whose land back is the plain
+  one.) In the creator a
+  NEW compass card's land back follows its text onto the parchment where
+  that is published in the colour, colourless (the plain land back)
+  elsewhere, until the maker picks a colour
+  (`lib/creator/land-back-colour.ts`, `useLandBackColourFollow`); leaving
+  the compass family puts a colour the follow wrote or kept back to
+  colourless, the plain land back's one colour — also where an import or
+  the AI fill wrote the land's colour together with the land type (the
+  follow starts from colourless, never from the colour it finds). A colour
+  the maker picked by hand stays theirs. The back's colour lock holds with ONE
+  exception (owner decision 6, "Arrows is the way back"): an edit that
+  moves a back off the parchment onto the plain land back — its family off
+  the compass, on the TRANSFORM layout — may set it colourless
+  (`resolveDfcBackFace`; the creator's
+  `useOffParchmentColour` writes it, and gives the saved colour back if
+  the icons return). The AI fill's land back takes its land's colour where
+  the parchment is published in it, as a new card's. A REMIX is a new card: a compass land back it
+  MOVES onto the parchment (its source saved on the plain land back,
+  colourless) takes its land's colour the same way where the parchment is
+  published in it — the creator's remix through the same follow (the form's
+  step, never the maker's change: it marks nothing dirty), the deck AI's
+  own-card remix through `remixLandBackColour` (`ownCardRemixFrame`); short
+  of it, the colour it was saved with, on the plain land back. A back
+  already on the parchment keeps its parent's colour.
+- **"(Transforms from …)"** is Oracle text — the first line of the back's
+  rules on every parchment printing — and stays plain text (owner decision
+  7): imported as the back's rules, typed by a maker, never derived, never
+  rewritten when the front is renamed. It draws as every reminder does.
+- **The import** (`dfcImportOf`): the 54 compass printings land on
+  `m15dfcfront` and this body in the land's colour once BOTH combos are
+  verified; short of the parchment's tick in the back's colour,
+  `finalizeImportMatch` lands them on the plain land back, colourless —
+  byte for byte origin/main's patch (`withPlainLandBack`) — and the match
+  names THIS body (`transform/parchment/2015`, "Not yet verified", 5.8).
+  The rule (`Match.dfcBackBodies`) sits ahead of `transform/2015`; its gaps
+  are the M15 era's without the parchment (Conqueror's Galleon keeps
+  `vehicle`). The other 32 land-back printings (Lost Caverns' 27 — the
+  showcase fronts' and the extended-art ones too — Havengul, REX #7,
+  SLD #1502, FIN #31) land exactly as on main
+  (`tests/unit/scryfall/ixalan-land-back-imports.test.ts` holds all 86).
+  Every remix path lands as the import lands (`remixFrameFor`), its back
+  the LANDING's too (`scryfallRemixMechanics` reads the finalized back,
+  never the mapped one, which names the parchment unverified):
+  `tests/unit/ai/remix-ixalan-land-back.test.ts` puts the 54 through the
+  save's gates under four frame lists.
+- **Stored cards** keep their look (owner decision 4): an edit keeps the
+  stored body; there is no one-click move onto the parchment.
+- **A parchment tick withdrawn** after cards were saved on it: a remix of
+  such a card opens on the plain land back in the old colour, which that
+  body isn't published in; Arrows recovers it (left as is).
+- **An admin's frame-preview save** of a compass land back can be refused
+  where the creator's preview offers the parchment the gate doesn't derive
+  — the same pattern as the saga backs on main; left as is.
+- **References** (face 1, every key printed): w XLN #22, u #74, b #90
+  (V17 #2), r #173, g #191 (P22 #10), m XLN #235 / RIX #158, c XLN #250 /
+  #249; the validator judges a row by the land's mana colour.
+
 ### The textured saga (4.5d)
 
 TODO 4.5d, 2026-11-30 (`feat/saga-textured`, #838). An
@@ -14331,9 +14800,10 @@ before anyone pays. Additions: 0 stored cards change, no bump, no sweep.
 - **The registry** (`lib/scryfall/frame-signatures.ts`): `transform/2015`
   and `modal/2015` are EXACT on the front body (the family `dfc` pick is the
   printing's front body); the M15-era gaps hold on it but the double-faced
-  marks (the body draws them), plus `parchment-land-back` (XLN / RIX /
-  LCI's land backs print the parchment frame — nearest on `m15dfclandback`,
-  5.8) and the `vehicle` gap read on the BACK too (a BOT convert's Vehicle
+  marks (the body draws them), plus `parchment-land-back` (LCI's land backs
+  print their own parchment frame, which has no source — nearest on
+  `m15dfclandback`; XLN / RIX's land on the Ixalan parchment back under
+  `transform/parchment/2015` once it is verified, 5.8) and the `vehicle` gap read on the BACK too (a BOT convert's Vehicle
   back, 5.10). `dfc/2003` (ISD / DKA / AVR) is nearest on the M15 bodies;
   `dfc/devoid` / `dfc/snow` nearest on the body for the dress, landing on
   the devoid / snow frame (5.11); `borderless/dfc` nearest on the body (5.7,
@@ -15227,12 +15697,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 114 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 116 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
-land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
+land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

@@ -28,6 +28,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "m15borderlesspw",
   "m15borderlesspwtall",
   "m15dfclandback",
+  // The Ixalan parchment land back (TODO 5.8): a land back prints none.
+  "ixalanlandback",
   "m15mdfclandfront",
   "m15mdfclandback",
   "battle",
@@ -127,7 +129,8 @@ describe("the second / back face, every template", () => {
     // The back bodies with no slot today: the two land backs — and the
     // double-faced saga back (TODO 5.5 (b) PR 2: a Saga back prints none; a
     // saga creature back is 4.5d's body).
-    expect(backs.filter((b) => !secondFaceDrawsPowerToughness(fronts[0], b))).toEqual(["m15dfclandback", "m15mdfclandback", "sagadfcback"]);
+    // …and the Ixalan parchment land back (TODO 5.8).
+    expect(backs.filter((b) => !secondFaceDrawsPowerToughness(fronts[0], b))).toEqual(["m15dfclandback", "ixalanlandback", "m15mdfclandback", "sagadfcback"]);
   });
 
   it("a body is honoured only as backBodyOf honours it (a back body under a front body)", () => {

@@ -445,6 +445,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "sagacreature",
   // …and its double-faced back (TODO 4.5d, part B).
   "sagacreaturedfcback",
+  // TODO 5.8's Ixalan parchment land back.
+  "ixalanlandback",
   // TODO 4.5d's textured saga.
   "saganyx",
   // …and its extended-art dress (TODO 4.27b).
@@ -499,6 +501,11 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 4.5e's Class and Case frames.
   "class",
   "case",
+  // TODO 4.15's futureshifted pair.
+  "future",
+  "futureland",
+  // TODO 4.7's Prototype frame.
+  "prototype",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -539,6 +546,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "sagacreature",
   // …and its double-faced back (TODO 4.5d, part B).
   "sagacreaturedfcback",
+  // TODO 5.8's Ixalan parchment land back.
+  "ixalanlandback",
   // TODO 4.5d's textured saga.
   "saganyx",
   // …and its extended-art dress (TODO 4.27b).
@@ -593,6 +602,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // TODO 4.5e's Class and Case frames.
   "class",
   "case",
+  // TODO 4.7's Prototype frame.
+  "prototype",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -974,6 +985,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "sagacreature",
       // …and its double-faced back (TODO 4.5d, part B): the same, no bump.
       "sagacreaturedfcback",
+      // …and TODO 5.8's Ixalan parchment land back: the same, no bump.
+      "ixalanlandback",
       // …and TODO 4.5d's textured saga: the same, no bump.
       "saganyx",
       // …and TODO 4.27b's extended-art Prepare dress: the same, no bump.
@@ -1026,6 +1039,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and TODO 4.5e's Class and Case frames: the same, no bump.
       "class",
       "case",
+      // …and TODO 4.7's Prototype frame: the same, no bump.
+      "prototype",
     ];
     // An EXISTING template that joined brought its own bump: the battle
     // (TODO 4.21b), with layout v43 — its Card Conjurer master and the
@@ -2604,7 +2619,10 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // (…the source-material frame, TODO 4.36, joined after with a style
     // of its own, "flat": M15's symbols, flat in the cost as well — a NEW
     // template, no card baked on it before v49.)
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && t !== "sourcematerial").sort()).toEqual([...FLAT].sort());
+    // (…and the futureshifted pair, TODO 4.15, with "future": socketed cost
+    // pips, its rules pips M15's flat ones — new templates, no card baked.)
+    const POST_V49_STYLED = ["sourcematerial", "future", "futureland"];
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && !POST_V49_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());
   });
@@ -3020,7 +3038,10 @@ describe("v53 — the large pips as printed (TODO 3.21, owner round 49)", () => 
     const { SYMBOL_STYLES, inlineSymbolStyle, LARGE_PIP_COST_SCALE, LARGE_PIP_TEXT_SCALE } = await import("@/lib/cards/symbol-style");
     expect([LARGE_PIP_COST_SCALE, LARGE_PIP_TEXT_SCALE]).toEqual([1.2, 1.28]);
     const other = Object.values(SYMBOL_STYLES).filter((s) => s.largePipScale !== 1.2);
-    expect(other.map((s) => [s.id, s.largePipScale])).toEqual([["2003", 85 / 66]]);
+    // (…and the futureshifted style, TODO 4.15: a large cost pip sits in its
+    // socket at the socket's size, as every pip on the arc — a style born
+    // after v53, no card baked with it.)
+    expect(other.map((s) => [s.id, s.largePipScale])).toEqual([["2003", 85 / 66], ["future", 1]]);
     for (const s of Object.values(SYMBOL_STYLES)) {
       expect(s.inlineLargePipScale, s.id).toBe(1.28);
       expect(inlineSymbolStyle(s).largePipScale, s.id).toBe(1.28);
@@ -3308,7 +3329,11 @@ describe("v59 — the 2014–19 arch token on its prints (TODO 4.53)", () => {
       expect(getFrameProfile(t).title, t).toEqual(getFrameProfile("m15tokentext").title);
       expect(isRenderStale(V - 1, t, undefined, V), t).toBe(false);
     }
-    for (const t of FRAME_TEMPLATE_VALUES) if (!ARCH.includes(t) && !TALL.includes(t)) expect(getFrameProfile(t).title.smallCaps, t).toBeUndefined();
+    // …and the Ixalan parchment land back (TODO 5.8): its own small caps
+    // (0.75 — the parchment's prints), a new template, no card owes v59.
+    expect(getFrameProfile("ixalanlandback").title.smallCaps).toBe(0.75);
+    expect(isRenderStale(V - 1, "ixalanlandback", undefined, V)).toBe(false);
+    for (const t of FRAME_TEMPLATE_VALUES) if (!ARCH.includes(t) && !TALL.includes(t) && t !== "ixalanlandback") expect(getFrameProfile(t).title.smallCaps, t).toBeUndefined();
   });
 });
 
@@ -3434,7 +3459,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "class", "case"];
+    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "class", "case", "prototype"];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on

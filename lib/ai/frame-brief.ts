@@ -51,6 +51,8 @@ const ERA_WORDING: Record<FrameEra, string> = {
     "It is an old-border card (1997–2003): the straightforward mechanics of that era — still in modern Oracle wording.",
   modern:
     "It is a card of the 2003–2014 frame: the mechanics of that era — still in modern Oracle wording.",
+  future:
+    "It is a futureshifted card in Future Sight's frame (2007): a glimpse of a possible future mechanic — still in modern Oracle wording.",
   m15: "It is a modern card (2015 on).",
   showcase: "It is a modern card in a showcase treatment: the same card, a special look.",
 };

@@ -85,6 +85,7 @@ import {
 } from "@/lib/creator/card-kinds";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { creatorBackBodyFor } from "@/lib/creator/saga-back";
+import { landBackColourFor } from "@/lib/creator/land-back-colour";
 import { tokenBackBodyFor } from "@/lib/creator/token-back";
 import {
   COLOR_IDENTITY_VALUES,
@@ -268,7 +269,7 @@ const NO_DESIGN_FRAME: DfcDesignFrame = { verifiedKeys: new Set(), picked: null 
 function dfcDerivedBackBody(
   kind: AiDfcKind,
   front: FrameTemplate,
-  back: Pick<BackFaceDesign, "card_type" | "supertype" | "subtypes" | "color_identity">,
+  back: Pick<BackFaceDesign, "card_type" | "supertype" | "subtypes" | "color_identity" | "rules_text">,
   frontColour: readonly ColorIdentity[],
   verifiedKeys: ReadonlySet<string>,
   family: DfcIconFamily,
@@ -285,6 +286,9 @@ function dfcDerivedBackBody(
     look: dfcLookOf(front),
     backColorIdentity: back.color_identity,
     frontColorIdentity: frontColour,
+    // (…and its text: the Ixalan parchment's grey master is the colourless
+    // land's alone, TODO 5.8 — the server gate's rule.)
+    backRulesText: back.rules_text ?? null,
     verifiedKeys,
   });
 }
@@ -771,9 +775,23 @@ export function dfcFitOf(
   if (gate) return no(gate, front);
 
   // ---- The back: its body (the creator's derivation) and the server's gate ----
-  const back = face.back_face!;
-  const backColour = resolvedBackColour(back, colour);
   const layout = dfcLayoutOfKind(kind);
+  // A compass-family transform LAND back takes its land's colour where the
+  // Ixalan parchment is published in it, as a new card's does in the creator
+  // (TODO 5.8, landBackColourFor); else the colourless the transform land
+  // back is (normalizeDfcDesign) — the plain land back.
+  const landColour = layout
+    ? landBackColourFor({
+        layout,
+        backType: face.back_face!.card_type,
+        family,
+        look: dfcLookOf(front),
+        rulesText: face.back_face!.rules_text,
+        verifiedKeys,
+      })
+    : null;
+  const back = landColour ? { ...face.back_face!, color_identity: landColour } : face.back_face!;
+  const backColour = resolvedBackColour(back, colour);
   const backTemplate = layout
     ? dfcDerivedBackBody(kind, front, back, colour, verifiedKeys, family)
     : tokenBackBodyFor(

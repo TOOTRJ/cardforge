@@ -77,7 +77,9 @@ import {
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import { LEVELER } from "@/lib/cards/leveler";
+import { PROTOTYPE } from "@/lib/cards/prototype";
 import type { NicknameSlot } from "@/lib/cards/nickname";
+import type { CostArcSlot, TypeIconSlot } from "@/lib/cards/future-frame";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
   ADVENTURE_PANEL_COST_PCT,
@@ -109,6 +111,12 @@ import {
   MODERN_PT_SIZE_PCT,
   MODERN_TITLE_SIZE_PCT,
   MODERN_TYPE_SIZE_PCT,
+  FUTURE_ARTIST_SIZE_PCT,
+  FUTURE_COPYRIGHT_SIZE_PCT,
+  FUTURE_COST_DISC_PCT,
+  FUTURE_PT_SIZE_PCT,
+  FUTURE_TITLE_SIZE_PCT,
+  FUTURE_TYPE_SIZE_PCT,
   RETRO_ARTIST_SIZE_PCT,
   RETRO_COPYRIGHT_SIZE_PCT,
   RETRO_COST_DISC_PCT,
@@ -925,6 +933,16 @@ export type FrameProfile = {
    *  leveler.ts, measured on the prints); the profile holds only the inks.
    *  Code-owned: not in the override schema. */
   levels?: { textColorHex: string; digitColorHex: string };
+  /** The PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout.ts):
+   *  the inset band at the top of the text box the master paints, in the
+   *  prototype cost's colour — its text (the Prototype line's word and
+   *  reminder), the prototype's cost in a cost box the band's own (a
+   *  frames-bucket piece, its length the cost's) and the prototype's P/T on
+   *  the band's plate. The box under the band is the profile's plain
+   *  `rules` box, holding every other line. The geometry is PROTOTYPE's
+   *  (lib/cards/prototype.ts, measured on the prints); the profile holds
+   *  only the inks. Code-owned: not in the override schema. */
+  prototype?: { textColorHex: string; digitColorHex: string };
   /** The nickname plate (TODO 6.3; lib/cards/nickname.ts): a card with a
    *  nickname prints it in the title bar and its own name on a plate
    *  hanging from the art window's top, as every black-bordered
@@ -957,7 +975,15 @@ export type FrameProfile = {
    *  renderers in the footer's ink on that master whenever the footer
    *  prints (never beside a collector line). Code-owned (the override
    *  schema refuses it). */
-  footerBrush?: { rect: Rect };
+  footerBrush?: {
+    rect: Rect;
+    /** The brush rides the artist line (TODO 4.15: the futureshifted
+     *  footer is RIGHT-aligned, so the brush sits before the name wherever
+     *  it starts): only the rect's width and height are read, the brush is
+     *  drawn in the footer's own row `gapPct` (of the card's width) before
+     *  the line, both renderers. */
+    inline?: { gapPct: number };
+  };
   /** The printed WHITE BORDER a card switches on (TODO 4.30;
    *  FrameStyle.border "white", opt-in per card: declaring it changes no
    *  stored card): the master's black border on each edge, which the white
@@ -1008,6 +1034,16 @@ export type FrameProfile = {
    *  band's right edge — lets the pips move independently of the name.
    *  Front face only; editable via the admin layout editor ("cost"). */
   costRect?: Rect;
+  /** The futureshifted cost (TODO 4.15, lib/cards/future-frame.ts): each pip
+   *  on its own socket down the art window's left arc — never in the title
+   *  band, so the name has the whole band. Both renderers place the pips
+   *  through costArcPlacements. Code-owned (the override schema refuses
+   *  it). */
+  costArc?: CostArcSlot;
+  /** The futureshifted type icon (TODO 4.15, lib/cards/future-frame.ts):
+   *  the card type's glyph (the Mana font's) in the master's disc at the top
+   *  left, chosen from what the card is (typeIconSuffix). Code-owned. */
+  typeIcon?: TypeIconSlot;
   /** Mana-cost pip size — the visual DISC DIAMETER as a fraction of card
    *  width (MSE m15 spec: 15px on a 375px card = 0.04), right-aligned in the
    *  title band. Defaults to `title.sizePct`. Both renderers treat this as the
@@ -1030,6 +1066,11 @@ export type FrameProfile = {
    *  band's right edge — lets the symbol move independently of the type
    *  line. Front face only; editable via the layout editor ("set symbol"). */
   symbolRect?: Rect;
+  /** How the set symbol sits in `symbolRect`: unset = at its right edge
+   *  (every profile before TODO 5.8), "center" = centred in it — the Ixalan
+   *  parchment land back prints its set symbol centred under the name. Both
+   *  renderers read it. Code-owned: not part of the override schema. */
+  symbolAlign?: "center";
   /** The frame prints NO set symbol (TODO 4.36: the source-material
    *  prints set the type line alone on the art): neither renderer draws
    *  one, inline or in a `symbolRect`, and the measured type line has the
@@ -3116,6 +3157,15 @@ const LEVELER_PT: StatSlot = (() => {
   delete slot.plateRect;
   return slot;
 })();
+/** The prototype frame (TODO 4.7): black text on the band, white digits on
+ *  its plate (every print: BRO #34 to MH3 #120). */
+const PROTOTYPE_INKS = { textColorHex: INK_DARK, digitColorHex: "#ffffff" } as const;
+/** The prototype frame's MAIN P/T (TODO 4.7): M15's slot on the artifact's
+ *  silver plate whatever the band's colour — every prototype prints its own
+ *  P/T on the artifact plate (BRO #34–#292, MH3 #120): the frame's own plate
+ *  folder holds m15artifact/pt/c under every key (scripts/build-prototype-
+ *  frames.mjs), as the borderless light box's does. */
+const PROTOTYPE_PT: StatSlot = { ...M15.pt!, plateAssetPathTemplate: "/frames/prototype/pt/{color}.png" };
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
 function withoutPt(profile: FrameProfile): FrameProfile {
@@ -3735,6 +3785,169 @@ const MODERNLAND: FrameProfile = {
   hideCost: true,
   footer: { ...MODERN.footer!, inkByColorKey: MODERN_LAND_FOOTER_INK },
   copyrightSlot: { ...MODERN_COPYRIGHT, colorHex: MODERN_FOOTER_WHITE, inkByColorKey: undefined, darkMarkKeys: undefined },
+};
+
+// ---------------------------------------------------------------------------
+// The futureshifted frame (TODO 4.15; `future`, `futureland`) — Future
+// Sight 2007's: the art in a round window, the cost down its left arc, the
+// type icon in a disc at the top left, a see-through type bar, the footer
+// set against the P/T plate on the RIGHT (owner 2026-12-05: the 2007
+// originals are the reference; the 2024 Mystery Booster 2 redrawing is a
+// follow-up).
+//
+// MASTERS: the frames bucket. Card Conjurer's 'Future Shifted' drawing
+// re-cut onto the 2007 prints and toned region by region
+// (scripts/lib/future-2007.mjs; docs/FRAMES.md "The Future Sight frame").
+// Every px below is the 1500 × 2100 master's; every text measure the
+// prints' (lib/cards/typography.ts FUTURE_*).
+//
+// INK: the name, the type line, the P/T, the footer and the type icon are
+// DARK on the white frame and the artifact frame (`c`) and LIGHT on blue,
+// black, red, green and gold — no shadow (FUT #31 / #167 against #61 / #91
+// / #122 / #153). On the land frame the name and type line are dark on the
+// tan bars and the footer, P/T and icon light (FUT #175–#180).
+//
+// The art shows through the title bar's lower half, the type bar and the
+// top of the text box (the window's circle runs under all three on every
+// print): the slot is the masters' whole see-through region.
+//
+// Names, type lines, P/T and the artist are Beleren Bold (the prints'
+// Matrix Bold is not in the repo, owner 2026-10-07).
+// ---------------------------------------------------------------------------
+const FUTURE_LIGHT = "#f3f1ea";
+/** The light ink's dark twin on the white and artifact frames. */
+const FUTURE_DARK_KEYS: InkByColorKey = { w: { colorHex: INK_DARK }, c: { colorHex: INK_DARK } };
+/** The sockets of the 2007 prints' cost: circles fitted to 16 prints'
+ *  pips (FUT #25 #29 #31 #52 #61 #83 #91 #122 #124 #153 #167, MB2 #137
+ *  #138 #175 #191, PF25 #15 for the fourth to sixth — the 2024 redrawing's
+ *  geometry is the same), centres in HD px. */
+const FUTURE_COST_ARC: CostArcSlot = {
+  sockets: [
+    [239, 348],
+    [183, 480],
+    [161, 628],
+    [159, 782],
+    [188, 942],
+    [280, 1092],
+  ].map(([x, y]) => ({ xPct: (x / 1500) * 100, yPct: (y / 2100) * 100 })),
+  discPct: FUTURE_COST_DISC_PCT,
+};
+/** The type icon: the master's disc at 95–175 × 100–180 px (its ring
+ *  87–182 × 94–186), the glyph 60 px of ink. */
+const FUTURE_TYPE_ICON: TypeIconSlot = {
+  rect: { topPct: (100 / 2100) * 100, leftPct: (95 / 1500) * 100, widthPct: (80 / 1500) * 100, heightPct: (80 / 2100) * 100 },
+  sizePct: 64 / 1500,
+  colorHex: FUTURE_LIGHT,
+  inkByColorKey: { w: INK_DARK, c: INK_DARK },
+};
+/** The © slot: right-aligned at 1108 px, baseline 1979 px, in the footer's
+ *  ink; a clean download's footer text runs no further left than 408 px. */
+const FUTURE_COPYRIGHT: CopyrightSlot = {
+  centerPct: 50,
+  endPct: (1108 / 1500) * 100,
+  baselinePct: (1979 / 2100) * 100,
+  sizePct: FUTURE_COPYRIGHT_SIZE_PCT,
+  font: "body",
+  colorHex: FUTURE_LIGHT,
+  inkByColorKey: FUTURE_DARK_KEYS,
+  darkMarkKeys: ["w", "c"],
+  maxWidthPct: 700 / 1500,
+};
+const FUTURE: FrameProfile = {
+  flavorDivider: false,
+  label: "Futureshifted (2007)",
+  symbolStyle: "future",
+  costSizePct: FUTURE_COST_DISC_PCT,
+  costArc: FUTURE_COST_ARC,
+  typeIcon: FUTURE_TYPE_ICON,
+  // The set symbol in the ring at the type bar's right end (1306–1414 ×
+  // 1196–1304 px; its face 1318–1402).
+  symbolRect: { topPct: (1212 / 2100) * 100, leftPct: (1322 / 1500) * 100, widthPct: (76 / 1500) * 100, heightPct: (76 / 2100) * 100 },
+  // The masters' see-through region: the round window 137–1427 × 264–1248
+  // px, the title bar's lower half from row 152, the type bar and the text
+  // box's top to row 1408 — covered with 0.05 % to spare.
+  artSlot: { topPct: (150 / 2100) * 100, leftPct: (70 / 1500) * 100, widthPct: (1360 / 1500) * 100, heightPct: (1260 / 2100) * 100 },
+  // The name: from 268 px (past the type icon's disc), baseline 195 px; the
+  // band is the title bar's face (118–224 px) to its right end. No cost in
+  // the band (costArc): the name has all of it.
+  title: {
+    rect: { topPct: (118 / 2100) * 100, leftPct: (268 / 1500) * 100, widthPct: (1117 / 1500) * 100, heightPct: (106 / 2100) * 100 },
+    sizePct: FUTURE_TITLE_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    weight: 600,
+    font: "display",
+    fit: "measured",
+    dy: -3 / 1500,
+  },
+  // The type line: from 188 px, baseline 1258 px; the band is the type bar's
+  // face (1196–1290 px) up to the set symbol's ring.
+  type: {
+    rect: { topPct: (1196 / 2100) * 100, leftPct: (186 / 1500) * 100, widthPct: (1109 / 1500) * 100, heightPct: (94 / 2100) * 100 },
+    sizePct: FUTURE_TYPE_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    weight: 600,
+    font: "display",
+    fit: "measured",
+    dy: -6 / 1500,
+  },
+  // The text box: lines from 158 px and broken short of 1343 px (the
+  // prints'), with the default 9 px padding; the barrel's narrowest rows
+  // 1318–1868 px; the P/T plate is the box's keep-out.
+  rules: {
+    rect: { topPct: (1318 / 2100) * 100, leftPct: (149 / 1500) * 100, widthPct: (1203 / 1500) * 100, heightPct: (550 / 2100) * 100 },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.standard),
+    colorHex: INK_DARK,
+    vAlign: "center",
+    font: "body",
+  },
+  // The artist: RIGHT-aligned, ending at 1109 px (before the P/T plate),
+  // baseline 1935 px; the brush rides before it.
+  footer: {
+    rect: { topPct: (1898 / 2100) * 100, leftPct: (409 / 1500) * 100, widthPct: (700 / 1500) * 100, heightPct: (40 / 2100) * 100 },
+    sizePct: FUTURE_ARTIST_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    prefix: "",
+    font: "display",
+    align: "end",
+  },
+  // The brush: 96 × 17 px, 9 px before the name, on the line's middle.
+  footerBrush: { rect: { topPct: 0, leftPct: 0, widthPct: (96 / 1500) * 100, heightPct: (17 / 2100) * 100 }, inline: { gapPct: (9 / 1500) * 100 } },
+  copyrightSlot: FUTURE_COPYRIGHT,
+  // The P/T plate (the pack's, 129 × 81) drawn on the printed box
+  // 1142–1396 × 1852–2013 px; the value CENTRED on 1261 px, digits
+  // 1897–1958 px. The face on the digits' rows is 1160–1383 px.
+  pt: {
+    rect: { topPct: (1878 / 2100) * 100, leftPct: (1161 / 1500) * 100, widthPct: (200 / 1500) * 100, heightPct: (100 / 2100) * 100 },
+    plateRect: { topPct: (1852 / 2100) * 100, leftPct: (1142 / 1500) * 100, widthPct: (254 / 1500) * 100, heightPct: (161 / 2100) * 100 },
+    inkSpanPct: { leftPct: (1160 / 1500) * 100, rightPct: (1383 / 1500) * 100 },
+    sizePct: FUTURE_PT_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    weight: 700,
+    plateAssetPathTemplate: "/frames/future/pt/{color}.png",
+  },
+};
+
+// The futureshifted land (TODO 4.15): the same geometry on the pack's land
+// frame — its see-through region runs to row 1470 (the text box's top is
+// clearer than the spells') and its tan bars carry dark names. `c` is the
+// plain land (Zoetic Cavern, FUT #180); the coloured land bodies are a
+// follow-up (the other keys draw the same plain land: stand-ins).
+const FUTURELAND: FrameProfile = {
+  ...FUTURE,
+  label: "Futureshifted Land (2007)",
+  hideCost: true,
+  artSlot: { ...FUTURE.artSlot, heightPct: (1322 / 2100) * 100 },
+  title: { ...FUTURE.title, colorHex: INK_DARK, inkByColorKey: undefined },
+  type: { ...FUTURE.type, colorHex: INK_DARK, inkByColorKey: undefined },
+  footer: { ...FUTURE.footer!, inkByColorKey: undefined },
+  // The land's disc is light on every key: its glyph prints dark (FUT #180).
+  typeIcon: { ...FUTURE_TYPE_ICON, colorHex: INK_DARK, inkByColorKey: undefined },
+  copyrightSlot: { ...FUTURE_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
+  pt: { ...FUTURE.pt!, inkByColorKey: undefined, plateAssetPathTemplate: "/frames/futureland/pt/{color}.png" },
 };
 
 // ---------------------------------------------------------------------------
@@ -9270,6 +9483,101 @@ const M15DFCLANDBACK: FrameProfile = {
 };
 
 // ---------------------------------------------------------------------------
+// The Ixalan parchment land back (TODO 5.8, owner 2026-12-05). Ixalan and
+// Rivals of Ixalan (2017–18) print every compass-family card's LAND back on
+// a parchment map: the land icon at the top left, the name centred in small
+// caps, the set symbol centred under it over the art's torn edge, the art
+// from border to border, the type line centred on a scroll banner and an
+// opaque parchment page for the rules, its rims in the colour of the mana
+// the land makes (gold for "any colour", grey for colourless). Masters: Card
+// Conjurer's 'Ixalan Maps' (packIxalan.js, 1500 × 2100 native), colour-
+// matched onto print by the importer (IXALAN_PRINT_TONES in
+// scripts/lib/cc-frames.mjs); the land icon is in the masters, as the ▼ is
+// in the ▼ back's. Measured on the prints (Scryfall PNGs at 1500 × 2100,
+// 2026-12-05; design-backup/ixalan-land-back/research):
+//   • the window: 60–1439 × 230–1180 px (torn edges above and below), the
+//     same on all seven masters;
+//   • the name: capitals 56 px tall, the small capitals 42 (0.75), baseline
+//     175–176 px, centred on the card (747–752); the icon ends at 198 px;
+//   • the set symbol: centred under the name over the torn edge (XLN #74's
+//     ink 703–792 × 202–289); Card Conjurer's box 180 × 86 about (750, 244);
+//   • the type line: Beleren Bold, centred, capitals 49 px, baseline 1262;
+//   • the rules: the column 175–1325 px, the box 1340–1907, text centred in
+//     it with M15's spacing; the "(Transforms from …)" line is the back's
+//     rules text (Oracle's), drawn as every reminder is;
+//   • no P/T, no crown, no holofoil stamp, no colour dot; the collector line
+//     M15's (rows within 2 px of XLN #74's).
+// An ADDITION: a new back body, no stored card changes, no bump.
+// ---------------------------------------------------------------------------
+
+/** The parchment back's art slot over its window (60–1439 × 230–1180 px on
+ *  every master) with 7.6's overscan: 58.5–1441.5 × 228.5–1182.5. */
+const IXALAN_LAND_BACK_ART_SLOT: Rect = {
+  topPct: (228.5 / 2100) * 100,
+  leftPct: (58.5 / 1500) * 100,
+  widthPct: (1383 / 1500) * 100,
+  heightPct: (954 / 2100) * 100,
+};
+
+/** The name's small capitals, a fraction of the capital size (the prints'
+ *  42 ÷ 56 px). */
+export const IXALAN_SMALL_CAP_EM = 0.75;
+/** The name's tracking, em of the capital size on every run: the prints set
+ *  their small caps wider than capitals scaled down (XLN #74's name 925 px
+ *  wide, #250's 525, against 841 and 472 untracked). */
+const IXALAN_TITLE_TRACKING_EM = 0.058;
+/** The name onto the prints' baseline (175–176 px), whole HD px. */
+const IXALAN_TITLE_PRINT_DY = -13 / 1500;
+/** The type line onto the prints' baseline (1261–1262 px), whole HD px. */
+const IXALAN_TYPE_PRINT_DY = 2 / 1500;
+/** The BLACK keyline a set symbol wears on the parchment (the prints outline
+ *  it in black over the paper and the art's torn edge): SET_SYMBOL_KEYLINE's
+ *  eight copies in black. */
+const SET_SYMBOL_KEYLINE_BLACK =
+  "0.05em 0 0 #000000, -0.05em 0 0 #000000, 0 0.05em 0 #000000, 0 -0.05em 0 #000000, " +
+  "0.035em 0.035em 0 #000000, -0.035em 0.035em 0 #000000, 0.035em -0.035em 0 #000000, -0.035em -0.035em 0 #000000";
+
+const IXALANLANDBACK: FrameProfile = {
+  ...DFC_LAND_BACK_SKELETON,
+  label: "Transform land back (Ixalan)",
+  dfc: { layout: "transform", role: "back", well: "left", land: true },
+  hideCost: true,
+  artifactMasterKeys: undefined,
+  artSlot: IXALAN_LAND_BACK_ART_SLOT,
+  title: {
+    rect: { topPct: 4.8, leftPct: 14, widthPct: 72, heightPct: 6.0 },
+    sizePct: TITLE_SIZE_PCT,
+    dy: M15_TITLE_DY + IXALAN_TITLE_PRINT_DY,
+    fit: "measured",
+    colorHex: INK_DARK,
+    weight: 600,
+    align: "center",
+    font: "display",
+    letterSpacingEm: IXALAN_TITLE_TRACKING_EM,
+    smallCaps: IXALAN_SMALL_CAP_EM,
+  },
+  type: {
+    rect: { topPct: 56.5, leftPct: 23, widthPct: 54, heightPct: 5.2 },
+    sizePct: TYPE_SIZE_PCT,
+    dy: CC_M15_TYPE_DY + IXALAN_TYPE_PRINT_DY,
+    fit: "measured",
+    colorHex: INK_DARK,
+    weight: 600,
+    align: "center",
+    font: "display",
+  },
+  setSymbolKeyline: SET_SYMBOL_KEYLINE_BLACK,
+  // Card Conjurer's set symbol box (180 × 86 px about 750, 244), the symbol
+  // CENTRED in it (symbolAlign) as print sets it.
+  symbolRect: { topPct: (201 / 2100) * 100, leftPct: 44, widthPct: 12, heightPct: (86 / 2100) * 100 },
+  symbolAlign: "center",
+  rules: {
+    ...M15.rules,
+    rect: { topPct: (1340 / 2100) * 100, leftPct: (175 / 1500) * 100, widthPct: (1150 / 1500) * 100, heightPct: (567 / 2100) * 100 },
+  },
+};
+
+// ---------------------------------------------------------------------------
 // The double-faced saga's FRONT (TODO 5.5 (b); the 5.0 design 2026-10-02):
 // Kamigawa: Neon Dynasty's transforming Sagas (NEO #4 … #227 and their
 // promos, 32 plain printings, the `fandfc` family; TLA's five Avatar sagas
@@ -10086,6 +10394,43 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
     collector: M15_COLLECTOR,
   },
+  // The PROTOTYPE frame (TODO 4.7, the roadmap's block 20; owner decisions
+  // 2026-12-04): The Brothers' War's prototype creatures (BRO 2022, MH3
+  // 2024). The masters are the published m15artifact/c with Card Conjurer's
+  // prototype band and plate over it, toned onto print (scripts/build-
+  // prototype-frames.mjs) — so M15 artifact's title bar, art window, type
+  // bar, cost row, main plate (the artifact's silver one under every band:
+  // PROTOTYPE_PT), crown, stamp notch and collector line; the crown and the
+  // notch are the artifact's (`a`) under every band, as the frame is. The
+  // keys are the BAND's colour (the card's colour: the prototype cost's —
+  // owner decision 3); `c` is the artifact frame with no band (never
+  // offered). The band is `prototype` (lib/cards/prototype-layout.ts); the
+  // box under it is the plain rules box, print's 62 px its ceiling (owner
+  // decision 13). No text alignment choice, no nickname plate, no
+  // two-colour dress (owner decision 9; none printed). A NEW template no
+  // stored card sits on: an addition, no bump, no sweep.
+  prototype: {
+    ...M15ARTIFACT,
+    label: "Prototype",
+    rules: {
+      ...M15.rules,
+      rect: {
+        leftPct: (PROTOTYPE.box.x0 / 1500) * 100,
+        topPct: (PROTOTYPE.box.y0 / 2100) * 100,
+        widthPct: ((PROTOTYPE.box.x1 - PROTOTYPE.box.x0) / 1500) * 100,
+        heightPct: ((PROTOTYPE.box.y1 - PROTOTYPE.box.y0) / 2100) * 100,
+      },
+      sizePct: rulesPxToPct(RULES_SIZE_PX.prototype),
+    },
+    pt: PROTOTYPE_PT,
+    prototype: PROTOTYPE_INKS,
+    rulesAlignSwitch: false,
+    overlays: [
+      { ...M15_CROWN, keyMap: { w: "a", u: "a", b: "a", r: "a", g: "a", m: "a", c: "a" } },
+      { ...M15_HOLO_STAMP, keyMap: { w: "a", u: "a", b: "a", r: "a", g: "a", m: "a", c: "a" } },
+    ],
+    collector: M15_COLLECTOR,
+  },
   m15nyx: {
     ...M15,
     label: "M15 Nyx",
@@ -10248,6 +10593,10 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15dfcbackleft: { ...M15DFCBACKLEFT, collector: M15_COLLECTOR, overlays: [{ ...DFC_CROWN_LEFT, keyMap: { c: "a" } }, DFC_ICON_RIDER], twoColorMasters: ["split"] },
   m15dfclandfront: { ...M15DFCLANDFRONT, collector: M15_COLLECTOR, overlays: [{ ...DFC_CROWN_LEFT, keyMap: { c: "l" } }, DFC_ICON_RIDER] },
   m15dfclandback: { ...M15DFCLANDBACK, collector: M15_COLLECTOR },
+  // The Ixalan parchment land back (TODO 5.8): M15's collector line; no crown
+  // (no legendary parchment back prints one), no pairs (a two-colour card's
+  // land taps for any colour and prints gold), no stamp (never on a back).
+  ixalanlandback: { ...IXALANLANDBACK, collector: M15_COLLECTOR },
   // The modal bodies (TODO 5.1b): the collector line as every M15 face; the
   // crown cut round the housing and the pairs (5.1d) on the spell faces —
   // the front draws both dresses (STX #149 / MSH #219 the split, MH3's ten
@@ -10713,6 +11062,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER },
   modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER },
   modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER },
+  future: FUTURE,
+  futureland: FUTURELAND,
 };
 
 /** Resolve a frame profile, defaulting to M15 for unknown/legacy templates
