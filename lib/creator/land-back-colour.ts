@@ -130,6 +130,10 @@ export function stepLandBackColourFollow(
     if (!untouched) return { state: { following: false, seen: now, origin: null }, write: null };
     origin = [...(current ?? [])];
   } else if (now !== state.seen) {
+    // (A colour written by something else that IS the rule's — the AI
+    // fill's land colour — is no departure: the follow keeps it, and gives
+    // back what it took when the back leaves the compass.)
+    if (now === keyOf(wanted)) return { state: { following: true, seen: now, origin }, write: null };
     return { state: { following: false, seen: now, origin: null }, write: null };
   }
   if (now === keyOf(wanted)) return { state: { following: true, seen: now, origin }, write: null };

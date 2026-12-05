@@ -313,6 +313,12 @@ describe("the creator", () => {
     // A maker's pick after the follow stays theirs.
     step = stepLandBackColourFollow(step.state, ["green"], ["blue"], leave);
     expect(stepLandBackColourFollow(step.state, ["green"], null, leave).write).toBeNull();
+    // A colour something else wrote that IS the rule's (the AI fill's land
+    // colour) keeps the follow: it is given back on leaving too.
+    let fill = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["colorless"], leave);
+    fill = stepLandBackColourFollow(fill.state, ["multicolor"], ["multicolor"], leave);
+    expect(fill.write).toBeNull();
+    expect(stepLandBackColourFollow(fill.state, ["multicolor"], null, leave).write).toEqual(["colorless"]);
     // A follow that wrote nothing gives nothing back.
     const same = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["colorless"], leave);
     expect(stepLandBackColourFollow(same.state, ["colorless"], null, leave).write).toBeNull();
