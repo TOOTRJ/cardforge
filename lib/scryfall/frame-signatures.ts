@@ -23,7 +23,7 @@ import { standardFrameFor } from "@/lib/creator/frame-picker";
 import { describeFrame } from "@/lib/creator/frame-resolve";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
-import { SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
 
 // ---------------------------------------------------------------------------
@@ -1580,10 +1580,12 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "PipGlyph doesn't draw the double-faced marks on this frame yet",
     blockedBy: "4.5d",
   },
-  // The Ixalan parchment land back (TODO 5.8): XLN / RIX / LCI's transform
-  // land backs print their own frame (uppercase name, a banner type line,
-  // the "(Transforms from …)" line); PipGlyph's land back is the plain one,
-  // so the import lands nearest on it (design 2026-10-02, 5.8).
+  // Lost Caverns of Ixalan's parchment land back (TODO 5.8b, split from 5.8
+  // on 2026-12-05): LCI's transform land backs print a parchment frame of
+  // their own (the ▼ at the right, cave paintings) that no source has, so
+  // the import lands nearest on the plain land back. Ixalan's and Rivals of
+  // Ixalan's (the compass family's) land on the Ixalan parchment land back
+  // under `transform/parchment/2015` (5.8), which names no such gap.
   // A dark borderless double-faced printing (TODO 5.7) whose face has no
   // borderless body yet — a land face (SLD #1502, SLD #2655's backs) or a
   // sun / moon back (VOW #332–341) — lands on the bordered bodies.
@@ -1624,10 +1626,10 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: {
       layouts: ["transform"],
       backTypes: ["land"],
-      anyOf: [{ effectsAny: ["compasslanddfc"] }, { sets: ["xln", "rix", "lci"] }],
+      sets: ["lci"],
     },
-    reason: "the Ixalan land back prints its own parchment frame, and PipGlyph draws the plain land back",
-    blockedBy: "5.8",
+    reason: "the Lost Caverns of Ixalan land back prints its own parchment frame, and PipGlyph draws the plain land back",
+    blockedBy: "5.8b",
   },
   layout: {
     match: {
@@ -4118,6 +4120,28 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["layout", "parchment-land-back", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
   ),
+  // --- 5.8: the Ixalan parchment land back ----------------------------------
+  // A compass-family transform printing (Ixalan, Rivals of Ixalan and their
+  // prerelease, Buy-a-Box, From the Vault, Judge and The List twins: 54
+  // printings, every one with a LAND back) lands its back on the Ixalan
+  // parchment land back (dfcImportOf → ixalanLandBackBodyFor) — the
+  // printing's own frame, verified on both faces like every double-faced
+  // landing. A rule of its own so that, while the back body waits for its
+  // tick in the back's colour, the import names IT (finalizeImportMatch: "Not
+  // yet verified", this signature, 5.8) and lands where it did before (the
+  // plain land back, colourless). Its gaps are the M15 era's but the
+  // parchment: the body draws it. Lost Caverns of Ixalan's parchment back
+  // (the arrows family) has no source and keeps `transform/2015` with the
+  // `parchment-land-back` gap.
+  ...withGaps(
+    {
+      key: IXALAN_LAND_BACK_SIGNATURE,
+      exactLabel: "Ixalan parchment land back (transform) frame",
+      match: { frames: ["2015"], kinds: ["transform"], dfcBackBodies: ["ixalanlandback"] },
+      outcome: { status: "exact", template: { family: "dfc" }, blockedBy: "5.8" },
+    },
+    ["layout", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
+  ),
   ...withGaps(
     {
       key: "transform/2015",
@@ -4734,7 +4758,7 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  crop is the window, 1.18): a maker's pick only. (The double-faced saga
  *  BACK, TODO 5.5 (b) PR 2, is a back body like the others: a Saga back's
  *  printing resolves to its front.) */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback"];
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback"];
 
 /** Signatures whose edge-to-edge frame is ANOTHER design than the
  *  printing's own (2026-11-30): the borderless textless basics, nearest the

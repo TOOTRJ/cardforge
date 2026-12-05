@@ -1765,7 +1765,7 @@ function CardFace({
             zIndex: 20,
             display: "flex",
             alignItems: "center",
-            justifyContent: "flex-end",
+            justifyContent: layout.symbolAlign === "center" ? "center" : "flex-end",
           }}
         >
           {/* Never shrunk: a symbol wider than the rect (the core-set pills

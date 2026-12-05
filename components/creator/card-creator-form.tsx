@@ -268,6 +268,7 @@ import { saveNeedsOf, saveNeedsSentence, type SaveNeed } from "@/lib/creator/sav
 import { secondPartWordsFor, secondPartWordsOfCard } from "@/lib/creator/second-part";
 import { describeSecondPartLoss, type SecondPartLoss } from "@/lib/creator/second-part-loss";
 import { useAutoTagsFollow } from "@/components/creator/use-auto-tags";
+import { useLandBackColourFollow, useOffParchmentColour } from "@/components/creator/use-land-back-colour";
 import { useGuestDraft, type GuestCardKept, type GuestDraftRole, type GuestPictureUploads } from "@/components/creator/use-guest-draft";
 import { GuestGateProvider, GuestPicturesProvider } from "@/components/creator/guest-pictures";
 import {
@@ -335,6 +336,7 @@ import {
 } from "@/lib/creator/card-kinds";
 import {
   DEFAULT_DFC_ICON,
+  IXALAN_LAND_BACK_BODY,
   colorlessFaceAllowed,
   dfcIconFamilyForBackBody,
   dfcLookOf,
@@ -1425,6 +1427,10 @@ export function CardCreatorForm({
   // The edited card's back body and family as stored — an edit keeps a Saga
   // back where it was saved (TODO 5.5 (b), PR 2: lib/creator/saga-back.ts).
   const storedBackTemplate = (card?.back_face as { frame_style?: { template?: string } | null } | null | undefined)?.frame_style?.template ?? null;
+  const storedBackColour = useMemo(
+    () => ((card?.back_face as { color_identity?: ColorIdentity[] | null } | null | undefined)?.color_identity ?? null),
+    [card],
+  );
   const storedDfcFamily = card ? dfcIconOf({ frameStyle: (card.frame_style as FrameStyle | null) ?? undefined }) : null;
   /** Whether a battle on this form edits its back as a face of its own. */
   const battleBackOffered = battleOfferNote === null;
@@ -1471,11 +1477,46 @@ export function CardCreatorForm({
           look: dfcLookOf(watched.frame_style?.template),
           backColorIdentity: watched.back_face.color_identity,
           frontColorIdentity: watched.color_identity,
+          backRulesText: watched.back_face.rules_text ?? null,
           verifiedKeys: battleVerifiedKeys,
           storedBackTemplate: storedBackTemplate,
           storedFamily: storedDfcFamily,
         })
     : null;
+  // A new compass-family card's LAND back follows its own "Add …" sentences
+  // onto the Ixalan parchment land back where that is published in the
+  // colour (TODO 5.8; colourless — the plain land back — elsewhere): until
+  // the maker picks a colour (lib/creator/land-back-colour.ts). A remix is a
+  // new card: a back it MOVES onto the parchment (saved on another body)
+  // follows too — never one already on it, whose colour is its parent's.
+  useLandBackColourFollow(
+    { control, setValue, getValues },
+    mode === "create" || (mode === "remix" && storedBackTemplate !== IXALAN_LAND_BACK_BODY),
+    {
+      layout: dfcLayout,
+      family: dfcFamily,
+      look: dfcLookOf(watched.frame_style?.template),
+      verifiedKeys: battleVerifiedKeys,
+    },
+    { dirty: mode === "create" },
+  );
+  // …and a back SAVED on the parchment, on an edit or a remix: leaving the
+  // compass family puts it on the plain land back, colourless (an edit's
+  // one colour change the server's lock allows); returning gives its saved
+  // colour back.
+  useOffParchmentColour(
+    { control, setValue, getValues },
+    (mode === "edit" || mode === "remix") && storedBackTemplate === IXALAN_LAND_BACK_BODY,
+    {
+      layout: dfcLayout,
+      family: dfcFamily,
+      look: dfcLookOf(watched.frame_style?.template),
+      verifiedKeys: battleVerifiedKeys,
+      storedBackTemplate,
+      storedColour: storedBackColour,
+    },
+    { dirty: mode === "edit" },
+  );
   // A double-sided TOKEN (TODO 5.5 (c), owner Round 76): two tokens back to
   // back. A NEW token on a token frame turns its back on with the Card
   // step's Faces row; an edit or remix keeps the faces the card was saved
@@ -4661,6 +4702,7 @@ export function CardCreatorForm({
             look: dfcLookOf(submitTemplate),
             backColorIdentity: values.back_face.color_identity,
             frontColorIdentity: values.color_identity,
+            backRulesText: values.back_face.rules_text ?? null,
             verifiedKeys: battleVerifiedKeys,
             storedBackTemplate: storedBackTemplate,
             storedFamily: storedDfcFamily,

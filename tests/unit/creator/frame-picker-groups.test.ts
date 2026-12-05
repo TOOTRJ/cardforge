@@ -185,6 +185,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/creator/saga-creature-back.test.ts and
   // tests/unit/scryfall/saga-creature-back-imports.test.ts.
   "sagacreaturedfcback",
+  // …and the Ixalan parchment land back (TODO 5.8): a back body — pinned in
+  // tests/unit/creator/ixalan-land-back.test.ts and
+  // tests/unit/scryfall/ixalan-land-back-imports.test.ts.
+  "ixalanlandback",
   // …and the textured saga (TODO 4.5d): a new template, the saga frame's
   // Variations skin — pinned in tests/unit/creator/saga-textured.test.ts and
   // tests/unit/scryfall/saga-textured-imports.test.ts.

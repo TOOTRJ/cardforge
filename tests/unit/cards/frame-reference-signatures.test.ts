@@ -15,7 +15,8 @@ import type { FrameTemplate } from "@/types/card";
 // the frame signature registry, to its OWN template (exact or nearest) and
 // passes the pin check (validateReferenceForCombo) — except the documented
 // allowlist below. The printings were captured once from Scryfall
-// (/cards/collection, 2026-09-28; TODO 4.49's token pins 2026-09-29) and
+// (/cards/collection, 2026-09-28; TODO 4.49's token pins 2026-09-29; TODO
+// 5.8's Ixalan parchment land backs 2026-12-05) and
 // trimmed to the fields the validator and the resolver read
 // (tests/unit/cards/fixtures/reference-printings.json, keyed by Scryfall id;
 // it keeps the M20+ token prints 4.49 moved off the arch frames for 4.48 /
