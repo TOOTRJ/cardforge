@@ -4988,6 +4988,1324 @@
       "m = the pack's 'Multicolored Frame' m.png, built so the key keeps a master (the MSE build dressed m as colourless); no multicolour basic exists, so no symbol disc and never offered"
     ]
   },
+  "future": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packFutureRegular.js 'Future Shifted' (W U B R G M A) + its P/T plates",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "744x1039 → 1500x2100 once (Lanczos, the recipe's workSize), then re-cut onto the 2007 prints (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — the outer frame, the type icon's disc, the title bar's top, bottom and right end, the type bar's lines, the text box's left, right and bottom edges; the art rows' and the text box rows' column maps lerped across the type bar; Catmull-Rom, premultiplied, one resample), then toned region by region (printRecipe.tones: (in − from) × k + to per channel, × to ÷ from where the prints are lighter; the regions read off the re-cut master's own outlines); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/future/regular/futureFrameW.png"
+      ],
+      "u": [
+        "img/frames/future/regular/futureFrameU.png"
+      ],
+      "b": [
+        "img/frames/future/regular/futureFrameB.png"
+      ],
+      "r": [
+        "img/frames/future/regular/futureFrameR.png"
+      ],
+      "g": [
+        "img/frames/future/regular/futureFrameG.png"
+      ],
+      "c": [
+        "img/frames/future/regular/futureFrameA.png"
+      ],
+      "m": [
+        "img/frames/future/regular/futureFrameM.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/future/regular/futurePTW.png",
+      "u": "img/frames/future/regular/futurePTU.png",
+      "b": "img/frames/future/regular/futurePTB.png",
+      "r": "img/frames/future/regular/futurePTR.png",
+      "g": "img/frames/future/regular/futurePTG.png",
+      "c": "img/frames/future/regular/futurePTA.png",
+      "m": "img/frames/future/regular/futurePTM.png"
+    },
+    "printRecipe": {
+      "w": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 204.3, 199, 170.2) × 1 + 199.3, 190.9, 163.9",
+          "text": "(in − 244.8, 243.1, 240) × 1 + 224.9, 222.2, 221.4",
+          "body": "(in − 187, 176.1, 152.1) × 1 + 180.2, 169.9, 143.5"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "u": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 55.5, 104.4, 164.5) × 1 + 52.1, 99.7, 161.3",
+          "text": "(in − 232.6, 238.1, 243.3) × 1 + 192.2, 198.6, 224.2",
+          "body": "(in − 86.7, 125.6, 167) × 1 + 81.2, 112.9, 162.3"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "b": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 35.4, 36.1, 39.8) × 1 + 15.2, 17.4, 26.8",
+          "text": "(in − 225.4, 225.4, 225.5) × 1 + 188.5, 184.1, 180.7",
+          "body": "× 1.031 / 1.024 / 1.025 (44.9, 45.2, 47.1 → 46.3, 46.3, 48.3)"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "r": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 203.9, 98.2, 49.8) × 1 + 192.3, 86.2, 45.1",
+          "text": "(in − 244.6, 234.6, 227.7) × 1 + 225.7, 207.7, 199.8",
+          "body": "(in − 185.1, 108.5, 63.6) × 1 + 189.9, 101.9, 59.6"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "g": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "× 1.269 / 1.031 / 1.025 (64.3, 97.7, 60.9 → 81.6, 100.7, 62.4)",
+          "text": "(in − 231.3, 234.7, 229) × 1 + 203.3, 208.6, 198.5",
+          "body": "× 1.096 / 1.034 / 1.031 (82.1, 107, 71.8 → 90, 110.6, 74)"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "c": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 197.3, 190.2, 187.8) × 1 + 145, 149.1, 150.5",
+          "text": "(in − 238.2, 239.1, 240.9) × 1 + 205.6, 206, 208.1",
+          "body": "(in − 147.6, 152.3, 160.9) × 1 + 136.5, 141.4, 140.3"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "m": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/future/regular/futureFrameA.png",
+      "img/frames/future/regular/futureFrameB.png",
+      "img/frames/future/regular/futureFrameG.png",
+      "img/frames/future/regular/futureFrameM.png",
+      "img/frames/future/regular/futureFrameR.png",
+      "img/frames/future/regular/futureFrameU.png",
+      "img/frames/future/regular/futureFrameW.png",
+      "img/frames/future/regular/futurePTA.png",
+      "img/frames/future/regular/futurePTB.png",
+      "img/frames/future/regular/futurePTG.png",
+      "img/frames/future/regular/futurePTM.png",
+      "img/frames/future/regular/futurePTR.png",
+      "img/frames/future/regular/futurePTU.png",
+      "img/frames/future/regular/futurePTW.png"
+    ],
+    "notes": [
+      "Future Sight 2007's futureshifted frame (FUT, black-bordered), not the 2024 Mystery Booster 2 redrawing (brighter colours, a blue-silver artifact frame, the name and type line set lower: a follow-up); every constant read off the prints once (design-backup/future-sight/research, 2026-12-05): the edges on 20 prints, the tones on the per-pixel median of each master's prints — no scan is read by the build",
+      "the pack's art window, translucent type bar and see-through text-box top are kept as drawn: the art shows through all three on every print; the type icon's disc is empty (the renderers draw the card type's glyph)",
+      "the pack is 744 px wide, about half the master's: its edges are soft at 1500 px (the MSE conversion, the other source, is 375 px)",
+      "c = the pack's ARTIFACT frame futureFrameA.png (the 2007 artifacts, FUT #167 / #168); the pack's lilac colourless frame (Ghostfire, one printing) is not built; m = the pack's gold, kept as drawn — FUT printed no gold card (the 2024 redrawing's five-colour cards are its prints)",
+      "P/T plates = the pack's own (129 × 81, native size), kept as drawn (the white and blue faces sit within 3 % of their prints'), drawn at the printed box through the profile's plateRect; c takes the artifact plate"
+    ]
+  },
+  "futureland": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packFutureRegular.js 'Future Shifted' land frame (L) + its land P/T plate",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "744x1039 → 1500x2100 once (Lanczos, the recipe's workSize), then re-cut onto the 2007 prints (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — the outer frame, the type icon's disc, the title bar's top, bottom and right end, the type bar's lines, the text box's left, right and bottom edges; the art rows' and the text box rows' column maps lerped across the type bar; Catmull-Rom, premultiplied, one resample), then toned region by region (printRecipe.tones: (in − from) × k + to per channel, × to ÷ from where the prints are lighter; the regions read off the re-cut master's own outlines); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "u": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "b": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "r": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "g": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "c": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "m": [
+        "img/frames/future/regular/futureFrameL.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/future/regular/futurePTL.png",
+      "u": "img/frames/future/regular/futurePTL.png",
+      "b": "img/frames/future/regular/futurePTL.png",
+      "r": "img/frames/future/regular/futurePTL.png",
+      "g": "img/frames/future/regular/futurePTL.png",
+      "c": "img/frames/future/regular/futurePTL.png",
+      "m": "img/frames/future/regular/futurePTL.png"
+    },
+    "printRecipe": {
+      "w": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "u": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "b": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "r": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "g": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "c": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "m": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/future/regular/futureFrameL.png",
+      "img/frames/future/regular/futurePTL.png"
+    ],
+    "notes": [
+      "Future Sight 2007's futureshifted frame (FUT, black-bordered), not the 2024 Mystery Booster 2 redrawing (brighter colours, a blue-silver artifact frame, the name and type line set lower: a follow-up); every constant read off the prints once (design-backup/future-sight/research, 2026-12-05): the edges on 20 prints, the tones on the per-pixel median of each master's prints — no scan is read by the build",
+      "the pack's art window, translucent type bar and see-through text-box top are kept as drawn: the art shows through all three on every print; the type icon's disc is empty (the renderers draw the card type's glyph)",
+      "the pack is 744 px wide, about half the master's: its edges are soft at 1500 px (the MSE conversion, the other source, is 375 px)",
+      "c = the pack's land frame futureFrameL.png, toned on Zoetic Cavern (FUT #180, the 2007 drawing's one land with no colour); w u b r g m are the SAME plain land, render stand-ins never ticked: the coloured land bodies (Dryad Arbor's one-colour land, the five duals' rim and split box, the 2024 gold land) are the follow-up's",
+      "P/T plate = the pack's land plate futurePTL.png under every key (a land creature's; native size, kept as drawn)"
+    ]
+  },
   "ixalanlandback": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

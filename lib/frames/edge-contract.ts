@@ -280,6 +280,8 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   retroland: ALL_BORDER,
   modern: ALL_BORDER,
   modernland: ALL_BORDER,
+  future: ALL_BORDER,
+  futureland: ALL_BORDER,
   saga: ALL_BORDER,
   // The textured saga (TODO 4.5d): the textured pack's border, whole.
   saganyx: ALL_BORDER,

@@ -1744,6 +1744,50 @@ Rules and gotchas:
   colour pip serves `serveStandInSymbols()`. Imports from Fallen Empires on
   are `nearest` (the `two-line-footer` gap). `docs/FRAMES.md` "The 1993
   frame".
+- The Future Sight frame (`future`, `futureland`; TODO 4.15, owner
+  2026-12-05): the futureshifted frame of 2007 — STORED templates in their
+  own era ("Future Sight (2007)", between Modern (2003) and M15:
+  `ERA_TYPE_FRAME.future`), a frame a card wears only when ASKED for
+  (`isAskOnlyFrame`, `lib/creator/card-kinds.ts`: never a new card's
+  default, never the AI's random draw — `resolveGeneratedFrame`; a request
+  by name lands there — never another frame's stand-in —
+  `resolvePublishedFrame`, never the import chooser's first offer to a
+  printing that doesn't name it — `importFramePlan`), and only on the six
+  card types Future Sight
+  printed it on: the server's kind gate refuses every other kind on both
+  (`NEW_ERA_FRAME_KINDS` in `templateRefusesKind`; the older eras keep their
+  legacy cards of any kind). Masters: Card Conjurer's 'Future Shifted' pack
+  upscaled once, its corners and soft rim flattened onto black, RE-CUT and
+  TONED region by region onto the 2007 prints as DATA
+  (`scripts/lib/future-2007.mjs`: `FUTURE_CUT`, `FUTURE_TONES`, the regions
+  read off the master itself; no scan is read by a build), bucket only;
+  `c` the artifact frame (a colourless card only as an artifact,
+  `COLORLESS_ARTIFACT_FRAMES`), `m` the pack's gold as drawn (unticked until
+  4.15d), `futureland` the plain land on every key (only `c` printed — the
+  others are stand-ins never ticked, 4.15b). Four pieces, both renderers:
+  the cost on SOCKETS down the art window's arc (`FrameProfile.costArc`,
+  ONE placement — `costArcPlacements`, `lib/cards/future-frame.ts`: more
+  than six spread along the arc and shrunk, never in the title bar —
+  `costInTitle`); a socketed pip (`symbolStyle: "future"`,
+  `SymbolStyleSpec.costRing`: the ring ONE inline SVG, `futureRingHref`,
+  the same string in both; a one-colour pip's own ring, any other the
+  frame's — `ringKey`; an owner's own PICTURE in the socket too,
+  `pictureSocket`; rules pips stay flat through `inlineSymbolStyle`); the
+  card type's ICON (`FrameProfile.typeIcon`, the Mana font's glyph from
+  `typeIconSuffix` — `card_type` and the supertype's card-type words, never
+  `printed_types`; two or more types the multitype diamond); the footer
+  RIGHT-aligned against the P/T with its brush in its own row
+  (`footerBrush.inline`, `copyrightSlot.endPct`; a long line cut ONCE for
+  both renderers against the SMALLER of the HD and 750 bakes' rooms,
+  `inlineBrushFooterLine`). Parity compares the arc, the
+  icon and the round window's inside in regions of their own
+  (`tests/parity/regions.ts`). Imports: the `future` rule — main's M15
+  landing (nearest) until verified in the colour, then exact on the 2007
+  drawing's plain cards; nearest with their reasons: `future-redrawn` (the
+  2024 redrawing, 4.15d), `future-colourless` (Ghostfire) and
+  `future-land-colour` (4.15b), the two-colour cards; the textless printings
+  keep `textless/future` (4.15c / 4.43). An ADDITION: no bump, no sweep.
+  `docs/FRAMES.md` "The Future Sight frame (4.15)".
 - The white border (TODO 4.30): `frame_style.border` (`"white"` or absent =
   black; the form and an edit's patch also say `"black"`, never stored) — a
   card's own switch on the four frames whose `PROFILES` entry declares

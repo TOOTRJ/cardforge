@@ -79,6 +79,7 @@ import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import { LEVELER } from "@/lib/cards/leveler";
 import { PROTOTYPE } from "@/lib/cards/prototype";
 import type { NicknameSlot } from "@/lib/cards/nickname";
+import type { CostArcSlot, TypeIconSlot } from "@/lib/cards/future-frame";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
   ADVENTURE_PANEL_COST_PCT,
@@ -110,6 +111,12 @@ import {
   MODERN_PT_SIZE_PCT,
   MODERN_TITLE_SIZE_PCT,
   MODERN_TYPE_SIZE_PCT,
+  FUTURE_ARTIST_SIZE_PCT,
+  FUTURE_COPYRIGHT_SIZE_PCT,
+  FUTURE_COST_DISC_PCT,
+  FUTURE_PT_SIZE_PCT,
+  FUTURE_TITLE_SIZE_PCT,
+  FUTURE_TYPE_SIZE_PCT,
   RETRO_ARTIST_SIZE_PCT,
   RETRO_COPYRIGHT_SIZE_PCT,
   RETRO_COST_DISC_PCT,
@@ -961,7 +968,15 @@ export type FrameProfile = {
    *  renderers in the footer's ink on that master whenever the footer
    *  prints (never beside a collector line). Code-owned (the override
    *  schema refuses it). */
-  footerBrush?: { rect: Rect };
+  footerBrush?: {
+    rect: Rect;
+    /** The brush rides the artist line (TODO 4.15: the futureshifted
+     *  footer is RIGHT-aligned, so the brush sits before the name wherever
+     *  it starts): only the rect's width and height are read, the brush is
+     *  drawn in the footer's own row `gapPct` (of the card's width) before
+     *  the line, both renderers. */
+    inline?: { gapPct: number };
+  };
   /** The printed WHITE BORDER a card switches on (TODO 4.30;
    *  FrameStyle.border "white", opt-in per card: declaring it changes no
    *  stored card): the master's black border on each edge, which the white
@@ -1012,6 +1027,16 @@ export type FrameProfile = {
    *  band's right edge — lets the pips move independently of the name.
    *  Front face only; editable via the admin layout editor ("cost"). */
   costRect?: Rect;
+  /** The futureshifted cost (TODO 4.15, lib/cards/future-frame.ts): each pip
+   *  on its own socket down the art window's left arc — never in the title
+   *  band, so the name has the whole band. Both renderers place the pips
+   *  through costArcPlacements. Code-owned (the override schema refuses
+   *  it). */
+  costArc?: CostArcSlot;
+  /** The futureshifted type icon (TODO 4.15, lib/cards/future-frame.ts):
+   *  the card type's glyph (the Mana font's) in the master's disc at the top
+   *  left, chosen from what the card is (typeIconSuffix). Code-owned. */
+  typeIcon?: TypeIconSlot;
   /** Mana-cost pip size — the visual DISC DIAMETER as a fraction of card
    *  width (MSE m15 spec: 15px on a 375px card = 0.04), right-aligned in the
    *  title band. Defaults to `title.sizePct`. Both renderers treat this as the
@@ -3753,6 +3778,169 @@ const MODERNLAND: FrameProfile = {
   hideCost: true,
   footer: { ...MODERN.footer!, inkByColorKey: MODERN_LAND_FOOTER_INK },
   copyrightSlot: { ...MODERN_COPYRIGHT, colorHex: MODERN_FOOTER_WHITE, inkByColorKey: undefined, darkMarkKeys: undefined },
+};
+
+// ---------------------------------------------------------------------------
+// The futureshifted frame (TODO 4.15; `future`, `futureland`) — Future
+// Sight 2007's: the art in a round window, the cost down its left arc, the
+// type icon in a disc at the top left, a see-through type bar, the footer
+// set against the P/T plate on the RIGHT (owner 2026-12-05: the 2007
+// originals are the reference; the 2024 Mystery Booster 2 redrawing is a
+// follow-up).
+//
+// MASTERS: the frames bucket. Card Conjurer's 'Future Shifted' drawing
+// re-cut onto the 2007 prints and toned region by region
+// (scripts/lib/future-2007.mjs; docs/FRAMES.md "The Future Sight frame").
+// Every px below is the 1500 × 2100 master's; every text measure the
+// prints' (lib/cards/typography.ts FUTURE_*).
+//
+// INK: the name, the type line, the P/T, the footer and the type icon are
+// DARK on the white frame and the artifact frame (`c`) and LIGHT on blue,
+// black, red, green and gold — no shadow (FUT #31 / #167 against #61 / #91
+// / #122 / #153). On the land frame the name and type line are dark on the
+// tan bars and the footer, P/T and icon light (FUT #175–#180).
+//
+// The art shows through the title bar's lower half, the type bar and the
+// top of the text box (the window's circle runs under all three on every
+// print): the slot is the masters' whole see-through region.
+//
+// Names, type lines, P/T and the artist are Beleren Bold (the prints'
+// Matrix Bold is not in the repo, owner 2026-10-07).
+// ---------------------------------------------------------------------------
+const FUTURE_LIGHT = "#f3f1ea";
+/** The light ink's dark twin on the white and artifact frames. */
+const FUTURE_DARK_KEYS: InkByColorKey = { w: { colorHex: INK_DARK }, c: { colorHex: INK_DARK } };
+/** The sockets of the 2007 prints' cost: circles fitted to 16 prints'
+ *  pips (FUT #25 #29 #31 #52 #61 #83 #91 #122 #124 #153 #167, MB2 #137
+ *  #138 #175 #191, PF25 #15 for the fourth to sixth — the 2024 redrawing's
+ *  geometry is the same), centres in HD px. */
+const FUTURE_COST_ARC: CostArcSlot = {
+  sockets: [
+    [239, 348],
+    [183, 480],
+    [161, 628],
+    [159, 782],
+    [188, 942],
+    [280, 1092],
+  ].map(([x, y]) => ({ xPct: (x / 1500) * 100, yPct: (y / 2100) * 100 })),
+  discPct: FUTURE_COST_DISC_PCT,
+};
+/** The type icon: the master's disc at 95–175 × 100–180 px (its ring
+ *  87–182 × 94–186), the glyph 60 px of ink. */
+const FUTURE_TYPE_ICON: TypeIconSlot = {
+  rect: { topPct: (100 / 2100) * 100, leftPct: (95 / 1500) * 100, widthPct: (80 / 1500) * 100, heightPct: (80 / 2100) * 100 },
+  sizePct: 64 / 1500,
+  colorHex: FUTURE_LIGHT,
+  inkByColorKey: { w: INK_DARK, c: INK_DARK },
+};
+/** The © slot: right-aligned at 1108 px, baseline 1979 px, in the footer's
+ *  ink; a clean download's footer text runs no further left than 408 px. */
+const FUTURE_COPYRIGHT: CopyrightSlot = {
+  centerPct: 50,
+  endPct: (1108 / 1500) * 100,
+  baselinePct: (1979 / 2100) * 100,
+  sizePct: FUTURE_COPYRIGHT_SIZE_PCT,
+  font: "body",
+  colorHex: FUTURE_LIGHT,
+  inkByColorKey: FUTURE_DARK_KEYS,
+  darkMarkKeys: ["w", "c"],
+  maxWidthPct: 700 / 1500,
+};
+const FUTURE: FrameProfile = {
+  flavorDivider: false,
+  label: "Futureshifted (2007)",
+  symbolStyle: "future",
+  costSizePct: FUTURE_COST_DISC_PCT,
+  costArc: FUTURE_COST_ARC,
+  typeIcon: FUTURE_TYPE_ICON,
+  // The set symbol in the ring at the type bar's right end (1306–1414 ×
+  // 1196–1304 px; its face 1318–1402).
+  symbolRect: { topPct: (1212 / 2100) * 100, leftPct: (1322 / 1500) * 100, widthPct: (76 / 1500) * 100, heightPct: (76 / 2100) * 100 },
+  // The masters' see-through region: the round window 137–1427 × 264–1248
+  // px, the title bar's lower half from row 152, the type bar and the text
+  // box's top to row 1408 — covered with 0.05 % to spare.
+  artSlot: { topPct: (150 / 2100) * 100, leftPct: (70 / 1500) * 100, widthPct: (1360 / 1500) * 100, heightPct: (1260 / 2100) * 100 },
+  // The name: from 268 px (past the type icon's disc), baseline 195 px; the
+  // band is the title bar's face (118–224 px) to its right end. No cost in
+  // the band (costArc): the name has all of it.
+  title: {
+    rect: { topPct: (118 / 2100) * 100, leftPct: (268 / 1500) * 100, widthPct: (1117 / 1500) * 100, heightPct: (106 / 2100) * 100 },
+    sizePct: FUTURE_TITLE_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    weight: 600,
+    font: "display",
+    fit: "measured",
+    dy: -3 / 1500,
+  },
+  // The type line: from 188 px, baseline 1258 px; the band is the type bar's
+  // face (1196–1290 px) up to the set symbol's ring.
+  type: {
+    rect: { topPct: (1196 / 2100) * 100, leftPct: (186 / 1500) * 100, widthPct: (1109 / 1500) * 100, heightPct: (94 / 2100) * 100 },
+    sizePct: FUTURE_TYPE_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    weight: 600,
+    font: "display",
+    fit: "measured",
+    dy: -6 / 1500,
+  },
+  // The text box: lines from 158 px and broken short of 1343 px (the
+  // prints'), with the default 9 px padding; the barrel's narrowest rows
+  // 1318–1868 px; the P/T plate is the box's keep-out.
+  rules: {
+    rect: { topPct: (1318 / 2100) * 100, leftPct: (149 / 1500) * 100, widthPct: (1203 / 1500) * 100, heightPct: (550 / 2100) * 100 },
+    sizePct: rulesPxToPct(RULES_SIZE_PX.standard),
+    colorHex: INK_DARK,
+    vAlign: "center",
+    font: "body",
+  },
+  // The artist: RIGHT-aligned, ending at 1109 px (before the P/T plate),
+  // baseline 1935 px; the brush rides before it.
+  footer: {
+    rect: { topPct: (1898 / 2100) * 100, leftPct: (409 / 1500) * 100, widthPct: (700 / 1500) * 100, heightPct: (40 / 2100) * 100 },
+    sizePct: FUTURE_ARTIST_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    prefix: "",
+    font: "display",
+    align: "end",
+  },
+  // The brush: 96 × 17 px, 9 px before the name, on the line's middle.
+  footerBrush: { rect: { topPct: 0, leftPct: 0, widthPct: (96 / 1500) * 100, heightPct: (17 / 2100) * 100 }, inline: { gapPct: (9 / 1500) * 100 } },
+  copyrightSlot: FUTURE_COPYRIGHT,
+  // The P/T plate (the pack's, 129 × 81) drawn on the printed box
+  // 1142–1396 × 1852–2013 px; the value CENTRED on 1261 px, digits
+  // 1897–1958 px. The face on the digits' rows is 1160–1383 px.
+  pt: {
+    rect: { topPct: (1878 / 2100) * 100, leftPct: (1161 / 1500) * 100, widthPct: (200 / 1500) * 100, heightPct: (100 / 2100) * 100 },
+    plateRect: { topPct: (1852 / 2100) * 100, leftPct: (1142 / 1500) * 100, widthPct: (254 / 1500) * 100, heightPct: (161 / 2100) * 100 },
+    inkSpanPct: { leftPct: (1160 / 1500) * 100, rightPct: (1383 / 1500) * 100 },
+    sizePct: FUTURE_PT_SIZE_PCT,
+    colorHex: FUTURE_LIGHT,
+    inkByColorKey: FUTURE_DARK_KEYS,
+    weight: 700,
+    plateAssetPathTemplate: "/frames/future/pt/{color}.png",
+  },
+};
+
+// The futureshifted land (TODO 4.15): the same geometry on the pack's land
+// frame — its see-through region runs to row 1470 (the text box's top is
+// clearer than the spells') and its tan bars carry dark names. `c` is the
+// plain land (Zoetic Cavern, FUT #180); the coloured land bodies are a
+// follow-up (the other keys draw the same plain land: stand-ins).
+const FUTURELAND: FrameProfile = {
+  ...FUTURE,
+  label: "Futureshifted Land (2007)",
+  hideCost: true,
+  artSlot: { ...FUTURE.artSlot, heightPct: (1322 / 2100) * 100 },
+  title: { ...FUTURE.title, colorHex: INK_DARK, inkByColorKey: undefined },
+  type: { ...FUTURE.type, colorHex: INK_DARK, inkByColorKey: undefined },
+  footer: { ...FUTURE.footer!, inkByColorKey: undefined },
+  // The land's disc is light on every key: its glyph prints dark (FUT #180).
+  typeIcon: { ...FUTURE_TYPE_ICON, colorHex: INK_DARK, inkByColorKey: undefined },
+  copyrightSlot: { ...FUTURE_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
+  pt: { ...FUTURE.pt!, inkByColorKey: undefined, plateAssetPathTemplate: "/frames/futureland/pt/{color}.png" },
 };
 
 // ---------------------------------------------------------------------------
@@ -10766,6 +10954,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER },
   modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER },
   modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER },
+  future: FUTURE,
+  futureland: FUTURELAND,
 };
 
 /** Resolve a frame profile, defaulting to M15 for unknown/legacy templates

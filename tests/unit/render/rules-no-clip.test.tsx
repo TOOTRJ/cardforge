@@ -399,6 +399,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "sourcematerial/main",
       // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
       "mh2sketch/main", "mh2sketchartifact/main",
+      // TODO 4.15's futureshifted pair: the 2007 prints' box (1318–1868 px,
+      // 550 px) — it holds the level-up card, not 1,200 characters.
+      "future/main", "futureland/main",
       // TODO 5.8's Ixalan parchment land back: its page (1340–1907 px, 21
       // px shorter than M15's) — a land's text is a line or four.
       "ixalanlandback/main",

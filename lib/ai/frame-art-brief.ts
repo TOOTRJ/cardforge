@@ -34,6 +34,12 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     templates: ["modern", "modernland"],
   },
   {
+    // The futureshifted frame (TODO 4.15): the picture shows through a round
+    // window, the cost's pips down its left edge.
+    brief: "Paint it as a 2000s fantasy card painting seen through a round window: the subject in the middle, calm edges where the frame's arc and the cost cover the picture.",
+    templates: ["future", "futureland"],
+  },
+  {
     brief: FULL_CARD,
     templates: [
       "m15borderless",

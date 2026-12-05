@@ -14,7 +14,7 @@
 //     (lib/cards/rules-layout.ts metricsFor) and the cost row's
 //     (lib/cards/render-tiers.ts costRowWidthPct).
 //
-// Five styles exist ("flat", the source-material frame's: "modern" with a
+// Six styles exist ("flat", the source-material frame's: "modern" with a
 // flat cost, TODO 4.36): "modern" — M15's discs, their hard offset shadow under
 // the COST (flat pips in the rules text, layout v49) and the modern tap,
 // what every profile resolves to unless it names another —
@@ -23,14 +23,16 @@
 // the left, flat pips in the rules text, the modern tap; `modern`,
 // `modernland`) — and "original" (TODO 4.10c: the 1993 frame's flat discs,
 // the five colour symbols as Alpha drew them — bucket images, not the
-// font's — a wider pip gap and the tilted-T tap; `agclassic`, `alphaland`).
+// font's — a wider pip gap and the tilted-T tap; `agclassic`, `alphaland`)
+// — and "future" (TODO 4.15: the futureshifted frame's socketed cost pips,
+// a ring round each, `costRing`; `future`, `futureland`).
 // A new style adds a value HERE and names it on its profiles; a renderer
 // never learns a style's name. A style is a CORRECTION of a frame, never a per-card switch.
 // Client-safe, no imports.
 // ---------------------------------------------------------------------------
 
 /** FrameProfile.symbolStyle's values. */
-export type SymbolStyle = "modern" | "1997" | "2003" | "original" | "flat";
+export type SymbolStyle = "modern" | "1997" | "2003" | "original" | "flat" | "future";
 
 export const DEFAULT_SYMBOL_STYLE: SymbolStyle = "modern";
 
@@ -111,6 +113,21 @@ export type SymbolStyleSpec = {
    *  hands it back AS `largePipScale`, so a reader of an inline style gets
    *  the text's factor from the one field. */
   inlineLargePipScale: number;
+  /** A COST pip set in a socket with a bevelled ring round it (TODO 4.15,
+   *  the futureshifted frame): the pip's box is the ring's, its face is
+   *  `faceOfDisc` of it, and a one-colour or generic pip wears the style's
+   *  own face colours (lib/cards/mana-gem.ts FUTURE_PIP). null on every
+   *  other style. Never a RULES pip's: inlineSymbolStyle drops it (the
+   *  futureshifted prints set their text pips flat, as M15's). */
+  costRing: CostRingSpec | null;
+};
+
+/** SymbolStyleSpec.costRing's shape. */
+export type CostRingSpec = {
+  /** The face's diameter ÷ the pip's (ring included). */
+  faceOfDisc: number;
+  /** A one-colour or generic symbol's font size ÷ the FACE's diameter. */
+  glyphOfFace: number;
 };
 
 export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
@@ -130,6 +147,7 @@ export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
     tapSuffix: "tap",
     largePipScale: LARGE_PIP_COST_SCALE,
     inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+    costRing: null,
   },
   // The 1997 frame (TODO 4.10a / 4.24; `retro`, `retroland`): the prints'
   // cost discs are FLAT — no drop shadow on any of 13 sets, Mirage 1996 →
@@ -150,6 +168,7 @@ export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
     tapSuffix: "tap-4ed",
     largePipScale: LARGE_PIP_COST_SCALE,
     inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+    costRing: null,
   },
   // The 2003 frame (TODO 4.10b / 4.24; `modern`, `modernland`): the prints'
   // cost discs (66 px, the profile's costSizePct) carry a BLACK shadow 6 px
@@ -176,6 +195,31 @@ export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
     // The printed large disc beside this frame's 66 px pip: 85 px.
     largePipScale: 85 / 66,
     inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+    costRing: null,
+  },
+  // The futureshifted frame (TODO 4.15; `future`, `futureland`): every COST
+  // pip sits in a socket — a bevelled ring, about 105 HD px across on the
+  // 2007 prints (FUT #31, #52, #91, #122, #153, #167), round a face 0.76 of
+  // it: a one-colour pip's face is a darker shade of its colour under a
+  // light glyph, a generic one's silver under a black numeral, and the ring
+  // is the pip's colour — a generic, colourless, hybrid or other pip's the
+  // FRAME's (lib/cards/mana-gem.ts FUTURE_PIP; the Mystery Booster 2
+  // redrawing's are the same drawing). No shadow; the pips in the rules text
+  // are the flat M15 discs (inlineSymbolStyle drops the ring), and a hybrid
+  // is the same size as a plain pip (MB2 #136). {T} is the modern arrow.
+  future: {
+    id: "future",
+    discShadow: null,
+    inlineShadow: false,
+    previewShadowClass: null,
+    previewShadowCss: null,
+    costRowShadowDiscs: 0,
+    costGapDiscs: DEFAULT_COST_GAP_DISCS,
+    symbolImages: null,
+    tapSuffix: "tap",
+    largePipScale: 1,
+    inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+    costRing: { faceOfDisc: 0.76, glyphOfFace: 0.72 },
   },
   // The source-material frame (TODO 4.36; `sourcematerial`): M15's discs,
   // symbols and tap, the COST flat too — the prints ring every disc in the
@@ -194,6 +238,7 @@ export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
     tapSuffix: "tap",
     largePipScale: LARGE_PIP_COST_SCALE,
     inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+    costRing: null,
   },
   // The 1993 frame (TODO 4.10c / 4.24; `agclassic`, `alphaland`), measured
   // on 102 Alpha / Beta prints with a cost (proof 3, 2026-10-08; a circle
@@ -224,6 +269,7 @@ export const SYMBOL_STYLES: Readonly<Record<SymbolStyle, SymbolStyleSpec>> = {
     tapSuffix: "tap-3ed",
     largePipScale: LARGE_PIP_COST_SCALE,
     inlineLargePipScale: LARGE_PIP_TEXT_SCALE,
+    costRing: null,
   },
 };
 
@@ -258,10 +304,12 @@ export function symbolStyleOf(profile: { symbolStyle?: SymbolStyle } | null | un
  *  inline style comes back as itself. */
 export function inlineSymbolStyle(spec: SymbolStyleSpec): SymbolStyleSpec {
   const flat = !spec.inlineShadow && spec.discShadow != null;
-  if (!flat && spec.largePipScale === spec.inlineLargePipScale) return spec;
+  if (!flat && spec.largePipScale === spec.inlineLargePipScale && spec.costRing == null) return spec;
   return {
     ...spec,
     largePipScale: spec.inlineLargePipScale,
+    // A socketed cost (the futureshifted frame) never reaches the text.
+    costRing: null,
     ...(flat ? { discShadow: null, previewShadowClass: null, previewShadowCss: null, costRowShadowDiscs: 0 } : {}),
   };
 }

@@ -225,6 +225,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   retroland: { front: [1154, 931] },
   modern: { front: [1245, 917] },
   modernland: { front: [1245, 917] },
+  // The futureshifted frame (TODO 4.15): the round window's box, which the
+  // see-through title bar, type bar and box top show too.
+  future: { front: [1360, 1260] },
+  futureland: { front: [1360, 1322] },
 };
 
 const COLOURS: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"]];

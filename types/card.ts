@@ -786,6 +786,12 @@ export const FRAME_TEMPLATE_VALUES = [
   "retroland",
   "modern",
   "modernland",
+  // The Future Sight era (TODO 4.15): the futureshifted frame of Future Sight
+  // 2007 (Card Conjurer's 'Future Shifted' pack re-cut and toned onto the
+  // 2007 prints, frames bucket) — spells, creatures, artifacts and
+  // enchantments on `future`, lands on `futureland`.
+  "future",
+  "futureland",
 ] as const;
 export type FrameTemplate = (typeof FRAME_TEMPLATE_VALUES)[number];
 
@@ -969,6 +975,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   retroland: "Land",
   modern: "Standard",
   modernland: "Land",
+  future: "Futureshifted",
+  futureland: "Futureshifted Land",
 };
 
 // ---------------------------------------------------------------------------
@@ -1003,6 +1011,7 @@ export const FRAME_SET_VALUES = [
   "nyxset",
   "retro",
   "modern",
+  "future",
 ] as const;
 export type FrameSet = (typeof FRAME_SET_VALUES)[number];
 
@@ -1043,6 +1052,7 @@ export const FRAME_SET_LABELS: Record<FrameSet, string> = {
   nyxset: "Nyx",
   retro: "Retro (1997)",
   modern: "Modern border (2003)",
+  future: "Future Sight (2007)",
 };
 
 export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
@@ -1167,6 +1177,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   retroland: "retro",
   modern: "modern",
   modernland: "modern",
+  future: "future",
+  futureland: "future",
 };
 
 // ---------------------------------------------------------------------------
@@ -1186,13 +1198,14 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
 // art, the full-art basics, the textless promos — is M15-era
 // (M15_TREATMENT_SETS, below).
 // ---------------------------------------------------------------------------
-export const FRAME_ERA_VALUES = ["classic", "retro", "modern", "m15", "showcase"] as const;
+export const FRAME_ERA_VALUES = ["classic", "retro", "modern", "future", "m15", "showcase"] as const;
 export type FrameEra = (typeof FRAME_ERA_VALUES)[number];
 
 export const FRAME_ERA_LABELS: Record<FrameEra, string> = {
   classic: "Classic (1993)",
   retro: "Retro (1997)",
   modern: "Modern border (2003)",
+  future: "Future Sight (2007)",
   m15: "M15 (2015)",
   showcase: "Showcase & Universes Beyond",
 };
@@ -1202,6 +1215,7 @@ export const FRAME_ERA_HINTS: Record<FrameEra, string> = {
   classic: "Alpha / Beta — the original border",
   retro: "Mirage–Scourge old border",
   modern: "8th Edition–M14, the pre-2015 frame",
+  future: "The futureshifted frame",
   m15: "The current Magic frame",
   showcase: "Modern IP crossovers & alt-art frames",
 };
@@ -1212,6 +1226,7 @@ export const FRAME_SET_ERA: Record<FrameSet, FrameEra> = {
   alpha: "classic",
   retro: "retro",
   modern: "modern",
+  future: "future",
   m15: "m15",
   // The borderless M15 frame is M15-era trade dress offered as a skin of
   // the M15 standard (TEMPLATE_SKIN_VARIANTS), not a showcase treatment:
@@ -1308,6 +1323,18 @@ export const ERA_TYPE_FRAME: Partial<
     enchantment: "modern",
     spell: "modern",
     land: "modernland",
+  },
+  // The futureshifted frame (TODO 4.15): the six card types Future Sight and
+  // its reprints printed on it — never a planeswalker, battle or token
+  // (owner 2026-12-05).
+  future: {
+    creature: "future",
+    instant: "future",
+    sorcery: "future",
+    artifact: "future",
+    enchantment: "future",
+    spell: "future",
+    land: "futureland",
   },
   m15: {
     creature: "m15",
@@ -1584,9 +1611,8 @@ export function frameStyleRequiresPremium(
 // (magic-old / magic-new / magic-future); to ship one, convert its frames, add
 // the era to FRAME_ERA_VALUES + an ERA_TYPE_FRAME row, and remove it here.
 export type ComingSoonEra = { key: string; label: string; hint: string };
-export const COMING_SOON_ERAS: ComingSoonEra[] = [
-  { key: "future", label: "Future Sight (2007)", hint: "The futureshifted frame" },
-];
+// (Future Sight, the last one, shipped as the `future` era: TODO 4.15.)
+export const COMING_SOON_ERAS: ComingSoonEra[] = [];
 
 // ---------------------------------------------------------------------------
 // Composed types for queries that join cards with related tables.

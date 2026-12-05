@@ -826,6 +826,9 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
   // The 2003 pair (TODO 4.10b): measured name and type line; only the type
   // line needs a nudge onto its printed baseline.
   const MODERN_2003 = new Set<string>(["modern", "modernland"]);
+  // The futureshifted pair (TODO 4.15): measured name and type line, each
+  // raised onto its 2007 baseline (195 / 1258 px).
+  const FUTURE_2007 = new Set<string>(["future", "futureland"]);
   const ALPHA_1993 = new Set<string>(["agclassic", "alphaland"]);
   it("sets TextSlot.dy only on family frames, and the measured fit on them, on split's two halves and on the 1997 and 2003 pairs' name and type line", () => {
     for (const t of FRAME_TEMPLATE_VALUES) {
@@ -848,6 +851,11 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
           expect(slot.fit, t).toBe("measured");
           if (slot === p.type) expect(slot.dy, t).toBeGreaterThan(0);
           else expect(slot.dy, t).toBeUndefined();
+          continue;
+        }
+        if (FUTURE_2007.has(t) && (slot === p.title || slot === p.type)) {
+          expect(slot.fit, t).toBe("measured");
+          expect(slot.dy, t).toBeLessThan(0);
           continue;
         }
         expect(slot.dy, t).toBeUndefined();
@@ -928,8 +936,9 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
     // and the Tarkir: Dragonstorm draconic and ghostfire with theirs, v68,
     // and the Avatar elemental and Bloomburrow woodland with theirs, v69,
     // and the Bloomburrow anime with its own, v70.)
-    // (The Room, TODO 4.27, is NEW outside the family: no v31 self.)
-    const REBUILT = new Set<string>(["split", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room"]);
+    // (The Room, TODO 4.27, is NEW outside the family: no v31 self — and so
+    // is the futureshifted pair, TODO 4.15.)
+    const REBUILT = new Set<string>(["split", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland"]);
     const outside = FRAME_TEMPLATE_VALUES.filter((t) => !FAMILY.has(t) && !REBUILT.has(t));
     expect([...outside].sort()).toEqual(Object.keys(V31_DIGESTS).sort());
     for (const t of outside) {
