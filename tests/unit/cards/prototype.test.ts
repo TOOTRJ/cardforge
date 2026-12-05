@@ -115,6 +115,16 @@ describe("the cost box (owner decision 7)", () => {
     }
   });
 
+  it("the drawn width is the band's discs and its OWN gap, whole px at 750 (#863 round 3)", () => {
+    const { discPx, gapPx, cyPx } = PROTOTYPE.cost;
+    // Even at HD: every disc edge a whole pixel in the 750 px bake.
+    for (const px of [discPx, gapPx, cyPx - discPx / 2]) expect(px % 2, String(px)).toBe(0);
+    expect(prototypeCostWidthPx("{1}{G}{G}{G}{G}", profile)).toBe(5 * discPx + 4 * gapPx);
+    expect(prototypeCostWidthPx("{1}{W}{W}", profile)).toBe(3 * discPx + 2 * gapPx);
+    // A large pip is wider than a plain disc; the gap stays the band's.
+    expect(prototypeCostWidthPx("{W/U}{W/U}", profile)).toBeGreaterThan(2 * discPx + gapPx);
+  });
+
   it("each box's left edge is 68 px further left a symbol, the discs inside it", () => {
     const lefts = PROTOTYPE.costBoxes.map((b) => b.x0);
     expect(lefts).toEqual([1216, 1148, 1080, 1012]);

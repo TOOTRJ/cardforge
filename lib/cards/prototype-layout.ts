@@ -1,6 +1,8 @@
 import { fitRulesLayout, type RulesLayout, type RulesLayoutInput } from "@/lib/cards/rules-layout";
 import { fromTopWhenOverflowing } from "@/lib/cards/rules-box";
 import { manaCostWidthPct } from "@/lib/cards/title-band";
+import { tokenSuffix, tokenize } from "@/components/cards/mana-cost-glyphs";
+import { pipScale } from "@/lib/cards/mana-gem";
 import { symbolStyleOf, type SymbolStyle } from "@/lib/cards/symbol-style";
 import { PROTOTYPE, parsePrototypeText, prototypeBandText, prototypeCostBoxFor, type PrototypeLine } from "@/lib/cards/prototype";
 import type { StationDrawing, StationPiece, StationValue } from "@/lib/cards/station-layout";
@@ -79,13 +81,21 @@ export type PrototypeLayoutInput = {
   rulesText: string | null | undefined;
 };
 
-/** The prototype cost's drawn width at the band's disc and gap, HD px. */
+/** The prototype cost's drawn width at the band's disc and gap, HD px: its
+ *  discs (a large pip — hybrid, Phyrexian — at its own scale, pipScale) and
+ *  the band's own gap between them, as the cost row draws them (a text
+ *  token, none a valid cost holds, by the cost row's estimate). */
 export function prototypeCostWidthPx(cost: string, profile: Pick<FrameProfile, "symbolStyle">): number {
   const spec = prototypeCostSymbols(profile);
-  return manaCostWidthPct(cost, PROTOTYPE.cost.discPx / HD_W, spec) * HD_W;
+  const tokens = tokenize(cost.trim());
+  if (tokens.length === 0) return 0;
+  if (tokens.some((t) => t.kind === "text")) return manaCostWidthPct(cost, PROTOTYPE.cost.discPx / HD_W, spec) * HD_W;
+  const { discPx, gapPx } = PROTOTYPE.cost;
+  const discs = tokens.reduce((w, t) => w + discPx * pipScale(tokenSuffix(t) ?? "", spec), 0);
+  return discs + (tokens.length - 1) * gapPx;
 }
 
-/** The frame's symbol style with the band's gap (7 px between 59 px
+/** The frame's symbol style with the band's gap (6 px between 60 px
  *  discs: print's, as measured on the printings — PROTOTYPE.cost). */
 function prototypeCostSymbols(profile: Pick<FrameProfile, "symbolStyle">) {
   return { ...symbolStyleOf(profile), costGapDiscs: PROTOTYPE.cost.gapPx / PROTOTYPE.cost.discPx };

@@ -5553,11 +5553,11 @@ the text column: the lines on its rows break short of it) — the box follows
 the cost's DRAWN width (`prototypeCostBoxFor`), so a cost of large pips
 (hybrid, Phyrexian: wider discs) takes the next box up, as print's geometry
 asks; a cost too wide for the longest box — six plain symbols, or five
-large pips (about 382 px) — would run out of it over the band's text, so it
+large pips (384 px) — would run out of it over the band's text, so it
 is never saved on the frame (`prototypeCostFits`: the drawn width, never a
 count; the creator's block below); the cost is the
-cost row's discs (59 px, 7 px apart, ending at 1376, centred on 1367.5 —
-print's); the P/T is M15's P/T slot moved up onto the band's plate (digits
+cost row's discs (60 px, 6 px apart, ending at 1376, centred on 1368 —
+print's; disc, gap and top even, so whole px in the 750 px bake too); the P/T is M15's P/T slot moved up onto the band's plate (digits
 white, print's 1451 px top). The result is the station's drawing
 (`StationDrawing`: the cost box as a `box` piece with its bucket `path`,
 the P/T value, the band's text and the new `costs`) drawn by both

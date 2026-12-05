@@ -232,13 +232,16 @@ export const PROTOTYPE = {
    *  from under the band (print's first ink at 1571 on a full box, the
    *  block centred down to 1926). */
   box: { x0: 127.5, y0: 1566, x1: 1372.5, y1: 1923.6 },
-  /** The prototype cost's discs: 59 px across (the main cost's 70 × 0.84;
-   *  print's light faces read 56–58 px, ours 2 px inside the disc), 66 px
-   *  apart (a 7 px gap; print 65–66.5), the row's right end at 1376 and
-   *  its centre at 1367.5 (print: the last face ending 1373–1377, centred
-   *  1365–1368 — fitted on bakes against MH3 #120 and BRO #78 / #80 /
-   *  #158 / #204). */
-  cost: { discPx: 59, gapPx: 7, rightPx: 1376, cyPx: 1367.5 },
+  /** The prototype cost's discs: 60 px across (print's light faces read
+   *  56–58 px, ours 2 px inside the disc), 66 px apart (a 6 px gap; print
+   *  65–66.5), the row's right end at 1376 and its centre at 1368 (print:
+   *  the last face ending 1373–1377, centred 1365–1368 — fitted on bakes
+   *  against MH3 #120 and BRO #78 / #80 / #158 / #204). Disc, gap and the
+   *  disc's top (1338) all EVEN (#863 round 3): whole px in the 750 px bake
+   *  too — 59 / 7 drew half-px discs there, each a fraction off the
+   *  preview's, and a five-symbol cost's left disc 3 px off (parity's
+   *  `prototype.cost` region); the pitch is the same 66. */
+  cost: { discPx: 60, gapPx: 6, rightPx: 1376, cyPx: 1368 },
   /** The cost box piece (prototypecost/<k>-<n>, scripts/lib/prototype-2022
    *  .mjs COST_PIECE): every length on one canvas. */
   costPiece: { x: 1000, y: 1320, width: 400, height: 104 },
@@ -283,7 +286,7 @@ export function prototypeCostBoxFor(widthPx: number): (typeof PROTOTYPE.costBoxe
 
 /** True when a cost of drawn width `widthPx` fits print's longest box (five
  *  plain discs): a wider one would run out of the box over the band's text
- *  (#863 round 3 — five large pips draw about 382 px), and is never saved
+ *  (#863 round 3 — five large pips draw 384 px), and is never saved
  *  on the frame. */
 export function prototypeCostFitsBox(widthPx: number): boolean {
   return widthPx <= costBoxHolds(PROTOTYPE.costBoxes[PROTOTYPE.costBoxes.length - 1]!.symbols);
