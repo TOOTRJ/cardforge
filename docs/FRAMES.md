@@ -5501,7 +5501,20 @@ three cuts — the type bar flood-filled from its middle to alpha × 0.75 (a
 ramp over its 8 px edge), the band at alpha × 0.75 (Card Conjurer's 0.75 for
 both, answer 5; print reads the band 0.76), and the box's own top-shadow rows
 painted again at 1582 (the separator). Every other pixel is the published
-master's; each WebP's alpha equals its PNG's.
+master's; each WebP's alpha equals its PNG's — but for the GOLD type bar,
+toned onto print before any tick (owner 2026-12-05): the gold and
+two-colour prints draw the see-through bar pale and near-neutral, where
+m15's gold bar at 0.75 read gold-tan. The tone is on the SOURCE — m15/m's
+gold bar, which the ten m15/<pair> masters carry pixel for pixel (the build
+reads the bar they share) — toned once (`MUTATE_RECIPE.goldTypeBarTone`, a
+shifted tone 204, 184, 126 → 243, 238, 214) and pasted into the `m` and
+pair parents; print's bar was read per card against the print (B = (P −
+0.25·A) ÷ 0.75 per text-free column, the median of 15 gold and two-colour
+printings, `MUTATE_MEASURED.goldTypeBar`). The single-colour masters are
+untoned, byte for byte (`tests/unit/frames/mutate-recipe.test.ts` pins
+their hashes); the same read finds print's single-colour bars lighter than
+m15's too — left as they are (the owner's answer named gold and the pairs).
+A tone change after a tick is a correction.
 
 **The profile** (`m15mutate`): M15's entry — the CC M15 cost row and art
 slot, type bar, set symbol — with `underFrameArt` as ONE picture
