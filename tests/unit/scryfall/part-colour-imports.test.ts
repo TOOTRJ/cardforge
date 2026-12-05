@@ -69,8 +69,13 @@ describe("split and aftermath printings, each half in its own colour", () => {
       // A HYBRID first half (Incubation {G/U}, Depose {1}{W/U}) prints a
       // hybrid half PipGlyph draws gold: still nearest, the hybrid gap.
       const hybridHalf = key === "c21-219" || key === "clu-185";
-      expect(m.status, key).toBe(hybridHalf ? "nearest" : "exact");
+      // A FUSE card (CMR #456 Wear // Tear) prints a fuse bar the split
+      // frame doesn't draw: nearest, the fuse gap (TODO 4.7; main named it
+      // exact — fuse-imports.test.ts).
+      const fuse = (card(key).keywords ?? []).includes("Fuse");
+      expect(m.status, key).toBe(hybridHalf || fuse ? "nearest" : "exact");
       if (hybridHalf) expect(m.signature, key).toMatch(/two-colour-hybrid$/);
+      if (fuse) expect(m.signature, key).toBe("fuse/2015+fuse");
     }
   });
 

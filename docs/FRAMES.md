@@ -1300,6 +1300,17 @@ badges to Exact the moment its `frame_reviews` row is ticked.
   printing in `tests/unit/scryfall/fixtures/signature-printings.json`, and
   a row in `tests/unit/scryfall/frame-signatures.test.ts`. The completeness
   test fails until some rule can reach it.
+- **Fuse (TODO 4.7's fuse, 2026-12-04).** A fuse split card on the 2015
+  frame (GK1, CMR, DMC, MOC, TMC, WHO, PIP and Magic Online's ten) prints a
+  full-width fuse bar under its halves, which the split frame doesn't draw:
+  `fuse/2015`, `nearest` on split with the `fuse` gap (main named them
+  exact). A Mystery Booster playtest fuse card prints its own playtest
+  frame: the `playtest` gap first — listed by the fuse rule alone, so the
+  other playtest printings keep their landing until 4.15. The landing — the
+  frame, the patch, every remix — is main's; the 2003-frame printings (DGM)
+  stay `layout/older`'s. `tests/unit/scryfall/fuse-imports.test.ts` pins all
+  46 printings; `fuse-gap-main.test.ts` holds every fixture printing to the
+  registry without the rule.
 - **Tokens (TODO 1.23).** Scryfall has no field for a token's design, so
   the date decides: `isM20DesignPrinting` (released on or after 2019-07-12,
   a `plst` reprint by its collector prefix — `PLST_PRE_M20_PREFIX_SETS`,
