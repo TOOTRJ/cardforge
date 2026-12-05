@@ -10,7 +10,8 @@ import {
   serializeLeveler,
 } from "@/lib/cards/leveler";
 import { cardLeveler, cardLevelerLayout, levelerLayout } from "@/lib/cards/leveler-layout";
-import { linePositions } from "@/lib/cards/rules-layout";
+import { inkEntersRect, linePositions } from "@/lib/cards/rules-layout";
+import { M15_HOLO_STAMP_KEEP_OUT } from "@/lib/cards/holo-stamp";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { cardStation } from "@/lib/cards/station-layout";
 import { capabilitiesOf } from "@/lib/cards/kind-anatomy";
@@ -205,5 +206,22 @@ describe("the leveler layout (lib/cards/leveler-layout.ts)", () => {
     // A band that fits keeps its centring, beside the clipped one.
     expect(laid.levels[1]!.text!.clipped).toBe(false);
     expect(laid.levels[1]!.text!.input.vAlign).toBe("center");
+  });
+
+  it("breaks an overflowing stamped last band round the stamp's arch where its lines are drawn — from the top (#859 check, round 3)", () => {
+    const long = Array.from({ length: 8 }, () => "Whenever this creature attacks, it deals 6 damage to each creature defending player controls.").join(" ");
+    const laid = levelerLayout({
+      profile,
+      text: { intro: "Level up {1}", levels: [{ from: 1, to: 5, power: "6", toughness: "6", text: "Flying" }, { from: 6, to: null, power: "6", toughness: "6", text: long }] },
+      hasPt: true,
+      stamp: M15_HOLO_STAMP_KEEP_OUT,
+    });
+    const band = laid.levels[1]!.text!;
+    expect(band.clipped).toBe(true);
+    expect(band.input.vAlign).toBe("start");
+    expect(band.input.keepOuts).toEqual([M15_HOLO_STAMP_KEEP_OUT]);
+    // No line inks the arch's keep-out at either target (a centred layout
+    // moved to the top put 1,179 text px there).
+    for (const target of ["default", "hd"] as const) expect(inkEntersRect(band, M15_HOLO_STAMP_KEEP_OUT, target), target).toBe(false);
   });
 });

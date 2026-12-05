@@ -125,7 +125,18 @@ function fitTogether(inputs: readonly RulesLayoutInput[], ladder: readonly numbe
     lastSize = sizePx;
     if (layouts.every((layout) => !layout.clipped)) return { sizePx, layouts, clipped: false };
   }
-  return { sizePx: lastSize, layouts: last.map(fromTopWhenOverflowing), clipped: last.some((layout) => layout.clipped) };
+  // A band still overflowing at the floor is laid out again from its top,
+  // its keep-outs (the stamp's arch) as FLOATS: the lines on their rows,
+  // where they are finally drawn, end short of them. (The fit only judges a
+  // keep-out — a size step clears it — and at the floor there is no size
+  // left: the clipped text ran across the arch.)
+  const final = last.map((layout) => {
+    const fromTop = fromTopWhenOverflowing(layout);
+    if (fromTop === layout) return layout;
+    const keepOuts = fromTop.input.keepOuts ?? [];
+    return layoutRulesAt(keepOuts.length ? { ...fromTop.input, floats: [...(fromTop.input.floats ?? []), ...keepOuts] } : fromTop.input, lastSize);
+  });
+  return { sizePx: lastSize, layouts: final, clipped: final.some((layout) => layout.clipped) };
 }
 
 /** The leveler box laid out (the module's header says how). */
