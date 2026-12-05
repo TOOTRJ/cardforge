@@ -291,6 +291,23 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
+  // prototype's cost as the cost row's discs in its box (a bucket piece),
+  // its P/T white on the band's plate; the plain rules box under the band.
+  { from: "prototype/w/prototype-short", why: "prototype: the band's text, a two-symbol cost in the short box, the white P/T on the band's plate, the box under the band" },
+  { from: "prototype/r/prototype-long", why: "prototype: the run-on box (four symbols), the band's first line short of it, a long name, a full box with flavour" },
+  { from: "prototype/wub/prototype-long@crown", why: "prototype: the gold band, M15 artifact's crown over the master" },
+  { from: "prototype/u/prototype-short@stamp", why: "prototype: the oval stamp's notch under the box, its text clear of the arch" },
+  // (#863 round 2: the longest box — five symbols, the long box run on
+  // twice — and `c`, the master with no band: the band's words on the plain
+  // box, the prototype's P/T in the text's dark ink.)
+  {
+    from: "prototype/r/prototype-long",
+    as: "@five-symbols",
+    why: "prototype: five symbols in the longest box (the long box run on twice), the band's lines on its rows short of it",
+    row: (row) => ({ rules_text: (row.rules_text ?? "").replace(/^Prototype \{1\}\{R\}\{R\}\{R\}/, "Prototype {1}{R}{R}{R}{R}") }),
+  },
+  { from: "prototype/c/prototype-short", why: "prototype: `c`, the artifact frame with no band — the band's words on the plain box, the P/T in the text's dark ink, no cost box" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

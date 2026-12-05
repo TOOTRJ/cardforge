@@ -77,6 +77,7 @@ import {
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import { LEVELER } from "@/lib/cards/leveler";
+import { PROTOTYPE } from "@/lib/cards/prototype";
 import type { NicknameSlot } from "@/lib/cards/nickname";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
@@ -918,6 +919,16 @@ export type FrameProfile = {
    *  leveler.ts, measured on the prints); the profile holds only the inks.
    *  Code-owned: not in the override schema. */
   levels?: { textColorHex: string; digitColorHex: string };
+  /** The PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout.ts):
+   *  the inset band at the top of the text box the master paints, in the
+   *  prototype cost's colour — its text (the Prototype line's word and
+   *  reminder), the prototype's cost in a cost box the band's own (a
+   *  frames-bucket piece, its length the cost's) and the prototype's P/T on
+   *  the band's plate. The box under the band is the profile's plain
+   *  `rules` box, holding every other line. The geometry is PROTOTYPE's
+   *  (lib/cards/prototype.ts, measured on the prints); the profile holds
+   *  only the inks. Code-owned: not in the override schema. */
+  prototype?: { textColorHex: string; digitColorHex: string };
   /** The nickname plate (TODO 6.3; lib/cards/nickname.ts): a card with a
    *  nickname prints it in the title bar and its own name on a plate
    *  hanging from the art window's top, as every black-bordered
@@ -3114,6 +3125,15 @@ const LEVELER_PT: StatSlot = (() => {
   delete slot.plateRect;
   return slot;
 })();
+/** The prototype frame (TODO 4.7): black text on the band, white digits on
+ *  its plate (every print: BRO #34 to MH3 #120). */
+const PROTOTYPE_INKS = { textColorHex: INK_DARK, digitColorHex: "#ffffff" } as const;
+/** The prototype frame's MAIN P/T (TODO 4.7): M15's slot on the artifact's
+ *  silver plate whatever the band's colour — every prototype prints its own
+ *  P/T on the artifact plate (BRO #34–#292, MH3 #120): the frame's own plate
+ *  folder holds m15artifact/pt/c under every key (scripts/build-prototype-
+ *  frames.mjs), as the borderless light box's does. */
+const PROTOTYPE_PT: StatSlot = { ...M15.pt!, plateAssetPathTemplate: "/frames/prototype/pt/{color}.png" };
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
 function withoutPt(profile: FrameProfile): FrameProfile {
@@ -10092,6 +10112,43 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     levels: LEVELER_INKS,
     rulesAlignSwitch: false,
     overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
+    collector: M15_COLLECTOR,
+  },
+  // The PROTOTYPE frame (TODO 4.7, the roadmap's block 20; owner decisions
+  // 2026-12-04): The Brothers' War's prototype creatures (BRO 2022, MH3
+  // 2024). The masters are the published m15artifact/c with Card Conjurer's
+  // prototype band and plate over it, toned onto print (scripts/build-
+  // prototype-frames.mjs) — so M15 artifact's title bar, art window, type
+  // bar, cost row, main plate (the artifact's silver one under every band:
+  // PROTOTYPE_PT), crown, stamp notch and collector line; the crown and the
+  // notch are the artifact's (`a`) under every band, as the frame is. The
+  // keys are the BAND's colour (the card's colour: the prototype cost's —
+  // owner decision 3); `c` is the artifact frame with no band (never
+  // offered). The band is `prototype` (lib/cards/prototype-layout.ts); the
+  // box under it is the plain rules box, print's 62 px its ceiling (owner
+  // decision 13). No text alignment choice, no nickname plate, no
+  // two-colour dress (owner decision 9; none printed). A NEW template no
+  // stored card sits on: an addition, no bump, no sweep.
+  prototype: {
+    ...M15ARTIFACT,
+    label: "Prototype",
+    rules: {
+      ...M15.rules,
+      rect: {
+        leftPct: (PROTOTYPE.box.x0 / 1500) * 100,
+        topPct: (PROTOTYPE.box.y0 / 2100) * 100,
+        widthPct: ((PROTOTYPE.box.x1 - PROTOTYPE.box.x0) / 1500) * 100,
+        heightPct: ((PROTOTYPE.box.y1 - PROTOTYPE.box.y0) / 2100) * 100,
+      },
+      sizePct: rulesPxToPct(RULES_SIZE_PX.prototype),
+    },
+    pt: PROTOTYPE_PT,
+    prototype: PROTOTYPE_INKS,
+    rulesAlignSwitch: false,
+    overlays: [
+      { ...M15_CROWN, keyMap: { w: "a", u: "a", b: "a", r: "a", g: "a", m: "a", c: "a" } },
+      { ...M15_HOLO_STAMP, keyMap: { w: "a", u: "a", b: "a", r: "a", g: "a", m: "a", c: "a" } },
+    ],
     collector: M15_COLLECTOR,
   },
   m15nyx: {

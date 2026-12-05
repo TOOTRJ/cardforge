@@ -18,6 +18,7 @@
 
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { stationTiersProblem } from "@/lib/creator/station-rows";
+import { prototypeBlocked, type PrototypeRowValues } from "@/lib/creator/prototype-rows";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { z } from "zod";
@@ -210,6 +211,10 @@ export function cardFormSchemaFor(
   // and the server asks it for no second part's name. Absent: none is.
   // Asked only when that name is missing.
   forcedPrivate: ((values: FormValues) => boolean) | null = null,
+  // The Prototype row's values while the maker has left it incomplete (TODO
+  // 4.7, #863 round 2: an emptied cost, power or toughness — the row's own
+  // state, not the form's), for the text it was typed against. Absent: none.
+  prototypeDraft: ((values: FormValues) => PrototypeRowValues | null) | null = null,
 ): z.ZodType<FormValues, FormValues> {
   return z
   .custom<FormValues>()
@@ -479,6 +484,20 @@ export function cardFormSchemaFor(
         opened !== null && opened.rules_text === values.rules_text && (opened.station_pt_tier ?? null) === (values.station_pt_tier ?? null);
       const problem = untouched ? null : stationTiersProblem(values.rules_text);
       if (problem) ctx.addIssue({ code: "custom", path: ["rules_text"], message: problem });
+    }
+    // A prototype (TODO 4.7): its band prints the Prototype line — a new or
+    // edited card on the frame with none is asked for its cost and power /
+    // toughness, a row the maker left incomplete (an emptied cost, power or
+    // toughness: what the row shows, never the line it no longer shows) for
+    // the field they emptied, a cost of more symbols than print's longest
+    // box for fewer (the focus goes to that field: lib/creator/
+    // prototype-rows.ts prototypeBlocked). Never asked of an untouched
+    // edit: that save keeps the stored text as it is.
+    if (getFrameProfile(normalizeFrameTemplate(values.frame_style?.template)).prototype) {
+      const draft = prototypeDraft?.(values) ?? null;
+      const untouched = !draft && opened !== null && opened.rules_text === values.rules_text;
+      const blocked = untouched ? null : prototypeBlocked(values.rules_text, draft);
+      if (blocked) ctx.addIssue({ code: "custom", path: ["rules_text"], message: blocked.message });
     }
     // A Class's levels (TODO 4.5e): a level line needs its cost — a new
     // level row has none until the maker picks one. Never asked of an

@@ -2251,6 +2251,12 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/source-material.test.ts.
         "sourcematerial",
         "sourcematerialholostamp",
+        // …and the Prototype frame and its cost boxes (TODO 4.7): PipGlyph's
+        // composite (scripts/build-prototype-frames.mjs) of the published
+        // m15artifact/c master and Card Conjurer's prototype pack at the
+        // pinned commit; its own test: tests/unit/frames/prototype-recipe.test.ts.
+        "prototype",
+        "prototypecost",
       ].sort(),
     );
     expect(provenance.mdfccolourless.source).toBe("pipglyph");

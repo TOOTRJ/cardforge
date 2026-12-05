@@ -1264,6 +1264,81 @@ Rules and gotchas:
   `prepare`, else the creature on `extendedart`); the stamp's rules
   keep-out follows the arch (`PREPARE_HOLO_STAMP_KEEP_OUT_SHAPE`). `docs/FRAMES.md` "The Prepare frame (4.27)" and "…stamp,
   collector line and extended-art dress (4.27b)".
+- The Prototype frame (`prototype`; TODO 4.7, owner decisions 1–13,
+  2026-12-04): The Brothers' War's prototype creatures (CR 719) — the
+  artifact frame with an inset BAND across the top of the text box in the
+  prototype's colour: "Prototype" and its reminder, the prototype's cost in
+  a box at the band's right end, its P/T on the band's plate. Masters are
+  OUR OWN composite (`scripts/build-prototype-frames.mjs`, numbers as data
+  in `scripts/lib/prototype-2022.mjs`: the published m15artifact/c under
+  Card Conjurer's band and plate, the off colours toned onto print —
+  `PROTOTYPE_PRINT_TONES`, a correction once ticked; `c` = m15artifact/c
+  byte for byte, NO band, never verified; gold `m` = CC's gold band, judged
+  by eye; bucket only); the cost boxes are pieces of their own
+  (`prototypecost/<k>-<n>`: print's short box for ≤ 2 symbols, its long box
+  for 3, the long box run on 68 px a symbol for 4–5); the card's own plate
+  is the artifact's (`prototype/pt/<k>`). The prototype's cost, colour and
+  P/T are the FIRST line of the ONE `rules_text`, in Scryfall's shape
+  (`Prototype {1}{W} — 2/2 (reminder)`, `lib/cards/prototype.ts` — no
+  column, no `face_content`, no migration); the card's MANA VALUE is its own
+  cost's (CR 719.4: never read the line for a count) and its COLOUR is the
+  band's (one colour, gold for two or more — Commander's identity; the
+  import's `importColorsFromScryfall`, which the reference check and the
+  compare page read too). ONE layout, `cardPrototype`
+  (`lib/cards/prototype-layout.ts`: the band's text a box of the ONE rules
+  layout at ≤ 62 px with the cost box as a float, the cost the cost row's
+  discs, the P/T white on the band's plate — the text's ink on `c`) returning
+  the station's drawing (`StationPiece` kind `box` with a bucket `path`,
+  `StationDrawing.costs`), which both renderers draw through the station's
+  path after station, leveler and Class/Case — never a second drawing path;
+  the box under the band is the plain rules box at 62 px. The Prototype kind
+  (a creature, the frame's alone: `TREATMENT_KINDS` + `EXCLUSIVE_KINDS`,
+  capability `prototype`); a new one starts "Artifact Creature", the word a
+  pick wrote (`kindTypeWord`, borrowed-words.tsx: it leaves with the kind);
+  a NEW card's colour follows the line's cost (`usePrototypeColorFollow`)
+  when the cost or the frame changes — never by itself on opening — only into
+  a colour the frame is verified in, until the maker PICKS one on the Card
+  step's colour chips (`onColorPicked` → `markPicked` — never a frame pick's
+  automatic colour switch); a generic-only cost or an emptied row is nothing
+  to follow and never re-arms it; an import or Start over is another card
+  (`reset`); an edit, a remix or a guest's kept card put back
+  (`noteOpening`) keeps its colour, and the note says why. The Text step's
+  `PrototypeEditor` is a VIEW of `rules_text` that rewrites only its own part
+  (`applyPrototypeEdit`, `lib/creator/prototype-rows.ts`), tidies only a box
+  the maker typed in that no longer reads as it opened (`openedRulesText`,
+  never `formState.defaultValues`), and a save waits — the message on the
+  field, the focus there, never an untouched edit (`prototypeBlocked`) — for
+  a missing line, a row left INCOMPLETE (an emptied cost, power or
+  toughness, or a power / toughness the line can't hold: the row's draft,
+  in the form's subscribable store, which the save reads and an import or
+  Start over empties; never the line the row no longer shows, never an
+  unreadable line written) and a cost too wide for print's longest box
+  (`prototypeCostFits`: the DRAWN width, its first disc and shadow on the
+  box's fill — `PROTOTYPE_COST_MAX_WIDTH_PX`, 348 px: five symbols with up
+  to two large pips save, three or more don't; large pips take the next
+  box up);
+  the server converts only the box (`mapPrototypeParts` through
+  `storedKindOf`, its parts joined without line ends — a stored "\r\n"
+  stays one; the line never). M15
+  artifact's crown (opt-in), stamp notch and collector line; no nickname
+  plate, no centred-text switch. Imports: the 42 plain printings exact once
+  verified (`layout/2015`), the 7 extended-art ones nearest
+  (`prototype/extended`, until PR 3's dress); short of verification main's
+  LANDING (frame, kind, colour, text: `printed_prototype_main`,
+  `prototypeMainPatch`; `tests/unit/scryfall/prototype-fallback-main.test.ts`)
+  while the match names the Prototype frame, not yet verified in the band's
+  colour (extended art too, its missing dress said; "missing" only once
+  verified), `landOn` main's frame (as the leveler's) — the printings grid
+  and the request log agree; a fallen-back patch is final. Until the frame's
+  AI PR the AI is taught NOTHING of it, as Class/Case
+  (`lib/cards/prototype-frame.ts`): never offered (`aiFrameOptions`), no
+  AI path lands a card on it (the kind gate, `withoutPrototypeFrames` beside
+  `withoutClassCaseFrames`; every remix of a printing as main's import; an
+  own card's remix keeps no Prototype frame), no fill writes its rules text
+  (`PROTOTYPE_UNFILLED_FIELDS`), an idea's rules text goes into the box with
+  the card's Prototype line kept; every AI landing held to
+  `tests/unit/ai/fixtures/prototype-ai-main.json`. An ADDITION: no bump, no
+  sweep, no badge. `docs/FRAMES.md` "The Prototype frame (4.7)".
 - The Omen frame (`omen`; TODO 4.27, the layout family's first step, owner
   Round 79: Omen before Room): Tarkir: Dragonstorm's Omen cards — a creature
   and the Omen spell it can be cast as instead (the spell shuffles the card

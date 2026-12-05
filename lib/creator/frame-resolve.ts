@@ -25,7 +25,7 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
-import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
+import type { PrototypeImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
   dfcImportLanding,
   isDfcImportPatch,
@@ -58,6 +58,7 @@ import {
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
 import { withoutClassCaseFrames } from "@/lib/cards/class-frame";
+import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
 
 // ---------------------------------------------------------------------------
 // One resolver for every programmatic frame write in the creator — kind
@@ -693,6 +694,39 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
   return { ...patch, frame_match: { ...match, template: "m15textlessland", landOn: "saga" } };
 }
 
+/**
+ * A prototype printing as main's import wrote it (TODO 4.7): its kind,
+ * frame, static match AND colour swapped for main's (`printed_prototype_main`:
+ * the colourless creature on the artifact frame — the extended-art one for
+ * a booster-fun printing) and the record dropped — the very same patch for
+ * anything else. Every remix of a prototype printing reads it (remixFrameFor,
+ * scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art): the AI
+ * doesn't write the Prototype line until the frame's AI PR, so a remix lands
+ * where main's import did whatever is verified — and so does the import
+ * short of the Prototype frame in its band's colour (finalizeImportMatch) —
+ * held to main's recorded outcomes by tests/unit/scryfall/
+ * prototype-fallback-main.test.ts.
+ */
+export function prototypeMainPatch<
+  P extends { kind?: CardKind; frame_template?: FrameTemplate; frame_match?: FrameMatch; color_identity?: readonly ColorIdentity[]; printed_prototype_main?: PrototypeImportFallback },
+>(patch: P): P {
+  const main = patch.printed_prototype_main;
+  if (!main) return patch;
+  const { printed_prototype_main: _main, kind: _kind, frame_template: _template, frame_match: _match, color_identity: _colors, ...rest } = patch;
+  void _main;
+  void _kind;
+  void _template;
+  void _match;
+  void _colors;
+  return {
+    ...(rest as P),
+    ...(main.kind ? { kind: main.kind } : {}),
+    ...(main.frame_template ? { frame_template: main.frame_template } : {}),
+    ...(main.color_identity ? { color_identity: main.color_identity } : {}),
+    frame_match: main.frame_match,
+  };
+}
+
 /** The fields a Room's two landings rewrite (TODO 4.27). */
 type RoomPatchFields = Partial<
   Pick<ScryfallImportPatch, "kind" | "back_face" | "rules_text" | "color_pair" | "printed_two_color" | "printed_first_part_color" | "printed_part_color" | "printed_room_fallback">
@@ -774,7 +808,7 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main">
   >,
 >(given: P, allVerifiedKeys: ReadonlySet<string>): P {
   if (!given.frame_match) return given;
@@ -784,6 +818,10 @@ export function finalizeImportMatch<
   // Re-art finalize the import, then the remix finalizes it again — leaves
   // it as it is, whatever the list.
   if (given.printed_leveler_main && given.kind !== "leveler") return given;
+  // …and so is a prototype printing that already landed short of the
+  // Prototype frame (TODO 4.7: its record kept, main's creature kind — the
+  // mapper writes the record on the Prototype kind only).
+  if (given.printed_prototype_main && given.kind !== "prototype") return given;
   // An artifact reads a frame that dresses its colour as the artifact
   // master (Double Feature, TODO 5.9) as verified only once that master's
   // review (`c`) is ticked too — the save's gate (artifactMasterReviewKey).
@@ -909,6 +947,37 @@ export function finalizeImportMatch<
   if (finalized.kind === "leveler" && !isFrameComboAvailable("m15leveler", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
     const landing: FrameTemplate = given.printed_leveler_main?.frame_template ?? "m15";
     return { ...finalized, kind: "creature", frame_template: landing, frame_match: { ...match, landOn: landing } };
+  }
+  // A prototype (TODO 4.7) is the Prototype kind only where the Prototype
+  // frame is published in its band's colour (the card's): the kind wears
+  // that frame alone (EXCLUSIVE_KINDS). Short of it the import LANDS as
+  // main's did — the colourless creature on the artifact frame (the
+  // extended-art one for a booster-fun printing), its text Scryfall's,
+  // which the plain box prints as lines: main's patch, finalized as main
+  // finalized it (prototypeMainPatch) — and the match still names the
+  // Prototype frame, judged in the band's colour (not yet verified there),
+  // `landOn` main's frame, as the leveler's does: the chooser, the printings
+  // grid and the request log say what is missing (#863 round 2). The record
+  // stays on the patch either way (nothing saves it): every remix of the
+  // printing lands as main's import did, and a second pass leaves a patch
+  // that already fell back as it is (above).
+  if (finalized.kind === "prototype" && given.printed_prototype_main && !isFrameComboAvailable("prototype", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
+    const landed = finalizeImportMatch(prototypeMainPatch(given), allVerifiedKeys);
+    const landing = landed.frame_template ?? landed.frame_match?.landOn ?? landed.frame_match?.template;
+    // (An extended-art printing's NEAREST answer — the Prototype frame has
+    // no extended-art dress yet — is "not yet verified" too where that frame
+    // isn't verified in the colour: the request log files it under what to
+    // VERIFY, the missing dress still said; "missing" only once the frame is
+    // verified, #863 round 3.)
+    const named =
+      match.status === "nearest" && match.unverified !== true
+        ? { ...match, unverified: true as const, reason: `not yet verified in ${colorWord(pickFrameColorKey(patch.color_identity))}; ${match.reason}` }
+        : match;
+    return {
+      ...landed,
+      printed_prototype_main: given.printed_prototype_main,
+      frame_match: landing ? { ...named, landOn: landing } : named,
+    };
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the
@@ -1126,6 +1195,7 @@ export function remixFrameFor(
     | "printed_part_color"
     | "printed_plain_land_master"
     | "printed_leveler_main"
+    | "printed_prototype_main"
   >,
   verifiedKeys: ReadonlySet<string>,
   options: {
@@ -1138,6 +1208,10 @@ export function remixFrameFor(
   // where the finalize below keeps it — verified in the card's colour — its
   // Scryfall text in the frame's shape; else main's landing, as the
   // import's. PR 2.)
+  // A prototype printing (TODO 4.7) remixes as main imported it — the
+  // colourless creature on the artifact frame — never onto the Prototype
+  // frame: the AI doesn't write the Prototype line yet (the frame's AI PR).
+  patch = prototypeMainPatch(patch);
   // The mapper's landing is STATIC; the import finalizes it against the
   // verified combos (finalizeImportMatch — what /api/scryfall/named hands
   // the creator), and so does the remix, through that one function: a
@@ -1154,7 +1228,7 @@ export function remixFrameFor(
   // …and never onto the Class or Case frames until TODO 4.5e PR 4 (the
   // #858 check: no AI path lands a card on either) — a Class printing's
   // remix lands where main's did, M15.
-  verifiedKeys = withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }));
+  verifiedKeys = withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

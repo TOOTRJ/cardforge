@@ -203,6 +203,10 @@ const DOCUMENTED_NULLS = new Set([
   // masters exist so no colour resolves to a missing master.
   "class/m", "class/c",
   "case/m", "case/c",
+  // The Prototype frame (TODO 4.7): no gold prototype is printed — Card
+  // Conjurer's drawing, judged by eye — and `c` is the artifact frame with
+  // no band (no prototype of no colour is printed; never offered).
+  "prototype/m", "prototype/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black

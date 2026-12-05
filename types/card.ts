@@ -586,6 +586,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // (scripts/lib/cc-frames.mjs, the CC importer). An addition: no stored
   // card changes.
   "m15leveler",
+  // The PROTOTYPE frame (TODO 4.7; The Brothers' War's prototype creatures,
+  // BRO 2022 / MH3 2024): the M15 artifact frame with an inset band in the
+  // prototype cost's colour — the Prototype ability, the prototype's cost in
+  // its own box and its P/T on its own plate (CR 719.1). The published
+  // m15artifact/c master under Card Conjurer's prototype band and plate
+  // (scripts/build-prototype-frames.mjs). An addition: no stored card
+  // changes.
+  "prototype",
   "flip",
   "split",
   "aftermath",
@@ -889,6 +897,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   prepare: "Prepare",
   omen: "Omen",
   m15leveler: "Leveler",
+  prototype: "Prototype",
   flip: "Flip",
   split: "Split",
   aftermath: "Aftermath",
@@ -1104,6 +1113,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   prepare: "m15",
   omen: "m15",
   m15leveler: "m15",
+  prototype: "m15",
   flip: "m15",
   split: "m15",
   aftermath: "m15",

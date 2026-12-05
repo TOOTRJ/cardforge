@@ -20496,6 +20496,192 @@
       "Each piece is built over its master and checked over the other master drawn under its key — the extended-art Prepare dress — by building it there too (sharePiece); the two pair dresses each have their own piece (their strips differ where the lifted bevel's top edge is cut). The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
     ]
   },
+  "prototype": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-prototype-frames.mjs",
+    "derivedFrom": "the published m15artifact/c master (Card Conjurer imports: see \"m15artifact\") with Card Conjurer's 'Prototype' pack (packPrototype.js: img/frames/m15/prototype/regular/rules<K>.png, the band, and pt<K>.png, its plate) drawn over it at the pack's native 1500 x 2100, toned onto print (scripts/lib/prototype-2022.mjs)",
+    "output": "1500x2100, the base master's corners, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "base": "m15artifact/c (published, sha256 bc6654e4964d) as it is — the accurate pack's artifact frame, already 1500 x 2100: no resample",
+      "band": "rules<K>.png source-over at 0,0 (alpha box 100–1399 x 1314–1557: the band, its outline, its bevels and its drop shadow)",
+      "plate": "pt<K>.png source-over at 0,0 (alpha box 1165–1415 x 1427–1550)",
+      "cost": "no cost box in the master: the box's length follows the prototype cost (prototypecost/<k>-<n>, drawn as a piece of the band's drawing: lib/cards/prototype-layout.ts)",
+      "c": "c = the base alone: no prototype of no colour is printed and the pack draws no band for one (never verified, never offered — it keeps a colourless preview from drawing nothing)"
+    },
+    "colors": {
+      "w": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesW.png@7db5dd10c805 (toned)",
+        "cc:img/frames/m15/prototype/regular/ptW.png@1e3fe82f6e4a"
+      ],
+      "u": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesU.png@58fa24dca8bf (toned)",
+        "cc:img/frames/m15/prototype/regular/ptU.png@ffc5d99f9a7f (toned)"
+      ],
+      "b": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesB.png@bb38ebebad7c (toned)",
+        "cc:img/frames/m15/prototype/regular/ptB.png@f342409e8c9a"
+      ],
+      "r": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesR.png@dff79faa46c8",
+        "cc:img/frames/m15/prototype/regular/ptR.png@72078faec399"
+      ],
+      "g": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesG.png@972a077956d3 (toned)",
+        "cc:img/frames/m15/prototype/regular/ptG.png@db228fab5410"
+      ],
+      "m": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesM.png@2574249ab478",
+        "cc:img/frames/m15/prototype/regular/ptM.png@fdf0ad774112"
+      ],
+      "c": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d) as it is"
+      ]
+    },
+    "changedPixels": {
+      "w": 336359,
+      "u": 345934,
+      "b": 346485,
+      "r": 345061,
+      "g": 346855,
+      "m": 343844,
+      "c": 0
+    },
+    "sourceTones": {
+      "img/frames/m15/prototype/regular/rulesW.png": {
+        "table": "PROTOTYPE_PRINT_TONES.w",
+        "face": "× 1.167 / 1.142 / 1.201 (203, 197, 189 → 237, 225, 227), fading to × 1.152 on every channel at white"
+      },
+      "img/frames/m15/prototype/regular/rulesU.png": {
+        "table": "PROTOTYPE_PRINT_TONES.u",
+        "outline": "0, 110, 177 → 26, 94, 179, each pixel scaled by its luminance against 0, 110, 177's (at most × 1.25)"
+      },
+      "img/frames/m15/prototype/regular/ptU.png": {
+        "table": "PROTOTYPE_PRINT_TONES.u",
+        "plate": "+18 / -27 / +3 (20, 118, 156 → 38, 91, 159), fading to nothing at white"
+      },
+      "img/frames/m15/prototype/regular/rulesB.png": {
+        "table": "PROTOTYPE_PRINT_TONES.b",
+        "outline": "39, 39, 37 → 78, 70, 74, each pixel scaled by its luminance against 39, 39, 37's (at most × 1.25)"
+      },
+      "img/frames/m15/prototype/regular/rulesG.png": {
+        "table": "PROTOTYPE_PRINT_TONES.g",
+        "outline": "0, 124, 67 → 47, 102, 65, each pixel scaled by its luminance against 0, 124, 67's (at most × 1.25)"
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/m15/prototype/regular/maskPinline.png",
+      "cc:img/frames/m15/prototype/regular/ptB.png",
+      "cc:img/frames/m15/prototype/regular/ptG.png",
+      "cc:img/frames/m15/prototype/regular/ptM.png",
+      "cc:img/frames/m15/prototype/regular/ptR.png",
+      "cc:img/frames/m15/prototype/regular/ptU.png",
+      "cc:img/frames/m15/prototype/regular/ptW.png",
+      "cc:img/frames/m15/prototype/regular/rulesB.png",
+      "cc:img/frames/m15/prototype/regular/rulesG.png",
+      "cc:img/frames/m15/prototype/regular/rulesM.png",
+      "cc:img/frames/m15/prototype/regular/rulesR.png",
+      "cc:img/frames/m15/prototype/regular/rulesU.png",
+      "cc:img/frames/m15/prototype/regular/rulesW.png",
+      "m15artifact/c.png",
+      "m15artifact/pt/c.png"
+    ],
+    "notes": [
+      "TODO 4.7 (roadmap block 20): The Brothers' War's prototype creatures (BRO 2022, MH3 2024) — the M15 artifact frame with an inset band in the prototype cost's colour (CR 719.1); the card's own frame is always the artifact frame",
+      "measured on print first (design-backup/prototype/research, 49 printings): the band within 3 px of print, the plate 0–5 px left of print relative to the main plate (BRO's scans read 0.3 % wide; MH3 #120 within 1 px); the base master within 1–3 px",
+      "toned onto print before the first tick (owner decision 6, 2026-12-04; PROTOTYPE_PRINT_TONES): the white band's face (a gain), the blue, black and green outlines (by luminance: two have a 0 channel no gain can lift), the blue plate (a shift); every other pixel as Card Conjurer drew it — gold has no print",
+      "prototype/pt/<k> = m15artifact/pt/c.png (published, sha256 82954026d022) byte for byte under every key (the WebP its sibling's settings): every prototype prints its own P/T on the artifact's silver plate, whatever the band's colour"
+    ],
+    "plates": {
+      "w": "m15artifact/pt/c.png",
+      "u": "m15artifact/pt/c.png",
+      "b": "m15artifact/pt/c.png",
+      "r": "m15artifact/pt/c.png",
+      "g": "m15artifact/pt/c.png",
+      "m": "m15artifact/pt/c.png",
+      "c": "m15artifact/pt/c.png"
+    }
+  },
+  "prototypecost": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-prototype-frames.mjs",
+    "derivedFrom": "Card Conjurer's 'Prototype' pack's mana cost boxes (packPrototype.js: img/frames/m15/prototype/regular/manaCost<K>.png, the short box, and manaCostLong<K>.png, the long one), toned onto print, the longer boxes the long box's body run on (scripts/lib/prototype-2022.mjs)",
+    "output": "400x104 cut at 1000,1320 of the 1500 x 2100 card (every length on one canvas: one overlay rect), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "2": "manaCost<K>.png as it is (the short box: one or two symbols)",
+      "3": "manaCostLong<K>.png as it is (three symbols)",
+      "4": "the long box's columns left of x 1250 moved 68 px left and the gap filled from its flat body (x 1250–1317, each row one tone to 3–8 levels): four symbols",
+      "5": "the same, 136 px: five symbols",
+      "method": "measured: Card Conjurer's short box IS its long box with the left end moved 68 px right (w u r g m byte for byte); the run-on repeats that move the other way (owner decision 7, 2026-12-04)"
+    },
+    "colors": {
+      "w": [
+        "cc:img/frames/m15/prototype/regular/manaCostW.png@6d19429e13ea",
+        "cc:img/frames/m15/prototype/regular/manaCostLongW.png@255fe954d5ab"
+      ],
+      "u": [
+        "cc:img/frames/m15/prototype/regular/manaCostU.png@c5d3320e469e",
+        "cc:img/frames/m15/prototype/regular/manaCostLongU.png@53e7a7201216"
+      ],
+      "b": [
+        "cc:img/frames/m15/prototype/regular/manaCostB.png@299f05554925",
+        "cc:img/frames/m15/prototype/regular/manaCostLongB.png@fd1596ed42f8"
+      ],
+      "r": [
+        "cc:img/frames/m15/prototype/regular/manaCostR.png@f59c27aafcdf",
+        "cc:img/frames/m15/prototype/regular/manaCostLongR.png@1409d6b7fc4a"
+      ],
+      "g": [
+        "cc:img/frames/m15/prototype/regular/manaCostG.png@df230525a66b",
+        "cc:img/frames/m15/prototype/regular/manaCostLongG.png@a9c010cd4713"
+      ],
+      "m": [
+        "cc:img/frames/m15/prototype/regular/manaCostM.png@33fb8d7f6ca7",
+        "cc:img/frames/m15/prototype/regular/manaCostLongM.png@6668202a27d5"
+      ]
+    },
+    "sourceTones": {
+      "img/frames/m15/prototype/regular/manaCostU.png, img/frames/m15/prototype/regular/manaCostLongU.png": {
+        "table": "PROTOTYPE_PRINT_TONES.u",
+        "box": "-8 / -42 / -24 (44, 142, 180 → 36, 100, 156), fading to nothing at white"
+      },
+      "img/frames/m15/prototype/regular/manaCostR.png, img/frames/m15/prototype/regular/manaCostLongR.png": {
+        "table": "PROTOTYPE_PRINT_TONES.r",
+        "box": "-28 / -10 / +5 (201, 79, 54 → 173, 69, 59), fading to nothing at white"
+      },
+      "img/frames/m15/prototype/regular/manaCostG.png, img/frames/m15/prototype/regular/manaCostLongG.png": {
+        "table": "PROTOTYPE_PRINT_TONES.g",
+        "box": "-32 / -37 / -37 (77, 114, 83 → 45, 77, 46), fading to nothing at white"
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/m15/prototype/regular/manaCostB.png",
+      "cc:img/frames/m15/prototype/regular/manaCostG.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongB.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongG.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongM.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongR.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongU.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongW.png",
+      "cc:img/frames/m15/prototype/regular/manaCostM.png",
+      "cc:img/frames/m15/prototype/regular/manaCostR.png",
+      "cc:img/frames/m15/prototype/regular/manaCostU.png",
+      "cc:img/frames/m15/prototype/regular/manaCostW.png"
+    ],
+    "notes": [
+      "drawn over the master by the profile's prototypeCost overlay, the length picked from the prototype cost's drawn width (lib/cards/prototype.ts), under the cost's discs",
+      "toned onto print before the first tick (owner decision 6, PROTOTYPE_PRINT_TONES): the blue, red and green boxes (a shift: dark faces); white, black and gold as drawn"
+    ]
+  },
   "ravnicacity": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
