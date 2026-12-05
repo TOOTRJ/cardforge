@@ -9968,8 +9968,9 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // rest in the box, at ONE size capped at print's usual 62 px (owner answer
   // 6). The colourless key is the artifact frame (answer 8), so the crown and
   // the notch read `a` there. No text alignment choice. A creature's dress
-  // of m15 (lib/creator/mutate-frame.ts); a NEW template no stored card sits
-  // on: an addition, no bump, no sweep.
+  // of m15 (KIND_SKIN_VARIANTS.creature, lib/creator/card-kinds.ts; the
+  // follow, lib/creator/mutate-follow.ts); a NEW template no stored card
+  // sits on: an addition, no bump, no sweep.
   m15mutate: {
     ...M15,
     label: "M15 Mutate",
