@@ -3612,6 +3612,23 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     ["etched", "border", "crown", "two-colour", "two-colour-hybrid"],
   ),
+  // …and the three walkers (#363 / #367 / #368): the sketch walker body
+  // (`mh2sketchpw`, the TALL walker), exact once verified in the card's
+  // colour (Grist's gold B/G its two-colour dress, the hybrid drawing),
+  // nearest on main's walker landing until then.
+  {
+    key: "showcase/mh2/sketch/walker",
+    exactLabel: "Modern Horizons 2 sketch showcase (planeswalker)",
+    match: { collectors: { mh2: [[327, 380]] }, frames: ["2015"], layouts: ["normal"], kinds: ["planeswalker"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "mh2sketchpw",
+      exactOnceVerified: true,
+      reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+      blockedBy: "4.67",
+    },
+  },
   {
     key: "showcase/mh2/sketch/artifact",
     exactLabel: "Modern Horizons 2 sketch showcase (artifact)",

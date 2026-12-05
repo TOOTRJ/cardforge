@@ -2145,6 +2145,9 @@ export function visualCases(): VisualCase[] {
   // The sketch saga's colourless land frame (MH2 #380 Urza's Saga) in foil:
   // the finish's mask over the re-cut ribbon and rail.
   add("mh2sketchsaga", "saga", "c", "long", { finish: "foil", suffix: "@foil" });
+  // The sketch walker (MH2 #363 Dakkon, gold): the tall box's rows, the
+  // inverted shield and its dark digits under the foil's mask.
+  add("mh2sketchpw", "planeswalker", "wub", "long", { finish: "foil", suffix: "@foil" });
   // The adventure's storybook page in its spell's colour (owner decision
   // 2026-10-22: pre-cut pieces, `adventure/page/<key>`): WOE #221's red page
   // beside a black frame, WOE #229's white page beside red, a green page at
@@ -3795,6 +3798,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The Modern Horizons 2 sketch (TODO 4.67): the gold-split and hybrid
   // dresses, the artifact dress's gold-bar pairs, and the crown's pairs.
   "mh2sketch", "mh2sketchartifact",
+  // …and its walker (a 4.67 follow-up): the pack's hybrid drawing for both
+  // dresses (MH2 #368 Grist prints it gold).
+  "mh2sketchpw",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

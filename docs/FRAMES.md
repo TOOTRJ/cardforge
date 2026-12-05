@@ -282,6 +282,12 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   masters' geometry (`scripts/build-mh2-sketch-layout-frames.mjs`; the
   saga's `c` the sketch pack's land frame), never resampled
   ([The Modern Horizons 2 sketch aftermath and saga](#the-modern-horizons-2-sketch-aftermath-and-saga-467-follow-ups));
+- the Modern Horizons 2 sketch walker (a 4.67 follow-up, an addition):
+  mh2sketchpw — PipGlyph's own re-cut of the published sketch masters onto
+  the TALL walker's geometry (the published m15pw master's alpha with its
+  rows re-mapped; `scripts/build-mh2-sketch-layout-frames.mjs --only
+  walker`), never resampled
+  ([The Modern Horizons 2 sketch walker](#the-modern-horizons-2-sketch-walker-467-follow-up));
 
 - the textured saga (4.5d, an addition): saganyx — the 'Nyx Frames' saga
   pack whole (`c` its artifact frame standing in), u b g m toned onto print
@@ -9283,6 +9289,72 @@ box, the hatched field.
   a re-cut or a tone of any published master — it keeps the generic
   `showcase` rule (M15 Artifact, nearest).
 
+### The Modern Horizons 2 sketch walker (4.67 follow-up)
+
+The run's three planeswalkers — MH2 #363 Dakkon, Shadow Slayer, #367
+Geyadrone Dihada and #368 Grist, the Hunger Tide (owner 2026-12-05: the
+walker rule lifted) — print the sketch drawing on the **tall** walker: each
+has a static ability over three loyalty rows, so the type bar and the box's
+top sit 138 px above the regular walker's (`TALL_WALKER_SHIFT_PCT`, the
+type bar at 1021–1176 px as on the tall borderless walker). Template
+`mh2sketchpw`: a chip in the Frame section's Modern Horizons 2 showcase
+group, beside `mh2sketch` — not a skin of `m15pw`. A pick only: never a new
+walker's default, never another walker's stand-in and never a random frame
+(`PICK_ONLY_FRAMES`, read by `resolvePublishedFrame`'s fallback and
+`resolveGeneratedFrame`'s draw: one set's showcase whose box is the tall
+walker's alone), so no other walker and no AI job moves.
+
+**Masters.** PipGlyph's own re-cut
+(`scripts/build-mh2-sketch-layout-frames.mjs --only walker`, numbers in
+`scripts/lib/mh2-sketch-walker.mjs`; frames bucket only):
+
+- No bordered tall walker master is published, so the SHAPE is the
+  published `m15pw/m` master's alpha with its rows re-mapped
+  (`tallWalkerShape`): the title rows as they are, the barrel window's rows
+  at even steps (809 for 947), the type bar and the box's top curve moved
+  up 138 px, the box's straight rows repeated, and the shield, the box's
+  sweep and the foot as they are. Print's foot is the M15 walker's sweep.
+- Every painted pixel is the published `mh2sketch/<k>` master's, moved,
+  never resampled: the title band with rows cut, the type bar band moved,
+  and the window's and box's rows aligned ROW BY ROW to the shape's own
+  edges (the sketch's outline, pinline and inner line placed against the
+  shape's edge). The side field beyond an edge is the sketch's 34 px side
+  field tiled with a cross-fade, never mirrored.
+- The ten two-colour pairs are the pack's **hybrid** pair masters
+  (`mh2sketch/<pair>-h`): #368 Grist is gold ({1}{B}{G}) and prints white
+  bars over a black | green field, the hybrid drawing, where the gold
+  spells print the split. The profile declares `twoColorMasters:
+  ["split"]`, so a gold pair and a hybrid one both wear it.
+- The starting-loyalty shield is the `m15pw/loyalty/<k>` piece with its luma
+  inverted (print's white face and dark rim), painted on the master and
+  published as `mh2sketchpw/loyalty/<k>`, the plate the renderers draw
+  above the rows. Its digits are dark with no outline.
+
+`tests/unit/frames/mh2-sketch-walker.test.ts` rebuilds every published
+master and plate pixel for pixel.
+
+**Profile.** `M15PW` with the tall borderless walker's shift (the type
+slot, the set symbol and the rules box's top move up with the bar). Its art
+slot is m15pw's, from the window's top to under the box (the art shows
+through the box). Its centre (1066 px) falls on the tall type bar, so the
+profile tells the art-window check where the window is
+(`FrameProfile.artWindowSeed`, code-owned; read by the check alone). It has
+its own walker anatomy: the
+dark-digit shield and one even white wash for every row. M15's collector
+line and the two-colour dress are opt-in per card. No crown (none prints).
+
+**Not drawn yet** (owner questions on the PR):
+
+- the loyalty-cost badges are every walker's (MSE's M15 set) until a body
+  can name its own (4.5b b3's `badgeSet`); print's are white with black
+  digits;
+- print's pencil line between the rows;
+- the oval stamp's notch (all three are stamped mythics).
+
+**Imports.** `showcase/mh2/sketch/walker` names the frame once verified in
+the card's colour (exact), nearest on the walker landing (`m15pw`) until
+then. References: Dakkon and Dihada on the gold `m`.
+
 ### The Zendikar Rising hedron showcase (4.11, layout v63)
 
 TODO 4.11, wave 1 (owner-approved 2026-10-22). `fullart` is the Zendikar
@@ -15155,12 +15227,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 113 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 114 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath and saga, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

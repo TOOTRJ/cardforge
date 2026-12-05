@@ -708,6 +708,7 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // Saga kinds' alone, as the layout frames they re-dress.
   mh2sketchaftermath: ["aftermath"],
   mh2sketchsaga: ["saga"],
+  mh2sketchpw: ["planeswalker"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
   // The light box (TODO 4.37) dresses what its dark twin dresses: a new
@@ -1404,6 +1405,17 @@ const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
  *  Horizons 2 sketch saga (TODO 4.67 follow-up): neither draws a P/T, so a
  *  saga whose words say Creature prints the saga creature body instead. */
 const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEXTURED_SAGA, "mh2sketchsaga"]);
+
+/** Frames that are a PICK only (TODO 4.67 follow-up): never another frame's
+ *  stand-in (resolvePublishedFrame's fallback) and never a random frame
+ *  (resolveGeneratedFrame's draw) — asked for by name alone. The MH2 sketch
+ *  walker: one set's showcase whose box is the tall walker's alone (it stood
+ *  in for every walker whose own frames weren't verified in a colour, and
+ *  drew three-row walkers onto four rows' room). */
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw"]);
+export function isPickOnlyFrame(template: FrameTemplate): boolean {
+  return PICK_ONLY_FRAMES.has(template);
+}
 
 /** True for a saga LOOK for plain sagas (the textured saga, the MH2 sketch
  *  saga): a look a saga's Creature word can't stay on. */
@@ -2305,8 +2317,10 @@ export function firstAvailableFrame(
 ): FrameChoice | null {
   return (
     framesForKind(kind, verifiedKeys).find(
-      // A layout skin is never the default (isLayoutSkin, TODO 4.27b).
-      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template),
+      // A layout skin is never the default (isLayoutSkin, TODO 4.27b), nor
+      // is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
+      // walker alone never lights the Planeswalker chip, TODO 4.67).
+      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template),
     ) ?? null
   );
 }

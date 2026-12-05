@@ -88,6 +88,9 @@ export type ArtWindowSlot = {
    *  on the frame's opaque outline — unless `rect` is this rect (one
    *  picture). */
   underFrame?: ArtWindowRect | null;
+  /** Where to look for the window (percents of the master): the profile's
+   *  code-owned `artWindowSeed` — by default the slot's centre. */
+  seed?: { leftPct: number; topPct: number };
 };
 
 /** The art slots a profile paints on one master: its `artSlot` — or, on a
@@ -98,13 +101,14 @@ export type ArtWindowSlot = {
 export function artWindowSlotsOf(
   profile: {
     artSlot: ArtWindowRect;
+    artWindowSeed?: { leftPct: number; topPct: number };
     secondFace?: { rotation: 0 | 90 | 180 | 270; artSlot?: ArtWindowRect };
   },
   underFrame: ArtWindowRect | null,
   windowSlot: ArtWindowRect | null = null,
 ): ArtWindowSlot[] {
   const rect = (underFrame && windowSlot) || profile.artSlot;
-  const slots: ArtWindowSlot[] = [{ name: "artSlot", rect, rotation: 0, underFrame }];
+  const slots: ArtWindowSlot[] = [{ name: "artSlot", rect, rotation: 0, underFrame, ...(profile.artWindowSeed ? { seed: profile.artWindowSeed } : {}) }];
   const second = profile.secondFace;
   if (second?.artSlot) slots.push({ name: "secondFace.artSlot", rect: second.artSlot, rotation: second.rotation });
   return slots;
@@ -431,13 +435,17 @@ export function artWindowFindings(
   const spare = `with ${ART_WINDOW_OVERSCAN_PCT} % to spare`;
   for (const slot of slots) {
     const box = slotPixelBox(slot.rect, slot.rotation ?? 0, width, height);
-    // The pixel under the slot's centre (1e-6 absorbs the % → px float error).
-    const cx = Math.min(width - 1, Math.max(0, Math.floor((box.x0 + box.x1) / 2 + 1e-6)));
-    const cy = Math.min(height - 1, Math.max(0, Math.floor((box.y0 + box.y1) / 2 + 1e-6)));
+    // The pixel under the slot's centre (1e-6 absorbs the % → px float error)
+    // — or the profile's own seed, where it names one (artWindowSeed).
+    const sx = slot.seed ? (slot.seed.leftPct / 100) * width : (box.x0 + box.x1) / 2;
+    const sy = slot.seed ? (slot.seed.topPct / 100) * height : (box.y0 + box.y1) / 2;
+    const cx = Math.min(width - 1, Math.max(0, Math.floor(sx + 1e-6)));
+    const cy = Math.min(height - 1, Math.max(0, Math.floor(sy + 1e-6)));
     const win = seeThroughWindow(rgba, width, height, cx, cy);
     if (!win) {
       const a = rgba[(cy * width + cx) * 4 + 3];
-      out.push({ message: `${slot.name}: the frame is α ${a} at the slot's centre (${cx},${cy}) — no see-through window there`, missPx: Infinity });
+      const where = slot.seed ? "the profile's window seed" : "the slot's centre";
+      out.push({ message: `${slot.name}: the frame is α ${a} at ${where} (${cx},${cy}) — no see-through window there`, missPx: Infinity });
       continue;
     }
     const cover = slot.underFrame ? slotPixelBox(slot.underFrame, 0, width, height) : box;

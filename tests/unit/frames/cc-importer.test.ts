@@ -2256,6 +2256,10 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/mh2-sketch-layouts.test.ts.
         "mh2sketchaftermath",
         "mh2sketchsaga",
+        // …and its walker (a 4.67 follow-up): the same script, the sketch
+        // masters on the tall walker's shape; its own test:
+        // tests/unit/frames/mh2-sketch-walker.test.ts.
+        "mh2sketchpw",
       ].sort(),
     );
     expect(provenance.mdfccolourless.source).toBe("pipglyph");
