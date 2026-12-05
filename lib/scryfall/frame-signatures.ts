@@ -617,12 +617,16 @@ const MARK_EFFECTS = ["miracle", "companion", "lesson", "spree", "tombstone", "d
  *  textless frames, whose own gap names it, as on main.) */
 const UNMODELLED_LAYOUTS = ["class", "case", "prototype", "mutate", "meld", "host", "augment"] as const;
 /** A leveler the leveler frame doesn't draw (TODO 4.5e; the `leveler` gap,
- *  4.5e's — on main every leveler was 4.27's `layout` gap): the import's
- *  record of main's landing (`levelerAsBefore`: the creature kind), and the
- *  one non-creature leveler, the playtest land MB2 #620, which keeps its own
- *  kind. A leveler of the Leveler kind is a layout kind (LAYOUT_KINDS):
- *  `layout/2015`, `leveler/older`, `borderless/layout`. */
-const UNDRAWN_LEVELER: Match = { layouts: ["leveler"], notKinds: ["leveler"] };
+ *  4.5e's): the one non-creature leveler, the playtest land MB2 #620, which
+ *  keeps its own kind. A creature leveler is the Leveler kind, a layout kind
+ *  (LAYOUT_KINDS): `layout/2015`, `leveler/older`, `borderless/layout`. */
+const UNDRAWN_LEVELER: Match = { layouts: ["leveler"], notKinds: ["leveler", "creature"] };
+/** A creature leveler read as main read every leveler before the leveler
+ *  frame (`levelerAsBefore`: the creature kind) — main's own record, the
+ *  `layout` gap's (4.27, as main named it), which the remixes and the
+ *  landing short of the frame replay (ScryfallImportPatch
+ *  .printed_leveler_main). Never a printing's own match. */
+const LEVELER_AS_BEFORE: Match = { layouts: ["leveler"], kinds: ["creature"] };
 // (Room left with TODO 4.27: its printings are the Room kind, on the Room
 // frame.)
 const UNMODELLED_SUBTYPES = ["Class", "Case"] as const;
@@ -1626,7 +1630,9 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   layout: {
     match: {
       // (…and a Room read as before its frame: main's import, TODO 4.27.)
-      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }],
+      // (…and a creature leveler read as before its frame: main's record,
+      // TODO 4.5e.)
+      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }, LEVELER_AS_BEFORE],
     },
     reason: ({ card, facts }) => {
       const room = facts.roomBeforeFrame ? "Room" : facts.subtypes.find((s) => (UNMODELLED_SUBTYPES as readonly string[]).includes(s));

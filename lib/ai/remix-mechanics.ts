@@ -21,7 +21,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, levelerMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
 import { bodyFor, dfcBodyOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
@@ -113,6 +113,11 @@ export function scryfallRemixMechanics(
   // import exactly (the first door's colour, Scryfall's text). Every other
   // printing reads its mapped patch as before (job-payloads-pinned).
   if (patch.kind === "room") patch = finalizeImportMatch(patch, verifiedKeys);
+  // A leveler printing (TODO 4.5e) remixes as main's import of it, verified
+  // or not, finalized or not (Bulk Customize and Re-art hand the finalized
+  // patch, the deck remix the mapped one): the AI doesn't write the levels'
+  // grammar until the frame's PR 2 (levelerMainPatch).
+  patch = levelerMainPatch(patch);
   const landing = remixFrameFor(patch, verifiedKeys, options);
   if (!landing.ok) return landing;
 

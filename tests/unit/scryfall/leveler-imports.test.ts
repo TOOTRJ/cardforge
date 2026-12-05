@@ -94,7 +94,9 @@ describe("the leveler printings, imported", () => {
       expect(done.frame_match?.template, key).toBe("m15leveler");
       expect(done.frame_match?.landOn, key).toBeUndefined();
       expect(done.frame_match?.status, key).toBe(BLACK_2015.includes(key) ? "exact" : "nearest");
-      expect("printed_leveler_landing" in done, key).toBe(false);
+      // main's import stays on the patch for the remixes (Bulk Customize and
+      // Re-art remix this finalized patch: levelerMainPatch).
+      expect(done.printed_leveler_main?.frame_template, key).toBe(card(key).frame === "2003" ? "modern" : "m15");
     }
   });
 
@@ -108,7 +110,7 @@ describe("the leveler printings, imported", () => {
       expect(done.frame_match?.landOn, key).toBe(main);
       expect(done.frame_match?.status, key).toBe("nearest");
       expect(done.rules_text, key).toBe(printing.oracle_text);
-      expect("printed_leveler_landing" in done, key).toBe(false);
+      expect(done.printed_leveler_main?.frame_template, key).toBe(main);
     }
   });
 

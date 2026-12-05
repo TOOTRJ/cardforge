@@ -189,6 +189,16 @@ export type RoomImportFallback = {
   printed_two_color?: true;
 };
 
+/** A leveler as the import wrote it before the leveler frame (TODO 4.5e;
+ *  ScryfallImportPatch.printed_leveler_main): its kind (the creature), its
+ *  static frame match and landing (the creature on its era's frame, the
+ *  `layout` gap — main's record) — read with `levelerAsBefore`. */
+export type LevelerImportFallback = {
+  kind?: CardKind;
+  frame_template?: FrameTemplate;
+  frame_match: FrameMatch;
+};
+
 /** How the mapper reads a Room (TODO 4.27): as the Room kind (default), or
  *  `roomAsBefore` — as main read it before the Room frame, the first door's
  *  standard kind on an unmodelled layout. */
@@ -196,7 +206,8 @@ export type RoomReading = {
   roomAsBefore?: boolean;
   /** A leveler read as main read it before the leveler frame (TODO 4.5e):
    *  the creature kind on an unmodelled layout — what its landing short of
-   *  the frame is (ScryfallImportPatch.printed_leveler_landing). */
+   *  the frame is, and every remix's (ScryfallImportPatch
+   *  .printed_leveler_main). */
   levelerAsBefore?: boolean;
 };
 
@@ -312,13 +323,16 @@ export type ScryfallImportPatch = {
    *  fallback is main's import exactly). finalizeImportMatch consumes and
    *  drops it: no finalized patch carries it, and nothing else reads it. */
   printed_room_fallback?: RoomImportFallback;
-  /** A leveler (TODO 4.5e) only: the frame main's import landed it on — the
-   *  creature on its era's standard frame (m15, or modern for the 2003
-   *  printings; m15 for the borderless ones) — which a leveler short of the
-   *  leveler frame in its colour still lands on (finalizeImportMatch's
-   *  fallback: main's landing, owner decision 2a). finalizeImportMatch
-   *  consumes and drops it: no finalized patch carries it. */
-  printed_leveler_landing?: FrameTemplate;
+  /** A leveler (TODO 4.5e) only: main's import of it — the creature kind,
+   *  its static match and the frame main landed it on (m15, or modern for
+   *  the 2003 printings; m15 for the borderless ones). A leveler short of
+   *  the leveler frame in its colour still lands on that frame
+   *  (finalizeImportMatch's fallback: main's landing, owner decision 2a),
+   *  and EVERY remix lands as main's import did, verified or not
+   *  (levelerMainPatch: the deck remix, Bulk Customize, Re-art — the AI
+   *  doesn't write the levels' grammar until the frame's PR 2). The
+   *  finalized patch keeps it for them; the creator reads nothing of it. */
+  printed_leveler_main?: LevelerImportFallback;
   /** `true` for a two-colour Zendikar Expedition (TODO 4.11, owner
    *  2026-10-22; twoColourLandOnPlainFrame): its frame draws the plain land
    *  master `c` (FrameStyle.plainLandMaster) while `color_identity` stays
@@ -2022,13 +2036,19 @@ function roomImportFallbackOf(card: ScryfallCard): RoomImportFallback {
   };
 }
 
-/** The frame main's import landed a leveler on (TODO 4.5e;
- *  ScryfallImportPatch.printed_leveler_landing): its static match read as
- *  before the leveler frame (`levelerAsBefore`: the creature kind, the
- *  `layout` gap, `borderless/layout`). */
-function levelerMainLanding(card: ScryfallCard): FrameTemplate {
+/** A leveler as main's import wrote it (TODO 4.5e;
+ *  ScryfallImportPatch.printed_leveler_main): its kind, static frame match
+ *  and landing read as before the leveler frame (`levelerAsBefore`: the
+ *  creature kind, the `layout` gap, `borderless/layout`) — main's own
+ *  record, signature for signature. */
+function levelerImportFallbackOf(card: ScryfallCard): LevelerImportFallback {
   const match = frameMatchFromScryfall(card, { levelerAsBefore: true });
-  return match.landOn ?? match.template;
+  const kind = kindFromScryfall(card, { levelerAsBefore: true });
+  return {
+    ...(kind ? { kind } : {}),
+    frame_template: kind ? match.landOn ?? match.template : undefined,
+    frame_match: match,
+  };
 }
 
 /** The registry's showcase signatures that carry no `showcase` frame effect
@@ -2470,9 +2490,9 @@ export function mapScryfallToFormPatch(
     // A Room (TODO 4.27): the colour fields main's import gave it (its
     // first door's), for the landing short of the Room frame.
     ...(kind === "room" ? { printed_room_fallback: roomImportFallbackOf(card) } : {}),
-    // A leveler (TODO 4.5e): the frame main's import landed it on, for the
-    // landing short of the leveler frame.
-    ...(kind === "leveler" ? { printed_leveler_landing: levelerMainLanding(card) } : {}),
+    // A leveler (TODO 4.5e): main's import of it, for the landing short of
+    // the leveler frame and for every remix.
+    ...(kind === "leveler" ? { printed_leveler_main: levelerImportFallbackOf(card) } : {}),
     // The collector line as the printing prints it (TODO 4.9b): its style
     // (or "off" for a pre-2015 frame) and the ★ of a foil-only printing.
     printed_collector: collectorStyleOfPrinting(card),
