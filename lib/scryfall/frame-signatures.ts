@@ -1404,7 +1404,9 @@ type GapKey =
   | "grey-rim"
   | "source-material-name"
   | "source-material-triangle"
-  | "source-material-insert";
+  | "source-material-insert"
+  | "fuse"
+  | "playtest";
 
 const BORDER_WORD: Record<string, string> = {
   white: "white",
@@ -1862,6 +1864,22 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "this printing sets its abilities on the other ability box (regular or tall) than the one PipGlyph picks for its rows",
     blockedBy: "4.33",
   },
+  // The fuse bar (TODO 4.7's fuse; the `fuse/2015` rule's): a full-width bar
+  // under a fuse split card's halves, which no PipGlyph frame draws yet
+  // (gapDrawnBy: never).
+  fuse: {
+    match: { kinds: ["split"], keywordsAny: ["Fuse"] },
+    reason: "PipGlyph's split frame doesn't draw the fuse bar yet",
+    blockedBy: "4.7",
+  },
+  // Mystery Booster's playtest frame (TODO 4.15's Card Conjurer note; the
+  // roadmap's P3 tail): listed by the fuse rule alone — the other playtest
+  // printings keep their landing until that item.
+  playtest: {
+    match: { promosAny: ["playtest"] },
+    reason: "a playtest card prints its own playtest frame, which PipGlyph doesn't draw",
+    blockedBy: "4.15",
+  },
 };
 
 /** The base rule, preceded by one `nearest` rule per gap ('era/2015+crown').
@@ -2144,6 +2162,25 @@ const DFC_BODY_GAPS: readonly GapKey[] = M15_ERA_GAPS.filter((gap) => gap !== "d
  *  (DSK #227 w|u, #230 r|u, #235 r|u). */
 const PER_PART_COLOUR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath", "room"]);
 const LAYOUT_TWO_COLOUR_ITEM: BlockedBy = (template) => (template && PER_PART_COLOUR_TEMPLATES.has(template) ? "4.26" : "4.6f");
+
+/** The anatomy gaps of a layout frame on the 2015 border (`layout/2015`),
+ *  and the items its two-colour gaps wait on — shared with the fuse rule
+ *  (`fuse/2015`, TODO 4.7), whose gaps after its own are these. */
+const LAYOUT_2015_GAPS: readonly GapKey[] = [
+  "omen",
+  "dfc",
+  "etched",
+  "border",
+  "universes-beyond",
+  "crown",
+  "two-colour",
+  "two-colour-hybrid",
+  "part-colour",
+];
+const LAYOUT_2015_GAP_ITEMS: Partial<Record<GapKey, BlockedBy>> = {
+  "two-colour": LAYOUT_TWO_COLOUR_ITEM,
+  "two-colour-hybrid": LAYOUT_TWO_COLOUR_ITEM,
+};
 
 /** The 2014–19 arch token's frames (lib/cards/token-height.ts
  *  ARCH_TOKEN_TEMPLATES: every height, plain and artifact). */
@@ -4147,6 +4184,33 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   ),
 
   // --- 1.4: layout kinds ---------------------------------------------------
+  // A FUSE split card on the 2015 frame (TODO 4.7's fuse; research
+  // 2026-12-04, design-backup/mutate/research): GK1 #45, CMR #456, DMC #174,
+  // MOC #343, WHO #131 / #736, PIP #222 / #750 and TMC #35 — and Magic
+  // Online's ten — print their two halves over a full-width fuse bar ("Fuse
+  // (You may cast one or both halves of this card from your hand.)", each
+  // half's colour fading into the other's at the seam), each half's box
+  // about 85 px shorter than the plain split's. PipGlyph's split frame draws
+  // no bar: `nearest` there (the `fuse` gap). A Mystery Booster PLAYTEST fuse
+  // card (UNK, five) prints its own playtest frame — one portrait box with
+  // both halves written in it — so its gap is `playtest`, named first. Main
+  // named twenty of them exact (the Universes Beyond four nearest, for their
+  // dress). Their landing is main's: the gap moves the match's status,
+  // signature and item, never the frame (fuse-gap-main.test.ts).
+  // The base is never reached until a frame draws the fuse bar (gapDrawnBy);
+  // its later gaps are `layout/2015`'s, so a Universes Beyond fuse card still
+  // names that dress. The 2003-frame printings (DGM 2013, its promo, The
+  // List) stay `layout/older`'s.
+  ...withGaps(
+    {
+      key: "fuse/2015",
+      exactLabel: "Fuse split card",
+      match: { frames: ["2015"], kinds: ["split"], keywordsAny: ["Fuse"] },
+      outcome: { status: "exact", template: { family: "m15" } },
+    },
+    ["playtest", "fuse", ...LAYOUT_2015_GAPS],
+    LAYOUT_2015_GAP_ITEMS,
+  ),
   ...withGaps(
     {
       key: "layout/2015",
@@ -4168,8 +4232,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     // the streaked dress the layout frames have no twin for (TODO 4.25).
     // A Prepare printing whose spell's page is another colour (TODO 4.27):
     // the per-part colour, 4.26.
-    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "part-colour"],
-    { "two-colour": LAYOUT_TWO_COLOUR_ITEM, "two-colour-hybrid": LAYOUT_TWO_COLOUR_ITEM },
+    LAYOUT_2015_GAPS,
+    LAYOUT_2015_GAP_ITEMS,
   ),
   {
     key: "layout/older",
