@@ -110,7 +110,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   omen: ["1184x864", "4:3", 1.366],
   // The leveler frame (TODO 4.5e): M15's window.
   m15leveler: ["1184x864", "4:3", 1.366],
-  m15mutate: ["1184x864", "4:3", 1.366],
+  // The mutate frame (TODO 4.7's mutate, #862's check): ONE picture from the
+  // window's top to the band's foot.
+  m15mutate: ["1008x1024", "1:1", 0.980],
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],

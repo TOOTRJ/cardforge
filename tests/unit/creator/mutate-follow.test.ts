@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MUTATE_REMINDER } from "@/lib/cards/mutate";
-import { mergeMutateFill, mutateFrameFor, mutatePartsTypeset, opensWithMutateLine } from "@/lib/creator/mutate-follow";
+import { MUTATE_REMINDER, mergeMutateFill, saysMutateKeyword } from "@/lib/cards/mutate";
+import { mutatePartsTypeset, stepMutateFollow, type MutateFollowState } from "@/lib/creator/mutate-follow";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
@@ -23,20 +23,42 @@ import { withoutMutateFrame } from "@/lib/cards/mutate-frame";
 const GEMRAZER = `Mutate {1}{G}{G} ${MUTATE_REMINDER}\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.`;
 
 describe("the follow", () => {
-  it("a creature on M15 takes the mutate frame when its text opens with a Mutate line — where available", () => {
-    expect(opensWithMutateLine(GEMRAZER)).toBe(true);
-    expect(mutateFrameFor("creature", "m15", GEMRAZER)).toBe("m15mutate");
-    expect(mutateFrameFor("creature", "m15", GEMRAZER, () => false)).toBe("m15");
-    expect(mutateFrameFor("creature", "m15", "Flying")).toBe("m15");
+  const step = (over: Partial<MutateFollowState>) =>
+    stepMutateFollow({ kind: "creature", template: "m15", rulesText: GEMRAZER, followed: false, ended: false, available: () => true, ...over });
+
+  it("a creature on M15 takes the mutate frame when its text opens with the Mutate keyword — where available", () => {
+    expect(saysMutateKeyword(GEMRAZER)).toBe(true);
+    expect(step({})).toEqual({ template: "m15mutate", followed: true });
+    expect(step({ available: () => false })).toEqual({ template: "m15", followed: false });
+    expect(step({ rulesText: "Flying" })).toEqual({ template: "m15", followed: false });
   });
 
-  it("…and goes back to M15 when the line goes; nothing else moves", () => {
-    expect(mutateFrameFor("creature", "m15mutate", "Flying")).toBe("m15");
-    expect(mutateFrameFor("creature", "m15mutate", GEMRAZER)).toBe("m15mutate");
-    expect(mutateFrameFor("creature", "m15nyx", GEMRAZER)).toBe("m15nyx");
-    expect(mutateFrameFor("creature", "m15borderless", GEMRAZER)).toBe("m15borderless");
-    expect(mutateFrameFor("instant", "m15", GEMRAZER)).toBe("m15");
-    expect(mutateFrameFor(undefined, "m15", GEMRAZER)).toBe("m15");
+  it("…and goes back to M15 when the keyword goes — only off the frame the FOLLOW chose", () => {
+    expect(step({ template: "m15mutate", rulesText: "Flying", followed: true })).toEqual({ template: "m15", followed: false });
+    // A mutate frame picked by hand (or brought by an import) is never taken off.
+    expect(step({ template: "m15mutate", rulesText: "Flying", followed: false })).toEqual({ template: "m15mutate", followed: false });
+    expect(step({ template: "m15mutate", followed: true })).toEqual({ template: "m15mutate", followed: true });
+  });
+
+  it("a hand pick ends the follow: nothing moves either way", () => {
+    expect(step({ ended: true })).toEqual({ template: "m15", followed: false });
+    expect(step({ template: "m15mutate", rulesText: "Flying", followed: true, ended: true })).toEqual({ template: "m15mutate", followed: false });
+  });
+
+  it("nothing else moves: other frames, other kinds", () => {
+    expect(step({ template: "m15nyx" }).template).toBe("m15nyx");
+    expect(step({ template: "m15borderless" }).template).toBe("m15borderless");
+    expect(step({ kind: "instant" }).template).toBe("m15");
+    expect(step({ kind: undefined }).template).toBe("m15");
+  });
+
+  it("reads the KEYWORD: a cost or a reminder half typed is still a Mutate line to the follow (no flicker)", () => {
+    for (const typing of ["Mutate", "Mutate {", "Mutate {}{G}", "mutate {2}{G} (If you ca", `Mutate {2}{G} ${MUTATE_REMINDER}`, "  Mutate {X}\nReach"]) {
+      expect(saysMutateKeyword(typing), typing).toBe(true);
+    }
+    for (const other of ["Mutated creatures you control get +1/+1.", "Flying\nMutate {2}", "", null]) {
+      expect(saysMutateKeyword(other), String(other)).toBe(false);
+    }
   });
 
   it("the frame dresses creatures only, and is a mutate frame by its profile", () => {
@@ -87,7 +109,7 @@ describe("the AI is kept off the frame (PR 1)", () => {
     expect(withoutMutateFrame(plain)).toBe(plain);
   });
 
-  it("a fill of the rules text keeps the card's own Mutate line and writes the box", () => {
+  it("a fill of the rules text keeps the card's own Mutate line and writes the box (the server's merge)", () => {
     expect(mergeMutateFill(GEMRAZER, "Flying\nWhenever this creature attacks, draw a card.")).toBe(
       `Mutate {1}{G}{G} ${MUTATE_REMINDER}\nFlying\nWhenever this creature attacks, draw a card.`,
     );
@@ -102,6 +124,20 @@ describe("print typography by part (an edit never changes a part its maker didn'
   // A stored card whose BOX holds straight quotes (an older save) and whose
   // Mutate line holds a reminder of the maker's own with straight quotes.
   const stored = `Mutate {2}{G} (Bob's "own" words.)\nWhenever this creature mutates, create a "Feather" token.`;
+
+  it("reads a stored part as the server does: a trailing space or a Windows line end the form can't send back is no edit", () => {
+    // Opened with a trailing space after the box (a seed, an old import):
+    // only the cost changed — the box keeps its straight quote and its "--".
+    const opened = `Mutate {2}{G}\nIt's "x" -- y `;
+    const value = `Mutate {3}{G}\nIt's "x" -- y`;
+    expect(mutatePartsTypeset(value, opened)).toBe(value);
+    const row = { card_type: "creature", rules_text: opened, frame_style: { template: "m15mutate" } };
+    expect(withPrintTypographyUpdate({ rules_text: value }, row).rules_text).toBe(value);
+    // …and a CRLF the form hands back as LF.
+    const crlf = `Mutate {2}{G}\r\nIt's "x" -- y`;
+    expect(mutatePartsTypeset(value, crlf)).toBe(value);
+    expect(withPrintTypographyUpdate({ rules_text: value }, { ...row, rules_text: crlf }).rules_text).toBe(value);
+  });
 
   it("the creator converts only the part the maker changed against the text the card opened with", () => {
     // The cost changed: the line is converted, the box is kept as stored.

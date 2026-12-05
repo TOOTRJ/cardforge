@@ -5504,9 +5504,12 @@ painted again at 1582 (the separator). Every other pixel is the published
 master's; each WebP's alpha equals its PNG's.
 
 **The profile** (`m15mutate`): M15's entry — the CC M15 cost row and art
-slot, type bar, set symbol — with `underFrameArt` (the picture drawn again
-under the frame, `MUTATE_UNDER_ART_RECT`, so it shows through the type bar
-and the band; the art window CI check holds it), `mutate` (the text ink;
+slot, type bar, set symbol — with `underFrameArt` as ONE picture
+(`MUTATE_UNDER_ART_RECT`, its `artSlot` the same rect: the station frames'
+and m15pw/c's rule — the window, the see-through type bar and the band show
+one crop, as print runs one painting under them; a second, separately
+cropped layer jumped at the window's foot, #862's check; the art window CI
+check holds it), `mutate` (the text ink;
 the geometry is `MUTATE` in lib/cards/mutate.ts), the rules slot on the
 box's text rect at the frame's ONE size (`RULES_SIZE_PX.mutate`, 62 px),
 `rulesAlignSwitch: false`, M15's crown (IKO's Apexes are legendary), stamp
@@ -5542,10 +5545,18 @@ M15's corner slot.
 
 **The creator**: a dress of M15 under Variations, the CREATURE kind's own
 (answer 1; `KIND_SKIN_VARIANTS.creature`). A NEW creature on M15 whose text
-opens with a Mutate line moves onto it where it is verified in the card's
-colour, and back to M15 when the line goes (answer 2, `mutateFrameFor`,
-lib/creator/mutate-follow.ts) — only when the line comes or goes, so a
-Variations pick sticks; a stored card keeps its frame. On the frame the Text
+opens with the Mutate keyword moves onto it where it is verified in the
+card's colour (answer 2, `stepMutateFollow`, lib/creator/mutate-follow.ts),
+and back to M15 when the keyword goes — but only off the frame the FOLLOW
+put it on (the snow and token follows' rule), and a frame picked by hand
+(Mutate or Standard, or the import chooser's pick) ENDS the follow for the
+card: a Variations pick sticks. A card that arrives with a frame — an
+import (main's M15 landing for the IKO showcase, Pip-Boy, the inverted
+promos, Godzilla), a restored guest draft, an AI fill — keeps it
+(`settleMutateFollow`). The follow reads the KEYWORD at the head of the
+first line (`saysMutateKeyword`), not the whole line: a cost or a reminder
+half typed never flickers the frame (the band waits for the whole line).
+A stored card keeps its frame. On the frame the Text
 step shows a "Mutate cost" picker and a "Reminder text" tick above the ONE
 rules box (`MutateControl`): views of the first line, read again from the
 text on every change; a change rewrites only the cost's or the reminder's
@@ -5555,7 +5566,10 @@ one. A note says when the band or the box really cuts its text
 creator converts the part the maker changed against the text the card
 opened with (`mutatePartsTypeset`), and the server converts only the part
 whose text the save changed (`mapMutateParts` in
-lib/validation/print-typography.ts) — never the other one.
+lib/validation/print-typography.ts) — never the other one; "the same part"
+is read the same way in both (`sameStoredText`: a stored trailing space or
+Windows line end is no edit). A line the controls add ends with the text's
+own line end (CRLF kept).
 
 **The import**: the 2020 bordered design is `mutate/2015` — NEAREST on M15
 until the mutate frame is verified in the card's colour, then EXACT on it,
@@ -5569,8 +5583,12 @@ mutate printing (the deck remix, Bulk Customize, Re-art) lands where main's
 import did, whatever is verified (`mutateMainPatch`, held to main's
 recorded outcomes by tests/unit/scryfall/mutate-fallback-main.test.ts); a
 remix of an own card keeps no mutate frame (`keptOwnFrame`); and a fill of
-the rules text keeps the card's own Mutate line and writes the box
-(`mergeMutateFill`). The Class and Case frames' pattern: the AI dialog
+the rules text keeps the card's own Mutate line and writes the box — merged
+on the SERVER (`locked.mutate_text`, `mergeMutateFill` in lib/ai/
+card-fill.ts, as the station's and the leveler's), so the fill's receipt is
+the text the creator receives and the save's `ai_fields` claim holds; the
+creator converts the box alone, and a fill never moves the card onto or off
+the frame. The Class and Case frames' pattern: the AI dialog
 never offers it (`aiFrameOptions`), and `resolveGeneratedFrame` and
 `remixFrameFor` read the verified combos without it (`withoutMutateFrame`).
 

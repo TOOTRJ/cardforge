@@ -72,6 +72,25 @@ export type MutateText = {
   box: string;
 };
 
+/** The text's own line end — its first "\r\n", "\r" or "\n" — or "\n" for a
+ *  text of one line: what a line this module adds is ended with, so a text
+ *  stored with Windows line ends keeps them (the leveler's and the Class /
+ *  Case editors' rule). */
+function lineEndOf(text: string): string {
+  return /\r\n|\r|\n/.exec(text)?.[0] ?? "\n";
+}
+
+/** True when the text's FIRST line starts with the keyword "Mutate" (any
+ *  case) — what the creator's frame follow reads (lib/creator/
+ *  mutate-follow.ts). Looser than a Mutate LINE on purpose: while the maker
+ *  types the cost ("Mutate {}{G}") or the reminder ("Mutate {2}{G} (If
+ *  you"), the line reads as no Mutate line for a moment — the band waits for
+ *  it (splitMutateText) — but the card it is on never flickers off the frame
+ *  and back. */
+export function saysMutateKeyword(rulesText: string | null | undefined): boolean {
+  return /^\s*mutate(?=[\s{]|$)/i.test(firstLineOf(rulesText ?? "").line);
+}
+
 /** The ONE reading of a mutate card's text (the grammar above). */
 export function splitMutateText(rulesText: string | null | undefined): MutateText {
   const text = rulesText ?? "";
@@ -96,7 +115,7 @@ export function withMutateCost(rulesText: string | null | undefined, cost: strin
   if (!match) {
     if (want === "") return text;
     const opened = `Mutate ${want}${reminder ? ` ${MUTATE_REMINDER}` : ""}`;
-    return text === "" ? opened : `${opened}\n${text}`;
+    return text === "" ? opened : `${opened}${lineEndOf(text)}${text}`;
   }
   if (want === "") return rest;
   const [, lead, word, gap, , rGap, rText, tail] = match;
@@ -115,6 +134,32 @@ export function withMutateReminder(rulesText: string | null | undefined, on: boo
   const [, lead, word, gap, cost, , rText, tail] = match;
   if (on === Boolean(rText)) return text;
   return `${lead}${word}${gap}${cost}${on ? ` ${MUTATE_REMINDER}` : ""}${tail}${end}${rest}`;
+}
+
+/**
+ * An AI fill's rules text on the mutate frame (TODO 4.7's mutate, PR 1: the
+ * AI is kept off the frame): the card's own Mutate line stays as it is —
+ * the fill writes the box below it, any Mutate line of its own dropped, on
+ * the card's own line end. A card with no Mutate line takes the fill as it
+ * comes. Run by the SERVER (lib/ai/card-fill.ts, `locked.mutate_text`), so
+ * the receipt of the fill is the text the form receives (AI provenance).
+ */
+export function mergeMutateFill(current: string | null | undefined, filled: string): string {
+  const text = current ?? "";
+  const own = splitMutateText(text);
+  if (own.band === null) return filled;
+  const box = splitMutateText(filled).box.replace(/^\s+/, "");
+  return box === "" ? own.band : `${own.band}${lineEndOf(text)}${box}`;
+}
+
+/** `rulesText` with its BOX passed through `box` — the Mutate line and its
+ *  line end kept character for character; a text that opens with no Mutate
+ *  line is all box. What the creator converts of a fill the server merged
+ *  (the line is the maker's, as they left it). */
+export function mapMutateBox(rulesText: string, box: (text: string) => string): string {
+  const { line, end, rest } = firstLineOf(rulesText);
+  if (!mutateLineOf(line)) return box(rulesText);
+  return `${line}${end}${box(rest)}`;
 }
 
 /**

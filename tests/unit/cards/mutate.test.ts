@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import fixture from "../scryfall/fixtures/mutate-printings.json";
 import {
   MUTATE_REMINDER,
+  mapMutateBox,
   mapMutateParts,
+  mergeMutateFill,
   mutateLineOf,
   splitMutateText,
   withMutateCost,
@@ -102,5 +104,20 @@ describe("the Mutate cost control and the reminder tick change their part only",
     expect(seen).toEqual([text.split("\r\n")[0], "Reach, trample\r\nWhenever this creature mutates, draw a card."]);
     expect(out.startsWith(`Mutate {1}{G}{G} ${MUTATE_REMINDER}\r\nREACH, TRAMPLE`)).toBe(true);
     expect(mapMutateParts("Flying", (part) => `${part}!`)).toBe("Flying!");
+  });
+
+  it("a line it adds ends with the text's OWN line end (CRLF kept), as the leveler's and the Class / Case editors' do", () => {
+    // A cost picked on a text with no Mutate line, stored with Windows line ends.
+    expect(withMutateCost("Reach\r\nTrample", "{2}{G}", false)).toBe("Mutate {2}{G}\r\nReach\r\nTrample");
+    expect(withMutateCost("Reach\nTrample", "{2}{G}", false)).toBe("Mutate {2}{G}\nReach\nTrample");
+    expect(withMutateCost("Reach", "{2}{G}", false)).toBe("Mutate {2}{G}\nReach");
+    // The fill's box under the card's own line, on the card's line end.
+    expect(mergeMutateFill(`Mutate {2}{G}\r\nOld`, "Flying\nTrample")).toBe("Mutate {2}{G}\r\nFlying\nTrample");
+    expect(mergeMutateFill(`Mutate {2}{G}`, "Flying")).toBe("Mutate {2}{G}\nFlying");
+  });
+
+  it("the box alone maps: the Mutate line and its line end kept character for character", () => {
+    expect(mapMutateBox(`Mutate {2} (Bob's)\r\nIt's`, (box) => box.toUpperCase())).toBe(`Mutate {2} (Bob's)\r\nIT'S`);
+    expect(mapMutateBox("Flying", (box) => `${box}!`)).toBe("Flying!");
   });
 });

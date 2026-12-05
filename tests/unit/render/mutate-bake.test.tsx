@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 import { renderCardImage, type RenderPreset } from "@/lib/render/card-image";
+import { artLayersFor, getFrameProfile } from "@/lib/cards/template-layout";
 import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
 
 // ---------------------------------------------------------------------------
@@ -121,6 +122,21 @@ function inkLeft(img: Baked, x0: number, y0: number, x1: number, y1: number, dar
   for (let x = x0; x < x1; x++) for (let y = y0; y < y1; y++) if (luma(px(img, x, y)) < dark) return x;
   return null;
 }
+
+describe("the mutate frame's picture is ONE picture (#862's check)", () => {
+  it("the window, the see-through type bar and the band show one crop: no second, separately cropped layer", () => {
+    const profile = getFrameProfile("m15mutate");
+    const rect = profile.underFrameArt!.rect;
+    for (const key of ["w", "u", "b", "r", "g", "m", "c"]) {
+      // One picture: the art slot IS the under rect (as the station frames
+      // and m15pw/c) — the renderers draw no second layer.
+      expect(artLayersFor(profile, key, true), key).toEqual({ slot: rect, under: null });
+    }
+    // From the window's top to the band's foot (x 90–1412, y 235–1584 px).
+    expect(rect.topPct).toBeLessThanOrEqual((236 / 2100) * 100);
+    expect(rect.topPct + rect.heightPct).toBeGreaterThanOrEqual((1581 / 2100) * 100);
+  });
+});
 
 describe.skipIf(!haveMasters)("the mutate frame, baked", () => {
   it("sets the Mutate line in the band — four lines from M15's rules column — and the rest in the box", async () => {

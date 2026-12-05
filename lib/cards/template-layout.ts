@@ -3117,14 +3117,13 @@ const LEVELER_PT: StatSlot = (() => {
   delete slot.plateRect;
   return slot;
 })();
-/** The mutate frame (TODO 4.7's mutate): the picture under its see-through
- *  type bar and band — the window's picture is M15's slot (CC_M15_ART_SLOT:
- *  an import's window crop fills it as on M15), and the art runs on under the
- *  bars as a second, separately cropped layer (underFrameArt), from the
- *  window's top to the band's foot and as wide as the see-through type bar
- *  (x 92–1409, y 1186–1581 on the masters, with the art window check's
- *  spare). The two meet on the frame's opaque outline under the window
- *  (rows 1166–1184). */
+/** The mutate frame (TODO 4.7's mutate): ONE picture from the window's top
+ *  to the band's foot, as wide as the see-through type bar (x 92–1409, y
+ *  1186–1581 on the masters, with the art window check's spare) — the
+ *  window, the type bar and the band show the same crop, as print runs one
+ *  continuous painting under them (`underFrameArt.artSlot` = the rect: the
+ *  station frames' and m15pw/c's one-picture rule; #862's check: a second,
+ *  separately cropped layer jumped at the window's foot). */
 const MUTATE_UNDER_ART_RECT: Rect = { topPct: 11.2, leftPct: 6.0, widthPct: 88.13, heightPct: 64.25 };
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
@@ -10018,8 +10017,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // and the box's top edge again under it (scripts/build-mutate-frames.mjs),
   // so M15's title bar, art window, type bar, plates, crown, stamp notch,
   // collector line and gold-split pairs (IKO's two-colour uncommons print
-  // M15's dress). The picture runs on under the see-through bars
-  // (MUTATE_UNDER_ART_RECT). The text box is `mutate` (lib/cards/
+  // M15's dress). The picture is ONE picture under the window and the
+  // see-through bars (MUTATE_UNDER_ART_RECT). The text box is `mutate` (lib/cards/
   // mutate-layout.ts): the first line — the Mutate line — in the band, the
   // rest in the box, at ONE size capped at print's usual 62 px (owner answer
   // 6). The colourless key is the artifact frame (answer 8), so the crown and
@@ -10032,7 +10031,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     label: "M15 Mutate",
     ...CC_M15_COST,
     artSlot: CC_M15_ART_SLOT,
-    underFrameArt: { rect: MUTATE_UNDER_ART_RECT },
+    underFrameArt: { rect: MUTATE_UNDER_ART_RECT, artSlot: MUTATE_UNDER_ART_RECT },
     type: { ...M15.type, dy: CC_M15_TYPE_DY },
     rules: {
       ...M15.rules,
