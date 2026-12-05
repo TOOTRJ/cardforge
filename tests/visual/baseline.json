@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "e150fa7be02812f4"
+    "manifest": "fb03509ec7db0e11"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -1916,14 +1916,14 @@
     "m15mutate/u/creature-short@stamp": "083f6bcd3e6caed9:8ad813d6",
     "m15mutate/w/creature-long": "54741021b95e8556:ca51a45a",
     "m15mutate/w/creature-short": "05af76a3b382b19c:2dceb48e",
-    "m15mutate/wu/creature-long": "23f9fccf726b99b4:0b3695ab",
-    "m15mutate/wu/creature-long@pair-crown": "38e450c82757112f:f534cb17",
-    "m15mutate/wu/creature-short": "860fb513daa0fac3:65f23175",
-    "m15mutate/wu/creature-short@pair": "ff5221332c9c0bdc:61dc8bf7",
-    "m15mutate/wu/creature-short@stamp-pair-split": "55f501b341c559e4:0e7e7265",
-    "m15mutate/wub/creature-long": "5d1186b9b45b065b:ab69e090",
-    "m15mutate/wub/creature-long@crown": "2c153b20cea971a7:dae20024",
-    "m15mutate/wub/creature-short": "2838608e52d2f083:006cb3e4",
+    "m15mutate/wu/creature-long": "cb735c98e6852c55:0b3695ab",
+    "m15mutate/wu/creature-long@pair-crown": "93ecdb6abe7197d7:f534cb17",
+    "m15mutate/wu/creature-short": "29fa7924ef80bc62:65f23175",
+    "m15mutate/wu/creature-short@pair": "3cc1881222c089ec:61dc8bf7",
+    "m15mutate/wu/creature-short@stamp-pair-split": "5c5c1c20ed73cf28:0e7e7265",
+    "m15mutate/wub/creature-long": "74c80aa4748a7fb2:ab69e090",
+    "m15mutate/wub/creature-long@crown": "4d440a46be9a5466:dae20024",
+    "m15mutate/wub/creature-short": "d1d2c8d441941a91:006cb3e4",
     "m15nyx/b/creature-long": "3cd6689c0d67e93e:b0c9efbb",
     "m15nyx/b/creature-long@crown": "a3374012c590e660:71bcd917",
     "m15nyx/b/creature-short": "e7b172686e1caaa1:c13333b6",

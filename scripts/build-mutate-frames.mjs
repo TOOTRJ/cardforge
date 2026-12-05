@@ -10,7 +10,13 @@
 //   m15mutate/c               from the published m15artifact/c (the silver
 //                             artifact frame: no colourless mutate is printed)
 //
-// Three cuts, every painted pixel the parent master's:
+// The gold type bar is TONED onto print first (owner 2026-12-05): m15/m's
+// gold bar — which every m15/<pair> master carries pixel for pixel (checked)
+// — toned ONCE (MUTATE_RECIPE.goldTypeBarTone, a shifted tone through the
+// bar's own flood-filled mask) and pasted into the `m` and pair parents; the
+// single-colour parents are untouched.
+//
+// Three cuts, every other painted pixel the parent master's:
 //   1. the TYPE BAR's interior → see-through (alpha ramps from the bar's edge
 //      to × opacity eight px in), its shape read off the master itself (a
 //      flood fill inside its black outline, never into the frame field —
@@ -37,7 +43,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { WEBP } from "./lib/cc-frames.mjs";
+import { WEBP, describeSourceToneTable, toneSourceRegions } from "./lib/cc-frames.mjs";
 import { MUTATE_RECIPE } from "./lib/mutate-2020.mjs";
 
 const args = process.argv.slice(2);
@@ -79,7 +85,7 @@ async function raw(file) {
 }
 const luma = (d, o) => 0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2];
 
-const { typeBar: BAR, box: BOX, band: BAND, separator: SEP } = MUTATE_RECIPE;
+const { typeBar: BAR, box: BOX, band: BAND, separator: SEP, goldTypeBarTone: GOLD } = MUTATE_RECIPE;
 
 // ---- the frame field (where m15 and m15artifact differ: never the bar) -----
 const field = new Uint8Array(W * H);
@@ -170,6 +176,69 @@ function mutateOf(data) {
   return { out, barArea: area };
 }
 
+// ---- the gold type bar, toned once on its source (m15/m) -------------------
+const goldSource = await raw(published(GOLD.parent).file);
+const { inBar: goldBar, area: goldArea } = typeBarOf(goldSource);
+{
+  // The recipe's `from` is the source bar as it is, read where print's was.
+  const sum = [0, 0, 0];
+  let n = 0;
+  for (let y = GOLD.read.rows[0]; y <= GOLD.read.rows[1]; y++) {
+    for (let x = GOLD.read.x[0]; x <= GOLD.read.x[1]; x++) {
+      const i = y * W + x;
+      if (!goldBar[i]) continue;
+      for (let c = 0; c < 3; c++) sum[c] += goldSource[i * 4 + c];
+      n++;
+    }
+  }
+  const mean = sum.map((v) => Math.round(v / n));
+  if (mean.some((v, c) => Math.abs(v - GOLD.tone.from[c]) > 3)) {
+    throw new Error(`goldTypeBarTone.from ${GOLD.tone.from.join(",")} is not ${GOLD.parent}'s bar (${mean.join(",")}) — read it again`);
+  }
+}
+// The bar every gold-barred parent SHARES: inside m15/m's bar, where each of
+// the other keys' parents is m15/m's pixel for pixel (a few levels of
+// anti-aliasing at most). It leaves out only the bar's outline rows and ends,
+// which the pair masters colour by their pair — the tone is the gold bar's,
+// on its source, never one master's.
+const goldParents = {};
+for (const key of GOLD.keys) {
+  if (key === GOLD.parent.split("/")[1]) continue;
+  const parent = MUTATE_RECIPE.templates.m15mutate.from[key] ?? MUTATE_RECIPE.templates.m15mutate.from.default;
+  goldParents[key] = await raw(published(`${parent}/${key}`).file);
+}
+const goldCoverage = new Uint8Array(W * H);
+let sharedArea = 0;
+for (let i = 0; i < W * H; i++) {
+  if (!goldBar[i]) continue;
+  const o = i * 4;
+  const same = Object.values(goldParents).every(
+    (d) => Math.abs(d[o] - goldSource[o]) + Math.abs(d[o + 1] - goldSource[o + 1]) + Math.abs(d[o + 2] - goldSource[o + 2]) <= 6,
+  );
+  if (same) {
+    goldCoverage[i] = 255;
+    sharedArea++;
+  }
+}
+if (sharedArea / goldArea < 0.95) {
+  throw new Error(`the gold parents share only ${sharedArea} of ${GOLD.parent}'s ${goldArea} bar pixels — not one bar`);
+}
+const goldToned = toneSourceRegions(goldSource, W, H, { type: goldCoverage }, { type: GOLD.tone });
+
+/** A gold-barred parent (m, a pair) with the toned gold bar pasted in, over
+ *  the bar they all share. */
+function withGoldBar(data) {
+  const out = Buffer.from(data);
+  for (let i = 0; i < W * H; i++) {
+    if (!goldCoverage[i]) continue;
+    const o = i * 4;
+    out[o] = goldToned[o];
+    out[o + 1] = goldToned[o + 1];
+    out[o + 2] = goldToned[o + 2];
+  }
+  return out;
+}
+
 async function write(template, key, out) {
   const png = path.join(outDir, template, `${key}.png`);
   fs.mkdirSync(path.dirname(png), { recursive: true });
@@ -193,9 +262,14 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
     const parent = def.from[key] ?? def.from.default;
     const src = published(`${parent}/${key}`);
     sourceFiles.add(`${parent}/${key}.png`);
-    const { out, barArea } = mutateOf(await raw(src.file));
+    const gold = GOLD.keys.includes(key);
+    const parentData = await raw(src.file);
+    const { out, barArea } = mutateOf(gold ? withGoldBar(parentData) : parentData);
     barAreas[key] = barArea;
-    colors[key] = [`${parent}/${key}.png (published, sha256 ${src.sha.slice(0, 12)})`];
+    colors[key] = [
+      `${parent}/${key}.png (published, sha256 ${src.sha.slice(0, 12)})`,
+      ...(gold ? [`its type bar ${GOLD.parent}'s gold bar toned onto print (goldTypeBarTone: ${GOLD.tone.from.join(", ")} → ${GOLD.tone.to.join(", ")}, shifted)`] : []),
+    ];
     if (!dryRun) {
       const png = await write(template, key, out);
       console.log(`wrote ${path.relative(process.cwd(), png)} (+ .webp, alpha equal) from ${parent}/${key}: type bar ${barArea} px`);
@@ -213,6 +287,12 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
       band: `alpha × ${BAND.opacity} inside ${BOX.left}..${BOX.right} x ${BOX.top}..${BAND.bottom}`,
       separator: `the box's rows ${SEP.rows[0]}..${SEP.rows[1]} (its top shadow) painted again at ${SEP.top}.., opaque, x ${BOX.left}..${BOX.right}`,
       barAreas,
+      goldTypeBarTone: {
+        keys: GOLD.keys,
+        source: `${GOLD.parent}.png's type bar where every gold-barred parent shares it pixel for pixel (${sharedArea} of its ${goldArea} flood-filled px: the outline rows and ends the pairs colour by their pair left out), toned once and pasted into each key's parent`,
+        tone: describeSourceToneTable({ type: GOLD.tone }).type,
+        read: "print's bar read per card against the print (owner 2026-12-05): B = (P − 0.25·A) / 0.75 per text-free column of the bar (P rows 1200–1285, A the painting above the window's foot, rows 1120–1160), the median of 15 gold and two-colour printings (scripts/lib/mutate-2020.mjs MUTATE_MEASURED.goldTypeBar); m15's gold bar read 204, 184, 126 there, print 243, 238, 214",
+      },
     },
     colors,
     sourceFiles: [...sourceFiles].sort(),
@@ -220,6 +300,7 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
       "PipGlyph's own derivation (TODO 4.7's mutate; owner 2026-12-04, answers 1–9): the 2020 bordered mutate design is the M15 frame with a see-through type bar, a see-through mutate band at the top of the text box and the box's top edge again under it. Card Conjurer's 'Mutate' pack draws it on its older M15 drawing (title bar ~5 px, lower half 1–2 px off the published masters); every pixel here is a published master's.",
       "The numbers are scripts/lib/mutate-2020.mjs (the 60 paper printings measured 2026-12-04, design-backup/mutate/research); no scan and no Card Conjurer file is read by the build.",
       "The crown, the holofoil stamp's notch and the P/T plates are M15's own pieces (m15crown/*, m15holostamp/*, m15/pt/*): the frame's top and foot are m15's pixels.",
+      "The GOLD type bar is toned onto print before any tick (owner 2026-12-05, #862's sheet 03): the gold and two-colour mutate prints draw the see-through bar pale and near-neutral (median 243, 238, 214 read per card against the print) where m15's gold bar (204, 184, 126) at 0.75 read gold-tan. Toned once on m15/m's bar and pasted into the m and the ten pair parents (recipe.goldTypeBarTone); the single-colour masters w u b r g c are untouched, byte for byte as before.",
     ],
   };
 }

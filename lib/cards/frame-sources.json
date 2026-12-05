@@ -13839,15 +13839,33 @@
         "m": 149476,
         "c": 150427,
         "wu": 149526,
-        "ub": 149489,
+        "ub": 149490,
         "br": 149539,
         "rg": 149521,
         "gw": 149553,
-        "wb": 149504,
+        "wb": 149505,
         "ur": 149550,
         "bg": 149510,
         "rw": 149554,
         "gu": 149510
+      },
+      "goldTypeBarTone": {
+        "keys": [
+          "m",
+          "wu",
+          "ub",
+          "br",
+          "rg",
+          "gw",
+          "wb",
+          "ur",
+          "bg",
+          "rw",
+          "gu"
+        ],
+        "source": "m15/m.png's type bar where every gold-barred parent shares it pixel for pixel (147997 of its 149476 flood-filled px: the outline rows and ends the pairs colour by their pair left out), toned once and pasted into each key's parent",
+        "tone": "+39 / +54 / +88 (204, 184, 126 → 243, 238, 214), fading to nothing at white",
+        "read": "print's bar read per card against the print (owner 2026-12-05): B = (P − 0.25·A) / 0.75 per text-free column of the bar (P rows 1200–1285, A the painting above the window's foot, rows 1120–1160), the median of 15 gold and two-colour printings (scripts/lib/mutate-2020.mjs MUTATE_MEASURED.goldTypeBar); m15's gold bar read 204, 184, 126 there, print 243, 238, 214"
       }
     },
     "colors": {
@@ -13867,40 +13885,51 @@
         "m15/g.png (published, sha256 f6d980508b95)"
       ],
       "m": [
-        "m15/m.png (published, sha256 0b21a694ab48)"
+        "m15/m.png (published, sha256 0b21a694ab48)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "c": [
         "m15artifact/c.png (published, sha256 bc6654e4964d)"
       ],
       "wu": [
-        "m15/wu.png (published, sha256 5febe66b93c7)"
+        "m15/wu.png (published, sha256 5febe66b93c7)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "ub": [
-        "m15/ub.png (published, sha256 8702e335d81e)"
+        "m15/ub.png (published, sha256 8702e335d81e)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "br": [
-        "m15/br.png (published, sha256 2814f12b0205)"
+        "m15/br.png (published, sha256 2814f12b0205)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "rg": [
-        "m15/rg.png (published, sha256 cf8a9d5ed096)"
+        "m15/rg.png (published, sha256 cf8a9d5ed096)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "gw": [
-        "m15/gw.png (published, sha256 7cd729e529cc)"
+        "m15/gw.png (published, sha256 7cd729e529cc)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "wb": [
-        "m15/wb.png (published, sha256 1f026723e2d0)"
+        "m15/wb.png (published, sha256 1f026723e2d0)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "ur": [
-        "m15/ur.png (published, sha256 850db175460c)"
+        "m15/ur.png (published, sha256 850db175460c)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "bg": [
-        "m15/bg.png (published, sha256 3494bdf81c45)"
+        "m15/bg.png (published, sha256 3494bdf81c45)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "rw": [
-        "m15/rw.png (published, sha256 080d6586a5c9)"
+        "m15/rw.png (published, sha256 080d6586a5c9)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ],
       "gu": [
-        "m15/gu.png (published, sha256 d74392176cf2)"
+        "m15/gu.png (published, sha256 d74392176cf2)",
+        "its type bar m15/m's gold bar toned onto print (goldTypeBarTone: 204, 184, 126 → 243, 238, 214, shifted)"
       ]
     },
     "sourceFiles": [
@@ -13931,7 +13960,8 @@
     "notes": [
       "PipGlyph's own derivation (TODO 4.7's mutate; owner 2026-12-04, answers 1–9): the 2020 bordered mutate design is the M15 frame with a see-through type bar, a see-through mutate band at the top of the text box and the box's top edge again under it. Card Conjurer's 'Mutate' pack draws it on its older M15 drawing (title bar ~5 px, lower half 1–2 px off the published masters); every pixel here is a published master's.",
       "The numbers are scripts/lib/mutate-2020.mjs (the 60 paper printings measured 2026-12-04, design-backup/mutate/research); no scan and no Card Conjurer file is read by the build.",
-      "The crown, the holofoil stamp's notch and the P/T plates are M15's own pieces (m15crown/*, m15holostamp/*, m15/pt/*): the frame's top and foot are m15's pixels."
+      "The crown, the holofoil stamp's notch and the P/T plates are M15's own pieces (m15crown/*, m15holostamp/*, m15/pt/*): the frame's top and foot are m15's pixels.",
+      "The GOLD type bar is toned onto print before any tick (owner 2026-12-05, #862's sheet 03): the gold and two-colour mutate prints draw the see-through bar pale and near-neutral (median 243, 238, 214 read per card against the print) where m15's gold bar (204, 184, 126) at 0.75 read gold-tan. Toned once on m15/m's bar and pasted into the m and the ten pair parents (recipe.goldTypeBarTone); the single-colour masters w u b r g c are untouched, byte for byte as before."
     ]
   },
   "m15nyx": {
