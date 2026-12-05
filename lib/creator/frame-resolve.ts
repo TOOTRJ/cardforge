@@ -52,6 +52,7 @@ import {
   isEnchantmentDress,
   isSagaCreatureDress,
   isLayoutSkin,
+  isPickOnlyFrame,
   tokenFrameFor,
   type CardKind,
   type FrameColorKey,
@@ -171,6 +172,10 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         // …nor a layout's Variations skin (the extended-art Prepare dress,
         // TODO 4.27b): a pick, never a stand-in.
         !isLayoutSkin(choice.template) &&
+        // …nor a frame that is a pick only (the MH2 sketch walker stood in
+        // for every walker whose own frames weren't verified in a colour,
+        // TODO 4.67 follow-up: PICK_ONLY_FRAMES).
+        !isPickOnlyFrame(choice.template) &&
         Boolean(dfcBodyOf(choice.template)?.land) === Boolean(dfcBodyOf(wanted)?.land) &&
         choice.availableColorKeys.includes(keyFor(choice.template)),
     );

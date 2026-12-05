@@ -1406,6 +1406,17 @@ const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
  *  saga whose words say Creature prints the saga creature body instead. */
 const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEXTURED_SAGA, "mh2sketchsaga"]);
 
+/** Frames that are a PICK only (TODO 4.67 follow-up): never another frame's
+ *  stand-in (resolvePublishedFrame's fallback) and never a random frame
+ *  (resolveGeneratedFrame's draw) — asked for by name alone. The MH2 sketch
+ *  walker: one set's showcase whose box is the tall walker's alone (it stood
+ *  in for every walker whose own frames weren't verified in a colour, and
+ *  drew three-row walkers onto four rows' room). */
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw"]);
+export function isPickOnlyFrame(template: FrameTemplate): boolean {
+  return PICK_ONLY_FRAMES.has(template);
+}
+
 /** True for a saga LOOK for plain sagas (the textured saga, the MH2 sketch
  *  saga): a look a saga's Creature word can't stay on. */
 export function isPlainSagaLook(template: FrameTemplate | string | null | undefined): boolean {
