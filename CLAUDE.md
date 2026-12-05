@@ -1351,9 +1351,11 @@ Rules and gotchas:
   form's `openedRulesText` (the station editor's too), NEVER
   `formState.defaultValues`, which reads as nothing once another field is
   dirty. An edit saves the text as the editor holds it and the server's
-  print typography converts only the boxes it changed (`mapClassCaseParts`
-  through `storedKindOf`, beside the leveler's parts and a walker's rows;
-  each reminder its own part, passed as stored); a new card / remix saves
+  print typography converts only the boxes it changed (`mapClassCaseParts`,
+  reached by the STORED card's frame — `storedClassSectionsOf` /
+  `classFrameSections`, never `storedKindOf`, which reads a Class as an
+  enchantment — beside the leveler's parts and a walker's rows; each
+  reminder its own part, passed as stored); a new card / remix saves
   the canonical text (`submittedRulesOf` `classFrame`), converted whole.
   An ADDITION: a new Enchantment follows its Class / Case subtype onto the
   frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
