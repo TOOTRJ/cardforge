@@ -5497,7 +5497,8 @@ print's); the P/T is M15's P/T slot moved up onto the band's plate (digits
 white, print's 1451 px top). The result is the station's drawing
 (`StationDrawing`: the cost box as a `box` piece with its bucket `path`,
 the P/T value, the band's text and the new `costs`) drawn by both
-renderers through the station's one path; the box under the band is every
+renderers through the station's one path — station, else leveler, else
+Class / Case, else the band, each frame its own; the box under the band is every
 card's plain rules box. A card on the frame with no Prototype line draws
 an empty band. On `c` (no band; never offered — a colourless card in the
 creator before its colour follows the cost) the band's words sit on the
@@ -5527,9 +5528,11 @@ and a change rewrites ONLY its own part (`applyPrototypeEdit`, by line —
 `prototypeSpansOf`): the row its line, the box every other line, each
 keeping its characters and line ends. A new card's save waits for the row
 (`prototypeBlocked`: a cost, a power and a toughness), focusing its cost.
-Print typography runs on the box alone, on a box the maker typed in; on
-the server an edit converts only the parts whose text the save changed
-(`mapPrototypeParts`: the Prototype line is never converted).
+Print typography runs on the box alone, on a box the maker typed in that
+no longer reads as it opened (`openedRulesText`, as the station, Class and
+Case editors); on the server an edit converts only the parts whose text
+the save changed (`mapPrototypeParts`: the Prototype line is never
+converted).
 
 **The import** (decision 11): a creature whose oracle text opens with a
 Prototype line is the Prototype kind, its colour the band's. The 42 plain
@@ -5542,13 +5545,22 @@ artifact creature on m15artifact / extendedart, its text in the plain box
 outcomes by tests/unit/scryfall/prototype-fallback-main.test.ts).
 Already-imported cards keep their look (decision 12).
 
-**The AI** (PR 2): until then no AI card lands on the frame — the kind
-gate keeps a generated creature off it, the rules-text fill is hidden on
-it (decision 10), and EVERY remix of a prototype printing lands where
-main's import did, whatever is verified (`prototypeMainPatch` in
-scryfallRemixMechanics and remixFrameFor). A remix of an own prototype
-card keeps no Prototype frame (keptOwnFrame). The first ticks follow
-PR 1 (decision 10).
+**The AI** (PR 2): until then the AI is taught nothing of the frame, as
+the Class and Case frames until theirs (lib/cards/prototype-frame.ts): the
+dialog never offers it (`aiFrameOptions`); no AI path lands a card on it —
+the kind gate keeps a generated creature off it, and
+`withoutPrototypeFrames` leaves its combos out beside
+`withoutClassCaseFrames` in resolveGeneratedFrame and remixFrameFor;
+EVERY remix of a prototype printing lands where main's import did,
+whatever is verified (`prototypeMainPatch` in scryfallRemixMechanics and
+remixFrameFor); no per-field fill writes its rules text
+(`PROTOTYPE_UNFILLED_FIELDS`: the designer doesn't write the Prototype
+line — decision 10), and an idea's rules text goes into the box under the
+band, the card's Prototype line kept. Every AI landing of a design with a
+Prototype line is main's (tests/unit/ai/fixtures/prototype-ai-main.json,
+recorded on 87ded9070). A remix of an own prototype card keeps no
+Prototype frame (keptOwnFrame). The first ticks follow PR 1 (decision
+10).
 
 An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
 template.
