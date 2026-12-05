@@ -1645,6 +1645,33 @@ Rules and gotchas:
   the artifact / the land frame (`EDGE_FRAME_LANDINGS`, 1.18), gaps for the
   italic real-name line, FCA's triangle and the media inserts. An ADDITION:
   no bump, no sweep. `docs/FRAMES.md` "The source-material frame (4.36)".
+- The Modern Horizons 2 sketch on two layouts (TODO 4.67 follow-ups):
+  `mh2sketchaftermath` (MH2 #376 Road // Ruin) and `mh2sketchsaga` (MH2
+  #380 Urza's Saga) are PipGlyph's own RE-CUT of the published
+  `mh2sketch/<k>` masters onto the published `aftermath` / `saga` masters'
+  geometry. The saga's `c` is the pack's land frame, `mh2/l.png` from the
+  pinned commit. The recipe is `scripts/build-mh2-sketch-layout-frames.mjs`,
+  its numbers in `scripts/lib/mh2-sketch-layouts.mjs`:
+  - every pixel is the sketch master's, moved, turned or mirrored, never
+    resampled;
+  - each master's alpha IS its layout master's, pixel for pixel
+    (`tests/unit/frames/mh2-sketch-layouts.test.ts` rebuilds every
+    published master).
+  They are Variations skins of their layouts: a pick, never a default
+  (`isLayoutSkin`). The sketch saga, like the textured one, refuses a saga
+  whose words say Creature (`PLAIN_SAGA_LOOKS`).
+  Imports go through `showcase/mh2/sketch/aftermath` and `…/saga`: exact
+  once verified, nearest on main's landing until then. A part-coloured skin
+  is named only where the card can be SAVED on it: `finalizeImportMatch`
+  judges the parts' verdict on the skin itself, never on the layout frame
+  the match names, and on the skin's own ticks alone. The sketch aftermath
+  is verified part by part: a two-part printing references either part's
+  colour there (`PART_BY_PART_REFERENCE_TEMPLATES`, this frame alone;
+  Road // Ruin on g and r, each with a note). The sketch saga is a look the
+  creator comes back to (`isSagaLookToReturnTo`), as the textured saga is.
+  #378 Dermotaxi's riveted Vehicle frame is NOT built: it is a drawing of
+  its own. `docs/FRAMES.md` "The Modern Horizons 2 sketch aftermath and
+  saga".
 - The older full-art basics (`m15fullartlandzen`, `m15fullartlandsnc`,
   `m15fullartlandthb`; TODO 4.40 / 4.41): STORED templates of their own in
   the Full Art set, basic lands only (`BASIC_ONLY_TEMPLATES`), from Card
