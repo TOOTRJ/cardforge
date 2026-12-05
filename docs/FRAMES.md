@@ -5343,7 +5343,9 @@ plain box with no cost box, the P/T in the text's ink.
 stays dark until a colour is verified. Capability `prototype` (the kind
 needs `pt` and `prototype`). A NEW Prototype card starts "Artifact
 Creature" (decision 5: the type field's Artifact word, which the maker may
-remove).
+remove) — remembered as a word a pick wrote (`kindTypeWord`,
+components/creator/borrowed-words.tsx): it comes out again when the card
+leaves the kind.
 
 **The colour** (decisions 3, 4): the card's colour IS the band's — one
 colour, gold for two or more — as Commander's colour identity counts it.

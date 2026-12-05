@@ -320,6 +320,7 @@ import {
   typeLineHasWord,
   typeWordFrameFor,
   withTypeWord,
+  kindTypeWord,
   KIND_DEFS,
   layoutKindTypeChoices,
   dfcFrontBodyFor,
@@ -2767,11 +2768,15 @@ export function CardCreatorForm({
     // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
     // is an Artifact Creature, so the kind's pick writes "Artifact" into the
     // type words — a word the maker may remove (the frame stays the
-    // artifact frame whatever the words say).
+    // artifact frame whatever the words say), remembered as a word a pick
+    // wrote: it comes out again when the card leaves the kind
+    // (kindTypeWord, borrowed-words.tsx).
     if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
+      const word = kindTypeWord(nextKind);
       const supertype = getValues("supertype") ?? "";
-      if (!typeLineHasWord({ cardType: patch.card_type, supertype }, "Artifact")) {
-        setValue("supertype", withTypeWord(supertype, "Artifact"), { shouldDirty: true });
+      if (word && !typeLineHasWord({ cardType: patch.card_type, supertype }, word)) {
+        setValue("supertype", withTypeWord(supertype, word), { shouldDirty: true });
+        borrowedSeeds.seed(word);
       }
     }
     const identitySnapshot = {

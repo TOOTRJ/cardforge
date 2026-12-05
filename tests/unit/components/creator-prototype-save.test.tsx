@@ -245,7 +245,53 @@ describe("a stored prototype card's edit (TODO 4.7)", () => {
   });
 });
 
+/** The front face's Types field (the Identity step), reached from any step. */
+async function typesText() {
+  const find = () => document.querySelector<HTMLInputElement>("[data-testid='types-field-input-front']");
+  if (!find()) {
+    for (const step of [/^card/i, /^identity/i]) {
+      const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+      const button = Array.from(rail.querySelectorAll("button")).find((b) => step.test(b.textContent ?? ""));
+      if (button) {
+        await act(async () => {
+          fireEvent.click(button);
+        });
+      }
+      if (find()) break;
+    }
+  }
+  const el = find();
+  if (!el) throw new Error("no Types field");
+  return el.value;
+}
+function kindChip(label: RegExp) {
+  const group = screen.getByRole("radiogroup", { name: "Card type" });
+  const chip = Array.from(group.querySelectorAll("[role='radio']")).find((el) => label.test(el.textContent ?? ""));
+  if (!chip) throw new Error(`no kind chip ${label}`);
+  return chip as HTMLButtonElement;
+}
+const pickKind = async (label: RegExp) => {
+  if (!screen.queryByRole("radiogroup", { name: "Card type" })) {
+    const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+    const button = Array.from(rail.querySelectorAll("button")).find((b) => /^card/i.test(b.textContent ?? ""));
+    await act(async () => {
+      if (button) fireEvent.click(button);
+    });
+  }
+  await act(async () => {
+    fireEvent.click(kindChip(label));
+  });
+};
+
 describe("a new prototype (TODO 4.7)", () => {
+  it("the kind's pick writes \"Artifact\" (owner decision 5); leaving the kind takes it out again", async () => {
+    renderForm("create");
+    await pickKind(/^Prototype/);
+    expect(await typesText()).toBe("Artifact Creature");
+    await pickKind(/^Creature/);
+    expect(await typesText()).toBe("Creature");
+  });
+
   it("on the frame with no Prototype line, its save is asked for one and the focus goes to the row's cost", async () => {
     renderForm("create", prototype({ rules_text: "Vigilance", id: undefined }));
     await save();

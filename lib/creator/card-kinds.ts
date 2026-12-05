@@ -1635,6 +1635,17 @@ export function borrowedTypeWord(
     : null;
 }
 
+/** The type word a KIND writes on a new card of its own (TODO 4.7, owner
+ *  decision 5: every printed prototype is an Artifact Creature, so the
+ *  Prototype kind's pick writes "Artifact" — a word the maker may remove,
+ *  and one the card loses again when it leaves the kind, as a borrowed
+ *  frame's word: components/creator/borrowed-words.tsx). Null for every
+ *  other kind. */
+const KIND_TYPE_WORD: Partial<Record<CardKind, BorrowedTypeWord>> = { prototype: "Artifact" };
+export function kindTypeWord(kind: CardKind): BorrowedTypeWord | null {
+  return KIND_TYPE_WORD[kind] ?? null;
+}
+
 /** True when the type line says `word`: the card type itself, or the word
  *  among the supertype words (an "Enchantment Creature — God" is the
  *  creature type with "Enchantment" in its supertype, as the importer and
