@@ -5466,6 +5466,142 @@ and the oval's notch in the frame foot; PR 3 the starfield dress (a new
 Class / Case following onto it where verified) and the see-through
 colourless Case; PR 4 the AI designer and its lint.
 
+### The mutate frame (4.7's mutate)
+
+TODO 4.7's mutate (owner answers 1–13, 2026-12-04; research in
+`design-backup/mutate/research/`). Ikoria's (2020) **mutate creatures**
+print the M15 frame with two changes: the TYPE BAR is see-through, and the
+top of the text box is a see-through BAND holding the Mutate line, the art
+running on under both; a dark line (the box's own top shadow, again) opens
+the box under the band. Reference: IKO #7 Cubwarden (w), #41 Archipelagore
+(u), #155 Gemrazer (g), #190 Illuna (m, crowned), #194 Lore Drakkis (u|r).
+Until the owner verifies a colour nobody is offered the frame (an admin:
+`?previewFrames=m15mutate`); the ticks may follow PR 1 at once (answer 9).
+
+**What the prints show** (Scryfall `keyword:mutate`, 2026-12-04: 146
+printings, 34 cards, every one a creature). The **2020 bordered design**
+(black border, the 2015 frame, no showcase or inverted dress): 86 — IKO, C20
+and its oversized #12, the Ikoria promos, PL22, DMC, MOC, The List (60
+paper) and Magic Online's promos of it (26). The others — the IKO showcase,
+the borderless Ikoria and Godzilla printings, Pip-Boy, Magic Online's
+`inverted` promos — keep main's landing (answer 7). No colourless and no
+hybrid mutate card is printed. The design IS the M15 frame (title bar, art
+window, type bar, box, pinlines, plate, stamp notch and collector line
+within 0–3 px of `m15/<key>` on every print aligned): the band 1314–1581,
+print's dark line centred at 1584 (median of 26 prints), the box under it to
+M15's 1937. Card Conjurer's 'Mutate' pack draws the same rows on its OLDER
+M15 drawing (its bars 1–5 px off), so it is not imported.
+
+**The masters** (PipGlyph's own derivation, `scripts/build-mutate-frames.mjs`,
+numbers in `scripts/lib/mutate-2020.mjs`; frames bucket only, 34 objects):
+the published `m15/<key>` masters (w u b r g m; `c` from the silver
+`m15artifact/c` — answer 8: no colourless mutate card is printed, an artifact
+creature would wear it) and m15's ten gold-split pair masters, each with
+three cuts — the type bar flood-filled from its middle to alpha × 0.75 (a
+ramp over its 8 px edge), the band at alpha × 0.75 (Card Conjurer's 0.75 for
+both, answer 5; print reads the band 0.76), and the box's own top-shadow rows
+painted again at 1582 (the separator). Every other pixel is the published
+master's; each WebP's alpha equals its PNG's.
+
+**The profile** (`m15mutate`): M15's entry — the CC M15 cost row and art
+slot, type bar, set symbol — with `underFrameArt` as ONE picture
+(`MUTATE_UNDER_ART_RECT`, its `artSlot` the same rect: the station frames'
+and m15pw/c's rule — the window, the see-through type bar and the band show
+one crop, as print runs one painting under them; a second, separately
+cropped layer jumped at the window's foot, #862's check; the art window CI
+check holds it), `mutate` (the text ink;
+the geometry is `MUTATE` in lib/cards/mutate.ts), the rules slot on the
+box's text rect at the frame's ONE size (`RULES_SIZE_PX.mutate`, 62 px),
+`rulesAlignSwitch: false`, M15's crown (IKO's Apexes are legendary), stamp
+notch (its pair keys check the mutate pair masters' bar, `barSharedBy`) and
+collector line, the gold-split pair dress (`twoColorMasters: ["split"]`)
+and the nickname plate.
+
+**The text** (answer 3): ONE `rules_text`. The band's line is the text's
+FIRST line when it is a Mutate line — "Mutate" and a cost, then the reminder
+in parentheses or nothing (lib/cards/mutate.ts `splitMutateText`); every
+other line and the flavour go in the box. No `face_content`, no migration:
+an import stores Oracle's text as it is. A text that opens with no Mutate
+line leaves the band EMPTY and sets everything in the box (answer 4); the
+creator says so. The keyword's reminder is DATA (`Mutate`, CR 702.140, in
+lib/cards/keyword-reminders.ts).
+
+**The layout** (lib/cards/mutate-layout.ts `cardMutate`): the band and the
+box are the master's, never moved; each part is a box of the ONE rules
+layout on its fixed rect (`MUTATE.textRects`, centred where print centres
+them), both at ONE size — the largest rung ≤ 62 px that holds BOTH at both
+targets (answer 6: print's line pitch is the same in both; the leveler's
+`fitTogether`) — the P/T plate and the stamp's arch kept out of the box's
+lines by the leveler's rule: where they ALONE refuse a size, the box is set
+from its top, else round them as floats (print runs IKO #84 Dirge Bat's
+last line beside the plate), before the size steps down — 56–62 px on all
+34 printed cards, within a step or two of print (M15's step-only rule set
+Dirge Bat at 50). A reminder that breaks "non-/Human"
+on print sets one size smaller here (answer 13: accepted). Text past the
+floor is drawn clipped from its part's top. The result is the station's
+drawing (`StationDrawing`) with no pieces and no values: both renderers
+draw it through the station's one path, beside the leveler's; the P/T is
+M15's corner slot.
+
+**The creator**: a dress of M15 under Variations, the CREATURE kind's own
+(answer 1; `KIND_SKIN_VARIANTS.creature`). A NEW creature on M15 whose text
+opens with the Mutate keyword moves onto it where it is verified in the
+card's colour (answer 2, `stepMutateFollow`, lib/creator/mutate-follow.ts),
+and back to M15 when the keyword goes — but only off the frame the FOLLOW
+put it on (the snow and token follows' rule), and a frame picked by hand
+(Mutate or Standard, or the import chooser's pick) ENDS the follow for the
+card: a Variations pick sticks. A card that arrives with a frame — an
+import (main's M15 landing for the IKO showcase, Pip-Boy, the inverted
+promos, Godzilla), a restored guest draft, an AI fill that names its frame
+— keeps it (`settleMutateFollow`); an AI fill of the rules text alone
+moves nothing and ends nothing (a card the follow put on the frame stays
+the follow's), and a Card Idea's text follows as the maker's own typing
+does (as a Class / Case idea). The follow reads the KEYWORD at the head of the
+first line (`saysMutateKeyword`), not the whole line: a cost or a reminder
+half typed never flickers the frame (the band waits for the whole line).
+A stored card keeps its frame. On the frame the Text
+step shows a "Mutate cost" picker and a "Reminder text" tick above the ONE
+rules box (`MutateControl`): views of the first line, read again from the
+text on every change; a change rewrites only the cost's or the reminder's
+characters, and picking a cost on a text with no Mutate line opens it with
+one. A note says when the band or the box really cuts its text
+(lib/creator/mutate-fit.ts). Print typography runs by PART on an edit: the
+creator converts the part the maker changed against the text the card
+opened with (`mutatePartsTypeset`), and the server converts only the part
+whose text the save changed (`mapMutateParts` in
+lib/validation/print-typography.ts) — never the other one; "the same part"
+is read the same way in both (`sameStoredText`: a stored trailing space or
+Windows line end is no edit). A line the controls add ends with the text's
+own line end (CRLF kept).
+
+**The import**: the 2020 bordered design is `mutate/2015` — NEAREST on M15
+until the mutate frame is verified in the card's colour, then EXACT on it,
+the crown and the pair drawn there (`onceVerified`, `exactOnceVerified`).
+Short of the tick the landing is main's, and the patch keeps main's record
+(`printed_mutate_main`). Every other printing keeps main's match.
+
+**The AI** (its own PR): until then no AI card lands on the frame — never
+the random pool, a frame asked for by name or a stand-in; EVERY remix of a
+mutate printing (the deck remix, Bulk Customize, Re-art) lands where main's
+import did, whatever is verified (`mutateMainPatch`, held to main's
+recorded outcomes by tests/unit/scryfall/mutate-fallback-main.test.ts); a
+remix of an own card keeps no mutate frame (`keptOwnFrame`); and a fill of
+the rules text keeps the card's own Mutate line and writes the box — merged
+on the SERVER (`locked.mutate_text`, `mergeMutateFill` in lib/ai/
+card-fill.ts, as the station's and the leveler's), so the fill's receipt is
+the text the creator receives and the save's `ai_fields` claim holds; the
+creator converts the box alone, and a fill never moves the card onto or off
+the frame. The Class and Case frames' pattern: the AI dialog
+never offers it (`aiFrameOptions`), and `resolveGeneratedFrame` and
+`remixFrameFor` read the verified combos without it (`withoutMutateFrame`).
+
+**Fuse** is its own build after this one (answer 10); until it ships the
+2015 fuse printings land nearest on split under the `fuse` gap (#860), and
+DGM's will land nearest on the fuse dress once it exists (answer 12).
+
+An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
+template.
+
 ### Each part in its own colour (4.26)
 
 TODO 4.26 (owner 2026-10-21, Prepare first). Print colours each part of a
@@ -15032,12 +15168,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 111 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 112 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

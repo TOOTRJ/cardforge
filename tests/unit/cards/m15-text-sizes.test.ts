@@ -124,7 +124,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.27's Omen frame (a new template: no bump).
     // …and TODO 4.5e's leveler frame and its Class and Case frames (new
     // templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(111);
+    // …and TODO 4.7's mutate frame (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(112);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -260,6 +261,8 @@ describe("one M15-era display size (layout v32)", () => {
         // …and the leveler frame (TODO 4.5e), a new template on M15's
         // (CC M15) row.
         t === "m15leveler" ||
+        // …and the mutate frame (TODO 4.7's mutate), the same row.
+        t === "m15mutate" ||
         // …and the Universes Beyond extended-art frames (TODO 4.25), new
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
@@ -480,6 +483,9 @@ describe("baselines (TextSlot.dy)", () => {
     // The leveler frame (TODO 4.5e): its masters are M15's above the box, so
     // the CC-framed M15 profile's lines.
     ["m15leveler", base.title, cc],
+    // The mutate frame (TODO 4.7's mutate): M15's masters above the type
+    // bar (the bar itself see-through), so the same lines.
+    ["m15mutate", base.title, cc],
     // The transform bodies (TODO 5.1a): CC's 'Transform' packs are the M15
     // skeleton (the bands within 1–4 px of the prints), so each face is the
     // registry's m15 entry's baselines — the name kept, the type line on
@@ -735,6 +741,8 @@ describe("baselines (TextSlot.dy)", () => {
       "m15station", "m15stationland",
       // The leveler frame (TODO 4.5e): M15's masters above the box.
       "m15leveler",
+      // The mutate frame (TODO 4.7's mutate): M15's type bar, see-through.
+      "m15mutate",
       "m15borderlesspw", "m15borderlesspwtall",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

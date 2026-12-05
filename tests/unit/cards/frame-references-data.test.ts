@@ -203,6 +203,9 @@ const DOCUMENTED_NULLS = new Set([
   // masters exist so no colour resolves to a missing master.
   "class/m", "class/c",
   "case/m", "case/c",
+  // The mutate frame (TODO 4.7's mutate): no colourless mutate card was
+  // printed; the colourless key is the artifact frame (owner answer 8).
+  "m15mutate/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black

@@ -12812,7 +12812,10 @@ export const HOLO_STAMP_NOTCHES = {
         // pinline layer over the bronze frame.
         // …and the Nyx dress's pairs (TODO 4.7): m15's pinline layer over
         // the starfield masters, both dresses.
-        [`m15/${pair}-h`, `m15artifact/${pair}`, `m15vehicle/${pair}`, `m15nyx/${pair}`, `m15nyx/${pair}-h`, `m15land/${pair}`, `m15snow/${pair}`, `m15snowland/${pair}`],
+        // …and the mutate frame's pairs (TODO 4.7's mutate): m15's own pair
+        // masters with the type bar and the box's top cut see-through — the
+        // bottom bar untouched (scripts/build-mutate-frames.mjs).
+        [`m15/${pair}-h`, `m15artifact/${pair}`, `m15vehicle/${pair}`, `m15nyx/${pair}`, `m15nyx/${pair}-h`, `m15mutate/${pair}`, `m15land/${pair}`, `m15snow/${pair}`, `m15snowland/${pair}`],
       ]),
     ),
     barSample: M15_BAR_SAMPLE,

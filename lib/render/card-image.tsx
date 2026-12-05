@@ -23,6 +23,7 @@ import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/
 import { cardStation } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
+import { cardMutate } from "@/lib/cards/mutate-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
   NAME_COST_GAP_PCT,
@@ -873,6 +874,7 @@ function CardImage({
     !layout.tiers &&
     !layout.classText &&
     !layout.levels &&
+    !layout.mutate &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
   // whole text box laid out once — bands, badges, plate, every band's lines
@@ -887,7 +889,11 @@ function CardImage({
   // is ink, every block of text a rules box — the preview's twin.
   const stationCard = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
   const classCase = textless || stationCard ? null : cardClassCase(layout, card);
-  const station = stationCard ?? (classCase ? { drawing: classCase.drawing } : null);
+  // …or the MUTATE frame's band and box (TODO 4.7's mutate;
+  // lib/cards/mutate-layout.ts): the Mutate line in the band, the rest in
+  // the box, one size, the box's lines out of the drawn plate and arch.
+  const mutateCard = textless || stationCard || classCase ? null : cardMutate(layout, card, drawnStats);
+  const station = stationCard ?? (classCase ? { drawing: classCase.drawing } : null) ?? mutateCard;
   const stationPieces = station?.drawing.pieces ?? [];
   // The card's text alignment (FrameStyle.rulesAlign, TODO 4.21e): every
   // rules box of the card alike; the layout applies it only on a frame that

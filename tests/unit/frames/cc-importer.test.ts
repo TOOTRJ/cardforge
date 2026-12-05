@@ -2233,6 +2233,10 @@ describe("provenance and hygiene", () => {
         // lifted; their own test: tests/unit/frames/omen-recipe.test.ts.
         "omen",
         ...Object.keys(OMEN_STAMP_FOLDERS),
+        // …and the mutate frame (TODO 4.7's mutate): PipGlyph's own derivation
+        // (scripts/build-mutate-frames.mjs) of the published m15 and
+        // m15artifact masters; its own test: tests/unit/frames/mutate-recipe.test.ts.
+        "m15mutate",
         // …and the Breaking News masthead pieces (owner decision on #624):
         // PipGlyph's own cut (scripts/build-breaking-news-masthead.mjs) of
         // the published breakingnews masters; its own test:

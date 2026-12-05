@@ -77,6 +77,7 @@ import {
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import { LEVELER } from "@/lib/cards/leveler";
+import { MUTATE } from "@/lib/cards/mutate";
 import type { NicknameSlot } from "@/lib/cards/nickname";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
@@ -918,6 +919,13 @@ export type FrameProfile = {
    *  leveler.ts, measured on the prints); the profile holds only the inks.
    *  Code-owned: not in the override schema. */
   levels?: { textColorHex: string; digitColorHex: string };
+  /** The MUTATE frame's text box (TODO 4.7's mutate; lib/cards/
+   *  mutate-layout.ts): the master's see-through band at the top of the box
+   *  holds the card's Mutate line (its first line, lib/cards/mutate.ts), the
+   *  box under the band every other line — both at ONE size, print's rule.
+   *  The geometry is MUTATE's (lib/cards/mutate.ts, measured on the prints);
+   *  the profile holds the ink. Code-owned: not in the override schema. */
+  mutate?: { textColorHex: string };
   /** The nickname plate (TODO 6.3; lib/cards/nickname.ts): a card with a
    *  nickname prints it in the title bar and its own name on a plate
    *  hanging from the art window's top, as every black-bordered
@@ -3109,6 +3117,14 @@ const LEVELER_PT: StatSlot = (() => {
   delete slot.plateRect;
   return slot;
 })();
+/** The mutate frame (TODO 4.7's mutate): ONE picture from the window's top
+ *  to the band's foot, as wide as the see-through type bar (x 92–1409, y
+ *  1186–1581 on the masters, with the art window check's spare) — the
+ *  window, the type bar and the band show the same crop, as print runs one
+ *  continuous painting under them (`underFrameArt.artSlot` = the rect: the
+ *  station frames' and m15pw/c's one-picture rule; #862's check: a second,
+ *  separately cropped layer jumped at the window's foot). */
+const MUTATE_UNDER_ART_RECT: Rect = { topPct: 11.2, leftPct: 6.0, widthPct: 88.13, heightPct: 64.25 };
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
 function withoutPt(profile: FrameProfile): FrameProfile {
@@ -9993,6 +10009,46 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     rulesAlignSwitch: false,
     overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
     collector: M15_COLLECTOR,
+  },
+  // The MUTATE frame (TODO 4.7's mutate; owner 2026-12-04, 13 answers):
+  // Ikoria's 2020 design (IKO, C20, the Ikoria promos, PL22, DMC, MOC — 60
+  // paper printings). PipGlyph's own masters, the published M15 masters with
+  // a see-through type bar, a see-through band at the top of the text box
+  // and the box's top edge again under it (scripts/build-mutate-frames.mjs),
+  // so M15's title bar, art window, type bar, plates, crown, stamp notch,
+  // collector line and gold-split pairs (IKO's two-colour uncommons print
+  // M15's dress). The picture is ONE picture under the window and the
+  // see-through bars (MUTATE_UNDER_ART_RECT). The text box is `mutate` (lib/cards/
+  // mutate-layout.ts): the first line — the Mutate line — in the band, the
+  // rest in the box, at ONE size capped at print's usual 62 px (owner answer
+  // 6). The colourless key is the artifact frame (answer 8), so the crown and
+  // the notch read `a` there. No text alignment choice. A creature's dress
+  // of m15 (KIND_SKIN_VARIANTS.creature, lib/creator/card-kinds.ts; the
+  // follow, lib/creator/mutate-follow.ts); a NEW template no stored card
+  // sits on: an addition, no bump, no sweep.
+  m15mutate: {
+    ...M15,
+    label: "M15 Mutate",
+    ...CC_M15_COST,
+    artSlot: CC_M15_ART_SLOT,
+    underFrameArt: { rect: MUTATE_UNDER_ART_RECT, artSlot: MUTATE_UNDER_ART_RECT },
+    type: { ...M15.type, dy: CC_M15_TYPE_DY },
+    rules: {
+      ...M15.rules,
+      rect: {
+        leftPct: (MUTATE.textRects[1].x0 / 1500) * 100,
+        topPct: (MUTATE.textRects[1].y0 / 2100) * 100,
+        widthPct: ((MUTATE.textRects[1].x1 - MUTATE.textRects[1].x0) / 1500) * 100,
+        heightPct: ((MUTATE.textRects[1].y1 - MUTATE.textRects[1].y0) / 2100) * 100,
+      },
+      sizePct: rulesPxToPct(MUTATE.ceilingPx),
+    },
+    mutate: { textColorHex: INK_DARK },
+    rulesAlignSwitch: false,
+    overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
+    twoColorMasters: ["split"],
+    collector: M15_COLLECTOR,
+    nickname: NICKNAME_SLOT,
   },
   m15nyx: {
     ...M15,

@@ -205,8 +205,9 @@ describe("the even HD-px ladder", () => {
 
   it("gives every profile's rules box a named ceiling", () => {
     const named = new Set(
-      // (…and the Room's doors, TODO 4.27: 8.5 pt.)
-      [RULES_SIZE_PX.standard, RULES_SIZE_PX.door, RULES_SIZE_PX.reduced, RULES_SIZE_PX.compact].flatMap((px) => [
+      // (…and the Room's doors, TODO 4.27: 8.5 pt; and the mutate frame's
+      // band and box, TODO 4.7's mutate: 62 px.)
+      [RULES_SIZE_PX.standard, RULES_SIZE_PX.door, RULES_SIZE_PX.reduced, RULES_SIZE_PX.compact, RULES_SIZE_PX.mutate].flatMap((px) => [
         rulesPxToPct(px),
         rulesPxToPct(px, "landscape"),
       ]),

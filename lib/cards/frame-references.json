@@ -4856,6 +4856,125 @@
       "c": null
     }
   },
+  "m15mutate": {
+    "note": "The mutate frame (TODO 4.7’s mutate): Ikoria’s 2020 bordered design — M15 with a see-through type bar and a see-through band at the top of the text box holding the Mutate line, the art running on under both. The references are the plain black-bordered printings of each colour (IKO 2020; MOC #275 for the 2023 collector line). m: gold — a crowned three-colour Apex (the M15 crown) and the two-colour uncommons, which print M15’s gold-split box and pinline (the pair masters ride this tick: IKO #194 u|r, #178 b|g). c: no colourless mutate card was printed; the colourless key is the artifact frame (owner answer 8), unverified until a print appears.",
+    "colors": {
+      "w": [
+        {
+          "name": "Cubwarden",
+          "set": "iko",
+          "scryfallId": "cc322744-5d8f-448d-b868-381bb86b68f9",
+          "curated": true
+        },
+        {
+          "name": "Huntmaster Liger",
+          "set": "iko",
+          "scryfallId": "058d6a7d-12b0-4d82-a5bd-91fa44bbc5e1"
+        },
+        {
+          "name": "Majestic Auricorn",
+          "set": "iko",
+          "scryfallId": "8df320c9-449a-457e-8688-f611aceb3352"
+        }
+      ],
+      "u": [
+        {
+          "name": "Archipelagore",
+          "set": "iko",
+          "scryfallId": "f24b1030-64d5-4c94-a04c-1d9520bfddab",
+          "curated": true
+        },
+        {
+          "name": "Pouncing Shoreshark",
+          "set": "iko",
+          "scryfallId": "c859b339-b55b-41fe-948c-27502e3b3ea8"
+        },
+        {
+          "name": "Sea-Dasher Octopus",
+          "set": "iko",
+          "scryfallId": "a6f59d9e-6c1b-437a-934c-7c776c8dd1d5"
+        }
+      ],
+      "b": [
+        {
+          "name": "Dirge Bat",
+          "set": "iko",
+          "scryfallId": "59677c76-8148-4b6f-95b0-0e3ccf137a3f",
+          "curated": true
+        },
+        {
+          "name": "Chittering Harvester",
+          "set": "iko",
+          "scryfallId": "d51a0700-d4d3-4b7e-bdb5-6cd913c948d9"
+        },
+        {
+          "name": "Insatiable Hemophage",
+          "set": "iko",
+          "scryfallId": "70419590-2e0d-4232-b596-a5359b284647"
+        }
+      ],
+      "r": [
+        {
+          "name": "Everquill Phoenix",
+          "set": "iko",
+          "scryfallId": "3953157f-2deb-4ab7-b4b3-592ebb7c7a9c",
+          "curated": true
+        },
+        {
+          "name": "Porcuparrot",
+          "set": "iko",
+          "scryfallId": "856892c8-ba47-46d0-aec2-0416b55b9e88"
+        },
+        {
+          "name": "Everquill Phoenix",
+          "set": "moc",
+          "scryfallId": "333db3bc-98e9-4635-b1b0-a7e57ee59165"
+        }
+      ],
+      "g": [
+        {
+          "name": "Gemrazer",
+          "set": "iko",
+          "scryfallId": "0095245c-a30e-4e2a-88c9-632c678e9f03",
+          "curated": true
+        },
+        {
+          "name": "Glowstone Recluse",
+          "set": "iko",
+          "scryfallId": "06a9698d-400c-4c31-82cd-28d0897fe28c"
+        },
+        {
+          "name": "Migratory Greathorn",
+          "set": "iko",
+          "scryfallId": "6a2a287b-b83f-444f-84f7-e388beb616c2"
+        }
+      ],
+      "m": [
+        {
+          "name": "Illuna, Apex of Wishes",
+          "set": "iko",
+          "scryfallId": "9fc99c81-d112-4811-9bba-77a14d904692",
+          "curated": true
+        },
+        {
+          "name": "Lore Drakkis",
+          "set": "iko",
+          "scryfallId": "83e035ca-eccd-4b63-817c-f2c676b9c98d"
+        },
+        {
+          "name": "Boneyard Lurker",
+          "set": "iko",
+          "scryfallId": "37e4df5b-ec53-4f8a-8c26-272b3177c0a6"
+        },
+        {
+          "name": "Nethroi, Apex of Death",
+          "set": "iko",
+          "scryfallId": "8ca6eb5a-8bc9-4091-bcfb-b207f0afd188"
+        }
+      ],
+      "c": null
+    }
+  },
   "room": {
     "note": "The Room frame (TODO 4.27): Duskmourn's (2024) black-bordered Rooms — two doors, each a name bar with its cost and a text box, under ONE picture, with one type bar and a reminder band across the card. Each reference is a one-colour common or uncommon (no holofoil stamp: the Room's notch is a follow-up). Every printed Room is one colour per door: the two-colour ones (DSK #227 Restricted Office // Lecture Hall w|u, #230 Roaring Furnace // Steaming Sauna r|u, #235 Smoky Lounge // Misty Salon r|u) print each door in its own colour (TODO 4.26's part colour), judged by their doors' one-colour references. m and c: no Room is printed gold or colourless (the gold and colourless masters are the split pack's, built the same way, and stay unverified until a print appears).",
     "colors": {

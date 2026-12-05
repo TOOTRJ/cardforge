@@ -291,6 +291,12 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // The mutate frame (TODO 4.7's mutate): the Mutate line in the see-through
+  // band, the rest in the box under it, both at ONE size; the art ONE
+  // picture under the window and the see-through bars.
+  { from: "m15mutate/g/creature-short", why: "mutate: the Mutate line in the band, the box's lines, one size, the art under the bars" },
+  { from: "m15mutate/wub/creature-long", why: "mutate: a full band and box at one shared size, a long legendary name before the pips" },
+  { from: "m15mutate/u/creature-short@stamp", why: "mutate: the oval stamp's notch under the box, the box's lines clear of the arch" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own

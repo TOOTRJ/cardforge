@@ -180,6 +180,12 @@ export type PrintingFacts = {
    *  `roomAsBefore`: ScryfallImportPatch.printed_room_fallback), so a Room
    *  short of the frame imports exactly as before it. */
   roomBeforeFrame?: true;
+  /** A mutate printing read as the registry read it BEFORE the mutate frame
+   *  (TODO 4.7's mutate): the `layout` gap ("PipGlyph has no mutate layout
+   *  yet") on the M15 frame. Only the mapper's record of main's import sets
+   *  it (frameMatchFromScryfall's `mutateAsBefore`: ScryfallImportPatch
+   *  .printed_mutate_main), which every remix replays. */
+  mutateBeforeFrame?: true;
 };
 
 // ---------------------------------------------------------------------------
@@ -731,6 +737,9 @@ type Match = {
   subtypesAny?: readonly string[];
   /** A Room read as before its frame (PrintingFacts.roomBeforeFrame). */
   roomBeforeFrame?: true;
+  /** A mutate printing read as before its frame (PrintingFacts
+   *  .mutateBeforeFrame). */
+  mutateBeforeFrame?: true;
   /** Scryfall's `keywords` holds one of these ("Station"), whatever the
    *  case. */
   keywordsAny?: readonly string[];
@@ -983,6 +992,7 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.typeWordsAny && !match.typeWordsAny.some((t) => facts.cardTypes.has(t))) return false;
   if (match.subtypesAny && !match.subtypesAny.some((s) => facts.subtypes.includes(s))) return false;
   if (match.roomBeforeFrame && !facts.roomBeforeFrame) return false;
+  if (match.mutateBeforeFrame && !facts.mutateBeforeFrame) return false;
   if (match.keywordsAny) {
     const keywords = lower(card.keywords);
     if (!match.keywordsAny.some((keyword) => keywords.has(keyword.toLowerCase()))) return false;
@@ -4522,6 +4532,45 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // token (4.51's `nyx-dress`) never reach it, and the borderless,
   // extended-art and showcase printings are named by earlier rules.
   // A legendary arch token's crown is 4.53b's, not 4.6f's (ERA_CROWN_ITEM).
+  // --- 4.7's mutate: the 2020 bordered design ----------------------------
+  // A mutate creature on the plain black-bordered 2015 frame (IKO, C20 and
+  // its oversized #12, the Ikoria promos, PL22, DMC, MOC, The List — 60
+  // paper printings, Scryfall 2026-12-04; Magic Online's promos of the
+  // design too) prints the mutate frame: M15 with a see-through type bar
+  // and a see-through band at the top of the text box holding the Mutate
+  // line. Until `m15mutate` is verified in the card's colour the M15 frame is
+  // the nearest — where the import always landed, its text in one box; once
+  // it is, this rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`) — the crown and the gold-split pair are drawn there
+  // (gapDrawnBy), every other M15-era gap still naming its item. The IKO
+  // showcase, the borderless Ikoria / Godzilla printings and the Fallout
+  // Pip-Boy print no band (no reminder, the line in one box): earlier rules
+  // keep them (4.11, 4.38), as do Magic Online's `inverted` promos — owner
+  // answer 7. `mutateAsBefore` (main's record, every remix's landing) reads
+  // the printing as before this rule.
+  ...withGaps(
+    {
+      key: "mutate/2015",
+      exactLabel: "Mutate frame (2020)",
+      match: {
+        frames: ["2015"],
+        borders: ["black"],
+        layouts: ["mutate"],
+        kinds: ["creature"],
+        effectsNone: ["showcase", "inverted", "extendedart", "fullart"],
+        noneOf: [{ mutateBeforeFrame: true }],
+      },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "m15mutate",
+        exactOnceVerified: true,
+        reason: "PipGlyph's mutate frame isn't verified yet",
+        blockedBy: "4.7",
+      },
+    },
+    M15_ERA_GAPS.filter((gap) => gap !== "layout" && gap !== "vehicle" && gap !== "tall-box"),
+  ),
   ...nyxOnceVerified(
     withGaps(
       {

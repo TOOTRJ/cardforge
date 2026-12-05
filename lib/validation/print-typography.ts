@@ -52,6 +52,8 @@ import { parseStationText, serializeStation } from "@/lib/cards/station";
 import { mapClassCaseParts } from "@/lib/cards/class-case";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { mapLevelerParts } from "@/lib/cards/leveler";
+import { mapMutateParts } from "@/lib/cards/mutate";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
@@ -453,6 +455,14 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
+  // …and a mutate card's two parts (TODO 4.7's mutate): its Mutate line and
+  // the box's text below it — the band and the box, each its own part.
+  if (stored?.rules_text && isMutateFrame(storedTemplateOf(stored))) {
+    mapMutateParts(stored.rules_text, (part) => {
+      texts.add(asResent(part));
+      return part;
+    });
+  }
   // A Class's levels and a Case's sections (TODO 4.5e), each a box of the
   // Class / Case editor: the parts its text holds.
   const classSections = stored?.rules_text ? storedClassSectionsOf(stored) : null;
@@ -515,6 +525,11 @@ function plainTextRows(
   // converted.
   const classSections = storedClassSectionsOf(stored);
   if (classSections) return mapClassCaseParts(text, classSections, (part) => row(part, RULES_MAX));
+  // A mutate card (TODO 4.7's mutate): its text is two parts — the Mutate
+  // line (the band's, which the Mutate cost control and the reminder tick
+  // write) and the box's text below it. A part the stored card already
+  // holds keeps its characters; only an edited one is converted.
+  if (isMutateFrame(storedTemplateOf(stored))) return mapMutateParts(text, (part) => row(part, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;
@@ -537,8 +552,13 @@ function plainTextRows(
 
 /** The stored card's kind, by its card type and frame. */
 function storedKindOf(stored: StoredTypographyText): ReturnType<typeof kindFromCard> {
+  return kindFromCard((stored.card_type ?? null) as CardType | null, storedTemplateOf(stored));
+}
+
+/** The stored card's frame template, or null. */
+function storedTemplateOf(stored: StoredTypographyText): string | null {
   const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
-  return kindFromCard((stored.card_type ?? null) as CardType | null, typeof template === "string" ? template : null);
+  return typeof template === "string" ? template : null;
 }
 
 /** The stored card's Class / Case text sections (TODO 4.5e), by its frame:

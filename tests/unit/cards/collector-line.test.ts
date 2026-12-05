@@ -67,6 +67,8 @@ describe("the switch values", () => {
       "omen",
       // The leveler frame (TODO 4.5e): M15's bottom border.
       "m15leveler",
+      // The mutate frame (TODO 4.7's mutate): M15's bottom border.
+      "m15mutate",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
