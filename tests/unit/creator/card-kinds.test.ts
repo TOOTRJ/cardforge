@@ -107,9 +107,12 @@ describe("framesForKind", () => {
     // (…and the double-faced saga front, TODO 5.5 (b): a saga with a back.)
     // (…and the saga creature, TODO 4.5d: a saga whose words say Creature.)
     // (…and the textured saga, TODO 4.5d: the saga frame's Variations skin.)
+    // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: its
+    // second skin.)
     expect(framesForKind("saga", NO_VERIFIED).map((f) => f.template)).toEqual([
       "saga",
       "saganyx",
+      "mh2sketchsaga",
       "sagadfcfront",
       "sagacreature",
     ]);

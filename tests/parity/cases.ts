@@ -330,6 +330,14 @@ const PICKS: readonly Pick[] = [
   { from: "omen/g/omen-short@part-b-stamp", why: "omen: a stamped card whose spell's black page sits on a green master — the notch keyed by both colours, the page's foot lifted in the page's colour" },
   { from: "split/r/split-long@part-u-hd", why: "part colour: split's right half in its own colour, a vertical seam (the long card: the short split's turned footer sits 3 px off at 750 on main already)" },
   { from: "aftermath/r/aftermath-short@part-b", why: "part colour: aftermath's lower part in its own colour, a horizontal seam" },
+  // The Modern Horizons 2 sketch on the aftermath and saga layouts (TODO 4.67
+  // follow-ups): the re-cut masters under the aftermath's slots (its top
+  // half's name, type line and rules moved onto the sketch's bars and box)
+  // and the saga's — Road // Ruin's green over red, Urza's Saga's
+  // colourless land frame.
+  { from: "mh2sketchaftermath/g/aftermath-short@part-r", why: "sketch aftermath: the top half's name, type and rules on the sketch's bars and box, the turned red half past the seam (MH2 #376)" },
+  { from: "mh2sketchaftermath/b/aftermath-long", why: "sketch aftermath: a long name and a dense turned half on the re-cut masters" },
+  { from: "mh2sketchsaga/c/saga-long", why: "sketch saga: the chapters, the reminder and the badges on the re-cut land frame (MH2 #380)" },
   // …and the adventure's storybook page in its spell's colour (owner
   // decision 2026-10-22: the pre-cut `adventure/page/<key>` through the
   // same partPage slot — WOE #221's red page beside a black frame).

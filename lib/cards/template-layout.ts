@@ -6158,6 +6158,42 @@ const MH2SKETCHARTIFACT: FrameProfile = {
   pt: { ...MH2SKETCH_PT, plateAssetPathTemplate: "/frames/mh2sketchartifact/pt/{color}.png" },
 };
 
+// …and its drawing on two LAYOUTS (TODO 4.67's follow-ups): PipGlyph's own
+// re-cut of the sketch masters onto the aftermath and saga masters'
+// geometry (scripts/build-mh2-sketch-layout-frames.mjs) — the same windows,
+// bars and boxes, so each is its layout's profile on its own masters (the
+// art-window check holds them). Measured 2026-12-05 on the one print of each
+// (Scryfall PNG at 1500 × 2100) against our bake of the same card, each
+// line's baseline the last row holding ≥ 35 % of its peak ink:
+//   • the aftermath's TOP half sets its name 8 px higher than the aftermath
+//     frame's slot (MH2 #376 Road: 182 against 190) and its type line 6 px
+//     higher (798 against 804) — the sketch's bars, not Amonkhet's; its
+//     rules start where the sketch box's paper does, clear of its inked
+//     outline (print's first letter at 149 px, the slot's 112 — the line
+//     ran into the outline; the right edge print's 1368) — the rules rect
+//     from 141 to 1368 px, the aftermath's rows. The turned half's slots are
+//     the aftermath's (Ruin and Sorcery within 2–4 px of print);
+//   • the saga's slots are the saga's (MH2 #380: the name's baseline 184
+//     against 183, the type line's 1854 against 1854).
+const MH2SKETCH_AFTERMATH_TITLE_DY = -8;
+const MH2SKETCH_AFTERMATH_TYPE_DY = -6;
+// …and its cost row with the name: the discs' ink 8 px higher (print's
+// 121–194, ours 132–198) and the last disc's end 8 px further right (print's
+// 1381, ours 1373) — the aftermath's own lift (−8.6 px, AKH / HOU) and 8 more.
+const MH2SKETCH_AFTERMATH_COST_DY = -8;
+const MH2SKETCH_AFTERMATH_COST_DX = 8;
+const MH2SKETCH_AFTERMATH_RULES_RECT: Rect = { ...AFTERMATH.rules.rect, leftPct: (141 / 1500) * 100, widthPct: ((1368 - 141) / 1500) * 100 };
+const MH2SKETCHAFTERMATH: FrameProfile = {
+  ...AFTERMATH,
+  label: "Sketch Aftermath",
+  costDy: AFTERMATH.costDy! + MH2SKETCH_AFTERMATH_COST_DY / 1500,
+  costDx: MH2SKETCH_AFTERMATH_COST_DX / 1500,
+  title: { ...AFTERMATH.title, dy: AFTERMATH.title.dy! + MH2SKETCH_AFTERMATH_TITLE_DY / 1500 },
+  type: { ...AFTERMATH.type, dy: AFTERMATH.type.dy! + MH2SKETCH_AFTERMATH_TYPE_DY / 1500 },
+  rules: { ...AFTERMATH.rules, rect: MH2SKETCH_AFTERMATH_RULES_RECT },
+};
+const MH2SKETCHSAGA: FrameProfile = { ...SAGA, label: "Sketch Saga" };
+
 // The Wilds of Eldraine ENCHANTING TALES showcase (TODO 4.11 wave 2) — Card
 // Conjurer's 'Enchanting Tales' pack (packEnchantingTales.js, 2010 × 2814,
 // downscaled once; scripts/lib/cc-frames.mjs ETALES), the swirled storybook
@@ -10458,6 +10494,17 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // #375); its artifact dress the same, but the hybrid (no print).
   mh2sketch: { ...MH2SKETCH, overlays: [MH2SKETCH_CROWN, MH2SKETCH_HOLO_STAMP], collector: M15_COLLECTOR, twoColorMasters: ["split", "hybrid"] },
   mh2sketchartifact: { ...MH2SKETCHARTIFACT, overlays: [MH2SKETCH_CROWN, MH2SKETCH_HOLO_STAMP], collector: M15_COLLECTOR, twoColorMasters: ["split"] },
+  // …and its drawing on two LAYOUTS (TODO 4.67's follow-ups): PipGlyph's own
+  // re-cut of the sketch masters onto the aftermath and saga masters'
+  // geometry (scripts/build-mh2-sketch-layout-frames.mjs), so each is its
+  // layout's profile on its own masters — the same windows, bars and slots
+  // (the art-window check holds them). The aftermath keeps its part colour
+  // (MH2 #376 Road // Ruin prints green over red: the second half's master
+  // past the same seam, in the masters' black band). No crown, stamp or
+  // collector line, as neither layout frame declares one; no two-colour
+  // pairs (no two-colour sketch saga is printed — a pair draws gold).
+  mh2sketchaftermath: { ...MH2SKETCHAFTERMATH, partColorSeam: AFTERMATH_PART_SEAM },
+  mh2sketchsaga: MH2SKETCHSAGA,
   tarkirdragon: { ...TARKIRDRAGON, overlays: [TARKIRDRAGON_CROWN, TARKIRDRAGON_HOLO_STAMP], collector: EXPEDITION_ZNR_COLLECTOR },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the stamp and the
   // collector line, opt-in per card; no crown (none prints).

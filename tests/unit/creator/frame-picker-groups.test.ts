@@ -91,7 +91,9 @@ const isMoved = (template: string) => (MOVED as readonly string[]).includes(temp
  *  the variations lists — its own decisions are its own PR's tests'
  *  (tests/unit/creator/older-fullart-basics.test.ts). */
 // …and the textured saga (TODO 4.5d), the saga frame's Variations skin.
-const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx"];
+// …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-
+// ups), the aftermath and saga frames' Variations skins.
+const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx", "mh2sketchaftermath", "mh2sketchsaga"];
 const isAdded = (template: string) => (ADDED_SINCE as readonly string[]).includes(template);
 const TEMPLATES = FRAME_TEMPLATE_VALUES.filter((t) => !isAdded(t));
 /** Extended art's LAND dress (TODO 4.7, owner Round 63, 2026-10-14), made
@@ -301,6 +303,11 @@ const STATION_DRESSES: readonly string[] = [
   // there once verified) and tests/unit/frames/mh2-sketch-importer.test.ts.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its two layout skins (TODO 4.67 follow-ups) — pinned in
+  // tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts and
+  // tests/unit/frames/mh2-sketch-layouts.test.ts.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
   // …and the Room frame AND kind (TODO 4.27): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // Prepare's; pinned in tests/unit/creator/room-kind.test.ts and

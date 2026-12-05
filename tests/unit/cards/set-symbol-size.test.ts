@@ -96,7 +96,8 @@ describe("the family's set-symbol boxes", () => {
     // …and 4.33's borderless planeswalkers, which keep m15pw's box.
     // (…and the double-faced saga front, TODO 5.5 (b): the saga's box.)
     // (…and the textured saga, TODO 4.5d: the saga's box.)
-    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "class", "case"]);
+    // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: the saga's box.)
+    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(template);
       if (!M15_FAMILY_TEMPLATES.includes(template)) {

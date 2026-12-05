@@ -1,0 +1,3493 @@
+{
+ "about": "main's import and remix of every MH2 sketch-showcase printing (tests/unit/scryfall/fixtures/mh2-sketch-printings.json, MH2 #327–380), run on origin/main 87ded9070's own code (before TODO 4.67's layout follow-ups): mapScryfallToFormPatch → finalizeImportMatch under three verified sets (seed = supabase/seed.sql's frame_reviews block; all = every template of main in every colour; all-but-aftermath-saga = all without the aftermath and saga frames). Per printing: kind, frame_template, printed_part_color, importedAnatomy's style, the sha256 (16 hex) of the patch without its frame_match as canonical JSON (keys sorted), the frame_match's signature / status / template / landOn and its sha, remixFrameFor's template, and the sha of scryfallRemixMechanics' mechanics (the mapped patch, and the finalized one — the deck remix, Bulk Customize and Re-art). tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts holds every printing to it but the aftermath card's and the saga's frame_match (their keys of their own).",
+ "main": "87ded9070",
+ "sets": {
+  "seed": {
+   "mh2-327": {
+    "kind": "instant",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "bddca3664a2ba2cd",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "d3e90f9454081a07"
+    },
+    "remix": "m15",
+    "mechanics": "32f897c554134e2e",
+    "mechanicsFinalized": "32f897c554134e2e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-328": {
+    "kind": "creature",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "c8665d84dfadff88",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "b1b437939fe9ebe2"
+    },
+    "remix": "m15artifact",
+    "mechanics": "7afbdb162e185b55",
+    "mechanicsFinalized": "7afbdb162e185b55",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-329": {
+    "kind": "sorcery",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "6371b0173dcc3556",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "d3e90f9454081a07"
+    },
+    "remix": "m15",
+    "mechanics": "2311b21142e38a00",
+    "mechanicsFinalized": "2311b21142e38a00",
+    "mappedTemplate": "m15"
+   },
+   "mh2-330": {
+    "kind": "instant",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "b85fa9593870438d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "d3e90f9454081a07"
+    },
+    "remix": "m15",
+    "mechanics": "78a9a595fa1c4ae3",
+    "mechanicsFinalized": "78a9a595fa1c4ae3",
+    "mappedTemplate": "m15"
+   },
+   "mh2-331": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "6d5d49ea4aac55b3",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "d3e90f9454081a07"
+    },
+    "remix": "m15",
+    "mechanics": "5017b5f4338ce92b",
+    "mechanicsFinalized": "5017b5f4338ce92b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-332": {
+    "kind": "enchantment",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "cd6c4984596a34f8",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "d3e90f9454081a07"
+    },
+    "remix": "m15",
+    "mechanics": "25573ec0dba883e8",
+    "mechanicsFinalized": "25573ec0dba883e8",
+    "mappedTemplate": "m15"
+   },
+   "mh2-333": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "f10d4d63259b9668",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "d3e90f9454081a07"
+    },
+    "remix": "m15",
+    "mechanics": "f35fb75d0e451d55",
+    "mechanicsFinalized": "f35fb75d0e451d55",
+    "mappedTemplate": "m15"
+   },
+   "mh2-334": {
+    "kind": "enchantment",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0cfda3b28c6c4e13",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "4c7e618aa8c88d06",
+    "mechanicsFinalized": "4c7e618aa8c88d06",
+    "mappedTemplate": "m15"
+   },
+   "mh2-335": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "2af9ad0cea094850",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "95b0106885f95212",
+    "mechanicsFinalized": "95b0106885f95212",
+    "mappedTemplate": "m15"
+   },
+   "mh2-336": {
+    "kind": "sorcery",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "ce334143e53e2912",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "204a141406cf4d1a",
+    "mechanicsFinalized": "204a141406cf4d1a",
+    "mappedTemplate": "m15"
+   },
+   "mh2-337": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "e443f5cc0fac1cb5",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "e215d346889c48ca",
+    "mechanicsFinalized": "e215d346889c48ca",
+    "mappedTemplate": "m15"
+   },
+   "mh2-338": {
+    "kind": "enchantment",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "b789811be9da9adc",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "3e2997c08c5abeea",
+    "mechanicsFinalized": "3e2997c08c5abeea",
+    "mappedTemplate": "m15"
+   },
+   "mh2-339": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "d23a310422e57af5",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "bbce06ce25174bb7",
+    "mechanicsFinalized": "bbce06ce25174bb7",
+    "mappedTemplate": "m15"
+   },
+   "mh2-340": {
+    "kind": "sorcery",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "dbb662bd5f58c481",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "1f24c95d2ef497c8"
+    },
+    "remix": "m15",
+    "mechanics": "ca26a9540ba2096d",
+    "mechanicsFinalized": "ca26a9540ba2096d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-341": {
+    "kind": "creature",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "5efedd0e34c43707",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "bc271554a5035db6"
+    },
+    "remix": "m15artifact",
+    "mechanics": "6d33aa6983c71ce7",
+    "mechanicsFinalized": "6d33aa6983c71ce7",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-342": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "1e6a963a2069ec95",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "daa71dcdaab00fff",
+    "mechanicsFinalized": "daa71dcdaab00fff",
+    "mappedTemplate": "m15"
+   },
+   "mh2-343": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f4a8e4708e1c1591",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "1aee8775d2e2ecde",
+    "mechanicsFinalized": "1aee8775d2e2ecde",
+    "mappedTemplate": "m15"
+   },
+   "mh2-344": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "10db85c654410a44",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "f1e61be7a52f661f",
+    "mechanicsFinalized": "f1e61be7a52f661f",
+    "mappedTemplate": "m15"
+   },
+   "mh2-345": {
+    "kind": "sorcery",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "d13ec7f45a537ddf",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "670f1b6527448758",
+    "mechanicsFinalized": "670f1b6527448758",
+    "mappedTemplate": "m15"
+   },
+   "mh2-346": {
+    "kind": "instant",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "fe76fde3d4289152",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "2928ce0d153c17b8",
+    "mechanicsFinalized": "2928ce0d153c17b8",
+    "mappedTemplate": "m15"
+   },
+   "mh2-347": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "8093a9c354fa0b82",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "70192ad01636c95b",
+    "mechanicsFinalized": "70192ad01636c95b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-348": {
+    "kind": "enchantment",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "32425b1d104df070",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "bb84373e6b725ce2"
+    },
+    "remix": "m15",
+    "mechanics": "d9de3e67bd3daa6b",
+    "mechanicsFinalized": "d9de3e67bd3daa6b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-349": {
+    "kind": "instant",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "e65735b6d7628a22",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "ab631873b6bcdb84"
+    },
+    "remix": "m15",
+    "mechanics": "fd29f9cfb5452cca",
+    "mechanicsFinalized": "fd29f9cfb5452cca",
+    "mappedTemplate": "m15"
+   },
+   "mh2-350": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "71dd59e2df4f8706",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "ab631873b6bcdb84"
+    },
+    "remix": "m15",
+    "mechanics": "76fc59fe662a6d77",
+    "mechanicsFinalized": "76fc59fe662a6d77",
+    "mappedTemplate": "m15"
+   },
+   "mh2-351": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "2b6ad83c6462eb6e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "ab631873b6bcdb84"
+    },
+    "remix": "m15",
+    "mechanics": "6778083f0351c41e",
+    "mechanicsFinalized": "6778083f0351c41e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-352": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0aae7734f8a8133c",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "ab631873b6bcdb84"
+    },
+    "remix": "m15",
+    "mechanics": "f3a5300be8475472",
+    "mechanicsFinalized": "f3a5300be8475472",
+    "mappedTemplate": "m15"
+   },
+   "mh2-353": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "de31cce745fc2976",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "ab631873b6bcdb84"
+    },
+    "remix": "m15",
+    "mechanics": "b444197f3dca582f",
+    "mechanicsFinalized": "b444197f3dca582f",
+    "mappedTemplate": "m15"
+   },
+   "mh2-354": {
+    "kind": "sorcery",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "3975d0e5a54a47f5",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "cf194a4d7e0cf8a4"
+    },
+    "remix": "m15",
+    "mechanics": "34b958a4efe3f18b",
+    "mechanicsFinalized": "34b958a4efe3f18b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-355": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "01db9150f92a85d6",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "cf194a4d7e0cf8a4"
+    },
+    "remix": "m15",
+    "mechanics": "d3401aefe817aa68",
+    "mechanicsFinalized": "d3401aefe817aa68",
+    "mappedTemplate": "m15"
+   },
+   "mh2-356": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "1e112eac61a7d10d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "cf194a4d7e0cf8a4"
+    },
+    "remix": "m15",
+    "mechanics": "6971016eec7c8bb6",
+    "mechanicsFinalized": "6971016eec7c8bb6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-357": {
+    "kind": "enchantment",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "de88b1b3089ceb4c",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "cf194a4d7e0cf8a4"
+    },
+    "remix": "m15",
+    "mechanics": "b498c7535773231f",
+    "mechanicsFinalized": "b498c7535773231f",
+    "mappedTemplate": "m15"
+   },
+   "mh2-358": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "89e4e78c67560e20",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "cf194a4d7e0cf8a4"
+    },
+    "remix": "m15",
+    "mechanics": "431f46e216b0a31d",
+    "mechanicsFinalized": "431f46e216b0a31d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-359": {
+    "kind": "instant",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "231a11b8620e9097",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "cf194a4d7e0cf8a4"
+    },
+    "remix": "m15",
+    "mechanics": "4ffc1769414b35fb",
+    "mechanicsFinalized": "4ffc1769414b35fb",
+    "mappedTemplate": "m15"
+   },
+   "mh2-360": {
+    "kind": "creature",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "3e093741d6a01512",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "2e643242416ecdaa"
+    },
+    "remix": "m15artifact",
+    "mechanics": "6791f2223760d787",
+    "mechanicsFinalized": "6791f2223760d787",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-361": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "657a10473ea67d39",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "78ebdd0ed848e2c3",
+    "mechanicsFinalized": "78ebdd0ed848e2c3",
+    "mappedTemplate": "m15"
+   },
+   "mh2-362": {
+    "kind": "artifact",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "51d34ff9e4086d3b",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "2e643242416ecdaa"
+    },
+    "remix": "m15artifact",
+    "mechanics": "aa7af1906f32ad91",
+    "mechanicsFinalized": "aa7af1906f32ad91",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-363": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "39201559362161d5",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "434c6f75157fabfd",
+    "mechanicsFinalized": "434c6f75157fabfd",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-364": {
+    "kind": "creature",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "dbf03b368d3948ba",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "2e643242416ecdaa"
+    },
+    "remix": "m15artifact",
+    "mechanics": "3ea582b05c131c1d",
+    "mechanicsFinalized": "3ea582b05c131c1d",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-365": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "40a5e07f66f64f95",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "4049382fd7a8f41a",
+    "mechanicsFinalized": "4049382fd7a8f41a",
+    "mappedTemplate": "m15"
+   },
+   "mh2-366": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "74c5ba47240c9369",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "045d3e993ec5a28d",
+    "mechanicsFinalized": "045d3e993ec5a28d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-367": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "71a3025410f398f9",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "e4e4fa79f8847010",
+    "mechanicsFinalized": "e4e4fa79f8847010",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-368": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "9726f85e915ff21d",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "5534f4123f015953",
+    "mechanicsFinalized": "5534f4123f015953",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-369": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "e6755e29e5986d4a",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "0564c61cd55ff22b",
+    "mechanicsFinalized": "0564c61cd55ff22b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-370": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "2757420c1322e8bf",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "289d5a58e14e3123",
+    "mechanicsFinalized": "289d5a58e14e3123",
+    "mappedTemplate": "m15"
+   },
+   "mh2-371": {
+    "kind": "enchantment",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "89910c2e20a4d970",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "29f596717d8a0c17",
+    "mechanicsFinalized": "29f596717d8a0c17",
+    "mappedTemplate": "m15"
+   },
+   "mh2-372": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "7cd6d9809c7aa2be",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "6091f2edea591943",
+    "mechanicsFinalized": "6091f2edea591943",
+    "mappedTemplate": "m15"
+   },
+   "mh2-373": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "0e4e930088d6511a",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "51eb0bb482640da4",
+    "mechanicsFinalized": "51eb0bb482640da4",
+    "mappedTemplate": "m15"
+   },
+   "mh2-374": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "e6b9373244030dc2",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "b9dab2930e04756c",
+    "mechanicsFinalized": "b9dab2930e04756c",
+    "mappedTemplate": "m15"
+   },
+   "mh2-375": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "7c7b86677687c383",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "833362a92c266318",
+    "mechanicsFinalized": "833362a92c266318",
+    "mappedTemplate": "m15"
+   },
+   "mh2-376": {
+    "kind": "aftermath",
+    "frame_template": null,
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none",
+     "firstPartColor": [
+      "green"
+     ]
+    },
+    "patch": "3372f00edd90c571",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "aftermath",
+     "landOn": null,
+     "sha": "84b5e9be8f59b61f"
+    },
+    "remix": "aftermath",
+    "mechanics": "752ba636cf4e6432",
+    "mechanicsFinalized": "752ba636cf4e6432",
+    "mappedTemplate": null
+   },
+   "mh2-377": {
+    "kind": "creature",
+    "frame_template": "m15",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "1ec2e48eea060395",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "nearest",
+     "template": "m15",
+     "landOn": null,
+     "sha": "95c0fe8c9dfeebf8"
+    },
+    "remix": "m15",
+    "mechanics": "59882bcda0511c5a",
+    "mechanicsFinalized": "59882bcda0511c5a",
+    "mappedTemplate": "m15"
+   },
+   "mh2-378": {
+    "kind": "artifact",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "6ac78adb9e63917f",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "c82856276928cad9"
+    },
+    "remix": "m15artifact",
+    "mechanics": "4ed5f81e95a8d191",
+    "mechanicsFinalized": "4ed5f81e95a8d191",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-379": {
+    "kind": "artifact",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "2383daed4ddd2863",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "fffe9c8124bf8158"
+    },
+    "remix": "m15artifact",
+    "mechanics": "19b8e0fba9690905",
+    "mechanicsFinalized": "19b8e0fba9690905",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-380": {
+    "kind": "saga",
+    "frame_template": null,
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0cd7e7298b048867",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "saga",
+     "landOn": null,
+     "sha": "136dc832ec44a305"
+    },
+    "remix": "saga",
+    "mechanics": "58c91c8d3ce8f311",
+    "mechanicsFinalized": "58c91c8d3ce8f311",
+    "mappedTemplate": null
+   }
+  },
+  "all": {
+   "mh2-327": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f58e6e12c3e116ee",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "c78d8be55626c5c6",
+    "mechanicsFinalized": "c78d8be55626c5c6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-328": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "f89ddb968087a8a2",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "9727c43ab5c9de23",
+    "mechanicsFinalized": "9727c43ab5c9de23",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-329": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "0c959a9cfa4b27d4",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "268d1bdd70715c94",
+    "mechanicsFinalized": "268d1bdd70715c94",
+    "mappedTemplate": "m15"
+   },
+   "mh2-330": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "eca0944875e948f9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "e478de669681e88c",
+    "mechanicsFinalized": "e478de669681e88c",
+    "mappedTemplate": "m15"
+   },
+   "mh2-331": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "ce25d66c1cc3838e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "ee2fa9de7eadd5e2",
+    "mechanicsFinalized": "ee2fa9de7eadd5e2",
+    "mappedTemplate": "m15"
+   },
+   "mh2-332": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "ac3d72283b5db19c",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "bc39d37d458ba1ca",
+    "mechanicsFinalized": "bc39d37d458ba1ca",
+    "mappedTemplate": "m15"
+   },
+   "mh2-333": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "7d7285787664704b",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "3f312f2e6aecce57",
+    "mechanicsFinalized": "3f312f2e6aecce57",
+    "mappedTemplate": "m15"
+   },
+   "mh2-334": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "a65f8ba5a62784c9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "171cf5b4ba5d53dc",
+    "mechanicsFinalized": "171cf5b4ba5d53dc",
+    "mappedTemplate": "m15"
+   },
+   "mh2-335": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f8dccb26dd10b0f9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "d0f8d7d4f49ccf77",
+    "mechanicsFinalized": "d0f8d7d4f49ccf77",
+    "mappedTemplate": "m15"
+   },
+   "mh2-336": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "121c835c26e149f8",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "1fc277ff57a2f95e",
+    "mechanicsFinalized": "1fc277ff57a2f95e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-337": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "dbdb8eef2bc44265",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "79f5804affc7eb7c",
+    "mechanicsFinalized": "79f5804affc7eb7c",
+    "mappedTemplate": "m15"
+   },
+   "mh2-338": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "758baf24d35fc7ad",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "0be77bf9d97a8b94",
+    "mechanicsFinalized": "0be77bf9d97a8b94",
+    "mappedTemplate": "m15"
+   },
+   "mh2-339": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "d14f81d932c4c46d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "dbbb109c46736b2d",
+    "mechanicsFinalized": "dbbb109c46736b2d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-340": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "d98aa822a6a9487d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "2e25098c4456cdb9",
+    "mechanicsFinalized": "2e25098c4456cdb9",
+    "mappedTemplate": "m15"
+   },
+   "mh2-341": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "752d0d5fcffad822",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "0175ee82bdf51ec8",
+    "mechanicsFinalized": "0175ee82bdf51ec8",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-342": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "d345530c877c7c75",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "d3eb2132c3b5715b",
+    "mechanicsFinalized": "d3eb2132c3b5715b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-343": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "eaa880df3c4bc985",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "41c77085de39a48a",
+    "mechanicsFinalized": "41c77085de39a48a",
+    "mappedTemplate": "m15"
+   },
+   "mh2-344": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0d6a9b1929f421ec",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "0ba52dd9105ecadf",
+    "mechanicsFinalized": "0ba52dd9105ecadf",
+    "mappedTemplate": "m15"
+   },
+   "mh2-345": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "c131901d3d5b162a",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "4562b5d162f59864",
+    "mechanicsFinalized": "4562b5d162f59864",
+    "mappedTemplate": "m15"
+   },
+   "mh2-346": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "0a93fe0e0ccb697e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "884fc9519541b7a6",
+    "mechanicsFinalized": "884fc9519541b7a6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-347": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "4e2b528ce03922a3",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "7f7f257d3e6559da",
+    "mechanicsFinalized": "7f7f257d3e6559da",
+    "mappedTemplate": "m15"
+   },
+   "mh2-348": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "c814ae3631e175f6",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "82f2e87b312b787b",
+    "mechanicsFinalized": "82f2e87b312b787b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-349": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "304470a2371e6a5e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "847803ad7ed2e0d8",
+    "mechanicsFinalized": "847803ad7ed2e0d8",
+    "mappedTemplate": "m15"
+   },
+   "mh2-350": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "1d76c2ddda49b525",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "03fa99ea2bc10f42",
+    "mechanicsFinalized": "03fa99ea2bc10f42",
+    "mappedTemplate": "m15"
+   },
+   "mh2-351": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "dd49feeb7539acf2",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "96c1cd6735b6949d",
+    "mechanicsFinalized": "96c1cd6735b6949d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-352": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "33ffb96a7fc94f80",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "81be9ae4631d6fd3",
+    "mechanicsFinalized": "81be9ae4631d6fd3",
+    "mappedTemplate": "m15"
+   },
+   "mh2-353": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "9bcf4d55fa17d01d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "e47b919b47e43db6",
+    "mechanicsFinalized": "e47b919b47e43db6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-354": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "4637ab78804e1f0d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "717080c6a476d439",
+    "mechanicsFinalized": "717080c6a476d439",
+    "mappedTemplate": "m15"
+   },
+   "mh2-355": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "daa90807fe629d3b",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "8d14f6473d01632e",
+    "mechanicsFinalized": "8d14f6473d01632e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-356": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "242d5e8e88b83ff8",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "e3d411acd03f3983",
+    "mechanicsFinalized": "e3d411acd03f3983",
+    "mappedTemplate": "m15"
+   },
+   "mh2-357": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "e80398fc9467cb4f",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "80eaf52a90c8053e",
+    "mechanicsFinalized": "80eaf52a90c8053e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-358": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "21dddc54fff0907e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "66a0fc14e50d728f",
+    "mechanicsFinalized": "66a0fc14e50d728f",
+    "mappedTemplate": "m15"
+   },
+   "mh2-359": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "b66e48a12d1300b1",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "40714f5a7e9d9638",
+    "mechanicsFinalized": "40714f5a7e9d9638",
+    "mappedTemplate": "m15"
+   },
+   "mh2-360": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "42a011a5d1f73e94",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "a48542d8b89ea8a8",
+    "mechanicsFinalized": "a48542d8b89ea8a8",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-361": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "e96f02dde138459e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "ea8aec41bcf4d2f9",
+    "mechanicsFinalized": "ea8aec41bcf4d2f9",
+    "mappedTemplate": "m15"
+   },
+   "mh2-362": {
+    "kind": "artifact",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "cda1b44d0c9d3871",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "6d2844df41b7c942",
+    "mechanicsFinalized": "6d2844df41b7c942",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-363": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "39201559362161d5",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "434c6f75157fabfd",
+    "mechanicsFinalized": "434c6f75157fabfd",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-364": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "bba022fcca43f329",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "89dbb6512cc31249",
+    "mechanicsFinalized": "89dbb6512cc31249",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-365": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "efa9f4fbadc910a4",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "481ceeca5b4b7d85",
+    "mechanicsFinalized": "481ceeca5b4b7d85",
+    "mappedTemplate": "m15"
+   },
+   "mh2-366": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "4e5731b5aacf5f22",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "eae9439db8b04466",
+    "mechanicsFinalized": "eae9439db8b04466",
+    "mappedTemplate": "m15"
+   },
+   "mh2-367": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "71a3025410f398f9",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "e4e4fa79f8847010",
+    "mechanicsFinalized": "e4e4fa79f8847010",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-368": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "9726f85e915ff21d",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "5534f4123f015953",
+    "mechanicsFinalized": "5534f4123f015953",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-369": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "47079da95899fbbb",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "c11e85b94cec4002",
+    "mechanicsFinalized": "c11e85b94cec4002",
+    "mappedTemplate": "m15"
+   },
+   "mh2-370": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "6a2f00eaed486ed2",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "c53ac68f1fb90489",
+    "mechanicsFinalized": "c53ac68f1fb90489",
+    "mappedTemplate": "m15"
+   },
+   "mh2-371": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "4505b0863b07d4cc",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "6221728962c8d026",
+    "mechanicsFinalized": "6221728962c8d026",
+    "mappedTemplate": "m15"
+   },
+   "mh2-372": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "e476b95ac54cc4fa",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "ecf1c78171e36dcd",
+    "mechanicsFinalized": "ecf1c78171e36dcd",
+    "mappedTemplate": "m15"
+   },
+   "mh2-373": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "21f03b428150348c",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "4ead67c2f05fb2ff",
+    "mechanicsFinalized": "4ead67c2f05fb2ff",
+    "mappedTemplate": "m15"
+   },
+   "mh2-374": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "c4719f7f2473cb0e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "2895407fc95118cb",
+    "mechanicsFinalized": "2895407fc95118cb",
+    "mappedTemplate": "m15"
+   },
+   "mh2-375": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f0134964b559b7c9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "51e0b23a30680bfb",
+    "mechanicsFinalized": "51e0b23a30680bfb",
+    "mappedTemplate": "m15"
+   },
+   "mh2-376": {
+    "kind": "aftermath",
+    "frame_template": null,
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none",
+     "firstPartColor": [
+      "green"
+     ]
+    },
+    "patch": "3372f00edd90c571",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "aftermath",
+     "landOn": null,
+     "sha": "84b5e9be8f59b61f"
+    },
+    "remix": "aftermath",
+    "mechanics": "752ba636cf4e6432",
+    "mechanicsFinalized": "752ba636cf4e6432",
+    "mappedTemplate": null
+   },
+   "mh2-377": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "4eed6d8c9741f6d9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "84b952b7504bbeb1",
+    "mechanicsFinalized": "84b952b7504bbeb1",
+    "mappedTemplate": "m15"
+   },
+   "mh2-378": {
+    "kind": "artifact",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "6ac78adb9e63917f",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "c82856276928cad9"
+    },
+    "remix": "m15artifact",
+    "mechanics": "4ed5f81e95a8d191",
+    "mechanicsFinalized": "4ed5f81e95a8d191",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-379": {
+    "kind": "artifact",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "50393cee07caab14",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "9f65d6690e832054",
+    "mechanicsFinalized": "9f65d6690e832054",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-380": {
+    "kind": "saga",
+    "frame_template": null,
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0cd7e7298b048867",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "saga",
+     "landOn": null,
+     "sha": "136dc832ec44a305"
+    },
+    "remix": "saga",
+    "mechanics": "58c91c8d3ce8f311",
+    "mechanicsFinalized": "58c91c8d3ce8f311",
+    "mappedTemplate": null
+   }
+  },
+  "all-but-aftermath-saga": {
+   "mh2-327": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f58e6e12c3e116ee",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "c78d8be55626c5c6",
+    "mechanicsFinalized": "c78d8be55626c5c6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-328": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "f89ddb968087a8a2",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "9727c43ab5c9de23",
+    "mechanicsFinalized": "9727c43ab5c9de23",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-329": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "0c959a9cfa4b27d4",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "268d1bdd70715c94",
+    "mechanicsFinalized": "268d1bdd70715c94",
+    "mappedTemplate": "m15"
+   },
+   "mh2-330": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "eca0944875e948f9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "e478de669681e88c",
+    "mechanicsFinalized": "e478de669681e88c",
+    "mappedTemplate": "m15"
+   },
+   "mh2-331": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "ce25d66c1cc3838e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "ee2fa9de7eadd5e2",
+    "mechanicsFinalized": "ee2fa9de7eadd5e2",
+    "mappedTemplate": "m15"
+   },
+   "mh2-332": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "ac3d72283b5db19c",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "bc39d37d458ba1ca",
+    "mechanicsFinalized": "bc39d37d458ba1ca",
+    "mappedTemplate": "m15"
+   },
+   "mh2-333": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "7d7285787664704b",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "3f312f2e6aecce57",
+    "mechanicsFinalized": "3f312f2e6aecce57",
+    "mappedTemplate": "m15"
+   },
+   "mh2-334": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "a65f8ba5a62784c9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "171cf5b4ba5d53dc",
+    "mechanicsFinalized": "171cf5b4ba5d53dc",
+    "mappedTemplate": "m15"
+   },
+   "mh2-335": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f8dccb26dd10b0f9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "d0f8d7d4f49ccf77",
+    "mechanicsFinalized": "d0f8d7d4f49ccf77",
+    "mappedTemplate": "m15"
+   },
+   "mh2-336": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "121c835c26e149f8",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "1fc277ff57a2f95e",
+    "mechanicsFinalized": "1fc277ff57a2f95e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-337": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "dbdb8eef2bc44265",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "79f5804affc7eb7c",
+    "mechanicsFinalized": "79f5804affc7eb7c",
+    "mappedTemplate": "m15"
+   },
+   "mh2-338": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "758baf24d35fc7ad",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "0be77bf9d97a8b94",
+    "mechanicsFinalized": "0be77bf9d97a8b94",
+    "mappedTemplate": "m15"
+   },
+   "mh2-339": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "d14f81d932c4c46d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "dbbb109c46736b2d",
+    "mechanicsFinalized": "dbbb109c46736b2d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-340": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "d98aa822a6a9487d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "2e25098c4456cdb9",
+    "mechanicsFinalized": "2e25098c4456cdb9",
+    "mappedTemplate": "m15"
+   },
+   "mh2-341": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "752d0d5fcffad822",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "0175ee82bdf51ec8",
+    "mechanicsFinalized": "0175ee82bdf51ec8",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-342": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "d345530c877c7c75",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "d3eb2132c3b5715b",
+    "mechanicsFinalized": "d3eb2132c3b5715b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-343": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "eaa880df3c4bc985",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "41c77085de39a48a",
+    "mechanicsFinalized": "41c77085de39a48a",
+    "mappedTemplate": "m15"
+   },
+   "mh2-344": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0d6a9b1929f421ec",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "0ba52dd9105ecadf",
+    "mechanicsFinalized": "0ba52dd9105ecadf",
+    "mappedTemplate": "m15"
+   },
+   "mh2-345": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "c131901d3d5b162a",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "4562b5d162f59864",
+    "mechanicsFinalized": "4562b5d162f59864",
+    "mappedTemplate": "m15"
+   },
+   "mh2-346": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "0a93fe0e0ccb697e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "884fc9519541b7a6",
+    "mechanicsFinalized": "884fc9519541b7a6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-347": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "4e2b528ce03922a3",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "7f7f257d3e6559da",
+    "mechanicsFinalized": "7f7f257d3e6559da",
+    "mappedTemplate": "m15"
+   },
+   "mh2-348": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "c814ae3631e175f6",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "82f2e87b312b787b",
+    "mechanicsFinalized": "82f2e87b312b787b",
+    "mappedTemplate": "m15"
+   },
+   "mh2-349": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "304470a2371e6a5e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "847803ad7ed2e0d8",
+    "mechanicsFinalized": "847803ad7ed2e0d8",
+    "mappedTemplate": "m15"
+   },
+   "mh2-350": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "1d76c2ddda49b525",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "03fa99ea2bc10f42",
+    "mechanicsFinalized": "03fa99ea2bc10f42",
+    "mappedTemplate": "m15"
+   },
+   "mh2-351": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "dd49feeb7539acf2",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "96c1cd6735b6949d",
+    "mechanicsFinalized": "96c1cd6735b6949d",
+    "mappedTemplate": "m15"
+   },
+   "mh2-352": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "33ffb96a7fc94f80",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "81be9ae4631d6fd3",
+    "mechanicsFinalized": "81be9ae4631d6fd3",
+    "mappedTemplate": "m15"
+   },
+   "mh2-353": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "9bcf4d55fa17d01d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "e47b919b47e43db6",
+    "mechanicsFinalized": "e47b919b47e43db6",
+    "mappedTemplate": "m15"
+   },
+   "mh2-354": {
+    "kind": "sorcery",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "4637ab78804e1f0d",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "717080c6a476d439",
+    "mechanicsFinalized": "717080c6a476d439",
+    "mappedTemplate": "m15"
+   },
+   "mh2-355": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "daa90807fe629d3b",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "8d14f6473d01632e",
+    "mechanicsFinalized": "8d14f6473d01632e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-356": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "242d5e8e88b83ff8",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "e3d411acd03f3983",
+    "mechanicsFinalized": "e3d411acd03f3983",
+    "mappedTemplate": "m15"
+   },
+   "mh2-357": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "e80398fc9467cb4f",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "80eaf52a90c8053e",
+    "mechanicsFinalized": "80eaf52a90c8053e",
+    "mappedTemplate": "m15"
+   },
+   "mh2-358": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "21dddc54fff0907e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "66a0fc14e50d728f",
+    "mechanicsFinalized": "66a0fc14e50d728f",
+    "mappedTemplate": "m15"
+   },
+   "mh2-359": {
+    "kind": "instant",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "b66e48a12d1300b1",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "40714f5a7e9d9638",
+    "mechanicsFinalized": "40714f5a7e9d9638",
+    "mappedTemplate": "m15"
+   },
+   "mh2-360": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "42a011a5d1f73e94",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "a48542d8b89ea8a8",
+    "mechanicsFinalized": "a48542d8b89ea8a8",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-361": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "e96f02dde138459e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "ea8aec41bcf4d2f9",
+    "mechanicsFinalized": "ea8aec41bcf4d2f9",
+    "mappedTemplate": "m15"
+   },
+   "mh2-362": {
+    "kind": "artifact",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "cda1b44d0c9d3871",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "6d2844df41b7c942",
+    "mechanicsFinalized": "6d2844df41b7c942",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-363": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "39201559362161d5",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "434c6f75157fabfd",
+    "mechanicsFinalized": "434c6f75157fabfd",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-364": {
+    "kind": "creature",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "bba022fcca43f329",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "89dbb6512cc31249",
+    "mechanicsFinalized": "89dbb6512cc31249",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-365": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "efa9f4fbadc910a4",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "481ceeca5b4b7d85",
+    "mechanicsFinalized": "481ceeca5b4b7d85",
+    "mappedTemplate": "m15"
+   },
+   "mh2-366": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "4e5731b5aacf5f22",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "eae9439db8b04466",
+    "mechanicsFinalized": "eae9439db8b04466",
+    "mappedTemplate": "m15"
+   },
+   "mh2-367": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "71a3025410f398f9",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "e4e4fa79f8847010",
+    "mechanicsFinalized": "e4e4fa79f8847010",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-368": {
+    "kind": "planeswalker",
+    "frame_template": "m15pw",
+    "printed_part_color": null,
+    "style": {
+     "crown": false,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "9726f85e915ff21d",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15pw",
+     "landOn": null,
+     "sha": "92beda84c2e3f6a5"
+    },
+    "remix": "m15pw",
+    "mechanics": "5534f4123f015953",
+    "mechanicsFinalized": "5534f4123f015953",
+    "mappedTemplate": "m15pw"
+   },
+   "mh2-369": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "47079da95899fbbb",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "c11e85b94cec4002",
+    "mechanicsFinalized": "c11e85b94cec4002",
+    "mappedTemplate": "m15"
+   },
+   "mh2-370": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "6a2f00eaed486ed2",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "c53ac68f1fb90489",
+    "mechanicsFinalized": "c53ac68f1fb90489",
+    "mappedTemplate": "m15"
+   },
+   "mh2-371": {
+    "kind": "enchantment",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "4505b0863b07d4cc",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "6221728962c8d026",
+    "mechanicsFinalized": "6221728962c8d026",
+    "mappedTemplate": "m15"
+   },
+   "mh2-372": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "e476b95ac54cc4fa",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "ecf1c78171e36dcd",
+    "mechanicsFinalized": "ecf1c78171e36dcd",
+    "mappedTemplate": "m15"
+   },
+   "mh2-373": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "21f03b428150348c",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "4ead67c2f05fb2ff",
+    "mechanicsFinalized": "4ead67c2f05fb2ff",
+    "mappedTemplate": "m15"
+   },
+   "mh2-374": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "c4719f7f2473cb0e",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "2895407fc95118cb",
+    "mechanicsFinalized": "2895407fc95118cb",
+    "mappedTemplate": "m15"
+   },
+   "mh2-375": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none"
+    },
+    "patch": "f0134964b559b7c9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "51e0b23a30680bfb",
+    "mechanicsFinalized": "51e0b23a30680bfb",
+    "mappedTemplate": "m15"
+   },
+   "mh2-376": {
+    "kind": "aftermath",
+    "frame_template": null,
+    "printed_part_color": false,
+    "style": {
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "none",
+     "firstPartColor": [
+      "green"
+     ],
+     "partColor": false
+    },
+    "patch": "697d96faf430d25f",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "aftermath",
+     "landOn": null,
+     "sha": "84b5e9be8f59b61f"
+    },
+    "remix": "m15",
+    "mechanics": "cd2786671a16fb83",
+    "mechanicsFinalized": "972afd9134ae78dc",
+    "mappedTemplate": null
+   },
+   "mh2-377": {
+    "kind": "creature",
+    "frame_template": "mh2sketch",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "twoColor": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "4eed6d8c9741f6d9",
+    "match": {
+     "signature": "showcase/mh2/sketch",
+     "status": "exact",
+     "template": "mh2sketch",
+     "landOn": null,
+     "sha": "a261876ca643563a"
+    },
+    "remix": "mh2sketch",
+    "mechanics": "84b952b7504bbeb1",
+    "mechanicsFinalized": "84b952b7504bbeb1",
+    "mappedTemplate": "m15"
+   },
+   "mh2-378": {
+    "kind": "artifact",
+    "frame_template": "m15artifact",
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "6ac78adb9e63917f",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "m15artifact",
+     "landOn": null,
+     "sha": "c82856276928cad9"
+    },
+    "remix": "m15artifact",
+    "mechanics": "4ed5f81e95a8d191",
+    "mechanicsFinalized": "4ed5f81e95a8d191",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-379": {
+    "kind": "artifact",
+    "frame_template": "mh2sketchartifact",
+    "printed_part_color": null,
+    "style": {
+     "crown": true,
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "50393cee07caab14",
+    "match": {
+     "signature": "showcase/mh2/sketch/artifact",
+     "status": "exact",
+     "template": "mh2sketchartifact",
+     "landOn": null,
+     "sha": "ee235f5da089cceb"
+    },
+    "remix": "mh2sketchartifact",
+    "mechanics": "9f65d6690e832054",
+    "mechanicsFinalized": "9f65d6690e832054",
+    "mappedTemplate": "m15artifact"
+   },
+   "mh2-380": {
+    "kind": "saga",
+    "frame_template": null,
+    "printed_part_color": null,
+    "style": {
+     "collector": "2015",
+     "stamp": "oval"
+    },
+    "patch": "0cd7e7298b048867",
+    "match": {
+     "signature": "showcase",
+     "status": "nearest",
+     "template": "saga",
+     "landOn": null,
+     "sha": "136dc832ec44a305"
+    },
+    "remix": "m15",
+    "mechanics": "962f625aa6f5fc41",
+    "mechanicsFinalized": "962f625aa6f5fc41",
+    "mappedTemplate": null
+   }
+  }
+ }
+}

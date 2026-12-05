@@ -704,6 +704,10 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // is a saga) and no token.
   mh2sketch: ["creature", "instant", "sorcery", "enchantment"],
   mh2sketchartifact: ["artifact", "creature"],
+  // …and its two layout skins (TODO 4.67's follow-ups): the Aftermath and
+  // Saga kinds' alone, as the layout frames they re-dress.
+  mh2sketchaftermath: ["aftermath"],
+  mh2sketchsaga: ["saga"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
   // The light box (TODO 4.37) dresses what its dark twin dresses: a new
@@ -891,6 +895,11 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The textured saga (TODO 4.5d): the saga's own types — a saga whose
   // words say Creature prints on the saga creature body (FIN's summons).
   saganyx: LAYOUT_KIND_CARD_TYPES.saga,
+  // The Modern Horizons 2 sketch layouts (TODO 4.67's follow-ups): their
+  // layouts' own types — new, so no stored card of another type predates
+  // them (a saga whose words say Creature prints on the saga creature body).
+  mh2sketchaftermath: LAYOUT_KIND_CARD_TYPES.aftermath,
+  mh2sketchsaga: LAYOUT_KIND_CARD_TYPES.saga,
   // The Room (TODO 4.27): an enchantment, every printing — new, so no
   // stored card of another type predates it.
   room: LAYOUT_KIND_CARD_TYPES.room,
@@ -1391,6 +1400,16 @@ export function isSagaCreatureDress(template: FrameTemplate): boolean {
  *  only — every saga whose words say Creature prints the saga creature body
  *  (FIN's summons), so it is the inverse half of the saga creature's rule. */
 const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
+/** The saga's LOOKS for plain sagas — the textured saga and the Modern
+ *  Horizons 2 sketch saga (TODO 4.67 follow-up): neither draws a P/T, so a
+ *  saga whose words say Creature prints the saga creature body instead. */
+const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEXTURED_SAGA, "mh2sketchsaga"]);
+
+/** True for a saga LOOK for plain sagas (the textured saga, the MH2 sketch
+ *  saga): a look a saga's Creature word can't stay on. */
+export function isPlainSagaLook(template: FrameTemplate | string | null | undefined): boolean {
+  return PLAIN_SAGA_LOOKS.has(template as FrameTemplate);
+}
 
 /** True when this card may wear the template as far as its type words go —
  *  the saga bodies' per-card half, both ways: the saga creature body only
@@ -1402,13 +1421,13 @@ const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
 export function sagaCreatureFrameFits(template: FrameTemplate, type: TypeWordsFace): boolean {
   // (An emblem never says a word — its save drops them, withEmblemShape.)
   const creature = type.cardType !== "emblem" && typeLineHasWord(type, "Creature");
-  if (template === TEXTURED_SAGA) return !creature;
+  if (PLAIN_SAGA_LOOKS.has(template)) return !creature;
   return !isSagaCreatureDress(template) || creature;
 }
 
 /** Why a saga body is refused on a card (sagaCreatureFrameFits). */
 export function sagaCreatureDressReason(template: FrameTemplate): string | null {
-  if (template === TEXTURED_SAGA) return `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are not creatures — a saga creature prints on the Saga creature frame`;
+  if (PLAIN_SAGA_LOOKS.has(template)) return `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are not creatures — a saga creature prints on the Saga creature frame`;
   return isSagaCreatureDress(template) ? `The ${FRAME_TEMPLATE_LABELS[template]} frame is for sagas that are creatures` : null;
 }
 
@@ -1478,7 +1497,8 @@ export function colorlessFrameReason(template: FrameTemplate): string | null {
 
 /**
  * The frame the type words pick for a card of `kind` on `template`: a SAGA
- * on the saga frame — or its textured look (TODO 4.5d, `saganyx`) — takes
+ * on the saga frame — or its textured or sketch look (TODO 4.5d,
+ * `saganyx`; TODO 4.67, `mh2sketchsaga`) — takes
  * the saga creature body when its words say Creature, and a card on the
  * body goes back to a saga look when they no longer do (the server refuses
  * it there): `returnTo`, the look it came from (the creator passes the
@@ -1495,7 +1515,7 @@ export function sagaCreatureFrameFor(
 ): FrameTemplate {
   if (kind !== "saga") return template;
   const creature = typeLineHasWord(type, "Creature");
-  if ((template === SAGA_CREATURE_DRESS.base || template === TEXTURED_SAGA) && creature) return SAGA_CREATURE_DRESS.template;
+  if ((template === SAGA_CREATURE_DRESS.base || PLAIN_SAGA_LOOKS.has(template)) && creature) return SAGA_CREATURE_DRESS.template;
   if (template === SAGA_CREATURE_DRESS.template && !creature) return returnTo;
   return template;
 }
