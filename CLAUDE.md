@@ -1170,8 +1170,9 @@ Rules and gotchas:
   `docs/FRAMES.md` "The Station frame".
 - The leveler frame (`m15leveler`; TODO 4.5e, owner decisions 1a–10a and
   Q11–Q14, 2026-12-04): Rise of the Eldrazi's level-up creatures on the 2015
-  design (DDP 2015 → LCC 2023; the 2003 design is PR 3, optional). NO
-  `m15leveler` colour is ticked until PR 2 (the AI) merges (Q13). Masters:
+  design (DDP 2015 → LCC 2023; the 2003 design is PR 3, optional). No
+  `m15leveler` colour was ticked before PR 2 (the AI, #861) merged (Q13).
+  Masters:
   the published M15 recipe's master with Card Conjurer's 'Levelers' box, its
   right-edge pinline, two arrows and three-plate sheet over it at the pack's
   1500 × 2100 (`CC_TEMPLATES.m15leveler`: `workSize`, a layer's `within`;
@@ -1204,17 +1205,37 @@ Rules and gotchas:
   `formState.defaultValues` — and on the server only on the parts a save
   changed (`mapLevelerParts` through `storedKindOf` in
   `lib/validation/print-typography.ts`; the LEVEL and P/T lines never); on
-  the frame the P/T inputs read "Base power / toughness". M15's crown (opt-in), stamp notch and collector line. Imports:
-  the 14 black-bordered 2015 printings exact once verified (`layout/2015`),
-  the 2003 ones (`leveler/older`), MB2 #23 and the Secret Lair borderless
-  pair nearest, main's landing short of verification; the playtest land
-  keeps its kind (the `leveler` gap, 4.5e). Every REMIX of a leveler
-  printing (deck remix, Bulk Customize, Re-art) lands as main's import,
-  verified or not: the patch keeps main's record (`printed_leveler_main`,
-  the finalized patch too) and the remix swaps it in (`levelerMainPatch`;
-  `tests/unit/scryfall/leveler-fallback-main.test.ts` holds main's recorded
-  outcomes); an own leveler's remix keeps no leveler frame. An ADDITION: no
-  bump, no sweep, no badge. `docs/FRAMES.md` "The leveler frame (4.5e)".
+  the frame the P/T inputs read "Base power / toughness". M15's crown
+  (opt-in), stamp notch and collector line. Imports: the 14 black-bordered
+  2015 printings exact once verified (`layout/2015`), the 2003 ones
+  (`leveler/older`), MB2 #23 and the Secret Lair borderless pair nearest,
+  main's landing short of verification; the playtest land keeps its kind
+  (the `leveler` gap, 4.5e). The AI (PR 2, `lib/ai/leveler-design.ts`):
+  "Leveler" is an AI dialog layout kind (`AI_LAYOUT_KINDS` →
+  `m15leveler`), and print's grammar goes to the designer and the judge for
+  that kind ONLY (`LEVELER_SHAPE_RULES` / `LEVELER_JUDGE_RULE`; every other
+  call's system prompt, schema and prompt are main's —
+  `job-judge-pinned.test.ts`, with the judge and the repair run — and so is
+  every payload, `job-payloads-pinned.test.ts`). The lint's errors (no Level
+  up line, not exactly two LEVEL lines, a LEVEL line with no P/T line,
+  ranges that don't join up and rise) keep a generated card OFF the frame
+  unless its text has the shape (`layoutFitOf`: `frame_unfit` at plan time,
+  nothing charged); the machine fix (`repairLevelerText`) respells and joins
+  the ranges, reads a number whole, never past "LEVEL 99+", and never
+  invents a level. A per-field rules-text fill on the frame never removes or
+  rewrites a LEVEL or P/T line: two levels with their P/Ts are kept byte for
+  byte (`locked.leveler_text`, `levelerFillText`), and one, three or more, or
+  a LEVEL line with no P/T is refused before the AI is asked
+  (`levelerFillRefusal`, `LEVELER_TEXT_UNFIT`). A remix lands where the
+  import lands (`finalizeImportMatch`; the finalized patch keeps
+  `printed_leveler_main` for a second pass, and a patch that already fell
+  back is left alone; `tests/unit/scryfall/leveler-fallback-main.test.ts`
+  holds main's outcomes where the frame is unverified); an own card keeps
+  the frame where the gates pass. On the frame the renaming never touches a LEVEL, P/T or
+  Level up line (`applyRemixNames` `keepLine`, `isLevelerStructureLine`),
+  and a new name that changes one fails the step, refunded once
+  (`sameLevelerShape`, `REMIX_LEVELER_SHAPE_LOST`). An ADDITION: no bump, no
+  sweep, no badge. `docs/FRAMES.md` "The leveler frame (4.5e)".
 - The Prepare frame (`prepare`; TODO 4.27): Secrets of Strixhaven's Prepare
   creatures — M15 with the SPELL on a page on the RIGHT, the creature's
   rules in the left box. It is the `adventure` capability on its own rects
