@@ -13444,7 +13444,13 @@ plain land back keeps it).
   wears; short of that, the plain land back exactly as before. `bodyFor`'s
   table is unchanged. The server's gate, the creator (`creatorBackBodyFor`:
   on an edit the stored body wins until the family changes, as the gate's)
-  and the reference validator read it. Lost Caverns of Ixalan's parchment
+  and the reference validator read it. The GREY master is the colourless
+  land's alone (Treasure Cove, Spires of Orazca): where the caller knows
+  the colour the back wears and its rules text (the gate, the creator), a
+  colourless back whose "Add …" sentences say a colour keeps the plain land
+  back — never grey parchment behind a blue land (a family switched on an
+  edit, a colour the parchment isn't published in yet, a remix that can't
+  move). Lost Caverns of Ixalan's parchment
   back (the ▼ at the right, cave paintings, no source) is another drawing:
   the arrows family, which Final Fantasy's plain land back shares, so
   nothing on a card could pick it — it stays nearest on the plain land
@@ -13460,7 +13466,14 @@ plain land back keeps it).
   that is published in the colour, colourless (the plain land back)
   elsewhere, until the maker picks a colour
   (`lib/creator/land-back-colour.ts`, `useLandBackColourFollow`); the back's
-  colour lock is unchanged.
+  colour lock is unchanged. A REMIX is a new card: a compass land back it
+  MOVES onto the parchment (its source saved on the plain land back,
+  colourless) takes its land's colour the same way where the parchment is
+  published in it — the creator's remix through the same follow (the form's
+  step, never the maker's change: it marks nothing dirty), the deck AI's
+  own-card remix through `remixLandBackColour` (`ownCardRemixFrame`); short
+  of it, the colour it was saved with, on the plain land back. A back
+  already on the parchment keeps its parent's colour.
 - **"(Transforms from …)"** is Oracle text — the first line of the back's
   rules on every parchment printing — and stays plain text (owner decision
   7): imported as the back's rules, typed by a maker, never derived, never

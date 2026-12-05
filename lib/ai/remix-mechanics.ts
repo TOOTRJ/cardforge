@@ -24,7 +24,7 @@ import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
 import { finalizeImportMatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
-import { bodyFor, dfcBodyOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
+import { bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
 import {
   FRAME_TEMPLATE_VALUES,
   PREMIUM_FRAME_TEMPLATES,
@@ -41,7 +41,8 @@ import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { isTokenPairBack, isTokenPairFront } from "@/lib/cards/token-faces";
 import { tokenBackBodyFor } from "@/lib/creator/token-back";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
-import { dfcFrontColorError, dfcFrontTypeError, resolveDfcBackFace } from "@/lib/cards/dfc-gate";
+import { dfcFamilyOf, dfcFrontColorError, dfcFrontTypeError, resolveDfcBackFace } from "@/lib/cards/dfc-gate";
+import { remixLandBackColour } from "@/lib/creator/land-back-colour";
 import { serializeLoyalty, serializeSaga } from "@/lib/cards/face-content";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isArchTallTokenTemplate } from "@/lib/cards/token-height";
@@ -435,15 +436,32 @@ function keptOwnFrame(
     ) {
       return {};
     }
+    const family = storedAnatomyOf(source.frame_style).dfcIcon;
+    // A compass land back the remix MOVES onto the Ixalan parchment (TODO
+    // 5.8: its source saved on the plain land back, colourless) takes its
+    // land's colour from its text where the parchment is published in it —
+    // a remix is a new card, as the import and the creator's do; else the
+    // colour it was saved with (lib/creator/land-back-colour.ts).
+    // (A battle wears no family: never one.)
+    const landColour = isBattleFront(template) ? null : remixLandBackColour({
+      layout: dfcBodyOf(template)?.layout ?? null,
+      backType: back.card_type,
+      family: dfcFamilyOf(family),
+      look: dfcLookOf(template),
+      rulesText: back.rules_text,
+      storedBackTemplate: back.frame_style?.template,
+      verifiedKeys,
+    });
+    const carried = landColour ? { ...carriedBackFace(back), color_identity: landColour } : carriedBackFace(back);
     const gate = resolveDfcBackFace({
       frontTemplate: template,
       // (A battle's back — TODO 5.5 — names the ▼ back it derives: a back
       // with no body there is the legacy back, which the gate keeps as it
       // is and a remix leaves behind.)
       back: isBattleFront(template)
-        ? { ...carriedBackFace(back), frame_style: { template: bodyFor("transform", "back", back.card_type ?? null) ?? undefined } }
-        : carriedBackFace(back),
-      family: storedAnatomyOf(source.frame_style).dfcIcon,
+        ? { ...carried, frame_style: { template: bodyFor("transform", "back", back.card_type ?? null) ?? undefined } }
+        : carried,
+      family,
       frontColorIdentity: colours,
       verifiedKeys,
     });

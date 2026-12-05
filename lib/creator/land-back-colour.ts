@@ -11,13 +11,16 @@
 // the plain land back, exactly as before — where it is not. The follow ends
 // the first time the colour changes under anything else (the maker's pick,
 // as every creator follow ends at a pick); leaving the land type or the
-// compass family starts it again. A new card only: an edit keeps the stored
-// colour (the back's colour is locked, owner 2026-10-05) and a remix's is
-// its parent's. The hook is components/creator/use-land-back-colour.ts;
-// these are its pure parts.
+// compass family starts it again. An edit keeps the stored colour (the
+// back's colour is locked, owner 2026-10-05). A REMIX is a new card: a back
+// it MOVES onto the parchment (its source saved on the plain land back)
+// takes its land's colour the same way — the creator's remix through the
+// same follow, the deck AI's through remixLandBackColour — while a back
+// already on the parchment keeps its parent's. The hook is
+// components/creator/use-land-back-colour.ts; these are its pure parts.
 // ---------------------------------------------------------------------------
 
-import { ixalanLandBackBodyFor, type DfcIconFamily, type DfcLayout, type DfcLook } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_BODY, ixalanLandBackBodyFor, type DfcIconFamily, type DfcLayout, type DfcLook } from "@/lib/cards/dfc";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
@@ -44,6 +47,36 @@ export function landBackColourFor(input: {
   if (!parchment) return null;
   const colour = landManaColorIdentity(input.rulesText);
   return isFrameComboAvailable(parchment, pickFrameColorKey(colour), input.verifiedKeys) ? colour : ["colorless"];
+}
+
+/**
+ * A REMIX's land-back colour (TODO 5.8): a remix is a NEW card, so a
+ * compass land back it MOVES onto the Ixalan parchment — its source's back
+ * saved on another body (the plain land back, colourless) — takes its land's
+ * own mana colour from its text, where the parchment is published in it, as
+ * an import and a new card do; never the grey parchment behind a blue land.
+ * Null = the colour the source was saved with: a back already on the
+ * parchment (its colour its maker's), any other back, or a land whose colour
+ * the parchment isn't published in (a colourless back of a coloured land
+ * then keeps the plain land back, as saved — the grey master is the
+ * colourless land's alone, ixalanLandBackBodyFor). The deck AI's own-card
+ * remix (lib/ai/remix-mechanics.ts ownCardRemixFrame) asks it; the
+ * creator's remix runs the follow above, which gives the same answer.
+ */
+export function remixLandBackColour(input: {
+  layout: DfcLayout | null;
+  backType: string | null | undefined;
+  family: DfcIconFamily;
+  look: DfcLook;
+  rulesText: string | null | undefined;
+  storedBackTemplate: string | null | undefined;
+  verifiedKeys: ReadonlySet<string>;
+}): ColorIdentity[] | null {
+  if (input.storedBackTemplate === IXALAN_LAND_BACK_BODY) return null;
+  // (Not a compass-family transform LAND back: nothing to move.)
+  if (!landBackColourFor(input)) return null;
+  const colour = landManaColorIdentity(input.rulesText);
+  return isFrameComboAvailable(IXALAN_LAND_BACK_BODY, pickFrameColorKey(colour), input.verifiedKeys) ? colour : null;
 }
 
 export type LandBackColourFollow = {

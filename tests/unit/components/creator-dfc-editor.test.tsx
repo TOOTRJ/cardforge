@@ -470,6 +470,64 @@ describe("editing a stored transform card", () => {
   });
 });
 
+describe("a remix of a compass card saved before the Ixalan parchment land back (TODO 5.8)", () => {
+  // Search for Azcanta as the import stored it before 5.8: the compass
+  // family, its land back on the plain ▼ land back, colourless. A remix is a
+  // NEW card: where the parchment is published in the land's colour, its
+  // back moves onto it in that colour — never the grey `c` master behind a
+  // blue land — and that step is the form's, not the maker's change.
+  const AZCANTA_TEXT =
+    "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.";
+  const azcanta = () =>
+    savedCard({
+      title: "Search for Azcanta",
+      slug: "search-for-azcanta",
+      cost: "{1}{U}",
+      card_type: "enchantment",
+      supertype: "Legendary",
+      subtypes: [],
+      rules_text: "At the beginning of your upkeep, surveil 1.",
+      power: null,
+      toughness: null,
+      frame_style: { finish: "regular", template: "m15dfcfront", dfcIcon: "compass", collector: "2023" },
+      back_face: {
+        title: "Azcanta, the Sunken Ruin",
+        card_type: "land",
+        supertype: "Legendary",
+        subtypes: [],
+        rules_text: AZCANTA_TEXT,
+        art_url: "https://example.com/back.png",
+        frame_style: { template: "m15dfclandback" },
+        color_identity: ["colorless"],
+      },
+    });
+  const parchment = (...colours: string[]) => [...TRANSFORM_VERIFIED, ...colours.map((k) => frameComboKey("ixalanlandback", k))];
+
+  it("with the parchment's `c` and `u` ticked, the remix's back is the BLUE parchment — previewed and saved so", async () => {
+    actions.createCardAction.mockResolvedValue({ ok: true, cardId: CARD_ID, slug: "azcanta-remixed" });
+    renderForm({ mode: "remix", card: azcanta(), verifiedFrameKeys: parchment("c", "u") });
+    await waitFor(() => expect(preview().backFace).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] }));
+    // The move is the form's: the remix still waits for the maker's change.
+    expect(saveButton().disabled).toBe(true);
+    // (A remix opens on the Identity step.)
+    await setField("Emberbound Wyrm", "Search for Azcanta, Remixed");
+    await act(async () => {
+      fireEvent.click(saveButton());
+    });
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const payload = actions.createCardAction.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload.parent_card_id).toBe(CARD_ID);
+    expect(payload.frame_style).toMatchObject({ template: "m15dfcfront", dfcIcon: "compass" });
+    expect(payload.back_face).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] });
+  });
+
+  it("with only the parchment's `c` ticked, the back stays on the plain land back, colourless — as saved", async () => {
+    renderForm({ mode: "remix", card: azcanta(), verifiedFrameKeys: parchment("c") });
+    await act(async () => {});
+    expect(preview().backFace).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] });
+  });
+});
+
 describe("an imported double-faced card (the Q3 hint)", () => {
   const legacy = () =>
     savedCard({

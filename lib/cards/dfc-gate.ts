@@ -337,7 +337,16 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     ? bodyFor(layout, "back", backType, family, dfcLookOf(front))
     : backBodyFor(
         layout,
-        { cardType: backType, supertype: back.supertype, subtypes: back.subtypes as readonly string[] | string | null | undefined },
+        {
+          cardType: backType,
+          supertype: back.supertype,
+          subtypes: back.subtypes as readonly string[] | string | null | undefined,
+          // (The parchment's GREY master is the colourless land's alone —
+          // TODO 5.8: a colourless back whose text adds coloured mana keeps
+          // the plain land back.)
+          colorIdentity: wornColour,
+          rulesText: (back.rules_text as string | null | undefined) ?? null,
+        },
         family,
         dfcLookOf(front),
         (template) =>

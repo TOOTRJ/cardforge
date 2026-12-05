@@ -51,6 +51,10 @@ export function creatorBackBodyFor(input: {
   look: DfcLook;
   backColorIdentity: readonly ColorIdentity[] | null | undefined;
   frontColorIdentity: readonly ColorIdentity[] | null | undefined;
+  /** The back's rules text — with the colour it wears, the Ixalan
+   *  parchment's grey master is the colourless land's alone (TODO 5.8, the
+   *  server gate's rule); left out, the family's answer alone. */
+  backRulesText?: string | null;
   verifiedKeys: ReadonlySet<string>;
   /** The card being edited: its back's stored body and its family as saved. */
   storedBackTemplate?: string | null;
@@ -82,7 +86,9 @@ export function creatorBackBodyFor(input: {
     input.backColorIdentity && input.backColorIdentity.length > 0 ? input.backColorIdentity : input.frontColorIdentity;
   return backBodyFor(
     input.layout,
-    face,
+    input.backRulesText === undefined
+      ? face
+      : { ...face, colorIdentity: colour ? [...colour] : [], rulesText: input.backRulesText },
     input.family,
     input.look,
     (template) => isFrameComboAvailable(template, pickFrameColorKey(colour ? [...colour] : undefined), input.verifiedKeys),

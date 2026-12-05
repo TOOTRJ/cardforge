@@ -27,10 +27,13 @@ import { DFC_ICON_GLYPHS, dfcIconGlyph } from "@/lib/cards/dfc-icons";
 import type { CardFace } from "@/lib/cards/card-face";
 import { getFrameProfile, type DfcProfile } from "@/lib/cards/template-layout";
 import { isTokenPairBack, isTokenPairFront } from "@/lib/cards/token-faces";
+import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
+import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import {
   DFC_ICON_FAMILY_VALUES,
   FRAME_TEMPLATE_VALUES,
   type CardType,
+  type ColorIdentity,
   type DfcIconFamily,
   type FrameTemplate,
 } from "@/types/card";
@@ -436,15 +439,34 @@ export const IXALAN_LAND_BACK_SIGNATURE = "transform/parchment/2015";
  * back — the arrows family, the same family as Final Fantasy's plain land
  * back — is not this drawing and has no source (it stays nearest on the plain
  * land back).
+ *
+ * The GREY parchment is the colourless land's (Treasure Cove, Spires of
+ * Orazca): it is never drawn behind a land whose own text adds coloured
+ * mana. A caller that knows the colour the back WEARS and its rules text
+ * (the server's gate, the creator) passes both, and a colourless back whose
+ * "Add …" sentences say a colour keeps the plain land back — what it wore
+ * before 5.8 (a remix of a card saved colourless on it, a family switched
+ * on an edit, a colour the parchment isn't published in yet). Without them
+ * (the import, the reference checks — the colour is the text's there) the
+ * answer is the family's alone.
  */
 export function ixalanLandBackBodyFor(
   layout: DfcLayout,
-  face: { cardType: string | null | undefined },
+  face: { cardType: string | null | undefined; colorIdentity?: readonly ColorIdentity[] | null; rulesText?: string | null },
   family: DfcIconFamily = DEFAULT_DFC_ICON,
   look: DfcLook = DEFAULT_DFC_LOOK,
 ): FrameTemplate | null {
   if (layout !== "transform" || family !== "compass" || look !== "bordered") return null;
-  return face.cardType === "land" ? IXALAN_LAND_BACK_BODY : null;
+  if (face.cardType !== "land") return null;
+  if (
+    face.colorIdentity !== undefined &&
+    face.rulesText !== undefined &&
+    pickFrameColorKey(face.colorIdentity) === "c" &&
+    pickFrameColorKey(landManaColorIdentity(face.rulesText)) !== "c"
+  ) {
+    return null;
+  }
+  return IXALAN_LAND_BACK_BODY;
 }
 
 /**
@@ -460,7 +482,16 @@ export function ixalanLandBackBodyFor(
  */
 export function backBodyFor(
   layout: DfcLayout,
-  face: { cardType: string | null | undefined; supertype?: string | null; subtypes?: readonly string[] | string | null },
+  face: {
+    cardType: string | null | undefined;
+    supertype?: string | null;
+    subtypes?: readonly string[] | string | null;
+    /** The colour the back wears and its rules text — together, for the
+     *  parchment's grey master (ixalanLandBackBodyFor); either left out,
+     *  the family's answer alone. */
+    colorIdentity?: readonly ColorIdentity[] | null;
+    rulesText?: string | null;
+  },
   family: DfcIconFamily = DEFAULT_DFC_ICON,
   look: DfcLook = DEFAULT_DFC_LOOK,
   offered: (template: FrameTemplate) => boolean = () => true,
