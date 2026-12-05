@@ -235,8 +235,12 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
         ? `Mutate ${pips(colour, 3, 2)} ${MUTATE_REMINDER}\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.`
         : `Mutate ${pips(colour, 1, 2)} ${MUTATE_REMINDER}\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.`,
       flavor_text: null,
-      power: long ? "6" : "4",
-      toughness: long ? "6" : "4",
+      // A P/T with no kerned pair (`/4`, `/6`… lib/cards/font-metrics.ts
+      // statKerning): a kerned P/T sits a few px apart in the preview and
+      // the bake on EVERY M15 plate — parity's known difference
+      // hd-kerned-pt-centre, not this frame's to measure again.
+      power: long ? "8" : "3",
+      toughness: long ? "8" : "3",
     };
   }
   if (dress === "Planet") {

@@ -25,7 +25,7 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
-import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { isMutateFrame, withoutMutateFrame } from "@/lib/cards/mutate-frame";
 import type { LevelerImportFallback, MutateImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
   dfcImportLanding,
@@ -1178,7 +1178,10 @@ export function remixFrameFor(
   // …and never onto the Class or Case frames until TODO 4.5e PR 4 (the
   // #858 check: no AI path lands a card on either) — a Class printing's
   // remix lands where main's did, M15.
-  verifiedKeys = withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }));
+  // …nor onto the mutate frame until its AI PR (TODO 4.7's mutate,
+  // withoutMutateFrame; a mutate printing's remix lands as main's import,
+  // mutateMainPatch below).
+  verifiedKeys = withoutMutateFrame(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.
