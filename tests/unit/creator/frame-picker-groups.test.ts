@@ -187,6 +187,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/creator/saga-creature-back.test.ts and
   // tests/unit/scryfall/saga-creature-back-imports.test.ts.
   "sagacreaturedfcback",
+  // …and the Ixalan parchment land back (TODO 5.8): a back body — pinned in
+  // tests/unit/creator/ixalan-land-back.test.ts and
+  // tests/unit/scryfall/ixalan-land-back-imports.test.ts.
+  "ixalanlandback",
   // …and the textured saga (TODO 4.5d): a new template, the saga frame's
   // Variations skin — pinned in tests/unit/creator/saga-textured.test.ts and
   // tests/unit/scryfall/saga-textured-imports.test.ts.
@@ -326,6 +330,18 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/class-case-imports.test.ts (the import).
   "class",
   "case",
+  // …and the futureshifted frame and its land (TODO 4.15): two new
+  // templates in an era of their own ("Future Sight (2007)") — every row
+  // naming either dropped; pinned in tests/unit/scryfall/future-sight-imports
+  // .test.ts (the import of every frame:future printing, the AI's pools) and
+  // tests/unit/render/future-sight-bake.test.tsx.
+  "future",
+  "futureland",
+  // …and the Prototype frame AND kind (TODO 4.7): a new template and a new
+  // kind, each the other's alone — every row naming either dropped, as the
+  // leveler's; pinned in tests/unit/cards/prototype.test.ts and
+  // tests/unit/scryfall/prototype-imports.test.ts.
+  "prototype",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
@@ -861,6 +877,12 @@ describe("the frame picker's groups: a classification change only", () => {
       // 4.27): the Room kind on the Room frame where it is verified ("all"
       // alone; below).
       "all|dsk-334",
+      // FUT #18 Aven Mindcensor, a futureshifted printing (TODO 4.15): exact
+      // on the Future Sight frame once it is verified ("all"); where it isn't
+      // (production) nearest on main's M15 landing — unsupported before
+      // PipGlyph drew the frame: the match's status moved, the landing,
+      // chooser and remix didn't (below).
+      "all|fut-18",
       "all|iko-275",
       "all|ltc-361",
       "all|ltc-366",
@@ -902,9 +924,14 @@ describe("the frame picker's groups: a classification change only", () => {
       // gold "m", which every policy but "all" leaves unticked).
       "all|unh-120",
       "all|zne-1",
-      "prodPlusMoved|blb-343", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
-      "prod|blb-343", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
+      "prodPlusMoved|blb-343", "prodPlusMoved|fut-18", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
+      "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
+    expect(raw.imports["all|fut-18"]).toMatchObject({ frame_template: "future", match: ["exact", null] });
+    for (const policy of ["prodPlusMoved", "prod"]) {
+      expect(raw.imports[`${policy}|fut-18`], policy).toMatchObject({ frame_template: "m15", match: ["nearest", "m15", null] });
+      expect((raw.imports[`${policy}|fut-18`] as { landing: string }).landing, policy).toMatch(/^exact\|m15\|w$/);
+    }
     // …and the Room (TODO 4.27): DSK #334 is the Room kind on the Room frame
     // where that is verified ("all": nearest — the borderless dress is
     // 4.38's — the chooser offering the Room frame alone, the remix there);

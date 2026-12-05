@@ -240,7 +240,9 @@ describe("setSymbolSize on the family", () => {
     // …and the borderless textless frame (TODO 4.37).
     // …and the Room's translucent dark type bar (TODO 4.27) — outside the
     // family: its "ink-height" box is the ink's, the ring round it.
-    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "fullart", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation", "m15borderlesstextless", "room"]);
+    // …and the Ixalan parchment land back (TODO 5.8): a BLACK ring, the
+    // symbol over the art's torn edge (the prints' 90 × 87 px, ring included).
+    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation", "m15borderlesstextless", "room"]);
     const m15 = getFrameProfile("m15");
     // The Room's "ink-height" box is the ink alone (DSK's 34 px), whatever
     // the set: the printed-size table is the family's "ink" fit's.

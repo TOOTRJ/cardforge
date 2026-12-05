@@ -11,6 +11,7 @@
 import { ERA_TYPE_FRAME, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 import {
   artifactCreatureFrameFor,
+  isAskOnlyFrame,
   borrowedFrameFits,
   colorlessFrameFits,
   enchantmentFrameFits,
@@ -54,6 +55,7 @@ import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { classFrameFits, withoutClassCaseFrames } from "@/lib/cards/class-frame";
+import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
@@ -174,7 +176,7 @@ export function resolveGeneratedFrame(input: {
   // …and never the Class or Case frames until TODO 4.5e PR 4 teaches the
   // designer their shape (withoutClassCaseFrames: no AI path lands a card on
   // either; a design that says Class stays on the frame main gave it).
-  const verifiedKeys = withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }));
+  const verifiedKeys = withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
   const requested: FrameTemplate | "random" =
@@ -262,7 +264,12 @@ export function resolveGeneratedFrame(input: {
   // token landed on one about 9 times in 10. The token rules below (the
   // Artifact word, the box and height, the Nyx follow) pick among these; a
   // colour with none of them published falls back as before.
-  const drawable = kind === "token" ? typed.filter((choice) => tokenDesignOf(choice.template) !== null) : typed;
+  // …and the futureshifted frame (TODO 4.15, owner 2026-12-05) is never
+  // drawn at random either: the AI lands a card on it only when it is asked
+  // for by name (`typed`, below) — main's draw, frame for frame.
+  const drawable = (kind === "token" ? typed.filter((choice) => tokenDesignOf(choice.template) !== null) : typed).filter(
+    (choice) => !isAskOnlyFrame(choice.template),
+  );
   // …the frame the token's rules pick, or — for the arch's tall box (TODO
   // 4.55) while it isn't published — its regular text box standing in
   // (archTallStandIn), never the textless arch's scrim.

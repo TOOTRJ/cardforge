@@ -88,6 +88,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15dfcbackleft: ["1184x864", "4:3", 1.365],
   m15dfclandfront: ["1184x864", "4:3", 1.365],
   m15dfclandback: ["1184x864", "4:3", 1.365],
+  // The Ixalan parchment land back (TODO 5.8): the art from border to border.
+  ixalanlandback: ["1232x848", "3:2", 1.45],
   m15mdfcfront: ["1184x864", "4:3", 1.365],
   m15mdfcback: ["1184x864", "4:3", 1.365],
   m15mdfclandfront: ["1184x864", "4:3", 1.365],
@@ -110,6 +112,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   omen: ["1184x864", "4:3", 1.366],
   // The leveler frame (TODO 4.5e): M15's window.
   m15leveler: ["1184x864", "4:3", 1.366],
+  // The Prototype frame (TODO 4.7): M15 artifact's window.
+  prototype: ["1184x864", "4:3", 1.366],
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],
@@ -197,6 +201,10 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   retroland: ["1136x912", "4:3", 1.239],
   modern: ["1184x880", "4:3", 1.358],
   modernland: ["1184x880", "4:3", 1.358],
+  // The futureshifted frame (TODO 4.15): the round window's box, which the
+  // see-through title bar, type bar and box top show too.
+  future: ["1056x976", "1:1", 1.079],
+  futureland: ["1040x1008", "1:1", 1.029],
 };
 
 const red = (template: string) => ({ template, colorIdentity: ["red"] as const, cardType: "creature" });

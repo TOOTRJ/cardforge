@@ -97,6 +97,12 @@ export const CARD_KIND_VALUES = [
   // abilities — on the `m15leveler` frame. Its text is Scryfall's own shape
   // in the one rules text (lib/cards/leveler.ts).
   "leveler",
+  // The prototype creature (TODO 4.7; The Brothers' War 2022): an artifact
+  // creature with a second cost and P/T it may be cast for, printed in an
+  // inset band at the top of its text box in that cost's colour — on the
+  // `prototype` frame. Its prototype is a line of the one rules text
+  // ("Prototype {1}{W} — 2/2 (…)", Scryfall's shape: lib/cards/prototype.ts).
+  "prototype",
   "split",
   "aftermath",
   // The Room (TODO 4.27, Duskmourn 2024): ONE enchantment with two doors —
@@ -240,6 +246,12 @@ const RAW_KIND_DEFS: Record<CardKind, Omit<KindDef, "inlineSecondFace">> = {
     layoutTemplates: ["m15leveler"],
     previewTemplate: "m15leveler",
   },
+  prototype: {
+    label: "Prototype",
+    cardType: "creature",
+    layoutTemplates: ["prototype"],
+    previewTemplate: "prototype",
+  },
   split: {
     label: "Split",
     cardType: "instant",
@@ -339,7 +351,7 @@ export const KIND_DEFS: Record<CardKind, KindDef> = Object.fromEntries(
 //     defense slot.
 // ---------------------------------------------------------------------------
 
-type LayoutKind = "saga" | "adventure" | "prepare" | "omen" | "leveler" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
+type LayoutKind = "saga" | "adventure" | "prepare" | "omen" | "leveler" | "prototype" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
 
 export { DFC_FACE_TYPES };
 
@@ -358,6 +370,10 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   //     which imports as the land it is) is a creature (62 printings,
   //     Scryfall 2026-12-04): the creature alone; its P/Ts are its point.
   leveler: ["creature"],
+  //   • prototype — every printed prototype is an artifact creature (49
+  //     printings, Scryfall 2026-12-04): the creature alone; its two P/Ts
+  //     are its point.
+  prototype: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   room: ["enchantment"],
@@ -815,6 +831,10 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
   // frame's box.
   m15leveler: ["leveler"],
+  // The Prototype frame (TODO 4.7) is new — no stored card sits on it — and
+  // the Prototype kind's alone, as the kind wears it alone (EXCLUSIVE_KINDS):
+  // no creature borrows its band, no prototype another frame's box.
+  prototype: ["prototype"],
 };
 
 /** The extended-art frame's land dress (TODO 4.7, owner Round 63): the one
@@ -832,7 +852,7 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 }
 
 /** Kinds that wear ONLY a template whose trade dress names them. */
-const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "omen", "room", "leveler"]);
+const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "omen", "room", "leveler", "prototype"]);
 
 /** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
  *  emblem, the Prepare creature, the Omen creature, the Room): no resolve
@@ -840,6 +860,26 @@ const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "pre
  *  onto the adventure frame or M15 is a save the kind gate refuses. */
 export function isExclusiveKind(kind: CardKind): boolean {
   return EXCLUSIVE_KINDS.has(kind);
+}
+
+/** The futureshifted pair (TODO 4.15, owner decision 5, 2026-12-05): NEW
+ *  border-era templates — no stored card sits on them — that dress only the
+ *  six card types Future Sight printed on the frame: `future` the creature,
+ *  instant, sorcery, artifact and enchantment, `futureland` the land. Every
+ *  other border-era standard is never judged (capabilityJudges): the 1993,
+ *  1997 and 2003 frames keep their legacy cards of any kind. */
+const NEW_ERA_FRAME_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
+  future: ["creature", "instant", "sorcery", "artifact", "enchantment"],
+  futureland: ["land"],
+};
+
+/** True for a frame a card wears only when it is ASKED for (the
+ *  futureshifted pair, TODO 4.15, owner 2026-12-05): never a new card's
+ *  default, never the AI's random draw (resolveGeneratedFrame) and never a
+ *  stand-in for another frame (resolvePublishedFrame) — the maker picks its
+ *  era, an import names it, an AI request names it. */
+export function isAskOnlyFrame(template: FrameTemplate): boolean {
+  return template in NEW_ERA_FRAME_KINDS;
 }
 
 /** True when the capability rule judges the template: a showcase, an M15
@@ -868,6 +908,11 @@ export function templateRefusesKind(
   // the back face's template and never a card's own: it refuses every kind
   // (the server's kind gate, lib/cards/frame-kind-gate.ts, reads this too).
   if (getFrameProfile(template).dfc?.role === "back") return true;
+  // The futureshifted pair takes its six printed card types only (a walker,
+  // a battle, a token or a layout kind would draw on a frame never printed
+  // for it — the walker's glyph in the type disc).
+  const eraKinds = NEW_ERA_FRAME_KINDS[template];
+  if (eraKinds && !eraKinds.includes(kind)) return true;
   const dress = TREATMENT_KINDS[template];
   if (dress && !dress.includes(kind)) return true;
   if (EXCLUSIVE_KINDS.has(kind) && !dress?.includes(kind)) return true;
@@ -906,6 +951,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The leveler (TODO 4.5e): a creature, every printing it draws — new, so
   // no stored card of another type predates it.
   m15leveler: LAYOUT_KIND_CARD_TYPES.leveler,
+  // The Prototype frame (TODO 4.7): a creature, every printing it draws —
+  // new, so no stored card of another type predates it.
+  prototype: LAYOUT_KIND_CARD_TYPES.prototype,
 };
 
 /** The card type a layout template judged by the kind gate refuses
@@ -1467,11 +1515,16 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // template, is untouched. The MH2 sketch spell frame (TODO 4.67) is the same
 // case: its `c` is the pack's Artifact Frame (the pack draws no colourless
 // frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
-// artifact), so a colourless Eldrazi creature never wears it.
+// artifact), so a colourless Eldrazi creature never wears it. So is the
+// futureshifted frame (TODO 4.15, owner decision 6): its `c` is the
+// ARTIFACT frame (Darksteel Garrison, Whetwheel); the pack's lilac
+// colourless frame — Ghostfire, the one colourless non-artifact printing —
+// is not built (the `future-colourless` gap). Its land is no such case: the
+// plain land IS the colourless land.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "future"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {
@@ -1681,6 +1734,17 @@ export function borrowedTypeWord(
   return isBorrowedVariation(kind, template)
     ? (BORROWED_TYPE_WORD[template] ?? null)
     : null;
+}
+
+/** The type word a KIND writes on a new card of its own (TODO 4.7, owner
+ *  decision 5: every printed prototype is an Artifact Creature, so the
+ *  Prototype kind's pick writes "Artifact" — a word the maker may remove,
+ *  and one the card loses again when it leaves the kind, as a borrowed
+ *  frame's word: components/creator/borrowed-words.tsx). Null for every
+ *  other kind. */
+const KIND_TYPE_WORD: Partial<Record<CardKind, BorrowedTypeWord>> = { prototype: "Artifact" };
+export function kindTypeWord(kind: CardKind): BorrowedTypeWord | null {
+  return KIND_TYPE_WORD[kind] ?? null;
 }
 
 /** True when the type line says `word`: the card type itself, or the word

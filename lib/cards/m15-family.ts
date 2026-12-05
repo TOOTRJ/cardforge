@@ -107,6 +107,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): a new
+  // template, no stored card — the family's name, type and set-symbol sizes,
+  // the name in small caps — no bump.
+  "ixalanlandback",
   // The modal bodies (TODO 5.1b, CC's 'Modal Regular' pack): new
   // templates, no stored card — the same family sizes — so they joined
   // without a bump too.
@@ -237,6 +241,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // The leveler frame (TODO 4.5e): a new template, no stored card — M15's
   // bars over Card Conjurer's leveler box — no bump.
   "m15leveler",
+  // The Prototype frame (TODO 4.7): a new template, no stored card — M15
+  // artifact's bars over Card Conjurer's prototype band — no bump.
+  "prototype",
   "flip",
   "aftermath",
   "extendedart",

@@ -208,6 +208,10 @@ const DOCUMENTED_NULLS = new Set([
   // masters exist so no colour resolves to a missing master.
   "class/m", "class/c",
   "case/m", "case/c",
+  // The Prototype frame (TODO 4.7): no gold prototype is printed — Card
+  // Conjurer's drawing, judged by eye — and `c` is the artifact frame with
+  // no band (no prototype of no colour is printed; never offered).
+  "prototype/m", "prototype/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black
@@ -260,6 +264,10 @@ const DOCUMENTED_NULLS = new Set([
   // sets the light borderless look (Scryfall 2026-11-30: the light fronts
   // are white, blue, black and green, the one-faced run w u b r g).
   "m15borderlesslight/m", "m15borderlesslight/c",
+  // The futureshifted land (TODO 4.15): Future Sight printed one plain land
+  // (Zoetic Cavern, the `c` key); the others are its render stand-ins, never
+  // ticked — the coloured land bodies are TODO 4.15b.
+  "futureland/w", "futureland/u", "futureland/b", "futureland/r", "futureland/g", "futureland/m",
 ]);
 
 describe("frame-references.json", () => {

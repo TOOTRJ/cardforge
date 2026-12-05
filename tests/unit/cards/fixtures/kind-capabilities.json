@@ -126,7 +126,11 @@
   { "template": "class", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CLASS frame (Card Conjurer's class pack, frames bucket only; its paper toned to M15's): the art in a tall column on the left, the text column on the right laid out by lib/cards/class-layout.ts (FrameProfile.classText: the pinned reminder, the levels under their headers) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Class subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." },
   { "template": "case", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CASE frame (the class pack's frames under a second template): the Class body with the Case's text, To solve and Solved divided by bars (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Case subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." },
   { "template": "mh2sketchaftermath", "change": "new-template", "capabilities": ["secondFace"], "reason": "TODO 4.67 follow-up (owner 2026-12-05: \"do the sketch follow ups sooner\"): a NEW template — the Modern Horizons 2 sketch drawing on the aftermath layout (MH2 #376 Road // Ruin), PipGlyph's own re-cut of the published sketch masters onto the aftermath master's geometry (frames bucket only): the aftermath's profile on its own masters — the aftermath's capabilities. The Aftermath kind's alone (TREATMENT_KINDS), a Variations skin of the aftermath frame (a pick). An addition: no stored card sits on it." },
-  { "template": "mh2sketchsaga", "change": "new-template", "capabilities": ["chapters"], "reason": "TODO 4.67 follow-up (owner 2026-12-05: \"do the sketch follow ups sooner\"): a NEW template — the Modern Horizons 2 sketch drawing on the saga layout (MH2 #380 Urza's Saga), PipGlyph's own re-cut of the published sketch masters onto the saga master's geometry (frames bucket only): the saga's profile on its own masters — the saga's capabilities. The Saga kind's alone (TREATMENT_KINDS), a Variations skin of the saga frame (a pick). An addition: no stored card sits on it." }
+  { "template": "mh2sketchsaga", "change": "new-template", "capabilities": ["chapters"], "reason": "TODO 4.67 follow-up (owner 2026-12-05: \"do the sketch follow ups sooner\"): a NEW template — the Modern Horizons 2 sketch drawing on the saga layout (MH2 #380 Urza's Saga), PipGlyph's own re-cut of the published sketch masters onto the saga master's geometry (frames bucket only): the saga's profile on its own masters — the saga's capabilities. The Saga kind's alone (TREATMENT_KINDS), a Variations skin of the saga frame (a pick). An addition: no stored card sits on it." },
+  { "template": "future", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.15 (owner decisions 1–10, 2026-12-05): a NEW template — the FUTURESHIFTED frame of Future Sight (2007), Card Conjurer's 'Future Shifted' pack re-cut and toned onto the 2007 prints (frames bucket only): its P/T on the pack's plate (pt); the cost on sockets down the art window's arc (FrameProfile.costArc) and the card type's icon (FrameProfile.typeIcon) are frame pieces, not a kind's anatomy. Offered under its own era (Future Sight (2007)) for creatures, instants, sorceries, artifacts and enchantments; never a new card's default or the AI's random draw. An addition: no stored card sits on it." },
+  { "template": "futureland", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.15: a NEW template — the futureshifted LAND (Zoetic Cavern, the plain land; the coloured lands are TODO 4.15b): `future`'s body on the land master with its P/T plate (pt, as every land frame: a land creature prints one). An addition: no stored card sits on it." },
+  { "template": "prototype", "change": "new-template", "capabilities": ["pt", "prototype"], "reason": "TODO 4.7 (owner decisions 1–13, 2026-12-04): a NEW template — the PROTOTYPE frame (The Brothers' War's prototype creatures, BRO 2022 / MH3 2024), the published m15artifact/c master under Card Conjurer's prototype band and plate (frames bucket only): its own P/T on the artifact plate (pt) and the band holding the prototype's cost and P/T (prototype, a NEW capability: FrameProfile.prototype — the Prototype kind's). The Prototype kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS). An addition: no stored card sits on it." },
+  { "template": "ixalanlandback", "change": "new-template", "capabilities": [], "reason": "TODO 5.8 (owner decisions 2026-12-05): a NEW template — the Ixalan parchment LAND back (Card Conjurer's 'Ixalan Maps', frames bucket only): the land back Ixalan and Rivals of Ixalan print behind every compass-family card — the plain land back's anatomy (no P/T, no indicator, no cost) with its own slots (the name centred in small caps, the set symbol centred under it, the type line centred on the banner). Never a card's own template (templateRefusesKind refuses every kind on a back body). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -178,6 +182,7 @@
   "m15dfcbackleft": ["pt"],
   "m15dfclandfront": ["pt", "dfcFront"],
   "m15dfclandback": [],
+  "ixalanlandback": [],
   "m15mdfcfront": ["pt", "dfcFront"],
   "m15mdfcback": ["pt"],
   "m15mdfclandfront": ["dfcFront"],
@@ -203,6 +208,7 @@
   "split": ["landscape", "secondFace"],
   "aftermath": ["secondFace"],
   "m15leveler": ["pt", "levels"],
+  "prototype": ["pt", "prototype"],
   "room": ["landscape", "secondFace"],
   "class": [],
   "case": [],
@@ -249,6 +255,8 @@
   "retro": ["pt"],
   "retroland": ["pt"],
   "modern": ["pt"],
-  "modernland": ["pt"]
+  "modernland": ["pt"],
+  "future": ["pt"],
+  "futureland": ["pt"]
  }
 }

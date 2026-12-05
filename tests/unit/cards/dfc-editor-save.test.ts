@@ -370,3 +370,86 @@ describe("updateCardAction on a stored transform card", () => {
     expect(linked.ok).toBe(false);
   });
 });
+
+describe("an edit that leaves the Ixalan parchment (TODO 5.8, owner decision 6: \"Arrows is the way back\")", () => {
+  // A card saved on the BLUE parchment: its back's colour is locked (owner
+  // 2026-10-05), and the plain land back is published on `c` alone, so
+  // without one exception its icons could never leave the compass. The one
+  // exception: an edit that moves the back off the parchment onto the plain
+  // land back may set it colourless. Every other colour change stays
+  // refused.
+  const AZ_BACK = {
+    title: "Azcanta, the Sunken Ruin",
+    card_type: "land",
+    supertype: "Legendary",
+    subtypes: [],
+    rules_text: "(Transforms from Search for Azcanta.)\n{T}: Add {U}.",
+    art_url: "https://example.com/back.png",
+    art_position: { scale: 1, focalX: 0.5, focalY: 0.5 },
+  };
+  const onParchment = (colour: string[] = ["blue"]) =>
+    stored({
+      title: "Search for Azcanta",
+      card_type: "enchantment",
+      supertype: "Legendary",
+      power: null,
+      toughness: null,
+      frame_style: { template: "m15dfcfront", finish: "regular", collector: "2023", dfcIcon: "compass" },
+      back_face: { ...AZ_BACK, frame_style: { template: "ixalanlandback" }, color_identity: colour },
+    });
+  beforeEach(() => {
+    state.verified = [...state.verified, frameComboKey("ixalanlandback", "c"), frameComboKey("ixalanlandback", "u")];
+  });
+
+  it("Arrows with the back colourless: saved on the plain land back, colourless", async () => {
+    state.existing = onParchment();
+    const stub = db();
+    const result = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "arrows" }, back_face: { ...AZ_BACK, color_identity: ["colorless"] } });
+    expect(result.ok ? null : result.fieldErrors).toBeNull();
+    const row = written(stub, "update")!;
+    expect((row.frame_style as { dfcIcon: unknown }).dfcIcon).toBe("arrows");
+    expect(row.back_face).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] });
+  });
+
+  it("every other colour change is still refused — another colour off the parchment, colourless ON it, any colour on another body", async () => {
+    state.existing = onParchment();
+    const green = db();
+    const off = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "arrows" }, back_face: { ...AZ_BACK, color_identity: ["green"] } });
+    expect(off.ok ? null : off.fieldErrors).toEqual({ "back_face.color_identity": DFC_BACK_COLOR_SET });
+    expect(written(green, "update")).toBeUndefined();
+
+    state.existing = onParchment();
+    const stay = db();
+    const on = await updateCardAction(CARD, { back_face: { ...AZ_BACK, color_identity: ["colorless"] } });
+    expect(on.ok ? null : on.fieldErrors).toEqual({ "back_face.color_identity": DFC_BACK_COLOR_SET });
+    expect(written(stay, "update")).toBeUndefined();
+
+    // (A family change between two other bodies keeps the lock: Delver's
+    // ▼ back, blue, onto the sun / moon back.)
+    state.existing = stored();
+    const other = db();
+    const delver = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "sunmoon" }, back_face: { ...BACK, color_identity: ["colorless"] } });
+    expect(delver.ok ? null : delver.fieldErrors).toEqual({ "back_face.color_identity": DFC_BACK_COLOR_SET });
+    expect(written(other, "update")).toBeUndefined();
+  });
+
+  it("the exception is the TRANSFORM layout's alone: a crafted edit onto the modal front with a colourless back is refused", async () => {
+    // (A front template the patch names moves the layout; the stored back's
+    // family reads as changed — the modal pair has none.)
+    state.verified = [...state.verified, frameComboKey("m15mdfcfront", "u"), frameComboKey("m15mdfclandback", "c")];
+    state.existing = onParchment();
+    const stub = db();
+    const result = await updateCardAction(CARD, { frame_style: { template: "m15mdfcfront" }, back_face: { ...AZ_BACK, color_identity: ["colorless"] } } as never);
+    expect(result.ok ? null : result.fieldErrors).toEqual({ "back_face.color_identity": DFC_BACK_COLOR_SET });
+    expect(written(stub, "update")).toBeUndefined();
+  });
+
+  it("Arrows with the stored colour kept: the plain land back isn't published in blue — refused, as before", async () => {
+    state.existing = onParchment();
+    const stub = db();
+    const result = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "arrows" }, back_face: { ...AZ_BACK, color_identity: ["blue"] } });
+    expect(result.ok).toBe(false);
+    expect(written(stub, "update")).toBeUndefined();
+  });
+});
+

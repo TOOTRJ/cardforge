@@ -19,6 +19,7 @@ import {
   classCaseFrameFits,
   subtypeFrameFits,
   framesForKind,
+  isAskOnlyFrame,
   isSingleBasicLand,
   kindFromCard,
   templateIsBasicOnly,
@@ -355,8 +356,13 @@ export function importFramePlan(
     nearest: template === nearest,
     edgeToEdge: artReachesCardEdge(getFrameProfile(template)),
   });
-  const options = (first.length > 0 ? first : rest).map(option);
-  const moreOptions = first.length > 0 ? rest.map(option) : [];
+  // With none of the first published, the rest are shown — but never a
+  // frame a card wears only when it is asked for (the futureshifted pair,
+  // isAskOnlyFrame, TODO 4.15): a printing that doesn't name it finds it
+  // behind "Show all frames" only, never offered first or preselected.
+  const shown = first.length > 0 ? first : rest.filter((template) => !isAskOnlyFrame(template));
+  const options = shown.map(option);
+  const moreOptions = (first.length > 0 ? rest : rest.filter(isAskOnlyFrame)).map(option);
 
   const current = currentTemplate ? normalizeFrameTemplate(currentTemplate) : null;
   const keepAvailable = current !== null && fits(current);

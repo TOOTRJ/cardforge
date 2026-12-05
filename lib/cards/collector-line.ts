@@ -84,6 +84,10 @@ export const COLLECTOR_TEMPLATES = [
   // The leveler frame (TODO 4.5e): its bottom border is M15's, pixel for
   // pixel, and its 2015 printings carry the line (DDP 2015, LCC 2023).
   "m15leveler",
+  // The Prototype frame (TODO 4.7): its bottom border is M15 artifact's,
+  // pixel for pixel, and its printings carry the line (BRO 2022 in the
+  // 2015 style, MH3 2024 in the 2023 one).
+  "prototype",
   // The borderless frames (TODO 4.9d, owner Round 66): the prints set both
   // lines in the black bottom bar exactly where the bordered frame does.
   "m15borderless",
@@ -139,6 +143,9 @@ export const COLLECTOR_TEMPLATES = [
   // …and its double-faced back (TODO 4.5d, part B): FIN #16's back sets
   // both lines on the same rows.
   "sagacreaturedfcback",
+  // The Ixalan parchment land back (TODO 5.8): XLN / RIX print both lines on
+  // M15's rows (XLN #74's within 2 px) — the black foot is M15's.
+  "ixalanlandback",
   // The Class and Case frames (TODO 4.5e): every BLB / BLC / MKM / TMT print
   // sets both lines on M15's rows (line 1 ink 1965–1988, line 2 1999–2027,
   // from x 97–99) — the body's black foot is M15's.

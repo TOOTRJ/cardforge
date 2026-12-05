@@ -158,8 +158,10 @@ describe("the 2003 footer — the brush and the artist over the © slot, left-al
     const [, , w, h] = FOOTER_BRUSH_VIEWBOX.split(" ").map(Number);
     expect(w / h).toBeCloseTo(109 / 23, 0);
     expect(FOOTER_BRUSH_PATH.startsWith("M")).toBe(true);
-    // No other profile draws one.
-    for (const t of FRAME_TEMPLATE_VALUES) expect(Boolean(getFrameProfile(t).footerBrush), t).toBe(t === "modern" || t === "modernland");
+    // No other profile draws one — but the futureshifted pair (TODO 4.15),
+    // whose brush rides in its right-aligned footer's own row (`inline`).
+    for (const t of FRAME_TEMPLATE_VALUES) expect(Boolean(getFrameProfile(t).footerBrush), t).toBe(["modern", "modernland", "future", "futureland"].includes(t));
+    for (const t of FRAME_TEMPLATE_VALUES) expect(Boolean(getFrameProfile(t).footerBrush?.inline), t).toBe(t === "future" || t === "futureland");
   });
 
   it("the © slot starts at 128 px on the 2015 px baseline: the mark on display (dark and flat where the print's line is dark), the footer text on a clean download", () => {
