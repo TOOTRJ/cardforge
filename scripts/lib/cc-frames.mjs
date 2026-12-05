@@ -1013,6 +1013,9 @@ export function describeSourceToneTable(tones) {
 /** A pack file's tones (CC_SOURCE_TONES), or null. */
 export function sourceTonesOf(src) {
   if (Object.hasOwn(CC_SOURCE_TONES, src)) return CC_SOURCE_TONES[src];
+  // The leveler box's arrows and plates (TODO 4.5e, LEVELER_SOURCE_TONES —
+  // defined with its recipe below; read at call time).
+  if (Object.hasOwn(LEVELER_SOURCE_TONES, src)) return LEVELER_SOURCE_TONES[src];
   // The Universes Beyond extended-art files (TODO 4.25,
   // UB_EXTENDED_SOURCE_TONES).
   if (Object.hasOwn(UB_EXTENDED_SOURCE_TONES, src)) return UB_EXTENDED_SOURCE_TONES[src];
@@ -8799,6 +8802,165 @@ const SG_NOTES = [
   "no crown in the masters: the crown is its own band (stainedglasscrown), opt-in per card — every printing of the run is legendary and prints it",
 ];
 
+// --- TODO 4.5e: the LEVELER frame (owner decisions 2026-12-04, 1a–10a). ----
+// Rise of the Eldrazi's level-up creatures in their 2015 design (DDP 2015 →
+// LCC 2023: 14 black-bordered printings in white, blue and green, plus MB2
+// #23 white-bordered). Card Conjurer's 'Levelers (Zendikar)' pack
+// (packLevelers.js, groupStandard-3.js) draws exactly that design at
+// 1500 × 2100: a whole M15 card of the OLDER 'regular' generation whose text
+// box is three tone bands, with two "LEVEL" arrows over the left pinline and
+// a sheet of three P/T plates (pt/<k>.png, 282 × 560 at CC's bounds). Read
+// on the prints (design-backup/leveler/research, 2026-12-04): its box
+// registers within a few px — band edges 1511.8 / 1716 against print's
+// 1512 / 1714, the plates −2…+5 px, the arrows −4…+2 px — and its band
+// tones within 1–6 levels; its title and type bars are 1–4 px off print,
+// where the published M15 masters are 0–2. So each master is the PUBLISHED
+// recipe's M15 master (m15/<k>, the accurate pack's 2010 px file resampled
+// once, as its own master is) with the leveler pack's box, its pinline round
+// the box, its arrows and its plates drawn over it through the pack's own
+// masks — at the pack's native 1500 × 2100 (`workSize`: no resample of the
+// box). The colourless key is the artifact frame (CC's 'a' over the accurate
+// artifact file): no leveler is colourless, and the pack draws no
+// see-through box.
+const LEVELERS = "img/frames/levelers/regular";
+/** The pack's masks (packLevelers.js), 1500 × 2100 SVGs. */
+export const LEVELER_MASK = Object.freeze({
+  box: `${LEVELERS}/text.svg`,
+  levelMid: `${LEVELERS}/levelMid.svg`,
+  levelBottom: `${LEVELERS}/levelBottom.svg`,
+  pinline: `${LEVELERS}/pinline.svg`,
+});
+/** Card Conjurer's bounds of the plate sheet (packLevelers.js: x .7574,
+ *  y .6415, 0.188 × 0.2667 — 1136, 1347, 282 × 560 px: the sheet's own size,
+ *  no resample). */
+export const LEVELER_PT_AT = Object.freeze({ leftPct: 75.74, topPct: 64.15, widthPct: 18.8, heightPct: 26.67 });
+/** Where the plate sheet lands on the card, px (rectPx of LEVELER_PT_AT). */
+const LEVELER_PT_PX = Object.freeze({ x: 1136, y: 1347 });
+/** The pack's PINLINE is drawn only beside the text box's RIGHT edge (x
+ *  1380 on, rows 1314–1936 — the box's own rows): M15's pinline there is
+ *  1–2 px narrower than the pack's, and the pack's box meets the pack's
+ *  pinline, not M15's (no light sliver between the box's dark right bevel
+ *  and the blue pinline, as print has none: CMA #40 reads 193 / 168 / 159 /
+ *  115 / 69 across x 1382–1390). Everywhere else — the box's top, bottom
+ *  and left pinlines, the stamp notch's foot — the M15 master's stays. */
+export const LEVELER_PINLINE_ROWS = Object.freeze({ x: 1380, y: 1314, width: 120, height: 623 });
+export const LEVELER_WORK_SIZE = Object.freeze({ width: 1500, height: 2100 });
+export const levelerFrameFile = (k) => `${LEVELERS}/${k === "c" ? "a" : k}.png`;
+export const levelerPlateFile = (k) => `${LEVELERS}/pt/${k === "c" ? "a" : k}.png`;
+/** The three plates of the sheet, px of the CARD (box regions at the sheet's
+ *  place): each from the row between two plates to the next. */
+const LEVELER_PLATE_ROWS = Object.freeze([
+  Object.freeze({ x: 1136, y: 1347, width: 282, height: 165 }),
+  Object.freeze({ x: 1136, y: 1512, width: 282, height: 205 }),
+  Object.freeze({ x: 1136, y: 1717, width: 282, height: 190 }),
+]);
+/**
+ * The pack's tones onto the prints (owner decisions 6a and Q11, 2026-12-04:
+ * before the first tick). The tone pass's method (UB_EXTENDED_PRINT_TONES): the
+ * per-channel median of the region's paper at 1500 × 2100, sampled every
+ * 2 px, the brightest 5 % and the darker 40 % left out — the arrows' faces
+ * x 104–196 × y 1556–1670 / 1770–1884, the plates' faces x 1196–1386 ×
+ * y 1376–1456 / 1574–1654 / 1782–1862 — on the 2015 printings: blue CMA #40,
+ * LCC #148; white DDP #3 / #4 / #5, MB2 #23; green DDP #10, CMA #121, MH1
+ * #168, C21 #196 (design-backup/leveler/research, paper-tones.json). The
+ * pack's file → the prints' median:
+ *   • BLUE arrows 151,187,210 → 128,182,219 and 105,151,179 → 98,158,195
+ *     (Δ 12 / 10: the pack's are greyer), plates 177,208,227 → 169,202,225,
+ *     138,180,205 → 148,188,214, 104,151,179 → 108,164,196 (Δ 5 / 9 / 11);
+ *   • WHITE plates 244,245,238 → 237,230,218, 228,218,207 → 223,210,190,
+ *     211,194,176 → 209,190,169 (Δ 14 / 10 / 4: the pack's are colder);
+ *   • WHITE arrows 230,221,210 → 222,210,187 and 211,195,176 → 203,188,166
+ *     (Δ 14 / 8) and GREEN plates 190,208,199 → 200,211,206 and 168,190,179
+ *     → 179,198,185 (Δ 7 / 8) — owner Q11, 2026-12-04: the same pass, before
+ *     the first tick.
+ * Left as drawn (not in the owner's decisions): every band (Δ 1–6), the
+ * green arrows (Δ 5 / 9) and the green third plate (Δ 4) — and b r m c,
+ * which no 2015 leveler prints.
+ */
+export const LEVELER_PRINT_TONES = Object.freeze({
+  u: Object.freeze({
+    arrow2: Object.freeze({ from: [151, 187, 210], to: [128, 182, 219] }),
+    arrow3: Object.freeze({ from: [105, 151, 179], to: [98, 158, 195] }),
+    plate1: Object.freeze({ from: [177, 208, 227], to: [169, 202, 225] }),
+    plate2: Object.freeze({ from: [138, 180, 205], to: [148, 188, 214] }),
+    plate3: Object.freeze({ from: [104, 151, 179], to: [108, 164, 196] }),
+  }),
+  w: Object.freeze({
+    arrow2: Object.freeze({ from: [230, 221, 210], to: [222, 210, 187] }),
+    arrow3: Object.freeze({ from: [211, 195, 176], to: [203, 188, 166] }),
+    plate1: Object.freeze({ from: [244, 245, 238], to: [237, 230, 218] }),
+    plate2: Object.freeze({ from: [228, 218, 207], to: [223, 210, 190] }),
+    plate3: Object.freeze({ from: [211, 194, 176], to: [209, 190, 169] }),
+  }),
+  g: Object.freeze({
+    plate1: Object.freeze({ from: [190, 208, 199], to: [200, 211, 206] }),
+    plate2: Object.freeze({ from: [168, 190, 179], to: [179, 198, 185] }),
+  }),
+});
+const levelerArrowTone = (letter) => {
+  const tones = LEVELER_PRINT_TONES[letter];
+  return Object.freeze({
+    masks: Object.freeze({ arrow2: LEVELER_MASK.levelMid, arrow3: LEVELER_MASK.levelBottom }),
+    tones: Object.freeze({ arrow2: tones.arrow2, arrow3: tones.arrow3 }),
+    table: `LEVELER_PRINT_TONES.${letter} (arrows)`,
+  });
+};
+/** The plates a colour's table tones (green: the first two — its third is
+ *  within 4 levels of print). */
+const levelerPlateTone = (letter) => {
+  const tones = LEVELER_PRINT_TONES[letter];
+  const all = Object.freeze({ luma: Object.freeze([256, 257]), at: LEVELER_PT_PX });
+  const plates = ["plate1", "plate2", "plate3"].filter((name) => Object.hasOwn(tones, name));
+  return Object.freeze({
+    box: Object.freeze(Object.fromEntries(plates.map((name) => [name, Object.freeze({ rect: LEVELER_PLATE_ROWS[Number(name.slice(-1)) - 1], ...all })]))),
+    tones: Object.freeze(Object.fromEntries(plates.map((name) => [name, tones[name]]))),
+    table: `LEVELER_PRINT_TONES.${letter} (plates)`,
+  });
+};
+/** The pack files toned (sourceTonesOf reads it). */
+export const LEVELER_SOURCE_TONES = Object.freeze({
+  [levelerFrameFile("u")]: levelerArrowTone("u"),
+  [levelerPlateFile("u")]: levelerPlateTone("u"),
+  [levelerFrameFile("w")]: levelerArrowTone("w"),
+  [levelerPlateFile("w")]: levelerPlateTone("w"),
+  [levelerPlateFile("g")]: levelerPlateTone("g"),
+});
+/** One master of the leveler frame: the M15 master's file, then the pack's
+ *  box, its pinline beside the box's right edge, its two arrows and the
+ *  plate sheet. */
+export const levelerLayers = (k) => [
+  layer(k === "c" ? `${NEW}/a.png` : `${NEW}/${k}.png`),
+  layer(levelerFrameFile(k), LEVELER_MASK.box),
+  { ...layer(levelerFrameFile(k), LEVELER_MASK.pinline), within: LEVELER_PINLINE_ROWS },
+  layer(levelerFrameFile(k), LEVELER_MASK.levelMid),
+  layer(levelerFrameFile(k), LEVELER_MASK.levelBottom),
+  placed(levelerPlateFile(k), LEVELER_PT_AT),
+];
+/**
+ * A layer's mask kept to a rectangle of the working canvas (`within`, TODO
+ * 4.5e): the mask's coverage inside `rect` (px), none outside; a layer with
+ * no mask is the rectangle itself. 8-bit RGBA, `width × height`; returns a
+ * new buffer (only its alpha is read).
+ */
+export function clipMaskToRect(mask, width, height, rect) {
+  const n = width * height;
+  if (mask && mask.length !== n * 4) throw new Error(`clipMaskToRect: the mask is not ${width}x${height} RGBA`);
+  const { x, y, width: w, height: h } = rect;
+  if (!(x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height)) {
+    throw new Error(`clipMaskToRect: ${JSON.stringify(rect)} leaves the ${width}x${height} canvas`);
+  }
+  const out = Buffer.alloc(n * 4);
+  for (let yy = y; yy < y + h; yy += 1) {
+    for (let xx = x; xx < x + w; xx += 1) {
+      const o = (yy * width + xx) * 4 + 3;
+      out[o] = mask ? mask[o] : 255;
+    }
+  }
+  return out;
+}
+const LEVELER_PACK =
+  "packLevelers.js 'Levelers (Zendikar)' (groupStandard-3.js): 1500 × 2100 native, the older 'regular' M15 generation; its box, pinline, arrows and plate sheet only — the rest is the published M15 recipe's";
+
 export const CC_TEMPLATES = {
   // TODO 4.11 wave 2: the D&D Sourcebook showcase (see DND above) — one
   // master for every key.
@@ -9059,6 +9221,20 @@ export const CC_TEMPLATES = {
       "an Enchantment Artifact wears its COLOUR's starfield, never an artifact frame with coloured bars: C15 #86 / A25 #42 / LCC #146 Bident of Thassa (blue), CP2 #5 Whip of Erebos (black), EOC #88 Hammer of Purphoros (red)",
       "plates = the regular M15 plates (the pack has none: the prints set the P/T on M15's own plate, with no star on it) — m15's seven images under pt/<k>.png; the colourless key keeps the grey m15PTC, which is the hybrid dress's plate too (CLB #1 Faceless One's plate face reads 206/202/202: m15PTC's 210/202/197, not the artifact plate's 203/214/221)",
       `${PAIR_NOTE}. Gold-split <pair> = the gold starfield master (nyx/m.png) with the split text box and pinline (THB #220, NEO #225, C20 #226, FRC #52); hybrid <pair>-h = the two colours' starfield masters split across the frame ramp, the regular pack's grey land bars (l.png title + type: the Nyx pack has no land file and its bars are the regular masters' own), the split text box and pinline (HOB #155, FRA #134, ECC #121)`,
+    ],
+  },
+  // TODO 4.5e: the leveler frame (see LEVELER_MASK above). A NEW template:
+  // no stored card sits on it.
+  m15leveler: {
+    colors: perColor(levelerLayers),
+    workSize: LEVELER_WORK_SIZE,
+    pack: LEVELER_PACK,
+    notes: [
+      "every key = the published recipe's M15 master — the accurate pack's new/<k>.png (colourless: the artifact frame, new/a.png), resampled once to 1500 x 2100 as its own master is — with the 'Levelers' pack's box drawn over it at the pack's native size through the pack's own masks: the three tone bands (text.svg), the pack's pinline beside the box's right edge only (pinline.svg within x 1380+, rows 1314-1936: M15's is 1-2 px narrower there, and the pack's box meets the pack's pinline), the two LEVEL arrows (levelMid.svg, levelBottom.svg) and the three-plate sheet (pt/<k>.png at the pack's bounds, 1136,1347 282x560 — no resample). Above the box every pixel is M15's: the title bar, the art window, the type bar, the frame field, the border",
+      "measured on the 2015 printings first (DDP #3 #4 #5 #10, CMA #40 #121, MH1 #168, C21 #196, LCC #148, MB2 #23; design-backup/leveler/research): band edges 1512 / 1714 (the pack 1511.8 / 1716), plates within -2..+5 px of the pack's, arrows within -4..+2, band tones within 1-6 levels",
+      "the blue arrows and plates, the white arrows and plates and the green first two plates toned onto the prints before the first tick (owner decision 6a, and Q11 for the white arrows and green plates: LEVELER_PRINT_TONES through LEVELER_SOURCE_TONES, recorded under sourceTones) — each multiplied by its gain through the pack's own arrow masks / per plate as the FILE is loaded; every other pixel of the pack as Card Conjurer drew it",
+      "colourless = the artifact frame (new/a.png) with the pack's artifact box (a.png, pt/a.png): no leveler is printed colourless and the pack draws no see-through box; black, red, gold and the artifact frame have no 2015-frame print to check against (the owner's eye)",
+      "no plate overlay: the plates are the master's pixels; the profile draws the digits on them (lib/cards/leveler-layout.ts)",
     ],
   },
   // TODO 4.25: the Universes Beyond frames — three NEW templates (no stored
@@ -11058,7 +11234,9 @@ export function describeLayer(l) {
     const cap = l.maxAlpha !== undefined ? `, never where its own alpha is above ${Math.round(l.maxAlpha * 255)}` : "";
     return `${src}${mask} recolouring the layers below (their alpha kept)${l.opacity !== undefined ? ` at ${Math.round(l.opacity * 100)}%` : ""}${ramp}${below}${cap}`;
   }
-  return `${src}${at}${moved}${tint}${mask}${l.opacity !== undefined ? ` at ${Math.round(l.opacity * 100)}%` : ""}${gain}`;
+  // A layer kept to a rectangle (TODO 4.5e: the leveler pack's pinline).
+  const within = l.within ? ` within ${l.within.x},${l.within.y} ${l.within.width}×${l.within.height} px` : "";
+  return `${src}${at}${moved}${tint}${mask}${within}${l.opacity !== undefined ? ` at ${Math.round(l.opacity * 100)}%` : ""}${gain}`;
 }
 
 /** One `finish` composite as provenance prints it. */

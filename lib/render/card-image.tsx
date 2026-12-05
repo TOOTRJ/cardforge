@@ -21,6 +21,7 @@ import { squareCornerFills } from "@/lib/frames/square-corners";
 import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
+import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
   NAME_COST_GAP_PCT,
@@ -869,13 +870,17 @@ function CardImage({
     !isBasicLand &&
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
+    !layout.levels &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
   // whole text box laid out once — bands, badges, plate, every band's lines
   // — the preview's twin. Its bands, badge discs and plate are frame pieces
   // (our own inline SVGs): drawn with the frame, under both finishes, which
   // mask with them, as the saga rail's; the numerals and digits are ink.
-  const station = textless ? null : cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null);
+  // …or the LEVELER frame's three fixed bands (TODO 4.5e;
+  // lib/cards/leveler-layout.ts): the same drawing — no pieces, the master
+  // paints its bands, arrows and plates — through the same path.
+  const station = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
   const stationPieces = station?.drawing.pieces ?? [];
   // The card's text alignment (FrameStyle.rulesAlign, TODO 4.21e): every
   // rules box of the card alike; the layout applies it only on a frame that

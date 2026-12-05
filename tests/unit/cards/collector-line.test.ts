@@ -65,6 +65,8 @@ describe("the switch values", () => {
       "extendedartprepare",
       // The Omen frame (TODO 4.27): M15's rows (TDM's plain cards' lines).
       "omen",
+      // The leveler frame (TODO 4.5e): M15's bottom border.
+      "m15leveler",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",

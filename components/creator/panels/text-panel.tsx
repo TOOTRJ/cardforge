@@ -25,6 +25,7 @@ import { frameAnatomyOf } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
+import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -76,6 +77,10 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
   // The station frame (TODO 4.27a): its text box is a top band over tiers,
   // and the tier editor is the rules field (a view of the same `rules_text`).
   const station = Boolean(profile.tiers) && !textless;
+  // The leveler frame (TODO 4.5e): its text box is a top band over two
+  // LEVEL bands, and the level editor is the rules field (a view of the same
+  // `rules_text`).
+  const leveler = Boolean(profile.levels) && !textless;
   // The words row (TODO 6.2): the card's "this …" from its type and subtypes.
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
@@ -96,7 +101,8 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
           it, described by the helper or the error. No group around the two
           that would say "Rules text" twice (TODO 3b.24). */}
       {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {station ? null : (
+      {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
+      {station || leveler ? null : (
       <FieldGroup
         kind="control"
         label="Rules text"

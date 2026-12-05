@@ -117,6 +117,7 @@ import {
   CC_RIDERS,
   CC_REPO,
   CC_TEMPLATES,
+  clipMaskToRect,
   COLORS,
   dilateMaskRows,
   CORNER_RADIUS,
@@ -614,9 +615,13 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
       if (!builtPairCache.has(template)) builtPairCache.set(template, new Map());
       master = await pairOfFinishedMasters(template, def, key, builtPairCache.get(template));
     } else {
-      // Work at the base layer's native size; downscale once at the end.
+      // Work at the base layer's native size; downscale once at the end —
+      // or at the recipe's own `workSize` (TODO 4.5e: the leveler's box is a
+      // 1500 × 2100 pack drawn over the 2010 px M15 masters, so the work is
+      // at the box's size and the M15 file is the one resampled, once, as
+      // its own master is).
       const baseFile = await fetchCached(def.colors[key][0].src);
-      const { width: W, height: H } = await sharp(baseFile).metadata();
+      const { width: W, height: H } = def.workSize ?? (await sharp(baseFile).metadata());
       builtFrom = { W, H };
       const images = [];
       for (const l of def.colors[key]) {
@@ -676,6 +681,10 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
         // A mask grown up and down (TODO 4.72: the extended snow masters'
         // type bar band, kept the extended master's own pixels).
         if (layerMask && l.maskDilateRows) layerMask = dilateMaskRows(layerMask, W, H, l.maskDilateRows);
+        // A layer kept to a rectangle of the working canvas (TODO 4.5e: the
+        // leveler pack's pinline only round its text box) — through its mask,
+        // if it has one.
+        if (l.within) layerMask = clipMaskToRect(layerMask, W, H, l.within);
         images.push({
           data,
           mask: layerMask,
