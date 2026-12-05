@@ -1,4 +1,5 @@
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
+import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { caseTextFits, classTextFits } from "@/lib/cards/class-case";
 
@@ -53,8 +54,33 @@ export const CLASS_CASE_WORDS: readonly string[] = ["Class", "Case"];
  *  remix of the user's OWN card on one keeps it only through the save's own
  *  gates (ownCardRemixFrame). */
 export function withoutClassCaseFrames(verifiedKeys: ReadonlySet<string>): ReadonlySet<string> {
-  let any = false;
-  for (const key of verifiedKeys) if (isClassCaseFrame(key.split("/")[0])) any = true;
-  if (!any) return verifiedKeys;
-  return new Set([...verifiedKeys].filter((key) => !isClassCaseFrame(key.split("/")[0])));
+  // Hot: every generated frame and every remix reads it, over a list of up
+  // to every template × key (the #858 check, round 4: through the profiles
+  // per key it put seconds on CI's sweeps). The templates are known once;
+  // a key is tested by its prefix; a list holding none comes back as it is,
+  // and one that does is filtered once per list.
+  const templates = classCaseTemplates();
+  let found = false;
+  for (const key of verifiedKeys) {
+    if (templates.has(key.slice(0, key.indexOf("/")))) {
+      found = true;
+      break;
+    }
+  }
+  if (!found) return verifiedKeys;
+  const cached = WITHOUT_CLASS_CASE.get(verifiedKeys);
+  if (cached) return cached;
+  const out = new Set([...verifiedKeys].filter((key) => !templates.has(key.slice(0, key.indexOf("/")))));
+  WITHOUT_CLASS_CASE.set(verifiedKeys, out);
+  return out;
 }
+
+/** The Class and Case templates (the profiles with `classText`), read once. */
+let CLASS_CASE_TEMPLATES: ReadonlySet<string> | null = null;
+function classCaseTemplates(): ReadonlySet<string> {
+  CLASS_CASE_TEMPLATES ??= new Set(FRAME_TEMPLATE_VALUES.filter((template) => getFrameProfile(template).classText));
+  return CLASS_CASE_TEMPLATES;
+}
+/** withoutClassCaseFrames' answer per list (a list is not changed in place:
+ *  the verified keys are built once and read). */
+const WITHOUT_CLASS_CASE = new WeakMap<ReadonlySet<string>, ReadonlySet<string>>();

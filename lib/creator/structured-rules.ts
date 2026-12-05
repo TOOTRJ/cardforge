@@ -138,8 +138,9 @@ export type SubmittedRulesOptions = {
    *  noise in the row — the independent check of #549.) */
   stationShowsPt?: boolean;
   /** The card is on a CLASS (`levels`) or CASE (`solve`) frame (TODO
-   *  4.5e; FrameProfile.classText): its editor is a view of the rules text,
-   *  and a save that changed the text writes it canonical. */
+   *  4.5e; FrameProfile.classText): its editor is a view of the rules text.
+   *  An edit saves the text as the editor holds it (only the parts its
+   *  maker changed rewritten); a new card or a remix the canonical text. */
   classFrame?: "levels" | "solve";
   /** The card is on the SAGA CREATURE frame (TODO 4.5d): an untouched
    *  edit's dual write must draw the same box too (lib/cards/saga-creature.ts).

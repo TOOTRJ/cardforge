@@ -148,6 +148,23 @@ describe("updateCardAction — a Class / Case edit converts only the boxes it ch
     expect(written(stub, "update")?.rules_text).toBe(CASE_TEXT.replace("Draw a card.", "Draw a card. It’s “solved”."));
   });
 
+  it("the solve reminder ticked off: the reminder's words go, To solve's own as stored (the #858 check, round 4)", async () => {
+    state.existing = caseCard(CASE_TEXT);
+    const stub = db();
+    const off = CASE_TEXT.replace(` ${CASE_SOLVE_REMINDER}`, "");
+    await updateCardAction(CARD, { rules_text: off });
+    expect(written(stub, "update")?.rules_text).toBe(off);
+    expect(written(stub, "update")?.rules_text).toContain(`To solve -- You've got three artifacts.`);
+  });
+
+  it("…and ticked on again over a stored card without it: the reminder added, the rest as stored", async () => {
+    const off = CASE_TEXT.replace(` ${CASE_SOLVE_REMINDER}`, "");
+    state.existing = caseCard(off);
+    const stub = db();
+    await updateCardAction(CARD, { rules_text: CASE_TEXT });
+    expect(written(stub, "update")?.rules_text).toBe(CASE_TEXT);
+  });
+
   it("resent as stored: written back byte for byte", async () => {
     state.existing = caseCard(CASE_TEXT);
     const stub = db();

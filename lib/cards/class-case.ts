@@ -451,9 +451,9 @@ export function caseSectionText(section: CaseDocSection | null): string {
 /**
  * `rulesText` with each of its PARTS — the boxes of the Class / Case editor:
  * level 1's text and each level's (a Class), the Case's own text and its
- * two sections after their words (a Case) — passed through `part`, and every
- * other line (the reminder, a level line, a section's words) and every line
- * end as it is. A part `part` returns unchanged keeps its lines byte for
+ * two sections after their words (a Case; To solve without its solve
+ * reminder) — passed through `part`, and every other line or words (the
+ * reminders, a level line, a section's words) and every line end as it is. A part `part` returns unchanged keeps its lines byte for
  * byte. What the server's print typography reads a Class's or a Case's text
  * by (lib/validation/print-typography.ts): a save converts the parts it
  * changed, never the whole text.
@@ -471,5 +471,17 @@ export function mapClassCaseParts(rulesText: string, sections: "levels" | "solve
   }
   const doc = caseDocOf(rulesText);
   const section = (s: CaseDocSection | null): CaseDocSection | null => (s ? { ...s, lines: each(s.lines, doc.eol) ?? s.lines } : null);
-  return caseDocText({ ...doc, text: each(doc.text, doc.eol), toSolve: section(doc.toSolve), solved: section(doc.solved) });
+  // To solve's box is its text WITHOUT the solve reminder — the reminder is
+  // a part of its own, as the Class reminder is (the #858 check, round 4):
+  // ticking it off or on changes the reminder's words alone, never the
+  // box's characters; the reminder passes as stored.
+  const toSolve = (s: CaseDocSection | null): CaseDocSection | null => {
+    if (!s) return null;
+    const body = docPartText(s.lines);
+    const box = hasSolveReminder(body) ? withSolveReminder(body, false) : body;
+    const next = part(box);
+    if (next === box) return s;
+    return { ...s, lines: withDocPartText(s.lines, next + body.slice(box.length), doc.eol) ?? s.lines };
+  };
+  return caseDocText({ ...doc, text: each(doc.text, doc.eol), toSolve: toSolve(doc.toSolve), solved: section(doc.solved) });
 }
