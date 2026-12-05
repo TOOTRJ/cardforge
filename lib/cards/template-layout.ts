@@ -76,6 +76,7 @@ import {
 } from "@/lib/cards/holo-stamp";
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
+import { LEVELER } from "@/lib/cards/leveler";
 import type { NicknameSlot } from "@/lib/cards/nickname";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
 import {
@@ -907,6 +908,16 @@ export type FrameProfile = {
    *  CLASS_LAYOUT's (measured on the prints); the profile holds the ink.
    *  Code-owned: not in the override schema. */
   classText?: { sections: "levels" | "solve"; textColorHex: string };
+  /** The LEVELER frame's text box (TODO 4.5e; lib/cards/leveler-layout.ts):
+   *  three FIXED bands the master paints — the top band, then two LEVEL
+   *  bands, each with its "LEVEL N-M" arrow and a P/T plate (print's rule:
+   *  the bands never move with the text, owner decision 3a). The layout sets
+   *  each band's text, the two levels' P/Ts on their plates and the arrows'
+   *  labels; the top band's P/T is the profile's own `pt` slot (the card's
+   *  base power / toughness). The geometry is LEVELER's (lib/cards/
+   *  leveler.ts, measured on the prints); the profile holds only the inks.
+   *  Code-owned: not in the override schema. */
+  levels?: { textColorHex: string; digitColorHex: string };
   /** The nickname plate (TODO 6.3; lib/cards/nickname.ts): a card with a
    *  nickname prints it in the title bar and its own name on a plate
    *  hanging from the art window's top, as every black-bordered
@@ -3080,6 +3091,24 @@ const UNDER_FRAME_RECT: Rect = { topPct: 2.7, leftPct: 3.7, widthPct: 92.6, heig
  *  under the right border as it starts under the left one (55.5 / 58). */
 const STATION_ART_RECT: Rect = { ...UNDER_FRAME_RECT, widthPct: 92.8 };
 const STATION_INKS = { textColorHex: "#000000", digitColorHex: "#ffffff" } as const;
+/** The leveler frame (TODO 4.5e): black text, the arrows' labels and the
+ *  plates' digits dark as M15's plates' (every print). */
+const LEVELER_INKS = { textColorHex: INK_DARK, digitColorHex: INK_DARK } as const;
+/** The leveler's BASE P/T (TODO 4.5e): M15's slot on the TOP band's plate,
+ *  which the master paints (no plate asset) — the digits' ink centred on
+ *  1416 px on print (lib/cards/leveler.ts LEVELER.ptTops), the face from
+ *  1182 to 1384 px (Card Conjurer's plate sheet). The level bands' P/Ts are
+ *  the same slot moved down (lib/cards/leveler-layout.ts). */
+const LEVELER_PT: StatSlot = (() => {
+  const slot: StatSlot = {
+    ...M15.pt!,
+    rect: { ...M15.pt!.rect, topPct: (LEVELER.ptTops[0] / 2100) * 100 },
+    inkSpanPct: { leftPct: (LEVELER.ptInk.x0 / 1500) * 100, rightPct: (LEVELER.ptInk.x1 / 1500) * 100 },
+  };
+  delete slot.plateAssetPathTemplate;
+  delete slot.plateRect;
+  return slot;
+})();
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
 function withoutPt(profile: FrameProfile): FrameProfile {
@@ -9931,6 +9960,40 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // An ADDITION: a new template no stored card sits on — an enchantment
   // stored on m15 keeps its frame until its owner picks this one
   // (lib/creator/card-kinds.ts ENCHANTMENT_DRESSES).
+  // The LEVELER frame (TODO 4.5e; owner decisions 2026-12-04): Rise of the
+  // Eldrazi's level-up creatures in their 2015 design (DDP 2015 → LCC 2023,
+  // 14 black-bordered printings). The masters are the published M15 masters
+  // with Card Conjurer's 'Levelers' box drawn over them through its own
+  // masks — three bands, two LEVEL arrows, three P/T plates (scripts/lib/
+  // cc-frames.mjs, the CC importer) — so M15's title bar, art window, type
+  // bar, crown, stamp notch and collector line. The colourless key is the
+  // artifact frame (CC's 'a'), so the crown and the notch read `a` there.
+  // The text box is `levels` (lib/cards/leveler-layout.ts): three FIXED
+  // bands, each band's text laid out on its own rect. No text alignment
+  // choice, no nickname plate, no two-colour dress (none printed). A NEW
+  // template no stored card sits on: an addition, no bump, no sweep.
+  m15leveler: {
+    ...M15,
+    label: "M15 Leveler",
+    ...CC_M15_COST,
+    artSlot: CC_M15_ART_SLOT,
+    type: { ...M15.type, dy: CC_M15_TYPE_DY },
+    rules: {
+      ...M15.rules,
+      rect: {
+        leftPct: (LEVELER.textRects[0].x0 / 1500) * 100,
+        topPct: (LEVELER.textRects[0].y0 / 2100) * 100,
+        widthPct: ((LEVELER.textRects[0].x1 - LEVELER.textRects[0].x0) / 1500) * 100,
+        heightPct: ((LEVELER.textRects[0].y1 - LEVELER.textRects[0].y0) / 2100) * 100,
+      },
+      sizePct: rulesPxToPct(LEVELER.ceilingPx),
+    },
+    pt: LEVELER_PT,
+    levels: LEVELER_INKS,
+    rulesAlignSwitch: false,
+    overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
+    collector: M15_COLLECTOR,
+  },
   m15nyx: {
     ...M15,
     label: "M15 Nyx",

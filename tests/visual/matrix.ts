@@ -170,6 +170,7 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   prepare: "r",
   // An Omen card (TODO 4.27): TDM #136 Bloomvine Regent's green.
   omen: "g",
+  leveler: "u",
   split: "wu",
   aftermath: "b",
   // A Room (TODO 4.27): DSK #43's blue.
@@ -485,6 +486,24 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
             ? "Search your library for up to two basic land cards, reveal them, put one onto the battlefield tapped and the other into your hand, then shuffle. You gain 2 life. (Also shuffle this card.)"
             : "Create a 2/2 white Soldier creature token. (Then shuffle this card into its owner's library.)",
         },
+      };
+    case "leveler":
+      // The leveler (TODO 4.5e): CMA #40 Hada Spy Patrol short (its oracle
+      // text, Scryfall's shape); long, a Legendary creature (the crown cases
+      // draw its crown) with every band full — Lord of Shatterskull Pass's
+      // last band, the longest printed.
+      return {
+        title: long ? "Kargan Dragonlord of the Shatterskull Pass" : "Hada Spy Patrol",
+        card_type: "creature",
+        supertype: long ? "Legendary" : null,
+        subtypes: long ? ["Minotaur", "Shaman"] : ["Human", "Rogue"],
+        cost: pips(colour, long ? 3 : 1, 1),
+        rules_text: long
+          ? `Level up ${pips(colour, 1, 1)} (${pips(colour, 1, 1)}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-5\n6/6\nFlying, trample\n{R}: This creature gets +1/+0 until end of turn.\nLEVEL 6+\n6/6\nWhenever this creature attacks, it deals 6 damage to each creature defending player controls.`
+          : `Level up ${pips(colour, 2, 1)} (${pips(colour, 2, 1)}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-2\n2/2\nThis creature can’t be blocked.\nLEVEL 3+\n3/3\nShroud (This creature can’t be the target of spells or abilities.)\nThis creature can’t be blocked.`,
+        flavor_text: null,
+        power: long ? "3" : "1",
+        toughness: long ? "3" : "1",
       };
     case "room":
       // The Room (TODO 4.27): DSK #43 Bottomless Pool // Locker Room short;
@@ -981,6 +1000,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // Prepare frame's choice) — a colour, the artifact silver on a colourless
   // card (c → a), gold.
   ["omen", ["g", "c", "wub"]],
+  // TODO 4.5e: the leveler frame's crown — M15's band over its M15 title bar
+  // (opt-in: no leveler is printed legendary): a colour, the artifact silver
+  // on a colourless card (c → a), gold.
+  ["m15leveler", ["g", "c", "wub"]],
 ];
 /** Square corners (print): a black border, a ring, art to the edge, landscape. */
 /** No art (`art_url` null): the empty-art box, and no under-frame layer on a
@@ -3110,6 +3133,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "m15snow", "m15devoid", "m15pw",
   // TODO 4.27a step 2: the Spacecraft's extended-art dress (M15's bottom border).
   "extendedartstation",
+  // TODO 4.5e: the leveler frame (M15's notch over its last band).
+  "m15leveler",
   // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
   "m15ub", "m15ubartifact", "m15ubland",
   // …and their extended-art dress's (the pack's own piece).

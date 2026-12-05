@@ -29,6 +29,9 @@ import { sagaRail, sagaRailDrawing, type SagaRail } from "@/lib/cards/saga-rail"
 import { M15_HOLO_STAMP_KEEP_OUT } from "@/lib/cards/holo-stamp";
 import { STATION, parseStationText, type StationText } from "@/lib/cards/station";
 import { stationLayout, type StationLayout } from "@/lib/cards/station-layout";
+import { levelerLayout, type LevelerLayout } from "@/lib/cards/leveler-layout";
+import { LEVELER, parseLevelerText } from "@/lib/cards/leveler";
+import levelerOracle from "@/tests/unit/scryfall/fixtures/leveler-printings.json";
 import { isFlavorBarArt } from "@/lib/cards/flavor-bar";
 import stationOracle from "@/tests/unit/cards/fixtures/station-oracle.json";
 import classCaseOracle from "@/tests/unit/cards/fixtures/class-case-oracle.json";
@@ -275,8 +278,9 @@ function consumersOf(template: FrameTemplate, text: RulesCase, rulesAlign?: "cen
   // The saga's rail replaces its box; a walker with abilities draws rows; a
   // textless frame (the full-art token's textless height) draws no box.
   // (The station frame sets its text through its own tiers layout, never this box — TODO 4.27a; "the station box" below holds its bands to the same rules.)
+  // (…and so does the leveler frame, through its three fixed bands — TODO 4.5e; "the leveler box" below.)
   // (…and so do the Class and Case frames, through their column's layout — TODO 4.5e; "the Class and Case columns" below.)
-  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.classText) {
+  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.levels && !layout.classText) {
     out.push({ key: `${template}/main`, layout: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show, rulesAlign }) });
   }
   // …but the saga CREATURE's rail has a second box beside it (TODO 4.5d:
@@ -501,7 +505,7 @@ describe("rules consumers — no clip, no keep-out ink, the layout's lines (Sato
     const keys = new Set(cases.flatMap((c) => c.keys.map((k) => k.split(" · ")[0])));
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
-      if (!p.chapters && !p.textless && !p.tiers && !p.classText) expect(keys.has(`${t}/main`), t).toBe(true);
+      if (!p.chapters && !p.textless && !p.tiers && !p.levels && !p.classText) expect(keys.has(`${t}/main`), t).toBe(true);
       // Neither renderer draws a Class's or a Case's text in the plain box.
       if (p.classText) expect(keys.has(`${t}/main`), t).toBe(false);
       if (p.textless) expect(keys.has(`${t}/main`), t).toBe(false);
@@ -1137,6 +1141,66 @@ describe("the station box — the top band and every tier band (TODO 4.27a)", ()
       }
     }
   });
+});
+
+describe("the leveler box — the top band and the two LEVEL bands (TODO 4.5e)", () => {
+  const PROFILE = getFrameProfile("m15leveler");
+  const LEVEL_UP = "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)";
+  /** A matrix text as a leveler: the Level up line, then its paragraphs dealt
+   *  on the two levels (the rest in the second), stamped. */
+  function levelerOf(text: RulesCase): LevelerLayout {
+    const paragraphs = text.name === "non-Latin + emoji" ? [text.rules!] : (text.rules ?? "Flying").split(/\n+/).filter((p) => p.trim());
+    return levelerLayout({
+      profile: PROFILE,
+      text: {
+        intro: LEVEL_UP,
+        levels: [
+          { from: 1, to: 4, power: "2", toughness: "2", text: paragraphs[0] ?? "" },
+          { from: 5, to: null, power: "5", toughness: "5", text: paragraphs.slice(1).join("\n") },
+        ],
+      },
+      flavorText: text.flavor,
+      hasPt: true,
+      stamp: M15_HOLO_STAMP_KEEP_OUT,
+    });
+  }
+  const printed = (levelerOracle as { printings: Record<string, { name: string; oracle_text: string; type_line: string }> }).printings;
+  const PRINTED: [string, LevelerLayout][] = Object.values(printed)
+    .filter((card) => card.type_line.startsWith("Creature"))
+    .map((card) => [card.name, levelerLayout({ profile: PROFILE, text: parseLevelerText(card.oracle_text), hasPt: true, stamp: M15_HOLO_STAMP_KEEP_OUT })]);
+  const levelers = (): [string, LevelerLayout][] => [...RULES_MATRIX.map((text): [string, LevelerLayout] => [text.name, levelerOf(text)]), ...PRINTED];
+
+  it("holds every printed leveler's text — and clips only what no fixed band can hold at the floor (owner decision 3a)", () => {
+    for (const [name, laid] of PRINTED) expect(laid.clipped, name).toBe(false);
+    const clipped = levelers().filter(([, laid]) => laid.clipped).map(([name]) => name).sort();
+    // A fixed band is a third of a box (about 150 characters at the 42 px
+    // floor): the matrix's long texts are cut there — a 200-character
+    // paragraph in one level, the two multi-paragraph EOE / TLA texts dealt
+    // on two levels, the long flavour in the last band — and the editor says
+    // so (lib/creator/leveler-fit.ts). The longest printed band (Lord of
+    // Shatterskull Pass, 95 characters) is far inside it.
+    expect(clipped).toEqual(["1200 chars", "200 chars", "400 chars", "EOE #30", "TLA #112", "flavor only", "level up", "typed, as printed"]);
+  });
+
+  for (const target of ["default", "hd"] as const) {
+    it(`draws every fitted band's text inside its own band, clear of the stamp, line for line (${target})`, async () => {
+      let boxes = 0;
+      const scale = RULES_TARGET_SCALE[target];
+      const edges = [LEVELER.box.top, LEVELER.bandEdges[0], LEVELER.bandEdges[1], LEVELER.box.bottom];
+      for (const [name, laid] of levelers()) {
+        if (laid.clipped) continue;
+        const texts = [laid.top, ...laid.levels.map((l) => l.text)];
+        for (const [i, text] of texts.entries()) {
+          if (!text || text.blocks.every((b) => b.lines.length === 0)) continue;
+          const { placed } = await checkDrawn(text, target, `leveler · ${name} · band ${i}`);
+          expect(placed.box.top, `${name} band ${i}`).toBeGreaterThanOrEqual(edges[i]! * scale - EPS);
+          expect(placed.box.top + placed.box.height, `${name} band ${i}`).toBeLessThanOrEqual(edges[i + 1]! * scale + EPS);
+          boxes += 1;
+        }
+      }
+      expect(boxes).toBeGreaterThan(60);
+    }, 300_000);
+  }
 });
 
 // The Class and Case frames' text column (TODO 4.5e; lib/cards/

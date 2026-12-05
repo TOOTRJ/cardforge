@@ -298,6 +298,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // …and the Omen frame (TODO 4.27): M15's own border, whole (its masters are
   // m15/<key> and m15artifact/c with the text area re-dressed).
   omen: ALL_BORDER,
+  // The leveler frame (TODO 4.5e): M15's master with Card Conjurer's
+  // leveler box drawn over it — the border is M15's, black all round.
+  m15leveler: ALL_BORDER,
   flip: ALL_BORDER,
   aftermath: ALL_BORDER,
   fullart: ALL_BORDER,

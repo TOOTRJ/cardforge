@@ -106,9 +106,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     const without = FRAME_TEMPLATE_VALUES.filter((t) => !profileOffersRulesAlign(getFrameProfile(t)));
     for (const t of without) {
       const p = getFrameProfile(t);
-      // …or the station frame's tier bands (TODO 4.27a), which opt out.
+      // …or the station frame's tier bands (TODO 4.27a), which opt out —
+      // and the leveler's three fixed bands (TODO 4.5e).
       // …or the Class and Case frames' columns (TODO 4.5e), which opt out.
-      expect(Boolean(p.chapters || p.loyaltyRows || p.textless || p.tiers || p.classText), t).toBe(true);
+      expect(Boolean(p.chapters || p.loyaltyRows || p.textless || p.tiers || p.levels || p.classText), t).toBe(true);
     }
     expect(without).toEqual(expect.arrayContaining(["saga", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "m20token", "m20tokenartifact"]));
     for (const t of ["m15", "m15land", "split", "aftermath", "flip", "adventure", "battle", "emblem", "m15token", "m15tokentext", "m15dfcfront", "m15dfcback", "m15mdfcfront", "retro", "alpha"] as FrameTemplate[]) {
@@ -118,10 +119,12 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // text is set in tier bands beside badges, never a plain rules box.
     const optedOut = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).rulesAlignSwitch === false);
     // …and its two dresses (step 2).
+    // …and the leveler frame (TODO 4.5e): its text is set in its fixed bands
+    // beside the LEVEL arrows and plates.
     // …and the Class and Case frames (TODO 4.5e): levels under headers, the
     // Case's sections between bars — print never centres them.
-    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
-    for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).classText, t).toBeDefined();
+    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation", "m15leveler"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
+    for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText, t).toBeDefined();
     expect(profileOffersRulesAlign({ ...getFrameProfile("m15"), rulesAlignSwitch: false })).toBe(false);
     for (const t of FRAME_TEMPLATE_VALUES) expect(frameAnatomyOf(t).rulesAlign, t).toBe(profileOffersRulesAlign(getFrameProfile(t)));
   });
@@ -156,6 +159,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "m15borderlesstextless",
       // The Nyx dress's textless heights (TODO 4.51), as their plain twins.
       "m20tokennyx", "m20tokenartifactnyx",
+      // The leveler frame (TODO 4.5e): its three fixed bands beside the
+      // LEVEL arrows and plates — `rulesAlignSwitch: false`.
+      "m15leveler",
       // The Class and Case frames (TODO 4.5e): their columns opt out.
       "class", "case",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));

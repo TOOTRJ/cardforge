@@ -331,11 +331,18 @@ describe("kindFromScryfall", () => {
         fixture({ layout: "class", type_line: "Enchantment — Class" }),
       ),
     ).toBe("enchantment");
+    // (A leveler is the Leveler kind since TODO 4.5e — but a non-creature
+    // one, MB2 #620's playtest land, keeps its own kind.)
     expect(
       kindFromScryfall(
         fixture({ layout: "leveler", type_line: "Creature — Human Warrior" }),
       ),
-    ).toBe("creature");
+    ).toBe("leveler");
+    expect(
+      kindFromScryfall(
+        fixture({ layout: "leveler", type_line: "Land" }),
+      ),
+    ).toBe("land");
     // Creature outranks the other type words, so "Artifact Creature"
     // maps to the creature kind (it renders with a P/T box).
     expect(

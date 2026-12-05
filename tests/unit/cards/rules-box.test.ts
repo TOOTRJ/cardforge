@@ -135,6 +135,9 @@ describe("the main box on every template", () => {
         // The Omen frame (TODO 4.27): the creature's half of M15's box on
         // the right, the same margins.
         "omen",
+        // The leveler frame (TODO 4.5e): M15's margins on its top band's
+        // column (the prints' lines from x 131–134).
+        "m15leveler",
         // The saga creature (TODO 4.5d): M15's box under the raised bar —
         // and its double-faced back's (part B), the same box.
         "sagacreature", "sagacreaturedfcback",

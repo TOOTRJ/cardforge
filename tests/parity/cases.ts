@@ -271,6 +271,12 @@ const PICKS: readonly Pick[] = [
   { from: "room/u/room-short", why: "room: one picture across the doors, ONE type line, the band's centred reminder, each door's text" },
   { from: "room/b/room-long", why: "room: long names before the doors' pips, two full doors" },
   { from: "room/r/room-short@part-u", why: "part colour: the right door blue past the gutter's seam, across the bar's and the band's rims" },
+  // The leveler frame (TODO 4.5e): three FIXED bands' text on their own
+  // rects, each arrow's "LEVEL" and range, the levels' P/Ts on the master's
+  // plates (the base P/T in the profile's own slot).
+  { from: "m15leveler/u/leveler-short", why: "leveler: three bands' text, the LEVEL labels and three P/Ts on the master's plates" },
+  { from: "m15leveler/r/leveler-long", why: "leveler: full bands — the two LEVEL bands at one shared size, a long name before the pips" },
+  { from: "m15leveler/u/leveler-short@stamp", why: "leveler: the oval stamp's notch over the last band, its text clear of the arch" },
   // The Class and Case frames (TODO 4.5e): the tall art column, the pinned
   // reminder and its bar, the level headers (rule, chevron, shade), each
   // header's cost and "Level N", the levels at one size; a Case's three

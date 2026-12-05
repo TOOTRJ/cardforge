@@ -22,6 +22,7 @@ import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
+import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
   NAME_COST_GAP_PCT,
@@ -871,17 +872,20 @@ function CardImage({
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
     !layout.classText &&
+    !layout.levels &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
   // whole text box laid out once — bands, badges, plate, every band's lines
   // — the preview's twin. Its bands, badge discs and plate are frame pieces
   // (our own inline SVGs): drawn with the frame, under both finishes, which
   // mask with them, as the saga rail's; the numerals and digits are ink.
-  // The Class and Case frames' text column (TODO 4.5e; lib/cards/
-  // class-layout.ts) is drawn through the same contract: its level headers
-  // and bars are frame pieces, "Level N" is ink, every block of text a rules
-  // box — the preview's twin.
-  const stationCard = textless ? null : cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null);
+  // …or the LEVELER frame's three fixed bands (TODO 4.5e;
+  // lib/cards/leveler-layout.ts): the same drawing — no pieces, the master
+  // paints its bands, arrows and plates — through the same path.
+  // …or the Class and Case frames' text column (TODO 4.5e; lib/cards/
+  // class-layout.ts): its level headers and bars are frame pieces, "Level N"
+  // is ink, every block of text a rules box — the preview's twin.
+  const stationCard = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
   const classCase = textless || stationCard ? null : cardClassCase(layout, card);
   const station = stationCard ?? (classCase ? { drawing: classCase.drawing } : null);
   const stationPieces = station?.drawing.pieces ?? [];
