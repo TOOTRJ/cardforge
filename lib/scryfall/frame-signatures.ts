@@ -3626,11 +3626,12 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // are drawn there) and, until then, lands where it always did, nearest,
   // logging an "unverified" row — under keys of their OWN: the rows the
   // generic `showcase` rule logged before this frame are the run's other
-  // six printings' as much as these. Those six keep that rule: the walkers
-  // #363 / #367 / #368 (a sketch walker body) and #378 Dermotaxi (a sketch
-  // Vehicle frame: riveted brown — the pack's Vehicle frame 404s) — but the
-  // aftermath card and the saga, whose sketch layouts are built (TODO 4.67's
-  // follow-ups): #376 Road // Ruin names the sketch aftermath
+  // six printings' as much as these. Those six are other sketch designs,
+  // each on a rule of its own below: the walkers #363 / #367 / #368 (the
+  // sketch walker body), #378 Dermotaxi (a sketch Vehicle frame: riveted
+  // brown — the pack's Vehicle frame 404s; the Vehicle frame stands in), and
+  // the aftermath card and the saga, whose sketch layouts are built (TODO
+  // 4.67's follow-ups): #376 Road // Ruin names the sketch aftermath
   // (`mh2sketchaftermath`) and #380 Urza's Saga the sketch saga
   // (`mh2sketchsaga`) once verified in the card's colour — exact there (the
   // aftermath's two part colours drawn, as on the aftermath frame) — and,
@@ -3685,6 +3686,26 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       onceVerified: "mh2sketchpw",
       exactOnceVerified: true,
       reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+      blockedBy: "4.67",
+    },
+  },
+  // …and #378 Dermotaxi, the run's sketch Vehicle (owner 2026-12-05, the
+  // #864 answers): no sketch Vehicle frame is built (its riveted brown
+  // drawing is a frame of its own; the pack's Vehicle frame 404s), so it
+  // lands NEAREST on the Vehicle frame — print's brown riveted field and
+  // its brown plate with white digits are its most visible look — once that
+  // is verified in the card's colour (`onceVerified` without
+  // `exactOnceVerified`: still nearest, the ask still logged), and where it
+  // always did until then (the artifact frame). The remix follows.
+  {
+    key: "showcase/mh2/sketch/vehicle",
+    exactLabel: "Modern Horizons 2 sketch showcase (Vehicle)",
+    match: { collectors: { mh2: [[327, 380]] }, frames: ["2015"], layouts: ["normal"], kinds: ["artifact"], subtypesAny: ["Vehicle"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "m15vehicle",
+      reason: "PipGlyph doesn't have the Modern Horizons 2 sketch Vehicle frame",
       blockedBy: "4.67",
     },
   },

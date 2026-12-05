@@ -79,12 +79,13 @@ export type ReferenceValidation = { errors: string[]; warnings: string[] };
 /** "a creature", "an emblem", "an artifact". */
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
-/** The frames a two-part printing may verify in EITHER part's colour (TODO
- *  4.67 follow-up): the Modern Horizons 2 sketch aftermath alone, whose one
- *  printing (MH2 #376 Road // Ruin, green over red) references g and r.
- *  Every other frame that draws each part in its own colour keeps the whole
- *  card's colour (an owner question: tests/unit/cards/part-colour-references.test.ts). */
-export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath"]);
+/** The frames a two-part printing may verify in EITHER part's colour: the
+ *  frames that draw each part in its own colour (TODO 4.26) and so are
+ *  verified part by part — split, aftermath, the Room and the Modern
+ *  Horizons 2 sketch aftermath (owner 2026-12-05, the #864 answers; MH2
+ *  #376 Road // Ruin references g and r). Pinned by
+ *  tests/unit/cards/part-colour-references.test.ts. */
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath", "room", "mh2sketchaftermath"]);
 
 /** The colour keys of a two-part printing's parts (its two faces' mana
  *  costs, each read alone), or none. */
@@ -303,11 +304,10 @@ export function validateReferenceForCombo(
   }
 
   const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
-  // The Modern Horizons 2 sketch aftermath, whose one printing is green
-  // over red, is verified part by part: a two-part printing references the
-  // colour of either part (its note names the part). Scoped to it
-  // (PART_BY_PART_REFERENCE_TEMPLATES) — split, aftermath and the Room keep
-  // the whole card's colour until the owner says otherwise.
+  // A frame drawn in each part's colour (split, aftermath, the Room, the
+  // MH2 sketch aftermath: PART_BY_PART_REFERENCE_TEMPLATES) is verified part
+  // by part: a two-part printing references the colour of either part (its
+  // note names the part).
   const partColours = PART_BY_PART_REFERENCE_TEMPLATES.has(template) ? partColourKeysOf(card) : [];
   if (cardColor !== colorKey && !partColours.includes(colorKey)) {
     errors.push(
