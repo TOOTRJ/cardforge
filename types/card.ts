@@ -696,6 +696,11 @@ export const FRAME_TEMPLATE_VALUES = [
   // Additions: no stored card sits on either.
   "mh2sketchaftermath",
   "mh2sketchsaga",
+  // …and its walker body (TODO 4.67 follow-up, owner 2026-12-05: the walker
+  // rule lifted): MH2 #363 Dakkon, #367 Geyadrone Dihada, #368 Grist — the
+  // sketch drawing on the TALL M15 walker's geometry, PipGlyph's own re-cut.
+  // An addition: no stored card sits on it.
+  "mh2sketchpw",
   // Variation treatments (2026-07): extended/full art, premium lands, Nyx.
   "extendedart",
   // Its land dress (TODO 4.7, owner Round 63): the pack's land frames, as
@@ -930,6 +935,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   mh2sketchartifact: "Sketch Artifact",
   mh2sketchaftermath: "Sketch Aftermath",
   mh2sketchsaga: "Sketch Saga",
+  mh2sketchpw: "Sketch Planeswalker",
   extendedart: "Extended Art",
   extendedartland: "Extended Art Land",
   extendedartub: "Extended Art Universes Beyond",
@@ -1133,6 +1139,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   mh2sketchartifact: "modernhorizons2",
   mh2sketchaftermath: "modernhorizons2",
   mh2sketchsaga: "modernhorizons2",
+  mh2sketchpw: "modernhorizons2",
   extendedart: "extended",
   extendedartland: "extended",
   extendedartub: "extended",
@@ -1342,7 +1349,7 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   m15artifact: ["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact"],
   // The planeswalker kind's borderless dresses (frames plan 4.33): the tall
   // one follows the ability rows (walkerRowsFrameFor).
-  m15pw: ["m15borderlesspw", "m15borderlesspwtall"],
+  m15pw: ["m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"],
   // The land kind's own borderless dress (frames plan 4.34).
   // …and the station frame (TODO 4.27a), a Planet's.
   m15land: ["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"],

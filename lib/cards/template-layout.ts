@@ -6193,6 +6193,50 @@ const MH2SKETCHAFTERMATH: FrameProfile = {
   rules: { ...AFTERMATH.rules, rect: MH2SKETCH_AFTERMATH_RULES_RECT },
 };
 const MH2SKETCHSAGA: FrameProfile = { ...SAGA, label: "Sketch Saga" };
+// …and its WALKER body (TODO 4.67 follow-up, owner 2026-12-05: the walker
+// rule lifted; scripts/lib/mh2-sketch-walker.mjs): MH2 #363 Dakkon, Shadow
+// Slayer, #367 Geyadrone Dihada and #368 Grist, the Hunger Tide — each a
+// static ability over three loyalty rows, so all three print the TALL walker:
+// the M15 walker's title bar, barrel window, rail and shield with the type
+// bar and the box's top TALL_WALKER_SHIFT_PCT higher (1021 px, as the tall
+// borderless walker's). So the profile is M15PW's with the tall borderless
+// walker's shift, and its own walker anatomy: print's shield has a WHITE face
+// and a dark rim with BLACK digits (the m15pw shield's luma inverted, cut
+// into its own plate) and its rows one even white wash (no alternate stripe;
+// print separates them with a pencil line no renderer draws yet). The
+// loyalty-cost badges are every walker's (MSE's M15 set) until a body can
+// name its own (4.5b b3: print's are white). No crown (none prints); M15's
+// collector line, opt-in; the two-colour dress from the pack's HYBRID pair
+// masters (#368 Grist, gold, prints white bars over a black | green field).
+const MH2SKETCHPW_STRIPE = "rgba(248,248,250,0.88)";
+const MH2SKETCHPW_WALKER = (() => {
+  const { shadowCss: _outline, ...shield } = ccWalkerShield("/frames/mh2sketchpw/loyalty/{color}.png");
+  void _outline;
+  return walkerAnatomy({
+    shield: { ...shield, colorHex: INK_DARK },
+    stripes: { a: MH2SKETCHPW_STRIPE, b: MH2SKETCHPW_STRIPE },
+    badgeTextHex: WALKER_BADGE_TEXT_HEX,
+    maxSizePct: WALKER_MAX_SIZE_PCT,
+    rulesBackdropHex: MH2SKETCHPW_STRIPE,
+  });
+})();
+const MH2SKETCHPW: FrameProfile = {
+  ...M15PW,
+  label: "Sketch Planeswalker",
+  type: { ...M15PW.type, rect: { ...M15PW.type.rect, topPct: M15PW.type.rect.topPct - TALL_WALKER_SHIFT_PCT } },
+  symbolRect: { ...M15PW.symbolRect!, topPct: M15PW.symbolRect!.topPct - TALL_WALKER_SHIFT_PCT },
+  rules: {
+    ...M15PW.rules,
+    ...MH2SKETCHPW_WALKER.rulesPatch,
+    rect: {
+      ...M15PW.rules.rect,
+      topPct: M15PW.rules.rect.topPct - TALL_WALKER_SHIFT_PCT,
+      heightPct: M15PW.rules.rect.heightPct + TALL_WALKER_SHIFT_PCT,
+    },
+  },
+  loyaltyRows: MH2SKETCHPW_WALKER.loyaltyRows,
+  loyalty: MH2SKETCHPW_WALKER.loyalty,
+};
 
 // The Wilds of Eldraine ENCHANTING TALES showcase (TODO 4.11 wave 2) — Card
 // Conjurer's 'Enchanting Tales' pack (packEnchantingTales.js, 2010 × 2814,
@@ -10505,6 +10549,11 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // pairs (no two-colour sketch saga is printed — a pair draws gold).
   mh2sketchaftermath: { ...MH2SKETCHAFTERMATH, partColorSeam: AFTERMATH_PART_SEAM },
   mh2sketchsaga: MH2SKETCHSAGA,
+  // The sketch walker (TODO 4.67 follow-up): M15's collector line and the
+  // two-colour dress (its pairs the pack's hybrid drawing, as #368 prints),
+  // opt-in per card; no crown, none prints. The oval stamp's notch is not
+  // drawn yet (all three are stamped mythics: a follow-up).
+  mh2sketchpw: { ...MH2SKETCHPW, collector: M15PW_COLLECTOR, twoColorMasters: ["split"] },
   tarkirdragon: { ...TARKIRDRAGON, overlays: [TARKIRDRAGON_CROWN, TARKIRDRAGON_HOLO_STAMP], collector: EXPEDITION_ZNR_COLLECTOR },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the stamp and the
   // collector line, opt-in per card; no crown (none prints).

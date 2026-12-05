@@ -257,6 +257,7 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // border, the layout master's corners — black all round.
   mh2sketchaftermath: ALL_BORDER,
   mh2sketchsaga: ALL_BORDER,
+  mh2sketchpw: ALL_BORDER,
   m15snow: ALL_BORDER,
   m15devoid: ALL_BORDER,
   m15pw: ALL_BORDER,

@@ -708,6 +708,7 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // Saga kinds' alone, as the layout frames they re-dress.
   mh2sketchaftermath: ["aftermath"],
   mh2sketchsaga: ["saga"],
+  mh2sketchpw: ["planeswalker"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
   // The light box (TODO 4.37) dresses what its dark twin dresses: a new
