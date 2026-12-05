@@ -51,8 +51,10 @@
 // ---------------------------------------------------------------------------
 
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
+import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import {
   DEFAULT_DFC_ICON,
+  IXALAN_LAND_BACK_BODY,
   bodyFor,
   dfcBodyOf,
   isDfcFaceType,
@@ -113,7 +115,14 @@ export function parseDfcAdoptionLayout(value: unknown): DfcLayout | null {
 export function adoptedBackColorIdentity(
   backBody: FrameTemplate | null,
   frontColorIdentity: readonly ColorIdentity[] | null | undefined,
+  backRulesText?: string | null,
 ): ColorIdentity[] {
+  // The Ixalan parchment land back (TODO 5.8) is one master per colour, its
+  // rims the colour of the mana the land makes — the import's rule
+  // (landManaColorIdentity over the back's own "Add …" sentences). (The move
+  // stamps the default family, whose land back is the plain one: no move
+  // lands here today; the rule is the one rule all the same.)
+  if (backBody === IXALAN_LAND_BACK_BODY) return landManaColorIdentity(backRulesText);
   // The TRANSFORM land back only: the modal land back (5.1b) is one land
   // tint per colour, verified per colour like any back, so it keeps the
   // front's colour.
@@ -242,7 +251,7 @@ export function adoptDfcBodiesPlan(card: DfcAdoptionCard, layout: DfcLayout): Df
     {
       ...back,
       frame_style: { template: offer.backBody },
-      color_identity: adoptedBackColorIdentity(offer.backBody, card.color_identity),
+      color_identity: adoptedBackColorIdentity(offer.backBody, card.color_identity, back.rules_text),
     },
     layout,
   );

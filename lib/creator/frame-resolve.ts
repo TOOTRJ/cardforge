@@ -14,7 +14,7 @@ import {
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
 import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
 import { withRoomDoorTexts } from "@/lib/cards/room";
-import { SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_BODY, IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
@@ -32,6 +32,7 @@ import {
   isTokenPairImportPatch,
   tokenPairImportLanding,
   withBorderedDfcBodies,
+  withPlainLandBack,
   withoutDfcLanding,
 } from "@/lib/scryfall/dfc-import";
 import { eraForTemplate, isM15Treatment, isTreatmentBody, standardFrameFor } from "@/lib/creator/frame-picker";
@@ -981,6 +982,32 @@ export function finalizeImportMatch<
             : {}),
         };
         return { ...bordered, frame_match: downgraded } as P;
+      }
+    }
+    // The Ixalan parchment land back (TODO 5.8) waiting for its tick in the
+    // back's colour: the import lands where it did before the body existed —
+    // the plain land back, colourless (withPlainLandBack) — and the match
+    // names THAT body: its own signature, "Not yet verified", 5.8. Short of
+    // the front (or of the plain land back), the legacy fallback below, as
+    // before.
+    if (!landing.ok && landing.reason === "back-unverified" && landing.template === IXALAN_LAND_BACK_BODY) {
+      const parchmentLanding = landing;
+      const plain = withPlainLandBack(finalized);
+      landing = dfcImportLanding(plain, verifiedKeys);
+      if (landing.ok) {
+        const named = match.signature === IXALAN_LAND_BACK_SIGNATURE || match.signature.startsWith(`${IXALAN_LAND_BACK_SIGNATURE}+`);
+        const pending: FrameMatch = named
+          ? {
+              ...match,
+              signature: IXALAN_LAND_BACK_SIGNATURE,
+              status: "nearest",
+              reason: `the back face's Ixalan parchment frame isn't verified in ${colorWord(parchmentLanding.colorKey ?? "c")} yet`,
+              unverified: true as const,
+              blockedBy: "5.8",
+            }
+          : match;
+        if (named) delete pending.gaps;
+        return { ...plain, frame_match: pending } as P;
       }
     }
     if (!landing.ok) {

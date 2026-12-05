@@ -23,7 +23,7 @@ import { standardFrameFor } from "@/lib/creator/frame-picker";
 import { describeFrame } from "@/lib/creator/frame-resolve";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
-import { SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
 
 // ---------------------------------------------------------------------------
@@ -4080,6 +4080,28 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       undrawnGaps: ["two-colour"],
     },
     ["layout", "parchment-land-back", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
+  ),
+  // --- 5.8: the Ixalan parchment land back ----------------------------------
+  // A compass-family transform printing (Ixalan, Rivals of Ixalan and their
+  // prerelease, Buy-a-Box, From the Vault, Judge and The List twins: 54
+  // printings, every one with a LAND back) lands its back on the Ixalan
+  // parchment land back (dfcImportOf → ixalanLandBackBodyFor) — the
+  // printing's own frame, verified on both faces like every double-faced
+  // landing. A rule of its own so that, while the back body waits for its
+  // tick in the back's colour, the import names IT (finalizeImportMatch: "Not
+  // yet verified", this signature, 5.8) and lands where it did before (the
+  // plain land back, colourless). Its gaps are the M15 era's but the
+  // parchment: the body draws it. Lost Caverns of Ixalan's parchment back
+  // (the arrows family) has no source and keeps `transform/2015` with the
+  // `parchment-land-back` gap.
+  ...withGaps(
+    {
+      key: IXALAN_LAND_BACK_SIGNATURE,
+      exactLabel: "Ixalan parchment land back (transform) frame",
+      match: { frames: ["2015"], kinds: ["transform"], dfcBackBodies: ["ixalanlandback"] },
+      outcome: { status: "exact", template: { family: "dfc" }, blockedBy: "5.8" },
+    },
+    ["layout", ...DFC_BODY_GAPS.filter((gap) => gap !== "layout")],
   ),
   ...withGaps(
     {

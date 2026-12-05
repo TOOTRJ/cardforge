@@ -267,6 +267,7 @@ import { saveNeedsOf, saveNeedsSentence, type SaveNeed } from "@/lib/creator/sav
 import { secondPartWordsFor, secondPartWordsOfCard } from "@/lib/creator/second-part";
 import { describeSecondPartLoss, type SecondPartLoss } from "@/lib/creator/second-part-loss";
 import { useAutoTagsFollow } from "@/components/creator/use-auto-tags";
+import { useLandBackColourFollow } from "@/components/creator/use-land-back-colour";
 import { useGuestDraft, type GuestCardKept, type GuestDraftRole, type GuestPictureUploads } from "@/components/creator/use-guest-draft";
 import { GuestGateProvider, GuestPicturesProvider } from "@/components/creator/guest-pictures";
 import {
@@ -1475,6 +1476,16 @@ export function CardCreatorForm({
           storedFamily: storedDfcFamily,
         })
     : null;
+  // A new compass-family card's LAND back follows its own "Add …" sentences
+  // onto the Ixalan parchment land back where that is published in the
+  // colour (TODO 5.8; colourless — the plain land back — elsewhere): until
+  // the maker picks a colour (lib/creator/land-back-colour.ts).
+  useLandBackColourFollow({ control, setValue, getValues }, mode === "create", {
+    layout: dfcLayout,
+    family: dfcFamily,
+    look: dfcLookOf(watched.frame_style?.template),
+    verifiedKeys: battleVerifiedKeys,
+  });
   // A double-sided TOKEN (TODO 5.5 (c), owner Round 76): two tokens back to
   // back. A NEW token on a token frame turns its back on with the Card
   // step's Faces row; an edit or remix keeps the faces the card was saved

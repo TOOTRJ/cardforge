@@ -1,5 +1,7 @@
 // ---------------------------------------------------------------------------
-// A Saga BACK face in the creator (TODO 5.5 (b), PR 2).
+// A Saga BACK face in the creator (TODO 5.5 (b), PR 2) — and every other
+// back body a face derives where it is published (the saga creature back,
+// TODO 4.5d part B; the Ixalan parchment land back, TODO 5.8).
 //
 // A transform card whose back face is a Saga — an enchantment back whose
 // subtypes say Saga (MOM's praetors, LCI #189 Huatli) — draws its back on
@@ -20,10 +22,12 @@
 // ---------------------------------------------------------------------------
 
 import {
+  IXALAN_LAND_BACK_BODY,
   SAGA_BACK_BODY,
   SAGA_CREATURE_BACK_BODY,
   backBodyFor,
   isDfcBackBody,
+  ixalanLandBackBodyFor,
   sagaBackBodyFor,
   sagaCreatureBackBodyFor,
   type DfcIconFamily,
@@ -55,12 +59,21 @@ export function creatorBackBodyFor(input: {
   const face = { cardType: input.backType || null, supertype: input.backSupertype ?? null, subtypes: input.backSubtypes };
   const saga = sagaBackBodyFor(input.layout, face.cardType, input.backSubtypes, input.family, input.look);
   const sagaCreature = sagaCreatureBackBodyFor(input.layout, face, input.family, input.look);
+  // …and the Ixalan parchment land back (TODO 5.8): a compass-family land
+  // back saved on the plain land back before the parchment was published
+  // keeps it, as the server's gate keeps it, until the family changes.
+  const parchment = ixalanLandBackBodyFor(input.layout, face, input.family, input.look);
   const stored = input.storedBackTemplate;
   if (
     input.mode === "edit" &&
     stored &&
     isDfcBackBody(stored) &&
-    (stored === SAGA_BACK_BODY || stored === SAGA_CREATURE_BACK_BODY || saga !== null || sagaCreature !== null) &&
+    (stored === SAGA_BACK_BODY ||
+      stored === SAGA_CREATURE_BACK_BODY ||
+      stored === IXALAN_LAND_BACK_BODY ||
+      saga !== null ||
+      sagaCreature !== null ||
+      parchment !== null) &&
     (input.storedFamily ?? null) === input.family
   ) {
     return stored as FrameTemplate;

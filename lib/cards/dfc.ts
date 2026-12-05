@@ -213,8 +213,11 @@ const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcI
     compass: "m15dfcbackleft",
     fan: "m15dfcbackleft",
   },
-  // The 2016–22 land back is the parchment frame (TODO 5.8): every family's
-  // land back is this one meanwhile (nearest for an XLN / RIX / LCI import).
+  // Every family's land back — but the compass family's, which wears the
+  // Ixalan parchment back where it is published (TODO 5.8,
+  // ixalanLandBackBodyFor, asked first by backBodyFor). Lost Caverns of
+  // Ixalan's parchment back (the arrows family) has no source: its imports
+  // stay nearest here.
   "transform/back/land": "m15dfclandback",
   // The modal bodies (TODO 5.1b): the spell pair and the land pair, by the
   // face's kind — a modal back keeps its cost and has no family.
@@ -264,6 +267,9 @@ export function isDeclaredDfcBody(template: FrameTemplate | string | null | unde
   // …and the saga creature's back (TODO 4.5d, part B): no row either — a
   // Saga back whose type words say Creature picks it (sagaCreatureBackBodyFor).
   if (template === SAGA_CREATURE_BACK_BODY) return true;
+  // …and the Ixalan parchment land back (TODO 5.8): no row either — a
+  // compass-family land back picks it (ixalanLandBackBodyFor).
+  if (template === IXALAN_LAND_BACK_BODY) return true;
   for (const entry of [...Object.values(DFC_BODIES), ...Object.values(DFC_BORDERLESS_BODIES)]) {
     if (typeof entry === "string" ? entry === template : Object.values(entry).includes(template as FrameTemplate)) return true;
   }
@@ -290,6 +296,8 @@ export function transformBackBodyFor(
  *  preview draws the body under test. */
 export function dfcIconFamilyForBackBody(template: FrameTemplate | string | null | undefined): DfcIconFamily | null {
   if (!template) return null;
+  // The Ixalan parchment land back (TODO 5.8) is the compass family's alone.
+  if (template === IXALAN_LAND_BACK_BODY) return "compass";
   const look = dfcLookOf(template);
   return DFC_ICON_FAMILY_VALUES.find((family) => bodyFor("transform", "back", "creature", family, look) === template) ?? null;
 }
@@ -310,7 +318,8 @@ export function withTransformBackShape<T extends { cost?: string | null }>(back:
  * The ONE table the creator, the server gate, the import and the remix read:
  * the body a face draws on, from the card's layout, the face's role, its
  * card type (a land face wears the land pair, whatever the family — the
- * 2016–22 parchment land back is wave 2, TODO 5.8) and, for a transform
+ * compass family's parchment land back is asked first by backBodyFor, TODO
+ * 5.8) and, for a transform
  * back, the card's icon family (D6: the icon side is the body, the glyph the
  * rider) and the LOOK (TODO 5.7: a borderless front's back is borderless —
  * dfcLookOf(the front's template)). null when no body exists for that face
@@ -407,15 +416,47 @@ export function sagaCreatureBackBodyFor(
   return SAGA_CREATURE_BACK_BODY;
 }
 
+/** The Ixalan parchment land back (TODO 5.8, owner 2026-12-05): the LAND
+ *  back Ixalan and Rivals of Ixalan print behind every compass-family card —
+ *  the land icon at the left, the name in small caps, a scroll banner and a
+ *  parchment page (Card Conjurer's 'Ixalan Maps'). */
+export const IXALAN_LAND_BACK_BODY: FrameTemplate = "ixalanlandback";
+
+/** The frame signature of a transform printing whose back lands on it
+ *  (lib/scryfall/frame-signatures.ts, the rule's base key) — what
+ *  finalizeImportMatch names while that back body waits for its tick. */
+export const IXALAN_LAND_BACK_SIGNATURE = "transform/parchment/2015";
+
+/**
+ * The parchment land back a transform back face wears, or null: a LAND back
+ * of the COMPASS family on the bordered look — every compass-family card
+ * prints it (54 of 54 printings, Scryfall 2026-12-05). Short of that (another
+ * family, the borderless look, a face that is not a land) the back keeps the
+ * body it derived before (backBodyFor). Lost Caverns of Ixalan's parchment
+ * back — the arrows family, the same family as Final Fantasy's plain land
+ * back — is not this drawing and has no source (it stays nearest on the plain
+ * land back).
+ */
+export function ixalanLandBackBodyFor(
+  layout: DfcLayout,
+  face: { cardType: string | null | undefined },
+  family: DfcIconFamily = DEFAULT_DFC_ICON,
+  look: DfcLook = DEFAULT_DFC_LOOK,
+): FrameTemplate | null {
+  if (layout !== "transform" || family !== "compass" || look !== "bordered") return null;
+  return face.cardType === "land" ? IXALAN_LAND_BACK_BODY : null;
+}
+
 /**
  * The BACK body a face derives, the saga backs included — the ONE answer the
  * server's gate, the creator, the import and the remix ask: the saga
- * creature back (sagaCreatureBackBodyFor) and then the saga back
- * (sagaBackBodyFor), each where `offered` says it may be worn (the caller's
- * verification: published in the back's colour), else `bodyFor`'s — exactly
- * today's body for every back that is not a Saga, and for a Saga back while
- * its body isn't published (an unoffered saga creature back derives what it
- * did before its body existed).
+ * creature back (sagaCreatureBackBodyFor), then the saga back
+ * (sagaBackBodyFor) and then the Ixalan parchment land back
+ * (ixalanLandBackBodyFor), each where `offered` says it may be worn (the
+ * caller's verification: published in the back's colour), else `bodyFor`'s —
+ * exactly today's body for every other back, and for any of these while its
+ * body isn't published (an unoffered body derives what it did before it
+ * existed).
  */
 export function backBodyFor(
   layout: DfcLayout,
@@ -428,6 +469,11 @@ export function backBodyFor(
   if (creature && offered(creature)) return creature;
   const saga = sagaBackBodyFor(layout, face.cardType, face.subtypes, family, look);
   if (saga && offered(saga)) return saga;
+  // The Ixalan parchment land back (TODO 5.8): a compass-family land back,
+  // where it is published in the colour the back wears; short of it, the
+  // plain land back, exactly as before.
+  const parchment = ixalanLandBackBodyFor(layout, face, family, look);
+  if (parchment && offered(parchment)) return parchment;
   return bodyFor(layout, "back", face.cardType, family, look);
 }
 

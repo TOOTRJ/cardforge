@@ -38,8 +38,10 @@ import {
 } from "@/lib/creator/card-kinds";
 import {
   DEFAULT_DFC_ICON,
+  IXALAN_LAND_BACK_BODY,
   SAGA_CREATURE_BACK_BODY,
   bodyFor,
+  ixalanLandBackBodyFor,
   sagaBackBodyFor,
   sagaCreatureBackBodyFor,
   colorlessFaceAllowed,
@@ -52,6 +54,7 @@ import {
   type DfcLook,
 } from "@/lib/cards/dfc";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
+import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { tokenBackBodyFor } from "@/lib/creator/token-back";
 import { isArtifactFrameType, pickFrameColorKey } from "@/components/cards/frame-layer";
 import { describeFrame, finalizeImportMatch, withVerification } from "@/lib/creator/frame-resolve";
@@ -894,7 +897,13 @@ export function dfcImportOf(card: ScryfallCard): DfcImportFacts | null {
   const look: DfcLook = borderlessFront && borderlessBack ? "borderless" : "bordered";
   facts.look = look;
   const frontBody = borderlessFront && borderlessBack ? borderlessFront : bodyFor(layout, "front", front.cardType, family);
-  const backBody = borderlessFront && borderlessBack ? borderlessBack : (sagaBack ?? bodyFor(layout, "back", back.cardType, family));
+  // A compass-family LAND back (Ixalan, Rivals of Ixalan: TODO 5.8) wears the
+  // Ixalan parchment land back — the printing's frame, which the import lands
+  // on once it is verified in the back's colour (finalizeImportMatch: short of
+  // it, the plain land back, colourless, exactly as before).
+  const parchmentBack = borderlessFront && borderlessBack ? null : ixalanLandBackBodyFor(layout, { cardType: back.cardType }, family, "bordered");
+  const backBody =
+    borderlessFront && borderlessBack ? borderlessBack : (sagaBack ?? parchmentBack ?? bodyFor(layout, "back", back.cardType, family));
   if (!frontBody || !backBody) return blocked("no-body");
   // A colourless face wears the body's `c` only with an Artifact word (D2)
   // — or on a body whose `c` is the see-through frame (the modal spell
@@ -948,11 +957,20 @@ const DFC_BORDERLESS_ONE_OFF_SETS: ReadonlySet<string> = new Set(["mp2", "ust", 
 /** A face's STORED colour on a double-faced body: colourless on the
  *  TRANSFORM land bodies (the 5.1a land pair has one master under every
  *  key, verified on `c` alone — the editor's and the Q3 move's rule,
- *  lib/cards/dfc-adopt.ts adoptedBackColorIdentity), else the face's own
- *  frame colour — a MODAL land face's is the colour its mana ability adds
- *  (the 5.1b land pair is one land tint per colour, verified per colour:
- *  Emeria's back is white, a Pathway's faces each their own). */
-function dfcFaceColorIdentity(body: FrameTemplate, faceType: CardType | undefined, colors: ColorIdentity[]): ColorIdentity[] {
+ *  lib/cards/dfc-adopt.ts adoptedBackColorIdentity), but the Ixalan
+ *  parchment land back (TODO 5.8: one master per colour, its rims the
+ *  colour of the mana the land adds — landManaColorIdentity over the face's
+ *  own text), else the face's own frame colour — a MODAL land face's is the
+ *  colour its mana ability adds (the 5.1b land pair is one land tint per
+ *  colour, verified per colour: Emeria's back is white, a Pathway's faces
+ *  each their own). */
+function dfcFaceColorIdentity(
+  body: FrameTemplate,
+  faceType: CardType | undefined,
+  colors: ColorIdentity[],
+  rulesText?: string | null,
+): ColorIdentity[] {
+  if (body === IXALAN_LAND_BACK_BODY) return landManaColorIdentity(rulesText);
   const profile = dfcBodyOf(body);
   return faceType === "land" && profile?.land && profile.layout === "transform" ? ["colorless"] : colors;
 }
@@ -2639,7 +2657,7 @@ export function mapScryfallBackFacePatch(
     // (the server's gate derives the same body; the colour is stored).
     ...(body
       ? {
-          color_identity: dfcFaceColorIdentity(body, dfc!.backType, backFrameColorsFromScryfall(card)),
+          color_identity: dfcFaceColorIdentity(body, dfc!.backType, backFrameColorsFromScryfall(card), back.oracle_text),
           frame_style: { template: body },
         }
       : // The second part's own colour (TODO 4.26): a split or aftermath

@@ -2,7 +2,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isArtifactFrameType } from "@/components/cards/frame-layer";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
-import { DEFAULT_DFC_ICON, SAGA_BACK_BODY, SAGA_CREATURE_BACK_BODY, bodyFor, colorlessFaceAllowed, dfcBodyOf, dfcLookOf, isBattleFront, isDfcBackBody, isSagaFront, templateHasBackFace, type DfcLayout } from "@/lib/cards/dfc";
+import { DEFAULT_DFC_ICON, IXALAN_LAND_BACK_BODY, SAGA_BACK_BODY, SAGA_CREATURE_BACK_BODY, bodyFor, colorlessFaceAllowed, dfcBodyOf, dfcLookOf, isBattleFront, isDfcBackBody, isSagaFront, templateHasBackFace, type DfcLayout } from "@/lib/cards/dfc";
 import { dfcFamilyOf } from "@/lib/cards/dfc-gate";
 import { dfcLayoutForKind, kindFromCard, type CardKind } from "@/lib/creator/card-kinds";
 import { standardFrameFor } from "@/lib/creator/frame-picker";
@@ -146,6 +146,23 @@ export function withBorderedDfcBodies<P extends DfcPatch>(patch: P): P {
     ...patch,
     frame_template: front,
     ...(patch.back_face ? { back_face: { ...patch.back_face, frame_style: { template: back } } } : {}),
+  };
+}
+
+/**
+ * The same patch with its back on the PLAIN land back (TODO 5.8): an Ixalan
+ * or Rivals of Ixalan printing the mapper puts on the Ixalan parchment land
+ * back moved onto `m15dfclandback`, colourless — byte for byte where the
+ * import landed before the parchment back existed, and where it lands until
+ * the parchment back is verified in the back's colour (finalizeImportMatch,
+ * before any legacy fallback). The patch itself for any other patch.
+ */
+export function withPlainLandBack<P extends DfcPatch>(patch: P): P {
+  const back = patch.back_face;
+  if (!back || back.frame_style?.template !== IXALAN_LAND_BACK_BODY) return patch;
+  return {
+    ...patch,
+    back_face: { ...back, color_identity: ["colorless"], frame_style: { template: "m15dfclandback" } },
   };
 }
 
