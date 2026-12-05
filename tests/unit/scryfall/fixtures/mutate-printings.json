@@ -1,0 +1,7369 @@
+{
+ "_note": "Scryfall /cards/search?q=keyword:mutate&unique=prints&include_extras=true&include_variations=true, captured 2026-12-04: all 146 printings (103 paper), the fields the import reads",
+ "printings": {
+  "c20-12": {
+   "object": "card",
+   "id": "639df7bc-b87d-4bf5-8005-8eabc54e955b",
+   "name": "Otrimi, the Ever-Playful",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "c20",
+   "set_name": "Commander 2020",
+   "set_type": "commander",
+   "collector_number": "12",
+   "rarity": "mythic",
+   "released_at": "2020-04-17",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast",
+   "mana_cost": "{3}{B}{G}{U}",
+   "cmc": 6,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{B}{G}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nWhenever this creature deals combat damage to a player, return target creature card with mutate from your graveyard to your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Victor Adame Minguez"
+  },
+  "c20-38": {
+   "object": "card",
+   "id": "f7845c68-ab08-4fb3-a1af-167ba6c8b82a",
+   "name": "Souvenir Snatcher",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "c20",
+   "set_name": "Commander 2020",
+   "set_type": "commander",
+   "collector_number": "38",
+   "rarity": "rare",
+   "released_at": "2020-04-17",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Bird",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {5}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, gain control of target noncreature artifact.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Kev Walker"
+  },
+  "c20-44": {
+   "object": "card",
+   "id": "2bf6b21a-8e18-400c-a39c-d693e487e47b",
+   "name": "Mindleecher",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "c20",
+   "set_name": "Commander 2020",
+   "set_type": "commander",
+   "collector_number": "44",
+   "rarity": "rare",
+   "released_at": "2020-04-17",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{4}{B}{B}",
+   "cmc": 6,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, exile the top card of each opponent's library face down. You may look at and play those cards for as long as they remain exiled.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Antonio José Manzanedo"
+  },
+  "c20-64": {
+   "object": "card",
+   "id": "574d1a02-a403-4b6e-8ce0-a472325c9c2c",
+   "name": "Sawtusk Demolisher",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "c20",
+   "set_name": "Commander 2020",
+   "set_type": "commander",
+   "collector_number": "64",
+   "rarity": "rare",
+   "released_at": "2020-04-17",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{4}{G}{G}",
+   "cmc": 6,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {3}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nWhenever this creature mutates, destroy target noncreature permanent. Its controller creates a 3/3 green Beast creature token.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Aaron Miller"
+  },
+  "oc20-12": {
+   "object": "card",
+   "id": "a2376fd1-26aa-4263-81b1-00daf21337fc",
+   "name": "Otrimi, the Ever-Playful",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "oc20",
+   "set_name": "Commander 2020 Oversized",
+   "set_type": "memorabilia",
+   "collector_number": "12",
+   "rarity": "mythic",
+   "released_at": "2020-04-17",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": true,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast",
+   "mana_cost": "{3}{B}{G}{U}",
+   "cmc": 6,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{B}{G}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nWhenever this creature deals combat damage to a player, return target creature card with mutate from your graveyard to your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Victor Adame Minguez"
+  },
+  "iko-7": {
+   "object": "card",
+   "id": "cc322744-5d8f-448d-b868-381bb86b68f9",
+   "name": "Cubwarden",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "7",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nLifelink\nWhenever this creature mutates, create two 1/1 white Cat creature tokens with lifelink.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Kekai Kotaki"
+  },
+  "iko-16": {
+   "object": "card",
+   "id": "058d6a7d-12b0-4d82-a5bd-91fa44bbc5e1",
+   "name": "Huntmaster Liger",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "16",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +X/+X until end of turn, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Leesha Hannigan"
+  },
+  "iko-22": {
+   "object": "card",
+   "id": "8df320c9-449a-457e-8688-f611aceb3352",
+   "name": "Majestic Auricorn",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "22",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Vigilance"
+   ],
+   "type_line": "Creature — Unicorn",
+   "mana_cost": "{4}{W}",
+   "cmc": 5,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {3}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nVigilance\nWhenever this creature mutates, you gain 4 life.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Jonathan Kuo"
+  },
+  "iko-37": {
+   "object": "card",
+   "id": "07bce816-3d18-4ca1-b88f-7307ec7c345d",
+   "name": "Vulpikeet",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "37",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Fox Bird",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, put a +1/+1 counter on it.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Leesha Hannigan"
+  },
+  "iko-41": {
+   "object": "card",
+   "id": "f24b1030-64d5-4c94-a04c-1d9520bfddab",
+   "name": "Archipelagore",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "41",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Leviathan",
+   "mana_cost": "{5}{U}{U}",
+   "cmc": 7,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {5}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated. Those creatures don't untap during their controller's next untap step.",
+   "power": "7",
+   "toughness": "7",
+   "artist": "Svetlin Velinov"
+  },
+  "iko-47": {
+   "object": "card",
+   "id": "ca777d40-736a-4cd6-85c4-5afd52f2fadd",
+   "name": "Dreamtail Heron",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "47",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Bird",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, draw a card.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Caio Monteiro"
+  },
+  "iko-64": {
+   "object": "card",
+   "id": "c859b339-b55b-41fe-948c-27502e3b3ea8",
+   "name": "Pouncing Shoreshark",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "64",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Shark Beast",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature mutates, you may return target creature an opponent controls to its owner's hand.",
+   "power": "4",
+   "toughness": "3",
+   "artist": "Dan Murayama Scott"
+  },
+  "iko-66": {
+   "object": "card",
+   "id": "a6f59d9e-6c1b-437a-934c-7c776c8dd1d5",
+   "name": "Sea-Dasher Octopus",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "66",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Octopus",
+   "mana_cost": "{1}{U}{U}",
+   "cmc": 3,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature deals combat damage to a player, draw a card.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Chris Seaman"
+  },
+  "iko-79": {
+   "object": "card",
+   "id": "64ae7651-4a5c-41f3-b528-41b9b0f2e5d8",
+   "name": "Cavern Whisperer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "79",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Menace"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{4}{B}",
+   "cmc": 5,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {3}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nMenace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature mutates, each opponent discards a card.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Antonio José Manzanedo"
+  },
+  "iko-80": {
+   "object": "card",
+   "id": "d51a0700-d4d3-4b7e-bdb5-6cd913c948d9",
+   "name": "Chittering Harvester",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "80",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{5}{B}",
+   "cmc": 6,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, each opponent sacrifices a creature of their choice.",
+   "power": "4",
+   "toughness": "6",
+   "artist": "Grzegorz Rutkowski"
+  },
+  "iko-84": {
+   "object": "card",
+   "id": "59677c76-8148-4b6f-95b0-0e3ccf137a3f",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "84",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Paul Scott Canavan"
+  },
+  "iko-93": {
+   "object": "card",
+   "id": "70419590-2e0d-4232-b596-a5359b284647",
+   "name": "Insatiable Hemophage",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "93",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{3}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {2}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch\nWhenever this creature mutates, each opponent loses X life and you gain X life, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Antonio José Manzanedo"
+  },
+  "iko-112": {
+   "object": "card",
+   "id": "3ec5f005-d8fb-48b8-8ac5-74445cc83273",
+   "name": "Cloudpiercer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "112",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate"
+   ],
+   "type_line": "Creature — Dinosaur",
+   "mana_cost": "{4}{R}",
+   "cmc": 5,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach\nWhenever this creature mutates, you may discard a card. If you do, draw a card.",
+   "power": "5",
+   "toughness": "4",
+   "artist": "Dan Murayama Scott"
+  },
+  "iko-114": {
+   "object": "card",
+   "id": "3953157f-2deb-4ab7-b4b3-592ebb7c7a9c",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "114",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Lie Setiawan"
+  },
+  "iko-128": {
+   "object": "card",
+   "id": "856892c8-ba47-46d0-aec2-0416b55b9e88",
+   "name": "Porcuparrot",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "128",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Bird Beast",
+   "mana_cost": "{3}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {2}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{T}: This creature deals X damage to any target, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Chris Seaman"
+  },
+  "iko-144": {
+   "object": "card",
+   "id": "a39ae1e4-d4dd-4691-af5a-5fa25ace4ebe",
+   "name": "Auspicious Starrix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "144",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elk Beast",
+   "mana_cost": "{4}{G}",
+   "cmc": 5,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {5}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, exile cards from the top of your library until you exile X permanent cards, where X is the number of times this creature has mutated. Put those permanent cards onto the battlefield.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Lucas Graciano"
+  },
+  "iko-155": {
+   "object": "card",
+   "id": "0095245c-a30e-4e2a-88c9-632c678e9f03",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "155",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Svetlin Velinov"
+  },
+  "iko-156": {
+   "object": "card",
+   "id": "06a9698d-400c-4c31-82cd-28d0897fe28c",
+   "name": "Glowstone Recluse",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "156",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate"
+   ],
+   "type_line": "Creature — Spider",
+   "mana_cost": "{2}{G}",
+   "cmc": 3,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {3}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach\nWhenever this creature mutates, put two +1/+1 counters on it.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Yeong-Hao Han"
+  },
+  "iko-165": {
+   "object": "card",
+   "id": "6a2a287b-b83f-444f-84f7-e388beb616c2",
+   "name": "Migratory Greathorn",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "165",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {2}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Filip Burburan"
+  },
+  "iko-178": {
+   "object": "card",
+   "id": "37e4df5b-ec53-4f8a-8c26-272b3177c0a6",
+   "name": "Boneyard Lurker",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "178",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare Beast",
+   "mana_cost": "{2}{B}{G}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "G"
+   ],
+   "color_identity": [
+    "B",
+    "G"
+   ],
+   "oracle_text": "Mutate {2}{B/G}{B/G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target permanent card from your graveyard to your hand.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Nils Hamm"
+  },
+  "iko-179": {
+   "object": "card",
+   "id": "c9f07625-fbd8-4581-8568-eb3cfb2a4c1e",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "179",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Filip Burburan"
+  },
+  "iko-190": {
+   "object": "card",
+   "id": "9fc99c81-d112-4811-9bba-77a14d904692",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "190",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Chris Rahn"
+  },
+  "iko-194": {
+   "object": "card",
+   "id": "83e035ca-eccd-4b63-817c-f2c676b9c98d",
+   "name": "Lore Drakkis",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "194",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Lizard Beast",
+   "mana_cost": "{1}{U}{R}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {U/R}{U/R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target instant or sorcery card from your graveyard to your hand.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Lucas Graciano"
+  },
+  "iko-196": {
+   "object": "card",
+   "id": "2e1ed055-8988-4625-9d57-8ce8a4e04aea",
+   "name": "Necropanther",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "196",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat Nightmare",
+   "mana_cost": "{1}{W}{B}",
+   "cmc": 3,
+   "colors": [
+    "B",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W/B}{W/B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target creature card with mana value 3 or less from your graveyard to the battlefield.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Jason A. Engle"
+  },
+  "iko-197": {
+   "object": "card",
+   "id": "8ca6eb5a-8bc9-4091-bcfb-b207f0afd188",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "197",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Slawomir Maniak"
+  },
+  "iko-199": {
+   "object": "card",
+   "id": "610bb98c-d66a-44cc-92e2-a80d700b59e4",
+   "name": "Parcelbeast",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "199",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Beast",
+   "mana_cost": "{2}{G}{U}",
+   "cmc": 4,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {G}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{1}, {T}: Look at the top card of your library. If it's a land card, you may put it onto the battlefield. If you don't put the card onto the battlefield, put it into your hand.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Milivoj Ćeran"
+  },
+  "iko-202": {
+   "object": "card",
+   "id": "b6fdf313-740b-4976-911f-9fb5eb54afce",
+   "name": "Regal Leosaur",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "202",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Dinosaur Cat",
+   "mana_cost": "{R}{W}",
+   "cmc": 2,
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{R/W}{R/W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +2/+1 until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Ilse Gort"
+  },
+  "iko-209": {
+   "object": "card",
+   "id": "51fdeeb7-9868-4fc2-9c53-806244cd5488",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "209",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Viktor Titov"
+  },
+  "iko-213": {
+   "object": "card",
+   "id": "063a95ee-3fda-436f-9ff8-de80cc874dde",
+   "name": "Trumpeting Gnarr",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "213",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{1}{G}{U}",
+   "cmc": 3,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{G/U}{G/U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, create a 3/3 green Beast creature token.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Aaron Miller"
+  },
+  "iko-214": {
+   "object": "card",
+   "id": "ed7b0256-d342-4523-9516-6a007bf51825",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "214",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "arena",
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Zack Stella"
+  },
+  "iko-279": {
+   "object": "card",
+   "id": "17398d7f-baf3-4605-aced-21582a81c73a",
+   "name": "Cubwarden",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "279",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nLifelink\nWhenever this creature mutates, create two 1/1 white Cat creature tokens with lifelink.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Denis Medri"
+  },
+  "iko-280": {
+   "object": "card",
+   "id": "208084f5-35d4-4042-bdc6-dc2bf14c9990",
+   "name": "Huntmaster Liger",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "280",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +X/+X until end of turn, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "iko-281": {
+   "object": "card",
+   "id": "3d63b878-4d0d-444c-9db2-05cf5dd3fa8c",
+   "name": "Majestic Auricorn",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "281",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Vigilance"
+   ],
+   "type_line": "Creature — Unicorn",
+   "mana_cost": "{4}{W}",
+   "cmc": 5,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {3}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nVigilance\nWhenever this creature mutates, you gain 4 life.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "iko-282": {
+   "object": "card",
+   "id": "044dae1f-a767-49f8-b4e2-85161f2685d5",
+   "name": "Vulpikeet",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "282",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Fox Bird",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, put a +1/+1 counter on it.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Justine Mara Andersen"
+  },
+  "iko-283": {
+   "object": "card",
+   "id": "01cda84f-7bd8-4166-b496-a04a4baa9b62",
+   "name": "Archipelagore",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "283",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Leviathan",
+   "mana_cost": "{5}{U}{U}",
+   "cmc": 7,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {5}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated. Those creatures don't untap during their controller's next untap step.",
+   "power": "7",
+   "toughness": "7",
+   "artist": "Kev Walker"
+  },
+  "iko-284": {
+   "object": "card",
+   "id": "2d1828b1-a6eb-4346-b405-7642e34b3e71",
+   "name": "Dreamtail Heron",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "284",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Bird",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, draw a card.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Tomasz Jedruszek"
+  },
+  "iko-285": {
+   "object": "card",
+   "id": "54428228-83a0-440f-afe9-573c9d8640cc",
+   "name": "Pouncing Shoreshark",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "285",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Shark Beast",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature mutates, you may return target creature an opponent controls to its owner's hand.",
+   "power": "4",
+   "toughness": "3",
+   "artist": "Daniel Warren Johnson"
+  },
+  "iko-286": {
+   "object": "card",
+   "id": "bd6986a8-e258-46f0-88a9-8f84732f359e",
+   "name": "Sea-Dasher Octopus",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "286",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Octopus",
+   "mana_cost": "{1}{U}{U}",
+   "cmc": 3,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature deals combat damage to a player, draw a card.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Antonio Bravo"
+  },
+  "iko-287": {
+   "object": "card",
+   "id": "fecae13c-fbbf-4199-a1dc-0e14263ed887",
+   "name": "Cavern Whisperer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "287",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Menace"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{4}{B}",
+   "cmc": 5,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {3}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nMenace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature mutates, each opponent discards a card.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "iko-288": {
+   "object": "card",
+   "id": "dbd157ee-d17e-402c-a97d-206445dcf864",
+   "name": "Chittering Harvester",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "288",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{5}{B}",
+   "cmc": 6,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, each opponent sacrifices a creature of their choice.",
+   "power": "4",
+   "toughness": "6",
+   "artist": "Carl Critchlow"
+  },
+  "iko-289": {
+   "object": "card",
+   "id": "bef6998d-bda7-4847-b3d6-30e1596bf730",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "289",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kev Walker"
+  },
+  "iko-290": {
+   "object": "card",
+   "id": "ada6588b-3efc-4464-ae83-11586eb54775",
+   "name": "Insatiable Hemophage",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "290",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{3}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {2}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch\nWhenever this creature mutates, each opponent loses X life and you gain X life, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Steve Ellis"
+  },
+  "iko-291": {
+   "object": "card",
+   "id": "3db7d906-1794-40eb-9d73-1f2a4db3a13f",
+   "name": "Cloudpiercer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "291",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate"
+   ],
+   "type_line": "Creature — Dinosaur",
+   "mana_cost": "{4}{R}",
+   "cmc": 5,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach\nWhenever this creature mutates, you may discard a card. If you do, draw a card.",
+   "power": "5",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "iko-292": {
+   "object": "card",
+   "id": "7fe3c735-d091-4a32-8d10-38a7f23e5c65",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "292",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Daniel Warren Johnson"
+  },
+  "iko-293": {
+   "object": "card",
+   "id": "e6373fe1-c834-419e-8a0b-590fb5dc555e",
+   "name": "Porcuparrot",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "293",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Bird Beast",
+   "mana_cost": "{3}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {2}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{T}: This creature deals X damage to any target, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Denis Medri"
+  },
+  "iko-294": {
+   "object": "card",
+   "id": "f7b41cfa-b22e-4d34-bfe9-68c9d8740704",
+   "name": "Auspicious Starrix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "294",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elk Beast",
+   "mana_cost": "{4}{G}",
+   "cmc": 5,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {5}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, exile cards from the top of your library until you exile X permanent cards, where X is the number of times this creature has mutated. Put those permanent cards onto the battlefield.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Justine Mara Andersen"
+  },
+  "iko-295": {
+   "object": "card",
+   "id": "d75546a5-81fd-41c1-a081-d8980f6bd60a",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "295",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Andrew Huerta"
+  },
+  "iko-296": {
+   "object": "card",
+   "id": "980dcb8f-fc04-49d2-9859-830ca3d12af6",
+   "name": "Glowstone Recluse",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "296",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate"
+   ],
+   "type_line": "Creature — Spider",
+   "mana_cost": "{2}{G}",
+   "cmc": 3,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {3}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach\nWhenever this creature mutates, put two +1/+1 counters on it.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Denis Medri"
+  },
+  "iko-297": {
+   "object": "card",
+   "id": "1e31f56d-bf75-4e14-94de-5c77193abf3a",
+   "name": "Migratory Greathorn",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "297",
+   "rarity": "common",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {2}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Kev Walker"
+  },
+  "iko-298": {
+   "object": "card",
+   "id": "2e0232c0-0867-4217-8e5d-b3454c0c8dab",
+   "name": "Boneyard Lurker",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "298",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare Beast",
+   "mana_cost": "{2}{B}{G}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "G"
+   ],
+   "color_identity": [
+    "B",
+    "G"
+   ],
+   "oracle_text": "Mutate {2}{B/G}{B/G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target permanent card from your graveyard to your hand.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Carl Critchlow"
+  },
+  "iko-299": {
+   "object": "card",
+   "id": "5ec4dfeb-d2a8-4b34-8605-75a79c706fe0",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "299",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Daniel Warren Johnson"
+  },
+  "iko-300": {
+   "object": "card",
+   "id": "5c974c68-1a9f-457a-8bcb-265d29fee8e4",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "300",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Justine Mara Andersen"
+  },
+  "iko-301": {
+   "object": "card",
+   "id": "e938fac3-544a-4f27-9726-a67153392031",
+   "name": "Lore Drakkis",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "301",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Lizard Beast",
+   "mana_cost": "{1}{U}{R}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {U/R}{U/R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target instant or sorcery card from your graveyard to your hand.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Andrew Huerta"
+  },
+  "iko-302": {
+   "object": "card",
+   "id": "a776f88b-65f5-4cac-8207-c7e6b976d206",
+   "name": "Necropanther",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "302",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat Nightmare",
+   "mana_cost": "{1}{W}{B}",
+   "cmc": 3,
+   "colors": [
+    "B",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W/B}{W/B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target creature card with mana value 3 or less from your graveyard to the battlefield.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kev Walker"
+  },
+  "iko-303": {
+   "object": "card",
+   "id": "ba04c102-e4c1-43a8-9c2f-d1f3c9bf5edf",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "303",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Tomasz Jedruszek"
+  },
+  "iko-304": {
+   "object": "card",
+   "id": "f5ac98e5-a22c-41b5-94a9-b37b5aeb124f",
+   "name": "Parcelbeast",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "304",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Beast",
+   "mana_cost": "{2}{G}{U}",
+   "cmc": 4,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {G}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{1}, {T}: Look at the top card of your library. If it's a land card, you may put it onto the battlefield. If you don't put the card onto the battlefield, put it into your hand.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Justine Mara Andersen"
+  },
+  "iko-305": {
+   "object": "card",
+   "id": "cdb8801b-6cfd-4ada-b6cc-bac09117f4d5",
+   "name": "Regal Leosaur",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "305",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Dinosaur Cat",
+   "mana_cost": "{R}{W}",
+   "cmc": 2,
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{R/W}{R/W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +2/+1 until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Tomasz Jedruszek"
+  },
+  "iko-306": {
+   "object": "card",
+   "id": "ceffd13b-8039-44ed-bd7f-68d46476dbe7",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "306",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Andrew Huerta"
+  },
+  "iko-307": {
+   "object": "card",
+   "id": "2fe88a45-a420-4998-b242-b475c6b5b0bc",
+   "name": "Trumpeting Gnarr",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "307",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{1}{G}{U}",
+   "cmc": 3,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{G/U}{G/U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, create a 3/3 green Beast creature token.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Justine Mara Andersen"
+  },
+  "iko-308": {
+   "object": "card",
+   "id": "658b75a1-c12c-4904-8a65-4eb75d1d32f7",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "308",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Tomasz Jedruszek"
+  },
+  "iko-370": {
+   "object": "card",
+   "id": "c5f741e3-82d8-4842-8054-25e20a10dddd",
+   "name": "Huntmaster Liger",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "370",
+   "rarity": "uncommon",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +X/+X until end of turn, where X is the number of times this creature has mutated.",
+   "flavor_name": "King Caesar, Ancient Guardian",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Slawomir Maniak"
+  },
+  "iko-374": {
+   "object": "card",
+   "id": "96e93bf3-94e8-408c-94ba-e83796077548",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "374",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "flavor_name": "Destoroyah, Perfect Lifeform",
+   "power": "4",
+   "toughness": "4",
+   "artist": "JOZ"
+  },
+  "iko-376": {
+   "object": "card",
+   "id": "c811c0d4-e2fc-45eb-8a76-b89c38a95536",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "376",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "flavor_name": "Anguirus, Armored Killer",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Sam Rowan"
+  },
+  "iko-378": {
+   "object": "card",
+   "id": "4cf6ca85-0ef5-4104-b0e6-1137c4975579",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "378",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "flavor_name": "Bio-Quartz Spacegodzilla",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Svetlin Velinov"
+  },
+  "iko-379": {
+   "object": "card",
+   "id": "bfb1fba6-8eb3-4338-9249-cec888c892dc",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "379",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "flavor_name": "Ghidorah, King of the Cosmos",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Nicholas Gregory"
+  },
+  "iko-380": {
+   "object": "card",
+   "id": "b9ebe73b-29d7-4a07-b7dc-a885dad61a88",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "380",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "flavor_name": "Biollante, Plant Beast Form",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Torstein Nordstrand"
+  },
+  "iko-381": {
+   "object": "card",
+   "id": "673d14b1-e93a-4594-b2c9-792696adb991",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "381",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "flavor_name": "King Caesar, Awoken Titan",
+   "power": "3",
+   "toughness": "5",
+   "artist": "YW Tang"
+  },
+  "iko-383": {
+   "object": "card",
+   "id": "d3346674-43cf-4006-b829-bf824560f413",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "383",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "boxtopper",
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "flavor_name": "Rodan, Titan of Winged Fury",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Johann Bodin"
+  },
+  "iko-386-ja": {
+   "object": "card",
+   "id": "fdb53dbd-b35f-414a-9f99-d340ef9398dc",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "ja",
+   "set": "iko",
+   "set_name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "collector_number": "386",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "godzillaseries",
+    "boosterfun"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo",
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "flavor_name": "Battra, Dark Destroyer",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kohei Hayama"
+  },
+  "piko-7p": {
+   "object": "card",
+   "id": "40985522-4f83-4ada-b50f-e4618c760e0f",
+   "name": "Cubwarden",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "7p",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nLifelink\nWhenever this creature mutates, create two 1/1 white Cat creature tokens with lifelink.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Kekai Kotaki"
+  },
+  "piko-7s": {
+   "object": "card",
+   "id": "f531cb03-edf0-4e46-9c89-e6e1a95112eb",
+   "name": "Cubwarden",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "7s",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nLifelink\nWhenever this creature mutates, create two 1/1 white Cat creature tokens with lifelink.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Kekai Kotaki"
+  },
+  "piko-66p": {
+   "object": "card",
+   "id": "7a7d21ec-7566-4821-a1db-d91bc7e8fccc",
+   "name": "Sea-Dasher Octopus",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "66p",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Octopus",
+   "mana_cost": "{1}{U}{U}",
+   "cmc": 3,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature deals combat damage to a player, draw a card.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Chris Seaman"
+  },
+  "piko-66s": {
+   "object": "card",
+   "id": "fe44a972-e4a6-4bad-b4ce-9f03a6433934",
+   "name": "Sea-Dasher Octopus",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "66s",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Octopus",
+   "mana_cost": "{1}{U}{U}",
+   "cmc": 3,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature deals combat damage to a player, draw a card.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Chris Seaman"
+  },
+  "piko-84p": {
+   "object": "card",
+   "id": "30d3dc97-3590-457b-ae02-2d2a6acb49e7",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "84p",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Paul Scott Canavan"
+  },
+  "piko-84s": {
+   "object": "card",
+   "id": "6afb9fde-e20b-4f9d-b644-2667f20a35d4",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "84s",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Paul Scott Canavan"
+  },
+  "piko-114p": {
+   "object": "card",
+   "id": "b841a987-7ab6-4ea1-a648-82afeb1fccd4",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "114p",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Lie Setiawan"
+  },
+  "piko-114s": {
+   "object": "card",
+   "id": "f98a8dac-3e30-454e-b3d5-6d44efc024e6",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "114s",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Lie Setiawan"
+  },
+  "piko-155p": {
+   "object": "card",
+   "id": "6cea21b9-a87b-4d15-a4e3-1d03ab886d8b",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "155p",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Svetlin Velinov"
+  },
+  "piko-155s": {
+   "object": "card",
+   "id": "d6bd87b0-2114-4e2a-b86e-a04290fde8fb",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "155s",
+   "rarity": "rare",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Svetlin Velinov"
+  },
+  "piko-179p": {
+   "object": "card",
+   "id": "5a660c6a-8596-4bef-a09c-ba9a5c4b1eec",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "179p",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Filip Burburan"
+  },
+  "piko-179s": {
+   "object": "card",
+   "id": "19372993-c8f4-4a17-84de-567121ce021e",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "179s",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Filip Burburan"
+  },
+  "piko-190p": {
+   "object": "card",
+   "id": "8050dc13-0d70-4c39-a79e-212c6c884da6",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "190p",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Chris Rahn"
+  },
+  "piko-190s": {
+   "object": "card",
+   "id": "6a298e33-8a63-4e4e-8274-b547c9c12498",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "190s",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Chris Rahn"
+  },
+  "piko-197p": {
+   "object": "card",
+   "id": "dd75fca0-90e3-4d6f-9fec-5f43c6aa7bb6",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "197p",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Slawomir Maniak"
+  },
+  "piko-197s": {
+   "object": "card",
+   "id": "d6749d17-318c-4ca4-a7b2-b4a49fa975fc",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "197s",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Slawomir Maniak"
+  },
+  "piko-209p": {
+   "object": "card",
+   "id": "004237f7-1099-4422-9ce9-6065a803e230",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "209p",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Viktor Titov"
+  },
+  "piko-209s": {
+   "object": "card",
+   "id": "c7167460-456e-4dc3-b184-75ab7732740d",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "209s",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Viktor Titov"
+  },
+  "piko-214p": {
+   "object": "card",
+   "id": "20e0a339-27ec-4b8c-b384-3917f6ff36ea",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "214p",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "promopack",
+    "stamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Zack Stella"
+  },
+  "piko-214s": {
+   "object": "card",
+   "id": "02f806df-2d1e-4815-8928-73f40659ca20",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "piko",
+   "set_name": "Ikoria: Lair of Behemoths Promos",
+   "set_type": "promo",
+   "collector_number": "214s",
+   "rarity": "mythic",
+   "released_at": "2020-04-24",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "promo_types": [
+    "prerelease",
+    "datestamped"
+   ],
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Zack Stella"
+  },
+  "prm-80905": {
+   "object": "card",
+   "id": "1662119f-f2e8-4e2c-bdff-2942852e1f1f",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80905",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "flavor_name": "Biollante, Plant Beast Form",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Torstein Nordstrand"
+  },
+  "prm-80907": {
+   "object": "card",
+   "id": "67a2ec1a-59ec-47a0-abe9-61dff69ad5dc",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80907",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "flavor_name": "Rodan, Titan of Winged Fury",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Johann Bodin"
+  },
+  "prm-80909": {
+   "object": "card",
+   "id": "25f1b8fd-e7c9-4d92-b3da-629b748e3c7c",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80909",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "flavor_name": "Bio-Quartz Spacegodzilla",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Svetlin Velinov"
+  },
+  "prm-80911": {
+   "object": "card",
+   "id": "9816721f-941b-4ffd-9319-0e2ad3a41a1b",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80911",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "flavor_name": "King Caesar, Awoken Titan",
+   "power": "3",
+   "toughness": "5",
+   "artist": "YW Tang"
+  },
+  "prm-80913": {
+   "object": "card",
+   "id": "c2d30421-8562-4559-ad89-a5609a3f77ff",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80913",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "flavor_name": "Ghidorah, King of the Cosmos",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Nicholas Gregory"
+  },
+  "prm-80917": {
+   "object": "card",
+   "id": "a300297e-80f3-44ba-b322-50730e1241a2",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80917",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "flavor_name": "Anguirus, Armored Killer",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Sam Rowan"
+  },
+  "prm-80927": {
+   "object": "card",
+   "id": "fbff7d30-6454-4581-b23a-46d73630fac4",
+   "name": "Huntmaster Liger",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80927",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +X/+X until end of turn, where X is the number of times this creature has mutated.",
+   "flavor_name": "King Caesar, Ancient Guardian",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Slawomir Maniak"
+  },
+  "prm-80929": {
+   "object": "card",
+   "id": "64d56ee2-2aac-4202-a0b6-daefd18275d6",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80929",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "flavor_name": "Destoroyah, Perfect Lifeform",
+   "power": "4",
+   "toughness": "4",
+   "artist": "JOZ"
+  },
+  "prm-80935": {
+   "object": "card",
+   "id": "1844a069-16f7-4b80-afe9-42f290e96b04",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80935",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "borderless",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "flavor_name": "Battra, Dark Destroyer",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kohei Hayama"
+  },
+  "prm-80953": {
+   "object": "card",
+   "id": "9834e64d-a869-4759-82ad-f8e25aa7b8fd",
+   "name": "Majestic Auricorn",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80953",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Vigilance"
+   ],
+   "type_line": "Creature — Unicorn",
+   "mana_cost": "{4}{W}",
+   "cmc": 5,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {3}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nVigilance\nWhenever this creature mutates, you gain 4 life.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "prm-80955": {
+   "object": "card",
+   "id": "85e7feba-43da-404e-9c39-cd760213e489",
+   "name": "Necropanther",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80955",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat Nightmare",
+   "mana_cost": "{1}{W}{B}",
+   "cmc": 3,
+   "colors": [
+    "B",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W/B}{W/B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target creature card with mana value 3 or less from your graveyard to the battlefield.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kev Walker"
+  },
+  "prm-80957": {
+   "object": "card",
+   "id": "419edac3-6302-4f9e-877d-6e397933d89d",
+   "name": "Dreamtail Heron",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80957",
+   "rarity": "common",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Bird",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, draw a card.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Tomasz Jedruszek"
+  },
+  "prm-80959": {
+   "object": "card",
+   "id": "b33599d9-1bfc-4fea-a160-364db34c3be2",
+   "name": "Lore Drakkis",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80959",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Lizard Beast",
+   "mana_cost": "{1}{U}{R}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {U/R}{U/R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target instant or sorcery card from your graveyard to your hand.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Andrew Huerta"
+  },
+  "prm-80961": {
+   "object": "card",
+   "id": "92e7d1e9-6b17-427e-862f-c8c8c619c55b",
+   "name": "Chittering Harvester",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80961",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{5}{B}",
+   "cmc": 6,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, each opponent sacrifices a creature of their choice.",
+   "power": "4",
+   "toughness": "6",
+   "artist": "Carl Critchlow"
+  },
+  "prm-80963": {
+   "object": "card",
+   "id": "740d89ea-fb65-4438-9b17-4904be83bb5f",
+   "name": "Boneyard Lurker",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80963",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Nightmare Beast",
+   "mana_cost": "{2}{B}{G}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "G"
+   ],
+   "color_identity": [
+    "B",
+    "G"
+   ],
+   "oracle_text": "Mutate {2}{B/G}{B/G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, return target permanent card from your graveyard to your hand.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Carl Critchlow"
+  },
+  "prm-80965": {
+   "object": "card",
+   "id": "3065769a-7c9b-4b0c-b9ac-16d8139072f8",
+   "name": "Porcuparrot",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80965",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Bird Beast",
+   "mana_cost": "{3}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {2}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{T}: This creature deals X damage to any target, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Denis Medri"
+  },
+  "prm-80967": {
+   "object": "card",
+   "id": "ea1da0bf-8d12-4325-9165-1e3f7b80af99",
+   "name": "Regal Leosaur",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80967",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Dinosaur Cat",
+   "mana_cost": "{R}{W}",
+   "cmc": 2,
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{R/W}{R/W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +2/+1 until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Tomasz Jedruszek"
+  },
+  "prm-80969": {
+   "object": "card",
+   "id": "a3e3018b-fc49-4353-8c69-0dc70dfe4a78",
+   "name": "Glowstone Recluse",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80969",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate"
+   ],
+   "type_line": "Creature — Spider",
+   "mana_cost": "{2}{G}",
+   "cmc": 3,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {3}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach\nWhenever this creature mutates, put two +1/+1 counters on it.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Denis Medri"
+  },
+  "prm-80971": {
+   "object": "card",
+   "id": "3ca5c492-e7e8-48c3-ba98-db1ff50759bc",
+   "name": "Trumpeting Gnarr",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80971",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{1}{G}{U}",
+   "cmc": 3,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{G/U}{G/U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, create a 3/3 green Beast creature token.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Justine Mara Andersen"
+  },
+  "prm-80973": {
+   "object": "card",
+   "id": "1e23470c-19c0-4ea7-a184-62fed54b0557",
+   "name": "Vulpikeet",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80973",
+   "rarity": "common",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Fox Bird",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, put a +1/+1 counter on it.",
+   "power": "2",
+   "toughness": "3",
+   "artist": "Justine Mara Andersen"
+  },
+  "prm-80975": {
+   "object": "card",
+   "id": "4a0a3562-0f65-4b05-952e-8ef4bc0ca694",
+   "name": "Pouncing Shoreshark",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80975",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Shark Beast",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature mutates, you may return target creature an opponent controls to its owner's hand.",
+   "power": "4",
+   "toughness": "3",
+   "artist": "Daniel Warren Johnson"
+  },
+  "prm-80977": {
+   "object": "card",
+   "id": "97190bb3-c70f-4256-b711-6555303bf579",
+   "name": "Cavern Whisperer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80977",
+   "rarity": "common",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Menace"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{4}{B}",
+   "cmc": 5,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {3}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nMenace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature mutates, each opponent discards a card.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "prm-80979": {
+   "object": "card",
+   "id": "039b04c0-ac5c-499b-968b-698aba421c07",
+   "name": "Cloudpiercer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80979",
+   "rarity": "common",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate"
+   ],
+   "type_line": "Creature — Dinosaur",
+   "mana_cost": "{4}{R}",
+   "cmc": 5,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach\nWhenever this creature mutates, you may discard a card. If you do, draw a card.",
+   "power": "5",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "prm-80981": {
+   "object": "card",
+   "id": "a54fe202-c564-4809-b10d-999d49d4b30e",
+   "name": "Migratory Greathorn",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80981",
+   "rarity": "common",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {2}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Kev Walker"
+  },
+  "prm-80983": {
+   "object": "card",
+   "id": "d6951da2-41e7-4ab8-9999-56a3badde995",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80983",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Tomasz Jedruszek"
+  },
+  "prm-80985": {
+   "object": "card",
+   "id": "5cc57b52-dd10-477b-9f82-6304d99e03ba",
+   "name": "Vadrok, Apex of Thunder",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80985",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "First strike"
+   ],
+   "type_line": "Legendary Creature — Elemental Dinosaur Cat",
+   "mana_cost": "{U}{R}{W}",
+   "cmc": 3,
+   "colors": [
+    "R",
+    "U",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "U",
+    "W"
+   ],
+   "oracle_text": "Mutate {1}{W/U}{R}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, first strike\nWhenever this creature mutates, you may cast target noncreature card with mana value 3 or less from your graveyard without paying its mana cost.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Tomasz Jedruszek"
+  },
+  "prm-80987": {
+   "object": "card",
+   "id": "88c1a6ed-1cfe-4879-b30c-787d48cd514f",
+   "name": "Brokkos, Apex of Forever",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80987",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Nightmare Beast Elemental",
+   "mana_cost": "{2}{B}{G}{U}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {2}{U/B}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nYou may cast this card from your graveyard using its mutate ability.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Daniel Warren Johnson"
+  },
+  "prm-80989": {
+   "object": "card",
+   "id": "cbd7e1ea-0a22-4fbc-af09-846a71f024e3",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80989",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Andrew Huerta"
+  },
+  "prm-80991": {
+   "object": "card",
+   "id": "189f2add-e005-4c0a-a1d6-7c1f5da8ff20",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80991",
+   "rarity": "mythic",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Justine Mara Andersen"
+  },
+  "prm-80993": {
+   "object": "card",
+   "id": "e6078a46-eefe-42c9-85c3-6e2f8b66f26e",
+   "name": "Cubwarden",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80993",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nLifelink\nWhenever this creature mutates, create two 1/1 white Cat creature tokens with lifelink.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Denis Medri"
+  },
+  "prm-80995": {
+   "object": "card",
+   "id": "7ab81e8d-4f61-4e4f-8720-f7c5948f38dc",
+   "name": "Sea-Dasher Octopus",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80995",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Octopus",
+   "mana_cost": "{1}{U}{U}",
+   "cmc": 3,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature deals combat damage to a player, draw a card.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Antonio Bravo"
+  },
+  "prm-80997": {
+   "object": "card",
+   "id": "68b49899-1a09-4078-a1c0-6a717f4c7956",
+   "name": "Dirge Bat",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80997",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Bat",
+   "mana_cost": "{2}{B}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {4}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nFlying\nWhenever this creature mutates, destroy target creature or planeswalker an opponent controls.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Kev Walker"
+  },
+  "prm-80999": {
+   "object": "card",
+   "id": "45f85d59-730b-4351-adea-14927824cc8d",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "80999",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Daniel Warren Johnson"
+  },
+  "prm-81001": {
+   "object": "card",
+   "id": "cc28f4bf-d5a3-4899-bc97-229f01fc4cb9",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "81001",
+   "rarity": "rare",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Andrew Huerta"
+  },
+  "prm-81003": {
+   "object": "card",
+   "id": "17608513-684d-4c1d-9806-68e9a344900c",
+   "name": "Parcelbeast",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "81003",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Beast",
+   "mana_cost": "{2}{G}{U}",
+   "cmc": 4,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {G}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{1}, {T}: Look at the top card of your library. If it's a land card, you may put it onto the battlefield. If you don't put the card onto the battlefield, put it into your hand.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Justine Mara Andersen"
+  },
+  "prm-81005": {
+   "object": "card",
+   "id": "d6826c8a-2664-48d7-922d-ae7e97342c6d",
+   "name": "Archipelagore",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "81005",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Leviathan",
+   "mana_cost": "{5}{U}{U}",
+   "cmc": 7,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {5}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated. Those creatures don't untap during their controller's next untap step.",
+   "power": "7",
+   "toughness": "7",
+   "artist": "Kev Walker"
+  },
+  "prm-81007": {
+   "object": "card",
+   "id": "3fe1fd4f-0840-46d8-b487-0dc9eb37214d",
+   "name": "Insatiable Hemophage",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "81007",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Creature — Nightmare",
+   "mana_cost": "{3}{B}",
+   "cmc": 4,
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "oracle_text": "Mutate {2}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch\nWhenever this creature mutates, each opponent loses X life and you gain X life, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "3",
+   "artist": "Steve Ellis"
+  },
+  "prm-81009": {
+   "object": "card",
+   "id": "9f2a4465-b7e7-4c5a-9026-b5a15be52279",
+   "name": "Huntmaster Liger",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "81009",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Cat",
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, other creatures you control get +X/+X until end of turn, where X is the number of times this creature has mutated.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Steve Ellis"
+  },
+  "prm-81011": {
+   "object": "card",
+   "id": "acdd7d22-dedf-440c-b181-3831bbe20060",
+   "name": "Auspicious Starrix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "prm",
+   "set_name": "Magic Online Promos",
+   "set_type": "promo",
+   "collector_number": "81011",
+   "rarity": "uncommon",
+   "released_at": "2020-04-30",
+   "frame": "2015",
+   "frame_effects": [
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "digital": true,
+   "games": [
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elk Beast",
+   "mana_cost": "{4}{G}",
+   "cmc": 5,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {5}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, exile cards from the top of your library until you exile X permanent cards, where X is the number of times this creature has mutated. Put those permanent cards onto the battlefield.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Justine Mara Andersen"
+  },
+  "plst-IKO-285": {
+   "object": "card",
+   "id": "876b7a46-02ca-4c67-90d6-96b2de5e26b4",
+   "name": "Pouncing Shoreshark",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "IKO-285",
+   "rarity": "uncommon",
+   "released_at": "2020-09-01",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Shark Beast",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature mutates, you may return target creature an opponent controls to its owner's hand.",
+   "power": "4",
+   "toughness": "3",
+   "artist": "Daniel Warren Johnson"
+  },
+  "plst-IKO-304": {
+   "object": "card",
+   "id": "780c0087-f745-4ffa-924c-139d5fde4282",
+   "name": "Parcelbeast",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "IKO-304",
+   "rarity": "uncommon",
+   "released_at": "2021-02-05",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Beast",
+   "mana_cost": "{2}{G}{U}",
+   "cmc": 4,
+   "colors": [
+    "G",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "oracle_text": "Mutate {G}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\n{1}, {T}: Look at the top card of your library. If it's a land card, you may put it onto the battlefield. If you don't put the card onto the battlefield, put it into your hand.",
+   "power": "2",
+   "toughness": "4",
+   "artist": "Justine Mara Andersen"
+  },
+  "ha4-16": {
+   "object": "card",
+   "id": "a34a1550-183a-4f7d-ba28-f3249e13a9d6",
+   "name": "Sawtusk Demolisher",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "ha4",
+   "set_name": "Historic Anthology 4",
+   "set_type": "box",
+   "collector_number": "16",
+   "rarity": "rare",
+   "released_at": "2021-03-11",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{4}{G}{G}",
+   "cmc": 6,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {3}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nTrample\nWhenever this creature mutates, destroy target noncreature permanent. Its controller creates a 3/3 green Beast creature token.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Aaron Miller"
+  },
+  "pl22-3": {
+   "object": "card",
+   "id": "d8544b91-fe93-4bcb-98b0-57c830e101fe",
+   "name": "Snapdax, Apex of the Hunt",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "pl22",
+   "set_name": "Year of the Tiger 2022",
+   "set_type": "promo",
+   "collector_number": "3",
+   "rarity": "mythic",
+   "released_at": "2022-02-25",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": true,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Double strike"
+   ],
+   "type_line": "Legendary Creature — Dinosaur Cat Nightmare",
+   "mana_cost": "{1}{R}{W}{B}",
+   "cmc": 4,
+   "colors": [
+    "B",
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "R",
+    "W"
+   ],
+   "oracle_text": "Mutate {2}{B/R}{W}{W} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDouble strike\nWhenever this creature mutates, it deals 4 damage to target creature or planeswalker an opponent controls and you gain 4 life.",
+   "power": "3",
+   "toughness": "5",
+   "artist": "Walleystation"
+  },
+  "hbg-902": {
+   "object": "card",
+   "id": "e9271e06-dc75-43de-a288-38137fdb3c75",
+   "name": "Archipelagore",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "hbg",
+   "set_name": "Alchemy Horizons: Baldur's Gate",
+   "set_type": "alchemy",
+   "collector_number": "902",
+   "rarity": "uncommon",
+   "released_at": "2022-07-07",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate"
+   ],
+   "type_line": "Creature — Leviathan",
+   "mana_cost": "{5}{U}{U}",
+   "cmc": 7,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {5}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated. Those creatures don't untap during their controller's next untap step.",
+   "power": "7",
+   "toughness": "7",
+   "artist": "Svetlin Velinov"
+  },
+  "hbg-908": {
+   "object": "card",
+   "id": "930bc76c-f760-4bf5-b269-9344cbecc6fa",
+   "name": "Pouncing Shoreshark",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "hbg",
+   "set_name": "Alchemy Horizons: Baldur's Gate",
+   "set_type": "alchemy",
+   "collector_number": "908",
+   "rarity": "uncommon",
+   "released_at": "2022-07-07",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Shark Beast",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature mutates, you may return target creature an opponent controls to its owner's hand.",
+   "power": "4",
+   "toughness": "3",
+   "artist": "Dan Murayama Scott"
+  },
+  "hbg-912": {
+   "object": "card",
+   "id": "5e248d88-21ef-4225-a6fb-06853bab04a7",
+   "name": "Sea-Dasher Octopus",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "hbg",
+   "set_name": "Alchemy Horizons: Baldur's Gate",
+   "set_type": "alchemy",
+   "collector_number": "912",
+   "rarity": "rare",
+   "released_at": "2022-07-07",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": true,
+   "games": [
+    "arena"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Mutate",
+    "Flash"
+   ],
+   "type_line": "Creature — Octopus",
+   "mana_cost": "{1}{U}{U}",
+   "cmc": 3,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {1}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlash\nWhenever this creature deals combat damage to a player, draw a card.",
+   "power": "2",
+   "toughness": "2",
+   "artist": "Chris Seaman"
+  },
+  "dmc-154": {
+   "object": "card",
+   "id": "0dfec692-66c8-4c90-8afa-095654011c3d",
+   "name": "Illuna, Apex of Wishes",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "dmc",
+   "set_name": "Dominaria United Commander",
+   "set_type": "commander",
+   "collector_number": "154",
+   "rarity": "mythic",
+   "released_at": "2022-09-09",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Legendary Creature — Beast Elemental Dinosaur",
+   "mana_cost": "{2}{G}{U}{R}",
+   "cmc": 5,
+   "colors": [
+    "G",
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "G",
+    "R",
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{R/G}{U}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying, trample\nWhenever this creature mutates, exile cards from the top of your library until you exile a nonland permanent card. Put that card onto the battlefield or into your hand.",
+   "power": "6",
+   "toughness": "6",
+   "artist": "Chris Rahn"
+  },
+  "dmc-163": {
+   "object": "card",
+   "id": "04b9b58f-4c01-48a5-afaf-b8a37165a83f",
+   "name": "Nethroi, Apex of Death",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "dmc",
+   "set_name": "Dominaria United Commander",
+   "set_type": "commander",
+   "collector_number": "163",
+   "rarity": "mythic",
+   "released_at": "2022-09-09",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Mutate",
+    "Deathtouch"
+   ],
+   "type_line": "Legendary Creature — Cat Nightmare Beast",
+   "mana_cost": "{2}{W}{B}{G}",
+   "cmc": 5,
+   "colors": [
+    "B",
+    "G",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "G",
+    "W"
+   ],
+   "oracle_text": "Mutate {4}{G/W}{B}{B} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nDeathtouch, lifelink\nWhenever this creature mutates, return any number of target creature cards with total power 10 or less from your graveyard to the battlefield.",
+   "power": "5",
+   "toughness": "5",
+   "artist": "Slawomir Maniak"
+  },
+  "moc-275": {
+   "object": "card",
+   "id": "333db3bc-98e9-4635-b1b0-a7e57ee59165",
+   "name": "Everquill Phoenix",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "moc",
+   "set_name": "March of the Machine Commander",
+   "set_type": "commander",
+   "collector_number": "275",
+   "rarity": "rare",
+   "released_at": "2023-04-21",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "security_stamp": "oval",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Phoenix",
+   "mana_cost": "{2}{R}{R}",
+   "cmc": 4,
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "oracle_text": "Mutate {3}{R} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, create a red artifact token named Feather with \"{1}, Sacrifice this token: Return target Phoenix card from your graveyard to the battlefield tapped.\"",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Lie Setiawan"
+  },
+  "pip-351": {
+   "object": "card",
+   "id": "8c89a613-2a48-4953-8e45-9afaebdf84bc",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "pip",
+   "set_name": "Fallout",
+   "set_type": "commander",
+   "collector_number": "351",
+   "rarity": "rare",
+   "released_at": "2024-03-08",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "universesbeyond"
+   ],
+   "security_stamp": "triangle",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil",
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "flavor_name": "Toxic Sheepsquatch",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Evan Shipard"
+  },
+  "pip-879": {
+   "object": "card",
+   "id": "3e524a4b-ce4d-43cc-a04f-4f4432746ede",
+   "name": "Gemrazer",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "pip",
+   "set_name": "Fallout",
+   "set_type": "commander",
+   "collector_number": "879",
+   "rarity": "rare",
+   "released_at": "2024-03-08",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "inverted"
+   ],
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "promo_types": [
+    "surgefoil",
+    "universesbeyond"
+   ],
+   "security_stamp": "triangle",
+   "digital": false,
+   "games": [
+    "paper",
+    "mtgo"
+   ],
+   "oversized": false,
+   "finishes": [
+    "foil"
+   ],
+   "keywords": [
+    "Reach",
+    "Mutate",
+    "Trample"
+   ],
+   "type_line": "Creature — Beast",
+   "mana_cost": "{3}{G}",
+   "cmc": 4,
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "oracle_text": "Mutate {1}{G}{G} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nReach, trample\nWhenever this creature mutates, destroy target artifact or enchantment an opponent controls.",
+   "flavor_name": "Toxic Sheepsquatch",
+   "power": "4",
+   "toughness": "4",
+   "artist": "Evan Shipard"
+  },
+  "plst-IKO-47": {
+   "object": "card",
+   "id": "39be4040-d32a-42ef-91cf-8d86ecbb4979",
+   "name": "Dreamtail Heron",
+   "layout": "mutate",
+   "lang": "en",
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "IKO-47",
+   "rarity": "common",
+   "released_at": "2024-08-02",
+   "frame": "2015",
+   "border_color": "black",
+   "full_art": false,
+   "textless": false,
+   "promo": false,
+   "digital": false,
+   "games": [
+    "paper"
+   ],
+   "oversized": false,
+   "finishes": [
+    "nonfoil"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "type_line": "Creature — Elemental Bird",
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, draw a card.",
+   "power": "3",
+   "toughness": "4",
+   "artist": "Caio Monteiro"
+  }
+ }
+}
