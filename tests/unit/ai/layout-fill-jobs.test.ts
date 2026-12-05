@@ -167,6 +167,15 @@ const HANDED: Record<AiLayoutKind, Record<string, unknown>> = {
     back_face: { card_type: "sorcery", supertype: null, subtypes: [], title: "Gentle Recall", cost: "{W}", rules_text: "You gain 3 life.", color_identity: ["white"] },
     part_color: true,
   },
+  // The leveler (TODO 4.5e, PR 2): its levels in its one rules text, no
+  // second part, on the leveler frame.
+  leveler: {
+    card_type: "creature",
+    power: "1",
+    toughness: "2",
+    rules_text: LAYOUT_DESIGNS.leveler.rules_text,
+    frame_template: "m15leveler",
+  },
   split: {
     card_type: "instant",
     // The WHOLE card's colour (M2) — the first half's own is frame data.
@@ -208,9 +217,11 @@ describe("design → plan → step → what the creator is handed, per kind", ()
     // extra field is asked for by name.
     expect(designPrompts()).toHaveLength(1);
     expect(designPrompts()[0]).toContain("FRAME (the maker picked it — design the card FOR it)");
-    expect(designPrompts()[0]).toContain(kind === "saga" ? "Write `saga`" : "Write `second_part`");
+    expect(designPrompts()[0]).toContain(kind === "saga" ? "Write `saga`" : kind === "leveler" ? "It is a LEVELER" : "Write `second_part`");
     expect(plan().frame_template).toBe(LAYOUT_TEMPLATE[kind]);
-    expect(plan().art_brief).toBe(frameArtBrief(LAYOUT_TEMPLATE[kind]));
+    // (No brief at all where the frame has no direction of its own — the
+    // leveler's window is M15's.)
+    expect(plan().art_brief ?? "").toBe(frameArtBrief(LAYOUT_TEMPLATE[kind]));
     expect(s.spend).not.toHaveBeenCalled();
     // The one step: one picture, one credit.
     const step = await stepOf(plan());
@@ -233,7 +244,7 @@ describe("design → plan → step → what the creator is handed, per kind", ()
     } else {
       expect(back).not.toHaveProperty("cost");
     }
-    if (kind === "saga") expect(step.fill).not.toHaveProperty("back_face");
+    if (kind === "saga" || kind === "leveler") expect(step.fill).not.toHaveProperty("back_face");
   });
 
   it("the art is the card's one picture, with the frame's direction", async () => {
@@ -400,5 +411,60 @@ describe("what the maker keeps", () => {
     expect(designPrompts()[0]).not.toContain("second_part");
     expect(plan().fields).not.toHaveProperty("back_face");
     expect(plan().fields).not.toHaveProperty("part_color");
+  });
+});
+
+// TODO 4.5e, PR 2: the leveler's fills, planned.
+describe("a leveler, planned", () => {
+  it("a design whose levels the judge and the machine can't mend twice is refused with frame_unfit — no job, nothing reserved", async () => {
+    const broken = { ...structuredClone(LAYOUT_DESIGNS.leveler), rules_text: "Flying" };
+    s.answers = [[broken], [], [structuredClone(broken)], []];
+    const out = await fill("leveler");
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(designPrompts()[1]).toContain("YOUR LAST DESIGN COULD NOT BE PUT ON THIS FRAME: A leveler's text opens with its Level up line");
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  it("a per-field fill of a leveler card's rules text keeps its levels (the plain fill, its kind kept)", async () => {
+    const current = LAYOUT_DESIGNS.leveler.rules_text.replace("LEVEL 1-3\n2/3", "LEVEL 2-3\n4/4").replace("LEVEL 4+\n3/4", "LEVEL 4+\n5/5");
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.leveler)]];
+    const out = await createCardFillJob({
+      want: ["rules_text"] as never,
+      locked: { title: "Tidewatch Initiate", card_type: "creature", cost: "{1}{U}", color_identity: ["blue"], power: "1", toughness: "2", leveler_text: current },
+      steer: {},
+    });
+    expect(out.ok).toBe(true);
+    expect(plan().fields.rules_text).toBe(current);
+  });
+
+  it("a card whose own levels are odd (a third LEVEL line) is refused before the AI is asked: LEVELER_TEXT_UNFIT, no job, nothing reserved (#861 round 2)", async () => {
+    const current = `${LAYOUT_DESIGNS.leveler.rules_text}\nLEVEL 7+\n5/5\nTrample`;
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.leveler)]];
+    const out = await createCardFillJob({
+      want: ["rules_text", "flavor_text"] as never,
+      locked: { title: "Tidewatch Initiate", card_type: "creature", cost: "{1}{U}", color_identity: ["blue"], power: "1", toughness: "2", leveler_text: current },
+      steer: {},
+    });
+    expect(out).toMatchObject({ ok: false, code: "LEVELER_TEXT_UNFIT" });
+    expect(!out.ok && out.error).toBe(
+      "Fix this card's levels first: it has 3 LEVEL lines, and a leveler has two. The AI keeps a leveler's LEVEL and power/toughness lines exactly as they are, so it won't guess at them. Nothing was applied and nothing was charged.",
+    );
+    expect(s.prompts).toEqual([]);
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  it("…and one that comes back out of the leveler's shape is refused at plan time: LEVELER_TEXT_UNFIT, no job, nothing reserved", async () => {
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.leveler), rules_text: "Flying, vigilance" }], []];
+    const out = await createCardFillJob({
+      want: ["rules_text"] as never,
+      locked: { title: "Tidewatch Initiate", card_type: "creature", cost: "{1}{U}", color_identity: ["blue"], power: "1", toughness: "2", leveler_text: "" },
+      steer: {},
+    });
+    expect(out).toMatchObject({ ok: false, code: "LEVELER_TEXT_UNFIT" });
+    expect(!out.ok && out.error).toContain("nothing was charged");
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
   });
 });

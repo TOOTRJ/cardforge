@@ -122,6 +122,20 @@ export function renameSelfReferences(
   return text.replace(pattern, (match) => map.get(match) ?? match);
 }
 
+/** `text` renamed line by line (renameSelfReferences), every line
+ *  `keepLine` names left as it is — and every line end. */
+function renameSelfReferencesKeeping(
+  text: string | undefined,
+  pairs: readonly [string, string][],
+  keepLine: (line: string) => boolean,
+): string | undefined {
+  if (!text || pairs.length === 0) return text;
+  return text
+    .split(/(\r\n|\r|\n)/)
+    .map((piece, index) => (index % 2 === 1 || keepLine(piece) ? piece : (renameSelfReferences(piece, pairs) ?? piece)))
+    .join("");
+}
+
 export type RemixNamedFaces =
   | {
       ok: true;
@@ -143,6 +157,11 @@ export type RemixNamedFaces =
  * fails, before the art is paid for, and the credit wrapper refunds it; it
  * never ships the source's name on a renamed card. A one-faced card is not
  * guarded (its naming is what it was before B3).
+ *
+ * `keepLine` (the leveler frame's, TODO 4.5e PR 2: isLevelerStructureLine):
+ * the front's rules lines it names are never renamed — a card titled "3"
+ * keeps its "3/3" and "LEVEL 1-3". Without it, the whole text is renamed as
+ * it always was.
  */
 export function applyRemixNames(
   source: {
@@ -152,6 +171,7 @@ export function applyRemixNames(
     back_face?: CardBackFace;
   },
   names: RemixNames,
+  options: { keepLine?: (line: string) => boolean } = {},
 ): RemixNamedFaces {
   const back = source.back_face;
   const secondTitle = names.second_title?.trim();
@@ -179,7 +199,9 @@ export function applyRemixNames(
   return {
     ok: true,
     title: names.title,
-    rules_text: renameSelfReferences(source.rules_text, pairs),
+    rules_text: options.keepLine
+      ? renameSelfReferencesKeeping(source.rules_text, pairs, options.keepLine)
+      : renameSelfReferences(source.rules_text, pairs),
     back_face:
       back && secondTitle
         ? {

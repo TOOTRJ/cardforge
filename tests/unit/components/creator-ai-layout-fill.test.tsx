@@ -588,3 +588,54 @@ describe("the fill the plan judged is the card the form saves (the #636 check)",
     expect(infos.filter((message) => /isn't available in|Switched to/.test(message))).toEqual([]);
   });
 });
+
+// TODO 4.5e, PR 2: a leveler from the AI dialog — the Leveler kind on its
+// frame, its levels in its one rules text (no second part), saved as the
+// creator saves one.
+describe("a leveler from the AI dialog", () => {
+  const LEVELS = [
+    "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)",
+    "LEVEL 1-3",
+    "2/3",
+    "Flying",
+    "LEVEL 4+",
+    "3/4",
+    "Flying",
+    "Whenever this creature attacks, draw a card.",
+  ].join("\n");
+
+  it("lands on the leveler frame as the Leveler kind, its text as the AI wrote it, no back face", async () => {
+    const sent = await fillAndSave(
+      "leveler",
+      {
+        title: "Tidewatch Initiate",
+        cost: "{1}{U}",
+        card_type: "creature",
+        supertype: null,
+        subtypes: ["Merfolk", "Wizard"],
+        color_identity: ["blue"],
+        rules_text: LEVELS,
+        flavor_text: null,
+        power: "1",
+        toughness: "2",
+        frame_template: "m15leveler",
+      },
+      [...VERIFIED, ...COLOURS.map((k) => frameComboKey("m15leveler", k))],
+    );
+    expect(sent).toMatchObject({
+      card_type: "creature",
+      rules_text: LEVELS,
+      power: "1",
+      toughness: "2",
+      frame_style: expect.objectContaining({ template: "m15leveler" }),
+    });
+    // (No second part: the payload's back face is the empty one any
+    // one-faced new card sends.)
+    expect(sent.back_face ?? null).toBeNull();
+    expect(sent.face_content ?? null).toBeNull();
+    // ONE picture, one credit — and the confirm says so with no "both parts".
+    expect(JSON.stringify(confirm.calls.at(-1))).not.toMatch(/both parts/);
+    // The plan was asked for the Leveler layout (the kind the dialog picked).
+    expect(jobs.posted.at(-1)).toMatchObject({ kind: "card_fill", design_kind: "leveler" });
+  });
+});
