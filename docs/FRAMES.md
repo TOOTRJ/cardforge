@@ -13471,11 +13471,15 @@ plain land back keeps it).
   that is published in the colour, colourless (the plain land back)
   elsewhere, until the maker picks a colour
   (`lib/creator/land-back-colour.ts`, `useLandBackColourFollow`); leaving
-  the compass family gives back the colour the follow took (colourless —
-  never a blue plain land back). The back's colour lock holds with ONE
+  the compass family puts a colour the follow wrote or kept back to
+  colourless, the plain land back's one colour — also where an import or
+  the AI fill wrote the land's colour together with the land type (the
+  follow starts from colourless, never from the colour it finds). A colour
+  the maker picked by hand stays theirs. The back's colour lock holds with ONE
   exception (owner decision 6, "Arrows is the way back"): an edit that
   moves a back off the parchment onto the plain land back — its family off
-  the compass — may set it colourless (`resolveDfcBackFace`; the creator's
+  the compass, on the TRANSFORM layout — may set it colourless
+  (`resolveDfcBackFace`; the creator's
   `useOffParchmentColour` writes it, and gives the saved colour back if
   the icons return). The AI fill's land back takes its land's colour where
   the parchment is published in it, as a new card's. A REMIX is a new card: a compass land back it
@@ -13509,6 +13513,9 @@ plain land back keeps it).
   save's gates under four frame lists.
 - **Stored cards** keep their look (owner decision 4): an edit keeps the
   stored body; there is no one-click move onto the parchment.
+- **A parchment tick withdrawn** after cards were saved on it: a remix of
+  such a card opens on the plain land back in the old colour, which that
+  body isn't published in; Arrows recovers it (left as is).
 - **An admin's frame-preview save** of a compass land back can be refused
   where the creator's preview offers the parchment the gate doesn't derive
   — the same pattern as the saga backs on main; left as is.

@@ -300,7 +300,7 @@ describe("the creator", () => {
     expect(stepLandBackColourFollow(step.state, ["green"], null).state).toEqual(NEW_LAND_BACK_COLOUR_FOLLOW);
   });
 
-  it("leaving the compass family gives back the colour the follow took (colourless on a new card, the stored one on a remix) — never a maker's pick", () => {
+  it("leaving the compass family gives a transform land back colourless again (the plain land back's one colour) — never a maker's pick", () => {
     const leave = { restoreOnLeave: true };
     // The follow takes colourless and writes blue…
     let step = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["blue"], leave);
@@ -319,6 +319,13 @@ describe("the creator", () => {
     fill = stepLandBackColourFollow(fill.state, ["multicolor"], ["multicolor"], leave);
     expect(fill.write).toBeNull();
     expect(stepLandBackColourFollow(fill.state, ["multicolor"], null, leave).write).toEqual(["colorless"]);
+    // An import or an AI fill writes the land type AND its land's colour
+    // together: the follow's first read already sees blue — and still gives
+    // back colourless, the plain land back's one colour (never the colour
+    // it found).
+    const imported = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["blue"], ["blue"], leave);
+    expect(imported.write).toBeNull();
+    expect(stepLandBackColourFollow(imported.state, ["blue"], null, leave).write).toEqual(["colorless"]);
     // A follow that wrote nothing gives nothing back.
     const same = stepLandBackColourFollow(NEW_LAND_BACK_COLOUR_FOLLOW, ["colorless"], ["colorless"], leave);
     expect(stepLandBackColourFollow(same.state, ["colorless"], null, leave).write).toBeNull();

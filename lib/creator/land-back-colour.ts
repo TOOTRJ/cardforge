@@ -85,9 +85,9 @@ export type LandBackColourFollow = {
   /** The colour the follow last saw or wrote (its key); null = not read
    *  since the back became a land back. */
   seen: string | null;
-  /** The colour the back held when the follow took it (colourless on a new
-   *  card, the stored colour on a remix): what it gives back when the back
-   *  leaves the compass family with the follow's colour still on it. */
+  /** What the follow gives back when the back leaves the compass family
+   *  with the follow's colour still on it: colourless for a transform land
+   *  back (the plain land back's one colour), else the colour it took. */
   origin?: ColorIdentity[] | null;
 };
 
@@ -106,10 +106,10 @@ const keyOf = (colour: readonly ColorIdentity[] | null | undefined): string => J
  *
  * A transform LAND back that leaves the compass family (`restoreOnLeave`:
  * Arrows, the borderless look) leaves the parchment for the plain land back,
- * published on `c` alone: a colour the FOLLOW wrote and nobody changed since
- * goes back to the colour it took (colourless on a new card, the stored one
- * on a remix) — never a back left blue on the plain land back. A colour the
- * maker picked stays theirs.
+ * published on `c` alone: a colour the follow wrote or kept (an import's or
+ * an AI fill's land colour is the rule's) and nobody changed since goes back
+ * to colourless, the plain land back's one colour. A colour the maker picked
+ * stays theirs.
  */
 export function stepLandBackColourFollow(
   state: LandBackColourFollow,
@@ -128,7 +128,11 @@ export function stepLandBackColourFollow(
   if (state.seen === null) {
     const untouched = now === keyOf(["colorless"]) || now === keyOf(wanted);
     if (!untouched) return { state: { following: false, seen: now, origin: null }, write: null };
-    origin = [...(current ?? [])];
+    // A TRANSFORM land back's starting colour is the plain land back's own,
+    // colourless — never the colour already on it: an import or an AI fill
+    // writes the land type and its land's colour together, and Arrows then
+    // left that colour on a body published on `c` alone.
+    origin = options.restoreOnLeave ? ["colorless"] : [...(current ?? [])];
   } else if (now !== state.seen) {
     // (A colour written by something else that IS the rule's — the AI
     // fill's land colour — is no departure: the follow keeps it, and gives

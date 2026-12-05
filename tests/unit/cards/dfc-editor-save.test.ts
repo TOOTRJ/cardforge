@@ -433,6 +433,17 @@ describe("an edit that leaves the Ixalan parchment (TODO 5.8, owner decision 6: 
     expect(written(other, "update")).toBeUndefined();
   });
 
+  it("the exception is the TRANSFORM layout's alone: a crafted edit onto the modal front with a colourless back is refused", async () => {
+    // (A front template the patch names moves the layout; the stored back's
+    // family reads as changed — the modal pair has none.)
+    state.verified = [...state.verified, frameComboKey("m15mdfcfront", "u"), frameComboKey("m15mdfclandback", "c")];
+    state.existing = onParchment();
+    const stub = db();
+    const result = await updateCardAction(CARD, { frame_style: { template: "m15mdfcfront" }, back_face: { ...AZ_BACK, color_identity: ["colorless"] } } as never);
+    expect(result.ok ? null : result.fieldErrors).toEqual({ "back_face.color_identity": DFC_BACK_COLOR_SET });
+    expect(written(stub, "update")).toBeUndefined();
+  });
+
   it("Arrows with the stored colour kept: the plain land back isn't published in blue — refused, as before", async () => {
     state.existing = onParchment();
     const stub = db();

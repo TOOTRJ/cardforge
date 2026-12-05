@@ -403,6 +403,7 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     // the one key that body is published in; the lock holds every other
     // colour change.
     const leavesParchment =
+      layout === "transform" &&
       storedBody === IXALAN_LAND_BACK_BODY &&
       template !== IXALAN_LAND_BACK_BODY &&
       template === bodyFor(layout, "back", "land", family, dfcLookOf(front));
