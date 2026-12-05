@@ -324,8 +324,10 @@ export type ScryfallImportPatch = {
    *  or modern for the 2003 printings; m15 for the borderless ones), which
    *  a leveler short of the leveler frame in its colour still lands on
    *  (finalizeImportMatch's fallback: main's landing, owner decision 2a) —
-   *  a remix too, which finalizes the same way. finalizeImportMatch
-   *  consumes and drops it: no finalized patch carries it. */
+   *  a remix too, which finalizes the same way. The finalized patch keeps
+   *  it (a second pass reads it again, and leaves a patch that already fell
+   *  back as it is); nothing saves it — the creator and the remix read
+   *  named fields. */
   printed_leveler_main?: LevelerImportFallback;
   /** `true` for a two-colour Zendikar Expedition (TODO 4.11, owner
    *  2026-10-22; twoColourLandOnPlainFrame): its frame draws the plain land

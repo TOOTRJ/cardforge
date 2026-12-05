@@ -136,6 +136,18 @@ describe("the per-field fill of a leveler's rules text", () => {
     await expect(fillRules("", "Flying, vigilance", ["rules_text", "flavor_text"])).rejects.toThrow(/nothing was applied/);
   });
 
+  it.each([
+    ["a third LEVEL line", [LEVEL_UP, "LEVEL 1-3", "2/3", "Flying", "LEVEL 4-6", "3/4", "Flying", "LEVEL 7+", "5/5", "Trample"].join("\n"), /it has 3 LEVEL lines/],
+    ["one LEVEL line", [LEVEL_UP, "LEVEL 1-3", "2/3", "Flying"].join("\n"), /it has one LEVEL line/],
+    ["a LEVEL line with no P/T line", [LEVEL_UP, "LEVEL 1-3", "Flying", "LEVEL 4+", "3/4"].join("\n"), /"LEVEL 1-3" has no power\/toughness line/],
+  ])("a card with %s is refused BEFORE the AI is asked — no line of its levels rewritten or dropped (#861 round 2)", async (_name, current, problem) => {
+    const refused = fillRules(current, SHAPED);
+    await expect(refused).rejects.toBeInstanceOf(LevelerTextUnfitError);
+    await expect(fillRules(current, SHAPED)).rejects.toThrow(problem);
+    await expect(fillRules(current, SHAPED)).rejects.toThrow(/^Fix this card's levels first: /);
+    expect(s.calls).toEqual([]);
+  });
+
   it("a fill of another card, or one that doesn't write the rules text, is what it always was", async () => {
     s.answers = [[leveler({ rules_text: "Flying" })]];
     const plain = await designCardFill({ want: ["rules_text"], locked: { card_type: "creature" }, steer: {} });

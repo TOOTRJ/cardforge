@@ -5245,10 +5245,12 @@ it as ERRORS (`levelerDesignProblems`: no Level up line; not exactly two
 LEVEL lines; a LEVEL line with no P/T line; ranges that don't join up and
 rise) plus the base P/T; the machine fix (`repairLevelerText`, after the
 judge) only respells — "Level 1–4:", "Levels 1 to 4", "Level 5 or more",
-a P/T on the level line's own row, the Level up line's cost in braces —
-and joins the second range onto the first (decision 9a), and never
-invents a level, a line or a number: a text with fewer than two levels
-stays as it was. A generated card lands on the frame only when its text
+a P/T on the level line's own row, the Level up line's cost of one or two
+digits in braces — and joins the second range onto the first (decision
+9a; never past "LEVEL 99+"), and never invents a level, a line or a
+number: a text with fewer than two levels stays as it was. It reads a
+number whole or not at all and is idempotent (a property test over 40,000
+texts). A generated card lands on the frame only when its text
 has the shape (`layoutFitOf` runs the lint: else `frame_unfit`, refused at
 plan time, nothing charged), and a fill whose KEPT rules text is no
 leveler's is refused before the AI is called (`layoutPrecheckError`). A
@@ -5256,20 +5258,34 @@ per-field fill of the RULES TEXT on a card on the frame (`locked.leveler_text`,
 sent by the creator only there, `isLevelerFrame`) keeps the card's two
 levels — their LEVEL lines and P/T lines byte for byte — and writes the top
 band and each level's abilities into their places, or a whole
-leveler-shaped text where the card has no levels yet (`levelerFillText`);
-a text that comes back out of shape is refused at plan time
-(`LEVELER_TEXT_UNFIT`, 422: no job, nothing charged, nothing in the form
-moves). Every other fill sends what it always did. A REMIX of a leveler
+leveler-shaped text where the card has no LEVEL line yet
+(`levelerFillText`). It never removes or rewrites a LEVEL or P/T line: a
+card whose own levels are odd — one LEVEL line, three or more, a LEVEL
+line with no P/T line under it (`levelerFillShapeOf`) — is refused BEFORE
+the AI is asked, in words that say to fix the levels first
+(`levelerFillRefusal`); a text that comes back out of shape is refused at
+plan time too (both `LEVELER_TEXT_UNFIT`, 422: no job, nothing charged,
+nothing in the form moves). Every other fill sends what it always did. A REMIX of a leveler
 printing — the deck remix, Bulk Customize, Re-art — lands where the import
 lands (`remixFrameFor` → `finalizeImportMatch`: the Leveler kind on the
 frame once verified in the colour, its Scryfall text already in the
 shape; else main's landing, held to main's recorded outcomes by
-tests/unit/scryfall/leveler-fallback-main.test.ts); a remix of an OWN card
-on the frame keeps it where the save's gates pass (`keptOwnFrame`, as any
-frame). The remix copies the levels and only renames: a new name that
-made or unmade a LEVEL line fails the step before the art, refunded
-(`sameLevelerShape`, `REMIX_LEVELER_SHAPE_LOST` — the station's guard). The
-kind gate still keeps every non-leveler AI card off the frame.
+tests/unit/scryfall/leveler-fallback-main.test.ts). The finalized patch
+keeps main's landing (`printed_leveler_main`), so a second pass — Bulk
+Customize and Re-art finalize the import, then the remix again — with a
+narrower list still lands a 2003 printing on modern, and one already
+landed short of the frame is left as it is. A remix of an OWN card on the
+frame keeps it where the save's gates pass (`keptOwnFrame`, as any frame;
+even when its text has no levels). The remix copies the levels and only
+renames — never on a LEVEL, P/T or Level up line (`isLevelerStructureLine`,
+applyRemixNames' `keepLine`: a card titled "3" keeps its "3/3" and its
+{3}); a new name that made, unmade or rewrote one of those lines fails the
+step before the art, refunded once (`sameLevelerShape`,
+`REMIX_LEVELER_SHAPE_LOST` — the station's guard). The kind gate still
+keeps every non-leveler AI card off the frame, and
+tests/unit/ai/job-judge-pinned.test.ts holds every other AI call's system
+prompt, output schema and prompt — the judge's and the repair's included —
+to main's.
 
 An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
 template.

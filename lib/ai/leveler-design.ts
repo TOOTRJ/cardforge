@@ -36,6 +36,7 @@
 
 import {
   LEVELER_LEVELS,
+  LEVELER_MAX_LEVEL,
   levelLineOf,
   levelerLinesOf,
   levelerSpansOf,
@@ -117,13 +118,19 @@ export function isLevelerDesignShape(rulesText: string | null | undefined): bool
 
 /** A level line written another way: "Level 1-4:", "Levels 1 to 4",
  *  "LEVEL 5 or more", "Level 1-4 2/2" (its P/T on the same line). A range
- *  or an open end is what makes it one — a bare "Level 3" is not. */
+ *  or an open end is what makes it one — a bare "Level 3" is not. A number
+ *  is read whole or not at all: "Level 9 – 10 / X" is never "LEVEL 9-1" and
+ *  a P/T of "0/X". */
 const NEAR_LEVEL_LINE =
-  /^\s*levels?\s+(\d{1,2})\s*(?:(?:-|–|—|to)\s*(\d{1,2})|(\+|\s+or\s+(?:more|higher)))\s*[:.]?\s*(?:([0-9X*+\-−]{1,4})\s*\/\s*([0-9X*+\-−]{1,4}))?\s*$/i;
+  /^\s*levels?\s+(\d{1,2})(?!\d)\s*(?:(?:-|–|—|to)\s*(\d{1,2})(?!\d)|(\+|\s+or\s+(?:more|higher)))\s*[:.]?\s*(?:([0-9X*+\-−]{1,4})\s*\/\s*([0-9X*+\-−]{1,4}))?\s*$/i;
 
-/** The Level up line spelled another way ("level Up 2 — …"): its cost in
- *  braces, "Level up" as print sets it; the rest of the line kept. */
-const NEAR_LEVEL_UP = /^(\s*)level\s+up\b\s*(\{[^}]*\}(?:\{[^}]*\})*|\d{1,2})?/i;
+/** The Level up line spelled another way ("level Up 2 (…)"): "Level up"
+ *  as print sets it and a bare cost of one or two digits in braces; the
+ *  rest of the line kept, its spaces too. A cost is read only right after
+ *  "Level up" ("{2}{U}", or "2" standing alone — never the "10" of "100"),
+ *  and the space before it goes only with it: "Level up — {2}" and "Level
+ *  up (2)" keep theirs. */
+const NEAR_LEVEL_UP = /^(\s*)level\s+up\b(?:\s*(\{[^}]*\}(?:\{[^}]*\})*|\d{1,2}(?!\w)))?/i;
 
 /**
  * A leveler's text put into the printed spelling by machine: each level
@@ -176,7 +183,9 @@ export function repairLevelerText(rulesText: string): string {
     firstTo = b.from - 1;
     lines[a.line] = { ...lines[a.line]!, text: `LEVEL ${a.from}-${firstTo}` };
   }
-  if (firstTo !== null && firstTo >= a.from) {
+  // (Never past the last level a level line can name: "LEVEL 100+" would be
+  // no level line at all, and the text would read differently each pass.)
+  if (firstTo !== null && firstTo >= a.from && firstTo + 1 <= LEVELER_MAX_LEVEL) {
     lines[b.line] = { ...lines[b.line]!, text: `LEVEL ${firstTo + 1}+` };
   }
   return lines.map((line) => line.text + line.end).join("");
@@ -186,13 +195,45 @@ export function repairLevelerText(rulesText: string): string {
 // The per-field fill of the rules text on a card on the leveler frame
 // ---------------------------------------------------------------------------
 
+/**
+ * A card's levels as a fill of its rules text finds them (the card on the
+ * leveler frame): NONE yet (the fill writes a whole leveler's text), its
+ * TWO levels each with its P/T line under it (kept byte for byte, the rest
+ * written round them), or a shape the fill won't guess at — one LEVEL line,
+ * three or more, a LEVEL line with no P/T line — which is refused before
+ * the AI is asked, with what to fix (levelerFillRefusal). Every LEVEL line
+ * of the text counts, past the two the drawing reads.
+ */
+export type LevelerFillShape = { kind: "none" } | { kind: "two" } | { kind: "odd"; problem: string };
+
+export function levelerFillShapeOf(current: string | null | undefined): LevelerFillShape {
+  const text = current ?? "";
+  const count = levelerLinesOf(text).filter((line) => levelLineOf(line.text) !== null).length;
+  if (count === 0) return { kind: "none" };
+  if (count === 1) return { kind: "odd", problem: "it has one LEVEL line, and a leveler has two." };
+  if (count > LEVELER_LEVELS) return { kind: "odd", problem: `it has ${count} LEVEL lines, and a leveler has two.` };
+  const spans = levelerSpansOf(text);
+  const bare = spans.levels.find((level) => level.pt === null);
+  if (bare) return { kind: "odd", problem: `"${spans.lines[bare.line]!.text.trim()}" has no power/toughness line under it.` };
+  return { kind: "two" };
+}
+
+/** What a fill of the rules text says, before anything is asked or
+ *  charged, when the card's levels are in a shape it won't guess at
+ *  (levelerFillShapeOf); null when the fill can go ahead. */
+export function levelerFillRefusal(current: string | null | undefined, others = false): string | null {
+  const shape = levelerFillShapeOf(current);
+  if (shape.kind !== "odd") return null;
+  return `Fix this card's levels first: ${shape.problem} The AI keeps a leveler's LEVEL and power/toughness lines exactly as they are, so it won't guess at them. ${others ? "Nothing was applied and nothing was charged." : "Nothing was charged."}`;
+}
+
 /** The fill's prompt note for a card on the leveler frame: write the text in
  *  the leveler's shape — keeping the card's two levels (their ranges and
  *  power / toughness) where the text has them. */
 export function levelerFillNote(current: string | null | undefined): string {
   const parsed = parseLevelerText(current);
   const shape = `${LEVELER_SHAPE_RULES} `;
-  if (parsed.levels.length !== LEVELER_LEVELS) {
+  if (levelerFillShapeOf(current).kind !== "two") {
     return `${shape}This card is on the leveler frame: write the WHOLE rules_text in that shape.`;
   }
   const kept = parsed.levels
@@ -204,22 +245,27 @@ export function levelerFillNote(current: string | null | undefined): string {
 /**
  * The rules text a fill SAVES into the form for a card on the leveler frame
  * (the designed text repaired by machine first, repairLevelerText):
- *   • the card's text holds its two levels → those level lines and P/T
- *     lines are KEPT byte for byte, and the designed top band and each
- *     designed level's abilities are written into their places;
- *   • it holds none (a new card, a text the maker never levelled) → the
- *     designed text whole.
- * Null when the designed text is not a leveler's (fewer than two levels,
- * or the shape's errors): the fill is then refused, before anything is
- * charged (LevelerTextUnfitError) — never a plain text poured onto the
- * frame's bands.
+ *   • the card's text holds its two levels, each with its P/T line → every
+ *     LEVEL line and P/T line is KEPT byte for byte (and every line end),
+ *     and the designed top band and each designed level's abilities are
+ *     written into their places;
+ *   • it holds no LEVEL line (a new card, a text the maker never levelled)
+ *     → the designed text whole.
+ * Null when the card's own levels are in a shape the fill won't guess at
+ * (levelerFillShapeOf: one, three or more, a LEVEL line with no P/T — the
+ * plan refuses those before the AI is asked, levelerFillRefusal), or when
+ * the designed text is not a leveler's (fewer than two levels, or the
+ * shape's errors): the fill is then refused, before anything is charged
+ * (LevelerTextUnfitError) — never a plain text poured onto the frame's
+ * bands, never a line of the card's levels rewritten or dropped.
  */
 export function levelerFillText(current: string | null | undefined, designed: string): string | null {
+  const shape = levelerFillShapeOf(current);
+  if (shape.kind === "odd") return null;
   const repaired = repairLevelerText(designed);
   if (!isLevelerDesignShape(repaired)) return null;
-  const now = current ?? "";
-  const had = levelerSpansOf(now);
-  if (had.levels.length !== LEVELER_LEVELS) return repaired;
+  if (shape.kind === "none") return repaired;
+  const had = levelerSpansOf(current ?? "");
   const got = levelerSpansOf(repaired);
   const part = (spans: typeof got, start: number, end: number) =>
     spans.lines
@@ -262,8 +308,10 @@ export function levelerTextUnfitMessage(others = false): string {
  *  plan: no job row, no step, no spend. */
 export class LevelerTextUnfitError extends Error {
   readonly code = "LEVELER_TEXT_UNFIT" as const;
-  constructor(others = false) {
-    super(levelerTextUnfitMessage(others));
+  /** `message`: the words when the card's own levels are the reason
+   *  (levelerFillRefusal); the AI's answer is otherwise. */
+  constructor(others = false, message?: string) {
+    super(message ?? levelerTextUnfitMessage(others));
     this.name = "LevelerTextUnfitError";
   }
 }
@@ -272,16 +320,26 @@ export class LevelerTextUnfitError extends Error {
 // The remix's renamed text
 // ---------------------------------------------------------------------------
 
-/** True when a remix's renamed text still has the source's levels: as many
- *  level lines, with the same ranges, in the same order. (The remix copies
- *  the rules and only swaps the card's names in them — the guard that a new
- *  name never made or unmade a level line.) */
+/** A line of a leveler's text that holds no name: a LEVEL line, a P/T line
+ *  or a Level up line (lib/cards/leveler.ts' grammar). A remix's renaming
+ *  leaves these lines as they are (applyRemixNames' `keepLine`): a card
+ *  titled "3" never turns "3/3", "LEVEL 1-3" or "Level up {3}" into its new
+ *  name. */
+export function isLevelerStructureLine(line: string): boolean {
+  return levelLineOf(line) !== null || ptLineOf(line) !== null || /^\s*level\s+up\b/i.test(line);
+}
+
+/** True when a remix's renamed text still has the source's levels: the
+ *  same LEVEL lines, P/T lines and Level up lines (isLevelerStructureLine),
+ *  character for character, in the same order. (The remix copies the rules
+ *  and only swaps the card's names in them, never on those lines — the
+ *  guard that a new name never made, unmade or rewrote one.) */
 export function sameLevelerShape(before: string | null | undefined, after: string | null | undefined): boolean {
-  const lines = (text: string | null | undefined) =>
+  const structure = (text: string | null | undefined) =>
     levelerLinesOf(text ?? "")
-      .map((line) => levelLineOf(line.text))
-      .filter((range): range is { from: number; to: number | null } => range !== null);
-  const a = lines(before);
-  const b = lines(after);
-  return a.length === b.length && a.every((range, i) => range.from === b[i]!.from && range.to === b[i]!.to);
+      .map((line) => line.text)
+      .filter(isLevelerStructureLine);
+  const a = structure(before);
+  const b = structure(after);
+  return a.length === b.length && a.every((line, i) => line === b[i]);
 }

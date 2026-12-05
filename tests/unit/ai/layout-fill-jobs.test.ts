@@ -438,6 +438,23 @@ describe("a leveler, planned", () => {
     expect(plan().fields.rules_text).toBe(current);
   });
 
+  it("a card whose own levels are odd (a third LEVEL line) is refused before the AI is asked: LEVELER_TEXT_UNFIT, no job, nothing reserved (#861 round 2)", async () => {
+    const current = `${LAYOUT_DESIGNS.leveler.rules_text}\nLEVEL 7+\n5/5\nTrample`;
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.leveler)]];
+    const out = await createCardFillJob({
+      want: ["rules_text", "flavor_text"] as never,
+      locked: { title: "Tidewatch Initiate", card_type: "creature", cost: "{1}{U}", color_identity: ["blue"], power: "1", toughness: "2", leveler_text: current },
+      steer: {},
+    });
+    expect(out).toMatchObject({ ok: false, code: "LEVELER_TEXT_UNFIT" });
+    expect(!out.ok && out.error).toBe(
+      "Fix this card's levels first: it has 3 LEVEL lines, and a leveler has two. The AI keeps a leveler's LEVEL and power/toughness lines exactly as they are, so it won't guess at them. Nothing was applied and nothing was charged.",
+    );
+    expect(s.prompts).toEqual([]);
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
   it("…and one that comes back out of the leveler's shape is refused at plan time: LEVELER_TEXT_UNFIT, no job, nothing reserved", async () => {
     s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.leveler), rules_text: "Flying, vigilance" }], []];
     const out = await createCardFillJob({

@@ -776,6 +776,12 @@ export function finalizeImportMatch<
   >,
 >(given: P, allVerifiedKeys: ReadonlySet<string>): P {
   if (!given.frame_match) return given;
+  // A leveler printing that already landed short of the leveler frame (TODO
+  // 4.5e: its record kept, the creature kind — the mapper writes the record
+  // on the Leveler kind only) is final: a second pass — Bulk Customize and
+  // Re-art finalize the import, then the remix finalizes it again — leaves
+  // it as it is, whatever the list.
+  if (given.printed_leveler_main && given.kind !== "leveler") return given;
   // An artifact reads a frame that dresses its colour as the artifact
   // master (Double Feature, TODO 5.9) as verified only once that master's
   // review (`c`) is ticked too — the save's gate (artifactMasterReviewKey).
@@ -892,16 +898,15 @@ export function finalizeImportMatch<
   // (`printed_leveler_main`: m15, or modern for a 2003 printing), its text
   // Scryfall's, which the plain box prints as lines — and the match still
   // names the leveler frame, so the chooser and the request log say what is
-  // missing. The record is consumed here: no finalized patch carries it.
-  // (Every remix finalizes the same way — remixFrameFor — so a leveler
-  // printing remixes onto the frame where the import lands, PR 2.)
-  if (finalized.kind === "leveler" || "printed_leveler_main" in finalized) {
-    const { printed_leveler_main: main, ...rest } = finalized;
-    if (finalized.kind === "leveler" && !isFrameComboAvailable("m15leveler", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
-      const landing: FrameTemplate = main?.frame_template ?? "m15";
-      return { ...(rest as P), kind: "creature", frame_template: landing, frame_match: { ...match, landOn: landing } };
-    }
-    return rest as P;
+  // missing. The record STAYS on the finalized patch (nothing saves it: the
+  // creator and the remix read named fields), so a second pass with a
+  // narrower list still lands a 2003 printing on modern, never m15 — and
+  // one already landed short of the frame is left alone (above). (Every
+  // remix finalizes the same way — remixFrameFor — so a leveler printing
+  // remixes onto the frame where the import lands, PR 2.)
+  if (finalized.kind === "leveler" && !isFrameComboAvailable("m15leveler", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
+    const landing: FrameTemplate = given.printed_leveler_main?.frame_template ?? "m15";
+    return { ...finalized, kind: "creature", frame_template: landing, frame_match: { ...match, landOn: landing } };
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the

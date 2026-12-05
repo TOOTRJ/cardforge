@@ -142,7 +142,7 @@ export const REMIX_DFC_FRAMES_GONE =
 import type { DeckFormat } from "@/types/deck";
 import { withCreditedStep } from "@/lib/ai/credited-step";
 import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/lib/ai/station-design";
-import { LevelerTextUnfitError, sameLevelerShape } from "@/lib/ai/leveler-design";
+import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isLevelerFrame } from "@/lib/cards/leveler-frame";
@@ -2892,7 +2892,9 @@ async function executeDeckRemixStep(
   // The new names on the card: the rules text follows them (no source name
   // left on a renamed card), and a second half without a new name fails
   // here — before the art is paid for.
-  const named = applyRemixNames(mechanics, identity);
+  // (On the leveler frame, TODO 4.5e PR 2, the LEVEL, P/T and Level up
+  // lines hold no name and are never renamed: isLevelerStructureLine.)
+  const named = applyRemixNames(mechanics, identity, isLevelerFrame(mechanics.frame_template) ? { keepLine: isLevelerStructureLine } : {});
   if (!named.ok) {
     return { ...step, status: "failed", error: named.error };
   }
@@ -2931,7 +2933,9 @@ async function executeDeckRemixStep(
   if (isStationFrame(mechanics.frame_template) && !sameStationShape(mechanics.rules_text, named.rules_text)) {
     return { ...step, status: "failed", error: REMIX_STATION_SHAPE_LOST };
   }
-  // …and so does one on the LEVELER frame (TODO 4.5e, PR 2): its levels.
+  // …and so does one on the LEVELER frame (TODO 4.5e, PR 2): its levels —
+  // its LEVEL, P/T and Level up lines, which the renaming leaves alone; a
+  // new name that made one of another line fails here.
   if (isLevelerFrame(mechanics.frame_template) && !sameLevelerShape(mechanics.rules_text, named.rules_text)) {
     return { ...step, status: "failed", error: REMIX_LEVELER_SHAPE_LOST };
   }

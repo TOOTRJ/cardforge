@@ -3,12 +3,15 @@ import fixture from "../scryfall/fixtures/leveler-printings.json";
 import {
   LEVELER_SHAPE_RULES,
   isLevelerDesignShape,
+  isLevelerStructureLine,
   levelerDesignProblems,
   levelerFillNote,
+  levelerFillRefusal,
   levelerFillText,
   repairLevelerText,
   sameLevelerShape,
 } from "@/lib/ai/leveler-design";
+import { levelLineOf } from "@/lib/cards/leveler";
 import {
   autofixLayoutParts,
   layoutDesignPart,
@@ -100,6 +103,73 @@ describe("the machine fix (repairLevelerText) — spellings and dashes, never a 
   });
 });
 
+describe("the machine fix's edge cases and its properties, fuzzed (#861 round 2)", () => {
+  it("reads a cost of one or two digits only, and never eats the space before something that isn't one", () => {
+    expect(repairLevelerText("level up 100")).toBe("Level up 100");
+    expect(repairLevelerText("Level up 12")).toBe("Level up {12}");
+    expect(repairLevelerText("level up 2x")).toBe("Level up 2x");
+    expect(repairLevelerText("Level up — {2}")).toBe("Level up — {2}");
+    expect(repairLevelerText("Level up (2)")).toBe("Level up (2)");
+    expect(repairLevelerText("level  up")).toBe("Level up");
+    expect(repairLevelerText("Level up{2}{U} (…)")).toBe("Level up {2}{U} (…)");
+    // (…and a level line's numbers are read whole: found by the fuzz below.)
+    expect(repairLevelerText("Level 9 – 10 / X")).toBe("Level 9 – 10 / X");
+    expect(repairLevelerText("Level 9 – 10 0/X")).toBe("LEVEL 9-10\n0/X");
+  });
+
+  it("never joins a second range past the last level a LEVEL line can name", () => {
+    const at99 = [LEVEL_UP, "LEVEL 1-99", "2/3", "LEVEL 7+", "3/4"].join("\n");
+    expect(repairLevelerText(at99)).toBe(at99);
+    expect(repairLevelerText(repairLevelerText(at99))).toBe(at99);
+    // (…98 still joins: "LEVEL 99+" is a level line.)
+    expect(repairLevelerText(at99.replace("1-99", "1-98"))).toBe(at99.replace("1-99", "1-98").replace("LEVEL 7+", "LEVEL 99+"));
+  });
+
+  it("over 40,000 texts: idempotent, never a line dropped, never a LEVEL line added, never a number not derived from the text", () => {
+    // A seeded generator (mulberry32): the same 40,000 texts every run.
+    let seed = 0x4c45_5645;
+    const rand = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const pick = <T,>(items: readonly T[]): T => items[Math.floor(rand() * items.length)]!;
+    const num = () => String(pick([0, 1, 2, 3, 4, 5, 7, 9, 10, 12, 98, 99, 100, 101, 120]));
+    const word = (text: string) => [...text].map((c) => (rand() < 0.5 ? c.toUpperCase() : c.toLowerCase())).join("");
+    const space = () => pick(["", " ", "  ", "\t"]);
+    const pt = () => `${pick(["0", "1", "2", "10", "X", "*", "+1", "−1", "100"])}${space()}/${space()}${pick(["0", "1", "3", "12", "X", "*", "+1"])}`;
+    const lines = [
+      () => `${word(pick(["level", "levels", "LEVEL"]))}${pick([" ", "  "])}${num()}${space()}${pick(["-", "–", "—", " to ", "+", " or more", " or higher", "", " "])}${pick(["", num()])}${pick(["", ":", "."])}${pick(["", ` ${pt()}`])}`,
+      () => pt(),
+      () => `${word("level")}${pick([" ", "  "])}${word("up")}${pick(["", " ", "  "])}${pick(["", "2", "12", "100", "{2}", "{1}{U}", "— {2}", "(2)", "2x", "{X}"])}${pick(["", " ({2}: Put a level counter on this. Level up only as a sorcery.)", ".", " and more"])}`,
+      () => pick(["Flying", "First strike", "", "Whenever this creature attacks, draw a card.", "LEVEL", "Level", "level 3", "Put a level counter on it.", "3", "Level up"]),
+    ];
+    const integers = (text: string) => (text.match(/\d+/g) ?? []).map(Number);
+    const levelLines = (text: string) => text.split(/\r\n|\r|\n/).filter((line) => levelLineOf(line) !== null).length;
+    const levelish = (text: string) => text.split(/\r\n|\r|\n/).filter((line) => /\blevels?\s+\d/i.test(line)).length;
+    // (Plain checks, one expect at the end: 40,000 expects are slow on a
+    // busy runner.)
+    const failures: string[] = [];
+    for (let i = 0; i < 40_000; i += 1) {
+      const count = 1 + Math.floor(rand() * 9);
+      let text = "";
+      for (let k = 0; k < count; k += 1) text += pick(lines)() + (k === count - 1 ? "" : pick(["\n", "\n", "\r\n", "\r"]));
+      const once = repairLevelerText(text);
+      const at = JSON.stringify(text);
+      if (repairLevelerText(once) !== once) failures.push(`not idempotent: ${at}`);
+      if (once.split(/\r\n|\r|\n/).length < text.split(/\r\n|\r|\n/).length) failures.push(`a line dropped: ${at}`);
+      if (levelLines(once) > levelish(text)) failures.push(`a LEVEL line added: ${at}`);
+      const from = new Set(integers(text));
+      for (const n of integers(once)) {
+        if (!(from.has(n) || from.has(n - 1) || from.has(n + 1))) failures.push(`${n} not derived: ${JSON.stringify(once)} from ${at}`);
+      }
+    }
+    expect(failures.slice(0, 5)).toEqual([]);
+  }, 60_000);
+});
+
 describe("the per-field fill of a leveler's rules text (levelerFillText)", () => {
   const designed = [LEVEL_UP, "LEVEL 2-5", "9/9", "Hexproof", "LEVEL 6+", "9/9", "Hexproof, haste"].join("\n");
 
@@ -128,11 +198,54 @@ describe("the per-field fill of a leveler's rules text (levelerFillText)", () =>
   });
 });
 
+describe("a card whose own levels the fill won't guess at — refused, never rewritten (#861 round 2)", () => {
+  const designed = [LEVEL_UP, "LEVEL 2-5", "9/9", "Hexproof", "LEVEL 6+", "9/9", "Hexproof, haste"].join("\n");
+  /** Three LEVEL lines: the third (with its P/T and abilities) was read as
+   *  the second level's abilities and replaced. */
+  const THREE = [LEVEL_UP, "LEVEL 1-3", "2/3", "Flying", "LEVEL 4-6", "3/4", "Flying", "LEVEL 7+", "5/5", "Trample"].join("\n");
+  /** One LEVEL line: read as "no levels", its LEVEL and P/T lines replaced. */
+  const ONE = [LEVEL_UP, "LEVEL 1-3", "2/3", "Flying"].join("\n");
+  /** Two LEVEL lines, the first with no P/T line under it: accepted out of
+   *  shape. */
+  const BARE = [LEVEL_UP, "LEVEL 1-3", "Flying", "LEVEL 4+", "3/4", "Trample"].join("\n");
+
+  it.each([
+    ["three LEVEL lines", THREE, /it has 3 LEVEL lines, and a leveler has two\./],
+    ["one LEVEL line", ONE, /it has one LEVEL line, and a leveler has two\./],
+    ["a LEVEL line with no P/T line", BARE, /"LEVEL 1-3" has no power\/toughness line under it\./],
+  ])("%s: no text comes back (the fill is refused), and the refusal says what to fix", (_name, current, problem) => {
+    expect(levelerFillText(current, designed)).toBeNull();
+    const refusal = levelerFillRefusal(current);
+    expect(refusal).toMatch(/^Fix this card's levels first: /);
+    expect(refusal).toMatch(problem);
+    expect(refusal).toMatch(/Nothing was charged\.$/);
+    expect(levelerFillRefusal(current, true)).toMatch(/Nothing was applied and nothing was charged\.$/);
+  });
+
+  it("a card with its two levels and their P/Ts, or with no LEVEL line, is filled — and no LEVEL or P/T line of it is ever touched", () => {
+    expect(levelerFillRefusal(SHAPED)).toBeNull();
+    expect(levelerFillRefusal("")).toBeNull();
+    expect(levelerFillRefusal("Flying")).toBeNull();
+    const out = levelerFillText(SHAPED, designed)!;
+    const structure = (text: string) => text.split("\n").filter((line) => levelLineOf(line) !== null || /^\d+\/\d+$/.test(line));
+    expect(structure(out)).toEqual(structure(SHAPED));
+  });
+});
+
 describe("the remix's guard (sameLevelerShape)", () => {
   it("holds a renamed text to the source's levels", () => {
     expect(sameLevelerShape(SHAPED, SHAPED.replace("this creature", "Tidewatch"))).toBe(true);
     expect(sameLevelerShape(SHAPED, SHAPED.replace("Flying\nWhenever", "LEVEL 9+\nWhenever"))).toBe(false);
     expect(sameLevelerShape(SHAPED, SHAPED.replace("LEVEL 4+", "LEVEL 5+"))).toBe(false);
+  });
+
+  it("holds it to its P/T lines and its Level up line too — a card titled \"3\" renamed everywhere fails (#861 round 2)", () => {
+    expect(sameLevelerShape(SHAPED, SHAPED.replace("2/3", "2/Remixed Name"))).toBe(false);
+    expect(sameLevelerShape(SHAPED, SHAPED.replace("3/4", "Remixed Name/4"))).toBe(false);
+    expect(sameLevelerShape(SHAPED, SHAPED.replace("Level up {1}{U}", "Level up {Remixed Name}{U}"))).toBe(false);
+    // The lines it reads are the ones the renaming leaves alone.
+    expect(["LEVEL 1-3", "3/3", "Level up {3} ({3}: Put a level counter on this.)", "  2 / 3 "].every(isLevelerStructureLine)).toBe(true);
+    expect(["Flying", "Whenever 3 attacks, draw a card.", "Level 3"].some(isLevelerStructureLine)).toBe(false);
   });
 });
 
