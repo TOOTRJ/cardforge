@@ -4172,6 +4172,75 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour-hybrid"],
   ),
 
+  // --- 4.5e: the Class and Case frames ------------------------------------
+  // Every black-bordered Class (AFR 2021 → today, layout:class) and Case (MKM
+  // 2024 → today, layout:case) prints the Class / Case body (Scryfall
+  // 2026-12-04: 62 plain Class printings, 24 plain Case printings; the eight
+  // 2026 ones — TMT, SOC, MBC — the textured dress, Scryfall's `enchantment`
+  // effect). Until `class` / `case` is verified in the card's colour the
+  // M15 frame is the nearest — where the import always landed, main's
+  // landing (TODO 4.27's rule); once it is, this rule names it
+  // (`onceVerified`) and is exact. What the frame doesn't draw yet stays a
+  // gap there: the two-colour gold-split pairs (21 AFR / BLC printings; TODO
+  // 4.5e PR 2), the textured starfield (PR 3). The borderless printings are
+  // `borderless/layout`'s (4.38) and stay.
+  //
+  // A COLOURLESS Case (MKM #1 Case of the Shattered Pact: no colour, no
+  // Artifact word) prints the SEE-THROUGH frame, and `case/c` is the
+  // artifact frame standing in (owner decision 12: never verified) — so it
+  // is never exact there, whatever is ticked (the #858 check: `case/2015`
+  // named it exact once `case/c` was). It LANDS on main's landing (`landOn`,
+  // as `dfc/colourless-face` does), the match naming the frame it waits
+  // for: the see-through Case, 4.5e PR 3. (A colourless Class was never
+  // printed; one would fall to `class/2015` and wait for a `c` that is
+  // never ticked.)
+  {
+    key: "case/colourless",
+    exactLabel: "Colourless Case frame",
+    match: { frames: ["2015"], borders: ["black"], layouts: ["case"], colorCount: { max: 0 }, noneOf: [{ typeWordsAny: ["artifact"] }] },
+    outcome: {
+      status: "nearest",
+      template: "case",
+      landOn: { family: "m15" },
+      reason: "a colourless Case prints the see-through frame, which PipGlyph doesn't draw yet",
+      blockedBy: "4.5e",
+    },
+  },
+  ...withGaps(
+    {
+      key: "class/2015",
+      exactLabel: "Class frame",
+      match: { frames: ["2015"], borders: ["black"], layouts: ["class"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "class",
+        exactOnceVerified: true,
+        reason: "PipGlyph's Class frame isn't verified yet",
+        blockedBy: "4.5e",
+      },
+    },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "nyx"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+  ),
+  ...withGaps(
+    {
+      key: "case/2015",
+      exactLabel: "Case frame",
+      match: { frames: ["2015"], borders: ["black"], layouts: ["case"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "case",
+        exactOnceVerified: true,
+        reason: "PipGlyph's Case frame isn't verified yet",
+        blockedBy: "4.5e",
+      },
+    },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "nyx"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+  ),
+
   // --- 1.4: layout kinds ---------------------------------------------------
   ...withGaps(
     {

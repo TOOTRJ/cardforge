@@ -18,8 +18,9 @@ import { z } from "zod";
 // repair runs) — and compares, byte for byte, every model call (system,
 // schema, options, prompt) and what the plan stores with
 // `fixtures/job-judge-main.json`, RECORDED by this same file on
-// origin/main 7c4ea8b47's lib/ (`JOB_JUDGE_UPDATE=1` rewrites it — only
-// with the reason in the PR: a changed prompt is a changed product).
+// origin/main 87ded9070's lib/ (after #858; byte for byte what 7c4ea8b47
+// recorded) — `JOB_JUDGE_UPDATE=1` rewrites it, only with the reason in the
+// PR: a changed prompt is a changed product.
 //
 // Texts (system prompts, schemas) are stored once, by a short hash, in the
 // fixture's `texts`. The Leveler kind is NOT here: it is new (PR 2), and

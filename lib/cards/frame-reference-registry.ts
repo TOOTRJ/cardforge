@@ -4,6 +4,7 @@ import { LEGENDARY_MASTER_SUFFIX, baseMasterKey, isLegendaryMasterKey, legendary
 import { basicLandNameForColorKey } from "@/lib/cards/watermark";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import referencesData from "@/lib/cards/frame-references.json";
+import { CASE_SOLVE_REMINDER, CLASS_REMINDER } from "@/lib/cards/class-case";
 
 // ---------------------------------------------------------------------------
 // Frame reference registry — real printed cards per (template, colour)
@@ -396,6 +397,33 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
       flavorText: null,
       power: "3",
       toughness: "3",
+      loyalty: null,
+      defense: null,
+      artistCredit: "Sample Artist",
+      artUrl: null,
+      frameStyle: sampleFrameStyle(template),
+    };
+  }
+  // A Class sample is a Class and a Case sample a Case (TODO 4.5e): the
+  // reminder, three levels with their costs, or the Case's text, To solve
+  // and Solved — the pieces each frame is verified for; no P/T, no flavour.
+  if (template === "class" || template === "case") {
+    const symbol = SAMPLE_COST[colorKey].match(/\{[WUBRG]\}/)?.[0] ?? "{1}";
+    return {
+      title: template === "class" ? "Sample Class" : "Case of the Sample",
+      cost: SAMPLE_COST[colorKey],
+      cardType: "enchantment",
+      supertype: null,
+      subtypes: [template === "class" ? "Class" : "Case"],
+      rarity: "uncommon",
+      colorIdentity: SAMPLE_COLOR_IDENTITY[colorKey],
+      rulesText:
+        template === "class"
+          ? `${CLASS_REMINDER}\nSample text for level 1.\n{2}${symbol}: Level 2\nSample text for level 2, long enough to take two lines.\n{4}${symbol}: Level 3\nSample text for level 3.`
+          : `When this Case enters, sample text.\nTo solve — A sample condition. ${CASE_SOLVE_REMINDER}\nSolved — Sample text for the solved Case.`,
+      flavorText: null,
+      power: null,
+      toughness: null,
       loyalty: null,
       defense: null,
       artistCredit: "Sample Artist",

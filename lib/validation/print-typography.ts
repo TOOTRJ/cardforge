@@ -49,6 +49,8 @@ import {
   serializeSagaMarkers,
 } from "@/lib/cards/face-content";
 import { parseStationText, serializeStation } from "@/lib/cards/station";
+import { mapClassCaseParts } from "@/lib/cards/class-case";
+import { classFrameSections } from "@/lib/cards/class-frame";
 import { mapLevelerParts } from "@/lib/cards/leveler";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 
@@ -451,6 +453,15 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
+  // A Class's levels and a Case's sections (TODO 4.5e), each a box of the
+  // Class / Case editor: the parts its text holds.
+  const classSections = stored?.rules_text ? storedClassSectionsOf(stored) : null;
+  if (stored?.rules_text && classSections) {
+    mapClassCaseParts(stored.rules_text, classSections, (part) => {
+      texts.add(asResent(part));
+      return part;
+    });
+  }
   if (stored?.rules_text) {
     const text = stored.rules_text.replace(/\r/g, "");
     for (const row of loyaltyFromRulesText(text)) texts.add(asResent(row.text));
@@ -471,7 +482,8 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
 
 /**
  * A stored walker's / saga's rows saved as PLAIN TEXT — or a leveler's text,
- * its parts the level editor's boxes (TODO 4.5e): more rows (or a
+ * its parts the level editor's boxes, or a Class's or a Case's text, its
+ * parts the editor's boxes (TODO 4.5e): more rows (or a
  * later chapter) than `face_content` stores, so the creator sends the rows
  * serialized and no `face_content` (lib/creator/structured-rules.ts). Each
  * line is still a row of the editor — a field of its own: read back out of
@@ -494,6 +506,15 @@ function plainTextRows(
   // the stored card already holds keeps its characters; only an edited one
   // is converted, and the level and P/T lines never are.
   if (kind === "leveler") return mapLevelerParts(text, (part) => row(part, RULES_MAX));
+  // A Class or a Case (TODO 4.5e; the #858 check): its text is the Class /
+  // Case editor's boxes — level 1's and each level's text, the Case's own
+  // text and its two sections after their words — between lines no box
+  // holds (the reminder, the level lines, the sections' words; lib/cards/
+  // class-case.ts mapClassCaseParts). A box the stored card already holds
+  // keeps its characters and its line ends; only an edited one is
+  // converted.
+  const classSections = storedClassSectionsOf(stored);
+  if (classSections) return mapClassCaseParts(text, classSections, (part) => row(part, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;
@@ -518,6 +539,13 @@ function plainTextRows(
 function storedKindOf(stored: StoredTypographyText): ReturnType<typeof kindFromCard> {
   const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
   return kindFromCard((stored.card_type ?? null) as CardType | null, typeof template === "string" ? template : null);
+}
+
+/** The stored card's Class / Case text sections (TODO 4.5e), by its frame:
+ *  "levels" on a Class frame, "solve" on a Case frame, else null. */
+function storedClassSectionsOf(stored: StoredTypographyText): "levels" | "solve" | null {
+  const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
+  return typeof template === "string" ? classFrameSections(template) : null;
 }
 
 function apply<T extends TypographyPayload>(data: T, stored: StoredTypographyText | null, changed: Changed): T {

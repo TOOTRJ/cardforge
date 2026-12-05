@@ -55,13 +55,19 @@ type StationEditorProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into the top band at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** The rules text the card OPENED with — an edit's stored text (the
+   *  form's own baseline, refreshed when a save's refresh resets the form),
+   *  null on a new card. Never read from the form state's `defaultValues`:
+   *  that reads as nothing once another field is dirty, and every tier box
+   *  was then "edited" and rewritten on blur (the #858 check). */
+  openedRulesText: string | null;
 };
 
-export function StationEditor({ rulesTextRef, onInsertSymbol }: StationEditorProps) {
+export function StationEditor({ rulesTextRef, onInsertSymbol, openedRulesText }: StationEditorProps) {
   const {
     control,
     setValue,
-    formState: { errors, defaultValues },
+    formState: { errors },
   } = useFormContext<FormValues>();
   const rulesText = useWatch({ control, name: "rules_text" }) ?? "";
   const choice = useWatch({ control, name: "station_pt_tier" }) ?? null;
@@ -87,7 +93,7 @@ export function StationEditor({ rulesTextRef, onInsertSymbol }: StationEditorPro
   // Print typography when a box loses focus (TODO 6.11) — the box alone, and
   // on an EDIT only a box whose text is not one the card opened with: a
   // stored tier never changes where it wasn't edited.
-  const opened = stationRowsOfText(typeof defaultValues?.rules_text === "string" ? defaultValues.rules_text : "");
+  const opened = stationRowsOfText(openedRulesText ?? "");
   const openedTexts = new Set([opened.intro, ...opened.tiers.map((t) => t.text)].map((t) => t.trim()));
   const tidy = (text: string) => (openedTexts.has(text.trim()) ? text : printTypography(text, "rules"));
 

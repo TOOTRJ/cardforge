@@ -165,7 +165,10 @@ describe("framesForKind", () => {
     // instant's or a sorcery's, whose standard is m15 too.
     // (…after m15's own skins, the Universes Beyond frame among them.)
     expect(skinsFor("enchantment")).toEqual([
-      "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx", "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
+      "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx",
+      // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses.
+      "class", "case",
+      "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // …and the Vehicle frame (TODO 4.5c), a subtype dress of the artifact frame.
     // …and the station frame (TODO 4.27a), a Spacecraft's, and the
