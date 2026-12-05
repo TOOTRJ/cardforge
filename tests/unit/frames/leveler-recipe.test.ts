@@ -20,7 +20,8 @@ import {
 // pack's box, its pinline beside the box's right edge, its two arrows and
 // its three-plate sheet over it, at the pack's native 1500 × 2100 (no
 // resample of the box); the blue arrows and plates and the white plates
-// toned onto print (owner decision 6a).
+// toned onto print (owner decision 6a), and the white arrows and the green
+// first two plates (owner Q11).
 // ---------------------------------------------------------------------------
 
 type Layer = { src: string; mask?: string; at?: { leftPct: number; topPct: number; widthPct: number; heightPct: number }; within?: { x: number; y: number; width: number; height: number } };
@@ -65,22 +66,30 @@ describe("the leveler recipe", () => {
     expect(rectPx(LEVELER_PT_AT, 1500, 2100)).toEqual({ x: 1136, y: 1347, width: 282, height: 560 });
   });
 
-  it("tones the blue arrows and plates and the white plates — the pack's file, wherever it is drawn — and nothing else", () => {
-    expect(Object.keys(LEVELER_PRINT_TONES).sort()).toEqual(["u", "w"]);
+  it("tones the blue and white arrows and plates and the green first two plates — the pack's file, wherever it is drawn — and nothing else", () => {
+    expect(Object.keys(LEVELER_PRINT_TONES).sort()).toEqual(["g", "u", "w"]);
     expect(Object.keys(LEVELER_PRINT_TONES.u).sort()).toEqual(["arrow2", "arrow3", "plate1", "plate2", "plate3"]);
-    expect(Object.keys(LEVELER_PRINT_TONES.w).sort()).toEqual(["plate1", "plate2", "plate3"]);
-    const blueFrame = sourceTonesOf(levelerFrameFile("u"));
-    expect(blueFrame?.masks).toEqual({ arrow2: LEVELER_MASK.levelMid, arrow3: LEVELER_MASK.levelBottom });
-    expect(Object.keys(sourceTonesOf(levelerPlateFile("u"))!.box!).sort()).toEqual(["plate1", "plate2", "plate3"]);
-    expect(Object.keys(sourceTonesOf(levelerPlateFile("w"))!.box!).sort()).toEqual(["plate1", "plate2", "plate3"]);
+    expect(Object.keys(LEVELER_PRINT_TONES.w).sort()).toEqual(["arrow2", "arrow3", "plate1", "plate2", "plate3"]);
+    // Green: its first two plates (Δ 7 / 8); its arrows and third plate are
+    // left as drawn.
+    expect(Object.keys(LEVELER_PRINT_TONES.g).sort()).toEqual(["plate1", "plate2"]);
+    for (const key of ["u", "w"]) {
+      expect(sourceTonesOf(levelerFrameFile(key))?.masks, key).toEqual({ arrow2: LEVELER_MASK.levelMid, arrow3: LEVELER_MASK.levelBottom });
+      expect(Object.keys(sourceTonesOf(levelerPlateFile(key))!.box!).sort(), key).toEqual(["plate1", "plate2", "plate3"]);
+    }
+    expect(Object.keys(sourceTonesOf(levelerPlateFile("g"))!.box!).sort()).toEqual(["plate1", "plate2"]);
+    expect(Object.keys(sourceTonesOf(levelerPlateFile("g"))!.tones).sort()).toEqual(["plate1", "plate2"]);
     // No whole-card mask on the plate sheet: it is drawn at its bounds.
     expect(sourceTonesOf(levelerPlateFile("u"))!.masks).toBeUndefined();
-    for (const key of ["w", "b", "r", "g", "m", "a"]) expect(sourceTonesOf(levelerFrameFile(key)), key).toBeNull();
-    for (const key of ["b", "r", "g", "m", "a"]) expect(sourceTonesOf(levelerPlateFile(key)), key).toBeNull();
+    for (const key of ["b", "r", "g", "m", "a"]) expect(sourceTonesOf(levelerFrameFile(key)), key).toBeNull();
+    for (const key of ["b", "r", "m", "a"]) expect(sourceTonesOf(levelerPlateFile(key)), key).toBeNull();
     // The tones are the print-read values (design-backup/leveler/research
-    // paper-tones.json): the blue arrows 12 / 10 levels greyer in the pack.
+    // paper-tones.json): the blue arrows 12 / 10 levels greyer in the pack,
+    // the white arrows 14 / 8 colder, the green plates 7 / 8 darker.
     expect(LEVELER_PRINT_TONES.u.arrow2).toEqual({ from: [151, 187, 210], to: [128, 182, 219] });
     expect(LEVELER_PRINT_TONES.w.plate1).toEqual({ from: [244, 245, 238], to: [237, 230, 218] });
+    expect(LEVELER_PRINT_TONES.w.arrow2).toEqual({ from: [230, 221, 210], to: [222, 210, 187] });
+    expect(LEVELER_PRINT_TONES.g.plate2).toEqual({ from: [168, 190, 179], to: [179, 198, 185] });
   });
 
   it("clips a layer's mask to a rectangle (or makes the rectangle its mask)", () => {

@@ -8855,22 +8855,27 @@ const LEVELER_PLATE_ROWS = Object.freeze([
   Object.freeze({ x: 1136, y: 1717, width: 282, height: 190 }),
 ]);
 /**
- * The pack's tones onto the prints (owner decision 6a, 2026-12-04: before the
- * first tick). The tone pass's method (UB_EXTENDED_PRINT_TONES): the
+ * The pack's tones onto the prints (owner decisions 6a and Q11, 2026-12-04:
+ * before the first tick). The tone pass's method (UB_EXTENDED_PRINT_TONES): the
  * per-channel median of the region's paper at 1500 × 2100, sampled every
  * 2 px, the brightest 5 % and the darker 40 % left out — the arrows' faces
  * x 104–196 × y 1556–1670 / 1770–1884, the plates' faces x 1196–1386 ×
  * y 1376–1456 / 1574–1654 / 1782–1862 — on the 2015 printings: blue CMA #40,
- * LCC #148; white DDP #3 / #4 / #5, MB2 #23 (design-backup/leveler/research,
- * paper-tones.json). The pack's file → the prints' median:
+ * LCC #148; white DDP #3 / #4 / #5, MB2 #23; green DDP #10, CMA #121, MH1
+ * #168, C21 #196 (design-backup/leveler/research, paper-tones.json). The
+ * pack's file → the prints' median:
  *   • BLUE arrows 151,187,210 → 128,182,219 and 105,151,179 → 98,158,195
  *     (Δ 12 / 10: the pack's are greyer), plates 177,208,227 → 169,202,225,
  *     138,180,205 → 148,188,214, 104,151,179 → 108,164,196 (Δ 5 / 9 / 11);
  *   • WHITE plates 244,245,238 → 237,230,218, 228,218,207 → 223,210,190,
- *     211,194,176 → 209,190,169 (Δ 14 / 10 / 4: the pack's are colder).
- * Left as drawn (not in the owner's decision; within 1–9 but the white
- * arrows' 14 / 8 and the green plates' 7 / 8): every band, the white and
- * green arrows, the green plates, and b r m c, which no 2015 leveler prints.
+ *     211,194,176 → 209,190,169 (Δ 14 / 10 / 4: the pack's are colder);
+ *   • WHITE arrows 230,221,210 → 222,210,187 and 211,195,176 → 203,188,166
+ *     (Δ 14 / 8) and GREEN plates 190,208,199 → 200,211,206 and 168,190,179
+ *     → 179,198,185 (Δ 7 / 8) — owner Q11, 2026-12-04: the same pass, before
+ *     the first tick.
+ * Left as drawn (not in the owner's decisions): every band (Δ 1–6), the
+ * green arrows (Δ 5 / 9) and the green third plate (Δ 4) — and b r m c,
+ * which no 2015 leveler prints.
  */
 export const LEVELER_PRINT_TONES = Object.freeze({
   u: Object.freeze({
@@ -8881,9 +8886,15 @@ export const LEVELER_PRINT_TONES = Object.freeze({
     plate3: Object.freeze({ from: [104, 151, 179], to: [108, 164, 196] }),
   }),
   w: Object.freeze({
+    arrow2: Object.freeze({ from: [230, 221, 210], to: [222, 210, 187] }),
+    arrow3: Object.freeze({ from: [211, 195, 176], to: [203, 188, 166] }),
     plate1: Object.freeze({ from: [244, 245, 238], to: [237, 230, 218] }),
     plate2: Object.freeze({ from: [228, 218, 207], to: [223, 210, 190] }),
     plate3: Object.freeze({ from: [211, 194, 176], to: [209, 190, 169] }),
+  }),
+  g: Object.freeze({
+    plate1: Object.freeze({ from: [190, 208, 199], to: [200, 211, 206] }),
+    plate2: Object.freeze({ from: [168, 190, 179], to: [179, 198, 185] }),
   }),
 });
 const levelerArrowTone = (letter) => {
@@ -8894,16 +8905,15 @@ const levelerArrowTone = (letter) => {
     table: `LEVELER_PRINT_TONES.${letter} (arrows)`,
   });
 };
+/** The plates a colour's table tones (green: the first two — its third is
+ *  within 4 levels of print). */
 const levelerPlateTone = (letter) => {
   const tones = LEVELER_PRINT_TONES[letter];
   const all = Object.freeze({ luma: Object.freeze([256, 257]), at: LEVELER_PT_PX });
+  const plates = ["plate1", "plate2", "plate3"].filter((name) => Object.hasOwn(tones, name));
   return Object.freeze({
-    box: Object.freeze({
-      plate1: Object.freeze({ rect: LEVELER_PLATE_ROWS[0], ...all }),
-      plate2: Object.freeze({ rect: LEVELER_PLATE_ROWS[1], ...all }),
-      plate3: Object.freeze({ rect: LEVELER_PLATE_ROWS[2], ...all }),
-    }),
-    tones: Object.freeze({ plate1: tones.plate1, plate2: tones.plate2, plate3: tones.plate3 }),
+    box: Object.freeze(Object.fromEntries(plates.map((name) => [name, Object.freeze({ rect: LEVELER_PLATE_ROWS[Number(name.slice(-1)) - 1], ...all })]))),
+    tones: Object.freeze(Object.fromEntries(plates.map((name) => [name, tones[name]]))),
     table: `LEVELER_PRINT_TONES.${letter} (plates)`,
   });
 };
@@ -8911,7 +8921,9 @@ const levelerPlateTone = (letter) => {
 export const LEVELER_SOURCE_TONES = Object.freeze({
   [levelerFrameFile("u")]: levelerArrowTone("u"),
   [levelerPlateFile("u")]: levelerPlateTone("u"),
+  [levelerFrameFile("w")]: levelerArrowTone("w"),
   [levelerPlateFile("w")]: levelerPlateTone("w"),
+  [levelerPlateFile("g")]: levelerPlateTone("g"),
 });
 /** One master of the leveler frame: the M15 master's file, then the pack's
  *  box, its pinline beside the box's right edge, its two arrows and the
@@ -9220,7 +9232,7 @@ export const CC_TEMPLATES = {
     notes: [
       "every key = the published recipe's M15 master — the accurate pack's new/<k>.png (colourless: the artifact frame, new/a.png), resampled once to 1500 x 2100 as its own master is — with the 'Levelers' pack's box drawn over it at the pack's native size through the pack's own masks: the three tone bands (text.svg), the pack's pinline beside the box's right edge only (pinline.svg within x 1380+, rows 1314-1936: M15's is 1-2 px narrower there, and the pack's box meets the pack's pinline), the two LEVEL arrows (levelMid.svg, levelBottom.svg) and the three-plate sheet (pt/<k>.png at the pack's bounds, 1136,1347 282x560 — no resample). Above the box every pixel is M15's: the title bar, the art window, the type bar, the frame field, the border",
       "measured on the 2015 printings first (DDP #3 #4 #5 #10, CMA #40 #121, MH1 #168, C21 #196, LCC #148, MB2 #23; design-backup/leveler/research): band edges 1512 / 1714 (the pack 1511.8 / 1716), plates within -2..+5 px of the pack's, arrows within -4..+2, band tones within 1-6 levels",
-      "the blue arrows and plates and the white plates toned onto the prints before the first tick (owner decision 6a: LEVELER_PRINT_TONES through LEVELER_SOURCE_TONES, recorded under sourceTones) — each multiplied by its gain through the pack's own arrow masks / per plate as the FILE is loaded; every other pixel of the pack as Card Conjurer drew it",
+      "the blue arrows and plates, the white arrows and plates and the green first two plates toned onto the prints before the first tick (owner decision 6a, and Q11 for the white arrows and green plates: LEVELER_PRINT_TONES through LEVELER_SOURCE_TONES, recorded under sourceTones) — each multiplied by its gain through the pack's own arrow masks / per plate as the FILE is loaded; every other pixel of the pack as Card Conjurer drew it",
       "colourless = the artifact frame (new/a.png) with the pack's artifact box (a.png, pt/a.png): no leveler is printed colourless and the pack draws no see-through box; black, red, gold and the artifact frame have no 2015-frame print to check against (the owner's eye)",
       "no plate overlay: the plates are the master's pixels; the profile draws the digits on them (lib/cards/leveler-layout.ts)",
     ],

@@ -11915,6 +11915,11 @@
       ]
     },
     "sourceTones": {
+      "img/frames/levelers/regular/pt/g.png": {
+        "table": "LEVELER_PRINT_TONES.g (plates)",
+        "plate1": "inside 1136,1347 282×165 px (the piece drawn at 1136,1347) on the dark ground (luma ≤ 256, none from 257): × 1.053 / 1.014 / 1.035 (190, 208, 199 → 200, 211, 206), fading to × 1.023 on every channel at white",
+        "plate2": "inside 1136,1512 282×205 px (the piece drawn at 1136,1347) on the dark ground (luma ≤ 256, none from 257): × 1.065 / 1.042 / 1.034 (168, 190, 179 → 179, 198, 185), fading to × 1.046 on every channel at white"
+      },
       "img/frames/levelers/regular/pt/u.png": {
         "table": "LEVELER_PRINT_TONES.u (plates)",
         "plate1": "inside 1136,1347 282×165 px (the piece drawn at 1136,1347) on the dark ground (luma ≤ 256, none from 257): × 0.955 / 0.971 / 0.991 (177, 208, 227 → 169, 202, 225), fading to × 0.970 on every channel at white",
@@ -11931,6 +11936,11 @@
         "table": "LEVELER_PRINT_TONES.u (arrows)",
         "arrow2": "through img/frames/levelers/regular/levelMid.svg: × 0.848 / 0.973 / 1.043 (151, 187, 210 → 128, 182, 219), fading to × 0.957 on every channel at white",
         "arrow3": "through img/frames/levelers/regular/levelBottom.svg: × 0.933 / 1.046 / 1.089 (105, 151, 179 → 98, 158, 195), fading to × 1.033 on every channel at white"
+      },
+      "img/frames/levelers/regular/w.png": {
+        "table": "LEVELER_PRINT_TONES.w (arrows)",
+        "arrow2": "through img/frames/levelers/regular/levelMid.svg: × 0.965 / 0.950 / 0.890 (230, 221, 210 → 222, 210, 187), fading to × 0.949 on every channel at white",
+        "arrow3": "through img/frames/levelers/regular/levelBottom.svg: × 0.962 / 0.964 / 0.943 (211, 195, 176 → 203, 188, 166), fading to × 0.962 on every channel at white"
       }
     },
     "sourceFiles": [
@@ -11963,7 +11973,7 @@
     "notes": [
       "every key = the published recipe's M15 master — the accurate pack's new/<k>.png (colourless: the artifact frame, new/a.png), resampled once to 1500 x 2100 as its own master is — with the 'Levelers' pack's box drawn over it at the pack's native size through the pack's own masks: the three tone bands (text.svg), the pack's pinline beside the box's right edge only (pinline.svg within x 1380+, rows 1314-1936: M15's is 1-2 px narrower there, and the pack's box meets the pack's pinline), the two LEVEL arrows (levelMid.svg, levelBottom.svg) and the three-plate sheet (pt/<k>.png at the pack's bounds, 1136,1347 282x560 — no resample). Above the box every pixel is M15's: the title bar, the art window, the type bar, the frame field, the border",
       "measured on the 2015 printings first (DDP #3 #4 #5 #10, CMA #40 #121, MH1 #168, C21 #196, LCC #148, MB2 #23; design-backup/leveler/research): band edges 1512 / 1714 (the pack 1511.8 / 1716), plates within -2..+5 px of the pack's, arrows within -4..+2, band tones within 1-6 levels",
-      "the blue arrows and plates and the white plates toned onto the prints before the first tick (owner decision 6a: LEVELER_PRINT_TONES through LEVELER_SOURCE_TONES, recorded under sourceTones) — each multiplied by its gain through the pack's own arrow masks / per plate as the FILE is loaded; every other pixel of the pack as Card Conjurer drew it",
+      "the blue arrows and plates, the white arrows and plates and the green first two plates toned onto the prints before the first tick (owner decision 6a, and Q11 for the white arrows and green plates: LEVELER_PRINT_TONES through LEVELER_SOURCE_TONES, recorded under sourceTones) — each multiplied by its gain through the pack's own arrow masks / per plate as the FILE is loaded; every other pixel of the pack as Card Conjurer drew it",
       "colourless = the artifact frame (new/a.png) with the pack's artifact box (a.png, pt/a.png): no leveler is printed colourless and the pack draws no see-through box; black, red, gold and the artifact frame have no 2015-frame print to check against (the owner's eye)",
       "no plate overlay: the plates are the master's pixels; the profile draws the digits on them (lib/cards/leveler-layout.ts)"
     ]

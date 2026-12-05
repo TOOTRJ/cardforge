@@ -5102,7 +5102,9 @@ a "LEVEL N–M" / "LEVEL N+" arrow at its left, its own P/T on a plate at its
 right and the abilities the card has at that level. Reference: DDP #3
 Caravan Escort (w), CMA #40 Hada Spy Patrol (u), DDP #10 Beastbreaker of
 Bala Ged (g). Until the owner verifies a colour nobody is offered the frame
-(an admin: `?previewFrames=m15leveler`).
+(an admin: `?previewFrames=m15leveler`). **No `m15leveler` colour is
+ticked until PR 2 (the AI) merges** (owner Q13, 2026-12-04): before it an
+AI fill of the rules text can write a text the levels can't read.
 
 **What the prints show** (Scryfall `layout:leveler`, 2026-12-04: 63
 printings, 61 paper, 26 cards). TWO designs: the **2003 frame**'s (ROE, its
@@ -5139,7 +5141,9 @@ tones within 1–6 levels — and its BLUE arrows and plates 9–13 levels greye
 and its white plates 4–14 colder, which the recipe tones onto print before
 the first tick (owner decision 6a: `LEVELER_PRINT_TONES` through
 `LEVELER_SOURCE_TONES`, applied to the pack FILE as it loads — a tone
-change after a tick is a correction). Black, red, gold and the artifact
+change after a tick is a correction); so are its WHITE arrows (14 / 8
+levels) and its GREEN first two plates (7 / 8; owner Q11). The green arrows
+(5 / 9) and third plate (4) and every band stay as drawn. Black, red, gold and the artifact
 frame have no 2015-frame print: Card Conjurer's drawing, judged by eye
 (decision 5a; their references are documented nulls).
 
@@ -5178,7 +5182,9 @@ with no pieces — the two levels' P/Ts on their plates (the `pt` slot moved
 down: digits centred on print's 1616 / 1822) and each arrow's two labels
 ("LEVEL" over the range, the range with an en dash, as print) — drawn by
 both renderers through the station's one path; nothing of the station
-layout changed.
+layout changed. The "LEVEL" word is about 22 % narrower than print's small
+capitals: left as it is (owner Q12) — letter-spacing a stat slot is a change
+to both renderers; revisit with 4.8.
 
 **The kind** (decision 7a): "Leveler", a creature, the frame's alone
 (`TREATMENT_KINDS` + `EXCLUSIVE_KINDS`, the Prepare pattern); its chip
