@@ -221,6 +221,8 @@ describe("Card Conjurer recipe", () => {
       "m15fullartlandub",
       "m15fullartlandzen",
       "m15land",
+      // The leveler frame (TODO 4.5e; tests/unit/frames/leveler-recipe.test.ts).
+      "m15leveler",
       // The modal bodies (TODO 5.1b; tests/unit/frames/mdfc-importer.test.ts).
       "m15mdfcback",
       "m15mdfcfront",

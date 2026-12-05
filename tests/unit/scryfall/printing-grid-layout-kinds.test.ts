@@ -9,6 +9,7 @@ import rooms from "./fixtures/room-printings.json";
 import prepares from "./fixtures/prepare-printings.json";
 import parts from "./fixtures/part-colour-printings.json";
 import omens from "./fixtures/omen-printings.json";
+import levelers from "./fixtures/leveler-printings.json";
 
 // ---------------------------------------------------------------------------
 // The printings grid (/api/scryfall/printings → trimPrinting →
@@ -24,9 +25,12 @@ import omens from "./fixtures/omen-printings.json";
 //     frame short of the Omen frame (it said "nearest · Omen frame" with no
 //     landing);
 //   • a split / aftermath card drawn in each half's colour (TODO 4.26):
-//     verified per part, as the import does.
+//     verified per part, as the import does;
+//   • a leveler (TODO 4.5e): the leveler frame once ticked in its colour,
+//     else main's landing (m15, or modern for a 2003 printing) — all 63
+//     printings, the playtest land among them.
 // On three lists: none, production's (supabase/seed.sql), and production's
-// with every Room / Prepare / Omen colour ticked.
+// with every Room / Prepare / Omen / leveler colour ticked.
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -40,7 +44,7 @@ function productionKeys(): Set<string> {
   return out;
 }
 const PROD = productionKeys();
-const TICKED = new Set([...PROD, ...["w", "u", "b", "r", "g"].flatMap((k) => [`room/${k}`, `prepare/${k}`, `omen/${k}`])]);
+const TICKED = new Set([...PROD, ...["w", "u", "b", "r", "g"].flatMap((k) => [`room/${k}`, `prepare/${k}`, `omen/${k}`, `m15leveler/${k}`])]);
 const LISTS: Record<string, ReadonlySet<string>> = { none: new Set(), prod: PROD, ticked: TICKED };
 
 const printingsOf = (data: unknown) =>
@@ -51,6 +55,7 @@ describe.each([
   ["Prepare", printingsOf(prepares)],
   ["Omen", printingsOf(omens)],
   ["split / aftermath", printingsOf(parts)],
+  ["leveler", printingsOf(levelers)],
 ] as const)("the printings grid on a %s printing", (_label, printings) => {
   it("names the match the import finalizes", () => {
     expect(printings.length).toBeGreaterThan(0);

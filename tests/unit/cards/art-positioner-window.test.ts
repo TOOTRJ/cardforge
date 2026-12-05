@@ -122,6 +122,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // The Prepare frame (TODO 4.27): M15's window (its masters are M15's above the type bar).
   prepare: { front: M15_WINDOW },
   omen: { front: M15_WINDOW },
+  // The leveler frame (TODO 4.5e): M15's master above the box.
+  m15leveler: { front: M15_WINDOW },
   flip: { front: [1273, 691] },
   // Landscape canvas; the right half has its own window.
   split: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
