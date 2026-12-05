@@ -19,6 +19,7 @@ import {
   stationGapsLeftEmpty,
   stationWordOf,
 } from "@/lib/ai/station-design";
+import { LevelerTextUnfitError, levelerFillText } from "@/lib/ai/leveler-design";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -135,6 +136,14 @@ export async function designCardFill(
   const fields = pickFillResult(designed, input.want);
   if (fields.rules_text !== undefined) {
     fields.rules_text = stationFillRules(input, designed, fields.rules_text);
+    // A card on the leveler frame (TODO 4.5e, PR 2): the text in the
+    // leveler's shape, its two levels kept; out of shape, the fill is
+    // refused HERE — at plan time, before the job (and its credit) exists.
+    if (input.locked.leveler_text !== undefined) {
+      const text = levelerFillText(input.locked.leveler_text, fields.rules_text);
+      if (text === null) throw new LevelerTextUnfitError(input.want.some((field) => field !== "rules_text"));
+      fields.rules_text = text;
+    }
   }
   if (input.layout && isAiDfcKind(input.layout)) {
     // A double-faced card's back (PR 3): the plan judges it and writes the

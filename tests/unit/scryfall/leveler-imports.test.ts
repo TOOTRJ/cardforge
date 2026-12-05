@@ -94,9 +94,8 @@ describe("the leveler printings, imported", () => {
       expect(done.frame_match?.template, key).toBe("m15leveler");
       expect(done.frame_match?.landOn, key).toBeUndefined();
       expect(done.frame_match?.status, key).toBe(BLACK_2015.includes(key) ? "exact" : "nearest");
-      // main's import stays on the patch for the remixes (Bulk Customize and
-      // Re-art remix this finalized patch: levelerMainPatch).
-      expect(done.printed_leveler_main?.frame_template, key).toBe(card(key).frame === "2003" ? "modern" : "m15");
+      // (main's landing is consumed: no finalized patch carries it.)
+      expect("printed_leveler_main" in done, key).toBe(false);
     }
   });
 
@@ -110,7 +109,7 @@ describe("the leveler printings, imported", () => {
       expect(done.frame_match?.landOn, key).toBe(main);
       expect(done.frame_match?.status, key).toBe("nearest");
       expect(done.rules_text, key).toBe(printing.oracle_text);
-      expect(done.printed_leveler_main?.frame_template, key).toBe(main);
+      expect("printed_leveler_main" in done, key).toBe(false);
     }
   });
 
@@ -125,14 +124,19 @@ describe("the leveler printings, imported", () => {
     expect([done.kind, done.frame_template]).toEqual(["land", "m15land"]);
   });
 
-  it("never lands an AI remix on the leveler frame — the creature, where main's import did", () => {
+  it("an AI remix lands where the import does (PR 2): the leveler frame once verified in its colour, main's landing short of it", () => {
     for (const key of CREATURES) {
       const printing = card(key);
       const remix = remixFrameFor(mapScryfallToFormPatch(printing), ALL_VERIFIED);
       expect(remix.ok, key).toBe(true);
       if (!remix.ok) continue;
-      expect(remix.template, key).toBe(printing.frame === "2003" ? "modern" : "m15");
+      expect(remix.template, key).toBe("m15leveler");
       expect(remix.card_type, key).toBe("creature");
+      const before = remixFrameFor(mapScryfallToFormPatch(printing), LEVELER_UNVERIFIED);
+      expect(before.ok, key).toBe(true);
+      if (!before.ok) continue;
+      expect(before.template, key).toBe(printing.frame === "2003" ? "modern" : "m15");
+      expect(before.card_type, key).toBe("creature");
     }
   });
 });

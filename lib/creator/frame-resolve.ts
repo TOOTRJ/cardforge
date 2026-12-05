@@ -25,7 +25,7 @@ import {
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
-import type { LevelerImportFallback, ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
+import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import {
   dfcImportLanding,
   isDfcImportPatch,
@@ -691,34 +691,6 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
   return { ...patch, frame_match: { ...match, template: "m15textlessland", landOn: "saga" } };
 }
 
-/**
- * A leveler printing as main's import wrote it (TODO 4.5e): its kind, frame
- * and static match swapped for main's (`printed_leveler_main`: the creature
- * on its era's frame) and the record dropped — the very same patch for
- * anything else. Every remix of a leveler printing reads it (remixFrameFor,
- * scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art): the AI
- * doesn't write the levels' grammar until the frame's PR 2, so a remix lands
- * where main's import did whatever is verified — held to main's recorded
- * outcomes by tests/unit/scryfall/leveler-fallback-main.test.ts.
- */
-export function levelerMainPatch<P extends { kind?: CardKind; frame_template?: FrameTemplate; frame_match?: FrameMatch; printed_leveler_main?: LevelerImportFallback }>(
-  patch: P,
-): P {
-  const main = patch.printed_leveler_main;
-  if (!main) return patch;
-  const { printed_leveler_main: _main, kind: _kind, frame_template: _template, frame_match: _match, ...rest } = patch;
-  void _main;
-  void _kind;
-  void _template;
-  void _match;
-  return {
-    ...(rest as P),
-    ...(main.kind ? { kind: main.kind } : {}),
-    ...(main.frame_template ? { frame_template: main.frame_template } : {}),
-    frame_match: main.frame_match,
-  };
-}
-
 /** The fields a Room's two landings rewrite (TODO 4.27). */
 type RoomPatchFields = Partial<
   Pick<ScryfallImportPatch, "kind" | "back_face" | "rules_text" | "color_pair" | "printed_two_color" | "printed_first_part_color" | "printed_part_color" | "printed_room_fallback">
@@ -920,12 +892,16 @@ export function finalizeImportMatch<
   // (`printed_leveler_main`: m15, or modern for a 2003 printing), its text
   // Scryfall's, which the plain box prints as lines — and the match still
   // names the leveler frame, so the chooser and the request log say what is
-  // missing. The record stays on the patch either way: every remix of the
-  // printing lands as main's import did (levelerMainPatch), and Bulk
-  // Customize and Re-art remix this finalized patch.
-  if (finalized.kind === "leveler" && !isFrameComboAvailable("m15leveler", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
-    const landing: FrameTemplate = given.printed_leveler_main?.frame_template ?? "m15";
-    return { ...finalized, kind: "creature", frame_template: landing, frame_match: { ...match, landOn: landing } };
+  // missing. The record is consumed here: no finalized patch carries it.
+  // (Every remix finalizes the same way — remixFrameFor — so a leveler
+  // printing remixes onto the frame where the import lands, PR 2.)
+  if (finalized.kind === "leveler" || "printed_leveler_main" in finalized) {
+    const { printed_leveler_main: main, ...rest } = finalized;
+    if (finalized.kind === "leveler" && !isFrameComboAvailable("m15leveler", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
+      const landing: FrameTemplate = main?.frame_template ?? "m15";
+      return { ...(rest as P), kind: "creature", frame_template: landing, frame_match: { ...match, landOn: landing } };
+    }
+    return rest as P;
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the
@@ -1125,11 +1101,10 @@ export function remixFrameFor(
     singleFace?: boolean;
   } = {},
 ): RemixFrame {
-  // A leveler printing (TODO 4.5e) remixes as main imported it — the
-  // creature on its era's frame — never onto the leveler frame: the AI
-  // doesn't write the levels' grammar yet (the frame's PR 2), so its card
-  // would print empty bands. The kind gate keeps every AI card off it.
-  patch = levelerMainPatch(patch);
+  // (A leveler printing, TODO 4.5e: the Leveler kind on the leveler frame
+  // where the finalize below keeps it — verified in the card's colour — its
+  // Scryfall text in the frame's shape; else main's landing, as the
+  // import's. PR 2.)
   // The mapper's landing is STATIC; the import finalizes it against the
   // verified combos (finalizeImportMatch — what /api/scryfall/named hands
   // the creator), and so does the remix, through that one function: a

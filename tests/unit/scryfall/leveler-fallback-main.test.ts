@@ -14,11 +14,11 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 import fixture from "./fixtures/leveler-printings.json";
 
 // ---------------------------------------------------------------------------
-// TODO 4.5e — a leveler printing REMIXES exactly as on origin/main, whatever
-// is verified: the AI doesn't write the levels' grammar yet (the frame's PR
-// 2), so every remix path lands the card where main's import did — the
-// creature on its era's frame (modern for the 2003 printings, m15 for the
-// 2015 ones). Every one of the 63 leveler printings
+// TODO 4.5e — a leveler printing REMIXES as on origin/main wherever the
+// leveler frame is not verified in its colour — the creature on its era's
+// frame (modern for the 2003 printings, m15 for the 2015 ones) — and, since
+// PR 2 (the AI writes the levels' grammar), lands ON the leveler frame where
+// it is, as its import does. Every one of the 63 leveler printings
 // (fixtures/leveler-printings.json), on four lists of verified combos —
 // production's (supabase/seed.sql), none, production's with the leveler
 // frame ticked in w / u / g, and every combo there is — through every path
@@ -34,7 +34,9 @@ import fixture from "./fixtures/leveler-printings.json";
 //     in the printing's colour (owner decision 2a), its match naming the
 //     leveler frame with main's frame as its landing (`landOn`, as Omen's).
 // …against fixtures/leveler-main-outcomes.json, recorded on origin/main
-// fb08877a0 by this file with LEVELER_MAIN_CAPTURE set.
+// fb08877a0 by this file with LEVELER_MAIN_CAPTURE set (#859). Where the
+// leveler frame IS verified in the printing's colour, every remix path lands
+// on it, the Leveler kind's creature with Scryfall's text.
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as { printings: Record<string, ScryfallCard> }).printings;
@@ -114,7 +116,10 @@ describe.skipIf(Boolean(capture))("a leveler printing remixes as on origin/main 
   type Recorded = { remix: unknown; bulk: unknown; reart: unknown; import: unknown };
   let recorded: Record<string, Recorded> | null = null;
   const main = () => (recorded ??= (JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { outcomes: Record<string, Recorded> }).outcomes);
+  // (The Leveler kind's printings only: the playtest land, MB2 #620, keeps
+  // its own kind and main's landing on every list.)
   const levelerVerified = (card: ScryfallCard, verified: ReadonlySet<string>) =>
+    mapScryfallToFormPatch(card).kind === "leveler" &&
     verified.has(`m15leveler/${pickFrameColorKey(finalizeImportMatch(mapScryfallToFormPatch(card), new Set()).color_identity ?? [])}`);
 
   it("covers the 63 printings on every list", () => {
@@ -124,10 +129,11 @@ describe.skipIf(Boolean(capture))("a leveler printing remixes as on origin/main 
     );
   });
 
-  it("the deck remix, Bulk Customize and Re-art land every printing exactly as main, on every list", () => {
+  it("the deck remix, Bulk Customize and Re-art land every printing exactly as main wherever the leveler frame isn't verified in its colour", () => {
     const changed: string[] = [];
     for (const [key, card] of Object.entries(PRINTINGS)) {
       for (const [state, verified] of Object.entries(STATES)) {
+        if (levelerVerified(card, verified)) continue;
         const id = `${key}|${state}`;
         const { import: _import, ...recordedRemix } = main()[id]!;
         void _import;
@@ -143,15 +149,34 @@ describe.skipIf(Boolean(capture))("a leveler printing remixes as on origin/main 
     expect(changed).toEqual([]);
   });
 
-  it("…the 2003 printings on modern among them, once the leveler frame is ticked too (ROE #15 Caravan Escort)", () => {
-    const card = PRINTINGS["roe-15"]!;
-    type Planned = { payload?: { frame_style?: { template?: string } } };
-    for (const state of ["prod+leveler-wug", "all"]) {
-      const outcome = remixOutcomeOf(card, STATES[state]!) as { remix: { mechanics?: { frame_template?: string } }; bulk: Planned; reart: Planned };
-      expect(outcome.remix.mechanics?.frame_template, state).toBe("modern");
-      expect(outcome.bulk.payload?.frame_style?.template, state).toBe("modern");
-      expect(outcome.reart.payload?.frame_style?.template, state).toBe("modern");
+  it("…and where it IS verified, every remix path lands on the leveler frame (PR 2) — the 2003 printings too (ROE #15 Caravan Escort)", () => {
+    type Planned = { payload?: { frame_style?: { template?: string }; card_type?: string; rules_text?: string } };
+    let landed = 0;
+    for (const [key, card] of Object.entries(PRINTINGS)) {
+      for (const [state, verified] of Object.entries(STATES)) {
+        if (!levelerVerified(card, verified)) continue;
+        const outcome = remixOutcomeOf(card, verified) as { remix: { mechanics?: { frame_template?: string; card_type?: string } }; bulk: Planned; reart: Planned };
+        const id = `${key}|${state}`;
+        expect(outcome.remix.mechanics?.frame_template, id).toBe("m15leveler");
+        expect(outcome.remix.mechanics?.card_type, id).toBe("creature");
+        // (A plan Bulk Customize / Re-art refuses — nothing would change on
+        // a printing PipGlyph has no set symbol for — is refused as on main.)
+        for (const path of ["bulk", "reart"] as const) {
+          const planned = outcome[path];
+          if (planned.payload) {
+            expect(planned.payload.frame_style?.template, `${id} ${path}`).toBe("m15leveler");
+            expect(planned.payload.rules_text, `${id} ${path}`).toBe(card.oracle_text);
+          } else {
+            expect(planned, `${id} ${path}`).toEqual(main()[id]![path]);
+          }
+        }
+        landed += 1;
+      }
     }
+    expect(landed).toBeGreaterThan(62);
+    const roe15 = remixOutcomeOf(PRINTINGS["roe-15"]!, STATES["prod+leveler-wug"]!) as { bulk: Planned; reart: Planned };
+    expect(roe15.bulk.payload?.frame_style?.template).toBe("m15leveler");
+    expect(roe15.reart.payload?.frame_style?.template).toBe("m15leveler");
   });
 
   it("the creator's import is main's wherever the leveler frame isn't verified in the printing's colour", () => {
