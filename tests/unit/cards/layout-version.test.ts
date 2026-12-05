@@ -479,6 +479,9 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 4.67's Modern Horizons 2 sketch pair.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its sketch aftermath and saga (TODO 4.67 follow-ups).
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -568,6 +571,9 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // TODO 4.67's Modern Horizons 2 sketch pair.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its sketch aftermath and saga (TODO 4.67 follow-ups).
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
   // TODO 4.37's borderless light box.
   "m15borderlesslight",
   // TODO 4.37's borderless textless frame.
@@ -998,6 +1004,9 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and TODO 4.67's Modern Horizons 2 sketch pair: the same, no bump.
       "mh2sketch",
       "mh2sketchartifact",
+      // …and its sketch aftermath and saga (TODO 4.67 follow-ups): the same.
+      "mh2sketchaftermath",
+      "mh2sketchsaga",
       // …and TODO 4.37's borderless light box: the same, no bump.
       "m15borderlesslight",
       // …and TODO 4.37's borderless textless frame: the same, no bump.
@@ -1265,7 +1274,8 @@ describe("v33 — rules text laid out by its real lines (TODO 3.29)", () => {
     // …nor TODO 4.5d's saga creature.
     // …nor its double-faced back (part B).
     // …nor its textured look (TODO 4.5d, saganyx).
-    const newChapters = ["sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx"];
+    // …nor its Modern Horizons 2 sketch look (TODO 4.67 follow-up).
+    const newChapters = ["sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga"];
     expect([...V33_SCOPE_TEMPLATES.chapters, ...newChapters].sort()).toEqual(all.filter((t) => getFrameProfile(t).chapters).sort());
     for (const t of newChapters) expect(V33_SCOPE_TEMPLATES.chapters, t).not.toContain(t);
   });
@@ -3413,7 +3423,9 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "omen", "m15leveler", "class", "case"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "class", "case"];
+    // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
+    // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
     // the dark borderless frame's CC M15 row — no bump.)
     // (…and the borderless light box, TODO 4.37, on the dark borderless

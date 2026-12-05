@@ -424,7 +424,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // the level-up card's paragraphs and the typed five-paragraph card clip
   // at the floor, as on any short box.
   [["room/main", "room/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "typed, as printed"]],
-  [["aftermath/second face"], ["1200 chars", "EOE #30"]],
+  // (…and the Modern Horizons 2 sketch aftermath's, TODO 4.67 follow-up:
+  // the aftermath's boxes, its top half's rules from the sketch box's paper.)
+  [["aftermath/second face", "mh2sketchaftermath/second face"], ["1200 chars", "EOE #30"]],
   // The text-box tokens' box (TODO 4.49 (b): 74.5–92.5 %H, the P/T plate in
   // its corner) holds 400 characters but not a planeswalker's worth.
   [["m15tokentext/main", "m15tokenartifacttext/main"], ["1200 chars", "EOE #30", "level up"]],
@@ -476,7 +478,7 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // since layout v74 (TODO 3.16): its modes sit the bullet gap apart, not an
   // ability's.
   [
-    ["aftermath/main", "flip/main", "m15token/main", "m15tokenartifact/main"],
+    ["aftermath/main", "mh2sketchaftermath/main", "flip/main", "m15token/main", "m15tokenartifact/main"],
     ["1200 chars", "400 chars", "EOE #30", "TLA #112", "accented first line", "blank lines", "level up"],
   ],
   [["flip/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "blank lines", "level up"]],
@@ -487,7 +489,7 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // card's paragraphs can't hold these; every full-size box draws them.
   [
     [
-      "adventure/adventure", "adventure/main", "aftermath/main", "battle/main", "emblem/main",
+      "adventure/adventure", "adventure/main", "aftermath/main", "mh2sketchaftermath/main", "battle/main", "emblem/main",
       "expeditionlandbfz/main", "flip/main", "flip/second face", "m15token/main", "m15tokenartifact/main", "m15tokenartifacttext/main", "m15tokentext/main",
       "m20tokenartifacttext/main", "m20tokentext/main", "m20tokenartifactnyxtext/main", "m20tokennyxtext/main", "split/main",
     ],

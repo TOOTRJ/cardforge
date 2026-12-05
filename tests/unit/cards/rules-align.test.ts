@@ -164,6 +164,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "m15leveler",
       // The Class and Case frames (TODO 4.5e): their columns opt out.
       "class", "case",
+      // The Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the saga's rail.
+      "mh2sketchsaga",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)
@@ -192,7 +194,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
     // (…and the Omen frame, TODO 4.27: both boxes, as the Prepare frame's.)
     // (…and the Room, TODO 4.27: both doors' boxes, as split's halves.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(96);
+    // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up: both
+    // halves' boxes, as the aftermath's.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(97);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

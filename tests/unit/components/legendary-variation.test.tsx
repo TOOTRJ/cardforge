@@ -171,9 +171,10 @@ describe("where it lives", () => {
     expect(frameChips || !chipOff(chip()), kind).toBe(true);
   });
 
+  // (The aftermath left this list with its Modern Horizons 2 sketch look,
+  // TODO 4.67 follow-up: a frame chip to pick — below.)
   it.each([
     ["emblem", "emblem", "emblem"],
-    ["aftermath", "sorcery", "aftermath"],
     ["flip", "creature", "flip"],
   ] as const)("%s: only the dead chip would be there — no section, as before 3b.17", (template, cardType, kind) => {
     render(<Harness template={template} cardType={cardType} kind={kind} verified={[`${template}/w`, `${template}/c`]} />);
@@ -186,8 +187,16 @@ describe("where it lives", () => {
     const section = screen.getByTestId("variations-section");
     // (The frame chips: the saga frame and its textured look, TODO 4.5d.)
     const frames = within(section).getByRole("radiogroup", { name: "Frame variations" });
-    expect(within(frames).getAllByRole("radio").map((r) => r.getAttribute("data-chip-value"))).toEqual(["saga", "saganyx"]);
+    // (…and its Modern Horizons 2 sketch look, TODO 4.67 follow-up.)
+    expect(within(frames).getAllByRole("radio").map((r) => r.getAttribute("data-chip-value"))).toEqual(["saga", "saganyx", "mh2sketchsaga"]);
     expect(chipOff(chip())).toBe(false);
+  });
+
+  it("aftermath: its Modern Horizons 2 sketch look (TODO 4.67 follow-up) is a frame chip — the section shows, the Legendary entry still dead", () => {
+    render(<Harness template="aftermath" cardType="sorcery" kind="aftermath" verified={["aftermath/w", "aftermath/c"]} />);
+    const section = screen.getByTestId("variations-section");
+    const frames = within(section).getByRole("radiogroup", { name: "Frame variations" });
+    expect(within(frames).getAllByRole("radio").map((r) => r.getAttribute("data-chip-value"))).toEqual(["aftermath", "mh2sketchaftermath"]);
   });
 
   it.each([
