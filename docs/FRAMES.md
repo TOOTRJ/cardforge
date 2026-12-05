@@ -5552,8 +5552,11 @@ put it on (the snow and token follows' rule), and a frame picked by hand
 (Mutate or Standard, or the import chooser's pick) ENDS the follow for the
 card: a Variations pick sticks. A card that arrives with a frame — an
 import (main's M15 landing for the IKO showcase, Pip-Boy, the inverted
-promos, Godzilla), a restored guest draft, an AI fill — keeps it
-(`settleMutateFollow`). The follow reads the KEYWORD at the head of the
+promos, Godzilla), a restored guest draft, an AI fill that names its frame
+— keeps it (`settleMutateFollow`); an AI fill of the rules text alone
+moves nothing and ends nothing (a card the follow put on the frame stays
+the follow's), and a Card Idea's text follows as the maker's own typing
+does (as a Class / Case idea). The follow reads the KEYWORD at the head of the
 first line (`saysMutateKeyword`), not the whole line: a cost or a reminder
 half typed never flickers the frame (the band waits for the whole line).
 A stored card keeps its frame. On the frame the Text

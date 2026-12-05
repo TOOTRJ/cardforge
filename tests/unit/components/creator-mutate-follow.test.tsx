@@ -18,7 +18,10 @@ import type { GuestDraft } from "@/lib/creator/guest-draft";
 //   • a frame picked by hand sticks — Mutate picked, a line added and
 //     cleared; Standard picked after the follow, the cost retyped;
 //   • typing the cost or the reminder never flickers the frame (the follow
-//     reads the keyword).
+//     reads the keyword);
+//   • an AI fill of the rules text moves nothing and ends nothing — a card
+//     the follow put on the frame stays the follow's (#862 round 3); a Card
+//     Idea's text follows as the maker's own typing does.
 // The rule itself: tests/unit/creator/mutate-follow.test.ts.
 // ---------------------------------------------------------------------------
 
@@ -68,7 +71,15 @@ vi.mock("@/components/creator/ai-fill-dialog", () => ({
     </button>
   ),
 }));
-vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
+// The ideas dialog: ONE button that applies the idea the test set.
+const ideas = vi.hoisted(() => ({ patch: {} as Record<string, unknown> }));
+vi.mock("@/components/creator/card-ideas-dialog", () => ({
+  CardIdeasDialog: ({ onApply }: { onApply: (patch: Record<string, unknown>) => void }) => (
+    <button type="button" data-testid="apply-idea" onClick={() => onApply(ideas.patch)}>
+      apply idea
+    </button>
+  ),
+}));
 // Every frame the preview was handed, in order (the flicker test reads it).
 const preview = vi.hoisted(() => ({ templates: [] as (string | undefined)[] }));
 vi.mock("@/components/cards/card-preview", () => ({
@@ -365,5 +376,32 @@ describe("the follow, and a hand pick that ends it (owner answer 2)", () => {
     expect(after.length).toBeGreaterThan(0);
     expect(after.filter((template) => template !== "m15mutate")).toEqual([]);
     expect(await savedTemplate()).toBe("m15mutate");
+  });
+});
+
+describe("ideas and fills (#862 round 3)", () => {
+  it("an AI rules fill leaves the follow's frame the follow's: the Mutate line deleted later takes the card back to M15", async () => {
+    await newGreenCreature();
+    await typeRules(`${LINE}\nReach`);
+    // The fill as the server merges it: the card's own line, the box under it.
+    filler.fill = { rules_text: `${LINE}\nTrample` };
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await typeRules("Trample");
+    expect(await savedTemplate()).toBe("m15");
+  });
+
+  it("a Card Idea whose text opens with a Mutate line moves a new creature onto the frame — the maker's accepted text follows", async () => {
+    await newGreenCreature();
+    ideas.patch = { title: "Gemrazer", card_type: "creature", subtypes_text: "Beast", color_identity: ["green"], rules_text: `${LINE}\nReach`, power: "4", toughness: "4" };
+    await click(screen.getByTestId("apply-idea"));
+    expect(await savedTemplate()).toBe("m15mutate");
+  });
+
+  it("…where the mutate frame is verified in the card's colour (else M15)", async () => {
+    await newGreenCreature({ verifiedFrameKeys: WITHOUT_MUTATE });
+    ideas.patch = { title: "Gemrazer", card_type: "creature", subtypes_text: "Beast", color_identity: ["green"], rules_text: `${LINE}\nReach`, power: "4", toughness: "4" };
+    await click(screen.getByTestId("apply-idea"));
+    expect(await savedTemplate()).toBe("m15");
   });
 });

@@ -1904,7 +1904,9 @@ export function CardCreatorForm({
   // snow and token follows' rule); a frame picked by hand — Mutate or
   // Standard — ends the follow for the card (mutateFollowEndedRef, the
   // Variations pick sticks), and an import, a restored guest draft or an AI
-  // fill brings its own frame (settleMutateFollow). The KEYWORD, not the
+  // fill that names its frame brings its own frame (settleMutateFollow); an
+  // AI fill of the rules text alone moves nothing, and a Card Idea follows
+  // as the maker's own typing does. The KEYWORD, not the
   // whole line (saysMutateKeyword): a cost or a reminder half typed never
   // flickers the frame. Real edits only (a stored card keeps its frame),
   // never an admin's saved frame preview — the Vehicle's rule.
@@ -2424,8 +2426,8 @@ export function CardCreatorForm({
   /** The mutate follow (TODO 4.7's mutate) starts again from the card as it
    *  now is: the frame it came with stands, and it is no follow's to take
    *  off. Run where the card's text arrived with a frame of its own — an
-   *  import, a restored guest draft, an AI fill (settleTokenTextFollow, and
-   *  every fill that writes the rules text). */
+   *  import, a restored guest draft, an AI fill that names its frame
+   *  (settleTokenTextFollow). */
   const settleMutateFollow = () => {
     lastMutateRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${saysMutateKeyword(getValues("rules_text"))}`;
     mutateFollowedRef.current = false;
@@ -4364,8 +4366,12 @@ export function CardCreatorForm({
     if (filledFrame) settleTokenTextFollow();
     // A fill that wrote the rules text never moves the card onto or off the
     // mutate frame by itself (TODO 4.7's mutate, PR 1: the AI is kept off
-    // it): the frame stands as the fill found or named it.
-    else if (fill.rules_text !== undefined) settleMutateFollow();
+    // it): the follow's key is taken as the fill left it — and nothing else
+    // (#862 round 3): a card the follow put on the frame stays the follow's,
+    // so a Mutate line the maker deletes later still takes it back to M15.
+    else if (fill.rules_text !== undefined) {
+      lastMutateRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${saysMutateKeyword(getValues("rules_text"))}`;
+    }
     // A NEW saga the fill made — from another kind, or one still on the
     // default switch — takes the switch's answer (TODO 4.5d, the #838 check):
     // the server's layout fit names the saga frame (or keeps the textured

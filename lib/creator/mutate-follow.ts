@@ -7,7 +7,9 @@
 // and token follows' rule), and a frame picked by hand (Mutate or Standard)
 // ends the follow for that card: a Variations pick sticks. The creator's
 // effect runs the step below when the keyword comes or goes; an import, a
-// restored guest draft or an AI fill brings its own frame and settles it.
+// restored guest draft or an AI fill that names its frame brings its own
+// frame and settles it; an AI fill of the rules text alone moves nothing;
+// a Card Idea follows like the maker's own typing.
 // Pure.
 // ---------------------------------------------------------------------------
 
@@ -39,9 +41,12 @@ export type MutateFollowState = {
  * One step of the follow, when the Mutate keyword comes or goes on a NEW
  * card's first line: a creature on M15 whose text opens with it moves onto
  * the dress where it is available; one on the dress the follow chose whose
- * text no longer does goes back to M15. A dress the maker (or an import, an
- * idea, an AI fill) put the card on is never taken off, a hand pick ends the
- * follow, and every other template — and every other kind — stays.
+ * text no longer does goes back to M15. A dress the maker picked (or an
+ * import, a restored guest draft, a fill that named its frame brought) is
+ * never taken off, a hand pick ends the follow, and every other template —
+ * and every other kind — stays. A Card Idea's text is the maker's accepted
+ * text: it follows like typing (as a Class / Case idea does); an AI fill of
+ * the rules text moves nothing (PR 1 keeps the AI off the frame).
  */
 export function stepMutateFollow(state: MutateFollowState): { template: FrameTemplate; followed: boolean } {
   const { kind, template, followed } = state;
