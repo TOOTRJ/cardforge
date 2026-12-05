@@ -5334,7 +5334,9 @@ white, print's 1451 px top). The result is the station's drawing
 the P/T value, the band's text and the new `costs`) drawn by both
 renderers through the station's one path; the box under the band is every
 card's plain rules box. A card on the frame with no Prototype line draws
-an empty band.
+an empty band. On `c` (no band; never offered — a colourless card in the
+creator before its colour follows the cost) the band's words sit on the
+plain box with no cost box, the P/T in the text's ink.
 
 **The kind** (decision 1): "Prototype", a creature, the frame's alone
 (`TREATMENT_KINDS` + `EXCLUSIVE_KINDS`, the Prepare pattern); its chip

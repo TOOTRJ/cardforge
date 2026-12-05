@@ -455,18 +455,23 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
       // Legendary creature (the crown cases draw its crown) with a
       // FOUR-symbol prototype cost — the run-on box, the band's first line
       // breaking short of it — and a full box under the band with flavour.
+      // (The long one's "Artifact" removed, as decision 5 lets a maker, and
+      // its P/T 8/8: "Legendary Artifact Creature — Construct" is a type
+      // line the 750 px fit shrinks and "/6" a kerned pair — the two text
+      // engines' own differences on every frame, which the parity cases
+      // would read off the band's.)
       return {
         title: long ? "Skitterbeam Battalion of the Unending Forge" : "Autonomous Assembler",
         card_type: "creature",
-        supertype: long ? "Legendary Artifact" : "Artifact",
+        supertype: long ? "Legendary" : "Artifact",
         subtypes: long ? ["Construct"] : ["Assembly-Worker"],
         cost: long ? "{9}" : "{5}",
         rules_text: long
           ? `Prototype ${pips(colour, 1, 3)} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it. Those tokens gain haste until end of turn. Sacrifice them at the beginning of the next end step.`
           : `Prototype ${pips(colour, 1, 1)} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.`,
         flavor_text: long ? "While Urza’s machines favored defense, Mishra built his to end the war quickly." : null,
-        power: long ? "6" : "4",
-        toughness: long ? "6" : "5",
+        power: long ? "8" : "4",
+        toughness: long ? "8" : "5",
       };
     case "room":
       // The Room (TODO 4.27): DSK #43 Bottomless Pool // Locker Room short;
