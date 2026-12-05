@@ -838,6 +838,26 @@ export function isExclusiveKind(kind: CardKind): boolean {
   return EXCLUSIVE_KINDS.has(kind);
 }
 
+/** The futureshifted pair (TODO 4.15, owner decision 5, 2026-12-05): NEW
+ *  border-era templates — no stored card sits on them — that dress only the
+ *  six card types Future Sight printed on the frame: `future` the creature,
+ *  instant, sorcery, artifact and enchantment, `futureland` the land. Every
+ *  other border-era standard is never judged (capabilityJudges): the 1993,
+ *  1997 and 2003 frames keep their legacy cards of any kind. */
+const NEW_ERA_FRAME_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
+  future: ["creature", "instant", "sorcery", "artifact", "enchantment"],
+  futureland: ["land"],
+};
+
+/** True for a frame a card wears only when it is ASKED for (the
+ *  futureshifted pair, TODO 4.15, owner 2026-12-05): never a new card's
+ *  default, never the AI's random draw (resolveGeneratedFrame) and never a
+ *  stand-in for another frame (resolvePublishedFrame) — the maker picks its
+ *  era, an import names it, an AI request names it. */
+export function isAskOnlyFrame(template: FrameTemplate): boolean {
+  return template in NEW_ERA_FRAME_KINDS;
+}
+
 /** True when the capability rule judges the template: a showcase, an M15
  *  treatment or a Borderless skin — the bodies whose anatomy decides their
  *  kinds. */
@@ -864,6 +884,11 @@ export function templateRefusesKind(
   // the back face's template and never a card's own: it refuses every kind
   // (the server's kind gate, lib/cards/frame-kind-gate.ts, reads this too).
   if (getFrameProfile(template).dfc?.role === "back") return true;
+  // The futureshifted pair takes its six printed card types only (a walker,
+  // a battle, a token or a layout kind would draw on a frame never printed
+  // for it — the walker's glyph in the type disc).
+  const eraKinds = NEW_ERA_FRAME_KINDS[template];
+  if (eraKinds && !eraKinds.includes(kind)) return true;
   const dress = TREATMENT_KINDS[template];
   if (dress && !dress.includes(kind)) return true;
   if (EXCLUSIVE_KINDS.has(kind) && !dress?.includes(kind)) return true;
@@ -1448,11 +1473,16 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // template, is untouched. The MH2 sketch spell frame (TODO 4.67) is the same
 // case: its `c` is the pack's Artifact Frame (the pack draws no colourless
 // frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
-// artifact), so a colourless Eldrazi creature never wears it.
+// artifact), so a colourless Eldrazi creature never wears it. So is the
+// futureshifted frame (TODO 4.15, owner decision 6): its `c` is the
+// ARTIFACT frame (Darksteel Garrison, Whetwheel); the pack's lilac
+// colourless frame — Ghostfire, the one colourless non-artifact printing —
+// is not built (the `future-colourless` gap). Its land is no such case: the
+// plain land IS the colourless land.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "future"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

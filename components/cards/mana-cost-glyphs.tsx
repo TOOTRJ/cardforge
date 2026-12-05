@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { canonicalHybridPair } from "@/lib/cards/mana-order";
 import { pipOverrideForToken, type PipOverrides } from "@/lib/pips/override";
-import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec } from "@/lib/cards/mana-gem";
+import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec, pictureSocket, type ManaGemSpec } from "@/lib/cards/mana-gem";
 import { frameUrl } from "@/lib/frames/frame-url";
 import { customSymbolCodeOfInner, customSymbolSuffix } from "@/lib/symbols/symbol-token";
 import {
@@ -289,7 +289,14 @@ export function CardPip({
   symbols,
   overrideSrc = null,
   outline = null,
+  ringKey,
+  spec,
 }: {
+  /** A socketed COST pip's frame key (the futureshifted frame, TODO 4.15):
+   *  the bake's ManaGem `ringKey` twin. */
+  ringKey?: string;
+  /** The pip already resolved (a ringed pip's inner gem). */
+  spec?: ManaGemSpec;
   /** The symbol's mana-font suffix, before the style's own {T}. */
   suffix: string;
   /** A plain pip's disc in the HD bake's px (the parent's 1 em). */
@@ -311,6 +318,51 @@ export function CardPip({
       return <PipSilhouette discPx={gem.discPx} pipPx={pipPx} symbols={symbols} silhouette={outline.silhouette} />;
     }
   }
+  if (overrideSrc == null && !spec && symbols.costRing && drawsManaGem(suffix, symbols)) {
+    // A socketed pip (the futureshifted cost): the ring as one image, the
+    // pip drawn at its face's size in the middle — the bake's ManaGem twin.
+    const ringed = manaGemSpec(suffix, pipPx, symbols, ringKey);
+    if (ringed.ring) {
+      const { ring, ...inner } = ringed;
+      const outer = emOf(ring.outerPx, pipPx);
+      const off = emOf(Math.round((ring.outerPx - inner.discPx) / 2), pipPx);
+      return (
+        <span
+          aria-hidden
+          data-pip-ring=""
+          style={{ position: "relative", display: "inline-block", verticalAlign: "middle", width: outer, height: outer, flexShrink: 0 }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={ring.href} alt="" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" }} />
+          <span style={{ position: "absolute", left: off, top: off, display: "flex", lineHeight: 0 }}>
+            <CardPip suffix={suffix} discPx={pipPx} symbols={symbols} spec={inner as ManaGemSpec} />
+          </span>
+        </span>
+      );
+    }
+  }
+  if (overrideSrc != null && !spec && symbols.costRing) {
+    // An owner's own picture on a socketed cost (TODO 4.15): the ring, the
+    // picture at the face's size in its middle — the bake's CostArcBake twin.
+    const socket = pictureSocket(suffix || null, pipPx, symbols, ringKey);
+    if (socket) {
+      const outer = emOf(socket.ring.outerPx, pipPx);
+      const off = emOf(Math.round((socket.ring.outerPx - socket.facePx) / 2), pipPx);
+      return (
+        <span
+          aria-hidden
+          data-pip-ring=""
+          style={{ position: "relative", display: "inline-block", verticalAlign: "middle", width: outer, height: outer, flexShrink: 0 }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={socket.ring.href} alt="" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" }} />
+          <span style={{ position: "absolute", left: off, top: off, display: "flex", lineHeight: 0 }}>
+            <PipOverrideImg src={overrideSrc} symbols={symbols} style={{ fontSize: emOf(socket.facePx / MS_DISC_EM, pipPx), flexShrink: 0 }} boxShadow={null} />
+          </span>
+        </span>
+      );
+    }
+  }
   if (overrideSrc != null) {
     const emPx = pipPx / MS_DISC_EM;
     return (
@@ -322,8 +374,8 @@ export function CardPip({
       />
     );
   }
-  if (!drawsManaGem(suffix, symbols)) return null;
-  const gem = manaGemSpec(suffix, pipPx, symbols);
+  if (!spec && !drawsManaGem(suffix, symbols)) return null;
+  const gem = spec ?? manaGemSpec(suffix, pipPx, symbols);
   if (gem.kind === "blank") {
     // An owner's own symbol with no picture (layout v76): the bake's plain
     // colourless disc, nothing on it, with the disc's shadow.

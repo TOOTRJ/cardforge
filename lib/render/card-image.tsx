@@ -47,6 +47,7 @@ import {
 } from "@/lib/cards/rules-box";
 import { drawsRulesBackdrop } from "@/lib/cards/rules-backdrop";
 import { tokenize, tokenSuffix } from "@/components/cards/mana-cost-glyphs";
+import { costArcPlacements, inlineBrushFooterLine, typeIconInk, typeIconSuffix, type CostArcSlot, type TypeIconSlot } from "@/lib/cards/future-frame";
 import { ROSE_STAR_PATH, SET_MARK_GEM_PATH, SET_MARK_RING, SET_MARK_STAR_PATH } from "@/lib/brand/geometry";
 import { RARITY_INK, RARITY_SET_MARK } from "@/lib/brand/constants";
 import {
@@ -105,7 +106,7 @@ import {
 } from "@/lib/cards/basic-symbol";
 import { KEYRUNE_DEFAULT_GLYPH, cardFonts, getKeyruneCodepoint, getManaCodepoint } from "@/lib/render/card-fonts";
 import { costPipGapPx, discShadowCss, discShadowPx, inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
-import { SNOW_FLAKE_MITRE, manaGemSpec, pipRisePx, symbolImagePathsIn, type ManaGemHalf, type SnowFlakeSpec } from "@/lib/cards/mana-gem";
+import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec, pictureSocket, pipRisePx, symbolImagePathsIn, type ManaGemHalf, type ManaGemSpec, type SnowFlakeSpec } from "@/lib/cards/mana-gem";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
 import { BRAND_FACE, TYPE_FACES, faceOf, footerFace, slotFace, type TypeFace } from "@/lib/cards/type-faces";
@@ -647,6 +648,8 @@ function CardImage({
   const crownFeetPieces = nicknameDrawn ? nicknameDrawn.crownFeet.map((window) => ({ href: frameDataUrl, rect: FULL_CARD_RECT, window })) : [];
   const showCost =
     !layout.hideCost && card.cardType !== "land" && Boolean(card.cost?.trim());
+  // The futureshifted type icon's glyph (TODO 4.15): from what the card IS.
+  const typeIconGlyph = layout.typeIcon ? typeIconSuffix(card.cardType, card.supertype) : null;
   // A masthead that makes room for the cost row (lib/cards/masthead.ts: the
   // Breaking News wordmark) — its pieces and the row's slide (even HD px,
   // so whole at 750); null on every other frame and wherever the row fits.
@@ -713,7 +716,7 @@ function CardImage({
   // less the set symbol + gap beside it (see alignedText; a cost in the
   // title band is never centred, so 0 = don't judge).
   const titleRoom =
-    showCost && card.cost && !layout.costRect ? 0 : bandWidth(layout.title, width);
+    showCost && !layout.costArc && card.cost && !layout.costRect ? 0 : bandWidth(layout.title, width);
   const typeRoom = !isAligned(typeSlot)
     ? 0
     : bandWidth(typeSlot, width) -
@@ -826,7 +829,10 @@ function CardImage({
   // up could push a name that fits back into its ellipsis.
   // A measured name that shrank is set at measuredLinePx (never below the
   // floor's whole pixel) and keeps its baseline (textDyBake).
-  const titleFit = fitTitleBand(layout, title, showCost ? card.cost : null, orientation);
+  // The cost the title band holds: none on the futureshifted frame, whose
+  // pips sit on the art window's arc (TODO 4.15, `costArc`).
+  const costInTitle = showCost && !layout.costArc;
+  const titleFit = fitTitleBand(layout, title, costInTitle ? card.cost : null, orientation);
   const titleSlot =
     titleFit && titleFit.sizePct < layout.title.sizePct
       ? {
@@ -952,7 +958,7 @@ function CardImage({
     ? smallCapsRunsBake(titleSlot, displayLine(titleFit ? titleFit.text : title), fpx(titleSlot.sizePct, width))
     : displayLine(titleFit ? titleFit.text : title);
   const titleCostNode =
-    showCost && card.cost && !layout.costRect ? (
+    costInTitle && card.cost && !layout.costRect ? (
       <CostGlyphs
         cost={card.cost}
         fontSize={fpx(layout.costSizePct ?? layout.title.sizePct, width)}
@@ -1386,6 +1392,24 @@ function CardImage({
         <span style={titleCopies ? withoutTextShadow(titleSpanStyle) : titleSpanStyle}>{titleSpanText}</span>
         {titleCostNode}
       </Band>
+      {/* The futureshifted cost (profile.costArc, TODO 4.15): the pips on
+          their sockets down the art's left arc — the preview's twin. */}
+      {showCost && card.cost && layout.costArc ? (
+        <CostArcBake
+          cost={card.cost}
+          arc={layout.costArc}
+          overrides={card.pipOverrides}
+          symbols={symbols}
+          ringKey={masterKey}
+          cardWidth={width}
+          cardHeight={height}
+        />
+      ) : null}
+      {/* …and its type icon (profile.typeIcon): the card type's glyph in the
+          master's disc — the preview's twin. */}
+      {layout.typeIcon && typeIconGlyph ? (
+        <TypeIconBake slot={layout.typeIcon} suffix={typeIconGlyph} ink={typeIconInk(layout.typeIcon, masterKey)} cardWidth={width} />
+      ) : null}
       {/* Independent cost box (profile.costRect) — mirrors the live preview:
           right-aligned, vertically centered, movable apart from the name. */}
       {showCost && card.cost && layout.costRect ? (
@@ -1785,20 +1809,29 @@ function CardImage({
           ? FooterBake({
               slot: layout.footer,
               ink: footerInkResolved,
-              artist: footerArtist,
+              // (A footer its brush rides cuts a long line itself: one "…"
+              // where every line ends — the preview's same text.)
+              artist: inlineBrushFooterLine(layout, footerArtist),
               // A profile with a © slot prints the custom text THERE (line
               // 2), never at this line's end.
               watermarkText: layout.copyrightSlot ? null : watermarkText,
               cardWidth: width,
               turn: layout.footerTurn ?? 0,
               aspect,
+              brush: layout.footerBrush?.inline
+                ? {
+                    width: Math.round((layout.footerBrush.rect.widthPct / 100) * width),
+                    height: Math.round((layout.footerBrush.rect.heightPct / 100) * height),
+                    gap: Math.round((layout.footerBrush.inline.gapPct / 100) * width),
+                  }
+                : null,
             })
           : null}
 
       {/* The paintbrush before the artist (FrameProfile.footerBrush, TODO
           4.10b: the 2003 frame) — our own path at the profile's rect, in
           the footer's ink on this master; the preview's twin. */}
-      {!collector && layout.footer && layout.footerBrush && footerInkResolved ? (
+      {!collector && layout.footer && layout.footerBrush && !layout.footerBrush.inline && footerInkResolved ? (
         <svg
           width={(layout.footerBrush.rect.widthPct / 100) * width}
           height={(layout.footerBrush.rect.heightPct / 100) * height}
@@ -2134,7 +2167,12 @@ function FooterBake({
   cardWidth,
   turn = 0,
   aspect,
+  brush,
 }: {
+  /** A brush that rides the line (FrameProfile.footerBrush.inline, TODO
+   *  4.15: the futureshifted footer is right-aligned): its box in px and
+   *  the gap before the line. */
+  brush?: { width: number; height: number; gap: number } | null;
   slot: TextSlot;
   ink: { colorHex: string; shadowCss?: string };
   artist: string;
@@ -2159,8 +2197,12 @@ function FooterBake({
   const aligned = isAligned(slot);
   const mark = watermarkText && !aligned ? slotLine(face.id, watermarkText) : null;
   const rect = turn ? unturnedRect(slot.rect, turn, aspect) : slot.rect;
-  // A centred line is the drawn (kerned) width, as in a centred Band.
-  const lineStyle = alignedText(slot, line, fontPx, (rect.widthPct / 100) * cardWidth, face);
+  // A centred line is the drawn (kerned) width, as in a centred Band — in
+  // the room the line HAS: a brush riding it (footerBrush.inline, TODO 4.15)
+  // and its gap take theirs first, so a line too long is cut where every
+  // line ends.
+  const roomPx = (rect.widthPct / 100) * cardWidth - (brush ? brush.width + brush.gap : 0);
+  const lineStyle = alignedText(slot, line, fontPx, roomPx, face);
   const box = (color: string, textShadow?: string) => ({
     ...slotBox(rect),
     ...(turn ? { transform: `rotate(${turn}deg)`, transformOrigin: "50% 50%" } : {}),
@@ -2175,8 +2217,14 @@ function FooterBake({
     textTransform: slot.uppercase ? ("uppercase" as const) : ("none" as const),
     zIndex: 20,
   });
+  const brushNode = brush ? (
+    <svg width={brush.width} height={brush.height} viewBox={FOOTER_BRUSH_VIEWBOX} preserveAspectRatio="none" style={{ flexShrink: 0, marginRight: brush.gap }}>
+      <path d={FOOTER_BRUSH_PATH} fill={ink.colorHex} fillRule="evenodd" />
+    </svg>
+  ) : null;
   const footer = (
     <div style={box(ink.colorHex, copies || !ink.shadowCss ? undefined : bakeShadowCss(ink.shadowCss, cardWidth))}>
+      {brushNode}
       <span style={lineStyle}>{line}</span>
       {/* Footer-right: the owner's custom mark, or nothing. (The old
           hardcoded "PipGlyph" doubled up with the brand-mark overlay —
@@ -2649,7 +2697,16 @@ function ManaGem({
   symbols,
   silhouette,
   bareInk,
+  ringKey,
+  spec,
 }: {
+  /** A socketed COST pip's frame key (the futureshifted frame, TODO 4.15):
+   *  the ring of a generic, colourless or two-colour pip is the frame's
+   *  colour (lib/cards/mana-gem.ts FUTURE_PIP). */
+  ringKey?: string;
+  /** The pip already resolved (a ringed pip's inner gem, drawn in its
+   *  socket). */
+  spec?: ManaGemSpec;
   suffix: string;
   /** A PLAIN pip's disc here; the gem's own disc is the spec's `discPx`
    *  (a Phyrexian symbol's is larger — the cost row centres it, the rules
@@ -2668,7 +2725,22 @@ function ManaGem({
    *  and the dark glyph merged into it (the preview's CardPip `bareInk`). */
   bareInk?: string;
 }) {
-  const gem = manaGemSpec(symbol, pipSize, symbols);
+  const resolved = spec ?? manaGemSpec(symbol, pipSize, symbols, ringKey);
+  if (resolved.ring) {
+    // A socketed pip (the futureshifted cost): the ring as one image, the
+    // pip drawn at its face's size in the middle — the preview's CardPip
+    // twin.
+    const { ring, ...inner } = resolved;
+    const off = Math.round((ring.outerPx - inner.discPx) / 2);
+    return (
+      <span style={{ display: "flex", position: "relative", width: ring.outerPx, height: ring.outerPx, ...style }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={ring.href} alt="" width={ring.outerPx} height={ring.outerPx} style={{ position: "absolute", left: 0, top: 0, width: ring.outerPx, height: ring.outerPx }} />
+        <ManaGem suffix={symbol} size={pipSize} symbols={symbols} spec={inner as ManaGemSpec} style={{ position: "absolute", left: off, top: off }} />
+      </span>
+    );
+  }
+  const gem = resolved;
   const size = gem.discPx;
   if (silhouette) {
     if (gem.kind === "solid" && gem.bg === null) {
@@ -2912,6 +2984,107 @@ function CostGlyphs({
         return <ManaGem key={`g-${i}`} suffix={suffix} size={fontSize} symbols={symbols} silhouette={silhouette} bareInk={bareInk} />;
       })}
     </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// The futureshifted cost (TODO 4.15, FrameProfile.costArc): each pip on its
+// own socket down the art's left arc — lib/cards/future-frame.ts places
+// them; whole px, centred on each socket. The preview's CostArcOverlay is
+// its twin.
+// ---------------------------------------------------------------------------
+function CostArcBake({
+  cost,
+  arc,
+  overrides,
+  symbols,
+  ringKey,
+  cardWidth,
+  cardHeight,
+}: {
+  cost: string;
+  arc: CostArcSlot;
+  overrides?: PipOverrides | null;
+  symbols: SymbolStyleSpec;
+  ringKey: string;
+  cardWidth: number;
+  cardHeight: number;
+}) {
+  // Only what draws takes a socket: a word, or a symbol the font has no
+  // glyph for, leaves no hole in the arc (the preview's twin).
+  const tokens = tokenize(cost).filter((token) => {
+    if (token.kind === "text") return false;
+    if (pipOverrideForToken(token, overrides)) return true;
+    const suffix = tokenSuffix(token);
+    return suffix != null && drawsManaGem(suffix, symbols);
+  });
+  const places = costArcPlacements(arc, tokens.length, cardHeight / cardWidth);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: cardWidth, height: cardHeight, display: "flex", zIndex: 20 }}>
+      {tokens.map((token, i) => {
+        const place = places[i];
+        const size = Math.round((place.discPct / 1) * cardWidth);
+        const left = Math.round((place.xPct / 100) * cardWidth - size / 2);
+        const top = Math.round((place.yPct / 100) * cardHeight - size / 2);
+        const box = { position: "absolute" as const, left, top, width: size, height: size, display: "flex" };
+        const overrideSrc = pipOverrideForToken(token, overrides);
+        const suffix = tokenSuffix(token);
+        if (overrideSrc) {
+          // An owner's own picture sits in a socket too (the preview's
+          // CardPip twin): the ring, the picture at the face's size.
+          const socket = pictureSocket(suffix ?? null, size, symbols, ringKey);
+          if (!socket) {
+            return (
+              <span key={i} style={box}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={overrideSrc} alt="" width={size} height={size} style={{ width: size, height: size, borderRadius: size, objectFit: "cover" }} />
+              </span>
+            );
+          }
+          const face = socket.facePx;
+          const off = Math.round((socket.ring.outerPx - face) / 2);
+          return (
+            <span key={i} style={box}>
+              <span style={{ display: "flex", position: "relative", width: socket.ring.outerPx, height: socket.ring.outerPx }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={socket.ring.href} alt="" width={socket.ring.outerPx} height={socket.ring.outerPx} style={{ position: "absolute", left: 0, top: 0, width: socket.ring.outerPx, height: socket.ring.outerPx }} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={overrideSrc} alt="" width={face} height={face} style={{ position: "absolute", left: off, top: off, width: face, height: face, borderRadius: face, objectFit: "cover" }} />
+              </span>
+            </span>
+          );
+        }
+        if (!suffix) return null;
+        return (
+          <span key={i} style={box}>
+            <ManaGem suffix={suffix} size={size} symbols={symbols} ringKey={ringKey} />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+// The futureshifted type icon (TODO 4.15, FrameProfile.typeIcon): the card
+// type's glyph — the Mana font's, OFL — centred in the master's disc, in the
+// master's ink. The preview's TypeIconOverlay is its twin.
+function TypeIconBake({
+  slot,
+  suffix,
+  ink,
+  cardWidth,
+}: {
+  slot: TypeIconSlot;
+  suffix: string;
+  ink: string;
+  cardWidth: number;
+}) {
+  const cp = getManaCodepoint(suffix);
+  if (!cp) return null;
+  return (
+    <div style={{ ...slotBox(slot.rect), display: "flex", alignItems: "center", justifyContent: "center", zIndex: 20 }}>
+      <span style={{ display: "flex", fontFamily: '"Mana"', fontSize: fpx(slot.sizePct, cardWidth), lineHeight: 1, color: ink }}>{cp}</span>
+    </div>
   );
 }
 

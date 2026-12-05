@@ -638,6 +638,12 @@ describe("full-art and textless families (TODO 1.19)", () => {
         expect(match.onceVerified, key).toBe("sourcematerial");
         continue;
       }
+      // …and the futureshifted printings, which name the Future Sight frame
+      // once verified (TODO 4.15; tests/unit/scryfall/future-sight-imports.test.ts).
+      if (match.signature === "future") {
+        expect(match.onceVerified, key).toMatch(/^future(land)?$/);
+        continue;
+      }
       expect(match.signature, key).toBe("textless/old-frame");
     }
   });
@@ -708,8 +714,9 @@ describe("the general signatures (TODO 1.4)", () => {
     ["thb-18", "nearest", "m15", undefined],
     ["fdn-27", "nearest", "m15", undefined],
     ["ths-42", "nearest", "nyx", undefined],
-    // Future Sight: unsupported, nearest M15.
-    ["fut-18", "unsupported", "m15", undefined],
+    // Future Sight: nearest M15 until the Future Sight frame is verified
+    // (TODO 4.15; unsupported before PipGlyph drew it).
+    ["fut-18", "nearest", "m15", undefined],
     // Extended art.
     ["woe-328", "exact", "extendedart", undefined],
     // Pinned showcase runs.
@@ -814,6 +821,7 @@ describe("the general signatures (TODO 1.4)", () => {
       signature: "future",
       exactLabel: "Future Sight frame",
       blockedBy: "4.15",
+      onceVerified: "future",
     });
   });
 
@@ -957,9 +965,9 @@ describe("the acceptance's named cases (TODO 1.4 (e))", () => {
     expect(patch.frame_template).toBe("nyx");
   });
 
-  it("a Future Sight printing → unsupported, nearest m15", () => {
+  it("a Future Sight printing → nearest m15 until the Future Sight frame is verified (TODO 4.15)", () => {
     const patch = mapScryfallToFormPatch(printing("fut-18"));
-    expect(patch.frame_match).toMatchObject({ status: "unsupported", template: "m15" });
+    expect(patch.frame_match).toMatchObject({ status: "nearest", template: "m15", onceVerified: "future" });
     expect(patch.frame_template).toBe("m15");
   });
 

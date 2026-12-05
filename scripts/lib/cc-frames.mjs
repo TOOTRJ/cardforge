@@ -21,6 +21,7 @@ import { GOLD_2003_NARROW_PAIRS, PAIR_RAMPS, TWO_COLOR_PAIRS, pairSides, rampNam
 import { describeRegionTones, regionGain, stretchRange } from "./print-cut.mjs";
 import { SEVENTH_BOX_BY_COLOUR, SEVENTH_TONES, retroGoldCut, seventhCut } from "./seventh-1997.mjs";
 import { EIGHTH_MASTER_OF, EIGHTH_PLATE_TONES, eighthPrintRecipe } from "./eighth-2003.mjs";
+import { FUTURE_MASTER_OF, flattenFutureRim, futurePrintRecipe } from "./future-2007.mjs";
 import { NYX_CC_TEXT_BOX_ROWS, NYX_CC_TYPE_BAR_ROWS, NYX_TEXT_BOX_ALPHA, NYX_TYPE_BAR_ALPHA, toneNyxMaster } from "./nyx-tone.mjs";
 import { NYX_RIM_TONES, toneNyxRim } from "./nyx-frame.mjs";
 import {
@@ -35,6 +36,7 @@ import {
 export { clearWindowHalo, cutMaps, piecewiseMap, recutPiecewise, recutPlane, regionGain, squareCornersOnBlack, stretchRange, toneRegions } from "./print-cut.mjs";
 export { seventhRegions } from "./seventh-1997.mjs";
 export { eighthRegions } from "./eighth-2003.mjs";
+export { futureRegions } from "./future-2007.mjs";
 
 export const CC_REPO = "Investigamer/cardconjurer";
 /** Pinned so a rerun reproduces the same pixels; bump deliberately. */
@@ -4546,6 +4548,7 @@ export function describePrintRecipe(recipe) {
     ...(recipe.byColour ? { textBox: "cut by colour (no drawn outline), no trim ring" } : {}),
     ...(recipe.rings ? { rings: `${recipe.rings} = region "pin"` } : {}),
     ...(recipe.regionMasks ? { regions: Object.fromEntries(Object.entries(recipe.regionMasks).map(([name, rel]) => [name, `${rel} (moved with the cut)`])) } : {}),
+    ...(recipe.regions ? { regions: "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border" } : {}),
   };
 }
 
@@ -4585,6 +4588,29 @@ const EIGHTH_PT = Object.freeze(Object.fromEntries(COLORS.map((k) => [k, `${EIGH
 const EIGHTH_PT_GAINS = Object.freeze(
   Object.fromEntries(COLORS.map((k) => [k, Object.freeze(regionGain(EIGHTH_PLATE_TONES[EIGHTH_MASTER_OF.modern[k]]).map((g) => Math.round(g * 1000) / 1000))])),
 );
+
+// ---------------------------------------------------------------------------
+// TODO 4.15: the futureshifted frame — `future`, `futureland` — on the prints
+// of Future Sight 2007 (owner 2026-12-05: the originals are the reference).
+// Card Conjurer's 'Future Shifted' drawing (packFutureRegular.js, 744 × 1039)
+// is upscaled ONCE to the master's 1500 × 2100 (the recipe's workSize), then
+// RE-CUT onto the prints with one piecewise-linear map per axis and TONED
+// region by region onto their colours (scripts/lib/future-2007.mjs; the
+// steps are scripts/lib/print-cut.mjs). The pack's type icon disc is drawn
+// EMPTY: the card type's glyph is the renderers' (the Mana font's), never a
+// pixel of the pack's masks.
+// ---------------------------------------------------------------------------
+const FUTURE = "img/frames/future/regular";
+const FUTURE_TRANSFORM =
+  "744x1039 → 1500x2100 once (Lanczos, the recipe's workSize), then re-cut onto the 2007 prints (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — the outer frame, the type icon's disc, the title bar's top, bottom and right end, the type bar's lines, the text box's left, right and bottom edges; the art rows' and the text box rows' column maps lerped across the type bar; Catmull-Rom, premultiplied, one resample), then toned region by region (printRecipe.tones: (in − from) × k + to per channel, × to ÷ from where the prints are lighter; the regions read off the re-cut master's own outlines); corners rounded to the importer radius";
+const FUTURE_NOTES = [
+  "Future Sight 2007's futureshifted frame (FUT, black-bordered), not the 2024 Mystery Booster 2 redrawing (brighter colours, a blue-silver artifact frame, the name and type line set lower: a follow-up); every constant read off the prints once (design-backup/future-sight/research, 2026-12-05): the edges on 20 prints, the tones on the per-pixel median of each master's prints — no scan is read by the build",
+  "the pack's art window, translucent type bar and see-through text-box top are kept as drawn: the art shows through all three on every print; the type icon's disc is empty (the renderers draw the card type's glyph)",
+  "the pack is 744 px wide, about half the master's: its edges are soft at 1500 px (the MSE conversion, the other source, is 375 px)",
+];
+/** The pack's P/T plates (129 × 81, native size) per colour key: `c` is the
+ *  ARTIFACT plate, as the master is. */
+const FUTURE_PT = Object.freeze(Object.fromEntries(COLORS.map((k) => [k, `${FUTURE}/futurePT${FUTURE_MASTER_OF.future[k]}.png`])));
 
 // ---------------------------------------------------------------------------
 // TODO 4.6h: two colours on the old frames — `modern` (the 2003 gold card),
@@ -10268,6 +10294,35 @@ export const CC_TEMPLATES = {
       ...EIGHTH_NOTES,
       "c = the plain land l.png, toned on 13 lands with no colour of their own; w–g = the pack's coloured land frames (wl … gl), toned on the eight basics of each colour (CHK RAV TSP LRW ALA ISD RTR THS); m = the pack's gold land ml.png, toned on 9 three- and five-colour lands (two-colour lands print a blend: TODO 4.6h)",
       OLD_PAIR_NOTE.modernland,
+    ],
+  },
+  // --- TODO 4.15: the futureshifted frame (see the section above CC_TEMPLATES).
+  future: {
+    workSize: { width: OUT_W, height: OUT_H },
+    colors: perColor((k) => [layer(`${FUTURE}/futureFrame${FUTURE_MASTER_OF.future[k]}.png`)]),
+    printRecipe: (key) => futurePrintRecipe("future", key),
+    masterPass: flattenFutureRim,
+    plates: FUTURE_PT,
+    pack: "packFutureRegular.js 'Future Shifted' (W U B R G M A) + its P/T plates",
+    transforms: FUTURE_TRANSFORM,
+    notes: [
+      ...FUTURE_NOTES,
+      "c = the pack's ARTIFACT frame futureFrameA.png (the 2007 artifacts, FUT #167 / #168); the pack's lilac colourless frame (Ghostfire, one printing) is not built; m = the pack's gold, kept as drawn — FUT printed no gold card (the 2024 redrawing's five-colour cards are its prints)",
+      "P/T plates = the pack's own (129 × 81, native size), kept as drawn (the white and blue faces sit within 3 % of their prints'), drawn at the printed box through the profile's plateRect; c takes the artifact plate",
+    ],
+  },
+  futureland: {
+    workSize: { width: OUT_W, height: OUT_H },
+    colors: perColor((k) => [layer(`${FUTURE}/futureFrame${FUTURE_MASTER_OF.futureland[k]}.png`)]),
+    printRecipe: (key) => futurePrintRecipe("futureland", key),
+    masterPass: flattenFutureRim,
+    plates: perColor(() => `${FUTURE}/futurePTL.png`),
+    pack: "packFutureRegular.js 'Future Shifted' land frame (L) + its land P/T plate",
+    transforms: FUTURE_TRANSFORM,
+    notes: [
+      ...FUTURE_NOTES,
+      "c = the pack's land frame futureFrameL.png, toned on Zoetic Cavern (FUT #180, the 2007 drawing's one land with no colour); w u b r g m are the SAME plain land, render stand-ins never ticked: the coloured land bodies (Dryad Arbor's one-colour land, the five duals' rim and split box, the 2024 gold land) are the follow-up's",
+      "P/T plate = the pack's land plate futurePTL.png under every key (a land creature's; native size, kept as drawn)",
     ],
   },
   // TODO 4.11 wave 2: the New Capenna Art Deco showcase (see SNC_DECO
