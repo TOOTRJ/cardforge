@@ -168,6 +168,10 @@ type CardSetupPanelProps = {
   /** The user picked a two-colour pair by hand (the "Two colours" row):
    *  the orchestrator stops re-filling it from the cost. */
   onPairTouched?: () => void;
+  /** The maker picked a colour BY HAND on the colour chips (never the
+   *  colour a frame pick switched by itself): a new prototype's colour
+   *  stops following its cost (TODO 4.7, #863 round 3). */
+  onColorPicked?: () => void;
   /** A NEW token still on the default switch's pick (TODO 4.48, owner
    *  decision 1): the frame it would wear in each colour
    *  (lib/creator/token-frame-auto.ts defaultTokenFrameIn; null = none is
@@ -238,6 +242,7 @@ export function CardSetupPanel({
   onKindSelect,
   onColorIdentityChange,
   onPairTouched,
+  onColorPicked,
   colorFrameFor,
   landMode,
   landBasicDisabledReason = null,
@@ -896,6 +901,9 @@ export function CardSetupPanel({
             onPairTouched={onPairTouched}
             selection={(field.value ?? []) as ColorIdentity[]}
             onChange={(next) => {
+              // (The maker's own pick — before the change lands, so the
+              // prototype follow reads it as theirs.)
+              onColorPicked?.();
               field.onChange(next);
               clearErrors("frame_style");
               onColorIdentityChange?.(next);

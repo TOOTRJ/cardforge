@@ -28,6 +28,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   "m15borderlesspw",
   "m15borderlesspwtall",
   "m15dfclandback",
+  // The Ixalan parchment land back (TODO 5.8): a land back prints none.
+  "ixalanlandback",
   "m15mdfclandfront",
   "m15mdfclandback",
   "battle",
@@ -47,6 +49,12 @@ const NO_PT_SLOT: FrameTemplate[] = [
   // The Class and Case frames (TODO 4.5e): enchantments — no slot.
   "class",
   "case",
+  // The Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-ups):
+  // their layouts' profiles — no slot.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
+  // …and its walker (a 4.67 follow-up): the walker's — no slot.
+  "mh2sketchpw",
 ];
 
 /** Templates that paint a second face on their own master → whether that
@@ -62,6 +70,8 @@ const INLINE_SECOND_FACE: Partial<Record<FrameTemplate, boolean>> = {
   flip: true,
   split: false,
   aftermath: false,
+  // …and its Modern Horizons 2 sketch look (TODO 4.67 follow-up).
+  mh2sketchaftermath: false,
   // The Room's right door (TODO 4.27): no slot.
   room: false,
 };
@@ -119,7 +129,8 @@ describe("the second / back face, every template", () => {
     // The back bodies with no slot today: the two land backs — and the
     // double-faced saga back (TODO 5.5 (b) PR 2: a Saga back prints none; a
     // saga creature back is 4.5d's body).
-    expect(backs.filter((b) => !secondFaceDrawsPowerToughness(fronts[0], b))).toEqual(["m15dfclandback", "m15mdfclandback", "sagadfcback"]);
+    // …and the Ixalan parchment land back (TODO 5.8).
+    expect(backs.filter((b) => !secondFaceDrawsPowerToughness(fronts[0], b))).toEqual(["m15dfclandback", "ixalanlandback", "m15mdfclandback", "sagadfcback"]);
   });
 
   it("a body is honoured only as backBodyOf honours it (a back body under a front body)", () => {

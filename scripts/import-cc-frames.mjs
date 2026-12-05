@@ -479,10 +479,13 @@ async function applyPrintRecipe(recut, printRecipe, W, H, what) {
       rings = new Float32Array(W * H);
       for (let p = 0; p < W * H; p += 1) rings[p] = mask[p * 4 + 3] / 255;
     }
-    // The regions: a pack whose masks ARE its drawing's regions names
-    // them (the 2003 frame, TODO 4.10b); else the Seventh drawing's own
-    // lines (4.10a).
-    if (printRecipe.regionMasks) {
+    // The regions: a recipe that reads them off the re-cut master itself
+    // (the futureshifted frame, TODO 4.15: scripts/lib/future-2007.mjs);
+    // a pack whose masks ARE its drawing's regions names them (the 2003
+    // frame, TODO 4.10b); else the Seventh drawing's own lines (4.10a).
+    if (printRecipe.regions) {
+      regions = printRecipe.regions(printed, W, H);
+    } else if (printRecipe.regionMasks) {
       const planes = {};
       for (const [name, rel] of Object.entries(printRecipe.regionMasks)) {
         const mask = await rgba(await fetchCached(rel), W, H);

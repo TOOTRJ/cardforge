@@ -291,6 +291,23 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
+  // prototype's cost as the cost row's discs in its box (a bucket piece),
+  // its P/T white on the band's plate; the plain rules box under the band.
+  { from: "prototype/w/prototype-short", why: "prototype: the band's text, a two-symbol cost in the short box, the white P/T on the band's plate, the box under the band" },
+  { from: "prototype/r/prototype-long", why: "prototype: the run-on box (four symbols), the band's first line short of it, a long name, a full box with flavour" },
+  { from: "prototype/wub/prototype-long@crown", why: "prototype: the gold band, M15 artifact's crown over the master" },
+  { from: "prototype/u/prototype-short@stamp", why: "prototype: the oval stamp's notch under the box, its text clear of the arch" },
+  // (#863 round 2: the longest box — five symbols, the long box run on
+  // twice — and `c`, the master with no band: the band's words on the plain
+  // box, the prototype's P/T in the text's dark ink.)
+  {
+    from: "prototype/r/prototype-long",
+    as: "@five-symbols",
+    why: "prototype: five symbols in the longest box (the long box run on twice), the band's lines on its rows short of it",
+    row: (row) => ({ rules_text: (row.rules_text ?? "").replace(/^Prototype \{1\}\{R\}\{R\}\{R\}/, "Prototype {1}{R}{R}{R}{R}") }),
+  },
+  { from: "prototype/c/prototype-short", why: "prototype: `c`, the artifact frame with no band — the band's words on the plain box, the P/T in the text's dark ink, no cost box" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own
@@ -330,6 +347,15 @@ const PICKS: readonly Pick[] = [
   { from: "omen/g/omen-short@part-b-stamp", why: "omen: a stamped card whose spell's black page sits on a green master — the notch keyed by both colours, the page's foot lifted in the page's colour" },
   { from: "split/r/split-long@part-u-hd", why: "part colour: split's right half in its own colour, a vertical seam (the long card: the short split's turned footer sits 3 px off at 750 on main already)" },
   { from: "aftermath/r/aftermath-short@part-b", why: "part colour: aftermath's lower part in its own colour, a horizontal seam" },
+  // The Modern Horizons 2 sketch on the aftermath and saga layouts (TODO 4.67
+  // follow-ups): the re-cut masters under the aftermath's slots (its top
+  // half's name, type line and rules moved onto the sketch's bars and box)
+  // and the saga's — Road // Ruin's green over red, Urza's Saga's
+  // colourless land frame.
+  { from: "mh2sketchaftermath/g/aftermath-short@part-r", why: "sketch aftermath: the top half's name, type and rules on the sketch's bars and box, the turned red half past the seam (MH2 #376)" },
+  { from: "mh2sketchaftermath/b/aftermath-long", why: "sketch aftermath: a long name and a dense turned half on the re-cut masters" },
+  { from: "mh2sketchsaga/c/saga-long", why: "sketch saga: the chapters, the reminder and the badges on the re-cut land frame (MH2 #380)" },
+  { from: "mh2sketchpw/wub/planeswalker-long", why: "sketch walker: the tall box's rows and the inverted shield's dark digits (MH2 #363 / #367, the gold m)" },
   // …and the adventure's storybook page in its spell's colour (owner
   // decision 2026-10-22: the pre-cut `adventure/page/<key>` through the
   // same partPage slot — WOE #221's red page beside a black frame).
@@ -365,6 +391,11 @@ const PICKS: readonly Pick[] = [
   { from: "sagacreaturedfcback/w/transform-short", why: "saga creature back (4.5d part B): the band and the rail from plain text under the ▼ back's white name, the dot on the raised type bar, ONE centred line in the second box, the P/T on the toned dark plate" },
   { from: "sagacreaturedfcback/r/transform-short@crown", why: "saga creature back (4.5d part B): the Nyx crown cut round the ▼ well" },
   { from: "sagacreaturedfcback/g/transform-long", why: "saga creature back (4.5d part B): four chapters (a three-badge stack), two abilities and a flavour in the second box beside the plate (an 8/8: no kerned pair)" },
+  // The Ixalan parchment land back (TODO 5.8): the name centred in small
+  // caps, the set symbol CENTRED in its box (symbolAlign) with a black
+  // keyline over the art's torn edge, the type line centred on the banner.
+  { from: "ixalanlandback/u/transform-short", why: "Ixalan parchment land back (5.8): the centred small-caps name, the set symbol centred under it with a black keyline, the centred banner type line, through the flip" },
+  { from: "ixalanlandback/wub/transform-long", why: "Ixalan parchment land back (5.8): the gold rims of an any-colour land, a long legendary name, dense rules and a flavour line" },
   { from: "m15mdfcfront/w/mdfc-long@strip-u", why: "modal front: the flipside strip in the other face's colour" },
   { from: "m15mdfcback/g/mdfc-long", why: "modal back: the strip on a back, through the flip" },
   // The colourless modal card (TODO 5.11a, STX #6 Wandering Archaic): the
@@ -568,6 +599,28 @@ const PICKS: readonly Pick[] = [
   { from: "retro/r/creature-long", why: "1997: shadowed white ink, flat discs, centred © slot" },
   { from: "modern/g/creature-long", why: "2003: shadowed cost discs, the brush, two-line footer" },
   { from: "modern/wu/creature-short@pair", why: "the synthesised old-frame pair master" },
+  // --- the futureshifted frame (TODO 4.15): its four pieces in both renderers
+  { from: "future/g/creature-long", why: "Future Sight: the cost on its sockets down the art's arc (ringed pips), the type icon, the right-aligned artist with the brush riding it, the P/T plate" },
+  { from: "future/w/creature-short", why: "Future Sight's dark ink on the white frame: the type icon, the name, the footer and the pips' cream rings" },
+  {
+    from: "future/u/instant-short",
+    as: "@arc-8",
+    why: "Future Sight: eight symbols — more than the six sockets — spread along the arc and shrunk; a hybrid and a generic pip inside the frame's blue ring",
+    row: () => ({ cost: "{X}{X}{2}{G}{U}{U}{B/G}{W}" }),
+  },
+  { from: "futureland/c/land-short", why: "Future Sight's plain land: the land icon, no cost, the light footer" },
+  {
+    from: "future/r/creature-short",
+    as: "@cost-1",
+    why: "Future Sight: one generic pip alone on the arc's first socket; the art region the round window's inside, the name and type bars out of it",
+    row: () => ({ cost: "{1}" }),
+  },
+  {
+    from: "future/b/sorcery-short",
+    as: "@no-cost",
+    why: "Future Sight with no cost: no socket drawn, the sorcery icon, the name's band alone",
+    row: () => ({ cost: null }),
+  },
   // --- a name fitted against a DETACHED cost of ×1.2 discs (TODO 6.16d, v52) -
   // The walker's twin (TODO 3.37): at 750 px its row of five ×1.2 discs is
   // the widest cost row of the matrix; the two renderers disagreed about it

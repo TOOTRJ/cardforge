@@ -45,7 +45,9 @@ describe("Card Conjurer frame profiles", () => {
   it("sets the inline mana cost where CURRENT print does on every CC frame that shows one (layout v61)", () => {
     for (const template of ccTemplates) {
       const profile = getFrameProfile(template);
-      if (profile.hideCost || profile.costRect) continue;
+      // The futureshifted frame (TODO 4.15) prints its cost on sockets down
+      // the art window's arc, never in the title bar (`costArc`).
+      if (profile.hideCost || profile.costRect || profile.costArc) continue;
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): its own
       // 2020 prints' row — 3 px above and 2 px further right than current
       // print's (centred 153.6 px, the last disc 1351.2 across), 70 px discs.
@@ -98,6 +100,14 @@ describe("Card Conjurer frame profiles", () => {
       // its end and pitch print's, 70 px discs.
       if (template === "tardis") {
         expect([profile.costSizePct, profile.costDy, profile.costDx]).toEqual([70 / 1500, -6.6 / 1500 + 4 / 1500, 2 / 1500]);
+        continue;
+      }
+      // The Modern Horizons 2 sketch aftermath (TODO 4.67 follow-up): the
+      // aftermath's own lift and 8 px more, its end 8 px further right — MH2
+      // #376 Road // Ruin's row (the discs' ink 121–194 against our 132–198,
+      // the last disc ending at 1381 against 1373), the sketch's title bar.
+      if (template === "mh2sketchaftermath") {
+        expect([profile.costSizePct, profile.costDy, profile.costDx]).toEqual([getFrameProfile("aftermath").costSizePct, -8.6 / 1500 - 8 / 1500, 8 / 1500]);
         continue;
       }
       if (template in OWN_PRINT_COST_DY) {

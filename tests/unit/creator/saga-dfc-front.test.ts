@@ -106,7 +106,8 @@ describe("the kinds", () => {
     expect(KIND_DEFS.saga.layoutTemplates).toEqual(["saga", "sagadfcfront", "sagacreature"]);
     expect(KIND_DEFS.saga.inlineSecondFace).toBe(false);
     // (The textured saga, TODO 4.5d, is the saga frame's Variations skin: listed beside it.)
-    expect(framesForKind("saga", EVERYTHING).map((f) => f.template)).toEqual(["saga", "saganyx", "sagadfcfront", "sagacreature"]);
+    // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: its second skin.)
+    expect(framesForKind("saga", EVERYTHING).map((f) => f.template)).toEqual(["saga", "saganyx", "mh2sketchsaga", "sagadfcfront", "sagacreature"]);
     expect(templateRefusesKind("sagadfcfront", "saga")).toBe(false);
     expect(frameKindGateError("sagadfcfront", { cardType: "enchantment" } as never)).toBeNull();
     // (A crafted creature on it is the Saga kind by its template — the type

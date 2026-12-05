@@ -153,6 +153,17 @@ describe("slotInk / footerInk", () => {
         }
         continue;
       }
+      // The futureshifted frame (TODO 4.15): light ink on its dark bars and
+      // border, dark on the white and the artifact frame — the name, the
+      // type line, the P/T and the artist line alike; its land prints a dark
+      // name and type line on the tan bars with no map.
+      if (t === "future") {
+        for (const slot of [p.title, p.type, p.pt!, p.footer!]) {
+          expect(Object.keys(slot.inkByColorKey ?? {}).sort(), t).toEqual(["c", "w"]);
+          for (const k of keys) expect(slotInk(slot, k).colorHex, `${t} ${k}`).toBe(k === "w" || k === "c" ? "#17120c" : slot.colorHex);
+        }
+        continue;
+      }
       const inked = Boolean(
         p.pt?.inkByColorKey || p.footer?.inkByColorKey || p.title.inkByColorKey || p.type.inkByColorKey,
       );

@@ -326,6 +326,50 @@ export const MODERN_COPYRIGHT_SIZE_PCT = 32 / 1500;
 export const MODERN_COST_DISC_PCT = 66 / 1500;
 
 // ---------------------------------------------------------------------------
+// The futureshifted frame's sizes (TODO 4.15; `future`, `futureland`) — per
+// era like the 2003 frame's: print-matched for the faces the repo has (the
+// prints set the name, type line, P/T and artist in Matrix Bold; ours is
+// Beleren Bold, owner 2026-10-07: no font file for an era). HD px, measured
+// on 18 prints of Future Sight 2007 (design-backup/future-sight/research,
+// data/measure-lines.json), EVEN so the 750 px bake draws exactly half:
+//   • the name — capitals 53–54 px, baseline 194–196 px, from 268 px: 76 px
+//     (Beleren's capitals are 0.70 em);
+//   • the type line — capitals 43–45 px, baseline 1257–1260 px, from 188 px:
+//     62 px;
+//   • the P/T — digits 57 px tall, baseline 1956–1958 px, centred on
+//     1261 px: 80 px;
+//   • the artist line — capitals 31–33 px, baseline 1933–1936 px, ENDING at
+//     1107–1111 px (right-aligned, the brush before it): 46 px;
+//   • the line under it (the prints' © line, our © slot) — MPlantin,
+//     capitals 23–25 px, baseline 1978–1979 px, ending at 1107 px: 34 px;
+//   • the cost — socketed pips 106 px across, ring included (a circle fitted
+//     to 16 prints' first socket: radius 53), set one by one down the art's
+//     left arc (FrameProfile.costArc).
+// The 2024 Mystery Booster 2 redrawing sets the name 13 px and the type line
+// 9 px lower and a few px larger: a follow-up's numbers, not these.
+// ---------------------------------------------------------------------------
+
+/** The futureshifted name — 76 px at HD (Beleren Bold). */
+export const FUTURE_TITLE_SIZE_PCT = 76 / 1500;
+
+/** The futureshifted type line — 62 px at HD (Beleren Bold). */
+export const FUTURE_TYPE_SIZE_PCT = 62 / 1500;
+
+/** The futureshifted P/T — 80 px at HD (Beleren Bold). */
+export const FUTURE_PT_SIZE_PCT = 80 / 1500;
+
+/** The futureshifted artist line — 46 px at HD (Beleren Bold). */
+export const FUTURE_ARTIST_SIZE_PCT = 46 / 1500;
+
+/** The futureshifted © slot: a clean download's footer text — 34 px at HD
+ *  (MPlantin), and the pipglyph.com mark at the same em. */
+export const FUTURE_COPYRIGHT_SIZE_PCT = 34 / 1500;
+
+/** The futureshifted cost pip — 106 px at HD, ring included (symbol style
+ *  "future", lib/cards/symbol-style.ts). */
+export const FUTURE_COST_DISC_PCT = 106 / 1500;
+
+// ---------------------------------------------------------------------------
 // The 1993 frame's sizes (TODO 4.10c, layout v48: `agclassic`, `alphaland`)
 // — per-era constants like the two above, print-matched for the faces the
 // repo has (no font file was added: the prints set names in Goudy Medieval,
@@ -485,6 +529,12 @@ export const RULES_SIZE_PX = {
   /** Half-width and showcase boxes that print 8 pt (the adventure creature
    *  page, the art-forward showcases, LOTR, full-art). */
   reduced: 68,
+  /** The Prototype frame's band and the box under it (TODO 4.7): The
+   *  Brothers' War sets a prototype's whole text near 7.4 pt — the band's
+   *  three lines at a 60.5 px pitch on every printing, and the box at the
+   *  same size even for a lone "Haste" (BRO #158), where an ordinary BRO
+   *  creature takes 9 pt. */
+  prototype: 62,
   /** The 7.5 pt boxes (flip, the adventure page, Alpha tokens, the saga) and
    *  planeswalker text, which prints at most this (the walker prints'
    *  letters are ≤ 56.5 px, condensed). */
