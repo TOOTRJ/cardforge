@@ -3102,7 +3102,7 @@ export function visualCases(): VisualCase[] {
   add("ixalanlandback", "transform", "r", "short", { finish: "foil", suffix: "@foil", back: ixalanFront, row: ixalanLandBackRow("r", "short", "foil") });
   add("ixalanlandback", "transform", "b", "short", { finish: "etched", suffix: "@etched", back: ixalanFront, row: ixalanLandBackRow("b", "short", "etched") });
   add("ixalanlandback", "transform", "g", "short", { corners: "square", suffix: "@square", back: ixalanFront, row: ixalanLandBackRow("g", "short") });
-  add("m15dfcfront", "transform", "u", "short", { suffix: "@ixalan-land-back", row: ixalanLandBackRow("u", "short") });
+  add("m15dfcfront", "transform", "u", "short", { suffix: "@ixalan", row: ixalanLandBackRow("u", "short") });
   add("m15", "creature", "w", "long", { suffix: "@centred-hd", preset: "hd", row: centredStyle("m15") });
   // TODO 4.30: the white border (frame_style.border — an ADDITION, opt-in
   // per card; no stored card has the key, so these are NEW cases and every

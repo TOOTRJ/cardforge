@@ -42,8 +42,9 @@ describe("the vocabulary", () => {
 
 const TRANSFORM_FRONTS = ["m15dfcfront", "m15dfclandfront", "m15borderlessdfcfront"] as const;
 // (…and the double-faced saga back, TODO 5.5 (b) PR 2: a Saga back face;
-// and the saga creature back, TODO 4.5d part B: a saga CREATURE back face.)
-const TRANSFORM_BACKS = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15borderlessdfcback", "sagadfcback", "sagacreaturedfcback"] as const;
+// the saga creature back, TODO 4.5d part B: a saga CREATURE back face; the
+// Ixalan parchment land back, TODO 5.8: a compass-family LAND back.)
+const TRANSFORM_BACKS = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15borderlessdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback"] as const;
 // The modal bodies (TODO 5.1b).
 const MODAL_FRONTS = ["m15mdfcfront", "m15mdfclandfront", "m15borderlessmdfcfront"] as const;
 const MODAL_BACKS = ["m15mdfcback", "m15mdfclandback", "m15borderlessmdfcback"] as const;
@@ -87,6 +88,8 @@ describe("the transform bodies (5.1a), the modal bodies (5.1b) and every other t
     expect(getFrameProfile("m15dfcback").dfc?.well).toBe("right");
     expect(getFrameProfile("m15dfcbackleft").dfc?.well).toBe("left");
     expect(getFrameProfile("m15dfclandback").dfc?.well).toBe("right");
+    // The Ixalan parchment land back (TODO 5.8): the land icon at the left.
+    expect(getFrameProfile("ixalanlandback").dfc).toEqual({ layout: "transform", role: "back", well: "left", land: true });
     // The land pair says so.
     expect(getFrameProfile("m15dfclandfront").dfc?.land).toBe(true);
     expect(getFrameProfile("m15dfclandback").dfc?.land).toBe(true);

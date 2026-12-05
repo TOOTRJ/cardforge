@@ -124,7 +124,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.27's Omen frame (a new template: no bump).
     // …and TODO 4.5e's leveler frame and its Class and Case frames (new
     // templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(111);
+    // …and TODO 5.8's Ixalan parchment land back (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(112);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -490,6 +491,11 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15dfcbackleft", base.title, cc],
     ["m15dfclandfront", base.title, cc],
     ["m15dfclandback", base.title, cc],
+    // The Ixalan parchment land back (TODO 5.8): a new template on Card
+    // Conjurer's 'Ixalan Maps', set straight onto its prints' baselines —
+    // the name 13 px up (its small caps on XLN / RIX's 175–176 px), the type
+    // line 2 px down onto the banner's 1261–1262.
+    ["ixalanlandback", base.title - 13 / 1500, cc + 2 / 1500],
     // …and the modal bodies (5.1b), on the same skeleton.
     ["m15mdfcfront", base.title, cc],
     ["m15mdfcback", base.title, cc],

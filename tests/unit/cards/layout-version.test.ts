@@ -445,6 +445,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "sagacreature",
   // …and its double-faced back (TODO 4.5d, part B).
   "sagacreaturedfcback",
+  // TODO 5.8's Ixalan parchment land back.
+  "ixalanlandback",
   // TODO 4.5d's textured saga.
   "saganyx",
   // …and its extended-art dress (TODO 4.27b).
@@ -534,6 +536,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "sagacreature",
   // …and its double-faced back (TODO 4.5d, part B).
   "sagacreaturedfcback",
+  // TODO 5.8's Ixalan parchment land back.
+  "ixalanlandback",
   // TODO 4.5d's textured saga.
   "saganyx",
   // …and its extended-art dress (TODO 4.27b).
@@ -964,6 +968,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "sagacreature",
       // …and its double-faced back (TODO 4.5d, part B): the same, no bump.
       "sagacreaturedfcback",
+      // …and TODO 5.8's Ixalan parchment land back: the same, no bump.
+      "ixalanlandback",
       // …and TODO 4.5d's textured saga: the same, no bump.
       "saganyx",
       // …and TODO 4.27b's extended-art Prepare dress: the same, no bump.
@@ -3289,7 +3295,11 @@ describe("v59 — the 2014–19 arch token on its prints (TODO 4.53)", () => {
       expect(getFrameProfile(t).title, t).toEqual(getFrameProfile("m15tokentext").title);
       expect(isRenderStale(V - 1, t, undefined, V), t).toBe(false);
     }
-    for (const t of FRAME_TEMPLATE_VALUES) if (!ARCH.includes(t) && !TALL.includes(t)) expect(getFrameProfile(t).title.smallCaps, t).toBeUndefined();
+    // …and the Ixalan parchment land back (TODO 5.8): its own small caps
+    // (0.75 — the parchment's prints), a new template, no card owes v59.
+    expect(getFrameProfile("ixalanlandback").title.smallCaps).toBe(0.75);
+    expect(isRenderStale(V - 1, "ixalanlandback", undefined, V)).toBe(false);
+    for (const t of FRAME_TEMPLATE_VALUES) if (!ARCH.includes(t) && !TALL.includes(t) && t !== "ixalanlandback") expect(getFrameProfile(t).title.smallCaps, t).toBeUndefined();
   });
 });
 
@@ -3413,7 +3423,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "omen", "m15leveler", "class", "case"];
+    const later = ["lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "omen", "m15leveler", "class", "case"];
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
     // the dark borderless frame's CC M15 row — no bump.)
     // (…and the borderless light box, TODO 4.37, on the dark borderless
