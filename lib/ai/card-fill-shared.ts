@@ -14,6 +14,7 @@ import {
 } from "@/types/card";
 import { buildTypeLine } from "@/lib/cards/card-display";
 import { stationFillNote } from "@/lib/ai/station-design";
+import { levelerFillNote } from "@/lib/ai/leveler-design";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
@@ -137,6 +138,13 @@ export type CardFillLocked = {
    *  written, every other line kept byte for byte (lib/ai/station-design.ts
    *  mergeStationFill). */
   station_text?: string;
+  /** The card's CURRENT rules text when the rules text is being generated
+   *  for a card on the leveler frame with its kind kept (TODO 4.5e, PR 2) —
+   *  never set otherwise. The designer is told the leveler's shape and the
+   *  card's two levels; the levels (their lines and power / toughness) are
+   *  kept byte for byte and only the Level up line and each level's
+   *  abilities are written (lib/ai/leveler-design.ts levelerFillText). */
+  leveler_text?: string;
   /** A two-part card's SECOND part as the maker keeps it (the AI dialog,
    *  PR 2): sent only while the open card is already of the kind asked for,
    *  with the fields the fill is NOT writing. Absent on every other fill. */
@@ -302,6 +310,9 @@ export function fillPromptNote(
     const note = stationFillNote(locked.station_text);
     if (note) lines.push(note);
   }
+  // A card on the leveler frame (TODO 4.5e, PR 2): the leveler's shape, and
+  // the card's two levels to keep.
+  if (has("rules_text") && locked.leveler_text !== undefined) lines.push(levelerFillNote(locked.leveler_text));
   if (generate.length > 0) {
     lines.push(
       `Design only: ${generate.join(", ")} — make them fit the kept parts naturally.`,

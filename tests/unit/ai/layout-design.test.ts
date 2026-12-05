@@ -11,6 +11,7 @@ import {
   layoutFitOf,
   layoutFrameBrief,
   layoutFrameFitOf,
+  layoutHasSecondPart,
   layoutSkinOf,
   layoutLockedOf,
   layoutPrecheckError,
@@ -54,7 +55,7 @@ describe("the kinds and their one frame", () => {
   });
 
   it("a second part is offered only the fields its frame draws (lib/creator/second-part-fields.ts)", () => {
-    for (const kind of AI_LAYOUT_KINDS.filter((k) => k !== "saga")) {
+    for (const kind of AI_LAYOUT_KINDS.filter(layoutHasSecondPart)) {
       const never = neverDrawnSecondPartUnits(getFrameProfile(LAYOUT_TEMPLATE[kind]));
       expect(secondPartDrawsPt(kind), kind).toBe(!never.has("pt"));
       // Flavour, artist, loyalty and defense are never drawn on any second part.
@@ -147,7 +148,9 @@ describe("what the designer is told", () => {
   });
 
   it("every kind's frame has art direction (one picture: the second part is text)", () => {
-    for (const kind of AI_LAYOUT_KINDS) expect(frameArtBrief(LAYOUT_TEMPLATE[kind]), kind).not.toBe("");
+    // (The leveler's window is M15's own — no direction of its own, as m15's.)
+    for (const kind of AI_LAYOUT_KINDS.filter((k) => k !== "leveler")) expect(frameArtBrief(LAYOUT_TEMPLATE[kind]), kind).not.toBe("");
+    expect(frameArtBrief(LAYOUT_TEMPLATE.leveler)).toBe(frameArtBrief("m15"));
     expect(frameArtBrief("split")).toContain("ONE picture shown in BOTH halves' windows");
     expect(frameArtBrief("adventure")).toContain("creature itself");
   });

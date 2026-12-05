@@ -76,7 +76,7 @@ import {
   type AiFillOptions,
 } from "@/components/creator/ai-fill-dialog";
 import { aiDialogColorKey } from "@/lib/ai/frame-choices";
-import { isAiLayoutKind, layoutSkinOf } from "@/lib/ai/layout-design";
+import { isAiLayoutKind, layoutHasSecondPart, layoutSkinOf } from "@/lib/ai/layout-design";
 import { fillCreditsFor, isAiDfcKind } from "@/lib/ai/dfc-design";
 import {
   fillHiddenFieldsFor,
@@ -261,6 +261,7 @@ import {
   type SubmittedRulesOptions,
 } from "@/lib/creator/structured-rules";
 import { isStationFrame } from "@/lib/cards/station-frame";
+import { isLevelerFrame } from "@/lib/cards/leveler-frame";
 import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
@@ -4058,6 +4059,13 @@ export function CardCreatorForm({
       ...(has("rules_text") && isStationFrame(values.frame_style?.template) && parseStationText(values.rules_text).tiers.length > 0
         ? { station_text: values.rules_text }
         : {}),
+      // A card on the leveler frame keeping its kind (TODO 4.5e, PR 2): the
+      // designer is told the leveler's shape and the card's two levels,
+      // which a fill of the rules text keeps (lib/ai/leveler-design.ts).
+      // Absent on every other card — the request is what it always was.
+      ...(has("rules_text") && !has("card_type") && isLevelerFrame(values.frame_style?.template)
+        ? { leveler_text: values.rules_text }
+        : {}),
       flavor_text: has("flavor_text") ? undefined : str(values.flavor_text),
       power: has("stats") || !statVis.pt ? undefined : str(values.power),
       toughness: has("stats") || !statVis.pt ? undefined : str(values.toughness),
@@ -4068,7 +4076,7 @@ export function CardCreatorForm({
       // two-part kind asked for (the AI dialog, PR 2); absent otherwise, so
       // every other fill's request is what it was.
       ...(() => {
-        if (!isAiLayoutKind(designKind) || designKind === "saga" || kindNow !== designKind || !values.has_back_face) return {};
+        if (!isAiLayoutKind(designKind) || !layoutHasSecondPart(designKind) || kindNow !== designKind || !values.has_back_face) return {};
         const back = values.back_face;
         const kept = {
           title: has("title") ? undefined : str(back.title),
@@ -4105,8 +4113,11 @@ export function CardCreatorForm({
     // 4.5d — reads as the saga kind: a fill on the textured look kept its
     // chapters only once this said so; the #838 check.)
     const fillOnSagaFrame = Boolean(fill.frame_template) && kindFromCard(fill.card_type ?? null, fill.frame_template) === "saga";
+    // (…and the leveler frame reads as the Leveler kind — TODO 4.5e, PR 2:
+    // a creature with no second part, whose frame IS its kind.)
+    const fillOnLevelerFrame = Boolean(fill.frame_template) && kindFromCard(fill.card_type ?? null, fill.frame_template) === "leveler";
     const fillKind = fill.card_type
-      ? kindFromCard(fill.card_type, fill.back_face || fillOnSagaFrame ? fill.frame_template : undefined)
+      ? kindFromCard(fill.card_type, fill.back_face || fillOnSagaFrame || fillOnLevelerFrame ? fill.frame_template : undefined)
       : null;
     // The saga's default switch before the fill (TODO 4.5d): read before the
     // frame the fill names ends it (settleTokenTextFollow).
@@ -4324,7 +4335,7 @@ export function CardCreatorForm({
         description: wantsArt
           ? fillCost > 1
             ? "Writes the ticked fields into both faces of this card and paints a picture for each face — one credit per picture. Nothing is saved until you click Save."
-            : options.design_kind && isAiLayoutKind(options.design_kind) && options.design_kind !== "saga"
+            : options.design_kind && isAiLayoutKind(options.design_kind) && layoutHasSecondPart(options.design_kind)
             ? // A two-part card is ONE picture, one credit (PR 2).
               "Writes the ticked fields into both parts of this card and paints its one picture. Nothing is saved until you click Save."
             : "Writes the ticked fields into this card and paints its artwork. Nothing is saved until you click Save."

@@ -191,13 +191,10 @@ export type RoomImportFallback = {
 };
 
 /** A leveler as the import wrote it before the leveler frame (TODO 4.5e;
- *  ScryfallImportPatch.printed_leveler_main): its kind (the creature), its
- *  static frame match and landing (the creature on its era's frame, the
- *  `layout` gap — main's record) — read with `levelerAsBefore`. */
+ *  ScryfallImportPatch.printed_leveler_main): the frame main landed it on
+ *  (the creature on its era's frame) — read with `levelerAsBefore`. */
 export type LevelerImportFallback = {
-  kind?: CardKind;
   frame_template?: FrameTemplate;
-  frame_match: FrameMatch;
 };
 
 /** A prototype as the import wrote it before the Prototype frame (TODO 4.7;
@@ -342,15 +339,14 @@ export type ScryfallImportPatch = {
    *  fallback is main's import exactly). finalizeImportMatch consumes and
    *  drops it: no finalized patch carries it, and nothing else reads it. */
   printed_room_fallback?: RoomImportFallback;
-  /** A leveler (TODO 4.5e) only: main's import of it — the creature kind,
-   *  its static match and the frame main landed it on (m15, or modern for
-   *  the 2003 printings; m15 for the borderless ones). A leveler short of
-   *  the leveler frame in its colour still lands on that frame
-   *  (finalizeImportMatch's fallback: main's landing, owner decision 2a),
-   *  and EVERY remix lands as main's import did, verified or not
-   *  (levelerMainPatch: the deck remix, Bulk Customize, Re-art — the AI
-   *  doesn't write the levels' grammar until the frame's PR 2). The
-   *  finalized patch keeps it for them; the creator reads nothing of it. */
+  /** A leveler (TODO 4.5e) only: the frame main's import landed it on (m15,
+   *  or modern for the 2003 printings; m15 for the borderless ones), which
+   *  a leveler short of the leveler frame in its colour still lands on
+   *  (finalizeImportMatch's fallback: main's landing, owner decision 2a) —
+   *  a remix too, which finalizes the same way. The finalized patch keeps
+   *  it (a second pass reads it again, and leaves a patch that already fell
+   *  back as it is); nothing saves it — the creator and the remix read
+   *  named fields. */
   printed_leveler_main?: LevelerImportFallback;
   /** A prototype (TODO 4.7) only: main's import of it — the creature kind,
    *  colourless, its static match and the frame main landed it on (the
@@ -2090,19 +2086,13 @@ function roomImportFallbackOf(card: ScryfallCard): RoomImportFallback {
   };
 }
 
-/** A leveler as main's import wrote it (TODO 4.5e;
- *  ScryfallImportPatch.printed_leveler_main): its kind, static frame match
- *  and landing read as before the leveler frame (`levelerAsBefore`: the
- *  creature kind, the `layout` gap, `borderless/layout`) — main's own
- *  record, signature for signature. */
+/** The frame main's import landed a leveler on (TODO 4.5e;
+ *  ScryfallImportPatch.printed_leveler_main): its static match read as
+ *  before the leveler frame (`levelerAsBefore`: the creature kind, the
+ *  `layout` gap, `borderless/layout`). */
 function levelerImportFallbackOf(card: ScryfallCard): LevelerImportFallback {
   const match = frameMatchFromScryfall(card, { levelerAsBefore: true });
-  const kind = kindFromScryfall(card, { levelerAsBefore: true });
-  return {
-    ...(kind ? { kind } : {}),
-    frame_template: kind ? match.landOn ?? match.template : undefined,
-    frame_match: match,
-  };
+  return { frame_template: match.landOn ?? match.template };
 }
 
 /** A prototype as main's import wrote it (TODO 4.7;

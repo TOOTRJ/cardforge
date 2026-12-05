@@ -1307,6 +1307,17 @@ badges to Exact the moment its `frame_reviews` row is ticked.
   printing in `tests/unit/scryfall/fixtures/signature-printings.json`, and
   a row in `tests/unit/scryfall/frame-signatures.test.ts`. The completeness
   test fails until some rule can reach it.
+- **Fuse (TODO 4.7's fuse, 2026-12-04).** A fuse split card on the 2015
+  frame (GK1, CMR, DMC, MOC, TMC, WHO, PIP and Magic Online's ten) prints a
+  full-width fuse bar under its halves, which the split frame doesn't draw:
+  `fuse/2015`, `nearest` on split with the `fuse` gap (main named them
+  exact). A Mystery Booster playtest fuse card prints its own playtest
+  frame: the `playtest` gap first — listed by the fuse rule alone, so the
+  other playtest printings keep their landing until 4.15. The landing — the
+  frame, the patch, every remix — is main's; the 2003-frame printings (DGM)
+  stay `layout/older`'s. `tests/unit/scryfall/fuse-imports.test.ts` pins all
+  46 printings; `fuse-gap-main.test.ts` holds every fixture printing to the
+  registry without the rule.
 - **Tokens (TODO 1.23).** Scryfall has no field for a token's design, so
   the date decides: `isM20DesignPrinting` (released on or after 2019-07-12,
   a `plst` reprint by its collector prefix — `PLST_PRE_M20_PREFIX_SETS`,
@@ -5115,8 +5126,8 @@ right and the abilities the card has at that level. Reference: DDP #3
 Caravan Escort (w), CMA #40 Hada Spy Patrol (u), DDP #10 Beastbreaker of
 Bala Ged (g). Until the owner verifies a colour nobody is offered the frame
 (an admin: `?previewFrames=m15leveler`). **No `m15leveler` colour is
-ticked until PR 2 (the AI) merges** (owner Q13, 2026-12-04): before it an
-AI fill of the rules text can write a text the levels can't read.
+ticked until PR 2 (the AI, below) merges** (owner Q13, 2026-12-04): before
+it an AI fill of the rules text can write a text the levels can't read.
 
 **What the prints show** (Scryfall `layout:leveler`, 2026-12-04: 63
 printings, 61 paper, 26 cards). TWO designs: the **2003 frame**'s (ROE, its
@@ -5243,14 +5254,61 @@ in the plain box (`printed_leveler_main`, finalizeImportMatch). The
 playtest land keeps its own kind and main's landing, under the `leveler`
 gap (4.5e — main named every leveler 4.27's `layout` gap).
 
-**The AI** (PR 2): until then no AI card lands on the frame — the kind gate
-keeps a generated creature off it, and EVERY remix of a leveler printing —
-the deck remix, Bulk Customize, Re-art — lands where main's import did,
-whatever is verified: the import keeps main's record on the patch
-(`printed_leveler_main`, the finalized one too) and the remix swaps it in
-(`levelerMainPatch` in scryfallRemixMechanics and remixFrameFor; held to
-main's recorded outcomes by tests/unit/scryfall/leveler-fallback-main.test.ts).
-A remix of an own leveler card keeps no leveler frame (keptOwnFrame).
+**The AI** (PR 2, lib/ai/leveler-design.ts): the AI dialog's layout
+kinds gain **Leveler** (`AI_LAYOUT_KINDS`, `LAYOUT_TEMPLATE` →
+`m15leveler`; a creature, no second part, no field beside the rules text —
+`layoutDesignPart` is null). Its slot's brief (`layoutShapeRules` →
+`LEVELER_SHAPE_RULES`) tells the designer print's shape: the Level up line
+word for word, then exactly two levels, each its "LEVEL" line, its P/T line
+and its abilities, the second starting right after the first ends; the
+judge is told to keep that shape (`LEVELER_JUDGE_RULE`). Every other
+design's prompts are what they were — the system prompt and every other
+frame's brief are pinned to main. The leveler kind's lint holds the text to
+it as ERRORS (`levelerDesignProblems`: no Level up line; not exactly two
+LEVEL lines; a LEVEL line with no P/T line; ranges that don't join up and
+rise) plus the base P/T; the machine fix (`repairLevelerText`, after the
+judge) only respells — "Level 1–4:", "Levels 1 to 4", "Level 5 or more",
+a P/T on the level line's own row, the Level up line's cost of one or two
+digits in braces — and joins the second range onto the first (decision
+9a; never past "LEVEL 99+"), and never invents a level, a line or a
+number: a text with fewer than two levels stays as it was. It reads a
+number whole or not at all and is idempotent (a property test over 40,000
+texts). A generated card lands on the frame only when its text
+has the shape (`layoutFitOf` runs the lint: else `frame_unfit`, refused at
+plan time, nothing charged), and a fill whose KEPT rules text is no
+leveler's is refused before the AI is called (`layoutPrecheckError`). A
+per-field fill of the RULES TEXT on a card on the frame (`locked.leveler_text`,
+sent by the creator only there, `isLevelerFrame`) keeps the card's two
+levels — their LEVEL lines and P/T lines byte for byte — and writes the top
+band and each level's abilities into their places, or a whole
+leveler-shaped text where the card has no LEVEL line yet
+(`levelerFillText`). It never removes or rewrites a LEVEL or P/T line: a
+card whose own levels are odd — one LEVEL line, three or more, a LEVEL
+line with no P/T line under it (`levelerFillShapeOf`) — is refused BEFORE
+the AI is asked, in words that say to fix the levels first
+(`levelerFillRefusal`); a text that comes back out of shape is refused at
+plan time too (both `LEVELER_TEXT_UNFIT`, 422: no job, nothing charged,
+nothing in the form moves). Every other fill sends what it always did. A REMIX of a leveler
+printing — the deck remix, Bulk Customize, Re-art — lands where the import
+lands (`remixFrameFor` → `finalizeImportMatch`: the Leveler kind on the
+frame once verified in the colour, its Scryfall text already in the
+shape; else main's landing, held to main's recorded outcomes by
+tests/unit/scryfall/leveler-fallback-main.test.ts). The finalized patch
+keeps main's landing (`printed_leveler_main`), so a second pass — Bulk
+Customize and Re-art finalize the import, then the remix again — with a
+narrower list still lands a 2003 printing on modern, and one already
+landed short of the frame is left as it is. A remix of an OWN card on the
+frame keeps it where the save's gates pass (`keptOwnFrame`, as any frame;
+even when its text has no levels). The remix copies the levels and only
+renames — never on a LEVEL, P/T or Level up line (`isLevelerStructureLine`,
+applyRemixNames' `keepLine`: a card titled "3" keeps its "3/3" and its
+{3}); a new name that made, unmade or rewrote one of those lines fails the
+step before the art, refunded once (`sameLevelerShape`,
+`REMIX_LEVELER_SHAPE_LOST` — the station's guard). The kind gate still
+keeps every non-leveler AI card off the frame, and
+tests/unit/ai/job-judge-pinned.test.ts holds every other AI call's system
+prompt, output schema and prompt — the judge's and the repair's included —
+to main's.
 
 An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
 template.

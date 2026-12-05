@@ -162,10 +162,34 @@ export const FLIP = designedCard({
   art_prompt: "A young wizard wreathed in ash and embers.",
 });
 
+/** A leveler (TODO 4.5e, PR 2): its levels are its rules text, in print's
+ *  shape (lib/ai/leveler-design.ts). */
+export const LEVELER = designedCard({
+  title: "Tidewatch Initiate",
+  cost: "{1}{U}",
+  subtypes: ["Merfolk", "Wizard"],
+  color_identity: ["blue"],
+  rules_text: [
+    "Level up {1}{U} ({1}{U}: Put a level counter on this. Level up only as a sorcery.)",
+    "LEVEL 1-3",
+    "2/3",
+    "Flying",
+    "LEVEL 4+",
+    "3/4",
+    "Flying",
+    "Whenever this creature attacks, draw a card.",
+  ].join("\n"),
+  flavor_text: null,
+  power: "1",
+  toughness: "2",
+  art_prompt: "A young merfolk wizard rising on a column of seawater above a tidal shrine.",
+});
+
 export const LAYOUT_DESIGNS = {
   saga: SAGA,
   adventure: ADVENTURE,
   prepare: PREPARE,
+  leveler: LEVELER,
   split: SPLIT,
   aftermath: AFTERMATH,
   flip: FLIP,
