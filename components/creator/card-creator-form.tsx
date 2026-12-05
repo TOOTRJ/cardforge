@@ -6156,7 +6156,6 @@ export function CardCreatorForm({
                 ) : (
                   <TextPanel
                     rulesTextRef={rulesTextRef}
-                    resetKey={resetKey}
                     onInsertSymbol={(token) =>
                       insertSymbol(rulesTextRef, token)
                     }

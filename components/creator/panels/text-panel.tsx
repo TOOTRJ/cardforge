@@ -59,12 +59,9 @@ type TextPanelProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into rules_text at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
-  /** The card the form was last reset to (CardCreatorForm's resetKey): a
-   *  structured editor forgets what was typed before a reset. */
-  resetKey?: string;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol, resetKey }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
   const {
     control,
     register,
@@ -104,7 +101,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, resetKey }: TextPanelP
           it, described by the helper or the error. No group around the two
           that would say "Rules text" twice (TODO 3b.24). */}
       {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} resetKey={resetKey} /> : null}
+      {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
       {station || leveler ? null : (
       <FieldGroup
         kind="control"

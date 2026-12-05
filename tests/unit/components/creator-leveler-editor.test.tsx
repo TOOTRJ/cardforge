@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { useEffect, useRef, type ReactNode } from "react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { FormProvider, useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
@@ -27,7 +27,10 @@ function Probe() {
   return null;
 }
 
-function Harness({ rulesText, children, resetKey }: { rulesText: string; children?: ReactNode; resetKey?: string }) {
+/** The harness's form, for a test that resets it as CardCreatorForm does. */
+const harness: { form: UseFormReturn<Record<string, unknown>> | null } = { form: null };
+
+function Harness({ rulesText, children }: { rulesText: string; children?: ReactNode }) {
   const form = useForm({
     defaultValues: {
       rules_text: rulesText,
@@ -44,9 +47,12 @@ function Harness({ rulesText, children, resetKey }: { rulesText: string; childre
     },
   });
   const ref = useRef<PipTextEditorHandle | null>(null);
+  useEffect(() => {
+    harness.form = form as unknown as UseFormReturn<Record<string, unknown>>;
+  });
   return (
     <FormProvider {...form}>
-      <LevelerEditor rulesTextRef={ref} onInsertSymbol={() => {}} resetKey={resetKey} />
+      <LevelerEditor rulesTextRef={ref} onInsertSymbol={() => {}} />
       {children}
       <Probe />
     </FormProvider>
@@ -151,13 +157,25 @@ describe("the leveler editor (components/creator/panels/leveler-editor.tsx)", ()
     expect(latest.rules).toBe(typed.replace("can't block", "can’t block — ever"));
   });
 
-  it("forgets the boxes typed in when the form is reset (the keyed same-card reset after a save)", async () => {
+  it("still tidies a box typed after a save when the save's refresh REBASES the form (keepValues), and forgets it when a reset replaces the text", async () => {
     const stored = "Level up {1}\nLEVEL 1-2\n1/1\nLEVEL 3+\n2/2\ncan't block";
-    const view = render(<Harness rulesText={stored} resetKey="card:1" />);
+    render(<Harness rulesText={stored} />);
+    // The same-card rebase while the form is dirty (CardCreatorForm: reset
+    // with keepValues): the box typed in is still the maker's.
     await typeRich("leveler_level_1", "can't block -- ever");
-    view.rerender(<Harness rulesText={stored} resetKey="card:2" />);
+    await act(async () => {
+      harness.form!.reset({ ...harness.form!.getValues(), rules_text: stored }, { keepValues: true, keepDirty: true, keepErrors: true });
+    });
     fireEvent.blur(document.querySelector('[data-field="leveler_level_1"]')!);
-    expect(latest.rules).toBe(stored.replace("can't block", "can't block -- ever"));
+    expect(latest.rules).toBe(stored.replace("can't block", "can’t block — ever"));
+    // A reset that REPLACES the text (another card, the refresh of a clean
+    // form): what it holds was not typed here — nothing is tidied.
+    await typeRich("leveler_level_1", "can't fly -- ever");
+    await act(async () => {
+      harness.form!.reset({ ...harness.form!.getValues(), rules_text: stored });
+    });
+    fireEvent.blur(document.querySelector('[data-field="leveler_level_1"]')!);
+    expect(latest.rules).toBe(stored);
   });
 
   it("labels the Card step's P/T as the BASE power / toughness on the leveler frame", () => {

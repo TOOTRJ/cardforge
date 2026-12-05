@@ -53,13 +53,9 @@ type LevelerEditorProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into the top band at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
-  /** The card the form was last reset to (CardCreatorForm's resetKey): a
-   *  reset — another card, or the same card's refresh after a save — forgets
-   *  which boxes were typed in. */
-  resetKey?: string;
 };
 
-export function LevelerEditor({ rulesTextRef, onInsertSymbol, resetKey }: LevelerEditorProps) {
+export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorProps) {
   const {
     control,
     setValue,
@@ -73,8 +69,13 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol, resetKey }: Levele
   // The rows, read from the text every time (a paste, a fill, an import, a
   // reset show up by themselves).
   const rows = levelerRowsOfText(rulesText);
+  // The text this editor last wrote: a text that arrives any other way (a
+  // reset that replaces the values, an import, a fill) is not the maker's
+  // typing (below).
+  const ownText = useRef(rulesText);
   const edit = (change: LevelerEdit): string => {
     const next = applyLevelerEdit(rulesText, change);
+    ownText.current = next;
     if (next !== rulesText) setValue("rules_text", next, { shouldDirty: true, shouldValidate: Boolean(errors.rules_text) });
     return next;
   };
@@ -110,10 +111,15 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol, resetKey }: Levele
   // only a box the maker typed in since it was last tidied: a box focused
   // and left untouched never changes (an edit never changes a field its
   // maker didn't touch, whatever else on the form is dirty).
+  // (Forgotten when the text is replaced from outside — another card, a
+  // reset that replaces the values, an import or a fill; never on the
+  // same-card rebase after a save, which keeps the values as typed.)
   const typedIn = useRef(new Set<string>());
   useEffect(() => {
+    if (rulesText === ownText.current) return;
+    ownText.current = rulesText;
     typedIn.current.clear();
-  }, [resetKey]);
+  }, [rulesText]);
   const tidyOnBlur = (box: string, text: string, write: (next: string) => void) => {
     if (!typedIn.current.has(box)) return;
     typedIn.current.delete(box);
