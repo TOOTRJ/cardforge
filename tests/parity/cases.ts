@@ -291,6 +291,13 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // TODO 4.5e PR 2: the two-colour Class (the gold master, the pinline split
+  // 40→60 %W, the column's paper 55→89 %W) and the holofoil stamp's notch
+  // on both frames (the black border risen into the foot, the oval 6 px
+  // above M15's).
+  { from: "class/wu/enchantment-short@pair", why: "class pair: the gold master, the outline split left / right, the column's paper from the first colour to the second" },
+  { from: "class/wu/enchantment-short@stamp-pair-split", why: "class: the stamp's one black notch piece over the pair master's foot, the oval in it" },
+  { from: "case/u/enchantment-short@stamp", why: "case: the stamp's notch over the Case's foot, the oval 6 px above M15's" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own
