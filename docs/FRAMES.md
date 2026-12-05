@@ -329,6 +329,13 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   and its three-plate sheet drawn over it at the pack's native 1500 × 2100
   (`workSize`), the blue arrows and plates and the white plates toned onto
   print ([The leveler frame](#the-leveler-frame-45e));
+- the Prototype frame (4.7, an addition): prototype — PipGlyph's own
+  composite (`scripts/build-prototype-frames.mjs`, numbers in
+  `scripts/lib/prototype-2022.mjs`): the published m15artifact/c master
+  under Card Conjurer's 'Prototype' band and plate in the band's colour,
+  toned onto print, and its cost boxes as pieces of their own
+  (`prototypecost/<k>-<n>`), bucket only
+  ([The Prototype frame](#the-prototype-frame-47));
 - the Universes Beyond frames (4.25): m15ub, m15ubartifact and m15ubland —
   the accurate 'Universes Beyond' pack (`m15/new/ub/`, the accurate M15
   pack's geometry and masks with smooth streaked art), their M15 twins'
@@ -5465,6 +5472,189 @@ either template. Later (owner decisions 10–11): PR 2 the gold-split pairs
 and the oval's notch in the frame foot; PR 3 the starfield dress (a new
 Class / Case following onto it where verified) and the see-through
 colourless Case; PR 4 the AI designer and its lint.
+
+### The Prototype frame (4.7)
+
+TODO 4.7's Prototype frame (owner decisions 1–13, 2026-12-04; research in
+`design-backup/prototype/research/`). The Brothers' War's (2022)
+**prototype** creatures (CR 719) print a second, smaller casting — a mana
+cost, a colour and a P/T — in an inset BAND across the top of the text
+box: the band in the prototype's colour, its cost in a box at its right
+end, its P/T on a plate of its own, the word "Prototype" and its reminder
+on the band's face; the rest of the text box is the artifact frame's.
+Reference: BRO #34 Autonomous Assembler (w), BRO #80 Spotter Thopter (u),
+BRO #120 Goring Warplow (b), MH3 #120 Frogmyr Enforcer (r), BRO #204 Rust
+Goliath (g). Until the owner verifies a colour
+nobody is offered the frame (an admin: `?previewFrames=prototype`).
+
+**What the prints show** (Scryfall `keyword:prototype`, 2026-12-04: 49
+printings, 40 paper, 21 cards). ONE design, the 2015 frame: 42 plain
+black-bordered printings (BRO, its promos, MH3, The List; YBRO and the
+Arena promos digital) and 7 extended-art ones (BRO's boosterfun). Every
+one is an Artifact Creature with a COLOURLESS main cost and ONE coloured
+band (w 11, u 10, b 7, r 8, g 13); none is legendary, none has a
+two-colour or colourless band, Scryfall gives no `card_faces` and its
+colour identity is the band's (CR 903.4). The prototype's cost is two
+symbols on 20 printings and three on 29 — print's SHORT box holds two, its
+LONG box three. 33 printings carry the oval stamp; 47 the reminder text.
+The band's text is set at 62 px on every printing, and so is the box under
+it (decision 13).
+
+**The masters** (frames bucket only): PipGlyph's own composite — the
+published `m15artifact/c` master (the artifact frame every prototype
+wears) with Card Conjurer's band (`rules<K>.png`) and band plate
+(`pt<K>.png`) drawn over it, source-over, at their native 1500 × 2100
+(the pack's 'Pinline' mask only tells the band's outline from its face,
+for the tones). `c` is m15artifact/c
+byte for byte (no band: no prototype is printed with a colourless band);
+gold `m` is Card Conjurer's gold band (decision 8: a band of two or more
+colours). The cost boxes are separate pieces (`prototypecost/<k>-<n>`,
+400 × 104 px at 1000, 1320; n = 2…5 symbols): print's short box for one or
+two symbols, the long box for three, and the long box RUN ON 68 px a
+symbol for four and five — its left end moved, the body filled from its
+own flat columns (`stretchCostBox`; decision 7). The card's own plate is
+the artifact's one plate under every key (`prototype/pt/<k>`, m15artifact's
+`pt/c` bytes). Measured on the prints (design-backup/prototype/research):
+Card Conjurer's band within 3 px of print, its plate and cost boxes 0–5 px
+(the BRO scans read 0.3 % larger than the masters; MH3 #120 within 1–3 px
+everywhere) — and its white band face, blue outline / plate / cost box,
+black outline, red cost box and green outline / cost box 12–25 ΔE off
+print (CIE76; every other region within 10), which the recipe tones onto
+print before the first tick (decision 6: `PROTOTYPE_PRINT_TONES`, a gain,
+a luma map or a shift per region, each region named in `TONE_REGIONS`; a
+tone change after a tick is a correction). Gold has no print: Card Conjurer's
+drawing, judged by eye (its references are documented nulls, as `c`'s).
+
+**The profile** (`prototype`): m15artifact's entry — bars, art window,
+type bar, cost row, set symbol, plate — with `prototype` (the band's inks:
+dark text, white digits; lib/cards/prototype.ts `PROTOTYPE` holds the
+geometry), the rules box moved under the band (from 1566 px) at
+`RULES_SIZE_PX.prototype` (62), `rulesAlignSwitch: false` (decision 9),
+and m15artifact's crown (opt-in; no prototype is printed legendary), stamp
+notch and collector line — their colourless key `a` under every band. No
+two-colour pair dress, no nickname plate.
+
+**The text** (decision 2): Scryfall's own oracle shape in the ONE
+`rules_text` — the first line `Prototype {1}{W} — 2/2 (reminder)`, then
+the box's lines (lib/cards/prototype.ts `parsePrototypeText`: a Prototype
+line is the word, a cost of mana symbols, a dash and a P/T, its reminder in
+brackets optional). The prototype's cost, colour and P/T live in that line
+only: no column, no `face_content`, no migration. The card's own cost and
+P/T are its own columns, and its MANA VALUE is its own cost's everywhere
+(CR 719.4: a deck's curve, the summary bar, the exports read `cost`, never
+the line). A second Prototype line stays in the box as typed.
+
+**The layout** (lib/cards/prototype-layout.ts `cardPrototype`): the band
+is the master's, never moved; its text ("Prototype" and the reminder) is a
+box of the ONE rules layout on the band's fixed rect (128–1146 × 1332–1534
+px), centred, at the largest rung ≤ 62 px that holds it; the cost box the
+cost's width needs is a FLOAT of it (a four- or five-symbol box runs into
+the text column: the lines on its rows break short of it) — the box follows
+the cost's DRAWN width (`prototypeCostBoxFor`), so a cost of large pips
+(hybrid, Phyrexian: wider discs) takes the next box up, as print's geometry
+asks; the longest box holds a cost whose first disc and its shadow start
+on the box's FILL (its border's inner edge 1021 px, gold's 1023, plus the
+shadow's 5 px: `PROTOTYPE_COST_MAX_WIDTH_PX`, 348 px — five symbols with
+up to two large pips); a wider one — six symbols, or five with three or
+more large pips (360 px and up; five hybrids 384) — would run out of it
+over the band's text, so it is never saved on the frame
+(`prototypeCostFits`: the drawn width, never a count; the creator's block
+below); the cost is the
+cost row's discs (60 px, 6 px apart, ending at 1376, centred on 1368 —
+print's; disc, gap and top even, so whole px in the 750 px bake too); the P/T is M15's P/T slot moved up onto the band's plate (digits
+white, print's 1451 px top). The result is the station's drawing
+(`StationDrawing`: the cost box as a `box` piece with its bucket `path`,
+the P/T value, the band's text and the new `costs`) drawn by both
+renderers through the station's one path — station, else leveler, else
+Class / Case, else the band, each frame its own; the box under the band is every
+card's plain rules box. A card on the frame with no Prototype line draws
+an empty band. On `c` (no band; never offered — a colourless card in the
+creator before its colour follows the cost) the band's words sit on the
+plain box with no cost box, the P/T in the text's ink.
+
+**The kind** (decision 1): "Prototype", a creature, the frame's alone
+(`TREATMENT_KINDS` + `EXCLUSIVE_KINDS`, the Prepare pattern); its chip
+stays dark until a colour is verified. Capability `prototype` (the kind
+needs `pt` and `prototype`). A NEW Prototype card starts "Artifact
+Creature" (decision 5: the type field's Artifact word, which the maker may
+remove) — remembered as a word a pick wrote (`kindTypeWord`,
+components/creator/borrowed-words.tsx): it comes out again when the card
+leaves the kind.
+
+**The colour** (decisions 3, 4): the card's colour IS the band's — one
+colour, gold for two or more — as Commander's colour identity counts it.
+A NEW card on the frame follows its prototype's cost
+(`usePrototypeColorFollow`, #863 round 2): when the cost (or the frame)
+changes — never by itself on opening — and only into a colour the frame is
+verified in (else the colour stays and the editor says why), until the
+maker PICKS a colour on the Card step (`markPicked`) for that card; a cost
+that names no colour (generic mana alone, an emptied row) is nothing to
+follow and never re-arms it; an import or Start over is another card
+(`reset`), whose colour is its own and which it follows again. An EDIT or a
+REMIX keeps the colour the card came with (nothing moves by opening one)
+and says so under the editor when the line's cost names another
+(`prototypeColorNote`, its reason: an edit's, a remix's, the maker's pick,
+or a colour not verified yet).
+
+**The creator**: the Text step's Prototype editor (`PrototypeEditor`,
+lib/creator/prototype-rows.ts) is a VIEW of the rules text — a row (the
+cost picker, power, toughness, the reminder's tick box) and the box under
+it, read again from the text on every change. Nothing is written on open,
+and a change rewrites ONLY its own part (`applyPrototypeEdit`, by line —
+`prototypeSpansOf`): the row its line, the box every other line, each
+keeping its characters and line ends. A save waits (`prototypeBlocked`,
+the message on the field, the focus there; never an untouched edit) for a
+new card's row (a cost, a power and a toughness), for a row the maker left
+INCOMPLETE — an emptied cost, power or toughness, or a power / toughness
+the line can't hold ("A": a P/T is digits, X, *, + and −, its own
+message; never written as a line the text no longer reads): the row's
+draft, which
+the creator form holds and its save reads (#863 round 2: never the line the
+row no longer shows saved without a word) — and for a cost too wide for
+the longest box (the drawn width). The draft is the form's store, which
+the editor reads (`createPrototypeDraftStore`): an import or Start over
+empties it.
+Print typography runs on the box alone, on a box the maker typed in that
+no longer reads as it opened (`openedRulesText`, as the station, Class and
+Case editors); on the server an edit converts only the parts whose text
+the save changed (`mapPrototypeParts`: the Prototype line is never
+converted).
+
+**The import** (decision 11): a creature whose oracle text opens with a
+Prototype line is the Prototype kind, its colour the band's. The 42 plain
+printings are EXACT on the frame once it is verified in their colour
+(`layout/2015`); the 7 extended-art ones NEAREST on it
+(`prototype/extended`, until its extended-art dress, PR 3). Short of the
+frame in the colour the import LANDS as main's did — the colourless
+artifact creature on m15artifact / extendedart, its text in the plain box
+(`printed_prototype_main`, finalizeImportMatch; held to main's recorded
+outcomes by tests/unit/scryfall/prototype-fallback-main.test.ts) — and its
+match still names the Prototype frame, judged in the band's colour ("not
+yet verified in white"), `landOn` main's frame, as the leveler's does: the
+chooser, the printings grid and the request log say what is missing, never
+main's generic "no prototype layout yet" (#863 round 2). The record stays
+on the patch; a second pass leaves a patch that already fell back alone.
+Already-imported cards keep their look (decision 12).
+
+**The AI** (PR 2): until then the AI is taught nothing of the frame, as
+the Class and Case frames until theirs (lib/cards/prototype-frame.ts): the
+dialog never offers it (`aiFrameOptions`); no AI path lands a card on it —
+the kind gate keeps a generated creature off it, and
+`withoutPrototypeFrames` leaves its combos out beside
+`withoutClassCaseFrames` in resolveGeneratedFrame and remixFrameFor;
+EVERY remix of a prototype printing lands where main's import did,
+whatever is verified (`prototypeMainPatch` in scryfallRemixMechanics and
+remixFrameFor); no per-field fill writes its rules text
+(`PROTOTYPE_UNFILLED_FIELDS`: the designer doesn't write the Prototype
+line — decision 10), and an idea's rules text goes into the box under the
+band, the card's Prototype line kept. Every AI landing of a design with a
+Prototype line is main's (tests/unit/ai/fixtures/prototype-ai-main.json,
+recorded on 87ded9070). A remix of an own prototype card keeps no
+Prototype frame (keptOwnFrame). The first ticks follow PR 1 (decision
+10).
+
+An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
+template.
 
 ### Each part in its own colour (4.26)
 
@@ -15032,12 +15222,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 111 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 112 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

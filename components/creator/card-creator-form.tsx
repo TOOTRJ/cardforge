@@ -129,6 +129,9 @@ import { KindChangeDialog } from "@/components/creator/kind-change-dialog";
 import { SecondPartLossDialog } from "@/components/creator/second-part-loss-dialog";
 import { ArtPanel } from "@/components/creator/panels/art-panel";
 import { TextPanel } from "@/components/creator/panels/text-panel";
+import { createPrototypeDraftStore, usePrototypeColorFollow, type PrototypeDraftStore } from "@/components/creator/panels/prototype-editor";
+import { activePrototypeDraft, applyPrototypeEdit, prototypeBlocked, prototypeRowsOfText } from "@/lib/creator/prototype-rows";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   useArtAutoFit,
   useImageNaturalSize,
@@ -260,6 +263,7 @@ import {
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isLevelerFrame } from "@/lib/cards/leveler-frame";
 import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
+import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
@@ -321,6 +325,8 @@ import {
   followsTokenNyxDressIn,
   typeLineHasWord,
   typeWordFrameFor,
+  withTypeWord,
+  kindTypeWord,
   KIND_DEFS,
   layoutKindTypeChoices,
   dfcFrontBodyFor,
@@ -1161,6 +1167,10 @@ export function CardCreatorForm({
   // the form): such a save needs no second part's name. (A holder object,
   // not a ref, as aiOrigins below: the schema is built during render.)
   const [forcedPrivateHolder] = useState(() => new Map<"of", (values: FormValues) => boolean>());
+  // …and the Prototype row's draft (TODO 4.7, #863 round 2): an emptied
+  // cost, power or toughness is the row's own state, which the save reads —
+  // never the line the row no longer shows saved without a word.
+  const [prototypeDraftStore] = useState<PrototypeDraftStore>(createPrototypeDraftStore);
   const formResolver = useMemo(
     () =>
       zodResolver(
@@ -1171,9 +1181,10 @@ export function CardCreatorForm({
           formBackBody,
           formSymbols,
           (values: FormValues) => forcedPrivateHolder.get("of")?.(values) ?? false,
+          (values: FormValues) => activePrototypeDraft(prototypeDraftStore.get(), values.rules_text),
         ),
       ),
-    [mode, defaults, card, formBackBody, formSymbols, forcedPrivateHolder],
+    [mode, defaults, card, formBackBody, formSymbols, forcedPrivateHolder, prototypeDraftStore],
   );
   const methods = useForm<FormValues>({
     defaultValues: defaults,
@@ -1380,6 +1391,15 @@ export function CardCreatorForm({
   const partColorVerifiedKeys = useMemo(() => new Set(verifiedFrameKeys), [verifiedFrameKeys]);
   const partColorFollow = useSecondPartColorFollow({ control, setValue }, mode !== "edit", partColorVerifiedKeys);
   const markPartColorTouched = partColorFollow.markTouched;
+  // A NEW prototype's colour follows its prototype's cost (TODO 4.7, owner
+  // decision 4: the band's colour is the card's) until the maker picks one,
+  // into a colour the frame is verified in only; an edit or a remix keeps
+  // the colour the card came with (#863 round 2).
+  const prototypeFollow = usePrototypeColorFollow({ control, setValue }, mode === "create", partColorVerifiedKeys);
+  const prototypeContext = useMemo(
+    () => ({ mode, draftStore: prototypeDraftStore, colorPicked: prototypeFollow.picked, verifiedKeys: partColorVerifiedKeys }),
+    [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
+  );
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1805,7 +1825,10 @@ export function CardCreatorForm({
   const forgetBorrowedWords = borrowedSeeds.forget;
   useEffect(() => {
     forgetBorrowedWords();
-  }, [forgetBorrowedWords, resetKey]);
+    // (…and the Prototype row's draft and colour follow: another card.)
+    prototypeDraftStore.set(null);
+    prototypeFollow.reset();
+  }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
   // controls that write a face's type words — a token's toggles, a borrowed
@@ -2424,6 +2447,10 @@ export function CardCreatorForm({
       settleTokenTextFollow();
       markPairTouched();
       partColorFollow.noteImport();
+      // A card put back is OPENED, never followed (TODO 4.7, #863 round 3):
+      // its colour stays as kept, a colour other than its band's the
+      // maker's own pick.
+      prototypeFollow.noteOpening();
     },
   });
   useEffect(() => {
@@ -2767,6 +2794,20 @@ export function CardCreatorForm({
       setValue("supertype", supertypeLeavingToken(getValues("supertype")), {
         shouldDirty: true,
       });
+    }
+    // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
+    // is an Artifact Creature, so the kind's pick writes "Artifact" into the
+    // type words — a word the maker may remove (the frame stays the
+    // artifact frame whatever the words say), remembered as a word a pick
+    // wrote: it comes out again when the card leaves the kind
+    // (kindTypeWord, borrowed-words.tsx).
+    if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
+      const word = kindTypeWord(nextKind);
+      const supertype = getValues("supertype") ?? "";
+      if (word && !typeLineHasWord({ cardType: patch.card_type, supertype }, word)) {
+        setValue("supertype", withTypeWord(supertype, word), { shouldDirty: true });
+        borrowedSeeds.seed(word);
+      }
     }
     const identitySnapshot = {
       title: getValues("title") ?? "",
@@ -3357,8 +3398,17 @@ export function CardCreatorForm({
     const classTemplate = normalizeFrameTemplate(getValues("frame_style.template"));
     const ideaOffClassFrame =
       patch.rules_text !== undefined && isClassCaseFrame(classTemplate) && !classFrameFits(classTemplate, patch.rules_text);
+    // …and the Prototype frame (TODO 4.7, owner decision 10 — the AI
+    // doesn't write the Prototype line until the frame's AI PR): an idea's
+    // rules text with no Prototype line goes into the box under the band,
+    // the card's own Prototype line kept (applyPrototypeEdit: that part
+    // alone).
+    const ideaIntoPrototypeBox =
+      patch.rules_text !== undefined && isPrototypeFrame(classTemplate) && prototypeRowsOfText(patch.rules_text).line === null;
     if (ideaOffClassFrame && isRevise) {
       toast.info(`The idea's rules text isn't laid out as a ${classFrameSections(classTemplate) === "levels" ? "Class's levels" : "Case's sections"} — the card keeps its own.`);
+    } else if (ideaIntoPrototypeBox) {
+      setValue("rules_text", applyPrototypeEdit(getValues("rules_text") ?? "", { part: "rest", text: patch.rules_text! }), { shouldDirty: true });
     } else {
       setIfPresent("rules_text", patch.rules_text);
       if (ideaOffClassFrame) setValue("frame_style.template", subtypeFrameFor(classTemplate, []), { shouldDirty: true });
@@ -3420,6 +3470,11 @@ export function CardCreatorForm({
     const patch = printTypographyPatch(rawPatch);
     // (An import brings its own faces: never a saga Faces pick — TODO 5.5 (b).)
     sagaFramePickRef.current = false;
+    // An import is another card (TODO 4.7, #863 round 2): its colour is the
+    // import's, and a new prototype's colour follows its cost again; the
+    // Prototype row's draft was the card before it.
+    prototypeFollow.reset();
+    prototypeDraftStore.set(null);
     const setIfPresent = (key: keyof FormValues, value: string | undefined) => {
       if (value === undefined) return;
       setValue(key, value as never, { shouldDirty: true });
@@ -4557,6 +4612,10 @@ export function CardCreatorForm({
     stashedSecondPartRef.current = {};
     secondPartFields.forget();
     forgetBorrowedWords();
+    // …and the Prototype row's draft and colour follow (TODO 4.7, #863
+    // round 3): another card — the follow on again, no half-typed row.
+    prototypeDraftStore.set(null);
+    prototypeFollow.reset();
     setRemixSource(null);
     openImportBaseline(null);
     setFrameSubstitution(null);
@@ -5820,6 +5879,10 @@ export function CardCreatorForm({
                 onKindSelect={handleKindSelect}
                 onColorIdentityChange={handleColorIdentityChange}
                 onPairTouched={markPairTouched}
+                // A colour picked BY HAND (never a frame pick's automatic
+                // switch): a new prototype's colour stops following its
+                // cost (TODO 4.7, owner decision 4).
+                onColorPicked={prototypeFollow.markPicked}
                 colorFrameFor={
                   tokenDefaultFrame && kind === "token"
                     ? (colorKey) =>
@@ -6197,10 +6260,11 @@ export function CardCreatorForm({
                     onInsertSymbol={(token) =>
                       insertSymbol(rulesTextRef, token)
                     }
-                    // The text the card opened with (the station, Class and
-                    // Case editors' baseline): an edit's or a remix's
-                    // starting text — `defaults`, which a save's refresh
-                    // resets the form to — none on a new card.
+                    prototypeContext={prototypeContext}
+                    // The text the card opened with (the station, Class,
+                    // Case and Prototype editors' baseline): an edit's or a
+                    // remix's starting text — `defaults`, which a save's
+                    // refresh resets the form to — none on a new card.
                     openedRulesText={mode === "create" ? null : defaults.rules_text}
                   />
                 )}
@@ -6220,6 +6284,21 @@ export function CardCreatorForm({
                       label="Generate flavor with AI"
                       disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
                       onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "stats" && f !== "rules_text"))}
+                    />
+                  </div>
+                ) : !landBasicKey && isPrototypeFrame(watched.frame_style?.template) ? (
+                  // The Prototype frame (TODO 4.7, owner decision 10): the AI
+                  // doesn't write the Prototype line until the frame's AI
+                  // PR — the flavor and the card's own power / toughness only.
+                  <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
+                    <p className="text-xs leading-5 text-muted">
+                      The AI writes the flavor{hasStats ? ` and ${statsLabel.toLowerCase()}` : ""} to fit the
+                      rest of the card. It doesn&rsquo;t write a prototype&rsquo;s rules text yet — that stays yours.
+                    </p>
+                    <AiFillButton
+                      label={hasStats ? `Generate flavor & ${statsLabel.toLowerCase()} with AI` : "Generate flavor with AI"}
+                      disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
+                      onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "rules_text" && (hasStats || f !== "stats")))}
                     />
                   </div>
                 ) : !landBasicKey ? (
@@ -6729,6 +6808,13 @@ export function CardCreatorForm({
       // chapter group takes it (its step opened, scrolled to the middle of
       // the view — clear of the sticky bars).
       const sagaRow = first === "saga_chapters" ? sagaNumeralsErrorRows(formErrors)[0] : undefined;
+      // …and a prototype with no Prototype line (TODO 4.7): the row's cost
+      // takes it — the same reading that puts the message in the row
+      // (prototypeBlocked).
+      const prototypeHold =
+        first === "rules_text" && getFrameProfile(normalizeFrameTemplate(getValues("frame_style.template"))).prototype
+          ? prototypeBlocked(getValues("rules_text"), activePrototypeDraft(prototypeDraftStore.get(), getValues("rules_text")))
+          : null;
       // …and a Class's level with no cost, a Case's empty To solve or Solved
       // (TODO 4.5e; the #858 check): the box that needs fixing takes it —
       // the level's cost group, the section's box — the same reading that
@@ -6736,6 +6822,7 @@ export function CardCreatorForm({
       const classSections = first === "rules_text" ? classFrameSections(getValues("frame_style.template")) : null;
       const classBlocked = classSections ? classCaseBlocked(classSections, getValues("rules_text")) : null;
       if (sagaRow !== undefined) goToField(sagaNumeralsField(sagaRow));
+      else if (prototypeHold && formErrors.rules_text?.message === prototypeHold.message) goToField(prototypeHold.field);
       else if (classBlocked && formErrors.rules_text?.message === classBlocked.message) goToField(classBlocked.field);
       else if (first) showField(first);
     },

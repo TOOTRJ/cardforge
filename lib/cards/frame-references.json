@@ -4856,6 +4856,78 @@
       "c": null
     }
   },
+  "prototype": {
+    "note": "The Prototype frame (TODO 4.7): The Brothers’ War’s prototype creatures (BRO 2022, MH3 2024) — the M15 artifact frame with an inset band at the top of the text box in the prototype cost’s colour: the Prototype ability, the prototype’s cost in its own box and its P/T on its own plate. The colour key is the BAND’s (the card’s colour: the prototype cost’s, owner decision 3); the references are the black-bordered plain printings of each band colour. m: no two-colour prototype is printed — Card Conjurer’s gold band, judged by eye. c: the artifact frame with no band (no prototype of no colour is printed); never offered.",
+    "colors": {
+      "w": [
+        {
+          "name": "Autonomous Assembler",
+          "set": "bro",
+          "scryfallId": "d5dee863-e6ef-4061-a877-ddd3c4dbe87e",
+          "curated": true
+        },
+        {
+          "name": "Steel Seraph",
+          "set": "bro",
+          "scryfallId": "1b6ef5f5-4058-4f89-a573-9e2da87a9f2e"
+        }
+      ],
+      "u": [
+        {
+          "name": "Spotter Thopter",
+          "set": "bro",
+          "scryfallId": "d90175ae-4109-4845-b3ff-1531fb67a0e1",
+          "curated": true
+        },
+        {
+          "name": "Depth Charge Colossus",
+          "set": "bro",
+          "scryfallId": "34e09173-a92d-4cc3-9d02-bf18ab0850ec"
+        }
+      ],
+      "b": [
+        {
+          "name": "Goring Warplow",
+          "set": "bro",
+          "scryfallId": "9d927dfd-ae66-4235-a61b-39c85d0c1222",
+          "curated": true
+        },
+        {
+          "name": "Phyrexian Fleshgorger",
+          "set": "bro",
+          "scryfallId": "62d37423-3445-412a-9abd-0480da404637"
+        }
+      ],
+      "r": [
+        {
+          "name": "Frogmyr Enforcer",
+          "set": "mh3",
+          "scryfallId": "981fdd21-a650-4360-9ea5-550399d1da91",
+          "curated": true
+        },
+        {
+          "name": "Blitz Automaton",
+          "set": "bro",
+          "scryfallId": "e4e5529a-848b-486c-97fb-1def35df7837"
+        }
+      ],
+      "g": [
+        {
+          "name": "Rust Goliath",
+          "set": "bro",
+          "scryfallId": "8348f73d-4226-4296-9d51-a2c497ee8270",
+          "curated": true
+        },
+        {
+          "name": "Rootwire Amalgam",
+          "set": "bro",
+          "scryfallId": "2498b591-4a80-459f-a639-fe4cf8880be2"
+        }
+      ],
+      "m": null,
+      "c": null
+    }
+  },
   "room": {
     "note": "The Room frame (TODO 4.27): Duskmourn's (2024) black-bordered Rooms — two doors, each a name bar with its cost and a text box, under ONE picture, with one type bar and a reminder band across the card. Each reference is a one-colour common or uncommon (no holofoil stamp: the Room's notch is a follow-up). Every printed Room is one colour per door: the two-colour ones (DSK #227 Restricted Office // Lecture Hall w|u, #230 Roaring Furnace // Steaming Sauna r|u, #235 Smoky Lounge // Misty Salon r|u) print each door in its own colour (TODO 4.26's part colour), judged by their doors' one-colour references. m and c: no Room is printed gold or colourless (the gold and colourless masters are the split pack's, built the same way, and stay unverified until a print appears).",
     "colors": {

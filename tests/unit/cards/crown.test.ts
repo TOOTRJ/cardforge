@@ -105,6 +105,9 @@ describe("which card draws the crown", () => {
       "omen",
       // The leveler frame (TODO 4.5e): M15's band over its M15 title bar.
       "m15leveler",
+      // The Prototype frame (TODO 4.7): M15's artifact band over its title
+      // bar, under every band.
+      "prototype",
       // The adventure frame (TODO 4.6f): M15's band, its arms faded.
       "adventure",
       // The full-art tokens' own floating crown (TODO 4.48).

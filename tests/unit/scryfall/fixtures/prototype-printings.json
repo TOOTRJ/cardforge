@@ -1,0 +1,1796 @@
+{
+  "_note": "Every prototype printing on Scryfall (layout:prototype, 49 printings), captured 2026-12-04 from GET /cards/search?q=layout:prototype&unique=prints&include_extras=true&include_variations=true and trimmed to the fields the import mapper and the frame signature registry read (scripts/lib/reference-printings.mjs). No image is kept.",
+  "printings": {
+    "bro-34": {
+      "id": "d5dee863-e6ef-4061-a877-ddd3c4dbe87e",
+      "name": "Autonomous Assembler",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "34",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Vigilance",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Assembly-Worker",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.",
+      "power": "4",
+      "toughness": "5",
+      "artist": "Slawomir Maniak"
+    },
+    "bro-35": {
+      "id": "74dfabfd-e13b-4512-a733-abe514be6404",
+      "name": "Combat Thresher",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "35",
+      "rarity": "uncommon",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Double strike",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {2}{W} — 1/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nDouble strike\nWhen this creature enters, draw a card.",
+      "power": "3",
+      "toughness": "3",
+      "artist": "Victor Harmatiuk"
+    },
+    "bro-38": {
+      "id": "1b6ef5f5-4058-4f89-a573-9e2da87a9f2e",
+      "name": "Steel Seraph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "38",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Flying",
+        "Vigilance"
+      ],
+      "type_line": "Artifact Creature — Angel",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W}{W} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nAt the beginning of combat on your turn, target creature you control gains your choice of flying, vigilance, or lifelink until end of turn.",
+      "power": "5",
+      "toughness": "4",
+      "artist": "Denys Tsiperko"
+    },
+    "bro-75": {
+      "id": "d6d74d2e-7382-4fe3-ac3e-6906203ffcc7",
+      "name": "Arcane Proxy",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "75",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Wizard",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {1}{U}{U} — 2/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, exile target instant or sorcery card with mana value less than or equal to this creature's power from your graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+      "power": "4",
+      "toughness": "3",
+      "artist": "Kekai Kotaki"
+    },
+    "bro-78": {
+      "id": "34e09173-a92d-4cc3-9d02-bf18ab0850ec",
+      "name": "Depth Charge Colossus",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "78",
+      "rarity": "common",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Dreadnought",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {4}{U}{U} — 6/6 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nThis creature doesn't untap during your untap step.\n{3}: Untap this creature.",
+      "power": "9",
+      "toughness": "9",
+      "artist": "Daniel Ljunggren"
+    },
+    "bro-79": {
+      "id": "420f0b81-8b87-4854-9dc4-6da84cc38623",
+      "name": "Hulking Metamorph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "79",
+      "rarity": "uncommon",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Shapeshifter",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {2}{U}{U} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nYou may have this creature enter as a copy of an artifact or creature you control, except it's an artifact creature in addition to its other types, and its power and toughness are equal to this creature's power and toughness.",
+      "power": "7",
+      "toughness": "7",
+      "artist": "Diego Gisbert"
+    },
+    "bro-80": {
+      "id": "d90175ae-4109-4845-b3ff-1531fb67a0e1",
+      "name": "Spotter Thopter",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "80",
+      "rarity": "uncommon",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Scry",
+        "Flying"
+      ],
+      "type_line": "Artifact Creature — Thopter",
+      "mana_cost": "{8}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {3}{U} — 2/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nWhen this creature enters, scry X, where X is its power.",
+      "power": "4",
+      "toughness": "5",
+      "artist": "Michael Phillippi"
+    },
+    "bro-120": {
+      "id": "9d927dfd-ae66-4235-a61b-39c85d0c1222",
+      "name": "Goring Warplow",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "120",
+      "rarity": "common",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Deathtouch"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {1}{B} — 1/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nDeathtouch",
+      "flavor_text": "Built to crush walls and wills in equal measure.",
+      "power": "5",
+      "toughness": "4",
+      "artist": "Wayne Reynolds"
+    },
+    "bro-121": {
+      "id": "62d37423-3445-412a-9abd-0480da404637",
+      "name": "Phyrexian Fleshgorger",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "121",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Lifelink",
+        "Menace",
+        "Ward",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Phyrexian Wurm",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {1}{B}{B} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nMenace, lifelink\nWard—Pay life equal to this creature's power.",
+      "power": "7",
+      "toughness": "5",
+      "artist": "Steve Prescott"
+    },
+    "bro-158": {
+      "id": "e4e5529a-848b-486c-97fb-1def35df7837",
+      "name": "Blitz Automaton",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "158",
+      "rarity": "common",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Haste",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {2}{R} — 3/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nHaste",
+      "flavor_text": "While Urza's machines favored defense, Mishra built his to end the war quickly.",
+      "power": "6",
+      "toughness": "4",
+      "artist": "Simon Dominic"
+    },
+    "bro-159": {
+      "id": "f7761ed0-a784-4dfb-ab6c-0f4b9a411cf3",
+      "name": "Fallaji Dragon Engine",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "159",
+      "rarity": "uncommon",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Flying"
+      ],
+      "type_line": "Artifact Creature — Dragon",
+      "mana_cost": "{8}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {2}{R} — 1/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\n{2}: This creature gets +1/+0 until end of turn.",
+      "power": "5",
+      "toughness": "5",
+      "artist": "Filip Burburan"
+    },
+    "bro-165": {
+      "id": "38fc1715-4ddb-4404-83c6-0b8a61922578",
+      "name": "Skitterbeam Battalion",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "165",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Haste",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {3}{R}{R} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it.",
+      "power": "4",
+      "toughness": "4",
+      "artist": "Leon Tukker"
+    },
+    "bro-197": {
+      "id": "6e6e5338-9b95-4ac7-a57c-5efaa6423531",
+      "name": "Boulderbranch Golem",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "197",
+      "rarity": "common",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {3}{G} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, you gain life equal to its power.",
+      "flavor_text": "\"Artifice is not the only form of creation.\"\n—Titania",
+      "power": "6",
+      "toughness": "5",
+      "artist": "Dan Murayama Scott"
+    },
+    "bro-198": {
+      "id": "50cc9b90-792e-4cf7-ab8c-cb616d94092a",
+      "name": "Cradle Clearcutter",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "198",
+      "rarity": "uncommon",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {2}{G} — 1/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\n{T}: Add an amount of {G} equal to this creature's power.",
+      "flavor_text": "A thousand years of growth, harvested in minutes.",
+      "power": "3",
+      "toughness": "6",
+      "produced_mana": [
+        "G"
+      ],
+      "artist": "Daarken"
+    },
+    "bro-200": {
+      "id": "64e2ec10-f45f-46ef-a076-52425bf3fe3b",
+      "name": "Iron-Craw Crusher",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "200",
+      "rarity": "uncommon",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Wurm",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {2}{G}{G} — 2/5 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhenever this creature attacks, target attacking creature gets +X/+0 until end of turn, where X is this creature's power.",
+      "power": "4",
+      "toughness": "6",
+      "artist": "Filip Burburan"
+    },
+    "bro-203": {
+      "id": "2498b591-4a80-459f-a639-fe4cf8880be2",
+      "name": "Rootwire Amalgam",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "203",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {1}{G} — 2/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\n{3}{G}{G}, Sacrifice this creature: Create an X/X colorless Golem artifact creature token, where X is three times this creature's power. It gains haste until end of turn. Activate only as a sorcery.",
+      "power": "5",
+      "toughness": "5",
+      "artist": "Leon Tukker"
+    },
+    "bro-204": {
+      "id": "8348f73d-4226-4296-9d51-a2c497ee8270",
+      "name": "Rust Goliath",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "204",
+      "rarity": "common",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Reach",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{10}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {3}{G}{G} — 3/5 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nReach, trample",
+      "flavor_text": "\"You know those seedpods cluttering the eastern approach? I've got an idea . . . .\"\n—Calle, Urzan sergeant",
+      "power": "10",
+      "toughness": "10",
+      "artist": "Nicholas Gregory"
+    },
+    "bro-292": {
+      "id": "a0418156-bcba-4edc-8ea5-ce9ca9b979bd",
+      "name": "Woodcaller Automaton",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "292",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{10}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {2}{G}{G} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, untap target land you control. It becomes a Treefolk creature with haste and base power and toughness equal to this creature's power and toughness. It's still a land.",
+      "power": "8",
+      "toughness": "8",
+      "artist": "Ryan Pancoast"
+    },
+    "bro-309": {
+      "id": "c58a6c36-7ca2-433c-95f4-b9b4d9f638b1",
+      "name": "Autonomous Assembler",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "309",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Vigilance",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Assembly-Worker",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.",
+      "power": "4",
+      "toughness": "5",
+      "artist": "Slawomir Maniak"
+    },
+    "bro-311": {
+      "id": "6a4a0d3d-58a7-42e3-923b-cc14b85716f6",
+      "name": "Steel Seraph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "311",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Flying",
+        "Vigilance"
+      ],
+      "type_line": "Artifact Creature — Angel",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W}{W} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nAt the beginning of combat on your turn, target creature you control gains your choice of flying, vigilance, or lifelink until end of turn.",
+      "power": "5",
+      "toughness": "4",
+      "artist": "Denys Tsiperko"
+    },
+    "bro-319": {
+      "id": "e57ef48e-66e6-4395-9cf2-6eb634523874",
+      "name": "Arcane Proxy",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "319",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Wizard",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {1}{U}{U} — 2/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, exile target instant or sorcery card with mana value less than or equal to this creature's power from your graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+      "power": "4",
+      "toughness": "3",
+      "artist": "Kekai Kotaki"
+    },
+    "bro-332": {
+      "id": "37dc4676-5e8e-4ce8-a7f7-8cb956bd5a10",
+      "name": "Phyrexian Fleshgorger",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "332",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Lifelink",
+        "Menace",
+        "Ward",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Phyrexian Wurm",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {1}{B}{B} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nMenace, lifelink\nWard—Pay life equal to this creature's power.",
+      "power": "7",
+      "toughness": "5",
+      "artist": "Steve Prescott"
+    },
+    "bro-343": {
+      "id": "db1fb5c7-f3e7-4c98-a5a4-3cf0571b6334",
+      "name": "Skitterbeam Battalion",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "343",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Haste",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {3}{R}{R} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it.",
+      "power": "4",
+      "toughness": "4",
+      "artist": "Leon Tukker"
+    },
+    "bro-351": {
+      "id": "a1c4622d-eecb-449c-acd4-c05ed4094b20",
+      "name": "Rootwire Amalgam",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "351",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {1}{G} — 2/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\n{3}{G}{G}, Sacrifice this creature: Create an X/X colorless Golem artifact creature token, where X is three times this creature's power. It gains haste until end of turn. Activate only as a sorcery.",
+      "power": "5",
+      "toughness": "5",
+      "artist": "Leon Tukker"
+    },
+    "bro-377": {
+      "id": "37065a61-3883-49fa-a931-8f1566451795",
+      "name": "Woodcaller Automaton",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "bro",
+      "set_name": "The Brothers' War",
+      "set_type": "expansion",
+      "collector_number": "377",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "frame_effects": [
+        "extendedart"
+      ],
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "boosterfun"
+      ],
+      "finishes": [
+        "nonfoil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{10}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {2}{G}{G} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, untap target land you control. It becomes a Treefolk creature with haste and base power and toughness equal to this creature's power and toughness. It's still a land.",
+      "power": "8",
+      "toughness": "8",
+      "artist": "Ryan Pancoast"
+    },
+    "pbro-34p": {
+      "id": "d4f99a7d-7446-4389-88a7-b884ff8f4fe1",
+      "name": "Autonomous Assembler",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "34p",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "promopack",
+        "stamped"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Vigilance",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Assembly-Worker",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.",
+      "power": "4",
+      "toughness": "5",
+      "artist": "Slawomir Maniak"
+    },
+    "pbro-34s": {
+      "id": "c6e664bc-7088-43ec-816f-449c37a81b44",
+      "name": "Autonomous Assembler",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "34s",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "prerelease",
+        "datestamped"
+      ],
+      "finishes": [
+        "foil"
+      ],
+      "keywords": [
+        "Vigilance",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Assembly-Worker",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.",
+      "power": "4",
+      "toughness": "5",
+      "artist": "Slawomir Maniak"
+    },
+    "pbro-38p": {
+      "id": "34a89318-edc8-462d-977c-d480c3ca6ba3",
+      "name": "Steel Seraph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "38p",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "promopack",
+        "stamped"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Flying",
+        "Vigilance"
+      ],
+      "type_line": "Artifact Creature — Angel",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W}{W} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nAt the beginning of combat on your turn, target creature you control gains your choice of flying, vigilance, or lifelink until end of turn.",
+      "power": "5",
+      "toughness": "4",
+      "artist": "Denys Tsiperko"
+    },
+    "pbro-38s": {
+      "id": "3c365c74-e61c-4b6e-8262-fc58f60d23b4",
+      "name": "Steel Seraph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "38s",
+      "rarity": "rare",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "prerelease",
+        "datestamped"
+      ],
+      "finishes": [
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Flying",
+        "Vigilance"
+      ],
+      "type_line": "Artifact Creature — Angel",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W}{W} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nAt the beginning of combat on your turn, target creature you control gains your choice of flying, vigilance, or lifelink until end of turn.",
+      "power": "5",
+      "toughness": "4",
+      "artist": "Denys Tsiperko"
+    },
+    "pbro-75p": {
+      "id": "3c094ce7-683c-4ef5-8ac3-c930386da78f",
+      "name": "Arcane Proxy",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "75p",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "promopack",
+        "stamped"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Wizard",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {1}{U}{U} — 2/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, exile target instant or sorcery card with mana value less than or equal to this creature's power from your graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+      "power": "4",
+      "toughness": "3",
+      "artist": "Kekai Kotaki"
+    },
+    "pbro-75s": {
+      "id": "8b9b1f6c-2c72-4cbb-ac96-20b486e20ea5",
+      "name": "Arcane Proxy",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "75s",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "prerelease",
+        "datestamped"
+      ],
+      "finishes": [
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Wizard",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {1}{U}{U} — 2/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, exile target instant or sorcery card with mana value less than or equal to this creature's power from your graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+      "power": "4",
+      "toughness": "3",
+      "artist": "Kekai Kotaki"
+    },
+    "pbro-121p": {
+      "id": "431024b1-c1da-49c4-bc43-7a1b283676b6",
+      "name": "Phyrexian Fleshgorger",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "121p",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "promopack",
+        "stamped"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Lifelink",
+        "Menace",
+        "Ward",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Phyrexian Wurm",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {1}{B}{B} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nMenace, lifelink\nWard—Pay life equal to this creature's power.",
+      "power": "7",
+      "toughness": "5",
+      "artist": "Steve Prescott"
+    },
+    "pbro-121s": {
+      "id": "a66b963d-1a01-46b4-bd68-8081489341ac",
+      "name": "Phyrexian Fleshgorger",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "121s",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "prerelease",
+        "datestamped"
+      ],
+      "finishes": [
+        "foil"
+      ],
+      "keywords": [
+        "Lifelink",
+        "Menace",
+        "Ward",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Phyrexian Wurm",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {1}{B}{B} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nMenace, lifelink\nWard—Pay life equal to this creature's power.",
+      "power": "7",
+      "toughness": "5",
+      "artist": "Steve Prescott"
+    },
+    "pbro-165p": {
+      "id": "20c76db5-4d24-4eb5-b356-f544b6866008",
+      "name": "Skitterbeam Battalion",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "165p",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "promopack",
+        "stamped"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Haste",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {3}{R}{R} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it.",
+      "power": "4",
+      "toughness": "4",
+      "artist": "Leon Tukker"
+    },
+    "pbro-165s": {
+      "id": "733ec128-4f64-4ba0-9cd7-89c15418dcbb",
+      "name": "Skitterbeam Battalion",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "165s",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "prerelease",
+        "datestamped"
+      ],
+      "finishes": [
+        "foil"
+      ],
+      "keywords": [
+        "Haste",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {3}{R}{R} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it.",
+      "power": "4",
+      "toughness": "4",
+      "artist": "Leon Tukker"
+    },
+    "pbro-203p": {
+      "id": "4bd6895c-9f61-4a35-be99-45fd58c7edb3",
+      "name": "Rootwire Amalgam",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "203p",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "promopack",
+        "stamped"
+      ],
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {1}{G} — 2/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\n{3}{G}{G}, Sacrifice this creature: Create an X/X colorless Golem artifact creature token, where X is three times this creature's power. It gains haste until end of turn. Activate only as a sorcery.",
+      "power": "5",
+      "toughness": "5",
+      "artist": "Leon Tukker"
+    },
+    "pbro-203s": {
+      "id": "ead0bbe2-5262-437c-8e27-fd6a25f49a2e",
+      "name": "Rootwire Amalgam",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "pbro",
+      "set_name": "The Brothers' War Promos",
+      "set_type": "promo",
+      "collector_number": "203s",
+      "rarity": "mythic",
+      "released_at": "2022-11-18",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "promo_types": [
+        "prerelease",
+        "datestamped"
+      ],
+      "finishes": [
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {1}{G} — 2/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\n{3}{G}{G}, Sacrifice this creature: Create an X/X colorless Golem artifact creature token, where X is three times this creature's power. It gains haste until end of turn. Activate only as a sorcery.",
+      "power": "5",
+      "toughness": "5",
+      "artist": "Leon Tukker"
+    },
+    "ybro-26": {
+      "id": "e2f1a70c-25c4-4f03-8b04-92b34ce4fe1b",
+      "name": "Forgefire Automaton",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "ybro",
+      "set_name": "Alchemy: The Brothers' War",
+      "set_type": "alchemy",
+      "collector_number": "26",
+      "rarity": "mythic",
+      "released_at": "2022-12-13",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {2}{B} — 3/2\nAt the beginning of your upkeep, return target creature card with power less than this creature's power from your graveyard to the battlefield. Its base power perpetually becomes equal to this creature's power.",
+      "power": "8",
+      "toughness": "5",
+      "artist": "Diego Gisbert"
+    },
+    "ybro-30": {
+      "id": "d40bfed4-7f86-486e-a903-0165cd40e77b",
+      "name": "Warzone Duplicator",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "ybro",
+      "set_name": "Alchemy: The Brothers' War",
+      "set_type": "alchemy",
+      "collector_number": "30",
+      "rarity": "rare",
+      "released_at": "2022-12-13",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil"
+      ],
+      "keywords": [
+        "Conjure",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {3}{U} — 3/3\nWhen this creature enters, return target creature an opponent controls with power less than this creature's power to its owner's hand. If that creature wasn't a token, conjure a duplicate of it into your hand. It perpetually gains prismatic.",
+      "power": "6",
+      "toughness": "6",
+      "artist": "Daniel Ljunggren"
+    },
+    "prm-105830": {
+      "id": "168603ca-6d87-41cc-92f9-9d38e1f10ffc",
+      "name": "Woodcaller Automaton",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105830",
+      "rarity": "rare",
+      "released_at": "2023-04-30",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{10}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {2}{G}{G} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, untap target land you control. It becomes a Treefolk creature with haste and base power and toughness equal to this creature's power and toughness. It's still a land.",
+      "power": "8",
+      "toughness": "8",
+      "artist": "Ryan Pancoast"
+    },
+    "prm-105620": {
+      "id": "c9652297-302e-44de-bacd-f892ac4f3d5f",
+      "name": "Steel Seraph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105620",
+      "rarity": "rare",
+      "released_at": "2023-05-01",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype",
+        "Flying",
+        "Vigilance"
+      ],
+      "type_line": "Artifact Creature — Angel",
+      "mana_cost": "{6}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W}{W} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nFlying\nAt the beginning of combat on your turn, target creature you control gains your choice of flying, vigilance, or lifelink until end of turn.",
+      "power": "5",
+      "toughness": "4",
+      "artist": "Denys Tsiperko"
+    },
+    "prm-105626": {
+      "id": "c175211c-719c-4754-8211-6fe4767a1380",
+      "name": "Autonomous Assembler",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105626",
+      "rarity": "rare",
+      "released_at": "2023-05-01",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Vigilance",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Assembly-Worker",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "W"
+      ],
+      "oracle_text": "Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.",
+      "power": "4",
+      "toughness": "5",
+      "artist": "Slawomir Maniak"
+    },
+    "prm-105680": {
+      "id": "98cf7cb0-33cb-4515-a7b5-f865c99c0ba1",
+      "name": "Arcane Proxy",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105680",
+      "rarity": "mythic",
+      "released_at": "2023-05-01",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Wizard",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {1}{U}{U} — 2/1 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nWhen this creature enters, if you cast it, exile target instant or sorcery card with mana value less than or equal to this creature's power from your graveyard. Copy that card. You may cast the copy without paying its mana cost.",
+      "power": "4",
+      "toughness": "3",
+      "artist": "Kekai Kotaki"
+    },
+    "prm-105722": {
+      "id": "34f0ddb8-23df-4818-ad70-fdc103011471",
+      "name": "Phyrexian Fleshgorger",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105722",
+      "rarity": "mythic",
+      "released_at": "2023-05-01",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Lifelink",
+        "Menace",
+        "Ward",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Phyrexian Wurm",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "B"
+      ],
+      "oracle_text": "Prototype {1}{B}{B} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nMenace, lifelink\nWard—Pay life equal to this creature's power.",
+      "power": "7",
+      "toughness": "5",
+      "artist": "Steve Prescott"
+    },
+    "prm-105748": {
+      "id": "cdead9ba-8122-4f61-b661-7f65c3ae4aaf",
+      "name": "Skitterbeam Battalion",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105748",
+      "rarity": "mythic",
+      "released_at": "2023-05-01",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Haste",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {3}{R}{R} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it.",
+      "power": "4",
+      "toughness": "4",
+      "artist": "Leon Tukker"
+    },
+    "prm-105768": {
+      "id": "4978dd16-fac0-416f-bcea-10db9955d886",
+      "name": "Rootwire Amalgam",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "prm",
+      "set_name": "Magic Online Promos",
+      "set_type": "promo",
+      "collector_number": "105768",
+      "rarity": "mythic",
+      "released_at": "2023-05-01",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "security_stamp": "oval",
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Golem",
+      "mana_cost": "{5}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {1}{G} — 2/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\n{3}{G}{G}, Sacrifice this creature: Create an X/X colorless Golem artifact creature token, where X is three times this creature's power. It gains haste until end of turn. Activate only as a sorcery.",
+      "power": "5",
+      "toughness": "5",
+      "artist": "Leon Tukker"
+    },
+    "mh3-120": {
+      "id": "981fdd21-a650-4360-9ea5-550399d1da91",
+      "name": "Frogmyr Enforcer",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "mh3",
+      "set_name": "Modern Horizons 3",
+      "set_type": "draft_innovation",
+      "collector_number": "120",
+      "rarity": "uncommon",
+      "released_at": "2024-06-14",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil",
+        "foil"
+      ],
+      "keywords": [
+        "Affinity",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Frog Myr",
+      "mana_cost": "{7}",
+      "colors": [],
+      "color_identity": [
+        "R"
+      ],
+      "oracle_text": "Prototype {3}{R} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nAffinity for artifacts (This spell costs {1} less to cast for each artifact you control.)",
+      "flavor_text": "Laws of nature on Mirrodin are always malleable.",
+      "power": "4",
+      "toughness": "4",
+      "artist": "Maxime Minard"
+    },
+    "plst-BRO-79": {
+      "id": "7e45ff7b-9e1b-41d0-8247-05a503ed2fa0",
+      "name": "Hulking Metamorph",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "plst",
+      "set_name": "The List",
+      "set_type": "masters",
+      "collector_number": "BRO-79",
+      "rarity": "uncommon",
+      "released_at": "2026-10-19",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil"
+      ],
+      "keywords": [
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Shapeshifter",
+      "mana_cost": "{9}",
+      "colors": [],
+      "color_identity": [
+        "U"
+      ],
+      "oracle_text": "Prototype {2}{U}{U} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nYou may have this creature enter as a copy of an artifact or creature you control, except it's an artifact creature in addition to its other types, and its power and toughness are equal to this creature's power and toughness.",
+      "power": "7",
+      "toughness": "7",
+      "artist": "Diego Gisbert"
+    },
+    "plst-BRO-204": {
+      "id": "9345f5ff-3020-4a81-b3a5-4d0b38ef1fc5",
+      "name": "Rust Goliath",
+      "layout": "prototype",
+      "lang": "en",
+      "set": "plst",
+      "set_name": "The List",
+      "set_type": "masters",
+      "collector_number": "BRO-204",
+      "rarity": "common",
+      "released_at": "2026-10-19",
+      "frame": "2015",
+      "border_color": "black",
+      "full_art": false,
+      "textless": false,
+      "finishes": [
+        "nonfoil"
+      ],
+      "keywords": [
+        "Reach",
+        "Trample",
+        "Prototype"
+      ],
+      "type_line": "Artifact Creature — Construct",
+      "mana_cost": "{10}",
+      "colors": [],
+      "color_identity": [
+        "G"
+      ],
+      "oracle_text": "Prototype {3}{G}{G} — 3/5 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nReach, trample",
+      "flavor_text": "\"You know those seedpods cluttering the eastern approach? I've got an idea . . . .\"\n—Calle, Urzan sergeant",
+      "power": "10",
+      "toughness": "10",
+      "artist": "Nicholas Gregory"
+    }
+  }
+}

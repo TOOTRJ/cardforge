@@ -319,6 +319,11 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/class-case-imports.test.ts (the import).
   "class",
   "case",
+  // …and the Prototype frame AND kind (TODO 4.7): a new template and a new
+  // kind, each the other's alone — every row naming either dropped, as the
+  // leveler's; pinned in tests/unit/cards/prototype.test.ts and
+  // tests/unit/scryfall/prototype-imports.test.ts.
+  "prototype",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
