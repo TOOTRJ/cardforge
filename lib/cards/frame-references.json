@@ -3325,7 +3325,7 @@
     }
   },
   "m15dfclandback": {
-    "note": "The transform LAND back (CC's 'Transform (Back) (New)' land frame, toned onto the one plain M15 land back scanned): verified on c against FIN #31's back, Cooking Campsite (face 1) — light tan bars with DARK name and type ink, a cream box, no P/T, no indicator. XLN / RIX / LCI print the parchment land back instead (TODO 5.8). The other keys are the same master, never offered.",
+    "note": "The transform LAND back (CC's 'Transform (Back) (New)' land frame, toned onto the one plain M15 land back scanned): verified on c against FIN #31's back, Cooking Campsite (face 1) — light tan bars with DARK name and type ink, a cream box, no P/T, no indicator. XLN / RIX print the Ixalan parchment land back instead (ixalanlandback, TODO 5.8); LCI's parchment back has no source and lands here, nearest. The other keys are the same master, never offered.",
     "colors": {
       "w": null,
       "u": null,
@@ -3341,6 +3341,91 @@
         }
       ],
       "m": null
+    }
+  },
+  "ixalanlandback": {
+    "note": "The Ixalan parchment land back (TODO 5.8; Card Conjurer's 'Ixalan Maps', colour-matched onto print): the land back Ixalan and Rivals of Ixalan print behind every compass-family card — the land icon at the top left, the name centred in small caps, the set symbol centred under it over the art's torn edge, a scroll banner and an opaque parchment page whose rims wear the colour of the mana the land makes. Every reference is the printing's BACK face (face 1). w XLN #22 Adanto, the First Fort; u XLN #74 Azcanta, the Sunken Ruin; b XLN #90 Temple of Aclazotz (alternate V17 #2); r XLN #173 Spitfire Bastion; g XLN #191 Itlimoc, Cradle of the Sun (alternate P22 #10, the Judge printing); m — a land that taps for ANY colour prints gold — XLN #235 Lost Vale and RIX #158 Winged Temple of Orazca (a two-colour front: its back prints gold, never a pair); c — a land that taps for colourless prints the grey land — XLN #250 Treasure Cove and #249 Spires of Orazca. The prerelease (PXLN / PRIX) and Buy-a-Box (PXTC) scans read a cast of their own (set aside, as every promo scan with one). Lost Caverns of Ixalan's parchment back (the ▼ at the right, cave paintings) is another drawing with no source: never a reference here.",
+    "colors": {
+      "w": [
+        {
+          "name": "Adanto, the First Fort",
+          "set": "xln",
+          "scryfallId": "05e2a5e6-3aaa-4096-bdd0-fcc1afe5a36c",
+          "face": 1
+        }
+      ],
+      "u": [
+        {
+          "name": "Azcanta, the Sunken Ruin",
+          "set": "xln",
+          "scryfallId": "1a7e242e-bb48-4134-a1c2-6033713d658f",
+          "face": 1
+        }
+      ],
+      "b": [
+        {
+          "name": "Temple of Aclazotz",
+          "set": "xln",
+          "scryfallId": "c4ac7570-e74e-4081-ac53-cf41e695b7eb",
+          "face": 1
+        },
+        {
+          "name": "Temple of Aclazotz",
+          "set": "v17",
+          "scryfallId": "d78cd000-3908-446d-b155-dd8af3d8f166",
+          "face": 1
+        }
+      ],
+      "r": [
+        {
+          "name": "Spitfire Bastion",
+          "set": "xln",
+          "scryfallId": "9e8c0009-787f-480b-84b6-bf297f1fb466",
+          "face": 1
+        }
+      ],
+      "g": [
+        {
+          "name": "Itlimoc, Cradle of the Sun",
+          "set": "xln",
+          "scryfallId": "b3b87bfc-f97f-4734-94f6-e3e2f335fc4d",
+          "face": 1
+        },
+        {
+          "name": "Itlimoc, Cradle of the Sun",
+          "set": "p22",
+          "scryfallId": "38b45fa7-ccbc-4fdc-9ba5-117f7671d056",
+          "face": 1
+        }
+      ],
+      "c": [
+        {
+          "name": "Treasure Cove",
+          "set": "xln",
+          "scryfallId": "c0f9c733-0818-4a03-8f0c-a163d09e0fff",
+          "face": 1
+        },
+        {
+          "name": "Spires of Orazca",
+          "set": "xln",
+          "scryfallId": "392af78e-34d5-4b1b-8b29-0e702271e4d7",
+          "face": 1
+        }
+      ],
+      "m": [
+        {
+          "name": "Lost Vale",
+          "set": "xln",
+          "scryfallId": "514d53be-6ade-4f73-a844-e9ae2dafd6ce",
+          "face": 1
+        },
+        {
+          "name": "Winged Temple of Orazca",
+          "set": "rix",
+          "scryfallId": "8e7554bc-8583-4059-8895-c3845bc27ae3",
+          "face": 1
+        }
+      ]
     }
   },
   "m15mdfcfront": {
@@ -4850,6 +4935,78 @@
           "name": "Kazandu Tuskcaller",
           "set": "c21",
           "scryfallId": "f5453591-6377-40de-892c-e8dd46687d11"
+        }
+      ],
+      "m": null,
+      "c": null
+    }
+  },
+  "prototype": {
+    "note": "The Prototype frame (TODO 4.7): The Brothers’ War’s prototype creatures (BRO 2022, MH3 2024) — the M15 artifact frame with an inset band at the top of the text box in the prototype cost’s colour: the Prototype ability, the prototype’s cost in its own box and its P/T on its own plate. The colour key is the BAND’s (the card’s colour: the prototype cost’s, owner decision 3); the references are the black-bordered plain printings of each band colour. m: no two-colour prototype is printed — Card Conjurer’s gold band, judged by eye. c: the artifact frame with no band (no prototype of no colour is printed); never offered.",
+    "colors": {
+      "w": [
+        {
+          "name": "Autonomous Assembler",
+          "set": "bro",
+          "scryfallId": "d5dee863-e6ef-4061-a877-ddd3c4dbe87e",
+          "curated": true
+        },
+        {
+          "name": "Steel Seraph",
+          "set": "bro",
+          "scryfallId": "1b6ef5f5-4058-4f89-a573-9e2da87a9f2e"
+        }
+      ],
+      "u": [
+        {
+          "name": "Spotter Thopter",
+          "set": "bro",
+          "scryfallId": "d90175ae-4109-4845-b3ff-1531fb67a0e1",
+          "curated": true
+        },
+        {
+          "name": "Depth Charge Colossus",
+          "set": "bro",
+          "scryfallId": "34e09173-a92d-4cc3-9d02-bf18ab0850ec"
+        }
+      ],
+      "b": [
+        {
+          "name": "Goring Warplow",
+          "set": "bro",
+          "scryfallId": "9d927dfd-ae66-4235-a61b-39c85d0c1222",
+          "curated": true
+        },
+        {
+          "name": "Phyrexian Fleshgorger",
+          "set": "bro",
+          "scryfallId": "62d37423-3445-412a-9abd-0480da404637"
+        }
+      ],
+      "r": [
+        {
+          "name": "Frogmyr Enforcer",
+          "set": "mh3",
+          "scryfallId": "981fdd21-a650-4360-9ea5-550399d1da91",
+          "curated": true
+        },
+        {
+          "name": "Blitz Automaton",
+          "set": "bro",
+          "scryfallId": "e4e5529a-848b-486c-97fb-1def35df7837"
+        }
+      ],
+      "g": [
+        {
+          "name": "Rust Goliath",
+          "set": "bro",
+          "scryfallId": "8348f73d-4226-4296-9d51-a2c497ee8270",
+          "curated": true
+        },
+        {
+          "name": "Rootwire Amalgam",
+          "set": "bro",
+          "scryfallId": "2498b591-4a80-459f-a639-fe4cf8880be2"
         }
       ],
       "m": null,

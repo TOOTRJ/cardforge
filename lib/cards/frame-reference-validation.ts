@@ -1,7 +1,7 @@
 import { hasBackFaceImage, type ScryfallCard } from "@/lib/scryfall/client";
 import {
   droppedFaceOf,
-  frameColorsFromScryfall,
+  importColorsFromScryfall,
   frameMatchFromScryfall,
   registryKindFromScryfall,
   parseTypeLine,
@@ -25,7 +25,8 @@ import {
   typeLineHasWord,
   type CardKind,
 } from "@/lib/creator/card-kinds";
-import { colorlessFaceFits, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, isDeclaredDfcBody, isDfcBackBody, sagaBackBodyFor, sagaCreatureBackBodyFor, templateHasBackFace, transformBackBodyFor } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_BODY, colorlessFaceFits, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, isDeclaredDfcBody, isDfcBackBody, ixalanLandBackBodyFor, sagaBackBodyFor, sagaCreatureBackBodyFor, templateHasBackFace, transformBackBodyFor } from "@/lib/cards/dfc";
+import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { eraGroupFrameLabel } from "@/lib/creator/frame-resolve";
 import { FRAME_TEMPLATE_LABELS, type FrameTemplate } from "@/types/card";
@@ -185,7 +186,19 @@ export function validateReferenceForCombo(
     } else {
       const back = card.card_faces?.[1];
       const backColor = pickFrameColorKey(referenceBackColorIdentity(card));
-      if (dfcBodyOf(template)?.land && dfcBodyOf(template)?.layout === "transform") {
+      if (template === IXALAN_LAND_BACK_BODY) {
+        // The Ixalan parchment land back (TODO 5.8) is one master per
+        // colour, its rims the colour of the mana the land makes — the
+        // import's rule (landManaColorIdentity over the back's own text).
+        const landColour = pickFrameColorKey(landManaColorIdentity(back?.oracle_text));
+        if (parseTypeLine(back?.type_line).card_type !== "land") {
+          errors.push(`${back?.name ?? card.name} isn't a land; the ${label} frame is a land back.`);
+        } else if (landColour !== colorKey) {
+          errors.push(
+            `${back?.name ?? card.name} taps for ${COLOR_WORD[landColour] ?? landColour} mana; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,
+          );
+        }
+      } else if (dfcBodyOf(template)?.land && dfcBodyOf(template)?.layout === "transform") {
         // The transform land back (5.1a) has ONE master under every key
         // and is verified on its colourless row, as the emblem is: any land
         // back is its reference, whatever colour its mana ability names.
@@ -229,6 +242,7 @@ export function validateReferenceForCombo(
             dfcIconFamilyFromEffects(card.frame_effects),
             dfcLookOf(template),
           ) ??
+          ixalanLandBackBodyFor("transform", { cardType: backTypes.card_type }, dfcIconFamilyFromEffects(card.frame_effects), dfcLookOf(template)) ??
           transformBackBodyFor(
             dfcIconFamilyFromEffects(card.frame_effects),
             backTypes.card_type,
@@ -270,7 +284,7 @@ export function validateReferenceForCombo(
     );
   }
 
-  const cardColor = pickFrameColorKey(frameColorsFromScryfall(card));
+  const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
   if (cardColor !== colorKey) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,

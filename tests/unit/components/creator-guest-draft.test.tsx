@@ -722,3 +722,37 @@ describe("the guest creator's account-only controls open the sign-up dialog (HM3
     expect(funnel.trackFunnelEvent).toHaveBeenCalledWith("guest_save_gate", { reason: "import" });
   });
 });
+
+// A kept PROTOTYPE card put back (TODO 4.7, #863 round 3): a restore is an
+// OPENING — the colour the guest kept stays, never followed to its band's;
+// one other than its band's was the guest's own pick, which a later cost
+// change keeps too.
+describe("a guest's kept prototype card, put back", () => {
+  const PROTOTYPE_VERIFIED = ["m15", "m15artifact", "prototype"].flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k)));
+  beforeEach(() => {
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:https://pipglyph.test/restored"), revokeObjectURL: vi.fn() }));
+  });
+
+  it("keeps the colour it was kept in — a red card with a white band comes back red", async () => {
+    const written = await guestWrittenDraft("Red Assembler");
+    kept.draft = {
+      ...written,
+      values: {
+        ...written.values,
+        card_type: "creature",
+        supertype: "Artifact",
+        color_identity: ["red"],
+        rules_text: "Prototype {1}{W} — 2/2\nFlying",
+        power: "4",
+        toughness: "4",
+        frame_style: { ...(written.values.frame_style as object), template: "prototype" },
+      } as never,
+    };
+    render(
+      <CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={PROTOTYPE_VERIFIED} guestDraft="restore" />,
+    );
+    await waitFor(() => expect(title().value).toBe("Red Assembler"));
+    await act(async () => {});
+    expect(preview.last?.colorIdentity).toEqual(["red"]);
+  });
+});

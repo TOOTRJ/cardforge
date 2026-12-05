@@ -500,6 +500,13 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // The Ixalan parchment land back (TODO 5.8, Card Conjurer 'Ixalan Maps'):
+  // the transform LAND back Ixalan and Rivals of Ixalan print behind every
+  // compass-family card (XLN / RIX 2017–18) — a parchment map with the land
+  // icon at the left, the name in small caps over the art and the type line
+  // on a scroll. A back body, never a card's own template. An addition: no
+  // stored card changes.
+  "ixalanlandback",
   // The modal bodies (TODO 5.1b, Card Conjurer 'Modal Regular'): a modal
   // double-faced card's two faces, the housing and the flipside strip in
   // the masters, the strip's two texts drawn from the other face
@@ -579,6 +586,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // (scripts/lib/cc-frames.mjs, the CC importer). An addition: no stored
   // card changes.
   "m15leveler",
+  // The PROTOTYPE frame (TODO 4.7; The Brothers' War's prototype creatures,
+  // BRO 2022 / MH3 2024): the M15 artifact frame with an inset band in the
+  // prototype cost's colour — the Prototype ability, the prototype's cost in
+  // its own box and its P/T on its own plate (CR 719.1). The published
+  // m15artifact/c master under Card Conjurer's prototype band and plate
+  // (scripts/build-prototype-frames.mjs). An addition: no stored card
+  // changes.
+  "prototype",
   "flip",
   "split",
   "aftermath",
@@ -863,6 +878,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15dfcbackleft: "Transform back (2016–2022)",
   m15dfclandfront: "Transform land front",
   m15dfclandback: "Transform land back",
+  ixalanlandback: "Transform land back (Ixalan)",
   // The modal bodies (TODO 5.1b).
   m15mdfcfront: "Modal front",
   m15mdfcback: "Modal back",
@@ -887,6 +903,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   prepare: "Prepare",
   omen: "Omen",
   m15leveler: "Leveler",
+  prototype: "Prototype",
   flip: "Flip",
   split: "Split",
   aftermath: "Aftermath",
@@ -1086,6 +1103,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15dfcbackleft: "m15",
   m15dfclandfront: "m15",
   m15dfclandback: "m15",
+  ixalanlandback: "m15",
   m15mdfcfront: "m15",
   m15mdfcback: "m15",
   m15mdfclandfront: "m15",
@@ -1105,6 +1123,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   prepare: "m15",
   omen: "m15",
   m15leveler: "m15",
+  prototype: "m15",
   flip: "m15",
   split: "m15",
   aftermath: "m15",

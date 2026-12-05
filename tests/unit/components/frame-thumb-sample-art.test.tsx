@@ -231,7 +231,10 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   column, no sample).
     // + the futureshifted pair (TODO 4.15: an opaque frame round its round
     //   window, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(121);
+    // + the Prototype frame (TODO 4.7: M15 artifact's opaque master, no sample).
+    // + the Ixalan parchment land back (TODO 5.8: an opaque parchment round
+    //   its window, no sample — a back body).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(123);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

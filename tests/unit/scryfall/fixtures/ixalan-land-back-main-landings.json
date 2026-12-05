@@ -1,0 +1,4610 @@
+{
+ "base": "origin/main",
+ "landings": {
+  "xln-22": {
+   "patch": {
+    "title": "Legion's Landing",
+    "cost": "{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink.\nWhen you attack with three or more creatures, transform Legion's Landing.",
+    "flavor_text": "\"I claim this land in the name of the queen.\"\n—Adrian Adanto of Lujio",
+    "artist_credit": "Svetlin Velinov",
+    "source_scryfall_id": "05e2a5e6-3aaa-4096-bdd0-fcc1afe5a36c",
+    "printing": {
+     "set": "xln",
+     "collector_number": "22",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Adanto, the First Fort",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+     "artist_credit": "Svetlin Velinov",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "xln-74": {
+   "patch": {
+    "title": "Search for Azcanta",
+    "cost": "{1}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta. (Look at the top card of your library. You may put that card into your graveyard.)",
+    "flavor_text": "The Sunken Ruin houses all the learning of a long-forgotten age.",
+    "artist_credit": "Magali Villeneuve",
+    "source_scryfall_id": "1a7e242e-bb48-4134-a1c2-6033713d658f",
+    "printing": {
+     "set": "xln",
+     "collector_number": "74",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Azcanta, the Sunken Ruin",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+     "artist_credit": "Magali Villeneuve",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "xln-90": {
+   "patch": {
+    "title": "Arguel's Blood Fast",
+    "cost": "{1}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast.",
+    "flavor_text": "Arguel's vision led him into the jungles of Ixalan . . .",
+    "artist_credit": "Daarken",
+    "source_scryfall_id": "c4ac7570-e74e-4081-ac53-cf41e695b7eb",
+    "printing": {
+     "set": "xln",
+     "collector_number": "90",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Aclazotz",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+     "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+     "artist_credit": "Daarken",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "xln-173": {
+   "patch": {
+    "title": "Vance's Blasting Cannons",
+    "cost": "{3}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, exile the top card of your library. If it's a nonland card, you may cast that card this turn.\nWhenever you cast your third spell in a turn, you may transform Vance's Blasting Cannons.",
+    "flavor_text": "With a broadside assault, Captain Vance carved the cliffs to form her new home.",
+    "artist_credit": "Jonas De Ro",
+    "source_scryfall_id": "9e8c0009-787f-480b-84b6-bf297f1fb466",
+    "printing": {
+     "set": "xln",
+     "collector_number": "173",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spitfire Bastion",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+     "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+     "artist_credit": "Jonas De Ro",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "xln-191": {
+   "patch": {
+    "title": "Growing Rites of Itlimoc",
+    "cost": "{2}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc.",
+    "artist_credit": "Grzegorz Rutkowski",
+    "source_scryfall_id": "b3b87bfc-f97f-4734-94f6-e3e2f335fc4d",
+    "printing": {
+     "set": "xln",
+     "collector_number": "191",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Itlimoc, Cradle of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+     "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+     "artist_credit": "Grzegorz Rutkowski",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "xln-234": {
+   "patch": {
+    "title": "Conqueror's Galleon",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Vehicle",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "When this Vehicle attacks, exile it at end of combat, then return it to the battlefield transformed under your control.\nCrew 4 (Tap any number of creatures you control with total power 4 or more: This Vehicle becomes an artifact creature until end of turn.)",
+    "power": "2",
+    "toughness": "10",
+    "artist_credit": "Emrah Elmasli",
+    "source_scryfall_id": "02bb4b2a-3c9f-48ab-b2a5-ae31f06b82d9",
+    "printing": {
+     "set": "xln",
+     "collector_number": "234",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Conqueror's Foothold",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+     "artist_credit": "Emrah Elmasli",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "xln-235": {
+   "patch": {
+    "title": "Dowsing Dagger",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Equipment",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "When this Equipment enters, target opponent creates two 0/2 green Plant creature tokens with defender.\nEquipped creature gets +2/+1.\nWhenever equipped creature deals combat damage to a player, you may transform this Equipment.\nEquip {2}",
+    "artist_credit": "Florian de Gesincourt",
+    "source_scryfall_id": "514d53be-6ade-4f73-a844-e9ae2dafd6ce",
+    "printing": {
+     "set": "xln",
+     "collector_number": "235",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Lost Vale",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+     "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+     "artist_credit": "Florian de Gesincourt",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "xln-243": {
+   "patch": {
+    "title": "Primal Amulet",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "Instant and sorcery spells you cast cost {1} less to cast.\nWhenever you cast an instant or sorcery spell, put a charge counter on this artifact. Then if there are four or more charge counters on it, you may remove those counters and transform it.",
+    "artist_credit": "John Avon",
+    "source_scryfall_id": "d4d379b5-7f56-4a7d-a4ac-131fc3d579c6",
+    "printing": {
+     "set": "xln",
+     "collector_number": "243",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Primal Wellspring",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+     "artist_credit": "John Avon",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "xln-249": {
+   "patch": {
+    "title": "Thaumatic Compass",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your end step, if you control seven or more lands, transform this artifact.",
+    "flavor_text": "\"Clearly, it indicates the aetheric azimuth of . . .\"\n—Jace Beleren",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "392af78e-34d5-4b1b-8b29-0e702271e4d7",
+    "printing": {
+     "set": "xln",
+     "collector_number": "249",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spires of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+     "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+     "artist_credit": "Yeong-Hao Han",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "xln-250": {
+   "patch": {
+    "title": "Treasure Map",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "artist_credit": "Cliff Childs",
+    "source_scryfall_id": "c0f9c733-0818-4a03-8f0c-a163d09e0fff",
+    "printing": {
+     "set": "xln",
+     "collector_number": "250",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Treasure Cove",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+     "flavor_text": "Half the treasure is the glory of finding it.",
+     "artist_credit": "Cliff Childs",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxln-22s": {
+   "patch": {
+    "title": "Legion's Landing",
+    "cost": "{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink.\nWhen you attack with three or more creatures, transform Legion's Landing.",
+    "flavor_text": "\"I claim this land in the name of the queen.\"\n—Adrian Adanto of Lujio",
+    "artist_credit": "Svetlin Velinov",
+    "source_scryfall_id": "4ee6e3d4-8c42-4632-b573-1ef0f2dc2030",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "22s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Adanto, the First Fort",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+     "artist_credit": "Svetlin Velinov",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxln-74s": {
+   "patch": {
+    "title": "Search for Azcanta",
+    "cost": "{1}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta. (Look at the top card of your library. You may put that card into your graveyard.)",
+    "flavor_text": "The Sunken Ruin houses all the learning of a long-forgotten age.",
+    "artist_credit": "Magali Villeneuve",
+    "source_scryfall_id": "dd67b716-713c-4925-ac9c-0acaa705d5a5",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "74s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Azcanta, the Sunken Ruin",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+     "artist_credit": "Magali Villeneuve",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxln-90s": {
+   "patch": {
+    "title": "Arguel's Blood Fast",
+    "cost": "{1}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast.",
+    "flavor_text": "Arguel's vision led him into the jungles of Ixalan . . .",
+    "artist_credit": "Daarken",
+    "source_scryfall_id": "f1ed1819-6e7b-432b-bedd-0ccda3c2ce15",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "90s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Aclazotz",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+     "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+     "artist_credit": "Daarken",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxln-173s": {
+   "patch": {
+    "title": "Vance's Blasting Cannons",
+    "cost": "{3}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, exile the top card of your library. If it's a nonland card, you may cast that card this turn.\nWhenever you cast your third spell in a turn, you may transform Vance's Blasting Cannons.",
+    "flavor_text": "With a broadside assault, Captain Vance carved the cliffs to form her new home.",
+    "artist_credit": "Jonas De Ro",
+    "source_scryfall_id": "0f4d3cec-bd91-4edd-9b6b-568e272e7891",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "173s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spitfire Bastion",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+     "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+     "artist_credit": "Jonas De Ro",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxln-191s": {
+   "patch": {
+    "title": "Growing Rites of Itlimoc",
+    "cost": "{2}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc.",
+    "artist_credit": "Grzegorz Rutkowski",
+    "source_scryfall_id": "7ea26869-d923-42e1-9b34-3993f63f64b4",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "191s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Itlimoc, Cradle of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+     "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+     "artist_credit": "Grzegorz Rutkowski",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxln-234s": {
+   "patch": {
+    "title": "Conqueror's Galleon",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Vehicle",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When this Vehicle attacks, exile it at end of combat, then return it to the battlefield transformed under your control.\nCrew 4 (Tap any number of creatures you control with total power 4 or more: This Vehicle becomes an artifact creature until end of turn.)",
+    "power": "2",
+    "toughness": "10",
+    "artist_credit": "Emrah Elmasli",
+    "source_scryfall_id": "c92712f9-2ee6-441e-b103-6d43410cf01d",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "234s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Conqueror's Foothold",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+     "artist_credit": "Emrah Elmasli",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxln-235s": {
+   "patch": {
+    "title": "Dowsing Dagger",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Equipment",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When this Equipment enters, target opponent creates two 0/2 green Plant creature tokens with defender.\nEquipped creature gets +2/+1.\nWhenever equipped creature deals combat damage to a player, you may transform this Equipment.\nEquip {2}",
+    "artist_credit": "Florian de Gesincourt",
+    "source_scryfall_id": "3d686db7-cd66-4d85-97a7-94263ef346e7",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "235s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Lost Vale",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+     "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+     "artist_credit": "Florian de Gesincourt",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxln-243s": {
+   "patch": {
+    "title": "Primal Amulet",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "Instant and sorcery spells you cast cost {1} less to cast.\nWhenever you cast an instant or sorcery spell, put a charge counter on this artifact. Then if there are four or more charge counters on it, you may remove those counters and transform it.",
+    "artist_credit": "John Avon",
+    "source_scryfall_id": "57c0e869-9324-4352-899c-61c0cc5484b9",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "243s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Primal Wellspring",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+     "artist_credit": "John Avon",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxln-249s": {
+   "patch": {
+    "title": "Thaumatic Compass",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your end step, if you control seven or more lands, transform this artifact.",
+    "flavor_text": "\"Clearly, it indicates the aetheric azimuth of . . .\"\n—Jace Beleren",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "0529769c-b70e-4856-a8ad-59c304d90e3a",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "249s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spires of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+     "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+     "artist_credit": "Yeong-Hao Han",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxln-250s": {
+   "patch": {
+    "title": "Treasure Map",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "artist_credit": "Cliff Childs",
+    "source_scryfall_id": "08ddcbee-906a-4b40-b585-99854dfd458c",
+    "printing": {
+     "set": "pxln",
+     "collector_number": "250s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Treasure Cove",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+     "flavor_text": "Half the treasure is the glory of finding it.",
+     "artist_credit": "Cliff Childs",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxtc-22": {
+   "patch": {
+    "title": "Legion's Landing",
+    "cost": "{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink.\nWhen you attack with three or more creatures, transform Legion's Landing.",
+    "flavor_text": "\"I claim this land in the name of the queen.\"\n—Adrian Adanto of Lujio",
+    "artist_credit": "Svetlin Velinov",
+    "source_scryfall_id": "af6a8b6f-344a-4a4f-8949-b3ab2465b74b",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "22",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Adanto, the First Fort",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxtc-74": {
+   "patch": {
+    "title": "Search for Azcanta",
+    "cost": "{1}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta. (Look at the top card of your library. You may put that card into your graveyard.)",
+    "flavor_text": "The Sunken Ruin houses all the learning of a long-forgotten age.",
+    "artist_credit": "Magali Villeneuve",
+    "source_scryfall_id": "1056ab38-416c-450b-9e99-1a3eefc39f32",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "74",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Azcanta, the Sunken Ruin",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxtc-90": {
+   "patch": {
+    "title": "Arguel's Blood Fast",
+    "cost": "{1}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast.",
+    "flavor_text": "Arguel's vision led him into the jungles of Ixalan ...",
+    "artist_credit": "Daarken",
+    "source_scryfall_id": "2b31d323-a715-4085-a711-8f2a3f4d9942",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "90",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Aclazotz",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+     "flavor_text": "... to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxtc-173": {
+   "patch": {
+    "title": "Vance's Blasting Cannons",
+    "cost": "{3}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, exile the top card of your library. If it's a nonland card, you may cast that card this turn.\nWhenever you cast your third spell in a turn, you may transform Vance's Blasting Cannons.",
+    "flavor_text": "With a broadside assault, Captain Vance carved the cliffs to form her new home.",
+    "artist_credit": "Jonas De Ro",
+    "source_scryfall_id": "b96daf2a-9065-484b-a078-c6ee5a0281ed",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "173",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spitfire Bastion",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+     "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxtc-191": {
+   "patch": {
+    "title": "Growing Rites of Itlimoc",
+    "cost": "{2}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc.",
+    "artist_credit": "Grzegorz Rutkowski",
+    "source_scryfall_id": "4ca05921-d3bd-4c39-8b37-243658a2f23f",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "191",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Itlimoc, Cradle of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+     "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "pxtc-234": {
+   "patch": {
+    "title": "Conqueror's Galleon",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Vehicle",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When this Vehicle attacks, exile it at end of combat, then return it to the battlefield transformed under your control.\nCrew 4 (Tap any number of creatures you control with total power 4 or more: This Vehicle becomes an artifact creature until end of turn.)",
+    "power": "2",
+    "toughness": "10",
+    "artist_credit": "Emrah Elmasli",
+    "source_scryfall_id": "5f233ff1-5a4a-47d3-b3d5-6a00a7a00732",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "234",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Conqueror's Foothold",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxtc-235": {
+   "patch": {
+    "title": "Dowsing Dagger",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Equipment",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When this Equipment enters, target opponent creates two 0/2 green Plant creature tokens with defender.\nEquipped creature gets +2/+1.\nWhenever equipped creature deals combat damage to a player, you may transform this Equipment.\nEquip {2}",
+    "artist_credit": "Florian de Gesincourt",
+    "source_scryfall_id": "560c1129-b375-4bb7-9595-9ca92945e5bd",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "235",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Lost Vale",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+     "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxtc-243": {
+   "patch": {
+    "title": "Primal Amulet",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "Instant and sorcery spells you cast cost {1} less to cast.\nWhenever you cast an instant or sorcery spell, put a charge counter on this artifact. Then if there are four or more charge counters on it, you may remove those counters and transform it.",
+    "artist_credit": "John Avon",
+    "source_scryfall_id": "9235dfc1-19bf-4923-84f7-721018514866",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "243",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Primal Wellspring",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxtc-249": {
+   "patch": {
+    "title": "Thaumatic Compass",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your end step, if you control seven or more lands, transform this artifact.",
+    "flavor_text": "\"Clearly, it indicates the aetheric azimuth of ...\"\n—Jace Beleren",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "e0123e46-77ab-400d-bac7-a0057e137fbb",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "249",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spires of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+     "flavor_text": "\"... a cryptic objective.\"\n—Jace Beleren",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "pxtc-250": {
+   "patch": {
+    "title": "Treasure Map",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "artist_credit": "Cliff Childs",
+    "source_scryfall_id": "1f6213d9-c65d-48da-a501-279db5f31d6a",
+    "printing": {
+     "set": "pxtc",
+     "collector_number": "250",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Treasure Cove",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+     "flavor_text": "Half the treasure is the glory of finding it.",
+     "artist_credit": "Jared Blando",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "v17-2": {
+   "patch": {
+    "title": "Arguel's Blood Fast",
+    "cost": "{1}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "mythic",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast.",
+    "flavor_text": "Arguel's vision led him into the jungles of Ixalan . . .",
+    "artist_credit": "Daarken",
+    "source_scryfall_id": "d78cd000-3908-446d-b155-dd8af3d8f166",
+    "printing": {
+     "set": "v17",
+     "collector_number": "2",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "V17",
+     "collector_number": "2",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Aclazotz",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+     "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+     "artist_credit": "Daarken",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "rix-158": {
+   "patch": {
+    "title": "Hadana's Climb",
+    "cost": "{1}{G}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "gu",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of combat on your turn, put a +1/+1 counter on target creature you control. Then if that creature has three or more +1/+1 counters on it, transform Hadana's Climb.",
+    "flavor_text": "Hadana seeks power in the service of peace.",
+    "artist_credit": "Titus Lunter",
+    "source_scryfall_id": "8e7554bc-8583-4059-8895-c3845bc27ae3",
+    "printing": {
+     "set": "rix",
+     "collector_number": "158",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Winged Temple of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+     "artist_credit": "Titus Lunter",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "rix-160": {
+   "patch": {
+    "title": "Journey to Eternity",
+    "cost": "{1}{B}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "subtypes_text": "Aura",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "bg",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "Enchant creature you control\nWhen enchanted creature dies, return it to the battlefield under your control, then return this card to the battlefield transformed under your control.",
+    "flavor_text": "Every journey has its inevitable end . . .",
+    "artist_credit": "Deruchenko Alexander",
+    "source_scryfall_id": "d81c4b3f-81c2-403b-8a5d-c9415f73a1f9",
+    "printing": {
+     "set": "rix",
+     "collector_number": "160",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Atzal, Cave of Eternity",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+     "flavor_text": ". . . but every end is a new beginning.",
+     "artist_credit": "Deruchenko Alexander",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "rix-165": {
+   "patch": {
+    "title": "Path of Mettle",
+    "cost": "{R}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "rw",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "When Path of Mettle enters, it deals 1 damage to each creature that doesn't have first strike, double strike, vigilance, or haste.\nWhenever you attack with at least two creatures that have first strike, double strike, vigilance, and/or haste, transform Path of Mettle.",
+    "artist_credit": "Victor Adame Minguez",
+    "source_scryfall_id": "66d9d524-3611-48d9-86c9-48e509e8ae70",
+    "printing": {
+     "set": "rix",
+     "collector_number": "165",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Metzali, Tower of Triumph",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+     "artist_credit": "Victor Adame Minguez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "rix-166": {
+   "patch": {
+    "title": "Profane Procession",
+    "cost": "{1}{W}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "wb",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "{3}{W}{B}: Exile target creature. Then if there are three or more cards exiled with Profane Procession, transform it.",
+    "flavor_text": "Vona sought a conqueror. Mavren sought a savior. Both found what they sought . . .",
+    "artist_credit": "Bastien L. Deharme",
+    "source_scryfall_id": "1d94ff37-f04e-48ee-8253-d62ab07f0632",
+    "printing": {
+     "set": "rix",
+     "collector_number": "166",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Tomb of the Dusk Rose",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+     "flavor_text": ". . . resting in the splendor of the dead.",
+     "artist_credit": "Bastien L. Deharme",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "rix-173": {
+   "patch": {
+    "title": "Storm the Vault",
+    "cost": "{2}{U}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "ur",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "Whenever one or more creatures you control deal combat damage to a player, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nAt the beginning of your end step, if you control five or more artifacts, transform Storm the Vault.",
+    "artist_credit": "Victor Adame Minguez",
+    "source_scryfall_id": "c16ba84e-a0cc-4c6c-9b80-713247b8fef9",
+    "printing": {
+     "set": "rix",
+     "collector_number": "173",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Vault of Catlacan",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+     "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+     "artist_credit": "Victor Adame Minguez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "rix-176": {
+   "patch": {
+    "title": "Azor's Gateway",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "mythic",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Draw a card, then exile a card from your hand. If cards with five or more different mana values are exiled with Azor's Gateway, you gain 5 life, untap Azor's Gateway, and transform it.",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "303d51ab-b9c4-4647-950f-291daabe7b81",
+    "printing": {
+     "set": "rix",
+     "collector_number": "176",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Sanctum of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+     "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+     "artist_credit": "Yeong-Hao Han",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "rix-179": {
+   "patch": {
+    "title": "Golden Guardian",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Artifact",
+    "subtypes_text": "Golem",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "Defender\n{2}: This creature fights another target creature you control. When this creature dies this turn, return it to the battlefield transformed under your control.",
+    "power": "4",
+    "toughness": "4",
+    "artist_credit": "Svetlin Velinov",
+    "source_scryfall_id": "397ba02d-f347-46f7-b028-dd4ba55faa2f",
+    "printing": {
+     "set": "rix",
+     "collector_number": "179",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Gold-Forge Garrison",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+     "flavor_text": "An army of living gold for the golden city.",
+     "artist_credit": "Svetlin Velinov",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "prix-158s": {
+   "patch": {
+    "title": "Hadana's Climb",
+    "cost": "{1}{G}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "gu",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of combat on your turn, put a +1/+1 counter on target creature you control. Then if that creature has three or more +1/+1 counters on it, transform Hadana's Climb.",
+    "flavor_text": "Hadana seeks power in the service of peace.",
+    "artist_credit": "Titus Lunter",
+    "source_scryfall_id": "9093ef42-ab58-45b3-9dd5-a30baf20c46a",
+    "printing": {
+     "set": "prix",
+     "collector_number": "158s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Winged Temple of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+     "artist_credit": "Titus Lunter",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "prix-160s": {
+   "patch": {
+    "title": "Journey to Eternity",
+    "cost": "{1}{B}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "subtypes_text": "Aura",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "bg",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "Enchant creature you control\nWhen enchanted creature dies, return it to the battlefield under your control, then return this card to the battlefield transformed under your control.",
+    "flavor_text": "Every journey has its inevitable end . . .",
+    "artist_credit": "Deruchenko Alexander",
+    "source_scryfall_id": "82b6bcb6-110d-47ec-8d41-31c156a45a41",
+    "printing": {
+     "set": "prix",
+     "collector_number": "160s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Atzal, Cave of Eternity",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+     "flavor_text": ". . . but every end is a new beginning.",
+     "artist_credit": "Deruchenko Alexander",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "prix-165s": {
+   "patch": {
+    "title": "Path of Mettle",
+    "cost": "{R}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "rw",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When Path of Mettle enters, it deals 1 damage to each creature that doesn't have first strike, double strike, vigilance, or haste.\nWhenever you attack with at least two creatures that have first strike, double strike, vigilance, and/or haste, transform Path of Mettle.",
+    "artist_credit": "Victor Adame Minguez",
+    "source_scryfall_id": "8d4aa064-240f-4aea-97b7-b687e67b4cb9",
+    "printing": {
+     "set": "prix",
+     "collector_number": "165s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Metzali, Tower of Triumph",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+     "artist_credit": "Victor Adame Minguez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "prix-166s": {
+   "patch": {
+    "title": "Profane Procession",
+    "cost": "{1}{W}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "wb",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{3}{W}{B}: Exile target creature. Then if there are three or more cards exiled with Profane Procession, transform it.",
+    "flavor_text": "Vona sought a conqueror. Mavren sought a savior. Both found what they sought . . .",
+    "artist_credit": "Bastien L. Deharme",
+    "source_scryfall_id": "828e8abf-30bc-486b-a3fb-8a0a9c73eeb1",
+    "printing": {
+     "set": "prix",
+     "collector_number": "166s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Tomb of the Dusk Rose",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+     "flavor_text": ". . . resting in the splendor of the dead.",
+     "artist_credit": "Bastien L. Deharme",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "prix-173s": {
+   "patch": {
+    "title": "Storm the Vault",
+    "cost": "{2}{U}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "ur",
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_two_color": true,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "Whenever one or more creatures you control deal combat damage to a player, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nAt the beginning of your end step, if you control five or more artifacts, transform Storm the Vault.",
+    "artist_credit": "Victor Adame Minguez",
+    "source_scryfall_id": "853c8df2-75b2-403e-87a4-5e5aa43a31b8",
+    "printing": {
+     "set": "prix",
+     "collector_number": "173s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Vault of Catlacan",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+     "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+     "artist_credit": "Victor Adame Minguez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "prix-176s": {
+   "patch": {
+    "title": "Azor's Gateway",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "mythic",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": false,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Draw a card, then exile a card from your hand. If cards with five or more different mana values are exiled with Azor's Gateway, you gain 5 life, untap Azor's Gateway, and transform it.",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "4d171fae-6c67-401d-84af-322cb300a078",
+    "printing": {
+     "set": "prix",
+     "collector_number": "176s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Sanctum of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+     "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+     "artist_credit": "Yeong-Hao Han",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "prix-179s": {
+   "patch": {
+    "title": "Golden Guardian",
+    "cost": "{4}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Artifact",
+    "subtypes_text": "Golem",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "Defender\n{2}: This creature fights another target creature you control. When this creature dies this turn, return it to the battlefield transformed under your control.",
+    "power": "4",
+    "toughness": "4",
+    "artist_credit": "Svetlin Velinov",
+    "source_scryfall_id": "7b597c97-dad9-4caf-adfc-b5a33dad9c8c",
+    "printing": {
+     "set": "prix",
+     "collector_number": "179s",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Gold-Forge Garrison",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+     "flavor_text": "An army of living gold for the golden city.",
+     "artist_credit": "Svetlin Velinov",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "sld-609": {
+   "patch": {
+    "title": "Havengul Laboratory",
+    "cost": "",
+    "kind": "transform",
+    "frame_template": "m15dfclandfront",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2015",
+    "printed_stamp": "triangle",
+    "rules_text": "{T}: Add {C}.\n{4}, {T}: Investigate. (Create a colorless Clue artifact token with \"{2}, Sacrifice this artifact: Draw a card.\")\nAt the beginning of your end step, if you sacrificed three or more Clues this turn, transform Havengul Laboratory.",
+    "flavor_text": "\"Today, we make history. Today, we make contact.\"\n—Dr. Martin Brenner",
+    "artist_credit": "Ravenna Tran",
+    "source_scryfall_id": "83a86763-c3fe-4cff-8b65-22cb329d112c",
+    "printing": {
+     "set": "sld",
+     "collector_number": "609",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "SLD",
+     "collector_number": "609",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Havengul Mystery",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "When this land transforms into Havengul Mystery, return target creature card from your graveyard to the battlefield.\nWhen the creature put onto the battlefield with Havengul Mystery leaves the battlefield, transform Havengul Mystery.\n{T}, Pay 1 life: Add {B}.",
+     "artist_credit": "Ravenna Tran",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfclandfront",
+    "card_type": "land"
+   }
+  },
+  "slx-9": {
+   "patch": {
+    "title": "Havengul Laboratory",
+    "cost": "",
+    "kind": "transform",
+    "frame_template": "m15dfclandfront",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2015",
+    "printed_stamp": "oval",
+    "rules_text": "{T}: Add {C}.\n{4}, {T}: Investigate. (Create a colorless Clue artifact token with \"{2}, Sacrifice this artifact: Draw a card.\")\nAt the beginning of your end step, if you sacrificed three or more Clues this turn, transform Havengul Laboratory.",
+    "artist_credit": "Rafater",
+    "source_scryfall_id": "823b019e-10c0-4712-8167-d4f37a71e782",
+    "printing": {
+     "set": "slx",
+     "collector_number": "9",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Havengul Mystery",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "When this land transforms into Havengul Mystery, return target creature card from your graveyard to the battlefield.\nWhen the creature put onto the battlefield with Havengul Mystery leaves the battlefield, transform Havengul Mystery.\n{T}, Pay 1 life: Add {B}.",
+     "artist_credit": "Rafater",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfclandfront",
+    "card_type": "land"
+   }
+  },
+  "p22-10": {
+   "patch": {
+    "title": "Growing Rites of Itlimoc",
+    "cost": "{2}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": true,
+    "printed_collector": "2015",
+    "printed_star": true,
+    "printed_stamp": "oval",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc.",
+    "artist_credit": "Dmitry Burmak",
+    "source_scryfall_id": "38b45fa7-ccbc-4fdc-9ba5-117f7671d056",
+    "printing": {
+     "set": "p22",
+     "collector_number": "10",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Itlimoc, Cradle of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+     "flavor_text": "\"The true treasures of our world are found in the wild places, where Ixalli's light shines brightest.\"\n—Huatli",
+     "artist_credit": "Dmitry Burmak",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "plst-XLN-22": {
+   "patch": {
+    "title": "Legion's Landing",
+    "cost": "{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink.\nWhen you attack with three or more creatures, transform Legion's Landing.",
+    "flavor_text": "\"I claim this land in the name of the queen.\"\n—Adrian Adanto of Lujio",
+    "artist_credit": "Svetlin Velinov",
+    "source_scryfall_id": "14a41e7e-9f68-4449-9e2c-4c862036bce5",
+    "printing": {
+     "set": "plst",
+     "collector_number": "XLN-22",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "XLN-22",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Adanto, the First Fort",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+     "artist_credit": "Svetlin Velinov",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "plst-XLN-74": {
+   "patch": {
+    "title": "Search for Azcanta",
+    "cost": "{1}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta. (Look at the top card of your library. You may put that card into your graveyard.)",
+    "flavor_text": "The Sunken Ruin houses all the learning of a long-forgotten age.",
+    "artist_credit": "Magali Villeneuve",
+    "source_scryfall_id": "174bf1be-0228-496d-a306-4a7837519e92",
+    "printing": {
+     "set": "plst",
+     "collector_number": "XLN-74",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "XLN-74",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Azcanta, the Sunken Ruin",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+     "artist_credit": "Magali Villeneuve",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "plst-RIX-158": {
+   "patch": {
+    "title": "Hadana's Climb",
+    "cost": "{1}{G}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "gu",
+    "printed_dfc_icon": "compass",
+    "printed_crown": true,
+    "printed_two_color": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "At the beginning of combat on your turn, put a +1/+1 counter on target creature you control. Then if that creature has three or more +1/+1 counters on it, transform Hadana's Climb.",
+    "flavor_text": "Hadana seeks power in the service of peace.",
+    "artist_credit": "Titus Lunter",
+    "source_scryfall_id": "c7b3b169-0d59-46bb-b750-9151abd78af6",
+    "printing": {
+     "set": "plst",
+     "collector_number": "RIX-158",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "RIX-158",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Winged Temple of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+     "artist_credit": "Titus Lunter",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "plst-RIX-160": {
+   "patch": {
+    "title": "Journey to Eternity",
+    "cost": "{1}{B}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "subtypes_text": "Aura",
+    "rarity": "rare",
+    "color_identity": [
+     "multicolor"
+    ],
+    "color_pair": "bg",
+    "printed_dfc_icon": "compass",
+    "printed_crown": true,
+    "printed_two_color": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Enchant creature you control\nWhen enchanted creature dies, return it to the battlefield under your control, then return this card to the battlefield transformed under your control.",
+    "flavor_text": "Every journey has its inevitable end . . .",
+    "artist_credit": "Deruchenko Alexander",
+    "source_scryfall_id": "dbfd926b-041b-404d-bd2d-2e4298076e3f",
+    "printing": {
+     "set": "plst",
+     "collector_number": "RIX-160",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "RIX-160",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Atzal, Cave of Eternity",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+     "flavor_text": ". . . but every end is a new beginning.",
+     "artist_credit": "Deruchenko Alexander",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "plst-RIX-176": {
+   "patch": {
+    "title": "Azor's Gateway",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "mythic",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Draw a card, then exile a card from your hand. If cards with five or more different mana values are exiled with Azor's Gateway, you gain 5 life, untap Azor's Gateway, and transform it.",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "de3daeef-e352-4cd9-8411-94ce25c57060",
+    "printing": {
+     "set": "plst",
+     "collector_number": "RIX-176",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "RIX-176",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Sanctum of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+     "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+     "artist_credit": "Yeong-Hao Han",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "plst-XLN-235": {
+   "patch": {
+    "title": "Dowsing Dagger",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "subtypes_text": "Equipment",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When this Equipment enters, target opponent creates two 0/2 green Plant creature tokens with defender.\nEquipped creature gets +2/+1.\nWhenever equipped creature deals combat damage to a player, you may transform this Equipment.\nEquip {2}",
+    "artist_credit": "Florian de Gesincourt",
+    "source_scryfall_id": "c5c10ebb-3a56-4ea2-813f-f56cf9aaaed2",
+    "printing": {
+     "set": "plst",
+     "collector_number": "XLN-235",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "XLN-235",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Lost Vale",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+     "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+     "artist_credit": "Florian de Gesincourt",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "plst-XLN-249": {
+   "patch": {
+    "title": "Thaumatic Compass",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your end step, if you control seven or more lands, transform this artifact.",
+    "flavor_text": "\"Clearly, it indicates the aetheric azimuth of . . .\"\n—Jace Beleren",
+    "artist_credit": "Yeong-Hao Han",
+    "source_scryfall_id": "9e60b262-f8cb-4f6b-95e4-acff4ee15df3",
+    "printing": {
+     "set": "plst",
+     "collector_number": "XLN-249",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "XLN-249",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Spires of Orazca",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+     "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+     "artist_credit": "Yeong-Hao Han",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "plst-XLN-250": {
+   "patch": {
+    "title": "Treasure Map",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "compass",
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "artist_credit": "Cliff Childs",
+    "source_scryfall_id": "a0abb596-d226-4853-8dad-b0f210bd4f7a",
+    "printing": {
+     "set": "plst",
+     "collector_number": "XLN-250",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "PLST",
+     "collector_number": "XLN-250",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Treasure Cove",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+     "flavor_text": "Half the treasure is the glory of finding it.",
+     "artist_credit": "Cliff Childs",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-26": {
+   "patch": {
+    "title": "Ojer Taq, Deepest Foundation",
+    "cost": "{4}{W}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Vigilance\nIf one or more creature tokens would be created under your control, three times that many of those tokens are created instead.\nWhen Ojer Taq dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "6",
+    "toughness": "6",
+    "artist_credit": "Cristi Balanescu",
+    "source_scryfall_id": "1ca79dd4-67fc-496c-96fc-489b039c4932",
+    "printing": {
+     "set": "lci",
+     "collector_number": "26",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "26",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Civilization",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Taq, Deepest Foundation.)\n{T}: Add {W}.\n{2}{W}, {T}: Transform this land. Activate only if you attacked with three or more creatures this turn and only as a sorcery.",
+     "flavor_text": "Chimil gave the Oltec life. Ojer Taq taught them how to live together.",
+     "artist_credit": "Cristi Balanescu",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-39": {
+   "patch": {
+    "title": "Thousand Moons Smithy",
+    "cost": "{2}{W}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Thousand Moons Smithy enters, create a white Gnome Soldier artifact creature token with \"This token's power and toughness are each equal to the number of artifacts and/or creatures you control.\"\nAt the beginning of your first main phase, you may tap five untapped artifacts and/or creatures you control. If you do, transform Thousand Moons Smithy.",
+    "artist_credit": "Manuel Castañón",
+    "source_scryfall_id": "4a6bec46-1acd-4726-b8d9-3045ac6a2ea2",
+    "printing": {
+     "set": "lci",
+     "collector_number": "39",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "39",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Barracks of the Thousand",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary Artifact",
+     "rules_text": "(Transforms from Thousand Moons Smithy.)\n{T}: Add {W}.\nWhenever you cast an artifact or creature spell using mana produced by Barracks of the Thousand, create a white Gnome Soldier artifact creature token with \"This token's power and toughness are each equal to the number of artifacts and/or creatures you control.\"",
+     "artist_credit": "Manuel Castañón",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-56": {
+   "patch": {
+    "title": "The Everflowing Well",
+    "cost": "{2}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When The Everflowing Well enters, mill two cards, then draw two cards.\nDescend 8 — At the beginning of your upkeep, if there are eight or more permanent cards in your graveyard, transform The Everflowing Well.",
+    "artist_credit": "David Álvarez",
+    "source_scryfall_id": "bf573fb7-fa6c-4df7-8e5e-1e071585361e",
+    "printing": {
+     "set": "lci",
+     "collector_number": "56",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "56",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "The Myriad Pools",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary Artifact",
+     "rules_text": "(Transforms from The Everflowing Well.)\n{T}: Add {U}.\nWhenever you cast a permanent spell using mana produced by The Myriad Pools, up to one other target permanent you control becomes a copy of that spell until end of turn.",
+     "artist_credit": "David Álvarez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-67": {
+   "patch": {
+    "title": "Ojer Pakpatiq, Deepest Epoch",
+    "cost": "{2}{U}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Flying\nWhenever you cast an instant spell from your hand, it gains rebound. (Exile it as it resolves. At the beginning of your next upkeep, you may cast it from exile without paying its mana cost.)\nWhen Ojer Pakpatiq dies, return it to the battlefield tapped and transformed under its owner's control with three time counters on it.",
+    "power": "4",
+    "toughness": "3",
+    "artist_credit": "Chris Rahn",
+    "source_scryfall_id": "a9d71007-bc04-4dff-ad3f-e2c0b5b4400e",
+    "printing": {
+     "set": "lci",
+     "collector_number": "67",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "67",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Cyclical Time",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Pakpatiq, Deepest Epoch.)\n{T}: Add {U}. Remove a time counter from this land.\n{2}{U}, {T}: Transform this land. Activate only if it has no time counters on it and only as a sorcery.",
+     "flavor_text": "Chimil gave the Oltec time. Ojer Pakpatiq gave them the tools to learn its lessons.",
+     "artist_credit": "Chris Rahn",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-88": {
+   "patch": {
+    "title": "Aclazotz, Deepest Betrayal",
+    "cost": "{3}{B}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "Bat, God",
+    "rarity": "mythic",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Flying, lifelink\nWhenever Aclazotz attacks, each opponent discards a card. For each opponent who can't, you draw a card.\nWhenever an opponent discards a land card, create a 1/1 black Bat creature token with flying.\nWhen Aclazotz dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "4",
+    "toughness": "4",
+    "artist_credit": "Steve Prescott",
+    "source_scryfall_id": "627c392c-4d18-4eb2-a4e8-c668f61f5487",
+    "printing": {
+     "set": "lci",
+     "collector_number": "88",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "88",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of the Dead",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Aclazotz, Deepest Betrayal.)\n{T}: Add {B}.\n{2}{B}, {T}: Transform this land. Activate only if a player has one or fewer cards in hand and only as a sorcery.",
+     "flavor_text": "Chimil gave the Oltec peace in death. Aclazotz ripped it away.",
+     "artist_credit": "Steve Prescott",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-108": {
+   "patch": {
+    "title": "Grasping Shadows",
+    "cost": "{3}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "rarity": "uncommon",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_collector": "2023",
+    "printed_stamp": "none",
+    "rules_text": "Whenever a creature you control attacks alone, it gains deathtouch and lifelink until end of turn. Put a dread counter on this enchantment. Then if there are three or more dread counters on it, transform it.",
+    "artist_credit": "Sam Wolfe Connelly",
+    "source_scryfall_id": "81b8b9c9-725d-476d-a3cf-55e3dc3e433d",
+    "printing": {
+     "set": "lci",
+     "collector_number": "108",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "108",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Shadows' Lair",
+     "cost": "",
+     "card_type": "land",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Grasping Shadows.)\n{T}: Add {B}.\n{B}, {T}, Remove a dread counter from this land: You draw a card and you lose 1 life.",
+     "flavor_text": "The shadows make no mark upon the flesh. It is the mind they claw and strangle.",
+     "artist_credit": "Sam Wolfe Connelly",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "lci-126": {
+   "patch": {
+    "title": "Tarrian's Journal",
+    "cost": "{1}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "subtypes_text": "Book",
+    "rarity": "rare",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{T}, Sacrifice another artifact or creature: Draw a card. Activate only as a sorcery.\n{2}, {T}, Discard your hand: Transform Tarrian's Journal.",
+    "flavor_text": "Though officially deemed a heretic for his reverent writings on Aclazotz, Tarrian is viewed as a holy martyr by the most radical sects of the Church of Dusk.",
+    "artist_credit": "Randy Gallegos",
+    "source_scryfall_id": "99255a66-b868-45fc-a2a9-0c89bd851b69",
+    "printing": {
+     "set": "lci",
+     "collector_number": "126",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "126",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "The Tomb of Aclazotz",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Tarrian's Journal.)\n{T}: Add {B}.\n{T}: You may cast a creature spell from your graveyard this turn. If you do, it enters with a finality counter on it and is a Vampire in addition to its other types. (If a creature with a finality counter on it would die, exile it instead.)",
+     "artist_credit": "Randy Gallegos",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-135": {
+   "patch": {
+    "title": "Brass's Tunnel-Grinder",
+    "cost": "{2}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Brass's Tunnel-Grinder enters, discard any number of cards, then draw that many cards plus one.\nAt the beginning of your end step, if you descended this turn, put a bore counter on Brass's Tunnel-Grinder. Then if there are three or more bore counters on it, remove those counters and transform it. (You descended if a permanent card was put into your graveyard from anywhere.)",
+    "artist_credit": "Cristi Balanescu",
+    "source_scryfall_id": "d61d8895-7f2e-4c77-951f-4f1a49e96f57",
+    "printing": {
+     "set": "lci",
+     "collector_number": "135",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "135",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Tecutlan, the Searing Rift",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Brass's Tunnel-Grinder.)\n{T}: Add {R}.\nWhenever you cast a permanent spell using mana produced by Tecutlan, discover X, where X is that spell's mana value.",
+     "artist_credit": "Cristi Balanescu",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-146": {
+   "patch": {
+    "title": "Dowsing Device",
+    "cost": "{1}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "uncommon",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_collector": "2023",
+    "printed_stamp": "none",
+    "rules_text": "Whenever this artifact or another artifact you control enters, up to one target creature you control gets +1/+0 and gains haste until end of turn. Then transform this artifact if you control four or more artifacts.",
+    "flavor_text": "\"A little innovation can lead to a big score.\"\n—Admiral Beckett Brass",
+    "artist_credit": "Olena Richards",
+    "source_scryfall_id": "3d715e9f-223d-462e-8ce3-eebbaf1cd021",
+    "printing": {
+     "set": "lci",
+     "collector_number": "146",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "146",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Geode Grotto",
+     "cost": "",
+     "card_type": "land",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Dowsing Device.)\n{T}: Add {R}.\n{2}{R}, {T}: Until end of turn, target creature gains haste and gets +X/+0, where X is the number of artifacts you control. Activate only as a sorcery.",
+     "artist_credit": "Olena Richards",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-158": {
+   "patch": {
+    "title": "Ojer Axonil, Deepest Might",
+    "cost": "{2}{R}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Trample\nIf a red source you control would deal an amount of noncombat damage less than Ojer Axonil's power to an opponent, that source deals damage equal to Ojer Axonil's power instead.\nWhen Ojer Axonil dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "4",
+    "toughness": "4",
+    "artist_credit": "Victor Adame Minguez",
+    "source_scryfall_id": "50f8e2b6-98c7-4f28-bb39-e1fbe841f1ee",
+    "printing": {
+     "set": "lci",
+     "collector_number": "158",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "158",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Power",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Axonil, Deepest Might.)\n{T}: Add {R}.\n{2}{R}, {T}: Transform this land. Activate only if red sources you controlled dealt 4 or more noncombat damage this turn and only as a sorcery.",
+     "flavor_text": "Chimil gave the Oltec passion. Ojer Axonil challenged them to harness it.",
+     "artist_credit": "Victor Adame Minguez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-188": {
+   "patch": {
+    "title": "Growing Rites of Itlimoc",
+    "cost": "{2}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc.",
+    "artist_credit": "Josu Hernaiz",
+    "source_scryfall_id": "004524bf-b249-4dac-9c10-44d57143feb9",
+    "printing": {
+     "set": "lci",
+     "collector_number": "188",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "188",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Itlimoc, Cradle of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+     "flavor_text": "Though the Sun Empire and the River Heralds once came together to plant the sacred forest, its roots have been tended by the mycoids ever since.",
+     "artist_credit": "Josu Hernaiz",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "lci-204": {
+   "patch": {
+    "title": "Ojer Kaslem, Deepest Growth",
+    "cost": "{3}{G}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Trample\nWhenever Ojer Kaslem deals combat damage to a player, reveal that many cards from the top of your library. You may put a creature card and/or a land card from among them onto the battlefield. Put the rest on the bottom in a random order.\nWhen Ojer Kaslem dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "6",
+    "toughness": "5",
+    "artist_credit": "Ryan Pancoast",
+    "source_scryfall_id": "0cbc43a3-8cba-4988-9de1-c89aedd79ada",
+    "printing": {
+     "set": "lci",
+     "collector_number": "204",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "204",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Cultivation",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Kaslem, Deepest Growth.)\n{T}: Add {G}.\n{2}{G}, {T}: Transform this land. Activate only if you control ten or more permanents and only as a sorcery.",
+     "flavor_text": "Chimil gave the Oltec sacred lands. Ojer Kaslem brought them to life.",
+     "artist_credit": "Ryan Pancoast",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-217": {
+   "patch": {
+    "title": "Twists and Turns",
+    "cost": "{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "rarity": "uncommon",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_collector": "2023",
+    "printed_stamp": "none",
+    "rules_text": "If a creature you control would explore, instead you scry 1, then that creature explores.\nWhen this enchantment enters, target creature you control explores.\nWhen a land you control enters, if you control seven or more lands, transform this enchantment.",
+    "artist_credit": "Deruchenko Alexander",
+    "source_scryfall_id": "3cdf691e-96a5-45c7-9b94-6f04af81c8e4",
+    "printing": {
+     "set": "lci",
+     "collector_number": "217",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "217",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Mycoid Maze",
+     "cost": "",
+     "card_type": "land",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Twists and Turns.)\n{T}: Add {G}.\n{3}{G}, {T}: Look at the top four cards of your library. You may reveal a creature card from among them and put that card into your hand. Put the rest on the bottom of your library in a random order.",
+     "artist_credit": "Deruchenko Alexander",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "lci-256": {
+   "patch": {
+    "title": "Matzalantli, the Great Door",
+    "cost": "{3}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{T}: Draw a card, then discard a card.\n{4}, {T}: Transform Matzalantli. Activate only if there are four or more permanent types among cards in your graveyard. (Artifact, battle, creature, enchantment, land, and planeswalker are permanent types.)",
+    "artist_credit": "Piotr Dura",
+    "source_scryfall_id": "b4c31b29-06ba-436d-a3d9-18f4796c39be",
+    "printing": {
+     "set": "lci",
+     "collector_number": "256",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "256",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "The Core",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Matzalantli.)\nFathomless descent — {T}: Add X mana of any one color, where X is the number of permanent cards in your graveyard.",
+     "flavor_text": "Centuries ago, under siege from the Mycotyrant, the Oltec sealed the Core off from the world... until Huatli's party arrived.",
+     "artist_credit": "Piotr Dura",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-267": {
+   "patch": {
+    "title": "Treasure Map",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "artist_credit": "Néstor Ossandón Leal",
+    "source_scryfall_id": "a924fe1e-a85e-4e14-88d2-ac55130638ab",
+    "printing": {
+     "set": "lci",
+     "collector_number": "267",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "267",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Treasure Cove",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+     "artist_credit": "Néstor Ossandón Leal",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-314": {
+   "patch": {
+    "title": "Ojer Taq, Deepest Foundation",
+    "cost": "{4}{W}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "showcase",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": false,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Vigilance\nIf one or more creature tokens would be created under your control, three times that many of those tokens are created instead.\nWhen Ojer Taq dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "6",
+    "toughness": "6",
+    "artist_credit": "Clint Lockwood",
+    "source_scryfall_id": "e87dff94-71ed-469e-a10e-3ddfbd4a8bec",
+    "printing": {
+     "set": "lci",
+     "collector_number": "314",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "314",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Civilization",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Taq, Deepest Foundation.)\n{T}: Add {W}.\n{2}{W}, {T}: Transform this land. Activate only if you attacked with three or more creatures this turn and only as a sorcery.",
+     "artist_credit": "Josu Hernaiz",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-315": {
+   "patch": {
+    "title": "Ojer Pakpatiq, Deepest Epoch",
+    "cost": "{2}{U}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "showcase",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": false,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Flying\nWhenever you cast an instant spell from your hand, it gains rebound. (Exile it as it resolves. At the beginning of your next upkeep, you may cast it from exile without paying its mana cost.)\nWhen Ojer Pakpatiq dies, return it to the battlefield tapped and transformed under its owner's control with three time counters on it.",
+    "power": "4",
+    "toughness": "3",
+    "artist_credit": "Clint Lockwood",
+    "source_scryfall_id": "a1fbfb8f-600e-4b29-98c5-7c6714d35347",
+    "printing": {
+     "set": "lci",
+     "collector_number": "315",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "315",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Cyclical Time",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Pakpatiq, Deepest Epoch.)\n{T}: Add {U}. Remove a time counter from this land.\n{2}{U}, {T}: Transform this land. Activate only if it has no time counters on it and only as a sorcery.",
+     "artist_credit": "Viko Menezes",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-316": {
+   "patch": {
+    "title": "Aclazotz, Deepest Betrayal",
+    "cost": "{3}{B}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "showcase",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "Bat, God",
+    "rarity": "mythic",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": false,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Flying, lifelink\nWhenever Aclazotz attacks, each opponent discards a card. For each opponent who can't, you draw a card.\nWhenever an opponent discards a land card, create a 1/1 black Bat creature token with flying.\nWhen Aclazotz dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "4",
+    "toughness": "4",
+    "artist_credit": "Clint Lockwood",
+    "source_scryfall_id": "95775b13-2761-424e-9828-2275ec987368",
+    "printing": {
+     "set": "lci",
+     "collector_number": "316",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "316",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of the Dead",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Aclazotz, Deepest Betrayal.)\n{T}: Add {B}.\n{2}{B}, {T}: Transform this land. Activate only if a player has one or fewer cards in hand and only as a sorcery.",
+     "artist_credit": "Viko Menezes",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-317": {
+   "patch": {
+    "title": "Ojer Axonil, Deepest Might",
+    "cost": "{2}{R}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "showcase",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": false,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Trample\nIf a red source you control would deal an amount of noncombat damage less than Ojer Axonil's power to an opponent, that source deals damage equal to Ojer Axonil's power instead.\nWhen Ojer Axonil dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "4",
+    "toughness": "4",
+    "artist_credit": "Clint Lockwood",
+    "source_scryfall_id": "5140d5d0-15ad-45b2-8ae8-aa53b1cd8132",
+    "printing": {
+     "set": "lci",
+     "collector_number": "317",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "317",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Power",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Axonil, Deepest Might.)\n{T}: Add {R}.\n{2}{R}, {T}: Transform this land. Activate only if red sources you controlled dealt 4 or more noncombat damage this turn and only as a sorcery.",
+     "artist_credit": "Viko Menezes",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-318": {
+   "patch": {
+    "title": "Ojer Kaslem, Deepest Growth",
+    "cost": "{3}{G}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "showcase",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "creature",
+    "supertype": "Legendary",
+    "subtypes_text": "God",
+    "rarity": "mythic",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": false,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "Trample\nWhenever Ojer Kaslem deals combat damage to a player, reveal that many cards from the top of your library. You may put a creature card and/or a land card from among them onto the battlefield. Put the rest on the bottom in a random order.\nWhen Ojer Kaslem dies, return it to the battlefield tapped and transformed under its owner's control.",
+    "power": "6",
+    "toughness": "5",
+    "artist_credit": "Clint Lockwood",
+    "source_scryfall_id": "d6ed63e0-d6f1-455a-b29c-e2c91dcfcc6e",
+    "printing": {
+     "set": "lci",
+     "collector_number": "318",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "318",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Temple of Cultivation",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Ojer Kaslem, Deepest Growth.)\n{T}: Add {G}.\n{2}{G}, {T}: Transform this land. Activate only if you control ten or more permanents and only as a sorcery.",
+     "artist_credit": "Eddie Mendoza",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "creature"
+   }
+  },
+  "lci-357": {
+   "patch": {
+    "title": "Thousand Moons Smithy",
+    "cost": "{2}{W}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Thousand Moons Smithy enters, create a white Gnome Soldier artifact creature token with \"This token's power and toughness are each equal to the number of artifacts and/or creatures you control.\"\nAt the beginning of your first main phase, you may tap five untapped artifacts and/or creatures you control. If you do, transform Thousand Moons Smithy.",
+    "artist_credit": "Manuel Castañón",
+    "source_scryfall_id": "89a0f7fe-6bff-4c0a-b419-1f4f457c194c",
+    "printing": {
+     "set": "lci",
+     "collector_number": "357",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "357",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Barracks of the Thousand",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary Artifact",
+     "rules_text": "(Transforms from Thousand Moons Smithy.)\n{T}: Add {W}.\nWhenever you cast an artifact or creature spell using mana produced by Barracks of the Thousand, create a white Gnome Soldier artifact creature token with \"This token's power and toughness are each equal to the number of artifacts and/or creatures you control.\"",
+     "artist_credit": "Manuel Castañón",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-363": {
+   "patch": {
+    "title": "The Everflowing Well",
+    "cost": "{2}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When The Everflowing Well enters, mill two cards, then draw two cards.\nDescend 8 — At the beginning of your upkeep, if there are eight or more permanent cards in your graveyard, transform The Everflowing Well.",
+    "artist_credit": "David Álvarez",
+    "source_scryfall_id": "581327f5-6e79-4720-9695-198b287a92bb",
+    "printing": {
+     "set": "lci",
+     "collector_number": "363",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "363",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "The Myriad Pools",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary Artifact",
+     "rules_text": "(Transforms from The Everflowing Well.)\n{T}: Add {U}.\nWhenever you cast a permanent spell using mana produced by The Myriad Pools, up to one other target permanent you control becomes a copy of that spell until end of turn.",
+     "artist_credit": "David Álvarez",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-371": {
+   "patch": {
+    "title": "Tarrian's Journal",
+    "cost": "{1}{B}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "subtypes_text": "Book",
+    "rarity": "rare",
+    "color_identity": [
+     "black"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{T}, Sacrifice another artifact or creature: Draw a card. Activate only as a sorcery.\n{2}, {T}, Discard your hand: Transform Tarrian's Journal.",
+    "flavor_text": "Though officially deemed a heretic for his reverent writings on Aclazotz, Tarrian is viewed as a holy martyr by the most radical sects of the Church of Dusk.",
+    "artist_credit": "Randy Gallegos",
+    "source_scryfall_id": "3577ac1a-7c14-4463-a8c0-530f37f3d935",
+    "printing": {
+     "set": "lci",
+     "collector_number": "371",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "371",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "The Tomb of Aclazotz",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Tarrian's Journal.)\n{T}: Add {B}.\n{T}: You may cast a creature spell from your graveyard this turn. If you do, it enters with a finality counter on it and is a Vampire in addition to its other types. (If a creature with a finality counter on it would die, exile it instead.)",
+     "artist_credit": "Randy Gallegos",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-373": {
+   "patch": {
+    "title": "Brass's Tunnel-Grinder",
+    "cost": "{2}{R}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "red"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Brass's Tunnel-Grinder enters, discard any number of cards, then draw that many cards plus one.\nAt the beginning of your end step, if you descended this turn, put a bore counter on Brass's Tunnel-Grinder. Then if there are three or more bore counters on it, remove those counters and transform it. (You descended if a permanent card was put into your graveyard from anywhere.)",
+    "artist_credit": "Cristi Balanescu",
+    "source_scryfall_id": "db940d06-5e3d-4831-a200-de614c093aca",
+    "printing": {
+     "set": "lci",
+     "collector_number": "373",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "373",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Tecutlan, the Searing Rift",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "subtypes_text": "Cave",
+     "rules_text": "(Transforms from Brass's Tunnel-Grinder.)\n{T}: Add {R}.\nWhenever you cast a permanent spell using mana produced by Tecutlan, discover X, where X is that spell's mana value.",
+     "artist_credit": "Cristi Balanescu",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-380": {
+   "patch": {
+    "title": "Growing Rites of Itlimoc",
+    "cost": "{2}{G}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc.",
+    "artist_credit": "Josu Hernaiz",
+    "source_scryfall_id": "36651c33-d570-4d48-a1d3-bac736d3f043",
+    "printing": {
+     "set": "lci",
+     "collector_number": "380",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "380",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Itlimoc, Cradle of the Sun",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+     "flavor_text": "Though the Sun Empire and the River Heralds once came together to plant the sacred forest, its roots have been tended by the mycoids ever since.",
+     "artist_credit": "Josu Hernaiz",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "lci-387": {
+   "patch": {
+    "title": "Matzalantli, the Great Door",
+    "cost": "{3}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "artifact",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{T}: Draw a card, then discard a card.\n{4}, {T}: Transform Matzalantli. Activate only if there are four or more permanent types among cards in your graveyard. (Artifact, battle, creature, enchantment, land, and planeswalker are permanent types.)",
+    "artist_credit": "Piotr Dura",
+    "source_scryfall_id": "5e03b08d-f0f1-40e8-af48-1622430bab38",
+    "printing": {
+     "set": "lci",
+     "collector_number": "387",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "387",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "The Core",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Matzalantli.)\nFathomless descent — {T}: Add X mana of any one color, where X is the number of permanent cards in your graveyard.",
+     "flavor_text": "Centuries ago, under siege from the Mycotyrant, the Oltec sealed the Core off from the world... until Huatli's party arrived.",
+     "artist_credit": "Piotr Dura",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "lci-391": {
+   "patch": {
+    "title": "Treasure Map",
+    "cost": "{2}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "extendedart",
+    "printing_detail": {
+     "set": "lci",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "artifact",
+    "rarity": "rare",
+    "color_identity": [
+     "colorless"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_collector": "2023",
+    "printed_stamp": "oval",
+    "rules_text": "{1}, {T}: Scry 1. Put a landmark counter on this artifact. Then if there are three or more landmark counters on it, remove those counters, transform this artifact, and create three Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+    "artist_credit": "Néstor Ossandón Leal",
+    "source_scryfall_id": "2018a8e6-7699-440f-94d5-91cf6ac3edb5",
+    "printing": {
+     "set": "lci",
+     "collector_number": "391",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "LCI",
+     "collector_number": "391",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Treasure Cove",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+     "artist_credit": "Néstor Ossandón Leal",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "artifact"
+   }
+  },
+  "rex-7": {
+   "patch": {
+    "title": "Welcome to . . .",
+    "cost": "{1}{G}{G}",
+    "kind": "saga",
+    "frame_template": "sagadfcfront",
+    "printing_treatment": "borderless",
+    "printing_detail": {
+     "set": "rex",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "enchantment",
+    "subtypes_text": "Saga",
+    "rarity": "rare",
+    "color_identity": [
+     "green"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "triangle",
+    "rules_text": "(As this Saga enters and after your draw step, add a lore counter.)\nI — For each opponent, up to one target noncreature artifact they control becomes a 0/4 Wall artifact creature with defender for as long as you control this Saga.\nII — Create a 3/3 green Dinosaur creature token with trample. It gains haste until end of turn.\nIII — Destroy all Walls. Exile this Saga, then return it to the battlefield transformed under your control.",
+    "artist_credit": "Villarrte",
+    "source_scryfall_id": "6d84e2d4-38bf-4d46-99a6-37c2dda66b16",
+    "printing": {
+     "set": "rex",
+     "collector_number": "7",
+     "border_color": "borderless",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "REX",
+     "collector_number": "7",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Jurassic Park",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Welcome to ....)\nEach Dinosaur card in your graveyard has escape. The escape cost is equal to the card's mana cost plus exile three other cards from your graveyard. (You may cast cards from your graveyard for their escape cost.)\n{T}: Add {G} for each Dinosaur you control.",
+     "artist_credit": "Villarrte",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "sagadfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "sld-1502": {
+   "patch": {
+    "title": "Search for Azcanta",
+    "nickname": "Heart of the Explorer",
+    "cost": "{1}{U}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "printing_treatment": "borderless",
+    "printing_detail": {
+     "set": "sld",
+     "fullArt": false,
+     "textless": false
+    },
+    "card_type": "enchantment",
+    "supertype": "Legendary",
+    "rarity": "rare",
+    "color_identity": [
+     "blue"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_crown": true,
+    "printed_collector": "2023",
+    "printed_stamp": "triangle",
+    "rules_text": "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform ~. (Look at the top card of your library. You may put that card into your graveyard.)",
+    "artist_credit": "Jonas De Ro",
+    "source_scryfall_id": "6168edd9-0e1b-4ff9-b1c4-18d56866858a",
+    "printing": {
+     "set": "sld",
+     "collector_number": "1502",
+     "border_color": "borderless",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "SLD",
+     "collector_number": "1502",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Azcanta, the Sunken Ruin",
+     "cost": "",
+     "card_type": "land",
+     "supertype": "Legendary",
+     "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+     "artist_credit": "Jonas De Ro",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  },
+  "fin-31": {
+   "patch": {
+    "title": "Sidequest: Catch a Fish",
+    "cost": "{2}{W}",
+    "kind": "transform",
+    "frame_template": "m15dfcfront",
+    "card_type": "enchantment",
+    "rarity": "uncommon",
+    "color_identity": [
+     "white"
+    ],
+    "printed_dfc_icon": "arrows",
+    "printed_collector": "2023",
+    "printed_stamp": "triangle",
+    "rules_text": "At the beginning of your upkeep, look at the top card of your library. If it's an artifact or creature card, you may reveal it and put it into your hand. If you put a card into your hand this way, create a Food token and transform this enchantment.",
+    "flavor_text": "\"I am Noctis, Prince of Lucis and King of Fishing!\"",
+    "artist_credit": "Gal Or",
+    "source_scryfall_id": "bdb5452e-d97f-409b-91d0-2664f39b09b8",
+    "printing": {
+     "set": "fin",
+     "collector_number": "31",
+     "border_color": "black",
+     "full_art": false,
+     "textless": false
+    },
+    "collector": {
+     "set_code": "FIN",
+     "collector_number": "31",
+     "lang": "en"
+    },
+    "preview_art_url": null,
+    "back_face": {
+     "color_identity": [
+      "colorless"
+     ],
+     "frame_style": {
+      "template": "m15dfclandback"
+     },
+     "title": "Cooking Campsite",
+     "cost": "",
+     "card_type": "land",
+     "rules_text": "{T}: Add {W}.\n{3}, {T}, Sacrifice an artifact: Put a +1/+1 counter on each creature you control. Activate only as a sorcery.",
+     "flavor_text": "\"Seeing how you enjoy fishing, you should learn how to prepare your catch.\"\n—Ignis Scientia",
+     "artist_credit": "Gal Or",
+     "imported_art_url": null
+    }
+   },
+   "remix": {
+    "ok": true,
+    "template": "m15dfcfront",
+    "card_type": "enchantment"
+   }
+  }
+ }
+}

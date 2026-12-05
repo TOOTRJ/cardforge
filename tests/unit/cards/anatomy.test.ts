@@ -383,6 +383,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "omen",
       // The leveler frame (TODO 4.5e): M15's crown band, no pairs.
       "m15leveler",
+      // The Prototype frame (TODO 4.7): M15's artifact crown band, no pairs.
+      "prototype",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
       "extendedartub", "extendedartubland",
@@ -441,8 +443,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // twoColorSplit; nor extended art's snow dress, TODO 4.72: no
       // two-colour extended snow card is printed; nor the Omen frame, TODO
       // 4.27: no two-colour Omen creature is printed in paper; nor the
-      // leveler frame, TODO 4.5e: no gold leveler is printed.)
-      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && !NYX_TOKENS.includes(t)),
+      // leveler frame, TODO 4.5e: no gold leveler is printed; nor the
+      // Prototype frame, TODO 4.7: its frame is the artifact frame under a
+      // band, and no two-colour prototype is printed.)
+      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && t !== "prototype" && !NYX_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -629,6 +633,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "omen",
     // …and the leveler frame (4.5e): M15's notch over its M15 bottom bar.
     "m15leveler",
+    // …and the Prototype frame (4.7): the artifact's notch under every band.
+    "prototype",
     // …and the D&D Sourcebook (4.11 wave 2): the pack's own oval piece.
     "dndsourcebook",
     // …and the MKM dossier (4.11 wave 2): the pack's one oval piece.

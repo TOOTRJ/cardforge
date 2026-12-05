@@ -1,3 +1,4 @@
+import { PROTOTYPE } from "@/lib/cards/prototype";
 import { STATION } from "@/lib/cards/station";
 import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 
@@ -19,6 +20,10 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
 //   levels  the leveler frame's box: its bands' text, labels and P/Ts
+//   prototype.text / .cost / .pt  the Prototype frame's band: its text,
+//           the cost in its box and the prototype's P/T on the band's plate
+//           — three regions, so a disc or a digit is never judged under the
+//           text's allowance
 //   band    a frame's own words in a band of their own (the Room's unlock
 //           reminder, FrameProfile.reminderBand — TODO 4.27)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
@@ -92,6 +97,19 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
     out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
   }
   if (profile.typeIcon) out.push(of("icon", profile.typeIcon.rect, 0.004));
+  // The Prototype frame's band (TODO 4.7): its text, the prototype's cost
+  // in its box and its P/T on the band's plate — set by the band's layout
+  // in both renderers (the box under it is the rules slot). Three regions
+  // (#863 round 3): the text's own rect; the cost piece's rect (every box
+  // length, the longest's left end included); the band's plate (Card
+  // Conjurer's plate bounds, 1165–1416 × 1427–1551).
+  if (profile.prototype) {
+    const px = (name: string, x0: number, y0: number, x1: number, y1: number): ParityRegion => ({ name, x: x0 / 1500, y: y0 / 2100, w: (x1 - x0) / 1500, h: (y1 - y0) / 2100 });
+    const { text, costPiece } = PROTOTYPE;
+    out.push(px("prototype.text", text.x0, text.y0, text.x1, text.y1));
+    out.push(px("prototype.cost", costPiece.x, costPiece.y, costPiece.x + costPiece.width, costPiece.y + costPiece.height));
+    out.push(px("prototype.pt", 1165, 1427, 1416, 1551));
+  }
   const stat = profile.pt ?? profile.loyalty ?? profile.defense;
   if (stat) out.push(of("stat", stat.rect, 0.012));
   // The bottom band: the footer, the collector line, the brand mark and a

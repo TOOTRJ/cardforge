@@ -1094,6 +1094,8 @@ export function sourceTonesOf(src) {
   if (Object.hasOwn(ADVENTURE_SOURCE_TONES, src)) return ADVENTURE_SOURCE_TONES[src];
   // …and the borderless light box's fill (TODO 4.37, BORDERLESS_LIGHT_SOURCE_TONES).
   if (Object.hasOwn(BORDERLESS_LIGHT_SOURCE_TONES, src)) return BORDERLESS_LIGHT_SOURCE_TONES[src];
+  // …and the Ixalan parchment land back (TODO 5.8, IXALAN_SOURCE_TONES).
+  if (Object.hasOwn(IXALAN_SOURCE_TONES, src)) return IXALAN_SOURCE_TONES[src];
   // …and the Dominaria United stained glass (TODO 4.11 wave 2, SG_SOURCE_TONES).
   return Object.hasOwn(SG_SOURCE_TONES, src) ? SG_SOURCE_TONES[src] : null;
 }
@@ -1153,7 +1155,7 @@ export function describeFileTones(files) {
       }
       const b = tone.box?.[region];
       if (b)
-        return `inside ${b.rect.x},${b.rect.y} ${b.rect.width}×${b.rect.height} px${b.at ? ` (the piece drawn at ${b.at.x},${b.at.y})` : ""} on the dark ground (luma ≤ ${b.luma[0]}, none from ${b.luma[1]})${b.file ? ` where the file is the same as ${b.file} (max channel ≤ ${b.same.full}, none from ${b.same.none})` : ""}`;
+        return `inside ${b.rect.x},${b.rect.y} ${b.rect.width}×${b.rect.height} px${b.at ? ` (the piece drawn at ${b.at.x},${b.at.y})` : ""} ${b.luma[0] >= 255 ? "on every opaque pixel" : `on the dark ground (luma ≤ ${b.luma[0]}, none from ${b.luma[1]})`}${b.file ? ` where the file is the same as ${b.file} (max channel ≤ ${b.same.full}, none from ${b.same.none})` : ""}`;
       return `on the pixels within ${tone.near[region].full}–${tone.near[region].none} levels (max channel) of ${tone.tones[region].from.join(", ")}`;
     };
     const where = (region) => `${whereBase(region)}${clipOf(region)}`;
@@ -3519,6 +3521,127 @@ export function sagaPairLayers(pair, dress, file = sagaRegularFile) {
 
 const SAGA_PAIR_NOTE =
   "two-colour pair masters (TODO 4.6f, owner 2026-11-25): Card Conjurer has no two-colour saga recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (sagaPairLayers) — gold-split <pair> = sagaFrameM.png whole, the text box's paper split across 15→43 %W (SAGA_PAIR_TEXT_RAMP, measured on 17 KHM / WOE / CMM / CLB / LCC prints), the ribbon's first colour through Banner and its second through Banner (Right) with the pack's pinstripe (sagaMidStripe.png at its bounds) on the seam, and the pinline across 40→60 %W; no hybrid dress (none printed)";
+
+// ---------------------------------------------------------------------------
+// The Ixalan parchment land back (TODO 5.8; owner 2026-12-05): Card
+// Conjurer's 'Ixalan Maps' pack (packIxalan.js, groupShowcase-5.js — our gap
+// audit had filed it under 4.70 as "not mapped to a printing"; it IS the
+// land back Ixalan and Rivals of Ixalan print behind every compass-family
+// card: 54 printings, XLN / RIX and their prerelease, Buy-a-Box, From the
+// Vault, Judge and The List twins). Seven 1500 × 2100 NATIVE files,
+// `ixalan/ixalanFrame<K>.png` for W U B R G M and L — the grey land the
+// colourless-mana lands print — each the whole frame: the black border, the
+// parchment title bar with the land icon at its left, the art window
+// (60–1439 × 230–1180 px, torn edges, the same on all seven), the scroll
+// banner and the opaque parchment page, the rims in the colour of the land's
+// mana. The pack's type icons (customs) and P/T plates are not built: a land
+// back prints neither.
+//
+// Measured on the prints first (Scryfall PNGs at 1500 × 2100, 2026-12-05;
+// design-backup/ixalan-land-back/research): every feature of the drawing —
+// the icon, the torn edges, the banner's ends, the box's rims and foot —
+// registers on 19 prints within the scans' own +1…+6 px offset (the icon 4
+// px further right on print), so nothing is re-cut. Tones: IXALAN_PRINT_TONES.
+// ---------------------------------------------------------------------------
+export const IXALAN = "img/frames/ixalan";
+/** A recipe letter → the pack's file: w u b r g m, and `l` (the grey land:
+ *  our `c`). */
+export const ixalanFrameFile = (letter) => `${IXALAN}/ixalanFrame${letter.toUpperCase()}.png`;
+/** The file a key's regions are read against (where its rims differ and its
+ *  parchment is the same): the blue one's, the red one's for the blue. */
+export const IXALAN_REF = Object.freeze({ w: "u", u: "r", b: "u", r: "u", g: "u", m: "u", l: "u" });
+/** The regions, derived from the masters themselves (no scan is read by a
+ *  build): `title` and `box` = the opaque pixels of their rectangle where
+ *  the file is the SAME as its reference (the parchment: the rims, which
+ *  every colour draws in its own, left out — and the icon, left of x 210);
+ *  `rim` = where the file DIFFERS from its reference. The gold file's
+ *  parchment is tinted (16–40 levels off the others'), so its two cuts sit
+ *  higher. */
+export const IXALAN_REGION_RECTS = Object.freeze({
+  title: Object.freeze({ x: 210, y: 40, width: 1230, height: 188 }),
+  box: Object.freeze({ x: 140, y: 1335, width: 1220, height: 610 }),
+});
+const ixalanSame = (letter) => (letter === "m" ? { full: 40, none: 60 } : { full: 16, none: 40 });
+const ixalanDiff = (letter) => (letter === "m" ? { full: 60, none: 40 } : { full: 40, none: 16 });
+/**
+ * The pack onto print by the house rule (a region whose per-channel median
+ * is 9 levels or more off print's is toned; the rest as Card Conjurer drew
+ * it). Read 2026-12-05 through the regions above, each print registered per
+ * region on the pack's drawing (its torn edges, banner ends and box rims):
+ * `from` = the pack's file read at the SCANS' resolution (745 px and back up,
+ * so a thin rim is blurred alike on both), `to` = the prints' centre; the
+ * parchment regions with the darker 40 % (ink) and the brightest 5 % left
+ * out, a rim whole.
+ *   w  XLN #22            title 206,180,134 → 207,180,123 (rim 214,204,183 → 210,196,175: Δ8)
+ *   u  XLN #74            title 205,179,133 → 196,173,127; rim 37,45,72 → 54,59,83
+ *   b  XLN #90, V17 #2    rim 44,31,20 → 58,48,35 (title Δ8)
+ *   r  XLN #173           title 205,179,133 → 205,174,123; rim 88,17,3 → 107,35,10
+ *   g  XLN #191, P22 #10  rim 59,59,21 → 61,72,25 (title Δ4)
+ *   m  XLN #235, #243 and RIX #158, #160, #165, #166, #173, #176, #179 —
+ *      title 209,184,136 → 205,177,122, box 209,194,169 → 208,191,160 (the
+ *      XLN prints: Rivals of Ixalan's scans read 8–12 darker on every
+ *      parchment, gold and grey alike — the scanner's, not the paper's, as
+ *      AFR's for the class pack — so the paper's target is Ixalan's), rim
+ *      124,100,46 → 126,100,37 (all nine)
+ *   l  XLN #234, #249, #250  every region within 8 — as drawn
+ * The banners (all within 8 on Ixalan's prints) and the other boxes (within
+ * 8) are as drawn. A parchment region takes a per-channel gain fading to the
+ * neutral one toward white (toneSourceRegions); a RIM is SHIFTED (`shift`:
+ * each channel moved by to − from, fading toward white) — its lines are
+ * thin, and a gain on the red rim's blue (× 3.3) lit its anti-aliased edge
+ * pink.
+ */
+export const IXALAN_PRINT_TONES = Object.freeze({
+  w: Object.freeze({
+    title: Object.freeze({ from: [206, 180, 134], to: [207, 180, 123] }),
+  }),
+  u: Object.freeze({
+    title: Object.freeze({ from: [205, 179, 133], to: [196, 173, 127] }),
+    rim: Object.freeze({ from: [37, 45, 72], to: [54, 59, 83], shift: true }),
+  }),
+  b: Object.freeze({
+    rim: Object.freeze({ from: [44, 31, 20], to: [58, 48, 35], shift: true }),
+  }),
+  r: Object.freeze({
+    title: Object.freeze({ from: [205, 179, 133], to: [205, 174, 123] }),
+    rim: Object.freeze({ from: [88, 17, 3], to: [107, 35, 10], shift: true }),
+  }),
+  g: Object.freeze({
+    rim: Object.freeze({ from: [59, 59, 21], to: [61, 72, 25], shift: true }),
+  }),
+  m: Object.freeze({
+    title: Object.freeze({ from: [209, 184, 136], to: [205, 177, 122] }),
+    box: Object.freeze({ from: [209, 194, 169], to: [208, 191, 160] }),
+    rim: Object.freeze({ from: [124, 100, 46], to: [126, 100, 37], shift: true }),
+  }),
+});
+/** A toned file's regions: the parchment through `box` (the rectangle, every
+ *  opaque pixel — luma ≤ 255 — where the file is the same as its
+ *  reference), a rim through `diff`. */
+const ixalanSourceTone = (letter) => {
+  const tones = IXALAN_PRINT_TONES[letter];
+  const ref = ixalanFrameFile(IXALAN_REF[letter]);
+  const box = {};
+  for (const region of ["title", "box"]) {
+    if (tones[region]) box[region] = Object.freeze({ file: ref, rect: IXALAN_REGION_RECTS[region], luma: [255, 256], same: ixalanSame(letter) });
+  }
+  return Object.freeze({
+    ...(Object.keys(box).length ? { box: Object.freeze(box) } : {}),
+    ...(tones.rim ? { diff: Object.freeze({ rim: Object.freeze({ file: ref, ...ixalanDiff(letter) }) }) } : {}),
+    tones,
+    table: `IXALAN_PRINT_TONES.${letter}`,
+  });
+};
+export const IXALAN_SOURCE_TONES = Object.freeze(
+  Object.fromEntries(Object.keys(IXALAN_PRINT_TONES).map((letter) => [ixalanFrameFile(letter), ixalanSourceTone(letter)])),
+);
+const IXALAN_NOTES = [
+  "source: CC 'Ixalan Maps' pack (packIxalan.js, groupShowcase-5.js): seven whole frames, 1500 × 2100 NATIVE — the parchment title bar with the land icon at its left, the art window (60–1439 × 230–1180 px, torn edges, the same on all seven), the scroll banner and the opaque parchment page, the rims in the land's mana colour: the land back Ixalan and Rivals of Ixalan print behind every compass-family card (XLN / RIX, 2017–18: 54 printings with the prerelease, Buy-a-Box, From the Vault, Judge and The List twins). Our gap audit had filed the pack under 4.70 as 'not mapped to a printing'",
+  "keys: w u b r g m = the pack's colour frames (ixalanFrameW … M.png); c = its grey land (ixalanFrameL.png) — the rim a land that taps for colourless prints (XLN #234 / #249 / #250); a land that taps for any colour prints gold (m), two-colour fronts included (RIX #158 …): no pairs",
+  "registered on 19 prints (the icon, the torn edges, the banner's ends, the box's rims and foot): within the scans' own +1…+6 px offset, the icon 4 px further right on print — nothing re-cut",
+  "toned onto the prints before the first tick (IXALAN_PRINT_TONES through IXALAN_SOURCE_TONES, recorded under sourceTones): the regions derived from the masters themselves — the title bar's and the box's parchment where a file is the same as its reference file, the rims where it differs (no scan is read by a build) — a parchment by a per-channel gain, a rim shifted; the banners, the grey land and every region within 8 levels of print as drawn",
+  "the land icon is the masters' (the compass family's back glyph, drawn into every file as the ▼ is into the ▼ back's); the pack's type icons (for customs) and P/T plates are not built: a land back prints neither; no crown (no legendary parchment back prints one), no stamp (never on a back)",
+];
 
 // ---------------------------------------------------------------------------
 // The transform bodies (TODO 5.1a; design 2026-10-02, design-next/5/final.md
@@ -10195,6 +10318,13 @@ export const CC_TEMPLATES = {
       "toned onto FIN #31 (the one plain M15 land back scanned: the FIN / TLA land backs; XLN / RIX / LCI print the parchment land back CC lacks, TODO 5.8): CC's land back has DARK bars (luma 127) and a grey box (158) where the print has light tan bars (155) with DARK name and type ink and a cream box (209) — bars ×1.22, box ×1.32 through the masks, the rims kept; the profile prints dark ink on it",
       "no P/T plate (a land back prints none) and no indicator; no cost (hideCost)",
     ],
+  },
+  // --- TODO 5.8: the Ixalan parchment land back (see IXALAN above).
+  ixalanlandback: {
+    colors: { ...perColor((k) => [layer(ixalanFrameFile(k))], WUBRGM), c: [layer(ixalanFrameFile("l"))] },
+    pack: "packIxalan.js 'Ixalan Maps' (groupShowcase-5.js)",
+    transforms: NATIVE_1500,
+    notes: IXALAN_NOTES,
   },
   // --- TODO 5.1b: the modal bodies (see the section above CC_TEMPLATES).
   m15mdfcfront: {

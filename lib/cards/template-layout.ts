@@ -77,6 +77,7 @@ import {
 import { baseMasterKey } from "@/lib/cards/master-key";
 import { ROOM_REMINDER_TEXT } from "@/lib/cards/room";
 import { LEVELER } from "@/lib/cards/leveler";
+import { PROTOTYPE } from "@/lib/cards/prototype";
 import type { NicknameSlot } from "@/lib/cards/nickname";
 import type { CostArcSlot, TypeIconSlot } from "@/lib/cards/future-frame";
 import { RETIRED_FRAME_TEMPLATES, type FrameTemplate } from "@/types/card";
@@ -925,6 +926,16 @@ export type FrameProfile = {
    *  leveler.ts, measured on the prints); the profile holds only the inks.
    *  Code-owned: not in the override schema. */
   levels?: { textColorHex: string; digitColorHex: string };
+  /** The PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout.ts):
+   *  the inset band at the top of the text box the master paints, in the
+   *  prototype cost's colour — its text (the Prototype line's word and
+   *  reminder), the prototype's cost in a cost box the band's own (a
+   *  frames-bucket piece, its length the cost's) and the prototype's P/T on
+   *  the band's plate. The box under the band is the profile's plain
+   *  `rules` box, holding every other line. The geometry is PROTOTYPE's
+   *  (lib/cards/prototype.ts, measured on the prints); the profile holds
+   *  only the inks. Code-owned: not in the override schema. */
+  prototype?: { textColorHex: string; digitColorHex: string };
   /** The nickname plate (TODO 6.3; lib/cards/nickname.ts): a card with a
    *  nickname prints it in the title bar and its own name on a plate
    *  hanging from the art window's top, as every black-bordered
@@ -1048,6 +1059,11 @@ export type FrameProfile = {
    *  band's right edge — lets the symbol move independently of the type
    *  line. Front face only; editable via the layout editor ("set symbol"). */
   symbolRect?: Rect;
+  /** How the set symbol sits in `symbolRect`: unset = at its right edge
+   *  (every profile before TODO 5.8), "center" = centred in it — the Ixalan
+   *  parchment land back prints its set symbol centred under the name. Both
+   *  renderers read it. Code-owned: not part of the override schema. */
+  symbolAlign?: "center";
   /** The frame prints NO set symbol (TODO 4.36: the source-material
    *  prints set the type line alone on the art): neither renderer draws
    *  one, inline or in a `symbolRect`, and the measured type line has the
@@ -3134,6 +3150,15 @@ const LEVELER_PT: StatSlot = (() => {
   delete slot.plateRect;
   return slot;
 })();
+/** The prototype frame (TODO 4.7): black text on the band, white digits on
+ *  its plate (every print: BRO #34 to MH3 #120). */
+const PROTOTYPE_INKS = { textColorHex: INK_DARK, digitColorHex: "#ffffff" } as const;
+/** The prototype frame's MAIN P/T (TODO 4.7): M15's slot on the artifact's
+ *  silver plate whatever the band's colour — every prototype prints its own
+ *  P/T on the artifact plate (BRO #34–#292, MH3 #120): the frame's own plate
+ *  folder holds m15artifact/pt/c under every key (scripts/build-prototype-
+ *  frames.mjs), as the borderless light box's does. */
+const PROTOTYPE_PT: StatSlot = { ...M15.pt!, plateAssetPathTemplate: "/frames/prototype/pt/{color}.png" };
 /** A profile without its corner P/T slot (the station frame: the plate is
  *  drawn on a tier, never in the corner). */
 function withoutPt(profile: FrameProfile): FrameProfile {
@@ -9366,6 +9391,101 @@ const M15DFCLANDBACK: FrameProfile = {
 };
 
 // ---------------------------------------------------------------------------
+// The Ixalan parchment land back (TODO 5.8, owner 2026-12-05). Ixalan and
+// Rivals of Ixalan (2017–18) print every compass-family card's LAND back on
+// a parchment map: the land icon at the top left, the name centred in small
+// caps, the set symbol centred under it over the art's torn edge, the art
+// from border to border, the type line centred on a scroll banner and an
+// opaque parchment page for the rules, its rims in the colour of the mana
+// the land makes (gold for "any colour", grey for colourless). Masters: Card
+// Conjurer's 'Ixalan Maps' (packIxalan.js, 1500 × 2100 native), colour-
+// matched onto print by the importer (IXALAN_PRINT_TONES in
+// scripts/lib/cc-frames.mjs); the land icon is in the masters, as the ▼ is
+// in the ▼ back's. Measured on the prints (Scryfall PNGs at 1500 × 2100,
+// 2026-12-05; design-backup/ixalan-land-back/research):
+//   • the window: 60–1439 × 230–1180 px (torn edges above and below), the
+//     same on all seven masters;
+//   • the name: capitals 56 px tall, the small capitals 42 (0.75), baseline
+//     175–176 px, centred on the card (747–752); the icon ends at 198 px;
+//   • the set symbol: centred under the name over the torn edge (XLN #74's
+//     ink 703–792 × 202–289); Card Conjurer's box 180 × 86 about (750, 244);
+//   • the type line: Beleren Bold, centred, capitals 49 px, baseline 1262;
+//   • the rules: the column 175–1325 px, the box 1340–1907, text centred in
+//     it with M15's spacing; the "(Transforms from …)" line is the back's
+//     rules text (Oracle's), drawn as every reminder is;
+//   • no P/T, no crown, no holofoil stamp, no colour dot; the collector line
+//     M15's (rows within 2 px of XLN #74's).
+// An ADDITION: a new back body, no stored card changes, no bump.
+// ---------------------------------------------------------------------------
+
+/** The parchment back's art slot over its window (60–1439 × 230–1180 px on
+ *  every master) with 7.6's overscan: 58.5–1441.5 × 228.5–1182.5. */
+const IXALAN_LAND_BACK_ART_SLOT: Rect = {
+  topPct: (228.5 / 2100) * 100,
+  leftPct: (58.5 / 1500) * 100,
+  widthPct: (1383 / 1500) * 100,
+  heightPct: (954 / 2100) * 100,
+};
+
+/** The name's small capitals, a fraction of the capital size (the prints'
+ *  42 ÷ 56 px). */
+export const IXALAN_SMALL_CAP_EM = 0.75;
+/** The name's tracking, em of the capital size on every run: the prints set
+ *  their small caps wider than capitals scaled down (XLN #74's name 925 px
+ *  wide, #250's 525, against 841 and 472 untracked). */
+const IXALAN_TITLE_TRACKING_EM = 0.058;
+/** The name onto the prints' baseline (175–176 px), whole HD px. */
+const IXALAN_TITLE_PRINT_DY = -13 / 1500;
+/** The type line onto the prints' baseline (1261–1262 px), whole HD px. */
+const IXALAN_TYPE_PRINT_DY = 2 / 1500;
+/** The BLACK keyline a set symbol wears on the parchment (the prints outline
+ *  it in black over the paper and the art's torn edge): SET_SYMBOL_KEYLINE's
+ *  eight copies in black. */
+const SET_SYMBOL_KEYLINE_BLACK =
+  "0.05em 0 0 #000000, -0.05em 0 0 #000000, 0 0.05em 0 #000000, 0 -0.05em 0 #000000, " +
+  "0.035em 0.035em 0 #000000, -0.035em 0.035em 0 #000000, 0.035em -0.035em 0 #000000, -0.035em -0.035em 0 #000000";
+
+const IXALANLANDBACK: FrameProfile = {
+  ...DFC_LAND_BACK_SKELETON,
+  label: "Transform land back (Ixalan)",
+  dfc: { layout: "transform", role: "back", well: "left", land: true },
+  hideCost: true,
+  artifactMasterKeys: undefined,
+  artSlot: IXALAN_LAND_BACK_ART_SLOT,
+  title: {
+    rect: { topPct: 4.8, leftPct: 14, widthPct: 72, heightPct: 6.0 },
+    sizePct: TITLE_SIZE_PCT,
+    dy: M15_TITLE_DY + IXALAN_TITLE_PRINT_DY,
+    fit: "measured",
+    colorHex: INK_DARK,
+    weight: 600,
+    align: "center",
+    font: "display",
+    letterSpacingEm: IXALAN_TITLE_TRACKING_EM,
+    smallCaps: IXALAN_SMALL_CAP_EM,
+  },
+  type: {
+    rect: { topPct: 56.5, leftPct: 23, widthPct: 54, heightPct: 5.2 },
+    sizePct: TYPE_SIZE_PCT,
+    dy: CC_M15_TYPE_DY + IXALAN_TYPE_PRINT_DY,
+    fit: "measured",
+    colorHex: INK_DARK,
+    weight: 600,
+    align: "center",
+    font: "display",
+  },
+  setSymbolKeyline: SET_SYMBOL_KEYLINE_BLACK,
+  // Card Conjurer's set symbol box (180 × 86 px about 750, 244), the symbol
+  // CENTRED in it (symbolAlign) as print sets it.
+  symbolRect: { topPct: (201 / 2100) * 100, leftPct: 44, widthPct: 12, heightPct: (86 / 2100) * 100 },
+  symbolAlign: "center",
+  rules: {
+    ...M15.rules,
+    rect: { topPct: (1340 / 2100) * 100, leftPct: (175 / 1500) * 100, widthPct: (1150 / 1500) * 100, heightPct: (567 / 2100) * 100 },
+  },
+};
+
+// ---------------------------------------------------------------------------
 // The double-faced saga's FRONT (TODO 5.5 (b); the 5.0 design 2026-10-02):
 // Kamigawa: Neon Dynasty's transforming Sagas (NEO #4 … #227 and their
 // promos, 32 plain printings, the `fandfc` family; TLA's five Avatar sagas
@@ -10182,6 +10302,43 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     overlays: [{ ...M15_CROWN, keyMap: { c: "a" } }, { ...M15_HOLO_STAMP, keyMap: { c: "a" } }],
     collector: M15_COLLECTOR,
   },
+  // The PROTOTYPE frame (TODO 4.7, the roadmap's block 20; owner decisions
+  // 2026-12-04): The Brothers' War's prototype creatures (BRO 2022, MH3
+  // 2024). The masters are the published m15artifact/c with Card Conjurer's
+  // prototype band and plate over it, toned onto print (scripts/build-
+  // prototype-frames.mjs) — so M15 artifact's title bar, art window, type
+  // bar, cost row, main plate (the artifact's silver one under every band:
+  // PROTOTYPE_PT), crown, stamp notch and collector line; the crown and the
+  // notch are the artifact's (`a`) under every band, as the frame is. The
+  // keys are the BAND's colour (the card's colour: the prototype cost's —
+  // owner decision 3); `c` is the artifact frame with no band (never
+  // offered). The band is `prototype` (lib/cards/prototype-layout.ts); the
+  // box under it is the plain rules box, print's 62 px its ceiling (owner
+  // decision 13). No text alignment choice, no nickname plate, no
+  // two-colour dress (owner decision 9; none printed). A NEW template no
+  // stored card sits on: an addition, no bump, no sweep.
+  prototype: {
+    ...M15ARTIFACT,
+    label: "Prototype",
+    rules: {
+      ...M15.rules,
+      rect: {
+        leftPct: (PROTOTYPE.box.x0 / 1500) * 100,
+        topPct: (PROTOTYPE.box.y0 / 2100) * 100,
+        widthPct: ((PROTOTYPE.box.x1 - PROTOTYPE.box.x0) / 1500) * 100,
+        heightPct: ((PROTOTYPE.box.y1 - PROTOTYPE.box.y0) / 2100) * 100,
+      },
+      sizePct: rulesPxToPct(RULES_SIZE_PX.prototype),
+    },
+    pt: PROTOTYPE_PT,
+    prototype: PROTOTYPE_INKS,
+    rulesAlignSwitch: false,
+    overlays: [
+      { ...M15_CROWN, keyMap: { w: "a", u: "a", b: "a", r: "a", g: "a", m: "a", c: "a" } },
+      { ...M15_HOLO_STAMP, keyMap: { w: "a", u: "a", b: "a", r: "a", g: "a", m: "a", c: "a" } },
+    ],
+    collector: M15_COLLECTOR,
+  },
   m15nyx: {
     ...M15,
     label: "M15 Nyx",
@@ -10344,6 +10501,10 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15dfcbackleft: { ...M15DFCBACKLEFT, collector: M15_COLLECTOR, overlays: [{ ...DFC_CROWN_LEFT, keyMap: { c: "a" } }, DFC_ICON_RIDER], twoColorMasters: ["split"] },
   m15dfclandfront: { ...M15DFCLANDFRONT, collector: M15_COLLECTOR, overlays: [{ ...DFC_CROWN_LEFT, keyMap: { c: "l" } }, DFC_ICON_RIDER] },
   m15dfclandback: { ...M15DFCLANDBACK, collector: M15_COLLECTOR },
+  // The Ixalan parchment land back (TODO 5.8): M15's collector line; no crown
+  // (no legendary parchment back prints one), no pairs (a two-colour card's
+  // land taps for any colour and prints gold), no stamp (never on a back).
+  ixalanlandback: { ...IXALANLANDBACK, collector: M15_COLLECTOR },
   // The modal bodies (TODO 5.1b): the collector line as every M15 face; the
   // crown cut round the housing and the pairs (5.1d) on the spell faces —
   // the front draws both dresses (STX #149 / MSH #219 the split, MH3's ten

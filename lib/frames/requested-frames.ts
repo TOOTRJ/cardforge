@@ -108,6 +108,8 @@ const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   "layout/older": "Layout frames on an older border",
   // The leveler's 2003 design (TODO 4.5e: Rise of the Eldrazi 2010).
   "leveler/older": "Leveler frame (2003 design)",
+  // The Prototype frame's extended-art printings (TODO 4.7: BRO #309–377).
+  "prototype/extended": "Prototype frame (extended art)",
   "station/2015": "Station frame (Spacecraft and Planets)",
 };
 
@@ -127,7 +129,7 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "nyx-saga-front": "The Nyx saga front",
   "dfc-token-transform": "Tokens that transform",
   "borderless-dfc-face": "Its borderless back face",
-  "parchment-land-back": "Ixalan's parchment land back",
+  "parchment-land-back": "Lost Caverns of Ixalan's parchment land back",
   layout: "Its own layout (Class, Case, Room, leveler, mutate…)",
   leveler: "The leveler frame for a card that isn't a creature",
   omen: "The Omen layout",

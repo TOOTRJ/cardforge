@@ -130,9 +130,10 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
-import { cardStationLayout, stationDrawing, type StationPiece } from "@/lib/cards/station-layout";
+import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
+import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
@@ -1184,7 +1185,10 @@ function CardFace({
     () => (layout.chapters?.creatureBox && !textless ? resolveSagaCreature(face.faceContent, face.rulesText) : null),
     [layout.chapters, textless, face.faceContent, face.rulesText],
   );
-  const boxRulesText = sagaCreature ? sagaCreature.creatureText : face.rulesText;
+  // …and on the Prototype frame (TODO 4.7) the box under the band holds
+  // every line but the Prototype line, which the band draws — the bake's
+  // twin.
+  const boxRulesText = sagaCreature ? sagaCreature.creatureText : prototypeBoxRulesText(layout, face.rulesText);
   const sagaRail = useMemo(() => {
     if (!layout.chapters || textless) return null;
     const rail = profileSagaRail(layout, sagaCreature ?? resolveSagaChapters(face.faceContent, face.rulesText), aspect);
@@ -1264,9 +1268,14 @@ function CardFace({
     () => (textless || stationLaid ? null : cardClassCase(layout, face)),
     [textless, stationLaid, layout, face],
   );
+  // …or the PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout
+  // .ts) — the bake's twin: its text, its cost in its box (a frames-bucket
+  // piece, its `path` resolved here as every frame image) and its P/T.
+  const prototypeLaid = useMemo(() => (textless ? null : cardPrototypeLayout(layout, face)), [textless, layout, face]);
+  const prototypeBand = prototypeLaid ? prototypePreviewDrawing(prototypeLaid, layout, masterKey) : null;
   const station = stationLaid
     ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) }
-    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null));
+    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? prototypeBand);
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1600,6 +1609,29 @@ function CardFace({
             />
           ))
         : null}
+      {/* The Prototype band's cost (TODO 4.7): the cost row's discs and
+          shadow at the band's own size, right-aligned and centred in its
+          box — the bake's twin. */}
+      {(station?.drawing.costs ?? []).map((c, i) => (
+        <div
+          key={`station-cost-${i}`}
+          data-prototype-cost=""
+          style={{
+            ...rectStyle(c.rect),
+            zIndex: 20,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+          }}
+        >
+          <ManaCostGlyphs
+            cost={c.cost}
+            disc={costDisc(c.discPct, orientationFromAspect(aspect), { ...symbols, costGapDiscs: c.gapDiscs })}
+            overrides={pipOverrides}
+            symbols={symbols}
+          />
+        </div>
+      ))}
       {/* Stat overlays — P/T, loyalty, defense. */}
       {showPT && layout.pt ? (
         <StatOverlay
@@ -1787,7 +1819,7 @@ function CardFace({
             zIndex: 20,
             display: "flex",
             alignItems: "center",
-            justifyContent: "flex-end",
+            justifyContent: layout.symbolAlign === "center" ? "center" : "flex-end",
           }}
         >
           {/* Never shrunk: a symbol wider than the rect (the core-set pills
@@ -2896,6 +2928,15 @@ function StatValueSpan({
 // ---------------------------------------------------------------------------
 
 const NO_STATION_PIECES: readonly StationPiece[] = [];
+
+/** The prototype band's drawing for the preview (TODO 4.7): the bake's
+ *  prototypeDrawing with its cost box piece's bucket `path` resolved as
+ *  every frame image is (frameOverlayImageUrl). */
+function prototypePreviewDrawing(laid: PrototypeLayout, profile: FrameProfile, masterKey: string): { layout: PrototypeLayout; drawing: StationDrawing } {
+  const drawing = prototypeDrawing(laid, profile, masterKey);
+  const pieces = drawing.pieces.map((piece) => (piece.path ? { ...piece, href: frameOverlayImageUrl(piece.path) } : piece));
+  return { layout: laid, drawing: { ...drawing, pieces } };
+}
 
 /** The station frame's drawn pieces (TODO 4.27a): each an inline SVG of
  *  lib/cards/station-art.ts stretched over its even HD box — the bake's

@@ -529,6 +529,12 @@ export const RULES_SIZE_PX = {
   /** Half-width and showcase boxes that print 8 pt (the adventure creature
    *  page, the art-forward showcases, LOTR, full-art). */
   reduced: 68,
+  /** The Prototype frame's band and the box under it (TODO 4.7): The
+   *  Brothers' War sets a prototype's whole text near 7.4 pt — the band's
+   *  three lines at a 60.5 px pitch on every printing, and the box at the
+   *  same size even for a lone "Haste" (BRO #158), where an ordinary BRO
+   *  creature takes 9 pt. */
+  prototype: 62,
   /** The 7.5 pt boxes (flip, the adventure page, Alpha tokens, the saga) and
    *  planeswalker text, which prints at most this (the walker prints'
    *  letters are ≤ 56.5 px, condensed). */

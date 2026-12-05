@@ -369,6 +369,95 @@ describe("the icon family travels with a double-faced kind", () => {
   });
 });
 
+// TODO 5.8, the re-check of #865: an AI fill on a compass card writes the
+// back's land type AND its land's colour together (gold for "any colour",
+// on the parchment where it is published in it). Its icons switched to
+// Arrows, the back goes onto the plain land back — published on `c` alone —
+// so it must go colourless, never keep the gold the fill wrote; the save
+// then passes the server's gate on a production-like list.
+describe("the AI fill's land colour on a compass card, then Arrows (TODO 5.8)", () => {
+  const LAND_FILL: Fill = {
+    title: "Growing Rites",
+    cost: "{2}{G}",
+    card_type: "enchantment",
+    supertype: "Legendary",
+    subtypes: [],
+    color_identity: ["green"],
+    rules_text: "When this enters, search your library for a land card.",
+    flavor_text: null,
+    power: null,
+    toughness: null,
+    loyalty: null,
+    defense: null,
+    back_face: {
+      title: "Itlimoc",
+      cost: "",
+      card_type: "land",
+      supertype: "Legendary",
+      subtypes: [],
+      rules_text: "{T}: Add one mana of any color.",
+      flavor_text: null,
+      power: null,
+      toughness: null,
+      color_identity: ["multicolor"],
+    },
+    frame_template: "m15dfcfront",
+    deck_id: null,
+    art_url: `https://example.supabase.co/storage/v1/object/public/card-art/${USER}/x.png`,
+    artist_credit: "Tester",
+  };
+  const chip = (group: string, label: RegExp) => {
+    const radios = Array.from(document.querySelectorAll("[role='radiogroup']")).find((g) => g.getAttribute("aria-label") === group);
+    const found = Array.from(radios?.querySelectorAll("[role='radio']") ?? []).find((c) => label.test(c.textContent ?? ""));
+    if (!found) throw new Error(`no ${group} ${label}`);
+    return found;
+  };
+  async function toCard() {
+    if (document.querySelector("[role='radiogroup'][aria-label='Transform icon family']")) return;
+    const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+    const button = Array.from(rail.querySelectorAll("button")).find((b) => /^card$/i.test(b.textContent ?? ""));
+    if (button) await click(button);
+  }
+
+  it("the fill's gold land back on the compass; Arrows puts it on the plain land back, colourless — and it saves", async () => {
+    dialog.kind = "transform";
+    dialog.frame = "m15dfcfront";
+    jobs.front = LAND_FILL;
+    jobs.back = { status: "done", fill: { back_face: { art_url: BACK_ART, artist_credit: "Tester" } } };
+    render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={VERIFIED} />);
+    await click(chip("Card type", /^Transform/));
+    await click(chip("Transform icon family", /Compass/));
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await toCard();
+    await click(chip("Transform icon family", /^Arrows/));
+    const save = () => screen.getByRole("button", { name: /^Save$/ }) as HTMLButtonElement;
+    await waitFor(() => expect(save().disabled).toBe(false));
+    await click(save());
+    await waitFor(() => expect(actions.createCardAction).toHaveBeenCalledTimes(1));
+    const payload = JSON.parse(JSON.stringify(actions.createCardAction.mock.calls[0]![0])) as {
+      frame_style: { template: string; dfcIcon?: string };
+      back_face: { frame_style?: unknown; color_identity?: unknown };
+      color_identity: never;
+    };
+    expect([payload.frame_style.dfcIcon, payload.back_face.frame_style, payload.back_face.color_identity]).toEqual([
+      "arrows",
+      { template: "m15dfclandback" },
+      ["colorless"],
+    ]);
+    // Production-like: the plain land back on `c` alone.
+    const prodLike = new Set(VERIFIED.filter((key) => !key.startsWith("m15dfclandback") || key === frameComboKey("m15dfclandback", "c")));
+    const gate = resolveDfcBackFace({
+      frontTemplate: payload.frame_style.template,
+      back: payload.back_face as never,
+      family: payload.frame_style.dfcIcon,
+      frontColorIdentity: payload.color_identity,
+      verifiedKeys: prodLike,
+    });
+    expect(gate.ok ? "saves" : gate.message).toBe("saves");
+  });
+});
+
 // TODO 4.5d, the #838 re-check: the saga look a card comes back to (from two
 // faces, from the saga creature body) is the CARD's — a fill that makes
 // another card starts it again, so the filled card never goes back to the

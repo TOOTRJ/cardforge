@@ -291,6 +291,23 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
+  // prototype's cost as the cost row's discs in its box (a bucket piece),
+  // its P/T white on the band's plate; the plain rules box under the band.
+  { from: "prototype/w/prototype-short", why: "prototype: the band's text, a two-symbol cost in the short box, the white P/T on the band's plate, the box under the band" },
+  { from: "prototype/r/prototype-long", why: "prototype: the run-on box (four symbols), the band's first line short of it, a long name, a full box with flavour" },
+  { from: "prototype/wub/prototype-long@crown", why: "prototype: the gold band, M15 artifact's crown over the master" },
+  { from: "prototype/u/prototype-short@stamp", why: "prototype: the oval stamp's notch under the box, its text clear of the arch" },
+  // (#863 round 2: the longest box — five symbols, the long box run on
+  // twice — and `c`, the master with no band: the band's words on the plain
+  // box, the prototype's P/T in the text's dark ink.)
+  {
+    from: "prototype/r/prototype-long",
+    as: "@five-symbols",
+    why: "prototype: five symbols in the longest box (the long box run on twice), the band's lines on its rows short of it",
+    row: (row) => ({ rules_text: (row.rules_text ?? "").replace(/^Prototype \{1\}\{R\}\{R\}\{R\}/, "Prototype {1}{R}{R}{R}{R}") }),
+  },
+  { from: "prototype/c/prototype-short", why: "prototype: `c`, the artifact frame with no band — the band's words on the plain box, the P/T in the text's dark ink, no cost box" },
   { from: "aftermath/b/aftermath-long", why: "aftermath: the turned second half and its art" },
   { from: "adventure/g/adventure-long", why: "adventure: the inline page" },
   // The Prepare frame (TODO 4.27): the adventure's page anatomy on its own
@@ -365,6 +382,11 @@ const PICKS: readonly Pick[] = [
   { from: "sagacreaturedfcback/w/transform-short", why: "saga creature back (4.5d part B): the band and the rail from plain text under the ▼ back's white name, the dot on the raised type bar, ONE centred line in the second box, the P/T on the toned dark plate" },
   { from: "sagacreaturedfcback/r/transform-short@crown", why: "saga creature back (4.5d part B): the Nyx crown cut round the ▼ well" },
   { from: "sagacreaturedfcback/g/transform-long", why: "saga creature back (4.5d part B): four chapters (a three-badge stack), two abilities and a flavour in the second box beside the plate (an 8/8: no kerned pair)" },
+  // The Ixalan parchment land back (TODO 5.8): the name centred in small
+  // caps, the set symbol CENTRED in its box (symbolAlign) with a black
+  // keyline over the art's torn edge, the type line centred on the banner.
+  { from: "ixalanlandback/u/transform-short", why: "Ixalan parchment land back (5.8): the centred small-caps name, the set symbol centred under it with a black keyline, the centred banner type line, through the flip" },
+  { from: "ixalanlandback/wub/transform-long", why: "Ixalan parchment land back (5.8): the gold rims of an any-colour land, a long legendary name, dense rules and a flavour line" },
   { from: "m15mdfcfront/w/mdfc-long@strip-u", why: "modal front: the flipside strip in the other face's colour" },
   { from: "m15mdfcback/g/mdfc-long", why: "modal back: the strip on a back, through the flip" },
   // The colourless modal card (TODO 5.11a, STX #6 Wandering Archaic): the

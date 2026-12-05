@@ -57,6 +57,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // The borderless light box (TODO 4.37): CC's regular silver artifact
   // plate (m15PTA, m15artifact's `c`) under every key, at M15's plate box.
   "/frames/m15borderlesslight/pt/{color}.png": { left: 0.0742, top: 0.0436, right: 0.9974, bottom: 0.8641 },
+  // The Prototype frame (TODO 4.7): the same silver artifact plate
+  // (m15artifact's `c`, byte for byte) under every band.
+  "/frames/prototype/pt/{color}.png": { left: 0.0742, top: 0.0436, right: 0.9974, bottom: 0.8641 },
   // The flip creatures' plates (TODO 4.21a, layout v38): CC's two-plate image
   // cut into one per half (scripts/lib/cc-frames.mjs FLIP_PT_BOXES); the
   // bottom one is upside-down in the source and drawn unturned, so both

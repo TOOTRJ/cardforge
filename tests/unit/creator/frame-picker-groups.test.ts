@@ -185,6 +185,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/creator/saga-creature-back.test.ts and
   // tests/unit/scryfall/saga-creature-back-imports.test.ts.
   "sagacreaturedfcback",
+  // …and the Ixalan parchment land back (TODO 5.8): a back body — pinned in
+  // tests/unit/creator/ixalan-land-back.test.ts and
+  // tests/unit/scryfall/ixalan-land-back-imports.test.ts.
+  "ixalanlandback",
   // …and the textured saga (TODO 4.5d): a new template, the saga frame's
   // Variations skin — pinned in tests/unit/creator/saga-textured.test.ts and
   // tests/unit/scryfall/saga-textured-imports.test.ts.
@@ -326,6 +330,11 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/render/future-sight-bake.test.tsx.
   "future",
   "futureland",
+  // …and the Prototype frame AND kind (TODO 4.7): a new template and a new
+  // kind, each the other's alone — every row naming either dropped, as the
+  // leveler's; pinned in tests/unit/cards/prototype.test.ts and
+  // tests/unit/scryfall/prototype-imports.test.ts.
+  "prototype",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
