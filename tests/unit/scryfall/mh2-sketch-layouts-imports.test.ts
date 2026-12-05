@@ -146,6 +146,23 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
     expect(gold.remix).toBe("mh2sketchaftermath");
   });
 
+  it("judges the sketch aftermath on its OWN ticks, never the plain aftermath's (the #864 round-2 check)", () => {
+    // Both sketch parts ticked, the plain aftermath's red half NOT: the
+    // sketch frame can save Road // Ruin with the look on, so it lands there
+    // — exact, each part in its own colour — whatever the aftermath frame's
+    // ticks say.
+    const base = new Set([...SETS.all!].filter((key) => key !== "aftermath/r"));
+    const got = landing(ROAD, new Set([...base, "mh2sketchaftermath/g", "mh2sketchaftermath/r"]));
+    expect(got.match).toMatchObject({ signature: "showcase/mh2/sketch/aftermath", status: "exact", template: "mh2sketchaftermath" });
+    expect(got.printed_part_color).toBeNull();
+    // …and the other way round: the plain aftermath fully ticked, the
+    // sketch's red half not — the sketch frame can't save the look on, and
+    // its whole colour (gold) isn't ticked either: the landing it always had.
+    const short = landing(ROAD, new Set([...SETS.all!, "mh2sketchaftermath/g"]));
+    expect(short.match).toMatchObject({ status: "nearest", template: "aftermath" });
+    expect(short).toEqual({ ...landing(ROAD, SETS.all!), match: short.match });
+  });
+
   it("lets the kind gate pass the two printings onto their sketch frames", () => {
     for (const [key, template] of [
       [URZA, "mh2sketchsaga"],
