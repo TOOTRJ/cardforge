@@ -1399,6 +1399,60 @@ Rules and gotchas:
   stamp notch are PR 2, the starfield dress and the see-through colourless
   Case PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
   Case frames (4.5e)".
+- The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
+  2026-12-05): the transform LAND back Ixalan and Rivals of Ixalan print
+  behind every compass-family card. Card Conjurer's 'Ixalan Maps'
+  (`packIxalan.js`, bucket only), colour-matched onto print before the
+  first tick (`IXALAN_PRINT_TONES` in `scripts/lib/cc-frames.mjs`: the
+  regions read off the masters themselves — the parchment where a file is
+  the same as its reference file, a gain; the rim where it differs, a
+  shift — never a scan; the grey land `c` as drawn). The land icon is in
+  the masters; the name centred in synthesized small caps (0.75); the
+  card's own set symbol CENTRED under the name with a black keyline
+  (`FrameProfile.symbolAlign: "center"`, code-owned, both renderers); the
+  type line centred on the banner; M15's collector line; no cost, P/T,
+  crown, pairs or stamp. ONE derivation, `ixalanLandBackBodyFor`
+  (`lib/cards/dfc.ts`), asked by `backBodyFor`: a TRANSFORM LAND back of
+  the COMPASS family on the bordered look wears it where it is published
+  in the colour the back wears, else the plain ▼ land back as before
+  (`bodyFor`'s table is unchanged; a stored body wins on an edit until the
+  family changes — cards saved on the plain land back keep their look, no
+  button). The GREY master is the colourless land's alone: every caller
+  that knows the worn colour and the back's text (the gate, the creator,
+  the AI fill's fit) passes both, and a colourless back whose text adds a
+  colour keeps the plain land back — never grey behind a coloured land.
+  The back's colour is the land's own mana — `landManaColorIdentity`
+  (`lib/cards/land-mana-colour.ts`: the back's "Add …" sentences; gold for
+  any colour or two — "the color of your choice", "any of … colors" too —
+  grey for {C} or none; a reminder, nested or not, is nothing; never a
+  cost, never Scryfall's `produced_mana`) — in the import, the creator
+  (a NEW compass land back follows its text until the maker picks a
+  colour, `lib/creator/land-back-colour.ts`) and the AI fill (`dfcFitOf`).
+  The plain land back is published on `c` alone, so a land back never
+  leaves the compass with a colour it can't save in: a colour the follow
+  wrote or kept — an import's or an AI fill's land colour too — goes back to
+  colourless when the icons leave; and the back-colour
+  lock has ONE exception (owner decision 6, "Arrows is the way back"): an
+  edit that moves a back off the parchment onto the plain land back (the
+  TRANSFORM layout only) may set it colourless (`resolveDfcBackFace`; the creator's
+  `useOffParchmentColour` writes it and gives the saved colour back if the
+  icons return) — every other colour change on an edit is still refused.
+  A REMIX is a new card: a compass land back it MOVES onto the parchment
+  (saved on the plain land back) takes its land's colour where the
+  parchment is published in it — the creator's remix through the follow
+  (marking nothing dirty), the deck AI's own-card remix through
+  `remixLandBackColour`; else its saved colour, on the plain land back. A
+  PRINTING's remix (deck remix, Bulk Customize, the estimate —
+  `scryfallRemixMechanics`) takes its back from the import's LANDING
+  (`finalizeImportMatch`), never the mapped patch, which names the
+  parchment verified or not. "(Transforms from …)" is plain text, never
+  derived or rewritten. Imports: `transform/parchment/2015`, exact once
+  both combos are verified; short of the parchment's tick, main's landing
+  byte for byte (`withPlainLandBack`: the plain land back, colourless),
+  "Not yet verified", 5.8. Lost Caverns' own parchment back (▼ on the
+  right, no source) stays on the plain land back, nearest (the
+  `parchment-land-back` gap, 5.8b). An ADDITION: no bump, no sweep, no
+  badge. `docs/FRAMES.md` "The Ixalan parchment land back (5.8)".
 - The textured saga (`saganyx`; TODO 4.5d): every black-bordered one-faced
   saga printed from Tarkir: Dragonstorm (2025-04) on — Card Conjurer's
   'Nyx Frames' saga pack through the importer (bucket only; u b g m toned
