@@ -817,6 +817,10 @@ export function finalizeImportMatch<
   // Re-art finalize the import, then the remix finalizes it again — leaves
   // it as it is, whatever the list.
   if (given.printed_leveler_main && given.kind !== "leveler") return given;
+  // …and so is a prototype printing that already landed short of the
+  // Prototype frame (TODO 4.7: its record kept, main's creature kind — the
+  // mapper writes the record on the Prototype kind only).
+  if (given.printed_prototype_main && given.kind !== "prototype") return given;
   // An artifact reads a frame that dresses its colour as the artifact
   // master (Double Feature, TODO 5.9) as verified only once that master's
   // review (`c`) is ticked too — the save's gate (artifactMasterReviewKey).
@@ -945,14 +949,25 @@ export function finalizeImportMatch<
   }
   // A prototype (TODO 4.7) is the Prototype kind only where the Prototype
   // frame is published in its band's colour (the card's): the kind wears
-  // that frame alone (EXCLUSIVE_KINDS). Short of it the import is EXACTLY
-  // main's: the colourless creature on the artifact frame (the extended-art
-  // one for a booster-fun printing), its text Scryfall's, which the plain
-  // box prints as lines — main's patch, finalized as main finalized it
-  // (prototypeMainPatch). The verified landing keeps the record: every
-  // remix of the printing lands as main's import did.
+  // that frame alone (EXCLUSIVE_KINDS). Short of it the import LANDS as
+  // main's did — the colourless creature on the artifact frame (the
+  // extended-art one for a booster-fun printing), its text Scryfall's,
+  // which the plain box prints as lines: main's patch, finalized as main
+  // finalized it (prototypeMainPatch) — and the match still names the
+  // Prototype frame, judged in the band's colour (not yet verified there),
+  // `landOn` main's frame, as the leveler's does: the chooser, the printings
+  // grid and the request log say what is missing (#863 round 2). The record
+  // stays on the patch either way (nothing saves it): every remix of the
+  // printing lands as main's import did, and a second pass leaves a patch
+  // that already fell back as it is (above).
   if (finalized.kind === "prototype" && given.printed_prototype_main && !isFrameComboAvailable("prototype", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
-    return finalizeImportMatch(prototypeMainPatch(given), allVerifiedKeys);
+    const landed = finalizeImportMatch(prototypeMainPatch(given), allVerifiedKeys);
+    const landing = landed.frame_template ?? landed.frame_match?.landOn ?? landed.frame_match?.template;
+    return {
+      ...landed,
+      printed_prototype_main: given.printed_prototype_main,
+      frame_match: landing ? { ...match, landOn: landing } : match,
+    };
   }
   // A Room (TODO 4.27) is the Room kind only where the Room frame is
   // published in its colour — its first door's (the master it paints; the

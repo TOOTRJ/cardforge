@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { Card, GameSystem } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 
@@ -311,6 +311,94 @@ const pickKind = async (label: RegExp) => {
     fireEvent.click(kindChip(label));
   });
 };
+
+describe("an incomplete Prototype row never saves the line it no longer shows (#863 round 2, fix 2)", () => {
+  const anchorOfFocus = () => document.activeElement?.getAttribute("data-field-anchor");
+  it("a new card's emptied power blocks its save — the message on the power, the focus there", async () => {
+    renderForm("create", prototype({ id: undefined, rules_text: `Prototype {1}{W} — 2/2 ${REMINDER}\nVigilance` }));
+    await goTo("Text & stats");
+    await setInput("prototype-power", "");
+    expect((screen.getByTestId("prototype-power") as HTMLInputElement).value).toBe("");
+    await save();
+    expect(actions.createCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(anchorOfFocus()).toBe("rules_text.prototype_power"));
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/its power/);
+    expect(screen.getByTestId("prototype-power").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("an edit's emptied toughness blocks its save (another field edited: Save is on) — the focus on the toughness", async () => {
+    renderForm("edit", prototype());
+    await type("title", "Autonomous Assembler Prime");
+    await goTo("Text & stats");
+    await setInput("prototype-toughness", "");
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(anchorOfFocus()).toBe("rules_text.prototype_toughness"));
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/its toughness/);
+  });
+
+  it("an edit's cleared cost blocks its save — the focus on the cost", async () => {
+    renderForm("edit", prototype());
+    await type("title", "Autonomous Assembler Prime");
+    await goTo("Text & stats");
+    await act(async () => {
+      fireEvent.click(within(screen.getByTestId("prototype-cost")).getByRole("button", { name: "Clear cost" }));
+    });
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(anchorOfFocus()).toBe("rules_text.prototype_cost"));
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/its mana cost/);
+  });
+
+  it("…the row filled again, the save goes — and an untouched edit is never blocked", async () => {
+    renderForm("edit", prototype());
+    await goTo("Text & stats");
+    await setInput("prototype-power", "");
+    await setInput("prototype-power", "3");
+    const sent = await sentUpdate();
+    expect(sent.rules_text).toBe(STORED.replace("— 2/2", "— 3/2"));
+  });
+});
+
+describe("a prototype cost of more than five symbols (#863 round 2, fix 6)", () => {
+  const sixSymbols = `Prototype {1}{W}{W}{W}{W}{W} — 2/2 ${REMINDER}\nVigilance`;
+  it("blocks a new card's save — the message on the cost, the focus there", async () => {
+    renderForm("create", prototype({ id: undefined, rules_text: sixSymbols }));
+    await save();
+    expect(actions.createCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_cost"));
+    expect(screen.getByTestId("prototype-row-error").textContent).toMatch(/at most 5 symbols/);
+  });
+
+  it("…and an edit's — but never an untouched one", async () => {
+    renderForm("edit", prototype());
+    await goTo("Text & stats");
+    for (let i = 0; i < 5; i += 1) {
+      await act(async () => {
+        fireEvent.click(within(screen.getByTestId("prototype-cost")).getByRole("button", { name: "Add White" }));
+      });
+    }
+    await save();
+    expect(actions.updateCardAction).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement?.getAttribute("data-field-anchor")).toBe("rules_text.prototype_cost"));
+    cleanup();
+    actions.updateCardAction.mockClear();
+    renderForm("edit", prototype({ rules_text: sixSymbols }));
+    await type("title", "Autonomous Assembler Prime");
+    const sent = await sentUpdate();
+    expect(sent.rules_text ?? sixSymbols).toBe(sixSymbols);
+  });
+
+  it("five symbols save", async () => {
+    const five = `Prototype {1}{W}{W}{W}{W} — 2/2 ${REMINDER}\nVigilance`;
+    renderForm("edit", prototype({ rules_text: five }));
+    await type("title", "Autonomous Assembler Prime");
+    await goTo("Text & stats");
+    await setInput("prototype-power", "3");
+    const sent = await sentUpdate();
+    expect(sent.rules_text).toBe(five.replace("— 2/2", "— 3/2"));
+  });
+});
 
 describe("a new prototype (TODO 4.7)", () => {
   it("the kind's pick writes \"Artifact\" (owner decision 5); leaving the kind takes it out again", async () => {

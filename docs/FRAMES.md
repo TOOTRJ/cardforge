@@ -5549,7 +5549,12 @@ is the master's, never moved; its text ("Prototype" and the reminder) is a
 box of the ONE rules layout on the band's fixed rect (128–1146 × 1332–1534
 px), centred, at the largest rung ≤ 62 px that holds it; the cost box the
 cost's width needs is a FLOAT of it (a four- or five-symbol box runs into
-the text column: the lines on its rows break short of it); the cost is the
+the text column: the lines on its rows break short of it) — the box follows
+the cost's DRAWN width (`prototypeCostBoxFor`), so a cost of large pips
+(hybrid, Phyrexian: wider discs) takes the next box up, as print's geometry
+asks, and five large pips the longest; a cost of more than five symbols
+(none printed: it would run out of the box over the band's text) is never
+saved on the frame (`PROTOTYPE_MAX_SYMBOLS`, the creator's block below); the cost is the
 cost row's discs (59 px, 7 px apart, ending at 1376, centred on 1367.5 —
 print's); the P/T is M15's P/T slot moved up onto the band's plate (digits
 white, print's 1451 px top). The result is the station's drawing
@@ -5574,9 +5579,17 @@ leaves the kind.
 **The colour** (decisions 3, 4): the card's colour IS the band's — one
 colour, gold for two or more — as Commander's colour identity counts it.
 A NEW card on the frame follows its prototype's cost
-(`usePrototypeColorFollow`) until its colour changes under anything else;
-an EDIT keeps the stored colour and says so under the editor when the
-line's cost names another (`prototypeColorNote`).
+(`usePrototypeColorFollow`, #863 round 2): when the cost (or the frame)
+changes — never by itself on opening — and only into a colour the frame is
+verified in (else the colour stays and the editor says why), until the
+maker PICKS a colour on the Card step (`markPicked`) for that card; a cost
+that names no colour (generic mana alone, an emptied row) is nothing to
+follow and never re-arms it; an import or Start over is another card
+(`reset`), whose colour is its own and which it follows again. An EDIT or a
+REMIX keeps the colour the card came with (nothing moves by opening one)
+and says so under the editor when the line's cost names another
+(`prototypeColorNote`, its reason: an edit's, a remix's, the maker's pick,
+or a colour not verified yet).
 
 **The creator**: the Text step's Prototype editor (`PrototypeEditor`,
 lib/creator/prototype-rows.ts) is a VIEW of the rules text — a row (the
@@ -5584,8 +5597,13 @@ cost picker, power, toughness, the reminder's tick box) and the box under
 it, read again from the text on every change. Nothing is written on open,
 and a change rewrites ONLY its own part (`applyPrototypeEdit`, by line —
 `prototypeSpansOf`): the row its line, the box every other line, each
-keeping its characters and line ends. A new card's save waits for the row
-(`prototypeBlocked`: a cost, a power and a toughness), focusing its cost.
+keeping its characters and line ends. A save waits (`prototypeBlocked`,
+the message on the field, the focus there; never an untouched edit) for a
+new card's row (a cost, a power and a toughness), for a row the maker left
+INCOMPLETE — an emptied cost, power or toughness: the row's draft, which
+the creator form holds and its save reads (#863 round 2: never the line the
+row no longer shows saved without a word) — and for a cost of more than
+five symbols.
 Print typography runs on the box alone, on a box the maker typed in that
 no longer reads as it opened (`openedRulesText`, as the station, Class and
 Case editors); on the server an edit converts only the parts whose text
@@ -5597,10 +5615,15 @@ Prototype line is the Prototype kind, its colour the band's. The 42 plain
 printings are EXACT on the frame once it is verified in their colour
 (`layout/2015`); the 7 extended-art ones NEAREST on it
 (`prototype/extended`, until its extended-art dress, PR 3). Short of the
-frame in the colour the import is main's landing — the colourless
+frame in the colour the import LANDS as main's did — the colourless
 artifact creature on m15artifact / extendedart, its text in the plain box
 (`printed_prototype_main`, finalizeImportMatch; held to main's recorded
-outcomes by tests/unit/scryfall/prototype-fallback-main.test.ts).
+outcomes by tests/unit/scryfall/prototype-fallback-main.test.ts) — and its
+match still names the Prototype frame, judged in the band's colour ("not
+yet verified in white"), `landOn` main's frame, as the leveler's does: the
+chooser, the printings grid and the request log say what is missing, never
+main's generic "no prototype layout yet" (#863 round 2). The record stays
+on the patch; a second pass leaves a patch that already fell back alone.
 Already-imported cards keep their look (decision 12).
 
 **The AI** (PR 2): until then the AI is taught nothing of the frame, as

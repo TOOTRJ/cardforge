@@ -101,19 +101,62 @@ export function applyPrototypeEdit(rulesText: string, edit: PrototypeEdit): stri
   return out.map((text, i) => text + (i === out.length - 1 ? "" : i === place ? own.end || "\n" : "\n")).join("");
 }
 
-/** The anchor a blocked save focuses: the row's cost picker (a field of the
- *  rules text's step). */
+/** The anchors a blocked save focuses: the row's cost picker and its power
+ *  and toughness inputs (fields of the rules text's step). */
 export const PROTOTYPE_COST_ANCHOR = "rules_text.prototype_cost";
+export const PROTOTYPE_POWER_ANCHOR = "rules_text.prototype_power";
+export const PROTOTYPE_TOUGHNESS_ANCHOR = "rules_text.prototype_toughness";
+
+/** The most symbols a prototype's cost may hold on the frame: print's
+ *  longest box run on (owner decision 7 covers one to five; a sixth would
+ *  run out of the box over the band's text). A cost of LARGE pips (hybrid,
+ *  Phyrexian) is wider than its count and takes the next box up — the
+ *  box follows the drawn width (lib/cards/prototype.ts
+ *  prototypeCostBoxFor), five large pips the longest box. */
+export const PROTOTYPE_MAX_SYMBOLS = 5;
 
 /** What a new or edited card on the Prototype frame is asked before it
  *  saves: its prototype (a mana cost and a power / toughness). */
 export const PROTOTYPE_MISSING_PROBLEM = "Give the prototype its mana cost and power / toughness (the Prototype row on the Text step).";
+export const PROTOTYPE_COST_MISSING = "Give the prototype its mana cost.";
+export const PROTOTYPE_POWER_MISSING = "Give the prototype its power.";
+export const PROTOTYPE_TOUGHNESS_MISSING = "Give the prototype its toughness.";
+export const PROTOTYPE_COST_TOO_LONG = `A prototype's cost holds at most ${PROTOTYPE_MAX_SYMBOLS} symbols — print's longest box. Take one out.`;
 
-/** Why a card on the Prototype frame can't be saved, and the box that needs
- *  fixing (the form's message, the focus a blocked save moves to): a text
- *  with no Prototype line. Null when it can. */
-export function prototypeBlocked(rulesText: string | null | undefined): { field: string; message: string } | null {
-  return prototypeSpansOf(rulesText).line ? null : { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_MISSING_PROBLEM };
+/** The symbols of a mana cost ("{2}{W}{W}" → 3). */
+export function prototypeCostSymbols(cost: string | null | undefined): number {
+  return [...(cost ?? "").matchAll(/\{[^{}]+\}/g)].length;
+}
+
+/** The row's values while they can't make a line (an emptied cost, power or
+ *  toughness), and the text they were typed against: what the row SHOWS. */
+export type PrototypeRowDraft = { values: PrototypeRowValues; text: string };
+
+/** The row's draft that still stands for `rulesText` (typed against this
+ *  very text) — else null: the row shows the line. */
+export function activePrototypeDraft(draft: PrototypeRowDraft | null | undefined, rulesText: string | null | undefined): PrototypeRowValues | null {
+  return draft && draft.text === (rulesText ?? "") ? draft.values : null;
+}
+
+/** Why a card on the Prototype frame can't be saved, and the field that
+ *  needs fixing (the form's message, the focus a blocked save moves to):
+ *  a row the maker left incomplete — an emptied cost, power or toughness,
+ *  never saved as the line it no longer shows (#863 round 2) — a text with
+ *  no Prototype line, or a cost of more symbols than the longest box holds.
+ *  Null when it can. */
+export function prototypeBlocked(
+  rulesText: string | null | undefined,
+  draft: PrototypeRowValues | null = null,
+): { field: string; message: string } | null {
+  if (draft) {
+    if (!/^(\{[^{}]+\})+$/.test(draft.cost.trim())) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_COST_MISSING };
+    if (draft.power.trim() === "") return { field: PROTOTYPE_POWER_ANCHOR, message: PROTOTYPE_POWER_MISSING };
+    if (draft.toughness.trim() === "") return { field: PROTOTYPE_TOUGHNESS_ANCHOR, message: PROTOTYPE_TOUGHNESS_MISSING };
+  }
+  const line = prototypeSpansOf(rulesText).line;
+  if (!line) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_MISSING_PROBLEM };
+  if (prototypeCostSymbols(line.cost) > PROTOTYPE_MAX_SYMBOLS) return { field: PROTOTYPE_COST_ANCHOR, message: PROTOTYPE_COST_TOO_LONG };
+  return null;
 }
 
 /** The colour a prototype's cost gives its band (lib/cards/prototype.ts
@@ -123,16 +166,36 @@ export function prototypeColorsOfText(rulesText: string | null | undefined): Col
   return line ? prototypeBandColors(line.cost) : [];
 }
 
-/** The note an EDIT shows when its prototype cost names another colour
- *  than the card's (owner decision 4: the stored colour stays) — or null. */
-export function prototypeColorNote(rulesText: string | null | undefined, colorIdentity: readonly ColorIdentity[] | null | undefined): string | null {
+/** Why the card's colour is not its band's (the editor's note): an EDIT
+ *  or a REMIX keeps the colour the card was made in; on a NEW card the
+ *  maker PICKED another on the Card step, or the frame isn't verified in the
+ *  cost's colour (the follow never moves a card there). */
+export type PrototypeColorNoteReason = "edit" | "remix" | "picked" | "unverified";
+
+/** The note the editor shows when the prototype's cost names another colour
+ *  than the card's (owner decision 4) — or null when they agree. */
+export function prototypeColorNote(
+  rulesText: string | null | undefined,
+  colorIdentity: readonly ColorIdentity[] | null | undefined,
+  reason: PrototypeColorNoteReason = "edit",
+): string | null {
   const wanted = prototypeColorsOfText(rulesText);
   if (wanted.length === 0) return null;
   const current = [...(colorIdentity ?? [])];
   const same = wanted.length === current.length && wanted.every((c) => current.includes(c));
   if (same) return null;
-  const name = (colors: readonly ColorIdentity[]) => colors.map((c) => COLOR_IDENTITY_LABELS[c] ?? c).join(" / ") || "no colour";
-  return `This prototype's cost is ${name(wanted).toLowerCase()}, but the band stays ${name(current).toLowerCase()}: an edit keeps the colour the card was made in.`;
+  const name = (colors: readonly ColorIdentity[]) => (colors.map((c) => COLOR_IDENTITY_LABELS[c] ?? c).join(" / ") || "no colour").toLowerCase();
+  const lead = `This prototype's cost is ${name(wanted)}, but the band stays ${name(current)}`;
+  switch (reason) {
+    case "remix":
+      return `${lead}: a remix keeps the colour of the card it was made from.`;
+    case "picked":
+      return `${lead}: the colour you picked on the Card step.`;
+    case "unverified":
+      return `${lead}: the Prototype frame isn't verified in ${name(wanted)} yet.`;
+    default:
+      return `${lead}: an edit keeps the colour the card was made in.`;
+  }
 }
 
 /** The lines a text holds beyond its first Prototype line that read as

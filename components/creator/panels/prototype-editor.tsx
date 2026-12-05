@@ -13,10 +13,13 @@
 // here can disagree with the text, nothing is written by opening a card,
 // and every other way the text arrives (an import, a paste into the box, a
 // reset) shows up as the row by itself. The only state kept beside the text
-// is the row's values while they can't make a line yet (a cost or a P/T
-// half typed), for as long as the text is the one they were typed against.
+// is the row's values while they can't make a line (an emptied cost, power
+// or toughness), for as long as the text is the one they were typed
+// against — held by the FORM (`draftStore`), whose save is refused while it
+// stands, its message on the field the maker emptied (#863 round 2: never
+// the line the row no longer shows saved without a word).
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
@@ -28,6 +31,9 @@ import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { FormValues } from "@/lib/creator/form-types";
 import {
   PROTOTYPE_COST_ANCHOR,
+  PROTOTYPE_POWER_ANCHOR,
+  PROTOTYPE_TOUGHNESS_ANCHOR,
+  activePrototypeDraft,
   applyPrototypeEdit,
   extraPrototypeLines,
   prototypeBlocked,
@@ -35,12 +41,16 @@ import {
   prototypeColorsOfText,
   prototypeRowsOfText,
   prototypeValuesComplete,
+  type PrototypeColorNoteReason,
+  type PrototypeRowDraft,
   type PrototypeRowValues,
 } from "@/lib/creator/prototype-rows";
 import { printTypography } from "@/lib/validation/print-typography";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { ColorIdentity } from "@/types/card";
+import { pickFrameColorKey } from "@/components/cards/frame-layer";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 
 export const PROTOTYPE_ROW_HELP =
   "The prototype the band prints: the mana cost and power / toughness it may be cast with instead (its colour is the band's). The card's own cost and power / toughness are on the Card step.";
@@ -52,15 +62,31 @@ type PrototypeEditorProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into the abilities box at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
-  /** An edit (the card's colour is locked: the note says so). */
-  editMode?: boolean;
+  /** The form's context for the row (the creator form hands it; absent in
+   *  a bare harness: an edit's note, the row's draft kept here only). */
+  context?: PrototypeEditorContext;
   /** The rules text the card opened with (an edit's or a remix's; null on a
    *  new card): a box that still holds its opened text is left alone on
    *  blur, as the station, Class and Case editors leave theirs. */
   openedRulesText?: string | null;
 };
 
-export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false, openedRulesText = null }: PrototypeEditorProps) {
+/** The row's draft, held by the creator form (its save reads it). */
+export type PrototypeDraftStore = { get: () => PrototypeRowDraft | null; set: (draft: PrototypeRowDraft | null) => void };
+
+/** What the creator form hands the Prototype editor. */
+export type PrototypeEditorContext = {
+  /** How the card came: a NEW card (its colour follows the cost), an edit
+   *  or a remix (its colour is the card's). */
+  mode: "create" | "edit" | "remix";
+  draftStore: PrototypeDraftStore;
+  /** The colour follow's word on a new card: the maker picked a colour. */
+  colorPicked: () => boolean;
+  /** The verified (template, colour) combos the follow reads. */
+  verifiedKeys: ReadonlySet<string>;
+};
+
+export function PrototypeEditor({ rulesTextRef, onInsertSymbol, context, openedRulesText = null }: PrototypeEditorProps) {
   const {
     control,
     setValue,
@@ -70,6 +96,7 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
   const [cardType, subtypesText, colorIdentity] = useWatch({ control, name: ["card_type", "subtypes_text", "color_identity"] });
   const faceLabel = useFaceLabel();
   const groupId = useId();
+  const mode = context?.mode ?? "edit";
 
   const rows = prototypeRowsOfText(rulesText);
   const ownText = useRef(rulesText);
@@ -78,12 +105,19 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
     if (next !== rulesText) setValue("rules_text", next, { shouldDirty: true, shouldValidate: Boolean(errors.rules_text) });
   };
 
-  // The row's values: the line's, or a draft while they can't make one.
+  // The row's values: the line's, or the draft while they can't make one —
+  // the form's (its save reads it), read again on mount.
   const lineValues: PrototypeRowValues = rows.line
     ? { cost: rows.line.cost, power: rows.line.power, toughness: rows.line.toughness, reminder: rows.line.reminder !== "" }
     : { cost: "", power: "", toughness: "", reminder: true };
-  const [draft, setDraft] = useState<{ values: PrototypeRowValues; text: string } | null>(null);
-  const values = draft && draft.text === rulesText ? draft.values : lineValues;
+  const store = context?.draftStore;
+  const [draft, setDraftState] = useState<PrototypeRowDraft | null>(() => store?.get() ?? null);
+  const setDraft = (next: PrototypeRowDraft | null) => {
+    setDraftState(next);
+    store?.set(next);
+  };
+  const active = activePrototypeDraft(draft, rulesText);
+  const values = active ?? lineValues;
   const setRow = (next: PrototypeRowValues) => {
     if (prototypeValuesComplete(next)) {
       const text = applyPrototypeEdit(rulesText, { part: "line", values: next });
@@ -103,12 +137,35 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
     ownText.current = rulesText;
     typedIn.current = false;
   }, [rulesText]);
+  /** The box rewritten — an incomplete row's draft carried onto the new
+   *  text (the row still shows what the maker left in it). */
+  const writeBox = (next: string) => {
+    const text = applyPrototypeEdit(rulesText, { part: "rest", text: next });
+    if (active) setDraft({ values: active, text });
+    write(text);
+  };
 
   const error = errors.rules_text?.message;
-  const blocked = error ? prototypeBlocked(rulesText) : null;
-  const rowError = blocked && blocked.message === error ? error : undefined;
+  const blocked = error ? prototypeBlocked(rulesText, active) : null;
+  const rowError = blocked && blocked.message === error ? blocked : null;
   const boxError = rowError ? undefined : error;
-  const colorNote = prototypeColorNote(rulesText, (colorIdentity ?? []) as ColorIdentity[]);
+  const errorOn = (anchor: string) => (rowError?.field === anchor ? rowError.message : null);
+  const costError = errorOn(PROTOTYPE_COST_ANCHOR);
+  const powerError = errorOn(PROTOTYPE_POWER_ANCHOR);
+  const toughnessError = errorOn(PROTOTYPE_TOUGHNESS_ANCHOR);
+  // Why the card's colour isn't the band's: an edit's or a remix's own
+  // colour; on a new card the maker's pick, or a colour the frame isn't
+  // verified in (the follow never moves a card there).
+  const wanted = prototypeColorsOfText(rulesText);
+  const noteReason: PrototypeColorNoteReason =
+    mode === "edit"
+      ? "edit"
+      : mode === "remix"
+        ? "remix"
+        : context && wanted.length > 0 && !context.colorPicked() && !context.verifiedKeys.has(frameComboKey("prototype", pickFrameColorKey(wanted)))
+          ? "unverified"
+          : "picked";
+  const colorNote = prototypeColorNote(rulesText, (colorIdentity ?? []) as ColorIdentity[], noteReason);
   const extra = extraPrototypeLines(rulesText);
 
   return (
@@ -116,7 +173,7 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
       <div
         role="group"
         aria-labelledby={`${groupId}-label`}
-        aria-describedby={[`${groupId}-help`, rowError ? `${groupId}-error` : null, colorNote ? `${groupId}-colour` : null].filter(Boolean).join(" ")}
+        aria-describedby={[`${groupId}-help`, colorNote ? `${groupId}-colour` : null].filter(Boolean).join(" ")}
         className="flex flex-col gap-3 rounded-lg border border-border bg-surface/40 p-3"
         data-testid="prototype-row"
       >
@@ -132,12 +189,18 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
           tabIndex={-1}
           role="group"
           aria-label="Prototype mana cost"
+          aria-describedby={costError ? `${groupId}-cost-error` : undefined}
           data-field-anchor={PROTOTYPE_COST_ANCHOR}
           data-testid="prototype-cost"
           className="flex flex-col gap-1 outline-none"
         >
           <span className="text-sm text-foreground">Mana cost</span>
           <ManaCostPicker value={values.cost} onChange={(cost) => setRow({ ...values, cost })} />
+          {costError ? (
+            <p id={`${groupId}-cost-error`} data-testid="prototype-row-error" className="text-xs text-danger">
+              {costError}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-foreground">
@@ -147,9 +210,12 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
               maxLength={4}
               value={values.power}
               aria-label="Prototype power"
+              aria-invalid={powerError ? true : undefined}
+              aria-describedby={powerError ? `${groupId}-pt-error` : undefined}
               data-testid="prototype-power"
+              data-field-anchor={PROTOTYPE_POWER_ANCHOR}
               onChange={(event) => setRow({ ...values, power: event.target.value })}
-              className={`${inputClass(false)} h-11 shrink-0 text-center`}
+              className={`${inputClass(Boolean(powerError))} h-11 shrink-0 text-center`}
               style={{ width: "4rem" }}
               autoComplete="off"
             />
@@ -161,9 +227,12 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
               maxLength={4}
               value={values.toughness}
               aria-label="Prototype toughness"
+              aria-invalid={toughnessError ? true : undefined}
+              aria-describedby={toughnessError ? `${groupId}-pt-error` : undefined}
               data-testid="prototype-toughness"
+              data-field-anchor={PROTOTYPE_TOUGHNESS_ANCHOR}
               onChange={(event) => setRow({ ...values, toughness: event.target.value })}
-              className={`${inputClass(false)} h-11 shrink-0 text-center`}
+              className={`${inputClass(Boolean(toughnessError))} h-11 shrink-0 text-center`}
               style={{ width: "4rem" }}
               autoComplete="off"
             />
@@ -178,14 +247,14 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
             <span>{PROTOTYPE_REMINDER_LABEL}</span>
           </label>
         </div>
-        {rowError ? (
-          <p id={`${groupId}-error`} data-testid="prototype-row-error" className="text-xs text-danger">
-            {rowError}
+        {powerError || toughnessError ? (
+          <p id={`${groupId}-pt-error`} data-testid="prototype-row-error" className="text-xs text-danger">
+            {powerError ?? toughnessError}
           </p>
         ) : null}
         {colorNote ? (
           <p id={`${groupId}-colour`} role="status" data-testid="prototype-colour-note" className="text-xs text-muted">
-            {editMode ? colorNote : colorNote.replace(/: an edit keeps the colour the card was made in\.$/, ": the colour you picked on the Card step.")}
+            {colorNote}
           </p>
         ) : null}
       </div>
@@ -203,7 +272,7 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
               value={rows.rest}
               onChange={(next) => {
                 typedIn.current = true;
-                write(applyPrototypeEdit(rulesText, { part: "rest", text: next }));
+                writeBox(next);
               }}
               onBlur={() => {
                 if (!typedIn.current) return;
@@ -211,7 +280,7 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
                 // (Typed in and put back: the box is the card's as opened.)
                 if (openedRulesText !== null && rows.rest === prototypeRowsOfText(openedRulesText).rest) return;
                 const next = printTypography(rows.rest, "rules");
-                if (next !== rows.rest) write(applyPrototypeEdit(rulesText, { part: "rest", text: next }));
+                if (next !== rows.rest) writeBox(next);
               }}
               aria-label={faceLabel ? `${faceLabel} rules text, box` : "Rules text, box"}
               aria-describedby={aria["aria-describedby"]}
@@ -234,42 +303,60 @@ export function PrototypeEditor({ rulesTextRef, onInsertSymbol, editMode = false
 
 /**
  * A NEW card's colour follows its prototype's cost on the Prototype frame
- * (TODO 4.7, owner decision 4): the band's colour is the card's, so the
- * card takes the prototype cost's colour (one colour; gold for two or more)
- * every time the cost names one — until the colour changes under anything
- * else (the maker's pick on the Card step: the band is then the colour they
- * picked). A text with no Prototype line starts it again. An edit never
- * follows: its colour is the card's as stored (the editor's note says so).
+ * (TODO 4.7, owner decision 4; #863 round 2): the band's colour is the
+ * card's, so when the prototype's cost names a colour the card takes it
+ * (one colour; gold for two or more) —
+ *   • on a NEW card only (`enabled`: never an edit or a remix, whose colour
+ *     is the card's as it opened — nothing moves by opening one);
+ *   • until the maker PICKS a colour (`markPicked`: the Card step's colour
+ *     chips) — for that card: an import or Start over is another card
+ *     (`reset`), whose colour is its own and which the follow then keeps
+ *     following;
+ *   • only when the cost or the frame CHANGES under it (never by itself on
+ *     mount), and a cost that names no colour (generic mana alone, a row
+ *     emptied) is nothing to follow: the colour stays, nothing re-arms;
+ *   • only into a colour the frame is verified in — else the colour stays
+ *     and the editor's note says why.
  */
-export function usePrototypeColorFollow(form: Pick<UseFormReturn<FormValues>, "control" | "setValue">, enabled: boolean): void {
+export function usePrototypeColorFollow(
+  form: Pick<UseFormReturn<FormValues>, "control" | "setValue">,
+  enabled: boolean,
+  verifiedKeys: ReadonlySet<string>,
+): PrototypeColorFollow {
   const { control, setValue } = form;
   const [template, rulesText, colorIdentity] = useWatch({ control, name: ["frame_style.template", "rules_text", "color_identity"] });
   const onFrame = Boolean(getFrameProfile(normalizeFrameTemplate(template)).prototype);
   const wanted = useMemo(() => prototypeColorsOfText(rulesText), [rulesText]);
   const keyOf = (colors: readonly string[] | null | undefined) => [...(colors ?? [])].sort().join(",");
-  const filled = useRef<string | null>(null);
-  const seen = useRef<string | null>(null);
-  const touched = useRef(false);
+  const picked = useRef(false);
   const current = keyOf(colorIdentity as string[] | undefined);
-  // A colour change this hook didn't make, on the frame: the maker's.
+  // What the follow last saw: it acts when the cost's colour or the frame
+  // changes, never on the first render.
+  const signature = `${onFrame ? 1 : 0}|${keyOf(wanted)}`;
+  const seen = useRef<string | null>(null);
   useEffect(() => {
-    if (seen.current !== null && current !== seen.current && current !== filled.current && onFrame) touched.current = true;
-    seen.current = current;
-  }, [current, onFrame]);
-  // No Prototype line (a new card's start, Start over): following again.
-  useEffect(() => {
-    if (wanted.length === 0) {
-      touched.current = false;
-      filled.current = null;
-    }
-  }, [wanted]);
-  useEffect(() => {
-    if (!enabled || !onFrame || touched.current || wanted.length === 0) return;
-    const next = keyOf(wanted);
-    if (next === current) return;
-    filled.current = next;
+    const before = seen.current;
+    seen.current = signature;
+    if (before === null || before === signature) return;
+    if (!enabled || !onFrame || picked.current || wanted.length === 0) return;
+    if (!verifiedKeys.has(frameComboKey("prototype", pickFrameColorKey(wanted)))) return;
+    if (keyOf(wanted) === current) return;
     setValue("color_identity", wanted, { shouldDirty: true });
-    // (current is read through the effect's own run.)
+    // (Read through the run the signature names: the colour itself never
+    // starts one.)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, onFrame, wanted]);
+  }, [signature, enabled]);
+  const markPicked = useCallback(() => {
+    picked.current = true;
+  }, []);
+  const reset = useCallback(() => {
+    picked.current = false;
+  }, []);
+  const isPicked = useCallback(() => picked.current, []);
+  return useMemo(() => ({ markPicked, reset, picked: isPicked }), [markPicked, reset, isPicked]);
 }
+
+/** What usePrototypeColorFollow hands the form: `markPicked` — the maker
+ *  picked a colour (the follow stops for this card); `reset` — another card
+ *  (an import, Start over); `picked` — the editor's note reads it. */
+export type PrototypeColorFollow = { markPicked: () => void; reset: () => void; picked: () => boolean };

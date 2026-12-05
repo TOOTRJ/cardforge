@@ -149,13 +149,18 @@ export function mapPrototypeParts(rulesText: string, rest: (text: string) => str
   const { lines, at } = spans;
   const before = lines.slice(0, at);
   const after = lines.slice(at + 1);
-  const partOf = (part: PrototypeTextLine[]) => part.map((l, i) => l.text + (i < part.length - 1 ? l.end : "")).join("");
+  // A part is its lines joined WITHOUT their own line ends ("\n"), and a
+  // rewritten part is split on any line end: a stored "\r\n" is never
+  // handed to `rest` inside a line, nor doubled on the way back (each line
+  // keeps its own end where the count holds — the leveler's and the Class /
+  // Case parts' rule).
+  const partOf = (part: PrototypeTextLine[]) => part.map((l) => l.text).join("\n");
   const mapPart = (part: PrototypeTextLine[]): PrototypeTextLine[] => {
     if (part.length === 0) return part;
     const text = partOf(part);
     const next = rest(text);
     if (next === text) return part;
-    const fresh = next.split("\n");
+    const fresh = next.split(/\r\n|\r|\n/);
     const lastEnd = part[part.length - 1]!.end;
     return fresh.map((line, i) => ({
       text: line,

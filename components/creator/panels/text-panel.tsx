@@ -27,7 +27,7 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
 import { CaseEditor, ClassEditor } from "@/components/creator/panels/class-editor";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
-import { PrototypeEditor } from "@/components/creator/panels/prototype-editor";
+import { PrototypeEditor, type PrototypeEditorContext } from "@/components/creator/panels/prototype-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -65,11 +65,12 @@ type TextPanelProps = {
    *  text; null on a new card) — the station, Class, Case and Prototype
    *  editors leave a box that still holds its opened text alone on blur. */
   openedRulesText?: string | null;
-  /** An edit of a stored card (the Prototype editor's colour note). */
-  editMode?: boolean;
+  /** The Prototype editor's context (TODO 4.7): how the card came, the
+   *  row's draft the save reads, the colour follow's word. */
+  prototypeContext?: PrototypeEditorContext;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, editMode = false }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, prototypeContext }: TextPanelProps) {
   const {
     control,
     register,
@@ -118,7 +119,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
           that would say "Rules text" twice (TODO 3b.24). */}
       {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} editMode={editMode} openedRulesText={openedRulesText} /> : null}
+      {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} context={prototypeContext} openedRulesText={openedRulesText} /> : null}
       {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {ownEditor ? null : (

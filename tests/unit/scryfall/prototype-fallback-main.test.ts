@@ -156,13 +156,26 @@ describe.skipIf(Boolean(capture))("a prototype printing remixes as on origin/mai
     }
   });
 
-  it("the creator's import is main's wherever the Prototype frame isn't verified in the printing's band colour", () => {
+  it("the creator's import LANDS as main's wherever the Prototype frame isn't verified in the printing's band colour — the match naming the Prototype frame there (#863 round 2)", () => {
+    type Outcome = { patch: unknown; landing: unknown; anatomy: unknown; match: { template?: string; status?: string; landOn?: string; unverified?: boolean; reason?: string } | null };
     let compared = 0;
     for (const [key, card] of Object.entries(PRINTINGS)) {
       for (const [state, verified] of Object.entries(STATES)) {
         if (prototypeVerified(card, verified)) continue;
         compared += 1;
-        expect(importOutcomeOf(card, verified), `${key}|${state}`).toEqual(main()[`${key}|${state}`]!.import);
+        const id = `${key}|${state}`;
+        const here = importOutcomeOf(card, verified) as Outcome;
+        const recorded = main()[id]!.import as Outcome;
+        // Main's landing: the patch (kind, frame, colour, text…), the frame
+        // it lands on, the switches it sets.
+        expect({ patch: here.patch, landing: here.landing, anatomy: here.anatomy }, id).toEqual({ patch: recorded.patch, landing: recorded.landing, anatomy: recorded.anatomy });
+        // …and the match names the Prototype frame, not yet verified in the
+        // band's colour, landing on main's frame — never main's generic
+        // "no prototype layout yet" gap.
+        expect(here.match?.template, id).toBe("prototype");
+        expect(here.match?.status, id).toBe("nearest");
+        expect(here.match?.landOn, id).toBe(recorded.landing);
+        expect(here.match?.reason ?? "", id).not.toMatch(/layout/);
       }
     }
     expect(compared).toBe(49 * 2);

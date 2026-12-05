@@ -159,3 +159,17 @@ describe("the band's layout", () => {
     expect(layout.rest).toBe("Flying");
   });
 });
+
+describe("mapPrototypeParts with Windows line ends (#863 round 2, fix 5)", () => {
+  it("hands a part over with plain \\n between its lines and gives each line its own end back — never \\r\\r\\n", () => {
+    const text = "Flying -- a\r\nPrototype {1}{W} - 2/2\r\nHaste -- b\r\nWard {2}";
+    const seen: string[] = [];
+    const out = mapPrototypeParts(text, (part) => {
+      seen.push(part);
+      return part.replace(/--/g, "—");
+    });
+    expect(seen).toEqual(["Flying -- a", "Haste -- b\nWard {2}"]);
+    expect(out).toBe("Flying — a\r\nPrototype {1}{W} - 2/2\r\nHaste — b\r\nWard {2}");
+    expect(out).not.toContain("\r\r");
+  });
+});

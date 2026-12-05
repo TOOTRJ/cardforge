@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/prototype-printings.json";
 import { frameMatchFromScryfall, kindFromScryfall, mapScryfallToFormPatch, verifiedFrameMatchFromScryfall } from "@/lib/scryfall/import-mapper";
 import { finalizeImportMatch, prototypeMainPatch, remixFrameFor } from "@/lib/creator/frame-resolve";
+import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { parsePrototypeText } from "@/lib/cards/prototype";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
@@ -77,13 +78,34 @@ describe("the prototype printings, imported", () => {
     }
   });
 
-  it("short of the frame in the band's colour, the import is main's: the colourless creature on m15artifact / extendedart", () => {
+  it("short of the frame in the band's colour, the import LANDS as main's — the colourless creature on m15artifact / extendedart — and its match names the Prototype frame, not yet verified in the band's colour (#863 round 2)", () => {
     for (const key of KEYS) {
       const finalized = finalizeImportMatch(mapScryfallToFormPatch(card(key)), PROTOTYPE_UNVERIFIED);
+      const landing = EXTENDED.includes(key) ? "extendedart" : "m15artifact";
       expect(finalized.kind, key).toBe("creature");
       expect(finalized.color_identity, key).toEqual(["colorless"]);
-      expect(finalized.frame_template, key).toBe(EXTENDED.includes(key) ? "extendedart" : "m15artifact");
-      expect(finalized.printed_prototype_main, key).toBeUndefined();
+      expect(finalized.frame_template, key).toBe(landing);
+      const match = finalized.frame_match!;
+      expect([match.template, match.status, match.landOn], key).toEqual(["prototype", "nearest", landing]);
+      expect(match.signature, key).toBe(EXTENDED.includes(key) ? "prototype/extended" : "layout/2015");
+      const band = BAND[(card(key).color_identity ?? [])[0]!]!;
+      if (!EXTENDED.includes(key)) {
+        expect(match.unverified, key).toBe(true);
+        expect(match.reason, key).toContain(band);
+      }
+      // The record stays (nothing saves it); a second pass leaves the patch as it is.
+      expect(finalized.printed_prototype_main, key).toBeDefined();
+      expect(finalizeImportMatch(finalized, PROTOTYPE_UNVERIFIED), key).toEqual(finalized);
+      // The printings grid says the same, and the request log names the
+      // Prototype frame — never main's generic layout gap.
+      expect(verifiedFrameMatchFromScryfall(card(key), PROTOTYPE_UNVERIFIED), key).toEqual(match);
+      const request = frameRequestFromImport(finalized, { artImported: false, source: "import", landedTemplate: landing, verifiedKeys: PROTOTYPE_UNVERIFIED });
+      expect(request && [request.signature, request.status, request.cause, request.template], key).toEqual([
+        match.signature,
+        "nearest",
+        EXTENDED.includes(key) ? "missing" : "unverified",
+        landing,
+      ]);
     }
   });
 

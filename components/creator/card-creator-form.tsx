@@ -129,8 +129,8 @@ import { KindChangeDialog } from "@/components/creator/kind-change-dialog";
 import { SecondPartLossDialog } from "@/components/creator/second-part-loss-dialog";
 import { ArtPanel } from "@/components/creator/panels/art-panel";
 import { TextPanel } from "@/components/creator/panels/text-panel";
-import { usePrototypeColorFollow } from "@/components/creator/panels/prototype-editor";
-import { applyPrototypeEdit, prototypeBlocked, prototypeRowsOfText } from "@/lib/creator/prototype-rows";
+import { usePrototypeColorFollow, type PrototypeDraftStore } from "@/components/creator/panels/prototype-editor";
+import { activePrototypeDraft, applyPrototypeEdit, prototypeBlocked, prototypeRowsOfText, type PrototypeRowDraft } from "@/lib/creator/prototype-rows";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   useArtAutoFit,
@@ -1167,6 +1167,18 @@ export function CardCreatorForm({
   // the form): such a save needs no second part's name. (A holder object,
   // not a ref, as aiOrigins below: the schema is built during render.)
   const [forcedPrivateHolder] = useState(() => new Map<"of", (values: FormValues) => boolean>());
+  // …and the Prototype row's draft (TODO 4.7, #863 round 2): an emptied
+  // cost, power or toughness is the row's own state, which the save reads —
+  // never the line the row no longer shows saved without a word.
+  const [prototypeDraftStore] = useState<PrototypeDraftStore>(() => {
+    let draft: PrototypeRowDraft | null = null;
+    return {
+      get: () => draft,
+      set: (next) => {
+        draft = next;
+      },
+    };
+  });
   const formResolver = useMemo(
     () =>
       zodResolver(
@@ -1177,9 +1189,10 @@ export function CardCreatorForm({
           formBackBody,
           formSymbols,
           (values: FormValues) => forcedPrivateHolder.get("of")?.(values) ?? false,
+          (values: FormValues) => activePrototypeDraft(prototypeDraftStore.get(), values.rules_text),
         ),
       ),
-    [mode, defaults, card, formBackBody, formSymbols, forcedPrivateHolder],
+    [mode, defaults, card, formBackBody, formSymbols, forcedPrivateHolder, prototypeDraftStore],
   );
   const methods = useForm<FormValues>({
     defaultValues: defaults,
@@ -1386,10 +1399,15 @@ export function CardCreatorForm({
   const partColorVerifiedKeys = useMemo(() => new Set(verifiedFrameKeys), [verifiedFrameKeys]);
   const partColorFollow = useSecondPartColorFollow({ control, setValue }, mode !== "edit", partColorVerifiedKeys);
   const markPartColorTouched = partColorFollow.markTouched;
-  // A new prototype's colour follows its prototype's cost (TODO 4.7, owner
-  // decision 4: the band's colour is the card's) until the maker picks one;
-  // an edit keeps its stored colour.
-  usePrototypeColorFollow({ control, setValue }, mode !== "edit");
+  // A NEW prototype's colour follows its prototype's cost (TODO 4.7, owner
+  // decision 4: the band's colour is the card's) until the maker picks one,
+  // into a colour the frame is verified in only; an edit or a remix keeps
+  // the colour the card came with (#863 round 2).
+  const prototypeFollow = usePrototypeColorFollow({ control, setValue }, mode === "create", partColorVerifiedKeys);
+  const prototypeContext = useMemo(
+    () => ({ mode, draftStore: prototypeDraftStore, colorPicked: prototypeFollow.picked, verifiedKeys: partColorVerifiedKeys }),
+    [mode, prototypeDraftStore, prototypeFollow, partColorVerifiedKeys],
+  );
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -1815,7 +1833,10 @@ export function CardCreatorForm({
   const forgetBorrowedWords = borrowedSeeds.forget;
   useEffect(() => {
     forgetBorrowedWords();
-  }, [forgetBorrowedWords, resetKey]);
+    // (…and the Prototype row's draft and colour follow: another card.)
+    prototypeDraftStore.set(null);
+    prototypeFollow.reset();
+  }, [forgetBorrowedWords, resetKey, prototypeDraftStore, prototypeFollow]);
 
   // The Types field (TODO 3b.16): a text the maker typed follows the other
   // controls that write a face's type words — a token's toggles, a borrowed
@@ -3169,6 +3190,9 @@ export function CardCreatorForm({
   }, [tokenColorKey, kind, isRevise, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameSet]);
 
   const handleColorIdentityChange = (next: ColorIdentity[]) => {
+    // A colour the maker picked: a new prototype's colour stops following
+    // its cost (TODO 4.7, owner decision 4).
+    prototypeFollow.markPicked();
     // A new saga still on the default switch's pick follows the colour (TODO
     // 4.5d): onto the textured saga where it is verified in that colour,
     // back to the saga frame where it isn't.
@@ -3453,6 +3477,11 @@ export function CardCreatorForm({
     const patch = printTypographyPatch(rawPatch);
     // (An import brings its own faces: never a saga Faces pick — TODO 5.5 (b).)
     sagaFramePickRef.current = false;
+    // An import is another card (TODO 4.7, #863 round 2): its colour is the
+    // import's, and a new prototype's colour follows its cost again; the
+    // Prototype row's draft was the card before it.
+    prototypeFollow.reset();
+    prototypeDraftStore.set(null);
     const setIfPresent = (key: keyof FormValues, value: string | undefined) => {
       if (value === undefined) return;
       setValue(key, value as never, { shouldDirty: true });
@@ -6230,7 +6259,7 @@ export function CardCreatorForm({
                     onInsertSymbol={(token) =>
                       insertSymbol(rulesTextRef, token)
                     }
-                    editMode={mode === "edit"}
+                    prototypeContext={prototypeContext}
                     // The text the card opened with (the station, Class,
                     // Case and Prototype editors' baseline): an edit's or a
                     // remix's starting text — `defaults`, which a save's
@@ -6783,7 +6812,7 @@ export function CardCreatorForm({
       // (prototypeBlocked).
       const prototypeHold =
         first === "rules_text" && getFrameProfile(normalizeFrameTemplate(getValues("frame_style.template"))).prototype
-          ? prototypeBlocked(getValues("rules_text"))
+          ? prototypeBlocked(getValues("rules_text"), activePrototypeDraft(prototypeDraftStore.get(), getValues("rules_text")))
           : null;
       // …and a Class's level with no cost, a Case's empty To solve or Solved
       // (TODO 4.5e; the #858 check): the box that needs fixing takes it —
