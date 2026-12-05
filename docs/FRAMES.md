@@ -5176,10 +5176,12 @@ blocks centred a few px below each band's middle as print sets them); the
 top band takes the largest ladder size ≤ 68 px that holds it, the two
 LEVEL bands the largest that holds BOTH (decision 4a); the stamp's arch is
 a keep-out of the last band; a flavour text (none printed) closes the last
-band. Text no fixed band holds at the 42 px floor is drawn clipped — set
-from the band's TOP, as every clipped box is (`fromTopWhenOverflowing`:
-the clip takes the end, never the first line); a band holds about 150
-characters there, the longest printed one is 95 — and the creator says so. The result is the station's drawing (`StationDrawing`)
+band. Text no fixed band holds at the 42 px floor is drawn clipped — laid
+out from the band's TOP, as every clipped box is (`fromTopWhenOverflowing`:
+the clip takes the end, never the first line), its keep-outs as floats so
+the lines on the stamp's rows end short of the arch; a band holds about
+150 characters there, the longest printed one is 95 — and the creator says
+so. The result is the station's drawing (`StationDrawing`)
 with no pieces — the two levels' P/Ts on their plates (the `pt` slot moved
 down: digits centred on print's 1616 / 1822) and each arrow's two labels
 ("LEVEL" over the range, the range with an en dash, as print) — drawn by
@@ -5204,7 +5206,11 @@ rewrites ONLY its own part (`applyLevelerEdit`, by line — lib/cards/leveler.ts
 `levelerSpansOf`): every other line keeps its characters, its line end and
 its range. The second range follows the first (its end + 1) when the maker
 edits the first range, or when a card gets its first levels. Print
-typography runs on a box the maker typed in, that box alone. A note says
+typography runs on a box the maker typed in, that box alone (forgotten on
+the form's keyed reset) — and on the server an edit converts only the
+parts whose text the save changed (`mapLevelerParts`: the top band and
+each level's abilities; the level and P/T lines never), as the station's
+and the walker's rows. A note says
 when a band's text is really cut (lib/creator/leveler-fit.ts: the layout
 read with `~` drawn as the card's name, as the renderers do). On the frame
 the Card step's P/T inputs read "Base power / Base toughness".

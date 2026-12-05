@@ -18,7 +18,7 @@
 // typed (and whether the maker touched the ranges at all — a stored card's
 // odd range raises no alert until then).
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -53,9 +53,13 @@ type LevelerEditorProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into the top band at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** The card the form was last reset to (CardCreatorForm's resetKey): a
+   *  reset — another card, or the same card's refresh after a save — forgets
+   *  which boxes were typed in. */
+  resetKey?: string;
 };
 
-export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorProps) {
+export function LevelerEditor({ rulesTextRef, onInsertSymbol, resetKey }: LevelerEditorProps) {
   const {
     control,
     setValue,
@@ -107,6 +111,9 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
   // and left untouched never changes (an edit never changes a field its
   // maker didn't touch, whatever else on the form is dirty).
   const typedIn = useRef(new Set<string>());
+  useEffect(() => {
+    typedIn.current.clear();
+  }, [resetKey]);
   const tidyOnBlur = (box: string, text: string, write: (next: string) => void) => {
     if (!typedIn.current.has(box)) return;
     typedIn.current.delete(box);
