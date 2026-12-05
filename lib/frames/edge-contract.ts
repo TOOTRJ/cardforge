@@ -263,6 +263,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15dfcbackleft: ALL_BORDER,
   m15dfclandfront: ALL_BORDER,
   m15dfclandback: ALL_BORDER,
+  // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): the
+  // black border on every edge of every key.
+  ixalanlandback: ALL_BORDER,
   // The modal bodies (TODO 5.1b, CC's 'Modal Regular' pack): the M15 black
   // border on every edge of every face, the land pair included (the land
   // tint replaces the body and the box only, inside the border).
