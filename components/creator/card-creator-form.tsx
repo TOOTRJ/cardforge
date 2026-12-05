@@ -355,6 +355,7 @@ import { dfcAdoptionOffer } from "@/lib/cards/dfc-adopt";
 import {
   EMBLEM_ENTRY_VALUES,
   frameColorKeyForKind,
+  isPlainSagaLook,
   kindHidesRarity,
   titleEnteringEmblem,
 } from "@/lib/creator/card-kinds";
@@ -366,7 +367,7 @@ import {
   sameTokenFrameText,
   tokenFrameText,
 } from "@/lib/creator/token-frame-auto";
-import { defaultSagaFrameIn, isSagaLookFrame, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
+import { defaultSagaFrameIn, isSagaLookToReturnTo, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
 import { archTallStandIn, m20TokenHeightOf, m20TokenTwinWithoutNyx, tokenHeightOf, tokenTemplate } from "@/lib/cards/token-height";
 import {
@@ -2052,32 +2053,33 @@ export function CardCreatorForm({
     sagaDefaultFrameRef.current = on;
     setSagaDefaultFrameState(on);
   };
-  // The saga look the card last wore (the saga frame or its textured look):
-  // what a saga comes back to from the saga creature body or the
-  // double-faced saga front when the switch is off — the maker's pick sticks
-  // (sagaLookToReturnTo; the #838 check).
-  const sagaLookRef = useRef<FrameTemplate | null>(isSagaLookFrame(watched.frame_style?.template) ? normalizeFrameTemplate(watched.frame_style?.template) : null);
-  // A textured saga whose Creature word came while the saga creature body
-  // isn't verified in its colour sits on the saga frame for the while (the
-  // textured look refuses a Creature saga): that is no look the maker
-  // picked, so the memory keeps the textured look meanwhile (the #838
-  // re-check).
+  // The saga look the card last wore (the saga frame, its textured look or
+  // the MH2 sketch saga — isSagaLookToReturnTo): what a saga comes back to
+  // from the saga creature body or the double-faced saga front when the
+  // switch is off — the maker's pick sticks (sagaLookToReturnTo; the #838
+  // check).
+  const sagaLookRef = useRef<FrameTemplate | null>(isSagaLookToReturnTo(watched.frame_style?.template) ? normalizeFrameTemplate(watched.frame_style?.template) : null);
+  // A saga on a look for plain sagas (the textured saga, the sketch saga)
+  // whose Creature word came while the saga creature body isn't verified in
+  // its colour sits on the saga frame for the while (those looks refuse a
+  // Creature saga): that is no look the maker picked, so the memory keeps
+  // the look meanwhile (the #838 re-check).
   const sagaCreatureFallbackRef = useRef(false);
-  const sagaLookNow = isSagaLookFrame(watched.frame_style?.template) ? normalizeFrameTemplate(watched.frame_style?.template) : null;
+  const sagaLookNow = isSagaLookToReturnTo(watched.frame_style?.template) ? normalizeFrameTemplate(watched.frame_style?.template) : null;
   useEffect(() => {
     if (sagaLookNow && !sagaCreatureFallbackRef.current) sagaLookRef.current = sagaLookNow;
   }, [sagaLookNow]);
   // Another card loaded (the form's reset key): its own look, none held.
   useEffect(() => {
     const loaded = getValues("frame_style.template");
-    sagaLookRef.current = isSagaLookFrame(loaded) ? normalizeFrameTemplate(loaded) : null;
+    sagaLookRef.current = isSagaLookToReturnTo(loaded) ? normalizeFrameTemplate(loaded) : null;
     sagaCreatureFallbackRef.current = false;
   }, [resetKey, getValues]);
   /** Another card starts (Start over, an import, an AI fill or an idea that
    *  names its frame, another card loaded): the look memory is the new
    *  card's own frame, never the card before it's. */
   const resetSagaLook = (template: FrameTemplate | string | null | undefined) => {
-    sagaLookRef.current = isSagaLookFrame(template) ? normalizeFrameTemplate(template) : null;
+    sagaLookRef.current = isSagaLookToReturnTo(template) ? normalizeFrameTemplate(template) : null;
     sagaCreatureFallbackRef.current = false;
   };
   // The frame the Legendary entry judges the card on (TODO 4.5d, the #838
@@ -2128,11 +2130,12 @@ export function CardCreatorForm({
     });
     const verified = new Set(verifiedFrameKeys);
     let next = sagaCreatureFrameFor(kind, current, words, back);
-    // The saga creature body unverified in the colour: a saga on the
-    // textured look — which refuses a Creature saga (sagaCreatureFrameFits)
-    // — goes to the saga frame meanwhile, as the server would have it (the
-    // #838 re-check), and comes back to its look when the word goes.
-    if (kind === "saga" && current === "saganyx" && next === "sagacreature" && !isFrameComboAvailable(next, colorKey, verified)) {
+    // The saga creature body unverified in the colour: a saga on a look for
+    // plain sagas — the textured saga, the MH2 sketch saga, which refuse a
+    // Creature saga (sagaCreatureFrameFits) — goes to the saga frame
+    // meanwhile, as the server would have it (the #838 re-check), and comes
+    // back to its look when the word goes.
+    if (kind === "saga" && isPlainSagaLook(current) && next === "sagacreature" && !isFrameComboAvailable(next, colorKey, verified)) {
       next = "saga";
       sagaCreatureFallbackRef.current = true;
     } else if (kind === "saga" && current === "saga" && sagaCreatureFallbackRef.current && !typeLineHasWord(words, "Creature")) {

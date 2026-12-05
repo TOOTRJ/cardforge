@@ -9261,14 +9261,23 @@ box, the hatched field.
   colours verified on the sketch aftermath (the look on), else the card's
   whole colour (the look off) — `finalizeImportMatch` judges the parts'
   verdict on the skin, not on the aftermath frame the match names until
-  then; short of both, the aftermath frame. Every remix path (the deck
+  then — judged on the sketch frame's OWN ticks, never the plain
+  aftermath's; short of both, the aftermath frame. Every remix path (the deck
   remix, Bulk Customize, Re-art) lands as the import lands
   (`remixFrameFor`); the run's other printings are pinned to main's import
   (`tests/unit/scryfall/fixtures/mh2-sketch-main-landings.json`).
 - **References.** Road // Ruin on `g` (its top half) and `r` (its bottom
-  half) — a frame drawn in each part's colour is verified part by part
-  (`validateReferenceForCombo` reads a two-part printing's parts); Urza's
+  half): the sketch aftermath is verified part by part
+  (`validateReferenceForCombo` reads a two-part printing's parts there —
+  `PART_BY_PART_REFERENCE_TEMPLATES`, this frame alone; split, aftermath and
+  the Room keep the whole card's colour until the owner decides); Urza's
   Saga #380 on `c`.
+- **The creator's saga looks.** The sketch saga is a look the creator comes
+  back to after a Creature or a two-face round trip, as the textured saga
+  is (`isSagaLookToReturnTo`, the #838 rule: the maker's pick sticks); a
+  Creature word while the saga creature body is unverified in the colour
+  puts it on the saga frame meanwhile (the server refuses a Creature saga
+  on it), back on the sketch look without the word.
 - **Creator.** The Aftermath and Saga kinds' Variations skins
   (`TEMPLATE_SKIN_VARIANTS`): a pick, never a default or a stand-in
   (`isLayoutSkin`); offered only in a ticked colour. An AI picture on either
