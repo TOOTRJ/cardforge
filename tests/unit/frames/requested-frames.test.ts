@@ -172,7 +172,17 @@ describe("the list", () => {
 
 describe("requestedFrameStatus — the registry and the verified combos, never a row", () => {
   it("is Requested where PipGlyph has no exact frame: a nearest rule, any gap signature", () => {
-    for (const signature of ["japan-showcase", "future", "borderless/standard+nickname", "extendedart+crown"]) {
+    for (const signature of ["japan-showcase", "borderless/standard+nickname", "extendedart+crown"]) {
+      expect(exactFramesOfSignature(signature), signature).toEqual([]);
+      expect(requestedFrameStatus(signature, ALL_VERIFIED), signature).toBe("requested");
+    }
+    // (`future` was Requested until PipGlyph drew the Future Sight frame,
+    // TODO 4.15: it names that frame once verified, exact there — Being
+    // checked until it is; its redrawing and coloured lands stay Requested.)
+    expect(exactFramesOfSignature("future")).toEqual(expect.arrayContaining(["future", "futureland"]));
+    expect(requestedFrameStatus("future", NONE)).toBe("checking");
+    expect(requestedFrameStatus("future", ALL_VERIFIED)).toBe("built");
+    for (const signature of ["future+future-redrawn", "future+future-land-colour", "future+future-colourless"]) {
       expect(exactFramesOfSignature(signature), signature).toEqual([]);
       expect(requestedFrameStatus(signature, ALL_VERIFIED), signature).toBe("requested");
     }

@@ -409,6 +409,11 @@ describe("every line fits its type band on every template, at both bakes", () =>
         );
       }
     }
-    expect(cut, template).toEqual(template === "split" ? TOO_LONG_FOR_A_SPLIT_HALF : []);
+    // The Ixalan parchment land back (TODO 5.8) dresses a LAND back alone,
+    // its type line on the scroll banner (Card Conjurer's 810 px box): every
+    // land's line fits; the four longest NON-land lines — never on this frame
+    // (the gate puts a land back alone on it) — are cut past the floor.
+    const onFrame = template === "ixalanlandback" ? cut.filter((text) => /\bLand\b/.test(text)) : cut;
+    expect(onFrame, template).toEqual(template === "split" ? TOO_LONG_FOR_A_SPLIT_HALF : []);
   });
 });

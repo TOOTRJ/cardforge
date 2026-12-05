@@ -569,8 +569,12 @@ describe("the symbol style is profile data (TODO 4.8.0)", () => {
     // shadow under the cost: the stroke rings them —
     // tests/unit/render/source-material-bake.test.tsx).
     const FLAT = ["sourcematerial"];
+    // …and the futureshifted pair since TODO 4.15 (socketed cost pips on the
+    // art window's arc, M15's flat rules pips —
+    // tests/unit/render/future-sight-bake.test.tsx).
+    const FUTURE_2007 = ["future", "futureland"];
     for (const template of FRAME_TEMPLATE_VALUES) {
-      const own = RETRO_1997.includes(template) ? "1997" : MODERN_2003.includes(template) ? "2003" : ALPHA_1993.includes(template) ? "original" : FLAT.includes(template) ? "flat" : undefined;
+      const own = RETRO_1997.includes(template) ? "1997" : MODERN_2003.includes(template) ? "2003" : ALPHA_1993.includes(template) ? "original" : FLAT.includes(template) ? "flat" : FUTURE_2007.includes(template) ? "future" : undefined;
       expect(getFrameProfile(template).symbolStyle, template).toBe(own);
       expect(symbolStyleOf(getFrameProfile(template)).id, template).toBe(own ?? "modern");
     }

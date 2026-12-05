@@ -180,7 +180,8 @@ describe("transform printings land on the bodies and SAVE there", () => {
   it("LCI #26 and ISD #51 land on the bodies with a NEAREST match (the gap stays logged), MID #7 exact", () => {
     const verified = new Set(allColours("m15dfcfront", "m15dfclandback", "m15dfcbackleft"));
     const lci = finalizeImportMatch(mapScryfallToFormPatch(printing("lci-26")), verified);
-    expect(lci.frame_match).toMatchObject({ signature: "transform/2015+parchment-land-back", status: "nearest", template: "m15dfcfront", blockedBy: "5.8" });
+    // (Lost Caverns' own parchment back is 5.8b: 5.8 built Ixalan / Rivals'.)
+    expect(lci.frame_match).toMatchObject({ signature: "transform/2015+parchment-land-back", status: "nearest", template: "m15dfcfront", blockedBy: "5.8b" });
     expect(lci.frame_match?.landOn).toBeUndefined();
     const request = frameRequestFromImport(lci, { artImported: true, source: "import", verifiedKeys: verified, landedTemplate: "m15dfcfront" });
     expect(request).toMatchObject({ signature: "transform/2015+parchment-land-back", status: "nearest", cause: "missing", template: "m15dfcfront" });

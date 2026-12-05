@@ -99,6 +99,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15dfcbackleft: { front: DFC_WINDOW },
   m15dfclandfront: { front: DFC_WINDOW },
   m15dfclandback: { front: DFC_WINDOW },
+  // The Ixalan parchment land back (TODO 5.8): the art from border to border.
+  ixalanlandback: { front: [1383, 954] },
   m15mdfcfront: { front: DFC_WINDOW },
   m15mdfcback: { front: DFC_WINDOW },
   m15borderlessdfcfront: { front: BORDERLESS },
@@ -124,6 +126,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   omen: { front: M15_WINDOW },
   // The leveler frame (TODO 4.5e): M15's master above the box.
   m15leveler: { front: M15_WINDOW },
+  prototype: { front: M15_WINDOW },
   flip: { front: [1273, 691] },
   // Landscape canvas; the right half has its own window.
   split: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
@@ -226,6 +229,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   retroland: { front: [1154, 931] },
   modern: { front: [1245, 917] },
   modernland: { front: [1245, 917] },
+  // The futureshifted frame (TODO 4.15): the round window's box, which the
+  // see-through title bar, type bar and box top show too.
+  future: { front: [1360, 1260] },
+  futureland: { front: [1360, 1322] },
 };
 
 const COLOURS: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"]];

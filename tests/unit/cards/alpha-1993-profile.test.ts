@@ -245,10 +245,12 @@ describe("the © slot — the black border under the frame", () => {
   });
 
   it("`endPct` is the 1993 pair's and the landscape pair's turned slot (layout v77): the 1997 slot stays centred, the 2003 slot starts at its left end", () => {
-    // (…and the Room's, TODO 4.27: the landscape pair's turned slot.)
+    // (…and the Room's, TODO 4.27: the landscape pair's turned slot — and
+    // the futureshifted frame's, set against the P/T plate on the right as
+    // its artist line is, TODO 4.15.)
     for (const t of FRAME_TEMPLATE_VALUES) {
       const slot = getFrameProfile(t).copyrightSlot;
-      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "battle", "room"].includes(t));
+      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "battle", "room", "future", "futureland"].includes(t));
     }
   });
 });

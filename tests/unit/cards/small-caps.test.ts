@@ -79,10 +79,11 @@ describe("the creator's glyph check on a small-caps name", () => {
 });
 
 describe("TextSlot.smallCaps", () => {
-  it("is set on the four 2014–19 arch token names alone (every other name as typed)", () => {
+  it("is set on the four 2014–19 arch token names and the Ixalan parchment land back's alone (every other name as typed)", () => {
     const withSmallCaps = (FRAME_TEMPLATE_VALUES as readonly string[]).filter((t) => getFrameProfile(t).title.smallCaps);
     // (…and the arch's tall box, TODO 4.55: the same arch, the same name.)
-    expect(withSmallCaps.sort()).toEqual(["m15token", "m15tokenartifact", "m15tokenartifacttall", "m15tokenartifacttext", "m15tokentall", "m15tokentext"]);
+    // (…and the Ixalan parchment land back, TODO 5.8: its centred name.)
+    expect(withSmallCaps.sort()).toEqual(["ixalanlandback", "m15token", "m15tokenartifact", "m15tokenartifacttall", "m15tokenartifacttext", "m15tokentall", "m15tokentext"]);
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
       expect(p.type.smallCaps, `${t} type line`).toBeUndefined();

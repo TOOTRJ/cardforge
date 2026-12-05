@@ -171,6 +171,8 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   // An Omen card (TODO 4.27): TDM #136 Bloomvine Regent's green.
   omen: "g",
   leveler: "u",
+  // A prototype (TODO 4.7): BRO #34 Autonomous Assembler's white band.
+  prototype: "w",
   split: "wu",
   aftermath: "b",
   // A Room (TODO 4.27): DSK #43's blue.
@@ -504,6 +506,30 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
         flavor_text: null,
         power: long ? "3" : "1",
         toughness: long ? "3" : "1",
+      };
+    case "prototype":
+      // The prototype (TODO 4.7): BRO #34 Autonomous Assembler short (its
+      // oracle text, Scryfall's shape; the two-symbol box); long, a
+      // Legendary creature (the crown cases draw its crown) with a
+      // FOUR-symbol prototype cost — the run-on box, the band's first line
+      // breaking short of it — and a full box under the band with flavour.
+      // (The long one's "Artifact" removed, as decision 5 lets a maker, and
+      // its P/T 8/8: "Legendary Artifact Creature — Construct" is a type
+      // line the 750 px fit shrinks and "/6" a kerned pair — the two text
+      // engines' own differences on every frame, which the parity cases
+      // would read off the band's.)
+      return {
+        title: long ? "Skitterbeam Battalion of the Unending Forge" : "Autonomous Assembler",
+        card_type: "creature",
+        supertype: long ? "Legendary" : "Artifact",
+        subtypes: long ? ["Construct"] : ["Assembly-Worker"],
+        cost: long ? "{9}" : "{5}",
+        rules_text: long
+          ? `Prototype ${pips(colour, 1, 3)} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it. Those tokens gain haste until end of turn. Sacrifice them at the beginning of the next end step.`
+          : `Prototype ${pips(colour, 1, 1)} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.`,
+        flavor_text: long ? "While Urza’s machines favored defense, Mishra built his to end the war quickly." : null,
+        power: long ? "8" : "4",
+        toughness: long ? "8" : "5",
       };
     case "room":
       // The Room (TODO 4.27): DSK #43 Bottomless Pool // Locker Room short;
@@ -1004,6 +1030,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // (opt-in: no leveler is printed legendary): a colour, the artifact silver
   // on a colourless card (c → a), gold.
   ["m15leveler", ["g", "c", "wub"]],
+  // TODO 4.7: the Prototype frame's crown — M15's artifact band (c → a under
+  // every band: the frame is the artifact frame) over its title bar (opt-in:
+  // no prototype is printed legendary): a band colour, gold.
+  ["prototype", ["u", "wub"]],
 ];
 /** Square corners (print): a black border, a ring, art to the edge, landscape. */
 /** No art (`art_url` null): the empty-art box, and no under-frame layer on a
@@ -2297,8 +2327,14 @@ export function visualCases(): VisualCase[] {
       const back = { frontTemplate: front };
       // (The saga creature's back, TODO 4.5d part B: its own back face — a
       // saga creature, the only back the gate puts on it.)
+      // (…and the Ixalan parchment land back, TODO 5.8: a compass-family
+      // card's land back.)
       const bodyRow = (colour: VisualColour, shape: VisualShape) =>
-        template === "sagacreaturedfcback" ? sagaCreatureBackRow(colour, shape) : dfcBodyRow(template, colour, shape);
+        template === "sagacreaturedfcback"
+          ? sagaCreatureBackRow(colour, shape)
+          : template === "ixalanlandback"
+            ? ixalanLandBackRow(colour, shape)
+            : dfcBodyRow(template, colour, shape);
       add(template, "transform", "g", "long", { suffix: "@collector", back, row: { ...bodyRow("g", "long"), ...collectorRow(front, "2023", bodyRow("g", "long")) } });
       add(template, "transform", "u", "short", { suffix: "@collector-2015", back, row: { ...bodyRow("u", "short"), ...collectorRow(front, "2015", bodyRow("u", "short")) } });
       continue;
@@ -3092,6 +3128,23 @@ export function visualCases(): VisualCase[] {
   add("sagacreaturedfcback", "transform", "b", "short", { finish: "etched", suffix: "@crown-etched", back: sagaCreatureFront, row: sagaCreatureBackRow("b", "short", "etched", true) });
   add("sagacreaturedfcback", "transform", "r", "short", { corners: "square", suffix: "@crown-square", back: sagaCreatureFront, row: sagaCreatureBackRow("r", "short", "regular", true) });
   add("m15dfcfront", "transform", "w", "short", { suffix: "@saga-creature", row: sagaCreatureBackRow("w", "short") });
+  // TODO 5.8: the Ixalan parchment land back (a compass-family card's land
+  // back): baked as the back face of a compass front, every key short and
+  // long (the two- and three-colour rows wear gold — the land taps for any
+  // colour), the HD size, a foil and an etched back, a square one; and the
+  // compass FRONT that carries it (its tab empty: a land prints no P/T).
+  // NEW cases: a new template, no stored card.
+  const ixalanFront = { frontTemplate: "m15dfcfront" as FrameTemplate };
+  for (const colour of VISUAL_COLOURS) {
+    add("ixalanlandback", "transform", colour, "short", { back: ixalanFront, row: ixalanLandBackRow(colour, "short") });
+    add("ixalanlandback", "transform", colour, "long", { back: ixalanFront, row: ixalanLandBackRow(colour, "long") });
+  }
+  add("ixalanlandback", "transform", "u", "short", { preset: "hd", suffix: "@hd", back: ixalanFront, row: ixalanLandBackRow("u", "short") });
+  add("ixalanlandback", "transform", "c", "long", { preset: "hd", suffix: "@hd", back: ixalanFront, row: ixalanLandBackRow("c", "long") });
+  add("ixalanlandback", "transform", "r", "short", { finish: "foil", suffix: "@foil", back: ixalanFront, row: ixalanLandBackRow("r", "short", "foil") });
+  add("ixalanlandback", "transform", "b", "short", { finish: "etched", suffix: "@etched", back: ixalanFront, row: ixalanLandBackRow("b", "short", "etched") });
+  add("ixalanlandback", "transform", "g", "short", { corners: "square", suffix: "@square", back: ixalanFront, row: ixalanLandBackRow("g", "short") });
+  add("m15dfcfront", "transform", "u", "short", { suffix: "@ixalan", row: ixalanLandBackRow("u", "short") });
   add("m15", "creature", "w", "long", { suffix: "@centred-hd", preset: "hd", row: centredStyle("m15") });
   // TODO 4.30: the white border (frame_style.border — an ADDITION, opt-in
   // per card; no stored card has the key, so these are NEW cases and every
@@ -3147,6 +3200,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartstation",
   // TODO 4.5e: the leveler frame (M15's notch over its last band).
   "m15leveler",
+  // TODO 4.7: the Prototype frame (the artifact's notch under every band).
+  "prototype",
   // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
   "m15ub", "m15ubartifact", "m15ubland",
   // …and their extended-art dress's (the pack's own piece).
@@ -3532,6 +3587,43 @@ function sagaBackRow(colour: VisualColour, shape: VisualShape, finish: VisualCas
       art_url: "ART2",
       artist_credit: "Visual Regression",
       frame_style: { template: "sagadfcback" },
+      color_identity: IDENTITY[colour],
+    } as CardRowForBake["back_face"],
+  } as Partial<CardRowForBake>;
+}
+
+/** TODO 5.8: a compass-family transform card whose back is a LAND on the
+ *  Ixalan parchment back — XLN #74's shape (short: Search for Azcanta //
+ *  Azcanta, the Sunken Ruin) or a long legendary land with RIX #158's
+ *  any-colour ability, dense rules and a flavour line. */
+function ixalanLandBackRow(colour: VisualColour, shape: VisualShape = "short", finish: VisualCase["finish"] = "regular"): Partial<CardRowForBake> {
+  const long = shape === "long";
+  return {
+    title: long ? "Hadana's Climb to the Winged Temple" : "Search for Azcanta",
+    cost: `{1}${pips(colour, 0, 1)}`,
+    card_type: "enchantment",
+    supertype: "Legendary",
+    subtypes: [],
+    rules_text: long
+      ? "At the beginning of combat on your turn, put a +1/+1 counter on target creature you control. Then if that creature has three or more +1/+1 counters on it, transform Hadana's Climb."
+      : "At the beginning of your upkeep, look at the top card of your library. You may put it into your graveyard. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta.",
+    power: null,
+    toughness: null,
+    frame_style: { template: "m15dfcfront", finish, dfcIcon: "compass" } as CardRowForBake["frame_style"],
+    face_content: null,
+    back_face: {
+      title: long ? "Winged Temple of Orazca, the Golden City of the Sun" : "Azcanta, the Sunken Ruin",
+      cost: "",
+      card_type: "land",
+      supertype: "Legendary",
+      subtypes: [],
+      rules_text: long
+        ? "(Transforms from Hadana's Climb to the Winged Temple.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.\nWhenever a creature you control with flying attacks, scry 1."
+        : "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+      flavor_text: long ? LONG_FLAVOR : null,
+      art_url: "ART2",
+      artist_credit: "Visual Regression",
+      frame_style: { template: "ixalanlandback" },
       color_identity: IDENTITY[colour],
     } as CardRowForBake["back_face"],
   } as Partial<CardRowForBake>;

@@ -650,6 +650,69 @@ describe("an own double-faced card's deck remix: both faces or neither", () => {
   });
 });
 
+describe("an own compass card saved before the Ixalan parchment land back (TODO 5.8)", () => {
+  // Search for Azcanta as the import stored it before 5.8: the compass
+  // family on the transform front, its land back on the plain ▼ land back,
+  // colourless (that body's one verified key). A remix is a NEW card: once
+  // the parchment is published in the land's colour, its back moves onto it
+  // in that colour — never the grey `c` master behind a blue land.
+  const AZCANTA_TEXT =
+    "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.";
+  const azcanta = () =>
+    row({
+      title: "Search for Azcanta",
+      cost: "{1}{U}",
+      card_type: "enchantment",
+      supertype: "Legendary",
+      subtypes: [],
+      color_identity: ["blue"],
+      rules_text: "At the beginning of your upkeep, surveil 1. Then if you have seven or more cards in your graveyard, you may transform Search for Azcanta.",
+      power: null,
+      toughness: null,
+      frame_style: { template: "m15dfcfront", dfcIcon: "compass" },
+      back_face: {
+        title: "Azcanta, the Sunken Ruin",
+        card_type: "land",
+        supertype: "Legendary",
+        subtypes: [],
+        rules_text: AZCANTA_TEXT,
+        art_url: "https://example.supabase.co/storage/v1/object/public/card-art/other/back.png",
+        frame_style: { template: "m15dfclandback" },
+        color_identity: ["colorless"],
+      },
+    });
+  const PLAIN = () => keys(["m15dfcfront", "u"], ["m15dfclandback", "c"], ["m15", "u"]);
+
+  it("with the parchment's `c` and `u` ticked, the back lands on the BLUE parchment — two credits, a back the gate accepts", async () => {
+    s.verified = [...PLAIN(), ...keys(["ixalanlandback", "c"], ["ixalanlandback", "u"])];
+    const kept = ownCardRemixFrame(azcanta() as never, new Set(s.verified));
+    expect(kept.back_face).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["blue"] });
+    expect(remixCreditsOf(kept)).toBe(2);
+    const { step, card } = await remix(azcanta(), { credits: 2 });
+    expect(step.status).toBe("done");
+    expect(reserved()).toBe(2);
+    expect(card!.frame_style).toEqual({ template: "m15dfcfront", dfcIcon: "compass" });
+    const back = card!.back_face as Row;
+    expect(back.frame_style).toEqual({ template: "ixalanlandback" });
+    expect(back.color_identity).toEqual(["blue"]);
+    expectSavable(card!);
+  });
+
+  it("with only the parchment's `c` ticked, the back stays on the plain land back, colourless — as saved, as main lands it", () => {
+    for (const verified of [PLAIN(), [...PLAIN(), ...keys(["ixalanlandback", "c"])]]) {
+      const kept = ownCardRemixFrame(azcanta() as never, new Set(verified));
+      expect(kept.back_face).toMatchObject({ frame_style: { template: "m15dfclandback" }, color_identity: ["colorless"] });
+    }
+  });
+
+  it("a back already on the parchment keeps its parent's colour (the maker's)", () => {
+    const red = azcanta();
+    red.back_face = { ...(red.back_face as Row), frame_style: { template: "ixalanlandback" }, color_identity: ["red"] };
+    const kept = ownCardRemixFrame(red as never, new Set([...PLAIN(), ...keys(["ixalanlandback", "u"], ["ixalanlandback", "r"])]));
+    expect(kept.back_face).toMatchObject({ frame_style: { template: "ixalanlandback" }, color_identity: ["red"] });
+  });
+});
+
 describe("ownCardRulesText — a walker / saga stored with its rows alone", () => {
   it("copies the stored text when there is one", () => {
     expect(ownCardRulesText({ rules_text: "Haste", face_content: null })).toBe("Haste");
