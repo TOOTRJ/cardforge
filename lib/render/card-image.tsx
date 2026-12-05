@@ -829,8 +829,6 @@ function CardImage({
   // up could push a name that fits back into its ellipsis.
   // A measured name that shrank is set at measuredLinePx (never below the
   // floor's whole pixel) and keeps its baseline (textDyBake).
-  // A socketed cost (the futureshifted frame, costArc) is never in the
-  // title band: the name has all of it (the preview's twin).
   // The cost the title band holds: none on the futureshifted frame, whose
   // pips sit on the art window's arc (TODO 4.15, `costArc`).
   const costInTitle = showCost && !layout.costArc;

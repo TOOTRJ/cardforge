@@ -7,6 +7,9 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 // renderers and on every template:
 //
 //   title   the name band           cost    the cost's end of that band
+//                                           (the futureshifted frame's: its
+//                                           sockets down the art's arc)
+//   icon    the futureshifted frame's card-type icon (TODO 4.15)
 //   type    the type band           symbol  the set symbol's end of it
 //   art     the art window          rules   the rules box
 //   stat    the P/T, loyalty or defense plate (grown: the plate overhangs)
@@ -41,11 +44,23 @@ function endOf(name: string, rect: Rect, share: number): ParityRegion {
   return { ...band, x: band.x + band.w * (1 - share), w: band.w * share };
 }
 
+/** The futureshifted cost's sockets (FrameProfile.costArc, TODO 4.15): the
+ *  box round every socket's disc, on a portrait card — a longer cost is
+ *  spread along the same arc (costArcPlacements), so it stays inside. */
+function arcOf(name: string, arc: NonNullable<FrameProfile["costArc"]>): ParityRegion {
+  const xs = arc.sockets.map((s) => s.xPct / 100);
+  const ys = arc.sockets.map((s) => s.yPct / 100);
+  const [rx, ry] = [arc.discPct / 2 + 0.004, (arc.discPct * 1500) / 2100 / 2 + 0.004];
+  const x = Math.max(0, Math.min(...xs) - rx);
+  const y = Math.max(0, Math.min(...ys) - ry);
+  return { name, x, y, w: Math.max(...xs) + rx - x, h: Math.max(...ys) + ry - y };
+}
+
 /** The named regions of a profile (the card's own slots only). */
 export function parityRegions(profile: FrameProfile): ParityRegion[] {
   const out: ParityRegion[] = [
     of("title", profile.title.rect),
-    profile.costRect ? of("cost", profile.costRect) : endOf("cost", profile.title.rect, 0.3),
+    profile.costRect ? of("cost", profile.costRect) : profile.costArc ? arcOf("cost", profile.costArc) : endOf("cost", profile.title.rect, 0.3),
     of("art", profile.artSlot),
     of("type", profile.type.rect),
     profile.symbolRect ? of("symbol", profile.symbolRect, 0.004) : endOf("symbol", profile.type.rect, 0.12),
@@ -65,6 +80,7 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   if (profile.levels) {
     out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
   }
+  if (profile.typeIcon) out.push(of("icon", profile.typeIcon.rect, 0.004));
   const stat = profile.pt ?? profile.loyalty ?? profile.defense;
   if (stat) out.push(of("stat", stat.rect, 0.012));
   // The bottom band: the footer, the collector line, the brand mark and a

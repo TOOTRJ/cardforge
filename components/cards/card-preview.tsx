@@ -1200,8 +1200,6 @@ function CardFace({
   // detached cost box (costRect) it stops before the pips, shrinking to fit
   // there when it is long; on a measured slot (the M15-era family, layout
   // v32) it shrinks to the room its band leaves it wherever the cost is.
-  // A socketed cost (the futureshifted frame, costArc) is never in the
-  // title band: the name has all of it (the bake's twin).
   // The cost the title band holds: none on the futureshifted frame, whose
   // pips sit on the art window's arc (TODO 4.15, `costArc`).
   const costInTitle = showCost && !layout.costArc;
