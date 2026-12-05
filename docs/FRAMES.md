@@ -9343,13 +9343,34 @@ its own walker anatomy: the
 dark-digit shield and one even white wash for every row. M15's collector
 line and the two-colour dress are opt-in per card. No crown (none prints).
 
-**Not drawn yet** (owner questions on the PR):
+**Its own badges and stamp** (owner 2026-12-05, the #866 answers):
 
-- the loyalty-cost badges are every walker's (MSE's M15 set) until a body
-  can name its own (4.5b b3's `badgeSet`); print's are white with black
-  digits;
-- print's pencil line between the rows;
-- the oval stamp's notch (all three are stamped mythics).
+- **The loyalty-cost badges** are print's WHITE badges with black digits:
+  `mh2sketchpw/loyalty{up,down,naught}`, MSE's M15 badges
+  (`public/frames/m15pw`) with their luma inverted and their soft drop
+  shadow kept black (`invertedBadge`), the same geometry
+  (`LOYALTY_BADGE_ART`). A body names its own set through
+  `walkerAnatomy({ badges })` → `loyaltyRows.badgeSet` (TODO 4.5b b3), read
+  by both renderers and the bake's preload through
+  `loyaltyBadgeAssetFor(cost, set)`; every other walker keeps the M15 set,
+  byte for byte.
+- **The oval stamp's notch** (all three are stamped mythics):
+  `mh2sketchpwholostamp/<7 keys + 10 pairs>`, each master's own outline and
+  rim lifted along the walkers' arch (`MH2_SKETCH_WALKER_STAMP_FOLDERS` in
+  `scripts/lib/borderless-stamp.mjs`, built by
+  `scripts/build-borderless-stamp.mjs`). The sketch walker's foot is the
+  borderless walkers' structure (the outline at 1922, one rim row deeper),
+  and its three prints read the same arch within the scans' precision
+  (25.7 ± 1.5 px at the centre, x 660–840, against the thirteen prints'
+  24.3, 666–834), so the measured `WALKER_ARCH_LIFT_PX` lifts it; the
+  keep-out is the borderless walkers'. Opt-in per card ("auto" = a rare or
+  mythic).
+
+Both are additions to a frame no card is saved on: the owner ticks
+`mh2sketchpw` only after they merge, so no layout bump.
+
+**Not drawn:** print's pencil line between the rows (no renderer draws a
+divider between ability rows).
 
 **Imports.** `showcase/mh2/sketch/walker` names the frame once verified in
 the card's colour (exact), nearest on the walker landing (`m15pw`) until

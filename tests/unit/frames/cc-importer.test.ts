@@ -1,4 +1,4 @@
-import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, OMEN_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
+import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, MH2_SKETCH_WALKER_STAMP_FOLDERS, OMEN_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -2164,7 +2164,9 @@ describe("provenance and hygiene", () => {
     // (…and the Modern Horizons 2 sketch's, TODO 4.67: its masters' own foot
     // lifted, the same script; its own test: mh2-sketch-importer.test.ts.)
     // (…and the Omen frame's, TODO 4.27: the same script; omen-recipe.test.ts.)
-    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS), ...Object.keys(OMEN_STAMP_FOLDERS)]) {
+    // (…and the Modern Horizons 2 sketch walker's, a 4.67 follow-up: the
+    // same script; mh2-sketch-walker.test.ts.)
+    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_WALKER_STAMP_FOLDERS), ...Object.keys(OMEN_STAMP_FOLDERS)]) {
       expect(provenance[folder].source, folder).toBe("pipglyph");
       expect(provenance[folder].converter, folder).toBe("scripts/build-borderless-stamp.mjs");
       expect(provenance[folder].commit, folder).toBeUndefined();
@@ -2260,6 +2262,9 @@ describe("provenance and hygiene", () => {
         // masters on the tall walker's shape; its own test:
         // tests/unit/frames/mh2-sketch-walker.test.ts.
         "mh2sketchpw",
+        // …and its stamp's notch (a 4.67 follow-up): the walker's foot
+        // lifted along the walkers' arch (scripts/build-borderless-stamp.mjs).
+        "mh2sketchpwholostamp",
       ].sort(),
     );
     expect(provenance.mdfccolourless.source).toBe("pipglyph");

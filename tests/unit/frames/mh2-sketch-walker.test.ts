@@ -5,15 +5,31 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import provenance from "@/lib/cards/frame-sources.json";
-import { TALL_WALKER_SHIFT_PCT } from "@/lib/cards/template-layout";
+import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import {
+  M15BORDERLESSPW_HOLO_STAMP,
+  MH2SKETCHPW_HOLO_STAMP,
+  TALL_WALKER_SHIFT_PCT,
+  getFrameProfile,
+  loyaltyBadgeAssetFor,
+} from "@/lib/cards/template-layout";
+import {
+  MH2_SKETCH_WALKER_ARCH,
+  MH2_SKETCH_WALKER_STAMP_FOLDERS,
+  WALKER_ARCH_LIFT_PX,
+  WALKER_NOTCH_BOX,
+  buildBorderlessNotch,
+} from "../../../scripts/lib/borderless-stamp.mjs";
 import {
   H,
   SKETCH_WALKER,
   TALL_SHIFT_PX,
   W,
+  WALKER_BADGES,
   WALKER_KEYS,
   WALKER_PAIRS,
   composeSketchWalker,
+  invertedBadge,
   invertedShield,
   regularRowOf,
   seeThroughRun,
@@ -43,6 +59,48 @@ function published(rel: string): Buffer | null {
 }
 const raw = async (bytes: Buffer) => sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 
+describe("the sketch walker's own loyalty-cost badges (4.5b b3)", () => {
+  it("names its badges; every other walker keeps the M15 set", () => {
+    const set = getFrameProfile("mh2sketchpw").loyaltyRows?.badgeSet;
+    expect(set).toEqual({ up: "/frames/mh2sketchpw/loyaltyup.png", down: "/frames/mh2sketchpw/loyaltydown.png", zero: "/frames/mh2sketchpw/loyaltynaught.png" });
+    expect(loyaltyBadgeAssetFor("+1", set)).toBe("/frames/mh2sketchpw/loyaltyup.png");
+    expect(loyaltyBadgeAssetFor("−3", set)).toBe("/frames/mh2sketchpw/loyaltydown.png");
+    expect(loyaltyBadgeAssetFor("0", set)).toBe("/frames/mh2sketchpw/loyaltynaught.png");
+    // Every other walker: no set, the M15 badges as before.
+    const others = FRAME_TEMPLATE_VALUES.filter((t) => t !== "mh2sketchpw" && getFrameProfile(t).loyaltyRows);
+    expect(others.length).toBeGreaterThan(0);
+    for (const t of others) expect(getFrameProfile(t).loyaltyRows?.badgeSet, t).toBeUndefined();
+    expect(loyaltyBadgeAssetFor("+1")).toBe("/frames/m15pw/loyaltyup.png");
+    expect(loyaltyBadgeAssetFor("+1", null)).toBe("/frames/m15pw/loyaltyup.png");
+    // Print's black digits on the white face.
+    expect(getFrameProfile("mh2sketchpw").loyaltyRows?.badgeTextHex).toBe("#17120c");
+  });
+
+  it("names its badge pieces after the M15 set it inverts", () => {
+    expect([...WALKER_BADGES]).toEqual(["loyaltyup", "loyaltydown", "loyaltynaught"]);
+    const record = (provenance as Record<string, { colors?: Record<string, string[]> }>).mh2sketchpw;
+    for (const name of WALKER_BADGES) expect(record?.colors?.[name]?.[0]).toMatch(new RegExp(`^public/frames/m15pw/${name}\\.png@`));
+  });
+});
+
+describe("the sketch walker's stamp notch (a 4.67 follow-up)", () => {
+  it("lifts its foot along the walkers' arch, in their box, over its own bar; the borderless walkers' keep-out", () => {
+    expect(MH2_SKETCH_WALKER_ARCH.lift).toBe(WALKER_ARCH_LIFT_PX);
+    expect(MH2_SKETCH_WALKER_ARCH.box).toBe(WALKER_NOTCH_BOX);
+    expect(MH2_SKETCH_WALKER_ARCH.barTop).toBe(1938);
+    expect(MH2_SKETCH_WALKER_ARCH.box.y + MH2_SKETCH_WALKER_ARCH.box.height).toBe(MH2_SKETCH_WALKER_ARCH.barTop);
+    const slot = MH2SKETCHPW_HOLO_STAMP;
+    expect(slot.rect).toEqual(M15BORDERLESSPW_HOLO_STAMP.rect);
+    expect(slot.anatomy === "holoStamp" && M15BORDERLESSPW_HOLO_STAMP.anatomy === "holoStamp" ? [slot.stamp.keepOut, slot.stamp.keepOutShape] : null).toEqual(
+      M15BORDERLESSPW_HOLO_STAMP.anatomy === "holoStamp" ? [M15BORDERLESSPW_HOLO_STAMP.stamp.keepOut, M15BORDERLESSPW_HOLO_STAMP.stamp.keepOutShape] : null,
+    );
+    const folder = MH2_SKETCH_WALKER_STAMP_FOLDERS.mh2sketchpwholostamp;
+    expect(Object.keys(folder.keys)).toEqual([...slot.keys]);
+    for (const [key, master] of Object.entries(folder.keys)) expect(master, key).toBe(`mh2sketchpw/${key}`);
+    expect(getFrameProfile("mh2sketchpw").overlays?.map((o) => o.anatomy)).toEqual(["holoStamp"]);
+  });
+});
+
 describe("the sketch walker's helpers", () => {
   it("moves the type bar and the box's top by the tall walker's shift", () => {
     expect(TALL_SHIFT_PX).toBe(Math.round((TALL_WALKER_SHIFT_PCT / 100) * 2100));
@@ -71,6 +129,15 @@ describe("the sketch walker's helpers", () => {
     expect([...out.subarray(4, 8)]).toEqual([5, 5, 5, 128]);
     expect(out[11]).toBe(0);
     expect(piece[0]).toBe(10);
+  });
+
+  it("inverts a badge's body and keeps its drop shadow black", () => {
+    const piece = Buffer.from([0, 0, 0, 255, 0, 0, 0, 120, 200, 200, 200, 120, 255, 255, 255, 0]);
+    const out = invertedBadge(piece);
+    expect([...out.subarray(0, 4)]).toEqual([255, 255, 255, 255]); // the black face: white
+    expect([...out.subarray(4, 8)]).toEqual([0, 0, 0, 120]); // the shadow stays black
+    expect([...out.subarray(8, 12)]).toEqual([55, 55, 55, 120]); // a light edge: dark
+    expect(out[15]).toBe(0);
   });
 
   it("finds a row's see-through run", () => {
@@ -122,6 +189,30 @@ describe.skipIf(!READY)("the published sketch walker", () => {
       expect(Buffer.compare(rgb(master), rgb(sketch)), `${key}: rows 0–69`).toBe(0);
     }
     expect(W * H).toBe(1500 * 2100);
+  }, 180_000);
+
+  it("draws its loyalty-cost badges as the M15 set with its luma inverted, its drop shadow kept (print's white badges)", async () => {
+    for (const name of WALKER_BADGES) {
+      const m15 = await raw(fs.readFileSync(path.join(process.cwd(), "public/frames/m15pw", `${name}.png`)));
+      const bytes = published(`mh2sketchpw/${name}.png`);
+      expect(bytes, name).not.toBeNull();
+      const piece = await raw(bytes!);
+      expect([piece.info.width, piece.info.height]).toEqual([m15.info.width, m15.info.height]);
+      expect(Buffer.compare(piece.data, invertedBadge(m15.data)), name).toBe(0);
+    }
+  });
+
+  it("publishes each stamp notch as its master's foot lifted along the arch, pixel for pixel", async () => {
+    const folder = MH2_SKETCH_WALKER_STAMP_FOLDERS.mh2sketchpwholostamp;
+    for (const [key, masterRel] of Object.entries(folder.keys)) {
+      const master = await raw(published(`${masterRel}.png`)!);
+      const bytes = published(`mh2sketchpwholostamp/${key}.png`);
+      expect(bytes, key).not.toBeNull();
+      const piece = await raw(bytes!);
+      const { piece: want } = buildBorderlessNotch(master.data, master.info.width, MH2_SKETCH_WALKER_ARCH);
+      expect([piece.info.width, piece.info.height]).toEqual([WALKER_NOTCH_BOX.width, WALKER_NOTCH_BOX.height]);
+      expect(Buffer.compare(piece.data, want), key).toBe(0);
+    }
   }, 180_000);
 
   it("draws the starting-loyalty plate as the m15pw shield with its luma inverted", async () => {

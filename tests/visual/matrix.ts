@@ -3164,6 +3164,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // …and the borderless walkers' (owner Round 70: the window's arch, drawn
   // above the ability rows).
   "m15borderlesspw", "m15borderlesspwtall",
+  // …and the MH2 sketch walker's (a TODO 4.67 follow-up: its foot lifted
+  // along the walkers' arch).
+  "mh2sketchpw",
   // TODO 4.11: the Lord of the Rings scroll's triangle notch (the pack's own
   // piece per key).
   "lotrscroll",
@@ -3253,6 +3256,8 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.67: the Modern Horizons 2 sketch pairs (the split strip lifted
   // with each pair master's foot; the hybrid and artifact pairs share it).
   "mh2sketch", "mh2sketchartifact",
+  // …and its walker's pairs (a 4.67 follow-up: each pair master's own foot).
+  "mh2sketchpw",
   // TODO 4.27b: the Prepare pairs (a piece per pair master, either dress)
   // and the extended-art dress's.
   "prepare", "extendedartprepare",
