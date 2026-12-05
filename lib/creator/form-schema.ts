@@ -484,8 +484,8 @@ export function cardFormSchemaFor(
     // level row has none until the maker picks one. Never asked of an
     // untouched edit: that save keeps the stored text as it is.
     // …and a Case's two sections (the #858 check): a new or edited Case
-    // with nothing in To solve or Solved is asked for it, as a level with
-    // no cost is — never an untouched edit.
+    // text with nothing in To solve or Solved is asked for it, as a level
+    // with no cost is — never an untouched edit.
     const classSections = classFrameSections(values.frame_style?.template);
     if (classSections) {
       const untouched = opened !== null && opened.rules_text === values.rules_text;
@@ -493,7 +493,9 @@ export function cardFormSchemaFor(
         const missing = untouched ? [] : classLevelsWithoutCost(values.rules_text);
         if (missing.length > 0) ctx.addIssue({ code: "custom", path: ["rules_text"], message: classLevelCostProblem(missing) });
       } else {
-        const missing = untouched ? [] : caseSectionsMissing(values.rules_text);
+        // (A Case with no text at all is asked nothing, as a Class with none
+        // is: there is no section to fill in yet.)
+        const missing = untouched || !values.rules_text.trim() ? [] : caseSectionsMissing(values.rules_text);
         if (missing.length > 0) ctx.addIssue({ code: "custom", path: ["rules_text"], message: caseSectionProblem(missing) });
       }
     }
