@@ -98,12 +98,6 @@ const click = async (el: Element) => {
     fireEvent.click(el);
   });
 };
-async function goTo(step: RegExp) {
-  const rail = screen.getByRole("navigation", { name: /card editor steps/i });
-  const button = Array.from(rail.querySelectorAll("button")).find((b) => step.test(b.textContent ?? ""));
-  // (The open step's own entry may not be a button.)
-  if (button) await click(button);
-}
 async function reach<T extends Element>(find: () => T | null, what: string): Promise<T> {
   if (find()) return find()!;
   for (const step of [/^card/i, /^identity/i, /^text/i, /^publish/i]) {
@@ -156,12 +150,6 @@ async function sent(action: "createCardAction" | "updateCardAction") {
   return (action === "createCardAction" ? call[0] : call[1]) as Record<string, unknown>;
 }
 const template = (payload: Record<string, unknown>) => (payload.frame_style as { template: string }).template;
-/** The Variations section's frame chip that is checked (Standard = the saga frame). */
-function checkedVariation(): string | null {
-  const group = Array.from(document.querySelectorAll("[role='radiogroup']")).find((g) => g.getAttribute("aria-label") === "Frame variations");
-  const on = Array.from(group?.querySelectorAll("[role='radio']") ?? []).find((c) => c.getAttribute("aria-checked") === "true");
-  return on?.textContent ?? null;
-}
 
 /** A new Saga: the kind, a colour, a name, a picture and one chapter. */
 async function newSaga(verified: string[], colour: RegExp = /^white/i) {
