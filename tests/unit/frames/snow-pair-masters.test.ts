@@ -161,6 +161,8 @@ describe("declared and published", () => {
       // …and the Modern Horizons 2 sketch pair since TODO 4.67 (the gold-split
       // and hybrid dresses, the artifact dress's gold-bar pairs).
       "mh2sketch", "mh2sketchartifact",
+      // …and its walker since a 4.67 follow-up (the hybrid drawing as the split).
+      "mh2sketchpw",
       // …and the extended-art frame and its land dress since the TODO 4.7 follow-up (owner Round 63).
       "extendedart", "extendedartland",
       // …and the Prepare frame's extended-art dress since 4.27b (the same lower half).

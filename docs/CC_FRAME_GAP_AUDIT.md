@@ -171,9 +171,16 @@ before it is sized:
 - `CommanderLegends` 'Commander Legends (CMR)' — Scryfall flags no CMR
   showcase (`set:cmr frame:showcase`: 0); CMR prints borderless (2) and
   extended art (102).
-- `Ixalan` 'Ixalan Maps' — a map frame with card-type icons in the title
+- ~~`Ixalan` 'Ixalan Maps' — a map frame with card-type icons in the title
   bar; LCI's showcase (`set:lci frame:showcase`: 27, #292–319) is the
-  first candidate.
+  first candidate.~~ **Mapped (TODO 5.8, 2026-12-05): misfiled here.** The
+  pack is the LAND back Ixalan and Rivals of Ixalan print behind every
+  compass-family card (54 printings, XLN / RIX and their twins): the
+  parchment title bar with the land icon, the scroll banner, the parchment
+  page; its type icons are Card Conjurer's own, for custom backs. LCI's
+  showcase (#292–319) is the Oltec mural treatment, and LCI's own
+  parchment land back is another drawing that no source has. Built as
+  `ixalanlandback`.
 - `SNCSkyscraper` 'Skyscraper (SNC)' — SNC's borderless inverted
   printings (#285–295 and the box toppers #450–460) are the candidates.
 - `ModalShort`, `ModalShortNickname` — a shorter text box on the modal
@@ -325,7 +332,7 @@ a new layout end to end; ? = not sized until 4.70 maps it.
 | ZNR Expeditions (2020) | `packExpeditionZNR-1.js` | `expeditionland` | built | ZNE (2020) |  | 4.11 |
 | BFZ Expeditions (2015) | `packExpeditionBFZ-1.js` | `expeditionlandbfz` | built | EXP (2015) |  | 4.11 |
 | Signature Spellbook (Jace/Gideon) | `packSignatureSpellbook.js` | — | not built | SS1–SS3: 24 | S | 4.11 |
-| Ixalan Maps | `packIxalan.js` | — | not built | not mapped to a printing yet (a map frame with type icons) | ? | **4.70** |
+| Ixalan Maps | `packIxalan.js` | `ixalanlandback` | built | the Ixalan / Rivals of Ixalan parchment LAND back (54 printings; misfiled under 4.70 until 2026-12-05) |  | 5.8 |
 | Amonkhet Invocations (u/Smyris) | `packInvocation.js` | — | not built | MP2 Amonkhet Invocations: 54 (`set:mp2`) | M | 4.11 |
 | Amonkhet Invocations (Multiverse Legends) | `packInvocationMUL.js` | — | not built | MUL's Amonkhet legends: about 15 | S | 4.11 |
 | Kaladesh Inventions | `packInvention.js` | — | not built | MPS Kaladesh Inventions: 54 (`set:mps`) | M | 4.11 |

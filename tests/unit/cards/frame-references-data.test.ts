@@ -158,6 +158,14 @@ const DOCUMENTED_NULLS = new Set([
   // artifact.
   "mh2sketch/c",
   "mh2sketchartifact/b", "mh2sketchartifact/r", "mh2sketchartifact/g",
+  // …and its aftermath and saga (TODO 4.67 follow-ups): the run prints one
+  // of each — #376 Road // Ruin, green over red (referenced part by part on
+  // g and r), and #380 Urza's Saga, a colourless land (c).
+  "mh2sketchaftermath/w", "mh2sketchaftermath/u", "mh2sketchaftermath/b", "mh2sketchaftermath/c", "mh2sketchaftermath/m",
+  "mh2sketchsaga/w", "mh2sketchsaga/u", "mh2sketchsaga/b", "mh2sketchsaga/r", "mh2sketchsaga/g", "mh2sketchsaga/m",
+  // …and its walker (a 4.67 follow-up): the run's three walkers are gold
+  // (#363 / #367 on m; #368 Grist on its pair dress, riding the m tick).
+  "mh2sketchpw/w", "mh2sketchpw/u", "mh2sketchpw/b", "mh2sketchpw/r", "mh2sketchpw/g", "mh2sketchpw/c",
   "tarkirghostfire/u", "tarkirghostfire/b",
   // The New Capenna Art Deco (TODO 4.11 wave 2): every card of the run is
   // three colours — one gold master, referenced on `m` alone.
@@ -204,6 +212,10 @@ const DOCUMENTED_NULLS = new Set([
   // prints since PR 2 — its gold-split pairs ride the `m` tick.)
   "class/c",
   "case/m", "case/c",
+  // The Prototype frame (TODO 4.7): no gold prototype is printed — Card
+  // Conjurer's drawing, judged by eye — and `c` is the artifact frame with
+  // no band (no prototype of no colour is printed; never offered).
+  "prototype/m", "prototype/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black
@@ -256,6 +268,10 @@ const DOCUMENTED_NULLS = new Set([
   // sets the light borderless look (Scryfall 2026-11-30: the light fronts
   // are white, blue, black and green, the one-faced run w u b r g).
   "m15borderlesslight/m", "m15borderlesslight/c",
+  // The futureshifted land (TODO 4.15): Future Sight printed one plain land
+  // (Zoetic Cavern, the `c` key); the others are its render stand-ins, never
+  // ticked — the coloured land bodies are TODO 4.15b.
+  "futureland/w", "futureland/u", "futureland/b", "futureland/r", "futureland/g", "futureland/m",
 ]);
 
 describe("frame-references.json", () => {
@@ -354,11 +370,15 @@ describe("frame-references.json", () => {
       expect(ref.note, ref.name).toContain(ref.name.split(" // ")[1]);
     }
     expect(frameReferenceOptions("split", "m").map((ref) => ref.scryfallId)).not.toContain("383451e1-9b97-4c85-a044-7c68b61c8c65");
-    // Only split/m's references carry a note: every other reference is the
-    // whole card.
+    // Only split/m's references carry a note — and the sketch aftermath's
+    // (TODO 4.67 follow-up), verified part by part on its one printing:
+    // every other reference is the whole card.
+    expect(frameReferenceOptions("mh2sketchaftermath", "g").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the upright TOP half (Road, green) only."]]);
+    expect(frameReferenceOptions("mh2sketchaftermath", "r").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the turned BOTTOM half (Ruin, red) only."]]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       for (const key of FRAME_COLOR_KEYS) {
         if (template === "split" && key === "m") continue;
+        if (template === "mh2sketchaftermath" && (key === "g" || key === "r")) continue;
         for (const ref of frameReferenceOptions(template, key)) expect(ref.note, `${template}/${key} ${ref.name}`).toBeUndefined();
       }
     }

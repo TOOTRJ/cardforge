@@ -124,7 +124,11 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.27's Omen frame (a new template: no bump).
     // …and TODO 4.5e's leveler frame and its Class and Case frames (new
     // templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(111);
+    // …and TODO 4.67's sketch aftermath and saga (new templates: no bump).
+    // …and TODO 4.7's Prototype frame (a new template: no bump).
+    // …and TODO 5.8's Ixalan parchment land back (a new template: no bump).
+    // …and TODO 4.67's sketch walker (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(116);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -250,6 +254,11 @@ describe("one M15-era display size (layout v32)", () => {
         t === "sagacreaturedfcback" ||
         // …and the textured saga (TODO 4.5d), a new template: the saga's row.
         t === "saganyx" ||
+        // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up), the
+        // same row.
+        t === "mh2sketchsaga" ||
+        // …and its walker (a 4.67 follow-up): the walker's 70 px disc.
+        t === "mh2sketchpw" ||
         // …and the Class and Case frames (TODO 4.5e), new templates on the
         // saga body's bars: the saga's row.
         t === "class" ||
@@ -260,6 +269,9 @@ describe("one M15-era display size (layout v32)", () => {
         // …and the leveler frame (TODO 4.5e), a new template on M15's
         // (CC M15) row.
         t === "m15leveler" ||
+        // …and the Prototype frame (TODO 4.7), a new template on M15
+        // artifact's (CC M15) row.
+        t === "prototype" ||
         // …and the Universes Beyond extended-art frames (TODO 4.25), new
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
@@ -308,6 +320,10 @@ describe("one M15-era display size (layout v32)", () => {
       sagacreaturedfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the textured saga (TODO 4.5d): the saga's box.
       saganyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up).
+      mh2sketchsaga: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and its walker: the walker's box, on the tall type bar.
+      mh2sketchpw: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the Class and Case frames (TODO 4.5e): the saga's box on the
       // same type bar.
       class: SET_SYMBOL_BOX_PCT_THIN_BAR,
@@ -410,6 +426,8 @@ describe("baselines (TextSlot.dy)", () => {
     // band 138 px higher, its text on the same baseline in the band).
     ["m15borderlesspw", -4 / 1500, cc],
     ["m15borderlesspwtall", -4 / 1500, cc],
+    // …and the MH2 sketch walker (a 4.67 follow-up): the tall walker's.
+    ["mh2sketchpw", -4 / 1500, cc],
     // The tokens: the name on the prints' baseline in its own size (TODO
     // 4.53, layout v59: 1 px up from the band-centred 90 px line); the type
     // line's kept through its band's move up onto CC's pill (82.6 → 82.14
@@ -480,6 +498,9 @@ describe("baselines (TextSlot.dy)", () => {
     // The leveler frame (TODO 4.5e): its masters are M15's above the box, so
     // the CC-framed M15 profile's lines.
     ["m15leveler", base.title, cc],
+    // The Prototype frame (TODO 4.7): M15 artifact's masters above the band,
+    // so the CC-framed M15 profile's lines.
+    ["prototype", base.title, cc],
     // The transform bodies (TODO 5.1a): CC's 'Transform' packs are the M15
     // skeleton (the bands within 1–4 px of the prints), so each face is the
     // registry's m15 entry's baselines — the name kept, the type line on
@@ -490,6 +511,11 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15dfcbackleft", base.title, cc],
     ["m15dfclandfront", base.title, cc],
     ["m15dfclandback", base.title, cc],
+    // The Ixalan parchment land back (TODO 5.8): a new template on Card
+    // Conjurer's 'Ixalan Maps', set straight onto its prints' baselines —
+    // the name 13 px up (its small caps on XLN / RIX's 175–176 px), the type
+    // line 2 px down onto the banner's 1261–1262.
+    ["ixalanlandback", base.title - 13 / 1500, cc + 2 / 1500],
     // …and the modal bodies (5.1b), on the same skeleton.
     ["m15mdfcfront", base.title, cc],
     ["m15mdfcback", base.title, cc],
@@ -608,6 +634,10 @@ describe("baselines (TextSlot.dy)", () => {
     // Aftermath (v38): a CC master; its text slots stay as print-matched in
     // 0.22 / v32 (baselines kept).
     ["aftermath", base.title, base.type],
+    // …and its Modern Horizons 2 sketch look (TODO 4.67 follow-up, a new
+    // template): the aftermath's slots on the sketch's bars — the name 8 px
+    // up (print's baseline 182, MH2 #376 Road), the type line 6 px (798).
+    ["mh2sketchaftermath", base.title - 8 / 1500, base.type - 6 / 1500],
     // Saga (TODO 4.21c): a CC master. The name keeps its baseline (already
     // the prints', 185 px); the type line moves onto the prints' — 9.3 px
     // down at HD (DOM #21 / #42 / #90 / #122 / #173: 1854–1857 px).
@@ -624,6 +654,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["sagacreaturedfcback", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and the textured saga (TODO 4.5d): the saga's bars.
     ["saganyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the
+    // saga's slots (MH2 #380: the name's baseline 184, the type line's 1854).
+    ["mh2sketchsaga", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and the Class and Case frames (TODO 4.5e): the saga's bars.
     ["class", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     ["case", mse.title, (mse.type ?? 0) + 9.3 / 1500],
@@ -735,7 +768,11 @@ describe("baselines (TextSlot.dy)", () => {
       "m15station", "m15stationland",
       // The leveler frame (TODO 4.5e): M15's masters above the box.
       "m15leveler",
+      // The Prototype frame (TODO 4.7): M15 artifact's masters above the band.
+      "prototype",
       "m15borderlesspw", "m15borderlesspwtall",
+      // …and the MH2 sketch walker (a 4.67 follow-up): m15pw's slot.
+      "mh2sketchpw",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",
       // The borderless double-faced bodies (TODO 5.7).
@@ -811,6 +848,9 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
   // The 2003 pair (TODO 4.10b): measured name and type line; only the type
   // line needs a nudge onto its printed baseline.
   const MODERN_2003 = new Set<string>(["modern", "modernland"]);
+  // The futureshifted pair (TODO 4.15): measured name and type line, each
+  // raised onto its 2007 baseline (195 / 1258 px).
+  const FUTURE_2007 = new Set<string>(["future", "futureland"]);
   const ALPHA_1993 = new Set<string>(["agclassic", "alphaland"]);
   it("sets TextSlot.dy only on family frames, and the measured fit on them, on split's two halves and on the 1997 and 2003 pairs' name and type line", () => {
     for (const t of FRAME_TEMPLATE_VALUES) {
@@ -833,6 +873,11 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
           expect(slot.fit, t).toBe("measured");
           if (slot === p.type) expect(slot.dy, t).toBeGreaterThan(0);
           else expect(slot.dy, t).toBeUndefined();
+          continue;
+        }
+        if (FUTURE_2007.has(t) && (slot === p.title || slot === p.type)) {
+          expect(slot.fit, t).toBe("measured");
+          expect(slot.dy, t).toBeLessThan(0);
           continue;
         }
         expect(slot.dy, t).toBeUndefined();
@@ -913,8 +958,9 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
     // and the Tarkir: Dragonstorm draconic and ghostfire with theirs, v68,
     // and the Avatar elemental and Bloomburrow woodland with theirs, v69,
     // and the Bloomburrow anime with its own, v70.)
-    // (The Room, TODO 4.27, is NEW outside the family: no v31 self.)
-    const REBUILT = new Set<string>(["split", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room"]);
+    // (The Room, TODO 4.27, is NEW outside the family: no v31 self — and so
+    // is the futureshifted pair, TODO 4.15.)
+    const REBUILT = new Set<string>(["split", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland"]);
     const outside = FRAME_TEMPLATE_VALUES.filter((t) => !FAMILY.has(t) && !REBUILT.has(t));
     expect([...outside].sort()).toEqual(Object.keys(V31_DIGESTS).sort());
     for (const t of outside) {

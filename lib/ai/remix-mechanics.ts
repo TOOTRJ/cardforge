@@ -21,10 +21,10 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
-import { bodyFor, dfcBodyOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
+import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
 import {
   FRAME_TEMPLATE_VALUES,
   PREMIUM_FRAME_TEMPLATES,
@@ -41,7 +41,8 @@ import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { isTokenPairBack, isTokenPairFront } from "@/lib/cards/token-faces";
 import { tokenBackBodyFor } from "@/lib/creator/token-back";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
-import { dfcFrontColorError, dfcFrontTypeError, resolveDfcBackFace } from "@/lib/cards/dfc-gate";
+import { dfcFamilyOf, dfcFrontColorError, dfcFrontTypeError, resolveDfcBackFace } from "@/lib/cards/dfc-gate";
+import { remixLandBackColour } from "@/lib/creator/land-back-colour";
 import { serializeLoyalty, serializeSaga } from "@/lib/cards/face-content";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isArchTallTokenTemplate } from "@/lib/cards/token-height";
@@ -114,6 +115,10 @@ export function scryfallRemixMechanics(
   // import exactly (the first door's colour, Scryfall's text). Every other
   // printing reads its mapped patch as before (job-payloads-pinned).
   if (patch.kind === "room") patch = finalizeImportMatch(patch, verifiedKeys);
+  // A prototype printing (TODO 4.7) remixes as main's import of it — the
+  // colourless creature on the artifact frame, its colour main's too: the
+  // AI doesn't write the Prototype line until the frame's AI PR.
+  patch = prototypeMainPatch(patch);
   const landing = remixFrameFor(patch, verifiedKeys, options);
   if (!landing.ok) return landing;
 
@@ -184,8 +189,17 @@ export function scryfallRemixMechanics(
   // mapper's, which the save's gate derives again (lib/cards/dfc-gate.ts);
   // a transform back carries no cost (withTransformBackShape, the gate's
   // rule, applied here so the payload is what is stored).
-  const backBody = doubleFaced ? (tokenBack ?? patch.back_face?.frame_style) : undefined;
-  const backColour = doubleFaced ? patch.back_face?.color_identity : undefined;
+  // The Ixalan parchment land back (TODO 5.8): the mapper names it in the
+  // land's colour, verified or not; the import's LANDING keeps it only where
+  // it is published in that colour, else origin/main's plain land back,
+  // colourless (withPlainLandBack) — the remix's back is the landing's,
+  // never the mapped patch's, or the save's gate refuses it after the art.
+  const landedBack =
+    doubleFaced && patch.back_face?.frame_style?.template === IXALAN_LAND_BACK_BODY
+      ? finalizeImportMatch(patch, verifiedKeys).back_face
+      : null;
+  const backBody = doubleFaced ? (tokenBack ?? landedBack?.frame_style ?? patch.back_face?.frame_style) : undefined;
+  const backColour = doubleFaced ? (landedBack ? landedBack.color_identity : patch.back_face?.color_identity) : undefined;
   const layout = doubleFaced ? (dfcBodyOf(frame.template)?.layout ?? null) : null;
 
   return {
@@ -383,6 +397,10 @@ function keptOwnFrame(
   // any frame — the remix copies its levels, only the card's names in them
   // change; the step holds the renamed text to the same levels,
   // sameLevelerShape. PR 2.)
+  // The Prototype frame (TODO 4.7) is never kept by a remix: the AI doesn't
+  // write the Prototype line yet (the frame's AI PR) — the remix lands as a
+  // creature, the default landing.
+  if (getFrameProfile(template).prototype) return {};
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour
@@ -435,15 +453,32 @@ function keptOwnFrame(
     ) {
       return {};
     }
+    const family = storedAnatomyOf(source.frame_style).dfcIcon;
+    // A compass land back the remix MOVES onto the Ixalan parchment (TODO
+    // 5.8: its source saved on the plain land back, colourless) takes its
+    // land's colour from its text where the parchment is published in it —
+    // a remix is a new card, as the import and the creator's do; else the
+    // colour it was saved with (lib/creator/land-back-colour.ts).
+    // (A battle wears no family: never one.)
+    const landColour = isBattleFront(template) ? null : remixLandBackColour({
+      layout: dfcBodyOf(template)?.layout ?? null,
+      backType: back.card_type,
+      family: dfcFamilyOf(family),
+      look: dfcLookOf(template),
+      rulesText: back.rules_text,
+      storedBackTemplate: back.frame_style?.template,
+      verifiedKeys,
+    });
+    const carried = landColour ? { ...carriedBackFace(back), color_identity: landColour } : carriedBackFace(back);
     const gate = resolveDfcBackFace({
       frontTemplate: template,
       // (A battle's back — TODO 5.5 — names the ▼ back it derives: a back
       // with no body there is the legacy back, which the gate keeps as it
       // is and a remix leaves behind.)
       back: isBattleFront(template)
-        ? { ...carriedBackFace(back), frame_style: { template: bodyFor("transform", "back", back.card_type ?? null) ?? undefined } }
-        : carriedBackFace(back),
-      family: storedAnatomyOf(source.frame_style).dfcIcon,
+        ? { ...carried, frame_style: { template: bodyFor("transform", "back", back.card_type ?? null) ?? undefined } }
+        : carried,
+      family,
       frontColorIdentity: colours,
       verifiedKeys,
     });

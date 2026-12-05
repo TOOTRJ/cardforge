@@ -35,6 +35,8 @@ describe("the feedback form's frame list (TODO 4.48a)", () => {
       "Classic (1993)",
       "Retro (1997)",
       "Modern border (2003)",
+      // The futureshifted frame's own era (TODO 4.15).
+      "Future Sight (2007)",
       "M15 (2015)",
       "Showcase & Universes Beyond",
     ]);

@@ -5108,6 +5108,1402 @@
       "m = the pack's 'Multicolored Frame' m.png, built so the key keeps a master (the MSE build dressed m as colourless); no multicolour basic exists, so no symbol disc and never offered"
     ]
   },
+  "future": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packFutureRegular.js 'Future Shifted' (W U B R G M A) + its P/T plates",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "744x1039 → 1500x2100 once (Lanczos, the recipe's workSize), then re-cut onto the 2007 prints (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — the outer frame, the type icon's disc, the title bar's top, bottom and right end, the type bar's lines, the text box's left, right and bottom edges; the art rows' and the text box rows' column maps lerped across the type bar; Catmull-Rom, premultiplied, one resample), then toned region by region (printRecipe.tones: (in − from) × k + to per channel, × to ÷ from where the prints are lighter; the regions read off the re-cut master's own outlines); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/future/regular/futureFrameW.png"
+      ],
+      "u": [
+        "img/frames/future/regular/futureFrameU.png"
+      ],
+      "b": [
+        "img/frames/future/regular/futureFrameB.png"
+      ],
+      "r": [
+        "img/frames/future/regular/futureFrameR.png"
+      ],
+      "g": [
+        "img/frames/future/regular/futureFrameG.png"
+      ],
+      "c": [
+        "img/frames/future/regular/futureFrameA.png"
+      ],
+      "m": [
+        "img/frames/future/regular/futureFrameM.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/future/regular/futurePTW.png",
+      "u": "img/frames/future/regular/futurePTU.png",
+      "b": "img/frames/future/regular/futurePTB.png",
+      "r": "img/frames/future/regular/futurePTR.png",
+      "g": "img/frames/future/regular/futurePTG.png",
+      "c": "img/frames/future/regular/futurePTA.png",
+      "m": "img/frames/future/regular/futurePTM.png"
+    },
+    "printRecipe": {
+      "w": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 204.3, 199, 170.2) × 1 + 199.3, 190.9, 163.9",
+          "text": "(in − 244.8, 243.1, 240) × 1 + 224.9, 222.2, 221.4",
+          "body": "(in − 187, 176.1, 152.1) × 1 + 180.2, 169.9, 143.5"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "u": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 55.5, 104.4, 164.5) × 1 + 52.1, 99.7, 161.3",
+          "text": "(in − 232.6, 238.1, 243.3) × 1 + 192.2, 198.6, 224.2",
+          "body": "(in − 86.7, 125.6, 167) × 1 + 81.2, 112.9, 162.3"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "b": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 35.4, 36.1, 39.8) × 1 + 15.2, 17.4, 26.8",
+          "text": "(in − 225.4, 225.4, 225.5) × 1 + 188.5, 184.1, 180.7",
+          "body": "× 1.031 / 1.024 / 1.025 (44.9, 45.2, 47.1 → 46.3, 46.3, 48.3)"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "r": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 203.9, 98.2, 49.8) × 1 + 192.3, 86.2, 45.1",
+          "text": "(in − 244.6, 234.6, 227.7) × 1 + 225.7, 207.7, 199.8",
+          "body": "(in − 185.1, 108.5, 63.6) × 1 + 189.9, 101.9, 59.6"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "g": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "× 1.269 / 1.031 / 1.025 (64.3, 97.7, 60.9 → 81.6, 100.7, 62.4)",
+          "text": "(in − 231.3, 234.7, 229) × 1 + 203.3, 208.6, 198.5",
+          "body": "× 1.096 / 1.034 / 1.031 (82.1, 107, 71.8 → 90, 110.6, 74)"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "c": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 197.3, 190.2, 187.8) × 1 + 145, 149.1, 150.5",
+          "text": "(in − 238.2, 239.1, 240.9) × 1 + 205.6, 206, 208.1",
+          "body": "(in − 147.6, 152.3, 160.9) × 1 + 136.5, 141.4, 140.3"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "m": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/future/regular/futureFrameA.png",
+      "img/frames/future/regular/futureFrameB.png",
+      "img/frames/future/regular/futureFrameG.png",
+      "img/frames/future/regular/futureFrameM.png",
+      "img/frames/future/regular/futureFrameR.png",
+      "img/frames/future/regular/futureFrameU.png",
+      "img/frames/future/regular/futureFrameW.png",
+      "img/frames/future/regular/futurePTA.png",
+      "img/frames/future/regular/futurePTB.png",
+      "img/frames/future/regular/futurePTG.png",
+      "img/frames/future/regular/futurePTM.png",
+      "img/frames/future/regular/futurePTR.png",
+      "img/frames/future/regular/futurePTU.png",
+      "img/frames/future/regular/futurePTW.png"
+    ],
+    "notes": [
+      "Future Sight 2007's futureshifted frame (FUT, black-bordered), not the 2024 Mystery Booster 2 redrawing (brighter colours, a blue-silver artifact frame, the name and type line set lower: a follow-up); every constant read off the prints once (design-backup/future-sight/research, 2026-12-05): the edges on 20 prints, the tones on the per-pixel median of each master's prints — no scan is read by the build",
+      "the pack's art window, translucent type bar and see-through text-box top are kept as drawn: the art shows through all three on every print; the type icon's disc is empty (the renderers draw the card type's glyph)",
+      "the pack is 744 px wide, about half the master's: its edges are soft at 1500 px (the MSE conversion, the other source, is 375 px)",
+      "c = the pack's ARTIFACT frame futureFrameA.png (the 2007 artifacts, FUT #167 / #168); the pack's lilac colourless frame (Ghostfire, one printing) is not built; m = the pack's gold, kept as drawn — FUT printed no gold card (the 2024 redrawing's five-colour cards are its prints)",
+      "P/T plates = the pack's own (129 × 81, native size), kept as drawn (the white and blue faces sit within 3 % of their prints'), drawn at the printed box through the profile's plateRect; c takes the artifact plate"
+    ]
+  },
+  "futureland": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packFutureRegular.js 'Future Shifted' land frame (L) + its land P/T plate",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "744x1039 → 1500x2100 once (Lanczos, the recipe's workSize), then re-cut onto the 2007 prints (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — the outer frame, the type icon's disc, the title bar's top, bottom and right end, the type bar's lines, the text box's left, right and bottom edges; the art rows' and the text box rows' column maps lerped across the type bar; Catmull-Rom, premultiplied, one resample), then toned region by region (printRecipe.tones: (in − from) × k + to per channel, × to ÷ from where the prints are lighter; the regions read off the re-cut master's own outlines); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "u": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "b": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "r": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "g": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "c": [
+        "img/frames/future/regular/futureFrameL.png"
+      ],
+      "m": [
+        "img/frames/future/regular/futureFrameL.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/future/regular/futurePTL.png",
+      "u": "img/frames/future/regular/futurePTL.png",
+      "b": "img/frames/future/regular/futurePTL.png",
+      "r": "img/frames/future/regular/futurePTL.png",
+      "g": "img/frames/future/regular/futurePTL.png",
+      "c": "img/frames/future/regular/futurePTL.png",
+      "m": "img/frames/future/regular/futurePTL.png"
+    },
+    "printRecipe": {
+      "w": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "u": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "b": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "r": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "g": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "c": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      },
+      "m": {
+        "cut": {
+          "y": [
+            [
+              64,
+              71.4
+            ],
+            [
+              74,
+              80
+            ],
+            [
+              255,
+              260
+            ],
+            [
+              1174,
+              1175
+            ],
+            [
+              1311,
+              1313
+            ],
+            [
+              1880,
+              1878
+            ],
+            [
+              2036,
+              2028.6
+            ]
+          ],
+          "xUpper": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              135,
+              136
+            ],
+            [
+              1396,
+              1389
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "xLower": [
+            [
+              62.7,
+              70.8
+            ],
+            [
+              103,
+              106
+            ],
+            [
+              1411,
+              1408
+            ],
+            [
+              1436.7,
+              1429
+            ]
+          ],
+          "lerpRows": [
+            1180,
+            1300
+          ],
+          "localStretch": {
+            "y": "0.860–1.007",
+            "xUpper": "0.902–0.994",
+            "xLower": "0.817–0.995"
+          }
+        },
+        "tones": {
+          "title": "(in − 162.1, 147.4, 118.4) × 1 + 191.6, 180, 170",
+          "text": "(in − 236.4, 233.5, 229.7) × 1 + 209.6, 200.5, 201.2",
+          "body": "(in − 122.1, 104.5, 82.4) × 1 + 116.4, 97.5, 68.7"
+        },
+        "corners": "the source's cut corners flattened onto black before the re-cut",
+        "regions": "read off the re-cut master itself: each bar's and the text box's row runs between their outlines (scripts/lib/future-2007.mjs FUTURE_REGION_SCAN), the rest of the opaque frame inside the black border"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/future/regular/futureFrameL.png",
+      "img/frames/future/regular/futurePTL.png"
+    ],
+    "notes": [
+      "Future Sight 2007's futureshifted frame (FUT, black-bordered), not the 2024 Mystery Booster 2 redrawing (brighter colours, a blue-silver artifact frame, the name and type line set lower: a follow-up); every constant read off the prints once (design-backup/future-sight/research, 2026-12-05): the edges on 20 prints, the tones on the per-pixel median of each master's prints — no scan is read by the build",
+      "the pack's art window, translucent type bar and see-through text-box top are kept as drawn: the art shows through all three on every print; the type icon's disc is empty (the renderers draw the card type's glyph)",
+      "the pack is 744 px wide, about half the master's: its edges are soft at 1500 px (the MSE conversion, the other source, is 375 px)",
+      "c = the pack's land frame futureFrameL.png, toned on Zoetic Cavern (FUT #180, the 2007 drawing's one land with no colour); w u b r g m are the SAME plain land, render stand-ins never ticked: the coloured land bodies (Dryad Arbor's one-colour land, the five duals' rim and split box, the 2024 gold land) are the follow-up's",
+      "P/T plate = the pack's land plate futurePTL.png under every key (a land creature's; native size, kept as drawn)"
+    ]
+  },
+  "ixalanlandback": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packIxalan.js 'Ixalan Maps' (groupShowcase-5.js)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100, pixels copied 1:1 (no resample), corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/ixalan/ixalanFrameW.png"
+      ],
+      "u": [
+        "img/frames/ixalan/ixalanFrameU.png"
+      ],
+      "b": [
+        "img/frames/ixalan/ixalanFrameB.png"
+      ],
+      "r": [
+        "img/frames/ixalan/ixalanFrameR.png"
+      ],
+      "g": [
+        "img/frames/ixalan/ixalanFrameG.png"
+      ],
+      "c": [
+        "img/frames/ixalan/ixalanFrameL.png"
+      ],
+      "m": [
+        "img/frames/ixalan/ixalanFrameM.png"
+      ]
+    },
+    "sourceTones": {
+      "img/frames/ixalan/ixalanFrameB.png": {
+        "table": "IXALAN_PRINT_TONES.b",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 16–40 levels (max channel; full from 40): +14 / +17 / +15 (44, 31, 20 → 58, 48, 35), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameG.png": {
+        "table": "IXALAN_PRINT_TONES.g",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 16–40 levels (max channel; full from 40): +2 / +13 / +4 (59, 59, 21 → 61, 72, 25), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameM.png": {
+        "table": "IXALAN_PRINT_TONES.m",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 40, none from 60): × 0.981 / 0.962 / 0.897 (209, 184, 136 → 205, 177, 122), fading to × 0.963 on every channel at white",
+        "box": "inside 140,1335 1220×610 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 40, none from 60): × 0.995 / 0.985 / 0.947 (209, 194, 169 → 208, 191, 160), fading to × 0.985 on every channel at white",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 40–60 levels (max channel; full from 60): +2 / +0 / -9 (124, 100, 46 → 126, 100, 37), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameR.png": {
+        "table": "IXALAN_PRINT_TONES.r",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 16, none from 40): × 1.000 / 0.972 / 0.925 (205, 179, 133 → 205, 174, 123), fading to × 0.976 on every channel at white",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameU.png by 16–40 levels (max channel; full from 40): +19 / +18 / +7 (88, 17, 3 → 107, 35, 10), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameU.png": {
+        "table": "IXALAN_PRINT_TONES.u",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameR.png (max channel ≤ 16, none from 40): × 0.956 / 0.966 / 0.955 (205, 179, 133 → 196, 173, 127), fading to × 0.963 on every channel at white",
+        "rim": "on the pixels that differ from img/frames/ixalan/ixalanFrameR.png by 16–40 levels (max channel; full from 40): +17 / +14 / +11 (37, 45, 72 → 54, 59, 83), fading to nothing at white"
+      },
+      "img/frames/ixalan/ixalanFrameW.png": {
+        "table": "IXALAN_PRINT_TONES.w",
+        "title": "inside 210,40 1230×188 px on every opaque pixel where the file is the same as img/frames/ixalan/ixalanFrameU.png (max channel ≤ 16, none from 40): × 1.005 / 1.000 / 0.918 (206, 180, 134 → 207, 180, 123), fading to × 0.997 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/ixalan/ixalanFrameB.png",
+      "img/frames/ixalan/ixalanFrameG.png",
+      "img/frames/ixalan/ixalanFrameL.png",
+      "img/frames/ixalan/ixalanFrameM.png",
+      "img/frames/ixalan/ixalanFrameR.png",
+      "img/frames/ixalan/ixalanFrameU.png",
+      "img/frames/ixalan/ixalanFrameW.png"
+    ],
+    "notes": [
+      "source: CC 'Ixalan Maps' pack (packIxalan.js, groupShowcase-5.js): seven whole frames, 1500 × 2100 NATIVE — the parchment title bar with the land icon at its left, the art window (60–1439 × 230–1180 px, torn edges, the same on all seven), the scroll banner and the opaque parchment page, the rims in the land's mana colour: the land back Ixalan and Rivals of Ixalan print behind every compass-family card (XLN / RIX, 2017–18: 54 printings with the prerelease, Buy-a-Box, From the Vault, Judge and The List twins). Our gap audit had filed the pack under 4.70 as 'not mapped to a printing'",
+      "keys: w u b r g m = the pack's colour frames (ixalanFrameW … M.png); c = its grey land (ixalanFrameL.png) — the rim a land that taps for colourless prints (XLN #234 / #249 / #250); a land that taps for any colour prints gold (m), two-colour fronts included (RIX #158 …): no pairs",
+      "registered on 19 prints (the icon, the torn edges, the banner's ends, the box's rims and foot): within the scans' own +1…+6 px offset, the icon 4 px further right on print — nothing re-cut",
+      "toned onto the prints before the first tick (IXALAN_PRINT_TONES through IXALAN_SOURCE_TONES, recorded under sourceTones): the regions derived from the masters themselves — the title bar's and the box's parchment where a file is the same as its reference file, the rims where it differs (no scan is read by a build) — a parchment by a per-channel gain, a rim shifted; the banners, the grey land and every region within 8 levels of print as drawn",
+      "the land icon is the masters' (the compass family's back glyph, drawn into every file as the ▼ is into the ▼ back's); the pack's type icons (for customs) and P/T plates are not built: a land back prints neither; no crown (no legendary parchment back prints one), no stamp (never on a back)"
+    ]
+  },
   "lotr": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
@@ -17640,6 +19036,142 @@
       "toned onto the prints by the ring's one rule (raw scan medians over the run's mono-colour, gold and colourless printings, each registered on the pack's master; a region ≥ 9 levels off on a channel is toned — MH2_PRINT_TONES through MH2_SOURCE_TONES, recorded under sourceTones) as each FILE loads, so every master and pair drawn from it carries the same pixels"
     ]
   },
+  "mh2sketchaftermath": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mh2-sketch-layout-frames.mjs",
+    "derivedFrom": "the published mh2sketch/<k> masters (Card Conjurer's 'Sketch Cards (MH2)' pack through the importer: see \"mh2sketch\") re-cut onto the published aftermath/<k> geometry (Card Conjurer's 'Aftermath' pack: see \"aftermath\") — every pixel the sketch master's, moved, never resampled (scripts/lib/mh2-sketch-layouts.mjs)",
+    "output": "1500x2100, the aftermath master's alpha (its windows, the card corners), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "top": "sketch rows 0–703 → 0–703; sketch rows 1166–1489 → 704–1027; sketch rows 1840–1947 → 1028–1135",
+      "band": "rows 1136–1142 black (the part-colour seam at 1140)",
+      "bottom": "turned a quarter (u = y − 1136, v = 1499 − x): v 80–247 ← sketch row v−11 (bar); v 248–670 ← sketch row v−11 (body); v 671–832 ← sketch row v+495 (bar); v 833–1104 ← sketch row v+495 (body); v 1105–1411 ← sketch row v+548 (body); columns cut at u 413 (bar: +51 | +620; body: +64 | +607), cross-faded over ±16 px; the pieces' outline the aftermath master's; the bars' caps ringed in the key's rim colour (the sketch box foot's median); the side fields the sketch's own, 900 rows up"
+    },
+    "colors": {
+      "w": [
+        "mh2sketch/w.png@ac4d023e7108",
+        "aftermath/w.png@3ae7388a66c6 (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ],
+      "u": [
+        "mh2sketch/u.png@34eeb645e7fb",
+        "aftermath/u.png@3bc44bbb0ce7 (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ],
+      "b": [
+        "mh2sketch/b.png@5c800d7efaf0",
+        "aftermath/b.png@63a05504d7d0 (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ],
+      "r": [
+        "mh2sketch/r.png@e55f8434a2db",
+        "aftermath/r.png@57a52b8e3185 (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ],
+      "g": [
+        "mh2sketch/g.png@e90b9d8a1c21",
+        "aftermath/g.png@a22b20db9624 (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ],
+      "m": [
+        "mh2sketch/m.png@d92dd61f8015",
+        "aftermath/m.png@da1709087e3d (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ],
+      "c": [
+        "mh2sketch/c.png@a58008520343",
+        "aftermath/c.png@cd99c5452f39 (alpha)",
+        "aftermath/w.png@3ae7388a66c6 (the pieces' outline)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1007480,
+        "caps": 3077,
+        "sideFields": 44144
+      },
+      "u": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1007525,
+        "caps": 3032,
+        "sideFields": 44144
+      },
+      "b": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1008603,
+        "caps": 1954,
+        "sideFields": 44144
+      },
+      "r": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1007820,
+        "caps": 2737,
+        "sideFields": 44144
+      },
+      "g": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1007559,
+        "caps": 2998,
+        "sideFields": 44144
+      },
+      "m": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1007623,
+        "caps": 2934,
+        "sideFields": 44144
+      },
+      "c": {
+        "top": 1704000,
+        "join": 35952,
+        "topSides": 53200,
+        "band": 10500,
+        "pieces": 1007404,
+        "caps": 3153,
+        "sideFields": 44144
+      }
+    },
+    "sourceFiles": [
+      "aftermath/b.png",
+      "aftermath/c.png",
+      "aftermath/g.png",
+      "aftermath/m.png",
+      "aftermath/r.png",
+      "aftermath/u.png",
+      "aftermath/w.png",
+      "mh2sketch/b.png",
+      "mh2sketch/c.png",
+      "mh2sketch/g.png",
+      "mh2sketch/m.png",
+      "mh2sketch/r.png",
+      "mh2sketch/u.png",
+      "mh2sketch/w.png"
+    ],
+    "notes": [
+      "TODO 4.67 follow-up: the Modern Horizons 2 sketch showcase's aftermath card (MH2 #376 Road // Ruin, 2021) — Card Conjurer's sketch pack draws the regular frame only",
+      "c = the sketch pack's artifact frame (mh2sketch/c), as the aftermath frame's own c is Card Conjurer's artifact frame: a render stand-in, never offered (no colourless aftermath is printed)",
+      "the two halves in two colours (TODO 4.26, frame_style.partColor): the second half's master past the aftermath's seam (1140, in the black band) — Road // Ruin prints green over red"
+    ]
+  },
   "mh2sketchartifact": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
@@ -18022,6 +19554,446 @@
       "PipGlyph's own derivation (TODO 4.67): the holofoil stamp's notch on the Modern Horizons 2 sketch showcase — the text box's foot (its ink line, the colour strip and the black border) arched over the oval as every stamped print of the run draws it (MH2 #327–380: the rares and mythics, `security_stamp: oval`). Card Conjurer's 'Sketch Cards (MH2)' pack has no stamp piece; no CC piece and no scan is read by the build — every painted pixel is the published master's own ink line, strip and black, moved up.",
       "The arch is scripts/lib/borderless-stamp.mjs MH2_SKETCH_ARCH_LIFT_PX: 14 stamped prints measured 2026-12-01 (the strip's lower edge lifted 39 px at the centre against the straight 1948, rising from x 660 to x 840). Above it the box keeps its own pixels.",
       "Each piece is built over mh2sketch/<key> and checked over the other masters drawn under the key (the artifact dress's, the hybrid pairs): their foot is the same strip. The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
+    ]
+  },
+  "mh2sketchpw": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mh2-sketch-layout-frames.mjs",
+    "derivedFrom": "the published mh2sketch/<k> masters (Card Conjurer's 'Sketch Cards (MH2)' pack through the importer: see \"mh2sketch\"; a pair the pack's HYBRID pair master mh2sketch/<pair>-h) re-cut onto the TALL walker's geometry — the published m15pw/m master's alpha with its rows re-mapped (Card Conjurer's 'Planeswalker' pack: see \"m15pw\") — every pixel the sketch master's, moved, never resampled; the starting-loyalty shield the published m15pw/loyalty/<k> piece with its luma inverted (scripts/lib/mh2-sketch-walker.mjs)",
+    "output": "1500x2100, the tall walker shape's alpha (the m15pw master's rows re-mapped: tallWalkerShape), webp q90 with the PNG's alpha exactly; loyalty/<k> 240x154, the m15pw shield piece's alpha, its luma inverted",
+    "recipe": {
+      "shape": "the m15pw/m master's rows re-mapped: rows < 212 as they are; the window 212–1020 ← m15pw 212–1158 at even steps; the type bar and the box's top curve 1021–1221 ← +138; the box's straight rows ← m15pw 1400; rows ≥ 1841 as they are (the shield, the box's sweep, the foot)",
+      "title": "rows to 69 ← sketch +0; rows to 139 ← sketch +14; rows to 211 ← sketch +23",
+      "window": "rows 212–1020: per row the sketch's window edge (x 76–112 | 1388–1402, sketch rows 240–1160) against the shape's see-through run, the side field beyond",
+      "typeBar": "rows 1021–1175 ← sketch +145",
+      "box": "rows 1176–1921: per row the sketch's box edge (x 96–115 | 1384–1404, sketch rows 1340–1880) against the shape's run; from row 1800 the shape's own black kept",
+      "foot": "rows ≥ 1922: where the shape paints, sketch +4 to sketch row 1947, the side field below it; black elsewhere",
+      "field": "the sketch's side field x 1404–1438 tiled along the row (a 10 px cross-fade, each repeat 211 rows further down) — a mirror drew its strokes into V's",
+      "shield": "the m15pw/loyalty/<plate key> piece, its luma inverted (white face, dark rim), over the master at 1194, 1841"
+    },
+    "colors": {
+      "w": [
+        "mh2sketch/w.png@ac4d023e7108",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/w.png@d69d28d0134d (the shield, inverted)"
+      ],
+      "u": [
+        "mh2sketch/u.png@34eeb645e7fb",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/u.png@60a78b2232c6 (the shield, inverted)"
+      ],
+      "b": [
+        "mh2sketch/b.png@5c800d7efaf0",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/b.png@ca6ad18941f8 (the shield, inverted)"
+      ],
+      "r": [
+        "mh2sketch/r.png@e55f8434a2db",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/r.png@ba92609978fb (the shield, inverted)"
+      ],
+      "g": [
+        "mh2sketch/g.png@e90b9d8a1c21",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/g.png@20f3cac491c6 (the shield, inverted)"
+      ],
+      "m": [
+        "mh2sketch/m.png@d92dd61f8015",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "c": [
+        "mh2sketch/c.png@a58008520343",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/c.png@117ad7df3f73 (the shield, inverted)"
+      ],
+      "wu": [
+        "mh2sketch/wu-h.png@111f4b89947d",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "wb": [
+        "mh2sketch/wb-h.png@8b9337af11f6",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "ub": [
+        "mh2sketch/ub-h.png@9cab836376f0",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "ur": [
+        "mh2sketch/ur-h.png@3f81f49c9977",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "br": [
+        "mh2sketch/br-h.png@d30914ac348a",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "bg": [
+        "mh2sketch/bg-h.png@51643fd27fb5",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "rg": [
+        "mh2sketch/rg-h.png@eafe7f2a27da",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "rw": [
+        "mh2sketch/rw-h.png@9b3ab45b47f3",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "gw": [
+        "mh2sketch/gw-h.png@6d939c370c9c",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "gu": [
+        "mh2sketch/gu-h.png@bc3a268c7aa6",
+        "m15pw/m.png@afa182a713d7 (the shape)",
+        "m15pw/loyalty/m.png@3437adf23b51 (the shield, inverted)"
+      ],
+      "loyalty/w": [
+        "m15pw/loyalty/w.png@d69d28d0134d (luma inverted)"
+      ],
+      "loyalty/u": [
+        "m15pw/loyalty/u.png@60a78b2232c6 (luma inverted)"
+      ],
+      "loyalty/b": [
+        "m15pw/loyalty/b.png@ca6ad18941f8 (luma inverted)"
+      ],
+      "loyalty/r": [
+        "m15pw/loyalty/r.png@ba92609978fb (luma inverted)"
+      ],
+      "loyalty/g": [
+        "m15pw/loyalty/g.png@20f3cac491c6 (luma inverted)"
+      ],
+      "loyalty/m": [
+        "m15pw/loyalty/m.png@3437adf23b51 (luma inverted)"
+      ],
+      "loyalty/c": [
+        "m15pw/loyalty/c.png@117ad7df3f73 (luma inverted)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "u": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "b": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "r": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "g": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "m": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "c": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "wu": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "wb": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "ub": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "ur": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "br": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "bg": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "rg": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "rw": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "gw": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      },
+      "gu": {
+        "title": 318000,
+        "window": 98088,
+        "typeBar": 232500,
+        "box": 128656,
+        "foot": 19377,
+        "shield": 23020
+      }
+    },
+    "sourceFiles": [
+      "m15pw/loyalty/b.png",
+      "m15pw/loyalty/c.png",
+      "m15pw/loyalty/g.png",
+      "m15pw/loyalty/m.png",
+      "m15pw/loyalty/r.png",
+      "m15pw/loyalty/u.png",
+      "m15pw/loyalty/w.png",
+      "m15pw/m.png",
+      "mh2sketch/b.png",
+      "mh2sketch/bg-h.png",
+      "mh2sketch/br-h.png",
+      "mh2sketch/c.png",
+      "mh2sketch/g.png",
+      "mh2sketch/gu-h.png",
+      "mh2sketch/gw-h.png",
+      "mh2sketch/m.png",
+      "mh2sketch/r.png",
+      "mh2sketch/rg-h.png",
+      "mh2sketch/rw-h.png",
+      "mh2sketch/u.png",
+      "mh2sketch/ub-h.png",
+      "mh2sketch/ur-h.png",
+      "mh2sketch/w.png",
+      "mh2sketch/wb-h.png",
+      "mh2sketch/wu-h.png"
+    ],
+    "notes": [
+      "TODO 4.67 follow-up (owner 2026-12-05: the walker rule lifted): the Modern Horizons 2 sketch showcase's planeswalkers (MH2 #363 Dakkon, Shadow Slayer; #367 Geyadrone Dihada; #368 Grist, the Hunger Tide, 2021) — Card Conjurer's sketch pack draws the regular frame only",
+      "the TALL walker: all three print a static ability over three loyalty rows on the type bar and box 138 px above the regular walker's (TALL_WALKER_SHIFT_PCT); no bordered tall walker master is published, so the shape is m15pw's alpha with its rows re-mapped",
+      "the pairs (two-colour dress, opt-in per card) are the pack's HYBRID pair masters: #368 Grist ({1}{B}{G}, gold) prints white bars over a black | green field, the hybrid master's drawing",
+      "c = the sketch pack's colourless frame (mh2sketch/c) on the opaque shape: a render stand-in (no colourless walker is printed)"
+    ]
+  },
+  "mh2sketchsaga": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mh2-sketch-layout-frames.mjs",
+    "derivedFrom": "the published mh2sketch/<k> masters (Card Conjurer's 'Sketch Cards (MH2)' pack through the importer: see \"mh2sketch\"; c = the pack's 'Land Frame' mh2/l.png from the pinned commit, never published as it is) on the published saga/<k> geometry (see \"saga\"): the title bar and type bar the sketch card's, the text column its box paper turned, the ribbon the saga master's stripes and shading over the sketch field's ink, through Card Conjurer's saga masks (scripts/lib/mh2-sketch-layouts.mjs)",
+    "output": "1500x2100, the saga master's alpha (its window, the card corners), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "title": "sketch rows 0–236 as drawn",
+      "typeBar": "sketch rows 1166–1312 → 1759–1905",
+      "foot": "rows 1906+: the sketch's right field (x 1404–1438) turned a quarter, through saga/w's rounded foot",
+      "body": "rows 237–1758: the sides the sketch's own (rows mirrored within 240–1160); the text column x 115–740 the sketch box's paper turned (its rows 1360–1860 across, its columns 1340 → 160 down, tiled with a 120 px cross-fade); its right edge x 741–751 the sketch box's right edge (+633)",
+      "ribbon": "Card Conjurer's Banner mask (and the curl beside it: x 58–114, rows 237–699 outside the Frame, Text and Pinline masks): the saga master's stripes (≤ 9 px from the mask's edge) as drawn; the body the sketch field's ink (luma p15–p35) × the master's shading (luma over its body's median, ≤ 1.3) × the paper's grain (×5, held to 0.6–1.2)"
+    },
+    "colors": {
+      "w": [
+        "mh2sketch/w.png@ac4d023e7108",
+        "saga/w.png@e9e5ce26dbd6 (the ribbon's stripes and shading, the alpha)"
+      ],
+      "u": [
+        "mh2sketch/u.png@34eeb645e7fb",
+        "saga/u.png@5fe1a4716e08 (the ribbon's stripes and shading, the alpha)"
+      ],
+      "b": [
+        "mh2sketch/b.png@5c800d7efaf0",
+        "saga/b.png@10e954c2e22f (the ribbon's stripes and shading, the alpha)"
+      ],
+      "r": [
+        "mh2sketch/r.png@e55f8434a2db",
+        "saga/r.png@11daa4d6cbd9 (the ribbon's stripes and shading, the alpha)"
+      ],
+      "g": [
+        "mh2sketch/g.png@e90b9d8a1c21",
+        "saga/g.png@cc2c41df5bc5 (the ribbon's stripes and shading, the alpha)"
+      ],
+      "m": [
+        "mh2sketch/m.png@d92dd61f8015",
+        "saga/m.png@03a9637c8f44 (the ribbon's stripes and shading, the alpha)"
+      ],
+      "c": [
+        "cc:img/frames/mh2/l.png@1a93e818a567",
+        "saga/c.png@9c33b7018ca6 (the ribbon's stripes and shading, the alpha)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      },
+      "u": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      },
+      "b": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      },
+      "r": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      },
+      "g": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      },
+      "m": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      },
+      "c": {
+        "title": 355500,
+        "typeBar": 220500,
+        "foot": 27856,
+        "sides": 350060,
+        "paper": 952772,
+        "divider": 16742,
+        "ribbon": 100682,
+        "stripes": 25563
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/mh2/l.png",
+      "cc:img/frames/saga/sagaMaskBanner.png",
+      "cc:img/frames/saga/sagaMaskFrame.png",
+      "cc:img/frames/saga/sagaMaskPinline.png",
+      "cc:img/frames/saga/sagaMaskText.png",
+      "mh2sketch/b.png",
+      "mh2sketch/g.png",
+      "mh2sketch/m.png",
+      "mh2sketch/r.png",
+      "mh2sketch/u.png",
+      "mh2sketch/w.png",
+      "saga/b.png",
+      "saga/c.png",
+      "saga/g.png",
+      "saga/m.png",
+      "saga/r.png",
+      "saga/u.png",
+      "saga/w.png"
+    ],
+    "notes": [
+      "TODO 4.67 follow-up: the Modern Horizons 2 sketch showcase's saga (MH2 #380 Urza's Saga, 2021) — Card Conjurer's sketch pack draws the regular frame only",
+      "c = the sketch pack's warm-grey LAND frame (mh2/l.png), as #380 prints it and as the saga frame's own c is the land frame (the only printed colourless saga is a land); untoned — one print is no median (MH2_PRINT_TONES' rule)",
+      "no crown, no two-colour pairs: no legendary or two-colour sketch saga is printed (a two-colour card draws the gold m master)",
+      "Card Conjurer's saga masks at the pinned commit: img/frames/saga/sagaMaskBanner.png@d120739e6f94, img/frames/saga/sagaMaskFrame.png@6a786e206575, img/frames/saga/sagaMaskText.png@2bf40fcbd802, img/frames/saga/sagaMaskPinline.png@d9cb07dab3ec"
     ]
   },
   "modern": {
@@ -20536,6 +22508,192 @@
       "PipGlyph's own derivation (TODO 4.27b): the holofoil stamp's notch on the Prepare frame — the text box's foot (its bottom bevel, the pinline and the black border) arched over the oval across the creature's box and the strip under the page, as every stamped Prepare print draws it (79 of 119 paper printings, every rare and mythic). M15's piece (Card Conjurer's m15holostamp) is cut for one box: the page's outline and strip run through it. No CC piece and no scan is read by the build — every painted pixel is the published master's own bevel, pinline and black, moved up.",
       "The arch is scripts/lib/prepare-2026.mjs PREPARE_STAMP.lift: 35 stamped plain prints measured 2026-10-28 (the rim's lower edge lifted 37.4 px at the centre against the straight 1947.5, its upper edge 34.3 — the lift is their mean, 35.8 — rising from x 657 to x 843); the same set's plain M15 mythic arches the same within 1 px.",
       "Each piece is built over its master and checked over the other master drawn under its key — the extended-art Prepare dress — by building it there too (sharePiece); the two pair dresses each have their own piece (their strips differ where the lifted bevel's top edge is cut). The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval. Nothing of a hologram is in a piece."
+    ]
+  },
+  "prototype": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-prototype-frames.mjs",
+    "derivedFrom": "the published m15artifact/c master (Card Conjurer imports: see \"m15artifact\") with Card Conjurer's 'Prototype' pack (packPrototype.js: img/frames/m15/prototype/regular/rules<K>.png, the band, and pt<K>.png, its plate) drawn over it at the pack's native 1500 x 2100, toned onto print (scripts/lib/prototype-2022.mjs)",
+    "output": "1500x2100, the base master's corners, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "base": "m15artifact/c (published, sha256 bc6654e4964d) as it is — the accurate pack's artifact frame, already 1500 x 2100: no resample",
+      "band": "rules<K>.png source-over at 0,0 (alpha box 100–1399 x 1314–1557: the band, its outline, its bevels and its drop shadow)",
+      "plate": "pt<K>.png source-over at 0,0 (alpha box 1165–1415 x 1427–1550)",
+      "cost": "no cost box in the master: the box's length follows the prototype cost (prototypecost/<k>-<n>, drawn as a piece of the band's drawing: lib/cards/prototype-layout.ts)",
+      "c": "c = the base alone: no prototype of no colour is printed and the pack draws no band for one (never verified, never offered — it keeps a colourless preview from drawing nothing)"
+    },
+    "colors": {
+      "w": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesW.png@7db5dd10c805 (toned)",
+        "cc:img/frames/m15/prototype/regular/ptW.png@1e3fe82f6e4a"
+      ],
+      "u": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesU.png@58fa24dca8bf (toned)",
+        "cc:img/frames/m15/prototype/regular/ptU.png@ffc5d99f9a7f (toned)"
+      ],
+      "b": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesB.png@bb38ebebad7c (toned)",
+        "cc:img/frames/m15/prototype/regular/ptB.png@f342409e8c9a"
+      ],
+      "r": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesR.png@dff79faa46c8",
+        "cc:img/frames/m15/prototype/regular/ptR.png@72078faec399"
+      ],
+      "g": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesG.png@972a077956d3 (toned)",
+        "cc:img/frames/m15/prototype/regular/ptG.png@db228fab5410"
+      ],
+      "m": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d)",
+        "cc:img/frames/m15/prototype/regular/rulesM.png@2574249ab478",
+        "cc:img/frames/m15/prototype/regular/ptM.png@fdf0ad774112"
+      ],
+      "c": [
+        "m15artifact/c.png (published, sha256 bc6654e4964d) as it is"
+      ]
+    },
+    "changedPixels": {
+      "w": 336359,
+      "u": 345934,
+      "b": 346485,
+      "r": 345061,
+      "g": 346855,
+      "m": 343844,
+      "c": 0
+    },
+    "sourceTones": {
+      "img/frames/m15/prototype/regular/rulesW.png": {
+        "table": "PROTOTYPE_PRINT_TONES.w",
+        "face": "× 1.167 / 1.142 / 1.201 (203, 197, 189 → 237, 225, 227), fading to × 1.152 on every channel at white"
+      },
+      "img/frames/m15/prototype/regular/rulesU.png": {
+        "table": "PROTOTYPE_PRINT_TONES.u",
+        "outline": "0, 110, 177 → 26, 94, 179, each pixel scaled by its luminance against 0, 110, 177's (at most × 1.25)"
+      },
+      "img/frames/m15/prototype/regular/ptU.png": {
+        "table": "PROTOTYPE_PRINT_TONES.u",
+        "plate": "+18 / -27 / +3 (20, 118, 156 → 38, 91, 159), fading to nothing at white"
+      },
+      "img/frames/m15/prototype/regular/rulesB.png": {
+        "table": "PROTOTYPE_PRINT_TONES.b",
+        "outline": "39, 39, 37 → 78, 70, 74, each pixel scaled by its luminance against 39, 39, 37's (at most × 1.25)"
+      },
+      "img/frames/m15/prototype/regular/rulesG.png": {
+        "table": "PROTOTYPE_PRINT_TONES.g",
+        "outline": "0, 124, 67 → 47, 102, 65, each pixel scaled by its luminance against 0, 124, 67's (at most × 1.25)"
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/m15/prototype/regular/maskPinline.png",
+      "cc:img/frames/m15/prototype/regular/ptB.png",
+      "cc:img/frames/m15/prototype/regular/ptG.png",
+      "cc:img/frames/m15/prototype/regular/ptM.png",
+      "cc:img/frames/m15/prototype/regular/ptR.png",
+      "cc:img/frames/m15/prototype/regular/ptU.png",
+      "cc:img/frames/m15/prototype/regular/ptW.png",
+      "cc:img/frames/m15/prototype/regular/rulesB.png",
+      "cc:img/frames/m15/prototype/regular/rulesG.png",
+      "cc:img/frames/m15/prototype/regular/rulesM.png",
+      "cc:img/frames/m15/prototype/regular/rulesR.png",
+      "cc:img/frames/m15/prototype/regular/rulesU.png",
+      "cc:img/frames/m15/prototype/regular/rulesW.png",
+      "m15artifact/c.png",
+      "m15artifact/pt/c.png"
+    ],
+    "notes": [
+      "TODO 4.7 (roadmap block 20): The Brothers' War's prototype creatures (BRO 2022, MH3 2024) — the M15 artifact frame with an inset band in the prototype cost's colour (CR 719.1); the card's own frame is always the artifact frame",
+      "measured on print first (design-backup/prototype/research, 49 printings): the band within 3 px of print, the plate 0–5 px left of print relative to the main plate (BRO's scans read 0.3 % wide; MH3 #120 within 1 px); the base master within 1–3 px",
+      "toned onto print before the first tick (owner decision 6, 2026-12-04; PROTOTYPE_PRINT_TONES): the white band's face (a gain), the blue, black and green outlines (by luminance: two have a 0 channel no gain can lift), the blue plate (a shift); every other pixel as Card Conjurer drew it — gold has no print",
+      "prototype/pt/<k> = m15artifact/pt/c.png (published, sha256 82954026d022) byte for byte under every key (the WebP its sibling's settings): every prototype prints its own P/T on the artifact's silver plate, whatever the band's colour"
+    ],
+    "plates": {
+      "w": "m15artifact/pt/c.png",
+      "u": "m15artifact/pt/c.png",
+      "b": "m15artifact/pt/c.png",
+      "r": "m15artifact/pt/c.png",
+      "g": "m15artifact/pt/c.png",
+      "m": "m15artifact/pt/c.png",
+      "c": "m15artifact/pt/c.png"
+    }
+  },
+  "prototypecost": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-prototype-frames.mjs",
+    "derivedFrom": "Card Conjurer's 'Prototype' pack's mana cost boxes (packPrototype.js: img/frames/m15/prototype/regular/manaCost<K>.png, the short box, and manaCostLong<K>.png, the long one), toned onto print, the longer boxes the long box's body run on (scripts/lib/prototype-2022.mjs)",
+    "output": "400x104 cut at 1000,1320 of the 1500 x 2100 card (every length on one canvas: one overlay rect), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "2": "manaCost<K>.png as it is (the short box: one or two symbols)",
+      "3": "manaCostLong<K>.png as it is (three symbols)",
+      "4": "the long box's columns left of x 1250 moved 68 px left and the gap filled from its flat body (x 1250–1317, each row one tone to 3–8 levels): four symbols",
+      "5": "the same, 136 px: five symbols",
+      "method": "measured: Card Conjurer's short box IS its long box with the left end moved 68 px right (w u r g m byte for byte); the run-on repeats that move the other way (owner decision 7, 2026-12-04)"
+    },
+    "colors": {
+      "w": [
+        "cc:img/frames/m15/prototype/regular/manaCostW.png@6d19429e13ea",
+        "cc:img/frames/m15/prototype/regular/manaCostLongW.png@255fe954d5ab"
+      ],
+      "u": [
+        "cc:img/frames/m15/prototype/regular/manaCostU.png@c5d3320e469e",
+        "cc:img/frames/m15/prototype/regular/manaCostLongU.png@53e7a7201216"
+      ],
+      "b": [
+        "cc:img/frames/m15/prototype/regular/manaCostB.png@299f05554925",
+        "cc:img/frames/m15/prototype/regular/manaCostLongB.png@fd1596ed42f8"
+      ],
+      "r": [
+        "cc:img/frames/m15/prototype/regular/manaCostR.png@f59c27aafcdf",
+        "cc:img/frames/m15/prototype/regular/manaCostLongR.png@1409d6b7fc4a"
+      ],
+      "g": [
+        "cc:img/frames/m15/prototype/regular/manaCostG.png@df230525a66b",
+        "cc:img/frames/m15/prototype/regular/manaCostLongG.png@a9c010cd4713"
+      ],
+      "m": [
+        "cc:img/frames/m15/prototype/regular/manaCostM.png@33fb8d7f6ca7",
+        "cc:img/frames/m15/prototype/regular/manaCostLongM.png@6668202a27d5"
+      ]
+    },
+    "sourceTones": {
+      "img/frames/m15/prototype/regular/manaCostU.png, img/frames/m15/prototype/regular/manaCostLongU.png": {
+        "table": "PROTOTYPE_PRINT_TONES.u",
+        "box": "-8 / -42 / -24 (44, 142, 180 → 36, 100, 156), fading to nothing at white"
+      },
+      "img/frames/m15/prototype/regular/manaCostR.png, img/frames/m15/prototype/regular/manaCostLongR.png": {
+        "table": "PROTOTYPE_PRINT_TONES.r",
+        "box": "-28 / -10 / +5 (201, 79, 54 → 173, 69, 59), fading to nothing at white"
+      },
+      "img/frames/m15/prototype/regular/manaCostG.png, img/frames/m15/prototype/regular/manaCostLongG.png": {
+        "table": "PROTOTYPE_PRINT_TONES.g",
+        "box": "-32 / -37 / -37 (77, 114, 83 → 45, 77, 46), fading to nothing at white"
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/m15/prototype/regular/manaCostB.png",
+      "cc:img/frames/m15/prototype/regular/manaCostG.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongB.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongG.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongM.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongR.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongU.png",
+      "cc:img/frames/m15/prototype/regular/manaCostLongW.png",
+      "cc:img/frames/m15/prototype/regular/manaCostM.png",
+      "cc:img/frames/m15/prototype/regular/manaCostR.png",
+      "cc:img/frames/m15/prototype/regular/manaCostU.png",
+      "cc:img/frames/m15/prototype/regular/manaCostW.png"
+    ],
+    "notes": [
+      "drawn over the master by the profile's prototypeCost overlay, the length picked from the prototype cost's drawn width (lib/cards/prototype.ts), under the cost's discs",
+      "toned onto print before the first tick (owner decision 6, PROTOTYPE_PRINT_TONES): the blue, red and green boxes (a shift: dark faces); white, black and gold as drawn"
     ]
   },
   "ravnicacity": {

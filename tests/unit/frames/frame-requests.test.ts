@@ -112,13 +112,32 @@ describe("frameRequestFromImport", () => {
           ?.cause,
       ).toBe("missing");
     }
+    // (An artist-lettered poster: unsupported for good. FUT #18 was the
+    // example until PipGlyph drew the Future Sight frame, TODO 4.15: it is
+    // exact there once verified — below.)
     expect(
-      frameRequestFromImport(patchOf("fut-18"), {
+      frameRequestFromImport(patchOf("spg-119"), {
         artImported: false,
         source: "import",
         verifiedKeys: new Set(),
       }),
     ).toMatchObject({ status: "unsupported", cause: "missing" });
+    // FUT #18 on main's M15 landing while the frame isn't verified in white:
+    // 'unverified' with the verified list, the registry's 'missing' without.
+    expect(
+      frameRequestFromImport(patchOf("fut-18"), { artImported: false, source: "import", verifiedKeys: new Set() }),
+    ).toMatchObject({ signature: "future", status: "nearest", cause: "unverified", template: "m15" });
+    expect(frameRequestFromImport(patchOf("fut-18"), { artImported: false, source: "import" })).toMatchObject({
+      status: "nearest",
+      cause: "missing",
+    });
+    expect(
+      frameRequestFromImport(finalizeImportMatch(patchOf("fut-18"), new Set([frameComboKey("future", "w")])), {
+        artImported: false,
+        source: "import",
+        verifiedKeys: new Set([frameComboKey("future", "w")]),
+      }),
+    ).toBeNull();
     // A 2003-frame textless promo is nearest by the registry's own answer
     // (A9), before and after its later frame is verified.
     for (const verifiedKeys of [new Set<string>(), new Set([frameComboKey("m15textless", "w")])]) {
@@ -129,18 +148,18 @@ describe("frameRequestFromImport", () => {
   });
 
   it("logs unsupported printings, deck pre-fills and where the card really landed", () => {
-    const row = frameRequestFromImport(patchOf("fut-18"), {
+    const row = frameRequestFromImport(patchOf("spg-119"), {
       artImported: false,
       source: "deck_prefill",
       landedTemplate: "m15artifact",
     });
     expect(row).toMatchObject({
-      signature: "future",
+      signature: "borderless/poster",
       status: "unsupported",
       source: "deck_prefill",
       template: "m15artifact",
-      setCode: "fut",
-      collectorNumber: "18",
+      setCode: "spg",
+      collectorNumber: "119",
     });
   });
 
@@ -334,6 +353,18 @@ describe("supabase/seeds/21_frame_requests.sql", () => {
     }),
   );
   const RETIRED = "retired/seed-example";
+
+  it("brings FUT #18's re-classified row up to date on a database that already holds it — that row alone (TODO 4.15)", () => {
+    // The persistent dev branch keeps every seeded row (`npm run seed:dev`
+    // re-runs this file): FUT #18 was 'unsupported' / 'missing' until
+    // PipGlyph drew the Future Sight frame, so the conflict clause rewrites
+    // its classification, and only its.
+    const clause =
+      /on conflict \(id\) do update\s+set status = excluded\.status, cause = excluded\.cause, template = excluded\.template\s+where public\.frame_requests\.id = '(fa000000-[0-9a-f-]+)'::uuid;\s*$/.exec(sql);
+    expect(clause?.[1]).toBe("fa000000-0000-4000-a000-000000000008");
+    expect(sql.match(/^on conflict/gm)).toHaveLength(1);
+    expect(rows.find((row) => row.id === clause?.[1])).toMatchObject({ signature: "future", status: "nearest", cause: "unverified", template: "m15" });
+  });
 
   it("seeds a handful of rows, every one in the shape this test reads", () => {
     expect(rows.length).toBeGreaterThanOrEqual(12);

@@ -65,7 +65,7 @@ describe("visual-regression matrix", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(
-        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)))?$/,
+        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)))?$/,
       );
     }
     expect(ids).toEqual([...ids].sort());
@@ -428,14 +428,15 @@ describe("visual-regression matrix", () => {
     // Who TARDIS's (4.11 wave 2: its brace is in the masters, on every print)
     // — and the Innistrad: Double Feature land's (TODO 5.9: the pack's land
     // crown 404s; no legendary land prints) — and the textured saga's (TODO
-    // 4.5d: no legendary textured saga is printed).
+    // 4.5d: no legendary textured saga is printed) — and the MH2 sketch
+    // walker's (a 4.67 follow-up: no sketch walker prints a crown).
     // (The borderless nickname plate, TODO 6.3a: switched on only in its own
     // cases, on the three frames that draw it.)
     expect(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).every((c) => c.id.includes("@nickname-plate"))).toBe(true);
     expect([...new Set(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).map((c) => c.template))].sort()).toEqual(
       FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).nicknamePlate).sort(),
     );
-    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "saganyx", "doublefeatureland", "class"]);
+    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "saganyx", "doublefeatureland", "mh2sketchpw", "class"]);
   });
 
   it("bakes the two-colour frame (TODO 4.6b) on every template that draws pairs, in each dress it draws", () => {
@@ -488,7 +489,7 @@ describe("visual-regression matrix", () => {
       const rowFinish = (c.row.frame_style as { finish?: string } | null)?.finish ?? "regular";
       expect(rowFinish, c.id).toBe(c.finish);
     }
-    expect(cases.filter((c) => c.finish === "foil" && c.face === "back").map((c) => c.id)).toEqual(["m15dfcback/r/transform-short@foil", "m15mdfcback/r/mdfc-short@foil", "sagacreaturedfcback/r/transform-short@foil", "sagacreaturedfcback/u/transform-short@crown-foil", "sagadfcback/r/transform-short@foil"]);
+    expect(cases.filter((c) => c.finish === "foil" && c.face === "back").map((c) => c.id)).toEqual(["ixalanlandback/r/transform-short@foil", "m15dfcback/r/transform-short@foil", "m15mdfcback/r/mdfc-short@foil", "sagacreaturedfcback/r/transform-short@foil", "sagacreaturedfcback/u/transform-short@crown-foil", "sagadfcback/r/transform-short@foil"]);
   });
 
   it("bakes the long back-body cases with the LONG back (dense rules, the long name, 12/12 on the dark plate): never the short back under a long id (TODO 5.1a; the modal backs too, 5.1b)", () => {

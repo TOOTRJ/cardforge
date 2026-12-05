@@ -25,7 +25,8 @@ describe("the collector slot", () => {
     // with the © slot pinned to line 2 (its master draws the loyalty
     // shield's outline: M15PW_COLLECTOR).
     // (…and the borderless walkers', TODO 4.9d: their masters draw it too.)
-    const walkers = ["m15pw", "m15borderlesspw", "m15borderlesspwtall"];
+    // (…and the MH2 sketch walker, a 4.67 follow-up: the same shield.)
+    const walkers = ["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"];
     // (…and the Expeditions', TODO 4.11 wave 1: M15's slot on each look's
     // printed rows — below.)
     // (…and the MUL Tarkir dragon wings', TODO 4.11: the ZNE rows, where
@@ -56,7 +57,7 @@ describe("the collector slot", () => {
     const SLOT = /collector: (?:M15(?:PW)?|EXPEDITION_(?:ZNR|BFZ)|DNDSOURCEBOOK|DOSSIER|ENCHANTINGTALES|STAINEDGLASS|TARDIS|RAVNICACITY|BREAKING_NEWS|DOUBLEFEATURE)_COLLECTOR/g;
     for (const m of source.matchAll(SLOT)) expect(m.index, "a slot outside PROFILES").toBeGreaterThan(profiles);
     expect(source.match(SLOT)).toHaveLength(COLLECTOR_TEMPLATES.length);
-    expect(source.match(/collector: M15PW_COLLECTOR/g)).toHaveLength(3);
+    expect(source.match(/collector: M15PW_COLLECTOR/g)).toHaveLength(4);
     // The Expeditions' rows (TODO 4.11 wave 1): M15's slot on each look's
     // printed rows — ZNE 2 px lower, EXP 6.5 px higher; the MUL Tarkir
     // dragon wings on the ZNE rows (TODO 4.11).

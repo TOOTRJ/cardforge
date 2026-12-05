@@ -40,6 +40,7 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
+import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
  *  standard kind: its card type is the kind itself. */
@@ -122,6 +123,9 @@ export function aiFrameOptions(
     // the designer their shape (the #858 check: a design asked for one would
     // miss it, be redone, then land on M15).
     .filter((choice) => !isClassCaseFrame(choice.template))
+    // …nor the Prototype frame until its AI PR (TODO 4.7, owner decision 10):
+    // the designer doesn't write the Prototype line yet.
+    .filter((choice) => !isPrototypeFrame(choice.template))
     .filter((choice) => choice.availableColorKeys.length > 0)
     .map((choice) => ({
       template: choice.template,

@@ -5,6 +5,8 @@ import { tokenize, tokenSuffix } from "@/components/cards/mana-cost-glyphs";
 import {
   drawsManaGem,
   ENERGY_GEM,
+  FUTURE_PIP,
+  futureRingHref,
   hasManaGlyph,
   isLargePip,
   manaGemSpec,
@@ -42,6 +44,10 @@ import { getManaCodepoint } from "@/lib/render/card-fonts";
 
 const modern = symbolStyle("modern");
 const WUBRG = ["w", "u", "b", "r", "g"];
+/** The DISC styles: every style but a socketed one (`costRing`, the
+ *  futureshifted cost, TODO 4.15), whose cost pip is a plain pip drawn
+ *  inside a ring — held by its own block below. */
+const DISC_STYLES = Object.values(SYMBOL_STYLES).filter((s) => !s.costRing);
 
 describe("the stored bake's pip, as data", () => {
   it("disc colours, ink and the split disc's proportions are the bake's own", () => {
@@ -83,7 +89,7 @@ describe("the stored bake's pip, as data", () => {
   });
 
   it("the style's own {T}, for every style", () => {
-    for (const spec of Object.values(SYMBOL_STYLES)) {
+    for (const spec of DISC_STYLES) {
       const gem = manaGemSpec("tap", 73, spec);
       expect(gem.suffix).toBe(spec.tapSuffix);
       expect(hasManaGlyph(spec.tapSuffix), spec.id).toBe(true);
@@ -106,7 +112,7 @@ describe("the stored bake's pip, as data", () => {
 
 describe("layout v49: the symbols as printed, as data", () => {
   const INK = "#150d08";
-  const styles = Object.values(SYMBOL_STYLES);
+  const styles = DISC_STYLES;
 
   it("Phyrexian: the colour's disc ×1.2 of a plain pip's in a cost and ×1.28 in rules text (v53: print ×1.21 / 1.28), the symbol 0.91 of it (print 0.904 / 0.913)", () => {
     expect([LARGE_PIP_COST_SCALE, LARGE_PIP_TEXT_SCALE]).toEqual([1.2, 1.28]);
@@ -343,7 +349,8 @@ describe("layout v49: the layout and the cost row measure a pip's own disc", () 
   });
 
   it("the cost row: a large disc takes the style's extra share of a disc more of the bar (0.2; 19/66 on the 2003 frame), in every style", () => {
-    for (const style of Object.values(SYMBOL_STYLES)) {
+    // (The socketed style draws no cost ROW: its pips sit one per socket.)
+    for (const style of DISC_STYLES) {
       const extra = style.largePipScale - 1;
       expect(extra).toBeCloseTo(style.id === "2003" ? 19 / 66 : 0.2, 12);
       for (const disc of [0.04, 0.0487]) {
@@ -357,5 +364,67 @@ describe("layout v49: the layout and the cost row measure a pip's own disc", () 
       }
     }
     expect(SYMBOL_STYLES.modern.costRowShadowDiscs).toBe(0.1);
+  });
+});
+
+describe("the socketed cost pip (TODO 4.15: symbolStyle \"future\", costRing)", () => {
+  const future = SYMBOL_STYLES.future;
+
+  it("is the only socketed style; in rules text it is M15's flat pip", () => {
+    expect(Object.values(SYMBOL_STYLES).filter((s) => s.costRing).map((s) => s.id)).toEqual(["future"]);
+    expect(future.costRing).toEqual({ faceOfDisc: 0.76, glyphOfFace: 0.72 });
+    const inline = inlineSymbolStyle(future);
+    expect(inline.costRing).toBeNull();
+    for (const suffix of ["w", "g", "3", "x", "wu", "gp", "s", "e", "untap", "tap"]) {
+      expect(manaGemSpec(suffix, 60, inline), suffix).toEqual(manaGemSpec(suffix, 60, inlineSymbolStyle(modern)));
+    }
+  });
+
+  it("a one-colour pip: its own ring, a face 0.76 of it painted by the ring, a light glyph of its hue 0.72 of the face", () => {
+    for (const c of WUBRG) {
+      const gem = manaGemSpec(c, 106, future, "u");
+      if (gem.kind !== "solid") throw new Error("solid");
+      const face = FUTURE_PIP.faces[c as "w"];
+      expect(gem).toEqual({
+        kind: "solid",
+        suffix: c,
+        discPx: 81,
+        bg: "transparent",
+        ink: face.glyph,
+        glyphPx: 58,
+        ring: { outerPx: 106, href: futureRingHref(FUTURE_PIP.rings[c as "w"], face.face) },
+      });
+    }
+  });
+
+  it("a generic, variable or colourless pip: the silver face under a black numeral, in the FRAME's ring", () => {
+    for (const suffix of ["2", "x", "c", "10"]) {
+      const gem = manaGemSpec(suffix, 106, future, "r");
+      if (gem.kind !== "solid") throw new Error("solid");
+      expect([gem.bg, gem.ink, gem.discPx, gem.glyphPx], suffix).toEqual(["transparent", FUTURE_PIP.faces.generic.glyph, 81, 58]);
+      expect(gem.ring, suffix).toEqual({ outerPx: 106, href: futureRingHref(FUTURE_PIP.rings.r, FUTURE_PIP.faces.generic.face) });
+    }
+    // No frame key: the colourless ring.
+    expect(manaGemSpec("2", 106, future).ring?.href).toBe(futureRingHref(FUTURE_PIP.rings.c, FUTURE_PIP.faces.generic.face));
+  });
+
+  it("any other symbol is the plain pip at the face's size inside the frame's ring", () => {
+    for (const suffix of ["wu", "2g", "gp", "s", "e", "untap"]) {
+      const gem = manaGemSpec(suffix, 106, future, "m");
+      const outerPx = pipDiscPx(suffix, 106, future);
+      // (…at the socket's own scale: a large pip is no larger in a socket.)
+      const plain = manaGemSpec(suffix, Math.round(outerPx * 0.76), { ...future, costRing: null });
+      const { ring, ...inner } = gem;
+      expect(inner, suffix).toEqual({ ...plain, suffix: inner.suffix });
+      expect(ring, suffix).toEqual({ outerPx, href: futureRingHref(FUTURE_PIP.rings.m, null) });
+    }
+  });
+
+  it("the ring is ONE fixed SVG string: the same picture in both renderers", () => {
+    const href = futureRingHref(FUTURE_PIP.rings.g, FUTURE_PIP.faces.g.face);
+    expect(href.startsWith("data:image/svg+xml;utf8,")).toBe(true);
+    expect(futureRingHref(FUTURE_PIP.rings.g, FUTURE_PIP.faces.g.face)).toBe(href);
+    expect(decodeURIComponent(href)).toContain('r="47.6"');
+    expect(decodeURIComponent(futureRingHref(FUTURE_PIP.rings.g, null))).not.toContain('r="38"');
   });
 });

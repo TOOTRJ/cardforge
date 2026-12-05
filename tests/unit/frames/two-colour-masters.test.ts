@@ -151,6 +151,9 @@ describe("the declared pair masters", () => {
       // dress (tests/unit/frames/mh2-sketch-importer.test.ts).
       mh2sketch: 20,
       mh2sketchartifact: 10,
+      // …and its walker's (a 4.67 follow-up): the split dress, drawn from the
+      // pack's hybrid pair masters (tests/unit/frames/mh2-sketch-walker.test.ts).
+      mh2sketchpw: 10,
       // …and the Class's ten (TODO 4.5e PR 2): 4.6b's gold-split on the class
       // pack's own masks (tests/unit/frames/class-case-importer.test.ts).
       class: 10,
