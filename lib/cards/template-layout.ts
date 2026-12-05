@@ -843,6 +843,13 @@ export type FrameProfile = {
   artifactMasterKeys?: Partial<Record<FrameColorKey, FrameMasterKey>>;
   /** Transparent art cut-out — the user's art renders here, below the frame. */
   artSlot: Rect;
+  /** Where the art-window check (lib/frames/art-window.ts) looks for the
+   *  window the art fills: a point inside it, as percents of the card. By
+   *  default the slot's centre — wrong for a slot that runs from a window
+   *  to a box below an opaque bar crossing its centre (the MH2 sketch
+   *  walker's tall type bar, TODO 4.67 follow-up). Read by nothing else.
+   *  Code-owned: not part of the override schema. */
+  artWindowSeed?: { leftPct: number; topPct: number };
   /** Art under the whole frame for see-through frames — see UnderFrameArt. */
   underFrameArt?: UnderFrameArt;
   /** Title band. Name renders left-aligned; mana cost right-aligned in the
@@ -6223,11 +6230,11 @@ const MH2SKETCHPW_WALKER = (() => {
 const MH2SKETCHPW: FrameProfile = {
   ...M15PW,
   label: "Sketch Planeswalker",
-  // The art fills the window and shows through the box, as on m15pw — its
-  // slot starts under the title bar (hidden there) so that its centre, from
-  // which the art-window check finds the window, sits in the window (1004
-  // px) and not on the type bar the tall walker moved up to 1021–1176.
-  artSlot: { ...M15PW.artSlot, topPct: 4, heightPct: M15PW.artSlot.topPct + M15PW.artSlot.heightPct - 4 },
+  // The art fills the window and shows through the box: m15pw's slot, from
+  // the window's top. Its centre (1066 px) falls on the type bar the tall
+  // walker moved up to 1021–1176, so the art-window check is told where the
+  // window is (the middle of the window, 616 px).
+  artWindowSeed: { leftPct: 50, topPct: (616 / 2100) * 100 },
   type: { ...M15PW.type, rect: { ...M15PW.type.rect, topPct: M15PW.type.rect.topPct - TALL_WALKER_SHIFT_PCT } },
   symbolRect: { ...M15PW.symbolRect!, topPct: M15PW.symbolRect!.topPct - TALL_WALKER_SHIFT_PCT },
   rules: {

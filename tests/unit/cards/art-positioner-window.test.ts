@@ -182,7 +182,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // …and its two layout skins (TODO 4.67 follow-ups): their layouts' windows.
   mh2sketchaftermath: { front: [1273, 471], second: { size: [741, 427], rotation: 90 } },
   mh2sketchsaga: { front: [636, 1526] },
-  mh2sketchpw: { front: [1296, 1840] },
+  mh2sketchpw: { front: [1296, 1716] },
   fullart: { front: [1383, 1819] },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the window's torn,
   // half-transparent edges covered with the art-window check's spare.
@@ -345,7 +345,7 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (+2: the Modern Horizons 2 sketch aftermath and saga, TODO 4.67
     // follow-ups — the aftermath's and the saga's windows.)
     // (+1: the Modern Horizons 2 sketch walker, a 4.67 follow-up — the tall
-    // walker's window and box, 1296 × 1840.)
+    // walker's window and box, m15pw's slot, 1296 × 1716.)
     expect(off.filter((m) => m > 0.25)).toHaveLength(61);
   });
 });

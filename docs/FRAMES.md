@@ -9297,9 +9297,12 @@ walker rule lifted) — print the sketch drawing on the **tall** walker: each
 has a static ability over three loyalty rows, so the type bar and the box's
 top sit 138 px above the regular walker's (`TALL_WALKER_SHIFT_PCT`, the
 type bar at 1021–1176 px as on the tall borderless walker). Template
-`mh2sketchpw`, offered beside `mh2sketch` in the Modern Horizons 2 set (not a
-skin of `m15pw`: no default, no random pick, no Variations chip, so no
-other walker and no AI job moves).
+`mh2sketchpw`: a chip in the Frame section's Modern Horizons 2 showcase
+group, beside `mh2sketch` — not a skin of `m15pw`. A pick only: never a new
+walker's default, never another walker's stand-in and never a random frame
+(`PICK_ONLY_FRAMES`, read by `resolvePublishedFrame`'s fallback and
+`resolveGeneratedFrame`'s draw: one set's showcase whose box is the tall
+walker's alone), so no other walker and no AI job moves.
 
 **Masters.** PipGlyph's own re-cut
 (`scripts/build-mh2-sketch-layout-frames.mjs --only walker`, numbers in
@@ -9332,10 +9335,11 @@ master and plate pixel for pixel.
 
 **Profile.** `M15PW` with the tall borderless walker's shift (the type
 slot, the set symbol and the rules box's top move up with the bar). Its art
-slot starts under the title bar (4 %H, hidden there) so that the slot's
-centre, where the art-window check finds the window, sits in the window
-(1004 px) and not on the type bar; it still ends under the box, as m15pw's
-(the art shows through the box). It has its own walker anatomy: the
+slot is m15pw's, from the window's top to under the box (the art shows
+through the box). Its centre (1066 px) falls on the tall type bar, so the
+profile tells the art-window check where the window is
+(`FrameProfile.artWindowSeed`, code-owned; read by the check alone). It has
+its own walker anatomy: the
 dark-digit shield and one even white wash for every row. M15's collector
 line and the two-colour dress are opt-in per card. No crown (none prints).
 
