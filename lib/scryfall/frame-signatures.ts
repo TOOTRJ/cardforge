@@ -3627,9 +3627,50 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // logging an "unverified" row — under keys of their OWN: the rows the
   // generic `showcase` rule logged before this frame are the run's other
   // six printings' as much as these. Those six keep that rule: the walkers
-  // #363 / #367 / #368 (a sketch walker body), #376 Road // Ruin (a sketch
-  // aftermath card), #380 Urza's Saga (a sketch saga) and #378 Dermotaxi (a
-  // sketch Vehicle frame: riveted brown — the pack's Vehicle frame 404s).
+  // #363 / #367 / #368 (a sketch walker body) and #378 Dermotaxi (a sketch
+  // Vehicle frame: riveted brown — the pack's Vehicle frame 404s) — but the
+  // aftermath card and the saga, whose sketch layouts are built (TODO 4.67's
+  // follow-ups): #376 Road // Ruin names the sketch aftermath
+  // (`mh2sketchaftermath`) and #380 Urza's Saga the sketch saga
+  // (`mh2sketchsaga`) once verified in the card's colour — exact there (the
+  // aftermath's two part colours drawn, as on the aftermath frame) — and,
+  // until then, land where they always did (the aftermath and saga frames),
+  // nearest, under keys of their own.
+  ...withGaps(
+    {
+      key: "showcase/mh2/sketch/aftermath",
+      exactLabel: "Modern Horizons 2 sketch showcase (aftermath)",
+      match: { collectors: { mh2: [[327, 380]] }, frames: ["2015"], kinds: ["aftermath"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "mh2sketchaftermath",
+        exactOnceVerified: true,
+        reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+        blockedBy: "4.67",
+      },
+    },
+    // (A two-colour aftermath prints each part in its own colour — 4.26's
+    // per-part colour, drawn here as on the aftermath frame — never the
+    // two-colour dress: no two-colour gap.)
+    ["etched", "border", "crown", "part-colour"],
+  ),
+  ...withGaps(
+    {
+      key: "showcase/mh2/sketch/saga",
+      exactLabel: "Modern Horizons 2 sketch showcase (saga)",
+      match: { collectors: { mh2: [[327, 380]] }, frames: ["2015"], layouts: ["saga"], kinds: ["saga"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "mh2sketchsaga",
+        exactOnceVerified: true,
+        reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+        blockedBy: "4.67",
+      },
+    },
+    ["etched", "border", "crown", "two-colour", "two-colour-hybrid"],
+  ),
   {
     key: "showcase/mh2/sketch/artifact",
     exactLabel: "Modern Horizons 2 sketch showcase (artifact)",

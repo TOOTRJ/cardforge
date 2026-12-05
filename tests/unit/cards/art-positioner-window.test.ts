@@ -182,6 +182,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // px wider and taller than the accurate masters' (MH2SKETCH_ART_SLOT).
   mh2sketch: { front: [1272, 932] },
   mh2sketchartifact: { front: [1272, 932] },
+  // …and its two layout skins (TODO 4.67 follow-ups): their layouts' windows.
+  mh2sketchaftermath: { front: [1273, 471], second: { size: [741, 427], rotation: 90 } },
+  mh2sketchsaga: { front: [636, 1526] },
   fullart: { front: [1383, 1819] },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the window's torn,
   // half-transparent edges covered with the art-window check's spare.
@@ -345,7 +348,9 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // source-material frame, TODO 4.36: art to the edges too; 56 with the
     // Room, TODO 4.27: one picture across both doors, 1818 × 830.)
     // (+2: the Class and Case frames' tall column, TODO 4.5e — the saga's.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(58);
+    // (+2: the Modern Horizons 2 sketch aftermath and saga, TODO 4.67
+    // follow-ups — the aftermath's and the saga's windows.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(60);
   });
 });
 

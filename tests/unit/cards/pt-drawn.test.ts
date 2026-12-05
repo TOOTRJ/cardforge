@@ -49,6 +49,10 @@ const NO_PT_SLOT: FrameTemplate[] = [
   // The Class and Case frames (TODO 4.5e): enchantments — no slot.
   "class",
   "case",
+  // The Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-ups):
+  // their layouts' profiles — no slot.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
 ];
 
 /** Templates that paint a second face on their own master → whether that
@@ -64,6 +68,8 @@ const INLINE_SECOND_FACE: Partial<Record<FrameTemplate, boolean>> = {
   flip: true,
   split: false,
   aftermath: false,
+  // …and its Modern Horizons 2 sketch look (TODO 4.67 follow-up).
+  mh2sketchaftermath: false,
   // The Room's right door (TODO 4.27): no slot.
   room: false,
 };

@@ -2254,6 +2254,13 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/source-material.test.ts.
         "sourcematerial",
         "sourcematerialholostamp",
+        // …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67
+        // follow-ups): PipGlyph's re-cut (scripts/build-mh2-sketch-layout-
+        // frames.mjs) of the published sketch masters onto the aftermath and
+        // saga masters' geometry; its own test:
+        // tests/unit/frames/mh2-sketch-layouts.test.ts.
+        "mh2sketchaftermath",
+        "mh2sketchsaga",
         // …and the Prototype frame and its cost boxes (TODO 4.7): PipGlyph's
         // composite (scripts/build-prototype-frames.mjs) of the published
         // m15artifact/c master and Card Conjurer's prototype pack at the

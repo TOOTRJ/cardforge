@@ -139,7 +139,9 @@ describe("what a second part's frame never draws — both renderers, every frame
     // (…and its extended-art dress since TODO 4.27b.)
     // (…and the Omen card's since TODO 4.27: the same page, on the left.)
     // (…and the Room's right door since TODO 4.27.)
-    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "omen", "prepare", "room", "split"]);
+    // (…and the Modern Horizons 2 sketch aftermath since TODO 4.67's
+    // follow-up: the aftermath's profile on its own masters.)
+    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
   });
 
   it("the table, per frame", () => {
@@ -155,6 +157,7 @@ describe("what a second part's frame never draws — both renderers, every frame
       extendedartprepare: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
       omen: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
       aftermath: ["pt", "loyalty", "defense", "flavor", "artist"],
+      mh2sketchaftermath: ["pt", "loyalty", "defense", "flavor", "artist"],
       flip: ["loyalty", "defense", "flavor", "artist", "art"],
       split: ["pt", "loyalty", "defense", "flavor", "artist"],
       // The Room's right door (TODO 4.27): no picture of its own either.

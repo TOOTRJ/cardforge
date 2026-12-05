@@ -276,6 +276,12 @@ into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
   P/T boxes and its crown band (`mh2sketchcrown`, the pairs lerped); the
   stamp's notch is PipGlyph's own lifted foot (`mh2sketchholostamp`)
   ([The Modern Horizons 2 sketch showcase](#the-modern-horizons-2-sketch-showcase-467));
+- the Modern Horizons 2 sketch aftermath and saga (4.67's follow-ups,
+  additions): mh2sketchaftermath and mh2sketchsaga — PipGlyph's own re-cut
+  of the published sketch masters onto the published aftermath and saga
+  masters' geometry (`scripts/build-mh2-sketch-layout-frames.mjs`; the
+  saga's `c` the sketch pack's land frame), never resampled
+  ([The Modern Horizons 2 sketch aftermath and saga](#the-modern-horizons-2-sketch-aftermath-and-saga-467-follow-ups));
 
 - the textured saga (4.5d, an addition): saganyx — the 'Nyx Frames' saga
   pack whole (`c` its artifact frame standing in), u b g m toned onto print
@@ -9483,6 +9489,123 @@ only; no scan is read by a build):
   offered only in a ticked colour. An AI picture on either is asked for as a
   concept sketch (`lib/ai/frame-art-brief.ts`).
 
+### The Modern Horizons 2 sketch aftermath and saga (4.67 follow-ups)
+
+`mh2sketchaftermath` and `mh2sketchsaga` — "Sketch Aftermath" and "Sketch
+Saga" in the Modern Horizons 2 set: the run's sketch drawing on two LAYOUTS,
+MH2 #376 Road // Ruin (an aftermath card, green over red) and MH2 #380
+Urza's Saga (a colourless saga land). Card Conjurer's sketch pack draws the
+regular frame only, so each is PipGlyph's own RE-CUT of the published sketch
+masters onto the published layout master's geometry
+(`scripts/build-mh2-sketch-layout-frames.mjs`, every number as data in
+`scripts/lib/mh2-sketch-layouts.mjs`; frames bucket only, never git): every
+painted pixel is the sketch master's — its bars with their caps and ink, its
+box's paper, its field — moved, turned or mirrored, never resampled; the
+layout master gives the masks (its alpha, its pieces' outline). ADDITIONS:
+two new templates, no layout bump, no sweep, no badge; nobody can pick
+either until a colour is verified.
+
+**What print shows** (the two Scryfall PNGs at 1500 × 2100, 2026-12-05;
+measuring only — no scan is read by a build): each print's geometry is the
+regular layout's — the `aftermath` and `saga` masters within 3 px of it on
+every edge (the top window 237–703, the turned window 828–1251 ×
+1181–1917, the bars and boxes; the saga's ribbon and fold, its text column,
+its art column 752–1384 × 237–1758, its type bar 1759–1905) — in the sketch
+pack's drawing: the pencil bars with their rounded, inked caps, the paper
+box, the hatched field.
+
+- **The aftermath** (keys w u b r g m, `c` the sketch pack's artifact frame
+  as the aftermath frame's own `c`: a render stand-in, never referenced).
+  The TOP half is the sketch card with rows cut — its title bar and the
+  window's top as drawn (rows 0–703), its type-bar band and box top moved up
+  462 px (1166–1489 → 704–1027: the bar on print's 708–864), the box's foot
+  and the field's rounded corners beside it moved up 812 px (1840–1947 →
+  1028–1135), the box's paper cross-faded over the join; the side fields
+  round off through the aftermath master's D (print's 1040–1085). The black
+  band between the halves (1136–1142) carries the part-colour seam (1140).
+  The BOTTOM half is a sideways sketch card: read turned a quarter, its
+  title bar, window, type bar and box are the sketch card's own rows, each
+  piece's columns cut in its straight middle (both ends kept: the bars'
+  caps, the box's and window's corners) and cross-faded over the cut,
+  turned into place; the pieces' outline is the aftermath master's (its
+  turned caps, corners and black between), each turned cap ringed in the
+  key's rim colour (the sketch box foot's own) where the master's cap is
+  rounder than the sketch's; the two side D's are the sketch's own side
+  field. Each part in its own colour (4.26): the profile is the aftermath's
+  with its seam — Road // Ruin's green over red.
+- **The saga** (keys w u b r g m and `c` = the sketch pack's warm-grey LAND
+  frame, `mh2/l.png` from the pinned commit — #380 prints it, and the saga
+  frame's own `c` is the land frame; untoned: one print is no median). The
+  title bar is the sketch card's (rows 0–236); its type-bar band moved down
+  593 px onto the saga's (1166–1312 → 1759–1905: print's outline 1760–1895,
+  its rim to 1904); under it the foot is the sketch's right field turned a
+  quarter, through the saga master's rounded foot. The text column is the
+  sketch box's paper TURNED (its rows across, its columns down) and tiled
+  with a 120 px cross-fade — a straight copy mirrored its pencil lines into
+  V's — its right edge the sketch box's own ink line (print's 746–750). The
+  sides are the sketch card's own beside its window (field, outline,
+  pinline). The RIBBON (Card Conjurer's Banner mask, and its curl beside it —
+  the saga master's drawing outside the Frame, Text and Pinline masks) is
+  the saga master's ribbon: its edge stripes (9 px from the mask's edge) as
+  drawn, its body the sketch field's INK colour (its hatch strokes: 116,96,77
+  on the land frame, print's ribbon body 123,101,74) under the saga master's
+  own shading (the fold, the centre line) and the paper's grain. Chapter
+  badges and dividers are the saga's (the renderer draws them). No crown,
+  no two-colour pairs (none printed — a two-colour card draws gold).
+- **Slots** — the layout's own, on their own masters (`MH2SKETCHAFTERMATH`
+  with the aftermath's seam, `MH2SKETCHSAGA`); the art-window check holds
+  the windows (the masters' alpha IS the layout master's, checked by the
+  build pixel for pixel). Measured on the one print of each against our
+  bake of the same card (each line's baseline the last row holding ≥ 35 %
+  of its peak ink): the aftermath's TOP half sets its name 8 px higher than
+  the aftermath frame's slot (Road: 182 against 190), its type line 6 px
+  (798 against 804) and its cost row 8 px higher and 8 px further right
+  (the discs' ink 121–194 against 132–198, the last disc's end 1381
+  against 1373) — the sketch's bars, not Amonkhet's — and its rules start
+  where the sketch box's paper does, clear of its inked outline (141–1368
+  px: print's first letter at 149, the aftermath slot's 112 ran into the
+  outline); the turned half's slots are the aftermath's (within 2–4 px of
+  print). The saga's slots are the saga's (the name's baseline 184 against
+  print's 183, the type line's 1854 against 1854). The `PLAIN_SAGA_LOOKS`
+  rule (`sagaCreatureFrameFits`): like the textured saga, the sketch saga
+  draws no P/T — a saga whose words say Creature prints the saga creature
+  body.
+- **Imports.** Rules of their own, `showcase/mh2/sketch/aftermath` (MH2
+  #327–380's aftermath kind) and `showcase/mh2/sketch/saga` (its sagas):
+  each names its template once verified, exact there, and until then lands
+  where it always did — the aftermath and saga frames, nearest. The
+  aftermath is named only where the card can be SAVED on it: both parts'
+  colours verified on the sketch aftermath (the look on), else the card's
+  whole colour (the look off) — `finalizeImportMatch` judges the parts'
+  verdict on the skin, not on the aftermath frame the match names until
+  then — judged on the sketch frame's OWN ticks, never the plain
+  aftermath's; short of both, the aftermath frame. Every remix path (the deck
+  remix, Bulk Customize, Re-art) lands as the import lands
+  (`remixFrameFor`); the run's other printings are pinned to main's import
+  (`tests/unit/scryfall/fixtures/mh2-sketch-main-landings.json`).
+- **References.** Road // Ruin on `g` (its top half) and `r` (its bottom
+  half): the sketch aftermath is verified part by part
+  (`validateReferenceForCombo` reads a two-part printing's parts there —
+  `PART_BY_PART_REFERENCE_TEMPLATES`, this frame alone; split, aftermath and
+  the Room keep the whole card's colour until the owner decides); Urza's
+  Saga #380 on `c`.
+- **The creator's saga looks.** The sketch saga is a look the creator comes
+  back to after a Creature or a two-face round trip, as the textured saga
+  is (`isSagaLookToReturnTo`, the #838 rule: the maker's pick sticks); a
+  Creature word while the saga creature body is unverified in the colour
+  puts it on the saga frame meanwhile (the server refuses a Creature saga
+  on it), back on the sketch look without the word.
+- **Creator.** The Aftermath and Saga kinds' Variations skins
+  (`TEMPLATE_SKIN_VARIANTS`): a pick, never a default or a stand-in
+  (`isLayoutSkin`); offered only in a ticked colour. An AI picture on either
+  takes its layout's art direction — a layout's skins carry the layout's
+  brief (`lib/ai/frame-art-brief.ts`).
+- **Not built.** #378 Dermotaxi's riveted brown Vehicle frame: its bars, the
+  plank-and-rivet field and its plate are a drawing of their own (the
+  pack's 'Vehicle Frame' is commented out and 404s at the pinned commit), not
+  a re-cut or a tone of any published master — it keeps the generic
+  `showcase` rule (M15 Artifact, nearest).
+
 ### The Zendikar Rising hedron showcase (4.11, layout v63)
 
 TODO 4.11, wave 1 (owner-approved 2026-10-22). `fullart` is the Zendikar
@@ -15502,12 +15625,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 113 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 115 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames and their two extended-art dresses, extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath and saga, and 4.5e's Class and Case frames, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

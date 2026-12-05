@@ -703,6 +703,14 @@ export const FRAME_TEMPLATE_VALUES = [
   // Additions: no stored card sits on either.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and the run's sketch drawing on two LAYOUTS (TODO 4.67's follow-ups,
+  // frames bucket): the aftermath (MH2 #376 Road // Ruin) and the saga (MH2
+  // #380 Urza's Saga) — PipGlyph's own re-cut of the published sketch
+  // masters onto the aftermath and saga geometry. Variations skins of their
+  // layout frames (TEMPLATE_SKIN_VARIANTS): a pick, never a default.
+  // Additions: no stored card sits on either.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
   // Variation treatments (2026-07): extended/full art, premium lands, Nyx.
   "extendedart",
   // Its land dress (TODO 4.7, owner Round 63): the pack's land frames, as
@@ -943,6 +951,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   // Set-relative: the picker prints "Modern Horizons 2 — Sketch".
   mh2sketch: "Sketch",
   mh2sketchartifact: "Sketch Artifact",
+  mh2sketchaftermath: "Sketch Aftermath",
+  mh2sketchsaga: "Sketch Saga",
   extendedart: "Extended Art",
   extendedartland: "Extended Art Land",
   extendedartub: "Extended Art Universes Beyond",
@@ -1150,6 +1160,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   doublefeatureland: "doublefeatureset",
   mh2sketch: "modernhorizons2",
   mh2sketchartifact: "modernhorizons2",
+  mh2sketchaftermath: "modernhorizons2",
+  mh2sketchsaga: "modernhorizons2",
   extendedart: "extended",
   extendedartland: "extended",
   extendedartub: "extended",
@@ -1387,7 +1399,12 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // The textured saga (TODO 4.5d): the Saga kind's one variation — a NEW
   // saga starts on it where it is verified in its colour (lib/creator/
   // saga-frame-auto.ts), and the saga frame is the way back.
-  saga: ["saganyx"],
+  // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up, MH2
+  // #380): a pick, never followed.
+  saga: ["saganyx", "mh2sketchsaga"],
+  // The Modern Horizons 2 sketch aftermath (TODO 4.67 follow-up, MH2 #376):
+  // the Aftermath kind's one variation, a pick.
+  aftermath: ["mh2sketchaftermath"],
   // The text-box variations (TODO 4.49 (b)); the artifact ones are dressed
   // by the Artifact type word (lib/creator/card-kinds.ts TYPE_WORD_DRESSES).
   // The full-art token design (TODO 4.48) and its heights, variations of the

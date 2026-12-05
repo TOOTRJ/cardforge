@@ -167,6 +167,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "m15leveler",
       // The Class and Case frames (TODO 4.5e): their columns opt out.
       "class", "case",
+      // The Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the saga's rail.
+      "mh2sketchsaga",
       // The Prototype frame (TODO 4.7, owner decision 9): no centred text.
       "prototype",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
@@ -197,9 +199,11 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
     // (…and the Omen frame, TODO 4.27: both boxes, as the Prepare frame's.)
     // (…and the Room, TODO 4.27: both doors' boxes, as split's halves.)
+    // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up: both
+    // halves' boxes, as the aftermath's.)
     // (…and the Ixalan parchment land back, TODO 5.8: its page, as M15's box.)
     // (…and the futureshifted pair, TODO 4.15, as the 2003 frame.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(99);
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(100);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

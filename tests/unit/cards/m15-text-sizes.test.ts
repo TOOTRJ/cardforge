@@ -124,9 +124,10 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.27's Omen frame (a new template: no bump).
     // …and TODO 4.5e's leveler frame and its Class and Case frames (new
     // templates: no bump).
+    // …and TODO 4.67's sketch aftermath and saga (new templates: no bump).
     // …and TODO 4.7's Prototype frame (a new template: no bump).
     // …and TODO 5.8's Ixalan parchment land back (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(113);
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(115);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -252,6 +253,9 @@ describe("one M15-era display size (layout v32)", () => {
         t === "sagacreaturedfcback" ||
         // …and the textured saga (TODO 4.5d), a new template: the saga's row.
         t === "saganyx" ||
+        // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up), the
+        // same row.
+        t === "mh2sketchsaga" ||
         // …and the Class and Case frames (TODO 4.5e), new templates on the
         // saga body's bars: the saga's row.
         t === "class" ||
@@ -313,6 +317,8 @@ describe("one M15-era display size (layout v32)", () => {
       sagacreaturedfcback: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the textured saga (TODO 4.5d): the saga's box.
       saganyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up).
+      mh2sketchsaga: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // …and the Class and Case frames (TODO 4.5e): the saga's box on the
       // same type bar.
       class: SET_SYMBOL_BOX_PCT_THIN_BAR,
@@ -621,6 +627,10 @@ describe("baselines (TextSlot.dy)", () => {
     // Aftermath (v38): a CC master; its text slots stay as print-matched in
     // 0.22 / v32 (baselines kept).
     ["aftermath", base.title, base.type],
+    // …and its Modern Horizons 2 sketch look (TODO 4.67 follow-up, a new
+    // template): the aftermath's slots on the sketch's bars — the name 8 px
+    // up (print's baseline 182, MH2 #376 Road), the type line 6 px (798).
+    ["mh2sketchaftermath", base.title - 8 / 1500, base.type - 6 / 1500],
     // Saga (TODO 4.21c): a CC master. The name keeps its baseline (already
     // the prints', 185 px); the type line moves onto the prints' — 9.3 px
     // down at HD (DOM #21 / #42 / #90 / #122 / #173: 1854–1857 px).
@@ -637,6 +647,9 @@ describe("baselines (TextSlot.dy)", () => {
     ["sagacreaturedfcback", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and the textured saga (TODO 4.5d): the saga's bars.
     ["saganyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    // …and the Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the
+    // saga's slots (MH2 #380: the name's baseline 184, the type line's 1854).
+    ["mh2sketchsaga", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // …and the Class and Case frames (TODO 4.5e): the saga's bars.
     ["class", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     ["case", mse.title, (mse.type ?? 0) + 9.3 / 1500],

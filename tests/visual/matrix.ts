@@ -2166,6 +2166,15 @@ export function visualCases(): VisualCase[] {
   partCase("aftermath", "aftermath", "r", "long", "@part-b-hd", { colors: ["black"], cost: "{X}{B}{B}" }, { preset: "hd" });
   partCase("aftermath", "aftermath", "g", "short", "@part-u-foil", { colors: ["blue"], cost: "{4}{U}{U}" }, { finish: "foil" });
   partCase("aftermath", "aftermath", "w", "long", "@part-b-etched", { colors: ["black"], cost: "{2}{B}" }, { finish: "etched" });
+  // …and the Modern Horizons 2 sketch aftermath's (TODO 4.67 follow-up: MH2
+  // #376 Road // Ruin, green over red) — the seam in the re-cut masters'
+  // black band, at the default bake and HD, and the foil mask over it.
+  partCase("mh2sketchaftermath", "aftermath", "g", "short", "@part-r", { colors: ["red"], cost: "{1}{R}{R}" });
+  partCase("mh2sketchaftermath", "aftermath", "g", "long", "@part-r-hd", { colors: ["red"], cost: "{1}{R}{R}" }, { preset: "hd" });
+  partCase("mh2sketchaftermath", "aftermath", "g", "short", "@part-r-foil", { colors: ["red"], cost: "{1}{R}{R}" }, { finish: "foil" });
+  // The sketch saga's colourless land frame (MH2 #380 Urza's Saga) in foil:
+  // the finish's mask over the re-cut ribbon and rail.
+  add("mh2sketchsaga", "saga", "c", "long", { finish: "foil", suffix: "@foil" });
   // The adventure's storybook page in its spell's colour (owner decision
   // 2026-10-22: pre-cut pieces, `adventure/page/<key>`): WOE #221's red page
   // beside a black frame, WOE #229's white page beside red, a green page at

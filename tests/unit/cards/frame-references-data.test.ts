@@ -158,6 +158,11 @@ const DOCUMENTED_NULLS = new Set([
   // artifact.
   "mh2sketch/c",
   "mh2sketchartifact/b", "mh2sketchartifact/r", "mh2sketchartifact/g",
+  // …and its aftermath and saga (TODO 4.67 follow-ups): the run prints one
+  // of each — #376 Road // Ruin, green over red (referenced part by part on
+  // g and r), and #380 Urza's Saga, a colourless land (c).
+  "mh2sketchaftermath/w", "mh2sketchaftermath/u", "mh2sketchaftermath/b", "mh2sketchaftermath/c", "mh2sketchaftermath/m",
+  "mh2sketchsaga/w", "mh2sketchsaga/u", "mh2sketchsaga/b", "mh2sketchsaga/r", "mh2sketchsaga/g", "mh2sketchsaga/m",
   "tarkirghostfire/u", "tarkirghostfire/b",
   // The New Capenna Art Deco (TODO 4.11 wave 2): every card of the run is
   // three colours — one gold master, referenced on `m` alone.
@@ -361,11 +366,15 @@ describe("frame-references.json", () => {
       expect(ref.note, ref.name).toContain(ref.name.split(" // ")[1]);
     }
     expect(frameReferenceOptions("split", "m").map((ref) => ref.scryfallId)).not.toContain("383451e1-9b97-4c85-a044-7c68b61c8c65");
-    // Only split/m's references carry a note: every other reference is the
-    // whole card.
+    // Only split/m's references carry a note — and the sketch aftermath's
+    // (TODO 4.67 follow-up), verified part by part on its one printing:
+    // every other reference is the whole card.
+    expect(frameReferenceOptions("mh2sketchaftermath", "g").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the upright TOP half (Road, green) only."]]);
+    expect(frameReferenceOptions("mh2sketchaftermath", "r").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the turned BOTTOM half (Ruin, red) only."]]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       for (const key of FRAME_COLOR_KEYS) {
         if (template === "split" && key === "m") continue;
+        if (template === "mh2sketchaftermath" && (key === "g" || key === "r")) continue;
         for (const ref of frameReferenceOptions(template, key)) expect(ref.note, `${template}/${key} ${ref.name}`).toBeUndefined();
       }
     }

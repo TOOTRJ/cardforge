@@ -203,6 +203,11 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // joined without a bump.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its two layout skins (TODO 4.67's follow-ups): new templates, no
+  // stored card — the aftermath's and the saga's slots at the family's sizes
+  // — so they joined without a bump.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
   // The Tarkir: Dragonstorm showcases (TODO 4.11, MSE masters with their
   // printed border painted; layout v68): the draconic on M15's slots, the
   // ghostfire on its own bars — both at the family's sizes, with their bump.

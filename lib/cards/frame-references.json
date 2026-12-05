@@ -8734,6 +8734,50 @@
       ]
     }
   },
+  "mh2sketchaftermath": {
+    "note": "The Modern Horizons 2 sketch showcase on the aftermath layout (TODO 4.67 follow-up): the run's one aftermath card, #376 Road // Ruin, green over red — each part in its own colour (4.26), so it references BOTH its parts' colours: 'g' its upright top half (Road), 'r' its turned bottom half (Ruin). No other colour is printed: w, u, b, the gold 'm' and the colourless 'c' (the sketch pack's artifact frame, a render stand-in as the aftermath frame's own) are built, never referenced.",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": [
+        {
+          "name": "Road // Ruin",
+          "set": "mh2",
+          "scryfallId": "edf8a080-2327-4ae0-97bc-ed488a619797",
+          "note": "Compare the turned BOTTOM half (Ruin, red) only."
+        }
+      ],
+      "g": [
+        {
+          "name": "Road // Ruin",
+          "set": "mh2",
+          "scryfallId": "edf8a080-2327-4ae0-97bc-ed488a619797",
+          "note": "Compare the upright TOP half (Road, green) only."
+        }
+      ],
+      "c": null,
+      "m": null
+    }
+  },
+  "mh2sketchsaga": {
+    "note": "The Modern Horizons 2 sketch showcase on the saga layout (TODO 4.67 follow-up): the run's one saga, #380 Urza's Saga — colourless, a land, on the sketch pack's warm-grey LAND frame (the saga frame's own 'c' is the land frame too). No coloured sketch saga is printed: w u b r g m are built, never referenced.",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "c": [
+        {
+          "name": "Urza's Saga",
+          "set": "mh2",
+          "scryfallId": "2138dfbb-a4e3-49db-b908-95d0b2b7e82f"
+        }
+      ],
+      "m": null
+    }
+  },
   "extendedartnyx": {
     "note": "The extended-art Nyx dress (TODO 4.72): plain black-bordered, non-legendary extended-art printings on the 2015 frame with the starfield in the extended frame's field — an enchantment creature (Duskmourn 2024, with its P/T plate), a plain enchantment or Aura from Foundations 2024 on, then another. m: three colours (a two-colour card prints the split box and pinline over the gold starfield: the pair masters ride this tick). c: no colourless extended Nyx card is printed (the master is the artifact starfield, as m15nyx's).",
     "colors": {

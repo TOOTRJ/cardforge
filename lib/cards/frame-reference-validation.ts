@@ -79,6 +79,24 @@ export type ReferenceValidation = { errors: string[]; warnings: string[] };
 /** "a creature", "an emblem", "an artifact". */
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
+/** The frames a two-part printing may verify in EITHER part's colour (TODO
+ *  4.67 follow-up): the Modern Horizons 2 sketch aftermath alone, whose one
+ *  printing (MH2 #376 Road // Ruin, green over red) references g and r.
+ *  Every other frame that draws each part in its own colour keeps the whole
+ *  card's colour (an owner question: tests/unit/cards/part-colour-references.test.ts). */
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath"]);
+
+/** The colour keys of a two-part printing's parts (its two faces' mana
+ *  costs, each read alone), or none. */
+function partColourKeysOf(card: ScryfallCard): string[] {
+  const faces = card.card_faces ?? [];
+  if (faces.length !== 2) return [];
+  return faces.map((face) => {
+    const letters = [...new Set((face.mana_cost ?? "").match(/[WUBRG]/g) ?? [])];
+    return letters.length === 0 ? "c" : letters.length > 1 ? "m" : letters[0]!.toLowerCase();
+  });
+}
+
 const COLOR_WORD: Record<string, string> = {
   w: "white",
   u: "blue",
@@ -285,7 +303,13 @@ export function validateReferenceForCombo(
   }
 
   const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
-  if (cardColor !== colorKey) {
+  // The Modern Horizons 2 sketch aftermath, whose one printing is green
+  // over red, is verified part by part: a two-part printing references the
+  // colour of either part (its note names the part). Scoped to it
+  // (PART_BY_PART_REFERENCE_TEMPLATES) — split, aftermath and the Room keep
+  // the whole card's colour until the owner says otherwise.
+  const partColours = PART_BY_PART_REFERENCE_TEMPLATES.has(template) ? partColourKeysOf(card) : [];
+  if (cardColor !== colorKey && !partColours.includes(colorKey)) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,
     );

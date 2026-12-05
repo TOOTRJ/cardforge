@@ -99,6 +99,14 @@ describe("Card Conjurer frame profiles", () => {
         expect([profile.costSizePct, profile.costDy, profile.costDx]).toEqual([70 / 1500, -6.6 / 1500 + 4 / 1500, 2 / 1500]);
         continue;
       }
+      // The Modern Horizons 2 sketch aftermath (TODO 4.67 follow-up): the
+      // aftermath's own lift and 8 px more, its end 8 px further right — MH2
+      // #376 Road // Ruin's row (the discs' ink 121–194 against our 132–198,
+      // the last disc ending at 1381 against 1373), the sketch's title bar.
+      if (template === "mh2sketchaftermath") {
+        expect([profile.costSizePct, profile.costDy, profile.costDx]).toEqual([getFrameProfile("aftermath").costSizePct, -8.6 / 1500 - 8 / 1500, 8 / 1500]);
+        continue;
+      }
       if (template in OWN_PRINT_COST_DY) {
         expect(profile.costDy, template).toBe(OWN_PRINT_COST_DY[template]);
         expect(profile.costDx, template).toBeUndefined();

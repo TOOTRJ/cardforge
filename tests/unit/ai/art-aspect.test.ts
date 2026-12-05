@@ -163,6 +163,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // a px wider and taller than the accurate masters'.
   mh2sketch: ["1184x864", "4:3", 1.3653],
   mh2sketchartifact: ["1184x864", "4:3", 1.3653],
+  // …and its two layout skins (TODO 4.67 follow-ups): their layouts' windows.
+  mh2sketchaftermath: ["1680x624", "21:9", 2.701],
+  mh2sketchsaga: ["656x1584", "9:21", 0.417],
   fullart: ["896x1168", "3:4", 0.7605],
   dndsourcebook: ["1200x848", "4:3", 1.41],
   extendedart: ["1168x896", "4:3", 1.314],
