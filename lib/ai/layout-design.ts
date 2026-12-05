@@ -23,6 +23,10 @@
 //     sorcery on its page it may cast a copy of (SOS #109).
 //   • Flip — a (legendary) creature and the flipped (legendary) creature,
 //     each with a power / toughness; the flipped side has no mana cost.
+//   • Leveler (TODO 4.5e, PR 2) — a creature whose ONE rules text is the
+//     Level up line and two levels, each its "LEVEL" line, its power /
+//     toughness and its abilities (lib/ai/leveler-design.ts): no field of
+//     its own beside the text, no second part.
 //
 // A second part's field the frame NEVER draws is never written (the
 // creator's own rule, lib/creator/second-part-fields.ts): no flavour, artist,
@@ -55,6 +59,7 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 import { FRAME_COLOR_KEYS, KIND_DEFS, framesForKind } from "@/lib/creator/card-kinds";
 import { neverDrawnSecondPartUnits } from "@/lib/creator/second-part-fields";
 import { undrawableSymbols, undrawableSymbolsMessage } from "@/lib/validation/card-glyphs";
+import { LEVELER_SHAPE_RULES, levelerDesignProblems, repairLevelerText } from "@/lib/ai/leveler-design";
 import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -62,8 +67,9 @@ import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type Colo
 // ---------------------------------------------------------------------------
 
 /** The layout kinds the AI dialog can make, in the creator's chip order.
- *  (The double-faced kinds — and the double-faced saga front — are PR 3.) */
-export const AI_LAYOUT_KINDS = ["saga", "adventure", "prepare", "split", "aftermath", "flip"] as const;
+ *  (The double-faced kinds — and the double-faced saga front — are PR 3;
+ *  the leveler, TODO 4.5e PR 2.) */
+export const AI_LAYOUT_KINDS = ["saga", "adventure", "prepare", "leveler", "split", "aftermath", "flip"] as const;
 export type AiLayoutKind = (typeof AI_LAYOUT_KINDS)[number];
 
 export function isAiLayoutKind(value: unknown): value is AiLayoutKind {
@@ -76,6 +82,7 @@ export const LAYOUT_TEMPLATE: Readonly<Record<AiLayoutKind, FrameTemplate>> = {
   saga: "saga",
   adventure: "adventure",
   prepare: "prepare",
+  leveler: "m15leveler",
   split: "split",
   aftermath: "aftermath",
   flip: "flip",
@@ -86,12 +93,13 @@ export const LAYOUT_FRONT_TYPES: Readonly<Record<AiLayoutKind, readonly CardType
   saga: ["enchantment"],
   adventure: ["creature"],
   prepare: ["creature"],
+  leveler: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   flip: ["creature"],
 };
 
-/** The card types the SECOND part may be; none for a saga. */
+/** The card types the SECOND part may be; none for a saga or a leveler. */
 export const LAYOUT_SECOND_TYPES: Readonly<Partial<Record<AiLayoutKind, readonly CardType[]>>> = {
   adventure: ["instant", "sorcery"],
   prepare: ["instant", "sorcery"],
@@ -107,7 +115,7 @@ export function layoutSteerType(kind: AiLayoutKind): CardType | undefined {
 }
 
 export function layoutHasSecondPart(kind: AiLayoutKind): boolean {
-  return kind !== "saga";
+  return LAYOUT_SECOND_TYPES[kind] !== undefined;
 }
 
 /** True when the second part prints a mana cost (a flip side has none). */
@@ -191,8 +199,11 @@ export type SagaDesign = z.infer<typeof sagaDesignSchema>;
 export type SecondPartDesign = z.infer<typeof secondPartDesignSchema>;
 
 /** The extra field a layout's design schema carries. */
-export function layoutDesignPart(kind: AiLayoutKind): "saga" | "second_part" {
-  return kind === "saga" ? "saga" : "second_part";
+/** The design field a layout kind writes beside the one-faced card: a
+ *  saga's rows, a two-part card's second part — none for a leveler, whose
+ *  levels are its rules text. */
+export function layoutDesignPart(kind: AiLayoutKind): "saga" | "second_part" | null {
+  return kind === "saga" ? "saga" : layoutHasSecondPart(kind) ? "second_part" : null;
 }
 
 /** The design card's layout fields (on top of the one-faced design). */
@@ -271,6 +282,8 @@ export function layoutShapeRules(kind: AiLayoutKind): string {
         SECOND_PART_FIELDS,
         'The second part is an "instant" or "sorcery" with its own mana cost, no subtypes and no power / toughness (null); its rules_text one short effect under about 120 characters.',
       ].join(" ");
+    case "leveler":
+      return LEVELER_SHAPE_RULES;
     case "flip":
       return [
         "It is a FLIP card: a creature that flips into another when a condition is met (the flipped side is printed upside down).",
@@ -295,12 +308,12 @@ export function layoutFrameBrief(kind: AiLayoutKind, colorKeys?: readonly string
   ];
   if (colorKeys && colorKeys.length > 0 && !FRAME_COLOR_KEYS.every((key) => colorKeys.includes(key))) {
     parts.push(
-      kind === "saga"
+      !layoutHasSecondPart(kind)
         ? `Its color must be ${colorKeys.map(colorWord).join(" or ")} — the frame is published in no other.`
         : `Each part's color must be ${colorKeys.map(colorWord).join(" or ")} — the frame is published in no other.`,
     );
   }
-  if (kind !== "saga") {
+  if (layoutHasSecondPart(kind)) {
     parts.push("color_identity covers BOTH parts' mana symbols (the whole card).");
   }
   return parts.join(" ");
@@ -401,6 +414,14 @@ export function lintLayoutDesign(card: LayoutDesignCard, kind: AiLayoutKind): { 
     for (const message of sagaRowProblems(card.saga)) errors.push(issue("rules_text", message));
     if (card.saga?.intro && !/lore counter/i.test(card.saga.intro)) {
       warnings.push(issue("rules_text", "The saga's intro is not the lore-counter reminder."));
+    }
+    return { errors, warnings };
+  }
+  // A leveler (TODO 4.5e, PR 2): its levels are its rules text.
+  if (kind === "leveler") {
+    for (const message of levelerDesignProblems(card.rules_text)) errors.push(issue("rules_text", message));
+    if (card.power == null || card.toughness == null || !card.power.trim() || !card.toughness.trim()) {
+      errors.push(issue("power", "A leveler is a creature: it needs its base power and toughness."));
     }
     return { errors, warnings };
   }
@@ -513,6 +534,8 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: Ai
     const intro = /^\(As this Saga enters/.test(fixed.saga.intro ?? "") ? null : fixed.saga.intro;
     return normalizeLayoutDesign({ ...fixed, saga: { intro, chapters: repairSagaRows(fixed.saga.chapters) } }, kind);
   }
+  // A leveler (TODO 4.5e, PR 2): its levels' spelling, never a level made up.
+  if (kind === "leveler") return { ...fixed, rules_text: repairLevelerText(fixed.rules_text) };
   const second = fixed.second_part;
   if (!second) return fixed;
   const part = { ...second, subtypes: [...second.subtypes] };
@@ -822,6 +845,13 @@ export function layoutPrecheckError(input: {
     const problems = sagaRowProblems(rows);
     if (problems.length > 0) {
       return `The rules text you kept can't be a saga's chapters — ${problems[0]} Tick Rules text so the AI writes them, or write them as "I — …", "II — …". No credits were used.`;
+    }
+  }
+  // …and a kept text that is no leveler's levels (TODO 4.5e, PR 2).
+  if (kind === "leveler" && !want.includes("rules_text")) {
+    const problems = levelerDesignProblems(input.lockedRules);
+    if (problems.length > 0) {
+      return `The rules text you kept can't be a leveler's levels — ${problems[0]} Tick Rules text so the AI writes them, or write them as "LEVEL 1-3" and "LEVEL 4+", each with its power/toughness. No credits were used.`;
     }
   }
   if (!want.includes("color_identity") && input.lockedColors && input.lockedColors.length > 0 && verifiedKeys.size > 0) {

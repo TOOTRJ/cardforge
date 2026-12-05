@@ -161,6 +161,8 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "source-material-insert": "The media-insert layout (text from the foot up)",
   "source-material-name": "The real name under the nickname",
   "source-material-triangle": "The Universes Beyond triangle stamp",
+  fuse: "The fuse bar",
+  playtest: "The playtest card frame",
 };
 
 const RULE_BY_KEY = new Map(FRAME_SIGNATURE_RULES.map((rule) => [rule.key, rule]));

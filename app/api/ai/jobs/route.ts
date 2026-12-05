@@ -177,6 +177,7 @@ const requestSchema = z.discriminatedUnion("kind", [
         // being generated and already has tiers (TODO 4.27a, PR 3). Never
         // clipped: a cut tier would be merged back as written.
         station_text: z.string().max(4000).optional().catch(undefined),
+        leveler_text: z.string().max(4000).optional().catch(undefined),
         // A two-part card's second part as the maker keeps it (the AI
         // dialog, PR 2) — context, clipped like every other pin.
         back_face: z
@@ -617,12 +618,13 @@ export async function POST(request: Request) {
       ...(assembled ? { assembled: { artStyle: assembled.artStyle, styleArt: assembled.styleArt } } : {}),
     });
     if (!result.ok) {
-      // A station fill whose empty tier came back empty, and a design that
-      // didn't fit the frame its maker picked (twice), are expected
-      // outcomes (422), not gateway faults; every other refusal stays 502.
+      // A station fill whose empty tier came back empty, a leveler's text
+      // out of its shape, and a design that didn't fit the frame its maker
+      // picked (twice), are expected outcomes (422), not gateway faults;
+      // every other refusal stays 502.
       return NextResponse.json(
         { ok: false, error: result.error, ...(result.code ? { code: result.code } : {}) },
-        { status: result.code === "STATION_TIER_UNFILLED" || result.code === "frame_unfit" ? 422 : 502 },
+        { status: result.code === "STATION_TIER_UNFILLED" || result.code === "LEVELER_TEXT_UNFIT" || result.code === "frame_unfit" ? 422 : 502 },
       );
     }
     recordGeneration(user.id, parsed.data.kind);
