@@ -364,6 +364,30 @@ export function manaGemSpec(symbol: string, pipPx: number, symbols: SymbolStyleS
   return { ...inner, ring: { outerPx, href } };
 }
 
+/**
+ * The socket round an owner's own PICTURE on a socketed cost (TODO 4.15:
+ * a W/U/B/R/G/C picture override, a `{*CODE}` with a picture): the ring
+ * alone — the picture is the face — and the face's size, the picture drawn
+ * there in the middle of the ring. The ring is the pip's own colour for a
+ * one-colour symbol, else the frame's (`ringKey`), as manaGemSpec rings a
+ * glyph pip. Null on a style with no `costRing`: the picture is the plain
+ * pip there.
+ */
+export function pictureSocket(
+  suffix: string | null,
+  pipPx: number,
+  symbols: SymbolStyleSpec,
+  ringKey?: string | null,
+): { ring: ManaGemRing; facePx: number } | null {
+  const ring = symbols.costRing;
+  if (!ring) return null;
+  const outerPx = suffix ? pipDiscPx(styledSuffix(symbols, suffix), pipPx, symbols) : pipPx;
+  const own = suffix && ["w", "u", "b", "r", "g"].includes(suffix) ? suffix : null;
+  const rings = FUTURE_PIP.rings as Record<string, ToneStops>;
+  const tone = rings[own ?? ringKey ?? "c"] ?? rings.c;
+  return { ring: { outerPx, href: futureRingHref(tone, null) }, facePx: Math.round(outerPx * ring.faceOfDisc) };
+}
+
 function plainManaGemSpec(symbol: string, pipPx: number, symbols: SymbolStyleSpec): ManaGemSpec {
   const suffix = styledSuffix(symbols, symbol);
   // An owner's own symbol with no picture: the placeholder disc.

@@ -15,7 +15,7 @@ import {
   tokenSuffix,
   type PipOutline,
 } from "@/components/cards/mana-cost-glyphs";
-import { costArcPlacements, typeIconInk, typeIconSuffix, type CostArcSlot } from "@/lib/cards/future-frame";
+import { costArcPlacements, inlineBrushFooterLine, typeIconInk, typeIconSuffix, type CostArcSlot } from "@/lib/cards/future-frame";
 import { drawsManaGem } from "@/lib/cards/mana-gem";
 import {
   pipOverrideForSuffix,
@@ -2060,7 +2060,7 @@ function CardFace({
             </svg>
           ) : null}
           <span style={ELLIPSIS}>
-            {slotLine(footerFace(layout.footer).id, footerArtist)}
+            {slotLine(footerFace(layout.footer).id, inlineBrushFooterLine(layout, footerArtist))}
           </span>
           {/* Footer-right: the owner's custom mark, or nothing — mirrors the
               bake (lib/render/card-image.tsx, layout v19). */}

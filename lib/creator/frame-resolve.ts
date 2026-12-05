@@ -52,6 +52,7 @@ import {
   isEnchantmentDress,
   isSagaCreatureDress,
   isLayoutSkin,
+  isAskOnlyFrame,
   tokenFrameFor,
   type CardKind,
   type FrameColorKey,
@@ -171,6 +172,10 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         // …nor a layout's Variations skin (the extended-art Prepare dress,
         // TODO 4.27b): a pick, never a stand-in.
         !isLayoutSkin(choice.template) &&
+        // …nor a frame a card wears only when asked for (the futureshifted
+        // pair, TODO 4.15: its era sits before M15 in the gallery, and a
+        // plain card must never land on Future Sight by itself).
+        !isAskOnlyFrame(choice.template) &&
         Boolean(dfcBodyOf(choice.template)?.land) === Boolean(dfcBodyOf(wanted)?.land) &&
         choice.availableColorKeys.includes(keyFor(choice.template)),
     );

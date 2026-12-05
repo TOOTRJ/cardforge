@@ -5,7 +5,10 @@
 --
 -- Runs after 10_dev_data.sql (config.toml → [db.seed] sql_paths, filename
 -- order). Never against production. Idempotent: fixed ids + ON CONFLICT DO
--- NOTHING. Most rows have no user (no account made those imports, so they
+-- NOTHING — but a row a later change re-classified, which the conflict
+-- clause brings up to date on a database that already holds it (the
+-- persistent dev branch, `npm run seed:dev`): FUT #18 (…0008), unsupported
+-- until PipGlyph drew the Future Sight frame (TODO 4.15). Most rows have no user (no account made those imports, so they
 -- count 0 distinct users); a few are dev_* accounts from 10_dev_data.sql, so
 -- the page's order — distinct users first, then requests (D4) — shows: the
 -- Japan showcase (3 users, 3 requests) outranks NEO #413 (2 users, 6). A
@@ -104,4 +107,6 @@ from (values
 )
 where v.user_id is null
    or exists (select 1 from auth.users u where u.id = v.user_id::uuid)
-on conflict (id) do nothing;
+on conflict (id) do update
+  set status = excluded.status, cause = excluded.cause, template = excluded.template
+  where public.frame_requests.id = 'fa000000-0000-4000-a000-000000000008'::uuid;

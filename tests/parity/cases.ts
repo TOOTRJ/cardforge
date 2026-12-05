@@ -578,6 +578,18 @@ const PICKS: readonly Pick[] = [
     row: () => ({ cost: "{X}{X}{2}{G}{U}{U}{B/G}{W}" }),
   },
   { from: "futureland/c/land-short", why: "Future Sight's plain land: the land icon, no cost, the light footer" },
+  {
+    from: "future/r/creature-short",
+    as: "@cost-1",
+    why: "Future Sight: one generic pip alone on the arc's first socket; the art region the round window's inside, the name and type bars out of it",
+    row: () => ({ cost: "{1}" }),
+  },
+  {
+    from: "future/b/sorcery-short",
+    as: "@no-cost",
+    why: "Future Sight with no cost: no socket drawn, the sorcery icon, the name's band alone",
+    row: () => ({ cost: null }),
+  },
   // --- a name fitted against a DETACHED cost of ×1.2 discs (TODO 6.16d, v52) -
   // The walker's twin (TODO 3.37): at 750 px its row of five ×1.2 discs is
   // the widest cost row of the matrix; the two renderers disagreed about it

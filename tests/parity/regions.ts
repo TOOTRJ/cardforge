@@ -12,6 +12,8 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   icon    the futureshifted frame's card-type icon (TODO 4.15)
 //   type    the type band           symbol  the set symbol's end of it
 //   art     the art window          rules   the rules box
+//           (the futureshifted frame's: the round window's interior — its
+//           art slot holds the title and type bars too, see-through there)
 //   stat    the P/T, loyalty or defense plate (grown: the plate overhangs)
 //   footer  the artist / collector / © band along the bottom edge
 //   strip   a modal face's flipside strip
@@ -56,12 +58,21 @@ function arcOf(name: string, arc: NonNullable<FrameProfile["costArc"]>): ParityR
   return { name, x, y, w: Math.max(...xs) + rx - x, h: Math.max(...ys) + ry - y };
 }
 
+/** The futureshifted frame's round window, inside (TODO 4.15): its art
+ *  slot (150–1410 px) covers every see-through part of the masters — the
+ *  title bar's lower half, the type bar and the box's top too — so the
+ *  name and the type line sit in it. The region is the box inside the
+ *  window's own outline (measured on the masters: rows 280–1160, the left
+ *  edge 137–352 px, the right 1426 from row 440), clear of the bars, the
+ *  sockets and the type icon. */
+const ROUND_WINDOW_INSIDE: ParityRegion = { name: "art", x: 360 / 1500, y: 440 / 2100, w: (1415 - 360) / 1500, h: (1150 - 440) / 2100 };
+
 /** The named regions of a profile (the card's own slots only). */
 export function parityRegions(profile: FrameProfile): ParityRegion[] {
   const out: ParityRegion[] = [
     of("title", profile.title.rect),
     profile.costRect ? of("cost", profile.costRect) : profile.costArc ? arcOf("cost", profile.costArc) : endOf("cost", profile.title.rect, 0.3),
-    of("art", profile.artSlot),
+    profile.costArc ? ROUND_WINDOW_INSIDE : of("art", profile.artSlot),
     of("type", profile.type.rect),
     profile.symbolRect ? of("symbol", profile.symbolRect, 0.004) : endOf("symbol", profile.type.rect, 0.12),
     of("rules", profile.rules.rect),

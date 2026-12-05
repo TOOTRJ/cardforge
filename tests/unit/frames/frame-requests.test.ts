@@ -354,6 +354,18 @@ describe("supabase/seeds/21_frame_requests.sql", () => {
   );
   const RETIRED = "retired/seed-example";
 
+  it("brings FUT #18's re-classified row up to date on a database that already holds it — that row alone (TODO 4.15)", () => {
+    // The persistent dev branch keeps every seeded row (`npm run seed:dev`
+    // re-runs this file): FUT #18 was 'unsupported' / 'missing' until
+    // PipGlyph drew the Future Sight frame, so the conflict clause rewrites
+    // its classification, and only its.
+    const clause =
+      /on conflict \(id\) do update\s+set status = excluded\.status, cause = excluded\.cause, template = excluded\.template\s+where public\.frame_requests\.id = '(fa000000-[0-9a-f-]+)'::uuid;\s*$/.exec(sql);
+    expect(clause?.[1]).toBe("fa000000-0000-4000-a000-000000000008");
+    expect(sql.match(/^on conflict/gm)).toHaveLength(1);
+    expect(rows.find((row) => row.id === clause?.[1])).toMatchObject({ signature: "future", status: "nearest", cause: "unverified", template: "m15" });
+  });
+
   it("seeds a handful of rows, every one in the shape this test reads", () => {
     expect(rows.length).toBeGreaterThanOrEqual(12);
     expect(rows.length).toBe(sql.match(/\('fa000000-/g)?.length);

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { canonicalHybridPair } from "@/lib/cards/mana-order";
 import { pipOverrideForToken, type PipOverrides } from "@/lib/pips/override";
-import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec, type ManaGemSpec } from "@/lib/cards/mana-gem";
+import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec, pictureSocket, type ManaGemSpec } from "@/lib/cards/mana-gem";
 import { frameUrl } from "@/lib/frames/frame-url";
 import { customSymbolCodeOfInner, customSymbolSuffix } from "@/lib/symbols/symbol-token";
 import {
@@ -336,6 +336,28 @@ export function CardPip({
           <img src={ring.href} alt="" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" }} />
           <span style={{ position: "absolute", left: off, top: off, display: "flex", lineHeight: 0 }}>
             <CardPip suffix={suffix} discPx={pipPx} symbols={symbols} spec={inner as ManaGemSpec} />
+          </span>
+        </span>
+      );
+    }
+  }
+  if (overrideSrc != null && !spec && symbols.costRing) {
+    // An owner's own picture on a socketed cost (TODO 4.15): the ring, the
+    // picture at the face's size in its middle — the bake's CostArcBake twin.
+    const socket = pictureSocket(suffix || null, pipPx, symbols, ringKey);
+    if (socket) {
+      const outer = emOf(socket.ring.outerPx, pipPx);
+      const off = emOf(Math.round((socket.ring.outerPx - socket.facePx) / 2), pipPx);
+      return (
+        <span
+          aria-hidden
+          data-pip-ring=""
+          style={{ position: "relative", display: "inline-block", verticalAlign: "middle", width: outer, height: outer, flexShrink: 0 }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={socket.ring.href} alt="" style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" }} />
+          <span style={{ position: "absolute", left: off, top: off, display: "flex", lineHeight: 0 }}>
+            <PipOverrideImg src={overrideSrc} symbols={symbols} style={{ fontSize: emOf(socket.facePx / MS_DISC_EM, pipPx), flexShrink: 0 }} boxShadow={null} />
           </span>
         </span>
       );

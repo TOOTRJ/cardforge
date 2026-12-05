@@ -155,13 +155,16 @@ describe("display-font lines", () => {
     // (TextSlot.noArtist, TODO 4.10c): then neither renderer draws a footer.
     expect(PREVIEW).toContain("const footerArtist = footerArtistLine(layout.footer, face.artistCredit);");
     expect(PREVIEW).toContain("{!collector && layout.footer && footerInkResolved && footerArtist !== null ? (");
-    expect(PREVIEW).toContain("{slotLine(footerFace(layout.footer).id, footerArtist)}");
+    // (…the artist line a riding brush leaves room for cut ONCE for both
+    // renderers first — inlineBrushFooterLine, the futureshifted footer;
+    // every other footer's line as given.)
+    expect(PREVIEW).toContain("{slotLine(footerFace(layout.footer).id, inlineBrushFooterLine(layout, footerArtist))}");
+    expect(BAKE).toContain("artist: inlineBrushFooterLine(layout, footerArtist),");
     expect(PREVIEW).toContain("{slotLine(footerFace(layout.footer).id, footerWatermark)}");
     // The bake's footer (FooterBake, which also draws the outline copies)
     // takes the same artist line and custom mark through slotLine.
     expect(BAKE).toContain("const footerArtist = footerArtistLine(layout.footer, card.artistCredit);");
     expect(BAKE).toContain(": layout.footer && footerInkResolved && footerArtist !== null");
-    expect(BAKE).toContain("artist: footerArtist,");
     expect(BAKE).toContain("const face = footerFace(slot);");
     expect(BAKE).toContain("const line = slotLine(face.id, artist);");
     expect(BAKE).toContain("const mark = watermarkText && !aligned ? slotLine(face.id, watermarkText) : null;");

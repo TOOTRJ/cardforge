@@ -47,7 +47,7 @@ import {
 } from "@/lib/cards/rules-box";
 import { drawsRulesBackdrop } from "@/lib/cards/rules-backdrop";
 import { tokenize, tokenSuffix } from "@/components/cards/mana-cost-glyphs";
-import { costArcPlacements, typeIconInk, typeIconSuffix, type CostArcSlot, type TypeIconSlot } from "@/lib/cards/future-frame";
+import { costArcPlacements, inlineBrushFooterLine, typeIconInk, typeIconSuffix, type CostArcSlot, type TypeIconSlot } from "@/lib/cards/future-frame";
 import { ROSE_STAR_PATH, SET_MARK_GEM_PATH, SET_MARK_RING, SET_MARK_STAR_PATH } from "@/lib/brand/geometry";
 import { RARITY_INK, RARITY_SET_MARK } from "@/lib/brand/constants";
 import {
@@ -106,7 +106,7 @@ import {
 } from "@/lib/cards/basic-symbol";
 import { KEYRUNE_DEFAULT_GLYPH, cardFonts, getKeyruneCodepoint, getManaCodepoint } from "@/lib/render/card-fonts";
 import { costPipGapPx, discShadowCss, discShadowPx, inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
-import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec, pipRisePx, symbolImagePathsIn, type ManaGemHalf, type ManaGemSpec, type SnowFlakeSpec } from "@/lib/cards/mana-gem";
+import { SNOW_FLAKE_MITRE, drawsManaGem, manaGemSpec, pictureSocket, pipRisePx, symbolImagePathsIn, type ManaGemHalf, type ManaGemSpec, type SnowFlakeSpec } from "@/lib/cards/mana-gem";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
 import { BRAND_FACE, TYPE_FACES, faceOf, footerFace, slotFace, type TypeFace } from "@/lib/cards/type-faces";
@@ -1809,7 +1809,9 @@ function CardImage({
           ? FooterBake({
               slot: layout.footer,
               ink: footerInkResolved,
-              artist: footerArtist,
+              // (A footer its brush rides cuts a long line itself: one "…"
+              // where every line ends — the preview's same text.)
+              artist: inlineBrushFooterLine(layout, footerArtist),
               // A profile with a © slot prints the custom text THERE (line
               // 2), never at this line's end.
               watermarkText: layout.copyrightSlot ? null : watermarkText,
@@ -2195,8 +2197,12 @@ function FooterBake({
   const aligned = isAligned(slot);
   const mark = watermarkText && !aligned ? slotLine(face.id, watermarkText) : null;
   const rect = turn ? unturnedRect(slot.rect, turn, aspect) : slot.rect;
-  // A centred line is the drawn (kerned) width, as in a centred Band.
-  const lineStyle = alignedText(slot, line, fontPx, (rect.widthPct / 100) * cardWidth, face);
+  // A centred line is the drawn (kerned) width, as in a centred Band — in
+  // the room the line HAS: a brush riding it (footerBrush.inline, TODO 4.15)
+  // and its gap take theirs first, so a line too long is cut where every
+  // line ends.
+  const roomPx = (rect.widthPct / 100) * cardWidth - (brush ? brush.width + brush.gap : 0);
+  const lineStyle = alignedText(slot, line, fontPx, roomPx, face);
   const box = (color: string, textShadow?: string) => ({
     ...slotBox(rect),
     ...(turn ? { transform: `rotate(${turn}deg)`, transformOrigin: "50% 50%" } : {}),
@@ -3022,15 +3028,32 @@ function CostArcBake({
         const top = Math.round((place.yPct / 100) * cardHeight - size / 2);
         const box = { position: "absolute" as const, left, top, width: size, height: size, display: "flex" };
         const overrideSrc = pipOverrideForToken(token, overrides);
+        const suffix = tokenSuffix(token);
         if (overrideSrc) {
+          // An owner's own picture sits in a socket too (the preview's
+          // CardPip twin): the ring, the picture at the face's size.
+          const socket = pictureSocket(suffix ?? null, size, symbols, ringKey);
+          if (!socket) {
+            return (
+              <span key={i} style={box}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={overrideSrc} alt="" width={size} height={size} style={{ width: size, height: size, borderRadius: size, objectFit: "cover" }} />
+              </span>
+            );
+          }
+          const face = socket.facePx;
+          const off = Math.round((socket.ring.outerPx - face) / 2);
           return (
             <span key={i} style={box}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={overrideSrc} alt="" width={size} height={size} style={{ width: size, height: size, borderRadius: size, objectFit: "cover" }} />
+              <span style={{ display: "flex", position: "relative", width: socket.ring.outerPx, height: socket.ring.outerPx }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={socket.ring.href} alt="" width={socket.ring.outerPx} height={socket.ring.outerPx} style={{ position: "absolute", left: 0, top: 0, width: socket.ring.outerPx, height: socket.ring.outerPx }} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={overrideSrc} alt="" width={face} height={face} style={{ position: "absolute", left: off, top: off, width: face, height: face, borderRadius: face, objectFit: "cover" }} />
+              </span>
             </span>
           );
         }
-        const suffix = tokenSuffix(token);
         if (!suffix) return null;
         return (
           <span key={i} style={box}>

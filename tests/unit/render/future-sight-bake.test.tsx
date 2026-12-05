@@ -1,9 +1,12 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { Window } from "happy-dom";
 import sharp from "sharp";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { CardPreviewData } from "@/components/cards/card-preview";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { CardPreview, type CardPreviewData } from "@/components/cards/card-preview";
+import { FUTURE_PIP, futureRingHref } from "@/lib/cards/mana-gem";
 import type { ColorIdentity } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
-import { costArcPlacements } from "@/lib/cards/future-frame";
+import { costArcPlacements, inlineBrushFooterLine } from "@/lib/cards/future-frame";
 import { renderCardImage, type RenderPreset } from "@/lib/render/card-image";
 import { haveBucketMasters, bucketKeysOf, serveBucketMasters, type ServedBucketMasters } from "@/tests/stubs/bucket-masters";
 import { serveStandInFrames, type StandInFrames } from "@/tests/stubs/stand-in-frames";
@@ -149,6 +152,11 @@ describe("the futureshifted frame — text on the prints' places, in the prints'
       // brush starts further right (the brush rides the line).
       expect(Math.abs(short.x1 - footer.x1)).toBeLessThanOrEqual(tol);
       expect(short.x0).toBeGreaterThan(footer.x0 + 60);
+      // A line too long for the band (the brush and its gap take 105 px of
+      // its 700) is cut with its "…" ending where every line ends.
+      const long = inkBox(await bake(card({ artistCredit: "Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna" }), preset), [380, 1895, 1125, 1950], isDark)!;
+      expect(Math.abs(long.x1 - footer.x1), `long ${JSON.stringify(long)}`).toBeLessThanOrEqual(tol + 2);
+      expect(long.x0, `long ${JSON.stringify(long)}`).toBeGreaterThanOrEqual(409 - tol);
       const pt = inkBox(r, PT, isDark)!;
       expect(Math.abs((pt.x0 + pt.x1) / 2 - 1261), `pt ${JSON.stringify(pt)}`).toBeLessThanOrEqual(tol + 2);
     }, 60_000);
@@ -210,6 +218,70 @@ describe("the futureshifted frame — text on the prints' places, in the prints'
       expect(diffBox(instant, both, ICON)).not.toBeNull();
     }, 120_000);
   }
+
+  it("cuts a long artist line ONCE, for both renderers: the preview prints the bake's text", () => {
+    const long = "Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna Edna";
+    const cut = inlineBrushFooterLine(future, long);
+    expect(cut.endsWith("…")).toBe(true);
+    expect(cut.length).toBeLessThan(long.length);
+    expect(inlineBrushFooterLine(future, "Edna Edna")).toBe("Edna Edna");
+    // Any other footer is left to its renderer, as on main.
+    expect(inlineBrushFooterLine(getFrameProfile("modern"), long)).toBe(long);
+    const html = renderToStaticMarkup(<CardPreview {...(card({ artistCredit: long }) as unknown as Parameters<typeof CardPreview>[0])} />);
+    const text = new Window();
+    text.document.body.innerHTML = html;
+    // (A display line's spaces are no-break spaces: slotLine.)
+    const nbsp = (t: string) => t.replace(/ /g, "\u00a0");
+    expect(text.document.body.textContent).toContain(nbsp(cut));
+    expect(text.document.body.textContent).not.toContain(nbsp(long));
+  });
+
+  // An owner's own PICTURE (a W/U/B/R/G/C picture override, a `{*CODE}` with
+  // a picture) sits in its socket like every pip on the arc: the ring, the
+  // picture at the face's size in its middle — never a bare disc the
+  // socket's size (owner decision 2, 2026-12-05).
+  it("rings an owner's own picture on the arc in both renderers: the picture at the face's size, the ring round it", async () => {
+    const magenta = `data:image/png;base64,${(await sharp({ create: { width: 32, height: 32, channels: 3, background: { r: 255, g: 0, b: 255 } } }).png().toBuffer()).toString("base64")}`;
+    const data = card({ cost: "{W}{*ABC}", colorIdentity: ["blue"], pipOverrides: { W: magenta, "*ABC": magenta } } as Partial<CardPreviewData>);
+    const r = await bake(data, "hd");
+    const isMagenta = (c: number[]) => c[0] > 200 && c[1] < 60 && c[2] > 200;
+    const disc = Math.round(future.costArc!.discPct * HD_W);
+    const face = Math.round(disc * 0.76);
+    const places = costArcPlacements(future.costArc!, 2, 2100 / 1500);
+    for (const place of places) {
+      const [cx, cy] = [(place.xPct / 100) * HD_W, (place.yPct / 100) * 2100];
+      const pic = inkBox(r, [cx - disc / 2 - 4, cy - disc / 2 - 4, cx + disc / 2 + 4, cy + disc / 2 + 4], isMagenta)!;
+      expect(Math.abs(pic.x1 - pic.x0 - face), JSON.stringify(pic)).toBeLessThanOrEqual(2);
+      expect(Math.abs(pic.y1 - pic.y0 - face), JSON.stringify(pic)).toBeLessThanOrEqual(2);
+      expect(Math.abs((pic.x0 + pic.x1) / 2 - cx), JSON.stringify(pic)).toBeLessThanOrEqual(2);
+      // The ring's band (0.79–0.95 of the radius) is the ring, not the picture.
+      expect(isMagenta(px(r, Math.round(cx + disc * 0.44), Math.round(cy))), `ring at ${cx}`).toBe(false);
+    }
+    // The preview: a socket round each picture — the W in its own white
+    // ring, the owner's symbol in the frame's (blue) — the picture inside, at
+    // the face's share of the socket. (The preview draws only a picture in
+    // the owner's own storage folder: lib/cards/drawable-media.ts.)
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://proj.supabase.co");
+    try {
+      const stored = "https://proj.supabase.co/storage/v1/object/public/custom-pips/0b4a2a52-6d5e-4c55-9f5e-2b8f3c1d9e70/w.png";
+      const shown = { ...data, pipOverrides: { W: stored, "*ABC": stored } } as CardPreviewData;
+      const window = new Window();
+      window.document.body.innerHTML = renderToStaticMarkup(<CardPreview {...(shown as unknown as Parameters<typeof CardPreview>[0])} />);
+      const sockets = [...window.document.body.querySelectorAll("[data-pip-ring]")];
+      expect(sockets).toHaveLength(2);
+      const rings = sockets.map((el) => el.querySelector("img")?.getAttribute("src"));
+      expect(rings).toEqual([futureRingHref(FUTURE_PIP.rings.w, null), futureRingHref(FUTURE_PIP.rings.u, null)]);
+      for (const el of sockets) {
+        const pictures = [...el.querySelectorAll("img")];
+        expect(pictures[1]?.getAttribute("src")).toBe(stored);
+        // 1.3 em of the face's font size: the face, 0.76 of the socket.
+        const em = Number.parseFloat(/font-size:\s*([\d.]+)em/.exec(pictures[1]!.parentElement!.getAttribute("style") ?? "")?.[1] ?? "0");
+        expect(em * 1.3).toBeCloseTo(face / disc, 2);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }, 120_000);
 });
 
 describe("the futureshifted frame on its real masters", () => {

@@ -8,6 +8,9 @@
 // ---------------------------------------------------------------------------
 
 import type { CardType } from "@/types/card";
+import type { FrameProfile } from "@/lib/cards/template-layout";
+import { displayTextWidthEm, truncateDisplayLine } from "@/lib/cards/display-metrics";
+import { footerFace } from "@/lib/cards/type-faces";
 
 /** One socket's centre: % of the card's width and height. */
 export type CostSocket = { xPct: number; yPct: number };
@@ -126,4 +129,27 @@ export function typeIconSuffix(cardType: CardType | null | undefined, supertype:
 /** The glyph's ink on master `masterKey`. */
 export function typeIconInk(slot: TypeIconSlot, masterKey: string): string {
   return slot.inkByColorKey?.[masterKey] ?? slot.colorHex;
+}
+
+/** The artist line of a footer whose brush RIDES it (FrameProfile
+ *  .footerBrush.inline — the futureshifted footer, right-aligned against the
+ *  P/T): cut with ONE "…" to the room the band leaves after the brush and its
+ *  gap, measured at the stored HD bake's whole px — the same text in both
+ *  renderers and at every size. Neither renderer's own text-overflow decides
+ *  where a long line ends (Satori cuts at a word, the browser at a letter),
+ *  so a cut line ends where every line ends. Any other footer: the line as
+ *  given. */
+export function inlineBrushFooterLine(profile: Pick<FrameProfile, "footer" | "footerBrush">, line: string): string {
+  const { footer, footerBrush } = profile;
+  if (!footer || !footerBrush?.inline) return line;
+  const HD = 1500;
+  const roomPx =
+    (footer.rect.widthPct / 100) * HD -
+    Math.round((footerBrush.rect.widthPct / 100) * HD) -
+    Math.round((footerBrush.inline.gapPct / 100) * HD);
+  const fontPx = footer.sizePct * HD;
+  const face = footerFace(footer).id;
+  return truncateDisplayLine(line, roomPx / fontPx, (s) =>
+    displayTextWidthEm(s, { letterSpacingEm: footer.letterSpacingEm ?? 0, uppercase: footer.uppercase, face }),
+  );
 }

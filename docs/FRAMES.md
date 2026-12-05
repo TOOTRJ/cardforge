@@ -3208,11 +3208,17 @@ the preview twin under `components/`.
 The futureshifted frame of Future Sight (FUT, 2007): `future` for
 creatures, instants, sorceries, artifacts and enchantments, `futureland` for
 lands. Its own era in the picker ("Future Sight (2007)", between the 2003
-frame and M15: `ERA_TYPE_FRAME.future`) — never a new card's default, and
-the AI lands a card on it only when asked for it by name
-(`resolveGeneratedFrame` leaves the era out of its random draw). An
-ADDITION: no layout bump, no sweep; nobody can pick it until the owner
-ticks it colour by colour.
+frame and M15: `ERA_TYPE_FRAME.future`) — a frame a card wears only when
+it is ASKED for (`isAskOnlyFrame`, `lib/creator/card-kinds.ts`): never a new
+card's default, never the AI's random draw (`resolveGeneratedFrame`; a
+request by name lands there) and never another frame's stand-in
+(`resolvePublishedFrame`). It dresses the six card types Future Sight
+printed on it and nothing else (owner decision 5): `future` the creature,
+instant, sorcery, artifact and enchantment, `futureland` the land — the
+server's kind gate refuses every other kind on both (`templateRefusesKind`,
+`NEW_ERA_FRAME_KINDS`; the older eras' frames keep their legacy cards of any
+kind). An ADDITION: no layout bump, no sweep; nobody can pick it until the
+owner ticks it colour by colour.
 
 **The reference** (owner 2026-12-05) is Future Sight's own printing. The
 frame was printed again from 2024 (Mystery Booster 2, Mystery Booster
@@ -3270,9 +3276,12 @@ it. A one-colour pip's face is a darker shade of its colour under a light
 glyph, a generic one's silver under a black numeral (`FUTURE_PIP.faces`);
 the ring is the pip's colour, a generic, colourless or two-colour pip's the
 FRAME's (`ringKey`: FUT #52's {X} is ringed blue, #122's {4} red). Any other
-symbol — a hybrid, a Phyrexian, snow, an owner's own — is the plain pip at
-the face's size inside the frame's ring. Rules-text pips are the flat M15
-ones (`inlineSymbolStyle` drops the ring).
+symbol — a hybrid, a Phyrexian, snow, an owner's own placeholder — is the
+plain pip at the face's size inside the frame's ring; an owner's own PICTURE
+(a W/U/B/R/G/C picture, a `{*CODE}` with one) sits in the socket too, the
+picture at the face's size in the ring — its own colour's ring for a
+one-colour symbol, else the frame's (`pictureSocket`, both renderers).
+Rules-text pips are the flat M15 ones (`inlineSymbolStyle` drops the ring).
 
 **The type icon** (`FrameProfile.typeIcon`): the Mana font's card-type
 glyph — the same drawings Future Sight printed, OFL, already in both
@@ -3287,8 +3296,11 @@ included, print the multitype diamond, as FUT #20, #24, #56 and #174 do.
 1258), the rules column 158–1343 px, the P/T 80 px centred on 1261 px, the
 artist 46 px RIGHT-aligned ending at 1109 px (baseline 1935) with the brush
 96 × 17 px riding 9 px before it (`footerBrush.inline`: the 2003 frame's
-brush drawn in the footer's own row in both renderers), the © slot 34 px
-right-aligned at 1108 px (`copyrightSlot.endPct`). Ink: dark on the white
+brush drawn in the footer's own row in both renderers; a line too long for
+the room the brush and its gap leave is cut ONCE, by measure, for both
+renderers — `inlineBrushFooterLine`, `lib/cards/future-frame.ts` — so it
+ends where every line ends), the © slot 34 px right-aligned at 1108 px
+(`copyrightSlot.endPct`). Ink: dark on the white
 frame and the artifact frame, light on the rest, no shadow; on the land the
 name and type line are dark on the tan bars. The prints set names, type
 lines, P/T and the artist in Matrix Bold: Beleren Bold stands in, as on the
