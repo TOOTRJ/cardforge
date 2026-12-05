@@ -7,14 +7,18 @@
 // power / toughness (the Card step's inputs) is the top band's: its base.
 //
 // It is a VIEW of the form's ONE `rules_text` in Scryfall's shape
-// (lib/creator/leveler-rows.ts): the rows are read from the text and every
-// change is written back into it, so nothing here can disagree with the
-// text, nothing is written by opening a card, and every other way the text
-// arrives (an import, an AI fill, a kind change away and back) shows up as
-// rows by itself. The boxes keep the maker's keystrokes as typed (a
-// `draft`) for exactly as long as the text is still the one they wrote.
+// (lib/creator/leveler-rows.ts): the rows are read from the text on every
+// render and every change is written back into it — ONLY its own part
+// (applyLevelerEdit) — so nothing here can disagree with the text, nothing
+// is written by opening a card, and every other way the text arrives (a
+// paste into the top band, an import, an AI fill, a reset, a kind change
+// away and back) shows up as rows by itself. The only state kept beside the
+// text is what the text can't hold yet, for as long as the text is the one
+// it was typed against: a P/T with one value typed, a range number being
+// typed (and whether the maker touched the ranges at all — a stored card's
+// odd range raises no alert until then).
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,17 +31,16 @@ import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { FormValues } from "@/lib/creator/form-types";
 import {
   LEVEL_RANGE_NOTE,
-  composeLevelerText,
+  applyLevelerEdit,
   extraLevelLines,
   hasLevelUpLine,
   levelNumberOf,
   levelUpLine,
   levelerRowsOfText,
-  withFirstRange,
-  type LevelerEditorRows,
+  type LevelerEdit,
 } from "@/lib/creator/leveler-rows";
 import { levelerCutNote, levelerCutOf } from "@/lib/creator/leveler-fit";
-import { LEVELER_MAX_LEVEL } from "@/lib/cards/leveler";
+import { LEVELER_MAX_LEVEL, levelRangeText } from "@/lib/cards/leveler";
 import { printTypography } from "@/lib/validation/print-typography";
 import { previewFrameStyleOf } from "@/lib/creator/legendary-variation";
 
@@ -56,38 +59,68 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
   const {
     control,
     setValue,
-    formState: { errors, defaultValues },
+    formState: { errors },
   } = useFormContext<FormValues>();
   const rulesText = useWatch({ control, name: "rules_text" }) ?? "";
-  const [cardType, subtypesText, supertype] = useWatch({ control, name: ["card_type", "subtypes_text", "supertype"] });
+  const [cardType, subtypesText, supertype, title, nickname] = useWatch({ control, name: ["card_type", "subtypes_text", "supertype", "title", "nickname"] });
   const faceLabel = useFaceLabel();
   const groupId = useId();
 
-  // The maker's keystrokes, shown instead of the text's own reading for as
-  // long as the text is still the one they wrote.
-  const [draft, setDraft] = useState<LevelerEditorRows | null>(null);
-  const rows = draft && composeLevelerText(draft) === rulesText ? draft : levelerRowsOfText(rulesText);
-
-  const write = (next: LevelerEditorRows) => {
-    setDraft(next);
-    setValue("rules_text", composeLevelerText(next), { shouldDirty: true, shouldValidate: Boolean(errors.rules_text) });
+  // The rows, read from the text every time (a paste, a fill, an import, a
+  // reset show up by themselves).
+  const rows = levelerRowsOfText(rulesText);
+  const edit = (change: LevelerEdit): string => {
+    const next = applyLevelerEdit(rulesText, change);
+    if (next !== rulesText) setValue("rules_text", next, { shouldDirty: true, shouldValidate: Boolean(errors.rules_text) });
+    return next;
   };
-  const setLevel = (index: number, patch: Partial<LevelerEditorRows["levels"][number]>) =>
-    write({ ...rows, levelsWritten: true, levels: rows.levels.map((level, i) => (i === index ? { ...level, ...patch } : level)) });
+
+  // A P/T with one value typed (the text holds no "2/" line), for as long as
+  // the text is the one it was typed against.
+  const [ptDraft, setPtDraft] = useState<{ level: number; power: string; toughness: string; text: string } | null>(null);
+  const ptOf = (i: number) => (ptDraft && ptDraft.level === i && ptDraft.text === rulesText ? ptDraft : rows.levels[i]!);
+  const setPt = (i: 0 | 1, power: string, toughness: string) => {
+    const next = edit({ part: "pt", level: i, power, toughness });
+    setPtDraft({ level: i, power, toughness, text: next });
+  };
+  // The first range's boxes while the maker types in them — and only then
+  // their alert: a stored card's odd range (a lone "LEVEL 3+") opens quiet.
+  const [rangeDraft, setRangeDraft] = useState<{ fromInput: string; toInput: string; text: string } | null>(null);
+  const range = rangeDraft && rangeDraft.text === rulesText ? rangeDraft : null;
+  const [first, second] = rows.levels;
+  const fromInput = range ? range.fromInput : String(first.from);
+  const toInput = range ? range.toInput : first.to === null ? "" : String(first.to);
+  const setRange = (nextFrom: string, nextTo: string) => {
+    const from = levelNumberOf(nextFrom, LEVELER_MAX_LEVEL - 1);
+    const to = levelNumberOf(nextTo, LEVELER_MAX_LEVEL - 1);
+    if (from === null || to === null) {
+      setRangeDraft({ fromInput: nextFrom, toInput: nextTo, text: rulesText });
+      return;
+    }
+    const end = Math.max(from, to);
+    const next = edit({ part: "range", from, to: end });
+    setRangeDraft({ fromInput: nextFrom, toInput: String(end) === nextTo ? nextTo : String(end), text: next });
+  };
 
   // Print typography when a box loses focus (TODO 6.11) — the box alone, and
-  // on an EDIT only a box whose text is not one the card opened with: a
-  // stored level never changes where it wasn't edited.
-  const opened = levelerRowsOfText(typeof defaultValues?.rules_text === "string" ? defaultValues.rules_text : "");
-  const openedTexts = new Set([opened.intro, ...opened.levels.map((l) => l.text)].map((t) => t.trim()));
-  const tidy = (text: string) => (openedTexts.has(text.trim()) ? text : printTypography(text, "rules"));
+  // only a box the maker typed in since it was last tidied: a box focused
+  // and left untouched never changes (an edit never changes a field its
+  // maker didn't touch, whatever else on the form is dirty).
+  const typedIn = useRef(new Set<string>());
+  const tidyOnBlur = (box: string, text: string, write: (next: string) => void) => {
+    if (!typedIn.current.has(box)) return;
+    typedIn.current.delete(box);
+    const next = printTypography(text, "rules");
+    if (next !== text) write(next);
+  };
 
   const error = errors.rules_text?.message;
-  const [first] = rows.levels;
-  const badFrom = levelNumberOf(first!.fromInput, LEVELER_MAX_LEVEL - 1) === null;
-  const badTo = levelNumberOf(first!.toInput, LEVELER_MAX_LEVEL - 1) === null;
+  const badFrom = range !== null && levelNumberOf(fromInput, LEVELER_MAX_LEVEL - 1) === null;
+  const badTo = range !== null && levelNumberOf(toInput, LEVELER_MAX_LEVEL - 1) === null;
   const extra = extraLevelLines(rulesText);
-  const ranges = [`${first!.from}-${first!.to ?? first!.from}`, `${(first!.to ?? first!.from) + 1}+`];
+  // The ranges as the text holds them (a level it doesn't hold yet: where
+  // the editor would write it).
+  const ranges = [levelRangeText(first), second.inText ? levelRangeText(second) : `${(first.to ?? first.from) + 1}+`];
 
   // The text does not fit its bands (owner decision 3a): read from the
   // layout of the card the preview draws — real cut text only.
@@ -95,7 +128,7 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
     control,
     name: ["frame_style", "color_identity", "cost", "rarity", "flavor_text"],
   });
-  const fitKey = JSON.stringify([frameStyle, colorIdentity, cost, rarity, flavorText, cardType, subtypesText, supertype, rulesText]);
+  const fitKey = JSON.stringify([frameStyle, colorIdentity, cost, rarity, flavorText, cardType, subtypesText, supertype, rulesText, title, nickname]);
   const cut = useMemo(
     () =>
       levelerCutOf({
@@ -109,6 +142,8 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
         rarity,
         rulesText,
         flavorText,
+        title,
+        nickname,
       }),
     // (The values by their JSON: the watched objects are new every render.)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -130,11 +165,11 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
               }}
               name="leveler_intro"
               value={rows.intro}
-              onChange={(next) => write({ ...rows, intro: next })}
-              onBlur={() => {
-                const next = tidy(rows.intro);
-                if (next !== rows.intro) write({ ...rows, intro: next });
+              onChange={(next) => {
+                typedIn.current.add("intro");
+                edit({ part: "intro", text: next });
               }}
+              onBlur={() => tidyOnBlur("intro", rows.intro, (next) => edit({ part: "intro", text: next }))}
               aria-label={faceLabel ? `${faceLabel} rules text, top band` : "Rules text, top band"}
               aria-describedby={aria["aria-describedby"]}
               aria-invalid={Boolean(error)}
@@ -149,7 +184,7 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
                 size="sm"
                 className="self-start"
                 data-testid="leveler-add-level-up"
-                onClick={() => write({ ...rows, intro: rows.intro.trim() ? `${levelUpLine()}\n${rows.intro.replace(/^\s+/, "")}` : levelUpLine() })}
+                onClick={() => edit({ part: "intro", text: rows.intro.trim() ? `${levelUpLine()}\n${rows.intro.replace(/^\s+/, "")}` : levelUpLine() })}
               >
                 <Plus className="h-4 w-4" aria-hidden />
                 Add the Level up line
@@ -185,22 +220,18 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
                     type="text"
                     inputMode="numeric"
                     maxLength={2}
-                    value={level.fromInput}
+                    value={fromInput}
                     aria-label="First level's lowest level"
                     aria-invalid={badFrom}
                     aria-describedby={badFrom ? `${groupId}-range` : undefined}
                     onChange={(event) => {
                       const input = event.target.value.replace(/\D/g, "");
-                      const from = levelNumberOf(input, LEVELER_MAX_LEVEL - 1);
-                      if (from === null) {
-                        setDraft({ ...rows, levels: rows.levels.map((l, at) => (at === 0 ? { ...l, fromInput: input } : l)) });
-                        return;
-                      }
-                      const next = withFirstRange(rows, from, Math.max(from, level.to ?? from));
-                      write({ ...next, levels: next.levels.map((l, at) => (at === 0 ? { ...l, fromInput: input } : l)) });
+                      // (A first level with no end yet — a stored "N+" —
+                      // ends where it starts.)
+                      setRange(input, toInput !== "" ? toInput : input);
                     }}
                     onBlur={() => {
-                      if (badFrom) setDraft(null);
+                      if (badFrom || badTo) setRangeDraft(null);
                     }}
                     className={`${inputClass(badFrom)} h-11 shrink-0 text-center`}
                     style={{ width: "4rem" }}
@@ -210,22 +241,13 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
                     type="text"
                     inputMode="numeric"
                     maxLength={2}
-                    value={level.toInput}
+                    value={toInput}
                     aria-label="First level's highest level"
                     aria-invalid={badTo}
                     aria-describedby={badTo ? `${groupId}-range` : undefined}
-                    onChange={(event) => {
-                      const input = event.target.value.replace(/\D/g, "");
-                      const to = levelNumberOf(input, LEVELER_MAX_LEVEL - 1);
-                      if (to === null) {
-                        setDraft({ ...rows, levels: rows.levels.map((l, at) => (at === 0 ? { ...l, toInput: input } : l)) });
-                        return;
-                      }
-                      const next = withFirstRange(rows, level.from, to);
-                      write({ ...next, levels: next.levels.map((l, at) => (at === 0 ? { ...l, toInput: input } : l)) });
-                    }}
+                    onChange={(event) => setRange(fromInput, event.target.value.replace(/\D/g, ""))}
                     onBlur={() => {
-                      if (badTo) setDraft(null);
+                      if (badFrom || badTo) setRangeDraft(null);
                     }}
                     className={`${inputClass(badTo)} h-11 shrink-0 text-center`}
                     style={{ width: "4rem" }}
@@ -233,7 +255,7 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
                 </span>
               ) : (
                 <span className="whitespace-nowrap text-sm text-foreground" data-testid="leveler-second-range">
-                  Level {(first!.to ?? first!.from) + 1}+
+                  Level {ranges[1]}
                 </span>
               )}
               <label className="flex items-center gap-2 text-sm text-foreground">
@@ -241,9 +263,9 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
                 <input
                   type="text"
                   maxLength={4}
-                  value={level.power}
+                  value={ptOf(i).power}
                   aria-label={`Level ${ranges[i]} power`}
-                  onChange={(event) => setLevel(i, { power: event.target.value })}
+                  onChange={(event) => setPt(i as 0 | 1, event.target.value, ptOf(i).toughness)}
                   className={`${inputClass(false)} h-11 shrink-0 text-center`}
                   style={{ width: "4rem" }}
                   autoComplete="off"
@@ -254,9 +276,9 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
                 <input
                   type="text"
                   maxLength={4}
-                  value={level.toughness}
+                  value={ptOf(i).toughness}
                   aria-label={`Level ${ranges[i]} toughness`}
-                  onChange={(event) => setLevel(i, { toughness: event.target.value })}
+                  onChange={(event) => setPt(i as 0 | 1, ptOf(i).power, event.target.value)}
                   className={`${inputClass(false)} h-11 shrink-0 text-center`}
                   style={{ width: "4rem" }}
                   autoComplete="off"
@@ -266,11 +288,11 @@ export function LevelerEditor({ rulesTextRef, onInsertSymbol }: LevelerEditorPro
             <PipTextEditor
               name={`leveler_level_${i}`}
               value={level.text}
-              onChange={(next) => setLevel(i, { text: next })}
-              onBlur={() => {
-                const next = tidy(level.text);
-                if (next !== level.text) setLevel(i, { text: next });
+              onChange={(next) => {
+                typedIn.current.add(`level${i}`);
+                edit({ part: "abilities", level: i as 0 | 1, text: next });
               }}
+              onBlur={() => tidyOnBlur(`level${i}`, level.text, (next) => edit({ part: "abilities", level: i as 0 | 1, text: next }))}
               placeholder={i === 0 ? "Flying" : "Flying, vigilance"}
               rows={2}
               aria-label={`Level ${ranges[i]} abilities`}

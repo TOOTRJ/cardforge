@@ -5162,9 +5162,10 @@ two-colour dress (no gold leveler printed), no nickname plate.
 and its abilities, then `LEVEL 5+`, its P/T and abilities
 (lib/cards/leveler.ts `parseLevelerText`: a level line is "LEVEL" and a
 range or an "N+", nothing else; the line after it is its P/T when it is
-one). The base P/T is the card's own power / toughness. No `face_content`,
-no migration: an import stores the oracle text as it is, every printed
-leveler parses into its two levels and serializes back byte for byte. Two
+one — the first non-blank line after it). The base P/T is the card's own
+power / toughness. No `face_content`, no migration: an import stores the
+oracle text as it is, every printed leveler parses into its two levels and
+serializes back byte for byte. Two
 levels exactly (decision 9a); a third level line stays in the second
 level's text as typed.
 
@@ -5175,9 +5176,10 @@ blocks centred a few px below each band's middle as print sets them); the
 top band takes the largest ladder size ≤ 68 px that holds it, the two
 LEVEL bands the largest that holds BOTH (decision 4a); the stamp's arch is
 a keep-out of the last band; a flavour text (none printed) closes the last
-band. Text no fixed band holds at the 42 px floor is drawn clipped — a band
-holds about 150 characters there; the longest printed one is 95 — and the
-creator says so. The result is the station's drawing (`StationDrawing`)
+band. Text no fixed band holds at the 42 px floor is drawn clipped — set
+from the band's TOP, as every clipped box is (`fromTopWhenOverflowing`:
+the clip takes the end, never the first line); a band holds about 150
+characters there, the longest printed one is 95 — and the creator says so. The result is the station's drawing (`StationDrawing`)
 with no pieces — the two levels' P/Ts on their plates (the `pt` slot moved
 down: digits centred on print's 1616 / 1822) and each arrow's two labels
 ("LEVEL" over the range, the range with an en dash, as print) — drawn by
@@ -5192,12 +5194,20 @@ stays dark until a colour is verified. Capability `levels` (kind anatomy:
 the kind needs `pt` and `levels`).
 
 **The creator**: the Text step's level editor (`LevelerEditor`,
-lib/creator/leveler-rows.ts) is a VIEW of the rules text — the top band,
-two level rows (a range, a P/T and abilities; the second range starts at
-the first's end + 1), nothing written on open, every change written back in
-Scryfall's shape; a note when a band's text is really cut
-(lib/creator/leveler-fit.ts). On the frame the Card step's P/T inputs read
-"Base power / Base toughness".
+lib/creator/leveler-rows.ts) is a VIEW of the rules text — the top band and
+two level rows (a range, a P/T and abilities), read again from the text on
+every change (a paste into the top band, a fill, an import, a reset shows
+up as rows by itself), the ranges as the text holds them (a stored "LEVEL
+5+" after "LEVEL 1-2" shows 5+; a lone "LEVEL 3+" opens with no alert until
+the maker touches the ranges). Nothing is written on open, and a change
+rewrites ONLY its own part (`applyLevelerEdit`, by line — lib/cards/leveler.ts
+`levelerSpansOf`): every other line keeps its characters, its line end and
+its range. The second range follows the first (its end + 1) when the maker
+edits the first range, or when a card gets its first levels. Print
+typography runs on a box the maker typed in, that box alone. A note says
+when a band's text is really cut (lib/creator/leveler-fit.ts: the layout
+read with `~` drawn as the card's name, as the renderers do). On the frame
+the Card step's P/T inputs read "Base power / Base toughness".
 
 **The import** (decision 2a): a creature leveler is the Leveler kind. The
 14 black-bordered 2015 printings are EXACT on the frame once it is verified
@@ -5205,14 +5215,18 @@ in their colour (`layout/2015`); the 45 on the 2003 frame (`leveler/older`,
 4.5e), MB2 #23 (the white border, 4.30) and the two Secret Lair borderless
 ones (4.38) NEAREST on it. Short of the frame in the colour the import is
 main's landing — the creature on m15 (modern for a 2003 printing), its text
-in the plain box (`printed_leveler_landing`, finalizeImportMatch). The
+in the plain box (`printed_leveler_main`, finalizeImportMatch). The
 playtest land keeps its own kind and main's landing, under the `leveler`
 gap (4.5e — main named every leveler 4.27's `layout` gap).
 
 **The AI** (PR 2): until then no AI card lands on the frame — the kind gate
-keeps a generated creature off it, a remix of a leveler printing lands where
-main's import did (remixFrameFor) and a remix of an own leveler card keeps
-no leveler frame (keptOwnFrame).
+keeps a generated creature off it, and EVERY remix of a leveler printing —
+the deck remix, Bulk Customize, Re-art — lands where main's import did,
+whatever is verified: the import keeps main's record on the patch
+(`printed_leveler_main`, the finalized one too) and the remix swaps it in
+(`levelerMainPatch` in scryfallRemixMechanics and remixFrameFor; held to
+main's recorded outcomes by tests/unit/scryfall/leveler-fallback-main.test.ts).
+A remix of an own leveler card keeps no leveler frame (keptOwnFrame).
 
 An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
 template.

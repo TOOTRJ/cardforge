@@ -4,15 +4,18 @@
 // layout (lib/cards/leveler-layout.ts), never a second one: each band's own
 // RulesLayout.clipped (the flag tests/unit/render/rules-no-clip.test.tsx
 // holds real bakes to), read from the card as the creator shows it — the
-// frame's profile, the text, the flavour (it sits in the top band) and the
-// holofoil stamp when the card draws one (its arch is a keep-out of the
-// last band). Nothing is blocked and no renderer reads it. Pure
-// (tests/unit/creator/leveler-rows.test.ts).
+// frame's profile, the text with its `~` / CARDNAME drawn as the card's
+// name (withSelfNames, as both renderers draw it), the flavour (it closes
+// the last band) and the holofoil stamp when the card draws one (its arch
+// is a keep-out of the last band). Nothing is blocked and no renderer reads
+// it. Pure (tests/unit/creator/leveler-rows.test.ts).
 
 import { resolveHoloStamp, type FrameAnatomyStyle } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { cardLevelerLayout } from "@/lib/cards/leveler-layout";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { withSelfNames } from "@/lib/cards/self-name";
+import type { CardPreviewData } from "@/components/cards/card-preview";
 import { pickFrameColorKey } from "@/components/cards/frame-layer";
 import type { CardType, ColorIdentity } from "@/types/card";
 
@@ -31,6 +34,10 @@ export type LevelerFitCard = {
   rarity?: string | null;
   rulesText: string | null | undefined;
   flavorText?: string | null;
+  /** The name a `~` / CARDNAME draws (the nickname where the frame prints
+   *  it, else the title — lib/cards/self-name.ts). */
+  title?: string | null;
+  nickname?: string | null;
 };
 
 /** The cut bands of the creator's card, or null when every band holds its
@@ -48,13 +55,19 @@ export function levelerCutOf(card: LevelerFitCard): LevelerCut | null {
     rarity: card.rarity,
     colorKey: pickFrameColorKey(colors),
   });
+  // The text as the card draws it: its `~` / CARDNAME as the name the title
+  // bar prints (both renderers measure the text after withSelfNames).
+  const drawn = withSelfNames(
+    { title: card.title ?? "", nickname: card.nickname ?? null, rulesText: card.rulesText ?? null, frameStyle: card.frameStyle ?? null } as unknown as CardPreviewData,
+    profile,
+  );
   const layout = cardLevelerLayout(
     profile,
     {
       cardType: (card.cardType || null) as CardType | null,
       supertype: card.supertype,
       subtypes: card.subtypes,
-      rulesText: card.rulesText,
+      rulesText: drawn.rulesText,
       flavorText: card.flavorText,
     },
     stamp?.keepOut ?? null,
@@ -69,5 +82,5 @@ export function levelerCutOf(card: LevelerFitCard): LevelerCut | null {
 export function levelerCutNote(cut: LevelerCut, ranges: readonly string[]): string {
   const bands = [...(cut.top ? ["the top band"] : []), ...cut.levels.map((i) => `level ${ranges[i] ?? i + 1}`)];
   const what = bands.length <= 1 ? bands.join("") : `${bands.slice(0, -1).join(", ")} and ${bands[bands.length - 1]}`;
-  return `This text doesn't fit: the card cuts off the end of ${what}. The bands keep the size print gives them — shorten ${bands.length > 1 ? "them" : "it"}.`;
+  return `This text doesn't fit: even at the smallest size the card prints ${what} from its first line and cuts off the end. The bands keep the size print gives them — shorten ${bands.length > 1 ? "them" : "it"}.`;
 }
