@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
-import { PICK_ONLY_FRAMES } from "@/lib/creator/card-kinds";
+import { PICK_ONLY_FRAMES, firstAvailableFrame, kindHasAvailableFrame } from "@/lib/creator/card-kinds";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity } from "@/types/card";
 
@@ -26,6 +26,20 @@ describe("the MH2 sketch walker is never a stand-in", () => {
       const got = resolvePublishedFrame({ kind: "planeswalker", candidates: ["m15pw"], colorKey: "w", verifiedKeys: verified, prefer });
       expect("template" in got ? got.template : null, prefer).not.toBe("mh2sketchpw");
     }
+  });
+});
+
+describe("the MH2 sketch walker is never the kind's first frame", () => {
+  it("the sketch walker alone verified: no first frame, and the Planeswalker chip stays dark", () => {
+    const only = new Set(KEYS.map((k) => frameComboKey("mh2sketchpw", k)));
+    expect(firstAvailableFrame("planeswalker", only)).toBeNull();
+    expect(kindHasAvailableFrame("planeswalker", only)).toBe(false);
+  });
+
+  it("…and beside a verified walker frame, that frame is the first", () => {
+    const both = new Set([...KEYS.map((k) => frameComboKey("mh2sketchpw", k)), frameComboKey("m15borderlesspw", "w")]);
+    expect(firstAvailableFrame("planeswalker", both)?.template).toBe("m15borderlesspw");
+    expect(kindHasAvailableFrame("planeswalker", both)).toBe(true);
   });
 });
 

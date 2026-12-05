@@ -2317,8 +2317,10 @@ export function firstAvailableFrame(
 ): FrameChoice | null {
   return (
     framesForKind(kind, verifiedKeys).find(
-      // A layout skin is never the default (isLayoutSkin, TODO 4.27b).
-      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template),
+      // A layout skin is never the default (isLayoutSkin, TODO 4.27b), nor
+      // is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
+      // walker alone never lights the Planeswalker chip, TODO 4.67).
+      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template),
     ) ?? null
   );
 }
