@@ -179,12 +179,11 @@ export type WalkerAnatomy = {
  * m15pw and the borderless walkers (4.33, both heights) are built with it;
  * 4.5b's bodies (the extended-art and Ghostfire walkers) will be too.
  *
- * The rows' loyalty-cost badges are MSE's M15 set for every walker today
- * (public/frames/m15pw/loyalty{up,down,naught}.png, loyaltyBadgeAssetFor),
- * so there is no badge parameter yet: 4.5b b3 adds `badges` together with
- * the field that carries it (LoyaltyRowsSlot.badgeSet, read by both
- * renderers and the preload) — a parameter nothing reads would let a body
- * ask for the Ghostfire badges and silently get M15's.
+ * The rows' loyalty-cost badges are MSE's M15 set
+ * (public/frames/m15pw/loyalty{up,down,naught}.png, loyaltyBadgeAssetFor)
+ * unless the body names its own (`badges` → loyaltyRows.badgeSet, 4.5b b3:
+ * read by both renderers and the bake's preload) — the MH2 sketch walker's
+ * white badges (TODO 4.67 follow-up). Art on the M15 badges' geometry.
  *
  * The output is deep-frozen (profiles spread it; an override is merged into
  * a copy, never into it).
@@ -195,6 +194,9 @@ export function walkerAnatomy(p: {
   shield: StatSlot;
   /** The ability rows' alternating stripes (odd / even). */
   stripes: { a: string; b: string };
+  /** The body's own loyalty-cost badges (loyaltyRows.badgeSet); unset =
+   *  the M15 set. */
+  badges?: { up: string; down: string; zero: string };
   /** The badges' ink. */
   badgeTextHex: string;
   /** The walker text's ceiling (FrameProfile.loyaltyRows.maxSizePct). */
@@ -215,6 +217,7 @@ export function walkerAnatomy(p: {
       badgeTextHex: p.badgeTextHex,
       stripeAHex: p.stripes.a,
       stripeBHex: p.stripes.b,
+      ...(p.badges ? { badgeSet: { ...p.badges } } : {}),
     },
     rulesPatch,
   });
