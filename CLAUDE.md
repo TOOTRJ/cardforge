@@ -1168,6 +1168,53 @@ Rules and gotchas:
   edge-to-edge frame never being an import's landing. No dress for Planets
   (none printed); the viewport Planets / TRK #557 showcases stay 4.11's.
   `docs/FRAMES.md` "The Station frame".
+- The leveler frame (`m15leveler`; TODO 4.5e, owner decisions 1a–10a and
+  Q11–Q14, 2026-12-04): Rise of the Eldrazi's level-up creatures on the 2015
+  design (DDP 2015 → LCC 2023; the 2003 design is PR 3, optional). NO
+  `m15leveler` colour is ticked until PR 2 (the AI) merges (Q13). Masters:
+  the published M15 recipe's master with Card Conjurer's 'Levelers' box, its
+  right-edge pinline, two arrows and three-plate sheet over it at the pack's
+  1500 × 2100 (`CC_TEMPLATES.m15leveler`: `workSize`, a layer's `within`;
+  bucket only), the blue and white arrows and plates and the green first two
+  plates toned onto print as the pack FILE loads (`LEVELER_PRINT_TONES`;
+  after a tick a tone change is a correction); `c` = the pack's artifact box
+  over m15artifact; b r m c have no 2015 print (judged by eye, null
+  references). The text box is THREE FIXED bands — never text-driven, never
+  `stationBands`: `lib/cards/leveler.ts` (`LEVELER`: the geometry;
+  `parseLevelerText` / `levelerSpansOf`: Scryfall's oracle shape, `LEVEL
+  1-4` / its P/T line / its abilities, by line, byte for byte both ways) and
+  `lib/cards/leveler-layout.ts` (`cardLeveler`: each band a box of the ONE
+  rules layout, the top band its own size, the two LEVEL bands one shared
+  size, ≤ 68 px; a stamped last band the arch would push down is set from
+  its top, the arch a float, before the shared size steps down; text no band
+  holds at the floor is set from the band's top and clipped, and the editor
+  says so only when text really is cut) returning the station's drawing,
+  which both renderers draw through the station's path — never a second
+  drawing path, never an edit of a station file for it. Data: the
+  `rules_text` alone (no `face_content`, no migration); the base P/T is the
+  card's own power / toughness; exactly two levels. The "Leveler" kind (a
+  creature; `TREATMENT_KINDS` + `EXCLUSIVE_KINDS`, capability `levels`); the
+  Text step's `LevelerEditor` is a VIEW of the one `rules_text`, read again
+  on every change (a paste or a fill shows up as rows), its ranges as the
+  text holds them; a change rewrites ONLY its own lines
+  (`applyLevelerEdit`, `lib/creator/leveler-rows.ts`: every other line keeps
+  its characters; the second range follows the first only when the maker
+  edits the first range or a card gets its first levels), print typography
+  only on a box the maker typed in — never "opened" text read from
+  `formState.defaultValues` — and on the server only on the parts a save
+  changed (`mapLevelerParts` through `storedKindOf` in
+  `lib/validation/print-typography.ts`; the LEVEL and P/T lines never); on
+  the frame the P/T inputs read "Base power / toughness". M15's crown (opt-in), stamp notch and collector line. Imports:
+  the 14 black-bordered 2015 printings exact once verified (`layout/2015`),
+  the 2003 ones (`leveler/older`), MB2 #23 and the Secret Lair borderless
+  pair nearest, main's landing short of verification; the playtest land
+  keeps its kind (the `leveler` gap, 4.5e). Every REMIX of a leveler
+  printing (deck remix, Bulk Customize, Re-art) lands as main's import,
+  verified or not: the patch keeps main's record (`printed_leveler_main`,
+  the finalized patch too) and the remix swaps it in (`levelerMainPatch`;
+  `tests/unit/scryfall/leveler-fallback-main.test.ts` holds main's recorded
+  outcomes); an own leveler's remix keeps no leveler frame. An ADDITION: no
+  bump, no sweep, no badge. `docs/FRAMES.md` "The leveler frame (4.5e)".
 - The Prepare frame (`prepare`; TODO 4.27): Secrets of Strixhaven's Prepare
   creatures — M15 with the SPELL on a page on the RIGHT, the creature's
   rules in the left box. It is the `adventure` capability on its own rects
@@ -1264,6 +1311,71 @@ Rules and gotchas:
   keeps its frame; imports `saga/creature/2015`, exact once verified, the
   borderless printings nearest as before. The ▼-back variant and the
   colourless see-through are part B. `docs/FRAMES.md` "The saga creature".
+- The Class and Case frames (`class`, `case`; TODO 4.5e, owner decisions
+  2026-12-04): STORED templates, looks of the Enchantment kind
+  (`TREATMENT_KINDS`, `KIND_SKIN_VARIANTS` after `m15nyx`) — the art in a
+  tall column on the left, the text in a column on the right. ONE body:
+  Card Conjurer's class pack through the importer (`CC_TEMPLATES.class` /
+  `.case`, the same masters byte for byte; bucket only), the text
+  column's paper toned to M15's through the pack's Text mask
+  (`CLASS_PRINT_TONES`), `c` the pack's artifact frame STANDING IN — never
+  verified (no colourless, artifact or land Class/Case: decision 12). M15's
+  name bar and cost, the saga's type bar and symbol, M15's collector line;
+  no crown, no centred-text switch, no P/T — never a card whose words say
+  Creature (`classCaseFrameFits`: the kind gate, chips, import chooser,
+  references, the generated-frame pool, the subtype follow) — and no
+  `face_content`: the RULES TEXT is the card (`lib/cards/class-case.ts`: a
+  Class = an optional reminder line, DRAWN AS STORED, level 1's text, then
+  `{cost}: Level N` lines — the number the line holds — each followed by
+  its text; a Case = its text, `To solve — …`, `Solved — …`, each read once
+  in whichever order; Scryfall's oracle text as it is). ONE layout,
+  `cardClassCase()` (`lib/cards/class-layout.ts`), drawn by both renderers
+  through the station's drawing contract: the reminder PINNED at 58 px with
+  its bar, each level header our own SVG (`lib/cards/class-art.ts`: rule,
+  chevron, shade; cost 52 px, "Level N" 58 px MPlantin regular — bold is
+  4.8's), every section's text at ONE size with equal air round it
+  (`minAirPx`, fitted to 33 prints); a Case's sections with two bars on
+  print's line. The creator's editors (`panels/class-editor.tsx`) are a
+  VIEW of the one `rules_text` holding it part by part and line by line AS
+  STORED (`ClassDoc` / `CaseDoc`, `lib/cards/class-case.ts`; the edits
+  `lib/creator/class-rows.ts`): a change rewrites the ONE part it is about —
+  every other line keeps its characters and its own line end (CRLF too);
+  levels are renumbered by place only when one is added or removed; a Case
+  section is written only once typed in. A new Class starts with three
+  levels, four at most, its reminder on and removable; a level with no
+  cost, or a new / edited Case with an empty To solve or Solved, blocks the
+  save — never an untouched edit — and the focus and the message go to the
+  box to fix (the level's cost group, the section's box:
+  `data-field-anchor`, ONE reading, `classCaseBlocked`). A box still
+  holding its opened text is left alone on blur — the opened text is the
+  form's `openedRulesText` (the station editor's too), NEVER
+  `formState.defaultValues`, which reads as nothing once another field is
+  dirty. An edit saves the text as the editor holds it and the server's
+  print typography converts only the boxes it changed (`mapClassCaseParts`
+  through `storedKindOf`, beside the leveler's parts and a walker's rows;
+  each reminder its own part, passed as stored); a new card / remix saves
+  the canonical text (`submittedRulesOf` `classFrame`), converted whole.
+  An ADDITION: a new Enchantment follows its Class / Case subtype onto the
+  frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
+  follow leaves them alone), a stored card keeps its frame; imports
+  `class/2015` / `case/2015` exact once verified (two-colour and the
+  textured 2026 printings nearest on it), main's M15 until then; the
+  colourless Case (MKM #1) is `case/colourless` — M15 whatever is ticked,
+  never exact on `case/c` (the see-through Case is PR 3). The AI is taught
+  NEITHER frame until PR 4 and no AI path LANDS a card on one: never
+  offered (`aiFrameOptions`), never named in another frame's brief
+  (`CLASS_CASE_WORDS` out of `frameBrief`: every brief is main's), no
+  per-field fill of their rules text (`CLASS_CASE_UNFILLED_FIELDS`), and
+  `resolveGeneratedFrame` / `remixFrameFor` read the verified combos without
+  them (`withoutClassCaseFrames`: every landing is main's,
+  `tests/unit/ai/fixtures/class-case-ai-main.json`); a remix of the maker's
+  OWN Class / Case keeps it only through the save's gates and the grammar
+  (`ownCardRemixFrame`), and a Card Idea with free text moves a new card to
+  the base frame — never free text as level 1. The guard `classFrameFits`
+  stays for PR 4. No bump, no sweep, no badge. Two-colour pairs and the
+  stamp notch are PR 2, the starfield dress and the see-through colourless
+  Case PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
+  Case frames (4.5e)".
 - The textured saga (`saganyx`; TODO 4.5d): every black-bordered one-faced
   saga printed from Tarkir: Dragonstorm (2025-04) on — Card Conjurer's
   'Nyx Frames' saga pack through the importer (bucket only; u b g m toned
