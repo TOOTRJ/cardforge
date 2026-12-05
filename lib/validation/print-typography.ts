@@ -49,6 +49,7 @@ import {
   serializeSagaMarkers,
 } from "@/lib/cards/face-content";
 import { parseStationText, serializeStation } from "@/lib/cards/station";
+import { mapLevelerParts } from "@/lib/cards/leveler";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
@@ -442,6 +443,14 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
     const every = parseStationText(stored.rules_text.replace(/\r/g, ""), false, Number.POSITIVE_INFINITY);
     for (const row of every.tiers) texts.add(asResent(row.text));
   }
+  // A leveler's top band and each level's abilities (TODO 4.5e), each a box
+  // of the level editor: the parts its text holds.
+  if (stored?.rules_text && storedKindOf(stored) === "leveler") {
+    mapLevelerParts(stored.rules_text, (part) => {
+      texts.add(asResent(part));
+      return part;
+    });
+  }
   if (stored?.rules_text) {
     const text = stored.rules_text.replace(/\r/g, "");
     for (const row of loyaltyFromRulesText(text)) texts.add(asResent(row.text));
@@ -461,7 +470,8 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
 }
 
 /**
- * A stored walker's / saga's rows saved as PLAIN TEXT: more rows (or a
+ * A stored walker's / saga's rows saved as PLAIN TEXT — or a leveler's text,
+ * its parts the level editor's boxes (TODO 4.5e): more rows (or a
  * later chapter) than `face_content` stores, so the creator sends the rows
  * serialized and no `face_content` (lib/creator/structured-rules.ts). Each
  * line is still a row of the editor — a field of its own: read back out of
@@ -477,8 +487,13 @@ function plainTextRows(
   row: (text: string, max: number) => string,
 ): string | null {
   if (!stored) return null;
-  const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
-  const kind = kindFromCard((stored.card_type ?? null) as CardType | null, typeof template === "string" ? template : null);
+  const kind = storedKindOf(stored);
+  // A leveler (TODO 4.5e): its text is the level editor's boxes — the top
+  // band and each level's abilities — between the level and P/T lines,
+  // which no editor box holds (lib/cards/leveler.ts mapLevelerParts). A box
+  // the stored card already holds keeps its characters; only an edited one
+  // is converted, and the level and P/T lines never are.
+  if (kind === "leveler") return mapLevelerParts(text, (part) => row(part, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;
@@ -497,6 +512,12 @@ function plainTextRows(
     );
   }
   return null;
+}
+
+/** The stored card's kind, by its card type and frame. */
+function storedKindOf(stored: StoredTypographyText): ReturnType<typeof kindFromCard> {
+  const template = (stored.frame_style as { template?: unknown } | null | undefined)?.template;
+  return kindFromCard((stored.card_type ?? null) as CardType | null, typeof template === "string" ? template : null);
 }
 
 function apply<T extends TypographyPayload>(data: T, stored: StoredTypographyText | null, changed: Changed): T {

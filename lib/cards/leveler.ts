@@ -144,6 +144,45 @@ export function levelerSpansOf(rulesText: string | null | undefined): LevelerSpa
 }
 
 /**
+ * `rulesText` with each of its PARTS — the top band and each level's
+ * abilities, the boxes of the leveler editor — passed through `part`, and
+ * every other line (a level line, a P/T line) and every line end as it is.
+ * A part's text is its lines joined by "\n", as the editor shows it; a part
+ * `part` returns unchanged keeps its lines byte for byte. What the server's
+ * print typography reads a leveler's text by (lib/validation/
+ * print-typography.ts): a save converts the parts it changed, never the
+ * whole text.
+ */
+export function mapLevelerParts(rulesText: string, part: (text: string) => string): string {
+  const { lines, introEnd, levels } = levelerSpansOf(rulesText);
+  const ranges = [[0, introEnd], ...levels.map((level) => [level.bodyStart, level.bodyEnd])].filter(([start, end]) => end! > start!) as [number, number][];
+  const out: LevelerLine[] = [];
+  let at = 0;
+  for (const [start, end] of ranges) {
+    out.push(...lines.slice(at, start));
+    const before = lines.slice(start, end);
+    const text = before.map((line) => line.text).join("\n");
+    const next = part(text);
+    if (next === text) out.push(...before);
+    else {
+      const fresh = next.split("\n");
+      const lastEnd = before[before.length - 1]!.end;
+      // Line for line where the count holds (each keeps its own line end);
+      // else new lines ending in "\n", the last in the part's own end.
+      out.push(
+        ...fresh.map((line, i) => ({
+          text: line,
+          end: fresh.length === before.length ? before[i]!.end : i === fresh.length - 1 ? lastEnd : "\n",
+        })),
+      );
+    }
+    at = end;
+  }
+  out.push(...lines.slice(at));
+  return out.map((line) => line.text + line.end).join("");
+}
+
+/**
  * Plain rules text → the top band and the levels (the grammar above). More
  * than LEVELER_LEVELS level lines: the extra lines stay in the last level's
  * text as typed. Lines end at "\n", "\r\n" or a lone "\r".
