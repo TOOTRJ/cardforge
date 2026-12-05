@@ -35,6 +35,9 @@ import levelerOracle from "@/tests/unit/scryfall/fixtures/leveler-printings.json
 import { mutateLayout, type MutateLayout } from "@/lib/cards/mutate-layout";
 import { MUTATE, MUTATE_REMINDER } from "@/lib/cards/mutate";
 import mutateOracle from "@/tests/unit/scryfall/fixtures/mutate-printings.json";
+import { prototypeLayout } from "@/lib/cards/prototype-layout";
+import { PROTOTYPE, PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
+import prototypeOracle from "@/tests/unit/scryfall/fixtures/prototype-printings.json";
 import { isFlavorBarArt } from "@/lib/cards/flavor-bar";
 import stationOracle from "@/tests/unit/cards/fixtures/station-oracle.json";
 import classCaseOracle from "@/tests/unit/cards/fixtures/class-case-oracle.json";
@@ -340,6 +343,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // 4.33's borderless planeswalkers: m15pw's box, and the tall one's
       // 138 px taller still can't hold them.
       "m15borderlesspw/main", "m15borderlesspw/walker", "m15borderlesspwtall/main", "m15borderlesspwtall/walker",
+      // The MH2 sketch walker (a 4.67 follow-up): the tall box again.
+      "mh2sketchpw/main", "mh2sketchpw/walker",
       "nyx/main", "retro/main", "retroland/main", "tarkirdraconic/main", "tarkirdragon/main", "tarkirghostfire/main",
       // 5.1a's transform bodies: M15's box on every face.
       "m15dfcfront/main", "m15dfcback/main", "m15dfcbackleft/main", "m15dfclandfront/main", "m15dfclandback/main",
@@ -400,6 +405,12 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "sourcematerial/main",
       // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
       "mh2sketch/main", "mh2sketchartifact/main",
+      // TODO 4.15's futureshifted pair: the 2007 prints' box (1318–1868 px,
+      // 550 px) — it holds the level-up card, not 1,200 characters.
+      "future/main", "futureland/main",
+      // TODO 5.8's Ixalan parchment land back: its page (1340–1907 px, 21
+      // px shorter than M15's) — a land's text is a line or four.
+      "ixalanlandback/main",
     ],
     ["1200 chars"],
   ],
@@ -428,7 +439,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // the level-up card's paragraphs and the typed five-paragraph card clip
   // at the floor, as on any short box.
   [["room/main", "room/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "typed, as printed"]],
-  [["aftermath/second face"], ["1200 chars", "EOE #30"]],
+  // (…and the Modern Horizons 2 sketch aftermath's, TODO 4.67 follow-up:
+  // the aftermath's boxes, its top half's rules from the sketch box's paper.)
+  [["aftermath/second face", "mh2sketchaftermath/second face"], ["1200 chars", "EOE #30"]],
   // The text-box tokens' box (TODO 4.49 (b): 74.5–92.5 %H, the P/T plate in
   // its corner) holds 400 characters but not a planeswalker's worth.
   [["m15tokentext/main", "m15tokenartifacttext/main"], ["1200 chars", "EOE #30", "level up"]],
@@ -463,6 +476,14 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // the prints' boxes; a long text clips at the floor, as on print.
   [["omen/main"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "typed, as printed"]],
   [["omen/adventure"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up", "flavor only", "typed, as printed"]],
+  // The Prototype frame's box under its band (TODO 4.7): M15's column from
+  // 1566 to 1923.6 px (358 px, three fifths of M15's box) at print's 62 px
+  // ceiling — a prototype's own abilities are a line or five (BRO #79's
+  // six fit); a full card's text, EOE #30's three abilities, the level-up
+  // card's seven paragraphs and the typed five-paragraph card clip at the
+  // floor, as on any short box. (The band's own text is laid out by
+  // lib/cards/prototype-layout.ts: its tests hold it.)
+  [["prototype/main"], ["1200 chars", "EOE #30", "level up", "typed, as printed"]],
   // The saga creature's second box (TODO 4.5d): 1742–1937 px under the
   // raised type bar, the P/T plate a float in its corner — four or five
   // lines (FIN prints ONE: an ability or its flavour). An ability with its
@@ -480,7 +501,7 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // since layout v74 (TODO 3.16): its modes sit the bullet gap apart, not an
   // ability's.
   [
-    ["aftermath/main", "flip/main", "m15token/main", "m15tokenartifact/main"],
+    ["aftermath/main", "mh2sketchaftermath/main", "flip/main", "m15token/main", "m15tokenartifact/main"],
     ["1200 chars", "400 chars", "EOE #30", "TLA #112", "accented first line", "blank lines", "level up"],
   ],
   [["flip/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "blank lines", "level up"]],
@@ -491,7 +512,7 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // card's paragraphs can't hold these; every full-size box draws them.
   [
     [
-      "adventure/adventure", "adventure/main", "aftermath/main", "battle/main", "emblem/main",
+      "adventure/adventure", "adventure/main", "aftermath/main", "mh2sketchaftermath/main", "battle/main", "emblem/main",
       "expeditionlandbfz/main", "flip/main", "flip/second face", "m15token/main", "m15tokenartifact/main", "m15tokenartifacttext/main", "m15tokentext/main",
       "m20tokenartifacttext/main", "m20tokentext/main", "m20tokenartifactnyxtext/main", "m20tokennyxtext/main", "split/main",
     ],
@@ -1351,6 +1372,35 @@ describe("the mutate box — the band and the box at ONE size (TODO 4.7's mutate
         }
       }
       expect(parts).toBeGreaterThan(60);
+    }, 300_000);
+  }
+});
+
+describe("the prototype band — the Prototype line on its fixed band (TODO 4.7)", () => {
+  const PROFILE = getFrameProfile("prototype");
+  const printed = (prototypeOracle as { printings: Record<string, { name: string; set: string; collector_number: string; oracle_text: string }> }).printings;
+  /** Every printing's band, and the run-on boxes' (four and five symbols,
+   *  none printed: owner decision 7) with print's reminder. */
+  const bands = (): [string, ReturnType<typeof prototypeLayout>][] => [
+    ...Object.values(printed).map((card): [string, ReturnType<typeof prototypeLayout>] => [`${card.set} #${card.collector_number}`, prototypeLayout({ profile: PROFILE, rulesText: card.oracle_text })]),
+    ...["{1}{R}{R}{R}", "{1}{G}{G}{G}{G}", "{X}{W/U}{W/U}{B/P}"].map((cost): [string, ReturnType<typeof prototypeLayout>] => [cost, prototypeLayout({ profile: PROFILE, rulesText: `Prototype ${cost} — 3/3 ${PROTOTYPE_REMINDER}` })]),
+  ];
+
+  it("holds every band's text at print's 62 px — the run-on boxes a rung lower at most", () => {
+    for (const [name, laid] of bands()) {
+      expect(laid.clipped, name).toBe(false);
+      expect(laid.sizePx, name).toBeGreaterThanOrEqual(58);
+    }
+  });
+
+  for (const target of ["default", "hd"] as const) {
+    it(`draws every band's text inside the band's face, clear of its cost box, line for line (${target})`, async () => {
+      const scale = RULES_TARGET_SCALE[target];
+      for (const [name, laid] of bands()) {
+        const { placed } = await checkDrawn(laid.band!, target, `prototype · ${name}`);
+        expect(placed.box.top, name).toBeGreaterThanOrEqual(PROTOTYPE.text.y0 * scale - EPS);
+        expect(placed.box.top + placed.box.height, name).toBeLessThanOrEqual(PROTOTYPE.text.y1 * scale + EPS);
+      }
     }, 300_000);
   }
 });

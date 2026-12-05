@@ -11,10 +11,15 @@ import {
   CardPip,
   cardPipDraws,
   ManaCostGlyphs,
+  tokenize,
+  tokenSuffix,
   type PipOutline,
 } from "@/components/cards/mana-cost-glyphs";
+import { costArcPlacements, inlineBrushFooterLine, typeIconInk, typeIconSuffix, type CostArcSlot } from "@/lib/cards/future-frame";
+import { drawsManaGem } from "@/lib/cards/mana-gem";
 import {
   pipOverrideForSuffix,
+  pipOverrideForToken,
   type PipOverrides,
 } from "@/lib/pips/override";
 import { SetSymbol } from "@/components/cards/set-symbol";
@@ -125,10 +130,11 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
-import { cardStationLayout, stationDrawing, type StationPiece } from "@/lib/cards/station-layout";
+import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { cardMutate } from "@/lib/cards/mutate-layout";
+import { cardPrototypeLayout, prototypeBoxRulesText, prototypeDrawing, type PrototypeLayout } from "@/lib/cards/prototype-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
@@ -1030,6 +1036,8 @@ function CardFace({
   const typeInk = bandTextStyle(layout.type, masterKey);
   const showCost =
     !layout.hideCost && face.cardType !== "land" && Boolean(face.cost?.trim());
+  // The futureshifted type icon's glyph (TODO 4.15): from what the card IS.
+  const typeIconGlyph = layout.typeIcon ? typeIconSuffix(face.cardType, face.supertype) : null;
   // A masthead that makes room for the cost row (lib/cards/masthead.ts: the
   // Breaking News wordmark) — its pieces and the row's slide; null on every
   // other frame and wherever the row fits. The bake's twin.
@@ -1178,7 +1186,10 @@ function CardFace({
     () => (layout.chapters?.creatureBox && !textless ? resolveSagaCreature(face.faceContent, face.rulesText) : null),
     [layout.chapters, textless, face.faceContent, face.rulesText],
   );
-  const boxRulesText = sagaCreature ? sagaCreature.creatureText : face.rulesText;
+  // …and on the Prototype frame (TODO 4.7) the box under the band holds
+  // every line but the Prototype line, which the band draws — the bake's
+  // twin.
+  const boxRulesText = sagaCreature ? sagaCreature.creatureText : prototypeBoxRulesText(layout, face.rulesText);
   const sagaRail = useMemo(() => {
     if (!layout.chapters || textless) return null;
     const rail = profileSagaRail(layout, sagaCreature ?? resolveSagaChapters(face.faceContent, face.rulesText), aspect);
@@ -1194,7 +1205,10 @@ function CardFace({
   // detached cost box (costRect) it stops before the pips, shrinking to fit
   // there when it is long; on a measured slot (the M15-era family, layout
   // v32) it shrinks to the room its band leaves it wherever the cost is.
-  const titleFit = fitTitleBand(layout, safeTitle, showCost ? face.cost : null, orientationFromAspect(aspect));
+  // The cost the title band holds: none on the futureshifted frame, whose
+  // pips sit on the art window's arc (TODO 4.15, `costArc`).
+  const costInTitle = showCost && !layout.costArc;
+  const titleFit = fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect));
   // A measured name the fit shrank shows at the stored HD bake's whole px
   // (measuredLinePreviewPct); the old path keeps its fitted size.
   const titleSizePct = !titleFit
@@ -1261,9 +1275,14 @@ function CardFace({
     () => (textless ? null : cardMutate(layout, face, drawnStats)),
     [textless, layout, face, drawnStats],
   );
+  // …or the PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout
+  // .ts) — the bake's twin: its text, its cost in its box (a frames-bucket
+  // piece, its `path` resolved here as every frame image) and its P/T.
+  const prototypeLaid = useMemo(() => (textless ? null : cardPrototypeLayout(layout, face)), [textless, layout, face]);
+  const prototypeBand = prototypeLaid ? prototypePreviewDrawing(prototypeLaid, layout, masterKey) : null;
   const station = stationLaid
     ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) }
-    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? mutateBox);
+    : (levelerBox ?? (classCase ? { layout: classCase, drawing: classCase.drawing } : null) ?? mutateBox ?? prototypeBand);
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1598,6 +1617,29 @@ function CardFace({
             />
           ))
         : null}
+      {/* The Prototype band's cost (TODO 4.7): the cost row's discs and
+          shadow at the band's own size, right-aligned and centred in its
+          box — the bake's twin. */}
+      {(station?.drawing.costs ?? []).map((c, i) => (
+        <div
+          key={`station-cost-${i}`}
+          data-prototype-cost=""
+          style={{
+            ...rectStyle(c.rect),
+            zIndex: 20,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+          }}
+        >
+          <ManaCostGlyphs
+            cost={c.cost}
+            disc={costDisc(c.discPct, orientationFromAspect(aspect), { ...symbols, costGapDiscs: c.gapDiscs })}
+            overrides={pipOverrides}
+            symbols={symbols}
+          />
+        </div>
+      ))}
       {/* Stat overlays — P/T, loyalty, defense. */}
       {showPT && layout.pt ? (
         <StatOverlay
@@ -1672,7 +1714,7 @@ function CardFace({
             ? smallCapsRunsPreview(layout.title, titleFit ? titleSizePct : layout.title.sizePct, displayLine(titleFit ? titleFit.text : safeTitle))
             : displayLine(titleFit ? titleFit.text : safeTitle)}
         </span>
-        {showCost && !layout.costRect ? (
+        {costInTitle && !layout.costRect ? (
           <LayerCostGlyphs
             cost={face.cost}
             disc={costDisc(layout.costSizePct ?? layout.title.sizePct, orientationFromAspect(aspect), symbols)}
@@ -1683,6 +1725,18 @@ function CardFace({
           />
         ) : null}
       </BandSlot>
+      {/* The futureshifted cost (profile.costArc, TODO 4.15): the pips on
+          their sockets down the art's left arc — the bake's CostArcBake. */}
+      {showCost && layout.costArc ? (
+        <CostArcOverlay cost={face.cost} arc={layout.costArc} overrides={pipOverrides} symbols={symbols} ringKey={masterKey} aspect={aspect} />
+      ) : null}
+      {/* …and its type icon (profile.typeIcon): the card type's glyph in the
+          master's disc — the bake's TypeIconBake. */}
+      {layout.typeIcon && typeIconGlyph ? (
+        <div style={{ ...rectStyle(layout.typeIcon.rect), zIndex: 20, display: "flex", alignItems: "center", justifyContent: "center" }} data-type-icon={typeIconGlyph}>
+          <i aria-hidden className={`ms ms-${typeIconGlyph}`} style={{ fontSize: cqw(layout.typeIcon.sizePct), lineHeight: 1, color: typeIconInk(layout.typeIcon, masterKey) }} />
+        </div>
+      ) : null}
       {showCost && layout.costRect ? (
         <div
           style={{
@@ -1773,7 +1827,7 @@ function CardFace({
             zIndex: 20,
             display: "flex",
             alignItems: "center",
-            justifyContent: "flex-end",
+            justifyContent: layout.symbolAlign === "center" ? "center" : "flex-end",
           }}
         >
           {/* Never shrunk: a symbol wider than the rect (the core-set pills
@@ -2013,7 +2067,9 @@ function CardFace({
             // The slot's alignment (TODO 4.8.0; the bake's FooterBake twin):
             // unset = the line at the start, a custom mark at the end.
             justifyContent: layout.footer.align === "center" ? "center" : layout.footer.align === "end" ? "flex-end" : "space-between",
-            gap: "2cqw",
+            // A brush that rides the line (footerBrush.inline) keeps its own
+            // gap, the bake's.
+            gap: layout.footerBrush?.inline ? 0 : "2cqw",
             fontFamily: footerFace(layout.footer).previewFamily,
             fontSize: cqw(layout.footer.sizePct),
             color: footerInkResolved.colorHex,
@@ -2024,8 +2080,27 @@ function CardFace({
             textTransform: layout.footer.uppercase ? "uppercase" : "none",
           }}
         >
+          {/* A brush that rides the line (TODO 4.15: the futureshifted footer
+              is right-aligned) — the bake's FooterBake twin, at the stored
+              HD bake's whole px. */}
+          {layout.footerBrush?.inline ? (
+            <svg
+              aria-hidden
+              data-footer-brush
+              viewBox={FOOTER_BRUSH_VIEWBOX}
+              preserveAspectRatio="none"
+              style={{
+                flexShrink: 0,
+                width: cqw(Math.round((layout.footerBrush.rect.widthPct / 100) * 1500) / 1500),
+                height: cqw(Math.round((layout.footerBrush.rect.heightPct / 100) * 1500 * aspect) / 1500),
+                marginRight: cqw(Math.round((layout.footerBrush.inline.gapPct / 100) * 1500) / 1500),
+              }}
+            >
+              <path d={FOOTER_BRUSH_PATH} fill={footerInkResolved.colorHex} fillRule="evenodd" />
+            </svg>
+          ) : null}
           <span style={ELLIPSIS}>
-            {slotLine(footerFace(layout.footer).id, footerArtist)}
+            {slotLine(footerFace(layout.footer).id, inlineBrushFooterLine(layout, footerArtist))}
           </span>
           {/* Footer-right: the owner's custom mark, or nothing — mirrors the
               bake (lib/render/card-image.tsx, layout v19). */}
@@ -2040,7 +2115,7 @@ function CardFace({
       {/* The paintbrush before the artist (FrameProfile.footerBrush, TODO
           4.10b: the 2003 frame) — our own path at the profile's rect, in
           the footer's ink on this master; the bake's twin. */}
-      {!collector && layout.footer && layout.footerBrush && footerInkResolved ? (
+      {!collector && layout.footer && layout.footerBrush && !layout.footerBrush.inline && footerInkResolved ? (
         <svg
           aria-hidden
           data-footer-brush
@@ -2862,6 +2937,15 @@ function StatValueSpan({
 
 const NO_STATION_PIECES: readonly StationPiece[] = [];
 
+/** The prototype band's drawing for the preview (TODO 4.7): the bake's
+ *  prototypeDrawing with its cost box piece's bucket `path` resolved as
+ *  every frame image is (frameOverlayImageUrl). */
+function prototypePreviewDrawing(laid: PrototypeLayout, profile: FrameProfile, masterKey: string): { layout: PrototypeLayout; drawing: StationDrawing } {
+  const drawing = prototypeDrawing(laid, profile, masterKey);
+  const pieces = drawing.pieces.map((piece) => (piece.path ? { ...piece, href: frameOverlayImageUrl(piece.path) } : piece));
+  return { layout: laid, drawing: { ...drawing, pieces } };
+}
+
 /** The station frame's drawn pieces (TODO 4.27a): each an inline SVG of
  *  lib/cards/station-art.ts stretched over its even HD box — the bake's
  *  <img>s. Under both finishes, like the saga rail's bitmaps. */
@@ -3353,6 +3437,69 @@ const ELLIPSIS: CSSProperties = {
   textOverflow: "ellipsis",
   minWidth: 0,
 };
+
+/** The futureshifted cost (TODO 4.15, FrameProfile.costArc): each pip on
+ *  its own socket down the art's left arc, centred on it at the stored HD
+ *  bake's whole px — the bake's CostArcBake twin. */
+function CostArcOverlay({
+  cost,
+  arc,
+  overrides,
+  symbols,
+  ringKey,
+  aspect,
+}: {
+  cost: string | null | undefined;
+  arc: CostArcSlot;
+  overrides?: PipOverrides | null;
+  symbols: SymbolStyleSpec;
+  ringKey: string;
+  aspect: number;
+}) {
+  if (!cost?.trim()) return null;
+  // Only what draws takes a socket (the bake's twin).
+  const tokens = tokenize(cost.trim()).filter((token) => {
+    if (token.kind === "text") return false;
+    if (pipOverrideForToken(token, overrides)) return true;
+    const suffix = tokenSuffix(token);
+    return suffix != null && drawsManaGem(suffix, symbols);
+  });
+  const places = costArcPlacements(arc, tokens.length, aspect);
+  // The HD bake's card: 1500 px wide (the profile's numbers are fractions of
+  // the width); a pip's box and corner are whole px there, as the bake's.
+  const W = 1500;
+  const H = Math.round(W * aspect);
+  return (
+    <div aria-label={`Cost ${cost}`} role="img" style={{ position: "absolute", inset: 0, zIndex: 20, pointerEvents: "none" }}>
+      {tokens.map((token, i) => {
+        const place = places[i];
+        const size = Math.round(place.discPct * W);
+        const left = Math.round((place.xPct / 100) * W - size / 2);
+        const top = Math.round((place.yPct / 100) * H - size / 2);
+        const suffix = tokenSuffix(token);
+        const overrideSrc = pipOverrideForToken(token, overrides);
+        if (!overrideSrc && !suffix) return null;
+        return (
+          <span
+            key={i}
+            style={{
+              position: "absolute",
+              left: `${(left / W) * 100}%`,
+              top: `${(top / H) * 100}%`,
+              width: cqw(size / W),
+              height: cqw(size / W),
+              fontSize: cqw(size / W),
+              lineHeight: 0,
+              display: "flex",
+            }}
+          >
+            <CardPip suffix={suffix ?? ""} discPx={size} symbols={symbols} overrideSrc={overrideSrc} ringKey={ringKey} />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 function rectStyle(rect: Rect): CSSProperties {
   return {

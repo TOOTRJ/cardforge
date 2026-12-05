@@ -218,10 +218,19 @@ export function stationLayout(
 /** A frame piece: an <img> of `href` stretched over `rect` — right after the
  *  frame, under both finishes (and in their masks). The Class and Case
  *  frames' headers and bars (TODO 4.5e, lib/cards/class-layout.ts) are drawn
- *  through the same contract. */
-export type StationPiece = { kind: "band" | "badge" | "plate" | "header" | "bar"; href: string; rect: Rect };
+ *  through the same contract. A piece with a `path` is a frames-bucket
+ *  bitmap (the Prototype frame's cost box, TODO 4.7): each renderer resolves
+ *  its `href` from the path (the bake's preloaded data URL, the preview's
+ *  frame URL) — `href` is "" until then. */
+export type StationPiece = { kind: "band" | "badge" | "plate" | "header" | "bar" | "box"; href: string; rect: Rect; path?: string };
 /** A value set by the stat fit in `slot` (StatBake / StatOverlay). */
 export type StationValue = { slot: StatSlot; value: string };
+/** A mana cost drawn as the cost row draws one (its discs and their hard
+ *  shadow), right-aligned and centred in `rect`: the Prototype frame's band
+ *  cost (TODO 4.7). `discPct` is the disc across (fraction of the card's
+ *  width, FrameProfile.costSizePct's unit), `gapDiscs` the gap between two
+ *  discs in discs (SymbolStyleSpec.costGapDiscs). */
+export type StationCost = { cost: string; rect: Rect; discPct: number; gapDiscs: number };
 
 export type StationDrawing = {
   pieces: StationPiece[];
@@ -230,6 +239,9 @@ export type StationDrawing = {
   /** Every band's text, top band first. */
   texts: RulesLayout[];
   textColorHex: string;
+  /** Mana costs drawn in the frame's own place (the Prototype band's):
+   *  none on the station and leveler frames. */
+  costs?: StationCost[];
 };
 
 const BADGE_VALUE_DY_EM = -0.06;

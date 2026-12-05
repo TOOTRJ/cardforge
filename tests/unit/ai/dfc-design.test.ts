@@ -247,6 +247,64 @@ describe("refused before any model call", () => {
   });
 });
 
+describe("a compass-family LAND back (the Ixalan parchment land back, TODO 5.8)", () => {
+  // The creator's AI fill on a card whose icons are the compass: the fit
+  // derives the back's body as the creator does — and the server's gate,
+  // which reads the back's text: the parchment's GREY master is the
+  // colourless land's alone — and gives a land back its land's colour where
+  // the parchment is published in it, as a new card's back takes in the
+  // creator. Before, the fit derived the grey parchment for any land text
+  // once `c` was ticked, the gate refused it, and the fill ended frame_unfit.
+  const PLAIN = only([["m15dfcfront", ["r"]], ["m15dfcback", ["r"]], ["m15dfclandback", ["c"]]]);
+  const withParchment = (...keys: string[]) => new Set([...PLAIN, ...keys.map((key) => frameComboKey("ixalanlandback", key))]);
+  const landBack = (rules_text: string): DfcFace => {
+    const card = normalizeDfcDesign(
+      {
+        ...(structuredClone(DFC_DESIGNS.transform) as unknown as DfcDesignCard),
+        back_face: {
+          ...(structuredClone(DFC_DESIGNS.transform.back_face!) as NonNullable<DfcDesignCard["back_face"]>),
+          card_type: "land",
+          cost: "",
+          subtypes: [],
+          supertype: null,
+          power: null,
+          toughness: null,
+          rules_text,
+          color_identity: ["blue"],
+        },
+      },
+      "transform",
+    );
+    return faceOf(card);
+  };
+  const fit = (face: DfcFace, keys: ReadonlySet<string>, family = "compass") =>
+    dfcFitOf("transform", face, keys, { picked: "m15dfcfront", family: family as never });
+  const ANY = "{T}: Add one mana of any color.";
+
+  // (The AI's transform land back is colourless — its lint holds a coloured
+  // symbol to a colour it doesn't have — so its land adds any colour, or
+  // {C}.)
+  it("no parchment tick, or `c` alone for a land that adds a colour: the plain land back, colourless — the fill saves", () => {
+    for (const keys of [PLAIN, withParchment("c"), withParchment("c", "u")]) {
+      const result = fit(landBack(ANY), keys);
+      expect([result.ok, result.reason, result.back]).toEqual([true, null, { template: "m15dfclandback", color_identity: ["colorless"] }]);
+    }
+  });
+
+  it("published in the land's colour: the parchment in that colour — gold for any colour — and the fill hands that colour over", () => {
+    const gold = fit(landBack(ANY), withParchment("c", "m"));
+    expect([gold.ok, gold.back]).toEqual([true, { template: "ixalanlandback", color_identity: ["multicolor"] }]);
+    const filled = fillBackFaceOf("transform", landBack(ANY).back_face!, gold.back!.color_identity) as { color_identity?: unknown };
+    expect(filled.color_identity).toEqual(["multicolor"]);
+  });
+
+  it("a colourless land wears the grey parchment where `c` is ticked; the arrows family never wears it", () => {
+    const grey = fit(landBack("{T}: Add {C}."), withParchment("c"));
+    expect([grey.ok, grey.back]).toEqual([true, { template: "ixalanlandback", color_identity: ["colorless"] }]);
+    expect(fit(landBack(ANY), withParchment("c", "m"), "arrows").back).toEqual({ template: "m15dfclandback", color_identity: ["colorless"] });
+  });
+});
+
 describe("review of #639", () => {
   it("the back's body follows the card's icon family (the maker's pick), as the save does", () => {
     const face = faceOf(normalized("transform"));

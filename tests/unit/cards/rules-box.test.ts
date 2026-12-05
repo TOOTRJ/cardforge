@@ -123,6 +123,9 @@ describe("the main box on every template", () => {
         "fullart",
         // The transform bodies (TODO 5.1a): M15's box and margins on both faces.
         "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
+        // The Ixalan parchment land back (TODO 5.8): M15's margins in its
+        // page's column (XLN / RIX print their rules 174–1320 px).
+        "ixalanlandback",
         // …and the modal bodies (5.1b), the same skeleton.
         "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",
         // The extended-art frame (layout v58, TODO 4.7): the pack's box is
@@ -141,6 +144,9 @@ describe("the main box on every template", () => {
         // The mutate frame (TODO 4.7's mutate): M15's margins in its band and
         // its box (the prints' lines from x 128–134).
         "m15mutate",
+        // The Prototype frame (TODO 4.7): M15's margins on the box under its
+        // band (the prints' lines from x 131–133).
+        "prototype",
         // The saga creature (TODO 4.5d): M15's box under the raised bar —
         // and its double-faced back's (part B), the same box.
         "sagacreature", "sagacreaturedfcback",

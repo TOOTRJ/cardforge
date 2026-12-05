@@ -39,10 +39,11 @@ const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
 const verified = (...pairs: [string, string[]][]) => new Set(pairs.flatMap(([t, keys]) => keys.map((k) => frameComboKey(t, k))));
 
 describe("the frame and the kind", () => {
-  it("is the saga frame's one Variations skin: the Saga kind's, listed beside it, never a default or stand-in on its own", () => {
-    expect(TEMPLATE_SKIN_VARIANTS.saga).toEqual(["saganyx"]);
+  it("is the saga frame's first Variations skin: the Saga kind's, listed beside it, never a default or stand-in on its own", () => {
+    // (…the Modern Horizons 2 sketch saga, TODO 4.67 follow-up, its second.)
+    expect(TEMPLATE_SKIN_VARIANTS.saga).toEqual(["saganyx", "mh2sketchsaga"]);
     expect(FRAME_TEMPLATE_LABELS.saganyx).toBe("Saga (textured)");
-    expect(skinVariantsFor("saga", "saga")).toEqual(["saganyx"]);
+    expect(skinVariantsFor("saga", "saga")).toEqual(["saganyx", "mh2sketchsaga"]);
     expect(baseFrameFor("saga", "saganyx")).toBe("saga");
     expect(kindFromCard("enchantment", "saganyx")).toBe("saga");
     expect(isLayoutSkin("saganyx")).toBe(true);

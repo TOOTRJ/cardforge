@@ -109,8 +109,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // …or the station frame's tier bands (TODO 4.27a), which opt out —
       // and the leveler's three fixed bands (TODO 4.5e).
       // …or the Class and Case frames' columns (TODO 4.5e), which opt out.
-      // …and the mutate frame's band and box (TODO 4.7's mutate).
-      expect(Boolean(p.chapters || p.loyaltyRows || p.textless || p.tiers || p.levels || p.classText || p.mutate), t).toBe(true);
+      // …and the mutate frame's band and box (TODO 4.7's mutate), and the
+      // Prototype frame's band over its box (TODO 4.7).
+      expect(Boolean(p.chapters || p.loyaltyRows || p.textless || p.tiers || p.levels || p.classText || p.mutate || p.prototype), t).toBe(true);
     }
     expect(without).toEqual(expect.arrayContaining(["saga", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "m20token", "m20tokenartifact"]));
     for (const t of ["m15", "m15land", "split", "aftermath", "flip", "adventure", "battle", "emblem", "m15token", "m15tokentext", "m15dfcfront", "m15dfcback", "m15mdfcfront", "retro", "alpha"] as FrameTemplate[]) {
@@ -125,8 +126,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // …and the Class and Case frames (TODO 4.5e): levels under headers, the
     // Case's sections between bars — print never centres them.
     // …and the mutate frame (TODO 4.7's mutate): its band and box at one size.
-    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation", "m15leveler", "m15mutate"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
-    for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText ?? getFrameProfile(t).mutate, t).toBeDefined();
+    // …and the Prototype frame (TODO 4.7, owner decision 9): its band and
+    // the box under it keep print's left alignment.
+    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation", "m15leveler", "m15mutate", "prototype"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
+    for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText ?? getFrameProfile(t).mutate ?? getFrameProfile(t).prototype, t).toBeDefined();
     expect(profileOffersRulesAlign({ ...getFrameProfile("m15"), rulesAlignSwitch: false })).toBe(false);
     for (const t of FRAME_TEMPLATE_VALUES) expect(frameAnatomyOf(t).rulesAlign, t).toBe(profileOffersRulesAlign(getFrameProfile(t)));
   });
@@ -169,6 +172,12 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // The mutate frame (TODO 4.7's mutate): the band's Mutate line and the
       // box at one size — `rulesAlignSwitch: false`.
       "m15mutate",
+      // The Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the saga's rail.
+      "mh2sketchsaga",
+      // …and its walker (a 4.67 follow-up): the walker's rows.
+      "mh2sketchpw",
+      // The Prototype frame (TODO 4.7, owner decision 9): no centred text.
+      "prototype",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)
@@ -197,7 +206,11 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the MH2 sketch showcase and its artifact dress, TODO 4.67, as every showcase.)
     // (…and the Omen frame, TODO 4.27: both boxes, as the Prepare frame's.)
     // (…and the Room, TODO 4.27: both doors' boxes, as split's halves.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(96);
+    // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up: both
+    // halves' boxes, as the aftermath's.)
+    // (…and the Ixalan parchment land back, TODO 5.8: its page, as M15's box.)
+    // (…and the futureshifted pair, TODO 4.15, as the 2003 frame.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(100);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

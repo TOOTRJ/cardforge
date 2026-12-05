@@ -33,7 +33,9 @@ describe("the declaration", () => {
     // (…the extended-art Prepare dress since TODO 4.27b: the same page
     // overlays; the Omen frame since TODO 4.27: its own page overlays.)
     // (…and the Room's doors since TODO 4.27: a seam in its gutter.)
-    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "omen", "prepare", "room", "split"]);
+    // (…and the Modern Horizons 2 sketch aftermath since TODO 4.67's
+    // follow-up: the aftermath's seam in its re-cut masters' black band.)
+    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
     expect((getFrameProfile("omen").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([OMEN_PAGE]);
     expect((getFrameProfile("extendedartprepare").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([PREPARE_PAGE]);
     expect((getFrameProfile("adventure").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([ADVENTURE_PAGE]);

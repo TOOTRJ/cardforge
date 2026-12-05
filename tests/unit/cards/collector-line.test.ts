@@ -69,6 +69,8 @@ describe("the switch values", () => {
       "m15leveler",
       // The mutate frame (TODO 4.7's mutate): M15's bottom border.
       "m15mutate",
+      // The Prototype frame (TODO 4.7): M15 artifact's bottom border.
+      "prototype",
       // The borderless frames (TODO 4.9d): M15's two lines in the black bar.
       "m15borderless",
       "m15borderlessartifact",
@@ -113,6 +115,7 @@ describe("the switch values", () => {
       // and its double-faced back's (part B).
       "sagacreature",
       "sagacreaturedfcback",
+      "ixalanlandback",
       // The Class and Case frames (TODO 4.5e): M15's two lines in the black
       // bar under the saga's type bar.
       "class",
@@ -161,6 +164,8 @@ describe("the switch values", () => {
       // …and the Modern Horizons 2 sketch pair (TODO 4.67): M15's rows.
       "mh2sketch",
       "mh2sketchartifact",
+      // …and its walker (a 4.67 follow-up): the walker's slot.
+      "mh2sketchpw",
     ]);
   });
 });

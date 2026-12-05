@@ -28,6 +28,7 @@ import { StationEditor } from "@/components/creator/panels/station-editor";
 import { CaseEditor, ClassEditor } from "@/components/creator/panels/class-editor";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
 import { MutateControl, MutateCutNoteLine } from "@/components/creator/panels/mutate-control";
+import { PrototypeEditor, type PrototypeEditorContext } from "@/components/creator/panels/prototype-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -62,12 +63,15 @@ type TextPanelProps = {
   /** Symbol insertion into rules_text at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
   /** The rules text the card opened with (an edit's or a remix's starting
-   *  text; null on a new card) — the station, Class and Case editors leave a
-   *  box that still holds its opened text alone on blur. */
+   *  text; null on a new card) — the station, Class, Case and Prototype
+   *  editors leave a box that still holds its opened text alone on blur. */
   openedRulesText?: string | null;
+  /** The Prototype editor's context (TODO 4.7): how the card came, the
+   *  row's draft the save reads, the colour follow's word. */
+  prototypeContext?: PrototypeEditorContext;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null, prototypeContext }: TextPanelProps) {
   const {
     control,
     register,
@@ -87,10 +91,14 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
   // LEVEL bands, and the level editor is the rules field (a view of the same
   // `rules_text`).
   const leveler = Boolean(profile.levels) && !textless;
+  // The Prototype frame (TODO 4.7): the Prototype row (the band) and the
+  // box under it — the Prototype editor is the rules field (a view of the
+  // same `rules_text`).
+  const prototype = Boolean(profile.prototype) && !textless;
   // The Class and Case frames (TODO 4.5e): their editors are the rules
   // field too (views of the same `rules_text`).
   const classSections = textless ? null : (profile.classText?.sections ?? null);
-  const ownEditor = station || leveler || classSections !== null;
+  const ownEditor = station || leveler || prototype || classSections !== null;
   // The mutate frame (TODO 4.7's mutate): ONE rules box as everywhere — its
   // first line the band's Mutate line — with the Mutate cost control and the
   // reminder tick above it (views of that line) and a note when a part cuts.
@@ -116,6 +124,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
           that would say "Rules text" twice (TODO 3b.24). */}
       {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
+      {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} context={prototypeContext} openedRulesText={openedRulesText} /> : null}
       {classSections === "levels" ? <ClassEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {classSections === "solve" ? <CaseEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} openedRulesText={openedRulesText} /> : null}
       {mutate ? <MutateControl /> : null}

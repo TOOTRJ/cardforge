@@ -107,6 +107,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15dfcbackleft",
   "m15dfclandfront",
   "m15dfclandback",
+  // The Ixalan parchment land back (TODO 5.8, CC's 'Ixalan Maps'): a new
+  // template, no stored card — the family's name, type and set-symbol sizes,
+  // the name in small caps — no bump.
+  "ixalanlandback",
   // The modal bodies (TODO 5.1b, CC's 'Modal Regular' pack): new
   // templates, no stored card — the same family sizes — so they joined
   // without a bump too.
@@ -199,6 +203,12 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // joined without a bump.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its two layout skins (TODO 4.67's follow-ups): new templates, no
+  // stored card — the aftermath's and the saga's slots at the family's sizes
+  // — so they joined without a bump.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
+  "mh2sketchpw",
   // The Tarkir: Dragonstorm showcases (TODO 4.11, MSE masters with their
   // printed border painted; layout v68): the draconic on M15's slots, the
   // ghostfire on its own bars — both at the family's sizes, with their bump.
@@ -235,6 +245,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // The mutate frame (TODO 4.7's mutate): a new template, no stored card —
   // M15's bars and box — no bump.
   "m15mutate",
+  // The Prototype frame (TODO 4.7): a new template, no stored card — M15
+  // artifact's bars over Card Conjurer's prototype band — no bump.
+  "prototype",
   "flip",
   "aftermath",
   "extendedart",

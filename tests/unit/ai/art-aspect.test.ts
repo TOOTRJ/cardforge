@@ -88,6 +88,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15dfcbackleft: ["1184x864", "4:3", 1.365],
   m15dfclandfront: ["1184x864", "4:3", 1.365],
   m15dfclandback: ["1184x864", "4:3", 1.365],
+  // The Ixalan parchment land back (TODO 5.8): the art from border to border.
+  ixalanlandback: ["1232x848", "3:2", 1.45],
   m15mdfcfront: ["1184x864", "4:3", 1.365],
   m15mdfcback: ["1184x864", "4:3", 1.365],
   m15mdfclandfront: ["1184x864", "4:3", 1.365],
@@ -113,6 +115,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The mutate frame (TODO 4.7's mutate, #862's check): ONE picture from the
   // window's top to the band's foot.
   m15mutate: ["1008x1024", "1:1", 0.980],
+  // The Prototype frame (TODO 4.7): M15 artifact's window.
+  prototype: ["1184x864", "4:3", 1.366],
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],
@@ -162,6 +166,10 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // a px wider and taller than the accurate masters'.
   mh2sketch: ["1184x864", "4:3", 1.3653],
   mh2sketchartifact: ["1184x864", "4:3", 1.3653],
+  // …and its two layout skins (TODO 4.67 follow-ups): their layouts' windows.
+  mh2sketchaftermath: ["1680x624", "21:9", 2.701],
+  mh2sketchsaga: ["656x1584", "9:21", 0.417],
+  mh2sketchpw: ["880x1168", "3:4", 0.755],
   fullart: ["896x1168", "3:4", 0.7605],
   dndsourcebook: ["1200x848", "4:3", 1.41],
   extendedart: ["1168x896", "4:3", 1.314],
@@ -197,6 +205,10 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   retroland: ["1136x912", "4:3", 1.239],
   modern: ["1184x880", "4:3", 1.358],
   modernland: ["1184x880", "4:3", 1.358],
+  // The futureshifted frame (TODO 4.15): the round window's box, which the
+  // see-through title bar, type bar and box top show too.
+  future: ["1056x976", "1:1", 1.079],
+  futureland: ["1040x1008", "1:1", 1.029],
 };
 
 const red = (template: string) => ({ template, colorIdentity: ["red"] as const, cardType: "creature" });

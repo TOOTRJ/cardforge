@@ -41,6 +41,7 @@ import {
 } from "@/types/card";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
  *  standard kind: its card type is the kind itself. */
@@ -127,6 +128,9 @@ export function aiFrameOptions(
     // line (TODO 4.7's mutate: resolveGeneratedFrame never lands a design
     // there — withoutMutateFrame — so a pick would be dropped).
     .filter((choice) => !isMutateFrame(choice.template))
+    // …nor the Prototype frame until its AI PR (TODO 4.7, owner decision 10):
+    // the designer doesn't write the Prototype line yet.
+    .filter((choice) => !isPrototypeFrame(choice.template))
     .filter((choice) => choice.availableColorKeys.length > 0)
     .map((choice) => ({
       template: choice.template,

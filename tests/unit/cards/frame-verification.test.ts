@@ -157,6 +157,11 @@ describe("frame reference registry", () => {
       // The mutate frame (TODO 4.7's mutate): no colourless creature mutates
       // in print — the artifact frame stands in (owner answer 8).
       "m15mutate/c",
+      // The Prototype frame (TODO 4.7): no gold prototype is printed (Card
+      // Conjurer's drawing, judged by eye); `c` is the artifact frame with
+      // no band, never offered.
+      "prototype/m",
+      "prototype/c",
       // …and its extended-art dress (TODO 4.27b): the same.
       "extendedartprepare/m",
       "extendedartprepare/c",
@@ -290,7 +295,9 @@ describe("frame reference registry", () => {
     // + 4.27's Room frame.
     // + 4.5e's leveler frame, and its Class and Case frames.
     // + 4.7's mutate frame.
-    expect(m15Templates.length).toBe(89);
+    // + 4.7's Prototype frame.
+    // + 5.8's Ixalan parchment land back.
+    expect(m15Templates.length).toBe(91);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

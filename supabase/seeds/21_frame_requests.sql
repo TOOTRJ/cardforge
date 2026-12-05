@@ -5,7 +5,10 @@
 --
 -- Runs after 10_dev_data.sql (config.toml → [db.seed] sql_paths, filename
 -- order). Never against production. Idempotent: fixed ids + ON CONFLICT DO
--- NOTHING. Most rows have no user (no account made those imports, so they
+-- NOTHING — but a row a later change re-classified, which the conflict
+-- clause brings up to date on a database that already holds it (the
+-- persistent dev branch, `npm run seed:dev`): FUT #18 (…0008), unsupported
+-- until PipGlyph drew the Future Sight frame (TODO 4.15). Most rows have no user (no account made those imports, so they
 -- count 0 distinct users); a few are dev_* accounts from 10_dev_data.sql, so
 -- the page's order — distinct users first, then requests (D4) — shows: the
 -- Japan showcase (3 users, 3 requests) outranks NEO #413 (2 users, 6). A
@@ -77,8 +80,6 @@ from (values
   -- (Valkyrie's Call FDN #27, era/2015+nyx, sat here — id …0007 — until
   -- production ticked m15nyx in every colour on 2026-10-14: it imports exact
   -- now, so no import logs it.)
-  -- Aven Mindcensor FUT #18: the Future Sight frame (4.15)
-  ('fa000000-0000-4000-a000-000000000008', null, 'future', 'Future Sight frame', 'fut', '18', '5b8ede8a-5317-4662-b964-a9bd202a4aab', 'unsupported', 'missing', 'm15', null, 'import', now() - interval '120 days'),
   -- Overlord of the Floodpits DSK #389: Japan showcase, full art — two dev accounts
   ('fa000000-0000-4000-a000-000000000009', 'd0000000-0000-4000-a000-000000000002', 'japan-showcase', 'Japan showcase', 'dsk', '389', '3194a6f4-f994-494c-aa29-1de8af48a3f1', 'nearest', 'missing', 'm15', 'frame-in-crop', 'import', now() - interval '15 days'),
   ('fa000000-0000-4000-a000-00000000000f', 'd0000000-0000-4000-a000-000000000004', 'japan-showcase', 'Japan showcase', 'dsk', '389', '3194a6f4-f994-494c-aa29-1de8af48a3f1', 'nearest', 'missing', 'm15', 'frame-in-crop', 'import', now() - interval '10 days'),
@@ -90,6 +91,9 @@ from (values
   -- (Heliod THB #259 on Nyx — ids …0006 / …0015 — and A Tale for the Ages
   -- WOE #328 on extended art — …000d / …000e — sat here until production
   -- ticked both frames: they import exact now, so no import logs them.)
+  -- Aven Mindcensor FUT #18: exact on the Future Sight frame (4.15), which
+  -- production hasn't verified in any colour — main's M15 landing until then
+  ('fa000000-0000-4000-a000-000000000008', null, 'future', 'Future Sight frame', 'fut', '18', '5b8ede8a-5317-4662-b964-a9bd202a4aab', 'nearest', 'unverified', 'm15', null, 'import', now() - interval '120 days'),
   -- Fire // Ice DMR #215: exact on the split frame, which production hasn't
   -- verified in any colour (frames audit 2026-11-22)
   ('fa000000-0000-4000-a000-000000000016', 'd0000000-0000-4000-a000-000000000002', 'layout/2015', 'Split frame', 'dmr', '215', '18303862-4726-4136-814f-157aa7006579', 'nearest', 'unverified', 'split', null, 'import', now() - interval '12 days'),
@@ -103,4 +107,6 @@ from (values
 )
 where v.user_id is null
    or exists (select 1 from auth.users u where u.id = v.user_id::uuid)
-on conflict (id) do nothing;
+on conflict (id) do update
+  set status = excluded.status, cause = excluded.cause, template = excluded.template
+  where public.frame_requests.id = 'fa000000-0000-4000-a000-000000000008'::uuid;

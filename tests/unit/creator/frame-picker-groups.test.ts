@@ -91,7 +91,9 @@ const isMoved = (template: string) => (MOVED as readonly string[]).includes(temp
  *  the variations lists — its own decisions are its own PR's tests'
  *  (tests/unit/creator/older-fullart-basics.test.ts). */
 // …and the textured saga (TODO 4.5d), the saga frame's Variations skin.
-const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx"];
+// …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-
+// ups), the aftermath and saga frames' Variations skins.
+const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx", "mh2sketchaftermath", "mh2sketchsaga"];
 const isAdded = (template: string) => (ADDED_SINCE as readonly string[]).includes(template);
 const TEMPLATES = FRAME_TEMPLATE_VALUES.filter((t) => !isAdded(t));
 /** Extended art's LAND dress (TODO 4.7, owner Round 63, 2026-10-14), made
@@ -185,6 +187,10 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/creator/saga-creature-back.test.ts and
   // tests/unit/scryfall/saga-creature-back-imports.test.ts.
   "sagacreaturedfcback",
+  // …and the Ixalan parchment land back (TODO 5.8): a back body — pinned in
+  // tests/unit/creator/ixalan-land-back.test.ts and
+  // tests/unit/scryfall/ixalan-land-back-imports.test.ts.
+  "ixalanlandback",
   // …and the textured saga (TODO 4.5d): a new template, the saga frame's
   // Variations skin — pinned in tests/unit/creator/saga-textured.test.ts and
   // tests/unit/scryfall/saga-textured-imports.test.ts.
@@ -301,6 +307,15 @@ const STATION_DRESSES: readonly string[] = [
   // there once verified) and tests/unit/frames/mh2-sketch-importer.test.ts.
   "mh2sketch",
   "mh2sketchartifact",
+  // …and its two layout skins (TODO 4.67 follow-ups) — pinned in
+  // tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts and
+  // tests/unit/frames/mh2-sketch-layouts.test.ts.
+  "mh2sketchaftermath",
+  "mh2sketchsaga",
+  // …and its walker (a 4.67 follow-up): a new template in the same showcase
+  // set — pinned in tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts
+  // and tests/unit/frames/mh2-sketch-walker.test.ts.
+  "mh2sketchpw",
   // …and the Room frame AND kind (TODO 4.27): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // Prepare's; pinned in tests/unit/creator/room-kind.test.ts and
@@ -325,6 +340,18 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/mutate-imports.test.ts (its printings land there
   // once verified; main's landing until then).
   "m15mutate",
+  // …and the futureshifted frame and its land (TODO 4.15): two new
+  // templates in an era of their own ("Future Sight (2007)") — every row
+  // naming either dropped; pinned in tests/unit/scryfall/future-sight-imports
+  // .test.ts (the import of every frame:future printing, the AI's pools) and
+  // tests/unit/render/future-sight-bake.test.tsx.
+  "future",
+  "futureland",
+  // …and the Prototype frame AND kind (TODO 4.7): a new template and a new
+  // kind, each the other's alone — every row naming either dropped, as the
+  // leveler's; pinned in tests/unit/cards/prototype.test.ts and
+  // tests/unit/scryfall/prototype-imports.test.ts.
+  "prototype",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
@@ -860,6 +887,12 @@ describe("the frame picker's groups: a classification change only", () => {
       // 4.27): the Room kind on the Room frame where it is verified ("all"
       // alone; below).
       "all|dsk-334",
+      // FUT #18 Aven Mindcensor, a futureshifted printing (TODO 4.15): exact
+      // on the Future Sight frame once it is verified ("all"); where it isn't
+      // (production) nearest on main's M15 landing — unsupported before
+      // PipGlyph drew the frame: the match's status moved, the landing,
+      // chooser and remix didn't (below).
+      "all|fut-18",
       "all|iko-275",
       "all|ltc-361",
       "all|ltc-366",
@@ -901,9 +934,14 @@ describe("the frame picker's groups: a classification change only", () => {
       // gold "m", which every policy but "all" leaves unticked).
       "all|unh-120",
       "all|zne-1",
-      "prodPlusMoved|blb-343", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
-      "prod|blb-343", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
+      "prodPlusMoved|blb-343", "prodPlusMoved|fut-18", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
+      "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
+    expect(raw.imports["all|fut-18"]).toMatchObject({ frame_template: "future", match: ["exact", null] });
+    for (const policy of ["prodPlusMoved", "prod"]) {
+      expect(raw.imports[`${policy}|fut-18`], policy).toMatchObject({ frame_template: "m15", match: ["nearest", "m15", null] });
+      expect((raw.imports[`${policy}|fut-18`] as { landing: string }).landing, policy).toMatch(/^exact\|m15\|w$/);
+    }
     // …and the Room (TODO 4.27): DSK #334 is the Room kind on the Room frame
     // where that is verified ("all": nearest — the borderless dress is
     // 4.38's — the chooser offering the Room frame alone, the remix there);

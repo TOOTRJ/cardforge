@@ -27,7 +27,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { borrowedTypeWord, withoutTypeWord, type BorrowedTypeWord, type CardKind } from "@/lib/creator/card-kinds";
+import { borrowedTypeWord, kindTypeWord, withoutTypeWord, type BorrowedTypeWord, type CardKind } from "@/lib/creator/card-kinds";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { DEFAULT_FRAME_TEMPLATE, type FrameTemplate } from "@/types/card";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -53,8 +53,10 @@ export function createBorrowedWordSeeds(): BorrowedWordSeeds {
     },
     leave: (kind, template) => {
       if (seeded.size === 0) return [];
-      const wearing = borrowedTypeWord(kind, template);
-      const left = [...seeded].filter((word) => word !== wearing);
+      // (…and the word a KIND writes — the Prototype kind's "Artifact",
+      // kindTypeWord — stays while the card is that kind.)
+      const wearing = [borrowedTypeWord(kind, template), kindTypeWord(kind)];
+      const left = [...seeded].filter((word) => !wearing.includes(word));
       for (const word of left) seeded.delete(word);
       return left;
     },

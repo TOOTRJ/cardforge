@@ -54,6 +54,7 @@ import { classFrameSections } from "@/lib/cards/class-frame";
 import { mapLevelerParts } from "@/lib/cards/leveler";
 import { mapMutateParts } from "@/lib/cards/mutate";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
@@ -463,6 +464,14 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
+  // A prototype's box (TODO 4.7): every line but the Prototype line — the
+  // abilities box of the Prototype editor; the line is the band's row.
+  if (stored?.rules_text && storedKindOf(stored) === "prototype") {
+    mapPrototypeParts(stored.rules_text, (part) => {
+      texts.add(asResent(part));
+      return part;
+    });
+  }
   // A Class's levels and a Case's sections (TODO 4.5e), each a box of the
   // Class / Case editor: the parts its text holds.
   const classSections = stored?.rules_text ? storedClassSectionsOf(stored) : null;
@@ -493,7 +502,8 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
 /**
  * A stored walker's / saga's rows saved as PLAIN TEXT — or a leveler's text,
  * its parts the level editor's boxes, or a Class's or a Case's text, its
- * parts the editor's boxes (TODO 4.5e): more rows (or a
+ * parts the editor's boxes (TODO 4.5e), or a prototype's, the Prototype
+ * editor's line and box (TODO 4.7): more rows (or a
  * later chapter) than `face_content` stores, so the creator sends the rows
  * serialized and no `face_content` (lib/creator/structured-rules.ts). Each
  * line is still a row of the editor — a field of its own: read back out of
@@ -516,6 +526,13 @@ function plainTextRows(
   // the stored card already holds keeps its characters; only an edited one
   // is converted, and the level and P/T lines never are.
   if (kind === "leveler") return mapLevelerParts(text, (part) => row(part, RULES_MAX));
+  // A prototype (TODO 4.7): its text is the Prototype editor's two parts —
+  // the Prototype line (its cost, P/T and print's reminder, written by the
+  // editor in Scryfall's shape) and the abilities box, every other line
+  // (lib/cards/prototype.ts mapPrototypeParts). The box the stored card
+  // already holds keeps its characters; only an edited one is converted,
+  // and the Prototype line never is.
+  if (kind === "prototype") return mapPrototypeParts(text, (part) => row(part, RULES_MAX));
   // A Class or a Case (TODO 4.5e; the #858 check): its text is the Class /
   // Case editor's boxes — level 1's and each level's text, the Case's own
   // text and its two sections after their words — between lines no box

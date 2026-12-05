@@ -1,0 +1,4361 @@
+{
+ "base": "origin/main",
+ "remixes": {
+  "xln-22|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-22|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-22|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-22|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-74|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-74|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-74|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-74|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-90|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-90|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-90|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-90|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-173|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-173|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-173|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-173|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-191|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-191|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-191|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-191|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-234|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-234|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-234|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-234|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-235|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-235|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-235|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-235|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-243|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-243|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-243|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-243|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-249|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-249|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-249|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-249|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-250|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "xln-250|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-250|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "xln-250|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-22s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-22s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-22s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-22s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-74s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-74s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-74s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-74s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-90s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-90s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-90s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-90s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-173s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-173s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-173s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-173s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-191s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-191s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-191s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-191s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-234s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-234s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-234s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-234s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-235s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-235s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-235s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-235s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-243s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-243s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-243s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-243s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-249s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-249s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-249s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-249s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-250s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxln-250s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-250s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxln-250s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-22|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-22|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-22|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-22|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-74|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-74|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-74|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-74|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-90|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-90|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": "... to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-90|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": "... to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-90|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": "... to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-173|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-173|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-173|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-173|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red"
+   ],
+   "back_face": {
+    "title": "Spitfire Bastion",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Vance's Blasting Cannons.)\n{T}: Add {R}.\n{2}{R}, {T}: Spitfire Bastion deals 3 damage to any target.",
+    "flavor_text": "Now instead of a ship, Ripley Vance commands a fortress.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-191|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-191|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-191|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-191|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "Before the Sun Empire was born, humans and merfolk joined their magic to invoke a blessing of fertility on the land.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-234|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-234|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-234|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-234|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Conqueror's Foothold",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Conqueror's Galleon.)\n{T}: Add {C}.\n{2}, {T}: Draw a card, then discard a card.\n{4}, {T}: Draw a card.\n{6}, {T}: Return target card from your graveyard to your hand.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-235|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-235|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-235|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-235|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-243|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-243|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-243|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-243|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Primal Wellspring",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Primal Amulet.)\n{T}: Add one mana of any color. When that mana is spent to cast an instant or sorcery spell, copy that spell and you may choose new targets for the copy.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-249|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-249|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\"... a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-249|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\"... a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-249|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\"... a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-250|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "pxtc-250|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-250|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "pxtc-250|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "v17-2|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "v17-2|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "v17-2|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "v17-2|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black"
+   ],
+   "back_face": {
+    "title": "Temple of Aclazotz",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness.",
+    "flavor_text": ". . . to the lost temple of a bat-god of night, eternal enemy to the Threefold Sun.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-158|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-158|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-158|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-158|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-160|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-160|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-160|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-160|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-165|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-165|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red",
+    "white"
+   ],
+   "back_face": {
+    "title": "Metzali, Tower of Triumph",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-165|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red",
+    "white"
+   ],
+   "back_face": {
+    "title": "Metzali, Tower of Triumph",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-165|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red",
+    "white"
+   ],
+   "back_face": {
+    "title": "Metzali, Tower of Triumph",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-166|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-166|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white",
+    "black"
+   ],
+   "back_face": {
+    "title": "Tomb of the Dusk Rose",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+    "flavor_text": ". . . resting in the splendor of the dead.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-166|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white",
+    "black"
+   ],
+   "back_face": {
+    "title": "Tomb of the Dusk Rose",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+    "flavor_text": ". . . resting in the splendor of the dead.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-166|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white",
+    "black"
+   ],
+   "back_face": {
+    "title": "Tomb of the Dusk Rose",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+    "flavor_text": ". . . resting in the splendor of the dead.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-173|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-173|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue",
+    "red"
+   ],
+   "back_face": {
+    "title": "Vault of Catlacan",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+    "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-173|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue",
+    "red"
+   ],
+   "back_face": {
+    "title": "Vault of Catlacan",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+    "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-173|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue",
+    "red"
+   ],
+   "back_face": {
+    "title": "Vault of Catlacan",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+    "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-176|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-176|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-176|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-176|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-179|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "rix-179|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Gold-Forge Garrison",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+    "flavor_text": "An army of living gold for the golden city.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-179|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Gold-Forge Garrison",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+    "flavor_text": "An army of living gold for the golden city.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "rix-179|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Gold-Forge Garrison",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+    "flavor_text": "An army of living gold for the golden city.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-158s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-158s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-158s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-158s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-160s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-160s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-160s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-160s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-165s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-165s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red",
+    "white"
+   ],
+   "back_face": {
+    "title": "Metzali, Tower of Triumph",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-165s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red",
+    "white"
+   ],
+   "back_face": {
+    "title": "Metzali, Tower of Triumph",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-165s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "red",
+    "white"
+   ],
+   "back_face": {
+    "title": "Metzali, Tower of Triumph",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Path of Mettle.)\n{T}: Add one mana of any color.\n{1}{R}, {T}: Metzali deals 2 damage to each opponent.\n{2}{W}, {T}: Choose a creature at random that attacked this turn. Destroy that creature.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-166s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-166s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white",
+    "black"
+   ],
+   "back_face": {
+    "title": "Tomb of the Dusk Rose",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+    "flavor_text": ". . . resting in the splendor of the dead.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-166s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white",
+    "black"
+   ],
+   "back_face": {
+    "title": "Tomb of the Dusk Rose",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+    "flavor_text": ". . . resting in the splendor of the dead.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-166s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white",
+    "black"
+   ],
+   "back_face": {
+    "title": "Tomb of the Dusk Rose",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Profane Procession.)\n{T}: Add one mana of any color.\n{2}{W}{B}, {T}: Put a creature card exiled with this permanent onto the battlefield under your control.",
+    "flavor_text": ". . . resting in the splendor of the dead.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-173s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-173s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue",
+    "red"
+   ],
+   "back_face": {
+    "title": "Vault of Catlacan",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+    "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-173s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue",
+    "red"
+   ],
+   "back_face": {
+    "title": "Vault of Catlacan",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+    "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-173s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "twoColor": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue",
+    "red"
+   ],
+   "back_face": {
+    "title": "Vault of Catlacan",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Storm the Vault.)\n{T}: Add one mana of any color.\n{T}: Add {U} for each artifact you control.",
+    "flavor_text": "Swimming in coins proved harder than they'd hoped, but dancing was a jingling delight.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-176s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-176s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-176s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-176s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": false,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-179s|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "prix-179s|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Gold-Forge Garrison",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+    "flavor_text": "An army of living gold for the golden city.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-179s|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Gold-Forge Garrison",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+    "flavor_text": "An army of living gold for the golden city.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "prix-179s|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Gold-Forge Garrison",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Golden Guardian.)\n{T}: Add two mana of any one color.\n{4}, {T}: Create a 4/4 colorless Golem artifact creature token.",
+    "flavor_text": "An army of living gold for the golden city.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "p22-10|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "p22-10|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "\"The true treasures of our world are found in the wild places, where Ixalli's light shines brightest.\"\n—Huatli",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "p22-10|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "\"The true treasures of our world are found in the wild places, where Ixalli's light shines brightest.\"\n—Huatli",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "p22-10|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2015",
+    "star": true,
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green"
+   ],
+   "back_face": {
+    "title": "Itlimoc, Cradle of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Growing Rites of Itlimoc.)\n{T}: Add {G}.\n{T}: Add {G} for each creature you control.",
+    "flavor_text": "\"The true treasures of our world are found in the wild places, where Ixalli's light shines brightest.\"\n—Huatli",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-22|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-XLN-22|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-22|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-22|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "white"
+   ],
+   "back_face": {
+    "title": "Adanto, the First Fort",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-74|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-XLN-74|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-74|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-74|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "blue"
+   ],
+   "back_face": {
+    "title": "Azcanta, the Sunken Ruin",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Search for Azcanta.)\n{T}: Add {U}.\n{2}{U}, {T}: Look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-158|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-RIX-158|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "twoColor": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-158|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "twoColor": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-158|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "twoColor": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "green",
+    "blue"
+   ],
+   "back_face": {
+    "title": "Winged Temple of Orazca",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Hadana's Climb.)\n{T}: Add one mana of any color.\n{1}{G}{U}, {T}: Target creature you control gains flying and gets +X/+X until end of turn, where X is its power.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-160|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-RIX-160|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "twoColor": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-160|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "twoColor": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-160|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "twoColor": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "black",
+    "green"
+   ],
+   "back_face": {
+    "title": "Atzal, Cave of Eternity",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Journey to Eternity.)\n{T}: Add one mana of any color.\n{3}{B}{G}, {T}: Return target creature card from your graveyard to the battlefield.",
+    "flavor_text": ". . . but every end is a new beginning.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-176|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-RIX-176|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-176|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-RIX-176|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "crown": true,
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Sanctum of the Sun",
+    "card_type": "land",
+    "supertype": "Legendary",
+    "subtypes": [],
+    "rules_text": "(Transforms from Azor's Gateway.)\n{T}: Add X mana of any one color, where X is your life total.",
+    "flavor_text": "As soon as Jace laid eyes on the great sphinx's chamber, the shards of memory began sliding into place.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-235|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-XLN-235|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-235|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-235|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Lost Vale",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Dowsing Dagger.)\n{T}: Add three mana of any one color.",
+    "flavor_text": "The pirates had ventured into the interior for treasure. They found something far greater.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-249|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-XLN-249|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-249|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-249|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Spires of Orazca",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Thaumatic Compass.)\n{T}: Add {C}.\n{T}: Untap target attacking creature an opponent controls and remove it from combat.",
+    "flavor_text": "\". . . a cryptic objective.\"\n—Jace Beleren",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-250|none": {
+   "error": "No published frame for this card's colour yet."
+  },
+  "plst-XLN-250|prod": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-250|prod+c": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  },
+  "plst-XLN-250|all": {
+   "frame_template": "m15dfcfront",
+   "anatomy": {
+    "collector": "2023",
+    "stamp": "oval",
+    "dfcIcon": "compass"
+   },
+   "color_identity": [
+    "colorless"
+   ],
+   "back_face": {
+    "title": "Treasure Cove",
+    "card_type": "land",
+    "subtypes": [],
+    "rules_text": "(Transforms from Treasure Map.)\n{T}: Add {C}.\n{T}, Sacrifice a Treasure: Draw a card.",
+    "flavor_text": "Half the treasure is the glory of finding it.",
+    "frame_style": {
+     "template": "m15dfclandback"
+    },
+    "color_identity": [
+     "colorless"
+    ]
+   }
+  }
+ }
+}

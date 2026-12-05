@@ -207,7 +207,8 @@ describe("the even HD-px ladder", () => {
     const named = new Set(
       // (…and the Room's doors, TODO 4.27: 8.5 pt; and the mutate frame's
       // band and box, TODO 4.7's mutate: 62 px.)
-      [RULES_SIZE_PX.standard, RULES_SIZE_PX.door, RULES_SIZE_PX.reduced, RULES_SIZE_PX.compact, RULES_SIZE_PX.mutate].flatMap((px) => [
+      // (…and the Prototype frame's band and box, TODO 4.7: about 7.4 pt.)
+      [RULES_SIZE_PX.standard, RULES_SIZE_PX.door, RULES_SIZE_PX.reduced, RULES_SIZE_PX.prototype, RULES_SIZE_PX.compact, RULES_SIZE_PX.mutate].flatMap((px) => [
         rulesPxToPct(px),
         rulesPxToPct(px, "landscape"),
       ]),
