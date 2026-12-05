@@ -106,6 +106,8 @@ const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   showcase: "A set's showcase frame",
   "layout/2015": "Saga, adventure, split and other layout frames",
   "layout/older": "Layout frames on an older border",
+  // The leveler's 2003 design (TODO 4.5e: Rise of the Eldrazi 2010).
+  "leveler/older": "Leveler frame (2003 design)",
   "station/2015": "Station frame (Spacecraft and Planets)",
 };
 
@@ -127,6 +129,7 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "borderless-dfc-face": "Its borderless back face",
   "parchment-land-back": "Ixalan's parchment land back",
   layout: "Its own layout (Class, Case, Room, leveler, mutate…)",
+  leveler: "The leveler frame for a card that isn't a creature",
   omen: "The Omen layout",
   etched: "The foil-etched frame",
   border: "A white, silver or gold border",

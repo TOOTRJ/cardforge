@@ -615,7 +615,18 @@ const MARK_EFFECTS = ["miracle", "companion", "lesson", "spree", "tombstone", "d
  *  (`prepare` left with TODO 4.27: its printings are the Prepare kind — but
  *  a TEXTLESS one, FRA #402 / SOS #306, keeps the creature kind on the
  *  textless frames, whose own gap names it, as on main.) */
-const UNMODELLED_LAYOUTS = ["class", "case", "leveler", "prototype", "mutate", "meld", "host", "augment"] as const;
+const UNMODELLED_LAYOUTS = ["class", "case", "prototype", "mutate", "meld", "host", "augment"] as const;
+/** A leveler the leveler frame doesn't draw (TODO 4.5e; the `leveler` gap,
+ *  4.5e's): the one non-creature leveler, the playtest land MB2 #620, which
+ *  keeps its own kind. A creature leveler is the Leveler kind, a layout kind
+ *  (LAYOUT_KINDS): `layout/2015`, `leveler/older`, `borderless/layout`. */
+const UNDRAWN_LEVELER: Match = { layouts: ["leveler"], notKinds: ["leveler", "creature"] };
+/** A creature leveler read as main read every leveler before the leveler
+ *  frame (`levelerAsBefore`: the creature kind) — main's own record, the
+ *  `layout` gap's (4.27, as main named it), which the remixes and the
+ *  landing short of the frame replay (ScryfallImportPatch
+ *  .printed_leveler_main). Never a printing's own match. */
+const LEVELER_AS_BEFORE: Match = { layouts: ["leveler"], kinds: ["creature"] };
 // (Room left with TODO 4.27: its printings are the Room kind, on the Room
 // frame.)
 const UNMODELLED_SUBTYPES = ["Class", "Case"] as const;
@@ -1120,7 +1131,7 @@ const FAMILIES: Record<
   // token that prints text the text-box token frame (4.49 (b)).
   m15: {
     produces: [
-      "saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "m15token",
+      "saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "m15token",
       "m15tokenartifact", "m15tokentext", "m15tokenartifacttext", "m15land",
       "m15snowland", "m15pw", "battle", "m15snow", "m15devoid", "m15artifact",
       "m15",
@@ -1168,7 +1179,7 @@ const FAMILIES: Record<
   // ability rows or more (walkerRowsFrameFor), as the prints do.
   borderless: {
     produces: [
-      "saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "m15token",
+      "saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "m15token",
       "m15borderlessland", "m15borderlesspwtall", "m15borderlesspw", "battle",
       "m15borderlessartifact", "m15borderless",
     ],
@@ -1197,11 +1208,11 @@ const FAMILIES: Record<
     },
   },
   modern: {
-    produces: ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "modernland", "m15token", "m15pw", "battle", "modern"],
     pick: ({ facts }) => eraPick(facts, "modern", "modernland"),
   },
   retro: {
-    produces: ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
     pick: ({ facts }) => eraPick(facts, "retro", "retroland"),
   },
   alpha: {
@@ -1209,7 +1220,7 @@ const FAMILIES: Record<
     // was retired (TODO 4.54): a token is `token/old-frame`'s, on the M15
     // family, before this family is asked — eraPick's token answer is the
     // same frame.
-    produces: ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
+    produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "alphaland", "m15token", "m15pw", "battle", "agclassic"],
     pick: ({ facts }) => eraPick(facts, "agclassic", "alphaland"),
   },
   textless: {
@@ -1372,6 +1383,7 @@ type GapKey =
   | "dfc"
   | "parchment-land-back"
   | "layout"
+  | "leveler"
   | "omen"
   | "etched"
   | "border"
@@ -1618,13 +1630,23 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   layout: {
     match: {
       // (…and a Room read as before its frame: main's import, TODO 4.27.)
-      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }],
+      // (…and a creature leveler read as before its frame: main's record,
+      // TODO 4.5e.)
+      anyOf: [{ layouts: UNMODELLED_LAYOUTS }, { subtypesAny: UNMODELLED_SUBTYPES }, { roomBeforeFrame: true }, LEVELER_AS_BEFORE],
     },
     reason: ({ card, facts }) => {
       const room = facts.roomBeforeFrame ? "Room" : facts.subtypes.find((s) => (UNMODELLED_SUBTYPES as readonly string[]).includes(s));
       return `PipGlyph has no ${room ?? card.layout ?? "layout"} layout yet`;
     },
     blockedBy: "4.27",
+  },
+  // A leveler the leveler frame doesn't draw (TODO 4.5e): the one
+  // non-creature leveler, MB2 #620's playtest land, on main's landing (the
+  // 2015 era's) — its item is 4.5e's, no longer 4.27's `layout` gap.
+  leveler: {
+    match: UNDRAWN_LEVELER,
+    reason: "PipGlyph's leveler frame draws creatures only",
+    blockedBy: "4.5e",
   },
   // The Omen page (TODO 4.27): drawn on the bordered Omen frame (gapDrawnBy)
   // — a gap only where a printing lands elsewhere (the borderless reversible
@@ -2131,7 +2153,7 @@ const STATION_SHOWCASE: Partial<Record<GapKey, BlockedBy>> = { station: "4.11" }
 const showcaseLabel = ({ card, set }: Ctx) =>
   `${card.set_name ?? set.toUpperCase()} showcase`;
 
-const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "omen", "split", "aftermath", "room", "flip"];
+const LAYOUT_KINDS: readonly CardKind[] = ["saga", "adventure", "prepare", "omen", "leveler", "split", "aftermath", "room", "flip"];
 
 /** The M15-era gaps on a double-faced BODY (TODO 5.4): every M15-era gap but
  *  the double-faced marks, which the body draws (gapDrawnBy). */
@@ -2842,6 +2864,10 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         { layouts: UNMODELLED_LAYOUTS },
         { subtypesAny: UNMODELLED_SUBTYPES },
         { roomBeforeFrame: true },
+        // The Secret Lair levelers (TODO 4.5e: SLD #1222, #1281): the
+        // Leveler kind (LAYOUT_KINDS) lands on the leveler frame, and its
+        // record of main's landing — the creature kind — where main did.
+        { layouts: ["leveler"] },
       ],
     },
     outcome: {
@@ -4171,6 +4197,24 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "part-colour"],
     { "two-colour": LAYOUT_TWO_COLOUR_ITEM, "two-colour-hybrid": LAYOUT_TWO_COLOUR_ITEM },
   ),
+  // --- 4.5e: the leveler's older printings ----------------------------------
+  // Rise of the Eldrazi's levelers on the 2003 frame (ROE 2010, its promos,
+  // DDG, C13 and The List's: 45 printings) print the 2003 design, which
+  // PipGlyph doesn't draw yet (TODO 4.5e's PR 3) — they land on the 2015
+  // leveler frame, nearest, once it is verified in their colour (owner
+  // decision 2a), main's 2003 creature frame until then
+  // (finalizeImportMatch).
+  {
+    key: "leveler/older",
+    exactLabel: ({ frame }) => `Leveler frame (${frame})`,
+    match: { kinds: ["leveler"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      reason: "PipGlyph's leveler frame is the 2015 design; this printing wears the 2003 one",
+      blockedBy: "4.5e",
+    },
+  },
   {
     key: "layout/older",
     exactLabel: ({ facts, frame }) =>
@@ -4353,7 +4397,9 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         match: { frames: ["2015"] },
         outcome: { status: "exact", template: { family: "m15" } },
       },
-      M15_ERA_GAPS,
+      // (…and a leveler the leveler frame doesn't draw, TODO 4.5e: MB2
+      // #620, the one non-creature leveler, prints on the 2015 frame.)
+      ["leveler", ...M15_ERA_GAPS],
       { crown: ERA_CROWN_ITEM },
     ),
   ),

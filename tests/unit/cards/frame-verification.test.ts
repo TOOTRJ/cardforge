@@ -148,6 +148,12 @@ describe("frame reference registry", () => {
       // The Room (TODO 4.27): no gold or colourless Room is printed.
       "room/m",
       "room/c",
+      // The leveler frame (TODO 4.5e): no black, red, gold or colourless
+      // leveler on the 2015 frame (black and red only on the 2003 frame).
+      "m15leveler/b",
+      "m15leveler/r",
+      "m15leveler/m",
+      "m15leveler/c",
       // …and its extended-art dress (TODO 4.27b): the same.
       "extendedartprepare/m",
       "extendedartprepare/c",
@@ -275,7 +281,8 @@ describe("frame reference registry", () => {
     // + 4.27's Omen frame.
     // + 4.36's source-material frame (every colour referenced).
     // + 4.27's Room frame.
-    expect(m15Templates.length).toBe(85);
+    // + 4.5e's leveler frame.
+    expect(m15Templates.length).toBe(86);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

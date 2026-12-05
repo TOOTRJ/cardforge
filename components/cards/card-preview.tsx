@@ -126,6 +126,7 @@ import {
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
 import { cardStationLayout, stationDrawing, type StationPiece } from "@/lib/cards/station-layout";
+import { cardLeveler } from "@/lib/cards/leveler-layout";
 import { inlineSymbolStyle, symbolStyle, symbolStyleOf, type SymbolStyleSpec } from "@/lib/cards/symbol-style";
 import { FOOTER_BRUSH_PATH, FOOTER_BRUSH_VIEWBOX } from "@/lib/cards/footer-brush";
 import { smallCapsRowEm, smallCapsRunBox, smallCapsRuns } from "@/lib/cards/small-caps";
@@ -1238,7 +1239,14 @@ function CardFace({
     () => (textless ? null : cardStationLayout(layout, face, stationStamp)),
     [textless, layout, face, stationStamp],
   );
-  const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : null;
+  // …or the LEVELER frame's three fixed bands (TODO 4.5e;
+  // lib/cards/leveler-layout.ts) — the bake's twin, drawn through the same
+  // path (no pieces: the master paints its bands, arrows and plates).
+  const levelerBox = useMemo(
+    () => (textless ? null : cardLeveler(layout, face, stationStamp)),
+    [textless, layout, face, stationStamp],
+  );
+  const station = stationLaid ? { layout: stationLaid, drawing: stationDrawing(stationLaid, layout, masterKey) } : levelerBox;
   const stationPieces = station?.drawing.pieces ?? NO_STATION_PIECES;
   // The nickname plate (TODO 6.3): a frame piece under both finishes, as
   // the station's — the bake's twin.
@@ -1255,6 +1263,7 @@ function CardFace({
     !isBasicLand &&
     (!layout.chapters || Boolean(layout.chapters.creatureBox)) &&
     !layout.tiers &&
+    !layout.levels &&
     !(layout.loyaltyRows && (loyaltyAbilities.length > 0 || (usesLoyaltyRows && staticInEditor)));
   // (Memoised: a long text's fit takes a millisecond or two, and a face
   // re-renders on every flip and hover.)
@@ -1566,7 +1575,7 @@ function CardFace({
               colorKey={plateKey}
               masterKey={masterKey}
               orientation={orientationFromAspect(aspect)}
-              testId={i === station.drawing.values.length - 1 && station.layout.plate ? "station-plate-value" : "station-badge-value"}
+              testId={i === station.drawing.values.length - 1 && "plate" in station.layout && station.layout.plate ? "station-plate-value" : "station-badge-value"}
             />
           ))
         : null}
