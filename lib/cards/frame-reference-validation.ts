@@ -78,8 +78,6 @@ export type ReferenceValidation = { errors: string[]; warnings: string[] };
 /** "a creature", "an emblem", "an artifact". */
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
-/** The colour keys of a two-part printing's parts (its two faces' mana
- *  costs, each read alone), or none. */
 /** The frames a two-part printing may verify in EITHER part's colour (TODO
  *  4.67 follow-up): the Modern Horizons 2 sketch aftermath alone, whose one
  *  printing (MH2 #376 Road // Ruin, green over red) references g and r.
@@ -87,6 +85,8 @@ const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${
  *  card's colour (an owner question: tests/unit/cards/part-colour-references.test.ts). */
 export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath"]);
 
+/** The colour keys of a two-part printing's parts (its two faces' mana
+ *  costs, each read alone), or none. */
 function partColourKeysOf(card: ScryfallCard): string[] {
   const faces = card.card_faces ?? [];
   if (faces.length !== 2) return [];
