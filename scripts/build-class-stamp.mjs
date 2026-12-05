@@ -16,7 +16,9 @@
 // is read at the manifest's sha256 (--masters, FRAMES_BUILD_DIR,
 // .frames-cache, .frames-build) and checked: its foot ends on the row before
 // the black border in every column of the piece (the arch stands on that
-// border), so the piece over it is that border risen and nothing else. The
+// border), so the piece over it is that border risen — over the strip, and
+// at the arch's crown over the dark line's two last rows (1916–1917, the
+// light end of its bevel), which it paints solid black (class-stamp.mjs). The
 // WebP sibling's alpha must equal the PNG's exactly. Provenance →
 // lib/cards/frame-sources.json. The output is gitignored.
 // ---------------------------------------------------------------------------
@@ -128,8 +130,8 @@ provenance[FOLDER] = {
   sourceFiles: MASTERS.map((rel) => `${rel}.png`).sort(),
   notes: [
     "PipGlyph's own derivation (TODO 4.5e PR 2, owner decision 10a): the holofoil stamp's notch on the Class and Case frames — the black border risen into the frame's foot over the oval, as every stamped Class and Case print draws it (48 of the 62 plain Classes, 16 of the 24 plain Cases: the rares). Card Conjurer's class pack has no stamp piece; no CC file and no scan is read by the build.",
-    `The arch is scripts/lib/class-stamp.mjs CLASS_STAMP.lift: 21 stamped plain prints measured ${CLASS_STAMP.measuredOn} (the foot's lower edge risen from |x − 750| = 66 to the strip's whole height by ≈ 24; one ellipse within 0.6 px). The type bar's ring and the dark line under it stay straight, as on print.`,
-    `ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — over any master's foot it is that border risen and nothing else; the build checks every Class and Case master (the seven, the Class's ten pairs) ends its foot on row ${barTop - 1} with the border from ${barTop} across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's.`,
+    `The arch is scripts/lib/class-stamp.mjs CLASS_STAMP.lift: 21 stamped plain prints measured ${CLASS_STAMP.measuredOn} (the foot's lower edge risen from |x − 750| = 66 to the strip's whole height by ≈ 24; one ellipse within 0.6 px). The type bar's ring stays straight, as on print. Our strip is 15 px tall where print's is 17, and the rise keeps print's 17 px: at the arch's crown (|x − 750| < 24) the piece also covers the dark line's two last rows (1916–1917, the light end of its bevel into the strip — not black on our masters) and paints them solid black; on print the arch stops at the dark line.`,
+    `ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — the same pixels over any master's foot (the strip, and the dark line's two last rows at the crown); the build checks every Class and Case master (the seven, the Class's ten pairs) ends its foot on row ${barTop - 1} with the border from ${barTop} across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's.`,
   ],
 };
 if (!dryRun) {

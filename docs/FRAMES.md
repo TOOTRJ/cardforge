@@ -5439,7 +5439,11 @@ until its frame is verified in the card's colour, then EXACT on it, the
 two-colour Classes on their gold-split pairs (PR 2: the `m` tick, the
 switch on as printed) and the stamp as printed. Still nearest there: the
 textured 2026 printings (the starfield look, PR 3) and the Arena hybrid
-Class (YSOS #13: no hybrid dress, none printed on paper). The
+Class (YSOS #13: no hybrid dress, none printed on paper) — which, with the
+`m` tick, lands there with the switch on and its pair as its colour and
+DRAWS the gold-split `bg` pair (`resolveTwoColor` falls back from the
+hybrid dress to the split one, as on every split-only frame), where main
+drew plain gold. The
 colourless Case (MKM #1) prints the see-through frame: `case/colourless`
 lands it on M15 whatever is ticked, naming the Case frame and 4.5e (PR 3) —
 never exact on `case/c`, the artifact frame standing in. The borderless
@@ -5476,7 +5480,11 @@ plain two-colour printings (AFR #217 / #222 / #228 / #230 / #233 and their
 column's median de-shaded between the print's own ends, fits one ramp at
 830 → 1335 px over the 11 prints whose two papers differ (the embossed and
 datestamped promos' scans read washed). No hybrid Class was printed on
-paper and no two-colour Case at all, so neither is built. The pairs ride
+paper and no two-colour Case at all, so neither is built: a hybrid-cost
+Class (the creator's, or the Arena YSOS #13's import) draws the gold-split
+pair of its two colours (the split dress standing in, as on every
+split-only frame); a two-colour Case can't be saved on `case` at all
+(`case/m` is a documented null in `lib/cards/frame-references.json`: no gold Case was printed). The pairs ride
 the Class's `m` tick (4.6b's V-A), which is referenced to two of them (BLC
 #36 Fisher's Talent, AFR #217 Bard Class: the switch gives them their
 printed look).
@@ -5495,7 +5503,16 @@ file, no scan): black, each pixel's alpha the share the risen border
 covers, 140 × 20 px at 680, 1914 — ONE piece over every master (the build
 checks every Class and Case master and the Class's pairs end their foot on
 row 1932 with the border from 1933), so `CLASS_HOLO_STAMP` maps every key
-onto `classholostamp/k`. The oval is our own art over it.
+onto `classholostamp/k`. The oval is our own art over it. Our masters'
+strip is 15 px tall where print's is 17, and the piece keeps print's 17 px
+rise: at the arch's crown (|x − 750| < 24) it also covers the dark line's
+two last rows (1916–1917, the light end of its bevel into the strip — not
+black on our masters: `class/w` 137,134,115 / 185,179,156 at x 750) and
+paints them solid black, where print's arch stops at the dark line. The
+stamp's keep-out (`CLASS_HOLO_STAMP_KEEP_OUT`) is INERT on these frames:
+their text is `cardClassCase`'s, which takes no keep-outs, and the column
+ends at 1758 px; `CLASS_ARCH_LIFT_PX` is a record no renderer reads (a test
+holds it equal to the build's table).
 
 ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
 either template, and the pairs and the stamp are new switches each card

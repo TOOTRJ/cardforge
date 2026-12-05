@@ -20,18 +20,26 @@
 // (17 px on print) by |x − 750| ≈ 24 — 1.5 / 3.5 / 6 / 8 / 11 / 13 / 14 px
 // at 64 / 60 / 56 / 50 / 42 / 36 / 30 (the median of the 21, both sides,
 // symmetric within 1 px). One ellipse fits it within 0.6 px (lift = 51.04 ·
-// √(1 − (d / 89.5)²) − 34, d = |x − 750|), which this table samples; past
-// the strip's height it carries the arch on into the dark line under the
-// ring (black on black there). The oval sits 6 px above M15's (its bright
-// silver reads 686–814 × 1921–1986 on BLB / BLC / MKM / MKC, where M15's
-// prints read 1927–1992): CLASS_HOLO_STAMP_OVAL in lib/cards/holo-stamp.ts.
+// √(1 − (d / 89.5)²) − 34, d = |x − 750|), which this table samples. On
+// print the crown of the arch (17 px) reaches the dark line under the ring
+// and stops there. The oval sits 6 px above M15's (its bright silver reads
+// 686–814 × 1921–1986 on BLB / BLC / MKM / MKC, where M15's prints read
+// 1927–1992): CLASS_HOLO_STAMP_OVAL in lib/cards/holo-stamp.ts.
 //
 // Our masters' foot (class/*, case/* — Card Conjurer's class pack): the
 // ring 1896–1906, the dark line 1907–1917, the strip 1918–1932, the black
 // border from 1933 (every key, and the Class's pair masters, whose foot is
 // the gold master's). The notch is the border LIFTED: black, its alpha the
-// share of each pixel the risen border covers — ONE piece for every master
-// (over any foot it is the black rising there and nothing else), keyed `k`.
+// share of each pixel the risen border covers — ONE piece for every master,
+// keyed `k`. Our strip is 15 px tall, print's 17, and the table keeps
+// print's 17 px rise from our border's row, so the arch's crown also covers
+// the dark line's two LAST rows, 1916–1917 — which are not black on our
+// masters but the light end of its bevel into the strip (at x 750: class/w
+// 137,134,115 / 185,179,156, class/u 86,121,138 / 109,158,185) — and paints
+// them solid black: row 1917 from |x − 750| ≈ 24 in (solid within 16), row
+// 1916 from ≈ 16 in (solid within 4). Elsewhere the piece covers only the
+// strip. The piece's box (rows 1914–1933) holds every pixel it covers; its
+// two top rows are clear.
 // ---------------------------------------------------------------------------
 
 /** The arch's measure and the piece's geometry (HD px on the 1500 × 2100
@@ -51,8 +59,9 @@ export const CLASS_STAMP = Object.freeze({
   stepPx: 2,
   /** The masters' first black row under the foot. */
   barTop: 1933,
-  /** The piece's box (whole, even px: the 750 bake halves it exactly): every
-   *  pixel the risen border covers — x 680–819, rows 1914–1933. */
+  /** The piece's box (whole, even px: the 750 bake halves it exactly),
+   *  holding every pixel the risen border covers — x 680–819, rows
+   *  1914–1933 (its two top rows clear: the rise stops at 1916). */
   box: Object.freeze({ x: 680, y: 1914, width: 140, height: 20 }),
 });
 

@@ -7954,9 +7954,12 @@ export const EXTENDED_ART_UB_HOLO_STAMP: FrameOverlaySlot = {
  * .mjs, the arch in scripts/lib/class-stamp.mjs CLASS_STAMP): black, its
  * alpha each pixel's share of the risen border, 140 × 20 px at 680, 1914,
  * 1:1 at HD — ONE piece for every master (the seven, the Class's pairs:
- * over any foot it is that border risen and nothing else), so every key maps
- * onto `k`. The oval is 6 px above M15's (CLASS_HOLO_STAMP_OVAL). Set on the
- * class and case entries only.
+ * the same pixels over every foot — the strip, and at the arch's crown the
+ * dark line's two last rows, 1916–1917, which it paints solid black;
+ * scripts/lib/class-stamp.mjs), so every key maps onto `k`. The oval is 6 px
+ * above M15's (CLASS_HOLO_STAMP_OVAL). The keep-out is inert here
+ * (CLASS_HOLO_STAMP_KEEP_OUT: the text column is cardClassCase's, ending at
+ * 1758 px). Set on the class and case entries only.
  */
 export const CLASS_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
