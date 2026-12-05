@@ -1180,7 +1180,7 @@ describe("the leveler box — the top band and the two LEVEL bands (TODO 4.5e)",
     it(`draws every fitted band's text inside its own band, clear of the stamp, line for line (${target})`, async () => {
       let boxes = 0;
       const scale = RULES_TARGET_SCALE[target];
-      const edges = [STATION.box.top, LEVELER.bandEdges[0], LEVELER.bandEdges[1], 1937];
+      const edges = [LEVELER.box.top, LEVELER.bandEdges[0], LEVELER.bandEdges[1], LEVELER.box.bottom];
       for (const [name, laid] of levelers()) {
         if (laid.clipped) continue;
         const texts = [laid.top, ...laid.levels.map((l) => l.text)];

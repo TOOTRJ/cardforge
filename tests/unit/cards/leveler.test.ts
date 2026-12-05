@@ -10,6 +10,7 @@ import {
   serializeLeveler,
 } from "@/lib/cards/leveler";
 import { cardLeveler, cardLevelerLayout, levelerLayout } from "@/lib/cards/leveler-layout";
+import { linePositions } from "@/lib/cards/rules-layout";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { cardStation } from "@/lib/cards/station-layout";
 import { capabilitiesOf } from "@/lib/cards/kind-anatomy";
@@ -142,6 +143,9 @@ describe("the leveler layout (lib/cards/leveler-layout.ts)", () => {
     expect(rows(level1!.input.rect)[0]).toBeGreaterThanOrEqual(LEVELER.bandEdges[0]);
     expect(rows(level1!.input.rect)[1]).toBeLessThanOrEqual(LEVELER.bandEdges[1] + 0.01);
     expect(rows(level2!.input.rect)[0]).toBeGreaterThanOrEqual(LEVELER.bandEdges[1]);
+    // …and the three text rects inside the box's own edges.
+    expect(LEVELER.textRects[0].y0).toBeGreaterThanOrEqual(LEVELER.box.top);
+    expect(LEVELER.textRects[2].y1).toBeLessThanOrEqual(LEVELER.box.bottom);
   });
 
   it("sizes the top band on its own and the two level bands at ONE shared size (print's rule)", () => {
@@ -174,5 +178,32 @@ describe("the leveler layout (lib/cards/leveler-layout.ts)", () => {
     const laid = levelerLayout({ profile, text: { intro: "", levels: [{ from: 1, to: 2, power: "1", toughness: "1", text: huge }, { from: 3, to: null, power: "2", toughness: "2", text: "" }] }, hasPt: true });
     expect(laid.clipped).toBe(true);
     expect(laid.levels[0]!.text!.clipped).toBe(true);
+  });
+
+  it("sets a clipped band from its TOP — the clip takes the tail, never the first line (layout v33's rule)", () => {
+    const long = Array.from({ length: 8 }, () => "This creature has flying and can block any number of creatures.").join(" ");
+    const levelUp = "Level up {2}{W} ({2}{W}: Put a level counter on this. Level up only as a sorcery.)";
+    const laid = levelerLayout({
+      profile,
+      text: {
+        intro: Array.from({ length: 4 }, () => levelUp).join("\n"),
+        levels: [{ from: 1, to: 2, power: "2", toughness: "2", text: long }, { from: 3, to: null, power: "3", toughness: "3", text: "Flying" }],
+      },
+      hasPt: true,
+    });
+    const bands = [laid.top!, laid.levels[0]!.text!];
+    for (const [i, band] of bands.entries()) {
+      expect(band.clipped, `band ${i}`).toBe(true);
+      expect(band.input.vAlign, `band ${i}`).toBe("start");
+      for (const target of ["default", "hd"] as const) {
+        const placed = linePositions(band, target);
+        // The first line starts inside the band's box (a centred clip put it
+        // 149 HD px above the level band: 1371 in a band from 1520).
+        expect(placed.lines[0]!.top, `band ${i} ${target}`).toBeGreaterThanOrEqual(placed.box.top);
+      }
+    }
+    // A band that fits keeps its centring, beside the clipped one.
+    expect(laid.levels[1]!.text!.clipped).toBe(false);
+    expect(laid.levels[1]!.text!.input.vAlign).toBe("center");
   });
 });

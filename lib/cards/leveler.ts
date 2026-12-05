@@ -25,9 +25,10 @@
 // A line opens a level when it is "LEVEL" (any case), a range "N-M" (a
 // hyphen, an en or an em dash) or "N+", and nothing else (LEVEL_LINE): a
 // "Level up {2}" line or a sentence that mentions levels never does. The
-// line right after it is that level's P/T when it is one (PT_LINE); every
-// later line belongs to the level until the next level line. Every line
-// before the first level line is the top band.
+// first non-blank line after it is that level's P/T when it is one (PT_LINE:
+// "LEVEL 1-2", "", "2/2" names its P/T); every later line belongs to the
+// level until the next level line. Every line before the first level line
+// is the top band.
 //
 // Exactly TWO levels (owner decision 9a: every printing, Card Conjurer and
 // MSE): a third level line stays in the second level's text as typed —
@@ -89,41 +90,77 @@ export function levelRangeLabel(level: Pick<LevelerLevel, "from" | "to">): strin
   return level.to === null ? `${level.from}+` : `${level.from}\u2013${level.to}`;
 }
 
+/** A rules text's lines, each with the line end that follows it ("" for the
+ *  last): `lines.map((l) => l.text + l.end).join("")` is the text, byte for
+ *  byte. Lines end at "\n", "\r\n" or a lone "\r". */
+export type LevelerLine = { text: string; end: string };
+
+/** Where each part of a leveler's text sits, by line (the grammar above):
+ *  the top band is lines [0, introEnd); each level is its level line, its
+ *  P/T line (null when it names none — the first non-blank line after the
+ *  level line, blank lines before it skipped) and its abilities, lines
+ *  [bodyStart, bodyEnd). What the editor rewrites part by part
+ *  (lib/creator/leveler-rows.ts): a part the maker didn't touch keeps its
+ *  characters. */
+export type LevelerSpans = {
+  lines: LevelerLine[];
+  introEnd: number;
+  levels: { line: number; from: number; to: number | null; pt: number | null; bodyStart: number; bodyEnd: number }[];
+};
+
+/** `text` as its lines and their line ends. */
+export function levelerLinesOf(text: string): LevelerLine[] {
+  const out: LevelerLine[] = [];
+  const ends = /\r\n|\r|\n/g;
+  let at = 0;
+  for (let match = ends.exec(text); match; match = ends.exec(text)) {
+    out.push({ text: text.slice(at, match.index), end: match[0] });
+    at = match.index + match[0].length;
+  }
+  out.push({ text: text.slice(at), end: "" });
+  return out;
+}
+
+/** The parts of a rules text, by line (LevelerSpans). More than
+ *  LEVELER_LEVELS level lines: the extra lines are the last level's. */
+export function levelerSpansOf(rulesText: string | null | undefined): LevelerSpans {
+  const lines = levelerLinesOf(rulesText ?? "");
+  const opens: { line: number; from: number; to: number | null }[] = [];
+  for (let i = 0; i < lines.length && opens.length < LEVELER_LEVELS; i += 1) {
+    const range = levelLineOf(lines[i]!.text);
+    if (range) opens.push({ line: i, ...range });
+  }
+  return {
+    lines,
+    introEnd: opens[0]?.line ?? lines.length,
+    levels: opens.map((open, k) => {
+      const end = opens[k + 1]?.line ?? lines.length;
+      let first = open.line + 1;
+      while (first < end && lines[first]!.text.trim() === "") first += 1;
+      const pt = first < end && ptLineOf(lines[first]!.text) ? first : null;
+      return { ...open, pt, bodyStart: pt === null ? open.line + 1 : pt + 1, bodyEnd: end };
+    }),
+  };
+}
+
 /**
  * Plain rules text → the top band and the levels (the grammar above). More
  * than LEVELER_LEVELS level lines: the extra lines stay in the last level's
  * text as typed. Lines end at "\n", "\r\n" or a lone "\r".
  */
 export function parseLevelerText(rulesText: string | null | undefined): LevelerText {
-  const intro: string[] = [];
-  const levels: (LevelerLevel & { lines: string[]; awaitingPt: boolean })[] = [];
-  for (const line of (rulesText ?? "").split(/\r\n|\r|\n/)) {
-    const range = levels.length < LEVELER_LEVELS ? levelLineOf(line) : null;
-    if (range) {
-      levels.push({ ...range, power: "", toughness: "", text: "", lines: [], awaitingPt: true });
-      continue;
-    }
-    const open = levels[levels.length - 1];
-    if (!open) {
-      intro.push(line);
-      continue;
-    }
-    if (open.awaitingPt) {
-      open.awaitingPt = false;
-      const pt = ptLineOf(line);
-      if (pt) {
-        open.power = pt.power;
-        open.toughness = pt.toughness;
-        continue;
-      }
-    }
-    open.lines.push(line);
-  }
+  const { lines, introEnd, levels } = levelerSpansOf(rulesText);
+  const part = (start: number, end: number) =>
+    lines
+      .slice(start, end)
+      .map((line) => line.text)
+      .join("\n")
+      .trim();
   return {
-    intro: intro.join("\n").trim(),
-    levels: levels.map(({ lines, awaitingPt: _awaiting, ...level }) => {
-      void _awaiting;
-      return { ...level, text: lines.join("\n").trim() };
+    intro: part(0, introEnd),
+    levels: levels.map((level) => {
+      const pt = level.pt === null ? null : ptLineOf(lines[level.pt]!.text);
+      return { from: level.from, to: level.to, power: pt?.power ?? "", toughness: pt?.toughness ?? "", text: part(level.bodyStart, level.bodyEnd) };
     }),
   };
 }
@@ -156,6 +193,10 @@ export function isLevelerShaped(rulesText: string | null | undefined): boolean {
 // ---------------------------------------------------------------------------
 
 export const LEVELER = {
+  /** The text box's own edges, top band to last: the pack's box, rows
+   *  1314–1936 (the pinline the recipe draws beside it — cc-frames.mjs
+   *  LEVELER_PINLINE_ROWS). */
+  box: { top: 1314, bottom: 1937 },
   /** The bands' edges: print 1512 / 1714 (CC's box 1511.8 / 1716). */
   bandEdges: [1512, 1714],
   /** Each band's text box, inside its band: the right edge short of the

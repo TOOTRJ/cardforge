@@ -1,4 +1,5 @@
 import { layoutRulesAt, rulesLadderPx, type RulesLayout, type RulesLayoutInput } from "@/lib/cards/rules-layout";
+import { fromTopWhenOverflowing } from "@/lib/cards/rules-box";
 import { showsPowerToughness, type PowerToughnessFace } from "@/lib/cards/card-display";
 import { ptValue } from "@/lib/cards/stat-fit";
 import { LEVELER, levelRangeLabel, parseLevelerText, type LevelerText } from "@/lib/cards/leveler";
@@ -30,8 +31,10 @@ import { RULES_HD_WIDTH } from "@/lib/cards/typography";
 //               arrow's two labels, "LEVEL" over the range.
 //
 // Nothing past the floor: text that a band can't hold at the smallest size
-// is drawn at the floor, clipped (`clipped`), and the creator says so
-// (lib/creator/leveler-rows.ts). The result is the station's drawing type
+// is drawn at the floor, clipped (`clipped`) — set from the band's TOP, as
+// every clipped box is (rules-box.ts fromTopWhenOverflowing: the clip takes
+// the tail, never the first line) — and the creator says so
+// (lib/creator/leveler-fit.ts). The result is the station's drawing type
 // (lib/cards/station-layout.ts StationDrawing) with no pieces — the bands,
 // arrows and plates are the master's pixels — so both renderers draw it
 // through the station's one path.
@@ -110,7 +113,9 @@ function bandInput(input: LevelerLayoutInput, band: 0 | 1 | 2, rulesText: string
 }
 
 /** The largest ladder size at which every one of `inputs` holds its text at
- *  both targets; the floor's layouts (clipped) when none does. */
+ *  both targets; the floor's layouts (clipped) when none does — a band that
+ *  still overflows there set from its top (fromTopWhenOverflowing), never
+ *  centred and cut at both ends. */
 function fitTogether(inputs: readonly RulesLayoutInput[], ladder: readonly number[]): { sizePx: number; layouts: RulesLayout[]; clipped: boolean } {
   let last: RulesLayout[] = [];
   let lastSize = ladder[ladder.length - 1]!;
@@ -120,7 +125,7 @@ function fitTogether(inputs: readonly RulesLayoutInput[], ladder: readonly numbe
     lastSize = sizePx;
     if (layouts.every((layout) => !layout.clipped)) return { sizePx, layouts, clipped: false };
   }
-  return { sizePx: lastSize, layouts: last, clipped: last.some((layout) => layout.clipped) };
+  return { sizePx: lastSize, layouts: last.map(fromTopWhenOverflowing), clipped: last.some((layout) => layout.clipped) };
 }
 
 /** The leveler box laid out (the module's header says how). */
