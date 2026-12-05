@@ -1231,7 +1231,7 @@ Rules and gotchas:
   `printed_leveler_main` for a second pass, and a patch that already fell
   back is left alone; `tests/unit/scryfall/leveler-fallback-main.test.ts`
   holds main's outcomes where the frame is unverified); an own card keeps
-  the frame where the gates pass. The renaming never touches a LEVEL, P/T or
+  the frame where the gates pass. On the frame the renaming never touches a LEVEL, P/T or
   Level up line (`applyRemixNames` `keepLine`, `isLevelerStructureLine`),
   and a new name that changes one fails the step, refunded once
   (`sameLevelerShape`, `REMIX_LEVELER_SHAPE_LOST`). An ADDITION: no bump, no
