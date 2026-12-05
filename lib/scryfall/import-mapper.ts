@@ -1,4 +1,5 @@
 import type { ScryfallCard, ScryfallSet } from "@/lib/scryfall/client";
+import { isPrototypeShaped, parsePrototypeText, prototypeBandColors } from "@/lib/cards/prototype";
 import { frameGateColors, partColorFromCost } from "@/lib/cards/part-color";
 import { resolvePrintedTypes } from "@/lib/cards/type-line-field";
 import { oracleSelfNamesAsTokens } from "@/lib/cards/self-name";
@@ -199,6 +200,19 @@ export type LevelerImportFallback = {
   frame_match: FrameMatch;
 };
 
+/** A prototype as the import wrote it before the Prototype frame (TODO 4.7;
+ *  ScryfallImportPatch.printed_prototype_main): its kind (the creature), its
+ *  static frame match and landing (the artifact frame — the extended-art
+ *  one for a booster-fun printing — and the `layout` gap: main's record)
+ *  and its colour (colourless: the artifact's own, CR 719.4) — read with
+ *  `prototypeAsBefore`. */
+export type PrototypeImportFallback = {
+  kind?: CardKind;
+  frame_template?: FrameTemplate;
+  frame_match: FrameMatch;
+  color_identity?: ColorIdentity[];
+};
+
 /** How the mapper reads a Room (TODO 4.27): as the Room kind (default), or
  *  `roomAsBefore` — as main read it before the Room frame, the first door's
  *  standard kind on an unmodelled layout. */
@@ -209,6 +223,11 @@ export type RoomReading = {
    *  the frame is, and every remix's (ScryfallImportPatch
    *  .printed_leveler_main). */
   levelerAsBefore?: boolean;
+  /** A prototype read as main read it before the Prototype frame (TODO
+   *  4.7): the creature kind on an unmodelled layout, colourless — what its
+   *  landing short of the frame is, and every remix's (ScryfallImportPatch
+   *  .printed_prototype_main). */
+  prototypeAsBefore?: boolean;
 };
 
 export type ScryfallImportPatch = {
@@ -333,6 +352,16 @@ export type ScryfallImportPatch = {
    *  doesn't write the levels' grammar until the frame's PR 2). The
    *  finalized patch keeps it for them; the creator reads nothing of it. */
   printed_leveler_main?: LevelerImportFallback;
+  /** A prototype (TODO 4.7) only: main's import of it — the creature kind,
+   *  colourless, its static match and the frame main landed it on (the
+   *  artifact frame, or the extended-art one for a booster-fun printing). A
+   *  prototype short of the Prototype frame in its band's colour still
+   *  lands there (finalizeImportMatch's fallback: main's landing), and EVERY
+   *  remix lands as main's import did, verified or not (prototypeMainPatch:
+   *  the deck remix, Bulk Customize, Re-art — the AI doesn't write the
+   *  Prototype line until the frame's AI PR). The finalized patch keeps it
+   *  for them; the creator reads nothing of it. */
+  printed_prototype_main?: PrototypeImportFallback;
   /** `true` for a two-colour Zendikar Expedition (TODO 4.11, owner
    *  2026-10-22; twoColourLandOnPlainFrame): its frame draws the plain land
    *  master `c` (FrameStyle.plainLandMaster) while `color_identity` stays
@@ -1068,6 +1097,19 @@ export function kindFromScryfall(card: ScryfallCard, options: RoomReading = {}):
   // oracle text is already the frame's grammar (lib/cards/leveler.ts). The
   // playtest land (MB2 #620) keeps its own kind.
   if (layout === "leveler" && !options.levelerAsBefore && parseTypeLine(frontTypeLine(card)).card_type === "creature") return "leveler";
+  // A prototype (TODO 4.7): an artifact creature with its prototype in the
+  // Prototype frame's band — its oracle text is already the frame's grammar
+  // (lib/cards/prototype.ts: "Prototype {1}{W} — 2/2 (…)"). A printing
+  // whose text holds no such line (none known) keeps the standard kind.
+  if (
+    layout === "prototype" &&
+    !options.prototypeAsBefore &&
+    card.textless !== true &&
+    parseTypeLine(frontTypeLine(card)).card_type === "creature" &&
+    isPrototypeShaped(card.oracle_text)
+  ) {
+    return "prototype";
+  }
   // A transform or modal printing lands on the double-faced bodies (TODO
   // 5.4) when both faces can wear one: the Transform / Modal kind. A
   // planeswalker face, a battle or token front (their own kinds), a Saga
@@ -1181,6 +1223,7 @@ export function verifiedFrameMatchFromScryfall(
       kind === "prepare" ||
       kind === "omen" ||
       kind === "leveler" ||
+      kind === "prototype" ||
       ((kind === "split" || kind === "aftermath") && isPartColourLayout(card)))
   ) {
     // A double-faced landing is verified on BOTH faces (TODO 5.4): the
@@ -2051,6 +2094,22 @@ function levelerImportFallbackOf(card: ScryfallCard): LevelerImportFallback {
   };
 }
 
+/** A prototype as main's import wrote it (TODO 4.7;
+ *  ScryfallImportPatch.printed_prototype_main): its kind, static frame
+ *  match and landing read as before the Prototype frame (`prototypeAsBefore`:
+ *  the creature kind, the `layout` gap) and its colour then — the artifact's
+ *  own (frameColorsFromScryfall: colourless) — main's own record. */
+function prototypeImportFallbackOf(card: ScryfallCard): PrototypeImportFallback {
+  const match = frameMatchFromScryfall(card, { prototypeAsBefore: true });
+  const kind = kindFromScryfall(card, { prototypeAsBefore: true });
+  return {
+    ...(kind ? { kind } : {}),
+    frame_template: kind ? match.landOn ?? match.template : undefined,
+    frame_match: match,
+    color_identity: frameColorsFromScryfall(card),
+  };
+}
+
 /** The registry's showcase signatures that carry no `showcase` frame effect
  *  on every printing: MUL's etched run (#66–130: `legendary` + `etched`,
  *  the Multiverse Legends frames) and the Japan showcase promos. */
@@ -2396,7 +2455,13 @@ export function mapScryfallToFormPatch(
   const typeParts = parseTypeLine(pick(front?.type_line, card.type_line), {
     cardType: kind ? KIND_DEFS[kind].cardType : undefined,
   });
-  const colorIdentity = frameColorsFromScryfall(card);
+  // A prototype (TODO 4.7, owner decision 3): the card's colour is its
+  // BAND's — the prototype cost's (Scryfall's colour identity; the card
+  // itself is colourless, CR 719.4 — main's import's colour, which its
+  // fallback keeps).
+  const prototypeLine = kind === "prototype" ? parsePrototypeText(card.oracle_text).prototype : null;
+  const prototypeColors = prototypeLine ? prototypeBandColors(prototypeLine.cost) : [];
+  const colorIdentity = prototypeColors.length > 0 ? prototypeColors : frameColorsFromScryfall(card);
   const rarity =
     card.rarity && SCRYFALL_RARITY[card.rarity]
       ? SCRYFALL_RARITY[card.rarity]
@@ -2493,6 +2558,9 @@ export function mapScryfallToFormPatch(
     // A leveler (TODO 4.5e): main's import of it, for the landing short of
     // the leveler frame and for every remix.
     ...(kind === "leveler" ? { printed_leveler_main: levelerImportFallbackOf(card) } : {}),
+    // A prototype (TODO 4.7): main's import of it, for the landing short of
+    // the Prototype frame and for every remix.
+    ...(kind === "prototype" ? { printed_prototype_main: prototypeImportFallbackOf(card) } : {}),
     // The collector line as the printing prints it (TODO 4.9b): its style
     // (or "off" for a pre-2015 frame) and the ★ of a foil-only printing.
     printed_collector: collectorStyleOfPrinting(card),

@@ -26,6 +26,7 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
 import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
+import { PrototypeEditor } from "@/components/creator/panels/prototype-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
@@ -59,9 +60,11 @@ type TextPanelProps = {
   rulesTextRef: React.MutableRefObject<PipTextEditorHandle | null>;
   /** Symbol insertion into rules_text at the caret (orchestrator-owned). */
   onInsertSymbol: (token: string) => void;
+  /** An edit of a stored card (the Prototype editor's colour note). */
+  editMode?: boolean;
 };
 
-export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
+export function TextPanel({ rulesTextRef, onInsertSymbol, editMode = false }: TextPanelProps) {
   const {
     control,
     register,
@@ -81,6 +84,10 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
   // LEVEL bands, and the level editor is the rules field (a view of the same
   // `rules_text`).
   const leveler = Boolean(profile.levels) && !textless;
+  // The Prototype frame (TODO 4.7): the Prototype row (the band) and the
+  // box under it — the Prototype editor is the rules field (a view of the
+  // same `rules_text`).
+  const prototype = Boolean(profile.prototype) && !textless;
   // The words row (TODO 6.2): the card's "this …" from its type and subtypes.
   const cardType = useWatch({ control, name: "card_type" });
   const subtypesText = useWatch({ control, name: "subtypes_text" });
@@ -102,7 +109,8 @@ export function TextPanel({ rulesTextRef, onInsertSymbol }: TextPanelProps) {
           that would say "Rules text" twice (TODO 3b.24). */}
       {station ? <StationEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
       {leveler ? <LevelerEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} /> : null}
-      {station || leveler ? null : (
+      {prototype ? <PrototypeEditor rulesTextRef={rulesTextRef} onInsertSymbol={onInsertSymbol} editMode={editMode} /> : null}
+      {station || leveler || prototype ? null : (
       <FieldGroup
         kind="control"
         label="Rules text"

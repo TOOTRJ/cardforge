@@ -129,6 +129,9 @@ import { KindChangeDialog } from "@/components/creator/kind-change-dialog";
 import { SecondPartLossDialog } from "@/components/creator/second-part-loss-dialog";
 import { ArtPanel } from "@/components/creator/panels/art-panel";
 import { TextPanel } from "@/components/creator/panels/text-panel";
+import { usePrototypeColorFollow } from "@/components/creator/panels/prototype-editor";
+import { prototypeBlocked } from "@/lib/creator/prototype-rows";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 import {
   useArtAutoFit,
   useImageNaturalSize,
@@ -316,6 +319,7 @@ import {
   followsTokenNyxDressIn,
   typeLineHasWord,
   typeWordFrameFor,
+  withTypeWord,
   KIND_DEFS,
   layoutKindTypeChoices,
   dfcFrontBodyFor,
@@ -1375,6 +1379,10 @@ export function CardCreatorForm({
   const partColorVerifiedKeys = useMemo(() => new Set(verifiedFrameKeys), [verifiedFrameKeys]);
   const partColorFollow = useSecondPartColorFollow({ control, setValue }, mode !== "edit", partColorVerifiedKeys);
   const markPartColorTouched = partColorFollow.markTouched;
+  // A new prototype's colour follows its prototype's cost (TODO 4.7, owner
+  // decision 4: the band's colour is the card's) until the maker picks one;
+  // an edit keeps its stored colour.
+  usePrototypeColorFollow({ control, setValue }, mode !== "edit");
   // A new card on a borderless frame starts with the nickname plate on
   // (TODO 6.3a) — a stored card's edit never switches it.
   useNicknamePlateFollow({ control, setValue }, mode !== "edit");
@@ -2755,6 +2763,16 @@ export function CardCreatorForm({
       setValue("supertype", supertypeLeavingToken(getValues("supertype")), {
         shouldDirty: true,
       });
+    }
+    // A NEW prototype (TODO 4.7, owner decision 5): every printed prototype
+    // is an Artifact Creature, so the kind's pick writes "Artifact" into the
+    // type words — a word the maker may remove (the frame stays the
+    // artifact frame whatever the words say).
+    if (options.byUser && nextKind === "prototype" && prevKind !== "prototype") {
+      const supertype = getValues("supertype") ?? "";
+      if (!typeLineHasWord({ cardType: patch.card_type, supertype }, "Artifact")) {
+        setValue("supertype", withTypeWord(supertype, "Artifact"), { shouldDirty: true });
+      }
     }
     const identitySnapshot = {
       title: getValues("title") ?? "",
@@ -6159,6 +6177,7 @@ export function CardCreatorForm({
                     onInsertSymbol={(token) =>
                       insertSymbol(rulesTextRef, token)
                     }
+                    editMode={mode === "edit"}
                   />
                 )}
                 <AbilitiesPanel statVis={statVis} />
@@ -6671,7 +6690,15 @@ export function CardCreatorForm({
       // chapter group takes it (its step opened, scrolled to the middle of
       // the view — clear of the sticky bars).
       const sagaRow = first === "saga_chapters" ? sagaNumeralsErrorRows(formErrors)[0] : undefined;
+      // …and a prototype with no Prototype line (TODO 4.7): the row's cost
+      // takes it — the same reading that puts the message in the row
+      // (prototypeBlocked).
+      const prototypeHold =
+        first === "rules_text" && getFrameProfile(normalizeFrameTemplate(getValues("frame_style.template"))).prototype
+          ? prototypeBlocked(getValues("rules_text"))
+          : null;
       if (sagaRow !== undefined) goToField(sagaNumeralsField(sagaRow));
+      else if (prototypeHold && formErrors.rules_text?.message === prototypeHold.message) goToField(prototypeHold.field);
       else if (first) showField(first);
     },
   );

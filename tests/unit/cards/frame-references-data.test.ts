@@ -197,6 +197,10 @@ const DOCUMENTED_NULLS = new Set([
   // frame, ROE 2010 — another design). The four masters are Card
   // Conjurer's drawing alone, judged by eye (owner decision 5a).
   "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
+  // The Prototype frame (TODO 4.7): no gold prototype is printed — Card
+  // Conjurer's drawing, judged by eye — and `c` is the artifact frame with
+  // no band (no prototype of no colour is printed; never offered).
+  "prototype/m", "prototype/c",
   // The saga creature (TODO 4.5d): no multicolour one-faced summon.
   "sagacreature/m",
   // The textured saga (TODO 4.5d): no colourless one printed with a black

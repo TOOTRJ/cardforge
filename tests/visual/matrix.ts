@@ -171,6 +171,8 @@ const KIND_COLOUR: Record<CardKind, VisualColour> = {
   // An Omen card (TODO 4.27): TDM #136 Bloomvine Regent's green.
   omen: "g",
   leveler: "u",
+  // A prototype (TODO 4.7): BRO #34 Autonomous Assembler's white band.
+  prototype: "w",
   split: "wu",
   aftermath: "b",
   // A Room (TODO 4.27): DSK #43's blue.
@@ -446,6 +448,25 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
         flavor_text: null,
         power: long ? "3" : "1",
         toughness: long ? "3" : "1",
+      };
+    case "prototype":
+      // The prototype (TODO 4.7): BRO #34 Autonomous Assembler short (its
+      // oracle text, Scryfall's shape; the two-symbol box); long, a
+      // Legendary creature (the crown cases draw its crown) with a
+      // FOUR-symbol prototype cost — the run-on box, the band's first line
+      // breaking short of it — and a full box under the band with flavour.
+      return {
+        title: long ? "Skitterbeam Battalion of the Unending Forge" : "Autonomous Assembler",
+        card_type: "creature",
+        supertype: long ? "Legendary Artifact" : "Artifact",
+        subtypes: long ? ["Construct"] : ["Assembly-Worker"],
+        cost: long ? "{9}" : "{5}",
+        rules_text: long
+          ? `Prototype ${pips(colour, 1, 3)} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nTrample, haste\nWhen this creature enters, if you cast it, create two tokens that are copies of it. Those tokens gain haste until end of turn. Sacrifice them at the beginning of the next end step.`
+          : `Prototype ${pips(colour, 1, 1)} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance\n{1}, {T}: Put a +1/+1 counter on target Assembly-Worker you control.`,
+        flavor_text: long ? "While Urza’s machines favored defense, Mishra built his to end the war quickly." : null,
+        power: long ? "6" : "4",
+        toughness: long ? "6" : "5",
       };
     case "room":
       // The Room (TODO 4.27): DSK #43 Bottomless Pool // Locker Room short;
@@ -946,6 +967,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   // (opt-in: no leveler is printed legendary): a colour, the artifact silver
   // on a colourless card (c → a), gold.
   ["m15leveler", ["g", "c", "wub"]],
+  // TODO 4.7: the Prototype frame's crown — M15's artifact band (c → a under
+  // every band: the frame is the artifact frame) over its title bar (opt-in:
+  // no prototype is printed legendary): a band colour, gold.
+  ["prototype", ["u", "wub"]],
 ];
 /** Square corners (print): a black border, a ring, art to the edge, landscape. */
 /** No art (`art_url` null): the empty-art box, and no under-frame layer on a
@@ -3077,6 +3102,8 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "extendedartstation",
   // TODO 4.5e: the leveler frame (M15's notch over its last band).
   "m15leveler",
+  // TODO 4.7: the Prototype frame (the artifact's notch under every band).
+  "prototype",
   // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
   "m15ub", "m15ubartifact", "m15ubland",
   // …and their extended-art dress's (the pack's own piece).

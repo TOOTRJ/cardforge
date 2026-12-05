@@ -138,6 +138,9 @@ describe("the main box on every template", () => {
         // The leveler frame (TODO 4.5e): M15's margins on its top band's
         // column (the prints' lines from x 131–134).
         "m15leveler",
+        // The Prototype frame (TODO 4.7): M15's margins on the box under its
+        // band (the prints' lines from x 131–133).
+        "prototype",
         // The saga creature (TODO 4.5d): M15's box under the raised bar —
         // and its double-faced back's (part B), the same box.
         "sagacreature", "sagacreaturedfcback",

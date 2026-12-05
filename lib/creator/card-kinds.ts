@@ -97,6 +97,12 @@ export const CARD_KIND_VALUES = [
   // abilities — on the `m15leveler` frame. Its text is Scryfall's own shape
   // in the one rules text (lib/cards/leveler.ts).
   "leveler",
+  // The prototype creature (TODO 4.7; The Brothers' War 2022): an artifact
+  // creature with a second cost and P/T it may be cast for, printed in an
+  // inset band at the top of its text box in that cost's colour — on the
+  // `prototype` frame. Its prototype is a line of the one rules text
+  // ("Prototype {1}{W} — 2/2 (…)", Scryfall's shape: lib/cards/prototype.ts).
+  "prototype",
   "split",
   "aftermath",
   // The Room (TODO 4.27, Duskmourn 2024): ONE enchantment with two doors —
@@ -240,6 +246,12 @@ const RAW_KIND_DEFS: Record<CardKind, Omit<KindDef, "inlineSecondFace">> = {
     layoutTemplates: ["m15leveler"],
     previewTemplate: "m15leveler",
   },
+  prototype: {
+    label: "Prototype",
+    cardType: "creature",
+    layoutTemplates: ["prototype"],
+    previewTemplate: "prototype",
+  },
   split: {
     label: "Split",
     cardType: "instant",
@@ -339,7 +351,7 @@ export const KIND_DEFS: Record<CardKind, KindDef> = Object.fromEntries(
 //     defense slot.
 // ---------------------------------------------------------------------------
 
-type LayoutKind = "saga" | "adventure" | "prepare" | "omen" | "leveler" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
+type LayoutKind = "saga" | "adventure" | "prepare" | "omen" | "leveler" | "prototype" | "split" | "aftermath" | "room" | "flip" | "transform" | "mdfc";
 
 export { DFC_FACE_TYPES };
 
@@ -358,6 +370,10 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   //     which imports as the land it is) is a creature (62 printings,
   //     Scryfall 2026-12-04): the creature alone; its P/Ts are its point.
   leveler: ["creature"],
+  //   • prototype — every printed prototype is an artifact creature (49
+  //     printings, Scryfall 2026-12-04): the creature alone; its two P/Ts
+  //     are its point.
+  prototype: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   room: ["enchantment"],
@@ -804,6 +820,10 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
   // frame's box.
   m15leveler: ["leveler"],
+  // The Prototype frame (TODO 4.7) is new — no stored card sits on it — and
+  // the Prototype kind's alone, as the kind wears it alone (EXCLUSIVE_KINDS):
+  // no creature borrows its band, no prototype another frame's box.
+  prototype: ["prototype"],
 };
 
 /** The extended-art frame's land dress (TODO 4.7, owner Round 63): the one
@@ -821,7 +841,7 @@ export function extendedArtDressFor(kind: CardKind, template: FrameTemplate): Fr
 }
 
 /** Kinds that wear ONLY a template whose trade dress names them. */
-const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "omen", "room", "leveler"]);
+const EXCLUSIVE_KINDS: ReadonlySet<CardKind> = new Set<CardKind>(["emblem", "prepare", "omen", "room", "leveler", "prototype"]);
 
 /** True for a kind that wears only its own templates (EXCLUSIVE_KINDS: the
  *  emblem, the Prepare creature, the Omen creature, the Room): no resolve
@@ -890,6 +910,9 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // The leveler (TODO 4.5e): a creature, every printing it draws — new, so
   // no stored card of another type predates it.
   m15leveler: LAYOUT_KIND_CARD_TYPES.leveler,
+  // The Prototype frame (TODO 4.7): a creature, every printing it draws —
+  // new, so no stored card of another type predates it.
+  prototype: LAYOUT_KIND_CARD_TYPES.prototype,
 };
 
 /** The card type a layout template judged by the kind gate refuses

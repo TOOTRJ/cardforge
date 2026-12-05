@@ -22,6 +22,7 @@ import type { CardCorners } from "@/lib/cards/output-corners";
 import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/render/art-source";
 import { cardStation } from "@/lib/cards/station-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
+import { cardPrototype, cardPrototypeLayout, prototypeBoxRulesText, prototypeCostPiecePath } from "@/lib/cards/prototype-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
   NAME_COST_GAP_PCT,
@@ -810,7 +811,9 @@ function CardImage({
   const sagaContent = layout.chapters && !textless
     ? (sagaCreature ?? resolveSagaChapters(card.faceContent, card.rulesText))
     : null;
-  const boxRulesText = sagaCreature ? sagaCreature.creatureText : card.rulesText;
+  // …and on the Prototype frame (TODO 4.7) the box under the band holds
+  // every line but the Prototype line, which the band draws.
+  const boxRulesText = sagaCreature ? sagaCreature.creatureText : prototypeBoxRulesText(layout, card.rulesText);
   const sagaRailLayout = profileSagaRail(layout, sagaContent, aspect);
   const sagaDrawing = sagaRailLayout ? sagaRailDrawing(sagaRailLayout, rulesTarget) : null;
   const railPieces =
@@ -880,8 +883,20 @@ function CardImage({
   // …or the LEVELER frame's three fixed bands (TODO 4.5e;
   // lib/cards/leveler-layout.ts): the same drawing — no pieces, the master
   // paints its bands, arrows and plates — through the same path.
-  const station = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
-  const stationPieces = station?.drawing.pieces ?? [];
+  // …or the PROTOTYPE frame's band (TODO 4.7; lib/cards/prototype-layout
+  // .ts): its text, its cost in its box and its P/T — the box a
+  // frames-bucket piece (preloaded: frameAssetPathsFor), the band and its
+  // plate the master's pixels.
+  const station = textless
+    ? null
+    : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ??
+      cardLeveler(layout, card, holoStamp?.keepOut ?? null) ??
+      cardPrototype(layout, card, masterKey));
+  const stationPieces = (station?.drawing.pieces ?? []).flatMap((piece) => {
+    if (!piece.path) return [piece];
+    const href = getFrameOverlayDataUrl(piece.path);
+    return href ? [{ ...piece, href }] : [];
+  });
   // The card's text alignment (FrameStyle.rulesAlign, TODO 4.21e): every
   // rules box of the card alike; the layout applies it only on a frame that
   // offers the choice (lib/cards/rules-box.ts rulesAlignOf).
@@ -1739,6 +1754,27 @@ function CardImage({
             />
           ))
         : null}
+      {/* The Prototype band's cost (TODO 4.7): the cost row's discs and
+          shadow at the band's own size, right-aligned and centred in its
+          box — the preview's twin. */}
+      {(station?.drawing.costs ?? []).map((c, i) => (
+        <div
+          key={`station-cost-${i}`}
+          style={{
+            ...slotBox(c.rect),
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+          }}
+        >
+          <CostGlyphs
+            cost={c.cost}
+            fontSize={fpx(c.discPct, width)}
+            overrides={card.pipOverrides}
+            symbols={{ ...symbols, costGapDiscs: c.gapDiscs }}
+          />
+        </div>
+      ))}
       {/* The transform front's reverse P/T (TODO 5.1a): the BACK's P/T in
           the grey tab the master paints, only when the back prints one (the
           tab prints empty otherwise, owner decision Q7); no plate — the
@@ -4737,6 +4773,15 @@ export function frameAssetPathsFor(source: CardPreviewData): string[] {
   }
   for (const overlay of resolveFrameOverlays(layout, card.frameStyle, { ...anatomyFactsOf(card), colorKey })) {
     paths.push(overlay.path);
+  }
+  // The Prototype band's cost box (TODO 4.7, lib/cards/prototype-layout
+  // .ts) — the piece of the length the band's cost needs, keyed by the
+  // master CardImage draws.
+  if (layout.prototype && !layout.textless) {
+    const masterKey = frameMasterKey(layout, card.colorIdentity as ColorIdentity[] | undefined, card, card.frameStyle);
+    const band = cardPrototypeLayout(layout, card);
+    const piece = band ? prototypeCostPiecePath(band, masterKey) : null;
+    if (piece) paths.push(piece);
   }
   // A masthead's pieces (lib/cards/masthead.ts) — only where the card's
   // cost row needs them, keyed by the master CardImage draws.

@@ -50,6 +50,7 @@ import {
 } from "@/lib/cards/face-content";
 import { parseStationText, serializeStation } from "@/lib/cards/station";
 import { mapLevelerParts } from "@/lib/cards/leveler";
+import { mapPrototypeParts } from "@/lib/cards/prototype";
 import { kindFromCard } from "@/lib/creator/card-kinds";
 
 /** How a field is read: a card name, a type-line part (supertype, subtype),
@@ -451,6 +452,14 @@ function storedRowTexts(stored: StoredTypographyText | null): Set<string> {
       return part;
     });
   }
+  // A prototype's box (TODO 4.7): every line but the Prototype line — the
+  // abilities box of the Prototype editor; the line is the band's row.
+  if (stored?.rules_text && storedKindOf(stored) === "prototype") {
+    mapPrototypeParts(stored.rules_text, (part) => {
+      texts.add(asResent(part));
+      return part;
+    });
+  }
   if (stored?.rules_text) {
     const text = stored.rules_text.replace(/\r/g, "");
     for (const row of loyaltyFromRulesText(text)) texts.add(asResent(row.text));
@@ -494,6 +503,13 @@ function plainTextRows(
   // the stored card already holds keeps its characters; only an edited one
   // is converted, and the level and P/T lines never are.
   if (kind === "leveler") return mapLevelerParts(text, (part) => row(part, RULES_MAX));
+  // A prototype (TODO 4.7): its text is the Prototype editor's two parts —
+  // the Prototype line (its cost, P/T and print's reminder, written by the
+  // editor in Scryfall's shape) and the abilities box, every other line
+  // (lib/cards/prototype.ts mapPrototypeParts). The box the stored card
+  // already holds keeps its characters; only an edited one is converted,
+  // and the Prototype line never is.
+  if (kind === "prototype") return mapPrototypeParts(text, (part) => row(part, RULES_MAX));
   if (kind === "planeswalker") {
     const rows = loyaltyFromRulesText(text);
     if (rows.length === 0 || serializeLoyalty(rows) !== text) return null;
