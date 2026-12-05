@@ -126,6 +126,27 @@ export const M15_HOLO_STAMP_OVAL: Rect = { leftPct: 45.54, topPct: 91.72, widthP
  *  1928–1991 (measured on the pieces, 2026-10-02). */
 export const M15PW_HOLO_STAMP_OVAL: Rect = { ...M15_HOLO_STAMP_OVAL, topPct: 91.72 - (7 / 2100) * 100 };
 
+/** The Class and Case frames' oval (TODO 4.5e PR 2): M15's ellipse 6 px
+ *  (0.286 %H) higher — the stamped prints' silver reads 686–814 × 1921–1986
+ *  on BLB / BLC / MKM / MKC, where M15's prints read 1927–1992 (measured
+ *  2026-12-05; scripts/lib/class-stamp.mjs). */
+export const CLASS_HOLO_STAMP_OVAL: Rect = { ...M15_HOLO_STAMP_OVAL, topPct: 91.72 - (6 / 2100) * 100 };
+
+/** The Class and Case arch (TODO 4.5e PR 2): how far the black border rises
+ *  into the frame's foot (HD px) at |x − 750| = 0, 2, 4, … (linear between;
+ *  0 from the last entry on). The build's copy is scripts/lib/class-stamp.mjs
+ *  CLASS_STAMP.lift (a unit test holds the two equal). */
+export const CLASS_ARCH_LIFT_PX: readonly number[] = [
+  17.0, 17.0, 17.0, 16.9, 16.8, 16.7, 16.6, 16.4, 16.2, 16.0, 15.7, 15.5, 15.2, 14.8, 14.5, 14.1, 13.7, 13.2, 12.7, 12.2,
+  11.7, 11.1, 10.4, 9.8, 9.1, 8.3, 7.5, 6.7, 5.8, 4.9, 3.9, 2.8, 1.7, 0.5, 0,
+];
+
+/** The rules keep-out while the Class / Case stamp is drawn: the risen
+ *  border's bounds (x 682–818 from its top at 1916 to the border, 1933) —
+ *  under the type bar, far below the text column (it ends at 1758), so no
+ *  text is ever held off it; declared because every notch declares one. */
+export const CLASS_HOLO_STAMP_KEEP_OUT: Rect = { leftPct: (682 / 1500) * 100, topPct: (1916 / 2100) * 100, widthPct: (136 / 1500) * 100, heightPct: (17 / 2100) * 100 };
+
 /** The margin the art bitmap draws beyond the oval, in HD px: a ring of
  *  the notch's own black, so the bitmap covers the notch piece's cut (the
  *  oval plus 2 px, HOLO_STAMP_CUT_MARGIN_PX) with a pixel to spare and the

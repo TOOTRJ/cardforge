@@ -435,7 +435,7 @@ describe("visual-regression matrix", () => {
     expect([...new Set(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).map((c) => c.template))].sort()).toEqual(
       FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).nicknamePlate).sort(),
     );
-    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "saganyx", "doublefeatureland"]);
+    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "mysticalarchive", "tardis", "saganyx", "doublefeatureland", "class"]);
   });
 
   it("bakes the two-colour frame (TODO 4.6b) on every template that draws pairs, in each dress it draws", () => {

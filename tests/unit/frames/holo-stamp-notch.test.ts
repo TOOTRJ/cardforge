@@ -159,6 +159,10 @@ describe("the recipe is the profile's slot", () => {
       const profile = getFrameProfile(template);
       const slot = profile.overlays?.find((s) => s.anatomy === "holoStamp");
       if (!slot || !(profile.twoColorMasters ?? []).length) continue;
+      // (…but a piece that is the same over every master — the Class's
+      // black border risen, TODO 4.5e PR 2: one key `k` for every colour and
+      // pair — is keyed by nothing: tests/unit/frames/class-stamp.test.ts.)
+      if (slot.keys.length === 1 && Object.values(slot.keyMap ?? {}).every((key) => key === slot.keys[0])) continue;
       for (const pair of TWO_COLOR_PAIRS) expect(slot.keyMap?.[pair] ?? pair, `${template} ${pair}`).toBe(pair);
       expect(slot.keys).toEqual(expect.arrayContaining([...TWO_COLOR_PAIRS]));
     }

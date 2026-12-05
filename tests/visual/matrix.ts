@@ -3206,6 +3206,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.25 / 4.39: the Universes Beyond full-art basic's triangle (the
   // pack's one black notch under the type bar).
   "m15fullartlandub",
+  // TODO 4.5e PR 2: the Class and Case frames' (the black border risen into
+  // the frame's foot — one piece for every master).
+  "class", "case",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's
@@ -3244,6 +3247,8 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.27b: the Prepare pairs (a piece per pair master, either dress)
   // and the extended-art dress's.
   "prepare", "extendedartprepare",
+  // TODO 4.5e PR 2: the Class pairs (the one piece over the gold foot).
+  "class",
 ];
 
 /** A rules text whose fitted last line enters the arch on m15 (found on the
@@ -3786,6 +3791,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The Modern Horizons 2 sketch (TODO 4.67): the gold-split and hybrid
   // dresses, the artifact dress's gold-bar pairs, and the crown's pairs.
   "mh2sketch", "mh2sketchartifact",
+  // The Class (TODO 4.5e PR 2): the gold-split dress (the paper and the
+  // pinline split).
+  "class",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

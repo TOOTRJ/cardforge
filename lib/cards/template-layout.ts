@@ -63,6 +63,8 @@ import {
   M15PW_HOLO_STAMP_OVAL,
   M15_HOLO_STAMP_KEEP_OUT,
   M15_HOLO_STAMP_OVAL,
+  CLASS_HOLO_STAMP_KEEP_OUT,
+  CLASS_HOLO_STAMP_OVAL,
   MH2SKETCH_HOLO_STAMP_KEEP_OUT,
   MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE,
   OMEN_HOLO_STAMP_KEEP_OUT,
@@ -7944,6 +7946,32 @@ export const EXTENDED_ART_UB_HOLO_STAMP: FrameOverlaySlot = {
 };
 
 /**
+ * The holofoil stamp's notch on the CLASS and CASE frames (TODO 4.5e PR 2;
+ * owner decision 10a: an addition each card opts into, `frame_style.stamp`):
+ * print does not arch the pinline here — the black border RISES into the
+ * frame's foot over the oval (48 of the 62 plain Classes, 16 of the 24
+ * plain Cases: the rares). PipGlyph's own piece (scripts/build-class-stamp
+ * .mjs, the arch in scripts/lib/class-stamp.mjs CLASS_STAMP): black, its
+ * alpha each pixel's share of the risen border, 140 × 20 px at 680, 1914,
+ * 1:1 at HD — ONE piece for every master (the seven, the Class's pairs:
+ * over any foot it is that border risen and nothing else), so every key maps
+ * onto `k`. The oval is 6 px above M15's (CLASS_HOLO_STAMP_OVAL). Set on the
+ * class and case entries only.
+ */
+export const CLASS_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // CLASS_STAMP.box in scripts/lib/class-stamp.mjs (a unit test holds them
+  // together).
+  rect: { leftPct: (680 / 1500) * 100, topPct: (1914 / 2100) * 100, widthPct: (140 / 1500) * 100, heightPct: (20 / 2100) * 100 },
+  assetPathTemplate: "/frames/classholostamp/{key}.png",
+  keys: ["k"],
+  keyMap: Object.fromEntries(
+    ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].map((key) => [key, "k"]),
+  ),
+  stamp: { shape: "oval", oval: CLASS_HOLO_STAMP_OVAL, keepOut: CLASS_HOLO_STAMP_KEEP_OUT },
+};
+
+/**
  * The holofoil stamp's notch on the PREPARE frame (TODO 4.27b): print
  * arches the text box's foot — its bottom bevel, the pinline and the black
  * border — over the oval across the creature's box AND the strip under the
@@ -10376,10 +10404,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
   // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,
   // line 2 1999–2027, from x 97–99), opt-in per card. No crown (no legendary
-  // Class or Case is printed), no pairs and no stamp notch yet (TODO 4.5e
-  // PR 2).
-  class: { ...CLASS, collector: M15_COLLECTOR },
-  case: { ...CASE, collector: M15_COLLECTOR },
+  // Class or Case is printed). PR 2 (owner decision 10a — additions each
+  // card opts into): the holofoil stamp's notch (CLASS_HOLO_STAMP, both) and,
+  // on the Class alone, the gold-split pair masters (`frame_style.twoColor`:
+  // AFR #217 / #222 / #228 / #230 / #233, BLC #36 — no two-colour Case and
+  // no paper hybrid Class was printed).
+  class: { ...CLASS, collector: M15_COLLECTOR, twoColorMasters: ["split"], overlays: [CLASS_HOLO_STAMP] },
+  case: { ...CASE, collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the

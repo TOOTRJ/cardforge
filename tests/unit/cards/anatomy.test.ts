@@ -424,6 +424,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The textured saga (TODO 4.5d): its gold-split pairs, and no crown (no
       // legendary textured saga is printed).
       t === "saganyx" ||
+      // The Class (TODO 4.5e PR 2): its gold-split pairs, and no crown (no
+      // legendary Class is printed).
+      t === "class" ||
       OLD_FRAME_PAIRED.includes(t) ||
       // The Strixhaven Mystical Archive (TODO 4.11 wave 2): its pair masters
       // and no crown (no legend prints on it).
@@ -548,6 +551,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // artifact dress (the gold bars over the artifact field).
       mh2sketch: ["split", "hybrid"],
       mh2sketchartifact: ["split"],
+      // The Class (TODO 4.5e PR 2): the gold-split (the paper and the pinline
+      // split); no hybrid Class on paper, no two-colour Case.
+      class: ["split"],
     });
     // The borderless frames draw their crown from the crowned twins, not a
     // band (4.6f): no crown slot, crownMasters set. (Their one overlay is
@@ -662,7 +668,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "sourcematerial",
     // …and the Modern Horizons 2 sketch pair's (TODO 4.67): each master's own
     // foot lifted along print's arch.
-    "mh2sketch", "mh2sketchartifact"];
+    "mh2sketch", "mh2sketchartifact",
+    // …and the Class and Case frames' (TODO 4.5e PR 2): the black border
+    // risen into the frame's foot.
+    "class", "case"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

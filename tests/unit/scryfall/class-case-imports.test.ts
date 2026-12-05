@@ -15,9 +15,10 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //   • short of the frame in the card's colour: main's landing, M15 — the
 //     note naming 4.5e now, where main's named 4.27;
 //   • once the frame is verified: EXACT on `class` / `case` for a plain
-//     one-colour printing; NEAREST there for the two-colour Classes (the gold
-//     frame until the gold-split pairs, PR 2) and the textured 2026 printings
-//     (the starfield look, PR 3); the colourless Case (MKM #1) lands on main's
+//     printing — the two-colour Classes on their gold-split pairs since PR 2
+//     (riding the `m` tick, the switch on as printed) and every stamped one
+//     with its stamp; NEAREST there for the textured 2026 printings (the
+//     starfield look, PR 3); the colourless Case (MKM #1) lands on main's
 //     M15 whatever is ticked — its print is the see-through frame (PR 3),
 //     never `case/c`'s artifact stand-in (owner decision 12; the #858
 //     check); the borderless one-offs stay 4.38's.
@@ -38,6 +39,7 @@ const UNVERIFIED = new Set(ALL.filter((k) => !k.startsWith("class/") && !k.start
 const plain = (key: string) => card(key).border_color === "black";
 const textured = (key: string) => (card(key).frame_effects ?? []).includes("enchantment");
 const twoColour = (key: string) => (card(key).colors ?? []).length === 2;
+const hybrid = (key: string) => twoColour(key) && /\{[WUBRG]\/[WUBRG]\}/.test(card(key).mana_cost ?? "");
 
 describe("the Class and Case printings, imported", () => {
   it("captures all 100: 73 Classes, 27 Cases", () => {
@@ -96,12 +98,21 @@ describe("the Class and Case printings, imported", () => {
         expect(patch.frame_template, key).toBe("m15");
       } else {
         expect(patch.frame_template, key).toBe(card(key).layout);
-        expect(patch.frame_match?.status, key).toBe(twoColour(key) || textured(key) ? "nearest" : "exact");
+        // The two-colour Classes are exact since PR 2 (the gold-split pairs,
+        // riding the `m` tick), the switch on as printed; the textured 2026
+        // printings stay nearest (the starfield, PR 3).
+        // (YSOS #13, an Arena card, is a HYBRID two-colour Class: no hybrid
+        // dress is built — none was printed on paper — so it stays nearest
+        // with that gap.)
+        expect(patch.frame_match?.status, key).toBe(textured(key) || hybrid(key) ? "nearest" : "exact");
+        if (!hybrid(key)) expect(patch.printed_two_color, key).toBe(twoColour(key) ? true : undefined);
+        // The stamp follows the printing (PR 2: the notch on both frames).
+        expect(patch.printed_stamp, key).toBe(card(key).security_stamp === "oval" ? "oval" : "none");
       }
     }
     expect(table).toEqual({
-      "exact class": 41,
-      "nearest class": 29,
+      "exact class": 62,
+      "nearest class": 8,
       "exact case": 25,
       "nearest case": 1,
       // MKM #1 (main's M15), and the borderless one-offs where main landed

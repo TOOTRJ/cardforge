@@ -2249,8 +2249,16 @@ describe("provenance and hygiene", () => {
         // tests/unit/frames/source-material.test.ts.
         "sourcematerial",
         "sourcematerialholostamp",
+        // …and the Class and Case frames' stamp notch (TODO 4.5e PR 2):
+        // PipGlyph's own piece from no source file (scripts/build-class-stamp
+        // .mjs: the black border risen along print's arch); its own test:
+        // tests/unit/frames/class-stamp.test.ts.
+        "classholostamp",
       ].sort(),
     );
+    expect(provenance.classholostamp.source).toBe("pipglyph");
+    expect(provenance.classholostamp.converter).toBe("scripts/build-class-stamp.mjs");
+    expect(provenance.classholostamp.commit).toBeUndefined();
     expect(provenance.mdfccolourless.source).toBe("pipglyph");
     expect(provenance.mdfccolourless.converter).toBe("scripts/build-mdfc-colourless-frames.mjs");
     expect(provenance.breakingnewsmasthead.source).toBe("pipglyph");

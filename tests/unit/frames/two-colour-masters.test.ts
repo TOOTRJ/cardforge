@@ -151,6 +151,9 @@ describe("the declared pair masters", () => {
       // dress (tests/unit/frames/mh2-sketch-importer.test.ts).
       mh2sketch: 20,
       mh2sketchartifact: 10,
+      // …and the Class's ten (TODO 4.5e PR 2): 4.6b's gold-split on the class
+      // pack's own masks (tests/unit/frames/class-case-importer.test.ts).
+      class: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);
