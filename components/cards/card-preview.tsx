@@ -1202,7 +1202,10 @@ function CardFace({
   // v32) it shrinks to the room its band leaves it wherever the cost is.
   // A socketed cost (the futureshifted frame, costArc) is never in the
   // title band: the name has all of it (the bake's twin).
-  const titleFit = fitTitleBand(layout, safeTitle, showCost && !layout.costArc ? face.cost : null, orientationFromAspect(aspect));
+  // The cost the title band holds: none on the futureshifted frame, whose
+  // pips sit on the art window's arc (TODO 4.15, `costArc`).
+  const costInTitle = showCost && !layout.costArc;
+  const titleFit = fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect));
   // A measured name the fit shrank shows at the stored HD bake's whole px
   // (measuredLinePreviewPct); the old path keeps its fitted size.
   const titleSizePct = !titleFit
@@ -1673,7 +1676,7 @@ function CardFace({
             ? smallCapsRunsPreview(layout.title, titleFit ? titleSizePct : layout.title.sizePct, displayLine(titleFit ? titleFit.text : safeTitle))
             : displayLine(titleFit ? titleFit.text : safeTitle)}
         </span>
-        {showCost && !layout.costArc && !layout.costRect ? (
+        {costInTitle && !layout.costRect ? (
           <LayerCostGlyphs
             cost={face.cost}
             disc={costDisc(layout.costSizePct ?? layout.title.sizePct, orientationFromAspect(aspect), symbols)}

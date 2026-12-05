@@ -55,8 +55,8 @@ describe("undrawableSymbols — every symbol the font has draws, so none is name
     }
   });
 
-  it("the styles read are ALL of them — the 1993 frame's \"original\" (TODO 4.10c) with the three before it, and the source-material frame's \"flat\" (TODO 4.36)", () => {
-    expect(STYLES.map((style) => style.id).sort()).toEqual(["1997", "2003", "flat", "modern", "original"]);
+  it("the styles read are ALL of them — the 1993 frame's \"original\" (TODO 4.10c) with the three before it, the source-material frame's \"flat\" (TODO 4.36) and the futureshifted \"future\" (TODO 4.15)", () => {
+    expect(STYLES.map((style) => style.id).sort()).toEqual(["1997", "2003", "flat", "future", "modern", "original"]);
   });
 
   it("\"original\": a symbol the style draws as an IMAGE is drawable — with the font's glyph or without one — and never named", () => {

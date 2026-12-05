@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 90 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -286,6 +286,13 @@ into `.frames-build/` — 88 templates today (`CC_TEMPLATES` in
   w u b r g m whole with the text column's paper toned to our M15 masters'
   (`CLASS_PRINT_TONES`), `c` its artifact frame standing in, never verified
   ([The Class and Case frames](#the-class-and-case-frames-45e));
+- the Future Sight frame (4.15, an addition): future and futureland — the
+  'Future Shifted' pack (744 px) upscaled once to 1500 × 2100 (`workSize`),
+  its round corners and soft outer rim flattened onto black, RE-CUT and
+  TONED region by region onto Future Sight 2007's prints
+  (`scripts/lib/future-2007.mjs`: `c` the artifact frame, the land the
+  pack's one land frame on every key), its plates as drawn
+  ([The Future Sight frame](#the-future-sight-frame-415));
 
 - the extended-art frame and the textless promo pair (4.7 / 4.35 / 4.42,
   layout v58): extendedart — the accurate 'Extended Art Frames' pack whole,
@@ -3270,7 +3277,7 @@ ones (`inlineSymbolStyle` drops the ring).
 **The type icon** (`FrameProfile.typeIcon`): the Mana font's card-type
 glyph — the same drawings Future Sight printed, OFL, already in both
 renderers — centred in the master's disc (95–175 × 100–180 px), dark on the
-white and artifact frames and light on the rest. `typeIconSuffix` picks it
+white and artifact frames and on the land, light on the rest. `typeIconSuffix` picks it
 from what the card IS (its card type and the card-type words of its
 supertype, never `printed_types`): two card types or more, Kindred
 included, print the multitype diamond, as FUT #20, #24, #56 and #174 do.

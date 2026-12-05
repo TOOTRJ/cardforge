@@ -101,12 +101,13 @@ export function futureMaps() {
  *  its row median is read over, and how far its run may reach. A run ends
  *  where the luma leaves the row's median by more than `edge` (the bars'
  *  and the box's outlines are dark on the light keys and light on the dark
- *  ones). The text box stops short of the P/T plate's corner
- *  (`plateCorner`) and keeps only its opaque pixels (its top inside the
- *  art's circle is see-through). */
+ *  ones). The text box runs under the P/T plate's corner too (a card
+ *  with no P/T shows it: the pack draws it lighter than the box) and keeps
+ *  only its opaque pixels (its top inside the art's circle is
+ *  see-through). */
 export const FUTURE_REGION_SCAN = Object.freeze({
   title: Object.freeze({ rows: [98, 246], from: 760, median: [500, 1300], reach: [160, 1395], edge: 42 }),
-  text: Object.freeze({ rows: [1322, 1866], from: 700, median: [350, 1050], reach: [80, 1425], edge: 42, plateCorner: [1128, 1846] }),
+  text: Object.freeze({ rows: [1322, 1866], from: 700, median: [350, 1050], reach: [80, 1425], edge: 42 }),
   /** The opaque frame inside the black border, past the bars and the box. */
   body: Object.freeze({ box: [74, 75, 1426, 2025], minAlpha: 250 }),
 });
@@ -127,7 +128,6 @@ function runsPlane(L, alpha, scan, { inset = 2, sigma = 1.2, opaqueOnly = false 
     while (xl - 1 > scan.reach[0] && !off(xl - 1)) xl -= 1;
     let xr = scan.from;
     while (xr + 1 < scan.reach[1] && !off(xr + 1)) xr += 1;
-    if (scan.plateCorner && y >= scan.plateCorner[1]) xr = Math.min(xr, scan.plateCorner[0]);
     for (let x = xl + inset; x <= xr - inset; x += 1) {
       if (opaqueOnly && alpha[y * W + x] < 250) continue;
       plane[y * W + x] = 1;

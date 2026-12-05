@@ -366,8 +366,12 @@ describe("the name's fit", () => {
   it("takes its text, size and width from fitTitleBand in both renderers, with the cost the band draws", () => {
     // fitTitleBand keeps fitDetachedCostTitle for every slot without the
     // measured flag (tests/unit/cards/title-band.test.ts).
-    expect(PREVIEW).toContain("fitTitleBand(layout, safeTitle, showCost ? face.cost : null, orientationFromAspect(aspect))");
-    expect(BAKE).toContain("fitTitleBand(layout, title, showCost ? card.cost : null, orientation)");
+    // (…the cost the band HOLDS: none where a frame sets its pips on the
+    // art window's arc — the futureshifted frame, TODO 4.15.)
+    expect(PREVIEW).toContain("const costInTitle = showCost && !layout.costArc;");
+    expect(BAKE).toContain("const costInTitle = showCost && !layout.costArc;");
+    expect(PREVIEW).toContain("fitTitleBand(layout, safeTitle, costInTitle ? face.cost : null, orientationFromAspect(aspect))");
+    expect(BAKE).toContain("fitTitleBand(layout, title, costInTitle ? card.cost : null, orientation)");
     expect(BAKE).toContain('const orientation: CardOrientation = layout.orientation === "landscape" ? "landscape" : "portrait";');
     expect(PREVIEW).not.toContain("fitDetachedCostTitle(");
     expect(BAKE).not.toContain("fitDetachedCostTitle(");

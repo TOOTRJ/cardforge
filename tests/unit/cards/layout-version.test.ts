@@ -494,6 +494,9 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 4.5e's Class and Case frames.
   "class",
   "case",
+  // TODO 4.15's futureshifted pair.
+  "future",
+  "futureland",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -2587,7 +2590,10 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // (…the source-material frame, TODO 4.36, joined after with a style
     // of its own, "flat": M15's symbols, flat in the cost as well — a NEW
     // template, no card baked on it before v49.)
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && t !== "sourcematerial").sort()).toEqual([...FLAT].sort());
+    // (…and the futureshifted pair, TODO 4.15, with "future": socketed cost
+    // pips, its rules pips M15's flat ones — new templates, no card baked.)
+    const POST_V49_STYLED = ["sourcematerial", "future", "futureland"];
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && !POST_V49_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());
   });
@@ -3001,7 +3007,10 @@ describe("v53 — the large pips as printed (TODO 3.21, owner round 49)", () => 
     const { SYMBOL_STYLES, inlineSymbolStyle, LARGE_PIP_COST_SCALE, LARGE_PIP_TEXT_SCALE } = await import("@/lib/cards/symbol-style");
     expect([LARGE_PIP_COST_SCALE, LARGE_PIP_TEXT_SCALE]).toEqual([1.2, 1.28]);
     const other = Object.values(SYMBOL_STYLES).filter((s) => s.largePipScale !== 1.2);
-    expect(other.map((s) => [s.id, s.largePipScale])).toEqual([["2003", 85 / 66]]);
+    // (…and the futureshifted style, TODO 4.15: a large cost pip sits in its
+    // socket at the socket's size, as every pip on the arc — a style born
+    // after v53, no card baked with it.)
+    expect(other.map((s) => [s.id, s.largePipScale])).toEqual([["2003", 85 / 66], ["future", 1]]);
     for (const s of Object.values(SYMBOL_STYLES)) {
       expect(s.inlineLargePipScale, s.id).toBe(1.28);
       expect(inlineSymbolStyle(s).largePipScale, s.id).toBe(1.28);

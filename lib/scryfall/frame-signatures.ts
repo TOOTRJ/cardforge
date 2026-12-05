@@ -1527,9 +1527,6 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "its spell's page prints the spell's own colour, and PipGlyph paints it in the card's",
     blockedBy: "4.26",
   },
-  // The textless promos' colourless rim (TODO 4.42): a colourless card that
-  // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
-  // and the `c` master is the artifacts' silver (PF26 #1, SLD #2783).
   // The futureshifted frame (TODO 4.15, owner 2026-12-05): PipGlyph's is the
   // 2007 drawing — Future Sight's own printings. Its 2024 redrawing (Mystery
   // Booster 2 on, FUTURE_REDRAWN_FROM) lands on it as its NEAREST and says
@@ -1556,6 +1553,9 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "this land prints the futureshifted land frame in its colours, and PipGlyph's futureshifted land is the plain one",
     blockedBy: "4.15b",
   },
+  // The textless promos' colourless rim (TODO 4.42): a colourless card that
+  // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
+  // and the `c` master is the artifacts' silver (PF26 #1, SLD #2783).
   "grey-rim": {
     match: { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
     reason: "this printing's colourless rim is grey, and PipGlyph's colourless textless frame is the artifacts' silver",

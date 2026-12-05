@@ -102,6 +102,16 @@ type Disc = {
 
 type BakeNode = { type: string; props: Record<string, unknown>; textContent?: string; left?: number; top?: number };
 
+/** A Mana-font glyph node belongs to the last disc only when it is laid
+ *  out on it (the futureshifted frame's type icon, TODO 4.15, is a Mana
+ *  glyph of its own drawn after the cost: never a pip's). */
+function insideLastDisc(discs: Array<Disc & { x: number; y: number }>, node: BakeNode): boolean {
+  const d = discs[discs.length - 1];
+  const slack = d.size / 4;
+  const [x, y] = [node.left ?? 0, node.top ?? 0];
+  return x >= d.x - slack && x <= d.x + d.size + slack && y >= d.y - slack && y <= d.y + d.size + slack;
+}
+
 /** The last HD bake's PNG (bakeDiscs keeps it for the pixel reads). */
 let lastBake: Buffer = Buffer.alloc(0);
 
@@ -124,7 +134,9 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
     // frame): its disc grown by the outline (PipSilhouetteDisc: absolutely
     // placed discs in the pip's box), or a bare symbol's glyph stroked — the
     // outline layer under the pips, never a pip of its own.
-    if (style.position === "absolute" && typeof style.width === "number" && style.borderRadius === style.width) continue;
+    // (A socketed pip's disc is placed absolutely on its ring's face: the
+    // disc right after a ring is the pip, never an outline copy.)
+    if (!ring && style.position === "absolute" && typeof style.width === "number" && style.borderRadius === style.width) continue;
     if (style.WebkitTextStroke !== undefined) continue;
     if (node.type === "img" && String(node.props.src ?? "").startsWith("data:image/svg+xml") && style.borderRadius === undefined) {
       ring = String(node.props.src);
@@ -155,7 +167,7 @@ async function bakeDiscs(card: CardPreviewData): Promise<Array<Disc & { x: numbe
         ...(ring ? { ring } : {}),
       });
       ring = undefined;
-    } else if (style.fontFamily === '"Mana"' && discs.length > 0 && typeof node.textContent === "string") {
+    } else if (style.fontFamily === '"Mana"' && discs.length > 0 && typeof node.textContent === "string" && insideLastDisc(discs, node)) {
       discs[discs.length - 1].glyphs.push({
         glyph: node.textContent,
         fontPx: style.fontSize as number,

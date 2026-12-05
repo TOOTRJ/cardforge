@@ -73,6 +73,12 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // (322 × 176), drawn at MODERN.pt.plateRect — the body with its outline,
   // none of the soft shadow under and beside it.
   "/frames/modern/pt/{color}.png": { left: 0.0621, top: 0.0681, right: 0.9535, bottom: 0.9035 },
+  // The futureshifted frame's plates (TODO 4.15): Card Conjurer's 'Future
+  // Shifted' futurePT<K>.png (129 × 81), drawn at FUTURE.pt.plateRect — the
+  // plate fills its image but a soft row under it; the land's is the pack's
+  // futurePTL under every key.
+  "/frames/future/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
+  "/frames/futureland/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
   // The Lord of the Rings scroll's plates (TODO 4.11): Card Conjurer's
   // scroll P/T (435 × 266), drawn at the pack's ptBounds — the rolled
   // parchment with its curls, none of the soft shadow round it.

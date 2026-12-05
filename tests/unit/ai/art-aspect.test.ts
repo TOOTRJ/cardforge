@@ -194,6 +194,10 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   retroland: ["1136x912", "4:3", 1.239],
   modern: ["1184x880", "4:3", 1.358],
   modernland: ["1184x880", "4:3", 1.358],
+  // The futureshifted frame (TODO 4.15): the round window's box, which the
+  // see-through title bar, type bar and box top show too.
+  future: ["1056x976", "1:1", 1.079],
+  futureland: ["1040x1008", "1:1", 1.029],
 };
 
 const red = (template: string) => ({ template, colorIdentity: ["red"] as const, cardType: "creature" });

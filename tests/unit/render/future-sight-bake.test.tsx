@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CardPreviewData } from "@/components/cards/card-preview";
+import type { ColorIdentity } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { costArcPlacements } from "@/lib/cards/future-frame";
 import { renderCardImage, type RenderPreset } from "@/lib/render/card-image";
@@ -222,7 +223,7 @@ describe("the futureshifted frame on its real masters", () => {
 
   it.skipIf(!have)("bakes every colour of both templates", async () => {
     for (const key of ["w", "u", "b", "r", "g", "c", "m"] as const) {
-      const identity = { w: ["white"], u: ["blue"], b: ["black"], r: ["red"], g: ["green"], c: ["colorless"], m: ["white", "blue", "black"] }[key];
+      const identity: ColorIdentity[] = ({ w: ["white"], u: ["blue"], b: ["black"], r: ["red"], g: ["green"], c: ["colorless"], m: ["white", "blue", "black"] } as Record<string, ColorIdentity[]>)[key];
       const r = await bake(card({ colorIdentity: identity, cost: key === "c" ? "{4}" : "{2}{W}" }), "hd");
       expect(r.w).toBe(1500);
     }

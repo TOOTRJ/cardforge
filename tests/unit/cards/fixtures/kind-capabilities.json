@@ -124,7 +124,9 @@
   { "template": "room", "change": "new-template", "capabilities": ["landscape", "secondFace"], "reason": "TODO 4.27: a NEW template — the Room frame (Duskmourn 2024; PipGlyph's own derivation of the published split masters, frames bucket only): landscape, two door bodies under ONE picture, one type bar and a reminder band across the card — split's capabilities (the right door a second face with no picture or type line of its own; no P/T, loyalty or defense). The Room kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS keep it and the split frame apart). An addition: no stored card sits on it." },
   { "template": "m15leveler", "change": "new-template", "capabilities": ["pt", "levels"], "reason": "TODO 4.5e (owner decisions 1a–10a, 2026-12-04): a NEW template — the LEVELER frame (Rise of the Eldrazi's level-up creatures, the 2015 design: DDP 2015 → LCC 2023), the published M15 masters with Card Conjurer's 'Levelers' box over them (frames bucket only): its base P/T on the top band's plate (pt) and the two fixed LEVEL bands (levels, a NEW capability: FrameProfile.levels — the Leveler kind's). The Leveler kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS). An addition: no stored card sits on it." },
   { "template": "class", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CLASS frame (Card Conjurer's class pack, frames bucket only; its paper toned to M15's): the art in a tall column on the left, the text column on the right laid out by lib/cards/class-layout.ts (FrameProfile.classText: the pinned reminder, the levels under their headers) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Class subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." },
-  { "template": "case", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CASE frame (the class pack's frames under a second template): the Class body with the Case's text, To solve and Solved divided by bars (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Case subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." }
+  { "template": "case", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e (owner decisions 2026-12-04): a NEW template — the CASE frame (the class pack's frames under a second template): the Class body with the Case's text, To solve and Solved divided by bars (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress its Case subtype follows onto (SUBTYPE_DRESSES). An addition: no stored card sits on it." },
+  { "template": "future", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.15 (owner decisions 1–10, 2026-12-05): a NEW template — the FUTURESHIFTED frame of Future Sight (2007), Card Conjurer's 'Future Shifted' pack re-cut and toned onto the 2007 prints (frames bucket only): its P/T on the pack's plate (pt); the cost on sockets down the art window's arc (FrameProfile.costArc) and the card type's icon (FrameProfile.typeIcon) are frame pieces, not a kind's anatomy. Offered under its own era (Future Sight (2007)) for creatures, instants, sorceries, artifacts and enchantments; never a new card's default or the AI's random draw. An addition: no stored card sits on it." },
+  { "template": "futureland", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.15: a NEW template — the futureshifted LAND (Zoetic Cavern, the plain land; the coloured lands are TODO 4.15b): `future`'s body on the land master with its P/T plate (pt, as every land frame: a land creature prints one). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -245,6 +247,8 @@
   "retro": ["pt"],
   "retroland": ["pt"],
   "modern": ["pt"],
-  "modernland": ["pt"]
+  "modernland": ["pt"],
+  "future": ["pt"],
+  "futureland": ["pt"]
  }
 }

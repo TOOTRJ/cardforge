@@ -42,7 +42,9 @@ describe("Card Conjurer frame profiles", () => {
   it("sets the inline mana cost where CURRENT print does on every CC frame that shows one (layout v61)", () => {
     for (const template of ccTemplates) {
       const profile = getFrameProfile(template);
-      if (profile.hideCost || profile.costRect) continue;
+      // The futureshifted frame (TODO 4.15) prints its cost on sockets down
+      // the art window's arc, never in the title bar (`costArc`).
+      if (profile.hideCost || profile.costRect || profile.costArc) continue;
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63): its own
       // 2020 prints' row — 3 px above and 2 px further right than current
       // print's (centred 153.6 px, the last disc 1351.2 across), 70 px discs.

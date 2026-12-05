@@ -831,6 +831,8 @@ function CardImage({
   // floor's whole pixel) and keeps its baseline (textDyBake).
   // A socketed cost (the futureshifted frame, costArc) is never in the
   // title band: the name has all of it (the preview's twin).
+  // The cost the title band holds: none on the futureshifted frame, whose
+  // pips sit on the art window's arc (TODO 4.15, `costArc`).
   const costInTitle = showCost && !layout.costArc;
   const titleFit = fitTitleBand(layout, title, costInTitle ? card.cost : null, orientation);
   const titleSlot =
@@ -958,7 +960,7 @@ function CardImage({
     ? smallCapsRunsBake(titleSlot, displayLine(titleFit ? titleFit.text : title), fpx(titleSlot.sizePct, width))
     : displayLine(titleFit ? titleFit.text : title);
   const titleCostNode =
-    showCost && !layout.costArc && card.cost && !layout.costRect ? (
+    costInTitle && card.cost && !layout.costRect ? (
       <CostGlyphs
         cost={card.cost}
         fontSize={fpx(layout.costSizePct ?? layout.title.sizePct, width)}

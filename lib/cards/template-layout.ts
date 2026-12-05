@@ -3912,7 +3912,8 @@ const FUTURELAND: FrameProfile = {
   title: { ...FUTURE.title, colorHex: INK_DARK, inkByColorKey: undefined },
   type: { ...FUTURE.type, colorHex: INK_DARK, inkByColorKey: undefined },
   footer: { ...FUTURE.footer!, inkByColorKey: undefined },
-  typeIcon: { ...FUTURE_TYPE_ICON, inkByColorKey: undefined },
+  // The land's disc is light on every key: its glyph prints dark (FUT #180).
+  typeIcon: { ...FUTURE_TYPE_ICON, colorHex: INK_DARK, inkByColorKey: undefined },
   copyrightSlot: { ...FUTURE_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
   pt: { ...FUTURE.pt!, inkByColorKey: undefined, plateAssetPathTemplate: "/frames/futureland/pt/{color}.png" },
 };

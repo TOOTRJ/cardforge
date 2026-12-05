@@ -5,7 +5,7 @@ import { frameColorsFromScryfall, frameMatchFromScryfall, mapScryfallToFormPatch
 import { FUTURE_REDRAWN_FROM } from "@/lib/scryfall/frame-signatures";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
-import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import type { FrameTemplate } from "@/types/card";
@@ -132,6 +132,24 @@ describe("the futureshifted imports", () => {
       const other = finalizeImportMatch(raw, new Set([...M15_ERA, frameComboKey("future", colour === "w" ? "u" : "w")]));
       expect(other.frame_template?.startsWith("future"), key).toBe(false);
     }
+  });
+
+  it("every remix path lands where the import lands: main's frame while unverified, the futureshifted frame once verified", () => {
+    // remixFrameFor is the deck remix's, Bulk Customize's and Re-art's
+    // landing for a printing (finalizeImportMatch, the import's own).
+    const ticked = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
+    for (const r of rows) {
+      const raw = mapScryfallToFormPatch(r.c);
+      for (const verified of [M15_ERA, ticked]) {
+        const remix = remixFrameFor(raw, verified);
+        const landed = finalizeImportMatch(raw, verified);
+        if (!remix.ok) throw new Error(`${r.key}: ${remix.error}`);
+        expect(remix.template, r.key).toBe(landed.frame_template);
+      }
+      expect(remixFrameFor(raw, M15_ERA).ok && (remixFrameFor(raw, M15_ERA) as { template: string }).template.startsWith("future"), r.key).toBe(false);
+    }
+    const tiger = remixFrameFor(mapScryfallToFormPatch(card("fut-31")), ticked);
+    expect(tiger).toEqual({ ok: true, template: "future", card_type: "creature" });
   });
 
   it("is never the AI's random pick — only a request by name lands there", () => {

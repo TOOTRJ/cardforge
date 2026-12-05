@@ -396,6 +396,9 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "sourcematerial/main",
       // TODO 4.67's Modern Horizons 2 sketch pair: M15's box.
       "mh2sketch/main", "mh2sketchartifact/main",
+      // TODO 4.15's futureshifted pair: the 2007 prints' box (1318–1868 px,
+      // 550 px) — it holds the level-up card, not 1,200 characters.
+      "future/main", "futureland/main",
     ],
     ["1200 chars"],
   ],

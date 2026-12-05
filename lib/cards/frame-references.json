@@ -8941,7 +8941,7 @@
     }
   },
   "future": {
-    "note": "The futureshifted frame of Future Sight 2007 (TODO 4.15): the references are the 2007 printings — the 2024 Mystery Booster 2 redrawing (brighter colours, the name and type line set lower) is TODO 4.15d. Compare the frame (bars, rim, sockets, text box), not the cost pips' tints.",
+    "note": "The futureshifted frame of Future Sight 2007 (TODO 4.15): the references are the 2007 printings — the 2024 Mystery Booster 2 redrawing (brighter colours, the name and type line set lower) is TODO 4.15d. Compare the frame (bars, rim, sockets, text box), not the cost pips' tints. The colourless key is the ARTIFACT frame (Darksteel Garrison, Whetwheel). Future Sight printed no gold card: the gold references are the 2024 redrawing's (MB2 #138 O-Kagachi, PF25 #3 The First Sliver) — compare the shapes and the gold's hue, not its brightness.",
     "colors": {
       "w": [
         {
@@ -9007,28 +9007,24 @@
         {
           "name": "O-Kagachi, Vengeful Kami",
           "set": "mb2",
-          "scryfallId": "bc6ac0e9-7419-4a77-a144-d2983fc6aa6d",
-          "note": "Future Sight printed no gold card: the gold is the 2024 redrawing's (brighter than the 2007 frames) — compare the shapes and the gold's hue"
+          "scryfallId": "bc6ac0e9-7419-4a77-a144-d2983fc6aa6d"
         },
         {
           "name": "The First Sliver",
           "set": "pf25",
-          "scryfallId": "24b23aef-6aca-4316-b904-76d4d1070e95",
-          "note": "the 2024 redrawing's five-colour gold, as MB2 #138"
+          "scryfallId": "24b23aef-6aca-4316-b904-76d4d1070e95"
         }
       ],
       "c": [
         {
           "name": "Darksteel Garrison",
           "set": "fut",
-          "scryfallId": "e77eaaa0-40f9-40e4-b0ba-5a8addd764d3",
-          "note": "the ARTIFACT frame (the frame's colourless key)"
+          "scryfallId": "e77eaaa0-40f9-40e4-b0ba-5a8addd764d3"
         },
         {
           "name": "Whetwheel",
           "set": "fut",
-          "scryfallId": "dc6040b6-cf02-4f7e-a275-177c3a6415aa",
-          "note": "the artifact frame"
+          "scryfallId": "dc6040b6-cf02-4f7e-a275-177c3a6415aa"
         }
       ]
     }
