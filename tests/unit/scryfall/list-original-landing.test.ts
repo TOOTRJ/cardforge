@@ -85,6 +85,15 @@ describe("imports — every other List copy on the 1997 frame", () => {
     }
   });
 
+  it("…but, as every date gap, never a copy with no date or one dated before Time Spiral (main's exact)", () => {
+    const land = { type_line: "Land", mana_cost: "", colors: [] };
+    expect(frameMatchFromScryfall(listCopy("TSB-119", "", land))).toMatchObject({ status: "exact", template: "retroland", signature: "era/1997" });
+    const undated = { ...listCopy("TSB-119", "2019-11-07", land) } as Partial<ScryfallCard>;
+    delete undated.released_at;
+    expect(frameMatchFromScryfall(undated as ScryfallCard)).toMatchObject({ status: "exact", signature: "era/1997" });
+    expect(frameMatchFromScryfall(listCopy("TSB-119", "2005-12-31", land))).toMatchObject({ status: "exact", signature: "era/1997" });
+  });
+
   it("a copy of a 2021+ reprint, or of a source the originals' list doesn't name, reads as before", () => {
     expect(frameMatchFromScryfall(listCopy("TSR-392", "2021-07-23"))).toMatchObject({ status: "nearest", gaps: ["reprint-colours"] });
     expect(frameMatchFromScryfall(listCopy("ME4-12", "2024-08-02"))).toMatchObject({ status: "nearest", gaps: ["reprint-colours"] });

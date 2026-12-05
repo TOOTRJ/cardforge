@@ -1459,13 +1459,15 @@ export const RETRO_TIMESHIFTED_FROM = "2006-01-01";
  *  starters and boxed sets — never a promo), in Scryfall's codes as The
  *  List numbers its reprints ("TMP-280"). A List copy of one of them is
  *  that original card reprinted as it was, its frame in the originals'
- *  colours (2026-12-05, frame body against the retro masters: 20 of 21 List
- *  copies of ten of these sets read ΔE 3.4–9.4, as 32 Tempest originals
- *  read 1.5–10.7 — the odd one, LGN #95, LGN's own brighter red — while the
- *  List's two copies of Time Spiral Remastered reprints read 17–21), so it
- *  lands like the original whatever its `released_at`: The List dates its
- *  copies 2019 → 2026, which the date-only gaps below read as a timeshifted
- *  card or a 2021+ reprint. */
+ *  colours (2026-12-05: 45 List copies of 23 of these sets, dated 2019 →
+ *  2024 — 43 nearer the retro masters than the 2021+ reprints, and the two
+ *  that aren't, ONS #104 and LGN #95, as near their OWN late originals,
+ *  whose blue and red print brighter: seven copies set beside their own
+ *  original printing read ΔE 0.5–0.9 on the frame body and the box; the
+ *  List's copies of Time Spiral Remastered reprints are the reprint look),
+ *  so it lands like the original
+ *  whatever its `released_at`: The List dates its copies 2019 → 2026, which
+ *  the date-only gaps below read as a timeshifted card or a 2021+ reprint. */
 export const RETRO_ORIGINAL_SETS: readonly string[] = [
   "MIR", "VIS", "5ED", "POR", "WTH", "TMP", "STH", "EXO", "P02", "UGL", "USG", "ATH", "ULG", "6ED", "PTK",
   "UDS", "S99", "MMQ", "BRB", "NEM", "S00", "PCY", "BTD", "INV", "PLS", "7ED", "APC", "ODY", "DKM", "TOR",
@@ -1737,7 +1739,8 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // Both gaps read the date, and The List (`plst`) dates its copies 2019 →
   // 2026: a List copy of an ORIGINAL (RETRO_ORIGINAL_SETS) is the original
   // reprinted, so neither gap holds; a List copy of a timeshifted card
-  // (TSB-…) is the timeshifted gap's whatever its date.
+  // (TSB-…) is the timeshifted gap's on any date from 2006 — never with no
+  // date, as no date gap matches a printing without one.
   "timeshifted-frame": {
     match: {
       frames: ["1997"],
@@ -1747,7 +1750,7 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
           releasedBefore: RETRO_REPRINT_COLOURS_FROM,
           noneOf: [{ listSources: RETRO_ORIGINAL_SETS }],
         },
-        { listSources: RETRO_TIMESHIFTED_LIST_SOURCES },
+        { listSources: RETRO_TIMESHIFTED_LIST_SOURCES, releasedFrom: RETRO_TIMESHIFTED_FROM },
       ],
     },
     reason: "PipGlyph's 1997 frame is the original 1996–2003 printing; the timeshifted frame is a later redrawing (its art sits lower, its blue differs)",
