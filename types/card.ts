@@ -1349,7 +1349,7 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   m15artifact: ["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact"],
   // The planeswalker kind's borderless dresses (frames plan 4.33): the tall
   // one follows the ability rows (walkerRowsFrameFor).
-  m15pw: ["m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"],
+  m15pw: ["m15borderlesspw", "m15borderlesspwtall"],
   // The land kind's own borderless dress (frames plan 4.34).
   // …and the station frame (TODO 4.27a), a Planet's.
   m15land: ["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"],

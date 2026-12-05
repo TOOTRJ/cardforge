@@ -6223,6 +6223,11 @@ const MH2SKETCHPW_WALKER = (() => {
 const MH2SKETCHPW: FrameProfile = {
   ...M15PW,
   label: "Sketch Planeswalker",
+  // The art fills the window and shows through the box, as on m15pw — its
+  // slot starts under the title bar (hidden there) so that its centre, from
+  // which the art-window check finds the window, sits in the window (1004
+  // px) and not on the type bar the tall walker moved up to 1021–1176.
+  artSlot: { ...M15PW.artSlot, topPct: 4, heightPct: M15PW.artSlot.topPct + M15PW.artSlot.heightPct - 4 },
   type: { ...M15PW.type, rect: { ...M15PW.type.rect, topPct: M15PW.type.rect.topPct - TALL_WALKER_SHIFT_PCT } },
   symbolRect: { ...M15PW.symbolRect!, topPct: M15PW.symbolRect!.topPct - TALL_WALKER_SHIFT_PCT },
   rules: {
