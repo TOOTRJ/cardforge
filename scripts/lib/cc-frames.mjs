@@ -4667,7 +4667,9 @@ export function seventhPrintRecipe(template, key, { cutOf = key } = {}) {
 /** Which Seventh file (and box) builds a reprint template's colour key. */
 export const REPRINT_RECIPE_OF = Object.freeze({
   retroreprint: Object.freeze({ w: "w", u: "u", b: "b", r: "r", g: "g", m: "m", a: "a", c: "c" }),
-  retrolandreprint: Object.freeze({ w: "wl", u: "ul", b: "bl", r: "rl", g: "gl", c: "l", m: "ml" }),
+  // The land frame's `m` is the plain land, as `c` (owner 2026-12-05): the
+  // reprints' three-colour lands print its orange box (BRC #173 / #179).
+  retrolandreprint: Object.freeze({ w: "wl", u: "ul", b: "bl", r: "rl", g: "gl", c: "l", m: "l" }),
 });
 
 /** A reprint master's print recipe: the re-cut onto the 2024 prints, and the
@@ -10486,18 +10488,19 @@ export const CC_TEMPLATES = {
     colors: {
       c: [layer(`${SEVENTH}/l.png`)],
       ...perColor((k) => [layer(`${SEVENTH}/${k}l.png`)], ["w", "u", "b", "r", "g"]),
-      m: [layer(`${SEVENTH}/l.png`), replacing(`${SEVENTH}/m.png`, `${SEVENTH}/rules.svg`)],
+      // The plain land, as `c` (owner 2026-12-05): no stand-in.
+      m: [layer(`${SEVENTH}/l.png`)],
       ...oldFramePairs("retrolandreprint"),
     },
     printRecipe: (key) => reprintPrintRecipe("retrolandreprint", key),
     // A pair's sides: the coloured land on the plain land's cut (4.6h).
     builtSideRecipe: (key, cutOf) => reprintPrintRecipe("retrolandreprint", key, { cutOf }),
-    pack: "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl; m.png through rules.svg for the stand-in)",
+    pack: "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl)",
     transforms: REPRINT_TRANSFORM,
     notes: [
       ...REPRINT_NOTES,
       "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
-      "m = ticked with the frame's other keys, as retroland's (the two-colour pairs ride the m tick, owner V-A); with a card's two-colour switch off it is a render STAND-IN: the plain land with the pack's gold text box laid in through its Rules mask, which no printing wears (the reprints' three-colour lands, BRC #173 / #179, print the plain land's orange box)",
+      "m = the PLAIN land l.png, the same drawing as c (owner 2026-12-05): the reprints' three-colour lands print its orange box — BRC #179 Crumbling Necropolis reads ΔE2000 0.7–3.2 from its own set's plain lands (Ash Barrens #174, Buried Ruin #177, Myriad Landscape #190, Reliquary Tower #196; the box face's median, ink left out), BRC #173 Arcane Sanctum the same drawing on a paler, pinker scan (5.2–6.3); against this master 6.1 and 10.6 (ΔE76 12.8 / 24.3), where the gold-box stand-in it replaces read 19.7 and 15.7 (ΔE76 32.7 / 22.0) — BRC's own plain lands read 5.6–8.2 from the master (Commander 2022's printing; the 2024 family's, which the masters follow, 2.4). Ticked with the frame's other keys: the two-colour pairs ride the m tick (owner V-A), and a two-colour land with its switch off draws the plain land",
       OLD_PAIR_NOTE.retrolandreprint,
     ],
   },

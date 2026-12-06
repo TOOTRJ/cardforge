@@ -24451,7 +24451,7 @@
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",
     "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
-    "pack": "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl; m.png through rules.svg for the stand-in)",
+    "pack": "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl)",
     "converter": "scripts/import-cc-frames.mjs",
     "output": "1500x2100, corners rounded to 64.5px, webp q90",
     "transforms": "native 1500x2100 (c.png 2010x2814, worked at 1500x2100); re-cut onto the 2024 reprints edge by edge (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — outer frame, art window, text box, the columns centred on the originals' 749.7 px; Catmull-Rom, premultiplied, one resample); blue, black and gold then toned region by region (printRecipe.tones: (in − from) + to in the frame body and the text box — the drawing's texture kept — and × to ÷ from per bevel and trim side, black's near-black sides by an offset); corners rounded to the importer radius",
@@ -24475,8 +24475,7 @@
         "img/frames/seventh/regular/l.png"
       ],
       "m": [
-        "img/frames/seventh/regular/l.png",
-        "img/frames/seventh/regular/m.png replacing through img/frames/seventh/regular/rules.svg"
+        "img/frames/seventh/regular/l.png"
       ],
       "wu": [
         "built:c",
@@ -25149,10 +25148,8 @@
       "img/frames/seventh/regular/bl.png",
       "img/frames/seventh/regular/gl.png",
       "img/frames/seventh/regular/l.png",
-      "img/frames/seventh/regular/m.png",
       "img/frames/seventh/regular/pinline.svg",
       "img/frames/seventh/regular/rl.png",
-      "img/frames/seventh/regular/rules.svg",
       "img/frames/seventh/regular/ul.png",
       "img/frames/seventh/regular/wl.png"
     ],
@@ -25160,7 +25157,7 @@
       "the 2021+ REPRINTS on the 1997 frame (owner 2026-12-05, TODO 4.10e), defined by the newest family — Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad Remastered, Commander Masters' basics: one identical design. The pack's drawing is theirs; as drawn it is their colour on w r g, the artifact, the colourless and the plain land (frame body / box ΔE ≤ 6.5 / 7.6), and blue, black, gold and the basic lands' boxes are toned onto them; every constant read off the per-pixel median of each key's prints once (scripts/lib/seventh-reprint.mjs) — no scan is read by the build",
       "the originals (Mirage 1996 → Scourge 2003) are `retro` / `retroland`; Time Spiral's timeshifted 2006 redrawing is neither (it imports nearest)",
       "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
-      "m = ticked with the frame's other keys, as retroland's (the two-colour pairs ride the m tick, owner V-A); with a card's two-colour switch off it is a render STAND-IN: the plain land with the pack's gold text box laid in through its Rules mask, which no printing wears (the reprints' three-colour lands, BRC #173 / #179, print the plain land's orange box)",
+      "m = the PLAIN land l.png, the same drawing as c (owner 2026-12-05): the reprints' three-colour lands print its orange box — BRC #179 Crumbling Necropolis reads ΔE2000 0.7–3.2 from its own set's plain lands (Ash Barrens #174, Buried Ruin #177, Myriad Landscape #190, Reliquary Tower #196; the box face's median, ink left out), BRC #173 Arcane Sanctum the same drawing on a paler, pinker scan (5.2–6.3); against this master 6.1 and 10.6 (ΔE76 12.8 / 24.3), where the gold-box stand-in it replaces read 19.7 and 15.7 (ΔE76 32.7 / 22.0) — BRC's own plain lands read 5.6–8.2 from the master (Commander 2022's printing; the 2024 family's, which the masters follow, 2.4). Ticked with the frame's other keys: the two-colour pairs ride the m tick (owner V-A), and a two-colour land with its switch off draws the plain land",
       "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame. The sides are AS DRAWN, never the basics' box tone (the #870 check, 2026-12-05): their boxes read ΔE76 1.7–7.7 (mean 4.5) from the twenty duals' — the per-strip MEDIANS of the box's margins (x 250–430 and 1070–1250, y 1745–1830; by the strips' means 1.8–11.6) — where the basics' tone put them 6.0–16.8 (mean 12.9) off — the duals print their boxes lighter than the basics'"
     ]
   },

@@ -5782,7 +5782,7 @@
     }
   },
   "retrolandreprint": {
-    "note": "The 1997 land frame as its 2021+ reprints print it (TODO 4.10e): c the plain land's orange box (MH3 #437, RVR #464; TSR #404 the 2021 drawing, taller); w–g the basics' coloured boxes (Commander Masters #437–451, Innistrad Remastered #288–297). m: ticked with the frame's other keys, as retroland's — the two-colour pairs ride the m tick (owner V-A, 2026-09-29): a two-colour land prints a BLEND of its two colours in the box and its ring (RVR #396–415: the pair masters, a card's own switch, each side as drawn) — Hallowed Fountain and Blood Crypt kept to look at, not to verify against. With the switch off m itself is a render STAND-IN, as retroland's: the plain land with a gold text box, which no printing wears (the reprints' three-colour lands, BRC #173 Arcane Sanctum and #179 Crumbling Necropolis, print the plain land's orange box).",
+    "note": "The 1997 land frame as its 2021+ reprints print it (TODO 4.10e): c the plain land's orange box (MH3 #437, RVR #464; TSR #404 the 2021 drawing, taller); w–g the basics' coloured boxes (Commander Masters #437–451, Innistrad Remastered #288–297). m: the PLAIN land, the same drawing as c (owner 2026-12-05) — the reprints' three-colour lands print its orange box (BRC #179 Crumbling Necropolis, the default, and #173 Arcane Sanctum, a paler scan; both Commander 2022, a shade darker and redder than the 2024 family the masters follow, as BRC's own plain lands are). The two-colour pairs ride the m tick (owner V-A, 2026-09-29): a two-colour land prints a BLEND of its two colours in the box and its ring (RVR #396–415: the pair masters, a card's own switch, each side as drawn) — Hallowed Fountain kept to look at, not to verify m against; with the switch off it draws the plain land.",
     "colors": {
       "w": [
         {
@@ -5863,14 +5863,19 @@
       ],
       "m": [
         {
+          "name": "Crumbling Necropolis",
+          "set": "brc",
+          "scryfallId": "8eb526c9-706c-4845-b92a-880e6293f1ef"
+        },
+        {
+          "name": "Arcane Sanctum",
+          "set": "brc",
+          "scryfallId": "bdf3948c-2c20-46d8-a25d-650b989d0760"
+        },
+        {
           "name": "Hallowed Fountain",
           "set": "rvr",
           "scryfallId": "438fb324-2c51-4763-a32a-6e315e9f769c"
-        },
-        {
-          "name": "Blood Crypt",
-          "set": "rvr",
-          "scryfallId": "0a4abd89-28d2-4458-81d7-4f3b43fd0184"
         }
       ]
     }

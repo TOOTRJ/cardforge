@@ -2915,10 +2915,13 @@ sits 6–8 px right of the prints' and its box ends 7 px short. So:
 - **Keys**: `retroreprint` w u b r g m, `c` the colourless frame and `a` the
   artifact frame a colourless ARTIFACT paints (`artifactMasterKeys`; one `c`
   tick publishes both); `retrolandreprint` `c` the plain land, w–g the
-  basics, `m` — ticked with the other keys as retroland's: the pairs ride its tick
-  (V-A), and with a card's switch off it is retroland's render stand-in, the
-  plain land with a gold box (no reprint wears it: the three-colour BRC #173
-  / #179 print the plain land's orange box) —, and the ten pairs built as retroland's (4.6h:
+  basics, `m` the PLAIN land again — the same drawing as `c` (owner
+  2026-12-05): the reprints' three-colour lands print its orange box (BRC
+  #179 Crumbling Necropolis ΔE2000 0.7–3.2 from its own set's plain lands,
+  #173 Arcane Sanctum a paler scan of the same drawing), so they import exact
+  onto it, and a two-colour land with its switch off draws it; never
+  retroland's gold-box stand-in. It is ticked with the other keys: the pairs
+  ride its tick (V-A). And the ten pairs built as retroland's (4.6h:
   the plain land whole, the box and its ring blended 40 → 60 %W — Ravnica
   Remastered's twenty duals), each side the coloured land AS DRAWN (the
   layer's `untoned`): the basics' box tone is the five basic masters' alone
@@ -2954,7 +2957,8 @@ do (`GOLD_PAIR_TEMPLATES`; 21 prints read, left against right within the
 gold master's own shading); a HYBRID card (RVR #363 Deathrite Shaman: the
 body split black | green over a parchment box) stays nearest on the
 `two-colour-hybrid` gap. A two-colour LAND lands on the land frame's pairs
-once its `m` is ticked — the pairs ride that tick, as retroland's (V-A).
+once its `m` is ticked — the pairs ride that tick, as retroland's (V-A) —
+and a three-colour land on the plain land, `m` (BRC #173 / #179).
 Until then it lands
 where it always did: retro / retroland nearest, or — for The Brothers' War
 Retro Artifacts (a masterpiece set), the Aftermath's six retro showcases and

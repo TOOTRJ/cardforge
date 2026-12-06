@@ -29,7 +29,11 @@ describe("the reprint recipes", () => {
     expect(builtColors(defs.retroreprint as never).sort()).toEqual(["a", "b", "c", "g", "m", "r", "u", "w"]);
     expect(builtColors(defs.retrolandreprint as never).sort()).toEqual(["b", "c", "g", "m", "r", "u", "w", ...PAIRS].sort());
     expect(REPRINT_RECIPE_OF.retroreprint).toEqual({ w: "w", u: "u", b: "b", r: "r", g: "g", m: "m", a: "a", c: "c" });
-    expect(REPRINT_RECIPE_OF.retrolandreprint).toEqual({ w: "wl", u: "ul", b: "bl", r: "rl", g: "gl", c: "l", m: "ml" });
+    // The land frame's m is the plain land, as c (owner 2026-12-05: the
+    // reprints' three-colour lands print its orange box) — no stand-in.
+    expect(REPRINT_RECIPE_OF.retrolandreprint).toEqual({ w: "wl", u: "ul", b: "bl", r: "rl", g: "gl", c: "l", m: "l" });
+    expect(defs.retrolandreprint.colors.m).toEqual(defs.retrolandreprint.colors.c);
+    expect(reprintPrintRecipe("retrolandreprint", "m")).toEqual(reprintPrintRecipe("retrolandreprint", "c"));
     // `c` is the pack's 2024 COLOURLESS frame, `a` its artifact frame; gold is
     // the pack's own drawing (the originals' retro/m keeps the MSE artwork).
     expect(defs.retroreprint.colors.c.map((l) => l.src)).toEqual([`${SEVENTH}/c.png`]);
@@ -47,7 +51,7 @@ describe("the reprint recipes", () => {
   });
 
   it("re-cuts every key onto the 2024 reprints: one outer frame and art window, the key's own text box", () => {
-    for (const recipe of ["w", "u", "b", "r", "g", "m", "a", "c", "l", "wl", "ul", "bl", "rl", "gl", "ml"]) {
+    for (const recipe of ["w", "u", "b", "r", "g", "m", "a", "c", "l", "wl", "ul", "bl", "rl", "gl"]) {
       const cut = reprintCut(recipe) as Recipe["cut"];
       expect(cut, recipe).toEqual(cutBetween(SEVENTH_EDGES, reprintEdgesFor(recipe)));
       const e = reprintEdgesFor(recipe);
@@ -84,7 +88,8 @@ describe("the reprint recipes", () => {
       }
       expect(r.regionsOnly, key).toBeUndefined();
     }
-    for (const key of ["w", "r", "g", "a", "c", "l", "ml"]) expect(REPRINT_AS_DRAWN, key).toContain(key);
+    for (const key of ["w", "r", "g", "a", "c", "l"]) expect(REPRINT_AS_DRAWN, key).toContain(key);
+    expect(() => reprintEdgesFor("ml")).toThrow(/no 2024 text box/);
     // The land frame: its regions read for the pairs (the rings their own,
     // as retroland's), the basic boxes' text alone moved.
     for (const key of ["c", "w", "u", "b", "r", "g", "m"]) {
@@ -176,5 +181,28 @@ describe.skipIf(!haveBucketMasters(MASTERS))("the published reprint land pairs",
         for (let c = 0; c < 3; c += 1) expect(Math.abs(got[c]! - asDrawn[c]!), `${pair} ${side} channel ${c}`).toBeLessThanOrEqual(3);
       }
     }
+  });
+});
+
+// The land frame's m (owner 2026-12-05): the PLAIN land, byte for byte the
+// published `c` — what the reprints' three-colour lands print (BRC #173 /
+// #179) and what a two-colour land draws with its switch off; the ten pair
+// masters as the #870 fix round published them.
+const PAIR_SHA12: Record<string, string> = {
+  wu: "b4185c351366", wb: "6d4480570e3e", ub: "f627064b49f1", ur: "3df1d471a47b", br: "1ee5fc37cf7f",
+  bg: "1de8e7621ae8", rg: "d76c6c78f64b", rw: "cc206029dc39", gw: "29eff8b411ea", gu: "d345e405b3fb",
+};
+describe("the land frame's m", () => {
+  it("is published as the plain land: the same object bytes as c, its pairs unchanged", () => {
+    const m = frameManifestEntry("/frames/retrolandreprint/m.png");
+    const c = frameManifestEntry("/frames/retrolandreprint/c.png");
+    expect(m?.sha256).toBe(c?.sha256);
+    expect(frameManifestEntry("/frames/retrolandreprint/m.webp")?.sha256).toBe(frameManifestEntry("/frames/retrolandreprint/c.webp")?.sha256);
+    for (const [pair, sha12] of Object.entries(PAIR_SHA12)) expect(frameManifestEntry(`/frames/retrolandreprint/${pair}.png`)?.sha256.slice(0, 12), pair).toBe(sha12);
+    // Provenance says so: no gold box, no stand-in.
+    const sources = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/cards/frame-sources.json"), "utf8")) as Record<string, { colors: Record<string, string[]>; notes: string[] }>;
+    expect(sources.retrolandreprint.colors.m).toEqual(sources.retrolandreprint.colors.c);
+    expect(sources.retrolandreprint.notes.join(" ")).toMatch(/m = the PLAIN land/);
+    expect(sources.retrolandreprint.notes.join(" ")).not.toMatch(/STAND-IN/);
   });
 });

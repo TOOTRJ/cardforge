@@ -5,6 +5,9 @@ import { frameMatchFromScryfall, mapScryfallToFormPatch } from "@/lib/scryfall/i
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import type { FrameTemplate } from "@/types/card";
+import { frameMasterKey } from "@/components/cards/frame-layer";
+import { getFrameProfile } from "@/lib/cards/template-layout";
+import { frameManifestEntry } from "@/lib/frames/frame-url";
 
 // ---------------------------------------------------------------------------
 // TODO 4.10e (owner 2026-12-05): the 1997 frame's 2021+ REPRINT look. A
@@ -174,5 +177,36 @@ describe("retro/reprint — two colours", () => {
     // pair on `m`): it keeps retroland.
     const noM = new Set([...asRetroland].filter((key) => key !== frameComboKey("retrolandreprint", "m")));
     expect(landed(fountain, noM)).toMatchObject({ frame_template: "retroland" });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The land frame's m is the PLAIN land (owner 2026-12-05): the reprints'
+// three-colour lands print its orange box, so they import exact onto it, and
+// a two-colour land with its switch off draws it too. (On the first #870
+// heads m was retroland's gold-box stand-in, which no reprint wears.)
+// ---------------------------------------------------------------------------
+describe("retro/reprint — the land frame's m", () => {
+  const plainLand = frameManifestEntry("/frames/retrolandreprint/c.png")!.sha256;
+  const drawn = (key: string) => frameManifestEntry(`/frames/retrolandreprint/${key}.png`)?.sha256;
+  const land = getFrameProfile("retrolandreprint");
+
+  it("BRC #173 and #179, the reprints' three-colour lands, import exact onto the plain land", () => {
+    for (const [cn, name, ci] of [["173", "Arcane Sanctum", ["W", "U", "B"]], ["179", "Crumbling Necropolis", ["U", "B", "R"]]] as const) {
+      const tri = printing({ name, set: "brc", set_type: "commander", collector_number: cn, released_at: "2022-11-18", type_line: "Land", mana_cost: "", colors: [], color_identity: [...ci], produced_mana: [...ci] });
+      const got = landed(tri, VERIFIED);
+      expect(got, name).toMatchObject({ frame_template: "retrolandreprint", color_identity: ["multicolor"], frame_match: { status: "exact" } });
+      const key = frameMasterKey(land, got.color_identity, { cardType: "land" }, {});
+      expect(key, name).toBe("m");
+      expect(drawn(key), name).toBe(plainLand);
+    }
+  });
+
+  it("a two-colour land draws the plain land with its switch off, its pair with it on", () => {
+    const off = frameMasterKey(land, ["white", "blue"], { cardType: "land" }, { twoColor: false });
+    expect(off).toBe("m");
+    expect(drawn(off)).toBe(plainLand);
+    expect(frameMasterKey(land, ["white", "blue"], { cardType: "land" }, { twoColor: true })).toBe("wu");
+    expect(drawn("wu")).not.toBe(plainLand);
   });
 });

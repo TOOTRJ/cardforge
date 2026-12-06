@@ -57,8 +57,8 @@ const SHARED_2024 = Object.freeze({
 /** Each key's text box on the 2024 prints [L, R, T, B] (columns centred as
  *  SHARED_2024). `a` = the artifact frame, `c` = the colourless (Eldrazi)
  *  frame, `l` = the plain land; `wl` … `gl` = the basic lands' coloured
- *  boxes (Commander Masters' basics), `ml` = the gold-box stand-in land on
- *  the plain land's box. Blue's box bottom and the basics' box left are the
+ *  boxes (Commander Masters' basics). (The land frame's `m` is the plain
+ *  land `l` itself, owner 2026-12-05.) Blue's box bottom and the basics' box left are the
  *  prints' dark lines (the correlation took a neighbouring line there). */
 const BOX_2024 = Object.freeze({
   w: [153.02, 1348.77, 1250.75, 1869.25],
@@ -75,7 +75,6 @@ const BOX_2024 = Object.freeze({
   bl: [148.27, 1353.02, 1254.75, 1861.5],
   rl: [148.77, 1353.02, 1254.75, 1861.25],
   gl: [148.77, 1353.02, 1254.75, 1861.5],
-  ml: [148.77, 1353.02, 1254.75, 1861.25],
 });
 
 /** Where a reprint key's twelve edges land. */
@@ -93,7 +92,7 @@ export function reprintCut(recipe) {
 
 /** The keys drawn AS CARD CONJURER DREW THEM (no tone): their colour is the
  *  2024 reprints' (owner answer 3). */
-export const REPRINT_AS_DRAWN = Object.freeze(["w", "r", "g", "a", "c", "l", "ml"]);
+export const REPRINT_AS_DRAWN = Object.freeze(["w", "r", "g", "a", "c", "l"]);
 
 /** The regions of a land's re-cut drawing (seventhRegions with the rings):
  *  every one needs a tone in a recipe that tones any. */
