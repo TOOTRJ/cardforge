@@ -120,8 +120,9 @@ export function scryfallRemixMechanics(
   // colourless creature on the artifact frame, its colour main's too: the
   // AI doesn't write the Prototype line until the frame's AI PR.
   patch = prototypeMainPatch(patch);
-  // …and a fuse printing the import finalized onto the fuse dress (TODO 4.7's
-  // fuse: its record, printed_fuse_main) is finalized again with the dress
+  // …and a fuse printing the import finalized — onto the fuse dress or short
+  // of it (TODO 4.7's fuse: its record, printed_fuse_main, the static match)
+  // — is finalized again with the dress
   // left out — from the static match, the per-part colour judged where it
   // lands (the #873 check, L2): the AI is kept off the dress until its own
   // PR, so it remixes exactly as main's import of it would.

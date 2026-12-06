@@ -739,10 +739,11 @@ function fuseDressWaits(match: FrameMatch, skin: FrameTemplate, missing: readonl
 
 /**
  * A fuse printing as the registry's static match left it (TODO 4.7's fuse):
- * where finalizeImportMatch swapped it onto the split frame's fuse dress
- * (`printed_fuse_main`), that match back, the per-part colour verdict made
- * on the dress dropped (finalizeImportMatch judges it again on the frame it
- * lands on) and the record gone — the very same patch for anything else.
+ * where finalizeImportMatch finalized a match naming the split frame's fuse
+ * dress — onto it or short of it — the static match it kept beside
+ * (`printed_fuse_main`) back, the per-part colour verdict it made dropped
+ * (finalizeImportMatch judges it again on the frame it lands on) and the
+ * record gone — the very same patch for anything else.
  * finalizeImportMatch restarts from it — so a patch finalized again with
  * the dress left out (remixFrameFor; scryfallRemixMechanics and the Bulk
  * Customize / Re-art planner for a patch that carries the record) is main's
@@ -876,9 +877,9 @@ export function finalizeImportMatch<
     Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main" | "printed_fuse_main">
   >,
 >(input: P, allVerifiedKeys: ReadonlySet<string>): P {
-  // A fuse printing already finalized onto the fuse dress (TODO 4.7's fuse:
-  // its record, below) restarts from the static match it came from — a
-  // second pass with another list lands it as a first pass would.
+  // A fuse printing already finalized (TODO 4.7's fuse: its record, below —
+  // onto the dress or short of it) restarts from the static match it came
+  // from — a second pass with another list lands it as a first pass would.
   const given = fuseMainPatch(input);
   if (!given.frame_match) return given;
   // A leveler printing that already landed short of the leveler frame (TODO
@@ -934,20 +935,38 @@ export function finalizeImportMatch<
   const skin = once && once !== given.frame_match.template && getFrameProfile(once).partColorSeam ? once : null;
   let match: FrameMatch;
   if (skin && isFuseFrame(skin)) {
-    // The fuse dress (TODO 4.7's fuse) is judged PART BY PART: every fuse
-    // printing is two colours, each half printed in its own — so the card
-    // lands on it only with BOTH halves verified there (the look on, in the
-    // first half's colour), never in its whole colour with the look off (a
-    // gold fuse card is no print, and `fuse/m` is never referenced). Short of
-    // it, the landing it always had, the match saying which half's colour
-    // the dress still waits for.
+    // The fuse dress (TODO 4.7's fuse) is judged PART BY PART: the card
+    // lands on it only with BOTH halves' colours verified there (the look
+    // on, in the first half's colour), never in its whole colour with the
+    // look off. A 2015 fuse printing is two colours, each half in its own,
+    // so it never lands there on `fuse/m`; a 2003 gold // gold one (DGM
+    // #123 Beck // Call…: each half's colour IS gold) does, nearest, once
+    // `fuse/m` is ticked — the owner's "DGM lands nearest on the dress".
+    // Short of it, the landing it always had, the match saying which half's
+    // colour the dress still waits for. Either way the STATIC match is kept
+    // beside it (`printed_fuse_main`): a second pass with another list
+    // restarts from it (fuseMainPatch, above) and lands as a first pass
+    // would, the part colour decided again — never the first pass's verdict
+    // or its "not yet verified" carried onto the dress.
+    const { printed_part_color: _stale, ...fresh } = given;
+    void _stale;
     const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
     if (onSkin.drawn && onSkin.ok) {
-      match = withVerification(given.frame_match, pickFrameColorKey([...onSkin.frameColors]), verifiedKeys);
-      patch = { ...given, frame_match: given.frame_match, printed_fuse_main: given.frame_match };
+      // (A match a first pass already rewrote — no record to restart from —
+      // drops its "not yet verified" before it is judged on the dress.)
+      const staticMatch: FrameMatch = { ...given.frame_match };
+      delete staticMatch.unverified;
+      match = withVerification(staticMatch, pickFrameColorKey([...onSkin.frameColors]), verifiedKeys);
+      patch = { ...(fresh as P), frame_match: given.frame_match, printed_fuse_main: given.frame_match };
     } else {
       const missing = partColourKeysMissing(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
       match = fuseDressWaits(verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`)))), skin, missing);
+      patch = {
+        ...(fresh as P),
+        frame_match: given.frame_match,
+        ...(partVerdict.drawn && !partVerdict.ok ? { printed_part_color: false as const } : {}),
+        printed_fuse_main: given.frame_match,
+      };
     }
   } else if (skin) {
     const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);

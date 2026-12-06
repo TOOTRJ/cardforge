@@ -16,14 +16,15 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 // TODO 4.7's fuse — every fuse printing (fixtures/fuse-printings.json, 46)
 // once the split frame's fuse dress is verified, and every remix of one:
 //   • the IMPORT (finalizeImportMatch, what /api/scryfall/named hands the
-//     creator) lands on the dress where it is verified in the printing's
-//     first part's colour — EXACT for a 2015-frame printing (the bar drawn),
-//     NEAREST for a Universes Beyond one (their dress, the gap it keeps) and
-//     for a 2003-frame one (DGM: the owner's decision, `fuse/older`) — with
-//     the per-part colour on where both halves' colours are verified there;
-//     a playtest card keeps main's landing (its own portrait frame); and
-//     where the dress isn't verified in that colour, main's landing —
-//     fuse-gap-main.test.ts holds that, on main's four lists, byte for byte;
+//     creator) lands on the dress where BOTH halves' colours are verified
+//     there (judged part by part, the per-part colour on) — EXACT for a
+//     2015-frame printing (the bar drawn), NEAREST for a Universes Beyond
+//     one (their dress, the gap it keeps) and for a 2003-frame one (DGM: the
+//     owner's decision, `fuse/older` — a gold // gold one on `fuse/m`); a
+//     playtest card keeps main's landing (its own portrait frame); short of
+//     that, main's landing — fuse-gap-main.test.ts holds that, on main's
+//     four lists, byte for byte — and a second pass with another list lands
+//     as a first pass would;
 //   • every REMIX path — the AI deck remix (scryfallRemixMechanics), Bulk
 //     Customize and Re-art (planCustomizedCard, which resolve their frame the
 //     same way) — lands where main's does WHATEVER is verified: the AI is
@@ -153,7 +154,9 @@ describe("the fuse dress once verified — the import (TODO 4.7's fuse)", () => 
   // The #873 check, M1: the dress is judged PART BY PART — both halves'
   // colours verified on it, the look on — else the landing main gave the
   // printing, its match naming exactly the halves' colours still missing
-  // (never the card's whole colour: ticking `fuse/m` lands nothing there).
+  // (never the card's whole colour: ticking `fuse/m` lands no 2015 printing
+  // there — every one is two colours, a half in each; the 2003 gold // gold
+  // ones, whose halves ARE gold, are the next test's).
   it("short of both halves' colours: main's landing, the reason naming the missing ones — on the seed, seed + fuse/r, all but the dress, seed + fuse/m", () => {
     const LETTER: Record<string, string> = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
     const partWord = (cost: string | null | undefined) => {
@@ -190,6 +193,38 @@ describe("the fuse dress once verified — the import (TODO 4.7's fuse)", () => 
     expect(checked).toBe(4 * 19);
   });
 
+  // The #873 re-check, item 1: a 2003-frame printing whose two halves are
+  // each GOLD (DGM's Beck // Call, Breaking // Entering, Catch // Release,
+  // Flesh // Blood, Ready // Willing and their reprints) is judged part by
+  // part like any other — each half's colour is `m` — so `fuse/m` alone puts
+  // it on the dress, nearest (`fuse/older`: the owner's "DGM lands nearest
+  // on the dress"). No 2015 printing is gold // gold.
+  it("a 2003 gold // gold printing lands on the dress, nearest, once fuse/m is ticked — every other one keeps main's landing", () => {
+    const isGoldHalf = (cost: string | null | undefined) => new Set((cost ?? "").match(/[WUBRG]/g) ?? []).size > 1;
+    const goldGold = Object.entries(PRINTINGS)
+      .filter(([, card]) => !isPlaytest(card) && (card.card_faces ?? []).length === 2 && (card.card_faces ?? []).every((face) => isGoldHalf(face.mana_cost)))
+      .map(([key]) => key)
+      .sort();
+    expect(goldGold).toEqual(["dgm-123", "dgm-124", "dgm-125", "dgm-128", "dgm-132", "pdgm-124★", "plst-DGM-123", "plst-DGM-128", "prm-48586"].sort());
+    for (const key of goldGold) expect(PRINTINGS[key]!.frame, key).toBe("2003");
+    const prodM = new Set([...PROD, ...FUSE_TICKS(["m"])]);
+    for (const [key, card] of Object.entries(PRINTINGS)) {
+      const main = finalizeImportMatch(mapScryfallToFormPatch(card), PROD) as Finalized;
+      const f = finalizeImportMatch(mapScryfallToFormPatch(card), prodM) as Finalized;
+      if (goldGold.includes(key)) {
+        expect(landingOf(main), key).not.toBe("fuse");
+        expect(landingOf(f), key).toBe("fuse");
+        expect(f.frame_match?.status, key).toBe("nearest");
+        expect(f.frame_match?.signature, key).toBe("fuse/older");
+        expect(f.frame_match?.reason, key).toBe("PipGlyph's layout frames are M15-era");
+        expect((f.frame_match as { unverified?: boolean }).unverified, key).toBeUndefined();
+        expect(f.printed_part_color, key).not.toBe(false);
+      } else {
+        expect(landingOf(f), key).toBe(landingOf(main));
+      }
+    }
+  });
+
   it("the import keeps Oracle's text: each half's Fuse line stays in the record", () => {
     const f = finalizeImportMatch(mapScryfallToFormPatch(PRINTINGS["cmr-456"]!), ALL) as Finalized & {
       rules_text?: string;
@@ -197,6 +232,64 @@ describe("the fuse dress once verified — the import (TODO 4.7's fuse)", () => 
     };
     expect(f.rules_text).toBe("Destroy target artifact.\nFuse (You may cast one or both halves of this card from your hand.)");
     expect(f.back_face?.rules_text).toBe("Destroy target enchantment.\nFuse (You may cast one or both halves of this card from your hand.)");
+  });
+});
+
+// The #873 re-check, item 2: finalizeImportMatch runs twice on one patch
+// with different lists (Bulk Customize and Re-art finalize the import, then
+// the remix finalizes it again), so a printing whose match names the dress
+// keeps its STATIC match beside it (`printed_fuse_main`) on every pass —
+// onto the dress or short of it — and a second pass restarts from it: never
+// the first pass's part-colour verdict, its "not yet verified" or its
+// rewritten match carried onto the dress.
+describe("a second pass with another list lands as a first pass would (the fuse dress's printings)", () => {
+  const NONE: ReadonlySet<string> = new Set();
+  const PROD_RW = new Set([...PROD, ...FUSE_TICKS(["r", "w"])]);
+  const LISTS: Record<string, ReadonlySet<string>> = {
+    none: NONE,
+    seed: PROD,
+    "seed + fuse/r": new Set([...PROD, ...FUSE_TICKS(["r"])]),
+    "seed + fuse/r + fuse/w": PROD_RW,
+    "seed + fuse/m": new Set([...PROD, ...FUSE_TICKS(["m"])]),
+    "seed + split": new Set([...PROD, ...KEYS.map((k) => frameComboKey("split", k))]),
+    "all but the dress": ALL_BUT_FUSE,
+    all: ALL,
+  };
+  const namesDress = (card: ScryfallCard) => (mapScryfallToFormPatch(card).frame_match as { onceVerified?: string } | undefined)?.onceVerified === "fuse";
+
+  it("CMR #456 Wear // Tear: finalized with nothing ticked, then with both halves' colours — the dress, exact, the look on, the static match kept; and back", () => {
+    const card = PRINTINGS["cmr-456"]!;
+    const staticMatch = mapScryfallToFormPatch(card).frame_match;
+    const once = finalizeImportMatch(mapScryfallToFormPatch(card), PROD_RW) as Finalized & { printed_fuse_main?: unknown };
+    const twice = finalizeImportMatch(finalizeImportMatch(mapScryfallToFormPatch(card), NONE), PROD_RW) as Finalized & { printed_fuse_main?: unknown };
+    expect(landingOf(twice)).toBe("fuse");
+    expect(twice.frame_match?.status).toBe("exact");
+    expect((twice.frame_match as { unverified?: boolean }).unverified).toBeUndefined();
+    expect(twice.printed_part_color).toBeUndefined();
+    expect(twice.printed_fuse_main).toEqual(staticMatch);
+    expect(canonical(twice)).toBe(canonical(once));
+    // …and the reverse order: onto the dress, then nothing ticked.
+    const back = finalizeImportMatch(finalizeImportMatch(mapScryfallToFormPatch(card), PROD_RW), NONE);
+    expect(canonical(back)).toBe(canonical(finalizeImportMatch(mapScryfallToFormPatch(card), NONE)));
+  });
+
+  it("every printing whose match names the dress, every ordered pair of lists", () => {
+    const moved: string[] = [];
+    let named = 0;
+    for (const [key, card] of Object.entries(PRINTINGS)) {
+      if (!namesDress(card)) continue;
+      named += 1;
+      for (const [b, second] of Object.entries(LISTS)) {
+        const once = canonical(finalizeImportMatch(mapScryfallToFormPatch(card), second));
+        for (const [a, first] of Object.entries(LISTS)) {
+          const twice = canonical(finalizeImportMatch(finalizeImportMatch(mapScryfallToFormPatch(card), first), second));
+          if (twice !== once) moved.push(`${key}: ${a} → ${b}`);
+        }
+      }
+    }
+    expect(moved).toEqual([]);
+    // The 19 on the 2015 frame and DGM's 22 — never a playtest card.
+    expect(named).toBe(41);
   });
 });
 

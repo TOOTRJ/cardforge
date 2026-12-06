@@ -6287,21 +6287,31 @@ portrait frame). Every 2015-frame fuse card is two colours.
   (owner question Q4). The 2003-frame printings land NEAREST on it once
   verified (owner decision: `fuse/older` — `layout/older`'s words and item,
   a key of its own and its own label, "Fuse split card (2003 frame)", where
-  main says "Split frame (2003)"). Until then every one lands where main lands it — split,
-  nearest — byte for byte (`fuse-gap-main.test.ts` on four tick lists, the
-  fuse dress's ticks left out). The five playtest cards keep main's landing
-  whatever is ticked (their own portrait frame). The dress is judged PART BY
-  PART, as split's part verdict: a 2015 printing lands on it only where BOTH
-  halves' colours are verified there (`partColourVerdict` on the dress —
-  each half's colour from its cost, never the card's gold `m`); short of
-  that it lands where main lands it, and its notice names exactly the part
-  colour(s) still missing ("not yet verified in red and white",
-  `partColourKeysMissing`) — never `m`, and ticking `fuse/m` moves nothing.
-  The Universes Beyond four say the same, then their dress's gap
-  (`universes-beyond`, TODO 4.25) — never "doesn't draw the fuse bar". A
-  remix of a patch already finalized onto the dress (`printed_fuse_main`)
-  is finalized again from main's match with the dress's ticks left out, so
-  its part colour is judged again on the frame it lands on.
+  main says "Split frame (2003)"). Until then every one lands where main
+  lands it — split, nearest — byte for byte (`fuse-gap-main.test.ts` on four
+  tick lists, the fuse dress's ticks left out). The five playtest cards keep
+  main's landing whatever is ticked (their own portrait frame). The dress
+  is judged PART BY PART, as split's part verdict: a printing lands on it
+  only where BOTH halves' colours are verified there (`partColourVerdict`
+  on the dress — each half's colour from its cost, never the card's whole
+  colour); short of that it lands where main lands it, and a 2015 one's
+  notice names exactly the part colour(s) still missing ("not yet verified
+  in red and white", `partColourKeysMissing`). Every 2015 printing is two
+  colours, a half in each, so `fuse/m` never lands one there; a 2003 gold
+  // gold one — each half itself gold: DGM #123 Beck // Call, #124
+  Breaking // Entering, #125 Catch // Release, #128 Flesh // Blood, #132
+  Ready // Willing and their reprints, nine printings — lands there,
+  nearest, once `fuse/m` is ticked (the owner's "DGM lands nearest on the
+  dress"). The Universes Beyond four say the same, then their dress's gap
+  (`universes-beyond`, TODO 4.25) — never "doesn't draw the fuse bar".
+  Every pass keeps the registry's STATIC match beside the finalized one
+  (`printed_fuse_main`), onto the dress or short of it: a second pass with
+  another list (Bulk Customize and Re-art finalize the import, then the
+  remix again) restarts from it (`fuseMainPatch`) and lands as a first pass
+  would, the part colour decided again; a remix is finalized from it with
+  the dress's ticks left out, its part colour judged on the frame it lands
+  on. (`fuse-gap-main.test.ts` counts that record with the match, not the
+  landing.)
 - **The AI is kept off it** until its own PR teaches the designer the bar
   (`lib/cards/fuse-frame.ts`, as `prototype-frame.ts`): `withoutFuseFrames` in
   `resolveGeneratedFrame` and `remixFrameFor` — so every remix of a fuse

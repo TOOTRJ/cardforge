@@ -227,8 +227,9 @@ function watermarkKey(wm: CardWatermark | null): string {
  */
 export function planCustomizedCard(input: BulkPlanInput): BulkPlannedCard {
   const { choices, verifiedKeys } = input;
-  // A fuse printing the import finalized onto the split frame's fuse dress
-  // (TODO 4.7's fuse: its record, printed_fuse_main) is customized as main's
+  // A fuse printing the import finalized — onto the split frame's fuse dress
+  // or short of it (TODO 4.7's fuse: its record, printed_fuse_main, the
+  // static match) — is customized as main's
   // import of it — finalized again with the dress left out, the per-part
   // colour judged where it lands: the AI tools stay off the dress until its
   // own PR (lib/cards/fuse-frame.ts).

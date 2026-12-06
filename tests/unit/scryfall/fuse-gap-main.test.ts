@@ -80,11 +80,15 @@ const hash = (value: unknown) => createHash("sha256").update(canonical(value)).d
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
-/** A printing's landing on one list — everything but the registry's match. */
+/** A printing's landing on one list — everything but the registry's match
+ *  (the finalized one, and — since the fuse dress, TODO 4.7's fuse — the
+ *  STATIC one a fuse printing's import keeps beside it, `printed_fuse_main`:
+ *  a match, held by matchOf below). */
 function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
   const bulkInput = { patch: finalized, fallbackTitle: card.name, scryfallSet: card.set, verifiedKeys: verified };
-  const { frame_match: match, ...patch } = finalized as typeof finalized & { frame_match?: Record<string, unknown> };
+  const { frame_match: match, printed_fuse_main: _static, ...patch } = finalized as typeof finalized & { frame_match?: Record<string, unknown> };
+  void _static;
   return {
     import: patch,
     // Where the import lands: the match's own frame, or the one it lands on.
@@ -95,10 +99,15 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   };
 }
 
-/** The registry's match on one list: the static one and the one the import carries. */
+/** The registry's match on one list: the static one and the one the import
+ *  carries (with, for a fuse printing, the static one it keeps beside it). */
 function matchOf(card: ScryfallCard, verified: ReadonlySet<string>) {
-  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified) as { frame_match?: unknown };
-  return { static: frameMatchFromScryfall(card), finalized: finalized.frame_match ?? null };
+  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified) as { frame_match?: unknown; printed_fuse_main?: unknown };
+  return {
+    static: frameMatchFromScryfall(card),
+    finalized: finalized.frame_match ?? null,
+    ...(finalized.printed_fuse_main ? { kept: finalized.printed_fuse_main } : {}),
+  };
 }
 
 const everyList = <T,>(fn: (verified: ReadonlySet<string>) => T) => Object.values(STATES).map((verified) => fn(verified));
