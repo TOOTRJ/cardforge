@@ -518,9 +518,10 @@ export const MH2_SKETCH_STAMP_FOLDERS = {
 // MH2 #363 / #367 / #368 are stamped mythics, the oval under the ability
 // box's foot arched over it as on the borderless walkers. The sketch walker's
 // masters draw that foot on the published m15pw shape — a 4-row black
-// outline (1922–1925), a 12-row rim in the sketch's colour (1926–1937) and
-// the black bar from 1938, the box above see-through: the borderless
-// walkers' structure, one rim row deeper. The three prints read the same
+// outline (1922–1925), an 11-row rim in the sketch's colour (1926–1936) and
+// the black bar from 1937 (WALKER_BLACK_BAR_TOP), the box above
+// see-through: the borderless walkers' structure exactly, so the piece is
+// built with WALKER_ARCH itself. The three prints read the same
 // arch as WALKER_ARCH_LIFT_PX within the scans' precision (Scryfall PNGs,
 // 745 × 1040 resampled to 1500 × 2100, measuring only: the outline's upper
 // edge column by column, 25.7 ± 1.5 px at the centre from x 660 to x 840,
@@ -528,10 +529,11 @@ export const MH2_SKETCH_STAMP_FOLDERS = {
 // by that measured table rather than three noisy scans.
 // ---------------------------------------------------------------------------
 
-/** The sketch walker's arch spec: the walkers' lift and box, over its own
- *  bar (1938). */
+/** The sketch walker's arch spec: the walkers' own (their lift, box and
+ *  bar, 1937 — every published mh2sketchpw master's first all-black row
+ *  under its 11-row rim, 1926–1936). */
 /** @type {ArchSpec} */
-export const MH2_SKETCH_WALKER_ARCH = Object.freeze({ lift: WALKER_ARCH_LIFT_PX, barTop: 1938, box: WALKER_NOTCH_BOX });
+export const MH2_SKETCH_WALKER_ARCH = WALKER_ARCH;
 
 /** The sketch walker's pieces: mh2sketchpwholostamp/<key> over
  *  mh2sketchpw/<key>, the seven keys and the ten pairs (a pair's foot is its

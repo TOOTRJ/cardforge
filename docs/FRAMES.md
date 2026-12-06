@@ -9682,7 +9682,8 @@ line and the two-colour dress are opt-in per card. No crown (none prints).
   rim lifted along the walkers' arch (`MH2_SKETCH_WALKER_STAMP_FOLDERS` in
   `scripts/lib/borderless-stamp.mjs`, built by
   `scripts/build-borderless-stamp.mjs`). The sketch walker's foot is the
-  borderless walkers' structure (the outline at 1922, one rim row deeper),
+  borderless walkers' structure exactly (the outline at 1922–1925, the
+  11-row rim 1926–1936, the black bar from 1937 — `WALKER_ARCH` itself),
   and its three prints read the same arch within the scans' precision
   (25.7 ± 1.5 px at the centre, x 660–840, against the thirteen prints'
   24.3, 666–834), so the measured `WALKER_ARCH_LIFT_PX` lifts it; the

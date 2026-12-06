@@ -2178,6 +2178,25 @@ export function visualCases(): VisualCase[] {
   // The sketch walker (MH2 #363 Dakkon, gold): the tall box's rows, the
   // inverted shield and its dark digits under the foil's mask.
   add("mh2sketchpw", "planeswalker", "wub", "long", { finish: "foil", suffix: "@foil" });
+  // …and its three white badges in one card — the naught "0" no other
+  // walker case draws (the #871 check), with the up and the down.
+  add("mh2sketchpw", "planeswalker", "b", "short", {
+    suffix: "@badges",
+    row: {
+      rules_text: "+1: Draw a card.\n0: Create a 2/2 black Zombie creature token.\n-3: Destroy target creature.",
+      face_content: {
+        v: 1,
+        loyalty: {
+          abilities: [
+            { cost: "+1", text: "Draw a card." },
+            { cost: "0", text: "Create a 2/2 black Zombie creature token." },
+            { cost: "-3", text: "Destroy target creature." },
+          ],
+        },
+      },
+      flavor_text: null,
+    },
+  });
   // The adventure's storybook page in its spell's colour (owner decision
   // 2026-10-22: pre-cut pieces, `adventure/page/<key>`): WOE #221's red page
   // beside a black frame, WOE #229's white page beside red, a green page at

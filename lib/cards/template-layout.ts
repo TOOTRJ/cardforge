@@ -9266,7 +9266,7 @@ export const M15BORDERLESSSTATION_HOLO_STAMP: FrameOverlaySlot = {
  */
 export const MH2SKETCHPW_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
-  // WALKER_NOTCH_BOX in scripts/lib/borderless-stamp.mjs (MH2_SKETCH_WALKER_ARCH).
+  // WALKER_NOTCH_BOX in scripts/lib/borderless-stamp.mjs (MH2_SKETCH_WALKER_ARCH = WALKER_ARCH).
   rect: { leftPct: (660 / 1500) * 100, topPct: (1896 / 2100) * 100, widthPct: (180 / 1500) * 100, heightPct: (42 / 2100) * 100 },
   assetPathTemplate: "/frames/mh2sketchpwholostamp/{key}.png",
   keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],

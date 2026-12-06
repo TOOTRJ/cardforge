@@ -1861,7 +1861,7 @@ that count.
 
         References: PUMA #U2 Karn (c), #U10 Liliana (b); 2 of 7 colours, the rest unpublished unless the owner signs them off by eye. Class A, 0 cards, `frames:promote`.
       - **b3: `tarkirghostfirepw` + `tarkirghostfirepwtall`** from MSE `magic-m15-showcase-tarkir-ghostfire-walker` (`card.png`, `card_tall.png`, built per colour like `tarkirghostfire`):
-        - its own anatomy: the style's `loyalty/` box and `loyalty cost {+,−,0}` badges (new `LoyaltyRowsSlot.badgeSet: "ghostfire"`; the default `"mse-m15"` keeps every existing walker's bytes). `walkerAnatomy()` gains its `badges` parameter here, writing `badgeSet` (4.5.0 left it out: nothing read it);
+        - its own anatomy: the style's `loyalty/` box and `loyalty cost {+,−,0}` badges. The badge set is BUILT (2026-12-05, #871, the MH2 sketch walker's white badges): `LoyaltyRowsSlot.badgeSet` is an optional set of three asset paths `{ up, down, zero }` (`LoyaltyBadgeSet`), written by `walkerAnatomy({ badges })` and read by `loyaltyBadgeAssetFor(cost, set)` in both renderers and the bake preload — absent, the M15 set, every other walker's bytes (never a named key). Ghostfire passes its own three paths;
         - stripes and text-box backdrop off (the style's alpha is 0);
         - tall per 4.33's rows rule.
 
@@ -1871,7 +1871,7 @@ that count.
         - `lib/frames/square-corners.ts` entries + test;
         - manifest and preload coverage;
         - `frame-sources.json` provenance;
-        - a parity case (plus a `badgeSet` parity case in b3) and 4.19's under-shield check;
+        - a parity case and 4.19's under-shield check (a badge set needs no parity case of its own: both renderers draw the one path `loyaltyBadgeAssetFor` gives; the visual matrix's `mh2sketchpw/b/planeswalker-short@badges` draws all three, the naught included);
         - matrix: walker short and long in all 8 colours.
 
         New cases only; every existing walker case keeps its hash.

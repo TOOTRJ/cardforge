@@ -625,7 +625,7 @@ describe("the borderless walkers' arch (TODO 4.9d, owner Round 70) — the plain
   // draws its text in the plain box, which reads the arch's columns
   // (DrawnStats.stamp) beside the loyalty shield. The rows themselves are
   // held in tests/unit/frames/borderless-walker-holo-stamp.test.ts.
-  const TEMPLATES = ["m15borderlesspw", "m15borderlesspwtall"] as const;
+  const TEMPLATES = ["m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"] as const;
   const stamped = (template: FrameTemplate, text: RulesCase) => {
     const layout = getFrameProfile(template);
     const slot = (layout.overlays ?? []).find((o) => o.anatomy === "holoStamp");

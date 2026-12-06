@@ -16,7 +16,9 @@ import {
 import {
   MH2_SKETCH_WALKER_ARCH,
   MH2_SKETCH_WALKER_STAMP_FOLDERS,
+  WALKER_ARCH,
   WALKER_ARCH_LIFT_PX,
+  WALKER_BLACK_BAR_TOP,
   WALKER_NOTCH_BOX,
   buildBorderlessNotch,
 } from "../../../scripts/lib/borderless-stamp.mjs";
@@ -84,11 +86,14 @@ describe("the sketch walker's own loyalty-cost badges (4.5b b3)", () => {
 });
 
 describe("the sketch walker's stamp notch (a 4.67 follow-up)", () => {
-  it("lifts its foot along the walkers' arch, in their box, over its own bar; the borderless walkers' keep-out", () => {
+  it("lifts its foot along the walkers' arch, in their box, over their bar (the walkers' arch itself); the borderless walkers' keep-out", () => {
+    expect(MH2_SKETCH_WALKER_ARCH).toBe(WALKER_ARCH);
     expect(MH2_SKETCH_WALKER_ARCH.lift).toBe(WALKER_ARCH_LIFT_PX);
     expect(MH2_SKETCH_WALKER_ARCH.box).toBe(WALKER_NOTCH_BOX);
-    expect(MH2_SKETCH_WALKER_ARCH.barTop).toBe(1938);
-    expect(MH2_SKETCH_WALKER_ARCH.box.y + MH2_SKETCH_WALKER_ARCH.box.height).toBe(MH2_SKETCH_WALKER_ARCH.barTop);
+    expect(MH2_SKETCH_WALKER_ARCH.barTop).toBe(WALKER_BLACK_BAR_TOP);
+    expect(WALKER_BLACK_BAR_TOP).toBe(1937);
+    // The box ends on the rim's last row (1936), the bar's top one past it.
+    expect(MH2_SKETCH_WALKER_ARCH.box.y + MH2_SKETCH_WALKER_ARCH.box.height).toBe(1938);
     const slot = MH2SKETCHPW_HOLO_STAMP;
     expect(slot.rect).toEqual(M15BORDERLESSPW_HOLO_STAMP.rect);
     expect(slot.anatomy === "holoStamp" && M15BORDERLESSPW_HOLO_STAMP.anatomy === "holoStamp" ? [slot.stamp.keepOut, slot.stamp.keepOutShape] : null).toEqual(
@@ -201,6 +206,22 @@ describe.skipIf(!READY)("the published sketch walker", () => {
       expect(Buffer.compare(piece.data, invertedBadge(m15.data)), name).toBe(0);
     }
   });
+
+  it("draws every master's foot as the borderless walkers' do: the outline 1922–1925, an 11-row rim 1926–1936, the black bar from 1937", async () => {
+    const folder = MH2_SKETCH_WALKER_STAMP_FOLDERS.mh2sketchpwholostamp;
+    for (const masterRel of Object.values(folder.keys)) {
+      const { data, info } = await raw(published(`${masterRel}.png`)!);
+      const black = (y: number) => {
+        for (let x = WALKER_NOTCH_BOX.x; x < WALKER_NOTCH_BOX.x + WALKER_NOTCH_BOX.width; x += 1) {
+          const i = (y * info.width + x) * 4;
+          if (data[i + 3] !== 255 || data[i]! > 8 || data[i + 1]! > 8 || data[i + 2]! > 8) return false;
+        }
+        return true;
+      };
+      const rows = Array.from({ length: 1945 - 1918 }, (_, i) => 1918 + i);
+      expect(rows.filter(black), masterRel).toEqual([1922, 1923, 1924, 1925, ...rows.filter((y) => y >= WALKER_BLACK_BAR_TOP)]);
+    }
+  }, 180_000);
 
   it("publishes each stamp notch as its master's foot lifted along the arch, pixel for pixel", async () => {
     const folder = MH2_SKETCH_WALKER_STAMP_FOLDERS.mh2sketchpwholostamp;
