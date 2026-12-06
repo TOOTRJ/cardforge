@@ -2924,7 +2924,7 @@ sits 6–8 px right of the prints' and its box ends 7 px short. So:
   layer's `untoned`): the basics' box tone is the five basic masters' alone
   — the duals print their boxes lighter than the basics', 1.7–7.7 from the
   sides as drawn (mean 4.5) where the basics' tone read 6.0–16.8 (the #870
-  check).
+  check; ΔE76 of the per-strip medians on the box's margins).
 
 **Profile** (`RETROREPRINT`, `RETROLANDREPRINT`): RETRO's slots with the
 art slot on the masters' window (174–1328 × 211–1136 px), the name 5 px

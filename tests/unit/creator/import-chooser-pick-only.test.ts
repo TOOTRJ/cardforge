@@ -1,0 +1,237 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import snapshot from "./fixtures/prod-verified-frames-2026-11-22.json";
+import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
+import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { FRAME_COLOR_KEYS, isPickOnlyFrame } from "@/lib/creator/card-kinds";
+import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { importFramePlan, type ImportFramePlan } from "@/lib/creator/import-frame-choice";
+import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
+
+// ---------------------------------------------------------------------------
+// The import chooser and the frames a card wears only when it is asked for
+// (PICK_ONLY_FRAMES: the MH2 sketch walker, TODO 4.67; the 1997 frame's
+// reprint look, TODO 4.10e). The #870 re-check (2026-12-05): with none of
+// its first frames published the chooser listed the whole gallery and
+// PRESELECTED the first — a pick-only frame whenever it was the one
+// published (an M20 blue creature with only `retroreprint/u` ticked; KLD
+// #265 with only `mh2sketchpw/r`, on main too). A pick-only frame is now
+// listed under "Show all frames" only, never first and never preselected —
+// unless the printing itself names it (its match's frame).
+//
+// The proof that nothing else moved: `fixtures/import-chooser-main-
+// preselections.json` is what THIS FILE recorded on origin/main (8f08046ce)
+// — the chooser's preselection for every printing of the Scryfall printing
+// fixtures under three ticked sets (the seed's, everything, production's
+// 2026-11-22 snapshot). Re-record on a checkout of main with
+//   CHOOSER_CAPTURE=<out.json> npx vitest run <this file>
+// ---------------------------------------------------------------------------
+
+/** Every Scryfall card object in a fixture file (a map, a list, or one
+ *  nested a level down), keyed by its place. */
+function printingsOf(json: unknown): [string, unknown][] {
+  const out: [string, unknown][] = [];
+  const isCard = (v: unknown) => typeof v === "object" && v !== null && "set" in v && "name" in v && "collector_number" in v;
+  const walk = (v: unknown, at: string, depth: number) => {
+    if (isCard(v)) return void out.push([at, v]);
+    if (depth > 2 || typeof v !== "object" || v === null) return;
+    for (const [k, child] of Object.entries(v)) walk(child, at ? `${at}/${k}` : k, depth + 1);
+  };
+  walk(json, "", 0);
+  return out;
+}
+
+const FIXTURE_DIRS = [path.join(__dirname, "../scryfall/fixtures"), path.join(__dirname, "fixtures")];
+function printings(): [string, ScryfallCard][] {
+  const out: [string, ScryfallCard][] = [];
+  for (const dir of FIXTURE_DIRS) {
+    for (const file of fs.readdirSync(dir).filter((f) => /printings.*\.json$/.test(f)).sort()) {
+      for (const [at, raw] of printingsOf(JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")))) {
+        const parsed = scryfallCardSchema.safeParse(raw);
+        if (parsed.success) out.push([`${file}#${at}`, parsed.data as ScryfallCard]);
+      }
+    }
+  }
+  return out;
+}
+
+function seedTicks(): Set<string> {
+  const sql = fs.readFileSync(path.join(process.cwd(), "supabase/seed.sql"), "utf8");
+  const block = /-- frame_reviews:begin\n([\s\S]*?)-- frame_reviews:end/.exec(sql)?.[1].replace(/--.*$/gm, "") ?? "";
+  const everyColour = /unnest\(array\[([^\]]*)\]\)\s+as t/.exec(block)?.[1] ?? "";
+  const out = new Set<string>();
+  for (const [, template] of everyColour.matchAll(/'([^']+)'/g)) for (const k of FRAME_COLOR_KEYS) out.add(frameComboKey(template as FrameTemplate, k));
+  for (const [, template, colour] of block.matchAll(/\('([^']+)',\s*'([wubrgcm])',\s*true/g)) out.add(frameComboKey(template as FrameTemplate, colour as never));
+  return out;
+}
+const POLICIES: Record<string, () => Set<string>> = {
+  seed: seedTicks,
+  all: () => new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k)))),
+  prod: () =>
+    new Set(
+      Object.entries((snapshot as { verified: Record<string, string> }).verified).flatMap(([t, keys]) =>
+        [...keys].map((k) => frameComboKey(t as FrameTemplate, k as never)),
+      ),
+    ),
+};
+
+/** The chooser's preselection, as one word: a template, "keep", "-" (none),
+ *  or the mode when there is no chooser. */
+const preselectionOf = (plan: ImportFramePlan): string =>
+  plan.mode !== "choose" ? plan.mode : !plan.preselected ? "-" : "keepCurrent" in plan.preselected ? "keep" : plan.preselected.template;
+
+/** Every row's preselection, and the rows whose printing NAMES a pick-only
+ *  frame (its finalized match's frame or landing). */
+function record(): { rows: Record<string, string>; named: Set<string> } {
+  const rows: Record<string, string> = {};
+  const named = new Set<string>();
+  const cards = printings();
+  for (const [policy, ticks] of Object.entries(POLICIES)) {
+    const keys = ticks();
+    for (const [at, card] of cards) {
+      const patch = finalizeImportMatch(mapScryfallToFormPatch(card), keys);
+      const key = `${policy}|${at}`;
+      rows[key] = preselectionOf(importFramePlan(patch, keys));
+      const match = patch.frame_match;
+      if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
+    }
+  }
+  return { rows, named };
+}
+
+const FIXTURE = path.join(__dirname, "fixtures", "import-chooser-main-preselections.json");
+const ABOUT =
+  "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on 8f08046ce.";
+/** policy → fixture file → place → preselection. */
+type Nested = Record<string, Record<string, Record<string, string>>>;
+const nest = (rows: Record<string, string>): Nested => {
+  const out: Nested = {};
+  for (const [key, value] of Object.entries(rows)) {
+    const [policy, rest] = [key.slice(0, key.indexOf("|")), key.slice(key.indexOf("|") + 1)];
+    const [file, at] = [rest.slice(0, rest.indexOf("#")), rest.slice(rest.indexOf("#") + 1)];
+    ((out[policy] ??= {})[file] ??= {})[at] = value;
+  }
+  return out;
+};
+const flatten = (nested: Nested): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(nested).flatMap(([policy, files]) =>
+      Object.entries(files).flatMap(([file, rows]) => Object.entries(rows).map(([at, v]) => [`${policy}|${file}#${at}`, v] as const)),
+    ),
+  );
+const capture = process.env.CHOOSER_CAPTURE;
+const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
+
+const printing = (over: Partial<ScryfallCard>) =>
+  scryfallCardSchema.parse({
+    id: "6c2a1d4e-3b5f-4a7c-9d8e-1f2a3b4c5d6e",
+    object: "card",
+    name: "Probe",
+    lang: "en",
+    layout: "normal",
+    set: "m20",
+    set_type: "core",
+    collector_number: "50",
+    released_at: "2019-07-12",
+    frame: "2015",
+    border_color: "black",
+    rarity: "common",
+    type_line: "Creature — Merfolk Wizard",
+    mana_cost: "{2}{U}",
+    colors: ["U"],
+    color_identity: ["U"],
+    oracle_text: "Flying",
+    power: "2",
+    toughness: "2",
+    ...over,
+  }) as ScryfallCard;
+
+describe("the import chooser never preselects a frame that is a pick only", () => {
+  if (capture) {
+    it("records main's preselections (run on main)", () => {
+      fs.writeFileSync(capture, `${JSON.stringify({ about: ABOUT, rows: nest(record().rows) }, null, 1)}\n`);
+    }, 600_000);
+    return;
+  }
+
+  it("lists the reprint look under Show all frames, never first or preselected, when nothing else is published", () => {
+    const keys = new Set([frameComboKey("retroreprint", "u")]);
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(printing({})), keys);
+    const plan = importFramePlan(patch, keys);
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.preselected).toBeNull();
+    expect(plan.options.map((o) => o.template)).not.toContain("retroreprint");
+    expect(plan.moreOptions.map((o) => o.template)).toContain("retroreprint");
+  });
+
+  it("and the MH2 sketch walker the same (KLD #265, main's gap too)", () => {
+    const keys = new Set([frameComboKey("mh2sketchpw", "r")]);
+    const chandra = printing({
+      name: "Chandra, Pyrogenius",
+      set: "kld",
+      set_type: "expansion",
+      collector_number: "265",
+      released_at: "2016-09-30",
+      rarity: "mythic",
+      type_line: "Legendary Planeswalker — Chandra",
+      mana_cost: "{4}{R}{R}",
+      colors: ["R"],
+      color_identity: ["R"],
+      oracle_text: "+2: Chandra, Pyrogenius deals 2 damage to each opponent.\n−3: Chandra, Pyrogenius deals 4 damage to target creature.\n−10: Chandra, Pyrogenius deals 6 damage to target player and each creature that player controls.",
+      loyalty: "5",
+      power: undefined,
+      toughness: undefined,
+    });
+    const plan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(chandra), keys), keys);
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.preselected).toBeNull();
+    expect(plan.options.map((o) => o.template)).not.toContain("mh2sketchpw");
+    expect(plan.moreOptions.map((o) => o.template)).toContain("mh2sketchpw");
+  });
+
+  it("a printing that names the reprint look keeps it first and preselected (asked for by name)", () => {
+    // RVR #302 with the tombstone mark: nearest on the reprint frame once
+    // verified (the mark is 4.7's).
+    const keys = new Set([...FRAME_COLOR_KEYS.map((k) => frameComboKey("retroreprint", k)), ...FRAME_COLOR_KEYS.map((k) => frameComboKey("m15", k))]);
+    const archon = printing({ name: "Blazing Archon", set: "rvr", set_type: "masters", collector_number: "302", released_at: "2024-01-12", frame: "1997", frame_effects: ["tombstone"], rarity: "rare", type_line: "Creature — Archon", mana_cost: "{6}{W}{W}{W}", colors: ["W"], color_identity: ["W"], power: "5", toughness: "6" });
+    const plan = importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(archon), keys), keys);
+    expect(plan.mode).toBe("choose");
+    if (plan.mode !== "choose") return;
+    expect(plan.preselected).toEqual({ template: "retroreprint" });
+    expect(plan.options[0]?.template).toBe("retroreprint");
+  });
+
+  it("changes no other preselection: every fixture printing under the seed, everything and production's snapshot, against main", () => {
+    const main = flatten((JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { rows: Nested }).rows);
+    const { rows: head, named } = record();
+    expect(Object.keys(head).sort()).toEqual(Object.keys(main).sort());
+    let pickOnlyOnMain = 0;
+    let same = 0;
+    for (const [key, before] of Object.entries(main)) {
+      const after = head[key]!;
+      // A printing that NAMES a pick-only frame (the MH2 sketch walkers, the
+      // 2021+ reprints once the look is ticked) is its frame's own tests'
+      // (tests/unit/scryfall/retro-reprint-imports.test.ts, the MH2 sketch
+      // imports) — asked for by name.
+      if (named.has(key)) continue;
+      // …and no other printing is preselected onto one.
+      expect(REPRINT.has(after), key).toBe(false);
+      if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
+        // main's gap: a pick-only frame preselected for a printing that
+        // doesn't name it — never again.
+        expect(isPickOnlyFrame(after as FrameTemplate), key).toBe(false);
+        pickOnlyOnMain += 1;
+        continue;
+      }
+      expect(after, key).toBe(before);
+      same += 1;
+    }
+    expect(same).toBeGreaterThan(9000);
+    // (Recorded on main: how many rows main preselected a pick-only frame.)
+    expect(pickOnlyOnMain).toBeGreaterThanOrEqual(0);
+  }, 300_000);
+});
