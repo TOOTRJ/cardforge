@@ -2384,8 +2384,11 @@ export function firstAvailableFrame(
     framesForKind(kind, verifiedKeys).find(
       // A layout skin is never the default (isLayoutSkin, TODO 4.27b), nor
       // is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
-      // walker alone never lights the Planeswalker chip, TODO 4.67).
-      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template),
+      // walker alone never lights the Planeswalker chip, TODO 4.67) — nor
+      // any SHOWCASE frame (owner 2026-12-05): no showcase is a kind's
+      // stand-in (resolvePublishedFrame), so none lights its chip either, or
+      // a lit chip led to "unavailable".
+      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template) && f.group !== "showcase",
     ) ?? null
   );
 }

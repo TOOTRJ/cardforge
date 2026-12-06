@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import printingsData from "./fixtures/reference-printings.json";
+import fixture from "../scryfall/fixtures/part-colour-printings.json";
+import references from "@/lib/cards/frame-references.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { PART_BY_PART_REFERENCE_TEMPLATES, validateReferenceForCombo } from "@/lib/cards/frame-reference-validation";
 import { getFrameProfile } from "@/lib/cards/template-layout";
@@ -21,6 +23,7 @@ const ROAD_RUIN = "edf8a080-2327-4ae0-97bc-ed488a619797"; // MH2 #376, G // R
 const PAIN_SUFFERING = "3d11164c-f27b-4cad-8620-d97ed384f0e6"; // DMR #209, B // R
 const REASON_BELIEVE = "1ca644e3-4fb3-4d38-b714-e3d7459bd8b9"; // HOU #154, U // G
 const RESTRICTED_OFFICE = "ac794b2f-b5ea-449d-bb0b-4f0e6cc145ef"; // DSK #227, W // U (a Room)
+const ASSURE_ASSEMBLE = "ad454e7a-06c9-4694-ae68-7b1431e00077"; // GRN #221, W/U hybrid // gold
 
 /** [printing, frame, its part colours, its whole colour, a colour neither is] */
 const CASES: [string, FrameTemplate, string[], string, string][] = [
@@ -53,5 +56,67 @@ describe("two-part printings referenced part by part (owner 2026-12-05)", () => 
 
   it("keeps a one-colour reference rule on every other frame: a part's colour is an error on the plain spell frame", () => {
     for (const key of ["b", "r"]) expect(validateReferenceForCombo(card(PAIN_SUFFERING), "m15", key).errors, `m15/${key}`).not.toEqual([]);
+  });
+});
+
+// …and only from a printing of EXACTLY that frame (the #872 check): a part's
+// colour is the frame drawn in each part's colour, so a printing the frame
+// reproduces only as its nearest — a Fuse split on the split frame (68 of
+// the 78 split references #872's first head accepted), the sketch Road //
+// Ruin on the plain aftermath frame, a plain aftermath card on the sketch
+// one — verifies no part's colour there. A reference whose match on its
+// row's frame is nearest (or carries a gap) is said on every row, the
+// whole-colour ones too: a warning, never a refusal.
+describe("a part's colour only from a printing of exactly that frame", () => {
+  const PART = (fixture as unknown as { printings: Record<string, unknown> }).printings;
+  const partCard = (key: string) => scryfallCardSchema.parse(PART[key]);
+
+  it("refuses a Fuse split's part colours on the split frame — CMR #456 Wear // Tear — naming the printing; its whole colour warns", () => {
+    const wear = partCard("cmr-456");
+    for (const key of ["r", "w"]) {
+      const { errors } = validateReferenceForCombo(wear, "split", key);
+      expect(errors, key).not.toEqual([]);
+      expect(errors.join(" "), key).toMatch(/Fuse split card/);
+    }
+    const whole = validateReferenceForCombo(wear, "split", "m");
+    expect(whole.errors).toEqual([]);
+    expect(whole.warnings.join(" ")).toMatch(/only this printing's nearest frame \(PipGlyph's split frame doesn't draw the fuse bar yet\)/);
+  });
+
+  it("refuses the sketch Road // Ruin's part colours on the PLAIN aftermath frame, warns on its whole colour — and takes them on the sketch frame", () => {
+    for (const key of ["g", "r"]) expect(validateReferenceForCombo(card(ROAD_RUIN), "aftermath", key).errors, key).not.toEqual([]);
+    const whole = validateReferenceForCombo(card(ROAD_RUIN), "aftermath", "m");
+    expect(whole.errors).toEqual([]);
+    expect(whole.warnings.join(" ")).toMatch(/only this printing's nearest frame/);
+    for (const key of ["g", "r"]) expect(validateReferenceForCombo(card(ROAD_RUIN), "mh2sketchaftermath", key).errors, key).toEqual([]);
+  });
+
+  it("refuses a plain aftermath card's part colours on the sketch aftermath, takes them on the aftermath frame", () => {
+    const start = partCard("akh-215"); // Start // Finish, W // B
+    for (const key of ["w", "b"]) {
+      expect(validateReferenceForCombo(start, "mh2sketchaftermath", key).errors, key).not.toEqual([]);
+      expect(validateReferenceForCombo(start, "aftermath", key), key).toEqual({ errors: [], warnings: [] });
+    }
+  });
+
+  it("warns on a whole-colour row whose printing the frame reproduces only as its nearest (GRN #221 Assure // Assemble, a hybrid half, on split/m)", () => {
+    const assure = validateReferenceForCombo(card(ASSURE_ASSEMBLE), "split", "m");
+    expect(assure.errors).toEqual([]);
+    expect(assure.warnings.join(" ")).toMatch(/only this printing's nearest frame \(two-colour hybrid cards/);
+    // An exact printing says nothing.
+    expect(validateReferenceForCombo(card(PAIN_SUFFERING), "split", "b")).toEqual({ errors: [], warnings: [] });
+  });
+
+  it("refuses none of the four frames' curated references", () => {
+    let checked = 0;
+    for (const template of PART_BY_PART_REFERENCE_TEMPLATES) {
+      for (const [key, refs] of Object.entries((references as Record<string, { colors?: Record<string, { scryfallId: string }[] | null> }>)[template]?.colors ?? {})) {
+        for (const ref of refs ?? []) {
+          expect(validateReferenceForCombo(card(ref.scryfallId), template, key).errors, `${template}/${key} ${ref.scryfallId}`).toEqual([]);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
   });
 });

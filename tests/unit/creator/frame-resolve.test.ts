@@ -6,7 +6,7 @@ import {
   withVerification,
 } from "@/lib/creator/frame-resolve";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { CARD_KIND_VALUES, framesForKind } from "@/lib/creator/card-kinds";
+import { CARD_KIND_VALUES, firstAvailableFrame, framesForKind, kindHasAvailableFrame } from "@/lib/creator/card-kinds";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
@@ -412,6 +412,24 @@ describe("showcase frames", () => {
       resolvePublishedFrame({ kind: "creature", candidates: ["lotr", "m15"], colorKey: "w", verifiedKeys: verified(k("m15", "w"), k("lotr", "u")), prefer: "colour" }),
     ).toEqual({ status: "colour-switched", template: "lotr", colorKey: "u", fromColorKey: "w" });
     expect(framesForKind("creature", verified(k("lotr", "w"))).find((c) => c.template === "lotr")).toMatchObject({ group: "showcase", availableColorKeys: ["w"] });
+  });
+
+  it("never light a kind's chip by themselves: the chip and the landing agree (the #872 check)", () => {
+    // Only the ZNR full-art frame in white: the Token chip stays dark — a
+    // token picked there would land on nothing (no showcase stands in) —
+    // and lights once a token frame of its own is ticked.
+    expect(firstAvailableFrame("token", verified(k("fullart", "w")))).toBeNull();
+    expect(kindHasAvailableFrame("token", verified(k("fullart", "w")))).toBe(false);
+    expect(resolvePublishedFrame({ kind: "token", candidates: ["m15token"], colorKey: "w", verifiedKeys: verified(k("fullart", "w")), prefer: "frame" })).toEqual({ status: "unavailable" });
+    expect(firstAvailableFrame("token", verified(k("fullart", "w"), k("m15token", "u")))?.template).toBe("m15token");
+    expect(kindHasAvailableFrame("token", verified(k("fullart", "w"), k("m15token", "u")))).toBe(true);
+    // Every kind, every showcase it is offered, ticked in every colour alone.
+    for (const kind of CARD_KIND_VALUES) {
+      for (const choice of framesForKind(kind, EVERY).filter((c) => c.group === "showcase")) {
+        const only = new Set(KEYS.map((key) => k(choice.template, key)));
+        expect(firstAvailableFrame(kind, only), `${kind} ${choice.template}`).toBeNull();
+      }
+    }
   });
 
   it("leave the other fallbacks as they were: a standard frame of the kind still stands in", () => {

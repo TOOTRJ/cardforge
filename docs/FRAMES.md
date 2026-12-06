@@ -5914,9 +5914,27 @@ the Modern Horizons 2 sketch aftermath (`PART_BY_PART_REFERENCE_TEMPLATES`,
 part: a two-part printing references the colour of EITHER part there, as
 well as its whole card's (DMR #209 Pain // Suffering on split `b` and `r`,
 HOU #154 Reason // Believe on aftermath `u` and `g`, DSK #227 Restricted
-Office // Lecture Hall on the Room's `w` and `u`). The Prepare page and the
-Omen page keep the whole card's colour (a page over the creature's master,
-no seam).
+Office // Lecture Hall on the Room's `w` and `u`) — but a PART's colour only
+from a printing of EXACTLY that frame (`exactOnTemplate`: the registry's
+static match exact on the template, or exact there once it is verified,
+with no gap). A printing the frame reproduces only as its nearest verifies
+no part's colour there, the error naming what it is: a Fuse split on the
+split frame (`fuse/2015+fuse`: CMR #456 Wear // Tear, GK1 #45 Turn //
+Burn, WHO #131 — 68 of the 78 split references the rule's first draft
+accepted), the sketch Road // Ruin on the plain aftermath frame, a plain
+aftermath card on the sketch one. The Prepare page and the Omen page keep
+the whole card's colour (a page over the creature's master, no seam).
+
+On EVERY row (whole colours and every other frame too), a reference whose
+match on the row's own frame is `nearest` or carries a gap is said — a
+warning, never a refusal: "The ‹frame› frame is only this printing's
+nearest frame (‹the match's reason›) — it references what the two share."
+No curated reference is refused by either rule; 80 of the 1,335 curated
+references warn now (the hybrid splits on split `m`, the 1993 white-border
+references, the flip frame's 2003 printings, the light-box and textless
+showcases, …). A gold `m` row of the Room or the aftermath frame still
+takes a two-colour printing exact there (DSK #227 on `room/m`, HOU #157 on
+`aftermath/m`), whose notes say no gold one was printed — unchanged.
 
 **Prepare: the page overlay** (a `partPage` overlay slot, PREPARE_PAGE): the
 spell's page cut out of the Prepare master of its key —
@@ -15066,13 +15084,34 @@ The evidence, every resolver answer over every kind × every frame it is
 offered × 7 colours × two preferences × the seed's ticks, everything
 ticked, each with the asked frame's tick removed, the colour's ticks on
 the showcases alone, and the colour ticked on ONE frame at a time (537,362
-answers): 34,783 change, every one from a showcase stand-in to the asked
-frame in another colour; none changes under the seed's ticks or with
-everything ticked; no answer that wasn't a showcase stand-in moves.
+answers): 34,783 change; none changes under the seed's ticks or with
+everything ticked; no answer that wasn't a showcase stand-in moves. What a
+changed answer becomes depends on the rest of the list: in that grid the
+asked frame was always ticked in other colours, so every one became the
+asked frame in another colour (`colour-switched`); on lists with the
+showcases ALONE ticked, most become `unavailable` (an independent grid of
+1.37M inputs: 34,018 `unavailable` against 2,143 `colour-switched`).
 `tests/unit/creator/frame-resolve.test.ts` ("showcase frames") holds it.
+
+The kind chips follow the same rule (`firstAvailableFrame`, which
+`kindHasAvailableFrame` reads: the creator's kind chips, the AI dialog's
+kinds, the public frame gallery): no showcase is a kind's first frame, so a
+kind with only showcases ticked stays dark instead of lighting a chip that
+lands on nothing. On the seed's list, production's 2026-11-22 snapshot,
+everything and nothing ticked, the chips, the AI kinds, the gallery,
+`typesWithoutPublishedFrame`, `resolveGeneratedFrame` (every card type × 9
+colour identities × every request × both fallbacks × 20 draws),
+`resolveDeckCardFrame` and `designHasPublishedFrame` answer as before.
 `PICK_ONLY_FRAMES` (`lib/creator/card-kinds.ts`) stays for what it says
-beyond this: the MH2 sketch walker is never a kind's first frame
-(`firstAvailableFrame`) nor a random one (`resolveGeneratedFrame`).
+beyond this: the MH2 sketch walker is never a random frame
+(`resolveGeneratedFrame`).
+
+The creator's import lands only in the card's OWN colour on a frame
+(`card-creator-form.tsx`, as the import chooser and `remixFrameFor`): the
+resolver's last resort, a candidate frame in another colour (reported as
+`frame-switched` with that colour's key), keeps the current frame and says
+"… isn't available in ‹colour› yet — kept the current frame", never "—
+using ‹frame›".
 
 ### The kind gate
 

@@ -30,6 +30,7 @@ import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { eraGroupFrameLabel } from "@/lib/creator/frame-resolve";
 import { FRAME_TEMPLATE_LABELS, type FrameTemplate } from "@/types/card";
+import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
 
 // ---------------------------------------------------------------------------
 // Sanity checks for a printing pinned as a (template, colour) reference in
@@ -83,9 +84,32 @@ const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${
  *  frames that draw each part in its own colour (TODO 4.26) and so are
  *  verified part by part — split, aftermath, the Room and the Modern
  *  Horizons 2 sketch aftermath (owner 2026-12-05, the #864 answers; MH2
- *  #376 Road // Ruin references g and r). Pinned by
- *  tests/unit/cards/part-colour-references.test.ts. */
+ *  #376 Road // Ruin references g and r) — from a printing of EXACTLY that
+ *  frame (`exactOnTemplate`): a Fuse split or the sketch Road // Ruin on the
+ *  plain aftermath frame is that frame's nearest, never its part's colour.
+ *  Pinned by tests/unit/cards/part-colour-references.test.ts. */
 export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath", "room", "mh2sketchaftermath"]);
+
+/** What the registry's static match says of a printing ON `template`: the
+ *  match itself where it names the template, or what it becomes there once
+ *  verified (`onceVerified`: its `onceVerifiedMatch`, else the same status,
+ *  reason and gaps — a swap that keeps the match nearest). Null where the
+ *  match names neither (the printing is another frame). */
+function matchOnTemplate(match: FrameMatch, template: FrameTemplate): { status: FrameMatch["status"]; reason: string | null; gaps: readonly unknown[] } | null {
+  if (match.onceVerified === template) {
+    const after = match.onceVerifiedMatch;
+    return after ? { status: after.status, reason: after.reason, gaps: after.gaps ?? [] } : { status: match.status, reason: match.reason, gaps: match.gaps ?? [] };
+  }
+  if (match.template === template) return { status: match.status, reason: match.reason, gaps: match.gaps ?? [] };
+  return null;
+}
+
+/** The printing is EXACTLY `template` (the registry's static answer, or
+ *  that answer once the template is verified), with no gap. */
+function exactOnTemplate(match: FrameMatch, template: FrameTemplate): boolean {
+  const on = matchOnTemplate(match, template);
+  return on !== null && on.status === "exact" && on.gaps.length === 0;
+}
 
 /** The colour keys of a two-part printing's parts (its two faces' mana
  *  costs, each read alone), or none. */
@@ -303,13 +327,28 @@ export function validateReferenceForCombo(
     );
   }
 
+  // A printing whose match names THIS frame as its nearest — or with a gap
+  // the frame doesn't draw — is a reference for what the frame shares with
+  // it, never for what it lacks: said, never refused (a Fuse split on the
+  // split frame; the sketch Road // Ruin on the plain aftermath frame).
+  const onTemplate = matchOnTemplate(signature, template);
+  if (onTemplate && !exactOnTemplate(signature, template)) {
+    warnings.push(
+      `The ${label} frame is only this printing's nearest frame${onTemplate.reason ? ` (${onTemplate.reason})` : ""} — it references what the two share.`,
+    );
+  }
+
   const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
   // A frame drawn in each part's colour (split, aftermath, the Room, the
   // MH2 sketch aftermath: PART_BY_PART_REFERENCE_TEMPLATES) is verified part
   // by part: a two-part printing references the colour of either part (its
-  // note names the part).
+  // note names the part) — when it is a printing of EXACTLY that frame.
   const partColours = PART_BY_PART_REFERENCE_TEMPLATES.has(template) ? partColourKeysOf(card) : [];
-  if (cardColor !== colorKey && !partColours.includes(colorKey)) {
+  if (cardColor !== colorKey && partColours.includes(colorKey) && !exactOnTemplate(signature, template)) {
+    errors.push(
+      `${card.name}'s ${COLOR_WORD[colorKey] ?? colorKey} part verifies the ${label} frame only on a printing of exactly that frame; this printing is the ${signature.exactLabel}${onTemplate?.reason ? ` (${onTemplate.reason})` : signature.reason ? ` (${signature.reason})` : ""}.`,
+    );
+  } else if (cardColor !== colorKey && !partColours.includes(colorKey)) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,
     );
