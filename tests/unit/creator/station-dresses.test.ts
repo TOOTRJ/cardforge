@@ -61,9 +61,7 @@ describe("the gate: a Spacecraft only", () => {
   });
 
   it("the bordered pair stays the only dresses a card FOLLOWS onto", () => {
-    // (…beside the 1997 frame's reprint look, TODO 4.10e: pick-only skins
-    // of Retro (1997), no subtype dress — tests/unit/cards/retro-reprint-profile.test.ts.)
-    expect(FRAME_TEMPLATE_VALUES.filter(isPickOnlyDress)).toEqual(["m15borderlessstation", "extendedartstation", "retroreprint", "retrolandreprint"]);
+    expect(FRAME_TEMPLATE_VALUES.filter(isPickOnlyDress)).toEqual(["m15borderlessstation", "extendedartstation"]);
     expect(isPickOnlyDress("m15station")).toBe(false);
     expect(isPickOnlyDress("m15vehicle")).toBe(false);
   });

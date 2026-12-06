@@ -24480,43 +24480,43 @@
       ],
       "wu": [
         "built:c",
-        "(built:w | built:u across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:w | built:u across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "wb": [
         "built:c",
-        "(built:w | built:b across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:w | built:b across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "ub": [
         "built:c",
-        "(built:u | built:b across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:u | built:b across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "ur": [
         "built:c",
-        "(built:u | built:r across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:u | built:r across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "br": [
         "built:c",
-        "(built:b | built:r across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:b | built:r across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "bg": [
         "built:c",
-        "(built:b | built:g across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:b | built:g across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "rg": [
         "built:c",
-        "(built:r | built:g across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:r | built:g across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "rw": [
         "built:c",
-        "(built:r | built:w across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:r | built:w across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "gw": [
         "built:c",
-        "(built:g | built:w across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:g | built:w across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ],
       "gu": [
         "built:c",
-        "(built:g | built:u across procedural:ramp(40→60 %W)) (each on the cut of c) through the regions text + trimL + trimT + trimR + trimB"
+        "(built:g | built:u across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
       ]
     },
     "printRecipe": {
@@ -25161,7 +25161,7 @@
       "the originals (Mirage 1996 → Scourge 2003) are `retro` / `retroland`; Time Spiral's timeshifted 2006 redrawing is neither (it imports nearest)",
       "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
       "m = a render STAND-IN, never ticked: the plain land with the pack's gold text box laid in through its Rules mask",
-      "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame"
+      "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame. The sides are AS DRAWN, never the basics' box tone (the #870 check, 2026-12-05): their boxes read ΔE 1.7–7.7 (mean 4.5) from the twenty duals' on the box's margins (x 250–430 and 1070–1250, y 1745–1830), where the basics' tone put them 6.0–16.8 (mean 12.9) off — the duals print their boxes lighter than the basics'"
     ]
   },
   "retroreprint": {

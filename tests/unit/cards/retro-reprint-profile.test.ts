@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
-import { framesForKind, isPickOnlyDress, templateRefusesKind } from "@/lib/creator/card-kinds";
+import fs from "node:fs";
+import path from "node:path";
+import {
+  CARD_KIND_VALUES,
+  FRAME_COLOR_KEYS,
+  firstAvailableFrame,
+  framesForKind,
+  isPickOnlyDress,
+  isPickOnlyFrame,
+  kindHasAvailableFrame,
+  templateRefusesKind,
+} from "@/lib/creator/card-kinds";
+import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
 import { frameArtBrief } from "@/lib/ai/frame-art-brief";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
-import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, TEMPLATE_SKIN_VARIANTS } from "@/types/card";
+import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, FRAME_TEMPLATE_VALUES, TEMPLATE_SKIN_VARIANTS } from "@/types/card";
 
 // ---------------------------------------------------------------------------
 // TODO 4.10e (owner 2026-12-05): the 1997 frame's 2021+ reprint look — a
@@ -89,9 +101,11 @@ describe("in the creator", () => {
   });
 
   it("is a pick only — never a new card's default, never a random or AI pick — and paints with the Retro brief", () => {
-    expect(isPickOnlyDress("retroreprint")).toBe(true);
-    expect(isPickOnlyDress("retrolandreprint")).toBe(true);
-    expect(isPickOnlyDress("retro")).toBe(false);
+    // A pick-only FRAME (PICK_ONLY_FRAMES), not a subtype dress.
+    expect(isPickOnlyFrame("retroreprint")).toBe(true);
+    expect(isPickOnlyFrame("retrolandreprint")).toBe(true);
+    expect(isPickOnlyFrame("retro")).toBe(false);
+    expect(isPickOnlyDress("retroreprint")).toBe(false);
     expect(frameArtBrief("retroreprint")).toBe(frameArtBrief("retro"));
     expect(frameArtBrief("retrolandreprint")).toBe(frameArtBrief("retroland"));
   });
@@ -106,4 +120,77 @@ describe("in the creator", () => {
     expect(drawn.has("retro")).toBe(true);
     expect(resolveGeneratedFrame({ cardType: "creature", requested: "retroreprint", colorIdentity: ["blue"], verifiedKeys: verified, random: () => 0 })).toBe("retroreprint");
   });
+});
+
+// ---------------------------------------------------------------------------
+// The #870 check (2026-12-05): "never a stand-in" held in the fallbacks too —
+// resolvePublishedFrame's keep-colour fallback and firstAvailableFrame (the
+// kind chip's default) never land on the reprint look, which a card wears
+// only when asked for by name. Proved by invariance: adding every reprint
+// combo to a ticked set changes no decision about any OTHER frame.
+// ---------------------------------------------------------------------------
+describe("the reprint look is never a stand-in", () => {
+  const REPRINT = ["retroreprint", "retrolandreprint"] as const;
+  const REPRINT_KEYS = REPRINT.flatMap((t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k)));
+
+  it("with only the reprint look ticked, a card wanting M15 or the kind's default never lands on it", () => {
+    const blue = new Set([frameComboKey("retroreprint", "u")]);
+    const creature = resolvePublishedFrame({ kind: "creature", candidates: ["m15"], colorKey: "u", verifiedKeys: blue, prefer: "colour" });
+    expect(creature.status).toBe("unavailable");
+    expect(firstAvailableFrame("creature", blue)).toBeNull();
+    expect(kindHasAvailableFrame("creature", blue)).toBe(false);
+    const blueLand = new Set([frameComboKey("retrolandreprint", "u")]);
+    const land = resolvePublishedFrame({ kind: "land", candidates: ["m15land"], colorKey: "u", verifiedKeys: blueLand, prefer: "colour" });
+    expect(land.status).toBe("unavailable");
+    expect(firstAvailableFrame("land", blueLand)).toBeNull();
+    // Asked for by name it is honoured.
+    expect(resolvePublishedFrame({ kind: "creature", candidates: ["retroreprint"], colorKey: "u", verifiedKeys: blue, prefer: "colour" })).toMatchObject({ status: "exact", template: "retroreprint" });
+  });
+
+  /** Production's ticks as supabase/seed.sql mirrors them (every colour of
+   *  the listed templates, plus the single combos). */
+  const seedTicks = (): Set<string> => {
+    const sql = fs.readFileSync(path.join(process.cwd(), "supabase/seed.sql"), "utf8");
+    const block = /-- frame_reviews:begin\n([\s\S]*?)-- frame_reviews:end/.exec(sql)?.[1].replace(/--.*$/gm, "") ?? "";
+    const everyColour = /unnest\(array\[([^\]]*)\]\)\s+as t/.exec(block)?.[1] ?? "";
+    const out = new Set<string>();
+    for (const [, template] of everyColour.matchAll(/'([^']+)'/g)) for (const k of FRAME_COLOR_KEYS) out.add(frameComboKey(template as never, k));
+    for (const [, template, colour] of block.matchAll(/\('([^']+)',\s*'([wubrgcm])',\s*true/g)) out.add(frameComboKey(template as never, colour as never));
+    return out;
+  };
+  /** A seeded draw of a third of every other combo. */
+  const sample = (seed: number): Set<string> => {
+    let x = seed;
+    const next = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const out = new Set<string>();
+    for (const t of FRAME_TEMPLATE_VALUES) for (const k of FRAME_COLOR_KEYS) if (next() < 0.33) out.add(frameComboKey(t, k));
+    return out;
+  };
+
+  it("adding every reprint combo changes no decision about any other frame — every kind, wanted frame, colour and policy", () => {
+    const seed = seedTicks();
+    expect(seed.size).toBeGreaterThan(100);
+    const sets: Set<string>[] = [new Set(), seed, sample(7), sample(1234)];
+    let compared = 0;
+    for (const base of sets) {
+      const withReprint = new Set([...base, ...REPRINT_KEYS]);
+      for (const kind of CARD_KIND_VALUES) {
+        expect(firstAvailableFrame(kind, withReprint), kind).toEqual(firstAvailableFrame(kind, base));
+        expect(kindHasAvailableFrame(kind, withReprint), kind).toBe(kindHasAvailableFrame(kind, base));
+        for (const wanted of FRAME_TEMPLATE_VALUES) {
+          if ((REPRINT as readonly string[]).includes(wanted)) continue;
+          for (const colorKey of FRAME_COLOR_KEYS) {
+            for (const prefer of ["colour", "frame"] as const) {
+              const input = { kind, candidates: [wanted], colorKey, prefer };
+              expect(resolvePublishedFrame({ ...input, verifiedKeys: withReprint }), `${kind} ${wanted}/${colorKey} ${prefer}`).toEqual(
+                resolvePublishedFrame({ ...input, verifiedKeys: base }),
+              );
+              compared += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(20_000);
+  }, 120_000);
 });

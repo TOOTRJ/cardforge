@@ -1153,18 +1153,12 @@ export function subtypeFrameFor(
   return next ?? (worn ? base : template);
 }
 
-/** The skins a card only ever PICKS (TODO 4.10e, owner 2026-12-05: the 1997
- *  frame's reprint look — never a new card's default, never an AI's random
- *  pick). */
-const PICK_ONLY_SKINS: readonly FrameTemplate[] = ["retroreprint", "retrolandreprint"];
-
-/** True when the template is a dress its card only ever PICKS (the
- *  Spacecraft's extended-art and borderless dresses, TODO 4.27a step 2; the
- *  1997 frame's reprint look, 4.10e): no new card follows its subtype onto
- *  it and no random pick lands on it — a frame named by its maker, an
- *  import or an AI request by name. */
+/** True when the template is a subtype dress its card only ever PICKS (the
+ *  Spacecraft's extended-art and borderless dresses, TODO 4.27a step 2):
+ *  no new card follows its subtype onto it and no random pick lands on it
+ *  — a frame named by its maker, an import or an AI request by name. */
 export function isPickOnlyDress(template: FrameTemplate): boolean {
-  return SUBTYPE_DRESSES[template]?.follow === false || PICK_ONLY_SKINS.includes(template);
+  return SUBTYPE_DRESSES[template]?.follow === false;
 }
 
 /** True when the template is a subtype dress (the Vehicle frame): never a
@@ -1472,7 +1466,11 @@ const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEX
  *  walker: one set's showcase whose box is the tall walker's alone (it stood
  *  in for every walker whose own frames weren't verified in a colour, and
  *  drew three-row walkers onto four rows' room). */
-export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw"]);
+// …and the 1997 frame's reprint look (TODO 4.10e, owner 2026-12-05): two
+// Variations of Retro (1997) — never a new card's default, never a random
+// or AI pick, never another frame's stand-in (the #870 check: with only
+// `retroreprint/u` ticked, a blue creature wanting M15 came back on it).
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint"]);
 export function isPickOnlyFrame(template: FrameTemplate): boolean {
   return PICK_ONLY_FRAMES.has(template);
 }

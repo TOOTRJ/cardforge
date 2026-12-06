@@ -82,6 +82,7 @@ import { createHash } from "node:crypto";
 import {
   CC_COMMIT,
   CC_OVERLAY_BANDS,
+  untonedRecipe,
   DFC_CROWN_TWIN_SIZE,
   HOLO_STAMP_NOTCHES,
   splitZnrNotch,
@@ -542,12 +543,14 @@ async function finishedMaster(template, def, key, printRecipe) {
  */
 async function pairOfFinishedMasters(template, def, key, cache) {
   const [base, ...splits] = def.colors[key];
-  const get = async (k, cutOf) => {
-    const id = `${k}@${cutOf ?? k}`;
+  // `untoned` (a side the layer takes AS DRAWN, TODO 4.10e): the side's
+  // recipe without its region tones — its cut and its regions kept.
+  const get = async (k, cutOf, untoned = false) => {
+    const id = `${k}@${cutOf ?? k}${untoned ? ":untoned" : ""}`;
     if (!cache.has(id)) {
-      const recipe = cutOf && cutOf !== k ? def.builtSideRecipe?.(k, cutOf) : def.printRecipe?.(k);
-      if (!recipe) throw new Error(`${template}/${key}: no print recipe for ${id}`);
-      cache.set(id, await finishedMaster(template, def, k, recipe));
+      const full = cutOf && cutOf !== k ? def.builtSideRecipe?.(k, cutOf) : def.printRecipe?.(k);
+      if (!full) throw new Error(`${template}/${key}: no print recipe for ${id}`);
+      cache.set(id, await finishedMaster(template, def, k, untoned ? untonedRecipe(full) : full));
     }
     return cache.get(id);
   };
@@ -555,8 +558,8 @@ async function pairOfFinishedMasters(template, def, key, cache) {
   if (!ground.regions) throw new Error(`${template}/${key}: the base master ${base.built} has no regions`);
   const out = Buffer.from(ground.printed);
   for (const l of splits) {
-    const left = await get(l.built, l.cutOf);
-    const right = await get(l.right, l.cutOf);
+    const left = await get(l.built, l.cutOf, l.untoned === true);
+    const right = await get(l.right, l.cutOf, l.untoned === true);
     const blend = lerpLayers(left.printed, right.printed, rampMask(OUT_W, OUT_H, l.ramp));
     for (const name of l.regions) {
       const cover = ground.regions[name];

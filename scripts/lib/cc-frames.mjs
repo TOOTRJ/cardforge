@@ -4689,6 +4689,14 @@ export function reprintPrintRecipe(template, key, { cutOf = key } = {}) {
   };
 }
 
+/** A print recipe AS DRAWN — a pair's `untoned` side (TODO 4.10e): its cut
+ *  and what it reads (`regionsOnly`, `rings`), never its region tones. */
+export function untonedRecipe(recipe) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { tones, byColour, ...asDrawn } = recipe;
+  return asDrawn;
+}
+
 const REPRINT_TRANSFORM =
   "native 1500x2100 (c.png 2010x2814, worked at 1500x2100); re-cut onto the 2024 reprints edge by edge (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — outer frame, art window, text box, the columns centred on the originals' 749.7 px; Catmull-Rom, premultiplied, one resample); blue, black and gold then toned region by region (printRecipe.tones: (in − from) + to in the frame body and the text box — the drawing's texture kept — and × to ÷ from per bevel and trim side, black's near-black sides by an offset); corners rounded to the importer radius";
 const REPRINT_NOTES = [
@@ -4837,10 +4845,14 @@ export function oldFramePairLayers(template, pair) {
     case "modernland":
       return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land2003], regions: ["text", "pin"] })];
     case "retroland":
-    // The reprints' two-colour lands (TODO 4.10e) print the same look: the
-    // plain land whole, the box and its ring blended in the two colours.
-    case "retrolandreprint":
       return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land1997], regions: [...SEVENTH_BOX_REGIONS], cutOf: "c" })];
+    // The reprints' two-colour lands (TODO 4.10e) print the same look: the
+    // plain land whole, the box and its ring blended in the two colours —
+    // each side the pack's coloured land AS DRAWN (`untoned`): the basics'
+    // box tone is the five basic masters' alone, and Ravnica Remastered's
+    // duals print their boxes lighter than the basics' (#870 check).
+    case "retrolandreprint":
+      return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land1997], regions: [...SEVENTH_BOX_REGIONS], cutOf: "c", untoned: true })];
     default:
       throw new Error(`oldFramePairLayers: ${template} draws no old-frame pairs`);
   }
@@ -4857,7 +4869,7 @@ const OLD_PAIR_NOTE = {
   retroland:
     "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED — the pack's 'Dual Land' mask (nested rectangles) is not what the prints do. The finished plain land whole (its gold outer and art rings: the dual prints' rings read 174/131/56 against the plain land's 185/142/53 and a basic's 55/90/107), with the pair's two coloured lands — each the pack's drawing with its own tones, on the PLAIN land's cut — blended left to right across one straight ramp 40→60 %W inside the text box and its ring. Measured on 36 two-colour lands, Sixth Edition 1999 → Onslaught 2002: box 40.0→59.9, ring 39.9→59.5; the lands of 1997 and 1998 (Fifth Edition, Tempest, Anthologies: 11 of 11) print the plain land's orange box and are not this look",
   retrolandreprint:
-    "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame",
+    "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame. The sides are AS DRAWN, never the basics' box tone (the #870 check, 2026-12-05): their boxes read ΔE 1.7–7.7 (mean 4.5) from the twenty duals' on the box's margins (x 250–430 and 1070–1250, y 1745–1830), where the basics' tone put them 6.0–16.8 (mean 12.9) off — the duals print their boxes lighter than the basics'",
 };
 
 // ---------------------------------------------------------------------------
@@ -11578,7 +11590,7 @@ export function toRgba8(acc) {
 export function describeLayer(l) {
   // One of the template's own finished masters (TODO 4.6h, builtLayer).
   if (typeof l.built === "string") {
-    const on = l.cutOf ? ` (each on the cut of ${l.cutOf})` : "";
+    const on = l.cutOf ? ` (each on the cut of ${l.cutOf}${l.untoned ? ", as drawn: no tones" : ""})` : l.untoned ? " (each as drawn: no tones)" : "";
     return l.right
       ? `(built:${l.built} | built:${l.right} across ${rampName(l.ramp)})${on} through the regions ${l.regions.join(" + ")}`
       : `built:${l.built}`;

@@ -127,3 +127,52 @@ describe("retro/reprint — what never reaches it", () => {
     expect(frameMatchFromScryfall(walker).signature).toBe("era/1997/planeswalker");
   });
 });
+
+// ---------------------------------------------------------------------------
+// The #870 check (2026-12-05): a two-colour GOLD reprint prints ONE gold
+// frame (GOLD_PAIR_TEMPLATES, measured on 21 prints), so it is exact on the
+// reprint frame once verified — never the "split frame" gap; a HYBRID
+// reprint (RVR #363 Deathrite Shaman: the body split black | green over a
+// parchment box) still is the hybrid gap's. And a two-colour LAND reaches
+// the reprint land frame once its keys are ticked as retroland's are — its
+// `m` with them: the pairs ride that tick (owner V-A, 2026-09-29).
+// ---------------------------------------------------------------------------
+describe("retro/reprint — two colours", () => {
+  it("a gold card, a gold artifact and a gold showcase are exact on the reprint frame once verified", () => {
+    // TSR #370 Abrupt Decay: one gold frame on the print.
+    const decay = printing({ name: "Abrupt Decay", set: "tsr", collector_number: "370", released_at: "2021-03-19", type_line: "Instant", mana_cost: "{B}{G}", colors: ["B", "G"] });
+    expect(frameMatchFromScryfall(decay)).toMatchObject({
+      signature: "retro/reprint+two-colour",
+      status: "nearest",
+      template: "retro",
+      onceVerified: "retroreprint",
+      onceVerifiedMatch: { status: "exact", reason: null },
+    });
+    expect(landed(decay, VERIFIED)).toMatchObject({ frame_template: "retroreprint", color_identity: ["multicolor"], frame_match: { status: "exact", reason: null } });
+    const construct = printing({ name: "Gold Construct", set: "brc", set_type: "commander", collector_number: "70", released_at: "2022-11-18", type_line: "Artifact Creature — Construct", mana_cost: "{2}{W}{U}", colors: ["W", "U"] });
+    expect(frameMatchFromScryfall(construct)).toMatchObject({ signature: "retro/reprint/coloured-artifact+two-colour", onceVerifiedMatch: { status: "exact" } });
+    expect(landed(construct, VERIFIED)).toMatchObject({ frame_template: "retroreprint", frame_match: { status: "exact" } });
+    const showcase = printing({ name: "Gold Showcase", set: "mat", set_type: "expansion", collector_number: "83", released_at: "2023-05-12", frame_effects: ["showcase"], type_line: "Legendary Creature — Merfolk", mana_cost: "{2}{G}{U}", colors: ["G", "U"] });
+    expect(frameMatchFromScryfall(showcase)).toMatchObject({ signature: "retro/reprint/showcase+two-colour", onceVerifiedMatch: { status: "exact" } });
+    expect(landed(showcase, VERIFIED)).toMatchObject({ frame_template: "retroreprint", frame_match: { status: "exact" } });
+    // …and nowhere else did the gold-split gap drop: the M15 frames it lands
+    // on until then keep it.
+    expect(frameMatchFromScryfall(construct)).toMatchObject({ status: "nearest", template: "m15artifact" });
+  });
+
+  it("a hybrid card is still the hybrid gap's: nearest on the reprint frame, verified or not", () => {
+    const deathrite = printing({ name: "Deathrite Shaman", collector_number: "363", type_line: "Creature — Elf Shaman", mana_cost: "{B/G}", colors: ["B", "G"] });
+    expect(frameMatchFromScryfall(deathrite)).toMatchObject({ signature: "retro/reprint+two-colour-hybrid", status: "nearest", onceVerifiedMatch: { status: "nearest", gaps: ["two-colour-hybrid"] } });
+    expect(landed(deathrite, VERIFIED)).toMatchObject({ frame_template: "retroreprint", frame_match: { status: "nearest" } });
+  });
+
+  it("a two-colour land reaches the reprint land frame once its keys are ticked as retroland's — its m with them", () => {
+    const fountain = printing({ name: "Hallowed Fountain", collector_number: "404", type_line: "Land — Plains Island", mana_cost: "", colors: [], color_identity: ["W", "U"], produced_mana: ["W", "U"] });
+    const asRetroland = new Set([...STANDARDS, ...every("retroreprint"), ...every("retrolandreprint")]);
+    expect(landed(fountain, asRetroland)).toMatchObject({ frame_template: "retrolandreprint", frame_match: { status: "exact" } });
+    // Without the m tick a two-colour land never reaches it (the gate keys a
+    // pair on `m`): it keeps retroland.
+    const noM = new Set([...asRetroland].filter((key) => key !== frameComboKey("retrolandreprint", "m")));
+    expect(landed(fountain, noM)).toMatchObject({ frame_template: "retroland" });
+  });
+});

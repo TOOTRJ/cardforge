@@ -5273,8 +5273,18 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
  * #106 / #116, APC #114 / #121 / #126, ODY #290; left against right 10.5
  * in the box where the master's own shading gives 17.5). The frame's
  * two-colour LANDS are `retroland`'s pair masters, never this set.
+ * …and its 2021+ reprint look (`retroreprint`; TODO 4.10e, measured
+ * 2026-12-05 on the #870 check): its two-colour gold cards print ONE gold
+ * frame as well — left against right 2.5–6.1 in the box (the gold master's
+ * own shading: 3.1) and 0–5.4 in the frame body on 21 of them (TSR #370 /
+ * #372, H1R #25 / #27, MH2 #418 / #419, 30A #9 / #14 / #23, DMR #354 / #356,
+ * MAT #83, RVR #356–358, H2R #16, MH3 #431–433, INR #426 / #427), the
+ * newest family's box within 1.1–3.2 of the gold master's. The one HYBRID
+ * reprint read (RVR #363 Deathrite Shaman) splits its frame body black |
+ * green over a parchment box: `two-colour-hybrid` stays a gap. Its land
+ * frame's two-colour lands are `retrolandreprint`'s pair masters.
  */
-const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15devoid", "retro"]);
+const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15devoid", "retro", "retroreprint"]);
 
 /** True when `template` draws the anatomy a gap names — its PROFILES entry
  *  declares the crown overlay or the two-colour dress (lib/cards/anatomy.ts,

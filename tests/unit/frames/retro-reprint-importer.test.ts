@@ -1,7 +1,9 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { frameManifestEntry } from "@/lib/frames/frame-url";
-import { CC_TEMPLATES, REPRINT_RECIPE_OF, builtColors, describePrintRecipe, oldFramePairLayers, reprintPrintRecipe, seventhPrintRecipe } from "@/scripts/lib/cc-frames.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { CC_TEMPLATES, REPRINT_RECIPE_OF, builtColors, describeLayer, describePrintRecipe, oldFramePairLayers, reprintPrintRecipe, seventhPrintRecipe, untonedRecipe } from "@/scripts/lib/cc-frames.mjs";
 import { cutMaps, stretchRange } from "@/scripts/lib/print-cut.mjs";
 import { SEVENTH_BOX_BY_COLOUR, SEVENTH_EDGES, cutBetween } from "@/scripts/lib/seventh-1997.mjs";
 import { REPRINT_AS_DRAWN, REPRINT_TONES, reprintCut, reprintEdgesFor } from "@/scripts/lib/seventh-reprint.mjs";
@@ -16,7 +18,7 @@ import { bucketMaster, haveBucketMasters } from "@/tests/stubs/bucket-masters";
 // (FRAMES_BUILD_DIR, else .frames-build; CI fetches them) and skips without.
 // ---------------------------------------------------------------------------
 
-type Def = { colors: Record<string, { src?: string; built?: string }[]>; printRecipe: (k: string) => unknown; builtSideRecipe?: (k: string, c: string) => unknown; workSize?: unknown };
+type Def = { colors: Record<string, { src?: string; built?: string; untoned?: boolean }[]>; printRecipe: (k: string) => unknown; builtSideRecipe?: (k: string, c: string) => unknown; workSize?: unknown };
 const defs = CC_TEMPLATES as unknown as Record<string, Def>;
 const SEVENTH = "img/frames/seventh/regular";
 const PAIRS = ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"];
@@ -35,7 +37,12 @@ describe("the reprint recipes", () => {
     expect(defs.retroreprint.colors.m.map((l) => l.src)).toEqual([`${SEVENTH}/m.png`]);
     // c.png is drawn at 2010 × 2814: worked at the master's size.
     expect(defs.retroreprint.workSize).toEqual({ width: 1500, height: 2100 });
-    for (const pair of PAIRS) expect(defs.retrolandreprint.colors[pair], pair).toEqual(oldFramePairLayers("retroland", pair));
+    // The pairs are retroland's, each side AS DRAWN (`untoned`, the #870
+    // check): the basics' box tone is the five basic masters' alone.
+    for (const pair of PAIRS) {
+      const [base, split] = oldFramePairLayers("retroland", pair) as Record<string, unknown>[];
+      expect(defs.retrolandreprint.colors[pair], pair).toEqual([base, { ...split, untoned: true }]);
+    }
     expect(() => reprintPrintRecipe("retro", "w")).toThrow(/no reprint master/);
   });
 
@@ -90,10 +97,23 @@ describe("the reprint recipes", () => {
         expect(moved.map(([name]) => name), key).toEqual(["text"]);
       }
     }
-    // A pair's side: the coloured land on the PLAIN land's cut, its own tone.
-    const side = defs.retrolandreprint.builtSideRecipe!("u", "c") as Recipe;
-    expect(side.cut).toEqual((reprintPrintRecipe("retrolandreprint", "c") as Recipe).cut);
-    expect(side.tones).toEqual((reprintPrintRecipe("retrolandreprint", "u") as Recipe).tones);
+    // A pair's side: the coloured land on the PLAIN land's cut, AS DRAWN —
+    // the importer takes the side's recipe through untonedRecipe for an
+    // `untoned` layer: its cut and regions kept, no tone.
+    for (const key of ["w", "u", "b", "r", "g"]) {
+      const side = untonedRecipe(defs.retrolandreprint.builtSideRecipe!(key, "c")) as Recipe;
+      expect(side.cut, key).toEqual((reprintPrintRecipe("retrolandreprint", "c") as Recipe).cut);
+      expect(side.tones, key).toBeUndefined();
+      expect(side.byColour, key).toBeUndefined();
+      expect([side.regionsOnly, side.rings], key).toEqual([true, `${SEVENTH}/pinline.svg`]);
+    }
+    // …and provenance says so: the layer, and every pair in frame-sources.json.
+    expect(describeLayer(defs.retrolandreprint.colors.wu[1])).toContain("(each on the cut of c, as drawn: no tones)");
+    expect(describeLayer(defs.retroland.colors.wu[1] as never)).toContain("(each on the cut of c)");
+    const sources = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/cards/frame-sources.json"), "utf8")) as Record<string, { colors: Record<string, string[]> }>;
+    for (const pair of PAIRS) expect(sources.retrolandreprint.colors[pair][1], pair).toContain("as drawn: no tones");
+    // retroland's sides keep their tone (4.6h).
+    expect((defs.retroland.builtSideRecipe!("u", "c") as Recipe).tones).toBeDefined();
     // The originals' recipes are untouched.
     expect((seventhPrintRecipe("retro", "w") as Recipe).tones).toBeDefined();
     expect(describePrintRecipe(reprintPrintRecipe("retrolandreprint", "c"))).toHaveProperty("regions");
@@ -126,6 +146,35 @@ describe.skipIf(!haveBucketMasters(MASTERS))("the published reprint masters", ()
       }
       for (let y = 0; y < info.height; y += 1) if (data[(y * info.width + 750) * 4 + 3] < 16) { y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
       expect([x0, x1, y0, y1], key).toEqual([key === "retroreprint/c.png" ? 175 : 174, 1328, 211, 1136]);
+    }
+  });
+});
+
+/** The median of a box margin strip (clear of the basics' mana symbol). */
+async function stripMedian(png: Buffer, x0: number, x1: number): Promise<number[]> {
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const ch: number[][] = [[], [], []];
+  for (let y = 1745; y < 1830; y += 1) for (let x = x0; x < x1; x += 1) for (let c = 0; c < 3; c += 1) ch[c]!.push(data[(y * info.width + x) * 3 + c]!);
+  return ch.map((v) => v.sort((a, b) => a - b)[v.length >> 1]!);
+}
+
+describe.skipIf(!haveBucketMasters(MASTERS))("the published reprint land pairs", () => {
+  // Each side of a pair is the coloured land AS DRAWN: its box is the
+  // published basic's, less the basics' box tone (in − from + to on the
+  // text region). On the #870 head the sides carried that tone (the pair's
+  // box read the basic's own): 6–17 ΔE off Ravnica Remastered's duals.
+  it("draw each side's box as drawn — the basic's box less the basics' tone", async () => {
+    const tones = REPRINT_TONES as unknown as Record<string, { text: { from: number[]; to: number[] } }>;
+    for (const pair of PAIRS) {
+      const [a, b] = [pair[0]!, pair[1]!];
+      const master = bucketMaster(`retrolandreprint/${pair}.png`)!;
+      for (const [side, [x0, x1]] of [[a, [250, 430]], [b, [1070, 1250]]] as const) {
+        const basic = await stripMedian(bucketMaster(`retrolandreprint/${side}.png`)!, x0, x1);
+        const { from, to } = tones[`${side}l`]!.text;
+        const asDrawn = basic.map((v, c) => v - (to[c]! - from[c]!));
+        const got = await stripMedian(master, x0, x1);
+        for (let c = 0; c < 3; c += 1) expect(Math.abs(got[c]! - asDrawn[c]!), `${pair} ${side} channel ${c}`).toBeLessThanOrEqual(3);
+      }
     }
   });
 });
