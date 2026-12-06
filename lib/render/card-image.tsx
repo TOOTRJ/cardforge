@@ -42,6 +42,7 @@ import {
   mainRulesLayout,
   rulesDraw,
   reminderBandLayout,
+  fuseBarLayout,
   rulesWordText,
   secondFaceRulesLayout,
   type RulesDraw,
@@ -64,6 +65,7 @@ import {
   frameMasterKey,
   cardFrameSplit,
   partFactsOfBackFace,
+  partSeamKeysFor,
   pickFrameColorKey,
 } from "@/components/cards/frame-layer";
 import {
@@ -214,6 +216,7 @@ import {
 import { fitTitleBand } from "@/lib/cards/title-band";
 import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
 import { withSelfNames } from "@/lib/cards/self-name";
+import { cardFuseBarText, withFuseBarHalves } from "@/lib/cards/fuse";
 import {
   BRAND_MARK_LIGHT_INK,
   BRAND_MARK_LIGHT_SHADOW,
@@ -531,7 +534,12 @@ function CardImage({
   // CARDNAME / `~` (TODO 6.2, lib/cards/self-name.ts): the tokens drawn as
   // the name the title bar prints, before anything reads the text — the
   // preview's twin. The very same object for a card without one.
-  const card = withSelfNames(cardAsHanded, layout);
+  const named = withSelfNames(cardAsHanded, layout);
+  // The fuse bar (TODO 4.7's fuse, lib/cards/fuse.ts): on a frame with one,
+  // the card's Fuse line prints once in the bar and each half's box leaves
+  // it out — the preview's twin. The very same object on every other frame.
+  const fuseBarWords = cardFuseBarText(named, layout);
+  const card = withFuseBarHalves(named, layout);
   // The frame's symbol style — one resolution per render, handed to every
   // pip this card draws (TODO 4.8.0).
   const symbols = symbolStyleOf(layout);
@@ -570,7 +578,10 @@ function CardImage({
   // band) — the preview's twins (lib/cards/anatomy.ts). Nothing until a
   // profile declares pair masters / an overlay and the card's switch is on.
   const plateKey = plateKeyFor(colorKey, resolveTwoColor(layout, card.frameStyle, anatomyFactsOf(card)), layout, card);
-  const allOverlays = resolveFrameOverlays(layout, card.frameStyle, { ...anatomyFactsOf(card), colorKey }).map(
+  // (The fuse bar's fade reads the per-part colour seam's two masters,
+  // TODO 4.7's fuse — the split drawn below, from the same answer.)
+  const partSeam = partSeamKeysFor(layout, card.colorIdentity as ColorIdentity[] | undefined, card, card.frameStyle, partFactsOfBackFace(card.backFace));
+  const allOverlays = resolveFrameOverlays(layout, card.frameStyle, { ...anatomyFactsOf(card), colorKey, partSeam }).map(
     (overlay) => ({ ...overlay, href: getFrameOverlayDataUrl(overlay.path) }),
   );
   // The white border (TODO 4.30): one inline SVG over the master's black
@@ -928,6 +939,9 @@ function CardImage({
   // The frame's own words in their band (the Room's unlock reminder, TODO
   // 4.27: FrameProfile.reminderBand) — the preview's twin.
   const reminderBand = textless ? null : reminderBandLayout(layout, aspect);
+  // The fuse bar's line (TODO 4.7's fuse: FrameProfile.fuseBar) — the
+  // preview's twin.
+  const fuseBar = textless ? null : fuseBarLayout(layout, aspect, fuseBarWords);
 
   // Where the art is painted on this master (artLayersFor — the preview's
   // and the foil mask's rects): the window's slot (a see-through master's
@@ -1710,6 +1724,18 @@ function CardImage({
             layout: reminderBand,
             target: rulesTarget,
             colorHex: layout.reminderBand.rules.colorHex,
+            overrides: card.pipOverrides,
+            symbols,
+          })
+        : null}
+
+      {/* The fuse bar's line (TODO 4.7's fuse: FrameProfile.fuseBar) — the
+          preview's twin. */}
+      {layout.fuseBar && hasRulesLines(fuseBar)
+        ? RulesBoxBake({
+            layout: fuseBar,
+            target: rulesTarget,
+            colorHex: layout.fuseBar.rules.colorHex,
             overrides: card.pipOverrides,
             symbols,
           })
@@ -4950,7 +4976,8 @@ export function frameAssetPathsFor(source: CardPreviewData): string[] {
   if (facePt?.plateAssetPathTemplate && card.backFace && (card.backFace.power || card.backFace.toughness)) {
     paths.push(plateAssetPath(facePt.plateAssetPathTemplate, plateKey));
   }
-  for (const overlay of resolveFrameOverlays(layout, card.frameStyle, { ...anatomyFactsOf(card), colorKey })) {
+  const partSeam = partSeamKeysFor(layout, card.colorIdentity as ColorIdentity[] | undefined, card, card.frameStyle, partFactsOfBackFace(card.backFace));
+  for (const overlay of resolveFrameOverlays(layout, card.frameStyle, { ...anatomyFactsOf(card), colorKey, partSeam })) {
     paths.push(overlay.path);
   }
   // The Prototype band's cost box (TODO 4.7, lib/cards/prototype-layout

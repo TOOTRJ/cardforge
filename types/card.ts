@@ -596,6 +596,15 @@ export const FRAME_TEMPLATE_VALUES = [
   "prototype",
   "flip",
   "split",
+  // The split frame's FUSE dress (TODO 4.7's fuse; the 2015-frame fuse
+  // printings — CMR #456 Wear // Tear, GK1 #45 Turn // Burn, DMC #174, MOC
+  // #343, TMC #35): the split halves with shorter text boxes over a
+  // full-width fuse bar, their name and type bars joined across the spine.
+  // Card Conjurer's 'Fuse' pack moved onto the prints (scripts/lib/
+  // cc-frames.mjs, the CC importer; frames bucket). The Split kind's
+  // Variations skin (TEMPLATE_SKIN_VARIANTS.split). An addition: no stored
+  // card changes.
+  "fuse",
   "aftermath",
   // The Room (TODO 4.27, Duskmourn 2024): a LANDSCAPE enchantment with two
   // doors — each a name bar with its cost and a text box — under ONE
@@ -919,6 +928,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   prototype: "Prototype",
   flip: "Flip",
   split: "Split",
+  fuse: "Fuse",
   aftermath: "Aftermath",
   room: "Room",
   class: "Class",
@@ -1142,6 +1152,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   prototype: "m15",
   flip: "m15",
   split: "m15",
+  fuse: "m15",
   aftermath: "m15",
   room: "m15",
   class: "m15",
@@ -1412,6 +1423,9 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // The Modern Horizons 2 sketch aftermath (TODO 4.67 follow-up, MH2 #376):
   // the Aftermath kind's one variation, a pick.
   aftermath: ["mh2sketchaftermath"],
+  // The split frame's fuse dress (TODO 4.7's fuse): the Split kind's one
+  // variation.
+  split: ["fuse"],
   // The text-box variations (TODO 4.49 (b)); the artifact ones are dressed
   // by the Artifact type word (lib/creator/card-kinds.ts TYPE_WORD_DRESSES).
   // The full-art token design (TODO 4.48) and its heights, variations of the

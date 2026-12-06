@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import printingsData from "./fixtures/reference-printings.json";
 import fixture from "../scryfall/fixtures/part-colour-printings.json";
+import fuseFixture from "../scryfall/fixtures/fuse-printings.json";
 import references from "@/lib/cards/frame-references.json";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
 import { PART_BY_PART_REFERENCE_TEMPLATES, validateReferenceForCombo } from "@/lib/cards/frame-reference-validation";
@@ -11,7 +12,8 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // Which frames a two-part printing may verify in EITHER part's colour. The
 // frames that draw each part in its own colour past a seam (TODO 4.26) are
 // verified part by part — split, aftermath, the Room and the Modern Horizons
-// 2 sketch aftermath (owner 2026-12-05, the #864 answers: "as recommended"):
+// 2 sketch aftermath (owner 2026-12-05, the #864 answers: "as recommended"),
+// and the split frame's fuse dress (TODO 4.7's fuse):
 // a two-part printing references the colour of either part there, as well
 // as its whole card's. The Prepare page and the Omen page keep the card's
 // whole colour (a page over the creature's master, no seam).
@@ -24,6 +26,8 @@ const PAIN_SUFFERING = "3d11164c-f27b-4cad-8620-d97ed384f0e6"; // DMR #209, B //
 const REASON_BELIEVE = "1ca644e3-4fb3-4d38-b714-e3d7459bd8b9"; // HOU #154, U // G
 const RESTRICTED_OFFICE = "ac794b2f-b5ea-449d-bb0b-4f0e6cc145ef"; // DSK #227, W // U (a Room)
 const ASSURE_ASSEMBLE = "ad454e7a-06c9-4694-ae68-7b1431e00077"; // GRN #221, W/U hybrid // gold
+const WEAR_TEAR = "0f279560-7e9f-4a6d-9fd6-6c8c6bd94a1b"; // CMR #456, R // W (fuse)
+const TURN_BURN = "01ce2601-ae94-4ab5-bbd2-65f47281ca28"; // GK1 #45, U // R (fuse)
 
 /** [printing, frame, its part colours, its whole colour, a colour neither is] */
 const CASES: [string, FrameTemplate, string[], string, string][] = [
@@ -31,11 +35,14 @@ const CASES: [string, FrameTemplate, string[], string, string][] = [
   [PAIN_SUFFERING, "split", ["b", "r"], "m", "w"],
   [REASON_BELIEVE, "aftermath", ["u", "g"], "m", "b"],
   [RESTRICTED_OFFICE, "room", ["w", "u"], "m", "g"],
+  // The fuse dress (TODO 4.7's fuse): exact there once verified.
+  [WEAR_TEAR, "fuse", ["r", "w"], "m", "u"],
+  [TURN_BURN, "fuse", ["u", "r"], "m", "w"],
 ];
 
 describe("two-part printings referenced part by part (owner 2026-12-05)", () => {
   it("covers exactly the frames drawn in each part's colour past a seam", () => {
-    expect([...PART_BY_PART_REFERENCE_TEMPLATES].sort()).toEqual(["aftermath", "mh2sketchaftermath", "room", "split"]);
+    expect([...PART_BY_PART_REFERENCE_TEMPLATES].sort()).toEqual(["aftermath", "fuse", "mh2sketchaftermath", "room", "split"]);
     for (const t of PART_BY_PART_REFERENCE_TEMPLATES) expect(getFrameProfile(t).partColorSeam, t).toBeDefined();
     // Every frame with a seam is in the set: a new one is a decision.
     const seamed = FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).partColorSeam);
@@ -81,6 +88,15 @@ describe("a part's colour only from a printing of exactly that frame", () => {
     const whole = validateReferenceForCombo(wear, "split", "m");
     expect(whole.errors).toEqual([]);
     expect(whole.warnings.join(" ")).toMatch(/only this printing's nearest frame \(PipGlyph's split frame doesn't draw the fuse bar yet\)/);
+  });
+
+  it("takes a Fuse split's part colours on the fuse dress — where the 2015 printing is exact once verified — never a 2003-frame one's (DGM #135: nearest there)", () => {
+    // (Accepted; the registry's STATIC answer still names split — the dress
+    // is its once-verified frame — which the row says, as it says of the
+    // sketch Road // Ruin on its sketch frame.)
+    for (const key of ["r", "w"]) expect(validateReferenceForCombo(card(WEAR_TEAR), "fuse", key).errors, key).toEqual([]);
+    const dgm = scryfallCardSchema.parse((fuseFixture as unknown as { printings: Record<string, unknown> }).printings["dgm-135"]);
+    for (const key of ["r", "w"]) expect(validateReferenceForCombo(dgm, "fuse", key).errors, key).not.toEqual([]);
   });
 
   it("refuses the sketch Road // Ruin's part colours on the PLAIN aftermath frame, warns on its whole colour — and takes them on the sketch frame", () => {

@@ -163,6 +163,9 @@ describe("bake path = preview path", () => {
                 `${template === "extendedartprepare" ? "prepare" : template}/page`
             : slot.anatomy === "mdfcStrip"
               ? `${template}/strip`
+            : slot.anatomy === "partBar"
+              ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own folder.
+                `${template}/barfade/${slot.side}`
             : slot.anatomy === "holoStamp"
               ? // The Zendikar Rising hedron showcase (4.11): the notch split
                 // off its own masters, beside them.

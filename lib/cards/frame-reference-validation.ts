@@ -82,13 +82,15 @@ const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${
 
 /** The frames a two-part printing may verify in EITHER part's colour: the
  *  frames that draw each part in its own colour (TODO 4.26) and so are
- *  verified part by part — split, aftermath, the Room and the Modern
- *  Horizons 2 sketch aftermath (owner 2026-12-05, the #864 answers; MH2
- *  #376 Road // Ruin references g and r) — from a printing of EXACTLY that
+ *  verified part by part — split, aftermath, the Room, the Modern Horizons
+ *  2 sketch aftermath (owner 2026-12-05, the #864 answers; MH2 #376 Road //
+ *  Ruin references g and r) and the split frame's fuse dress (TODO 4.7's
+ *  fuse: CMR #456 Wear // Tear r | w, GK1 #45 Turn // Burn u | r — exact on
+ *  it once verified) — from a printing of EXACTLY that
  *  frame (`exactOnTemplate`): a Fuse split or the sketch Road // Ruin on the
  *  plain aftermath frame is that frame's nearest, never its part's colour.
  *  Pinned by tests/unit/cards/part-colour-references.test.ts. */
-export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath", "room", "mh2sketchaftermath"]);
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "fuse", "aftermath", "room", "mh2sketchaftermath"]);
 
 /** What the registry's static match says of a printing ON `template`: the
  *  match itself where it names the template, or what it becomes there once
@@ -215,6 +217,15 @@ export function validateReferenceForCombo(
   // Showcase frames name their set ("Zendikar Rising — Hedron"), as the
   // admin checklist and the compare page title do.
   const label = FRAME_TEMPLATE_LABELS[template] ? eraGroupFrameLabel(template) : template;
+
+  // A digital printing (Magic Online, Arena: PIO's fuse cards in black and
+  // green) is a render, never a print: said on every row, never refused —
+  // a frame with no paper printing in a colour may have nothing else.
+  if (card.digital === true) {
+    warnings.push(
+      `${card.name}${card.set ? ` (${card.set.toUpperCase()}${card.collector_number ? ` #${card.collector_number}` : ""})` : ""} is a digital printing — a render from a digital game, never printed on paper; compare it with a paper printing of the frame where one exists.`,
+    );
+  }
 
   if (isDfcBackBody(template)) {
     const dropped = droppedFaceOf(card);

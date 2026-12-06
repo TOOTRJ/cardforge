@@ -162,6 +162,11 @@ const DOCUMENTED_NULLS = new Set([
   // of each — #376 Road // Ruin, green over red (referenced part by part on
   // g and r), and #380 Urza's Saga, a colourless land (c).
   "mh2sketchaftermath/w", "mh2sketchaftermath/u", "mh2sketchaftermath/b", "mh2sketchaftermath/c", "mh2sketchaftermath/m",
+  // The split frame's fuse dress (TODO 4.7's fuse): the 2015-frame fuse
+  // printings are red // white (CMR #456, DMC #174, MOC #343 Wear // Tear)
+  // and blue // red (GK1 #45 Turn // Burn), referenced half by half; no
+  // black, green, gold or colourless one is printed on paper.
+  "fuse/b", "fuse/g", "fuse/c", "fuse/m",
   "mh2sketchsaga/w", "mh2sketchsaga/u", "mh2sketchsaga/b", "mh2sketchsaga/r", "mh2sketchsaga/g", "mh2sketchsaga/m",
   // …and its walker (a 4.67 follow-up): the run's three walkers are gold
   // (#363 / #367 on m; #368 Grist on its pair dress, riding the m tick).
@@ -374,10 +379,21 @@ describe("frame-references.json", () => {
     // every other reference is the whole card.
     expect(frameReferenceOptions("mh2sketchaftermath", "g").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the upright TOP half (Road, green) only."]]);
     expect(frameReferenceOptions("mh2sketchaftermath", "r").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the turned BOTTOM half (Ruin, red) only."]]);
+    // …and the fuse dress's (TODO 4.7's fuse): every fuse printing is two
+    // colours, each reference a half.
+    expect(frameReferenceOptions("fuse", "r").map((ref) => [`${ref.set} ${ref.name}`, ref.note])).toEqual([
+      ["cmr Wear // Tear", "Compare the LEFT half (Wear, red) only."],
+      ["dmc Wear // Tear", "Compare the LEFT half (Wear, red) only."],
+      ["moc Wear // Tear", "Compare the LEFT half (Wear, red) only."],
+      ["gk1 Turn // Burn", "Compare the RIGHT half (Burn, red) only."],
+    ]);
+    expect(frameReferenceOptions("fuse", "w").map((ref) => ref.note)).toEqual(Array(3).fill("Compare the RIGHT half (Tear, white) only."));
+    expect(frameReferenceOptions("fuse", "u").map((ref) => [`${ref.set} ${ref.name}`, ref.note])).toEqual([["gk1 Turn // Burn", "Compare the LEFT half (Turn, blue) only."]]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       for (const key of FRAME_COLOR_KEYS) {
         if (template === "split" && key === "m") continue;
         if (template === "mh2sketchaftermath" && (key === "g" || key === "r")) continue;
+        if (template === "fuse" && (key === "w" || key === "u" || key === "r")) continue;
         for (const ref of frameReferenceOptions(template, key)) expect(ref.note, `${template}/${key} ${ref.name}`).toBeUndefined();
       }
     }

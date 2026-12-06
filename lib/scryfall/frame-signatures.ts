@@ -2003,8 +2003,8 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     blockedBy: "4.33",
   },
   // The fuse bar (TODO 4.7's fuse; the `fuse/2015` rule's): a full-width bar
-  // under a fuse split card's halves, which no PipGlyph frame draws yet
-  // (gapDrawnBy: never).
+  // under a fuse split card's halves, which the split frame doesn't draw —
+  // its fuse dress does (gapDrawnBy: FrameProfile.fuseBar).
   fuse: {
     match: { kinds: ["split"], keywordsAny: ["Fuse"] },
     reason: "PipGlyph's split frame doesn't draw the fuse bar yet",
@@ -2298,7 +2298,23 @@ const DFC_BODY_GAPS: readonly GapKey[] = M15_ERA_GAPS.filter((gap) => gap !== "d
  *  two-colour dress (4.6f) the other layout frames wait on. The Room's
  *  doors (TODO 4.27) too: every two-colour Room prints two one-colour doors
  *  (DSK #227 w|u, #230 r|u, #235 r|u). */
-const PER_PART_COLOUR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "aftermath", "room"]);
+const PER_PART_COLOUR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "fuse", "aftermath", "room"]);
+
+/** The gap rule of the fuse bar, naming the fuse dress once it is verified
+ *  (TODO 4.7's fuse): `fuse/2015+fuse` — every fuse printing on the 2015
+ *  frame but a playtest card reaches it — keeps its match, status, reason
+ *  and gaps, and gains `onceVerified: "fuse"`, exact after the swap unless
+ *  a later gap still holds there (`gapsOnceVerified`: the rule's own list —
+ *  its first, the bar, is drawn on that frame, gapDrawnBy; the Universes
+ *  Beyond dress of WHO / PIP is not). The playtest rule keeps main's
+ *  landing: the playtest frame is a portrait card of its own. */
+function fuseOnceVerified(rules: Rule[]): Rule[] {
+  return rules.map((rule) =>
+    rule.key === "fuse/2015+fuse"
+      ? { ...rule, outcome: { ...rule.outcome, onceVerified: "fuse", exactOnceVerified: true }, gapsOnceVerified: rule.gaps }
+      : rule,
+  );
+}
 const LAYOUT_TWO_COLOUR_ITEM: BlockedBy = (template) => (template && PER_PART_COLOUR_TEMPLATES.has(template) ? "4.26" : "4.6f");
 
 /** The anatomy gaps of a layout frame on the 2015 border (`layout/2015`),
@@ -4542,21 +4558,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // card (UNK, five) prints its own playtest frame — one portrait box with
   // both halves written in it — so its gap is `playtest`, named first. Main
   // named twenty of them exact (the Universes Beyond four nearest, for their
-  // dress). Their landing is main's: the gap moves the match's status,
-  // signature and item, never the frame (fuse-gap-main.test.ts).
-  // The base is never reached until a frame draws the fuse bar (gapDrawnBy);
-  // its later gaps are `layout/2015`'s, so a Universes Beyond fuse card still
-  // names that dress. The 2003-frame printings (DGM 2013, its promo, The
-  // List) stay `layout/older`'s.
-  ...withGaps(
-    {
-      key: "fuse/2015",
-      exactLabel: "Fuse split card",
-      match: { frames: ["2015"], kinds: ["split"], keywordsAny: ["Fuse"] },
-      outcome: { status: "exact", template: { family: "m15" } },
-    },
-    ["playtest", "fuse", ...LAYOUT_2015_GAPS],
-    LAYOUT_2015_GAP_ITEMS,
+  // dress). Until the fuse dress is verified their landing is main's: the
+  // gap moves the match's status, signature and item, never the frame
+  // (fuse-gap-main.test.ts). Since the fuse dress (TODO 4.7's fuse) the
+  // `+fuse` rule names it once verified in the printing's colour — exact
+  // there, but for a later gap it doesn't draw either: the Universes Beyond
+  // four keep that dress's gap, nearest on it (fuseOnceVerified); the
+  // playtest cards keep main's landing.
+  // The base is never reached: every fuse printing has the bar (the `+fuse`
+  // rule). Its later gaps are `layout/2015`'s, so a Universes Beyond fuse
+  // card still names that dress.
+  ...fuseOnceVerified(
+    withGaps(
+      {
+        key: "fuse/2015",
+        exactLabel: "Fuse split card",
+        match: { frames: ["2015"], kinds: ["split"], keywordsAny: ["Fuse"] },
+        outcome: { status: "exact", template: { family: "m15" } },
+      },
+      ["playtest", "fuse", ...LAYOUT_2015_GAPS],
+      LAYOUT_2015_GAP_ITEMS,
+    ),
   ),
   ...withGaps(
     {
@@ -4598,6 +4620,26 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       template: { family: "m15" },
       reason: "PipGlyph's leveler frame is the 2015 design; this printing wears the 2003 one",
       blockedBy: "4.5e",
+    },
+  },
+  // The fuse split cards on the 2003 frame (TODO 4.7's fuse: Dragon's Maze
+  // #121–135 2013, its prerelease promo, Magic Online's PRM #48586 and The
+  // List's DGM reprints — 21 printings) print the full-width fuse bar under
+  // the 2003 frame's halves: they land on the fuse dress, NEAREST, once it
+  // is verified in their colour (owner decision, 2026-12-05) — the bar is
+  // theirs, the 2003 border isn't — and, until then, where `layout/older`
+  // landed them (the split frame), its words and item: only the key is
+  // their own.
+  {
+    key: "fuse/older",
+    exactLabel: ({ frame }) => `Fuse split card (${frame} frame)`,
+    match: { kinds: ["split"], keywordsAny: ["Fuse"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "fuse",
+      reason: "PipGlyph's layout frames are M15-era",
+      blockedBy: "4.10g",
     },
   },
   {
@@ -5308,6 +5350,10 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
         GOLD_PAIR_TEMPLATES.has(template) ||
         (PER_PART_COLOUR_TEMPLATES.has(template) && frameAnatomyOf(template).partColor === true)
       );
+    // The fuse bar (TODO 4.7's fuse): every frame whose profile declares
+    // it (FrameProfile.fuseBar — the split frame's fuse dress).
+    case "fuse":
+      return getFrameProfile(template).fuseBar !== undefined;
     // The Prepare page in its spell's own colour (TODO 4.26): the frames
     // whose profile declares a part in its own colour.
     case "part-colour":

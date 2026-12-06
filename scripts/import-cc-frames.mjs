@@ -154,6 +154,9 @@ import {
   rotateCwRgba8,
   seamInsideSpine,
   shiftBlocksRgba8,
+  cutFuseBarFade,
+  describeFuseBarFade,
+  fuseBarFadeFindings,
   applyTone,
   boundsPx,
   bridgeRayTip,
@@ -850,6 +853,18 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
     }
     await writeMaster(master, out, outW, outH);
     console.log(`wrote ${path.relative(process.cwd(), out)} (+ .webp) ${landscape ? `${outW}×${outH} ` : ""}from ${W}×${H}${def.transform === "rotate-cw" ? ", turned clockwise (no resample)" : ""}`);
+    // The fuse bar's fade pieces (TODO 4.7's fuse, FUSE_BAR_FADE): this
+    // key's finished master cut either side of the seam over the bar, its
+    // alpha ramped — barfade/in/<key> and barfade/out/<key>.
+    if (def.barFade) {
+      for (const f of fuseBarFadeFindings(master, outW, outH, def.barFade)) edgeFailures.push(`${template}/${key} bar fade: ${f}`);
+      for (const side of ["in", "out"]) {
+        const { piece, box } = cutFuseBarFade(master, outW, outH, def.barFade, side);
+        const file = path.join(outDir, template, "barfade", side, `${key}.png`);
+        await writeCutout(piece, box, file);
+        console.log(`wrote ${path.relative(process.cwd(), file)} (+ .webp) ${box.width}×${box.height} at ${box.x}, ${box.y}`);
+      }
+    }
     if (def.shield) {
       const mask = await rgba(await fetchCached(def.shield.mask), OUT_W, OUT_H);
       const { box } = def.shield;
@@ -954,6 +969,7 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
     ...(def.transforms ? { transforms: def.transforms } : {}),
     colors: recipe,
     ...(def.halfMasks ? { halfMasks: describeHalfMasks(def.halfMasks, outW) } : {}),
+    ...(def.barFade ? { barFade: describeFuseBarFade(def.barFade) } : {}),
     ...(def.paintedShield ? { paintedShield: describePaintedShield(def.paintedShield) } : {}),
     ...(def.finish ? { finish: def.finish.map(describeFinish) } : {}),
     ...(def.excluded ? { excluded: def.excluded } : {}),

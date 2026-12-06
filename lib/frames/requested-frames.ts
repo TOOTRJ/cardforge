@@ -108,6 +108,9 @@ const PUBLIC_RULE_LABELS: Readonly<Record<string, string>> = {
   "layout/older": "Layout frames on an older border",
   // The leveler's 2003 design (TODO 4.5e: Rise of the Eldrazi 2010).
   "leveler/older": "Leveler frame (2003 design)",
+  // The fuse split cards on the 2003 frame (TODO 4.7's fuse): nearest on the
+  // fuse dress once verified.
+  "fuse/older": "Fuse split card (2003 design)",
   // The Prototype frame's extended-art printings (TODO 4.7: BRO #309–377).
   "prototype/extended": "Prototype frame (extended art)",
   "station/2015": "Station frame (Spacecraft and Planets)",
