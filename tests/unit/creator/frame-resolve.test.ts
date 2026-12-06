@@ -6,7 +6,9 @@ import {
   withVerification,
 } from "@/lib/creator/frame-resolve";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { CARD_KIND_VALUES, firstAvailableFrame, framesForKind, kindHasAvailableFrame } from "@/lib/creator/card-kinds";
 import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
+import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
 describe("withVerification (TODO 1.4)", () => {
   const match = (over: Partial<FrameMatch> = {}): FrameMatch => ({
@@ -361,5 +363,78 @@ describe("basic-only frames", () => {
     ).toBeNull();
     expect(basicOnlyFrameFallback("m15land", "w", verified(k("m15land", "w")))).toBeNull();
     expect(basicOnlyFrameFallback("fullart", "w", verified(k("m15", "w")))).toBeNull();
+  });
+});
+
+// No showcase frame is any kind's stand-in (owner 2026-12-05, the #866
+// answers): one set's treatment is a pick — asked for by name, by an import
+// or by the picker — never the "any frame of the kind in this colour"
+// fallback. Held for every kind and every showcase frame it is offered, the
+// showcase the ONLY frame ticked in the colour.
+describe("showcase frames", () => {
+  const KEYS = ["w", "u", "b", "r", "g", "c", "m"] as const;
+  const EVERY = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => KEYS.map((key) => k(t, key))));
+
+  it("are never the fallback: with only a showcase ticked in the colour, the asked frame moves colour or nothing fits", () => {
+    let checked = 0;
+    for (const kind of CARD_KIND_VALUES) {
+      const offered = framesForKind(kind, EVERY);
+      const showcases = offered.filter((c) => c.group === "showcase").map((c) => c.template);
+      const asked = offered.filter((c) => c.group !== "showcase").map((c) => c.template);
+      for (const showcase of showcases) {
+        for (const candidate of asked) {
+          for (const prefer of ["frame", "colour"] as const) {
+            const result = resolvePublishedFrame({
+              kind,
+              candidates: [candidate],
+              colorKey: "w",
+              // The showcase alone in white; the asked frame in blue.
+              verifiedKeys: verified(k(showcase, "w"), k(candidate, "u")),
+              prefer,
+            });
+            expect(result.status !== "unavailable" && result.template, `${kind} ${candidate} ${showcase} ${prefer}`).not.toBe(showcase);
+            checked += 1;
+          }
+        }
+      }
+    }
+    // Every kind with a showcase on offer was walked.
+    expect(checked).toBeGreaterThan(1000);
+  });
+
+  it("stay a pick: asked for by name they are the answer, and the picker still offers them", () => {
+    expect(resolvePublishedFrame({ kind: "creature", candidates: ["lotr"], colorKey: "w", verifiedKeys: verified(k("lotr", "w")), prefer: "frame" })).toEqual({
+      status: "exact",
+      template: "lotr",
+      colorKey: "w",
+    });
+    expect(
+      resolvePublishedFrame({ kind: "creature", candidates: ["lotr", "m15"], colorKey: "w", verifiedKeys: verified(k("m15", "w"), k("lotr", "u")), prefer: "colour" }),
+    ).toEqual({ status: "colour-switched", template: "lotr", colorKey: "u", fromColorKey: "w" });
+    expect(framesForKind("creature", verified(k("lotr", "w"))).find((c) => c.template === "lotr")).toMatchObject({ group: "showcase", availableColorKeys: ["w"] });
+  });
+
+  it("never light a kind's chip by themselves: the chip and the landing agree (the #872 check)", () => {
+    // Only the ZNR full-art frame in white: the Token chip stays dark — a
+    // token picked there would land on nothing (no showcase stands in) —
+    // and lights once a token frame of its own is ticked.
+    expect(firstAvailableFrame("token", verified(k("fullart", "w")))).toBeNull();
+    expect(kindHasAvailableFrame("token", verified(k("fullart", "w")))).toBe(false);
+    expect(resolvePublishedFrame({ kind: "token", candidates: ["m15token"], colorKey: "w", verifiedKeys: verified(k("fullart", "w")), prefer: "frame" })).toEqual({ status: "unavailable" });
+    expect(firstAvailableFrame("token", verified(k("fullart", "w"), k("m15token", "u")))?.template).toBe("m15token");
+    expect(kindHasAvailableFrame("token", verified(k("fullart", "w"), k("m15token", "u")))).toBe(true);
+    // Every kind, every showcase it is offered, ticked in every colour alone.
+    for (const kind of CARD_KIND_VALUES) {
+      for (const choice of framesForKind(kind, EVERY).filter((c) => c.group === "showcase")) {
+        const only = new Set(KEYS.map((key) => k(choice.template, key)));
+        expect(firstAvailableFrame(kind, only), `${kind} ${choice.template}`).toBeNull();
+      }
+    }
+  });
+
+  it("leave the other fallbacks as they were: a standard frame of the kind still stands in", () => {
+    expect(
+      resolvePublishedFrame({ kind: "creature", candidates: ["m15snow"], colorKey: "g", verifiedKeys: verified(k("lotr", "g"), k("retro", "g")), prefer: "frame" }),
+    ).toEqual({ status: "frame-switched", template: "retro", colorKey: "g", fromTemplate: "m15snow" });
   });
 });

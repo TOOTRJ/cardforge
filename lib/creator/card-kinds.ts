@@ -1462,12 +1462,13 @@ const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
  *  saga whose words say Creature prints the saga creature body instead. */
 const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEXTURED_SAGA, "mh2sketchsaga"]);
 
-/** Frames that are a PICK only (TODO 4.67 follow-up): never another frame's
- *  stand-in (resolvePublishedFrame's fallback) and never a random frame
- *  (resolveGeneratedFrame's draw) — asked for by name alone. The MH2 sketch
- *  walker: one set's showcase whose box is the tall walker's alone (it stood
- *  in for every walker whose own frames weren't verified in a colour, and
- *  drew three-row walkers onto four rows' room). */
+/** Frames that are a PICK only (TODO 4.67 follow-up): never a random frame
+ *  (resolveGeneratedFrame's draw) and never the kind's first frame
+ *  (firstAvailableFrame) — asked for by name alone. The MH2 sketch walker:
+ *  one set's showcase whose box is the tall walker's alone (it drew
+ *  three-row walkers onto four rows' room). (No showcase frame is any
+ *  kind's stand-in at all: resolvePublishedFrame's fallback skips the
+ *  showcase group, owner 2026-12-05.) */
 export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw"]);
 export function isPickOnlyFrame(template: FrameTemplate): boolean {
   return PICK_ONLY_FRAMES.has(template);
@@ -2391,8 +2392,11 @@ export function firstAvailableFrame(
     framesForKind(kind, verifiedKeys).find(
       // A layout skin is never the default (isLayoutSkin, TODO 4.27b), nor
       // is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
-      // walker alone never lights the Planeswalker chip, TODO 4.67).
-      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template),
+      // walker alone never lights the Planeswalker chip, TODO 4.67) — nor
+      // any SHOWCASE frame (owner 2026-12-05): no showcase is a kind's
+      // stand-in (resolvePublishedFrame), so none lights its chip either, or
+      // a lit chip led to "unavailable".
+      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template) && f.group !== "showcase",
     ) ?? null
   );
 }
