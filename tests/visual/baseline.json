@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "8acf49a09a4d980d"
+    "manifest": "2d5588a9bf7df532"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -3142,11 +3142,11 @@
     "retrolandreprint/u/land-short": "b5da8d54ff7cde9f:31dc7d14",
     "retrolandreprint/w/land-long": "274aaa5b9745b177:fcf62546",
     "retrolandreprint/w/land-short": "b996e58d34d34516:c2d0ba18",
-    "retrolandreprint/wu/land-long": "da733870b4d12ed6:1b15c426",
-    "retrolandreprint/wu/land-short": "c3cf928d783344c6:00d5f13d",
+    "retrolandreprint/wu/land-long": "a2c983e92b8bed38:1b15c426",
+    "retrolandreprint/wu/land-short": "7704e3140702758b:00d5f13d",
     "retrolandreprint/wu/land-short@pair": "ea6e36c857c71136:27a102db",
-    "retrolandreprint/wub/land-long": "da733870b4d12ed6:85e84974",
-    "retrolandreprint/wub/land-short": "c3cf928d783344c6:2b1ac1c9",
+    "retrolandreprint/wub/land-long": "a2c983e92b8bed38:85e84974",
+    "retrolandreprint/wub/land-short": "7704e3140702758b:2b1ac1c9",
     "retroreprint/b/creature-long": "420a512541d8c5e9:9b116f1b",
     "retroreprint/b/creature-short": "8c1d515aaafb2d0f:d44bba6b",
     "retroreprint/b/sorcery-short": "dcb7d0f9510cfdc9:17b9b8fa",
