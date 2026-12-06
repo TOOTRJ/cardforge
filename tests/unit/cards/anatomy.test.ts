@@ -383,6 +383,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "omen",
       // The leveler frame (TODO 4.5e): M15's crown band, no pairs.
       "m15leveler",
+      // The Prototype frame (TODO 4.7): M15's artifact crown band, no pairs.
+      "prototype",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
       // floating Universes Beyond crown band and their twins' pairs.
       "extendedartub", "extendedartubland",
@@ -424,6 +426,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The textured saga (TODO 4.5d): its gold-split pairs, and no crown (no
       // legendary textured saga is printed).
       t === "saganyx" ||
+      // The Modern Horizons 2 sketch walker (a 4.67 follow-up): its pairs
+      // (the hybrid drawing), and no crown (no sketch walker prints one).
+      t === "mh2sketchpw" ||
       OLD_FRAME_PAIRED.includes(t) ||
       // The Strixhaven Mystical Archive (TODO 4.11 wave 2): its pair masters
       // and no crown (no legend prints on it).
@@ -441,8 +446,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // twoColorSplit; nor extended art's snow dress, TODO 4.72: no
       // two-colour extended snow card is printed; nor the Omen frame, TODO
       // 4.27: no two-colour Omen creature is printed in paper; nor the
-      // leveler frame, TODO 4.5e: no gold leveler is printed.)
-      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && !NYX_TOKENS.includes(t)),
+      // leveler frame, TODO 4.5e: no gold leveler is printed; nor the
+      // Prototype frame, TODO 4.7: its frame is the artifact frame under a
+      // band, and no two-colour prototype is printed.)
+      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && t !== "prototype" && !NYX_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -548,6 +555,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // artifact dress (the gold bars over the artifact field).
       mh2sketch: ["split", "hybrid"],
       mh2sketchartifact: ["split"],
+      // …and its walker (a 4.67 follow-up): the split dress, drawn from the
+      // pack's hybrid pair masters (#368 Grist, gold, prints that drawing).
+      mh2sketchpw: ["split"],
     });
     // The borderless frames draw their crown from the crowned twins, not a
     // band (4.6f): no crown slot, crownMasters set. (Their one overlay is
@@ -629,6 +639,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "omen",
     // …and the leveler frame (4.5e): M15's notch over its M15 bottom bar.
     "m15leveler",
+    // …and the Prototype frame (4.7): the artifact's notch under every band.
+    "prototype",
     // …and the D&D Sourcebook (4.11 wave 2): the pack's own oval piece.
     "dndsourcebook",
     // …and the MKM dossier (4.11 wave 2): the pack's one oval piece.
@@ -685,7 +697,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       const family = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront" ? { dfcIcon: "arrows" as const } : {};
       // …and each part in its own colour (TODO 4.26) on split, aftermath
       // and the Prepare frame (…and the Omen page and the Room's doors, TODO 4.27).
-      const part = template === "split" || template === "aftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
+      // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)
+      const part = template === "split" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
       // borderless entries that declare it.
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};

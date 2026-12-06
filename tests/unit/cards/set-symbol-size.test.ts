@@ -96,7 +96,9 @@ describe("the family's set-symbol boxes", () => {
     // …and 4.33's borderless planeswalkers, which keep m15pw's box.
     // (…and the double-faced saga front, TODO 5.5 (b): the saga's box.)
     // (…and the textured saga, TODO 4.5d: the saga's box.)
-    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "class", "case"]);
+    // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: the saga's box.)
+    // (…and its walker, a 4.67 follow-up: the walker's box.)
+    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(template);
       if (!M15_FAMILY_TEMPLATES.includes(template)) {
@@ -239,7 +241,9 @@ describe("setSymbolSize on the family", () => {
     // …and the borderless textless frame (TODO 4.37).
     // …and the Room's translucent dark type bar (TODO 4.27) — outside the
     // family: its "ink-height" box is the ink's, the ring round it.
-    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "fullart", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation", "m15borderlesstextless", "room"]);
+    // …and the Ixalan parchment land back (TODO 5.8): a BLACK ring, the
+    // symbol over the art's torn edge (the prints' 90 × 87 px, ring included).
+    expect(keylined.sort()).toEqual(["extendedart", "extendedartland", "extendedartnyx", "extendedartprepare", "extendedartsnow", "extendedartstation", "extendedartub", "extendedartubland", "fullart", "ixalanlandback", "m15borderless", "m15borderlessartifact", "m15borderlessdfcback", "m15borderlessdfcfront", "m15borderlessland", "m15borderlessmdfcback", "m15borderlessmdfcfront", "m15borderlessstation", "m15borderlesstextless", "room"]);
     const m15 = getFrameProfile("m15");
     // The Room's "ink-height" box is the ink alone (DSK's 34 px), whatever
     // the set: the printed-size table is the family's "ink" fit's.

@@ -151,6 +151,9 @@ describe("the declared pair masters", () => {
       // dress (tests/unit/frames/mh2-sketch-importer.test.ts).
       mh2sketch: 20,
       mh2sketchartifact: 10,
+      // …and its walker's (a 4.67 follow-up): the split dress, drawn from the
+      // pack's hybrid pair masters (tests/unit/frames/mh2-sketch-walker.test.ts).
+      mh2sketchpw: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);

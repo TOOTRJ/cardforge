@@ -93,7 +93,10 @@ describe("dfcImportOf — the one landing rule", () => {
     // Land faces wear the land pair, colourless (one master, verified on c):
     // an enchantment // land (XLN, compass), a creature // land (LCI), a
     // land // creature (SOI's Westvale Abbey, whose back is black).
-    ["xln-22", "transform", "m15dfcfront", "m15dfclandback", "compass", ["white"], ["colorless"]],
+    // A compass-family land back on the Ixalan parchment back (TODO 5.8), in
+    // the colour of the mana its land makes; LCI's (the arrows family) on the
+    // plain land back, colourless, as before.
+    ["xln-22", "transform", "m15dfcfront", "ixalanlandback", "compass", ["white"], ["white"]],
     ["lci-26", "transform", "m15dfcfront", "m15dfclandback", "arrows", ["white"], ["colorless"]],
     ["soi-281", "transform", "m15dfclandfront", "m15dfcbackleft", "sunmoon", ["colorless"], ["black"]],
     // A 2003-frame printing lands on the M15 bodies too (the registry says
@@ -227,10 +230,13 @@ describe("the registry", () => {
     // dress (TODO 4.25: Transformers prints it, triangle stamp and all),
     // which no double-faced body draws.
     ["bot-1", "transform/2015+universes-beyond", "nearest", "m15dfcfront", undefined, "4.25"],
-    // The Ixalan parchment land back (5.8) — on XLN's compass printings and
-    // LCI's plain ones alike; the land front lands on the land pair.
-    ["xln-22", "transform/2015+parchment-land-back", "nearest", "m15dfcfront", undefined, "5.8"],
-    ["lci-26", "transform/2015+parchment-land-back", "nearest", "m15dfcfront", undefined, "5.8"],
+    // The Ixalan parchment land back (5.8): XLN's compass printings are
+    // EXACT on the transform front with their back on it (the static match;
+    // the creator downgrades it while the back body waits for its tick) —
+    // LCI's own parchment back has no source: the gap, nearest (5.8b's).
+    // The land front lands on the land pair.
+    ["xln-22", "transform/parchment/2015", "exact", "m15dfcfront", undefined, undefined],
+    ["lci-26", "transform/2015+parchment-land-back", "nearest", "m15dfcfront", undefined, "5.8b"],
     ["soi-281", "transform/2015", "exact", "m15dfclandfront", undefined, undefined],
     // Pre-2015 frames land nearest on the M15 bodies.
     ["isd-51", "dfc/2003", "nearest", "m15dfcfront", undefined, "4.10g"],

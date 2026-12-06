@@ -693,4 +693,15 @@ describe.skipIf(Boolean(capturePath))("the memory itself (createBorrowedWordSeed
     seeds.forget();
     expect(seeds.leave("creature", "m15")).toEqual([]);
   });
+
+  it("the word a KIND writes (TODO 4.7: the Prototype kind's \"Artifact\") stays while the card is that kind, and leaves with it", async () => {
+    const seeds = (await load())();
+    seeds.seed("Artifact");
+    expect(seeds.leave("prototype", "prototype")).toEqual([]);
+    expect(seeds.words()).toEqual(["Artifact"]);
+    // A creature on the artifact frame still wears it…
+    expect(seeds.leave("creature", "m15artifact")).toEqual([]);
+    // …a plain creature does not.
+    expect(seeds.leave("creature", "m15")).toEqual(["Artifact"]);
+  });
 });

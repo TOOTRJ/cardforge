@@ -1,3 +1,4 @@
+import { PROTOTYPE } from "@/lib/cards/prototype";
 import { STATION } from "@/lib/cards/station";
 import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 
@@ -7,13 +8,22 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 // renderers and on every template:
 //
 //   title   the name band           cost    the cost's end of that band
+//                                           (the futureshifted frame's: its
+//                                           sockets down the art's arc)
+//   icon    the futureshifted frame's card-type icon (TODO 4.15)
 //   type    the type band           symbol  the set symbol's end of it
 //   art     the art window          rules   the rules box
+//           (the futureshifted frame's: the round window's interior — its
+//           art slot holds the title and type bars too, see-through there)
 //   stat    the P/T, loyalty or defense plate (grown: the plate overhangs)
 //   footer  the artist / collector / © band along the bottom edge
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
 //   levels  the leveler frame's box: its bands' text, labels and P/Ts
+//   prototype.text / .cost / .pt  the Prototype frame's band: its text,
+//           the cost in its box and the prototype's P/T on the band's plate
+//           — three regions, so a disc or a digit is never judged under the
+//           text's allowance
 //   band    a frame's own words in a band of their own (the Room's unlock
 //           reminder, FrameProfile.reminderBand — TODO 4.27)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
@@ -41,12 +51,33 @@ function endOf(name: string, rect: Rect, share: number): ParityRegion {
   return { ...band, x: band.x + band.w * (1 - share), w: band.w * share };
 }
 
+/** The futureshifted cost's sockets (FrameProfile.costArc, TODO 4.15): the
+ *  box round every socket's disc, on a portrait card — a longer cost is
+ *  spread along the same arc (costArcPlacements), so it stays inside. */
+function arcOf(name: string, arc: NonNullable<FrameProfile["costArc"]>): ParityRegion {
+  const xs = arc.sockets.map((s) => s.xPct / 100);
+  const ys = arc.sockets.map((s) => s.yPct / 100);
+  const [rx, ry] = [arc.discPct / 2 + 0.004, (arc.discPct * 1500) / 2100 / 2 + 0.004];
+  const x = Math.max(0, Math.min(...xs) - rx);
+  const y = Math.max(0, Math.min(...ys) - ry);
+  return { name, x, y, w: Math.max(...xs) + rx - x, h: Math.max(...ys) + ry - y };
+}
+
+/** The futureshifted frame's round window, inside (TODO 4.15): its art
+ *  slot (150–1410 px) covers every see-through part of the masters — the
+ *  title bar's lower half, the type bar and the box's top too — so the
+ *  name and the type line sit in it. The region is the box inside the
+ *  window's own outline (measured on the masters: rows 280–1160, the left
+ *  edge 137–352 px, the right 1426 from row 440), clear of the bars, the
+ *  sockets and the type icon. */
+const ROUND_WINDOW_INSIDE: ParityRegion = { name: "art", x: 360 / 1500, y: 440 / 2100, w: (1415 - 360) / 1500, h: (1150 - 440) / 2100 };
+
 /** The named regions of a profile (the card's own slots only). */
 export function parityRegions(profile: FrameProfile): ParityRegion[] {
   const out: ParityRegion[] = [
     of("title", profile.title.rect),
-    profile.costRect ? of("cost", profile.costRect) : endOf("cost", profile.title.rect, 0.3),
-    of("art", profile.artSlot),
+    profile.costRect ? of("cost", profile.costRect) : profile.costArc ? arcOf("cost", profile.costArc) : endOf("cost", profile.title.rect, 0.3),
+    profile.costArc ? ROUND_WINDOW_INSIDE : of("art", profile.artSlot),
     of("type", profile.type.rect),
     profile.symbolRect ? of("symbol", profile.symbolRect, 0.004) : endOf("symbol", profile.type.rect, 0.12),
     of("rules", profile.rules.rect),
@@ -64,6 +95,20 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   // the right one — wider than the rules slot, the top band alone.
   if (profile.levels) {
     out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
+  }
+  if (profile.typeIcon) out.push(of("icon", profile.typeIcon.rect, 0.004));
+  // The Prototype frame's band (TODO 4.7): its text, the prototype's cost
+  // in its box and its P/T on the band's plate — set by the band's layout
+  // in both renderers (the box under it is the rules slot). Three regions
+  // (#863 round 3): the text's own rect; the cost piece's rect (every box
+  // length, the longest's left end included); the band's plate (Card
+  // Conjurer's plate bounds, 1165–1416 × 1427–1551).
+  if (profile.prototype) {
+    const px = (name: string, x0: number, y0: number, x1: number, y1: number): ParityRegion => ({ name, x: x0 / 1500, y: y0 / 2100, w: (x1 - x0) / 1500, h: (y1 - y0) / 2100 });
+    const { text, costPiece } = PROTOTYPE;
+    out.push(px("prototype.text", text.x0, text.y0, text.x1, text.y1));
+    out.push(px("prototype.cost", costPiece.x, costPiece.y, costPiece.x + costPiece.width, costPiece.y + costPiece.height));
+    out.push(px("prototype.pt", 1165, 1427, 1416, 1551));
   }
   const stat = profile.pt ?? profile.loyalty ?? profile.defense;
   if (stat) out.push(of("stat", stat.rect, 0.012));

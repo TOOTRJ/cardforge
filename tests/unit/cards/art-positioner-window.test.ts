@@ -99,6 +99,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15dfcbackleft: { front: DFC_WINDOW },
   m15dfclandfront: { front: DFC_WINDOW },
   m15dfclandback: { front: DFC_WINDOW },
+  // The Ixalan parchment land back (TODO 5.8): the art from border to border.
+  ixalanlandback: { front: [1383, 954] },
   m15mdfcfront: { front: DFC_WINDOW },
   m15mdfcback: { front: DFC_WINDOW },
   m15borderlessdfcfront: { front: BORDERLESS },
@@ -124,6 +126,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   omen: { front: M15_WINDOW },
   // The leveler frame (TODO 4.5e): M15's master above the box.
   m15leveler: { front: M15_WINDOW },
+  prototype: { front: M15_WINDOW },
   flip: { front: [1273, 691] },
   // Landscape canvas; the right half has its own window.
   split: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
@@ -179,6 +182,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // px wider and taller than the accurate masters' (MH2SKETCH_ART_SLOT).
   mh2sketch: { front: [1272, 932] },
   mh2sketchartifact: { front: [1272, 932] },
+  // …and its two layout skins (TODO 4.67 follow-ups): their layouts' windows.
+  mh2sketchaftermath: { front: [1273, 471], second: { size: [741, 427], rotation: 90 } },
+  mh2sketchsaga: { front: [636, 1526] },
+  mh2sketchpw: { front: [1296, 1716] },
   fullart: { front: [1383, 1819] },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the window's torn,
   // half-transparent edges covered with the art-window check's spare.
@@ -222,6 +229,10 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   retroland: { front: [1154, 931] },
   modern: { front: [1245, 917] },
   modernland: { front: [1245, 917] },
+  // The futureshifted frame (TODO 4.15): the round window's box, which the
+  // see-through title bar, type bar and box top show too.
+  future: { front: [1360, 1260] },
+  futureland: { front: [1360, 1322] },
 };
 
 const COLOURS: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"]];
@@ -338,7 +349,11 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // source-material frame, TODO 4.36: art to the edges too; 56 with the
     // Room, TODO 4.27: one picture across both doors, 1818 × 830.)
     // (+2: the Class and Case frames' tall column, TODO 4.5e — the saga's.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(58);
+    // (+2: the Modern Horizons 2 sketch aftermath and saga, TODO 4.67
+    // follow-ups — the aftermath's and the saga's windows.)
+    // (+1: the Modern Horizons 2 sketch walker, a 4.67 follow-up — the tall
+    // walker's window and box, m15pw's slot, 1296 × 1716.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(61);
   });
 });
 

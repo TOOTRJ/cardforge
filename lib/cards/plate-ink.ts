@@ -57,6 +57,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // The borderless light box (TODO 4.37): CC's regular silver artifact
   // plate (m15PTA, m15artifact's `c`) under every key, at M15's plate box.
   "/frames/m15borderlesslight/pt/{color}.png": { left: 0.0742, top: 0.0436, right: 0.9974, bottom: 0.8641 },
+  // The Prototype frame (TODO 4.7): the same silver artifact plate
+  // (m15artifact's `c`, byte for byte) under every band.
+  "/frames/prototype/pt/{color}.png": { left: 0.0742, top: 0.0436, right: 0.9974, bottom: 0.8641 },
   // The flip creatures' plates (TODO 4.21a, layout v38): CC's two-plate image
   // cut into one per half (scripts/lib/cc-frames.mjs FLIP_PT_BOXES); the
   // bottom one is upside-down in the source and drawn unturned, so both
@@ -69,10 +72,18 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // the same mask.
   "/frames/m15borderlesspw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   "/frames/m15borderlesspwtall/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
+  // The MH2 sketch walker (a 4.67 follow-up): the m15pw shield, inverted.
+  "/frames/mh2sketchpw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   // The 2003 frame's plates (TODO 4.10b): Card Conjurer's 8th pt/<K>.png
   // (322 × 176), drawn at MODERN.pt.plateRect — the body with its outline,
   // none of the soft shadow under and beside it.
   "/frames/modern/pt/{color}.png": { left: 0.0621, top: 0.0681, right: 0.9535, bottom: 0.9035 },
+  // The futureshifted frame's plates (TODO 4.15): Card Conjurer's 'Future
+  // Shifted' futurePT<K>.png (129 × 81), drawn at FUTURE.pt.plateRect — the
+  // plate fills its image but a soft row under it; the land's is the pack's
+  // futurePTL under every key.
+  "/frames/future/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
+  "/frames/futureland/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
   // The Lord of the Rings scroll's plates (TODO 4.11): Card Conjurer's
   // scroll P/T (435 × 266), drawn at the pack's ptBounds — the rolled
   // parchment with its curls, none of the soft shadow round it.
