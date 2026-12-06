@@ -728,6 +728,9 @@ type Match = {
   collectorIds?: Readonly<Record<string, readonly string[]>>;
   /** …and the printings NOT among these. */
   notCollectorIds?: Readonly<Record<string, readonly string[]>>;
+  /** A printing on The List (set `plst`) whose collector number names one
+   *  of these sets as the card's SOURCE ("TMP-280" → TMP; listSourceOf). */
+  listSources?: readonly string[];
   /** The front face's frame colours are exactly these WUBRG letters. */
   colorsExactly?: readonly string[];
   kinds?: readonly CardKind[];
@@ -924,6 +927,15 @@ function contextOf(card: ScryfallCard, facts: PrintingFacts): Ctx {
 const hasAny = (set: ReadonlySet<string>, list: readonly string[]) =>
   list.some((value) => set.has(value));
 
+/** The SOURCE set of a printing on The List (`plst`): Scryfall numbers each
+ *  one after the printing it reprints ("TMP-280", "UGL-84", "TSB-119"), in
+ *  that set's own code. Null for any other set or a number without one. */
+export function listSourceOf(set: string, collector: string): string | null {
+  if (set.trim().toLowerCase() !== "plst") return null;
+  const source = /^([A-Za-z0-9]+)-/.exec(collector.trim());
+  return source ? source[1].toUpperCase() : null;
+}
+
 /** True when the front face's cost prints the hybrid two-colour dress
  *  (lib/cards/anatomy.ts twoColorDressOf — the renderers' rule). */
 function isHybridCost({ card, facts }: Ctx): boolean {
@@ -980,6 +992,10 @@ function matches(match: Match, ctx: Ctx): boolean {
     if (!ids || !ids.includes(ctx.collector)) return false;
   }
   if (match.notCollectorIds?.[ctx.set]?.includes(ctx.collector)) return false;
+  if (match.listSources) {
+    const source = listSourceOf(ctx.set, ctx.collector);
+    if (source === null || !match.listSources.includes(source)) return false;
+  }
   if (match.colorsExactly) {
     const want = [...match.colorsExactly].sort().join("");
     if ([...facts.colors].sort().join("") !== want) return false;
@@ -1456,6 +1472,30 @@ export const RETRO_REPRINT_COLOURS_FROM = "2021-01-01";
  *  released on 2006-10-06; the last original, Scourge, on 2003-05-26. */
 export const RETRO_TIMESHIFTED_FROM = "2006-01-01";
 
+/** The sets the ORIGINAL 1997 frame was printed in, Mirage 1996 → Scourge
+ *  2003 (Scryfall `frame:1997 date<2004`: the expansions, core sets,
+ *  starters and boxed sets — never a promo), in Scryfall's codes as The
+ *  List numbers its reprints ("TMP-280"). A List copy of one of them is
+ *  that original card reprinted as it was, its frame in the originals'
+ *  colours (2026-12-05: 45 List copies of 23 of these sets, dated 2019 →
+ *  2024 — 43 nearer the retro masters than the 2021+ reprints, and the two
+ *  that aren't, ONS #104 and LGN #95, as near their OWN late originals,
+ *  whose blue and red print brighter: seven copies set beside their own
+ *  original printing read ΔE 0.5–0.9 on the frame body and the box; the
+ *  List's copies of Time Spiral Remastered reprints are the reprint look),
+ *  so it lands like the original
+ *  whatever its `released_at`: The List dates its copies 2019 → 2026, which
+ *  the date-only gaps below read as a timeshifted card or a 2021+ reprint. */
+export const RETRO_ORIGINAL_SETS: readonly string[] = [
+  "MIR", "VIS", "5ED", "POR", "WTH", "TMP", "STH", "EXO", "P02", "UGL", "USG", "ATH", "ULG", "6ED", "PTK",
+  "UDS", "S99", "MMQ", "BRB", "NEM", "S00", "PCY", "BTD", "INV", "PLS", "7ED", "APC", "ODY", "DKM", "TOR",
+  "JUD", "ONS", "LGN", "SCG",
+];
+
+/** Time Spiral's timeshifted sheet, as The List numbers its copies
+ *  ("TSB-119"): the 2006 redrawing, whatever the copy's date. */
+const RETRO_TIMESHIFTED_LIST_SOURCES: readonly string[] = ["TSB"];
+
 /** The first day a printing on the futureshifted frame is the 2024
  *  REDRAWING (the "future-redrawn" gap, TODO 4.15d): Mystery Booster 2's
  *  release, 2024-08-02 (Scryfall's `released_at`). Every futureshifted
@@ -1753,13 +1793,32 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // and green keep the old colours — ΔE 2–3 — but blue is a different,
   // violet blue — ΔE 13 — and red and gold are 7 off). So they land on the
   // frame as its NEAREST, like the 2021+ reprints, and say why.
+  // Both gaps read the date, and The List (`plst`) dates its copies 2019 →
+  // 2026: a List copy of an ORIGINAL (RETRO_ORIGINAL_SETS) is the original
+  // reprinted, so neither gap holds; a List copy of a timeshifted card
+  // (TSB-…) is the timeshifted gap's on any date from 2006 — never with no
+  // date, as no date gap matches a printing without one.
   "timeshifted-frame": {
-    match: { frames: ["1997"], releasedFrom: RETRO_TIMESHIFTED_FROM, releasedBefore: RETRO_REPRINT_COLOURS_FROM },
+    match: {
+      frames: ["1997"],
+      anyOf: [
+        {
+          releasedFrom: RETRO_TIMESHIFTED_FROM,
+          releasedBefore: RETRO_REPRINT_COLOURS_FROM,
+          noneOf: [{ listSources: RETRO_ORIGINAL_SETS }],
+        },
+        { listSources: RETRO_TIMESHIFTED_LIST_SOURCES, releasedFrom: RETRO_TIMESHIFTED_FROM },
+      ],
+    },
     reason: "PipGlyph's 1997 frame is the original 1996–2003 printing; the timeshifted frame is a later redrawing (its art sits lower, its blue differs)",
     blockedBy: "4.10e",
   },
   "reprint-colours": {
-    match: { frames: ["1997"], releasedFrom: RETRO_REPRINT_COLOURS_FROM },
+    match: {
+      frames: ["1997"],
+      releasedFrom: RETRO_REPRINT_COLOURS_FROM,
+      noneOf: [{ listSources: [...RETRO_ORIGINAL_SETS, ...RETRO_TIMESHIFTED_LIST_SOURCES] }],
+    },
     reason: "PipGlyph's 1997 frame is the original 1996–2003 printing; this reprint's frame is lighter",
     blockedBy: "4.10e",
   },

@@ -2861,6 +2861,24 @@ and green keep the old colours) — and a printing on the frame released from
 2021 is `nearest` too (the `reprint-colours` gap,
 `RETRO_REPRINT_COLOURS_FROM`; TODO 4.10e is those looks as their own skins).
 
+**The List.** Both gaps read `released_at`, and The List (`plst`) dates its
+copies 2019 → 2026 while reprinting each card AS IT WAS PRINTED, numbered
+after its source ("TMP-280"; `listSourceOf`). A copy of an ORIGINAL — its
+source one of `RETRO_ORIGINAL_SETS`, the 1997 frame's sets Mirage → Scourge
+— is the original reprinted (2026-12-05: 45 copies of 23 original sets,
+dated 2019 → 2024, 43 nearer these masters than the 2021+ reprints and the
+other two, ONS #104 and LGN #95, as near their OWN late originals, whose blue
+and red print brighter; seven beside their own original printing read ΔE
+0.5–0.9 on the frame body and the box, where the List's copies of Time
+Spiral Remastered reprints are the reprint look), so neither gap holds and it lands like the
+original: `exact` (716
+printings; before, all of them `nearest`, the ones dated 2019–20 under the
+timeshifted gap's reason). A copy of a timeshifted card (`TSB-…`) is the
+timeshifted gap's on any date from 2006 (never with no date: no date gap
+matches a printing without one); a copy of a 2021+ reprint or of
+Masters Edition reads as before. Every other gap still holds (the tombstone
+mark, a border, a layout). `tests/unit/scryfall/list-original-landing.test.ts`.
+
 Tests: `tests/unit/frames/print-cut.test.ts` (the two steps),
 `retro-1997-importer.test.ts` (recipes, provenance, the published masters),
 `tests/unit/cards/retro-1997-profile.test.ts` (sizes, ink, the © slot, the

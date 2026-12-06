@@ -1752,8 +1752,11 @@ Rules and gotchas:
   sits there on display (not on the border) and a paid clean download
   prints the card's `footer_text` there — without the slot that text is
   dropped. A frame's era symbols are `symbolStyle` (`"1997"`: flat discs,
-  `tap-4ed`), a correction, never a per-card switch. `docs/FRAMES.md` "The
-  1997 frame".
+  `tap-4ed`), a correction, never a per-card switch. A List copy (`plst`,
+  numbered after its source, `listSourceOf`) of an ORIGINAL
+  (`RETRO_ORIGINAL_SETS`) lands like the original — the two date gaps never
+  read it; a List copy of a TSB card is the timeshifted gap's on any date
+  from 2006 (never undated). `docs/FRAMES.md` "The 1997 frame".
 - The 2003 frame (`modern`, `modernland`; TODO 4.10b, layout v47) is the
   frame's LATER drawing, CHK 2004 → JOU 2014 (8ED → 5DN draw the title bar
   6–8 px differently: no second master, no import gap). Masters: the frames
