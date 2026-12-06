@@ -161,6 +161,21 @@ describe.skipIf(!haveMasters)("the fuse dress in the bake (TODO 4.7's fuse)", ()
     for (let k = 0; k < 3; k += 1) expect(Math.abs(g1[k]! - g2[k]!)).toBeLessThan(12);
   }, 60_000);
 
+  // The #873 check, L1: a Fuse line too long for the floor is ONE line cut
+  // with "…" — its ink stays on the bar's paper, nothing on its rim or the
+  // border under it (at 750 px and at HD).
+  it("sets a line too long for the floor on the bar alone — never a second line over its rim", async () => {
+    const LONG = "Fuse (You may cast one or both halves of this card from your hand, and if you cast both halves this turn, you may copy the second one and choose new targets.)";
+    const long = await bake(turnBurn({ rules: `${TURN}\n${LONG}`, back: BURN }), "turn-burn-long");
+    const plain = await bake(turnBurn({ rules: TURN, back: BURN }), "turn-burn-no-fuse");
+    const bar = ink(long, 230, 1975, 1356, 1424);
+    expect(bar.n).toBeGreaterThan(3000);
+    expect(bar.T).toBeGreaterThanOrEqual(1356);
+    // The bar's bottom rim and the border under it: the empty bar's pixels.
+    expect(sameRegion(long, plain, 160, 2040, 1424, 1500)).toBe(true);
+    expect(sameRegion(long, plain, 160, 2040, 1330, 1352)).toBe(true);
+  }, 60_000);
+
   it("preloads exactly the fade pieces it draws", () => {
     expect(frameAssetPathsFor(turnBurn()).filter((p) => p.includes("barfade"))).toEqual(["/frames/fuse/barfade/in/r.png", "/frames/fuse/barfade/out/u.png"]);
     expect(frameAssetPathsFor(turnBurn({ frameStyle: { partColor: false } })).filter((p) => p.includes("barfade"))).toEqual([]);

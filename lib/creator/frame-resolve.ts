@@ -12,7 +12,7 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
-import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
+import { frameGateColors, partColourKeysMissing, partColourVerdict } from "@/lib/cards/part-color";
 import { withRoomDoorTexts } from "@/lib/cards/room";
 import { IXALAN_LAND_BACK_BODY, IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
@@ -706,15 +706,48 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
 }
 
 /**
+ * A fuse printing's match short of the fuse dress (TODO 4.7's fuse,
+ * finalizeImportMatch): the landing it always had, the match saying what it
+ * waits for — "not yet verified in <the halves' colours the dress lacks>"
+ * (the request log's "Not yet verified"), and, where the printing stays
+ * nearest on the dress too (the Universes Beyond four: their dress), that
+ * dress's reason and item after it (its gaps stay the landing's). The fuse
+ * bar is no longer what is missing: the dress draws it. A match that names
+ * the dress no more (a playtest card), keeps its words there (DGM's) or has
+ * no colour missing passes through.
+ */
+function fuseDressWaits(match: FrameMatch, skin: FrameTemplate, missing: readonly string[]): FrameMatch {
+  if (match.onceVerified !== skin || missing.length === 0) return match;
+  const words = missing.map((key) => colorWord(key)).join(" and ");
+  const after = match.onceVerifiedMatch;
+  const base: Partial<FrameMatch> = { ...match };
+  delete base.blockedBy;
+  if (after && after.status !== "exact") {
+    return {
+      ...base,
+      reason: `not yet verified in ${words}; ${after.reason ?? ""}`.replace(/; $/, ""),
+      ...(after.blockedBy ? { blockedBy: after.blockedBy } : {}),
+      unverified: true,
+    } as FrameMatch;
+  }
+  // (A match that keeps its words on the dress — a printing on an older
+  // frame, DGM's `fuse/older`: nearest there too — names what is missing
+  // there already.)
+  if (!after) return match;
+  return { ...base, reason: `not yet verified in ${words}`, unverified: true } as FrameMatch;
+}
+
+/**
  * A fuse printing as the registry's static match left it (TODO 4.7's fuse):
  * where finalizeImportMatch swapped it onto the split frame's fuse dress
  * (`printed_fuse_main`), that match back, the per-part colour verdict made
  * on the dress dropped (finalizeImportMatch judges it again on the frame it
  * lands on) and the record gone — the very same patch for anything else.
- * finalizeImportMatch restarts from it, and every remix reads it
- * (scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art; the
- * estimate): until the dress's AI PR a remix lands where main's import did,
- * whatever is verified (lib/cards/fuse-frame.ts).
+ * finalizeImportMatch restarts from it — so a patch finalized again with
+ * the dress left out (remixFrameFor; scryfallRemixMechanics and the Bulk
+ * Customize / Re-art planner for a patch that carries the record) is main's
+ * import, the verdict judged again: until the dress's AI PR a remix lands
+ * where main's import did, whatever is verified (lib/cards/fuse-frame.ts).
  */
 export function fuseMainPatch<P extends { frame_match?: FrameMatch; printed_fuse_main?: FrameMatch; printed_part_color?: false }>(patch: P): P {
   const main = patch.printed_fuse_main;
@@ -900,7 +933,23 @@ export function finalizeImportMatch<
   const once = given.frame_match.onceVerified;
   const skin = once && once !== given.frame_match.template && getFrameProfile(once).partColorSeam ? once : null;
   let match: FrameMatch;
-  if (skin) {
+  if (skin && isFuseFrame(skin)) {
+    // The fuse dress (TODO 4.7's fuse) is judged PART BY PART: every fuse
+    // printing is two colours, each half printed in its own — so the card
+    // lands on it only with BOTH halves verified there (the look on, in the
+    // first half's colour), never in its whole colour with the look off (a
+    // gold fuse card is no print, and `fuse/m` is never referenced). Short of
+    // it, the landing it always had, the match saying which half's colour
+    // the dress still waits for.
+    const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+    if (onSkin.drawn && onSkin.ok) {
+      match = withVerification(given.frame_match, pickFrameColorKey([...onSkin.frameColors]), verifiedKeys);
+      patch = { ...given, frame_match: given.frame_match, printed_fuse_main: given.frame_match };
+    } else {
+      const missing = partColourKeysMissing(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+      match = fuseDressWaits(verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`)))), skin, missing);
+    }
+  } else if (skin) {
     const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
     const lookOn = onSkin.drawn && onSkin.ok;
     const skinKey = pickFrameColorKey(lookOn ? [...onSkin.frameColors] : [...(given.color_identity ?? [])]);
@@ -908,10 +957,6 @@ export function finalizeImportMatch<
     if (onIt.template === skin) {
       match = onIt;
       patch = onSkin.drawn && !lookOn ? { ...given, frame_match: given.frame_match, printed_part_color: false as const } : { ...given, frame_match: given.frame_match };
-      // The fuse dress (TODO 4.7's fuse): the static match is kept beside
-      // the swap (`printed_fuse_main`) for a second pass and every remix
-      // (fuseMainPatch) — the AI is kept off the dress until its own PR.
-      if (isFuseFrame(skin)) patch = { ...patch, printed_fuse_main: given.frame_match };
     } else {
       match = verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`))));
     }

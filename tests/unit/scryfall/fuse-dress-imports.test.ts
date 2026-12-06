@@ -143,11 +143,51 @@ describe("the fuse dress once verified — the import (TODO 4.7's fuse)", () => 
     expect(protect.printed_part_color).not.toBe(false);
     const profit = finalizeImportMatch(mapScryfallToFormPatch(PRINTINGS["pio-391"]!), PROD_FUSE_WUR) as Finalized;
     expect(landingOf(profit)).toBe("split");
-    // …and with the dress ticked in gold too, it lands there with the look
-    // off, in its whole colour.
+    // …and the dress ticked in gold too changes nothing: the dress is judged
+    // part by part (the #873 check, M1), never in a fuse card's whole colour.
     const gold = finalizeImportMatch(mapScryfallToFormPatch(PRINTINGS["pio-391"]!), new Set([...PROD_FUSE_WUR, "fuse/m"])) as Finalized;
-    expect(landingOf(gold)).toBe("fuse");
-    expect(gold.printed_part_color).toBe(false);
+    expect(landingOf(gold)).toBe("split");
+    expect(gold.frame_match?.reason).toBe("not yet verified in black");
+  });
+
+  // The #873 check, M1: the dress is judged PART BY PART — both halves'
+  // colours verified on it, the look on — else the landing main gave the
+  // printing, its match naming exactly the halves' colours still missing
+  // (never the card's whole colour: ticking `fuse/m` lands nothing there).
+  it("short of both halves' colours: main's landing, the reason naming the missing ones — on the seed, seed + fuse/r, all but the dress, seed + fuse/m", () => {
+    const LETTER: Record<string, string> = { W: "white", U: "blue", B: "black", R: "red", G: "green" };
+    const partWord = (cost: string | null | undefined) => {
+      const letters = [...new Set((cost ?? "").match(/[WUBRG]/g) ?? [])];
+      return letters.length === 1 ? LETTER[letters[0]!]! : "multicolor";
+    };
+    const KEY: Record<string, string> = { white: "w", blue: "u", black: "b", red: "r", green: "g", multicolor: "m" };
+    const lists: [string, ReadonlySet<string>, ReadonlySet<string>][] = [
+      ["seed", PROD, PROD],
+      ["seed + fuse/r", new Set([...PROD, ...FUSE_TICKS(["r"])]), PROD],
+      ["all but the dress", ALL_BUT_FUSE, ALL_BUT_FUSE],
+      ["seed + fuse/m", new Set([...PROD, ...FUSE_TICKS(["m"])]), PROD],
+    ];
+    let checked = 0;
+    for (const [name, verified, unticked] of lists) {
+      for (const [key, card] of Object.entries(PRINTINGS)) {
+        if (card.frame !== "2015" || isPlaytest(card)) continue;
+        const f = finalizeImportMatch(mapScryfallToFormPatch(card), verified) as Finalized;
+        const main = finalizeImportMatch(mapScryfallToFormPatch(card), unticked) as Finalized;
+        expect(landingOf(f), `${name} ${key}`).toBe(landingOf(main));
+        expect(landingOf(f), `${name} ${key}`).not.toBe("fuse");
+        const halves = (card.card_faces ?? []).map((face) => partWord(face.mana_cost));
+        const missing = [...new Set(halves)].filter((word) => !verified.has(frameComboKey("fuse", KEY[word]!)));
+        const said = `not yet verified in ${missing.join(" and ")}`;
+        expect(f.frame_match?.reason, `${name} ${key}`).toBe(
+          isUb(card) ? `${said}; this printing wears the Universes Beyond dress, which PipGlyph draws on its plain spell, artifact and land frames only` : said,
+        );
+        expect(f.frame_match?.reason ?? "", `${name} ${key}`).not.toMatch(/multicolor|fuse bar/);
+        expect((f.frame_match as { unverified?: boolean }).unverified, `${name} ${key}`).toBe(true);
+        expect((f.frame_match as { blockedBy?: string }).blockedBy, `${name} ${key}`).toBe(isUb(card) ? "4.25" : undefined);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(4 * 19);
   });
 
   it("the import keeps Oracle's text: each half's Fuse line stays in the record", () => {
@@ -161,6 +201,30 @@ describe("the fuse dress once verified — the import (TODO 4.7's fuse)", () => 
 });
 
 describe("every remix of a fuse printing lands where main's does, whatever is verified (the AI kept off)", () => {
+  // The #873 check, L2: a patch the import finalized ONTO the dress, handed
+  // straight to the remix's own resolution (scryfallRemixMechanics), remixes
+  // as main's import of it — the per-part colour judged again where it
+  // lands, never dropped.
+  it("scryfallRemixMechanics on a patch finalized onto the dress: main's mechanics, its part colour judged again", () => {
+    const moved: string[] = [];
+    let onDress = 0;
+    for (const [key, card] of Object.entries(PRINTINGS)) {
+      for (const [ticked, unticked] of [
+        [ALL, ALL_BUT_FUSE],
+        [PROD_FUSE_WUR, PROD],
+        [new Set([...PROD, ...FUSE_TICKS(KEYS)]), PROD],
+      ] as const) {
+        const onIt = finalizeImportMatch(mapScryfallToFormPatch(card), ticked) as Finalized;
+        if (landingOf(onIt) === "fuse") onDress += 1;
+        const a = scryfallRemixMechanics(onIt as never, card.name, ticked);
+        const b = scryfallRemixMechanics(finalizeImportMatch(mapScryfallToFormPatch(card), unticked) as never, card.name, unticked);
+        if (hash(a) !== hash(b)) moved.push(key);
+      }
+    }
+    expect(moved).toEqual([]);
+    expect(onDress).toBeGreaterThan(40);
+  });
+
   it("the deck remix, Bulk Customize and Re-art: with the dress ticked as with it unticked", () => {
     const moved: string[] = [];
     for (const [key, card] of Object.entries(PRINTINGS)) {

@@ -218,6 +218,15 @@ export function validateReferenceForCombo(
   // admin checklist and the compare page title do.
   const label = FRAME_TEMPLATE_LABELS[template] ? eraGroupFrameLabel(template) : template;
 
+  // A digital printing (Magic Online, Arena: PIO's fuse cards in black and
+  // green) is a render, never a print: said on every row, never refused —
+  // a frame with no paper printing in a colour may have nothing else.
+  if (card.digital === true) {
+    warnings.push(
+      `${card.name}${card.set ? ` (${card.set.toUpperCase()}${card.collector_number ? ` #${card.collector_number}` : ""})` : ""} is a digital printing — a render from a digital game, never printed on paper; compare it with a paper printing of the frame where one exists.`,
+    );
+  }
+
   if (isDfcBackBody(template)) {
     const dropped = droppedFaceOf(card);
     if (!hasBackFaceImage(card)) {

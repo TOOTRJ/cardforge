@@ -276,3 +276,38 @@ describe("the AI is taught nothing of the fuse dress (lib/cards/fuse-frame.ts)",
     expect(kept.frame_template).toBe("split");
   });
 });
+
+describe("the bar holds ONE line, whatever the card's Fuse line (the #873 check, L1)", () => {
+  const fuse = getFrameProfile("fuse");
+  const LONG = "Fuse (You may cast one or both halves of this card from your hand, and if you cast both halves this turn, you may copy the second one and choose new targets.)";
+  const lines = (l: NonNullable<ReturnType<typeof fuseBarLayout>>) => l.blocks.flatMap((b) => b.lines);
+  const words = (l: NonNullable<ReturnType<typeof fuseBarLayout>>) =>
+    lines(l)
+      .flatMap((line) => line.runs.flat())
+      .map((item) => (item.t === "w" ? item.v : ""))
+      .join(" ");
+
+  it("a line too long for 56 px steps down the ladder until it fits whole", () => {
+    const medium = "Fuse (You may cast one or both halves of this card from your hand, paying both of their costs.)";
+    const layout = fuseBarLayout(fuse, LANDSCAPE_ASPECT, medium)!;
+    expect(layout.clipped).toBe(false);
+    expect(lines(layout)).toHaveLength(1);
+    expect(layout.sizePx).toBeLessThan(FUSE_BAR_SIZE_PX);
+    expect(layout.sizePx).toBeGreaterThan(42);
+    expect(words(layout)).toBe(medium);
+  });
+
+  it("past the floor, the line is cut at a word with one \"…\" inside its reminder — never a second line over the rim", () => {
+    expect(LONG.length).toBeGreaterThan(150);
+    const layout = fuseBarLayout(fuse, LANDSCAPE_ASPECT, LONG)!;
+    expect(layout.clipped).toBe(false);
+    expect(lines(layout)).toHaveLength(1);
+    const text = words(layout);
+    expect(text.endsWith("…)")).toBe(true);
+    expect(LONG.startsWith(text.slice(0, -2).trim())).toBe(true);
+    // The reminder stays italic: every word after "Fuse" is set as one.
+    const items = lines(layout).flatMap((line) => line.runs.flat()).filter((item) => item.t === "w");
+    expect(items[0]).toMatchObject({ v: "Fuse" });
+    expect(items.slice(1).every((item) => item.t === "w" && item.em === "reminder")).toBe(true);
+  });
+});

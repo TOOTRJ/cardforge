@@ -6238,10 +6238,17 @@ portrait frame). Every 2015-frame fuse card is two colours.
   italic, as the rules layout sets every reminder), and draw each half's box
   WITHOUT its Fuse lines (`withFuseBarHalves`, beside `withSelfNames`); the
   bar's line goes through the one rules layout (`fuseBarLayout`, centred,
-  whatever the card's alignment switch). On every other frame the text draws
-  as it always did — plain split prints the line in both boxes, as main
-  does. A card on the dress whose halves hold no Fuse line draws an EMPTY
-  bar. An import keeps Oracle's text (Fuse in both halves); moving a card
+  whatever the card's alignment switch). The bar holds ONE line and never
+  draws past it: a line too long at 56 px steps down the rules ladder to
+  its floor (42 px), then is cut at a word with ONE "…" — "…)" while the
+  reminder is open, so it stays italic — as the title band does. On every
+  other frame the text draws as it always did — plain split prints the line
+  in both boxes, as main does. A card on the dress whose halves hold no Fuse
+  line draws an EMPTY bar. The bar prints ONE line for the card: where the
+  two halves hold DIFFERENT Fuse lines (front "Fuse", back "Fuse (Cast
+  both.)"), the first half's is drawn and the second's is dropped from its
+  box all the same — never drawn twice, never said (by design; owner
+  questions Q2 / Q3 ask what the creator should say). An import keeps Oracle's text (Fuse in both halves); moving a card
   between split and its fuse dress changes nothing in its record; an edit
   saves only what the maker typed (the Room's import, by contrast, drops its
   reminder from the doors' texts: `lib/cards/room.ts`).
@@ -6268,7 +6275,10 @@ portrait frame). Every 2015-frame fuse card is two colours.
   questions Q1–Q3 open: whether a NEW split card whose halves say Fuse
   FOLLOWS onto the dress, and what the creator says on an empty bar). The
   part colour follows as on split (`useSecondPartColorFollow`, read from the
-  profile's seam).
+  profile's seam). A Card Ideas pick on the dress whose rules text holds no
+  Fuse line KEEPS the card's own (appended as its last paragraph, the
+  Prototype's way: the frame stays, the bar keeps its words); an idea that
+  brings its own Fuse line is taken as it is.
 - **Imports** (`lib/scryfall/frame-signatures.ts`): the 2015-frame printings'
   `fuse/2015+fuse` rule names the dress once verified in the printing's
   colour (`fuseOnceVerified`: `onceVerified: "fuse"`, exact there — the bar
@@ -6276,12 +6286,22 @@ portrait frame). Every 2015-frame fuse card is two colours.
   Universes Beyond four keep their dress's gap, NEAREST on the fuse dress
   (owner question Q4). The 2003-frame printings land NEAREST on it once
   verified (owner decision: `fuse/older` — `layout/older`'s words and item,
-  a key of its own). Until then every one lands where main lands it — split,
+  a key of its own and its own label, "Fuse split card (2003 frame)", where
+  main says "Split frame (2003)"). Until then every one lands where main lands it — split,
   nearest — byte for byte (`fuse-gap-main.test.ts` on four tick lists, the
   fuse dress's ticks left out). The five playtest cards keep main's landing
-  whatever is ticked (their own portrait frame). A part's colour comes from
-  its cost as on split (`partColourVerdict`): the look stays on only where
-  both halves' colours are verified on the dress.
+  whatever is ticked (their own portrait frame). The dress is judged PART BY
+  PART, as split's part verdict: a 2015 printing lands on it only where BOTH
+  halves' colours are verified there (`partColourVerdict` on the dress —
+  each half's colour from its cost, never the card's gold `m`); short of
+  that it lands where main lands it, and its notice names exactly the part
+  colour(s) still missing ("not yet verified in red and white",
+  `partColourKeysMissing`) — never `m`, and ticking `fuse/m` moves nothing.
+  The Universes Beyond four say the same, then their dress's gap
+  (`universes-beyond`, TODO 4.25) — never "doesn't draw the fuse bar". A
+  remix of a patch already finalized onto the dress (`printed_fuse_main`)
+  is finalized again from main's match with the dress's ticks left out, so
+  its part colour is judged again on the frame it lands on.
 - **The AI is kept off it** until its own PR teaches the designer the bar
   (`lib/cards/fuse-frame.ts`, as `prototype-frame.ts`): `withoutFuseFrames` in
   `resolveGeneratedFrame` and `remixFrameFor` — so every remix of a fuse
@@ -6298,7 +6318,14 @@ portrait frame). Every 2015-frame fuse card is two colours.
   colourless fuse card is printed on paper on the 2015 frame (Magic Online's
   PIO renders aside — owner question Q5): `b g m c` are built, never
   referenced. The Universes Beyond printings (the triangle dress) and TMC #35
-  (the oval stamp) are not references.
+  (the oval stamp) are not references. A DIGITAL printing (Scryfall's
+  `digital`: the PIO renders, any Magic Online / Arena card) pinned on ANY
+  row is said — "a digital printing … never printed on paper" — never
+  refused (#872's warning rule); no curated reference is digital
+  (`frame-reference-digital.test.ts`).
+- **Known and accepted**: the master's spine is 44 px (split's re-cut)
+  where the prints' run 36–46 px (the curated references measure 38), so
+  the halves' inner edges sit 3 px off print's at 2100 px.
 - **Elsewhere**: the dress is landscape (`LANDSCAPE_TEMPLATES`: tiles stand
   it upright, the play exports turn it) and a split card's mana value is both
   halves' (`SPLIT_MANA_VALUE_TEMPLATES`).

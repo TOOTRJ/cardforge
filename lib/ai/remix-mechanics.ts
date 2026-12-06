@@ -21,8 +21,8 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, fuseMainPatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
-import { isFuseFrame } from "@/lib/cards/fuse-frame";
+import { finalizeImportMatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
 import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
@@ -120,10 +120,12 @@ export function scryfallRemixMechanics(
   // colourless creature on the artifact frame, its colour main's too: the
   // AI doesn't write the Prototype line until the frame's AI PR.
   patch = prototypeMainPatch(patch);
-  // …and a fuse printing as the registry's static match left it (TODO 4.7's
-  // fuse): the AI is kept off the fuse dress until its own PR — a patch the
-  // import finalized onto it (Bulk Customize, Re-art) remixes as main's.
-  patch = fuseMainPatch(patch);
+  // …and a fuse printing the import finalized onto the fuse dress (TODO 4.7's
+  // fuse: its record, printed_fuse_main) is finalized again with the dress
+  // left out — from the static match, the per-part colour judged where it
+  // lands (the #873 check, L2): the AI is kept off the dress until its own
+  // PR, so it remixes exactly as main's import of it would.
+  if (patch.printed_fuse_main) patch = finalizeImportMatch(patch, withoutFuseFrames(verifiedKeys));
   const landing = remixFrameFor(patch, verifiedKeys, options);
   if (!landing.ok) return landing;
 
