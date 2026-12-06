@@ -179,9 +179,13 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         // pair, TODO 4.15: its era sits before M15 in the gallery, and a
         // plain card must never land on Future Sight by itself).
         !isAskOnlyFrame(choice.template) &&
-        // …nor a frame that is a pick only (the MH2 sketch walker stood in
-        // for every walker whose own frames weren't verified in a colour,
-        // TODO 4.67 follow-up: PICK_ONLY_FRAMES).
+        // …nor a SHOWCASE frame (owner 2026-12-05, the #866 answers): one
+        // set's treatment is a pick, never another frame's stand-in — the
+        // MH2 sketch walker stood in for every walker whose own frames
+        // weren't verified in a colour, the ZNR full-art frame for a token.
+        choice.group !== "showcase" &&
+        // …nor a PICK-only frame (PICK_ONLY_FRAMES: the 1997 frame's reprint
+        // look, TODO 4.10e — never another frame's stand-in).
         !isPickOnlyFrame(choice.template) &&
         Boolean(dfcBodyOf(choice.template)?.land) === Boolean(dfcBodyOf(wanted)?.land) &&
         choice.availableColorKeys.includes(keyFor(choice.template)),

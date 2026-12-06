@@ -3596,9 +3596,24 @@ export function CardCreatorForm({
         },
         verifiedKeys,
       });
-      if (
+      // Only a landing in the card's OWN colour on that frame (the import
+      // chooser's and remixFrameFor's rule): with nothing of the kind
+      // published in it, the resolver's last resort is a candidate frame in
+      // ANOTHER colour — "frame-switched" too, with that colour's key — a
+      // frame the card's colour isn't published on, which the save's frame
+      // gate refuses.
+      const landsInOwnColour =
         resolution.status === "exact" ||
-        resolution.status === "frame-switched"
+        (resolution.status === "frame-switched" &&
+          resolution.colorKey ===
+            importFrameColorKey(resolution.template, {
+              ...patch,
+              color_identity: patch.color_identity ?? getValues("color_identity"),
+            }));
+      if (
+        landsInOwnColour &&
+        (resolution.status === "exact" ||
+          resolution.status === "frame-switched")
       ) {
         if (getValues("frame_style.template") !== resolution.template) {
           setValue("frame_style.template", resolution.template, {

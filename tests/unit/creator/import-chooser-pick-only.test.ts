@@ -22,7 +22,7 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // unless the printing itself names it (its match's frame).
 //
 // The proof that nothing else moved: `fixtures/import-chooser-main-
-// preselections.json` is what THIS FILE recorded on origin/main (8f08046ce)
+// preselections.json` is what THIS FILE recorded on the stack under it (cebfb82ad: origin/main + #872 + #869)
 // — the chooser's preselection for every printing of the Scryfall printing
 // fixtures under three ticked sets (the seed's, everything, production's
 // 2026-11-22 snapshot). Re-record on a checkout of main with

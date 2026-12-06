@@ -2368,6 +2368,34 @@
       "width": 1500,
       "height": 2100
     },
+    "class/bg.png": {
+      "hash": "1553ed760568",
+      "sha256": "1553ed760568433337485db30f34ae8a602e7ab99c36cb82f85b8e9a47f220a8",
+      "bytes": 2405012,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/bg.webp": {
+      "hash": "c6d07eb92166",
+      "sha256": "c6d07eb92166907b708cfae78cbcfcac8790b0300f27332eb475c16e17e58666",
+      "bytes": 78624,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/br.png": {
+      "hash": "4b05fd51911c",
+      "sha256": "4b05fd51911c502fdc5c1578e0b0aa7b75969c29ab21ffb87d5f8ac639607ca7",
+      "bytes": 2587866,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/br.webp": {
+      "hash": "18f5deef5d0b",
+      "sha256": "18f5deef5d0b49ff3453bcf445365822049fa81b7484c6dd9a7c7b76a851b647",
+      "bytes": 92966,
+      "width": 1500,
+      "height": 2100
+    },
     "class/c.png": {
       "hash": "661d91a11d36",
       "sha256": "661d91a11d36749cb8b24108c17f0ef0b21261f06007da7584af2c2fa17e2afe",
@@ -2393,6 +2421,34 @@
       "hash": "8ddb159e1a69",
       "sha256": "8ddb159e1a69dc98eff6018773bd354065e86f0d795202665fd02fcc51a197ed",
       "bytes": 88312,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/gu.png": {
+      "hash": "4ff87c8eba10",
+      "sha256": "4ff87c8eba10e79b14c756d611a739e8ef66c215d1396c6bc63611228b832d8b",
+      "bytes": 2207049,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/gu.webp": {
+      "hash": "aed2256a86f3",
+      "sha256": "aed2256a86f3fb663e887464aa2b4fc942d7baf42b585f79180c1a4480290afd",
+      "bytes": 77330,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/gw.png": {
+      "hash": "ce422f4729b2",
+      "sha256": "ce422f4729b2075c49c09d97adba4e5ae9fd774bf01fad1d46df1b6e9547b42d",
+      "bytes": 2263310,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/gw.webp": {
+      "hash": "b5bce6142c61",
+      "sha256": "b5bce6142c61e67a308b3be84bc66a818c909f1722d0e610f5c3edec21c642ef",
+      "bytes": 76244,
       "width": 1500,
       "height": 2100
     },
@@ -2424,6 +2480,34 @@
       "width": 1500,
       "height": 2100
     },
+    "class/rg.png": {
+      "hash": "a2ac17a2666e",
+      "sha256": "a2ac17a2666eeed51ab07fc827ab6aad5b42118297a7a7678ad8f4698158290a",
+      "bytes": 2577483,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/rg.webp": {
+      "hash": "72f0b29cd9ab",
+      "sha256": "72f0b29cd9abfa753039dec1fcd1cc5e3cdd504f940f0d97c35414e4db044c6d",
+      "bytes": 93572,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/rw.png": {
+      "hash": "37c767756277",
+      "sha256": "37c767756277eabdffc16d93ec9c6c039708171a7a4c56521a90b10bdae3da9b",
+      "bytes": 2371262,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/rw.webp": {
+      "hash": "7ac60f1071f5",
+      "sha256": "7ac60f1071f5531d6591a576690f53987ff73f4614bc07df2c85feadcb0cc1c3",
+      "bytes": 89438,
+      "width": 1500,
+      "height": 2100
+    },
     "class/u.png": {
       "hash": "109760e7e855",
       "sha256": "109760e7e855436a39dc31a85614e9c58db58b1d300cd9de0478696474c0eae6",
@@ -2435,6 +2519,34 @@
       "hash": "dbc868227055",
       "sha256": "dbc8682270555c8cfa8956c8fe22ac53ccd80308067b4d518bdf1e42382b7bba",
       "bytes": 51952,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/ub.png": {
+      "hash": "d88b766f67c5",
+      "sha256": "d88b766f67c5dfcfcdbb2d0e89a17d2183072f56a577f09bf2889ab11d1041ac",
+      "bytes": 2171248,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/ub.webp": {
+      "hash": "d71a270081e1",
+      "sha256": "d71a270081e1db202b8fabd99d60e1d37a9ae5b3ea1c62f140f83483b4ebc2a0",
+      "bytes": 73374,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/ur.png": {
+      "hash": "25d46443a054",
+      "sha256": "25d46443a05407d9e6beaf32879c601e9e6552b263115ecc082769018d153c00",
+      "bytes": 2355666,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/ur.webp": {
+      "hash": "70203aa9a468",
+      "sha256": "70203aa9a4687dc20c35a057b20a504f49bc3ddc88d12bd52d9056c0b5e4e417",
+      "bytes": 87236,
       "width": 1500,
       "height": 2100
     },
@@ -2451,6 +2563,48 @@
       "bytes": 52272,
       "width": 1500,
       "height": 2100
+    },
+    "class/wb.png": {
+      "hash": "6064d661df30",
+      "sha256": "6064d661df304c3f5a5b67047c8b8fd673ef9aa7926c0bafb9c4d66636f11b71",
+      "bytes": 2204420,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/wb.webp": {
+      "hash": "8ecaf5471055",
+      "sha256": "8ecaf54710551fe13e53a018b4533c1ee63026be7b1ad4d7a56a15b2fceef195",
+      "bytes": 72838,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/wu.png": {
+      "hash": "cb2bcec8c6e5",
+      "sha256": "cb2bcec8c6e5fdf8680352fef8e4e0f421c820f8b3f42033e26e3a75b63ee41e",
+      "bytes": 1944309,
+      "width": 1500,
+      "height": 2100
+    },
+    "class/wu.webp": {
+      "hash": "7aaae6c22cf1",
+      "sha256": "7aaae6c22cf14deeb0ada48cba1dc288e2df37be026fe46fbf6c9ce030177d85",
+      "bytes": 69806,
+      "width": 1500,
+      "height": 2100
+    },
+    "classholostamp/k.png": {
+      "hash": "7dbf129b2ed0",
+      "sha256": "7dbf129b2ed0d0cb67a0fb851e96ec44d4b58f7d28e0e64f1ac4fa54ed3275af",
+      "bytes": 398,
+      "width": 140,
+      "height": 20
+    },
+    "classholostamp/k.webp": {
+      "hash": "7cc0148b6f7c",
+      "sha256": "7cc0148b6f7ca00c20c02300734a8a93f50abc095ba082b65a4d99e44c6abbf1",
+      "bytes": 282,
+      "width": 140,
+      "height": 20
     },
     "dfcicon/compass.png": {
       "hash": "2834e04afc6a",

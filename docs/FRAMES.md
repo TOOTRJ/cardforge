@@ -2865,6 +2865,24 @@ and green keep the old colours) — and a printing on the frame released from
 2021 is `nearest` too (the `reprint-colours` gap,
 `RETRO_REPRINT_COLOURS_FROM`; TODO 4.10e is those looks as their own skins).
 
+**The List.** Both gaps read `released_at`, and The List (`plst`) dates its
+copies 2019 → 2026 while reprinting each card AS IT WAS PRINTED, numbered
+after its source ("TMP-280"; `listSourceOf`). A copy of an ORIGINAL — its
+source one of `RETRO_ORIGINAL_SETS`, the 1997 frame's sets Mirage → Scourge
+— is the original reprinted (2026-12-05: 45 copies of 23 original sets,
+dated 2019 → 2024, 43 nearer these masters than the 2021+ reprints and the
+other two, ONS #104 and LGN #95, as near their OWN late originals, whose blue
+and red print brighter; seven beside their own original printing read ΔE
+0.5–0.9 on the frame body and the box, where the List's copies of Time
+Spiral Remastered reprints are the reprint look), so neither gap holds and it lands like the
+original: `exact` (716
+printings; before, all of them `nearest`, the ones dated 2019–20 under the
+timeshifted gap's reason). A copy of a timeshifted card (`TSB-…`) is the
+timeshifted gap's on any date from 2006 (never with no date: no date gap
+matches a printing without one); a copy of a 2021+ reprint or of
+Masters Edition reads as before. Every other gap still holds (the tombstone
+mark, a border, a layout). `tests/unit/scryfall/list-original-landing.test.ts`.
+
 Tests: `tests/unit/frames/print-cut.test.ts` (the two steps),
 `retro-1997-importer.test.ts` (recipes, provenance, the published masters),
 `tests/unit/cards/retro-1997-profile.test.ts` (sizes, ink, the © slot, the
@@ -5645,7 +5663,7 @@ boxes), so neither renderer grew a path of its own:
   column's ends (print's size within 1.2 px on average over the 14 read).
 
 No piece sits in the text column's way: the holofoil stamp's oval bites the
-frame's foot (PR 2's notch), never the text. The frames offer no centred
+frame's foot (the notch, below), never the text. The frames offer no centred
 text (owner decision 14, `rulesAlignSwitch: false`) and no crown (decision
 13: none printed). They print no power / toughness, so neither dresses a
 card whose type words say Creature (`classCaseFrameFits`: the server's kind
@@ -5689,9 +5707,15 @@ blank lines), converted whole.
 
 **The import** (`class/2015`, `case/2015` in `lib/scryfall/frame-signatures
 .ts`): a plain black-bordered Class or Case lands on M15 — main's landing —
-until its frame is verified in the card's colour, then EXACT on it. Still
-nearest there: the two-colour Classes (the gold frame until the gold-split
-pairs, PR 2) and the textured 2026 printings (the starfield look, PR 3). The
+until its frame is verified in the card's colour, then EXACT on it, the
+two-colour Classes on their gold-split pairs (PR 2: the `m` tick, the
+switch on as printed) and the stamp as printed. Still nearest there: the
+textured 2026 printings (the starfield look, PR 3) and the Arena hybrid
+Class (YSOS #13: no hybrid dress, none printed on paper) — which, with the
+`m` tick, lands there with the switch on and its pair as its colour and
+DRAWS the gold-split `bg` pair (`resolveTwoColor` falls back from the
+hybrid dress to the split one, as on every split-only frame), where main
+drew plain gold. The
 colourless Case (MKM #1) prints the see-through frame: `case/colourless`
 lands it on M15 whatever is ticked, naming the Case frame and 4.5e (PR 3) —
 never exact on `case/c`, the artifact frame standing in. The borderless
@@ -5714,9 +5738,58 @@ landing. A Card Idea whose text is outside the grammar moves a new card off
 the frame to its base (an edit or a remix keeps its own text). The guard
 stays for PR 4: `classFrameFits` keeps a text outside the grammar off them.
 
+**The two-colour Class** (PR 2, owner decision 10a — an addition each card
+opts into, `frame_style.twoColor`): `class/<pair>`, the ten gold-split pair
+masters (`twoColorMasters: ["split"]` on the class entry alone). Card
+Conjurer has no two-colour Class recipe, so it is 4.6b's carried onto the
+pack's own masks (`classPairLayers`, `scripts/lib/cc-frames.mjs`): the gold
+master whole, the pinline (pinline.svg) across 4.6b's 40→60 %W and the text
+column's paper (text.svg, toned as the monos') from the first colour's to
+the second's across 55→89 %W (`CLASS_PAIR_TEXT_RAMP`). Measured on the 21
+plain two-colour printings (AFR #217 / #222 / #228 / #230 / #233 and their
+15 promos, BLC #36): each ring's own ends as 0 and 1, the pinline crosses
+10 / 50 / 90 % at 41–42 / 49–50 / 57–58 %W on all 21; the paper, each
+column's median de-shaded between the print's own ends, fits one ramp at
+830 → 1335 px over the 11 prints whose two papers differ (the embossed and
+datestamped promos' scans read washed). No hybrid Class was printed on
+paper and no two-colour Case at all, so neither is built: a hybrid-cost
+Class (the creator's, or the Arena YSOS #13's import) draws the gold-split
+pair of its two colours (the split dress standing in, as on every
+split-only frame); a two-colour Case can't be saved on `case` at all
+(`case/m` is a documented null in `lib/cards/frame-references.json`: no gold Case was printed). The pairs ride
+the Class's `m` tick (4.6b's V-A), which is referenced to two of them (BLC
+#36 Fisher's Talent, AFR #217 Bard Class: the switch gives them their
+printed look).
+
+**The holofoil stamp** (PR 2, owner decision 10a — opt-in through
+`frame_style.stamp`, "auto" a rare or a mythic): print does not arch the
+pinline here as M15's notch does — the type bar's ring and the dark line
+under it stay straight, and the BLACK BORDER rises into the frame's foot
+over the oval (48 of the 62 plain Classes, 16 of the 24 plain Cases: the
+rares). Measured on 21 stamped prints (`scripts/lib/class-stamp.mjs`
+`CLASS_STAMP`): the foot's lower edge rises from |x − 750| = 66 to the
+strip's whole height by ≈ 24, one ellipse within 0.6 px; the oval sits 6 px
+above M15's (`CLASS_HOLO_STAMP_OVAL`: the silver reads 686–814 × 1921–1986).
+The notch is PipGlyph's own piece (`scripts/build-class-stamp.mjs`, no CC
+file, no scan): black, each pixel's alpha the share the risen border
+covers, 140 × 20 px at 680, 1914 — ONE piece over every master (the build
+checks every Class and Case master and the Class's pairs end their foot on
+row 1932 with the border from 1933), so `CLASS_HOLO_STAMP` maps every key
+onto `classholostamp/k`. The oval is our own art over it. Our masters'
+strip is 15 px tall where print's is 17, and the piece keeps print's 17 px
+rise: at the arch's crown (|x − 750| < 24) it also covers the dark line's
+two last rows (1916–1917, the light end of its bevel into the strip — not
+black on our masters: `class/w` 137,134,115 / 185,179,156 at x 750) and
+paints them solid black, where print's arch stops at the dark line. The
+stamp's keep-out (`CLASS_HOLO_STAMP_KEEP_OUT`) is INERT on these frames:
+their text is `cardClassCase`'s, which takes no keep-outs, and the column
+ends at 1758 px; `CLASS_ARCH_LIFT_PX` is a record no renderer reads (a test
+holds it equal to the build's table).
+
 ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
-either template. Later (owner decisions 10–11): PR 2 the gold-split pairs
-and the oval's notch in the frame foot; PR 3 the starfield dress (a new
+either template, and the pairs and the stamp are new switches each card
+opts into (a new card starts with them on, an import follows its
+printing). Later (owner decisions 10–11): PR 3 the starfield dress (a new
 Class / Case following onto it where verified) and the see-through
 colourless Case; PR 4 the AI designer and its lint.
 
@@ -6007,6 +6080,40 @@ colour only where the frame is verified in it (aria-disabled with its
 reason), the cost never fills an unverified one, a colour the cost filled
 never crosses onto a double-faced body (nor a back's onto the part tab, L3),
 and a refused save's message shows at the row.
+
+**References part by part** (owner 2026-12-05, the #864 answers): a frame
+drawn in each part's colour past a seam — split, aftermath, the Room and
+the Modern Horizons 2 sketch aftermath (`PART_BY_PART_REFERENCE_TEMPLATES`,
+`lib/cards/frame-reference-validation.ts`; every profile with a
+`partColorSeam`, a test holds the two lists equal) — is verified part by
+part: a two-part printing references the colour of EITHER part there, as
+well as its whole card's (DMR #209 Pain // Suffering on split `b` and `r`,
+HOU #154 Reason // Believe on aftermath `u` and `g`, DSK #227 Restricted
+Office // Lecture Hall on the Room's `w` and `u`) — the parts read only on
+a two-part printing (Scryfall's `split`, which holds the aftermath cards and
+the Rooms too, or `aftermath`: a transform, modal, adventure or flip printing
+keeps the whole-colour refusal and its words) — but a PART's colour only
+from a printing of EXACTLY that frame (`exactOnTemplate`: the registry's
+static match exact on the template, or exact there once it is verified,
+with no gap). A printing the frame reproduces only as its nearest verifies
+no part's colour there, the error naming what it is: a Fuse split on the
+split frame (`fuse/2015+fuse`: CMR #456 Wear // Tear, GK1 #45 Turn //
+Burn, WHO #131 — 68 of the 78 split references the rule's first draft
+accepted), the sketch Road // Ruin on the plain aftermath frame, a plain
+aftermath card on the sketch one. The Prepare page and the Omen page keep
+the whole card's colour (a page over the creature's master, no seam).
+
+On EVERY row (whole colours and every other frame too), a reference whose
+match on the row's own frame is `nearest` or carries a gap is said — a
+warning, never a refusal: "The ‹frame› frame is only this printing's
+nearest frame (‹the match's reason›) — it references what the two share."
+No curated reference is refused by either rule; 85 of the 1,335 curated
+references (counted by printing: `fullartland`'s FRA basics are two
+printings a name) warn now (the hybrid splits on split `m`, the 1993 white-border
+references, the flip frame's 2003 printings, the light-box and textless
+showcases, …). A gold `m` row of the Room or the aftermath frame still
+takes a two-colour printing exact there (DSK #227 on `room/m`, HOU #157 on
+`aftermath/m`), whose notes say no gold one was printed — unchanged.
 
 **Prepare: the page overlay** (a `partPage` overlay slot, PREPARE_PAGE): the
 spell's page cut out of the Prepare master of its key —
@@ -9392,12 +9499,13 @@ can pick either until a colour is verified.
 registered on the pack's master by a scale and a shift per axis — measuring
 only; no scan is read by a build):
 
-- **The run.** 48 printings are this frame. Six are other sketch designs
-  and keep their landing under the generic `showcase` rule: the walkers #363
-  Dakkon, #367 Geyadrone Dihada and #368 Grist (a sketch walker body), #376
-  Road // Ruin (a sketch aftermath card), #380 Urza's Saga (a sketch saga)
-  and #378 Dermotaxi (a sketch Vehicle: a riveted brown frame — the pack's
-  'Vehicle Frame' is commented out and 404s at the pinned commit).
+- **The run.** 48 printings are this frame. Six are other sketch designs,
+  each on a rule of its own (the follow-ups below): the walkers #363
+  Dakkon, #367 Geyadrone Dihada and #368 Grist (the sketch walker body),
+  #376 Road // Ruin (the sketch aftermath card), #380 Urza's Saga (the
+  sketch saga) and #378 Dermotaxi (a sketch Vehicle: a riveted brown frame —
+  the pack's 'Vehicle Frame' is commented out and 404s at the pinned
+  commit; the Vehicle frame stands in, nearest).
 - **Geometry.** The pack is the regular M15 frame's: its window 115–1384 ×
   237–1165 px on every key (the accurate masters' 116–1383 × 238–1164), its
   text layout the M15 pack's (packMH2.js `loadTextOptions`). Nothing is
@@ -9692,11 +9800,9 @@ box, the hatched field.
   (`remixFrameFor`); the run's other printings are pinned to main's import
   (`tests/unit/scryfall/fixtures/mh2-sketch-main-landings.json`).
 - **References.** Road // Ruin on `g` (its top half) and `r` (its bottom
-  half): the sketch aftermath is verified part by part
-  (`validateReferenceForCombo` reads a two-part printing's parts there —
-  `PART_BY_PART_REFERENCE_TEMPLATES`, this frame alone; split, aftermath and
-  the Room keep the whole card's colour until the owner decides); Urza's
-  Saga #380 on `c`.
+  half): the sketch aftermath is verified part by part, as every frame drawn
+  in each part's colour is (`PART_BY_PART_REFERENCE_TEMPLATES`, "Each part
+  in its own colour (4.26)"); Urza's Saga #380 on `c`.
 - **The creator's saga looks.** The sketch saga is a look the creator comes
   back to after a Creature or a two-face round trip, as the textured saga
   is (`isSagaLookToReturnTo`, the #838 rule: the maker's pick sticks); a
@@ -9711,8 +9817,13 @@ box, the hatched field.
 - **Not built.** #378 Dermotaxi's riveted brown Vehicle frame: its bars, the
   plank-and-rivet field and its plate are a drawing of their own (the
   pack's 'Vehicle Frame' is commented out and 404s at the pinned commit), not
-  a re-cut or a tone of any published master — it keeps the generic
-  `showcase` rule (M15 Artifact, nearest).
+  a re-cut or a tone of any published master. Its import (owner 2026-12-05,
+  the #864 answers) takes a rule of its own, `showcase/mh2/sketch/vehicle`:
+  NEAREST on the Vehicle frame (`m15vehicle`: print's brown riveted field
+  and its brown plate with white digits) once that is verified in
+  colourless — `onceVerified` without `exactOnceVerified`, so the ask is
+  still logged — and on M15 Artifact, nearest, until then, as before. The
+  remix lands where the import lands.
 
 ### The Modern Horizons 2 sketch walker (4.67 follow-up)
 
@@ -9724,10 +9835,12 @@ top sit 138 px above the regular walker's (`TALL_WALKER_SHIFT_PCT`, the
 type bar at 1021–1176 px as on the tall borderless walker). Template
 `mh2sketchpw`: a chip in the Frame section's Modern Horizons 2 showcase
 group, beside `mh2sketch` — not a skin of `m15pw`. A pick only: never a new
-walker's default, never another walker's stand-in and never a random frame
-(`PICK_ONLY_FRAMES`, read by `resolvePublishedFrame`'s fallback and
-`resolveGeneratedFrame`'s draw: one set's showcase whose box is the tall
-walker's alone), so no other walker and no AI job moves.
+walker's default and never a random frame (`PICK_ONLY_FRAMES`, read by
+`firstAvailableFrame` and `resolveGeneratedFrame`'s draw: one set's
+showcase whose box is the tall walker's alone), and — like every showcase
+frame — never another walker's stand-in (`resolvePublishedFrame`'s fallback
+skips the showcase group, "Showcase frames are never a stand-in"), so no
+other walker and no AI job moves.
 
 **Masters.** PipGlyph's own re-cut
 (`scripts/build-mh2-sketch-layout-frames.mjs --only walker`, numbers in
@@ -15128,6 +15241,56 @@ before the move, the differences above asserted exactly;
 `tests/unit/components/creator-frame-picker-groups-payload.test.tsx` does
 the same for what a save sends. A frame that moves group later re-records
 both on the commit before it.
+
+### Showcase frames are never a stand-in
+
+(Owner 2026-12-05, the #866 answers.) A showcase frame — every frame of
+the Frame section's showcase group (`FrameChoice.group === "showcase"`:
+its set's era is `showcase` in `FRAME_SET_ERA`) — is one set's treatment,
+worn only where it is ASKED for: picked in the creator, named by an import
+or a remix, an own card's stored frame. It is never the "any frame of the
+kind in this colour" fallback of `resolvePublishedFrame`
+(`lib/creator/frame-resolve.ts`), whatever is or isn't verified: a kind
+or colour change whose frame isn't published in the colour moves to a
+STANDARD frame, a skin or the asked frame in another colour — or, with
+nothing else, is `unavailable` — and never onto the Lord of the Rings
+scroll, the ZNR full-art frame or the MH2 sketch walker. (Before, the
+fallback walked the gallery to its showcases last: a creature token with
+only the full-art showcase ticked in white went onto it, and every walker
+whose own frames weren't verified in a colour onto the sketch walker.)
+
+The evidence, every resolver answer over every kind × every frame it is
+offered × 7 colours × two preferences × the seed's ticks, everything
+ticked, each with the asked frame's tick removed, the colour's ticks on
+the showcases alone, and the colour ticked on ONE frame at a time (537,362
+answers): 34,783 change; none changes under the seed's ticks or with
+everything ticked; no answer that wasn't a showcase stand-in moves. What a
+changed answer becomes depends on the rest of the list: in that grid the
+asked frame was always ticked in other colours, so every one became the
+asked frame in another colour (`colour-switched`); on lists with the
+showcases ALONE ticked, most become `unavailable` (an independent grid of
+1.37M inputs: 34,018 `unavailable` against 2,143 `colour-switched`).
+`tests/unit/creator/frame-resolve.test.ts` ("showcase frames") holds it.
+
+The kind chips follow the same rule (`firstAvailableFrame`, which
+`kindHasAvailableFrame` reads: the creator's kind chips, the AI dialog's
+kinds, the public frame gallery): no showcase is a kind's first frame, so a
+kind with only showcases ticked stays dark instead of lighting a chip that
+lands on nothing. On the seed's list, production's 2026-11-22 snapshot,
+everything and nothing ticked, the chips, the AI kinds, the gallery,
+`typesWithoutPublishedFrame`, `resolveGeneratedFrame` (every card type × 9
+colour identities × every request × both fallbacks × 20 draws),
+`resolveDeckCardFrame` and `designHasPublishedFrame` answer as before.
+`PICK_ONLY_FRAMES` (`lib/creator/card-kinds.ts`) stays for what it says
+beyond this: the MH2 sketch walker is never a random frame
+(`resolveGeneratedFrame`).
+
+The creator's import lands only in the card's OWN colour on a frame
+(`card-creator-form.tsx`, as the import chooser and `remixFrameFor`): the
+resolver's last resort, a candidate frame in another colour (reported as
+`frame-switched` with that colour's key), keeps the current frame and says
+"… isn't available in ‹colour› yet — kept the current frame", never "—
+using ‹frame›".
 
 ### The kind gate
 

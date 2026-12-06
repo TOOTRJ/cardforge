@@ -9299,7 +9299,7 @@
     }
   },
   "class": {
-    "note": "The Class frame (TODO 4.5e): the black-bordered Class body (AFR 2021, CLB, BLB / BLC 2024) — the art in a tall column on the left, the text column on the right with print's reminder and the level headers. Each reference is a one-colour uncommon (no holofoil stamp: the frame's notch is TODO 4.5e PR 2), Bloomburrow's first (the best scans), Forgotten Realms' beside it. m and c: no Class is printed gold in one colour or colourless (every two-colour Class prints the gold-split pairs, PR 2), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "note": "The Class frame (TODO 4.5e): the black-bordered Class body (AFR 2021, CLB, BLB / BLC 2024) — the art in a tall column on the left, the text column on the right with print's reminder and the level headers. Each one-colour reference is an uncommon (no holofoil stamp), Bloomburrow's first (the best scans), Forgotten Realms' beside it. m: no Class is printed gold in one colour — every two-colour Class prints the gold-split pairs (TODO 4.5e PR 2), which ride the `m` tick (4.6b's V-A), so gold is referenced by two of them, BLC #36 Fisher's Talent (G|U) and AFR #217 Bard Class (R|G): the two-colour switch gives them their printed look. c: no Class is printed colourless, so it stays unverified; the master exists so no colour resolves to a missing master.",
     "colors": {
       "w": [
         {
@@ -9366,12 +9366,24 @@
           "scryfallId": "09278e95-eaae-4cd4-a0d8-a2d15b0abb58"
         }
       ],
-      "m": null,
+      "m": [
+        {
+          "name": "Fisher's Talent",
+          "set": "blc",
+          "scryfallId": "47f0e0b9-d137-46ac-a6e4-13a529e30bb5",
+          "curated": true
+        },
+        {
+          "name": "Bard Class",
+          "set": "afr",
+          "scryfallId": "37d6343a-c514-4ca6-a415-62d1a473ae20"
+        }
+      ],
       "c": null
     }
   },
   "case": {
-    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the frame's notch is TODO 4.5e PR 2). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the notch, TODO 4.5e PR 2, is the rares' switch). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
     "colors": {
       "w": [
         {

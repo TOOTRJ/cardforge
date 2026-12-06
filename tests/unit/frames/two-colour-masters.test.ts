@@ -158,6 +158,9 @@ describe("the declared pair masters", () => {
       // …and its walker's (a 4.67 follow-up): the split dress, drawn from the
       // pack's hybrid pair masters (tests/unit/frames/mh2-sketch-walker.test.ts).
       mh2sketchpw: 10,
+      // …and the Class's ten (TODO 4.5e PR 2): 4.6b's gold-split on the class
+      // pack's own masks (tests/unit/frames/class-case-importer.test.ts).
+      class: 10,
     });
     // Every pair key is a master key the bake's loader knows (never "c").
     for (const key of TWO_COLOR_MASTER_KEYS) expect(FRAME_MASTER_KEYS as readonly string[]).toContain(key);

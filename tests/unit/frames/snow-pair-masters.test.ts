@@ -140,6 +140,9 @@ describe("declared and published", () => {
       "adventure",
       // …and the Prepare frame since 4.26 (m15's two dresses with the page).
       "prepare",
+      // …and the Class since TODO 4.5e PR 2 (the gold-split: the paper and
+      // the pinline split).
+      "class",
       // …and the Strixhaven Mystical Archive since 4.11 wave 2 (the gold frame with the two colours' lines).
       "mysticalarchive",
       // …and the MKM dossier since 4.11 wave 2 (the pack's colour frames lerped).
