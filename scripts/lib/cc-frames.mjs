@@ -10497,7 +10497,7 @@ export const CC_TEMPLATES = {
     notes: [
       ...REPRINT_NOTES,
       "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
-      "m = a render STAND-IN, never ticked: the plain land with the pack's gold text box laid in through its Rules mask",
+      "m = ticked with the frame's other keys, as retroland's (the two-colour pairs ride the m tick, owner V-A); with a card's two-colour switch off it is a render STAND-IN: the plain land with the pack's gold text box laid in through its Rules mask, which no printing wears (the reprints' three-colour lands, BRC #173 / #179, print the plain land's orange box)",
       OLD_PAIR_NOTE.retrolandreprint,
     ],
   },

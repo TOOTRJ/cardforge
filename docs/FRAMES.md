@@ -2915,9 +2915,16 @@ sits 6–8 px right of the prints' and its box ends 7 px short. So:
 - **Keys**: `retroreprint` w u b r g m, `c` the colourless frame and `a` the
   artifact frame a colourless ARTIFACT paints (`artifactMasterKeys`; one `c`
   tick publishes both); `retrolandreprint` `c` the plain land, w–g the
-  basics, `m` a stand-in never ticked, and the ten pairs built as retroland's
-  (4.6h: the plain land whole, the box and its ring blended 40 → 60 %W —
-  Ravnica Remastered's twenty duals).
+  basics, `m` — ticked with the other keys as retroland's: the pairs ride its tick
+  (V-A), and with a card's switch off it is retroland's render stand-in, the
+  plain land with a gold box (no reprint wears it: the three-colour BRC #173
+  / #179 print the plain land's orange box) —, and the ten pairs built as retroland's (4.6h:
+  the plain land whole, the box and its ring blended 40 → 60 %W — Ravnica
+  Remastered's twenty duals), each side the coloured land AS DRAWN (the
+  layer's `untoned`): the basics' box tone is the five basic masters' alone
+  — the duals print their boxes lighter than the basics', 1.7–7.7 from the
+  sides as drawn (mean 4.5) where the basics' tone read 6.0–16.8 (the #870
+  check).
 
 **Profile** (`RETROREPRINT`, `RETROLANDREPRINT`): RETRO's slots with the
 art slot on the masters' window (174–1328 × 211–1136 px), the name 5 px
@@ -2928,8 +2935,10 @@ border (no reprint prints one), one gold (as the originals).
 **In the creator.** `TEMPLATE_SKIN_VARIANTS.retro` / `.retroland`: a
 Variation beside the Retro standard and land frame, labelled "2021
 Reprints"; the frame gallery sits it with the Retro border. A PICK only
-(owner answer 10, `isPickOnlyDress`): never a new card's default, never a
-random or AI pick; asked for by name it is honoured. `TREATMENT_KINDS`: the
+(owner answer 10, `PICK_ONLY_FRAMES` / `isPickOnlyFrame`): never a new
+card's default or a kind chip's first frame (`firstAvailableFrame`), never a
+random or AI pick, never another frame's stand-in (`resolvePublishedFrame`'s
+fallback); asked for by name it is honoured. `TREATMENT_KINDS`: the
 spell frame for creatures, instants, sorceries, enchantments and artifacts,
 the land frame for lands — no token, walker or layout kind (4.10g).
 
@@ -2939,7 +2948,14 @@ enchantment or land on the 1997 frame released from 2021 — not Secret Lair
 (mixed designs), The List (its copies are their sources' look) or a walker,
 token, layout or double-faced card — lands on the reprint frame once it is
 verified in the card's colour, `exact`, every other old-frame gap still
-naming its own item (the tombstone mark stays nearest). Until then it lands
+naming its own item (the tombstone mark stays nearest). A two-colour GOLD
+card is exact there too: the reprints print one gold frame, as the originals
+do (`GOLD_PAIR_TEMPLATES`; 21 prints read, left against right within the
+gold master's own shading); a HYBRID card (RVR #363 Deathrite Shaman: the
+body split black | green over a parchment box) stays nearest on the
+`two-colour-hybrid` gap. A two-colour LAND lands on the land frame's pairs
+once its `m` is ticked — the pairs ride that tick, as retroland's (V-A).
+Until then it lands
 where it always did: retro / retroland nearest, or — for The Brothers' War
 Retro Artifacts (a masterpiece set), the Aftermath's six retro showcases and
 a coloured artifact (owner answer 6: it prints its colour's frame) — the M15
