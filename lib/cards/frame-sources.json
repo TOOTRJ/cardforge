@@ -15260,43 +15260,43 @@
             "rw",
             "gu"
           ],
-          "region": "m15/m.png's whole type bar (150402 px: its flood fill and 926 px of the foot's shade it leaves out, footShade), toned once: pasted whole into m's parent (its own source), and into the other keys' parents where every one of them shares it pixel for pixel (148911 px: the outline rows and ends the pairs colour by their pair left out)",
-          "tone": "+39 / +54 / +88 (204, 184, 126 → 243, 238, 214), fading to nothing at white; its shading kept — under 0.9 × the fill's luminance the shift crosses over, by 0.7 ×, to the luminance change alone (× 1.289 on every channel: a shadow, rim or bevel keeps its hue)"
+          "region": "m15/m.png's type bar (150402 px: its flood fill and 926 px of the foot's shade it leaves out, footShade) gives the tone; every key's own WHOLE bar is toned by it — m's is the source's, and the other keys' parents share 148911 of its px pixel for pixel (the outline rows and ends the pairs colour by their pair apart), which come out identical, their own ends and rim through the same function",
+          "tone": "+39 / +54 / +88 (204, 184, 126 → 243, 238, 214), fading to nothing at white; its shading kept — only the flat fill takes the shift (within 0.9–1.1 × its luminance and 0.02 of its chromaticity, crossing over by 0.7 / 1.3 × and 0.05); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× 1.289 below the fill, the distance to white × 0.249 above it); and no pixel's clear lead turns (3 levels ahead and 10 of spread, from 2 and 8): the shift's share cut back to the most that keeps it"
         },
         "m15/w": {
           "keys": [
             "w"
           ],
-          "region": "m15/w.png's whole type bar (150454 px: its flood fill and 4 px of the foot's shade it leaves out, footShade), toned once and pasted into w's parent (its own source)",
-          "tone": "+7 / +10 / +18 (242, 240, 232 → 249, 250, 250), fading to nothing at white; its shading kept — under 0.9 × the fill's luminance the shift crosses over, by 0.7 ×, to the luminance change alone (× 1.041 on every channel: a shadow, rim or bevel keeps its hue)"
+          "region": "m15/w.png's type bar (150454 px: its flood fill and 4 px of the foot's shade it leaves out, footShade), toned whole in w's parent (its own source)",
+          "tone": "+7 / +10 / +18 (242, 240, 232 → 249, 250, 250), fading to nothing at white; its shading kept — only the flat fill takes the shift (within 0.9–1.1 × its luminance and 0.02 of its chromaticity, crossing over by 0.7 / 1.3 × and 0.05); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× 1.041 below the fill, the distance to white × 0.344 above it); and no pixel's clear lead turns (3 levels ahead and 10 of spread, from 2 and 8): the shift's share cut back to the most that keeps it"
         },
         "m15/u": {
           "keys": [
             "u"
           ],
-          "region": "m15/u.png's whole type bar (150439 px: its flood fill and 7 px of the foot's shade it leaves out, footShade), toned once and pasted into u's parent (its own source)",
-          "tone": "+48 / +31 / +28 (189, 211, 227 → 237, 242, 255), fading to nothing at white; its shading kept — under 0.9 × the fill's luminance the shift crosses over, by 0.7 ×, to the luminance change alone (× 1.166 on every channel: a shadow, rim or bevel keeps its hue)"
+          "region": "m15/u.png's type bar (150439 px: its flood fill and 7 px of the foot's shade it leaves out, footShade), toned whole in u's parent (its own source)",
+          "tone": "+48 / +31 / +28 (189, 211, 227 → 237, 242, 255), fading to nothing at white; its shading kept — only the flat fill takes the shift (within 0.9–1.1 × its luminance and 0.02 of its chromaticity, crossing over by 0.7 / 1.3 × and 0.05); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× 1.166 below the fill, the distance to white × 0.276 above it); and no pixel's clear lead turns (3 levels ahead and 10 of spread, from 2 and 8): the shift's share cut back to the most that keeps it"
         },
         "m15/b": {
           "keys": [
             "b"
           ],
-          "region": "m15/b.png's whole type bar (150407 px: its flood fill and 8 px of the foot's shade it leaves out, footShade), toned once and pasted into b's parent (its own source)",
-          "tone": "+44 / +48 / +54 (193, 187, 185 → 237, 235, 239), fading to nothing at white; its shading kept — under 0.9 × the fill's luminance the shift crosses over, by 0.7 ×, to the luminance change alone (× 1.253 on every channel: a shadow, rim or bevel keeps its hue)"
+          "region": "m15/b.png's type bar (150407 px: its flood fill and 8 px of the foot's shade it leaves out, footShade), toned whole in b's parent (its own source)",
+          "tone": "+44 / +48 / +54 (193, 187, 185 → 237, 235, 239), fading to nothing at white; its shading kept — only the flat fill takes the shift (within 0.9–1.1 × its luminance and 0.02 of its chromaticity, crossing over by 0.7 / 1.3 × and 0.05); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× 1.253 below the fill, the distance to white × 0.288 above it); and no pixel's clear lead turns (3 levels ahead and 10 of spread, from 2 and 8): the shift's share cut back to the most that keeps it"
         },
         "m15/r": {
           "keys": [
             "r"
           ],
-          "region": "m15/r.png's whole type bar (150444 px: its flood fill and 5 px of the foot's shade it leaves out, footShade), toned once and pasted into r's parent (its own source)",
-          "tone": "-10 / +13 / +31 (243, 201, 180 → 233, 214, 211), fading to nothing at white; its shading kept — under 0.9 × the fill's luminance the shift crosses over, by 0.7 ×, to the luminance change alone (× 1.045 on every channel: a shadow, rim or bevel keeps its hue)"
+          "region": "m15/r.png's type bar (150444 px: its flood fill and 5 px of the foot's shade it leaves out, footShade), toned whole in r's parent (its own source)",
+          "tone": "-10 / +13 / +31 (243, 201, 180 → 233, 214, 211), fading to nothing at white; its shading kept — only the flat fill takes the shift (within 0.9–1.1 × its luminance and 0.02 of its chromaticity, crossing over by 0.7 / 1.3 × and 0.05); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× 1.045 below the fill, the distance to white × 0.798 above it); and no pixel's clear lead turns (3 levels ahead and 10 of spread, from 2 and 8): the shift's share cut back to the most that keeps it"
         },
         "m15/g": {
           "keys": [
             "g"
           ],
-          "region": "m15/g.png's whole type bar (150436 px: its flood fill and 7 px of the foot's shade it leaves out, footShade), toned once and pasted into g's parent (its own source)",
-          "tone": "+22 / +18 / +16 (193, 206, 197 → 215, 224, 213), fading to nothing at white; its shading kept — under 0.9 × the fill's luminance the shift crosses over, by 0.7 ×, to the luminance change alone (× 1.092 on every channel: a shadow, rim or bevel keeps its hue)"
+          "region": "m15/g.png's type bar (150436 px: its flood fill and 7 px of the foot's shade it leaves out, footShade), toned whole in g's parent (its own source)",
+          "tone": "+22 / +18 / +16 (193, 206, 197 → 215, 224, 213), fading to nothing at white; its shading kept — only the flat fill takes the shift (within 0.9–1.1 × its luminance and 0.02 of its chromaticity, crossing over by 0.7 / 1.3 × and 0.05); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× 1.092 below the fill, the distance to white × 0.643 above it); and no pixel's clear lead turns (3 levels ahead and 10 of spread, from 2 and 8): the shift's share cut back to the most that keeps it"
         }
       },
       "typeBarRead": "print's bar read per card against the print (owner 2026-12-05): B = (P − 0.25·A) / 0.75 per text-free column of the bar (P rows 1200–1285, A the painting above the window's foot, rows 1120–1160), each read clamped to 255 first (a read over it is the read's noise, and can't pull a median up), then each class's median per channel (the mean of the two middle reads for an even count) — scripts/lib/mutate-2020.mjs MUTATE_MEASURED.typeBars; c: no colourless mutate print, untoned"
@@ -15332,43 +15332,43 @@
       ],
       "wu": [
         "m15/wu.png (published, sha256 5febe66b93c7)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "ub": [
         "m15/ub.png (published, sha256 8702e335d81e)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "br": [
         "m15/br.png (published, sha256 2814f12b0205)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "rg": [
         "m15/rg.png (published, sha256 cf8a9d5ed096)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "gw": [
         "m15/gw.png (published, sha256 7cd729e529cc)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "wb": [
         "m15/wb.png (published, sha256 1f026723e2d0)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "ur": [
         "m15/ur.png (published, sha256 850db175460c)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "bg": [
         "m15/bg.png (published, sha256 3494bdf81c45)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "rw": [
         "m15/rw.png (published, sha256 080d6586a5c9)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ],
       "gu": [
         "m15/gu.png (published, sha256 d74392176cf2)",
-        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over the bar it shares with the source"
+        "its type bar m15/m's bar toned onto print (typeBarTones: 204, 184, 126 → 243, 238, 214, shifted, its shading kept), over its whole bar (the part it shares with m15/m identical to it)"
       ]
     },
     "sourceFiles": [
@@ -15400,7 +15400,7 @@
       "PipGlyph's own derivation (TODO 4.7's mutate; owner 2026-12-04, answers 1–9): the 2020 bordered mutate design is the M15 frame with a see-through type bar, a see-through mutate band at the top of the text box and the box's top edge again under it. Card Conjurer's 'Mutate' pack draws it on its older M15 drawing (title bar ~5 px, lower half 1–2 px off the published masters); every pixel here is a published master's.",
       "The numbers are scripts/lib/mutate-2020.mjs (the 60 paper printings measured 2026-12-04, design-backup/mutate/research); no scan and no Card Conjurer file is read by the build.",
       "The crown, the holofoil stamp's notch and the P/T plates are M15's own pieces (m15crown/*, m15holostamp/*, m15/pt/*): the frame's top and foot are m15's pixels.",
-      "Every colour's type bar is toned onto print before any tick (owner 2026-12-05): the mutate prints draw the see-through bar paler than m15's bars at 0.75 — the gold one most (243, 238, 214 read per card against m15's 204, 184, 126; #862's sheet 03). Each on its source (recipe.typeBarTones): m15/m's gold bar toned once — whole into the m parent, the part they share into the ten pair parents — m15/<k>'s bar for w u b r g; c, the artifact frame standing in, untoned (no colourless mutate print to read). The tone keeps the bar's shading (#862's check, keepShade): its rim, its foot's shadow strip and its end bevels take the fill's change in luminance alone, their own hue kept."
+      "Every colour's type bar is toned onto print before any tick (owner 2026-12-05): the mutate prints draw the see-through bar paler than m15's bars at 0.75 — the gold one most (243, 238, 214 read per card against m15's 204, 184, 126; #862's sheet 03). Each by its source's tone (recipe.typeBarTones): m15/m's gold bar for the m and the ten pair parents — each key's whole bar toned by it, the part the pairs share with m15/m identical to m's — m15/<k>'s bar for w u b r g; c, the artifact frame standing in, untoned (no colourless mutate print to read). Only the flat fill takes the shift (#862's checks, keepShade): the rim, the top highlight, the foot's shadow strip, the end bevels and a pair's own colour keep their hue, their channels scaled together to the fill's luminance curve."
     ]
   },
   "m15nyx": {

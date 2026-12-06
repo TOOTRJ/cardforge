@@ -943,18 +943,85 @@ export function checkSourceTone(name, tone) {
   return tone;
 }
 /** A shifted tone that KEEPS ITS SHADING (`keepShade: true`, TODO 4.7's
- *  mutate, #862's check): where a pixel's luminance falls from
- *  SHADE_KEPT.full × luma(from) to SHADE_KEPT.none × luma(from), it crosses
- *  over linearly from the shift to the region's change in LUMINANCE alone
- *  (every channel × luma(to) ÷ luma(from)) — a shadow, a rim or a bevel
- *  keeps its own hue and its darkness against the fill, never the fill's
- *  hue shift, which a pixel darker than `from` would otherwise take whole. */
-export const SHADE_KEPT = Object.freeze({ full: 0.9, none: 0.7 });
-/** The share of the shift a pixel of luminance `l` takes under a
- *  `keepShade` tone (the rest is the neutral gain): 1 from SHADE_KEPT.full ×
- *  luma(from) up, 0 from SHADE_KEPT.none × luma(from) down. */
-export function shadeShiftShare(l, fromLuma) {
-  return Math.min(1, Math.max(0, (l - SHADE_KEPT.none * fromLuma) / ((SHADE_KEPT.full - SHADE_KEPT.none) * fromLuma)));
+ *  mutate, #862's checks): only the FLAT FILL takes the shift — a pixel
+ *  near `from` in luminance AND in hue. Every other pixel of the region —
+ *  a shadow, a rim, a highlight, a bevel, a pair's own colour at the ends —
+ *  keeps its own hue: its channels keep their ratios (keepShadeTone) and its
+ *  luminance follows the fill's (the luminance curve: × luma(to) ÷
+ *  luma(from) below the fill, the distance to white scaled as the fill's
+ *  above it — the shift's own luminance change there). Between them it
+ *  crosses over linearly: in luminance from SHADE_KEPT.full to .none ×
+ *  luma(from) below the fill and from .lightFull to .lightNone above it, and
+ *  in hue from .chroma.full to .chroma.none of distance between the pixel's
+ *  chromaticity and `from`'s ((r, g, b) ÷ (r + g + b)). */
+export const SHADE_KEPT = Object.freeze({
+  full: 0.9,
+  none: 0.7,
+  lightFull: 1.1,
+  lightNone: 1.3,
+  chroma: Object.freeze({ full: 0.02, none: 0.05 }),
+  lead: Object.freeze({ full: 3, none: 2, spreadFull: 10, spreadNone: 8 }),
+});
+/** The chromaticity distance between two RGB colours (SHADE_KEPT.chroma). */
+export function chromaDistance(a, b) {
+  const sa = a[0] + a[1] + a[2] || 1;
+  const sb = b[0] + b[1] + b[2] || 1;
+  return Math.hypot(a[0] / sa - b[0] / sb, a[1] / sa - b[1] / sb, a[2] / sa - b[2] / sb);
+}
+/** The share of the shift a pixel takes under a `keepShade` tone (the rest
+ *  is its hue kept): 1 on the flat fill, 0 off it (SHADE_KEPT). */
+export function shadeShiftShare(px, from) {
+  const fromLuma = luma709(...from);
+  const l = luma709(px[0], px[1], px[2]);
+  const ramp = (v, full, none) => Math.min(1, Math.max(0, (v - none) / (full - none)));
+  const dark = ramp(l / fromLuma, SHADE_KEPT.full, SHADE_KEPT.none);
+  const light = ramp(l / fromLuma, SHADE_KEPT.lightFull, SHADE_KEPT.lightNone);
+  const hue = ramp(chromaDistance(px, from), SHADE_KEPT.chroma.full, SHADE_KEPT.chroma.none);
+  return Math.min(dark, light) * hue;
+}
+/** A pixel toned with its hue KEPT (keepShade's other end): its channels
+ *  scaled together to the fill's luminance curve — black stays black, white
+ *  white, `from`'s luminance goes to `to`'s; × luma(to) ÷ luma(from) below
+ *  it, the distance to white scaled by (255 − luma(to)) ÷ (255 −
+ *  luma(from)) above it. Unclamped. */
+export function keepShadeTone(px, tone) {
+  const fromLuma = luma709(...tone.from);
+  const toLuma = luma709(...tone.to);
+  const l = luma709(px[0], px[1], px[2]);
+  if (l <= 0) return [px[0], px[1], px[2]];
+  const target = l <= fromLuma ? (l * toLuma) / fromLuma : 255 - ((255 - l) * (255 - toLuma)) / (255 - fromLuma);
+  return [0, 1, 2].map((c) => (px[c] * target) / l);
+}
+/** A `keepShade` tone's colour for one pixel (`h`: the shift's fade toward
+ *  white there): the shift on its share (shadeShiftShare), the hue-kept
+ *  tone (keepShadeTone) on the rest — and never a pixel whose leading
+ *  channel changes: where the mix would turn another channel stronger than
+ *  the one that leads the pixel, the shift's share is cut back to the most
+ *  that keeps the lead (by min(1.5, its lead ÷ 2) levels, so rounding
+ *  can't tie it). The hue-kept end keeps every lead, so the cut is always
+ *  possible; it is continuous in the pixel. */
+export function keepShadeTarget(px, tone, h) {
+  const clamp = (v) => Math.min(255, Math.max(0, v));
+  const shifted = [0, 1, 2].map((c) => clamp(px[c] + (tone.to[c] - tone.from[c]) * h));
+  const kept = keepShadeTone(px, tone).map(clamp);
+  let s = shadeShiftShare(px, tone.from);
+  const lead = [px[0], px[1], px[2]].indexOf(Math.max(px[0], px[1], px[2]));
+  const others = [0, 1, 2].filter((c) => c !== lead);
+  const leadBy = px[lead] - Math.max(px[others[0]], px[others[1]]);
+  const spread = px[lead] - Math.min(px[others[0]], px[others[1]]);
+  // How clear the lead is: none at 2 levels or under (a near-grey pixel,
+  // whose lead print may turn — w's and b's bars), whole at 3 (and a spread
+  // of 10: SHADE_KEPT.lead), so the guard sets in continuously.
+  const clear = Math.min(1, Math.max(0, (leadBy - SHADE_KEPT.lead.none) / (SHADE_KEPT.lead.full - SHADE_KEPT.lead.none))) * Math.min(1, Math.max(0, (spread - SHADE_KEPT.lead.spreadNone) / (SHADE_KEPT.lead.spreadFull - SHADE_KEPT.lead.spreadNone)));
+  let cap = s;
+  for (const c of others) {
+    // margin(s) = a + b·s ≥ 1.5
+    const a = kept[lead] - kept[c];
+    const b = shifted[lead] - shifted[c] - a;
+    if (b < 0 && a + b * cap < 1.5) cap = Math.max(0, Math.min(cap, (a - 1.5) / -b));
+  }
+  s = s - (s - cap) * clear;
+  return [0, 1, 2].map((c) => s * shifted[c] + (1 - s) * kept[c]);
 }
 /** How much of what lies under a region still shows through it once an
  *  alpha tone is applied, as a share of what showed before: the
@@ -1032,17 +1099,12 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
       // channels are far apart (the gold's blue 17 against print's 62), and
       // a gain would multiply a light streak's blue × 3.6 into violet.
       if (tone.shift) {
-        // (…and with `keepShade`, a pixel darker than the fill crosses over
-        // to the luminance change alone: SHADE_KEPT, shadeShiftShare.)
+        // (…and with `keepShade`, only the flat fill takes the shift: every
+        // other pixel keeps its hue — SHADE_KEPT, shadeShiftShare.)
         if (tone.keepShade) {
-          const l = luma709(out[o], out[o + 1], out[o + 2]);
-          const s = shadeShiftShare(l, fromLuma);
-          const gain = luma709(...tone.to) / fromLuma;
-          for (let c = 0; c < 3; c += 1) {
-            const v = out[o + c];
-            const target = s * (v + (tone.to[c] - tone.from[c]) * h) + (1 - s) * v * gain;
-            out[o + c] = Math.min(255, Math.max(0, Math.round(v + (target - v) * w)));
-          }
+          const px = [out[o], out[o + 1], out[o + 2]];
+          const target = keepShadeTarget(px, tone, h);
+          for (let c = 0; c < 3; c += 1) out[o + c] = Math.min(255, Math.max(0, Math.round(px[c] + (target[c] - px[c]) * w)));
           continue;
         }
         for (let c = 0; c < 3; c += 1) out[o + c] = Math.min(255, Math.max(0, Math.round(out[o + c] + (tone.to[c] - tone.from[c]) * h * w)));
@@ -1076,7 +1138,7 @@ export function describeSourceToneTable(tones) {
       if (t.mode === "luma") return [name, `${t.from.join(", ")} → ${t.to.join(", ")}, each pixel scaled by its luminance against ${t.from.join(", ")}'s (at most × 1.25)`];
       if (t.shift) {
         const shade = t.keepShade
-          ? `; its shading kept — under ${SHADE_KEPT.full} × the fill's luminance the shift crosses over, by ${SHADE_KEPT.none} ×, to the luminance change alone (× ${(luma709(...t.to) / luma709(...t.from)).toFixed(3)} on every channel: a shadow, rim or bevel keeps its hue)`
+          ? `; its shading kept — only the flat fill takes the shift (within ${SHADE_KEPT.full}–${SHADE_KEPT.lightFull} × its luminance and ${SHADE_KEPT.chroma.full} of its chromaticity, crossing over by ${SHADE_KEPT.none} / ${SHADE_KEPT.lightNone} × and ${SHADE_KEPT.chroma.none}); every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× ${(luma709(...t.to) / luma709(...t.from)).toFixed(3)} below the fill, the distance to white × ${((255 - luma709(...t.to)) / (255 - luma709(...t.from))).toFixed(3)} above it); and no pixel's clear lead turns (${SHADE_KEPT.lead.full} levels ahead and ${SHADE_KEPT.lead.spreadFull} of spread, from ${SHADE_KEPT.lead.none} and ${SHADE_KEPT.lead.spreadNone}): the shift's share cut back to the most that keeps it`
           : "";
         return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white${shade}`];
       }

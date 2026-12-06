@@ -59,24 +59,29 @@ export const MUTATE_RECIPE = {
   /** EVERY colour's type bar toned onto print before any tick (owner
    *  2026-12-05: the gold and pair bar first, #862's sheet 03, then the
    *  single-colour bars): print draws the see-through bar paler than m15's
-   *  bars at 0.75. Each tone is on the SOURCE the bar is drawn from — one
-   *  per source bar, never one master by itself:
-   *    • m15/m's gold bar, toned over its WHOLE bar and pasted whole into
-   *      the `m` parent (its own source); the ten m15/<pair> masters carry
+   *  bars at 0.75. One tone per SOURCE bar, its `from` read on the source,
+   *  never one master by itself:
+   *    • m15/m's gold bar for `m` and the ten m15/<pair> masters, which carry
    *      it pixel for pixel but for the outline rows and ends they colour by
-   *      their pair, so they take the bar they all share (the build refuses
-   *      less than 95 % of it);
+   *      their pair (the build refuses less than 95 % shared);
    *    • m15/<k>'s bar for w u b r g, its own master's.
+   *  Each key's WHOLE bar is toned by it (its own parent's flood fill): the
+   *  tone is a function of the pixel alone, so what a pair shares with
+   *  m15/m comes out identical to m's, its own ends and rim through the
+   *  same function (#862's check: pasting the shared part left seams and an
+   *  untoned rim on the pairs).
    *  `c` (the silver artifact frame standing in) has no print to read — no
    *  colourless mutate card is printed (owner answer 8) — and is untoned.
    *  A SHIFTED tone (cc-frames.mjs toneSourceRegions, the stained glass's
    *  mode): each channel moved by to − from, fading to nothing toward white
-   *  — and its SHADING KEPT (`keepShade`, #862's check): the bar's rim, its
-   *  foot's shadow strip and its end bevels, darker than the fill, cross
-   *  over to the fill's change in luminance alone (cc-frames.mjs
-   *  SHADE_KEPT), so each keeps its own hue and its darkness against the
-   *  fill — the plain shift had flipped them (u's strip mauve, r's slate,
-   *  gold's blue-grey) where no print read says so.
+   *  — with its SHADING KEPT (`keepShade`, #862's checks; cc-frames.mjs
+   *  SHADE_KEPT): only the flat fill takes the shift; the rim, the top
+   *  highlight, the foot's strip, the end bevels light and dark and a
+   *  pair's own colour keep their hue (their channels scaled together to
+   *  the fill's luminance curve), and no clear lead turns — the plain shift
+   *  had flipped the darker ones (u's strip mauve, r's slate, gold's
+   *  blue-grey) and turned the lighter ones cool white, where no print read
+   *  says so.
    *  `from` is the source bar read where print's was (`read`: the bar's inner
    *  rows, the text-free columns' span; the build checks it within 3
    *  levels); `to` is print's bar, read per card (MUTATE_MEASURED.typeBars). */
@@ -90,6 +95,11 @@ export const MUTATE_RECIPE = {
      *  untoned blotches (#862's check). The ALPHA cut stays the published
      *  master's flood fill, read on the untoned parent. */
     footShade: { rows: [1286, 1299], luma: 45 },
+    /** …and the outline's anti-aliased inner edge round the bar (#862's
+     *  check): up to `px` rings out, within the bar's rows, toned in part —
+     *  in full from `full` luma, not at all at `none` (the outline's core) —
+     *  so the bar's luma line (the flood fill's `inkLuma`) leaves no seam. */
+    edge: { px: 3, rows: [1185, 1299], full: 45, none: 30 },
     sources: {
       "m15/m": { keys: ["m", "wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"], tone: { from: [204, 184, 126], to: [243, 238, 214], shift: true, keepShade: true } },
       "m15/w": { keys: ["w"], tone: { from: [242, 240, 232], to: [249, 250, 250], shift: true, keepShade: true } },

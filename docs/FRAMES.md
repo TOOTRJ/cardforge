@@ -5658,36 +5658,52 @@ BAR, toned onto print before any tick (owner 2026-12-05: the gold and pair
 bar first, then every colour's): the mutate prints draw it paler than
 m15's bars at 0.75, the gold one most (gold-tan where print is pale and
 near-neutral). One tone per SOURCE bar (`MUTATE_RECIPE.typeBarTones`, shifted,
-fading toward white): m15/m's gold bar, toned once over its WHOLE bar and
-pasted whole into the `m` parent — the ten m15/<pair> masters carry it pixel
-for pixel but for the outline rows and ends they colour by their pair, so
-they take the part they all share (the build reads it) — and m15/<k>'s own
-bar for w u b r g; `c`, the artifact frame standing in, has no colourless
-mutate print to read and is untoned. The tone keeps the bar's SHADING
-(`keepShade`, cc-frames.mjs `SHADE_KEPT`; #862's check): the fill takes the
-shift, while a pixel darker than it — the rim under the outline, the shadow
-strip along the bar's foot (rows ~1289–1299), the dark end bevels — crosses
-over, between 0.9 and 0.7 × the fill's luminance, to the fill's change in
-LUMINANCE alone (× luma(to) ÷ luma(from) on every channel): its own hue and
-its darkness against the fill, as m15 draws them. The plain shift had moved
-those pixels by the fill's whole shift and flipped their hue (u's strip
-mauve, r's slate, the gold one blue-grey); print's strip, seen through the
-painting, reads no colour of its own to follow (its luminance 0.49–0.63 of
-the bar's beside it on the 38 printings read, median 0.54), so the strip
-keeps m15's. The strip is toned WHOLE: its darker texture (luma 45–70, ~900
-px on the gold bar), which the bar's flood fill (luma > 70) leaves out, joins
-the tone's region (`typeBarTones.footShade`: grown from the bar through the
-foot's rows 1286–1299, never the outline under them), and the alpha cut
-stays the published master's flood fill read on the UNTONED parent — the
+fading toward white): m15/m's gold bar's for `m` and the ten pairs, m15/<k>'s
+own for w u b r g; `c`, the artifact frame standing in, has no colourless
+mutate print to read and is untoned. Each key's WHOLE bar is toned (its own
+parent's flood fill): the tone is a function of the pixel alone, so the part
+a pair shares with m15/m comes out identical to `m`'s, and its own ends,
+outline and rim follow through the same function — never a pasted region
+(#862's check: pasting only the shared part left seams at the pairs' ends
+and their rim untoned). The tone keeps the bar's SHADING (`keepShade`,
+cc-frames.mjs `SHADE_KEPT`; #862's checks): only the FLAT FILL takes the
+shift — a pixel within 0.9–1.1 × its luminance and 0.02 of its chromaticity
+((r, g, b) ÷ (r + g + b)), crossing over by 0.7 / 1.3 × and 0.05. Every
+other pixel — the rim under the outline, the top highlight (rows
+1186–1194), the shadow strip along the bar's foot (rows ~1289–1299), the end
+bevels light and dark, a pair's own colour — keeps its own hue: its channels
+scaled together to the fill's luminance curve (× luma(to) ÷ luma(from) below
+the fill; its distance to white scaled as the fill's above it, which is the
+shift's own luminance change there), so its hue and its darkness or
+lightness against the fill are m15's. And no pixel's clear lead turns (a
+channel 3 levels or more ahead and 10 of spread; the guard sets in from 2 and
+8): where the shift would turn another channel strongest, its share is cut
+back to the most that keeps the lead — a near-grey pixel (w's and b's bars)
+is left to print's read. The plain shift had moved every darker pixel by
+the fill's whole shift (u's strip mauve, r's slate, the gold one
+blue-grey) and every lighter or paler one toward cool white (the gold top
+highlight and end bevels); print's bevels read near-neutral-warm, and
+print's strip, seen through the painting, reads no colour of its own to
+follow (its luminance 0.49–0.63 of the bar's beside it on the 38 printings
+read, median 0.54), so they keep m15's. The strip is toned WHOLE: its darker
+texture (luma 45–70, ~900 px on the gold bar), which the bar's flood fill
+(luma > 70) leaves out, joins the tone's region (`typeBarTones.footShade`:
+grown from the bar through the foot's rows 1286–1299, never the outline
+under them), and so does the outline's anti-aliased inner edge
+(`typeBarTones.edge`: up to 3 px, toned in part from luma 30 to 45) — no seam
+at the fill's luma line; the alpha cut stays the published master's flood
+fill read on the UNTONED parent — the
 tone moves no alpha. Print's bar was read per card against the print (B = (P − 0.25·A) ÷
 0.75 per text-free column, P the bar's inner rows, A the painting just above
 the window's foot), each read clamped to 255 (white's raw reads run over it
 — the read's noise, which must not pull a median up), then each colour's
 median — `MUTATE_MEASURED.typeBars`; checked on our own bakes, where the bar
 is known (within 1–13 levels). `tests/unit/frames/mutate-recipe.test.ts`
-pins every published object and holds the shading: the rim's, the strip's
-and the dark bevels' strongest channel and the strip's darkness against the
-fill stay m15's. A tone change after a tick is a correction.
+pins every published object and holds the tone: no clear lead turns
+anywhere in the bar (rim, top highlight, strip, end bevels, fill), no two
+neighbours m15 draws within 4 levels of luminance end up more than 8 apart,
+the pairs' rim is `m`'s within 8 levels, and the strip keeps its darkness
+against the fill. A tone change after a tick is a correction.
 
 **The profile** (`m15mutate`): M15's entry — the CC M15 cost row and art
 slot, type bar, set symbol — with `underFrameArt` as ONE picture
