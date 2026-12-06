@@ -939,7 +939,87 @@ export function checkSourceTone(name, tone) {
     // — a bevel or an outline thinned, a light pixel turned clear.
     if (a.to < a.from) throw new Error(`toneSourceRegions: ${name}'s alpha ${a.from} → ${a.to} would lower drawn pixels' alpha (transparency × ${((255 - a.to) / (255 - a.from)).toFixed(3)}); an alpha tone only raises it`);
   }
+  if (tone.keepShade !== undefined) {
+    const k = tone.keepShade;
+    const band = k && k.fill;
+    if (!tone.shift || !Array.isArray(band) || band.length !== 2 || !band.every(Number.isFinite) || !(band[0] < 1 && band[1] > 1)) {
+      throw new Error(`toneSourceRegions: ${name}'s keepShade is a shifted tone's, and names its fill's luminance band: { fill: [lo < 1, hi > 1] } (× luma(from))`);
+    }
+  }
   return tone;
+}
+/** A shifted tone that KEEPS ITS SHADING (`keepShade: { fill: [lo, hi] }`,
+ *  TODO 4.7's mutate, #862's checks): only the FLAT FILL takes the shift.
+ *  A pixel is the flat fill (a) by its luminance: inside the fill's OWN
+ *  measured band, lo … hi × luma(from) (the caller measures it on the
+ *  source, so the fill's whole texture tones as one), crossing over linearly
+ *  by SHADE_KEPT.crossover × luma(from) beyond it; and (b) by where it lies:
+ *  `inner` (toneSourceRegions' options, 0–255 a pixel), how far it lies
+ *  inside the region's edge bevels — the caller's distance ramp. Every
+ *  other pixel — a shadow, a rim, a highlight, a bevel, a pair's own colour
+ *  — keeps its hue: keepShadeTone. And the shift never carries a channel
+ *  past the one that leads a pixel where the tone keeps that order itself
+ *  (keepShadeTarget's hold). */
+export const SHADE_KEPT = Object.freeze({
+  crossover: Object.freeze({ dark: 0.2, light: 0.2 }),
+});
+/** The share of the shift a pixel takes under a `keepShade` tone (the rest
+ *  is its hue kept): its luminance band's (1 inside the fill's band, 0 a
+ *  crossover beyond it) times `inner` (0–1, how far inside the edge bevels
+ *  it lies; 1 when the caller gives none). */
+export function shadeShiftShare(px, tone, inner = 1) {
+  const ratio = luma709(px[0], px[1], px[2]) / luma709(...tone.from);
+  const [lo, hi] = tone.keepShade.fill;
+  const { dark, light } = SHADE_KEPT.crossover;
+  return Math.min(1, Math.max(0, (ratio - (lo - dark)) / dark), Math.max(0, (hi + light - ratio) / light)) * inner;
+}
+/** A pixel toned with its hue KEPT (keepShade's other end): its channels
+ *  scaled together to the fill's luminance curve — black stays black, white
+ *  white, `from`'s luminance goes to `to`'s; × luma(to) ÷ luma(from) below
+ *  it, the distance to white scaled by (255 − luma(to)) ÷ (255 −
+ *  luma(from)) above it — the scale capped where the pixel's strongest
+ *  channel would pass 255 (a light, saturated pixel: the ratios, and so
+ *  every lead, kept exactly; its luminance a few levels short of the
+ *  curve instead — #862's check: a clamp tied u's 232, 250, 253 at 255). */
+export function keepShadeTone(px, tone) {
+  const fromLuma = luma709(...tone.from);
+  const toLuma = luma709(...tone.to);
+  const l = luma709(px[0], px[1], px[2]);
+  if (l <= 0) return [px[0], px[1], px[2]];
+  const target = l <= fromLuma ? (l * toLuma) / fromLuma : 255 - ((255 - l) * (255 - toLuma)) / (255 - fromLuma);
+  const top = Math.max(px[0], px[1], px[2]);
+  const scale = Math.min(target / l, top > 0 ? 255 / top : Infinity);
+  return [0, 1, 2].map((c) => px[c] * scale);
+}
+/** A `keepShade` tone's colour for one pixel (`h`: the shift's fade toward
+ *  white there; `inner`: shadeShiftShare's): the shift on its share, the
+ *  hue-kept tone (keepShadeTone) on the rest — and a channel the mix would
+ *  carry past the one that leads the pixel is HELD under it (by min(1.5,
+ *  the lead ÷ 2) levels, so rounding can't tie them), wherever the tone
+ *  keeps that pair's order itself: from `from` to `to` the two channels
+ *  stay in the same order, so a pixel turned round is the tone's doing, not
+ *  print's. A pair the tone turns round (w's and b's near-grey bars, where
+ *  print's read is a level or two the other way) is left to it. A hold
+ *  moves the overtaking channel no further than it overshoots: neighbours
+ *  stay neighbours (#862's check: cutting the whole shift instead made
+ *  steps of 9 in the gold fill's blue). */
+export function keepShadeTarget(px, tone, h, inner = 1) {
+  const clamp = (v) => Math.min(255, Math.max(0, v));
+  const shifted = [0, 1, 2].map((c) => clamp(px[c] + (tone.to[c] - tone.from[c]) * h));
+  const kept = keepShadeTone(px, tone);
+  const s = shadeShiftShare(px, tone, inner);
+  const out = [0, 1, 2].map((c) => s * shifted[c] + (1 - s) * kept[c]);
+  const lead = [px[0], px[1], px[2]].indexOf(Math.max(px[0], px[1], px[2]));
+  for (const c of [0, 1, 2]) {
+    if (c === lead) continue;
+    const before = Math.sign(tone.from[lead] - tone.from[c]);
+    const after = Math.sign(tone.to[lead] - tone.to[c]);
+    if (before !== 0 && after !== 0 && before !== after) continue; // the tone turns this pair round itself
+    const need = Math.min(1.5, (px[lead] - px[c]) / 2);
+    const over = out[c] - (out[lead] - need);
+    if (over > 0) out[c] -= over;
+  }
+  return out;
 }
 /** How much of what lies under a region still shows through it once an
  *  alpha tone is applied, as a share of what showed before: the
@@ -974,7 +1054,7 @@ export function sourceToneGain(tone) {
  * overlap but for their soft edges). A region with no tone, or a tone with
  * no region, throws. Returns a new buffer.
  */
-export function toneSourceRegions(buf, width, height, regions, tones) {
+export function toneSourceRegions(buf, width, height, regions, tones, options = {}) {
   const n = width * height;
   if (buf.length !== n * 4) throw new Error(`toneSourceRegions: the image is not ${width}x${height} RGBA`);
   for (const name of Object.keys(regions)) if (!tones[name]) throw new Error(`toneSourceRegions: region ${name} has no tone`);
@@ -1017,6 +1097,15 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
       // channels are far apart (the gold's blue 17 against print's 62), and
       // a gain would multiply a light streak's blue × 3.6 into violet.
       if (tone.shift) {
+        // (…and with `keepShade`, only the flat fill takes the shift: every
+        // other pixel keeps its hue — SHADE_KEPT, shadeShiftShare.)
+        if (tone.keepShade) {
+          const px = [out[o], out[o + 1], out[o + 2]];
+          const inner = options.inner?.[name];
+          const target = keepShadeTarget(px, tone, h, inner ? inner[p] / 255 : 1);
+          for (let c = 0; c < 3; c += 1) out[o + c] = Math.min(255, Math.max(0, Math.round(px[c] + (target[c] - px[c]) * w)));
+          continue;
+        }
         for (let c = 0; c < 3; c += 1) out[o + c] = Math.min(255, Math.max(0, Math.round(out[o + c] + (tone.to[c] - tone.from[c]) * h * w)));
         continue;
       }
@@ -1046,7 +1135,12 @@ export function describeSourceToneTable(tones) {
   return Object.fromEntries(
     Object.entries(tones).map(([name, t]) => {
       if (t.mode === "luma") return [name, `${t.from.join(", ")} → ${t.to.join(", ")}, each pixel scaled by its luminance against ${t.from.join(", ")}'s (at most × 1.25)`];
-      if (t.shift) return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white`];
+      if (t.shift) {
+        const shade = t.keepShade
+          ? `; its shading kept — only the flat fill takes the shift: its own measured luminance band, ${t.keepShade.fill[0]}–${t.keepShade.fill[1]} × luma(from) (crossing over by ${SHADE_KEPT.crossover.dark} × below it and ${SHADE_KEPT.crossover.light} × above it), inside the region's edge bevels; every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× ${(luma709(...t.to) / luma709(...t.from)).toFixed(3)} below the fill, the distance to white × ${((255 - luma709(...t.to)) / (255 - luma709(...t.from))).toFixed(3)} above it, capped at 255); and the shift never carries a channel past the one that leads a pixel where the tone keeps that pair's order itself (held 1.5 levels under it)`
+          : "";
+        return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white${shade}`];
+      }
       const { channel, neutral } = sourceToneGain(t);
       const alpha = t.alpha
         ? `; alpha ${t.alpha.from} → ${t.alpha.to} (each pixel's transparency × ${sourceToneAlphaScale(t.alpha).toFixed(3)}: opaque kept opaque, transparent untouched)`
@@ -12997,7 +13091,10 @@ export const HOLO_STAMP_NOTCHES = {
         // pinline layer over the bronze frame.
         // …and the Nyx dress's pairs (TODO 4.7): m15's pinline layer over
         // the starfield masters, both dresses.
-        [`m15/${pair}-h`, `m15artifact/${pair}`, `m15vehicle/${pair}`, `m15nyx/${pair}`, `m15nyx/${pair}-h`, `m15land/${pair}`, `m15snow/${pair}`, `m15snowland/${pair}`],
+        // …and the mutate frame's pairs (TODO 4.7's mutate): m15's own pair
+        // masters with the type bar and the box's top cut see-through — the
+        // bottom bar untouched (scripts/build-mutate-frames.mjs).
+        [`m15/${pair}-h`, `m15artifact/${pair}`, `m15vehicle/${pair}`, `m15nyx/${pair}`, `m15nyx/${pair}-h`, `m15mutate/${pair}`, `m15land/${pair}`, `m15snow/${pair}`, `m15snowland/${pair}`],
       ]),
     ),
     barSample: M15_BAR_SAMPLE,

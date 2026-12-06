@@ -23,6 +23,7 @@ import { foilMaskSource, imageNaturalSize, resolveRenderableImage } from "@/lib/
 import { cardStation } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
+import { cardMutate } from "@/lib/cards/mutate-layout";
 import { cardPrototype, cardPrototypeLayout, prototypeBoxRulesText, prototypeCostPiecePath } from "@/lib/cards/prototype-layout";
 import { outlineRadiusPx, outlineStrokeCopies, type TextOutline } from "@/lib/cards/text-outline";
 import {
@@ -882,6 +883,7 @@ function CardImage({
     !layout.tiers &&
     !layout.classText &&
     !layout.levels &&
+    !layout.mutate &&
     !(layout.loyaltyRows && loyaltyAbilities.length > 0);
   // The station frame's tiers (TODO 4.27a; lib/cards/station-layout.ts): the
   // whole text box laid out once — bands, badges, plate, every band's lines
@@ -900,8 +902,13 @@ function CardImage({
   // plate the master's pixels.
   const stationCard = textless ? null : (cardStation(layout, card, masterKey, holoStamp?.keepOut ?? null) ?? cardLeveler(layout, card, holoStamp?.keepOut ?? null));
   const classCase = textless || stationCard ? null : cardClassCase(layout, card);
-  const prototypeBand = textless || stationCard || classCase ? null : cardPrototype(layout, card, masterKey);
-  const station = stationCard ?? (classCase ? { drawing: classCase.drawing } : null) ?? (prototypeBand ? { drawing: prototypeBand.drawing } : null);
+  // …or the MUTATE frame's band and box (TODO 4.7's mutate;
+  // lib/cards/mutate-layout.ts): the Mutate line in the band, the rest in
+  // the box, one size, the box's lines out of the drawn plate and arch.
+  const mutateCard = textless || stationCard || classCase ? null : cardMutate(layout, card, drawnStats);
+  const prototypeBand = textless || stationCard || classCase || mutateCard ? null : cardPrototype(layout, card, masterKey);
+  const station =
+    stationCard ?? (classCase ? { drawing: classCase.drawing } : null) ?? mutateCard ?? (prototypeBand ? { drawing: prototypeBand.drawing } : null);
   // (A piece with a bucket `path` — the prototype's cost box — draws its
   // preloaded data URL; one that isn't warmed is left out.)
   const stationPieces = (station?.drawing.pieces ?? []).flatMap((piece) => {

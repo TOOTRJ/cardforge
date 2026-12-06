@@ -105,6 +105,8 @@ describe("which card draws the crown", () => {
       "omen",
       // The leveler frame (TODO 4.5e): M15's band over its M15 title bar.
       "m15leveler",
+      // The mutate frame (TODO 4.7's mutate): the same.
+      "m15mutate",
       // The Prototype frame (TODO 4.7): M15's artifact band over its title
       // bar, under every band.
       "prototype",

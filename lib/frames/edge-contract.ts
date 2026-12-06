@@ -311,6 +311,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // The leveler frame (TODO 4.5e): M15's master with Card Conjurer's
   // leveler box drawn over it — the border is M15's, black all round.
   m15leveler: ALL_BORDER,
+  // The mutate frame (TODO 4.7's mutate): the published M15 masters with
+  // their bars and box made see-through inside — the border is M15's.
+  m15mutate: ALL_BORDER,
   // The Prototype frame (TODO 4.7): m15artifact/c with Card Conjurer's band
   // drawn inside its text box — the border is M15's, black all round.
   prototype: ALL_BORDER,

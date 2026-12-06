@@ -140,6 +140,9 @@ describe("declared and published", () => {
       "adventure",
       // …and the Prepare frame since 4.26 (m15's two dresses with the page).
       "prepare",
+      // …and the mutate frame since 4.7's mutate (m15's split under its
+      // see-through bars).
+      "m15mutate",
       // …and the Strixhaven Mystical Archive since 4.11 wave 2 (the gold frame with the two colours' lines).
       "mysticalarchive",
       // …and the MKM dossier since 4.11 wave 2 (the pack's colour frames lerped).

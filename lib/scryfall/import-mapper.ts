@@ -228,6 +228,20 @@ export type RoomReading = {
    *  landing short of the frame is, and every remix's (ScryfallImportPatch
    *  .printed_prototype_main). */
   prototypeAsBefore?: boolean;
+  /** A mutate printing read as main read it before the mutate frame (TODO
+   *  4.7's mutate): the `layout` gap on the M15 frame — every remix's
+   *  landing (ScryfallImportPatch.printed_mutate_main). */
+  mutateAsBefore?: boolean;
+};
+
+/** A mutate printing as main's import wrote it before the mutate frame
+ *  (TODO 4.7's mutate; ScryfallImportPatch.printed_mutate_main): its static
+ *  frame match — read with `mutateAsBefore`. The landing frame is the same
+ *  (M15) whatever is verified short of the dress; the record is what every
+ *  remix replays, so the AI never lands a card on the frame before its PR. */
+export type MutateImportFallback = {
+  frame_template?: FrameTemplate;
+  frame_match: FrameMatch;
 };
 
 export type ScryfallImportPatch = {
@@ -351,6 +365,13 @@ export type ScryfallImportPatch = {
    *  back as it is); nothing saves it — the creator and the remix read
    *  named fields. */
   printed_leveler_main?: LevelerImportFallback;
+  /** A mutate printing (TODO 4.7's mutate) whose match names the mutate
+   *  frame only: main's import of it — its static match, the `layout` gap
+   *  on M15. EVERY remix lands as main's import did, verified or not
+   *  (mutateMainPatch: the deck remix, Bulk Customize, Re-art — the AI
+   *  doesn't write the Mutate line until the frame's own PR). The finalized
+   *  patch keeps it for them; the creator reads nothing of it. */
+  printed_mutate_main?: MutateImportFallback;
   /** A prototype (TODO 4.7) only: main's import of it — the creature kind,
    *  colourless, its static match and the frame main landed it on (the
    *  artifact frame, or the extended-art one for a booster-fun printing). A
@@ -1200,6 +1221,7 @@ export function printingFacts(card: ScryfallCard, options: RoomReading = {}): Pr
     backSubtypes: backWords.subtypes,
     dfc: dfcImportOf(card),
     ...(roomBefore ? { roomBeforeFrame: true as const } : {}),
+    ...(options.mutateAsBefore && (card.layout ?? "").toLowerCase() === "mutate" ? { mutateBeforeFrame: true as const } : {}),
   };
 }
 
@@ -2113,6 +2135,19 @@ function levelerImportFallbackOf(card: ScryfallCard): LevelerImportFallback {
   return { frame_template: match.landOn ?? match.template };
 }
 
+/** A mutate printing's record of main's import (TODO 4.7's mutate;
+ *  ScryfallImportPatch.printed_mutate_main) — only where its own match
+ *  names the mutate frame (the 2020 bordered design); every other printing
+ *  reads as main did and carries nothing. */
+function mutateImportFallbackOf(card: ScryfallCard): { printed_mutate_main?: MutateImportFallback } {
+  if ((card.layout ?? "").toLowerCase() !== "mutate") return {};
+  const own = frameMatchFromScryfall(card);
+  if (own.onceVerified !== "m15mutate") return {};
+  const main = frameMatchFromScryfall(card, { mutateAsBefore: true });
+  const landing = main.landOn ?? main.template;
+  return { printed_mutate_main: { ...(landing ? { frame_template: landing } : {}), frame_match: main } };
+}
+
 /** A prototype as main's import wrote it (TODO 4.7;
  *  ScryfallImportPatch.printed_prototype_main): its kind, static frame
  *  match and landing read as before the Prototype frame (`prototypeAsBefore`:
@@ -2573,6 +2608,9 @@ export function mapScryfallToFormPatch(
     // A leveler (TODO 4.5e): main's import of it, for the landing short of
     // the leveler frame and for every remix.
     ...(kind === "leveler" ? { printed_leveler_main: levelerImportFallbackOf(card) } : {}),
+    // A mutate printing the mutate frame names (TODO 4.7's mutate): main's
+    // match of it, for every remix.
+    ...mutateImportFallbackOf(card),
     // A prototype (TODO 4.7): main's import of it, for the landing short of
     // the Prototype frame and for every remix.
     ...(kind === "prototype" ? { printed_prototype_main: prototypeImportFallbackOf(card) } : {}),

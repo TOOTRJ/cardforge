@@ -211,6 +211,9 @@ const DOCUMENTED_NULLS = new Set([
   // masters exist so no colour resolves to a missing master.
   "class/m", "class/c",
   "case/m", "case/c",
+  // The mutate frame (TODO 4.7's mutate): no colourless mutate card was
+  // printed; the colourless key is the artifact frame (owner answer 8).
+  "m15mutate/c",
   // The Prototype frame (TODO 4.7): no gold prototype is printed — Card
   // Conjurer's drawing, judged by eye — and `c` is the artifact frame with
   // no band (no prototype of no colour is printed; never offered).

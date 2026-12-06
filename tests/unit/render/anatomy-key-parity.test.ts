@@ -100,8 +100,10 @@ describe("bake path = preview path", () => {
     // …and the Ravnica City's 10 (TODO 4.61: its colour frames lerped under the gold parchment).
     // …and the Modern Horizons 2 sketch's 30 (TODO 4.67: the spell frame's two
     // dresses, the artifact dress's gold-bar split).
+    // …and the mutate frame's 10 (TODO 4.7's mutate: m15's gold-split under
+    // its see-through bars).
     // …and its walker's 10 (a 4.67 follow-up: the hybrid drawing as the split).
-    expect(pairKeys).toBe(620);
+    expect(pairKeys).toBe(630);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -405,9 +407,10 @@ describe("bake path = preview path", () => {
     // …and the Omen frame's lifted foot (TODO 4.27): its 7 keys, no pairs —
     // and each key with each of the six other colours' pages on it (the
     // page runs down into the arch: `<key>/page-<page>`, pageKeyed) — and the leveler frame's (TODO 4.5e): M15's slot, so
-    // twelve M15-family entries — and the Prototype frame's (TODO 4.7): the
-    // same slot, its keys the artifact's (keyMap), so thirteen.
-    expect(notches).toBe((9 + 10) * 13 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6));
+    // twelve M15-family entries — and the mutate frame's (TODO 4.7's mutate),
+    // M15's slot with its pairs, and the Prototype frame's (TODO 4.7): the
+    // same slot, its keys the artifact's (keyMap), so fourteen.
+    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

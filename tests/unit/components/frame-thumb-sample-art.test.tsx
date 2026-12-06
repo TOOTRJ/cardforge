@@ -227,6 +227,8 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Omen frame (TODO 4.27: M15's opaque master, no sample).
     // + the Room (TODO 4.27: its opaque bodies round one window, no sample).
     // + the leveler frame (TODO 4.5e: M15's opaque masters, no sample).
+    // + the mutate frame (TODO 4.7's mutate: M15's masters, the art window
+    //   opaque round it — the see-through bars are under the window: no sample).
     // + the Class and Case frames (TODO 4.5e: opaque bodies round their tall
     //   column, no sample).
     // + the Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-
@@ -237,7 +239,7 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Ixalan parchment land back (TODO 5.8: an opaque parchment round
     //   its window, no sample — a back body).
     // + the Modern Horizons 2 sketch walker (TODO 4.67 follow-up: no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(126);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(127);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 
