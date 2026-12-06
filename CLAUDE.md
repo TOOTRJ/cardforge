@@ -1985,6 +1985,29 @@ Rules and gotchas:
   change is judged in it where its frame has it, and a resolve never stands
   an EXCLUSIVE kind (emblem, Prepare, Omen, Room — `isExclusiveKind`) in on a
   frame it refuses. Adventure and flip: not built (owner decision).
+  A frame drawn in each part's colour past a seam — split, aftermath, the
+  Room, the MH2 sketch aftermath (`PART_BY_PART_REFERENCE_TEMPLATES`,
+  `lib/cards/frame-reference-validation.ts`: every profile with a
+  `partColorSeam`, a test holds the two equal) — is verified PART BY PART
+  (owner 2026-12-05): a two-part printing (Scryfall `split` or `aftermath`
+  layout) references either part's colour there, or its whole card's — a
+  PART's colour only from a printing of EXACTLY that frame
+  (`exactOnTemplate`: never a Fuse split on split, never the sketch Road //
+  Ruin on the plain aftermath). On every row of every frame a reference
+  whose match there is `nearest` or carries a gap is a WARNING, never a
+  refusal. The Prepare and Omen pages keep the whole colour.
+- No SHOWCASE frame is any kind's stand-in (owner 2026-12-05):
+  `resolvePublishedFrame`'s "any frame of the kind in this colour" fallback
+  skips the Frame section's showcase group (`FrameChoice.group ===
+  "showcase"`), and so does `firstAvailableFrame` (the kind chips, the AI
+  dialog's kinds, the frame gallery read it through
+  `kindHasAvailableFrame`): a showcase is worn only where it is ASKED for (a
+  pick, an import or a remix naming it, a candidate by name, a stored
+  frame); with nothing else the asked frame moves colour or the answer is
+  `unavailable`, and a kind with only showcases ticked stays dark.
+  `PICK_ONLY_FRAMES` (the MH2 sketch walker) also keeps a frame out of the
+  random draw. The creator's import lands only in the card's own colour on
+  a frame (`importFrameColorKey`, as the import chooser and `remixFrameFor`).
 - The art's automatic fit (TODO 3b.18): a picture that lands on a card
   (upload, a real card's art, an import, an AI picture) takes
   `fitArtToWindow()` (`lib/cards/art-fit.ts`: fill the window, show the
