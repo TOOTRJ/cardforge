@@ -3408,12 +3408,73 @@ const CLASS_COLORS = Object.freeze({
   ...perColor((k) => [layer(`${CLASS_DIR}/${k}.png`)], WUBRGM),
   c: [layer(`${CLASS_DIR}/a.png`)],
 });
+
+// ---------------------------------------------------------------------------
+// The Class's two-colour pair masters (TODO 4.5e PR 2; owner decision 10a,
+// 2026-12-04: an addition each card opts into, `frame_style.twoColor`):
+// `class/<pair>` (gold-split). Card Conjurer has no two-colour Class recipe
+// (packClass.js lists its masks — 'Text, Right Half' among them — for a user
+// to stack by hand), so this is 4.6b's recipe (twoColorRecipe) carried onto
+// the pack's OWN masks (CLASS_MASK_INPUTS): its Pinline and its Text, over
+// the same (toned) pack files as the one-colour masters.
+//
+// What print does (Scryfall 2026-12-05: `layout:class c=2`, the plain
+// black-bordered printings — AFR #217 Bard Class R|G, #222 Fighter Class
+// R|W, #228 Monk Class W|U, #230 Rogue Class U|B, #233 Sorcerer Class U|R,
+// their 15 promos, BLC #36 Fisher's Talent G|U; read at 1500 × 2100):
+//   • the frame body and both bars GOLD (m.png);
+//   • the pinline split across 4.6b's 40→60 %W: each title and type ring's
+//     own left-end and right-end colours as 0 and 1, the rows' median
+//     profile crosses 10 / 50 / 90 % at 41–42 / 49–50 / 57–58 %W on all 21
+//     (PAIR_RAMPS.pinline: 42 / 50 / 58); the column's outer lines are the
+//     first colour on the left (x 100–110) and the second on the right
+//     (1389–1399) — the art / text divider is the frame's black, not the
+//     pinline;
+//   • the text column's PAPER shading from the first colour's paper to the
+//     second's across the column: each column's median paper (the brightest
+//     40 % of the column's pixels, rows 260–1740) de-shaded between the
+//     print's own two ends, one untilted ramp fitted to the 11 prints whose
+//     two papers differ (the six cards and the five promo-pack promos; the
+//     embossed and datestamped promos' scans read washed) — 830 → 1335 px,
+//     55.3 → 89.0 %W (10 / 50 / 90 at 58.7 / 72.2 / 85.6 %W; the cards' own
+//     fits run 53–61 → 77–100 %W) — CLASS_PAIR_TEXT_RAMP, 55 → 89 %W. The
+//     pack's 'Text, Right Half' (a hard edge at 1063 px) stays an input.
+// No hybrid Class was printed on paper (YSOS #13 Advanced Floral
+// Invocations, B/G, is an Arena card), so the Class draws the gold-split
+// dress only. No two-colour CASE was printed (Scryfall `layout:case c=2`:
+// none), so the Case builds no pairs: its seven masters stay the Class's,
+// byte for byte. Verification: a pair rides the template's `m` tick
+// (4.6b's V-A), referenced to the two-colour Classes.
+// ---------------------------------------------------------------------------
+
+/** The text column paper's split, [from, to] in % of the card's width (see
+ *  above): 825 → 1335 px. */
+export const CLASS_PAIR_TEXT_RAMP = Object.freeze([55, 89]);
+
+/** The pack's masks the pair masters draw through. */
+export const CLASS_PAIR_MASK = Object.freeze({ pinline: CLASS_MASK_INPUTS.Pinline, text: CLASS_MASK_INPUTS.Text });
+
+/** The layers of one Class pair master (see above): `dress` "split" only. */
+export function classPairLayers(pair, dress) {
+  const [a, b] = pairSides(pair);
+  if (dress !== "split") throw new Error(`classPairLayers: no ${dress} dress (no hybrid Class was printed on paper)`);
+  const file = (k) => `${CLASS_DIR}/${k}.png`;
+  const split = (mask, ramp) => ({ src: file(a), right: file(b), ramp: [...ramp], mask });
+  return [layer(file("m")), split(CLASS_PAIR_MASK.text, CLASS_PAIR_TEXT_RAMP), split(CLASS_PAIR_MASK.pinline, PAIR_RAMPS.pinline)];
+}
+
+/** The Class's masters: the seven, then the ten gold-split pairs. */
+const CLASS_PAIR_COLORS = Object.freeze({ ...CLASS_COLORS, ...pairMasters("m15", ["split"], (pair, dress) => classPairLayers(pair, dress)) });
+
+const CLASS_PAIR_NOTE =
+  "two-colour pair masters on the Class (TODO 4.5e PR 2, owner decision 10a): Card Conjurer has no two-colour Class recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (classPairLayers) — gold-split <pair> = class/m.png whole (its paper toned as the monos'), the text column's paper split from the first colour's (toned) paper to the second's across 55→89 %W (CLASS_PAIR_TEXT_RAMP, measured on 11 AFR / BLC prints) and the pinline (pinline.svg) across 40→60 %W; no hybrid dress (none printed on paper); the Case builds no pairs (no two-colour Case was printed)";
+
 const CLASS_NOTES = [
   "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
   "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
   "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
   "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
-  "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)",
+  "no crown (no legendary Class or Case is printed); the holofoil stamp's notch is PipGlyph's own piece (classholostamp, scripts/build-class-stamp.mjs: the black border lifted into the frame foot along print's arch, TODO 4.5e PR 2)",
 ];
 /** The rail's bitmaps (versionSaga.js): published path under the template's
  *  folder → the pack's file. The SAGA profile's `chapters.badge.assetPath` /
@@ -10216,11 +10277,12 @@ export const CC_TEMPLATES = {
   // frames under two templates — `class` draws the level headers, `case`
   // the To solve / Solved dividers (both lib/cards/class-layout.ts).
   class: {
-    colors: CLASS_COLORS,
+    // …and the ten gold-split pairs (TODO 4.5e PR 2, classPairLayers).
+    colors: CLASS_PAIR_COLORS,
     maskInputs: CLASS_MASK_INPUTS,
     pack: "packClass.js 'Class' (versionClass.js draws the level headers; packCase.js loads the same eight frames)",
     transforms: NATIVE_1500,
-    notes: CLASS_NOTES,
+    notes: [...CLASS_NOTES, CLASS_PAIR_NOTE],
   },
   case: {
     colors: CLASS_COLORS,

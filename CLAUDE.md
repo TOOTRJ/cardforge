@@ -1456,8 +1456,11 @@ Rules and gotchas:
   An ADDITION: a new Enchantment follows its Class / Case subtype onto the
   frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
   follow leaves them alone), a stored card keeps its frame; imports
-  `class/2015` / `case/2015` exact once verified (two-colour and the
-  textured 2026 printings nearest on it), main's M15 until then; the
+  `class/2015` / `case/2015` exact once verified (the two-colour Classes on
+  their pairs, the switch and the stamp as printed; the textured 2026
+  printings and the Arena hybrid YSOS #13 nearest on it — the hybrid drawn
+  on its gold-split pair, `resolveTwoColor`'s split fallback), main's M15
+  until then; the
   colourless Case (MKM #1) is `case/colourless` — M15 whatever is ticked,
   never exact on `case/c` (the see-through Case is PR 3). The AI is taught
   NEITHER frame until PR 4 and no AI path LANDS a card on one: never
@@ -1470,9 +1473,24 @@ Rules and gotchas:
   OWN Class / Case keeps it only through the save's gates and the grammar
   (`ownCardRemixFrame`), and a Card Idea with free text moves a new card to
   the base frame — never free text as level 1. The guard `classFrameFits`
-  stays for PR 4. No bump, no sweep, no badge. Two-colour pairs and the
-  stamp notch are PR 2, the starfield dress and the see-through colourless
-  Case PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
+  stays for PR 4. No bump, no sweep, no badge. PR 2 (additions each card
+  opts into, decision 10a): the Class's ten gold-split pairs
+  (`class/<pair>`, `twoColorMasters: ["split"]` on the class entry alone;
+  `classPairLayers` in `scripts/lib/cc-frames.mjs`: the gold master, the
+  pinline 40→60 %W, the column's paper 55→89 %W, measured on the 21
+  printings) riding the `m` tick, referenced to BLC #36 / AFR #217 — no
+  hybrid dress (a hybrid cost draws its split pair, as on every split-only
+  frame) and no Case pair (`case/m` a documented null: none printed); and
+  the holofoil stamp on both (`CLASS_HOLO_STAMP`, `frame_style.stamp`):
+  print raises the BLACK BORDER into the frame's foot and never arches the
+  pinline — ONE black piece, `classholostamp/k`, for every key and pair
+  (`scripts/build-class-stamp.mjs`, print's arch in
+  `scripts/lib/class-stamp.mjs`; it keeps print's 17 px rise over our 15 px
+  strip, so its crown paints the dark line's bevel rows 1916–1917 black),
+  the oval 6 px above M15's; its keep-out is inert (the text column is
+  `cardClassCase`'s, which takes none) and `CLASS_ARCH_LIFT_PX` is a record
+  no renderer reads. The starfield dress and the see-through colourless Case
+  are PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
   2026-12-05): the transform LAND back Ixalan and Rivals of Ixalan print
