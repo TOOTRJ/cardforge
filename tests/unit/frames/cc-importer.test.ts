@@ -276,6 +276,9 @@ describe("Card Conjurer recipe", () => {
       // The 1997 frame (TODO 4.10a; tests/unit/frames/retro-1997-importer.test.ts).
       "retro",
       "retroland",
+      // …and its 2021+ reprint look (TODO 4.10e; tests/unit/frames/retro-reprint-importer.test.ts).
+      "retrolandreprint",
+      "retroreprint",
       // The saga (TODO 4.21c; its own describe below).
       "saga",
       "sagadfcfront",
@@ -2276,8 +2279,16 @@ describe("provenance and hygiene", () => {
         // pinned commit; its own test: tests/unit/frames/prototype-recipe.test.ts.
         "prototype",
         "prototypecost",
+        // …and the Class and Case frames' stamp notch (TODO 4.5e PR 2):
+        // PipGlyph's own piece from no source file (scripts/build-class-stamp
+        // .mjs: the black border risen along print's arch); its own test:
+        // tests/unit/frames/class-stamp.test.ts.
+        "classholostamp",
       ].sort(),
     );
+    expect(provenance.classholostamp.source).toBe("pipglyph");
+    expect(provenance.classholostamp.converter).toBe("scripts/build-class-stamp.mjs");
+    expect(provenance.classholostamp.commit).toBeUndefined();
     expect(provenance.mdfccolourless.source).toBe("pipglyph");
     expect(provenance.mdfccolourless.converter).toBe("scripts/build-mdfc-colourless-frames.mjs");
     expect(provenance.breakingnewsmasthead.source).toBe("pipglyph");

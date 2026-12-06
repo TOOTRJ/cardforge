@@ -342,6 +342,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       // The MH2 sketch walker (a 4.67 follow-up): the tall box again.
       "mh2sketchpw/main", "mh2sketchpw/walker",
       "nyx/main", "retro/main", "retroland/main", "tarkirdraconic/main", "tarkirdragon/main", "tarkirghostfire/main",
+      // 4.10e's 1997 reprint look: retro's box.
+      "retroreprint/main", "retrolandreprint/main",
       // 5.1a's transform bodies: M15's box on every face.
       "m15dfcfront/main", "m15dfcback/main", "m15dfcbackleft/main", "m15dfclandfront/main", "m15dfclandback/main",
       // 5.1b's modal bodies: the same box, the flipside strip a keep-out

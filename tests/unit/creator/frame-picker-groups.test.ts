@@ -346,6 +346,13 @@ const STATION_DRESSES: readonly string[] = [
   // leveler's; pinned in tests/unit/cards/prototype.test.ts and
   // tests/unit/scryfall/prototype-imports.test.ts.
   "prototype",
+  // …and the 1997 frame's reprint look (TODO 4.10e): two new templates,
+  // pick-only Variations of Retro (1997) — every row naming either dropped;
+  // pinned in tests/unit/cards/retro-reprint-profile.test.ts (the kinds,
+  // the Variation, pick only) and tests/unit/scryfall/retro-reprint-imports
+  // .test.ts (the 2021+ printings land there once verified).
+  "retroreprint",
+  "retrolandreprint",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"
@@ -484,7 +491,9 @@ function compute(): Dump {
   }
   for (const kind of CARD_KIND_VALUES) {
     for (const base of TEMPLATES) {
-      const skins = skinVariantsFor(kind, base).filter((t) => !isAdded(t));
+      // (A base whose only variations are dropped below — Retro (1997)'s
+      // reprint look, TODO 4.10e — lists none, as on main.)
+      const skins = skinVariantsFor(kind, base).filter((t) => !isAdded(t) && !STATION_DRESSES.includes(t));
       if (skins.length > 0) out.skins[`${kind}|${base}`] = skins;
     }
   }

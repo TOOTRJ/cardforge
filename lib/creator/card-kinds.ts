@@ -795,6 +795,12 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15ub: ["creature", "instant", "sorcery", "enchantment"],
   m15ubartifact: ["artifact", "creature"],
   m15ubland: ["land"],
+  // The 1997 frame's reprint look (TODO 4.10e) is new — no stored card sits
+  // on it — and a skin of the Retro standard and land frame: the kinds the
+  // 1997 standard dresses (an artifact on the spell frame, its `a` master),
+  // lands on the land frame. No token, planeswalker or layout kind (4.10g).
+  retroreprint: ["creature", "instant", "sorcery", "enchantment", "artifact"],
+  retrolandreprint: ["land"],
   // The Prepare frame (TODO 4.27) is new — no stored card sits on it — and
   // is the Prepare kind's alone, as the Prepare kind wears it alone
   // (EXCLUSIVE_KINDS): the adventure frame never dresses a Prepare card and
@@ -1454,13 +1460,17 @@ const TEXTURED_SAGA = "saganyx" as const satisfies FrameTemplate;
  *  saga whose words say Creature prints the saga creature body instead. */
 const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEXTURED_SAGA, "mh2sketchsaga"]);
 
-/** Frames that are a PICK only (TODO 4.67 follow-up): never another frame's
- *  stand-in (resolvePublishedFrame's fallback) and never a random frame
- *  (resolveGeneratedFrame's draw) — asked for by name alone. The MH2 sketch
- *  walker: one set's showcase whose box is the tall walker's alone (it stood
- *  in for every walker whose own frames weren't verified in a colour, and
- *  drew three-row walkers onto four rows' room). */
-export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw"]);
+/** Frames that are a PICK only — asked for by name alone: never a random
+ *  frame (resolveGeneratedFrame's draw), never the kind's first frame
+ *  (firstAvailableFrame) and never another frame's stand-in
+ *  (resolvePublishedFrame's fallback, beside its "no showcase" rule, owner
+ *  2026-12-05). The MH2 sketch walker (TODO 4.67 follow-up): one set's
+ *  showcase whose box is the tall walker's alone (it drew three-row walkers
+ *  onto four rows' room). The 1997 frame's reprint look (TODO 4.10e, owner
+ *  2026-12-05): two Variations of Retro (1997), not showcases — the #870
+ *  check: with only `retroreprint/u` ticked, a blue creature wanting M15
+ *  came back on it. */
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint"]);
 export function isPickOnlyFrame(template: FrameTemplate): boolean {
   return PICK_ONLY_FRAMES.has(template);
 }
@@ -2383,8 +2393,11 @@ export function firstAvailableFrame(
     framesForKind(kind, verifiedKeys).find(
       // A layout skin is never the default (isLayoutSkin, TODO 4.27b), nor
       // is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
-      // walker alone never lights the Planeswalker chip, TODO 4.67).
-      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template),
+      // walker alone never lights the Planeswalker chip, TODO 4.67) — nor
+      // any SHOWCASE frame (owner 2026-12-05): no showcase is a kind's
+      // stand-in (resolvePublishedFrame), so none lights its chip either, or
+      // a lit chip led to "unavailable".
+      (f) => f.availableColorKeys.length > 0 && !isLayoutSkin(f.template) && !isPickOnlyFrame(f.template) && f.group !== "showcase",
     ) ?? null
   );
 }

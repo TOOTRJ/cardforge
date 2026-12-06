@@ -728,6 +728,9 @@ type Match = {
   collectorIds?: Readonly<Record<string, readonly string[]>>;
   /** …and the printings NOT among these. */
   notCollectorIds?: Readonly<Record<string, readonly string[]>>;
+  /** A printing on The List (set `plst`) whose collector number names one
+   *  of these sets as the card's SOURCE ("TMP-280" → TMP; listSourceOf). */
+  listSources?: readonly string[];
   /** The front face's frame colours are exactly these WUBRG letters. */
   colorsExactly?: readonly string[];
   kinds?: readonly CardKind[];
@@ -800,7 +803,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "alpha" | "future" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -924,6 +927,15 @@ function contextOf(card: ScryfallCard, facts: PrintingFacts): Ctx {
 const hasAny = (set: ReadonlySet<string>, list: readonly string[]) =>
   list.some((value) => set.has(value));
 
+/** The SOURCE set of a printing on The List (`plst`): Scryfall numbers each
+ *  one after the printing it reprints ("TMP-280", "UGL-84", "TSB-119"), in
+ *  that set's own code. Null for any other set or a number without one. */
+export function listSourceOf(set: string, collector: string): string | null {
+  if (set.trim().toLowerCase() !== "plst") return null;
+  const source = /^([A-Za-z0-9]+)-/.exec(collector.trim());
+  return source ? source[1].toUpperCase() : null;
+}
+
 /** True when the front face's cost prints the hybrid two-colour dress
  *  (lib/cards/anatomy.ts twoColorDressOf — the renderers' rule). */
 function isHybridCost({ card, facts }: Ctx): boolean {
@@ -980,6 +992,10 @@ function matches(match: Match, ctx: Ctx): boolean {
     if (!ids || !ids.includes(ctx.collector)) return false;
   }
   if (match.notCollectorIds?.[ctx.set]?.includes(ctx.collector)) return false;
+  if (match.listSources) {
+    const source = listSourceOf(ctx.set, ctx.collector);
+    if (source === null || !match.listSources.includes(source)) return false;
+  }
   if (match.colorsExactly) {
     const want = [...match.colorsExactly].sort().join("");
     if ([...facts.colors].sort().join("") !== want) return false;
@@ -1102,6 +1118,11 @@ function archTokenFrame(ctx: Ctx): FrameTemplate {
 
 /** The kinds the Universes Beyond spell frame dresses (TODO 4.25). */
 const UB_SPELL_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "enchantment"];
+
+/** The kinds the 1997 reprint frame dresses (TODO 4.10e): a spell, a
+ *  creature, an artifact, an enchantment and a land — never a planeswalker,
+ *  a battle, a token or a layout kind (4.10g). */
+const RETRO_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "enchantment", "artifact", "land"];
 
 const FAMILIES: Record<
   Family,
@@ -1229,6 +1250,20 @@ const FAMILIES: Record<
   retro: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
     pick: ({ facts }) => eraPick(facts, "retro", "retroland"),
+  },
+  // The 1997 frame's reprint look (TODO 4.10e): the land frame for a land,
+  // the spell frame for every other kind it dresses — named only by the
+  // `retro/reprint` rules, whose match keeps to those kinds; anything else
+  // takes the originals' retro family.
+  retroreprint: {
+    produces: ["retrolandreprint", "retroreprint"],
+    pick: (ctx) => {
+      const { facts } = ctx;
+      if (layoutTemplateOf(facts)) return FAMILIES.retro.pick(ctx);
+      if (facts.kind === "land") return "retrolandreprint";
+      if (facts.kind && RETRO_REPRINT_KINDS.includes(facts.kind)) return "retroreprint";
+      return FAMILIES.retro.pick(ctx);
+    },
   },
   alpha: {
     // No 1993-frame token was ever printed, and PipGlyph's own "alphatoken"
@@ -1455,6 +1490,30 @@ export const RETRO_REPRINT_COLOURS_FROM = "2021-01-01";
  *  (the "timeshifted-frame" gap): 2006 — Time Spiral's timeshifted sheet was
  *  released on 2006-10-06; the last original, Scourge, on 2003-05-26. */
 export const RETRO_TIMESHIFTED_FROM = "2006-01-01";
+
+/** The sets the ORIGINAL 1997 frame was printed in, Mirage 1996 → Scourge
+ *  2003 (Scryfall `frame:1997 date<2004`: the expansions, core sets,
+ *  starters and boxed sets — never a promo), in Scryfall's codes as The
+ *  List numbers its reprints ("TMP-280"). A List copy of one of them is
+ *  that original card reprinted as it was, its frame in the originals'
+ *  colours (2026-12-05: 45 List copies of 23 of these sets, dated 2019 →
+ *  2024 — 43 nearer the retro masters than the 2021+ reprints, and the two
+ *  that aren't, ONS #104 and LGN #95, as near their OWN late originals,
+ *  whose blue and red print brighter: seven copies set beside their own
+ *  original printing read ΔE 0.5–0.9 on the frame body and the box; the
+ *  List's copies of Time Spiral Remastered reprints are the reprint look),
+ *  so it lands like the original
+ *  whatever its `released_at`: The List dates its copies 2019 → 2026, which
+ *  the date-only gaps below read as a timeshifted card or a 2021+ reprint. */
+export const RETRO_ORIGINAL_SETS: readonly string[] = [
+  "MIR", "VIS", "5ED", "POR", "WTH", "TMP", "STH", "EXO", "P02", "UGL", "USG", "ATH", "ULG", "6ED", "PTK",
+  "UDS", "S99", "MMQ", "BRB", "NEM", "S00", "PCY", "BTD", "INV", "PLS", "7ED", "APC", "ODY", "DKM", "TOR",
+  "JUD", "ONS", "LGN", "SCG",
+];
+
+/** Time Spiral's timeshifted sheet, as The List numbers its copies
+ *  ("TSB-119"): the 2006 redrawing, whatever the copy's date. */
+const RETRO_TIMESHIFTED_LIST_SOURCES: readonly string[] = ["TSB"];
 
 /** The first day a printing on the futureshifted frame is the 2024
  *  REDRAWING (the "future-redrawn" gap, TODO 4.15d): Mystery Booster 2's
@@ -1753,13 +1812,32 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // and green keep the old colours — ΔE 2–3 — but blue is a different,
   // violet blue — ΔE 13 — and red and gold are 7 off). So they land on the
   // frame as its NEAREST, like the 2021+ reprints, and say why.
+  // Both gaps read the date, and The List (`plst`) dates its copies 2019 →
+  // 2026: a List copy of an ORIGINAL (RETRO_ORIGINAL_SETS) is the original
+  // reprinted, so neither gap holds; a List copy of a timeshifted card
+  // (TSB-…) is the timeshifted gap's on any date from 2006 — never with no
+  // date, as no date gap matches a printing without one.
   "timeshifted-frame": {
-    match: { frames: ["1997"], releasedFrom: RETRO_TIMESHIFTED_FROM, releasedBefore: RETRO_REPRINT_COLOURS_FROM },
+    match: {
+      frames: ["1997"],
+      anyOf: [
+        {
+          releasedFrom: RETRO_TIMESHIFTED_FROM,
+          releasedBefore: RETRO_REPRINT_COLOURS_FROM,
+          noneOf: [{ listSources: RETRO_ORIGINAL_SETS }],
+        },
+        { listSources: RETRO_TIMESHIFTED_LIST_SOURCES, releasedFrom: RETRO_TIMESHIFTED_FROM },
+      ],
+    },
     reason: "PipGlyph's 1997 frame is the original 1996–2003 printing; the timeshifted frame is a later redrawing (its art sits lower, its blue differs)",
     blockedBy: "4.10e",
   },
   "reprint-colours": {
-    match: { frames: ["1997"], releasedFrom: RETRO_REPRINT_COLOURS_FROM },
+    match: {
+      frames: ["1997"],
+      releasedFrom: RETRO_REPRINT_COLOURS_FROM,
+      noneOf: [{ listSources: [...RETRO_ORIGINAL_SETS, ...RETRO_TIMESHIFTED_LIST_SOURCES] }],
+    },
     reason: "PipGlyph's 1997 frame is the original 1996–2003 printing; this reprint's frame is lighter",
     blockedBy: "4.10e",
   },
@@ -2276,6 +2354,55 @@ const ERA_CROWN_ITEM: BlockedBy = (template) => (template && ARCH_TOKEN_FRAMES.h
 // ---------------------------------------------------------------------------
 // The rules, in order. First match wins.
 // ---------------------------------------------------------------------------
+
+/** A 2021+ reprint on the 1997 frame (TODO 4.10e): the base match of the
+ *  `retro/reprint` rules. */
+const RETRO_REPRINT_MATCH: Match = {
+  frames: ["1997"],
+  releasedFrom: RETRO_REPRINT_COLOURS_FROM,
+  borders: ["black"],
+  layouts: ["normal"],
+  kinds: RETRO_REPRINT_KINDS,
+  notSets: ["plst", "sld", "slc"],
+};
+
+/** The four `retro/reprint` rules: each keeps the landing its printings had
+ *  before the frame existed (`template`) and names the reprint frame once it
+ *  is verified. */
+function retroReprintRules(): Rule[] {
+  const rule = (key: string, match: Match, template: TemplateSpec): Rule[] =>
+    withGaps(
+      {
+        key,
+        exactLabel: "Retro (1997) frame, 2021 reprints",
+        match: { allOf: [RETRO_REPRINT_MATCH, match] },
+        outcome: {
+          status: "nearest",
+          template,
+          onceVerified: { family: "retroreprint" },
+          exactOnceVerified: true,
+          reason: "PipGlyph's Retro (2021 reprints) frame isn't verified in this colour yet",
+          blockedBy: "4.10e",
+        },
+      },
+      OLD_ERA_GAPS,
+    );
+  return [
+    // The Brothers' War Retro Artifacts (BRR #1–126, Scryfall `masterpiece`):
+    // the retro artifact frame, the schematics' art in it.
+    ...rule("retro/reprint/masterpiece", { setTypes: ["masterpiece"] }, { family: "m15" }),
+    // The Aftermath's six retro showcases (MAT #70–99, Scryfall `showcase`).
+    ...rule("retro/reprint/showcase", { effectsAny: ["showcase"] }, { family: "m15" }),
+    // A coloured artifact prints its colour's frame on the reprints (owner
+    // answer 6: BRC #68, MH3 #401 …); the M15 artifact frame until then.
+    ...rule(
+      "retro/reprint/coloured-artifact",
+      { typeWordsAny: ["artifact"], kinds: ["artifact", "creature"], colorCount: { min: 1 } },
+      "m15artifact",
+    ),
+    ...rule("retro/reprint", {}, { family: "retro" }),
+  ];
+}
 
 export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // --- 1.19 steps 1–2: not a card; unsupported for good -------------------
@@ -3626,11 +3753,12 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // are drawn there) and, until then, lands where it always did, nearest,
   // logging an "unverified" row — under keys of their OWN: the rows the
   // generic `showcase` rule logged before this frame are the run's other
-  // six printings' as much as these. Those six keep that rule: the walkers
-  // #363 / #367 / #368 (a sketch walker body) and #378 Dermotaxi (a sketch
-  // Vehicle frame: riveted brown — the pack's Vehicle frame 404s) — but the
-  // aftermath card and the saga, whose sketch layouts are built (TODO 4.67's
-  // follow-ups): #376 Road // Ruin names the sketch aftermath
+  // six printings' as much as these. Those six are other sketch designs,
+  // each on a rule of its own below: the walkers #363 / #367 / #368 (the
+  // sketch walker body), #378 Dermotaxi (a sketch Vehicle frame: riveted
+  // brown — the pack's Vehicle frame 404s; the Vehicle frame stands in), and
+  // the aftermath card and the saga, whose sketch layouts are built (TODO
+  // 4.67's follow-ups): #376 Road // Ruin names the sketch aftermath
   // (`mh2sketchaftermath`) and #380 Urza's Saga the sketch saga
   // (`mh2sketchsaga`) once verified in the card's colour — exact there (the
   // aftermath's two part colours drawn, as on the aftermath frame) — and,
@@ -3685,6 +3813,26 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       onceVerified: "mh2sketchpw",
       exactOnceVerified: true,
       reason: "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet",
+      blockedBy: "4.67",
+    },
+  },
+  // …and #378 Dermotaxi, the run's sketch Vehicle (owner 2026-12-05, the
+  // #864 answers): no sketch Vehicle frame is built (its riveted brown
+  // drawing is a frame of its own; the pack's Vehicle frame 404s), so it
+  // lands NEAREST on the Vehicle frame — print's brown riveted field and
+  // its brown plate with white digits are its most visible look — once that
+  // is verified in the card's colour (`onceVerified` without
+  // `exactOnceVerified`: still nearest, the ask still logged), and where it
+  // always did until then (the artifact frame). The remix follows.
+  {
+    key: "showcase/mh2/sketch/vehicle",
+    exactLabel: "Modern Horizons 2 sketch showcase (Vehicle)",
+    match: { collectors: { mh2: [[327, 380]] }, frames: ["2015"], layouts: ["normal"], kinds: ["artifact"], subtypesAny: ["Vehicle"] },
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "m15vehicle",
+      reason: "PipGlyph doesn't have the Modern Horizons 2 sketch Vehicle frame",
       blockedBy: "4.67",
     },
   },
@@ -3958,6 +4106,17 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.11",
     },
   },
+  // The 1997 frame's 2021+ REPRINT look (TODO 4.10e; owner 2026-12-05): a
+  // black-bordered spell, creature, artifact, enchantment or land on the
+  // frame, released from 2021, lands on the reprint frame once that is
+  // verified in the card's colour (`onceVerified`, exact) — every other
+  // old-frame gap still naming its own item (the tombstone mark, a hybrid
+  // cost …). Until then it lands where it always did: the originals' retro
+  // frame — or, for The Brothers' War Retro Artifacts (a "masterpiece" set),
+  // the Aftermath's retro showcases and a coloured artifact, the M15 frame
+  // they landed on. Secret Lair's drops (mixed designs), The List's copies
+  // and Time Spiral's timeshifted cards are not this look and never reach it.
+  ...retroReprintRules(),
   {
     key: "masterpiece",
     exactLabel: ({ card, set }) => `${card.set_name ?? set.toUpperCase()} masterpiece`,
@@ -5194,8 +5353,18 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
  * #106 / #116, APC #114 / #121 / #126, ODY #290; left against right 10.5
  * in the box where the master's own shading gives 17.5). The frame's
  * two-colour LANDS are `retroland`'s pair masters, never this set.
+ * …and its 2021+ reprint look (`retroreprint`; TODO 4.10e, measured
+ * 2026-12-05 on the #870 check): its two-colour gold cards print ONE gold
+ * frame as well — left against right 2.5–6.1 in the box (the gold master's
+ * own shading: 3.1) and 0–5.4 in the frame body on 21 of them (TSR #370 /
+ * #372, H1R #25 / #27, MH2 #418 / #419, 30A #9 / #14 / #23, DMR #354 / #356,
+ * MAT #83, RVR #356–358, H2R #16, MH3 #431–433, INR #426 / #427), the
+ * newest family's box within 1.1–3.2 of the gold master's. The one HYBRID
+ * reprint read (RVR #363 Deathrite Shaman) splits its frame body black |
+ * green over a parchment box: `two-colour-hybrid` stays a gap. Its land
+ * frame's two-colour lands are `retrolandreprint`'s pair masters.
  */
-const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15devoid", "retro"]);
+const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15devoid", "retro", "retroreprint"]);
 
 /** True when `template` draws the anatomy a gap names — its PROFILES entry
  *  declares the crown overlay or the two-colour dress (lib/cards/anatomy.ts,

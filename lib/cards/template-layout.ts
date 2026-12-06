@@ -63,6 +63,8 @@ import {
   M15PW_HOLO_STAMP_OVAL,
   M15_HOLO_STAMP_KEEP_OUT,
   M15_HOLO_STAMP_OVAL,
+  CLASS_HOLO_STAMP_KEEP_OUT,
+  CLASS_HOLO_STAMP_OVAL,
   MH2SKETCH_HOLO_STAMP_KEEP_OUT,
   MH2SKETCH_HOLO_STAMP_KEEP_OUT_SHAPE,
   OMEN_HOLO_STAMP_KEEP_OUT,
@@ -3579,6 +3581,52 @@ const RETROLAND: FrameProfile = {
   ...RETRO,
   label: "Retro Land",
   hideCost: true,
+  copyrightSlot: { ...RETRO_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
+};
+
+// ---------------------------------------------------------------------------
+// Retro, 2021 reprints (TODO 4.10e; owner 2026-12-05) — the 1997 frame as
+// its REPRINTS print it, Time Spiral Remastered 2021 → today, defined by the
+// newest family (Ravnica Remastered, Modern Horizons 3, Innistrad
+// Remastered): the originals' layout, lettering and ink — so every text
+// slot is RETRO's — in the reprints' colours, on their shape.
+//
+// MASTERS: the frames bucket. Card Conjurer's Seventh drawing (the
+// reprints' own) re-cut edge by edge onto the 2024 prints, as drawn but for
+// blue, black and gold, which are toned onto them (scripts/lib/
+// seventh-reprint.mjs; docs/FRAMES.md "The 1997 frame's reprint look").
+// `c` is the 2024 COLOURLESS (Eldrazi) frame; a colourless ARTIFACT paints
+// the artifact frame `a` (artifactMasterKeys).
+//
+// What differs from RETRO, measured on 46 prints of the 2024 family:
+//   - the art window: 173.3–1328.0 × 210.3–1136.5 px (the frame 2.5 px
+//     wider a side than the originals', the window's top 2 px lower);
+//   - the name sits 5 px lower, the type line 4 px and the P/T 6 px higher
+//     (white-ink rows: name baseline 168 against 163, type line 1225
+//     against 1229, P/T 1956 against 1962; the artist line within 1 px).
+// No white border (no reprint prints one), no two-colour gold (one gold
+// card, as the originals).
+// ---------------------------------------------------------------------------
+/** The reprint masters' art window (173.3–1328.0 × 210.3–1136.5 px on every
+ *  key of both templates), covered with ≥ 0.05 % of the card to spare. */
+const RETRO_REPRINT_ART_SLOT: Rect = { topPct: 9.9667, leftPct: 11.4933, widthPct: 77.1, heightPct: 44.1952 };
+const RETROREPRINT: FrameProfile = {
+  ...RETRO,
+  label: "Retro (2021 reprints)",
+  artSlot: RETRO_REPRINT_ART_SLOT,
+  artifactMasterKeys: { c: "a" },
+  title: { ...RETRO.title, dy: (3.4 + 5) / 1500 },
+  type: { ...RETRO.type, dy: (6.1 - 4) / 1500 },
+  pt: { ...RETRO.pt!, rect: { ...RETRO.pt!.rect, topPct: RETRO.pt!.rect.topPct - (6 / 2100) * 100 } },
+};
+// Retro land, 2021 reprints: the land frame of the same masters — `c` the
+// plain land's orange box, w–g the basics' coloured boxes, `m` a stand-in
+// never ticked; no mana cost.
+const RETROLANDREPRINT: FrameProfile = {
+  ...RETROREPRINT,
+  label: "Retro Land (2021 reprints)",
+  hideCost: true,
+  artifactMasterKeys: undefined,
   copyrightSlot: { ...RETRO_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
 };
 
@@ -8264,6 +8312,35 @@ export const EXTENDED_ART_UB_HOLO_STAMP: FrameOverlaySlot = {
 };
 
 /**
+ * The holofoil stamp's notch on the CLASS and CASE frames (TODO 4.5e PR 2;
+ * owner decision 10a: an addition each card opts into, `frame_style.stamp`):
+ * print does not arch the pinline here — the black border RISES into the
+ * frame's foot over the oval (48 of the 62 plain Classes, 16 of the 24
+ * plain Cases: the rares). PipGlyph's own piece (scripts/build-class-stamp
+ * .mjs, the arch in scripts/lib/class-stamp.mjs CLASS_STAMP): black, its
+ * alpha each pixel's share of the risen border, 140 × 20 px at 680, 1914,
+ * 1:1 at HD — ONE piece for every master (the seven, the Class's pairs:
+ * the same pixels over every foot — the strip, and at the arch's crown the
+ * dark line's two last rows, 1916–1917, which it paints solid black;
+ * scripts/lib/class-stamp.mjs), so every key maps onto `k`. The oval is 6 px
+ * above M15's (CLASS_HOLO_STAMP_OVAL). The keep-out is inert here
+ * (CLASS_HOLO_STAMP_KEEP_OUT: the text column is cardClassCase's, ending at
+ * 1758 px). Set on the class and case entries only.
+ */
+export const CLASS_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // CLASS_STAMP.box in scripts/lib/class-stamp.mjs (a unit test holds them
+  // together).
+  rect: { leftPct: (680 / 1500) * 100, topPct: (1914 / 2100) * 100, widthPct: (140 / 1500) * 100, heightPct: (20 / 2100) * 100 },
+  assetPathTemplate: "/frames/classholostamp/{key}.png",
+  keys: ["k"],
+  keyMap: Object.fromEntries(
+    ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].map((key) => [key, "k"]),
+  ),
+  stamp: { shape: "oval", oval: CLASS_HOLO_STAMP_OVAL, keepOut: CLASS_HOLO_STAMP_KEEP_OUT },
+};
+
+/**
  * The holofoil stamp's notch on the PREPARE frame (TODO 4.27b): print
  * arches the text box's foot — its bottom bevel, the pinline and the black
  * border — over the oval across the creature's box AND the strip under the
@@ -10860,10 +10937,13 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // The Class and Case frames (TODO 4.5e): the collector line on M15's rows
   // (every BLB / BLC / MKM / TMT print sets it there: line 1 ink 1965–1988,
   // line 2 1999–2027, from x 97–99), opt-in per card. No crown (no legendary
-  // Class or Case is printed), no pairs and no stamp notch yet (TODO 4.5e
-  // PR 2).
-  class: { ...CLASS, collector: M15_COLLECTOR },
-  case: { ...CASE, collector: M15_COLLECTOR },
+  // Class or Case is printed). PR 2 (owner decision 10a — additions each
+  // card opts into): the holofoil stamp's notch (CLASS_HOLO_STAMP, both) and,
+  // on the Class alone, the gold-split pair masters (`frame_style.twoColor`:
+  // AFR #217 / #222 / #228 / #230 / #233, BLC #36 — no two-colour Case and
+  // no paper hybrid Class was printed).
+  class: { ...CLASS, collector: M15_COLLECTOR, twoColorMasters: ["split"], overlays: [CLASS_HOLO_STAMP] },
+  case: { ...CASE, collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the
@@ -11104,6 +11184,11 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // its colours. No hybrid dress on any of them (a 2003 hybrid card splits
   // the frame body itself: not built).
   retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER },
+  // The 1997 frame's reprint look (TODO 4.10e): the land frame's two-colour
+  // pairs as retroland's (Ravnica Remastered's twenty duals), no white
+  // border (no reprint prints one).
+  retroreprint: RETROREPRINT,
+  retrolandreprint: { ...withPairInk(RETROLANDREPRINT, "c"), twoColorMasters: ["split"], twoColorForLands: true },
   modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER },
   modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER },
   future: FUTURE,

@@ -25,8 +25,11 @@ import type { ColorIdentity, FrameTemplate } from "@/types/card";
 // (its artifact dress: the artifacts and the Artifact Creatures) — and name
 // the frame once it is verified in the card's colour, exact there, nearest
 // on the frame they always landed on until then. The three walkers, the
-// aftermath card, the saga and the Vehicle keep the generic `showcase` rule:
-// other sketch designs.
+// aftermath card, the saga and the Vehicle are other sketch designs, each on
+// a rule of its own: the walkers, the aftermath card and the saga on their
+// sketch layouts (TODO 4.67's follow-ups), the Vehicle — no sketch Vehicle
+// frame is built — NEAREST on the Vehicle frame once that is verified
+// (owner 2026-12-05, the #864 answers).
 // ---------------------------------------------------------------------------
 
 const printings = printingsData as Record<string, unknown>;
@@ -35,6 +38,7 @@ const KEYS = ["w", "u", "b", "r", "g", "c", "m"] as const;
 const every = (template: FrameTemplate) => new Set(KEYS.map((k) => frameComboKey(template, k)));
 const SPELL = "showcase/mh2/sketch";
 const ARTIFACT = "showcase/mh2/sketch/artifact";
+const VEHICLE = "showcase/mh2/sketch/vehicle";
 const REASON = "PipGlyph's Modern Horizons 2 sketch frame isn't verified yet";
 const STANDARDS = new Set([...every("m15"), ...every("m15artifact"), ...every("m15land")]);
 
@@ -54,11 +58,12 @@ describe("the Modern Horizons 2 sketch showcase imports", () => {
     for (const r of rows) expect([r.c.set, r.c.border_color, r.c.frame], r.key).toEqual(["mh2", "black", "2015"]);
   });
 
-  it("puts both rules before the generic showcase rule", () => {
+  it("puts both rules before the generic showcase rule — the Vehicle's before the artifact dress's", () => {
     const at = (key: string) => FRAME_SIGNATURE_KEYS.indexOf(key);
     expect(at(ARTIFACT)).toBeGreaterThan(-1);
     expect(at(SPELL)).toBe(at(ARTIFACT) + 1);
     expect(at(SPELL)).toBeLessThan(at("showcase"));
+    expect(at(VEHICLE)).toBe(at(ARTIFACT) - 1);
   });
 
   it("names the frame once verified for every card it dresses — nearest on today's landing until then", () => {
@@ -78,25 +83,47 @@ describe("the Modern Horizons 2 sketch showcase imports", () => {
     }
   });
 
-  it("leaves the Vehicle on the generic showcase rule — on its landing of today, ticked or not; the aftermath card, the saga and the walkers on their own rules (TODO 4.67 follow-ups: tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts)", () => {
-    // [key, the rule's landing, the patch's frame_template (a layout kind's
-    // import leaves it to the creator's kind: none)]
-    const OTHER: [string, FrameTemplate, FrameTemplate | null][] = [
-      ["mh2-378", "m15artifact", "m15artifact"], // Dermotaxi: the sketch Vehicle (riveted brown)
-    ];
-    expect(OTHER.map(([key]) => key)).toEqual(["mh2-378"]);
+  it("lands the Vehicle (#378 Dermotaxi) on a rule of its own: nearest on the artifact frame as before, then NEAREST on the Vehicle frame once that is verified in its colour (c) — the ask still logged, the remix there too (owner 2026-12-05, the #864 answers)", () => {
+    const DERMOTAXI = "mh2-378";
+    const match = frameMatchFromScryfall(card(DERMOTAXI));
+    expect(
+      { signature: match.signature, status: match.status, template: match.template, onceVerified: match.onceVerified, reason: match.reason, blockedBy: match.blockedBy, exactLabel: match.exactLabel },
+    ).toEqual({
+      signature: VEHICLE,
+      status: "nearest",
+      template: "m15artifact",
+      onceVerified: "m15vehicle",
+      reason: "PipGlyph doesn't have the Modern Horizons 2 sketch Vehicle frame",
+      blockedBy: "4.67",
+      exactLabel: "Modern Horizons 2 sketch showcase (Vehicle)",
+    });
+    // Never exact: the Vehicle frame is a stand-in for a sketch Vehicle frame
+    // that isn't built.
+    expect(match.onceVerifiedMatch).toBeUndefined();
+    const at = (verified: ReadonlySet<string>) => {
+      const patch = finalizeImportMatch(mapScryfallToFormPatch(card(DERMOTAXI)), verified);
+      const remix = remixFrameFor(mapScryfallToFormPatch(card(DERMOTAXI)), verified);
+      return {
+        signature: patch.frame_match?.signature,
+        status: patch.frame_match?.status,
+        template: patch.frame_template ?? null,
+        remix: remix.ok ? remix.template : null,
+        ask: frameRequestFromImport(patch, { artImported: true, source: "import", verifiedKeys: verified })?.template ?? null,
+      };
+    };
     const EVERYTHING = new Set([...STANDARDS, ...every("m15pw"), ...every("aftermath"), ...every("saga"), ...every("m15vehicle"), ...every("mh2sketch"), ...every("mh2sketchartifact"), ...every("mh2sketchaftermath"), ...every("mh2sketchsaga"), ...every("mh2sketchpw")]);
-    for (const [key, landing, template] of OTHER) {
-      const match = frameMatchFromScryfall(card(key));
-      expect(
-        { signature: match.signature, status: match.status, template: match.template, onceVerified: match.onceVerified, reason: match.reason, blockedBy: match.blockedBy },
-        key,
-      ).toEqual({ signature: "showcase", status: "nearest", template: landing, onceVerified: undefined, reason: "PipGlyph doesn't have this set's showcase frame yet", blockedBy: "4.11" });
-      for (const verified of [new Set<string>(), STANDARDS, EVERYTHING]) {
-        const patch = finalizeImportMatch(mapScryfallToFormPatch(card(key)), verified);
-        expect([patch.frame_match?.signature, patch.frame_match?.status, patch.frame_match?.template, patch.frame_template ?? null], key).toEqual(["showcase", "nearest", landing, template]);
-      }
-    }
+    // Short of the Vehicle frame's tick in colourless: where it always landed.
+    const before = { signature: VEHICLE, status: "nearest", template: "m15artifact", remix: "m15artifact", ask: "m15artifact" };
+    expect(at(STANDARDS)).toEqual(before);
+    expect(at(new Set([...STANDARDS, frameComboKey("m15vehicle", "w")]))).toEqual(before);
+    // With it: the Vehicle frame, still nearest — and still asked for.
+    const after = { signature: VEHICLE, status: "nearest", template: "m15vehicle", remix: "m15vehicle", ask: "m15vehicle" };
+    expect(at(new Set([...STANDARDS, frameComboKey("m15vehicle", "c")]))).toEqual(after);
+    expect(at(EVERYTHING)).toEqual(after);
+    // The server's kind gate lets the import's fields onto the Vehicle frame.
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card(DERMOTAXI)), EVERYTHING);
+    const face = cardFieldsFace({ card_type: patch.card_type, supertype: patch.supertype, subtypes: patch.subtypes_text ? patch.subtypes_text.split(", ") : [], title: patch.title, rules_text: patch.rules_text, color_identity: patch.color_identity });
+    expect(frameKindGateError("m15vehicle", face)).toBeNull();
   });
 
   it("is nearest until the card's colour is verified, exact once it is — and logs the ask until then", () => {

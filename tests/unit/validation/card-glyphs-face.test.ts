@@ -54,8 +54,9 @@ describe("cardGlyphFields reads each field's face from its frame", () => {
     for (const template of [undefined, ...FRAME_TEMPLATE_VALUES]) {
       // The 1997 pair sets its type line and artist line in MPlantin (TODO
       // 4.10a); a clean download's footer text is its © slot's, MPlantin too.
+      // (…and so does its reprint look, TODO 4.10e: RETRO's slots.)
       const want =
-        template === "retro" || template === "retroland"
+        template === "retro" || template === "retroland" || template === "retroreprint" || template === "retrolandreprint"
           ? { ...SINGLE, "Type line": "body", Artist: "body", "Footer mark": "body" }
           : // The 2003 pair's © slot text is MPlantin too (TODO 4.10b); its
             // artist stays the display face.
