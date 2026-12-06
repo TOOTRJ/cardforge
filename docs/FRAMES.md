@@ -5914,7 +5914,10 @@ the Modern Horizons 2 sketch aftermath (`PART_BY_PART_REFERENCE_TEMPLATES`,
 part: a two-part printing references the colour of EITHER part there, as
 well as its whole card's (DMR #209 Pain // Suffering on split `b` and `r`,
 HOU #154 Reason // Believe on aftermath `u` and `g`, DSK #227 Restricted
-Office // Lecture Hall on the Room's `w` and `u`) — but a PART's colour only
+Office // Lecture Hall on the Room's `w` and `u`) — the parts read only on
+a two-part printing (Scryfall's `split`, which holds the aftermath cards and
+the Rooms too, or `aftermath`: a transform, modal, adventure or flip printing
+keeps the whole-colour refusal and its words) — but a PART's colour only
 from a printing of EXACTLY that frame (`exactOnTemplate`: the registry's
 static match exact on the template, or exact there once it is verified,
 with no gap). A printing the frame reproduces only as its nearest verifies
@@ -5929,8 +5932,9 @@ On EVERY row (whole colours and every other frame too), a reference whose
 match on the row's own frame is `nearest` or carries a gap is said — a
 warning, never a refusal: "The ‹frame› frame is only this printing's
 nearest frame (‹the match's reason›) — it references what the two share."
-No curated reference is refused by either rule; 80 of the 1,335 curated
-references warn now (the hybrid splits on split `m`, the 1993 white-border
+No curated reference is refused by either rule; 85 of the 1,335 curated
+references (counted by printing: `fullartland`'s FRA basics are two
+printings a name) warn now (the hybrid splits on split `m`, the 1993 white-border
 references, the flip frame's 2003 printings, the light-box and textless
 showcases, …). A gold `m` row of the Room or the aftermath frame still
 takes a two-colour printing exact there (DSK #227 on `room/m`, HOU #157 on

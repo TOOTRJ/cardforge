@@ -111,11 +111,21 @@ function exactOnTemplate(match: FrameMatch, template: FrameTemplate): boolean {
   return on !== null && on.status === "exact" && on.gaps.length === 0;
 }
 
+/** The Scryfall layouts whose two faces are a part-by-part frame's two
+ *  PARTS: a split card — Scryfall files the aftermath cards and the DSK
+ *  Rooms under `split` too — or `aftermath`. A transform, modal,
+ *  adventure, flip or double-faced token printing has two faces but no
+ *  parts of these frames (the #872 check: it keeps main's "X is a red
+ *  card…" refusal). */
+const PART_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath"]);
+
 /** The colour keys of a two-part printing's parts (its two faces' mana
- *  costs, each read alone), or none. */
+ *  costs, each read alone), or none — only for a printing of a two-part
+ *  layout (PART_LAYOUTS). */
 function partColourKeysOf(card: ScryfallCard): string[] {
   const faces = card.card_faces ?? [];
   if (faces.length !== 2) return [];
+  if (!PART_LAYOUTS.has(card.layout ?? "")) return [];
   return faces.map((face) => {
     const letters = [...new Set((face.mana_cost ?? "").match(/[WUBRG]/g) ?? [])];
     return letters.length === 0 ? "c" : letters.length > 1 ? "m" : letters[0]!.toLowerCase();

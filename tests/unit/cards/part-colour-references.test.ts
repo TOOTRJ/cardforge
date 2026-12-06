@@ -107,6 +107,20 @@ describe("a part's colour only from a printing of exactly that frame", () => {
     expect(validateReferenceForCombo(card(PAIN_SUFFERING), "split", "b")).toEqual({ errors: [], warnings: [] });
   });
 
+  it("reads parts only from the frame's own two-part layouts: a transform or an adventure keeps main's refusal and its words", () => {
+    // NEO #141 Fable of the Mirror-Breaker (a transform; its back has no
+    // cost) on split/c; LCI #231 Kellan, Daring Traveler // Journey On (an
+    // adventure, W // G) on aftermath/g — never "…'s colorless part …".
+    const fable = card("24c0d87b-0049-4beb-b9cb-6f813b7aa7dc");
+    expect(validateReferenceForCombo(fable, "split", "c").errors[0]).toBe("Fable of the Mirror-Breaker // Reflection of Kiki-Jiki is a red card; this row verifies the colorless Split frame.");
+    const kellan = card("01739030-c280-492b-a5c9-b3e9f6debc6d");
+    expect(validateReferenceForCombo(kellan, "aftermath", "g").errors[0]).toBe("Kellan, Daring Traveler // Journey On is a white card; this row verifies the green Aftermath frame.");
+    // (A split printing still reads its parts — Scryfall's `split` holds
+    // the aftermath cards and the Rooms too.)
+    expect(validateReferenceForCombo(card(PAIN_SUFFERING), "split", "b").errors).toEqual([]);
+    expect(validateReferenceForCombo(card(REASON_BELIEVE), "aftermath", "u").errors).toEqual([]);
+  });
+
   it("refuses none of the four frames' curated references", () => {
     let checked = 0;
     for (const template of PART_BY_PART_REFERENCE_TEMPLATES) {
