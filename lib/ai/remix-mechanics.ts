@@ -21,7 +21,8 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, fuseMainPatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
 import { IXALAN_LAND_BACK_BODY, bodyFor, dfcBodyOf, dfcLookOf, hasBackOfItsOwn, isBattleFront, templateHasBackFace, withTransformBackShape } from "@/lib/cards/dfc";
@@ -119,6 +120,10 @@ export function scryfallRemixMechanics(
   // colourless creature on the artifact frame, its colour main's too: the
   // AI doesn't write the Prototype line until the frame's AI PR.
   patch = prototypeMainPatch(patch);
+  // …and a fuse printing as the registry's static match left it (TODO 4.7's
+  // fuse): the AI is kept off the fuse dress until its own PR — a patch the
+  // import finalized onto it (Bulk Customize, Re-art) remixes as main's.
+  patch = fuseMainPatch(patch);
   const landing = remixFrameFor(patch, verifiedKeys, options);
   if (!landing.ok) return landing;
 
@@ -385,10 +390,14 @@ function keptOwnFrame(
   }
   // A land stored on the extended-art frame before its land dress existed
   // keeps the look on that dress (TODO 4.7, owner Round 63).
-  const template = extendedArtDressFor(
+  const dressed = extendedArtDressFor(
     kindFromCard(source.card_type ?? undefined, stored.template as FrameTemplate),
     stored.template as FrameTemplate,
   );
+  // The fuse dress (TODO 4.7's fuse) is never kept by a remix until its AI
+  // PR teaches the designer the fuse bar: the remix keeps the split frame
+  // it re-dresses, judged by the same gates below (lib/cards/fuse-frame.ts).
+  const template: FrameTemplate = isFuseFrame(dressed) ? "split" : dressed;
   const colours = source.color_identity ?? [];
   // A premium frame needs a plan the save checks (none exists yet): never a
   // refusal after the art.

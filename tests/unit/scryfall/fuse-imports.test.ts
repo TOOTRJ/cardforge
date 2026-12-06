@@ -16,21 +16,42 @@ import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 //   • the five Mystery Booster playtest fuse cards (UNK) are NEAREST with
 //     the `playtest` gap first (item 4.15: their own portrait frame);
 //   • the 21 on the 2003 frame (DGM 2013, its promo, The List) and Magic
-//     Online's 2003 promo stay `layout/older` (4.10g), as on main.
+//     Online's 2003 promo are `layout/older`'s words and item (4.10g) under a
+//     key of their own, `fuse/older`, since the fuse dress.
 // Main named all twenty-four 2015 printings EXACT (`layout/2015`) but the
 // Universes Beyond four (`layout/2015+universes-beyond`). Every one keeps its
-// landing — the frame, the patch, the remixes (fuse-gap-main.test.ts).
+// landing — the frame, the patch, the remixes (fuse-gap-main.test.ts) —
+// until the fuse dress (TODO 4.7's fuse) is verified: the static match names
+// it `onceVerified`, exact there for the 2015 printings but the Universes
+// Beyond four (their dress), nearest for the 2003 ones; never for a playtest
+// card (fuse-dress-imports.test.ts lands each one).
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = Object.fromEntries(
   Object.entries((fixture as { printings: Record<string, unknown> }).printings).map(([key, raw]) => [key, scryfallCardSchema.parse(raw) as ScryfallCard]),
 );
 
-type Expected = { signature: string; gaps: string[] | null; blockedBy: string; was: string };
-const FUSE: Expected = { signature: "fuse/2015+fuse", gaps: ["fuse"], blockedBy: "4.7", was: "layout/2015 (exact)" };
-const FUSE_UB: Expected = { signature: "fuse/2015+fuse", gaps: ["fuse", "universes-beyond"], blockedBy: "4.7", was: "layout/2015+universes-beyond" };
-const PLAYTEST: Expected = { signature: "fuse/2015+playtest", gaps: ["playtest", "fuse"], blockedBy: "4.15", was: "layout/2015 (exact)" };
-const OLDER: Expected = { signature: "layout/older", gaps: null, blockedBy: "4.10g", was: "layout/older" };
+type Expected = {
+  signature: string;
+  gaps: string[] | null;
+  blockedBy: string;
+  was: string;
+  /** The fuse dress once verified (TODO 4.7's fuse): what the match says
+   *  there, or null where it never names it. */
+  once: { status: string; reason: string | null; gaps?: string[] } | null;
+};
+const FUSE: Expected = { signature: "fuse/2015+fuse", gaps: ["fuse"], blockedBy: "4.7", was: "layout/2015 (exact)", once: { status: "exact", reason: null } };
+const FUSE_UB: Expected = {
+  signature: "fuse/2015+fuse",
+  gaps: ["fuse", "universes-beyond"],
+  blockedBy: "4.7",
+  was: "layout/2015+universes-beyond",
+  once: { status: "nearest", reason: "this printing wears the Universes Beyond dress, which PipGlyph draws on its plain spell, artifact and land frames only", gaps: ["universes-beyond"] },
+};
+const PLAYTEST: Expected = { signature: "fuse/2015+playtest", gaps: ["playtest", "fuse"], blockedBy: "4.15", was: "layout/2015 (exact)", once: null };
+// (The 2003 printings: nearest on the dress, layout/older's words — the
+// match keeps its status and reason after the swap: no onceVerifiedMatch.)
+const OLDER: Expected = { signature: "fuse/older", gaps: null, blockedBy: "4.10g", was: "layout/older", once: { status: "nearest", reason: "PipGlyph's layout frames are M15-era" } };
 
 /** Every printing's match: all nearest, all on split. */
 const LANDINGS: Record<string, Expected> = {
@@ -99,6 +120,10 @@ describe("fuse printings import nearest on split (TODO 4.7)", () => {
       const match = frameMatchFromScryfall(card);
       expect(match, key).toMatchObject({ status: "nearest", template: "split", signature: expected.signature, blockedBy: expected.blockedBy });
       expect(match.gaps ?? null, key).toEqual(expected.gaps);
+      // The fuse dress once verified (TODO 4.7's fuse).
+      expect(match.onceVerified ?? null, key).toBe(expected.once ? "fuse" : null);
+      const after = match.onceVerifiedMatch ?? (match.onceVerified ? { status: match.status, reason: match.reason } : null);
+      expect(after ? { status: after.status, reason: after.reason, ...("gaps" in after && after.gaps ? { gaps: [...after.gaps] } : {}) } : null, key).toEqual(expected.once);
     }
   });
 
@@ -112,6 +137,7 @@ describe("fuse printings import nearest on split (TODO 4.7)", () => {
   it("the request list names the frame and the missing piece", () => {
     expect(publicFrameLabel("fuse/2015+fuse")).toEqual({ label: "Fuse split card", detail: "The fuse bar" });
     expect(publicFrameLabel("fuse/2015+playtest")).toEqual({ label: "Fuse split card", detail: "The playtest card frame" });
+    expect(publicFrameLabel("fuse/older")).toEqual({ label: "Fuse split card (2003 design)", detail: null });
   });
 
   it("a split card without fuse keeps `layout/2015` (Fire // Ice style, no Fuse keyword)", () => {

@@ -4811,6 +4811,72 @@
       ]
     }
   },
+  "fuse": {
+    "note": "The split frame's FUSE dress (TODO 4.7's fuse): the 2015-frame fuse printings — CMR #456 Wear // Tear (red // white), with DMC #174 and MOC #343 the same card, and GK1 #45 Turn // Burn (blue // red). Every one is two colours, each half in its own (TODO 4.26), so each references a HALF's colour: compare that half — its body, bars, window and box — and the fuse bar's end on its side; the bar's middle fades between the two colours (FUSE_BAR_FADE). No black, green, gold or colourless fuse card is printed on the 2015 frame (Magic Online's PIO renders aside): b, g, m and c (CC's artifact frame, a render stand-in as split's) are built, never referenced. The Universes Beyond printings (WHO #131 / #736, PIP #222 / #750) wear the triangle dress and TMC #35 the oval stamp, neither drawn here: not references. The bar's paper and the boxes' feet sit 3 px above print's on the pack (left as drawn); the pack's paper is Card Conjurer's split tone.",
+    "colors": {
+      "w": [
+        {
+          "name": "Wear // Tear",
+          "set": "cmr",
+          "scryfallId": "0f279560-7e9f-4a6d-9fd6-6c8c6bd94a1b",
+          "curated": true,
+          "note": "Compare the RIGHT half (Tear, white) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "dmc",
+          "scryfallId": "f8e1bd2d-ff66-4e68-9ad0-0be9c134e6f5",
+          "note": "Compare the RIGHT half (Tear, white) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "moc",
+          "scryfallId": "e01cc65a-0e38-4f41-b9ed-796ef0355d0b",
+          "note": "Compare the RIGHT half (Tear, white) only."
+        }
+      ],
+      "u": [
+        {
+          "name": "Turn // Burn",
+          "set": "gk1",
+          "scryfallId": "01ce2601-ae94-4ab5-bbd2-65f47281ca28",
+          "curated": true,
+          "note": "Compare the LEFT half (Turn, blue) only."
+        }
+      ],
+      "b": null,
+      "r": [
+        {
+          "name": "Wear // Tear",
+          "set": "cmr",
+          "scryfallId": "0f279560-7e9f-4a6d-9fd6-6c8c6bd94a1b",
+          "curated": true,
+          "note": "Compare the LEFT half (Wear, red) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "dmc",
+          "scryfallId": "f8e1bd2d-ff66-4e68-9ad0-0be9c134e6f5",
+          "note": "Compare the LEFT half (Wear, red) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "moc",
+          "scryfallId": "e01cc65a-0e38-4f41-b9ed-796ef0355d0b",
+          "note": "Compare the LEFT half (Wear, red) only."
+        },
+        {
+          "name": "Turn // Burn",
+          "set": "gk1",
+          "scryfallId": "01ce2601-ae94-4ab5-bbd2-65f47281ca28",
+          "note": "Compare the RIGHT half (Burn, red) only."
+        }
+      ],
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
   "aftermath": {
     "colors": {
       "w": [

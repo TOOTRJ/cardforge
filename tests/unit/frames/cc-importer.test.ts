@@ -193,6 +193,8 @@ describe("Card Conjurer recipe", () => {
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63; tests/unit/frames/zendikar-rising-frame.test.ts).
       "fullart",
       "fullartland",
+      // The split frame's fuse dress (TODO 4.7's fuse; tests/unit/frames/fuse-recipe.test.ts).
+      "fuse",
       // The Future Sight frame (TODO 4.15; tests/unit/frames/future-sight-importer.test.ts).
       "future",
       "futureland",

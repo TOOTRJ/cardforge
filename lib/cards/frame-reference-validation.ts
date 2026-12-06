@@ -80,11 +80,14 @@ export type ReferenceValidation = { errors: string[]; warnings: string[] };
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
 /** The frames a two-part printing may verify in EITHER part's colour (TODO
- *  4.67 follow-up): the Modern Horizons 2 sketch aftermath alone, whose one
- *  printing (MH2 #376 Road // Ruin, green over red) references g and r.
- *  Every other frame that draws each part in its own colour keeps the whole
- *  card's colour (an owner question: tests/unit/cards/part-colour-references.test.ts). */
-export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath"]);
+ *  4.67 follow-up): the Modern Horizons 2 sketch aftermath, whose one
+ *  printing (MH2 #376 Road // Ruin, green over red) references g and r —
+ *  and the split frame's fuse dress (TODO 4.7's fuse), every one of whose
+ *  2015-frame printings is two colours (CMR #456 Wear // Tear r | w, GK1 #45
+ *  Turn // Burn u | r). Every other frame that draws each part in its own
+ *  colour keeps the whole card's colour (an owner question:
+ *  tests/unit/cards/part-colour-references.test.ts). */
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath", "fuse"]);
 
 /** The colour keys of a two-part printing's parts (its two faces' mana
  *  costs, each read alone), or none. */

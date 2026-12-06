@@ -885,7 +885,7 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
         // names and type lines are measured — both halves, at its own
         // sizes; its rules and footer are not display bands. (…and the
         // Room's, TODO 4.27: split's sizes on its own bars.)
-        const measured = (t === "split" || t === "room") && [p.title, p.type, p.secondFace?.title, p.secondFace?.type].includes(slot);
+        const measured = (t === "split" || t === "fuse" || t === "room") && [p.title, p.type, p.secondFace?.title, p.secondFace?.type].includes(slot);
         expect(slot.fit, t).toBe(measured ? "measured" : undefined);
       }
     }
@@ -959,8 +959,9 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
     // and the Avatar elemental and Bloomburrow woodland with theirs, v69,
     // and the Bloomburrow anime with its own, v70.)
     // (The Room, TODO 4.27, is NEW outside the family: no v31 self — and so
-    // is the futureshifted pair, TODO 4.15.)
-    const REBUILT = new Set<string>(["split", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland"]);
+    // is the futureshifted pair, TODO 4.15, and the split frame's fuse
+    // dress, TODO 4.7's fuse.)
+    const REBUILT = new Set<string>(["split", "fuse", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland"]);
     const outside = FRAME_TEMPLATE_VALUES.filter((t) => !FAMILY.has(t) && !REBUILT.has(t));
     expect([...outside].sort()).toEqual(Object.keys(V31_DIGESTS).sort());
     for (const t of outside) {

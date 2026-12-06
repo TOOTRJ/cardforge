@@ -116,8 +116,10 @@ describe("framesForKind", () => {
       "sagadfcfront",
       "sagacreature",
     ]);
+    // (…and the split frame's fuse dress, TODO 4.7's fuse: its one skin.)
     expect(framesForKind("split", NO_VERIFIED).map((f) => f.template)).toEqual([
       "split",
+      "fuse",
     ]);
     // No skins, no showcase for layout kinds.
     for (const f of framesForKind("adventure", NO_VERIFIED)) {

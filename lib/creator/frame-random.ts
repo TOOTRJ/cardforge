@@ -57,6 +57,7 @@ import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { classFrameFits, withoutClassCaseFrames } from "@/lib/cards/class-frame";
 import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
+import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
@@ -177,7 +178,9 @@ export function resolveGeneratedFrame(input: {
   // …and never the Class or Case frames until TODO 4.5e PR 4 teaches the
   // designer their shape (withoutClassCaseFrames: no AI path lands a card on
   // either; a design that says Class stays on the frame main gave it).
-  const verifiedKeys = withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
+  // …nor the Prototype frame or the fuse dress until their AI PRs (TODO
+  // 4.7; lib/cards/prototype-frame.ts, lib/cards/fuse-frame.ts).
+  const verifiedKeys = withoutFuseFrames(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }))));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
   const requested: FrameTemplate | "random" =

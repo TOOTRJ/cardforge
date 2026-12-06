@@ -195,8 +195,15 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 92 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
+
+- the split frame's fuse dress (4.7's fuse, an addition): fuse — the 'Fuse'
+  pack's six frames (`c` its artifact frame, a render stand-in) turned as
+  split's, its halves moved onto the prints by split's two blocks with the
+  spine RESAMPLED row by row (its joined bars and fuse bar cross it), and
+  the fuse bar's fade pieces (`fuse/barfade/in/<key>`, `…/out/<key>`)
+  ([The fuse dress](#the-fuse-dress-47s-fuse));
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
   the 'Nyx Showcase' pack's seven frames (`c` its artifact frame), v37's bar /
@@ -1339,10 +1346,14 @@ badges to Exact the moment its `frame_reviews` row is ticked.
   exact). A Mystery Booster playtest fuse card prints its own playtest
   frame: the `playtest` gap first — listed by the fuse rule alone, so the
   other playtest printings keep their landing until 4.15. The landing — the
-  frame, the patch, every remix — is main's; the 2003-frame printings (DGM)
-  stay `layout/older`'s. `tests/unit/scryfall/fuse-imports.test.ts` pins all
-  46 printings; `fuse-gap-main.test.ts` holds every fixture printing to the
-  registry without the rule.
+  frame, the patch, every remix — is main's until the fuse dress is
+  verified. Since the dress (2026-12-05: [The fuse dress](#the-fuse-dress-47s-fuse))
+  the `+fuse` rule names it once verified — exact there, the Universes
+  Beyond four nearest for their dress — and the 2003-frame printings (DGM)
+  land nearest on it (`fuse/older`, `layout/older`'s words, a key of its
+  own). `tests/unit/scryfall/fuse-imports.test.ts` pins all 46 printings;
+  `fuse-gap-main.test.ts` holds every fixture printing to the registry
+  without the rule.
 - **Tokens (TODO 1.23).** Scryfall has no field for a token's design, so
   the date decides: `isM20DesignPrinting` (released on or after 2019-07-12,
   a `plst` reprint by its collector prefix — `PLST_PRE_M20_PREFIX_SETS`,
@@ -6108,6 +6119,149 @@ spell is colourless) and stays byte for byte.
 
 **Not built: flip** (no flip printing on the 2015 frame is two-coloured:
 the 8 print both halves in the card's colour).
+
+### The fuse dress (4.7's fuse)
+
+TODO 4.7's fuse (research 2026-12-04, `design-backup/mutate/research`:
+`sheets/05-fuse-print-vs-cc.png`, `06-fuse-designs-census.png`,
+`data/fuse-prints.json`; owner decisions "as recommended"; built
+2026-12-05). A FUSE split card (CR 702.102) prints its two halves over a
+full-width bar that sets its Fuse line ONCE — "Fuse (You may cast one or both
+halves of this card from your hand.)" — while Oracle repeats that line at the
+end of each half. Scryfall holds 46 fuse printings of 22 cards: 21 on the
+2003 frame (Dragon's Maze #121–135 2013, its prerelease promo, The List's
+reprints), 9 paper on the 2015 frame (GK1 #45 Turn // Burn, CMR #456, DMC
+#174, MOC #343 Wear // Tear, WHO #131 / #736, PIP #222 / #750, TMC #35),
+Magic Online's ten (PIO) and five Mystery Booster playtest cards (their own
+portrait frame). Every 2015-frame fuse card is two colours.
+
+- **A stored template of its own**, `fuse` ("Fuse"): the Split kind's
+  Variations skin (`TEMPLATE_SKIN_VARIANTS.split`; `TREATMENT_KINDS` and
+  `LAYOUT_FRAME_CARD_TYPES` the split's: an instant or a sorcery). An
+  ADDITION: no stored card sits on it — no bump, no sweep, no badge. The AI
+  is kept off it until its own PR (below).
+- **Masters** (frames bucket only; `CC_TEMPLATES.fuse`,
+  `scripts/lib/cc-frames.mjs`): Card Conjurer's 'Fuse' pack (packFuse.js) —
+  its split pack with each half's text box 96 px shorter, the full-width bar
+  under the halves and the halves' name and type bars JOINED across the spine
+  (a point meeting a point, as print draws them) — `w u b r g m` from their
+  own files, `c` the pack's artifact frame (a render stand-in, as split's).
+  Turned a quarter turn clockwise as split's (no resample). Its halves sit
+  where the split pack's do (the prints' bar ends 11 px and 3–7 px left of
+  the pack's on CMR #456 / GK1 #45 / DMC #174, as split's halves), so split's
+  two blocks move (`FUSE_HALF_RECUT` = `SPLIT_HALF_RECUT`'s blocks) — but the
+  pack's spine (columns 1082–1117) is NOT flat: the joined name bars (rows
+  133–190), the joined type bars (829–875) and the fuse bar (1336–1443) cross
+  it, which `shiftBlocksRgba8` refuses. Its `resampleZones` option resamples
+  that one zone row by row instead (36 → 44 px, Lanczos-3 on premultiplied
+  RGBA, the zone's own pixels only): every row that is one colour across it —
+  every black row of the spine — comes out byte for byte what split's flat
+  zone gives; the joints' tips meet at x ≈ 1092.5 (print's: 1091–1095), the
+  bar's paper runs from the left half's end to the right half's. Split's own
+  recipe passes no option: its 14 objects rebuild byte for byte.
+  - The bar's rows and the boxes' feet are the pack's: its paper 1351–1428
+    (print's 1354–1431 on CMR #456 / DMC #174), each box's paper to 1336
+    (print's 1339–1342) — 3 px high, as split's rows (≤ 2.7 px); no flat zone
+    lies above the bar to move it through. The text is placed on the
+    master's own bar.
+  - The pack's 'Top Half' / 'Bottom Half' masks are not read: they fade the
+    halves into each other across x ≈ 1015–1220 on the bar's rows, wider than
+    print.
+- **The profile** (`FUSE`, `lib/cards/template-layout.ts`): split's slots —
+  the left half the front, the right half the second part — with each
+  half's rules rect ending at 1331 px (`FUSE_RULES_BOTTOM_PX`, 5 px above the
+  paper's foot, as split's 1426 in a box to 1432): 780 × 404 px. And the
+  fuse bar (`FrameProfile.fuseBar`, `FUSE_BAR_RECT`): its line in MPlantin at
+  56 px (`FUSE_BAR_SIZE_PX` — print's line is 1534–1597 px of ink, its F's
+  stem 36–38 px; ours 1554 and 38), centred on the bar (print's ink centred
+  on 1092–1100 px; ours 1093), its baseline 50 px below the paper's top
+  (print's 1404 / 1405 on CMR / GK1 under a top at 1354; ours 1401 under
+  1351), dark ink. No crown, stamp or collector line: split declares none.
+- **The bar's words are the card's** (`lib/cards/fuse.ts`). The rules text
+  stays the one record: nothing is stored and no save changes a text. At
+  RENDER time, on a profile with `fuseBar`, both renderers take the card's
+  Fuse line — a paragraph that IS one: "Fuse" alone, or "Fuse" and one
+  parenthesised reminder (`isFuseLine`) — the first half's, else the second
+  half's (`cardFuseBarText`), as typed (the keyword roman, the reminder
+  italic, as the rules layout sets every reminder), and draw each half's box
+  WITHOUT its Fuse lines (`withFuseBarHalves`, beside `withSelfNames`); the
+  bar's line goes through the one rules layout (`fuseBarLayout`, centred,
+  whatever the card's alignment switch). On every other frame the text draws
+  as it always did — plain split prints the line in both boxes, as main
+  does. A card on the dress whose halves hold no Fuse line draws an EMPTY
+  bar. An import keeps Oracle's text (Fuse in both halves); moving a card
+  between split and its fuse dress changes nothing in its record; an edit
+  saves only what the maker typed (the Room's import, by contrast, drops its
+  reminder from the doors' texts: `lib/cards/room.ts`).
+- **Each half in its own colour** (TODO 4.26) as split's: the same seam
+  (`SPLIT_PART_SEAM`, x 1092 in the black spine; the joints' X splits there),
+  and the bar FADES from the first part's colour into the second's across it,
+  as print does (`FUSE_BAR_FADE` in the importer, `FUSE_BAR_FADE_SLOTS` in the
+  profile). Measured on GK1 #45 (blue → red), TMC #35, CMR #456 (red →
+  white) and DMC #174 — each column's median over the rows clear of text,
+  smoothed, the 10 / 50 / 90 % crossings: the paper and both rims fade at
+  1050.5 / 1091.0 / 1139.4 px (mean). Ours is linear from 1036 to 1148 (112
+  px centred on the seam: 1047 / 1092 / 1137) over the bar's rows 1336–1443.
+  Pre-cut pieces, the Prepare page's way (no blending in a renderer): each
+  key's finished master cut beside the seam over the bar, its alpha × the
+  ramp — `fuse/barfade/in/<key>` (columns 1036–1091, rising 0 → ½) and
+  `fuse/barfade/out/<key>` (1092–1147, falling ½ → 0). The `partBar` overlay
+  slot draws the SECOND part's `in` piece over the first master and the
+  FIRST part's `out` piece over the second, only where the card's seam paints
+  two different masters (`AnatomyFacts.partSeam`, from `partColorSplitFor` —
+  the split both renderers draw): together the two masters read lerped
+  across the ramp, in the preview, the bake and both finish masks alike. A
+  card with the look off, or both halves one master, draws none.
+- **Kind gate and creator**: the Split kind's Variations pick (owner
+  questions Q1–Q3 open: whether a NEW split card whose halves say Fuse
+  FOLLOWS onto the dress, and what the creator says on an empty bar). The
+  part colour follows as on split (`useSecondPartColorFollow`, read from the
+  profile's seam).
+- **Imports** (`lib/scryfall/frame-signatures.ts`): the 2015-frame printings'
+  `fuse/2015+fuse` rule names the dress once verified in the printing's
+  colour (`fuseOnceVerified`: `onceVerified: "fuse"`, exact there — the bar
+  is drawn, `gapDrawnBy`), but for a later gap it doesn't draw either: the
+  Universes Beyond four keep their dress's gap, NEAREST on the fuse dress
+  (owner question Q4). The 2003-frame printings land NEAREST on it once
+  verified (owner decision: `fuse/older` — `layout/older`'s words and item,
+  a key of its own). Until then every one lands where main lands it — split,
+  nearest — byte for byte (`fuse-gap-main.test.ts` on four tick lists, the
+  fuse dress's ticks left out). The five playtest cards keep main's landing
+  whatever is ticked (their own portrait frame). A part's colour comes from
+  its cost as on split (`partColourVerdict`): the look stays on only where
+  both halves' colours are verified on the dress.
+- **The AI is kept off it** until its own PR teaches the designer the bar
+  (`lib/cards/fuse-frame.ts`, as `prototype-frame.ts`): `withoutFuseFrames` in
+  `resolveGeneratedFrame` and `remixFrameFor` — so every remix of a fuse
+  printing (the deck remix, Bulk Customize, Re-art, the estimate) lands where
+  main's does, whatever is verified (`fuse-dress-imports.test.ts`); the AI
+  dialog never offers it (`aiFrameOptions`); no per-field fill writes its
+  rules text (`FUSE_UNFILLED_FIELDS`); a remix of the maker's OWN fuse card
+  keeps the split frame (`keptOwnFrame`). `job-payloads-pinned` and
+  `job-judge-pinned` are untouched.
+- **References** (`lib/cards/frame-references.json`, part by part — each
+  reference a HALF's colour, its note saying which half): `fuse/r` CMR #456
+  Wear (alternates DMC #174, MOC #343, GK1 #45's Burn), `fuse/w` CMR #456
+  Tear (DMC #174, MOC #343), `fuse/u` GK1 #45 Turn. No black, green, gold or
+  colourless fuse card is printed on paper on the 2015 frame (Magic Online's
+  PIO renders aside — owner question Q5): `b g m c` are built, never
+  referenced. The Universes Beyond printings (the triangle dress) and TMC #35
+  (the oval stamp) are not references.
+- **Elsewhere**: the dress is landscape (`LANDSCAPE_TEMPLATES`: tiles stand
+  it upright, the play exports turn it) and a split card's mana value is both
+  halves' (`SPLIT_MANA_VALUE_TEMPLATES`).
+- **Not built**: the 2003 frame's fuse design (DGM: nearest on this dress);
+  the Universes Beyond fuse dress; the playtest frame (4.15); the second
+  half's set symbol (split's TODO 3.9); the fuse bar's AI (its own PR).
+- **Tests**: `tests/unit/cards/fuse.test.ts` (the text, the profile, the fade's
+  keys, the AI kept off), `tests/unit/frames/fuse-recipe.test.ts` (the recipe,
+  the resampled spine, the pieces and the published objects),
+  `tests/unit/render/fuse-bake.test.tsx` (real bakes on the published masters:
+  the bar's line where print sets it, the halves without their Fuse lines,
+  the fade, an empty bar), `tests/unit/scryfall/fuse-dress-imports.test.ts`
+  (every fuse printing's landing on five tick lists, the remixes at main's);
+  the visual matrix's `fuse/…` cases and the parity cases. Print-vs-bake
+  sheets: `design-backup/fuse/sheets/`.
 
 ### The Universes Beyond frames (4.25)
 

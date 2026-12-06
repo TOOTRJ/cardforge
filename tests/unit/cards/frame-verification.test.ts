@@ -73,6 +73,12 @@ describe("frame reference registry", () => {
       "split/b",
       "split/g",
       "split/c",
+      // …and its fuse dress (TODO 4.7's fuse) in red, white and blue halves
+      // (CMR #456 Wear // Tear, GK1 #45 Turn // Burn) only.
+      "fuse/b",
+      "fuse/g",
+      "fuse/c",
+      "fuse/m",
       "flip/c",
       "flip/m",
       "aftermath/c",
@@ -293,7 +299,8 @@ describe("frame reference registry", () => {
     // + 4.5e's leveler frame, and its Class and Case frames.
     // + 4.7's Prototype frame.
     // + 5.8's Ixalan parchment land back.
-    expect(m15Templates.length).toBe(90);
+    // + 4.7's fuse dress of the split frame.
+    expect(m15Templates.length).toBe(91);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

@@ -79,7 +79,8 @@ describe("the main box on every template", () => {
     // The landscape pair (TODO 4.21b, layout v43): Card Conjurer's rules
     // rects lie INSIDE the paper, where the prints start their lines.
     // (…and the Room, TODO 4.27: split's boxes, moved onto its own prints.)
-    const LANDSCAPE = ["split", "battle", "room"];
+    // (…and the split frame's fuse dress, TODO 4.7's fuse: split's boxes, shorter.)
+    const LANDSCAPE = ["split", "fuse", "battle", "room"];
     // The source-material frame (TODO 4.36): its rect is the prints' text
     // column grown by the outline's room (16 / 12 HD px) — the stroke round
     // the first and last letters stays inside the box.

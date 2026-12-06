@@ -61,6 +61,7 @@ import {
 } from "@/lib/creator/card-kinds";
 import { withoutClassCaseFrames } from "@/lib/cards/class-frame";
 import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
+import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 
 // ---------------------------------------------------------------------------
 // One resolver for every programmatic frame write in the creator — kind
@@ -705,6 +706,27 @@ function textlessSagaLandLanding<P extends { frame_match?: FrameMatch; frame_tem
 }
 
 /**
+ * A fuse printing as the registry's static match left it (TODO 4.7's fuse):
+ * where finalizeImportMatch swapped it onto the split frame's fuse dress
+ * (`printed_fuse_main`), that match back, the per-part colour verdict made
+ * on the dress dropped (finalizeImportMatch judges it again on the frame it
+ * lands on) and the record gone — the very same patch for anything else.
+ * finalizeImportMatch restarts from it, and every remix reads it
+ * (scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art; the
+ * estimate): until the dress's AI PR a remix lands where main's import did,
+ * whatever is verified (lib/cards/fuse-frame.ts).
+ */
+export function fuseMainPatch<P extends { frame_match?: FrameMatch; printed_fuse_main?: FrameMatch; printed_part_color?: false }>(patch: P): P {
+  const main = patch.printed_fuse_main;
+  if (!main) return patch;
+  const { printed_fuse_main: _main, printed_part_color: _verdict, frame_match: _match, ...rest } = patch;
+  void _main;
+  void _verdict;
+  void _match;
+  return { ...(rest as P), frame_match: main };
+}
+
+/**
  * A prototype printing as main's import wrote it (TODO 4.7): its kind,
  * frame, static match AND colour swapped for main's (`printed_prototype_main`:
  * the colourless creature on the artifact frame — the extended-art one for
@@ -818,9 +840,13 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main" | "printed_fuse_main">
   >,
->(given: P, allVerifiedKeys: ReadonlySet<string>): P {
+>(input: P, allVerifiedKeys: ReadonlySet<string>): P {
+  // A fuse printing already finalized onto the fuse dress (TODO 4.7's fuse:
+  // its record, below) restarts from the static match it came from — a
+  // second pass with another list lands it as a first pass would.
+  const given = fuseMainPatch(input);
   if (!given.frame_match) return given;
   // A leveler printing that already landed short of the leveler frame (TODO
   // 4.5e: its record kept, the creature kind — the mapper writes the record
@@ -882,6 +908,10 @@ export function finalizeImportMatch<
     if (onIt.template === skin) {
       match = onIt;
       patch = onSkin.drawn && !lookOn ? { ...given, frame_match: given.frame_match, printed_part_color: false as const } : { ...given, frame_match: given.frame_match };
+      // The fuse dress (TODO 4.7's fuse): the static match is kept beside
+      // the swap (`printed_fuse_main`) for a second pass and every remix
+      // (fuseMainPatch) — the AI is kept off the dress until its own PR.
+      if (isFuseFrame(skin)) patch = { ...patch, printed_fuse_main: given.frame_match };
     } else {
       match = verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`))));
     }
@@ -1263,7 +1293,12 @@ export function remixFrameFor(
   // …and never onto the Class or Case frames until TODO 4.5e PR 4 (the
   // #858 check: no AI path lands a card on either) — a Class printing's
   // remix lands where main's did, M15.
-  verifiedKeys = withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })));
+  // …nor onto the fuse dress until its AI PR (TODO 4.7's fuse,
+  // lib/cards/fuse-frame.ts): a fuse printing's remix — the deck remix, Bulk
+  // Customize, Re-art — lands where main's did, the split frame, from the
+  // static match (fuseMainPatch).
+  patch = fuseMainPatch(patch);
+  verifiedKeys = withoutFuseFrames(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }))));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

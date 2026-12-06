@@ -21,7 +21,7 @@ export const UPRIGHT_TURN_DEGREES = 270;
 
 /** The frame templates whose card is 7:5 — FrameProfile.orientation
  *  "landscape" (profile overrides never change it). */
-export const LANDSCAPE_TEMPLATES: ReadonlySet<string> = new Set(["battle", "split", "room"]);
+export const LANDSCAPE_TEMPLATES: ReadonlySet<string> = new Set(["battle", "split", "fuse", "room"]);
 
 /** True when a stored `frame_style.template` names a landscape frame. A
  *  retired name never maps onto one (the test holds that too). */

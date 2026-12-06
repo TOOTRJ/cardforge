@@ -347,6 +347,14 @@ const PICKS: readonly Pick[] = [
   { from: "omen/g/omen-short@part-b-stamp", why: "omen: a stamped card whose spell's black page sits on a green master — the notch keyed by both colours, the page's foot lifted in the page's colour" },
   { from: "split/r/split-long@part-u-hd", why: "part colour: split's right half in its own colour, a vertical seam (the long card: the short split's turned footer sits 3 px off at 750 on main already)" },
   { from: "aftermath/r/aftermath-short@part-b", why: "part colour: aftermath's lower part in its own colour, a horizontal seam" },
+  // The split frame's fuse dress (TODO 4.7's fuse): the halves' shorter boxes
+  // without their Fuse lines, the bar's one centred line (the keyword roman,
+  // the reminder italic) and the bar's fade pieces across the seam — CMR
+  // #456 Wear // Tear's red | white at HD; a card whose halves hold no Fuse
+  // line (the bar empty).
+  { from: "fuse/r/split-long@part-w-hd", why: "fuse: the bar's one centred line from the halves' Fuse lines, the shorter boxes, the bar fading red | white across the seam (CMR #456)" },
+  { from: "fuse/wu/split-short@part-r", why: "fuse: a gold card's first half from firstPartColor, blue | red, the fade pieces keyed by both masters (GK1 #45)" },
+  { from: "fuse/r/split-short@nofuse", why: "fuse: no Fuse line in either half — an empty bar, the boxes as typed" },
   // The Modern Horizons 2 sketch on the aftermath and saga layouts (TODO 4.67
   // follow-ups): the re-cut masters under the aftermath's slots (its top
   // half's name, type line and rules moved onto the sketch's bars and box)

@@ -284,6 +284,35 @@ export function reminderBandLayout(layout: FrameProfile, aspect: number): RulesL
   );
 }
 
+/** The fuse bar's line (FrameProfile.fuseBar, TODO 4.7's fuse): the card's
+ *  Fuse line (lib/cards/fuse.ts cardFuseBarText — read from the halves'
+ *  text, which the bar takes it out of), every line centred on the bar
+ *  whatever the card's alignment switch says (print centres it on every
+ *  fuse card), no stat badge reaching it. Null on a frame without one or
+ *  for a card whose halves hold no Fuse line (the bar draws empty). Both
+ *  renderers set it from the same text. */
+export function fuseBarLayout(layout: FrameProfile, aspect: number, text: string | null): RulesLayout | null {
+  const bar = layout.fuseBar;
+  if (!bar || !text) return null;
+  const slot = bar.rules;
+  return fromTopWhenOverflowing(
+    fitRulesLayout({
+      rulesText: text,
+      flavorText: null,
+      rect: slot.rect,
+      aspect,
+      sizePct: slot.sizePct,
+      lineHeight: slot.lineHeight,
+      padPx: slot.padPx ?? RULES_BOX_PAD_PX,
+      vAlign: slot.vAlign ?? "center",
+      align: "center",
+      divider: false,
+      ...(layout.symbolStyle ? { symbolStyle: layout.symbolStyle } : {}),
+      keepOuts: [],
+    }),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Drawing geometry
 // ---------------------------------------------------------------------------
