@@ -197,9 +197,11 @@ describe.skipIf(Boolean(capture))("the fuse gap moves the fuse printings' match 
       } else if (a.match !== b.match) changed.push(`${key}: match`);
     }
     expect(changed).toEqual([]);
-    // The fuse fixture's 2015 printings (24) and the part-colour fixture's
-    // Wear // Tear CMR #456.
-    expect(fuse).toBe(25);
+    // The fuse fixture's 2015 printings (24), the part-colour fixture's
+    // Wear // Tear CMR #456 — and, since the fuse dress (TODO 4.7's fuse),
+    // its four references in the reference-printings fixture (CMR #456, DMC
+    // #174, MOC #343, GK1 #45).
+    expect(fuse).toBe(29);
     // …and its 2003-frame printings (21), and any other fixture's DGM card.
     expect(older).toBeGreaterThanOrEqual(21);
   }, 600_000);
