@@ -54,6 +54,7 @@ import {
   isSagaCreatureDress,
   isLayoutSkin,
   isAskOnlyFrame,
+  isPickOnlyFrame,
   tokenFrameFor,
   type CardKind,
   type FrameColorKey,
@@ -183,6 +184,9 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         // MH2 sketch walker stood in for every walker whose own frames
         // weren't verified in a colour, the ZNR full-art frame for a token.
         choice.group !== "showcase" &&
+        // …nor a PICK-only frame (PICK_ONLY_FRAMES: the 1997 frame's reprint
+        // look, TODO 4.10e — never another frame's stand-in).
+        !isPickOnlyFrame(choice.template) &&
         Boolean(dfcBodyOf(choice.template)?.land) === Boolean(dfcBodyOf(wanted)?.land) &&
         choice.availableColorKeys.includes(keyFor(choice.template)),
     );

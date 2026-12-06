@@ -514,6 +514,47 @@ export const MH2_SKETCH_STAMP_FOLDERS = {
 };
 
 // ---------------------------------------------------------------------------
+// …and its WALKER body (`mh2sketchpw`, TODO 4.67 follow-up, owner 2026-12-05):
+// MH2 #363 / #367 / #368 are stamped mythics, the oval under the ability
+// box's foot arched over it as on the borderless walkers. The sketch walker's
+// masters draw that foot on the published m15pw shape — a 4-row black
+// outline (1922–1925), an 11-row rim in the sketch's colour (1926–1936) and
+// the black bar from 1937 (WALKER_BLACK_BAR_TOP), the box above
+// see-through: the borderless walkers' structure exactly, so the piece is
+// built with WALKER_ARCH itself. The three prints read the same
+// arch as WALKER_ARCH_LIFT_PX within the scans' precision (Scryfall PNGs,
+// 745 × 1040 resampled to 1500 × 2100, measuring only: the outline's upper
+// edge column by column, 25.7 ± 1.5 px at the centre from x 660 to x 840,
+// against the thirteen prints' 24.3 from 666 to 834), so the piece is lifted
+// by that measured table rather than three noisy scans.
+// ---------------------------------------------------------------------------
+
+/** The sketch walker's arch spec: the walkers' own (their lift, box and
+ *  bar, 1937 — every published mh2sketchpw master's first all-black row
+ *  under its 11-row rim, 1926–1936). */
+/** @type {ArchSpec} */
+export const MH2_SKETCH_WALKER_ARCH = WALKER_ARCH;
+
+/** The sketch walker's pieces: mh2sketchpwholostamp/<key> over
+ *  mh2sketchpw/<key>, the seven keys and the ten pairs (a pair's foot is its
+ *  hybrid drawing's own colours). */
+export const MH2_SKETCH_WALKER_STAMP_FOLDERS = {
+  mh2sketchpwholostamp: {
+    keys: Object.fromEntries([...MH2_SKETCH_MONO_KEYS, "c", ...BORDERLESS_STAMP_PAIRS].map((k) => [k, `mh2sketchpw/${k}`])),
+    // (No other master is drawn under a key: each piece is its own master's.)
+    sharedBy: {},
+    arch: MH2_SKETCH_WALKER_ARCH,
+    liftTable: "WALKER_ARCH_LIFT_PX",
+    derivedFrom: 'the published Modern Horizons 2 sketch walker masters named per key below (PipGlyph\'s own re-cut: see "mh2sketchpw")',
+    notes: [
+      "PipGlyph's own derivation (TODO 4.67 follow-up): the holofoil stamp's notch on the Modern Horizons 2 sketch walker — the ability box's foot (its black outline and the rim under it) arched over the oval, as MH2 #363 / #367 / #368 (stamped mythics) draw it. No CC piece and no scan is read by the build: every painted pixel is the published master's own outline, rim and black, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs WALKER_ARCH_LIFT_PX (thirteen stamped borderless walkers, 24.3 px at the centre from x 666 to x 834): the three sketch walkers read the same arch within the scans' precision (25.7 ± 1.5 px, x 660–840). Above it the box keeps its own pixels.",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval, as on the borderless walkers. Nothing of a hologram is in a piece.",
+    ],
+  },
+};
+
+// ---------------------------------------------------------------------------
 // The PREPARE frame's arch (TODO 4.27b): print arches the text box's foot —
 // the bottom bevel, the pinline and the black under it — over the oval across
 // the creature's box AND the strip under the page; the numbers and the

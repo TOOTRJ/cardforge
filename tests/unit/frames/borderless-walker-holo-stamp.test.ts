@@ -44,7 +44,7 @@ import {
 } from "@/lib/cards/loyalty-rows";
 import { lineHitsKeepOut, rectPx } from "@/lib/cards/rules-layout";
 import { walkerSizePct } from "@/lib/cards/rules-box";
-import { M15BORDERLESSPW_HOLO_STAMP, M15PW_COLLECTOR, getFrameProfile } from "@/lib/cards/template-layout";
+import { M15BORDERLESSPW_HOLO_STAMP, M15PW_COLLECTOR, MH2SKETCHPW_HOLO_STAMP, getFrameProfile } from "@/lib/cards/template-layout";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 
 // ---------------------------------------------------------------------------
@@ -85,8 +85,13 @@ function onDisk(rel: string): Buffer | null {
   return null;
 }
 
-const WALKERS = ["m15borderlesspw", "m15borderlesspwtall"] as const;
+// (The Modern Horizons 2 sketch walker — a 4.67 follow-up, #871 — is the
+// tall walker's box with these walkers' foot, arch, slot rect and keep-out:
+// its own pieces, `mh2sketchpwholostamp`, built from its own masters.)
+const WALKERS = ["m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"] as const;
 const FOLDER = "m15borderlesspwholostamp";
+const SLOT_OF = { m15borderlesspw: M15BORDERLESSPW_HOLO_STAMP, m15borderlesspwtall: M15BORDERLESSPW_HOLO_STAMP, mh2sketchpw: MH2SKETCHPW_HOLO_STAMP } as const;
+const FOLDER_OF = { m15borderlesspw: FOLDER, m15borderlesspwtall: FOLDER, mh2sketchpw: "mh2sketchpwholostamp" } as const;
 const facts = (colorKey: string, over: Record<string, unknown> = {}) =>
   ({ colorKey, colors: ["blue"], rarity: "mythic", cost: "{2}{U}{U}", cardType: "planeswalker", supertype: "Legendary", ...over }) as Parameters<typeof resolveHoloStamp>[2];
 
@@ -124,7 +129,12 @@ describe("the borderless walkers' arch (measured 2026-10-16)", () => {
       aboveRows: true,
     });
     for (const t of WALKERS) {
-      expect(getFrameProfile(t).overlays, t).toEqual([M15BORDERLESSPW_HOLO_STAMP]);
+      expect(getFrameProfile(t).overlays, t).toEqual([SLOT_OF[t]]);
+      // The sketch walker's slot is this one but for its own pieces (its
+      // pairs too).
+      const own = SLOT_OF[t];
+      expect({ ...own, assetPathTemplate: null, keys: null }, t).toEqual({ ...slot, assetPathTemplate: null, keys: null });
+      expect(own.assetPathTemplate, t).toBe(`/frames/${FOLDER_OF[t]}/{key}.png`);
       expect(getFrameProfile(t).collector, t).toEqual(M15PW_COLLECTOR);
       expect(getFrameProfile(t).collector?.markLine, t).toBe(2);
       expect(COLLECTOR_TEMPLATES).toContain(t);
@@ -157,7 +167,7 @@ describe("what draws (resolveHoloStamp) and where", () => {
   it("auto on a rare or mythic draws the colour's piece on both frames; a common draws none; a triangle draws nothing and saves as none", () => {
     for (const t of WALKERS) {
       for (const k of ["w", "u", "b", "r", "g", "m", "c"]) {
-        expect(resolveHoloStamp(getFrameProfile(t), { stamp: "auto" }, facts(k))?.notch.path, `${t}/${k}`).toBe(`/frames/${FOLDER}/${k}.png`);
+        expect(resolveHoloStamp(getFrameProfile(t), { stamp: "auto" }, facts(k))?.notch.path, `${t}/${k}`).toBe(`/frames/${FOLDER_OF[t]}/${k}.png`);
       }
       expect(resolveHoloStamp(getFrameProfile(t), { stamp: "auto" }, facts("u", { rarity: "common" })), t).toBeNull();
       expect(resolveHoloStamp(getFrameProfile(t), { stamp: "oval" }, facts("u", { rarity: "common" })), t).not.toBeNull();
@@ -197,7 +207,7 @@ describe("the ability rows hold against the arch", () => {
     "You get an emblem with whenever you cast a spell copy it you may choose new targets for the copy and creatures you control get plus two plus two and gain flying vigilance and trample until end of turn then draw a card for each card in your hand and each opponent mills that many cards and loses that much life".split(" ");
   const lastAbility = (n: number) => `${Array.from({ length: n }, (_, i) => SWEEP[i % SWEEP.length]).join(" ")}.`;
   const abilitiesFor = (t: string, n: number): LoyaltyAbility[] => [
-    ...(t === "m15borderlesspwtall" ? [{ cost: null, text: "Creatures you control have ward 1." }] : []),
+    ...(t === "m15borderlesspwtall" || t === "mh2sketchpw" ? [{ cost: null, text: "Creatures you control have ward 1." }] : []),
     { cost: "+1", text: "Scry 2." },
     { cost: "−3", text: "Return target creature card from your graveyard to your hand." },
     { cost: "−8", text: lastAbility(n) },
@@ -249,9 +259,12 @@ describe("the ability rows hold against the arch", () => {
     // the first cut stepped 10 and 9). Layout v75 moved the tall walker's
     // (its four rows' badges at print's size: a size step that parts two of
     // them comes before one that lets them meet) — 3 of 70 step down now.
+    // The sketch walker's box is the tall walker's (TALL_WALKER_SHIFT_PCT),
+    // its static over three rows as on print: the same lifts and steps.
     expect(summary).toEqual({
       m15borderlesspw: { lifted: [51, 52, 53, 54, 56, 57, 58, 66, 67, 68, 69, 70], stepped: [37, 38, 63, 64, 65, 66] },
       m15borderlesspwtall: { lifted: [37, 38, 49, 50, 57, 58, 59, 60, 67], stepped: [68, 69, 70] },
+      mh2sketchpw: { lifted: [37, 38, 49, 50, 57, 58, 59, 60, 67], stepped: [68, 69, 70] },
     });
   });
 

@@ -237,7 +237,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Ixalan parchment land back (TODO 5.8: an opaque parchment round
     //   its window, no sample — a back body).
     // + the Modern Horizons 2 sketch walker (TODO 4.67 follow-up: no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(126);
+    // + the 1997 frame's reprint look (TODO 4.10e: retro's opaque masters,
+    //   no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(128);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

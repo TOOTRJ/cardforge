@@ -5,6 +5,8 @@ import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { classTextFits, caseTextFits } from "@/lib/cards/class-case";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { importedAnatomy, resolveTwoColor } from "@/lib/cards/anatomy";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
 // TODO 4.5e — every Class and Case printing on Scryfall (100, captured
@@ -15,9 +17,10 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //   • short of the frame in the card's colour: main's landing, M15 — the
 //     note naming 4.5e now, where main's named 4.27;
 //   • once the frame is verified: EXACT on `class` / `case` for a plain
-//     one-colour printing; NEAREST there for the two-colour Classes (the gold
-//     frame until the gold-split pairs, PR 2) and the textured 2026 printings
-//     (the starfield look, PR 3); the colourless Case (MKM #1) lands on main's
+//     printing — the two-colour Classes on their gold-split pairs since PR 2
+//     (riding the `m` tick, the switch on as printed) and every stamped one
+//     with its stamp; NEAREST there for the textured 2026 printings (the
+//     starfield look, PR 3); the colourless Case (MKM #1) lands on main's
 //     M15 whatever is ticked — its print is the see-through frame (PR 3),
 //     never `case/c`'s artifact stand-in (owner decision 12; the #858
 //     check); the borderless one-offs stay 4.38's.
@@ -38,6 +41,7 @@ const UNVERIFIED = new Set(ALL.filter((k) => !k.startsWith("class/") && !k.start
 const plain = (key: string) => card(key).border_color === "black";
 const textured = (key: string) => (card(key).frame_effects ?? []).includes("enchantment");
 const twoColour = (key: string) => (card(key).colors ?? []).length === 2;
+const hybrid = (key: string) => twoColour(key) && /\{[WUBRG]\/[WUBRG]\}/.test(card(key).mana_cost ?? "");
 
 describe("the Class and Case printings, imported", () => {
   it("captures all 100: 73 Classes, 27 Cases", () => {
@@ -96,12 +100,26 @@ describe("the Class and Case printings, imported", () => {
         expect(patch.frame_template, key).toBe("m15");
       } else {
         expect(patch.frame_template, key).toBe(card(key).layout);
-        expect(patch.frame_match?.status, key).toBe(twoColour(key) || textured(key) ? "nearest" : "exact");
+        // The two-colour Classes are exact since PR 2 (the gold-split pairs,
+        // riding the `m` tick), the switch on as printed; the textured 2026
+        // printings stay nearest (the starfield, PR 3).
+        // (YSOS #13, an Arena card, is a HYBRID two-colour Class: no hybrid
+        // dress is built — none was printed on paper — so it stays nearest
+        // with that gap, and DRAWS the gold-split pair: the next test.)
+        expect(patch.frame_match?.status, key).toBe(textured(key) || hybrid(key) ? "nearest" : "exact");
+        expect(patch.printed_two_color, key).toBe(twoColour(key) ? true : undefined);
+        // What the card draws on its landing: every two-colour Class its
+        // pair's gold-split master (the switch on, the pair as its colour).
+        const { style, colorIdentity } = importedAnatomy(patch, patch.frame_template);
+        const look = resolveTwoColor(getFrameProfile(patch.frame_template ?? ""), style, { colors: colorIdentity, cost: patch.cost ?? null, cardType: patch.card_type ?? null });
+        expect(look, key).toEqual(twoColour(key) ? { pair: patch.color_pair, dress: "split", masterKey: patch.color_pair } : null);
+        // The stamp follows the printing (PR 2: the notch on both frames).
+        expect(patch.printed_stamp, key).toBe(card(key).security_stamp === "oval" ? "oval" : "none");
       }
     }
     expect(table).toEqual({
-      "exact class": 41,
-      "nearest class": 29,
+      "exact class": 62,
+      "nearest class": 8,
       "exact case": 25,
       "nearest case": 1,
       // MKM #1 (main's M15), and the borderless one-offs where main landed
@@ -109,6 +127,26 @@ describe("the Class and Case printings, imported", () => {
       "nearest m15": 3,
       "unsupported m15": 1,
     });
+  });
+
+  it("draws the Arena hybrid Class (YSOS #13) on the gold-split pair — the hybrid dress falls back to split, as on every split-only frame", () => {
+    // PR 2 (the #869 check): with `class/m` ticked the import lands on
+    // `class` NEAREST (the `two-colour-hybrid` gap: no hybrid dress, none
+    // printed on paper) with the switch ON and the pair as its colour, and
+    // resolveTwoColor falls back from the hybrid dress to the split one —
+    // where main drew the plain gold frame (["multicolor"], no pair
+    // masters). A new hybrid-cost Class in the creator draws the same.
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card("ysos-13")), VERIFIED);
+    expect(hybrid("ysos-13")).toBe(true);
+    expect(patch.frame_template).toBe("class");
+    expect(patch.frame_match?.status).toBe("nearest");
+    expect(patch.frame_match?.gaps).toEqual(["two-colour-hybrid"]);
+    const { style, colorIdentity } = importedAnatomy(patch, "class");
+    expect(style.twoColor).toBe(true);
+    expect(colorIdentity).toEqual(["black", "green"]);
+    expect(resolveTwoColor(getFrameProfile("class"), style, { colors: colorIdentity, cost: "{B/G}", cardType: "enchantment" })).toEqual({ pair: "bg", dress: "split", masterKey: "bg" });
+    // Off, the gold frame — the look main drew.
+    expect(resolveTwoColor(getFrameProfile("class"), { twoColor: false }, { colors: colorIdentity, cost: "{B/G}", cardType: "enchantment" })).toBeNull();
   });
 
   it("is main's landing short of the frame in its colour — the match naming the frame it waits for", () => {
