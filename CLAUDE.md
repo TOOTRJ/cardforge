@@ -1714,11 +1714,20 @@ Rules and gotchas:
   - the shield is the `m15pw` piece's luma inverted, published as
     `mh2sketchpw/loyalty/<k>`, with dark digits and no outline (drop the
     `shadowCss` key, never `undefined`).
-  The loyalty-cost badges stay every walker's until 4.5b b3's `badgeSet`;
-  print's are white — they and the oval stamp's notch are the follow-up
-  (owner 2026-12-05), and the frame is not ticked until it lands, so no
-  card is saved on it before (no bump). Print's pencil row divider is not
-  drawn. `showcase/mh2/sketch/walker` is exact once verified, nearest on
+  Its loyalty-cost badges are its OWN white set (`walkerAnatomy({ badges })`
+  → `LoyaltyRowsSlot.badgeSet`, read through `loyaltyBadgeAssetFor(cost,
+  set)` in both renderers and the bake preload; no set = MSE's M15 badges,
+  so every other walker is unchanged): m15pw's badges by rule D (owner
+  2026-12-05: the face inverted, the ring at 0.6 of m15pw's, a 2 px black
+  line on both its sides — `sketchBadge`, `scripts/lib/mh2-sketch-walker.mjs`),
+  and the oval stamp's notch (`mh2sketchpwholostamp/<7 keys + 10 pairs>`,
+  the walker master's own foot along the walkers' arch, `WALKER_ARCH`;
+  opt-in, "auto" = rare or mythic). Both came with layout v78
+  (`MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION`, a sweep scoped to
+  `mh2sketchpw`: it re-bakes nothing — the frame was unticked, so no card
+  was on it; the cron only re-stamps the other published cards); tick
+  `mh2sketchpw` only once v78 is deployed. Print's pencil row divider is
+  not drawn. `showcase/mh2/sketch/walker` is exact once verified, nearest on
   `m15pw` until then. `docs/FRAMES.md` "The Modern Horizons 2 sketch walker".
 - The older full-art basics (`m15fullartlandzen`, `m15fullartlandsnc`,
   `m15fullartlandthb`; TODO 4.40 / 4.41): STORED templates of their own in
