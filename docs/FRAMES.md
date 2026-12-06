@@ -5667,19 +5667,30 @@ outline and rim follow through the same function — never a pasted region
 (#862's check: pasting only the shared part left seams at the pairs' ends
 and their rim untoned). The tone keeps the bar's SHADING (`keepShade`,
 cc-frames.mjs `SHADE_KEPT`; #862's checks): only the FLAT FILL takes the
-shift — a pixel within 0.9–1.1 × its luminance and 0.02 of its chromaticity
-((r, g, b) ÷ (r + g + b)), crossing over by 0.7 / 1.3 × and 0.05. Every
-other pixel — the rim under the outline, the top highlight (rows
-1186–1194), the shadow strip along the bar's foot (rows ~1289–1299), the end
-bevels light and dark, a pair's own colour — keeps its own hue: its channels
-scaled together to the fill's luminance curve (× luma(to) ÷ luma(from) below
-the fill; its distance to white scaled as the fill's above it, which is the
-shift's own luminance change there), so its hue and its darkness or
-lightness against the fill are m15's. And no pixel's clear lead turns (a
-channel 3 levels or more ahead and 10 of spread; the guard sets in from 2 and
-8): where the shift would turn another channel strongest, its share is cut
-back to the most that keeps the lead — a near-grey pixel (w's and b's bars)
-is left to print's read. The plain shift had moved every darker pixel by
+shift — a pixel inside the fill's OWN measured luminance band (each source's
+`keepShade.fill`: the 0.01st–99.99th percentiles of luma ÷ luma(from) over
+the fill, `typeBarTones.fillBand`, measured again by the build; crossing over
+by 0.2 × beyond it) AND inside the bar's edge bevels (`typeBarTones.inner`:
+none of the shift on the bar's edge row, all of it from 6 px in). No hue test:
+the fill's whole texture tones as one (#862's check of 07614a38b: a
+chromaticity limit left 9.5 % of r's own orange mottling untoned beside toned
+neighbours — hard flecks, the texture stronger than m15's). Every other
+pixel — the rim under the outline, the top highlight's edge, the shadow strip
+along the bar's foot (rows ~1289–1299), the end bevels light and dark, a
+pair's own colour — keeps its own hue: its channels scaled together to the
+fill's luminance curve (× luma(to) ÷ luma(from) below the fill; its distance
+to white scaled as the fill's above it, which is the shift's own luminance
+change there; the scale capped at 255, never a channel clamped, so no lead
+ties), so its hue and its darkness or lightness against the fill are
+m15's. And the shift never carries a channel past the one leading a pixel
+where the tone keeps that pair's order itself: the overtaking channel is
+held 1.5 levels under the lead (a hold, never a cut of the whole shift, so
+neighbours stay neighbours); a pair the tone turns round itself — w's and
+b's near-grey bars, where print reads blue a level or two over red — is left
+to print. The shift is FITTED so each source's toned fill lands on print's
+read (`to` moved until the fill's mean over the read rect is `to` ± 0.5: the
+shift's fade toward white and the holds fall short of it otherwise; u's
+blue stops at 255). The plain shift had moved every darker pixel by
 the fill's whole shift (u's strip mauve, r's slate, the gold one
 blue-grey) and every lighter or paler one toward cool white (the gold top
 highlight and end bevels); print's bevels read near-neutral-warm, and
@@ -5699,9 +5710,12 @@ the window's foot), each read clamped to 255 (white's raw reads run over it
 — the read's noise, which must not pull a median up), then each colour's
 median — `MUTATE_MEASURED.typeBars`; checked on our own bakes, where the bar
 is known (within 1–13 levels). `tests/unit/frames/mutate-recipe.test.ts`
-pins every published object and holds the tone: no clear lead turns
-anywhere in the bar (rim, top highlight, strip, end bevels, fill), no two
-neighbours m15 draws within 4 levels of luminance end up more than 8 apart,
+pins every published object and holds the tone: each fill within 2.5
+levels of print's read; no clear lead turns anywhere in the bar (rim, top
+highlight, strip, end bevels, fill) but a pair print's own read turns round;
+no two neighbours m15 draws within 4 levels of luminance end up more than 8
+apart, nor, inside the fill, within 4 levels on every channel more than 8
+apart on any; no fill's texture (each channel's spread) stronger than m15's;
 the pairs' rim is `m`'s within 8 levels, and the strip keeps its darkness
 against the fill. A tone change after a tick is a correction.
 

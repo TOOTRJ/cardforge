@@ -242,6 +242,84 @@ function wholeBarOf(data) {
   }
   return { fill, bar, area, footArea: area - fillArea, edgeArea };
 }
+/** The fill's own luminance band (TONES.fillBand): the quantiles of
+ *  luma ÷ luma(from) over its rect, rounded to 3 places. */
+function fillBandOf(data, from) {
+  const { rows, x, quantiles } = TONES.fillBand;
+  const fromLuma = 0.2126 * from[0] + 0.7152 * from[1] + 0.0722 * from[2];
+  const v = [];
+  for (let y = rows[0]; y <= rows[1]; y++) for (let xx = x[0]; xx <= x[1]; xx++) v.push(luma(data, (y * W + xx) * 4) / fromLuma);
+  v.sort((a, b) => a - b);
+  return quantiles.map((q) => Math.round(v[Math.floor(q * (v.length - 1))] * 1000) / 1000);
+}
+/** How far inside its edge bevels each pixel of a bar lies (TONES.inner:
+ *  0 at `inner[0]` px from the bar's edge or nearer, 255 from `inner[1]` px
+ *  in) — the flat fill's place (keepShade's `inner`): the rim, the top
+ *  highlight, the foot's strip and the end bevels keep their hue wherever
+ *  their luminance falls. */
+function innerOf(bar) {
+  const [near, far] = TONES.inner;
+  const dist = new Uint16Array(W * H);
+  let ring = [];
+  for (let i = 0; i < W * H; i++) {
+    if (!bar[i]) continue;
+    const x = i % W;
+    if (x === 0 || x === W - 1 || !bar[i - 1] || !bar[i + 1] || !bar[i - W] || !bar[i + W]) {
+      dist[i] = 1;
+      ring.push(i);
+    }
+  }
+  for (let d = 2; d <= far && ring.length; d++) {
+    const next = [];
+    for (const i of ring) {
+      for (const j of [i - 1, i + 1, i - W, i + W]) {
+        if (bar[j] && !dist[j]) {
+          dist[j] = d;
+          next.push(j);
+        }
+      }
+    }
+    ring = next;
+  }
+  const inner = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    if (!bar[i]) continue;
+    const d = dist[i] || far;
+    inner[i] = Math.round(255 * Math.min(1, Math.max(0, (d - near) / (far - near))));
+  }
+  return inner;
+}
+/** The mean of a toned source's fill over print's read rect (TONES.read). */
+function readMean(data) {
+  const sum = [0, 0, 0];
+  let n = 0;
+  for (let y = TONES.read.rows[0]; y <= TONES.read.rows[1]; y++) {
+    for (let x = TONES.read.x[0]; x <= TONES.read.x[1]; x++) {
+      const o = (y * W + x) * 4;
+      for (let c = 0; c < 3; c++) sum[c] += data[o + c];
+      n++;
+    }
+  }
+  return sum.map((v) => v / n);
+}
+/** The tone that lands the source's toned fill ON print's read (#862's
+ *  check: the shift fades toward white over the fill's lighter pixels and
+ *  the holds keep a few leads, so the plain tone fell 2–6 levels short, the
+ *  gold fill's blue most): the same tone with `to` moved until the toned
+ *  fill's mean over the read rect is `to` (±0.5 a channel, `to` within
+ *  0–255). Every key of the source takes this one tone. */
+function fitTone(sourceData, tone) {
+  const { bar } = wholeBarOf(sourceData);
+  const inner = innerOf(bar);
+  let fitted = { ...tone, to: [...tone.to] };
+  for (let k = 0; k < 12; k++) {
+    const mean = readMean(toneSourceRegions(sourceData, W, H, { type: bar }, { type: fitted }, { inner: { type: inner } }));
+    const miss = tone.to.map((v, c) => v - mean[c]);
+    if (miss.every((d, c) => Math.abs(d) <= 0.5 || (d > 0 && fitted.to[c] >= 255))) break;
+    fitted = { ...fitted, to: fitted.to.map((v, c) => Math.min(255, Math.max(0, Math.round((v + miss[c]) * 10) / 10))) };
+  }
+  return fitted;
+}
 /** Per source bar: its tone's `from` read again, and how much of it the
  *  keys that take it share (what provenance says). */
 const toned = {};
@@ -266,6 +344,11 @@ for (const [source, def] of Object.entries(TONES.sources)) {
   if (mean.some((v, c) => Math.abs(v - def.tone.from[c]) > 3)) {
     throw new Error(`typeBarTones["${source}"].from ${def.tone.from.join(",")} is not ${source}'s bar (${mean.join(",")}) — read it again`);
   }
+  // …and its keepShade band is the fill's own (TONES.fillBand).
+  const band = fillBandOf(sourceData, def.tone.from);
+  if (band.some((v, i) => Math.abs(v - def.tone.keepShade.fill[i]) > 0.0051)) {
+    throw new Error(`typeBarTones["${source}"].keepShade.fill ${def.tone.keepShade.fill.join("–")} is not ${source}'s fill band (${band.join("–")}) — measure it again`);
+  }
   // ONE bar: every other key's parent is the source's bar pixel for pixel (a
   // few levels of anti-aliasing at most) but for the outline rows and ends a
   // pair master colours by its pair — the build refuses less than 95 %. The
@@ -286,7 +369,7 @@ for (const [source, def] of Object.entries(TONES.sources)) {
     if (others.every((d) => Math.abs(d[o] - sourceData[o]) + Math.abs(d[o + 1] - sourceData[o + 1]) + Math.abs(d[o + 2] - sourceData[o + 2]) <= 6)) shared++;
   }
   if (shared / area < 0.95) throw new Error(`the parents of ${def.keys.join(" ")} share only ${shared} of ${source}'s ${area} bar pixels — not one bar`);
-  toned[source] = { shared, area, footArea, mean };
+  toned[source] = { shared, area, footArea, mean, tone: fitTone(sourceData, def.tone) };
   for (const key of def.keys) {
     if (toneOf[key]) throw new Error(`${key} takes two sources' bars (${toneOf[key]}, ${source})`);
     toneOf[key] = source;
@@ -304,7 +387,8 @@ const ownKeyOf = (source) => {
 function withTonedBar(key, data) {
   const source = toneOf[key];
   if (!source) return data;
-  return toneSourceRegions(data, W, H, { type: wholeBarOf(data).bar }, { type: TONES.sources[source].tone });
+  const { bar } = wholeBarOf(data);
+  return toneSourceRegions(data, W, H, { type: bar }, { type: toned[source].tone }, { inner: { type: innerOf(bar) } });
 }
 
 async function write(template, key, out) {
@@ -368,9 +452,11 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
                 ? `${source}.png's type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade) gives the tone; every key's own WHOLE bar is toned by it — ${ownKeyOf(source)}'s is the source's, and the other keys' parents share ${toned[source].shared} of its px pixel for pixel (the outline rows and ends the pairs colour by their pair apart), which come out identical, their own ends and rim through the same function`
                 : `${source}.png's type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade), toned whole in ${def.keys[0]}'s parent (its own source)`,
             tone: describeSourceToneTable({ type: def.tone }).type,
+            fitted: `the shift aimed at ${toned[source].tone.to.join(", ")} so the toned fill's mean over the read rect lands on print's ${def.tone.to.join(", ")} (±0.5; the shift's fade toward white and the holds fall short of it otherwise)`,
           },
         ]),
       ),
+      typeBarFill: `the flat fill that takes the shift: each source's own luminance band (keepShade.fill: the ${TONES.fillBand.quantiles.join(" and ")} quantiles of luma ÷ luma(from) over rows ${TONES.fillBand.rows.join("–")}, x ${TONES.fillBand.x.join("–")}, measured again by the build) and its place, ${TONES.inner[0]}–${TONES.inner[1]} px inside the bar's edge (keepShade's inner ramp: the rim, the top highlight's edge, the strip and the end bevels keep their hue)`,
       typeBarRead: "print's bar read per card against the print (owner 2026-12-05): B = (P − 0.25·A) / 0.75 per text-free column of the bar (P rows 1200–1285, A the painting above the window's foot, rows 1120–1160), each read clamped to 255 first (a read over it is the read's noise, and can't pull a median up), then each class's median per channel (the mean of the two middle reads for an even count) — scripts/lib/mutate-2020.mjs MUTATE_MEASURED.typeBars; c: no colourless mutate print, untoned",
     },
     colors,

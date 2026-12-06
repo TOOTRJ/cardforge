@@ -75,18 +75,39 @@ export const MUTATE_RECIPE = {
    *  A SHIFTED tone (cc-frames.mjs toneSourceRegions, the stained glass's
    *  mode): each channel moved by to − from, fading to nothing toward white
    *  — with its SHADING KEPT (`keepShade`, #862's checks; cc-frames.mjs
-   *  SHADE_KEPT): only the flat fill takes the shift; the rim, the top
-   *  highlight, the foot's strip, the end bevels light and dark and a
-   *  pair's own colour keep their hue (their channels scaled together to
-   *  the fill's luminance curve), and no clear lead turns — the plain shift
-   *  had flipped the darker ones (u's strip mauve, r's slate, gold's
-   *  blue-grey) and turned the lighter ones cool white, where no print read
-   *  says so.
+   *  SHADE_KEPT): only the flat fill takes the shift — its own measured
+   *  luminance band (`keepShade.fill`, `fillBand`) inside the bar's edge
+   *  bevels (`inner`), never a hue test (the fill's whole texture tones as
+   *  one); the rim, the top highlight's edge, the foot's strip, the end
+   *  bevels light and dark and a pair's own colour keep their hue (their
+   *  channels scaled together to the fill's luminance curve); a channel the
+   *  shift would carry past a pixel's lead is held under it where the tone
+   *  keeps that order itself — the plain shift had flipped the darker ones
+   *  (u's strip mauve, r's slate, gold's blue-grey) and turned the lighter
+   *  ones cool white, where no print read says so. The build FITS the shift
+   *  so each source's toned fill lands on `to` (the fade toward white and
+   *  the holds fall short of it otherwise; provenance names the aim).
    *  `from` is the source bar read where print's was (`read`: the bar's inner
    *  rows, the text-free columns' span; the build checks it within 3
    *  levels); `to` is print's bar, read per card (MUTATE_MEASURED.typeBars). */
   typeBarTones: {
     read: { rows: [1200, 1285], x: [140, 1280] },
+    /** The flat fill's own luminance band, each source's `keepShade.fill`
+     *  (#862's check: a fixed band and a hue test left 9.5 % of r's mottled
+     *  fill — its own texture — untoned beside toned neighbours, orange
+     *  flecks; and 12 % of the gold fill, darker toward its right end, in the
+     *  crossover): the 0.01st and 99.99th percentiles of luma ÷ luma(from) over
+     *  these rows and the fill's whole run (to its right end), rounded to
+     *  3 places — the build measures it again and refuses a difference. */
+    fillBand: { rows: [1200, 1285], x: [140, 1360], quantiles: [0.0001, 0.9999] },
+    /** …and the flat fill's PLACE: how far inside the bar's edge bevels a
+     *  pixel lies (keepShade's `inner`) — none of the shift at `inner[0]` px
+     *  from the bar's edge or nearer, all of it from `inner[1]` px in. The
+     *  rim (the bar's first row), the top highlight (~9 rows), the foot's
+     *  strip (~11) and the end bevels (~6–8 px) keep their hue wherever
+     *  their luminance falls (#862's check: the gold fill's own dark texture
+     *  reaches 0.69 × its luminance, below the rim's 0.72). */
+    inner: [1, 6],
     /** The foot's shadow strip is darker texture than the bar's flood fill
      *  (luma > `typeBar.inkLuma`) always reaches — on the gold bar ~900 of
      *  its pixels read 45–70 — so the tone's region grows from the bar,
@@ -101,12 +122,12 @@ export const MUTATE_RECIPE = {
      *  so the bar's luma line (the flood fill's `inkLuma`) leaves no seam. */
     edge: { px: 3, rows: [1185, 1299], full: 45, none: 30 },
     sources: {
-      "m15/m": { keys: ["m", "wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"], tone: { from: [204, 184, 126], to: [243, 238, 214], shift: true, keepShade: true } },
-      "m15/w": { keys: ["w"], tone: { from: [242, 240, 232], to: [249, 250, 250], shift: true, keepShade: true } },
-      "m15/u": { keys: ["u"], tone: { from: [189, 211, 227], to: [237, 242, 255], shift: true, keepShade: true } },
-      "m15/b": { keys: ["b"], tone: { from: [193, 187, 185], to: [237, 235, 239], shift: true, keepShade: true } },
-      "m15/r": { keys: ["r"], tone: { from: [243, 201, 180], to: [233, 214, 211], shift: true, keepShade: true } },
-      "m15/g": { keys: ["g"], tone: { from: [193, 206, 197], to: [215, 224, 213], shift: true, keepShade: true } },
+      "m15/m": { keys: ["m", "wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"], tone: { from: [204, 184, 126], to: [243, 238, 214], shift: true, keepShade: { fill: [0.78, 1.073] } } },
+      "m15/w": { keys: ["w"], tone: { from: [242, 240, 232], to: [249, 250, 250], shift: true, keepShade: { fill: [0.893, 1.063] } } },
+      "m15/u": { keys: ["u"], tone: { from: [189, 211, 227], to: [237, 242, 255], shift: true, keepShade: { fill: [0.928, 1.043] } } },
+      "m15/b": { keys: ["b"], tone: { from: [193, 187, 185], to: [237, 235, 239], shift: true, keepShade: { fill: [0.825, 1.125] } } },
+      "m15/r": { keys: ["r"], tone: { from: [243, 201, 180], to: [233, 214, 211], shift: true, keepShade: { fill: [0.772, 1.09] } } },
+      "m15/g": { keys: ["g"], tone: { from: [193, 206, 197], to: [215, 224, 213], shift: true, keepShade: { fill: [0.884, 1.094] } } },
     },
   },
 };
