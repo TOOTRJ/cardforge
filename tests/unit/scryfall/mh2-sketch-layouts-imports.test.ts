@@ -22,9 +22,12 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // main landed it — the aftermath and saga frames, nearest. The aftermath is
 // named only where the card can be SAVED on it: both parts' colours verified
 // there (the look on), else its whole colour (the look off). Every other
-// printing of the run — the walkers and #378 Dermotaxi included — imports
-// and remixes exactly as main did (fixtures/mh2-sketch-main-landings.json,
-// main's own code's output), and so do these two short of the tick.
+// printing of the run imports and remixes exactly as main did
+// (fixtures/mh2-sketch-main-landings.json, main's own code's output), and so
+// do these two short of the tick — the walkers on a rule of their own
+// (`showcase/mh2/sketch/walker`), and #378 Dermotaxi too
+// (`showcase/mh2/sketch/vehicle`, owner 2026-12-05: as main short of the
+// Vehicle frame's colourless tick, nearest on that frame with it).
 // ---------------------------------------------------------------------------
 
 function seedVerifiedKeys(): Set<string> {
@@ -60,6 +63,10 @@ const URZA = "mh2-380";
 /** The walkers (#363 Dakkon, #367 Geyadrone Dihada, #368 Grist): their own
  *  rule since the sketch walker body (`showcase/mh2/sketch/walker`). */
 const WALKERS = ["mh2-363", "mh2-367", "mh2-368"];
+/** #378 Dermotaxi: its own rule (`showcase/mh2/sketch/vehicle`), the Vehicle
+ *  frame once verified in colourless — compared with main short of that tick. */
+const DERMOTAXI = "mh2-378";
+const VEHICLE_TICK = "m15vehicle/c";
 
 /** What the fixture records, on this branch's code. */
 function landing(key: string, verified: ReadonlySet<string>) {
@@ -98,10 +105,13 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
       const rows = MAIN.sets[name]!;
       expect(Object.keys(rows).sort(), name).toEqual(Object.keys(printings).sort());
       for (const [key, want] of Object.entries(rows)) {
-        const got = landing(key, verified);
-        if (key === ROAD || key === URZA || WALKERS.includes(key)) {
+        // Dermotaxi as main short of the Vehicle frame's tick (main never
+        // read it: its landing is the same with it or without).
+        const got = landing(key, key === DERMOTAXI ? new Set([...verified].filter((k) => k !== VEHICLE_TICK)) : verified);
+        if (key === ROAD || key === URZA || WALKERS.includes(key) || key === DERMOTAXI) {
           // The one intended difference: the match's key (and so its sha).
-          const signature = key === ROAD ? "showcase/mh2/sketch/aftermath" : key === URZA ? "showcase/mh2/sketch/saga" : "showcase/mh2/sketch/walker";
+          const signature =
+            key === ROAD ? "showcase/mh2/sketch/aftermath" : key === URZA ? "showcase/mh2/sketch/saga" : key === DERMOTAXI ? "showcase/mh2/sketch/vehicle" : "showcase/mh2/sketch/walker";
           const { match: wantMatch, ...wantRest } = want as { match: Record<string, unknown> };
           const { match: gotMatch, ...gotRest } = got;
           expect(gotRest, `${name} ${key}`).toEqual(wantRest);
@@ -110,6 +120,17 @@ describe("the sketch aftermath and saga's imports (TODO 4.67 follow-ups)", () =>
         }
         expect(got, `${name} ${key}`).toEqual(want);
       }
+    }
+  });
+
+  it("lands #378 Dermotaxi on the Vehicle frame — nearest — wherever that is verified in colourless, the remix there too", () => {
+    for (const [name, base] of Object.entries(SETS)) {
+      expect(base.has(VEHICLE_TICK), name).toBe(true);
+      const got = landing(DERMOTAXI, base);
+      expect(got.match, name).toMatchObject({ signature: "showcase/mh2/sketch/vehicle", status: "nearest", template: "m15vehicle" });
+      expect(got.frame_template, name).toBe("m15vehicle");
+      expect(got.remix, name).toBe("m15vehicle");
+      expect(got.kind, name).toBe("artifact");
     }
   });
 

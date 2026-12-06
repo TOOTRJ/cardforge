@@ -86,10 +86,15 @@ describe("the dialog's kinds and frames", () => {
     expect([...(dbl("artifact", withC, "w")?.colorKeys ?? [])].sort()).toEqual([...COLOURS].sort());
     // A creature needs its colour alone.
     expect(dbl("creature", noC, "w")).toMatchObject({ offReason: null });
-    // …and the artifact kind is off where DBL was its only frame and `c` isn't ticked.
+    // …and a kind whose only ticked frame is DBL — a showcase — is off, `c`
+    // or not: no showcase lights a kind's chip (owner 2026-12-05, the #872
+    // check: firstAvailableFrame, the creator's chips, which the dialog
+    // mirrors); a standard of the kind lights it.
     expect(aiKindOffReason("artifact", only(["doublefeature"], ["w"]))).toBe("No frame published yet");
-    expect(aiKindOffReason("artifact", only(["doublefeature"], ["w", "c"]))).toBeNull();
-    expect(aiKindOffReason("creature", only(["doublefeature"], ["w"]))).toBeNull();
+    expect(aiKindOffReason("artifact", only(["doublefeature"], ["w", "c"]))).toBe("No frame published yet");
+    expect(aiKindOffReason("creature", only(["doublefeature"], ["w"]))).toBe("No frame published yet");
+    expect(aiKindOffReason("artifact", new Set([...only(["doublefeature"], ["w", "c"]), frameComboKey("m15artifact", "c")]))).toBeNull();
+    expect(aiKindOffReason("creature", new Set([...only(["doublefeature"], ["w"]), frameComboKey("m15", "w")]))).toBeNull();
     // What the dialog offers, the plan keeps: the frame by name for a white artifact.
     const fit = (verified: ReadonlySet<string>) =>
       frameFitOf({ template: "doublefeature", cardType: "artifact", colorIdentity: ["white"], verifiedKeys: verified, face: { cardType: "artifact" } });
