@@ -151,9 +151,33 @@ function typeBarOf(data) {
   return { inBar, dist, area };
 }
 
-/** The three cuts on a parent master's pixels. */
-function mutateOf(data) {
-  const out = Buffer.from(data);
+/** The bar's foot shade the flood fill leaves out (TONES.footShade): grown
+ *  from the bar, 8-connected, through pixels brighter than its luma floor,
+ *  within its rows. */
+function footShadeOf(data, inBar) {
+  const { rows, luma: floor } = TONES.footShade;
+  const grown = new Uint8Array(W * H);
+  const queue = [];
+  for (let y = rows[0] - 1; y <= rows[1] + 1; y++) for (let x = 0; x < W; x++) if (inBar[y * W + x]) queue.push(y * W + x);
+  while (queue.length) {
+    const i = queue.pop();
+    for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) {
+      const y = Math.floor(j / W);
+      if (y < rows[0] || y > rows[1] || inBar[j] || grown[j] || field[j] || data[j * 4 + 3] === 0) continue;
+      if (luma(data, j * 4) <= floor) continue;
+      grown[j] = 1;
+      queue.push(j);
+    }
+  }
+  return grown;
+}
+
+/** The three cuts on a parent master's pixels — the geometry (the bar's
+ *  flood fill, its alpha) read on the UNTONED parent `data`, the colours
+ *  `colours` (the parent with its toned bar pasted in): the tone moves no
+ *  alpha. */
+function mutateOf(data, colours = data) {
+  const out = Buffer.from(colours);
   const { inBar, dist, area } = typeBarOf(data);
   const barAlpha = Math.round(255 * BAR.opacity);
   for (let i = 0; i < W * H; i++) {
@@ -172,7 +196,7 @@ function mutateOf(data) {
   // The separator: the box's own top rows again, opaque.
   const rows = SEP.rows[1] - SEP.rows[0] + 1;
   for (let k = 0; k < rows; k++) {
-    data.copy(out, ((SEP.top + k) * W + BOX.left) * 4, ((SEP.rows[0] + k) * W + BOX.left) * 4, ((SEP.rows[0] + k) * W + BOX.right + 1) * 4);
+    colours.copy(out, ((SEP.top + k) * W + BOX.left) * 4, ((SEP.rows[0] + k) * W + BOX.left) * 4, ((SEP.rows[0] + k) * W + BOX.right + 1) * 4);
   }
   return { out, barArea: area };
 }
@@ -185,14 +209,24 @@ const toned = {};
 const toneOf = {};
 for (const [source, def] of Object.entries(TONES.sources)) {
   const sourceData = await raw(published(source).file);
-  const { inBar, area } = typeBarOf(sourceData);
+  const { inBar: fill, area: fillArea } = typeBarOf(sourceData);
+  // The tone's region: the bar's flood fill and the foot's shade it leaves
+  // out (footShadeOf) — the `from` is read on the fill alone.
+  const foot = footShadeOf(sourceData, fill);
+  const inBar = new Uint8Array(W * H);
+  let area = 0;
+  for (let i = 0; i < W * H; i++) if (fill[i] || foot[i]) {
+    inBar[i] = 1;
+    area++;
+  }
+  const footArea = area - fillArea;
   // The recipe's `from` is the source bar as it is, read where print's was.
   const sum = [0, 0, 0];
   let n = 0;
   for (let y = TONES.read.rows[0]; y <= TONES.read.rows[1]; y++) {
     for (let x = TONES.read.x[0]; x <= TONES.read.x[1]; x++) {
       const i = y * W + x;
-      if (!inBar[i]) continue;
+      if (!fill[i]) continue;
       for (let c = 0; c < 3; c++) sum[c] += sourceData[i * 4 + c];
       n++;
     }
@@ -226,22 +260,35 @@ for (const [source, def] of Object.entries(TONES.sources)) {
     }
   }
   if (shared / area < 0.95) throw new Error(`the parents of ${def.keys.join(" ")} share only ${shared} of ${source}'s ${area} bar pixels — not one bar`);
-  toned[source] = { coverage, data: toneSourceRegions(sourceData, W, H, { type: coverage }, { type: def.tone }), shared, area, mean };
+  // The source is toned over its WHOLE bar (#862's check: the m master's
+  // rim and ends were left untoned when only the shared part was): its own
+  // key takes all of it, every other key the part they share.
+  const whole = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) if (inBar[i]) whole[i] = 255;
+  toned[source] = { coverage, whole, data: toneSourceRegions(sourceData, W, H, { type: whole }, { type: def.tone }), shared, area, footArea, mean };
   for (const key of def.keys) {
     if (toneOf[key]) throw new Error(`${key} takes two sources' bars (${toneOf[key]}, ${source})`);
     toneOf[key] = source;
   }
 }
 
-/** A parent with its source's toned type bar pasted in, over the bar they
- *  share; a key no tone names (c) as it is. */
+/** The key whose parent IS the source (m15/m for m, m15/<k> for k). */
+const ownKeyOf = (source) => {
+  const key = source.split("/")[1];
+  const parent = MUTATE_RECIPE.templates.m15mutate.from[key] ?? MUTATE_RECIPE.templates.m15mutate.from.default;
+  return `${parent}/${key}` === source ? key : null;
+};
+/** A parent with its source's toned type bar pasted in: the source's own
+ *  key over its whole bar, every other key over the bar they share; a key
+ *  no tone names (c) as it is. */
 function withTonedBar(key, data) {
   const source = toneOf[key];
   if (!source) return data;
-  const { coverage, data: bar } = toned[source];
+  const { coverage, whole, data: bar } = toned[source];
+  const region = ownKeyOf(source) === key ? whole : coverage;
   const out = Buffer.from(data);
   for (let i = 0; i < W * H; i++) {
-    if (!coverage[i]) continue;
+    if (!region[i]) continue;
     const o = i * 4;
     out[o] = bar[o];
     out[o + 1] = bar[o + 1];
@@ -275,12 +322,13 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
     sourceFiles.add(`${parent}/${key}.png`);
     const source = toneOf[key];
     const tone = source ? TONES.sources[source].tone : null;
-    const { out, barArea } = mutateOf(withTonedBar(key, await raw(src.file)));
+    const parentData = await raw(src.file);
+    const { out, barArea } = mutateOf(parentData, withTonedBar(key, parentData));
     barAreas[key] = barArea;
     colors[key] = [
       `${parent}/${key}.png (published, sha256 ${src.sha.slice(0, 12)})`,
       ...(tone
-        ? [`its type bar ${source}'s bar toned onto print (typeBarTones: ${tone.from.join(", ")} → ${tone.to.join(", ")}, shifted)`]
+        ? [`its type bar ${source}'s bar toned onto print (typeBarTones: ${tone.from.join(", ")} → ${tone.to.join(", ")}, shifted, its shading kept)${ownKeyOf(source) === key ? ", over its whole bar" : ", over the bar it shares with the source"}`]
         : [`its type bar untoned: no colourless mutate print to read (owner answer 8)`]),
     ];
     if (!dryRun) {
@@ -305,12 +353,15 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
           source,
           {
             keys: def.keys,
-            region: `${source}.png's type bar where every one of its keys' parents shares it pixel for pixel (${toned[source].shared} of its ${toned[source].area} flood-filled px${def.keys.length > 1 ? ": the outline rows and ends the pairs colour by their pair left out" : ""}), toned once and pasted into each key's parent`,
+            region:
+              def.keys.length > 1
+                ? `${source}.png's whole type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade), toned once: pasted whole into ${ownKeyOf(source)}'s parent (its own source), and into the other keys' parents where every one of them shares it pixel for pixel (${toned[source].shared} px: the outline rows and ends the pairs colour by their pair left out)`
+                : `${source}.png's whole type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade), toned once and pasted into ${def.keys[0]}'s parent (its own source)`,
             tone: describeSourceToneTable({ type: def.tone }).type,
           },
         ]),
       ),
-      typeBarRead: "print's bar read per card against the print (owner 2026-12-05): B = (P − 0.25·A) / 0.75 per text-free column of the bar (P rows 1200–1285, A the painting above the window's foot, rows 1120–1160), each class's median per channel (the mean of the two middle reads for an even count), clamped to 255 (a read over it is the read's noise) — scripts/lib/mutate-2020.mjs MUTATE_MEASURED.typeBars; c: no colourless mutate print, untoned",
+      typeBarRead: "print's bar read per card against the print (owner 2026-12-05): B = (P − 0.25·A) / 0.75 per text-free column of the bar (P rows 1200–1285, A the painting above the window's foot, rows 1120–1160), each read clamped to 255 first (a read over it is the read's noise, and can't pull a median up), then each class's median per channel (the mean of the two middle reads for an even count) — scripts/lib/mutate-2020.mjs MUTATE_MEASURED.typeBars; c: no colourless mutate print, untoned",
     },
     colors,
     sourceFiles: [...sourceFiles].sort(),
@@ -318,7 +369,7 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
       "PipGlyph's own derivation (TODO 4.7's mutate; owner 2026-12-04, answers 1–9): the 2020 bordered mutate design is the M15 frame with a see-through type bar, a see-through mutate band at the top of the text box and the box's top edge again under it. Card Conjurer's 'Mutate' pack draws it on its older M15 drawing (title bar ~5 px, lower half 1–2 px off the published masters); every pixel here is a published master's.",
       "The numbers are scripts/lib/mutate-2020.mjs (the 60 paper printings measured 2026-12-04, design-backup/mutate/research); no scan and no Card Conjurer file is read by the build.",
       "The crown, the holofoil stamp's notch and the P/T plates are M15's own pieces (m15crown/*, m15holostamp/*, m15/pt/*): the frame's top and foot are m15's pixels.",
-      "Every colour's type bar is toned onto print before any tick (owner 2026-12-05): the mutate prints draw the see-through bar paler than m15's bars at 0.75 — the gold one most (243, 238, 214 read per card against m15's 204, 184, 126; #862's sheet 03). Each on its source (recipe.typeBarTones): m15/m's gold bar toned once and pasted into the m and the ten pair parents, m15/<k>'s bar for w u b r g; c, the artifact frame standing in, untoned (no colourless mutate print to read).",
+      "Every colour's type bar is toned onto print before any tick (owner 2026-12-05): the mutate prints draw the see-through bar paler than m15's bars at 0.75 — the gold one most (243, 238, 214 read per card against m15's 204, 184, 126; #862's sheet 03). Each on its source (recipe.typeBarTones): m15/m's gold bar toned once — whole into the m parent, the part they share into the ten pair parents — m15/<k>'s bar for w u b r g; c, the artifact frame standing in, untoned (no colourless mutate print to read). The tone keeps the bar's shading (#862's check, keepShade): its rim, its foot's shadow strip and its end bevels take the fill's change in luminance alone, their own hue kept.",
     ],
   };
 }

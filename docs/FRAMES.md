@@ -5658,17 +5658,36 @@ BAR, toned onto print before any tick (owner 2026-12-05: the gold and pair
 bar first, then every colour's): the mutate prints draw it paler than
 m15's bars at 0.75, the gold one most (gold-tan where print is pale and
 near-neutral). One tone per SOURCE bar (`MUTATE_RECIPE.typeBarTones`, shifted,
-fading toward white): m15/m's gold bar — which the ten m15/<pair> masters
-carry pixel for pixel (the build reads the bar they all share) — toned once
-and pasted into the `m` and pair parents, and m15/<k>'s own bar for w u b r
-g; `c`, the artifact frame standing in, has no colourless mutate print to
-read and is untoned. Print's bar was read per card against the print (B =
-(P − 0.25·A) ÷ 0.75 per text-free column, P the bar's inner rows, A the
-painting just above the window's foot), each colour's median, clamped to 255
-(white's raw reads run over it — the read's noise) — `MUTATE_MEASURED.typeBars`;
-checked on our own bakes, where the bar is known (within 1–13 levels).
-`tests/unit/frames/mutate-recipe.test.ts` pins every published object. A
-tone change after a tick is a correction.
+fading toward white): m15/m's gold bar, toned once over its WHOLE bar and
+pasted whole into the `m` parent — the ten m15/<pair> masters carry it pixel
+for pixel but for the outline rows and ends they colour by their pair, so
+they take the part they all share (the build reads it) — and m15/<k>'s own
+bar for w u b r g; `c`, the artifact frame standing in, has no colourless
+mutate print to read and is untoned. The tone keeps the bar's SHADING
+(`keepShade`, cc-frames.mjs `SHADE_KEPT`; #862's check): the fill takes the
+shift, while a pixel darker than it — the rim under the outline, the shadow
+strip along the bar's foot (rows ~1289–1299), the dark end bevels — crosses
+over, between 0.9 and 0.7 × the fill's luminance, to the fill's change in
+LUMINANCE alone (× luma(to) ÷ luma(from) on every channel): its own hue and
+its darkness against the fill, as m15 draws them. The plain shift had moved
+those pixels by the fill's whole shift and flipped their hue (u's strip
+mauve, r's slate, the gold one blue-grey); print's strip, seen through the
+painting, reads no colour of its own to follow (its luminance 0.49–0.63 of
+the bar's beside it on the 38 printings read, median 0.54), so the strip
+keeps m15's. The strip is toned WHOLE: its darker texture (luma 45–70, ~900
+px on the gold bar), which the bar's flood fill (luma > 70) leaves out, joins
+the tone's region (`typeBarTones.footShade`: grown from the bar through the
+foot's rows 1286–1299, never the outline under them), and the alpha cut
+stays the published master's flood fill read on the UNTONED parent — the
+tone moves no alpha. Print's bar was read per card against the print (B = (P − 0.25·A) ÷
+0.75 per text-free column, P the bar's inner rows, A the painting just above
+the window's foot), each read clamped to 255 (white's raw reads run over it
+— the read's noise, which must not pull a median up), then each colour's
+median — `MUTATE_MEASURED.typeBars`; checked on our own bakes, where the bar
+is known (within 1–13 levels). `tests/unit/frames/mutate-recipe.test.ts`
+pins every published object and holds the shading: the rim's, the strip's
+and the dark bevels' strongest channel and the strip's darkness against the
+fill stay m15's. A tone change after a tick is a correction.
 
 **The profile** (`m15mutate`): M15's entry — the CC M15 cost row and art
 slot, type bar, set symbol — with `underFrameArt` as ONE picture
@@ -5745,7 +5764,13 @@ own line end (CRLF kept).
 until the mutate frame is verified in the card's colour, then EXACT on it,
 the crown and the pair drawn there (`onceVerified`, `exactOnceVerified`).
 Short of the tick the landing is main's, and the patch keeps main's record
-(`printed_mutate_main`). Every other printing keeps main's match.
+(`printed_mutate_main`). Every other printing keeps main's match. Once
+`m15mutate` is ticked in a colour, the import chooser's "More frames"
+(`importFramePlan`) lists it for EVERY creature printing in that colour, as
+it lists any creature Variations skin (`KIND_SKIN_VARIANTS.creature`) — the
+maker's pick, never a landing: a printing without a Mutate line lands where
+it did, and picking the frame there leaves its band empty (answer 4). No
+code holds it to mutate printings (#862's check, as designed).
 
 **The AI** (its own PR): until then no AI card lands on the frame — never
 the random pool, a frame asked for by name or a stand-in; EVERY remix of a

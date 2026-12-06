@@ -939,7 +939,22 @@ export function checkSourceTone(name, tone) {
     // — a bevel or an outline thinned, a light pixel turned clear.
     if (a.to < a.from) throw new Error(`toneSourceRegions: ${name}'s alpha ${a.from} → ${a.to} would lower drawn pixels' alpha (transparency × ${((255 - a.to) / (255 - a.from)).toFixed(3)}); an alpha tone only raises it`);
   }
+  if (tone.keepShade !== undefined && (tone.keepShade !== true || !tone.shift)) throw new Error(`toneSourceRegions: ${name}'s keepShade is a shifted tone's, and only \`true\``);
   return tone;
+}
+/** A shifted tone that KEEPS ITS SHADING (`keepShade: true`, TODO 4.7's
+ *  mutate, #862's check): where a pixel's luminance falls from
+ *  SHADE_KEPT.full × luma(from) to SHADE_KEPT.none × luma(from), it crosses
+ *  over linearly from the shift to the region's change in LUMINANCE alone
+ *  (every channel × luma(to) ÷ luma(from)) — a shadow, a rim or a bevel
+ *  keeps its own hue and its darkness against the fill, never the fill's
+ *  hue shift, which a pixel darker than `from` would otherwise take whole. */
+export const SHADE_KEPT = Object.freeze({ full: 0.9, none: 0.7 });
+/** The share of the shift a pixel of luminance `l` takes under a
+ *  `keepShade` tone (the rest is the neutral gain): 1 from SHADE_KEPT.full ×
+ *  luma(from) up, 0 from SHADE_KEPT.none × luma(from) down. */
+export function shadeShiftShare(l, fromLuma) {
+  return Math.min(1, Math.max(0, (l - SHADE_KEPT.none * fromLuma) / ((SHADE_KEPT.full - SHADE_KEPT.none) * fromLuma)));
 }
 /** How much of what lies under a region still shows through it once an
  *  alpha tone is applied, as a share of what showed before: the
@@ -1017,6 +1032,19 @@ export function toneSourceRegions(buf, width, height, regions, tones) {
       // channels are far apart (the gold's blue 17 against print's 62), and
       // a gain would multiply a light streak's blue × 3.6 into violet.
       if (tone.shift) {
+        // (…and with `keepShade`, a pixel darker than the fill crosses over
+        // to the luminance change alone: SHADE_KEPT, shadeShiftShare.)
+        if (tone.keepShade) {
+          const l = luma709(out[o], out[o + 1], out[o + 2]);
+          const s = shadeShiftShare(l, fromLuma);
+          const gain = luma709(...tone.to) / fromLuma;
+          for (let c = 0; c < 3; c += 1) {
+            const v = out[o + c];
+            const target = s * (v + (tone.to[c] - tone.from[c]) * h) + (1 - s) * v * gain;
+            out[o + c] = Math.min(255, Math.max(0, Math.round(v + (target - v) * w)));
+          }
+          continue;
+        }
         for (let c = 0; c < 3; c += 1) out[o + c] = Math.min(255, Math.max(0, Math.round(out[o + c] + (tone.to[c] - tone.from[c]) * h * w)));
         continue;
       }
@@ -1046,7 +1074,12 @@ export function describeSourceToneTable(tones) {
   return Object.fromEntries(
     Object.entries(tones).map(([name, t]) => {
       if (t.mode === "luma") return [name, `${t.from.join(", ")} → ${t.to.join(", ")}, each pixel scaled by its luminance against ${t.from.join(", ")}'s (at most × 1.25)`];
-      if (t.shift) return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white`];
+      if (t.shift) {
+        const shade = t.keepShade
+          ? `; its shading kept — under ${SHADE_KEPT.full} × the fill's luminance the shift crosses over, by ${SHADE_KEPT.none} ×, to the luminance change alone (× ${(luma709(...t.to) / luma709(...t.from)).toFixed(3)} on every channel: a shadow, rim or bevel keeps its hue)`
+          : "";
+        return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white${shade}`];
+      }
       const { channel, neutral } = sourceToneGain(t);
       const alpha = t.alpha
         ? `; alpha ${t.alpha.from} → ${t.alpha.to} (each pixel's transparency × ${sourceToneAlphaScale(t.alpha).toFixed(3)}: opaque kept opaque, transparent untouched)`

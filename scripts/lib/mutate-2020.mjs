@@ -61,26 +61,42 @@ export const MUTATE_RECIPE = {
    *  single-colour bars): print draws the see-through bar paler than m15's
    *  bars at 0.75. Each tone is on the SOURCE the bar is drawn from — one
    *  per source bar, never one master by itself:
-   *    • m15/m's gold bar, which the ten m15/<pair> masters carry pixel for
-   *      pixel (the build reads the bar they all share and refuses less than
-   *      95 % of it), pasted into the `m` and pair parents;
+   *    • m15/m's gold bar, toned over its WHOLE bar and pasted whole into
+   *      the `m` parent (its own source); the ten m15/<pair> masters carry
+   *      it pixel for pixel but for the outline rows and ends they colour by
+   *      their pair, so they take the bar they all share (the build refuses
+   *      less than 95 % of it);
    *    • m15/<k>'s bar for w u b r g, its own master's.
    *  `c` (the silver artifact frame standing in) has no print to read — no
    *  colourless mutate card is printed (owner answer 8) — and is untoned.
    *  A SHIFTED tone (cc-frames.mjs toneSourceRegions, the stained glass's
-   *  mode): each channel moved by to − from, fading to nothing toward white.
+   *  mode): each channel moved by to − from, fading to nothing toward white
+   *  — and its SHADING KEPT (`keepShade`, #862's check): the bar's rim, its
+   *  foot's shadow strip and its end bevels, darker than the fill, cross
+   *  over to the fill's change in luminance alone (cc-frames.mjs
+   *  SHADE_KEPT), so each keeps its own hue and its darkness against the
+   *  fill — the plain shift had flipped them (u's strip mauve, r's slate,
+   *  gold's blue-grey) where no print read says so.
    *  `from` is the source bar read where print's was (`read`: the bar's inner
    *  rows, the text-free columns' span; the build checks it within 3
    *  levels); `to` is print's bar, read per card (MUTATE_MEASURED.typeBars). */
   typeBarTones: {
     read: { rows: [1200, 1285], x: [140, 1280] },
+    /** The foot's shadow strip is darker texture than the bar's flood fill
+     *  (luma > `typeBar.inkLuma`) always reaches — on the gold bar ~900 of
+     *  its pixels read 45–70 — so the tone's region grows from the bar,
+     *  8-connected, through pixels brighter than `luma` within these rows
+     *  (never the outline under them, ≤ 40): the strip is toned whole, no
+     *  untoned blotches (#862's check). The ALPHA cut stays the published
+     *  master's flood fill, read on the untoned parent. */
+    footShade: { rows: [1286, 1299], luma: 45 },
     sources: {
-      "m15/m": { keys: ["m", "wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"], tone: { from: [204, 184, 126], to: [243, 238, 214], shift: true } },
-      "m15/w": { keys: ["w"], tone: { from: [242, 240, 232], to: [251, 252, 250], shift: true } },
-      "m15/u": { keys: ["u"], tone: { from: [189, 211, 227], to: [237, 242, 255], shift: true } },
-      "m15/b": { keys: ["b"], tone: { from: [193, 187, 185], to: [237, 235, 239], shift: true } },
-      "m15/r": { keys: ["r"], tone: { from: [243, 201, 180], to: [233, 214, 211], shift: true } },
-      "m15/g": { keys: ["g"], tone: { from: [193, 206, 197], to: [215, 224, 213], shift: true } },
+      "m15/m": { keys: ["m", "wu", "ub", "br", "rg", "gw", "wb", "ur", "bg", "rw", "gu"], tone: { from: [204, 184, 126], to: [243, 238, 214], shift: true, keepShade: true } },
+      "m15/w": { keys: ["w"], tone: { from: [242, 240, 232], to: [249, 250, 250], shift: true, keepShade: true } },
+      "m15/u": { keys: ["u"], tone: { from: [189, 211, 227], to: [237, 242, 255], shift: true, keepShade: true } },
+      "m15/b": { keys: ["b"], tone: { from: [193, 187, 185], to: [237, 235, 239], shift: true, keepShade: true } },
+      "m15/r": { keys: ["r"], tone: { from: [243, 201, 180], to: [233, 214, 211], shift: true, keepShade: true } },
+      "m15/g": { keys: ["g"], tone: { from: [193, 206, 197], to: [215, 224, 213], shift: true, keepShade: true } },
     },
   },
 };
@@ -124,11 +140,12 @@ export const MUTATE_MEASURED = {
    *  each card its median per channel (design-backup/mutate/scripts/
    *  typebar-tone.mjs, design-backup/mutate/research/tone/typebar-reads.json).
    *  Checked on our own bakes, where the bar is known: the read gives m15's
-   *  bars back within 1–13 levels. A class's `median` is per channel — the
-   *  middle read, the mean of the two middle reads for an even count — and
-   *  the tone's `to` is it, CLAMPED to 255: a read over 255 is the read's
-   *  noise (the painting under the bar lighter than the strip above the
-   *  window's foot), never a colour; it stays in the median as a read. */
+   *  bars back within 1–13 levels. Each read is CLAMPED to 255 first — a
+   *  read over 255 is the read's noise (the painting under the bar lighter
+   *  than the strip above the window's foot), never a colour, and so it can
+   *  never pull a median up — and a class's `median` is then per channel:
+   *  the middle read, the mean of the two middle reads for an even count;
+   *  the tone's `to` is it. (The reads below are as measured.) */
   typeBars: {
     gold: {
       what: "the gold bar: 9 gold printings of three colours or more and the 6 two-colour ones (their bar is m15/m's)",
@@ -153,7 +170,7 @@ export const MUTATE_MEASURED = {
     },
     w: {
       reads: { "IKO #7": [259, 262, 250], "IKO #16": [261, 260, 262], "IKO #22": [241, 239, 244], "IKO #37": [242, 244, 250] },
-      median: [251, 252, 250],
+      median: [249, 250, 250],
     },
     u: {
       reads: { "IKO #41": [249, 251, 267], "IKO #47": [239, 242, 252], "IKO #64": [227, 239, 253], "IKO #66": [237, 242, 255], "C20 #38": [235, 247, 262] },
