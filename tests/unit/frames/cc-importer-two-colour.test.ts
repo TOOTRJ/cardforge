@@ -285,7 +285,9 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
     for (const [template, def] of Object.entries(CC_TEMPLATES)) {
       // …and the old frames' ten each, made of their own finished masters
       // (TODO 4.6h; tests/unit/frames/old-frame-pair-masters.test.ts).
-      if (["modern", "modernland", "retroland"].includes(template)) {
+      // (…and the 1997 land frame's reprint look's, TODO 4.10e, built as
+      // retroland's — tests/unit/frames/retro-reprint-importer.test.ts.)
+      if (["modern", "modernland", "retroland", "retrolandreprint"].includes(template)) {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }
@@ -337,6 +339,13 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
       // land dress (tests/unit/frames/extended-art-importer.test.ts).
       if (template === "extendedart") {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["a", "w", "u", "b", "r", "g", "c", "m", ...pairs, ...pairs.map((pair) => `${pair}-h`)]);
+        continue;
+      }
+      // …and the Class's ten (TODO 4.5e PR 2): 4.6b's split recipe carried
+      // onto the class pack's own masks — the paper and the pinline split
+      // (tests/unit/frames/class-case-importer.test.ts); the Case none.
+      if (template === "class") {
+        expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }
       // …and the Strixhaven Mystical Archive's ten (TODO 4.11 wave 2): the

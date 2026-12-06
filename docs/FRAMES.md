@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 93 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -459,7 +459,11 @@ into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
   `retroland` — the pack's drawing RE-CUT edge by edge and TONED region by
   region onto the original cards of 1996–2003, gold from the MSE artwork
   cut with the same edge map (see
-  [The 1997 frame](#the-1997-frame-410a-layout-v46));
+  [The 1997 frame](#the-1997-frame-410a-layout-v46)) — and its 2021+
+  reprint look (4.10e): `retroreprint` and `retrolandreprint`, the same
+  drawing re-cut onto the 2024 reprints, as drawn but for blue, black, gold
+  and the basics' boxes (see
+  [The 1997 frame's reprint look](#the-1997-frames-reprint-look-410e));
 - the 1993 frame's five colour symbols (4.10c, layout v48): `manaoriginal`
   — the creator's old mana-symbol set, one SVG per colour holding the whole
   pip, rasterised at 216 px (a `CC_RIDERS` set, like the transform icons;
@@ -2885,6 +2889,104 @@ Tests: `tests/unit/frames/print-cut.test.ts` (the two steps),
 bump, imports), `tests/unit/render/retro-1997-bake.test.tsx` (baselines,
 shadows, discs, the slot and the print path on real bakes) and its preview
 twin under `components/`.
+
+### The 1997 frame's reprint look (4.10e)
+
+The 1997 frame as its 2021+ REPRINTS print it — Time Spiral Remastered 2021
+→ today — as a Variation of the Retro (1997) frame: `retroreprint` and its
+land frame `retrolandreprint` (owner 2026-12-05, the research's ten answers
+as recommended; research in `design-backup/retro-reprint/research/`). An
+ADDITION: two new templates, no stored card, no bump, no sweep, no badge.
+
+**What the prints are.** 1,353 paper printings in the plain look (RVR 198,
+BRR 189, BRC 174, DMR 151, INR 130, TSR 122, MH2 62, MH3 53 …), 297 30th
+Anniversary retro cards and 40 foil-etched MH1 timeshifts. The originals'
+layout, lettering and ink — so every text slot is RETRO's — in lighter,
+brighter colours. The NEWEST family defines the look (owner answer 2):
+Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad
+Remastered — one design, their colour medians equal to the decimal, the
+originals' shape within 2 px but 2.5 px wider a side. The 2021 sets (TSR,
+MH2) are the same drawing reading 1.15 % taller (rows only; their scans'
+borders thinner top and bottom); DMR sits 5 px lower.
+
+**Masters** (the frames bucket; `scripts/lib/seventh-reprint.mjs`, built by
+`scripts/import-cc-frames.mjs` with 4.10a's steps). Card Conjurer's Seventh
+drawing IS the reprints' drawing; as drawn it is their colour on white, red,
+green, the artifact, the plain land and the colourless frame; its left side
+sits 6–8 px right of the prints' and its box ends 7 px short. So:
+
+- **Re-cut** onto the 2024 prints edge by edge (`reprintEdgesFor`: the
+  outer frame and art window shared, each key's own text box; the frame
+  centred on the originals' 749.7 px). Edge RMS against each key's print
+  median 0.4–1.7 px.
+- **As drawn**: w r g, `a` (the artifact frame), `c` (the pack's `c.png`, the
+  2024 COLOURLESS frame — MH3 #384–389, INR #329–332 — drawn at 2010 × 2814,
+  worked at 1500 × 2100) and the plain land: frame body / box ΔE 4.3 / 4.4,
+  3.1 / 6.7, 6.5 / 3.8, 2.7 / 7.6, 0.7 / 0.7, 5.5 / 4.0.
+- **Toned** (owner answer 3; 4.10a's recipe A, `REPRINT_TONES`): blue (the
+  2024 frame is a teal, 17 off as drawn), black and gold — the frame body and
+  box by an offset with the drawing's texture kept, a gain per bevel side
+  (black's near-black sides by an offset): 0.2–0.6. And, found in the build,
+  the five basic lands' coloured boxes (6–14 off as drawn, lighter and more
+  saturated): the box alone moved onto Commander Masters' and Innistrad
+  Remastered's basics, read on its margins clear of the mana symbol: 0.6–2.6.
+- **Keys**: `retroreprint` w u b r g m, `c` the colourless frame and `a` the
+  artifact frame a colourless ARTIFACT paints (`artifactMasterKeys`; one `c`
+  tick publishes both); `retrolandreprint` `c` the plain land, w–g the
+  basics, `m` the PLAIN land again — the same drawing as `c` (owner
+  2026-12-05): the reprints' three-colour lands print its orange box (BRC
+  #179 Crumbling Necropolis ΔE2000 0.7–3.2 from its own set's plain lands,
+  #173 Arcane Sanctum a paler scan of the same drawing), so they import exact
+  onto it, and a two-colour land with its switch off draws it; never
+  retroland's gold-box stand-in. It is ticked with the other keys: the pairs
+  ride its tick (V-A). And the ten pairs built as retroland's (4.6h:
+  the plain land whole, the box and its ring blended 40 → 60 %W — Ravnica
+  Remastered's twenty duals), each side the coloured land AS DRAWN (the
+  layer's `untoned`): the basics' box tone is the five basic masters' alone
+  — the duals print their boxes lighter than the basics', 1.7–7.7 from the
+  sides as drawn (mean 4.5) where the basics' tone read 6.0–16.8 (the #870
+  check; ΔE76 of the per-strip medians on the box's margins).
+
+**Profile** (`RETROREPRINT`, `RETROLANDREPRINT`): RETRO's slots with the
+art slot on the masters' window (174–1328 × 211–1136 px), the name 5 px
+lower, the type line 4 px and the P/T 6 px higher (white-ink rows on 46 prints
+of the 2024 family: name baseline 168, type line 1225, P/T 1956). No white
+border (no reprint prints one), one gold (as the originals).
+
+**In the creator.** `TEMPLATE_SKIN_VARIANTS.retro` / `.retroland`: a
+Variation beside the Retro standard and land frame, labelled "2021
+Reprints"; the frame gallery sits it with the Retro border. A PICK only
+(owner answer 10, `PICK_ONLY_FRAMES` / `isPickOnlyFrame`): never a new
+card's default or a kind chip's first frame (`firstAvailableFrame`), never a
+random or AI pick, never another frame's stand-in (`resolvePublishedFrame`'s
+fallback); asked for by name it is honoured. `TREATMENT_KINDS`: the
+spell frame for creatures, instants, sorceries, enchantments and artifacts,
+the land frame for lands — no token, walker or layout kind (4.10g).
+
+**Imports** (`retro/reprint`, four rules before `masterpiece`, `showcase`
+and the 1997 era rules): a black-bordered spell, creature, artifact,
+enchantment or land on the 1997 frame released from 2021 — not Secret Lair
+(mixed designs), The List (its copies are their sources' look) or a walker,
+token, layout or double-faced card — lands on the reprint frame once it is
+verified in the card's colour, `exact`, every other old-frame gap still
+naming its own item (the tombstone mark stays nearest). A two-colour GOLD
+card is exact there too: the reprints print one gold frame, as the originals
+do (`GOLD_PAIR_TEMPLATES`; 21 prints read, left against right within the
+gold master's own shading); a HYBRID card (RVR #363 Deathrite Shaman: the
+body split black | green over a parchment box) stays nearest on the
+`two-colour-hybrid` gap. A two-colour LAND lands on the land frame's pairs
+once its `m` is ticked — the pairs ride that tick, as retroland's (V-A) —
+and a three-colour land on the plain land, `m` (BRC #173 / #179).
+Until then it lands
+where it always did: retro / retroland nearest, or — for The Brothers' War
+Retro Artifacts (a masterpiece set), the Aftermath's six retro showcases and
+a coloured artifact (owner answer 6: it prints its colour's frame) — the M15
+frame. The 2024 Eldrazi land on the frame's own `c`. Time Spiral's
+timeshifted cards (2006) stay `nearest` (owner answer 7).
+
+Tests: `tests/unit/frames/retro-reprint-importer.test.ts`,
+`tests/unit/cards/retro-reprint-profile.test.ts`,
+`tests/unit/scryfall/retro-reprint-imports.test.ts`.
 
 ### The 2003 frame (4.10b, layout v47)
 
@@ -5561,7 +5663,7 @@ boxes), so neither renderer grew a path of its own:
   column's ends (print's size within 1.2 px on average over the 14 read).
 
 No piece sits in the text column's way: the holofoil stamp's oval bites the
-frame's foot (PR 2's notch), never the text. The frames offer no centred
+frame's foot (the notch, below), never the text. The frames offer no centred
 text (owner decision 14, `rulesAlignSwitch: false`) and no crown (decision
 13: none printed). They print no power / toughness, so neither dresses a
 card whose type words say Creature (`classCaseFrameFits`: the server's kind
@@ -5605,9 +5707,15 @@ blank lines), converted whole.
 
 **The import** (`class/2015`, `case/2015` in `lib/scryfall/frame-signatures
 .ts`): a plain black-bordered Class or Case lands on M15 — main's landing —
-until its frame is verified in the card's colour, then EXACT on it. Still
-nearest there: the two-colour Classes (the gold frame until the gold-split
-pairs, PR 2) and the textured 2026 printings (the starfield look, PR 3). The
+until its frame is verified in the card's colour, then EXACT on it, the
+two-colour Classes on their gold-split pairs (PR 2: the `m` tick, the
+switch on as printed) and the stamp as printed. Still nearest there: the
+textured 2026 printings (the starfield look, PR 3) and the Arena hybrid
+Class (YSOS #13: no hybrid dress, none printed on paper) — which, with the
+`m` tick, lands there with the switch on and its pair as its colour and
+DRAWS the gold-split `bg` pair (`resolveTwoColor` falls back from the
+hybrid dress to the split one, as on every split-only frame), where main
+drew plain gold. The
 colourless Case (MKM #1) prints the see-through frame: `case/colourless`
 lands it on M15 whatever is ticked, naming the Case frame and 4.5e (PR 3) —
 never exact on `case/c`, the artifact frame standing in. The borderless
@@ -5630,9 +5738,58 @@ landing. A Card Idea whose text is outside the grammar moves a new card off
 the frame to its base (an edit or a remix keeps its own text). The guard
 stays for PR 4: `classFrameFits` keeps a text outside the grammar off them.
 
+**The two-colour Class** (PR 2, owner decision 10a — an addition each card
+opts into, `frame_style.twoColor`): `class/<pair>`, the ten gold-split pair
+masters (`twoColorMasters: ["split"]` on the class entry alone). Card
+Conjurer has no two-colour Class recipe, so it is 4.6b's carried onto the
+pack's own masks (`classPairLayers`, `scripts/lib/cc-frames.mjs`): the gold
+master whole, the pinline (pinline.svg) across 4.6b's 40→60 %W and the text
+column's paper (text.svg, toned as the monos') from the first colour's to
+the second's across 55→89 %W (`CLASS_PAIR_TEXT_RAMP`). Measured on the 21
+plain two-colour printings (AFR #217 / #222 / #228 / #230 / #233 and their
+15 promos, BLC #36): each ring's own ends as 0 and 1, the pinline crosses
+10 / 50 / 90 % at 41–42 / 49–50 / 57–58 %W on all 21; the paper, each
+column's median de-shaded between the print's own ends, fits one ramp at
+830 → 1335 px over the 11 prints whose two papers differ (the embossed and
+datestamped promos' scans read washed). No hybrid Class was printed on
+paper and no two-colour Case at all, so neither is built: a hybrid-cost
+Class (the creator's, or the Arena YSOS #13's import) draws the gold-split
+pair of its two colours (the split dress standing in, as on every
+split-only frame); a two-colour Case can't be saved on `case` at all
+(`case/m` is a documented null in `lib/cards/frame-references.json`: no gold Case was printed). The pairs ride
+the Class's `m` tick (4.6b's V-A), which is referenced to two of them (BLC
+#36 Fisher's Talent, AFR #217 Bard Class: the switch gives them their
+printed look).
+
+**The holofoil stamp** (PR 2, owner decision 10a — opt-in through
+`frame_style.stamp`, "auto" a rare or a mythic): print does not arch the
+pinline here as M15's notch does — the type bar's ring and the dark line
+under it stay straight, and the BLACK BORDER rises into the frame's foot
+over the oval (48 of the 62 plain Classes, 16 of the 24 plain Cases: the
+rares). Measured on 21 stamped prints (`scripts/lib/class-stamp.mjs`
+`CLASS_STAMP`): the foot's lower edge rises from |x − 750| = 66 to the
+strip's whole height by ≈ 24, one ellipse within 0.6 px; the oval sits 6 px
+above M15's (`CLASS_HOLO_STAMP_OVAL`: the silver reads 686–814 × 1921–1986).
+The notch is PipGlyph's own piece (`scripts/build-class-stamp.mjs`, no CC
+file, no scan): black, each pixel's alpha the share the risen border
+covers, 140 × 20 px at 680, 1914 — ONE piece over every master (the build
+checks every Class and Case master and the Class's pairs end their foot on
+row 1932 with the border from 1933), so `CLASS_HOLO_STAMP` maps every key
+onto `classholostamp/k`. The oval is our own art over it. Our masters'
+strip is 15 px tall where print's is 17, and the piece keeps print's 17 px
+rise: at the arch's crown (|x − 750| < 24) it also covers the dark line's
+two last rows (1916–1917, the light end of its bevel into the strip — not
+black on our masters: `class/w` 137,134,115 / 185,179,156 at x 750) and
+paints them solid black, where print's arch stops at the dark line. The
+stamp's keep-out (`CLASS_HOLO_STAMP_KEEP_OUT`) is INERT on these frames:
+their text is `cardClassCase`'s, which takes no keep-outs, and the column
+ends at 1758 px; `CLASS_ARCH_LIFT_PX` is a record no renderer reads (a test
+holds it equal to the build's table).
+
 ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
-either template. Later (owner decisions 10–11): PR 2 the gold-split pairs
-and the oval's notch in the frame foot; PR 3 the starfield dress (a new
+either template, and the pairs and the stamp are new switches each card
+opts into (a new card starts with them on, an import follows its
+printing). Later (owner decisions 10–11): PR 3 the starfield dress (a new
 Class / Case following onto it where verified) and the see-through
 colourless Case; PR 4 the AI designer and its lint.
 
