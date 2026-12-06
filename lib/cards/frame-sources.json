@@ -19561,13 +19561,13 @@
         "m15pw/loyalty/c.png@117ad7df3f73 (luma inverted)"
       ],
       "loyaltyup": [
-        "public/frames/m15pw/loyaltyup.png@1b4ada38ab5a (luma inverted, its drop shadow kept black)"
+        "public/frames/m15pw/loyaltyup.png@1b4ada38ab5a (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
       ],
       "loyaltydown": [
-        "public/frames/m15pw/loyaltydown.png@6bdbdeda2f19 (luma inverted, its drop shadow kept black)"
+        "public/frames/m15pw/loyaltydown.png@6bdbdeda2f19 (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
       ],
       "loyaltynaught": [
-        "public/frames/m15pw/loyaltynaught.png@8b5e5fe03e40 (luma inverted, its drop shadow kept black)"
+        "public/frames/m15pw/loyaltynaught.png@8b5e5fe03e40 (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
       ]
     },
     "changedPixels": {

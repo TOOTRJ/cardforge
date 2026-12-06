@@ -6437,8 +6437,9 @@ const MH2SKETCHSAGA: FrameProfile = { ...SAGA, label: "Sketch Saga" };
 // into its own plate) and its rows one even white wash (no alternate stripe;
 // print separates them with a pencil line no renderer draws yet). Its
 // loyalty-cost badges are its own (4.5b b3, loyaltyRows.badgeSet): print's
-// WHITE badges with black digits — the M15 set's art with its luma
-// inverted, as the shield is. No crown (none prints); M15's
+// WHITE badges with black digits — the M15 set's art by rule D (the face
+// inverted, the ring at 0.6, a 2 px black line on both its sides:
+// scripts/lib/mh2-sketch-walker.mjs sketchBadge). No crown (none prints); M15's
 // collector line, opt-in; the two-colour dress from the pack's HYBRID pair
 // masters (#368 Grist, gold, prints white bars over a black | green field).
 const MH2SKETCHPW_STRIPE = "rgba(248,248,250,0.88)";

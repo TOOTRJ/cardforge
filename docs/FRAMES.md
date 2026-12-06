@@ -9670,9 +9670,16 @@ line and the two-colour dress are opt-in per card. No crown (none prints).
 
 - **The loyalty-cost badges** are print's WHITE badges with black digits:
   `mh2sketchpw/loyalty{up,down,naught}`, MSE's M15 badges
-  (`public/frames/m15pw`) with their luma inverted and their soft drop
-  shadow kept black (`invertedBadge`), the same geometry
-  (`LOYALTY_BADGE_ART`). A body names its own set through
+  (`public/frames/m15pw`) by **rule D** (`sketchBadge`, owner 2026-12-05,
+  the #871 answers; print MH2 #363's +1 / −3 read at 4×: a white face, a
+  thin black line, a mid-grey ring, a black outline): the FACE alone
+  inverted (the M15 badge's dark face, flood-filled from the centre over
+  opaque pixels no lighter than luma 90), every other painted pixel at 0.6
+  of the M15 value, and a 2 px black line on both sides of the ring (every
+  opaque non-face pixel within 2 px of the face or of a pixel under α 200).
+  The first cut inverted the whole badge — a thick black ring with a light
+  line under it. Print's pencil hatching in the ring isn't drawn. The same
+  geometry (`LOYALTY_BADGE_ART`), alpha kept. A body names its own set through
   `walkerAnatomy({ badges })` → `loyaltyRows.badgeSet` (TODO 4.5b b3), read
   by both renderers and the bake's preload through
   `loyaltyBadgeAssetFor(cost, set)`; every other walker keeps the M15 set,

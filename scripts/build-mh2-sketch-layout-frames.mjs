@@ -27,8 +27,9 @@
 //                        the published m15pw/loyalty/<k> with its luma
 //                        inverted; and
 //   mh2sketchpw/loyalty<up down naught>          the loyalty-cost badges:
-//                        MSE's M15 badges (public/frames/m15pw) with their
-//                        luma inverted
+//                        MSE's M15 badges (public/frames/m15pw) by rule D
+//                        (sketchBadge: the face inverted, the ring at 0.6,
+//                        a 2 px black line on both its sides)
 //
 //   node scripts/build-mh2-sketch-layout-frames.mjs                 # → .frames-build
 //   node scripts/build-mh2-sketch-layout-frames.mjs --out <dir> [--masters <dir>] [--only aftermath|saga|walker] [--dry-run]
@@ -75,7 +76,7 @@ import {
   WALKER_PAIRS,
   WALKER_TEMPLATE,
   composeSketchWalker,
-  invertedBadge,
+  sketchBadge,
   invertedShield,
   tallWalkerShape,
 } from "./lib/mh2-sketch-walker.mjs";
@@ -367,15 +368,16 @@ if (parts.has("walker")) {
   }
   // The loyalty-cost badges (4.5b b3, loyaltyRows.badgeSet): print's WHITE
   // badges with black digits — MSE's M15 badges (git: public/frames/m15pw)
-  // with their luma inverted, the same geometry (LOYALTY_BADGE_ART).
+  // by rule D (sketchBadge: the face inverted, the ring at 0.6, a 2 px black
+  // line on both its sides), the same geometry (LOYALTY_BADGE_ART).
   for (const name of WALKER_BADGES) {
     const file = path.join("public/frames/m15pw", `${name}.png`);
     const bytes = fs.readFileSync(file);
     const { data: piecePx, info } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    record.colors[name] = [`public/frames/m15pw/${name}.png@${sha(bytes).slice(0, 12)} (luma inverted, its drop shadow kept black)`];
+    record.colors[name] = [`public/frames/m15pw/${name}.png@${sha(bytes).slice(0, 12)} (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)`];
     files.add(`public/frames/m15pw/${name}.png`);
     if (!dryRun) {
-      await writePiece(WALKER_TEMPLATE, name, invertedBadge(piecePx), info.width, info.height);
+      await writePiece(WALKER_TEMPLATE, name, sketchBadge(piecePx, info.width, info.height), info.width, info.height);
       written += 1;
     }
     console.log(`✓ ${WALKER_TEMPLATE}/${name}`);
