@@ -173,8 +173,9 @@ describe("framesForKind", () => {
     expect(skinsFor("enchantment")).toEqual([
       "retroreprint",
       "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx",
-      // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses.
-      "class", "case",
+      // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses,
+      // each beside its textured look (PR 3).
+      "class", "classnyx", "case", "casenyx",
       "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // …and the Vehicle frame (TODO 4.5c), a subtype dress of the artifact frame.

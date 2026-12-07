@@ -687,8 +687,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and its walker's (a 4.67 follow-up): its foot along the walkers' arch.
     "mh2sketchpw",
     // …and the Class and Case frames' (TODO 4.5e PR 2): the black border
-    // risen into the frame's foot.
-    "class", "case"];
+    // risen into the frame's foot (and their textured looks', PR 3).
+    "class", "case", "classnyx", "casenyx"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

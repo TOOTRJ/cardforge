@@ -363,7 +363,8 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // follow-ups — the aftermath's and the saga's windows.)
     // (+1: the Modern Horizons 2 sketch walker, a 4.67 follow-up — the tall
     // walker's window and box, m15pw's slot, 1296 × 1716.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(61);
+    // (+2: the textured Class and Case, TODO 4.5e PR 3 — the same column.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(63);
   });
 });
 

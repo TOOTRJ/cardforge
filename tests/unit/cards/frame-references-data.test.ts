@@ -205,13 +205,17 @@ const DOCUMENTED_NULLS = new Set([
   // frame, ROE 2010 — another design). The four masters are Card
   // Conjurer's drawing alone, judged by eye (owner decision 5a).
   "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
-  // The Class and Case frames (TODO 4.5e): no Case is printed gold and the
-  // one colourless Case (MKM #1) prints the see-through frame (PR 3); no
+  // The Class and Case frames (TODO 4.5e): no Case is printed gold; no
   // Class is printed colourless. The masters exist so no colour resolves to
   // a missing master. (The Class's `m` is referenced by its two-colour
-  // prints since PR 2 — its gold-split pairs ride the `m` tick.)
+  // prints since PR 2 — its gold-split pairs ride the `m` tick; the Case's
+  // `c` by MKM #1 since PR 3 — the see-through frame it prints.)
   "class/c",
-  "case/m", "case/c",
+  "case/m",
+  // …and their textured looks (PR 3): only one-colour textured Classes are
+  // printed (no gold, no colourless), and one textured Case, blue.
+  "classnyx/m", "classnyx/c",
+  "casenyx/w", "casenyx/b", "casenyx/r", "casenyx/g", "casenyx/m", "casenyx/c",
   // The Prototype frame (TODO 4.7): no gold prototype is printed — Card
   // Conjurer's drawing, judged by eye — and `c` is the artifact frame with
   // no band (no prototype of no colour is printed; never offered).

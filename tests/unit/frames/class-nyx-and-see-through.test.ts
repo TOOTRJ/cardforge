@@ -8,6 +8,8 @@ import { REGIONS, SEE_THROUGH, applySeeThrough, fitSeeThrough, regionGeometry, s
 import { CC_TEMPLATES } from "@/scripts/lib/cc-frames.mjs";
 import { CLASS_HOLO_STAMP, artLayersFor, getFrameProfile } from "@/lib/cards/template-layout";
 import { frameAnatomyOf } from "@/lib/cards/anatomy";
+import { CLASS_SAMPLE_TEMPLATES } from "@/lib/cards/frame-reference-registry";
+import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import sourcesJson from "@/lib/cards/frame-sources.json";
 
@@ -51,6 +53,11 @@ describe("the textured Class and Case — profiles", () => {
       expect(frameAnatomyOf(template).crown, template).toBe(false);
       expect(p.underFrameArt, template).toBeUndefined();
     }
+  });
+
+  it("the reference registry's Class / Case samples name exactly the profiles with a text column, each its sections", () => {
+    const fromProfiles = Object.fromEntries(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).classText).map((t) => [t, getFrameProfile(t).classText!.sections]));
+    expect(CLASS_SAMPLE_TEMPLATES).toEqual(fromProfiles);
   });
 
   it("publishes every key of both looks, the Case's the Class's bytes", () => {

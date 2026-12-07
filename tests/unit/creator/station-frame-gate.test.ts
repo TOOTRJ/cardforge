@@ -124,7 +124,7 @@ describe("where the subtype sends a card (subtypeFrameFor)", () => {
     // (The Class and Case frames, TODO 4.5e, are dresses of the M15 frame:
     // their own family, held in tests/unit/creator/class-case-frame.test.ts
     // — a card on one whose subtypes say neither goes back to M15.)
-    families.push("class", "case");
+    families.push("class", "case", "classnyx", "casenyx");
     for (const t of FRAME_TEMPLATE_VALUES) {
       if (families.includes(t)) continue;
       for (const subtypes of [["Spacecraft"], ["Planet"], ["Vehicle"], []]) {

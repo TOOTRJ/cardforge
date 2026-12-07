@@ -126,7 +126,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // Case's sections between bars — print never centres them.
     // …and the Prototype frame (TODO 4.7, owner decision 9): its band and
     // the box under it keep print's left alignment.
-    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation", "m15leveler", "prototype"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
+    // (…and their textured looks, TODO 4.5e PR 3: the same columns.)
+    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation", "m15leveler", "prototype"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText ?? getFrameProfile(t).prototype, t).toBeDefined();
     expect(profileOffersRulesAlign({ ...getFrameProfile("m15"), rulesAlignSwitch: false })).toBe(false);
     for (const t of FRAME_TEMPLATE_VALUES) expect(frameAnatomyOf(t).rulesAlign, t).toBe(profileOffersRulesAlign(getFrameProfile(t)));
@@ -165,8 +166,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // The leveler frame (TODO 4.5e): its three fixed bands beside the
       // LEVEL arrows and plates — `rulesAlignSwitch: false`.
       "m15leveler",
-      // The Class and Case frames (TODO 4.5e): their columns opt out.
-      "class", "case",
+      // The Class and Case frames (TODO 4.5e): their columns opt out (and
+      // their textured looks, PR 3).
+      "class", "case", "classnyx", "casenyx",
       // The Modern Horizons 2 sketch saga (TODO 4.67 follow-up): the saga's rail.
       "mh2sketchsaga",
       // …and its walker (a 4.67 follow-up): the walker's rows.

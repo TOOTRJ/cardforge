@@ -117,7 +117,8 @@ describe("three templates of their own", () => {
     expect(skins("artifact", EVERY).slice(-2)).toEqual(["m15ubartifact", "m15nyx"]);
     // (…and the Class and Case frames, TODO 4.5e: the Enchantment kind's
     // subtype dresses, after its Nyx dress.)
-    expect(skins("enchantment", EVERY).slice(-4)).toEqual(["m15ub", "m15nyx", "class", "case"]);
+    // (…each beside its textured look, PR 3.)
+    expect(skins("enchantment", EVERY).slice(-6)).toEqual(["m15ub", "m15nyx", "class", "classnyx", "case", "casenyx"]);
     const verifiedInRed = framesForKind("instant", keys(["m15", "r"], ["m15ub", "r"])).find((f) => f.template === "m15ub");
     expect(verifiedInRed?.availableColorKeys).toEqual(["r"]);
   });

@@ -334,6 +334,9 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/class-case-imports.test.ts (the import).
   "class",
   "case",
+  // …and their textured looks (TODO 4.5e PR 3), the same.
+  "classnyx",
+  "casenyx",
   // …and the futureshifted frame and its land (TODO 4.15): two new
   // templates in an era of their own ("Future Sight (2007)") — every row
   // naming either dropped; pinned in tests/unit/scryfall/future-sight-imports

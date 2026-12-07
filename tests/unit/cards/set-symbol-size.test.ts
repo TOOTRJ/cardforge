@@ -98,7 +98,7 @@ describe("the family's set-symbol boxes", () => {
     // (…and the textured saga, TODO 4.5d: the saga's box.)
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: the saga's box.)
     // (…and its walker, a 4.67 follow-up: the walker's box.)
-    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case"]);
+    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case", "classnyx", "casenyx"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(template);
       if (!M15_FAMILY_TEMPLATES.includes(template)) {

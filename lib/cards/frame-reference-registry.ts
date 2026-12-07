@@ -5,7 +5,6 @@ import { basicLandNameForColorKey } from "@/lib/cards/watermark";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import referencesData from "@/lib/cards/frame-references.json";
 import { CASE_SOLVE_REMINDER, CLASS_REMINDER } from "@/lib/cards/class-case";
-import { classFrameSections } from "@/lib/cards/class-frame";
 
 // ---------------------------------------------------------------------------
 // Frame reference registry — real printed cards per (template, colour)
@@ -60,6 +59,16 @@ export type FrameReference = {
 };
 
 /** The face a registry entry stands for. */
+/** The Class and Case templates and what their text column holds (the
+ *  profiles' `classText` sections; tests/unit/frames/class-nyx-and-see-
+ *  through.test.ts holds the two together). */
+export const CLASS_SAMPLE_TEMPLATES: Readonly<Partial<Record<string, "levels" | "solve">>> = {
+  class: "levels",
+  classnyx: "levels",
+  case: "solve",
+  casenyx: "solve",
+};
+
 export function referenceFace(ref: FrameReference | { face?: 1 }): CardFace {
   return ref.face === 1 ? "back" : "front";
 }
@@ -406,12 +415,13 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
     };
   }
   // A Class sample is a Class and a Case sample a Case (TODO 4.5e; their
-  // textured looks too, PR 3 — the profile's classText says which): the
-  // reminder, three levels with their costs, or the Case's text, To solve
-  // and Solved — the pieces each frame is verified for; no P/T, no flavour.
-  const sections = classFrameSections(template);
-  if (sections) {
-    const isClass = sections === "levels";
+  // textured looks too, PR 3): the reminder, three levels with their costs,
+  // or the Case's text, To solve and Solved — the pieces each frame is
+  // verified for; no P/T, no flavour. (By name: this module never reads the
+  // profiles — a test's mocked profile module imports it.)
+  const classSample = CLASS_SAMPLE_TEMPLATES[template];
+  if (classSample) {
+    const isClass = classSample === "levels";
     const symbol = SAMPLE_COST[colorKey].match(/\{[WUBRG]\}/)?.[0] ?? "{1}";
     return {
       title: isClass ? "Sample Class" : "Case of the Sample",
