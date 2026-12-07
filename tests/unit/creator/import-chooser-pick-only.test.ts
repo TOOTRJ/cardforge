@@ -100,6 +100,10 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
       if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
+      // …and the see-through Case (TODO 4.5e PR 3): `case/c` became the frame
+      // MKM #1 prints after the recording — the colourless Case's rows are
+      // tests/unit/scryfall/class-case-imports.test.ts's.
+      if (match?.signature === "case/2015" && card.layout === "case" && (card.colors ?? []).length === 0) newFrame.add(key);
     }
   }
   return { rows, named, newFrame };
@@ -129,8 +133,9 @@ const capture = process.env.CHOOSER_CAPTURE;
 const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
 /** Frames made after the recording, whose printings land on them by name:
  *  their own tests pin those rows (the fuse dress:
- *  tests/unit/scryfall/fuse-dress-imports.test.ts). */
-const NEW_FRAMES = new Set<string>(["fuse"]);
+ *  tests/unit/scryfall/fuse-dress-imports.test.ts; the textured Class and
+ *  Case, TODO 4.5e PR 3: tests/unit/scryfall/class-case-imports.test.ts). */
+const NEW_FRAMES = new Set<string>(["fuse", "classnyx", "casenyx"]);
 
 const printing = (over: Partial<ScryfallCard>) =>
   scryfallCardSchema.parse({
