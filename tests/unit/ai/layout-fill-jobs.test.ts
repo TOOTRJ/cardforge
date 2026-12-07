@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 import { LAYOUT_DESIGNS, SAGA, SPLIT, WANT_ALL } from "./fixtures/layout-designs";
+import { PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
 
 // ---------------------------------------------------------------------------
 // Sagas and two-part cards from the AI dialog (PR 2), driven through the
@@ -167,6 +168,36 @@ const HANDED: Record<AiLayoutKind, Record<string, unknown>> = {
     back_face: { card_type: "sorcery", supertype: null, subtypes: [], title: "Gentle Recall", cost: "{W}", rules_text: "You gain 3 life.", color_identity: ["white"] },
     part_color: true,
   },
+  // The Omen (TODO 4.27): the spell on its page, "— Omen", in its own
+  // colour where the frame draws it.
+  omen: {
+    card_type: "creature",
+    power: "4",
+    toughness: "4",
+    frame_template: "omen",
+    back_face: {
+      card_type: "sorcery",
+      supertype: null,
+      subtypes: ["Omen"],
+      title: "Call of the Grove",
+      cost: "{1}{G}",
+      rules_text: "Create a 3/3 green Beast creature token. (Then shuffle this card into its owner's library.)",
+      color_identity: ["green"],
+    },
+    part_color: true,
+  },
+  // The prototype (TODO 4.7, the frame's AI PR): its Prototype line in its
+  // one rules text, no second part, on the Prototype frame in its colour.
+  prototype: {
+    card_type: "creature",
+    supertype: "Artifact",
+    cost: "{6}",
+    color_identity: ["white"],
+    power: "5",
+    toughness: "5",
+    rules_text: LAYOUT_DESIGNS.prototype.rules_text,
+    frame_template: "prototype",
+  },
   // The leveler (TODO 4.5e, PR 2): its levels in its one rules text, no
   // second part, on the leveler frame.
   leveler: {
@@ -217,7 +248,9 @@ describe("design → plan → step → what the creator is handed, per kind", ()
     // extra field is asked for by name.
     expect(designPrompts()).toHaveLength(1);
     expect(designPrompts()[0]).toContain("FRAME (the maker picked it — design the card FOR it)");
-    expect(designPrompts()[0]).toContain(kind === "saga" ? "Write `saga`" : kind === "leveler" ? "It is a LEVELER" : "Write `second_part`");
+    expect(designPrompts()[0]).toContain(
+      kind === "saga" ? "Write `saga`" : kind === "leveler" ? "It is a LEVELER" : kind === "prototype" ? "It is a PROTOTYPE creature" : "Write `second_part`",
+    );
     expect(plan().frame_template).toBe(LAYOUT_TEMPLATE[kind]);
     // (No brief at all where the frame has no direction of its own — the
     // leveler's window is M15's.)
@@ -244,7 +277,7 @@ describe("design → plan → step → what the creator is handed, per kind", ()
     } else {
       expect(back).not.toHaveProperty("cost");
     }
-    if (kind === "saga" || kind === "leveler") expect(step.fill).not.toHaveProperty("back_face");
+    if (kind === "saga" || kind === "leveler" || kind === "prototype") expect(step.fill).not.toHaveProperty("back_face");
   });
 
   it("the art is the card's one picture, with the frame's direction", async () => {
@@ -466,5 +499,123 @@ describe("a leveler, planned", () => {
     expect(!out.ok && out.error).toContain("nothing was charged");
     expect(s.inserted).toEqual([]);
     expect(s.spend).not.toHaveBeenCalled();
+  });
+});
+
+// TODO 4.7, the Prototype frame's AI PR: the prototype's fills, planned.
+describe("a prototype, planned", () => {
+  const SHAPED = LAYOUT_DESIGNS.prototype.rules_text;
+  const locked = { title: "Bastion Sentry", card_type: "creature", supertype: "Artifact", cost: "{6}", color_identity: ["white"], power: "5", toughness: "5" };
+
+  it("a design whose Prototype line is misspelt, out of place and of another colour is put right before the lint: one design, no judge, on the frame", async () => {
+    const loose = { ...structuredClone(LAYOUT_DESIGNS.prototype), rules_text: "Vigilance\nprototype: {1}{w}, 2/2" };
+    s.answers = [[loose]];
+    expect((await fill("prototype")).ok).toBe(true);
+    expect(designPrompts()).toHaveLength(1);
+    expect(plan().fields.rules_text).toBe(SHAPED);
+    expect(plan().frame_template).toBe("prototype");
+  });
+
+  it("a design of another colour than its prototype: the judge is asked, then the autofix gives it the prototype's colour", async () => {
+    const blue = { ...structuredClone(LAYOUT_DESIGNS.prototype), color_identity: ["blue"] };
+    s.answers = [[blue], [structuredClone(blue)]];
+    expect((await fill("prototype")).ok).toBe(true);
+    expect(plan().fields.color_identity).toEqual(["white"]);
+  });
+
+  it("a design with no Prototype line twice is refused with frame_unfit — no job, nothing reserved", async () => {
+    const broken = { ...structuredClone(LAYOUT_DESIGNS.prototype), rules_text: "Vigilance" };
+    s.answers = [[broken], [], [structuredClone(broken)], []];
+    const out = await fill("prototype");
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(designPrompts()[1]).toContain("YOUR LAST DESIGN COULD NOT BE PUT ON THIS FRAME: A prototype's rules text opens with its Prototype line");
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  it("the frame not verified in the prototype's colour: no fit, refused at plan time", async () => {
+    s.verified = EVERY.filter((key) => key !== "prototype/w");
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.prototype)], [structuredClone(LAYOUT_DESIGNS.prototype)]];
+    const out = await fill("prototype");
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(s.inserted).toEqual([]);
+  });
+
+  it("a kept rules text that is no prototype's is refused before any model call", async () => {
+    const out = await fill("prototype", { want: ["card_type", "title", "art"], locked: { rules_text: "Vigilance" } });
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit", error: expect.stringContaining("can't be a prototype's") });
+    expect(s.prompts).toEqual([]);
+  });
+
+  it("a per-field fill of a prototype card's rules text keeps its Prototype line byte for byte and writes the box under it", async () => {
+    const current = `prototype {2}{W} - 3/3\r\nFirst strike`;
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.prototype), rules_text: `Prototype {1}{U} — 1/1 ${PROTOTYPE_REMINDER}\nFlying\nWard {2}` }]];
+    const out = await createCardFillJob({ want: ["rules_text"] as never, locked: { ...locked, prototype_text: current } as never, steer: {} });
+    expect(out.ok).toBe(true);
+    expect(plan().fields.rules_text).toBe("prototype {2}{W} - 3/3\r\nFlying\nWard {2}");
+    // The designer is told the line to keep.
+    expect(designPrompts()[0]).toContain('already has its prototype: "prototype {2}{W} - 3/3"');
+  });
+
+  it("…writes a whole prototype's text where the card has none yet, the colour it writes the prototype's", async () => {
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.prototype), color_identity: ["blue"], rules_text: `Prototype {1}{U} — 1/1 ${PROTOTYPE_REMINDER}\nFlying` }]];
+    const out = await createCardFillJob({
+      want: ["rules_text", "color_identity"] as never,
+      locked: { ...locked, color_identity: undefined, prototype_text: "" } as never,
+      steer: {},
+    });
+    expect(out.ok).toBe(true);
+    expect(plan().fields).toMatchObject({ rules_text: `Prototype {1}{U} — 1/1 ${PROTOTYPE_REMINDER}\nFlying`, color_identity: ["blue"] });
+  });
+
+  it("…and refuses one that comes back with no Prototype line: PROTOTYPE_TEXT_UNFIT, no job, nothing reserved", async () => {
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.prototype), rules_text: "Flying, vigilance" }], []];
+    const out = await createCardFillJob({ want: ["rules_text", "flavor_text"] as never, locked: { ...locked, prototype_text: "" } as never, steer: {} });
+    expect(out).toMatchObject({ ok: false, code: "PROTOTYPE_TEXT_UNFIT" });
+    expect(!out.ok && out.error).toBe(
+      "The AI couldn't write this prototype's Prototype line, so nothing was applied and nothing was charged. Try again or fill in the Prototype row yourself.",
+    );
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  // The #878 check (nit): a request naming the card's text beside the card
+  // type (never the creator's) answered a gateway fault.
+  it("a crafted request with the card's text AND the card type is the same refusal: PROTOTYPE_TEXT_UNFIT, no job, nothing reserved", async () => {
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.prototype), rules_text: "Vigilance" }], []];
+    const out = await fill("prototype", { locked: { prototype_text: "" } });
+    expect(out).toMatchObject({ ok: false, code: "PROTOTYPE_TEXT_UNFIT" });
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  it("a fill of a card on another frame asks for what it always did: no prototype words", async () => {
+    s.answers = [[structuredClone(LAYOUT_DESIGNS.adventure)]];
+    const out = await createCardFillJob({ want: ["rules_text"] as never, locked: { title: "Hearthwood Giant", card_type: "creature" } as never, steer: {} });
+    expect(out.ok).toBe(true);
+    expect(designPrompts()[0]).not.toMatch(/prototype/i);
+  });
+});
+
+// TODO 4.27, the Omen frame's AI step: the Omen's fills, planned.
+describe("an Omen card, planned", () => {
+  it("a spell with no Omen subtype and no reminder: judged, then repaired by the autofix (the effect never rewritten) and kept on the frame", async () => {
+    const loose = structuredClone(LAYOUT_DESIGNS.omen);
+    loose.second_part = { ...loose.second_part!, subtypes: ["Adventure"], rules_text: "Create a 3/3 green Beast creature token." };
+    s.answers = [[loose], [structuredClone(loose)]];
+    expect((await fill("omen")).ok).toBe(true);
+    expect(plan().frame_template).toBe("omen");
+    expect(plan().fields.back_face).toMatchObject({ subtypes: ["Omen"], rules_text: "Create a 3/3 green Beast creature token. (Then shuffle this card into its owner's library.)" });
+  });
+
+  it("a page of another colour than the creature: the whole card gold (M2), off the frame where gold isn't verified — refused at plan time", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/m");
+    const twoColour = structuredClone(LAYOUT_DESIGNS.omen);
+    twoColour.second_part = { ...twoColour.second_part!, cost: "{1}{B}", rules_text: "Destroy target creature with power 3 or less. (Then shuffle this card into its owner's library.)" };
+    twoColour.color_identity = ["black", "green", "multicolor"];
+    s.answers = [[twoColour], [structuredClone(twoColour)]];
+    const out = await fill("omen");
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(s.inserted).toEqual([]);
   });
 });
