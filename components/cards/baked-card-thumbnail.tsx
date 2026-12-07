@@ -8,7 +8,7 @@ import { WINDOW_GRID_SIZES } from "@/components/cards/card-grid";
 import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { getFrameProfile } from "@/lib/cards/template-layout";
-import { resolveWhiteBorder } from "@/lib/cards/white-border";
+import { cardBorderBackdropClass, resolveCardBorder } from "@/lib/cards/card-border";
 import { tileBackThumbOf } from "@/lib/cards/tile-faces";
 
 // ---------------------------------------------------------------------------
@@ -59,7 +59,8 @@ import { tileBackThumbOf } from "@/lib/cards/tile-faces";
 // showed as a pale rim on every dark-bordered card in LIGHT theme. A
 // WHITE-bordered card (TODO 4.30, frame_style.border on a frame that draws
 // it) sits on its own white instead: on #101015 the same sliver was a grey
-// arc round each corner of a white card.
+// arc round each corner of a white card. A GOLD-bordered one (TODO 4.69) on
+// its own gold, for the same reason.
 //
 // A DOUBLE-FACED card (TODO 5.3 + 5.15, owner decisions 2026-10-12): with
 // the back face's thumbnail too (cards.rendered_back_thumb_url — the bake's
@@ -191,10 +192,10 @@ export function BakedCardThumbnail({
 
   const label = alt ?? (title?.trim() || "Card");
   // The backdrop behind the bake: the card's own border colour — #101015, or
-  // the printed white of a white-bordered card (the header says why).
-  const backdrop = resolveWhiteBorder(getFrameProfile(previewData.frameStyle?.template), previewData.frameStyle)
-    ? "bg-[#ececea]"
-    : "bg-[#101015]";
+  // the printed white / gold of a coloured border (the header says why;
+  // lib/cards/card-border.ts cardBorderBackdropClass).
+  const border = resolveCardBorder(getFrameProfile(previewData.frameStyle?.template), previewData.frameStyle);
+  const backdrop = border ? cardBorderBackdropClass(border) : "bg-[#101015]";
   // The #101015 backdrop sits directly behind the image (see the header): it
   // only ever shows through a rounded bake's transparent corner sliver.
   const flips = Boolean(backThumbUrl && thumbUrl && backFaceButton);

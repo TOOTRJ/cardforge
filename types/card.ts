@@ -1498,9 +1498,10 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
 export const RULES_ALIGN_VALUES = ["left", "center"] as const;
 export type RulesAlign = (typeof RULES_ALIGN_VALUES)[number];
 
-/** A card's border colour as the creator's form holds it (TODO 4.30); a
- *  stored frame_style names "white" only — absent is the black border. */
-export const CARD_BORDER_VALUES = ["black", "white"] as const;
+/** A card's border colour as the creator's form holds it (TODO 4.30 white,
+ *  4.69 gold); a stored frame_style names "white" or "gold" only — absent
+ *  is the black border. */
+export const CARD_BORDER_VALUES = ["black", "white", "gold"] as const;
 export type CardBorder = (typeof CARD_BORDER_VALUES)[number];
 
 export type FrameStyle = {
@@ -1570,16 +1571,19 @@ export type FrameStyle = {
    *  chapter rows, a walker frame's ability rows or a textless frame); the
    *  save drops it anywhere else (lib/cards/anatomy.ts normalizeAnatomy). */
   rulesAlign?: RulesAlign;
-  /** The card's border colour (TODO 4.30): an ADDITION, opt-in per card.
-   *  "white" draws the printed white border of the core sets up to Ninth
-   *  Edition — the white over the frame's black border and the black keyline
-   *  round the frame box (lib/cards/white-border.ts); absent = black,
-   *  today's look (the stored key is "white" or absent — the owner's off
-   *  removes it). A NEW card starts black: a white border is a printing
-   *  choice, not a default; an import follows its printing's
-   *  `border_color`. Drawn only on a template whose PROFILES entry declares
-   *  `whiteBorder` (the 1997 and 2003 frames); the save drops it anywhere
-   *  else (lib/cards/anatomy.ts normalizeAnatomy). */
+  /** The card's border colour (TODO 4.30, 4.69): an ADDITION, opt-in per
+   *  card. "white" draws the printed white border of the core sets up to
+   *  Ninth Edition — the white over the frame's black border and the black
+   *  keyline round the frame box (lib/cards/white-border.ts); "gold" the
+   *  World Championship decks' gold border, the gold over the frame's black
+   *  border and no keyline (lib/cards/gold-border.ts); absent = black,
+   *  today's look (the stored key is "white", "gold" or absent — the
+   *  owner's "Black" removes it). A NEW card starts black: a coloured
+   *  border is a printing choice, not a default; an import follows its
+   *  printing's `border_color`. Drawn only on a template whose PROFILES
+   *  entry declares that colour (`whiteBorder` / `goldBorder`: the 1997 and
+   *  2003 frames); the save drops it anywhere else (lib/cards/anatomy.ts
+   *  normalizeAnatomy). */
   border?: CardBorder;
   /** CARDNAME / `~` (TODO 6.2, lib/cards/self-name.ts): absent = they draw
    *  as the card's name (every new card). "literal" = a card stored before

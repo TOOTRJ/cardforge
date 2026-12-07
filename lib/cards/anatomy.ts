@@ -11,10 +11,12 @@
 // absent — every line of the card's rules boxes centred, on any frame with
 // plain rules boxes (owner 2026-10-07: every kind of card may choose it; the
 // one switch a new card starts OFF on — left) and, since TODO 4.30, the
-// card's BORDER (`border`: "white" or absent — the printed white border of
-// the core sets up to Ninth Edition, on a frame whose profile declares it,
-// lib/cards/white-border.ts; a new card starts BLACK — a white border is a
-// printing choice, never a default — and an import follows its printing).
+// card's BORDER (`border`: "white", "gold" or absent — the printed white
+// border of the core sets up to Ninth Edition, 4.30, and since TODO 4.69 the
+// World Championship decks' gold border, each on a frame whose profile
+// declares it, lib/cards/card-border.ts; a new card starts BLACK — a
+// coloured border is a printing choice, never a default — and an import
+// follows its printing).
 //
 // THE OWNER RULE (2026-09-29, docs/FRAMES.md "Additions vs corrections"):
 // these are ADDITIONS, so each is OPT-IN PER CARD, stored as card data in
@@ -96,7 +98,7 @@ import {
   type CardBorder,
 } from "@/types/card";
 import { dfcIconGlyph, type DfcIconRole } from "@/lib/cards/dfc-icons";
-import { wantsWhiteBorder } from "@/lib/cards/white-border";
+import { isCardBorderColor, profileBorderColors, profileDrawsBorder, type CardBorderColor } from "@/lib/cards/card-border";
 
 /** The transform family a card wears when it names none (lib/cards/dfc.ts
  *  DEFAULT_DFC_ICON — repeated here, not imported: dfc.ts reads
@@ -114,8 +116,8 @@ export { TWO_COLOR_PAIRS, type TwoColorPair, type TwoColorDress };
  *  `dfcIcon` holds one of DFC_ICON_FAMILY_VALUES or is absent — and the
  *  rules text's alignment (4.21e) — `rulesAlign` is "center" or absent in a
  *  stored style ("left" only in the creator's form and an edit's patch) —
- *  and the border (4.30) — `border` is "white" or absent in a stored style
- *  ("black" only in the creator's form and an edit's patch). */
+ *  and the border (4.30, 4.69) — `border` is "white", "gold" or absent in a
+ *  stored style ("black" only in the creator's form and an edit's patch). */
 export const FRAME_ANATOMY_KEYS = ["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate"] as const;
 export type FrameAnatomyKey = (typeof FRAME_ANATOMY_KEYS)[number];
 /** …and the first part's own frame colour (TODO 4.26, M2: FrameStyle.
@@ -139,8 +141,9 @@ export function isPartColorList(value: unknown): value is ColorIdentity[] {
  *  rides on it), the holofoil stamp (a `holoStamp` overlay: the notch) and
  *  the transform icon family (a transform FRONT body, FrameProfile.dfc —
  *  the back body follows the family) — and whether it offers the text
- *  alignment choice (profileOffersRulesAlign, 4.21e) and the white border
- *  (FrameProfile.whiteBorder, 4.30). */
+ *  alignment choice (profileOffersRulesAlign, 4.21e) and a coloured border
+ *  (FrameProfile.whiteBorder, 4.30; FrameProfile.goldBorder, 4.69 — which
+ *  colours: lib/cards/card-border.ts profileBorderColors). */
 export type FrameAnatomy = {
   crown: boolean;
   twoColor: readonly TwoColorDress[];
@@ -173,6 +176,7 @@ type AnatomyProfile = Pick<
   | "chapters"
   | "loyaltyRows"
   | "whiteBorder"
+  | "goldBorder"
   | "partColorSeam"
   | "artifactMasterKeys"
   | "nickname"
@@ -241,8 +245,9 @@ export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {
     // The text alignment choice (4.21e): every frame with plain rules
     // boxes, unless it opts out (profileOffersRulesAlign).
     rulesAlign: profileOffersRulesAlign(profile),
-    // The white border (4.30): a profile that declares its box.
-    border: profile.whiteBorder !== undefined,
+    // A coloured border (4.30 white, 4.69 gold): a profile that declares
+    // one.
+    border: profileBorderColors(profile).length > 0,
     // Each part in its own colour (4.26): a seam, or the page's overlay.
     ...(profile.partColorSeam !== undefined || (profile.overlays ?? []).some((slot) => slot.anatomy === "partPage")
       ? { partColor: true as const }
@@ -258,6 +263,13 @@ export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {
  *  template reads as m15, as the renderers do (getFrameProfile). */
 export function frameAnatomyOf(template: FrameTemplate | string | null | undefined): FrameAnatomy {
   return frameAnatomyOfProfile(getFrameProfile(template ?? undefined));
+}
+
+/** The coloured borders `template` offers (TODO 4.30 white, 4.69 gold), in
+ *  the creator's order — from its CODE profile, like frameAnatomyOf; empty
+ *  where the frame draws none (`anatomy.border` false). */
+export function frameBorderColorsOf(template: FrameTemplate | string | null | undefined): CardBorderColor[] {
+  return profileBorderColors(getFrameProfile(template ?? undefined));
 }
 
 /** True when a template with `anatomy` draws the piece `key` at all — the
@@ -327,7 +339,7 @@ export function anatomyOn(
   if (key === "stamp") return isHoloStampSwitch(style?.stamp) && style?.stamp !== "none";
   if (key === "dfcIcon") return isDfcIconFamily(style?.dfcIcon);
   if (key === "rulesAlign") return style?.rulesAlign === "center";
-  if (key === "border") return wantsWhiteBorder(style);
+  if (key === "border") return isCardBorderColor(style?.border);
   return style?.[key] === true;
 }
 
@@ -343,8 +355,8 @@ export function anatomyOn(
  *  template that draws none drops the key at the save (normalizeAnatomy).
  *  NEVER the text alignment (4.21e, owner 2026-10-07: "New cards start
  *  left. Imports stay left.") — absent is left, so nothing is stamped —
- *  and NEVER the white border (4.30): a new card starts black, and absent
- *  is black. */
+ *  and NEVER a coloured border (4.30, 4.69): a new card starts black, and
+ *  absent is black. */
 export function anatomyDefaults(
   template: FrameTemplate | string | null | undefined,
 ): FrameAnatomyStyle {
@@ -374,8 +386,9 @@ export function anatomyDefaults(
  * draws is kept either way — `false` is its owner's explicit "off".
  * The text alignment (4.21e) is stored as "center" or not at all: the
  * form's "left" — and anything else — is dropped on every template, so a
- * stored frame_style never names the default. The border (4.30) the same
- * way: "white" on a template that draws the white border, or not at all.
+ * stored frame_style never names the default. The border (4.30, 4.69) the
+ * same way: "white" or "gold" on a template that draws that colour, or not
+ * at all.
  * Everything else is kept as it is. Returns the input itself when nothing is
  * dropped.
  */
@@ -398,7 +411,7 @@ export function normalizeAnatomy<T extends FrameAnatomyStyle>(
         : key === "rulesAlign"
           ? anatomy.rulesAlign && frameStyle.rulesAlign === "center"
           : key === "border"
-            ? anatomy.border && frameStyle.border === "white"
+            ? profileDrawsBorder(profile, frameStyle.border)
             : anatomyDrawn(anatomy, key);
     if (key in frameStyle && !drawn) {
       if (out === frameStyle) out = { ...frameStyle };
@@ -485,7 +498,7 @@ export function storedAnatomyOf(frameStyle: unknown): FrameAnatomyStyle {
   if (isHoloStampSwitch(stored.stamp)) out.stamp = stored.stamp;
   if (isDfcIconFamily(stored.dfcIcon)) out.dfcIcon = stored.dfcIcon;
   if (stored.rulesAlign === "center") out.rulesAlign = "center";
-  if (stored.border === "white") out.border = "white";
+  if (isCardBorderColor(stored.border)) out.border = stored.border;
   if (typeof stored.partColor === "boolean") out.partColor = stored.partColor;
   if (typeof stored.nicknamePlate === "boolean") out.nicknamePlate = stored.nicknamePlate;
   if (isPartColorList(stored.firstPartColor)) out.firstPartColor = [...stored.firstPartColor];
@@ -1127,9 +1140,9 @@ export type FrameAnatomyPatch = {
    *  takes a stored "center" off (the stored key is "center" or absent);
    *  the save drops it on a template without the choice. */
   rulesAlign?: RulesAlign;
-  /** The border (TODO 4.30): "white" sets it, "black" takes a stored
-   *  "white" off (the stored key is "white" or absent); the save drops it
-   *  on a template without the white border. */
+  /** The border (TODO 4.30, 4.69): "white" or "gold" sets it, "black" takes
+   *  a stored colour off (the stored key is "white", "gold" or absent); the
+   *  save drops it on a template that draws no such border. */
   border?: CardBorder;
   /** CARDNAME / `~` (TODO 6.2): "name" takes a stored `selfName:
    *  "literal"` off (migration 0142's flag) — the card's `~` then draws as
@@ -1190,7 +1203,7 @@ export function applyFrameAnatomyPatch(
   else if (patch.star === false) delete merged.star;
   if (patch.rulesAlign === "center") merged.rulesAlign = "center";
   else if (patch.rulesAlign === "left") delete merged.rulesAlign;
-  if (patch.border === "white") merged.border = "white";
+  if (isCardBorderColor(patch.border)) merged.border = patch.border;
   else if (patch.border === "black") delete merged.border;
   // CARDNAME / `~` (TODO 6.2): "name" takes migration 0142's flag off.
   if (patch.selfName === "name") delete merged.selfName;
@@ -1263,10 +1276,11 @@ export type ImportedAnatomyFacts = {
    *  lands on a double-faced body (lib/scryfall/import-mapper.ts
    *  dfcImportOf); the save drops the key on any other frame. */
   printed_dfc_icon?: DfcIconFamily;
-  /** `"white"` for a white-bordered printing (TODO 4.30; Scryfall's
-   *  `border_color`), else absent — never "black". The save drops it on a
-   *  frame that draws no white border. */
-  printed_border?: "white";
+  /** `"white"` for a white-bordered printing (TODO 4.30), `"gold"` for a
+   *  gold-bordered one (TODO 4.69; Scryfall's `border_color`), else absent —
+   *  never "black". The save drops it on a frame that draws no such
+   *  border. */
+  printed_border?: "white" | "gold";
   /** The FIRST part's own frame colour (TODO 4.26, M2): a split or
    *  aftermath printing's first half, from its own cost — where it is not
    *  the card's whole colour (`color_identity`, which stays both halves').
@@ -1328,9 +1342,9 @@ export function importedAnatomy(
   // …and the transform icon family (5.4): the printing's, on a double-faced
   // body; dropped at the save anywhere else.
   if (patch.printed_dfc_icon !== undefined) style.dfcIcon = patch.printed_dfc_icon;
-  // …and the border (4.30): white for a white-bordered printing; dropped at
-  // the save on a frame that draws none.
-  if (patch.printed_border === "white") style.border = "white";
+  // …and the border (4.30, 4.69): white or gold as printed; dropped at the
+  // save on a frame that draws none.
+  if (isCardBorderColor(patch.printed_border)) style.border = patch.printed_border;
   // …and each part in its own colour (4.26): the first part's own colour
   // where it is not the card's, and the look OFF where a part's colour is
   // not verified on the frame (the default — on — otherwise).
@@ -1358,8 +1372,8 @@ export function importedAnatomy(
  * gets the default stamped (tests/unit/cards/anatomy-import-default.test.ts).
  * No text alignment: an import stays left (owner 2026-10-07), so the form's
  * key is cleared with the rest (the creator sets every FRAME_ANATOMY_KEYS
- * key from this). The border is the printing's (4.30): white for a
- * white-bordered one, cleared — black — for any other.
+ * key from this). The border is the printing's (4.30, 4.69): white or gold
+ * as printed, cleared — black — for any other.
  */
 export function importedFormAnatomy(
   style: FrameAnatomyStyle,
@@ -1373,7 +1387,7 @@ export function importedFormAnatomy(
     // The printing's icon family (5.4), where the import names one; the
     // form's own default (the kind change's `arrows`) stands otherwise.
     ...(style.dfcIcon !== undefined ? { dfcIcon: style.dfcIcon } : {}),
-    ...(style.border === "white" ? { border: "white" as const } : {}),
+    ...(isCardBorderColor(style.border) ? { border: style.border } : {}),
     // Each part in its own colour (4.26): OFF where the printing's parts
     // can't be drawn in their colours (absent: the creator's default), and
     // the first part's own colour.

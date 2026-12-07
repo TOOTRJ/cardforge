@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import printingsData from "../cards/fixtures/reference-printings.json";
+import goldPrintings from "../scryfall/fixtures/gold-border-printings.json";
 import { frameComboKey, FRAME_COLOR_KEYS } from "@/lib/cards/frame-reference-registry";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { scryfallCardSchema } from "@/lib/scryfall/client";
@@ -49,8 +50,8 @@ function productionVerifiedKeys(): Set<string> {
 }
 const VERIFIED = productionVerifiedKeys();
 
-function plan(name: string, set: string, choices: Partial<BulkChoices>, opts: { removeWatermark?: boolean; verified?: Set<string> } = {}) {
-  const card = printing(name, set);
+function plan(name: string, set: string, choices: Partial<BulkChoices>, opts: { removeWatermark?: boolean; verified?: Set<string>; card?: unknown } = {}) {
+  const card = opts.card ? scryfallCardSchema.parse(opts.card) : printing(name, set);
   const verified = opts.verified ?? VERIFIED;
   const mapped = mapScryfallToFormPatch(card, {});
   const patch = mapped.frame_match ? finalizeImportMatch(mapped, verified) : mapped;
@@ -107,6 +108,31 @@ describe("planCustomizedCard — the look", () => {
     if (!result.ok) return;
     expect(result.payload.frame_style.border).toBe("white");
     expect(result.changes).toEqual(expect.arrayContaining(["frame", "border"]));
+  });
+
+  it("puts a gold border on (TODO 4.69) only where the frame draws one", () => {
+    const result = plan("Llanowar Elves", "dom", { look: "retro", border: "gold" });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.frame_style.border).toBe("gold");
+    expect(result.changes).toEqual(expect.arrayContaining(["frame", "border"]));
+    expect(plan("Shock", "m21", { border: "gold" }).ok).toBe(false);
+  });
+
+  it("\"Each printing's border\" keeps a World Championship printing's gold; Black and White change it", () => {
+    const witness = (goldPrintings as Record<string, unknown>)["wc04-jn86"];
+    const keep = plan("Eternal Witness", "wc04", { look: "retro" }, { card: witness });
+    expect(keep.ok).toBe(true);
+    if (!keep.ok) return;
+    expect(keep.payload.frame_style.border).toBe("gold");
+    expect(keep.changes).not.toContain("border");
+    for (const border of ["black", "white"] as const) {
+      const other = plan("Eternal Witness", "wc04", { border }, { card: witness });
+      expect(other.ok, border).toBe(true);
+      if (!other.ok) continue;
+      expect(other.changes, border).toContain("border");
+      expect(other.payload.frame_style.border ?? "black", border).toBe(border === "black" ? "black" : "white");
+    }
   });
 
   it("keeps the printing's frame with a note when the look's frame isn't verified", () => {

@@ -243,6 +243,11 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       // A printing that names a frame made after the recording (the fuse
       // dress) is that frame's own tests' too.
       if (newFrame.has(key)) continue;
+      // The World Championship printings (TODO 4.69) import EXACT on their
+      // frame now that the gold border is drawn, so no chooser opens for
+      // them (main opened it with the same frame preselected): their own
+      // test pins the plan (tests/unit/scryfall/gold-border-import.test.ts).
+      if (key.includes("|gold-border-printings.json#")) continue;
       // …and no other printing is preselected onto one.
       expect(REPRINT.has(after), key).toBe(false);
       if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
