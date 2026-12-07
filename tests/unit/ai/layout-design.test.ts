@@ -17,6 +17,7 @@ import {
   layoutPrecheckError,
   lintLayoutDesign,
   mergedSecondPart,
+  OMEN_REMINDER,
   normalizeLayoutDesign,
   repairSagaRows,
   sagaReminder,
@@ -63,7 +64,11 @@ describe("the kinds and their one frame", () => {
     }
     expect(secondPartDrawsPt("flip")).toBe(true);
     expect(secondPartDrawsCost("flip")).toBe(false);
-    for (const kind of ["split", "aftermath", "adventure", "prepare"] as const) expect(secondPartDrawsCost(kind), kind).toBe(true);
+    for (const kind of ["split", "aftermath", "adventure", "prepare", "omen"] as const) expect(secondPartDrawsCost(kind), kind).toBe(true);
+    // The Omen spell (TODO 4.27): a cost, never a P/T; the leveler and the
+    // prototype have no second part (their structure is their rules text).
+    expect(secondPartDrawsPt("omen")).toBe(false);
+    expect(AI_LAYOUT_KINDS.filter((kind) => !layoutHasSecondPart(kind))).toEqual(["saga", "leveler", "prototype"]);
   });
 
   it("the designed second part keeps only the wanted fields the frame draws", () => {
@@ -141,6 +146,14 @@ describe("what the designer is told", () => {
     expect(layoutFrameBrief("aftermath")).toContain("Aftermath (Cast this spell only from your graveyard. Then exile it.)");
     expect(layoutFrameBrief("flip")).toContain('cost "" (a flipped side has no mana cost)');
     expect(layoutFrameBrief("prepare")).toContain("This creature enters prepared.");
+    // The Omen (TODO 4.27) and the prototype (TODO 4.7): their frames' AI PR.
+    expect(layoutFrameBrief("omen")).toContain('subtypes are ["Omen"]');
+    expect(layoutFrameBrief("omen")).toContain(OMEN_REMINDER);
+    expect(layoutFrameBrief("omen")).toContain("color_identity covers BOTH parts");
+    expect(layoutFrameBrief("prototype")).toContain("its FIRST line is the Prototype line, word for word");
+    expect(layoutFrameBrief("prototype")).toContain('supertype "Artifact"');
+    expect(layoutFrameBrief("prototype", ["w", "u"])).toContain("Its color must be white or blue");
+    expect(layoutFrameBrief("prototype")).not.toContain("BOTH parts");
     expect(layoutFrameBrief("split")).toContain("color_identity covers BOTH parts");
     expect(layoutFrameBrief("split", ["r", "u"])).toContain("Each part's color must be red or blue");
     expect(layoutFrameBrief("saga", ["g"])).toContain("Its color must be green");
@@ -148,9 +161,12 @@ describe("what the designer is told", () => {
   });
 
   it("every kind's frame has art direction (one picture: the second part is text)", () => {
-    // (The leveler's window is M15's own — no direction of its own, as m15's.)
-    for (const kind of AI_LAYOUT_KINDS.filter((k) => k !== "leveler")) expect(frameArtBrief(LAYOUT_TEMPLATE[kind]), kind).not.toBe("");
+    // (The leveler's window is M15's own — no direction of its own, as m15's
+    // — and the prototype's the artifact frame's, TODO 4.7.)
+    for (const kind of AI_LAYOUT_KINDS.filter((k) => k !== "leveler" && k !== "prototype")) expect(frameArtBrief(LAYOUT_TEMPLATE[kind]), kind).not.toBe("");
     expect(frameArtBrief(LAYOUT_TEMPLATE.leveler)).toBe(frameArtBrief("m15"));
+    expect(frameArtBrief(LAYOUT_TEMPLATE.prototype)).toBe(frameArtBrief("m15artifact"));
+    expect(frameArtBrief("omen")).toContain("creature itself");
     expect(frameArtBrief("split")).toContain("ONE picture shown in BOTH halves' windows");
     expect(frameArtBrief("adventure")).toContain("creature itself");
   });
@@ -213,7 +229,7 @@ describe("a saga's rows", () => {
 });
 
 describe("a second part", () => {
-  it.each(["adventure", "prepare", "split", "aftermath", "flip"] as const)("%s: the fixture design is clean", (kind) => {
+  it.each(["adventure", "prepare", "omen", "split", "aftermath", "flip"] as const)("%s: the fixture design is clean", (kind) => {
     const design = card(kind);
     expect(lintLayoutDesign(design, kind)).toEqual({ errors: [], warnings: [] });
   });
@@ -230,6 +246,13 @@ describe("a second part", () => {
     expect(errors("adventure", { power: "2", toughness: "2" })).toContain("The second part has no power / toughness on this frame — use null.");
     expect(errors("adventure", { subtypes: [] })).toContain('An adventure spell\'s subtypes are ["Adventure"].');
     expect(errors("aftermath", { rules_text: "Draw two cards." })[0]).toMatch(/^The aftermath half's rules begin with/);
+    // The Omen spell (TODO 4.27): "— Omen", never "— Adventure", and print's
+    // reminder at its end — either of print's two.
+    expect(errors("omen", { subtypes: [] })).toContain('An Omen spell\'s subtypes are ["Omen"] (never "Adventure").');
+    expect(errors("omen", { subtypes: ["Omen", "Adventure"] })).toContain('An Omen spell\'s subtypes are ["Omen"] (never "Adventure").');
+    expect(errors("omen", { rules_text: "Create a 3/3 green Beast creature token." })).toContain(`The Omen spell's rules end with print's reminder "${OMEN_REMINDER}".`);
+    expect(errors("omen", { rules_text: "Search your library for a basic land card, put it into your hand, then shuffle. (Also shuffle this card.)" })).toEqual([]);
+    expect(errors("omen", { power: "2", toughness: "2" })).toContain("The second part has no power / toughness on this frame — use null.");
     expect(errors("split", {}, { color_identity: ["red"] })[0]).toMatch(/^The second part's mana symbols use U/);
     // The creator's gold (a two-colour card kept as ["multicolor"]) covers any colours.
     expect(errors("split", {}, { color_identity: ["multicolor"] })).toEqual([]);
@@ -250,6 +273,15 @@ describe("a second part", () => {
     expect(lintLayoutDesign(fixed, "aftermath").errors).toEqual([]);
     const adventure = autofixLayoutParts({ ...card("adventure"), second_part: { ...card("adventure").second_part!, subtypes: [], card_type: "creature" } } as LayoutDesignCard, "adventure");
     expect(adventure.second_part).toMatchObject({ card_type: "instant", subtypes: ["Adventure"] });
+    // The Omen spell (TODO 4.27): "Omen" its subtype (an "Adventure" taken
+    // off), print's reminder after its effect — the effect never rewritten.
+    const omen = autofixLayoutParts(
+      { ...card("omen"), second_part: { ...card("omen").second_part!, subtypes: ["Adventure"], rules_text: "Create a 3/3 green Beast creature token." } } as LayoutDesignCard,
+      "omen",
+    );
+    expect(omen.second_part).toMatchObject({ subtypes: ["Omen"], rules_text: `Create a 3/3 green Beast creature token. ${OMEN_REMINDER}` });
+    expect(lintLayoutDesign(omen, "omen").errors).toEqual([]);
+    expect(autofixLayoutParts(card("omen"), "omen").second_part).toEqual(card("omen").second_part);
     const flip = autofixLayoutParts({ ...card("flip"), second_part: { ...card("flip").second_part!, cost: "{2}" } } as LayoutDesignCard, "flip");
     expect(flip.second_part!.cost).toBe("");
     expect(autofixLayoutParts({ ...card("split"), second_part: null }, "split").second_part).toBeNull();
@@ -268,6 +300,10 @@ describe("the fit — every gate the save runs, at plan time", () => {
     expect(layoutFitOf("prepare", faceOf(card("prepare")), EVERY).partColour).toEqual({ on: true, second: ["white"] });
     // The adventure's page too; the flip side draws no part colour.
     expect(layoutFitOf("adventure", faceOf(card("adventure")), EVERY).partColour).toEqual({ on: true, second: ["green"] });
+    // The Omen's page (TODO 4.27) as the Prepare page; the prototype has no
+    // second part and draws no part colour.
+    expect(layoutFitOf("omen", faceOf(card("omen")), EVERY).partColour).toEqual({ on: true, second: ["green"] });
+    expect(layoutFitOf("prototype", faceOf(card("prototype")), EVERY).partColour).toEqual({});
     expect(layoutFitOf("flip", faceOf(card("flip")), EVERY).partColour).toEqual({});
   });
 

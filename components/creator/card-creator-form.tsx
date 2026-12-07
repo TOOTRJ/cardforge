@@ -3444,11 +3444,11 @@ export function CardCreatorForm({
     const classTemplate = normalizeFrameTemplate(getValues("frame_style.template"));
     const ideaOffClassFrame =
       patch.rules_text !== undefined && isClassCaseFrame(classTemplate) && !classFrameFits(classTemplate, patch.rules_text);
-    // …and the Prototype frame (TODO 4.7, owner decision 10 — the AI
-    // doesn't write the Prototype line until the frame's AI PR): an idea's
-    // rules text with no Prototype line goes into the box under the band,
-    // the card's own Prototype line kept (applyPrototypeEdit: that part
-    // alone).
+    // …and the Prototype frame (TODO 4.7): an idea is designed without the
+    // frame (only a fill of the rules text on it is told the Prototype line,
+    // the frame's AI PR), so an idea's rules text with no Prototype line goes
+    // into the box under the band, the card's own Prototype line kept
+    // (applyPrototypeEdit: that part alone).
     const ideaIntoPrototypeBox =
       patch.rules_text !== undefined && isPrototypeFrame(classTemplate) && prototypeRowsOfText(patch.rules_text).line === null;
     // …and the split frame's fuse dress (TODO 4.7's fuse — the AI is taught
@@ -4160,6 +4160,13 @@ export function CardCreatorForm({
       ...(has("rules_text") && !has("card_type") && isLevelerFrame(values.frame_style?.template)
         ? { leveler_text: values.rules_text }
         : {}),
+      // …and a card on the Prototype frame keeping its kind (TODO 4.7, the
+      // frame's AI PR): the designer is told the prototype's shape and the
+      // card's own Prototype line, which a fill of the rules text keeps
+      // (lib/ai/prototype-design.ts). Absent on every other card.
+      ...(has("rules_text") && !has("card_type") && isPrototypeFrame(values.frame_style?.template)
+        ? { prototype_text: values.rules_text }
+        : {}),
       flavor_text: has("flavor_text") ? undefined : str(values.flavor_text),
       power: has("stats") || !statVis.pt ? undefined : str(values.power),
       toughness: has("stats") || !statVis.pt ? undefined : str(values.toughness),
@@ -4210,8 +4217,11 @@ export function CardCreatorForm({
     // (…and the leveler frame reads as the Leveler kind — TODO 4.5e, PR 2:
     // a creature with no second part, whose frame IS its kind.)
     const fillOnLevelerFrame = Boolean(fill.frame_template) && kindFromCard(fill.card_type ?? null, fill.frame_template) === "leveler";
+    // (…and so does the Prototype frame as the Prototype kind — TODO 4.7,
+    // the frame's AI PR: its Prototype line is its rules text's.)
+    const fillOnPrototypeFrame = Boolean(fill.frame_template) && kindFromCard(fill.card_type ?? null, fill.frame_template) === "prototype";
     const fillKind = fill.card_type
-      ? kindFromCard(fill.card_type, fill.back_face || fillOnSagaFrame || fillOnLevelerFrame ? fill.frame_template : undefined)
+      ? kindFromCard(fill.card_type, fill.back_face || fillOnSagaFrame || fillOnLevelerFrame || fillOnPrototypeFrame ? fill.frame_template : undefined)
       : null;
     // The saga's default switch before the fill (TODO 4.5d): read before the
     // frame the fill names ends it (settleTokenTextFollow).

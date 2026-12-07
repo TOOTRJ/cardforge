@@ -60,7 +60,6 @@ import {
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
 import { withoutClassCaseFrames } from "@/lib/cards/class-frame";
-import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 
 // ---------------------------------------------------------------------------
@@ -769,13 +768,12 @@ export function fuseMainPatch<P extends { frame_match?: FrameMatch; printed_fuse
  * frame, static match AND colour swapped for main's (`printed_prototype_main`:
  * the colourless creature on the artifact frame — the extended-art one for
  * a booster-fun printing) and the record dropped — the very same patch for
- * anything else. Every remix of a prototype printing reads it (remixFrameFor,
- * scryfallRemixMechanics: the deck remix, Bulk Customize, Re-art): the AI
- * doesn't write the Prototype line until the frame's AI PR, so a remix lands
- * where main's import did whatever is verified — and so does the import
- * short of the Prototype frame in its band's colour (finalizeImportMatch) —
- * held to main's recorded outcomes by tests/unit/scryfall/
- * prototype-fallback-main.test.ts.
+ * anything else. The import short of the Prototype frame in its band's
+ * colour lands this way (finalizeImportMatch), and so does every remix of
+ * the printing (the deck remix, Bulk Customize, Re-art), which finalizes
+ * as the import does — onto the frame where it is verified since the
+ * frame's AI PR — held to main's recorded outcomes short of it by
+ * tests/unit/scryfall/prototype-fallback-main.test.ts.
  */
 export function prototypeMainPatch<
   P extends { kind?: CardKind; frame_template?: FrameTemplate; frame_match?: FrameMatch; color_identity?: readonly ColorIdentity[]; printed_prototype_main?: PrototypeImportFallback },
@@ -1143,9 +1141,11 @@ export function finalizeImportMatch<
   // Prototype frame, judged in the band's colour (not yet verified there),
   // `landOn` main's frame, as the leveler's does: the chooser, the printings
   // grid and the request log say what is missing (#863 round 2). The record
-  // stays on the patch either way (nothing saves it): every remix of the
-  // printing lands as main's import did, and a second pass leaves a patch
-  // that already fell back as it is (above).
+  // stays on the patch either way (nothing saves it): a second pass leaves a
+  // patch that already fell back as it is (above), and every remix of the
+  // printing finalizes the same way — onto the Prototype frame where it is
+  // verified in the band's colour (the frame's AI PR), main's landing short
+  // of it.
   if (finalized.kind === "prototype" && given.printed_prototype_main && !isFrameComboAvailable("prototype", pickFrameColorKey(patch.color_identity), verifiedKeys)) {
     const landed = finalizeImportMatch(prototypeMainPatch(given), allVerifiedKeys);
     const landing = landed.frame_template ?? landed.frame_match?.landOn ?? landed.frame_match?.template;
@@ -1393,10 +1393,10 @@ export function remixFrameFor(
   // where the finalize below keeps it — verified in the card's colour — its
   // Scryfall text in the frame's shape; else main's landing, as the
   // import's. PR 2.)
-  // A prototype printing (TODO 4.7) remixes as main imported it — the
-  // colourless creature on the artifact frame — never onto the Prototype
-  // frame: the AI doesn't write the Prototype line yet (the frame's AI PR).
-  patch = prototypeMainPatch(patch);
+  // (A prototype printing, TODO 4.7: the Prototype kind on the Prototype
+  // frame where the finalize below keeps it — verified in the band's colour
+  // — its Scryfall text in the frame's shape; else main's landing, as the
+  // import's. The frame's AI PR.)
   // The mapper's landing is STATIC; the import finalizes it against the
   // verified combos (finalizeImportMatch — what /api/scryfall/named hands
   // the creator), and so does the remix, through that one function: a
@@ -1418,7 +1418,7 @@ export function remixFrameFor(
   // Customize, Re-art — lands where main's did, the split frame, from the
   // static match (fuseMainPatch).
   patch = fuseMainPatch(patch);
-  verifiedKeys = withoutFuseFrames(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }))));
+  verifiedKeys = withoutFuseFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

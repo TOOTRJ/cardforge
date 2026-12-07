@@ -56,7 +56,7 @@ import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { classFrameFits, withoutClassCaseFrames } from "@/lib/cards/class-frame";
-import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
+import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
 import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
@@ -178,9 +178,11 @@ export function resolveGeneratedFrame(input: {
   // …and never the Class or Case frames until TODO 4.5e PR 4 teaches the
   // designer their shape (withoutClassCaseFrames: no AI path lands a card on
   // either; a design that says Class stays on the frame main gave it).
-  // …nor the Prototype frame or the fuse dress until their AI PRs (TODO
-  // 4.7; lib/cards/prototype-frame.ts, lib/cards/fuse-frame.ts).
-  const verifiedKeys = withoutFuseFrames(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }))));
+  // …nor the fuse dress until its AI PR (TODO 4.7's fuse,
+  // lib/cards/fuse-frame.ts). (The Prototype frame is the Prototype kind's
+  // alone — no other kind's design lands on it — and lands one only with a
+  // text in its shape, prototypeFrameFits below: the frame's AI PR.)
+  const verifiedKeys = withoutFuseFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
   const requested: FrameTemplate | "random" =
@@ -246,6 +248,10 @@ export function resolveGeneratedFrame(input: {
       // …and never for a card whose words say Creature (classCaseFrameFits:
       // the frames print no P/T).
       classCaseFrameFits(choice.template, type) &&
+      // …and the Prototype frame (TODO 4.7) only for a text whose Prototype
+      // line it can draw — the band, its cost box and its plate (the kind
+      // gate already keeps every design of another kind off it).
+      prototypeFrameFits(choice.template, face?.rulesText) &&
       // An enchantment dress (TODO 4.7: the Nyx frame) is for a card whose
       // type words say Enchantment — and a NEW Enchantment Creature or
       // Enchantment Artifact wears it rather than its plain frame wherever

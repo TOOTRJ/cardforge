@@ -20,6 +20,7 @@ import {
   stationWordOf,
 } from "@/lib/ai/station-design";
 import { LevelerTextUnfitError, levelerFillRefusal, levelerFillText } from "@/lib/ai/leveler-design";
+import { PrototypeTextUnfitError, prototypeFillColors, prototypeFillText } from "@/lib/ai/prototype-design";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -152,6 +153,17 @@ export async function designCardFill(
       const text = levelerFillText(input.locked.leveler_text, fields.rules_text);
       if (text === null) throw new LevelerTextUnfitError(input.want.some((field) => field !== "rules_text"));
       fields.rules_text = text;
+    }
+    // A card on the Prototype frame (TODO 4.7, the frame's AI PR): its own
+    // Prototype line kept byte for byte and the box written under it — or,
+    // with no line yet, a whole prototype's text; out of shape, the fill is
+    // refused HERE, at plan time, before the job (and its credit) exists.
+    // A colour the fill writes is the prototype's (owner decision 3).
+    if (input.locked.prototype_text !== undefined) {
+      const text = prototypeFillText(input.locked.prototype_text, fields.rules_text);
+      if (text === null) throw new PrototypeTextUnfitError(input.want.some((field) => field !== "rules_text"));
+      fields.rules_text = text;
+      if (fields.color_identity !== undefined) fields.color_identity = prototypeFillColors(text, fields.color_identity);
     }
   }
   if (input.layout && isAiDfcKind(input.layout)) {

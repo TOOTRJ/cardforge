@@ -185,11 +185,51 @@ export const LEVELER = designedCard({
   art_prompt: "A young merfolk wizard rising on a column of seawater above a tidal shrine.",
 });
 
+/** An Omen card (TODO 4.27, the frame's AI step): the creature, and its
+ *  Omen spell on the page — "— Omen", print's reminder at its end. */
+export const OMEN = designedCard({
+  title: "Thornback Regent",
+  cost: "{4}{G}",
+  subtypes: ["Dragon"],
+  color_identity: ["green"],
+  rules_text: "Flying\nWhen this creature enters, you gain 3 life.",
+  power: "4",
+  toughness: "4",
+  second_part: {
+    title: "Call of the Grove",
+    cost: "{1}{G}",
+    card_type: "sorcery",
+    supertype: null,
+    subtypes: ["Omen"],
+    rules_text: "Create a 3/3 green Beast creature token. (Then shuffle this card into its owner's library.)",
+    power: null,
+    toughness: null,
+  },
+  art_prompt: "A green dragon coiled over a forest canopy, its wings like leaves.",
+});
+
+/** A prototype (TODO 4.7, the frame's AI PR): an Artifact Creature, its
+ *  Prototype line the first line of its rules text, its colour the
+ *  prototype's (lib/ai/prototype-design.ts). */
+export const PROTOTYPE = designedCard({
+  title: "Bastion Sentry",
+  cost: "{6}",
+  supertype: "Artifact",
+  subtypes: ["Construct"],
+  color_identity: ["white"],
+  rules_text: "Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance",
+  power: "5",
+  toughness: "5",
+  art_prompt: "A towering bronze sentinel guarding a city gate at dusk.",
+});
+
 export const LAYOUT_DESIGNS = {
   saga: SAGA,
   adventure: ADVENTURE,
   prepare: PREPARE,
+  omen: OMEN,
   leveler: LEVELER,
+  prototype: PROTOTYPE,
   split: SPLIT,
   aftermath: AFTERMATH,
   flip: FLIP,

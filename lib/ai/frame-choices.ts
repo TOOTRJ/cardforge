@@ -6,7 +6,8 @@
 // Kinds: the creator's kind list (lib/creator/card-kinds.ts), but only the
 // kinds the design engine can write: the one-faced kinds (PR 1) and, since
 // PR 2, the saga and the one-picture two-part layouts (adventure, Prepare,
-// split, aftermath, flip — lib/ai/layout-design.ts) and, since PR 3, the
+// Omen, split, aftermath, flip — lib/ai/layout-design.ts; the leveler and
+// the prototype, whose structure is their one rules text) and, since PR 3, the
 // double-faced kinds (transform, modal, the double-faced saga, the
 // double-sided token — lib/ai/dfc-design.ts). A battle has no published
 // frame, no walker face has a double-faced body (owner Q2: ask first), and
@@ -40,7 +41,6 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
-import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
@@ -124,9 +124,9 @@ export function aiFrameOptions(
     // the designer their shape (the #858 check: a design asked for one would
     // miss it, be redone, then land on M15).
     .filter((choice) => !isClassCaseFrame(choice.template))
-    // …nor the Prototype frame until its AI PR (TODO 4.7, owner decision 10):
-    // the designer doesn't write the Prototype line yet.
-    .filter((choice) => !isPrototypeFrame(choice.template))
+    // (The Prototype frame is offered for the Prototype kind since its AI
+    // PR, TODO 4.7: the designer writes the Prototype line —
+    // lib/ai/prototype-design.ts.)
     // …nor the split frame's fuse dress until its AI PR (TODO 4.7's fuse):
     // the designer doesn't write the fuse bar's one line yet.
     .filter((choice) => !isFuseFrame(choice.template))

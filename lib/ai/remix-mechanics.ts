@@ -21,7 +21,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
@@ -116,10 +116,14 @@ export function scryfallRemixMechanics(
   // import exactly (the first door's colour, Scryfall's text). Every other
   // printing reads its mapped patch as before (job-payloads-pinned).
   if (patch.kind === "room") patch = finalizeImportMatch(patch, verifiedKeys);
-  // A prototype printing (TODO 4.7) remixes as main's import of it — the
-  // colourless creature on the artifact frame, its colour main's too: the
-  // AI doesn't write the Prototype line until the frame's AI PR.
-  patch = prototypeMainPatch(patch);
+  // …and so does a prototype printing (TODO 4.7, the frame's AI PR): onto
+  // the Prototype frame where it is verified in its band's colour — the
+  // Prototype kind, its colour the band's — else main's import exactly (the
+  // colourless creature on the artifact frame, main's colour too:
+  // prototypeMainPatch), the remix's mechanics read from the patch the
+  // import lands with. A patch the import already finalized (Bulk Customize,
+  // Re-art) finalizes the same way again.
+  if (patch.printed_prototype_main) patch = finalizeImportMatch(patch, verifiedKeys);
   // …and a fuse printing the import finalized — onto the fuse dress or short
   // of it (TODO 4.7's fuse: its record, printed_fuse_main, the static match)
   // — is finalized again with the dress
@@ -409,10 +413,10 @@ function keptOwnFrame(
   // any frame — the remix copies its levels, only the card's names in them
   // change; the step holds the renamed text to the same levels,
   // sameLevelerShape. PR 2.)
-  // The Prototype frame (TODO 4.7) is never kept by a remix: the AI doesn't
-  // write the Prototype line yet (the frame's AI PR) — the remix lands as a
-  // creature, the default landing.
-  if (getFrameProfile(template).prototype) return {};
+  // (The Prototype frame, TODO 4.7: kept where the save's gates pass, as
+  // any frame — the remix copies its Prototype line, which the renaming
+  // never touches; the step holds the renamed text to the same line,
+  // samePrototypeShape. The frame's AI PR.)
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour

@@ -21,12 +21,21 @@
 //     storybook page (Bonecrusher Giant // Stomp).
 //   • Prepare — a creature that "enters prepared", and the instant or
 //     sorcery on its page it may cast a copy of (SOS #109).
+//   • Omen (TODO 4.27, the frame's AI step) — a creature, and the instant or
+//     sorcery "— Omen" on its page on the LEFT, cast instead of the creature
+//     and then shuffled back into its owner's library (TDM #136 Bloomvine
+//     Regent // Claim Territory).
 //   • Flip — a (legendary) creature and the flipped (legendary) creature,
 //     each with a power / toughness; the flipped side has no mana cost.
 //   • Leveler (TODO 4.5e, PR 2) — a creature whose ONE rules text is the
 //     Level up line and two levels, each its "LEVEL" line, its power /
 //     toughness and its abilities (lib/ai/leveler-design.ts): no field of
 //     its own beside the text, no second part.
+//   • Prototype (TODO 4.7, the frame's AI PR) — an artifact creature whose
+//     ONE rules text opens with its Prototype line, "Prototype {1}{W} — 2/2
+//     (reminder)", the card's colour its prototype's
+//     (lib/ai/prototype-design.ts): no field of its own beside the text, no
+//     second part.
 //
 // A second part's field the frame NEVER draws is never written (the
 // creator's own rule, lib/creator/second-part-fields.ts): no flavour, artist,
@@ -49,7 +58,7 @@ import {
   type ColorLetter,
   type LintIssue,
 } from "@/lib/ai/mtg-rules";
-import { supertypeHasWord, withoutSupertypeWord } from "@/lib/cards/card-display";
+import { supertypeHasWord, withSupertypeWord, withoutSupertypeWord } from "@/lib/cards/card-display";
 import { serializeSaga, sagaFromRulesText } from "@/lib/cards/face-content";
 import { frameGateError } from "@/lib/cards/frame-availability";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
@@ -60,6 +69,15 @@ import { FRAME_COLOR_KEYS, KIND_DEFS, framesForKind } from "@/lib/creator/card-k
 import { neverDrawnSecondPartUnits } from "@/lib/creator/second-part-fields";
 import { undrawableSymbols, undrawableSymbolsMessage } from "@/lib/validation/card-glyphs";
 import { LEVELER_SHAPE_RULES, levelerDesignProblems, repairLevelerText } from "@/lib/ai/leveler-design";
+import {
+  PROTOTYPE_SHAPE_RULES,
+  prototypeDesignProblems,
+  prototypeDesignWarnings,
+  prototypeFillColors,
+  prototypeTextProblems,
+  repairPrototypeText,
+} from "@/lib/ai/prototype-design";
+import { prototypeColorsOfText } from "@/lib/creator/prototype-rows";
 import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -68,8 +86,9 @@ import { FRAME_TEMPLATE_LABELS, TEMPLATE_SKIN_VARIANTS, type CardType, type Colo
 
 /** The layout kinds the AI dialog can make, in the creator's chip order.
  *  (The double-faced kinds — and the double-faced saga front — are PR 3;
- *  the leveler, TODO 4.5e PR 2.) */
-export const AI_LAYOUT_KINDS = ["saga", "adventure", "prepare", "leveler", "split", "aftermath", "flip"] as const;
+ *  the leveler, TODO 4.5e PR 2; the Omen and the prototype, their frames'
+ *  AI PR — TODO 4.27 / 4.7.) */
+export const AI_LAYOUT_KINDS = ["saga", "adventure", "prepare", "omen", "leveler", "prototype", "split", "aftermath", "flip"] as const;
 export type AiLayoutKind = (typeof AI_LAYOUT_KINDS)[number];
 
 export function isAiLayoutKind(value: unknown): value is AiLayoutKind {
@@ -82,7 +101,9 @@ export const LAYOUT_TEMPLATE: Readonly<Record<AiLayoutKind, FrameTemplate>> = {
   saga: "saga",
   adventure: "adventure",
   prepare: "prepare",
+  omen: "omen",
   leveler: "m15leveler",
+  prototype: "prototype",
   split: "split",
   aftermath: "aftermath",
   flip: "flip",
@@ -93,16 +114,20 @@ export const LAYOUT_FRONT_TYPES: Readonly<Record<AiLayoutKind, readonly CardType
   saga: ["enchantment"],
   adventure: ["creature"],
   prepare: ["creature"],
+  omen: ["creature"],
   leveler: ["creature"],
+  prototype: ["creature"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   flip: ["creature"],
 };
 
-/** The card types the SECOND part may be; none for a saga or a leveler. */
+/** The card types the SECOND part may be; none for a saga, a leveler or a
+ *  prototype. */
 export const LAYOUT_SECOND_TYPES: Readonly<Partial<Record<AiLayoutKind, readonly CardType[]>>> = {
   adventure: ["instant", "sorcery"],
   prepare: ["instant", "sorcery"],
+  omen: ["instant", "sorcery"],
   split: ["instant", "sorcery"],
   aftermath: ["instant", "sorcery"],
   flip: ["creature"],
@@ -201,7 +226,7 @@ export type SecondPartDesign = z.infer<typeof secondPartDesignSchema>;
 /** The extra field a layout's design schema carries. */
 /** The design field a layout kind writes beside the one-faced card: a
  *  saga's rows, a two-part card's second part — none for a leveler, whose
- *  levels are its rules text. */
+ *  levels are its rules text, nor a prototype, whose Prototype line is. */
 export function layoutDesignPart(kind: AiLayoutKind): "saga" | "second_part" | null {
   return kind === "saga" ? "saga" : layoutHasSecondPart(kind) ? "second_part" : null;
 }
@@ -234,6 +259,12 @@ export type LayoutDesignCard = {
 
 const AFTERMATH_LINE = "Aftermath (Cast this spell only from your graveyard. Then exile it.)";
 const PREPARE_LINE = "This creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)";
+/** The Omen spell's reminder, as Tarkir: Dragonstorm prints it (every paper
+ *  Omen but those whose effect already shuffles, which print "(Also shuffle
+ *  this card.)" — TDM #136, #157). */
+export const OMEN_REMINDER = "(Then shuffle this card into its owner's library.)";
+/** An Omen spell's text ends with one of print's two reminders. */
+const OMEN_REMINDER_END = /\((?:then|also) shuffle this card\b[^()]*\)\s*$/i;
 
 /** The saga's standard reminder for its last chapter. */
 export function sagaReminder(lastChapter: number): string {
@@ -282,8 +313,17 @@ export function layoutShapeRules(kind: AiLayoutKind): string {
         SECOND_PART_FIELDS,
         'The second part is an "instant" or "sorcery" with its own mana cost, no subtypes and no power / toughness (null); its rules_text one short effect under about 120 characters.',
       ].join(" ");
+    case "omen":
+      return [
+        "It is an OMEN card (as Tarkir: Dragonstorm prints them): a creature, and the Omen spell on a page beside it — cast instead of the creature, after which the card is shuffled back into its owner's library.",
+        'The first part is the creature: card_type "creature" with its power and toughness.',
+        SECOND_PART_FIELDS,
+        `The second part is an "instant" or "sorcery" whose subtypes are ["Omen"], with its own mana cost and no power / toughness (null); its rules_text one short effect under about 120 characters, ending with the reminder "${OMEN_REMINDER}" — or "(Also shuffle this card.)" when the effect itself already shuffles your library.`,
+      ].join(" ");
     case "leveler":
       return LEVELER_SHAPE_RULES;
+    case "prototype":
+      return PROTOTYPE_SHAPE_RULES;
     case "flip":
       return [
         "It is a FLIP card: a creature that flips into another when a condition is met (the flipped side is printed upside down).",
@@ -348,8 +388,14 @@ export type LockedSecondPart = {
 
 /** The design with its saga rows written into rules_text (canonical, what
  *  the creator's saga editor reads back into the same rows) and the empty
- *  intro the standard reminder. Every other design: untouched. */
+ *  intro the standard reminder — and a prototype's Prototype line in print's
+ *  spelling, first (TODO 4.7: repairPrototypeText, which invents nothing).
+ *  Every other design: untouched. */
 export function normalizeLayoutDesign<T extends LayoutDesignCard>(card: T, kind: AiLayoutKind | undefined): T {
+  if (kind === "prototype") {
+    const rules_text = repairPrototypeText(card.rules_text);
+    return rules_text === card.rules_text ? card : { ...card, rules_text };
+  }
   if (kind !== "saga") return card;
   // No rows but chapter lines in the text: those are its rows (the editor
   // reads them the same way).
@@ -425,6 +471,18 @@ export function lintLayoutDesign(card: LayoutDesignCard, kind: AiLayoutKind): { 
     }
     return { errors, warnings };
   }
+  // A prototype (TODO 4.7, the frame's AI PR): its Prototype line is its
+  // rules text's first line, and its colour the prototype's.
+  if (kind === "prototype") {
+    for (const message of prototypeDesignProblems(card)) {
+      errors.push(issue(/color_identity/.test(message) ? "color_identity" : /supertype/.test(message) ? "supertype" : "rules_text", message));
+    }
+    if (card.power == null || card.toughness == null || !card.power.trim() || !card.toughness.trim()) {
+      errors.push(issue("power", "A prototype is a creature: it needs its own power and toughness."));
+    }
+    for (const message of prototypeDesignWarnings(card)) warnings.push(issue(/mana cost is generic/.test(message) ? "cost" : "balance", message));
+    return { errors, warnings };
+  }
   const second = card.second_part;
   if (!second) {
     errors.push(issue("rules_text", "A two-part card needs its second_part."));
@@ -461,6 +519,17 @@ export function lintLayoutDesign(card: LayoutDesignCard, kind: AiLayoutKind): { 
   }
   if (kind === "adventure" && !second.subtypes.some((subtype) => subtype.trim().toLowerCase() === "adventure")) {
     errors.push(issue("supertype", 'An adventure spell\'s subtypes are ["Adventure"].'));
+  }
+  // The Omen spell (TODO 4.27): "— Omen", never "— Adventure", and print's
+  // reminder at the end of its text.
+  if (kind === "omen") {
+    const words = second.subtypes.map((subtype) => subtype.trim().toLowerCase());
+    if (!words.includes("omen") || words.includes("adventure")) {
+      errors.push(issue("supertype", 'An Omen spell\'s subtypes are ["Omen"] (never "Adventure").'));
+    }
+    if (!OMEN_REMINDER_END.test(second.rules_text)) {
+      errors.push(issue("rules_text", `The Omen spell's rules end with print's reminder "${OMEN_REMINDER}".`));
+    }
   }
   if (kind === "aftermath" && !/^aftermath\b/i.test(second.rules_text.trim())) {
     errors.push(issue("rules_text", `The aftermath half's rules begin with "${AFTERMATH_LINE}".`));
@@ -507,6 +576,9 @@ export function repairSagaRows(chapters: readonly { numerals: readonly number[];
 export function autofixLayoutFront<T extends LayoutDesignCard>(card: T, kind: AiLayoutKind): T {
   const fixed = { ...card };
   if (!LAYOUT_FRONT_TYPES[kind].includes(fixed.card_type)) fixed.card_type = LAYOUT_FRONT_TYPES[kind][0]!;
+  // A prototype is an Artifact Creature (every printing; the kind's own
+  // word, owner decision 5).
+  if (kind === "prototype" && !supertypeHasWord(fixed.supertype, "Artifact")) fixed.supertype = withSupertypeWord(fixed.supertype, "Artifact");
   if (kind === "saga") {
     if (!fixed.subtypes.some((subtype) => subtype.trim().toLowerCase() === "saga")) fixed.subtypes = [...fixed.subtypes, "Saga"];
     // (…and no "Enchantment" word of its own: that is its card type.)
@@ -536,6 +608,13 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: Ai
   }
   // A leveler (TODO 4.5e, PR 2): its levels' spelling, never a level made up.
   if (kind === "leveler") return { ...fixed, rules_text: repairLevelerText(fixed.rules_text) };
+  // A prototype (TODO 4.7): its Prototype line's spelling and place, never a
+  // line made up — and the card's colour, which is its prototype's (owner
+  // decision 3: one right value).
+  if (kind === "prototype") {
+    const rules_text = repairPrototypeText(fixed.rules_text);
+    return { ...fixed, rules_text, color_identity: prototypeFillColors(rules_text, fixed.color_identity) };
+  }
   const second = fixed.second_part;
   if (!second) return fixed;
   const part = { ...second, subtypes: [...second.subtypes] };
@@ -556,6 +635,12 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: Ai
   }
   if (kind === "aftermath" && !/^aftermath\b/i.test(part.rules_text.trim())) {
     part.rules_text = `${AFTERMATH_LINE}\n${part.rules_text.trim()}`;
+  }
+  // The Omen spell (TODO 4.27): "Omen" its subtype — never "Adventure" —
+  // and print's reminder after its effect.
+  if (kind === "omen") {
+    part.subtypes = ["Omen", ...part.subtypes.filter((subtype) => !["omen", "adventure"].includes(subtype.trim().toLowerCase()))];
+    if (!OMEN_REMINDER_END.test(part.rules_text)) part.rules_text = `${part.rules_text.trim()} ${OMEN_REMINDER}`.trim();
   }
   fixed.second_part = part;
   // The whole card's colours: both parts' symbols (M2).
@@ -852,6 +937,20 @@ export function layoutPrecheckError(input: {
     const problems = levelerDesignProblems(input.lockedRules);
     if (problems.length > 0) {
       return `The rules text you kept can't be a leveler's levels — ${problems[0]} Tick Rules text so the AI writes them, or write them as "LEVEL 1-3" and "LEVEL 4+", each with its power/toughness. No credits were used.`;
+    }
+  }
+  // …and a kept text that is no prototype's (TODO 4.7) — or one whose
+  // prototype is another colour than the colour kept: the card is its
+  // prototype's colour (owner decision 3), so no design can mend it.
+  if (kind === "prototype" && !want.includes("rules_text")) {
+    const problems = prototypeTextProblems(input.lockedRules);
+    if (problems.length > 0) {
+      return `The rules text you kept can't be a prototype's — ${problems[0]} Tick Rules text so the AI writes it, or fill in the Prototype row on the Text step. No credits were used.`;
+    }
+    const band = prototypeColorsOfText(input.lockedRules);
+    const kept = input.lockedColors ?? [];
+    if (!want.includes("color_identity") && kept.length > 0 && band.length > 0 && pickFrameColorKey(band) !== pickFrameColorKey([...kept])) {
+      return `The prototype you kept is ${colorWord(pickFrameColorKey(band))}, and a prototype card is its prototype's color. Tick Colors so the AI follows it, or change the prototype's cost. No credits were used.`;
     }
   }
   if (!want.includes("color_identity") && input.lockedColors && input.lockedColors.length > 0 && verifiedKeys.size > 0) {

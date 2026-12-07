@@ -79,7 +79,7 @@ const generate = async () => {
 };
 
 describe("AI fill dialog — kinds", () => {
-  it("lists the kinds the AI can make — the saga, the leveler (TODO 4.5e) and two-part layouts (PR 2) and the double-faced kinds (PR 3) too — never a battle, a walker face or an emblem", () => {
+  it("lists the kinds the AI can make — the saga, the leveler (TODO 4.5e), the prototype (TODO 4.7) and two-part layouts (PR 2; the Omen, TODO 4.27) and the double-faced kinds (PR 3) too — never a battle, a walker face or an emblem", () => {
     open();
     const kinds = within(group("Card kind")).getAllByRole("radio").map((chip) => chip.textContent);
     expect(kinds).toEqual([
@@ -95,8 +95,13 @@ describe("AI fill dialog — kinds", () => {
       "SagaNo frame published yet",
       "AdventureNo frame published yet",
       "PrepareNo frame published yet",
+      // The Omen (TODO 4.27): dark until its frame is ticked.
+      "OmenNo frame published yet",
       // The leveler (TODO 4.5e, PR 2): dark until its frame is ticked.
       "LevelerNo frame published yet",
+      // The prototype (TODO 4.7, the frame's AI PR): dark until its frame
+      // is ticked.
+      "PrototypeNo frame published yet",
       "SplitNo frame published yet",
       "AftermathNo frame published yet",
       "FlipNo frame published yet",
