@@ -21,7 +21,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, mutateMainPatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, mutateMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
@@ -49,6 +49,7 @@ import { isStationFrame } from "@/lib/cards/station-frame";
 import { isArchTallTokenTemplate } from "@/lib/cards/token-height";
 import { stationOpenText } from "@/lib/creator/station-rows";
 import { classFrameFits } from "@/lib/cards/class-frame";
+import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
 
 export type ScryfallRemixMechanics = {
   title: string;
@@ -121,10 +122,14 @@ export function scryfallRemixMechanics(
   // finalized patch, the deck remix the mapped one): the AI doesn't write
   // the Mutate line until the frame's own PR (mutateMainPatch).
   patch = mutateMainPatch(patch);
-  // A prototype printing (TODO 4.7) remixes as main's import of it — the
-  // colourless creature on the artifact frame, its colour main's too: the
-  // AI doesn't write the Prototype line until the frame's AI PR.
-  patch = prototypeMainPatch(patch);
+  // …and so does a prototype printing (TODO 4.7, the frame's AI PR): onto
+  // the Prototype frame where it is verified in its band's colour — the
+  // Prototype kind, its colour the band's — else main's import exactly (the
+  // colourless creature on the artifact frame, main's colour too:
+  // prototypeMainPatch), the remix's mechanics read from the patch the
+  // import lands with. A patch the import already finalized (Bulk Customize,
+  // Re-art) finalizes the same way again.
+  if (patch.printed_prototype_main) patch = finalizeImportMatch(patch, verifiedKeys);
   // …and a fuse printing the import finalized — onto the fuse dress or short
   // of it (TODO 4.7's fuse: its record, printed_fuse_main, the static match)
   // — is finalized again with the dress
@@ -418,10 +423,6 @@ function keptOwnFrame(
   // doesn't write the Mutate line yet (the frame's own PR) — the remix
   // lands as a creature on the default landing.
   if (getFrameProfile(template).mutate) return {};
-  // The Prototype frame (TODO 4.7) is never kept by a remix: the AI doesn't
-  // write the Prototype line yet (the frame's AI PR) — the remix lands as a
-  // creature, the default landing.
-  if (getFrameProfile(template).prototype) return {};
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour
@@ -432,6 +433,13 @@ function keptOwnFrame(
   // frame's grammar (the kind gate above refused a Creature word): the
   // remix keeps the source's text, renamed — else the default landing.
   if (!classFrameFits(template, source.rules_text)) return {};
+  // …and a prototype (TODO 4.7, the frame's AI PR) only with a Prototype
+  // line the frame draws as print does — a colour its cost names, inside
+  // print's longest cost box (prototypeFrameFits, resolveGeneratedFrame's
+  // gate): never an empty band or a cost run over the band's text. The remix
+  // copies that line, which the renaming never touches; the step holds the
+  // renamed text to it (samePrototypeShape).
+  if (!prototypeFrameFits(template, source.rules_text)) return {};
 
   const back = (source.back_face ?? null) as CardBackFace | null;
   // A battle with no back of its own (TODO 5.5: none, or a legacy back)

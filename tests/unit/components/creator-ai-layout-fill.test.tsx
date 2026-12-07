@@ -639,3 +639,74 @@ describe("a leveler from the AI dialog", () => {
     expect(jobs.posted.at(-1)).toMatchObject({ kind: "card_fill", design_kind: "leveler" });
   });
 });
+
+// TODO 4.27 and 4.7 (the Omen and Prototype frames' AI PR): each from the AI
+// dialog — its kind on its frame — saved as the creator saves one.
+describe("an Omen card and a prototype from the AI dialog", () => {
+  const OMEN_SPELL = "Create a 3/3 green Beast creature token. (Then shuffle this card into its owner's library.)";
+
+  it("an Omen: the spell on its page in the back face, \"— Omen\", the page in its own colour", async () => {
+    const sent = await fillAndSave(
+      "omen",
+      {
+        title: "Thornback Regent",
+        cost: "{4}{G}",
+        card_type: "creature",
+        supertype: null,
+        subtypes: ["Dragon"],
+        color_identity: ["green"],
+        rules_text: "Flying",
+        flavor_text: null,
+        power: "4",
+        toughness: "4",
+        frame_template: "omen",
+        back_face: { card_type: "sorcery", supertype: null, subtypes: ["Omen"], title: "Call of the Grove", cost: "{1}{G}", rules_text: OMEN_SPELL, color_identity: ["green"] },
+        part_color: true,
+      },
+      [...VERIFIED, ...COLOURS.map((k) => frameComboKey("omen", k))],
+    );
+    expect(sent).toMatchObject({
+      card_type: "creature",
+      frame_style: expect.objectContaining({ template: "omen", partColor: true }),
+      // (Print typography curls the apostrophe, as every fill's text.)
+      back_face: { title: "Call of the Grove", cost: "{1}{G}", card_type: "sorcery", subtypes: ["Omen"], rules_text: OMEN_SPELL.replace("'", "’") },
+    });
+    // ONE picture (the page has none of its own), one credit.
+    expect(confirm.calls.at(-1)!.description).toContain("paints its one picture");
+    expect(jobs.posted.at(-1)).toMatchObject({ kind: "card_fill", design_kind: "omen" });
+  });
+
+  it("a prototype: the Prototype kind on its frame, its Prototype line in its one rules text, no back face", async () => {
+    const rules = `Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance`;
+    const sent = await fillAndSave(
+      "prototype",
+      {
+        title: "Bastion Sentry",
+        cost: "{6}",
+        card_type: "creature",
+        supertype: "Artifact",
+        subtypes: ["Construct"],
+        color_identity: ["white"],
+        rules_text: rules,
+        flavor_text: null,
+        power: "5",
+        toughness: "5",
+        frame_template: "prototype",
+      },
+      [...VERIFIED, ...COLOURS.map((k) => frameComboKey("prototype", k))],
+    );
+    expect(sent).toMatchObject({
+      card_type: "creature",
+      supertype: "Artifact",
+      color_identity: ["white"],
+      rules_text: rules,
+      power: "5",
+      toughness: "5",
+      frame_style: expect.objectContaining({ template: "prototype" }),
+    });
+    expect(sent.back_face ?? null).toBeNull();
+    expect(sent.face_content ?? null).toBeNull();
+    expect(JSON.stringify(confirm.calls.at(-1))).not.toMatch(/both parts/);
+    expect(jobs.posted.at(-1)).toMatchObject({ kind: "card_fill", design_kind: "prototype" });
+  });
+});

@@ -384,11 +384,12 @@ export type ScryfallImportPatch = {
    *  colourless, its static match and the frame main landed it on (the
    *  artifact frame, or the extended-art one for a booster-fun printing). A
    *  prototype short of the Prototype frame in its band's colour still
-   *  lands there (finalizeImportMatch's fallback: main's landing), and EVERY
-   *  remix lands as main's import did, verified or not (prototypeMainPatch:
-   *  the deck remix, Bulk Customize, Re-art — the AI doesn't write the
-   *  Prototype line until the frame's AI PR). The finalized patch keeps it
-   *  for them; the creator reads nothing of it. */
+   *  lands there (finalizeImportMatch's fallback: main's landing,
+   *  prototypeMainPatch) — and so does every remix of it short of the
+   *  frame, which finalizes as the import does (the deck remix, Bulk
+   *  Customize, Re-art; onto the frame where it is verified, since the
+   *  frame's AI PR). The finalized patch keeps it for a second pass; the
+   *  creator reads nothing of it. */
   printed_prototype_main?: PrototypeImportFallback;
   /** A fuse printing finalized ONTO the split frame's fuse dress (TODO 4.7's
    *  fuse): the registry's static match it was finalized from. Written by
