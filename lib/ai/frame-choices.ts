@@ -40,6 +40,7 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
@@ -124,6 +125,10 @@ export function aiFrameOptions(
     // the designer their shape (the #858 check: a design asked for one would
     // miss it, be redone, then land on M15).
     .filter((choice) => !isClassCaseFrame(choice.template))
+    // …nor the mutate frame until its AI PR teaches the designer the Mutate
+    // line (TODO 4.7's mutate: resolveGeneratedFrame never lands a design
+    // there — withoutMutateFrame — so a pick would be dropped).
+    .filter((choice) => !isMutateFrame(choice.template))
     // …nor the Prototype frame until its AI PR (TODO 4.7, owner decision 10):
     // the designer doesn't write the Prototype line yet.
     .filter((choice) => !isPrototypeFrame(choice.template))
