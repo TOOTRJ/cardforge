@@ -29,6 +29,8 @@ import {
   RULES_TARGETS,
   fitRulesLayout,
   isSingleRulesLine,
+  layoutRulesAt,
+  rulesLadderPx,
   keepOutInBoxFrame,
   linePositions,
   statInkRect,
@@ -38,7 +40,7 @@ import {
 } from "@/lib/cards/rules-layout";
 import type { RulesItem } from "@/lib/cards/rules-text";
 import { profileOffersRulesAlign, type FrameProfile, type Rect, type SlotAlign, type TextSlot } from "@/lib/cards/template-layout";
-import { RULES_BOX_PAD_PX } from "@/lib/cards/typography";
+import { RULES_BOX_PAD_PX, orientationFromAspect } from "@/lib/cards/typography";
 
 /** The adventure page's padding, HD px: the old 0.6 % / 1.0 % of the card. */
 export const ADVENTURE_PAGE_PAD_PX = { x: 9, y: 15 } as const;
@@ -282,6 +284,56 @@ export function reminderBandLayout(layout: FrameProfile, aspect: number): RulesL
       keepOuts: [],
     }),
   );
+}
+
+/** The fuse bar's line (FrameProfile.fuseBar, TODO 4.7's fuse): the card's
+ *  Fuse line (lib/cards/fuse.ts cardFuseBarText — read from the halves'
+ *  text, which the bar takes it out of), every line centred on the bar
+ *  whatever the card's alignment switch says (print centres it on every
+ *  fuse card), no stat badge reaching it. ONE line, always — the bar holds
+ *  one (the #873 check, L1): the largest ladder size from the slot's
+ *  ceiling down to the floor at which the line fits whole; past the floor,
+ *  the line cut at a word with one "…" (inside a reminder's parentheses,
+ *  "…)", so the reminder stays italic) — never a second line over the
+ *  bar's rim. Null on a frame without one or for a card whose halves hold
+ *  no Fuse line (the bar draws empty). Both renderers set it from the same
+ *  text. */
+export function fuseBarLayout(layout: FrameProfile, aspect: number, text: string | null): RulesLayout | null {
+  const bar = layout.fuseBar;
+  if (!bar || !text) return null;
+  const slot = bar.rules;
+  const input = {
+    rulesText: text,
+    flavorText: null,
+    rect: slot.rect,
+    aspect,
+    sizePct: slot.sizePct,
+    lineHeight: slot.lineHeight,
+    padPx: slot.padPx ?? RULES_BOX_PAD_PX,
+    vAlign: slot.vAlign ?? "center",
+    align: "center" as const,
+    divider: false,
+    ...(layout.symbolStyle ? { symbolStyle: layout.symbolStyle } : {}),
+    keepOuts: [],
+  };
+  const oneLine = (l: RulesLayout) => !l.clipped && l.blocks.reduce((n, b) => n + b.lines.length, 0) === 1;
+  const fitted = fitRulesLayout(input);
+  if (oneLine(fitted)) return fromTopWhenOverflowing(fitted);
+  const ladder = rulesLadderPx(slot.sizePct, orientationFromAspect(aspect));
+  for (const sizePx of ladder) {
+    const at = layoutRulesAt(input, sizePx);
+    if (oneLine(at)) return fromTopWhenOverflowing(at);
+  }
+  // Past the floor: the longest run of whole words that fits with its "…".
+  const floor = ladder[ladder.length - 1]!;
+  const words = text.trim().split(/\s+/);
+  for (let n = words.length - 1; n >= 1; n -= 1) {
+    const kept = words.slice(0, n).join(" ");
+    const open = (kept.match(/\(/g) ?? []).length > (kept.match(/\)/g) ?? []).length;
+    const at = layoutRulesAt({ ...input, rulesText: `${kept}…${open ? ")" : ""}` }, floor);
+    if (oneLine(at)) return fromTopWhenOverflowing(at);
+  }
+  return fromTopWhenOverflowing(layoutRulesAt({ ...input, rulesText: "…" }, floor));
 }
 
 // ---------------------------------------------------------------------------

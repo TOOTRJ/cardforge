@@ -264,6 +264,8 @@ import { isStationFrame } from "@/lib/cards/station-frame";
 import { isLevelerFrame } from "@/lib/cards/leveler-frame";
 import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
+import { fuseLineOf } from "@/lib/cards/fuse";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
@@ -3488,10 +3490,21 @@ export function CardCreatorForm({
     // alone).
     const ideaIntoPrototypeBox =
       patch.rules_text !== undefined && isPrototypeFrame(classTemplate) && prototypeRowsOfText(patch.rules_text).line === null;
+    // …and the split frame's fuse dress (TODO 4.7's fuse — the AI is taught
+    // nothing of the fuse bar until its own PR; the #873 check, M2): an
+    // idea's rules text with no Fuse line keeps the card's own Fuse line
+    // under it (lib/cards/fuse.ts: the bar's words), as the Prototype line
+    // is kept — the bar never empties because an idea left the line out.
+    const keptFuseLine =
+      patch.rules_text !== undefined && isFuseFrame(classTemplate) && fuseLineOf(patch.rules_text) === null
+        ? fuseLineOf(getValues("rules_text"))
+        : null;
     if (ideaOffClassFrame && isRevise) {
       toast.info(`The idea's rules text isn't laid out as a ${classFrameSections(classTemplate) === "levels" ? "Class's levels" : "Case's sections"} — the card keeps its own.`);
     } else if (ideaIntoPrototypeBox) {
       setValue("rules_text", applyPrototypeEdit(getValues("rules_text") ?? "", { part: "rest", text: patch.rules_text! }), { shouldDirty: true });
+    } else if (keptFuseLine) {
+      setValue("rules_text", [patch.rules_text!.trim(), keptFuseLine].filter(Boolean).join("\n"), { shouldDirty: true });
     } else {
       setIfPresent("rules_text", patch.rules_text);
       if (ideaOffClassFrame) setValue("frame_style.template", subtypeFrameFor(classTemplate, []), { shouldDirty: true });

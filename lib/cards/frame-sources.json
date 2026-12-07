@@ -5410,6 +5410,89 @@
       "m = the pack's 'Multicolored Frame' m.png, built so the key keeps a master (the MSE build dressed m as colourless); no multicolour basic exists, so no symbol disc and never offered"
     ]
   },
+  "fuse": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packFuse.js 'Fuse'",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "2100x1500, corners rounded to 64.5px, webp q90",
+    "orientation": "landscape",
+    "transform": "rotate-cw",
+    "shift": {
+      "axis": "x",
+      "blocks": [
+        {
+          "from": 160,
+          "to": 1082,
+          "by": -11
+        },
+        {
+          "from": 1118,
+          "to": 2041,
+          "by": -3
+        }
+      ],
+      "zones": [
+        "columns 0–159 (flat) → 149 px",
+        "columns 1082–1117 (resampled line by line) → 44 px",
+        "columns 2041–2099 (flat) → 62 px"
+      ],
+      "why": "split's recut (SPLIT_HALF_RECUT: the left half 11 px left, the right half 3 px, onto MH2 #123 / #60 and TSR #161 / #186; the fuse prints' bar ends sit 11 px left and 3–7 px left of the pack's on CMR #456 / GK1 #45 / DMC #174) with the spine resampled line by line (36 → 44 px): the fuse pack's joined name bars (rows 133–190), joined type bars (829–875) and fuse bar (1336–1443) cross it; every other row of it is flat black",
+      "lossless": "each block is copied byte for byte; each flat zone is one flat line repeated (checked: every line of it is identical); each resampled zone's lines are Lanczos-3 resampled to its new length on premultiplied RGBA, the zone's own pixels only, edge-replicated — a line of one colour across it comes out byte for byte that colour"
+    },
+    "transforms": "native 1500x2100 (the pack draws the card portrait, its text at −90°), turned a quarter turn CLOCKWISE to 2100x1500 — a pixel permutation, no resample: source (x, y) → (2099 − y, x); then the two halves moved onto the prints as split's (shift: the left half 11 px left, the right half 3 px — whole blocks, byte for byte), the spine between them resampled row by row from 36 to 44 px (Lanczos-3, premultiplied: its black rows come out byte for byte, the joined name and type bars and the fuse bar stretch across it); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)",
+    "colors": {
+      "w": [
+        "img/frames/m15/split/fuse/w.png"
+      ],
+      "u": [
+        "img/frames/m15/split/fuse/u.png"
+      ],
+      "b": [
+        "img/frames/m15/split/fuse/b.png"
+      ],
+      "r": [
+        "img/frames/m15/split/fuse/r.png"
+      ],
+      "g": [
+        "img/frames/m15/split/fuse/g.png"
+      ],
+      "c": [
+        "img/frames/m15/split/fuse/a.png"
+      ],
+      "m": [
+        "img/frames/m15/split/fuse/m.png"
+      ]
+    },
+    "barFade": {
+      "seamX": 1092,
+      "x0": 1036,
+      "x1": 1148,
+      "y0": 1336,
+      "y1": 1444,
+      "output": "barfade/in/<key>.png (columns x0 … seamX − 1) and barfade/out/<key>.png (seamX … x1 − 1), rows y0 … y1 − 1, + .webp: each key's published master cut, its alpha × a linear ramp (in: rising 0 → ½, out: falling ½ → 0, pixel centres) — drawn with the per-part colour on where the two parts' masters differ: the second part's `in` over the first master, the first part's `out` over the second (lib/cards/template-layout.ts FUSE_BAR_FADE_SLOTS)",
+      "measured": "print fades the bar (paper and both rims) across the seam: 10 / 50 / 90 % at 1050.5 / 1091.0 / 1139.4 px, the mean of GK1 #45, TMC #35, CMR #456 and DMC #174 (FUSE_BAR_FADE in scripts/lib/cc-frames.mjs); ours 1047 / 1092 / 1137"
+    },
+    "sourceFiles": [
+      "img/frames/m15/split/fuse/a.png",
+      "img/frames/m15/split/fuse/b.png",
+      "img/frames/m15/split/fuse/g.png",
+      "img/frames/m15/split/fuse/m.png",
+      "img/frames/m15/split/fuse/r.png",
+      "img/frames/m15/split/fuse/u.png",
+      "img/frames/m15/split/fuse/w.png"
+    ],
+    "notes": [
+      "source: CC 'Fuse' (packFuse.js): its split pack's two half-cards with three changes — each half's text box about 85 px shorter, a full-width fuse bar along the bottom (CC prints 'Fuse {i}(You may cast one or both halves of this card from your hand.){/i}' there as a fixed reminder; PipGlyph draws the card's own Fuse line, lib/cards/fuse.ts) and the halves' name and type bars JOINED across the spine, as the 2015-frame fuse prints draw them",
+      "the pack draws the card PORTRAIT with its text turned −90°, as the split pack: turned a quarter turn clockwise (no resample), its 'Right' texts our right half",
+      "the halves moved onto the prints as split's (FUSE_HALF_RECUT = SPLIT_HALF_RECUT's two blocks: the left half 11 px left, the right half 3 px) — the prints' bar ends sit 11 px and 3–7 px left of the pack's (CMR #456, GK1 #45, DMC #174) as the split prints' halves do — but the pack's spine is not flat (the joined bars and the fuse bar cross it), so it is resampled row by row from 36 to 44 px (resampleZones): every black row of it byte for byte the split recut's, the joints' tips meeting at x ≈ 1092.5 as print's (1091–1095)",
+      "the bar's rows are the pack's (its paper 1351–1428, print's 1354–1431 on CMR #456 / DMC #174: 3 px high, like split's rows; no flat zone lies above the bar to move it through): the bar's text is placed on the master's own bar",
+      "colourless = CC's 'Artifact Frame' (split/fuse/a.png) as a RENDER STAND-IN only, as split's: no colourless fuse card was printed; never offered (no reference, never ticked). No b, g or gold fuse card is printed on the 2015 frame (Magic Online's PIO renders only): built, never referenced",
+      "the pack's 'Top Half' / 'Bottom Half' masks (split/fuse/top.png, bottom.png) are not read: they fade the halves into each other across x ≈ 1015–1220 on the bar's rows, wider than print (FUSE_BAR_FADE); the per-part colour is split's hard seam through the spine (x 1092) and the bar's fade pieces (barFade)",
+      "the fade pieces (barFade, FUSE_BAR_FADE): each key's finished master cut at the bar's rows 1336–1443, columns 1036–1091 (in) and 1092–1147 (out), alpha × a linear ramp — print's two-colour bar (GK1 #45 blue → red, CMR #456 red → white) fades 10 / 50 / 90 % at 1050.5 / 1091.0 / 1139.4 px"
+    ]
+  },
   "future": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

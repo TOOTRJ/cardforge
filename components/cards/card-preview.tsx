@@ -31,6 +31,7 @@ import {
   frameMasterKey,
   cardFrameSplit,
   partFactsOfBackFace,
+  partSeamKeysFor,
   type PartFrameFacts,
   FrameOverlayLayer,
   FrameWindowLayer,
@@ -79,6 +80,7 @@ import { endAlignedStatKeepOut, fitStatSizePct, ptValue } from "@/lib/cards/stat
 import { fitTitleBand } from "@/lib/cards/title-band";
 import { FULL_CARD_RECT, nicknameLineSlot, resolveNickname } from "@/lib/cards/nickname";
 import { withSelfNames } from "@/lib/cards/self-name";
+import { cardFuseBarText, withFuseBarHalves } from "@/lib/cards/fuse";
 import { setSymbolSize, setSymbolSource } from "@/lib/cards/set-symbol-size";
 import { collectorLayout, type CollectorLayout, type CollectorMarkAnchor } from "@/lib/cards/collector-layout";
 import {
@@ -100,6 +102,7 @@ import {
   mainRulesLayout,
   rulesDraw,
   reminderBandLayout,
+  fuseBarLayout,
   rulesWordText,
   secondFaceRulesLayout,
   type DrawnStats,
@@ -452,13 +455,16 @@ export function CardPreview(rawProps: CardPreviewProps) {
   // CARDNAME / `~` (TODO 6.2, lib/cards/self-name.ts): the tokens drawn as
   // the name the title bar prints, before anything reads the text — the
   // bake's twin (CardImage). The very same props for a card without one.
-  const drawable = withSelfNames(
-    drawableCardMedia(rawProps, rawProps.localPictureUrls),
-    resolveFrameProfile(
-      normalizeFrameTemplate(rawProps.frameStyle?.template, { rulesText: rawProps.rulesText, flavorText: rawProps.flavorText }),
-      rawProps.profileOverrides,
-    ),
+  const textProfile = resolveFrameProfile(
+    normalizeFrameTemplate(rawProps.frameStyle?.template, { rulesText: rawProps.rulesText, flavorText: rawProps.flavorText }),
+    rawProps.profileOverrides,
   );
+  const named = withSelfNames(drawableCardMedia(rawProps, rawProps.localPictureUrls), textProfile);
+  // The fuse bar (TODO 4.7's fuse, lib/cards/fuse.ts): on a frame with one,
+  // the card's Fuse line prints once in the bar and each half's box leaves
+  // it out — the bake's twin. The very same props on every other frame.
+  const fuseBarWords = cardFuseBarText(named, textProfile);
+  const drawable = withFuseBarHalves(named, textProfile);
   const {
     title,
     nickname,
@@ -811,6 +817,9 @@ export function CardPreview(rawProps: CardPreviewProps) {
           // The second part's own colour (TODO 4.26): split's and
           // aftermath's seam, the Prepare page — the bake's twin.
           part={adventureData || secondFaceData ? partFactsOfBackFace(backFace) : null}
+          // The fuse bar's words (TODO 4.7's fuse) — null on every frame
+          // without a bar.
+          fuseBar={fuseBarWords}
           {...faceProps}
         />
       )}
@@ -912,6 +921,7 @@ function CardFace({
   anatomy = null,
   dfc = null,
   part = null,
+  fuseBar: fuseBarWords = null,
 }: {
   face: FaceData;
   template: FrameTemplate;
@@ -941,6 +951,9 @@ function CardFace({
   /** The second part's colour facts on a two-part frame (TODO 4.26) — its
    *  seam or its page in its own colour. Null on every other face. */
   part?: PartFrameFacts | null;
+  /** The fuse bar's words (TODO 4.7's fuse, lib/cards/fuse.ts
+   *  cardFuseBarText) on a frame with the bar; null everywhere else. */
+  fuseBar?: string | null;
 }) {
   // The colour-indicator dot (TODO 5.1a, lib/cards/color-indicator.ts): a
   // body that declares it draws it for a coloured identity, and the type
@@ -982,7 +995,10 @@ function CardFace({
     part: part ?? null,
   };
   const plateKey = plateKeyFor(colorKey, resolveTwoColor(layout, anatomy, anatomyFacts), layout, face);
-  const allOverlays = resolveFrameOverlays(layout, anatomy, { ...anatomyFacts, colorKey });
+  // (The fuse bar's fade reads the per-part colour seam's two masters,
+  // TODO 4.7's fuse — the split drawn below, from the same answer.)
+  const partSeam = partSeamKeysFor(layout, colorIdentity, face, anatomy, part ?? null);
+  const allOverlays = resolveFrameOverlays(layout, anatomy, { ...anatomyFacts, colorKey, partSeam });
   // The white border (TODO 4.30): one inline SVG over the master's black
   // border, the same bytes the bake draws (lib/cards/white-border.ts) —
   // null on every card whose switch is off or whose frame declares none.
@@ -1346,6 +1362,9 @@ function CardFace({
   // The frame's own words in their band (the Room's unlock reminder, TODO
   // 4.27: FrameProfile.reminderBand) — the bake's twin.
   const reminderBand = useMemo(() => (textless ? null : reminderBandLayout(layout, aspect)), [layout, aspect, textless]);
+  // The fuse bar's line (TODO 4.7's fuse: FrameProfile.fuseBar) — the bake's
+  // twin.
+  const fuseBarLine = useMemo(() => (textless ? null : fuseBarLayout(layout, aspect, fuseBarWords)), [layout, aspect, textless, fuseBarWords]);
   // The type line, and its two halves on a split type line (TextSlot.split,
   // TODO 3.24) — one size for both, the bake's twin.
   const typeLine = buildTypeLine({
@@ -2023,6 +2042,12 @@ function CardFace({
           TODO 4.27: FrameProfile.reminderBand) — the bake's twin. */}
       {layout.reminderBand && hasRulesLines(reminderBand) ? (
         <RulesBox layout={reminderBand} colorHex={layout.reminderBand.rules.colorHex} overrides={pipOverrides} />
+      ) : null}
+
+      {/* The fuse bar's line (TODO 4.7's fuse: FrameProfile.fuseBar) — the
+          bake's twin. */}
+      {layout.fuseBar && hasRulesLines(fuseBarLine) ? (
+        <RulesBox layout={fuseBarLine} colorHex={layout.fuseBar.rules.colorHex} overrides={pipOverrides} />
       ) : null}
 
       {/* Second face — the rotated bottom/right card (flip / split / aftermath). */}

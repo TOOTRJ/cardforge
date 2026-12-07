@@ -107,7 +107,7 @@ describe("the family's set-symbol boxes", () => {
         // …and the 1993 pair (TODO 4.10c, owner round 44): pinned at the
         // 49.5 px it drew at before its type line grew to 70 px.
         // …and the Room (TODO 4.27): DSK's 39 px symbol on its bar.
-        const own = template === "split" ? SPLIT_SET_SYMBOL_BOX_PCT : template === "room" ? ROOM_SET_SYMBOL_BOX_PCT : ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : undefined;
+        const own = template === "split" || template === "fuse" ? SPLIT_SET_SYMBOL_BOX_PCT : template === "room" ? ROOM_SET_SYMBOL_BOX_PCT : ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : undefined;
         expect(p.symbolSizePct, template).toBe(own);
         continue;
       }
@@ -345,7 +345,7 @@ describe("setSymbolSize on the family", () => {
       const p = getFrameProfile(template);
       const basic = template.startsWith("m15fullartland") || template === "fullartland";
       // (…and the Room's, TODO 4.27, the same "ink-height".)
-      const outside = template === "split" || template === "room" ? "ink-height" : undefined;
+      const outside = template === "split" || template === "fuse" || template === "room" ? "ink-height" : undefined;
       expect(p.setSymbolFit, template).toBe(M15_FAMILY_TEMPLATES.includes(template) ? (basic ? "ink-box" : "ink") : outside);
     }
     // An override's symbolSizePct on a frame outside the family resizes the
@@ -391,7 +391,7 @@ describe("setSymbolSize off the family (byte-identical fallback)", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       // (Split has a box and a fit of its own — the next block — and so
       // does the Room, TODO 4.27.)
-      if (M15_FAMILY_TEMPLATES.includes(template) || template === "split" || template === "room") continue;
+      if (M15_FAMILY_TEMPLATES.includes(template) || template === "split" || template === "fuse" || template === "room") continue;
       const p = getFrameProfile(template);
       // The 1993 pair's box is pinned (49.5 px, what 45 px × 1.1 gave it
       // before v48): same rule — the box is every source's size — off the

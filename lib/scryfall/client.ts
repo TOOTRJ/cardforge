@@ -215,6 +215,10 @@ export const scryfallCardSchema = z
     flavor_name: z.string().optional().nullable(),
     // Printing language ("en", "ja", "ph", …).
     lang: z.string().optional().nullable(),
+    // A printing that exists only as a render in a digital game (Magic
+    // Online, Arena: PIO's fuse cards) — never printed on paper. The frame
+    // review warns on one (validateReferenceForCombo): a reference is a print.
+    digital: z.boolean().optional().nullable(),
     mana_cost: z.string().optional().nullable(),
     // Converted mana cost / mana value — denormalized onto deck entries.
     cmc: z.number().optional().nullable(),

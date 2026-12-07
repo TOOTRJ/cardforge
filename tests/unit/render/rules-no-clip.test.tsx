@@ -431,6 +431,13 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   // narrower rect, clipped all three); a full card's 1,200 characters and
   // EOE #30's three abilities still don't fit half a card.
   [["split/main", "split/second face"], ["1200 chars", "EOE #30"]],
+  // The split frame's fuse dress (TODO 4.7's fuse): split's columns 96 px
+  // shorter over the fuse bar (780 × 404 px) — 400 characters, TLA #112 and
+  // the level-up card's paragraphs no longer fit half a card at the floor
+  // (print's fuse halves hold a line to five: GK1 #45's Turn sets five), nor
+  // the typed five-paragraph card on the front.
+  [["fuse/main", "fuse/second face"], ["1200 chars", "400 chars", "EOE #30", "TLA #112", "level up"]],
+  [["fuse/main"], ["typed, as printed"]],
   // The Room's doors (TODO 4.27): each 786 × 356 px — the prints' boxes,
   // shorter than split's halves under the shared bar and band, at 72 px.
   // A door's text is a line or five (DSK #91's five fit); the long texts,

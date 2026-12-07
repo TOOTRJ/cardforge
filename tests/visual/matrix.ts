@@ -8,6 +8,7 @@ import { CARD_KIND_VALUES, KIND_DEFS, framesForKind, subtypeDressOf, type CardKi
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type DfcIconFamily, type FrameTemplate } from "@/types/card";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { isDfcBackBody } from "@/lib/cards/dfc";
+import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 
 // ---------------------------------------------------------------------------
 // The visual-regression matrix (TODO 7.1 / 3.11): a FIXED list of cards baked
@@ -562,13 +563,16 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
     case "flip": {
       const front = kind === "adventure" || kind === "flip" ? "creature" : kind === "split" ? "instant" : "sorcery";
       const back = kind === "adventure" ? "sorcery" : front;
+      // The fuse dress's cards (TODO 4.7's fuse) end each half with the Fuse
+      // line, as Oracle does: the bar prints it once (lib/cards/fuse.ts).
+      const fuse = template !== undefined && getFrameProfile(template).fuseBar !== undefined ? `\n${FUSE_LINE_TEXT}` : "";
       return {
         title: long ? "Bonecrusher Giant of the Northern Reaches" : kind === "split" ? "Fire" : "Bonecrusher Giant",
         card_type: front,
         supertype: null,
         subtypes: front === "creature" ? ["Giant"] : [],
         cost: pips(colour, 2, 1),
-        rules_text: long ? "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\nTrample" : "Trample",
+        rules_text: (long ? "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\nTrample" : "Trample") + fuse,
         power: front === "creature" ? "4" : null,
         toughness: front === "creature" ? "3" : null,
         back_face: {
@@ -576,9 +580,10 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
           cost: pips(colour, 1, 1),
           card_type: back,
           subtypes: kind === "adventure" ? ["Adventure"] : [],
-          rules_text: long
-            ? "Damage can't be prevented this turn. Stomp deals 2 damage to any target.\nAftermath (Cast this spell only from your graveyard. Then exile it.)"
-            : "Stomp deals 2 damage to any target.",
+          rules_text:
+            (long
+              ? "Damage can't be prevented this turn. Stomp deals 2 damage to any target.\nAftermath (Cast this spell only from your graveyard. Then exile it.)"
+              : "Stomp deals 2 damage to any target.") + fuse,
           ...(kind === "flip" ? { power: "5", toughness: "4", card_type: "creature" as const, subtypes: ["Giant", "Warrior"] } : {}),
           ...(kind === "aftermath" || kind === "split" ? { art_url: "ART2" } : {}),
         },
@@ -2154,6 +2159,19 @@ export function visualCases(): VisualCase[] {
   partCase("split", "split", "wu", "short", "@part-u", { colors: ["blue"], cost: "{2}{U}" }, { style: { firstPartColor: ["white"] } });
   partCase("split", "split", "r", "short", "@part-u-foil", { colors: ["blue"], cost: "{1}{U}" }, { finish: "foil" });
   partCase("split", "split", "r", "long", "@part-u-etched", { colors: ["blue"], cost: "{1}{U}" }, { finish: "etched" });
+  // The split frame's fuse dress (TODO 4.7's fuse): the same seam, and the
+  // fuse bar fading from one half's colour into the other's across it — CMR
+  // #456 Wear // Tear's red | white, GK1 #45 Turn // Burn's blue | red (a
+  // gold card, its first half from firstPartColor, M2) — at the default
+  // bake and HD, both finishes' masks over the fade; a gold second half;
+  // and a card whose halves hold no Fuse line (the bar drawn empty).
+  partCase("fuse", "split", "r", "short", "@part-w", { colors: ["white"], cost: "{W}" });
+  partCase("fuse", "split", "r", "long", "@part-w-hd", { colors: ["white"], cost: "{W}" }, { preset: "hd" });
+  partCase("fuse", "split", "wu", "short", "@part-r", { colors: ["red"], cost: "{1}{R}" }, { style: { firstPartColor: ["blue"] } });
+  partCase("fuse", "split", "r", "short", "@part-m", { colors: ["blue", "black"], cost: "{2}{U}{B}" });
+  partCase("fuse", "split", "r", "short", "@part-w-foil", { colors: ["white"], cost: "{W}" }, { finish: "foil" });
+  partCase("fuse", "split", "r", "long", "@part-w-etched", { colors: ["white"], cost: "{W}" }, { finish: "etched" });
+  add("fuse", "split", "r", "short", { suffix: "@nofuse", row: { rules_text: "Trample", back_face: { ...(rowFor("fuse", "split", "r", "short", "regular", caseId("fuse", "r", "split", "short", "@nofuse")).back_face as Record<string, unknown>), rules_text: "Stomp deals 2 damage to any target." } as CardRowForBake["back_face"] } });
   // The Room (TODO 4.27): each door in its own colour past the gutter's
   // seam — across the type bar's and the band's rims — as the import lands
   // DSK #235 (r | u) and #227 (w | u: the card both doors', M2), at the

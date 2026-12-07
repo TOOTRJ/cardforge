@@ -230,8 +230,9 @@ describe("the 1997 footer — the centred two lines of Exodus 1998 on", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       // (…and the Room's, TODO 4.27: the landscape pair's turned slot — and
       // the futureshifted pair's, right-aligned against its P/T, TODO 4.15;
-      // and the 1997 frame's reprint look's, TODO 4.10e: the same centred footer.)
-      const has = ["retro", "retroland", "retroreprint", "retrolandreprint", "modern", "modernland", "agclassic", "alphaland", "split", "battle", "room", "future", "futureland"].includes(template);
+      // the 1997 frame's reprint look's, TODO 4.10e: the same centred footer;
+      // and the split frame's fuse dress, as split.)
+      const has = ["retro", "retroland", "retroreprint", "retrolandreprint", "modern", "modernland", "agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland"].includes(template);
       expect(Boolean(getFrameProfile(template).copyrightSlot), template).toBe(has);
       if (!has) expect(copyrightSlotLayout(getFrameProfile(template), "w", { kind: "display" }), template).toBeNull();
     }

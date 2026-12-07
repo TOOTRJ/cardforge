@@ -2060,6 +2060,45 @@ Rules and gotchas:
   `PICK_ONLY_FRAMES` (the MH2 sketch walker) also keeps a frame out of the
   random draw. The creator's import lands only in the card's own colour on
   a frame (`importFrameColorKey`, as the import chooser and `remixFrameFor`).
+- The fuse dress (`fuse`; TODO 4.7's fuse): the split frame's Variations
+  skin for fuse cards — Card Conjurer's 'Fuse' pack moved onto the prints
+  as split's (`FUSE_HALF_RECUT`: split's two blocks, the spine RESAMPLED
+  row by row through `shiftBlocksRgba8`'s `resampleZones` — the joined name
+  and type bars and the fuse bar cross it; every black row byte for byte
+  split's; bucket only), split's slots with each box ending at 1331 px, and
+  the full-width fuse bar (`FrameProfile.fuseBar`, 56 px, centred). The
+  bar's words are the CARD's, read at RENDER time and never stored
+  (`lib/cards/fuse.ts`: `cardFuseBarText` — the first half's Fuse line,
+  else the second's, as typed; a second half's DIFFERENT line is dropped
+  unsaid — and `withFuseBarHalves` beside `withSelfNames` in both
+  renderers: each box drawn without its Fuse lines); the bar is ONE line
+  (`fuseBarLayout`: the ladder to the floor, then one "…", "…)" inside a
+  reminder — never past the rim); every other frame draws the text as
+  before, and no Fuse line is an empty bar. A Card Idea on the dress with
+  no Fuse line keeps the card's (the Prototype's way). Each half in its own
+  colour as split's, the bar FADING across the seam as print does: pre-cut
+  pieces `fuse/barfade/in|out/<key>` (`FUSE_BAR_FADE`) through the
+  `partBar` overlay, keyed by `AnatomyFacts.partSeam` (`partColorSplitFor`'s
+  two masters) — never a blend in a renderer. An ADDITION: no bump, no
+  sweep. Imports: judged PART BY PART — on the dress only with BOTH halves'
+  colours verified there (`partColourVerdict`, each half's own: no 2015
+  print on `fuse/m`, a 2003 gold // gold one there nearest), else
+  main's landing with "not yet verified in <the missing halves' colours>"
+  (`partColourKeysMissing`; the Universes Beyond four then their dress's
+  gap, 4.25); `fuse/2015+fuse` exact there (`fuseOnceVerified`; the
+  Universes Beyond four nearest), DGM's 2003 printings nearest
+  (`fuse/older`), the playtest cards unchanged. The AI is kept off it until
+  its own PR (`lib/cards/fuse-frame.ts` `withoutFuseFrames` in
+  `resolveGeneratedFrame` / `remixFrameFor`, `aiFrameOptions`,
+  `FUSE_UNFILLED_FIELDS`; an own remix keeps split): every pass on a match
+  naming the dress keeps the STATIC match beside it (`printed_fuse_main`,
+  on the dress or short of it); a second finalize restarts from it and
+  lands as a first pass would, and every remix and the Bulk Customize /
+  Re-art planner finalize it again with the dress left out (`fuseMainPatch`,
+  `withoutFuseFrames`) — the part colour judged again. References part by
+  part (`PART_BY_PART_REFERENCE_TEMPLATES`); a `digital` printing (Magic
+  Online / Arena) warns on every row, never refused. `docs/FRAMES.md` "The
+  fuse dress".
 - The art's automatic fit (TODO 3b.18): a picture that lands on a card
   (upload, a real card's art, an import, an AI picture) takes
   `fitArtToWindow()` (`lib/cards/art-fit.ts`: fill the window, show the

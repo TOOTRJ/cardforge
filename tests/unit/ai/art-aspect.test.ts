@@ -116,6 +116,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   prototype: ["1184x864", "4:3", 1.366],
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
+  // The fuse dress (TODO 4.7's fuse): split's windows.
+  fuse: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],
   // The Room (TODO 4.27): ONE picture across both doors, under the window
   // and the translucent type bar and band — 1818 × 830 px.

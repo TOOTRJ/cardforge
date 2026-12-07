@@ -43,6 +43,8 @@ const NO_PT_SLOT: FrameTemplate[] = [
   // creature back is 4.5d's body).
   "sagadfcback",
   "split",
+  // …and its fuse dress (TODO 4.7's fuse): split's — no slot.
+  "fuse",
   "aftermath",
   // The Room (TODO 4.27): an enchantment's two doors — no slot.
   "room",
@@ -72,6 +74,8 @@ const INLINE_SECOND_FACE: Partial<Record<FrameTemplate, boolean>> = {
   omen: false,
   flip: true,
   split: false,
+  // …and its fuse dress (TODO 4.7's fuse).
+  fuse: false,
   aftermath: false,
   // …and its Modern Horizons 2 sketch look (TODO 4.67 follow-up).
   mh2sketchaftermath: false,

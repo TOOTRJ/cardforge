@@ -1,4 +1,5 @@
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
+import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 import type { CardFace } from "@/lib/cards/card-face";
 import { LEGENDARY_MASTER_SUFFIX, baseMasterKey, isLegendaryMasterKey, legendaryMasterKey } from "@/lib/cards/master-key";
 import { basicLandNameForColorKey } from "@/lib/cards/watermark";
@@ -300,6 +301,15 @@ function sampleBackFace(template: FrameTemplate, colorKey: FrameColorKey) {
         card_type: "instant",
         rules_text: "Sample text for the right half.",
       };
+    // The split frame's fuse dress (TODO 4.7's fuse): each half ends with the
+    // Fuse line, as Oracle's does — the bar prints it once.
+    case "fuse":
+      return {
+        title: "Sample Half",
+        cost: SAMPLE_COST[colorKey],
+        card_type: "instant",
+        rules_text: `Sample text for the right half.\n${FUSE_LINE_TEXT}`,
+      };
     case "aftermath":
       return {
         title: "Sample Half",
@@ -345,7 +355,8 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
   const isBattle = template === "battle";
   // Split/aftermath halves are spells — a 3/3 creature front would hide the
   // very geometry (no P/T, spell type line) the frame is verified for.
-  const isSpellHalf = template === "split" || template === "aftermath";
+  const isSpellHalf = template === "split" || template === "fuse" || template === "aftermath";
+  const isFuse = template === "fuse";
   const basicName = isLand ? basicLandNameForColorKey(colorKey) : null;
   if (isLand && basicName) {
     return {
@@ -496,8 +507,10 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
     colorIdentity: SAMPLE_COLOR_IDENTITY[colorKey],
     rulesText: isPw
       ? "+1: Draw a card.\n-2: Sample text for the middle row.\n-7: A longer emblem line to fill the last row."
-      : "Sample ability text sized to fill the rules box.\nSecond line for spacing.",
-    flavorText: isLand || isPw || isBattle ? null : "Placeholder flavor line.",
+      : isFuse
+        ? `Sample ability text sized to fill the rules box.\n${FUSE_LINE_TEXT}`
+        : "Sample ability text sized to fill the rules box.\nSecond line for spacing.",
+    flavorText: isLand || isPw || isBattle || isFuse ? null : "Placeholder flavor line.",
     power: !isLand && !isPw && !isBattle && !isSpellHalf ? "3" : null,
     toughness: !isLand && !isPw && !isBattle && !isSpellHalf ? "3" : null,
     loyalty: isPw ? "4" : null,
