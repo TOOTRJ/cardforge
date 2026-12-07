@@ -252,14 +252,29 @@ export function useSecondPartColorFollow(
   const noteImport = useCallback(() => {
     importing.current = true;
   }, []);
-  return useMemo(() => ({ markTouched, noteImport }), [markTouched, noteImport]);
+  // Whether the colour `current` is still the cost's to fill (the fill
+  // effect's own test, read by the fuse dress's follow — TODO 4.7's fuse):
+  // no pick in the row, and either none or the one this hook filled.
+  const followsCost = useCallback(
+    (current: readonly ColorIdentity[]) =>
+      enabled && !touched.current && (current.length === 0 || (filled.current !== null && samePartColor(current, filled.current))),
+    [enabled],
+  );
+  return useMemo(() => ({ markTouched, noteImport, followsCost }), [markTouched, noteImport, followsCost]);
 }
 
 /** What useSecondPartColorFollow hands the form: `markTouched` — a pick in
  *  the second part's colour row ends the cost's fill; `noteImport` — the
  *  colour an import is about to set is the baseline of the first half's own
- *  colour it sets with it (TODO 4.26, N1), never a hand pick. */
-export type SecondPartColorFollow = { markTouched: () => void; noteImport: () => void };
+ *  colour it sets with it (TODO 4.26, N1), never a hand pick; `followsCost`
+ *  — the colour a card holds is still the cost's to fill (no pick, none or
+ *  this hook's own), so on another frame it becomes the cost's colour where
+ *  verified there (the fuse dress's follow reads it, TODO 4.7's fuse). */
+export type SecondPartColorFollow = {
+  markTouched: () => void;
+  noteImport: () => void;
+  followsCost: (current: readonly ColorIdentity[]) => boolean;
+};
 
 /**
  * The borderless nickname plate's switch (TODO 6.3a) for a NEW card (or a

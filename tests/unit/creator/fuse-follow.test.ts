@@ -50,16 +50,23 @@ import { createCardAction } from "@/lib/cards/actions";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { CARD_KIND_VALUES } from "@/lib/creator/card-kinds";
+import { SECOND_PART_WORDS } from "@/lib/creator/second-part";
+import { undrawnSentence } from "@/components/creator/fuse-bar-note";
 import {
   FUSE_DRESS,
   fuseBarNoteOf,
   fuseFollowFrameFor,
   fuseFollowSaveRefusal,
+  fuseFollowTarget,
   halvesHoldFuseLine,
+  intendedSecondPartColors,
   withFuseLineAdded,
   type FuseFollowCard,
+  type FuseFollowState,
 } from "@/lib/creator/fuse-follow";
 import { FRAME_TEMPLATE_VALUES, TEMPLATE_SKIN_VARIANTS, type ColorIdentity, type FrameTemplate } from "@/types/card";
+import { partColorFromCost } from "@/lib/cards/part-color";
+import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 
 describe("the dress the follow moves a card onto", () => {
   it("is the split frame's one fuse skin — the profile with a fuse bar", () => {
@@ -226,24 +233,198 @@ describe("fuseFollowSaveRefusal agrees with createCardAction, case for case", ()
   });
 });
 
-describe("the note (Q3)", () => {
-  it("Add Fuse while no half holds a Fuse line", () => {
-    expect(fuseBarNoteOf("Destroy target artifact.", "Destroy target enchantment.")).toEqual({ addFuse: true, secondDropped: false });
-    expect(fuseBarNoteOf(null, null)).toEqual({ addFuse: true, secondDropped: false });
-    expect(fuseBarNoteOf("Fuse the halves.", null)).toEqual({ addFuse: true, secondDropped: false });
-    expect(fuseBarNoteOf(`x\n${FUSE_LINE_TEXT}`, null)).toEqual({ addFuse: false, secondDropped: false });
-    expect(fuseBarNoteOf(null, `x\n${FUSE_LINE_TEXT}`)).toEqual({ addFuse: false, secondDropped: false });
+describe("fuseFollowTarget: one answer for the card as it stands (M1 of #877's check)", () => {
+  const only = (...keys: string[]) => new Set(keys);
+  /** Wear {1}{R} // Tear with the given second-part cost, its colour still
+   *  the cost's to fill unless `colors` says it was picked. */
+  const wearTear = (over: {
+    template?: FrameTemplate;
+    holds?: boolean;
+    colors?: ColorIdentity[];
+    partColor?: boolean;
+    cost?: string;
+    backColors?: ColorIdentity[];
+    followsCost?: boolean;
+    kind?: FuseFollowState["kind"];
+  } = {}): FuseFollowState => ({
+    kind: over.kind ?? "split",
+    template: over.template ?? "split",
+    holdsFuseLine: over.holds ?? true,
+    card: {
+      cardType: "instant",
+      supertype: null,
+      subtypes: [],
+      title: "Wear",
+      rulesText: "Destroy target artifact.",
+      colorIdentity: over.colors ?? ["red"],
+      frameStyle: { partColor: over.partColor ?? true },
+    },
+    secondPart: { colors: over.backColors ?? [], cost: over.cost ?? "", followsCost: over.followsCost ?? true },
+  });
+  const keysOf = (pickable: Set<string>, published: Set<string> = pickable) => ({ pickable, published });
+  const SPLIT = ["split/r", "split/w", "split/u"];
+
+  it("the second part's cost asks for its colour: white with fuse/r alone keeps a card OFF the dress, whichever frame it wears", () => {
+    const keys = keysOf(only(...SPLIT, "fuse/r"));
+    for (const template of ["split", "fuse"] as FrameTemplate[]) {
+      expect(fuseFollowTarget(wearTear({ template, cost: "{W}" }), keys), template).toBe("split");
+      // …with the colour the colour follow left on the dress ([]: white
+      // isn't verified there) — still the cost's white that is asked.
+      expect(fuseFollowTarget(wearTear({ template, cost: "{W}", backColors: [] }), keys), template).toBe("split");
+      // A red second half: the dress.
+      expect(fuseFollowTarget(wearTear({ template, cost: "{R}" }), keys), template).toBe("fuse");
+      // No cost yet: the card's colour alone.
+      expect(fuseFollowTarget(wearTear({ template, cost: "" }), keys), template).toBe("fuse");
+    }
+    expect(intendedSecondPartColors({ colors: [], cost: "{W}", followsCost: true })).toEqual(["white"]);
+    expect(intendedSecondPartColors({ colors: ["blue"], cost: "{W}", followsCost: false })).toEqual(["blue"]);
   });
 
-  it("the second half's DIFFERENT Fuse line is the one the bar never draws", () => {
+  it("a colour picked in the row (or an import's) is the one asked", () => {
+    const keys = keysOf(only(...SPLIT, "fuse/r", "fuse/u"));
+    expect(fuseFollowTarget(wearTear({ cost: "{W}", backColors: ["blue"], followsCost: false }), keys)).toBe("fuse");
+    expect(fuseFollowTarget(wearTear({ cost: "{R}", backColors: ["white"], followsCost: false }), keys)).toBe("split");
+  });
+
+  it("the look off: the card's colour alone", () => {
+    const keys = keysOf(only(...SPLIT, "fuse/r"));
+    expect(fuseFollowTarget(wearTear({ cost: "{W}", partColor: false }), keys)).toBe("fuse");
+  });
+
+  it("no Fuse line: split where it saves, else the card stays on the dress — never onto it", () => {
+    expect(fuseFollowTarget(wearTear({ template: "fuse", holds: false }), keysOf(only(...SPLIT, "fuse/r")))).toBe("split");
+    expect(fuseFollowTarget(wearTear({ template: "fuse", holds: false }), keysOf(only("split/w", "fuse/r")))).toBe("fuse");
+    expect(fuseFollowTarget(wearTear({ template: "split", holds: false }), keysOf(only("fuse/r")))).toBe("split");
+  });
+
+  it("the way back reads the second part as the colour follow would leave it on split (none where split lacks its colour)", () => {
+    // White verified on the dress, not on split: back on split the half
+    // prints in the card's colour, and the save passes.
+    const keys = keysOf(only("split/r", "fuse/r", "fuse/w"));
+    expect(fuseFollowTarget(wearTear({ template: "fuse", holds: false, cost: "{W}", backColors: ["white"] }), keys)).toBe("split");
+  });
+
+  it("an admin's frame preview: the frame gate counts the previewed combos; the second part's colour the published ones, unless the save is itself a preview (L1)", () => {
+    const published = only(...SPLIT, "fuse/r");
+    const pickable = only(...published, "fuse/w", "fuse/u");
+    /** The creator's answer (isFramePreviewSave): the frame combo in the
+     *  card's colour is previewed, not published. */
+    const preview = (colorKey: string) => (template: FrameTemplate) => !published.has(`${template}/${colorKey}`);
+    const keys = (colorKey: string) => ({ pickable, published, previewSave: preview(colorKey) });
+    // P5: fuse/r published (no preview save) and fuse/w only previewed —
+    // the server's part gate would refuse white.
+    expect(fuseFollowTarget(wearTear({ cost: "{W}" }), keys("r"))).toBe("split");
+    // A red // red card: the dress.
+    expect(fuseFollowTarget(wearTear({ cost: "{R}" }), keys("r"))).toBe("fuse");
+    // A blue card on a previewed combo is a flagged preview the server
+    // doesn't gate: its white half is judged on the pickable set.
+    expect(fuseFollowTarget(wearTear({ colors: ["blue"], cost: "{W}" }), keys("u"))).toBe("fuse");
+    // …and nothing of the dress published at all (dev before its tick):
+    // every save on it is a preview.
+    const nothing = only(...SPLIT);
+    const allPreviewed = { pickable: only(...SPLIT, "fuse/r", "fuse/w"), published: nothing, previewSave: (t: FrameTemplate) => t === "fuse" };
+    expect(fuseFollowTarget(wearTear({ cost: "{W}" }), allPreviewed)).toBe("fuse");
+    // Without a preview the same sets are one: no previewSave, no preview.
+    expect(fuseFollowTarget(wearTear({ cost: "{W}" }), { pickable, published })).toBe("split");
+  });
+
+  it("any other kind or frame as it is", () => {
+    const keys = keysOf(only(...SPLIT, "fuse/r"));
+    expect(fuseFollowTarget(wearTear({ kind: "aftermath", template: "split" }), keys)).toBe("split");
+    expect(fuseFollowTarget(wearTear({ template: "aftermath" as FrameTemplate }), keys)).toBe("aftermath");
+    expect(fuseFollowTarget(wearTear({ template: "m15" as FrameTemplate }), keys)).toBe("m15");
+  });
+
+  it("the frame a card wears never changes the answer where either frame saves (order independence)", () => {
+    const tickLists = [
+      [...SPLIT],
+      [...SPLIT, "fuse/r"],
+      [...SPLIT, "fuse/r", "fuse/w"],
+      ["split/r", "fuse/r", "fuse/w"],
+      ["split/w", "fuse/r"],
+      [...SPLIT, "fuse/w", "fuse/u", "fuse/m"],
+    ];
+    let compared = 0;
+    for (const ticks of tickLists) {
+      const keys = keysOf(new Set(ticks));
+      for (const holds of [true, false]) {
+        for (const colors of [["red"], ["white"], ["multicolor"]] as ColorIdentity[][]) {
+          for (const partColor of [true, false]) {
+            for (const cost of ["", "{W}", "{R}", "{U}", "{W}{U}"]) {
+              for (const followsCost of [true, false]) {
+                const state = (template: FrameTemplate) =>
+                  wearTear({ template, holds, colors, partColor, cost, followsCost, backColors: followsCost ? [] : ["white"] });
+                const fromSplit = fuseFollowTarget(state("split"), keys);
+                const fromFuse = fuseFollowTarget(state("fuse"), keys);
+                const stuck = fromSplit === "split" && fromFuse === "fuse";
+                if (!stuck) {
+                  expect(fromSplit, JSON.stringify({ ticks, holds, colors, partColor, cost, followsCost })).toBe(fromFuse);
+                  compared += 1;
+                }
+                // …and "stuck" is only ever a card split refuses (with its
+                // second part as the colour follow leaves it there) — and,
+                // with a Fuse line, the dress too.
+                if (stuck) {
+                  const fromCost = partColorFromCost(cost);
+                  const onSplit = !followsCost
+                    ? (["white"] as ColorIdentity[])
+                    : fromCost.length > 0 && keys.pickable.has(`split/${pickFrameColorKey([...fromCost])}`)
+                      ? fromCost
+                      : [];
+                  const card = state("split").card;
+                  expect(fuseFollowSaveRefusal("split", { ...card, backColors: onSplit }, keys.pickable)).not.toBeNull();
+                  if (holds) {
+                    const asked = followsCost ? fromCost : (["white"] as ColorIdentity[]);
+                    expect(fuseFollowSaveRefusal("fuse", { ...card, backColors: asked }, keys.pickable)).not.toBeNull();
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(400);
+  });
+});
+
+describe("the note (Q3)", () => {
+  const none = { first: 0, second: 0 };
+  it("Add Fuse while no half holds a Fuse line", () => {
+    expect(fuseBarNoteOf("Destroy target artifact.", "Destroy target enchantment.")).toEqual({ addFuse: true, barHalf: null, undrawn: none });
+    expect(fuseBarNoteOf(null, null)).toEqual({ addFuse: true, barHalf: null, undrawn: none });
+    expect(fuseBarNoteOf("Fuse the halves.", null)).toEqual({ addFuse: true, barHalf: null, undrawn: none });
+    expect(fuseBarNoteOf(`x\n${FUSE_LINE_TEXT}`, null)).toEqual({ addFuse: false, barHalf: "first", undrawn: none });
+    expect(fuseBarNoteOf(null, `x\n${FUSE_LINE_TEXT}`)).toEqual({ addFuse: false, barHalf: "second", undrawn: none });
+  });
+
+  it("names every Fuse line the bar never draws — the bar prints the first half's first, else the second half's first", () => {
     // The same line twice (Oracle's way): nothing more to say.
-    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}`, `b\n${FUSE_LINE_TEXT}`).secondDropped).toBe(false);
-    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}`, `b\n  ${FUSE_LINE_TEXT}  `).secondDropped).toBe(false);
-    // Different: the bar prints the first half's.
-    expect(fuseBarNoteOf("a\nFuse", `b\n${FUSE_LINE_TEXT}`).secondDropped).toBe(true);
-    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}`, "b\nFuse (Cast both.)").secondDropped).toBe(true);
-    // The second half alone: its line IS the bar's.
-    expect(fuseBarNoteOf("a", "b\nFuse (Cast both.)").secondDropped).toBe(false);
+    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}`, `b\n${FUSE_LINE_TEXT}`).undrawn).toEqual(none);
+    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}`, `b\n  ${FUSE_LINE_TEXT}  `).undrawn).toEqual(none);
+    // The second half's different line.
+    expect(fuseBarNoteOf("a\nFuse", `b\n${FUSE_LINE_TEXT}`)).toEqual({ addFuse: false, barHalf: "first", undrawn: { first: 0, second: 1 } });
+    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}`, "b\nFuse (Cast both.)").undrawn).toEqual({ first: 0, second: 1 });
+    // A SECOND different line in the bar's own half.
+    expect(fuseBarNoteOf(`a\n${FUSE_LINE_TEXT}\nFuse`, null)).toEqual({ addFuse: false, barHalf: "first", undrawn: { first: 1, second: 0 } });
+    // The second half's second line when the first half has none.
+    expect(fuseBarNoteOf("a", `b\n${FUSE_LINE_TEXT}\nFuse`)).toEqual({ addFuse: false, barHalf: "second", undrawn: { first: 0, second: 1 } });
+    // Both halves.
+    expect(fuseBarNoteOf("a\nFuse\nFuse (x)", "b\nFuse (y)").undrawn).toEqual({ first: 1, second: 1 });
+    // The second half alone, one line: its line IS the bar's.
+    expect(fuseBarNoteOf("a", "b\nFuse (Cast both.)").undrawn).toEqual(none);
+  });
+
+  it("the sentence says where they are and whose line the bar prints", () => {
+    const words = SECOND_PART_WORDS.split!;
+    const say = (front: string | null, back: string | null) => undrawnSentence(fuseBarNoteOf(front, back), words);
+    expect(say(`a\n${FUSE_LINE_TEXT}`, `b\n${FUSE_LINE_TEXT}`)).toBeNull();
+    expect(say("a", "b")).toBeNull();
+    expect(say("a\nFuse", `b\n${FUSE_LINE_TEXT}`)).toBe("The right half’s different Fuse line isn’t drawn: the bar prints the left half’s.");
+    expect(say(`a\n${FUSE_LINE_TEXT}\nFuse`, null)).toBe("The left half’s different Fuse line isn’t drawn: the bar prints the left half’s first.");
+    expect(say("a", `b\n${FUSE_LINE_TEXT}\nFuse`)).toBe("The right half’s different Fuse line isn’t drawn: the bar prints the right half’s first.");
+    expect(say("a\nFuse\nFuse (x)", "b\nFuse (y)")).toBe("Both halves’ different Fuse lines aren’t drawn: the bar prints the left half’s first.");
+    expect(say("a\nFuse", "b\nFuse (x)\nFuse (y)")).toBe("The right half’s different Fuse lines aren’t drawn: the bar prints the left half’s.");
   });
 
   it("Add Fuse appends the canonical line as the first half's last paragraph", () => {

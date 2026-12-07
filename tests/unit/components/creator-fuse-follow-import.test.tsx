@@ -207,9 +207,13 @@ async function typeRules(name: "rules_text" | "back_face.rules_text", value: str
     fireEvent.click(tab);
   });
   const box = document.querySelector<HTMLElement>(`[data-field='${name}']`)!;
+  // Typed, then left: two events, as in a browser (the follow waits for
+  // the text to settle and runs when the box loses focus).
   await act(async () => {
     box.textContent = value;
     fireEvent.input(box);
+  });
+  await act(async () => {
     fireEvent.blur(box);
   });
 }

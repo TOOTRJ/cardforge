@@ -5,8 +5,8 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { FormValues } from "@/lib/creator/form-types";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
-import { fuseBarNoteOf, withFuseLineAdded } from "@/lib/creator/fuse-follow";
-import { secondPartWordsOfCard } from "@/lib/creator/second-part";
+import { fuseBarNoteOf, withFuseLineAdded, type FuseBarNoteState } from "@/lib/creator/fuse-follow";
+import { secondPartWordsOfCard, type SecondPartWords } from "@/lib/creator/second-part";
 import { nextFocusable } from "@/components/creator/self-name-literal-note";
 
 // ---------------------------------------------------------------------------
@@ -16,10 +16,12 @@ import { nextFocusable } from "@/components/creator/self-name-literal-note";
 // (lib/cards/fuse.ts): ONE note says so — under each half's rules toolbar,
 // above its box, whichever half's tab is open — with an Add Fuse button
 // while no half holds a Fuse line (the canonical line appended to the FIRST
-// half's text, an ordinary edit), and one more sentence when the second
-// half's Fuse line differs from the first half's, which the bar prints
-// instead (the second's is drawn nowhere). Nothing on any other frame: off
-// the dress the Text step is what it was.
+// half's text, an ordinary edit), and one more sentence naming every Fuse
+// line the bar never draws — the bar prints ONE (the first half's first,
+// else the second half's first), every other one is drawn nowhere: the
+// second half's different line, a second different line in either half
+// (undrawnSentence). Nothing on any other frame: off the dress the Text
+// step is what it was.
 //
 // Not a live region (CLAUDE.md "Creator fields and chips…"): the note is
 // read where it stands. The button removes itself once the line is there,
@@ -36,6 +38,22 @@ export const ADD_FUSE_LABEL = "Add Fuse";
 const lowerFirst = (words: string) => `${words.charAt(0).toLowerCase()}${words.slice(1)}`;
 const upperFirst = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 
+/** The sentence naming the Fuse lines the bar never draws, or null: where
+ *  they are ("The right half’s", "The left half’s", "Both halves’"), and
+ *  whose line the bar prints instead ("…its first" when the bar's half has
+ *  another one too). */
+export function undrawnSentence(note: FuseBarNoteState, words: SecondPartWords): string | null {
+  const { first: inFirst, second: inSecond } = note.undrawn;
+  const count = inFirst + inSecond;
+  if (count === 0 || note.barHalf === null) return null;
+  const firstHalf = `the ${lowerFirst(words.first)}`;
+  const where = inFirst > 0 && inSecond > 0 ? `${upperFirst(words.both)}’` : `${upperFirst(inFirst > 0 ? firstHalf : words.phrase)}’s`;
+  const owner = note.barHalf === "first" ? firstHalf : words.phrase;
+  const ownerAlsoUndrawn = note.barHalf === "first" ? inFirst > 0 : inSecond > 0;
+  const lines = count === 1 ? "different Fuse line isn’t" : "different Fuse lines aren’t";
+  return `${where} ${lines} drawn: the bar prints ${owner}’s${ownerAlsoUndrawn ? " first" : ""}.`;
+}
+
 export function FuseBarNote() {
   const { control, getValues, setValue } = useFormContext<FormValues>();
   const [template, cardType, frontRules, backRules, hasBackFace] = useWatch({
@@ -49,13 +67,12 @@ export function FuseBarNote() {
   const note = fuseBarNoteOf(frontRules, hasBackFace ? backRules : null);
   const words = secondPartWordsOfCard(cardType, template);
   const first = `the ${lowerFirst(words.first)}`;
+  const undrawn = undrawnSentence(note, words);
   return (
     <p ref={ref} data-testid="fuse-bar-note" className="flex flex-wrap items-center gap-2 text-xs text-muted">
       <span>
         {FUSE_BAR_NOTE}
-        {note.secondDropped
-          ? ` ${upperFirst(words.phrase)}’s different Fuse line isn’t drawn: the bar prints ${first}’s.`
-          : null}
+        {undrawn ? ` ${undrawn}` : null}
       </span>
       {note.addFuse ? (
         <>

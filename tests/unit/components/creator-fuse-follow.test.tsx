@@ -74,6 +74,7 @@ vi.mock("@/components/cards/mana-cost-picker", () => ({
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
 import { ADD_FUSE_LABEL, FUSE_BAR_NOTE } from "@/components/creator/fuse-bar-note";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
+import { FUSE_FOLLOW_SETTLE_MS, fuseFollowTarget, halvesHoldFuseLine } from "@/lib/creator/fuse-follow";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
 const CARD_ID = "22222222-2222-4222-8222-222222222222";
@@ -197,9 +198,13 @@ async function typeRules(name: "rules_text" | "back_face.rules_text", value: str
   await half(name === "rules_text" ? "Left half" : "Right half");
   const box = rulesBox(name);
   if (!box) throw new Error(`no rules box ${name}`);
+  // Typed, then left: two events, as in a browser (the follow waits for
+  // the text to settle and runs when the box loses focus).
   await act(async () => {
     box.textContent = value;
     fireEvent.input(box);
+  });
+  await act(async () => {
     fireEvent.blur(box);
   });
 }
@@ -352,6 +357,207 @@ describe("Q1: a NEW split card follows its Fuse line onto the fuse dress", () =>
     await typeRules("rules_text", WEAR);
     await typeRules("rules_text", "Destroy target artifact.");
     expect(await templateSaved()).toBe("split");
+  });
+});
+
+// The c877 probes' sequences (M1 / L1 / L2 of #877's independent check).
+describe("Q1: the same card lands on the same frame whatever order it was typed in (M1)", () => {
+  const FUSE_R_ONLY = [...BASE, ...combos("fuse", ["r"])];
+  /** Where ONE evaluation of the saved card puts it (fuseFollowTarget on
+   *  the final state, its second part's colour still the cost's). */
+  const singleEvaluation = (payload: Awaited<ReturnType<typeof saveAsDraft>> & Record<string, unknown>, verified: readonly string[], published: readonly string[] = verified) =>
+    fuseFollowTarget(
+      {
+        kind: "split",
+        template: "split",
+        holdsFuseLine: halvesHoldFuseLine(payload.rules_text, payload.back_face?.rules_text),
+        card: {
+          cardType: payload.card_type as string,
+          supertype: (payload.supertype as string | null) ?? null,
+          subtypes: [],
+          title: payload.title as string,
+          rulesText: payload.rules_text,
+          colorIdentity: payload.color_identity as never,
+          frameStyle: payload.frame_style as never,
+        },
+        secondPart: { colors: (payload.back_face?.color_identity ?? []) as never, cost: (payload.back_face as { cost?: string } | undefined)?.cost, followsCost: true },
+      },
+      { pickable: new Set(verified), published: new Set(published) },
+    );
+
+  it("P1: the Fuse line FIRST, then the right half's {W} (fuse/r alone): back to split, the white half kept", async () => {
+    await newSplit({ verifiedFrameKeys: FUSE_R_ONLY });
+    await typeRules("rules_text", WEAR);
+    await typeBackCost("{W}");
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    expect(payload.back_face?.color_identity).toEqual(["white"]);
+    expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, FUSE_R_ONLY));
+  });
+
+  it("P1b: {W} first, then the line: the same — split, white", async () => {
+    await newSplit({ verifiedFrameKeys: FUSE_R_ONLY });
+    await typeBackCost("{W}");
+    await typeRules("rules_text", WEAR);
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    expect(payload.back_face?.color_identity).toEqual(["white"]);
+    expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, FUSE_R_ONLY));
+  });
+
+  it("P2: {W}, the line, then the cost changed to {R}: onto the dress (never stuck on split)", async () => {
+    await newSplit({ verifiedFrameKeys: FUSE_R_ONLY });
+    await typeBackCost("{W}");
+    await typeRules("rules_text", WEAR);
+    await typeBackCost("{R}");
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("fuse");
+    expect(payload.back_face?.color_identity).toEqual(["red"]);
+    expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, FUSE_R_ONLY));
+  });
+
+  it("P2b: the line typed before the colour, a colour the dress is verified in picked after: onto the dress", async () => {
+    const verified = [...BASE, ...combos("fuse", ["u"])];
+    await newSplit({ verifiedFrameKeys: verified });
+    await typeRules("rules_text", WEAR);
+    await goTo("Card");
+    await chip("Color identity", /^blue/i);
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("fuse");
+    expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, verified));
+  });
+
+  it("the part-colour switch is an input too: off, the red card wears the dress with its {W} half in red; on again, back to split", async () => {
+    await newSplit({ verifiedFrameKeys: FUSE_R_ONLY });
+    await typeBackCost("{W}");
+    await typeRules("rules_text", WEAR);
+    // (The switch is on the second part's Identity tab.)
+    const partColour = async () => {
+      await goTo("Identity");
+      await half("Right half");
+      return screen.getByRole("switch", { name: /each part in its own colour/i });
+    };
+    await click(await partColour());
+    await goTo("Text & stats");
+    expect(screen.queryByTestId("fuse-bar-note")).not.toBeNull();
+    await click(await partColour());
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, FUSE_R_ONLY));
+  });
+});
+
+describe("Q1: an admin's frame preview never moves a card onto a save the server refuses (L1)", () => {
+  const published = [...BASE, ...combos("fuse", ["r"])];
+  const pickable = [...published, ...combos("fuse", ["w", "u", "b", "g", "c", "m"])];
+  const preview = { verifiedFrameKeys: pickable, framePreview: { param: "fuse", publishedKeys: published, walkthrough: null } as never };
+
+  it("P5: Wear // Tear's white half previewed only, fuse/r published: the card stays on split", async () => {
+    await newSplit(preview);
+    await typeBackCost("{W}");
+    await typeRules("rules_text", WEAR);
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    expect(payload.back_face?.color_identity).toEqual(["white"]);
+  });
+
+  it("(control) a red // red card: the dress, its combo published", async () => {
+    await newSplit(preview);
+    await typeBackCost("{R}");
+    await typeRules("rules_text", WEAR);
+    expect(await templateSaved()).toBe("fuse");
+  });
+
+  it("(control) a combo only previewed saves as a flagged frame preview, which the server doesn't gate: a blue card with a {W} half follows", async () => {
+    await newSplit(preview, /^blue/i);
+    await typeBackCost("{W}");
+    await typeRules("rules_text", WEAR);
+    const payload = (await saveAsDraft()) as Record<string, unknown> & { frame_style?: { template?: string } };
+    expect(payload.frame_style?.template).toBe("fuse");
+    expect(payload.frame_preview).toBe(true);
+  });
+
+  it("(control) nothing of the dress published (dev before its tick): every save there is a preview — a red // white card follows", async () => {
+    await newSplit({
+      verifiedFrameKeys: [...BASE, ...combos("fuse")],
+      framePreview: { param: "fuse", publishedKeys: BASE, walkthrough: null } as never,
+    });
+    await typeBackCost("{W}");
+    await typeRules("rules_text", WEAR);
+    const payload = (await saveAsDraft()) as Record<string, unknown> & { frame_style?: { template?: string } };
+    expect(payload.frame_style?.template).toBe("fuse");
+    expect(payload.frame_preview).toBe(true);
+  });
+});
+
+describe("Q1: the line typed key by key never flips the frame under the caret (L2)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const onDress = () => (screen.queryByTestId("fuse-bar-note") ? "fuse" : "split");
+
+  async function typeKeyByKey(prefix: string) {
+    await goTo("Text & stats");
+    await half("Left half");
+    const seen: string[] = [];
+    for (let i = 1; i <= FUSE_LINE_TEXT.length; i += 1) {
+      const box = rulesBox("rules_text")!;
+      await act(async () => {
+        box.textContent = prefix + FUSE_LINE_TEXT.slice(0, i);
+        fireEvent.input(box);
+      });
+      // A keystroke's worth of time.
+      await act(async () => {
+        vi.advanceTimersByTime(120);
+      });
+      seen.push(onDress());
+    }
+    return seen;
+  }
+
+  it("the follow waits FUSE_FOLLOW_SETTLE_MS after the last keystroke: no flip while typing, then once onto the dress", async () => {
+    await newSplit();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const seen = await typeKeyByKey("Destroy target artifact.\n");
+    expect(new Set(seen)).toEqual(new Set(["split"]));
+    await act(async () => {
+      vi.advanceTimersByTime(FUSE_FOLLOW_SETTLE_MS - 121);
+    });
+    expect(onDress()).toBe("split");
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(onDress()).toBe("fuse");
+    vi.useRealTimers();
+    expect(await templateSaved()).toBe("fuse");
+  });
+
+  it("leaving the box acts at once", async () => {
+    await newSplit();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await typeKeyByKey("");
+    expect(onDress()).toBe("split");
+    await act(async () => {
+      fireEvent.blur(rulesBox("rules_text")!);
+    });
+    expect(onDress()).toBe("fuse");
+  });
+
+  it("unmounted while it waits: nothing runs after", async () => {
+    await newSplit();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    await typeKeyByKey("");
+    // The follow is waiting (its timer, and no other, is pending)…
+    expect(vi.getTimerCount()).toBe(1);
+    cleanup();
+    // …and the form going clears it.
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => {
+      vi.advanceTimersByTime(FUSE_FOLLOW_SETTLE_MS * 2);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 });
 
@@ -572,6 +778,13 @@ describe("Q3: the dress's note on the Text step", () => {
     expect(addFuse()).toBeNull();
     await typeRules("rules_text", WEAR);
     expect(note()!.textContent).toBe(FUSE_BAR_NOTE);
+    // A SECOND, different line in the bar's own half: not drawn either.
+    await typeRules("rules_text", `${WEAR}\nFuse`);
+    expect(note()!.textContent).toBe(`${FUSE_BAR_NOTE} The left half’s different Fuse line isn’t drawn: the bar prints the left half’s first.`);
+    // …and the second half's second line when the first half has none.
+    await typeRules("rules_text", "Destroy target artifact.");
+    await typeRules("back_face.rules_text", `${TEAR}\nFuse`);
+    expect(note()!.textContent).toBe(`${FUSE_BAR_NOTE} The right half’s different Fuse line isn’t drawn: the bar prints the right half’s first.`);
   });
 
   it("on an edit of a stored fuse card too, Add Fuse is an ordinary edit of the first half alone", async () => {
