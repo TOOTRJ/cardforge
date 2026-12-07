@@ -36,7 +36,9 @@ const card = (template: string, colors: string[], cardType = "creature", superty
 
 describe("v79 — the Future Sight frame's follow-ups", () => {
   it("is shipped, a sweep (never a badge), the latest sweep, and verification-neutral (its ticks go stale by their own rule)", () => {
-    expect(V).toBe(79);
+    // Above the ticks it corrects (production's, made at v78) — never a
+    // literal: a renumber (another PR's bump merged first) is one line.
+    expect(V).toBeGreaterThan(78);
     expect(CARD_LAYOUT_VERSION).toBeGreaterThanOrEqual(V);
     expect(VERSION_ROLLOUT[V]).toBe("sweep");
     expect(latestSweepVersion(undefined, V)).toBe(V);
