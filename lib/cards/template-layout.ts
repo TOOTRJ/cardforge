@@ -8079,6 +8079,33 @@ export const M20_TOKEN_CROWN: FrameOverlaySlot = {
   keys: ["w", "u", "b", "r", "g", "m", "c", "a", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
 };
 
+/**
+ * The legendary 2014–19 arch token's crown (TODO 4.53b): ONE gold band,
+ * `m15tokencrown/m.png` (1500 × 260 over rows 0–259, M20_TOKEN_CROWN's
+ * rect) — the full-art token's floating crown round the name pill (the arch's
+ * pill is M15's title bar, as the full-art token's is), its gold TONED onto
+ * print's deeper gold (scripts/build-token-arch-crown.mjs, the numbers in
+ * scripts/lib/token-arch-crown.mjs: TDOM #10, TCM2 #15, TUMA #6, TMH1 #6,
+ * TWAR #17, TGK1 #11, GS1 #T1 — every legendary arch printing with Scryfall's
+ * `legendary` effect). Print's crown is GOLD whatever the token's colour, so
+ * every colour key maps to `m` (keyMap): no band per colour, no pair. A
+ * Legendary TOKEN draws it (`tokens`, qualifiesForCrown); set on the six arch
+ * PROFILES entries only (never M15TOKEN / M15TOKENTEXT / M15TOKENTALL, which
+ * those entries spread). An ADDITION: opt-in per card (FrameStyle.crown), no
+ * stored card names the switch on these templates — declaring it changes no
+ * stored card.
+ */
+export const ARCH_TOKEN_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  tokens: true,
+  rect: M20_TOKEN_CROWN.rect,
+  assetPathTemplate: "/frames/m15tokencrown/{key}.png",
+  // ARCH_TOKEN_CROWN_RECIPE.keys in scripts/lib/token-arch-crown.mjs (a unit
+  // test holds them together).
+  keys: ["m"],
+  keyMap: { w: "m", u: "m", b: "m", r: "m", g: "m", c: "m" },
+};
+
 /** The full-art token templates' anatomy (TODO 4.48): the crown band and
  *  the split pair masters, whose cards set the P/T on the colourless plate
  *  (the plain templates' `m15/pt/c`, the artifact ones' `m15artifact/pt/c`). */
@@ -10397,12 +10424,16 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     collector: M15_COLLECTOR,
     nickname: NICKNAME_LAND_SLOT,
   },
+  // TODO 4.53b: every arch entry draws the legendary arch token's gold crown
+  // (ARCH_TOKEN_CROWN — an ADDITION, opt-in per card), declared here on the
+  // six entries, never on the bases they spread.
   // Colourless creature tokens print a see-through frame (BFZ, MH1, WAR).
   // Its window is 4 px wider each side than the opaque masters' (TODO 4.53
   // (e)): the master's own window slot (TOKEN_WIDE_ART_SLOT).
   m15token: {
     ...M15TOKEN,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: TOKEN_WIDE_ART_SLOT },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // The artifact token's plate is M15's artifact set (TODO 4.49 (a)): CC's
@@ -10415,6 +10446,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     artSlot: TOKEN_WIDE_ART_SLOT,
     label: "M15 Artifact Token",
     pt: { ...M15TOKEN.pt!, plateAssetPathTemplate: "/frames/m15artifact/pt/{color}.png" },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // TODO 4.49 (b): the text-box token; its colourless master is see-through
@@ -10423,6 +10455,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15tokentext: {
     ...M15TOKENTEXT,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: TOKEN_TEXT_WIDE_ART_SLOT },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   m15tokenartifacttext: {
@@ -10430,6 +10463,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     artSlot: TOKEN_TEXT_WIDE_ART_SLOT,
     label: "M15 Artifact Token, text box",
     pt: { ...M15TOKENTEXT.pt!, plateAssetPathTemplate: "/frames/m15artifact/pt/{color}.png" },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // TODO 4.55: the tall box, its see-through `c` and its artifact dress as
@@ -10437,6 +10471,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15tokentall: {
     ...M15TOKENTALL,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: TOKEN_TALL_WIDE_ART_SLOT },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   m15tokenartifacttall: {
@@ -10444,6 +10479,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     artSlot: TOKEN_TALL_WIDE_ART_SLOT,
     label: "M15 Artifact Token, tall text box",
     pt: { ...M15TOKENTALL.pt!, plateAssetPathTemplate: "/frames/m15artifact/pt/{color}.png" },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // TODO 4.52: the emblem (M20 design); its collector line (E, the © slot

@@ -769,8 +769,8 @@ export function plateKeyFor(
 
 /** Card types that never print the standard crown: a planeswalker (0 of
  *  1,271 legendary walker printings on the 2015 frame), a token (a token's
- *  crown is its own design's: the M20 full-art token's, 4.48 — `tokens`
- *  below; the 2014–19 arch's is 4.6f's), a battle, an emblem. */
+ *  crown is its own design's: the M20 full-art token's, 4.48, and the
+ *  2014–19 arch's gold one, 4.53b — `tokens` below), a battle, an emblem. */
 const CROWNLESS_CARD_TYPES: ReadonlySet<string> = new Set(["planeswalker", "token", "battle", "emblem"]);
 
 /** A card the crown prints on: the whole word Legendary in the supertype
@@ -784,8 +784,8 @@ export function qualifiesForCrown(facts: Pick<AnatomyFacts, "cardType" | "supert
 }
 
 /** True when `profile`'s crown is a token design's own (TODO 4.48: the M20
- *  full-art token's band, FrameOverlaySlot `tokens`), so a Legendary token
- *  draws it. */
+ *  full-art token's band; 4.53b: the 2014–19 arch's gold band —
+ *  FrameOverlaySlot `tokens`), so a Legendary token draws it. */
 export function crownsTokens(profile: Pick<FrameProfile, "overlays">): boolean {
   return (profile.overlays ?? []).some((slot) => slot.anatomy === "crown" && slot.tokens === true);
 }

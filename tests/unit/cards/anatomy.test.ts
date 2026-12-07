@@ -24,7 +24,7 @@ import {
 } from "@/lib/cards/anatomy";
 import { templateSupportsKind } from "@/lib/creator/card-kinds";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
-import { ADVENTURE_CROWN, M15_CROWN, SAGA_CROWN, getFrameProfile, profileOffersRulesAlign, type FrameOverlaySlot, type FrameProfile } from "@/lib/cards/template-layout";
+import { ADVENTURE_CROWN, ARCH_TOKEN_CROWN, M15_CROWN, SAGA_CROWN, getFrameProfile, profileOffersRulesAlign, type FrameOverlaySlot, type FrameProfile } from "@/lib/cards/template-layout";
 import { parseFrameProfileOverride } from "@/lib/cards/profile-override";
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type FrameStyle } from "@/types/card";
 
@@ -402,6 +402,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
       // …and their Nyx dress (TODO 4.51): the same band, no pairs.
       "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall",
+      // The 2014–19 arch tokens (TODO 4.53b): one gold band on every height
+      // and dress (a Legendary TOKEN draws it there), no pairs.
+      "m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall",
       // The battle (TODO 5.5): the switch is the card's and its ▼ back draws
       // it — the battle front itself draws none.
       "battle",
@@ -417,6 +420,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
   /** The full-art token's Nyx dress (TODO 4.51): the crown, no pairs (no
    *  two-colour Nyx token is printed). */
   const NYX_TOKENS: readonly string[] = ["m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"];
+  /** The 2014–19 arch tokens (TODO 4.53b): the gold crown, no pairs (no arch
+   *  pair master: a two-colour arch token wears gold). */
+  const ARCH_TOKENS: readonly string[] = ["m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall"];
   const PAIRED = FRAME_TEMPLATE_VALUES.filter(
     (t): boolean =>
       t === "m15borderlessland" ||
@@ -455,7 +461,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // leveler frame, TODO 4.5e: no gold leveler is printed; nor the
       // Prototype frame, TODO 4.7: its frame is the artifact frame under a
       // band, and no two-colour prototype is printed.)
-      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && t !== "prototype" && !NYX_TOKENS.includes(t)),
+      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && t !== "prototype" && !NYX_TOKENS.includes(t) && !ARCH_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -620,8 +626,12 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     for (const t of ["expeditionland", "expeditionlandbfz"]) {
       expect(frameAnatomyOf(t), t).toEqual({ crown: false, twoColor: [], collector: true, stamp: false, dfcIcon: false, rulesAlign: true, border: false });
     }
-    for (const t of ["m15pw", "m15token"] as const) {
-      expect(frameAnatomyOf(t).crown, t).toBe(false);
+    expect(frameAnatomyOf("m15pw").crown).toBe(false);
+    // The arch tokens (TODO 4.53b) draw their own gold crown band and no pairs.
+    for (const t of ARCH_TOKENS) {
+      expect(frameAnatomyOf(t).crown, t).toBe(true);
+      expect(frameAnatomyOf(t).twoColor, t).toEqual([]);
+      expect(getFrameProfile(t).overlays, t).toEqual([ARCH_TOKEN_CROWN]);
     }
     // A legacy template draws the m15 frame, so it draws m15's crown and pairs.
     expect(frameAnatomyOf("regular")).toEqual(frameAnatomyOf("m15"));

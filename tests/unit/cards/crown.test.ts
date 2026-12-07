@@ -116,15 +116,19 @@ describe("which card draws the crown", () => {
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
       // …and their Nyx dress (TODO 4.51).
       "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall",
+      // The 2014–19 arch tokens' gold crown (TODO 4.53b).
+      "m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall",
     ];
     expect(crowned).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => DRAWN.includes(t)));
     expect(showsCrown(legendary(["white"]), getFrameProfile("regular"))).toBe(true);
   });
 
-  // TODO 4.48: a Legendary TOKEN prints a crown on the full-art design only
-  // (51 printings: TFDN #13, TTDC #18, TMKM #13 …) — the token design's own
-  // band (M20_TOKEN_CROWN, `tokens`). Every other crown is never a token's.
-  it("a Legendary token: only on the full-art token frames, whose band is the token design's own", () => {
+  // TODO 4.48: a Legendary TOKEN prints a crown on the full-art design (51
+  // printings: TFDN #13, TTDC #18, TMKM #13 …) — the token design's own band
+  // (M20_TOKEN_CROWN, `tokens`) — and, since TODO 4.53b, on the 2014–19 arch
+  // (TDOM #10, TCM2 #15, TUMA #6, TMH1 #6, TWAR #17, TGK1 #11, GS1 #T1): its
+  // own gold band (ARCH_TOKEN_CROWN). Every other crown is never a token's.
+  it("a Legendary token: only on the token frames, whose band is the token design's own", () => {
     const token = (colors: ColorIdentity[], _template: string, over: Partial<CrownCard> = {}): CrownCard => ({
       ...legendary(colors),
       cardType: "token",
@@ -133,7 +137,9 @@ describe("which card draws the crown", () => {
       ...over,
     });
     const tokenCrowned = FRAME_TEMPLATE_VALUES.filter((t) => showsCrown(token(["white"], t), getFrameProfile(t)));
-    expect(tokenCrowned).toEqual(["m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall", "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"]);
+    const ARCH = ["m15token", "m15tokenartifact", "m15tokentext", "m15tokenartifacttext", "m15tokentall", "m15tokenartifacttall"];
+    const FULL_ART = ["m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall", "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"];
+    expect(tokenCrowned).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => ARCH.includes(t) || FULL_ART.includes(t)));
     expect(crownKeyFor(token(["blue"], "m20token"), getFrameProfile("m20token"))).toBe("u");
     expect(crownKeyFor(token(["colorless"], "m20tokentext"), getFrameProfile("m20tokentext"))).toBe("c");
     // The artifact templates' colourless wears the silver A crown (TNEO #16).
@@ -143,9 +149,42 @@ describe("which card draws the crown", () => {
     expect(crownKeyFor(token(["white"], "m20token", { supertype: "Creature" }), getFrameProfile("m20token"))).toBeNull();
     expect(crownKeyFor(token(["white"], "m20token", { frameStyle: {} }), getFrameProfile("m20token"))).toBeNull();
     expect(crownKeyFor(token(["white"], "m20token", { frameStyle: { crown: false } }), getFrameProfile("m20token"))).toBeNull();
-    // The 2014–19 arch draws none (its crown is 4.6f's), nor does m15.
-    expect(showsCrown(token(["white"], "m15token"), getFrameProfile("m15token"))).toBe(false);
+    // m15's crown is never a token's.
     expect(showsCrown(token(["white"], "m15"), m15)).toBe(false);
+  });
+
+  // TODO 4.53b: print's arch crown is GOLD whatever the token's colour (TDOM
+  // #10 red, TUMA #6 black, GS1 #T1 green, TCM2 #15 the colourless artifact,
+  // TWAR #17 G|W) — one band, `m`, on all six arch templates.
+  it("a Legendary token on the 2014–19 arch: the gold crown in every colour, the switch's and the word's", () => {
+    const token = (colors: ColorIdentity[], over: Partial<CrownCard> = {}): CrownCard => ({
+      ...legendary(colors),
+      cardType: "token",
+      supertype: "Legendary Creature",
+      frameStyle: { crown: true },
+      ...over,
+    });
+    const ARCH = ["m15token", "m15tokenartifact", "m15tokentext", "m15tokenartifacttext", "m15tokentall", "m15tokenartifacttall"] as const;
+    const COLOURS: ColorIdentity[][] = [["white"], ["blue"], ["black"], ["red"], ["green"], ["colorless"], ["multicolor"], ["green", "white"], ["white", "blue", "black"]];
+    for (const t of ARCH) {
+      for (const colors of COLOURS) {
+        expect(crownKeyFor(token(colors), getFrameProfile(t)), `${t} ${colors.join("+")}`).toBe("m");
+        expect(crownOverlayFor(token(colors), getFrameProfile(t))?.path, t).toBe("/frames/m15tokencrown/m.png");
+        // …the pair's switch on too: no pair crown on the arch (no pair masters).
+        expect(crownKeyFor(token(colors, { frameStyle: { crown: true, twoColor: true } }), getFrameProfile(t)), t).toBe("m");
+      }
+      // Not legendary, or the switch off or absent (a stored card): none.
+      expect(crownKeyFor(token(["red"], { supertype: "Creature" }), getFrameProfile(t)), t).toBeNull();
+      expect(crownKeyFor(token(["red"], { frameStyle: {} }), getFrameProfile(t)), t).toBeNull();
+      expect(crownKeyFor(token(["red"], { frameStyle: { crown: false } }), getFrameProfile(t)), t).toBeNull();
+    }
+    // The crown references: the legendary arch printings by template and key.
+    expect(crownReferenceFor("m15tokentext", "r")).toMatchObject({ set: "tdom", collectorNumber: "10" });
+    expect(crownReferenceFor("m15tokentext", "b")).toMatchObject({ set: "tmh1", collectorNumber: "6" });
+    expect(crownReferenceFor("m15tokenartifacttext", "c")).toMatchObject({ set: "tcm2", collectorNumber: "15" });
+    expect(crownReferenceFor("m15token", "g")).toMatchObject({ set: "gs1", collectorNumber: "T1" });
+    expect(crownReferenceFor("m15token", "m")).toMatchObject({ set: "twar", collectorNumber: "17" });
+    expect(crownReferenceFor("m15tokentall", "w")).toBeNull();
   });
 
   it("a two-colour Legendary token drawn as its pair wears the pair's crown; drawn gold, the gold one", () => {

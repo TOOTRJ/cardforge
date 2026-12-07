@@ -2000,6 +2000,25 @@ export function visualCases(): VisualCase[] {
   add("m20tokenartifacttext", "token", "u", "short", { suffix: "@crown", row: legendaryToken("m20tokenartifacttext", {}, true) });
   add("m20tokentext", "token", "wu", "short", { suffix: "@pair-crown", row: legendaryToken("m20tokentext", { twoColor: true }, true) });
   add("m20tokentext", "token", "wu", "short", { suffix: "@pair-crown-hd", preset: "hd", row: legendaryToken("m20tokentext", { twoColor: true }, true) });
+  // TODO 4.53b: the 2014–19 arch token's crown — ONE gold band
+  // (m15tokencrown/m) whatever the token's colour, opt-in per card — NEW
+  // cases, no stored arch token names the switch. Print's colours on each
+  // height and dress: green textless (GS1 #T1 Mowu), a pair drawn gold
+  // (TWAR #17 Voja), the see-through colourless; red and black on the text
+  // box (TDOM #10 Karox Bladewing, TMH1 #6 Marit Lage); the tall box; the
+  // artifact dress's silver (TCM2 #15 Tuktuk) and a coloured artifact — at
+  // the stored bake's size and on foil.
+  add("m15token", "token", "g", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15token", "token", "wu", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15token", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15tokentext", "token", "r", "short", { suffix: "@crown", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "b", "short", { suffix: "@crown", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "r", "short", { suffix: "@crown-hd", preset: "hd", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "g", "short", { suffix: "@crown-foil", finish: "foil", row: legendaryToken("m15tokentext", { finish: "foil" }, true) });
+  add("m15tokentall", "token", "w", "short", { suffix: "@crown", row: legendaryToken("m15tokentall", {}, true) });
+  add("m15tokenartifact", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifact") });
+  add("m15tokenartifacttext", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifacttext", {}, true) });
+  add("m15tokenartifacttall", "token", "u", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifacttall", {}, true) });
   // TODO 4.51: the full-art token's Nyx dress — new templates, no stored
   // card. A Legendary Enchantment token's crown over the starry pill on each
   // of the six, at the stored bake's size and on foil (the generic cases

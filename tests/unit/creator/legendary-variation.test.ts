@@ -63,10 +63,11 @@ describe("offered where the frame declares a crown — from the PROFILES data", 
     // Named by the item's text: m15, m15artifact, m15land, the wave-2
     // treatments of 4.6f and the DFC bodies of 5.1d.
     // (…and the saga frame since its own 4.6f family, 2026-11-25.)
-    for (const named of ["m15", "m15artifact", "m15land", "m15borderless", "m15borderlessartifact", "extendedart", "m15snow", "m15snowland", "m15dfcfront", "m15dfclandfront", "m15mdfcfront", "m20token", "m20tokenartifacttext", "saga"]) {
+    // (…and the 2014–19 arch tokens' gold crown, TODO 4.53b.)
+    for (const named of ["m15", "m15artifact", "m15land", "m15borderless", "m15borderlessartifact", "extendedart", "m15snow", "m15snowland", "m15dfcfront", "m15dfclandfront", "m15mdfcfront", "m20token", "m20tokenartifacttext", "saga", "m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall"]) {
       expect(crowned, named).toContain(named);
     }
-    for (const named of ["m15pw", "m15token", "emblem", "retro", "modern", "alpha", "m15devoid", "m15borderlessland", "split", "m15mdfclandfront"]) {
+    for (const named of ["m15pw", "emblem", "retro", "modern", "alpha", "m15devoid", "m15borderlessland", "split", "m15mdfclandfront"]) {
       if (!(FRAME_TEMPLATE_VALUES as readonly string[]).includes(named)) continue;
       expect(crownless, named).toContain(named);
     }
@@ -95,6 +96,31 @@ describe("offered where the frame declares a crown — from the PROFILES data", 
 
   it.each(crownless)("%s: the save would drop the switch — which is why it is not offered", (template) => {
     expect("crown" in normalizeAnatomy({ template, crown: true }, template, typeFor(template))).toBe(false);
+  });
+});
+
+describe("the 2014–19 arch token (TODO 4.53b): a token's own gold crown", () => {
+  const ARCH = ["m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall"] as const;
+
+  it("a new token on the arch is offered the crown in every colour; picking it puts Legendary first in its type words", () => {
+    for (const template of ARCH) {
+      for (const colorIdentity of [["red"], ["colorless"], ["multicolor"], ["green", "white"]] as const) {
+        const fresh = legendaryVariationOf(input({ template, cardType: "token", supertype: "Creature", colorIdentity: [...colorIdentity], cost: "" }));
+        expect(fresh, `${template} ${colorIdentity.join("+")}`).toEqual({ available: true, reason: null, selected: false, switchShown: false, addsWordTo: "front" });
+      }
+      const legend = legendaryVariationOf(input({ template, cardType: "token", supertype: "Legendary Creature", colorIdentity: ["black"], cost: "" }));
+      expect(legend, template).toEqual({ available: true, reason: null, selected: true, switchShown: true, addsWordTo: null });
+      // Switched off by its maker: shown, not selected.
+      expect(legendaryVariationOf(input({ template, cardType: "token", supertype: "Legendary Creature", crown: false, cost: "" })), template).toMatchObject({ available: true, selected: false, switchShown: true });
+    }
+    expect(withLegendaryWord("Artifact Creature")).toBe("Legendary Artifact Creature");
+  });
+
+  it("an edit of a stored token that is not legendary: the locked type line's reason", () => {
+    expect(legendaryVariationOf(input({ template: "m15tokentext", cardType: "token", supertype: "Creature", cost: "", typeLineLocked: true }))).toMatchObject({
+      available: false,
+      reason: NOT_LEGENDARY_LOCKED_REASON,
+    });
   });
 });
 

@@ -17050,6 +17050,90 @@ each WebP's alpha the PNG's; provenance `source: "pipglyph"`).
   layout bump, no sweep, no badge; every existing Visual case is
   byte-identical, the new ones join the baseline.
 
+### The arch token's crown (4.53b)
+
+TODO 4.53b (owner approved the build 2026-12-07). An ADDITION
+([Additions vs corrections](#additions-vs-corrections)): a switch on the card
+(`frame_style.crown`), on for a new card, absent — off — on every arch token
+stored before it, named by an import only where the print has it; no layout
+bump, no sweep, no badge.
+
+- **What prints** (Scryfall 2026-12-06: every 2015-frame token printing with
+  the `legendary` frame effect released before Core Set 2020 — seven, eight
+  faces): TDOM #10 Karox Bladewing (red, text box), TCM2 #15 Tuktuk the
+  Returned (the colourless artifact dress, text box — its line says no
+  "Legendary"; the import writes the word, `legendaryTokenSupertype`), TUMA
+  #6 and TMH1 #6 Marit Lage (black, text box), TWAR #17 Voja, Friend to
+  Elves and TGK1 #11 Voja (G|W) and GS1 #T1 Mowu (green, both faces of a
+  double-sided token). ONE crown, always GOLD, whatever the token's colour;
+  the textless and text-box heights and the artifact dress wear the same
+  crown at the same place (no legendary tall-box arch token was printed: the
+  tall pair draws the same band). The legendary tokens printed before
+  Dominaria (TAER #2 Ragavan, TORI #7 Ashaya and its List reprint, V16 #16
+  and PCSP #1 Marit Lage, TA25 #14 Stangg Twin) print none.
+- **Its shape is the full-art token's.** The crown is Card Conjurer's
+  floating crown round the name pill — the band 4.48 publishes,
+  `m20tokencrown/m` (TNEO #14 Mechtitan prints the very same gold crown on
+  the full-art design). The arch's name pill is M15's title bar, as the
+  full-art token's is, so the band's hole IS the arch's pill: it clears the
+  art window on all 42 arch masters and repaints only the pill's rim and
+  ends, as print's crown carries them. Card Conjurer has no crown in its
+  bordered M15 token packs (its token group offers the floating crowns as an
+  add-on).
+- **Its place is the band's as drawn.** The crown's gold, fitted to the band
+  over the arch master (best IoU over ±8 px), sits +1 … +4 px right — the
+  scans' own offset, which the frame's border reads the same — and
+  −5 … +2 px down (median −3); its top edge 6–13 px above the pill's top
+  line where the band draws it 10 px above. Within the scans' error, like
+  4.48's crown (+2.5 px, used as drawn; TNEO #14 reads −4 here too). Nothing
+  is moved.
+- **Its tone is print's deeper gold.** Card Conjurer's gold crown body reads
+  243, 219, 132 — what TNEO #14's M20 crown prints (237, 216, 133) — where
+  the arch prints read 216–249 / 174–226 / 39–123 (median 234, 195, 98).
+  Read per card against the same card's name ink (owner Rounds 59 / 61) and
+  set against the gold name the arch draws (#fde367, 4.53's 49-print median)
+  that is 239, 199, 83. So `m15tokencrown/m` is PipGlyph's own TONE of the
+  published band (`scripts/build-token-arch-crown.mjs`, the numbers in
+  `scripts/lib/token-arch-crown.mjs`; bucket only, provenance `source:
+  "pipglyph"`): `toneSourceRegions` from 243, 219, 132 to 239, 199, 83 over
+  every pixel (the colour × to ÷ from, fading toward white so the bevel
+  keeps its hue), every alpha the parent's. The build refuses a parent whose
+  gold body isn't the one measured, or with ink over the pill.
+- **The slot** (`ARCH_TOKEN_CROWN`, `lib/cards/template-layout.ts`): rows
+  0–259 (M20_TOKEN_CROWN's rect), `tokens: true` (a Legendary TOKEN draws
+  it), ONE key `m` and a `keyMap` sending every colour key to it — never a
+  band per colour, never a pair (the arch draws no pair masters). Declared
+  on the six arch PROFILES entries (`m15token`, `m15tokentext`,
+  `m15tokentall` and their artifact dresses), never on the bases they
+  spread. The crown is each face's own: a double-sided token's legendary
+  back on the arch wears it too (GS1 #T1), a plain back doesn't (TGK1 #11's
+  Saproling).
+- **Creator.** The Variations "Legendary" chip and the anatomy panel's
+  switch read the profile like any frame's (`legendaryVariationOf`,
+  `crownsTokens`): a token on the arch is offered the chip, and picking it
+  on a new token puts "Legendary" first in its type words. A new token
+  starts with the switch on (`anatomyDefaults`), so a legendary arch token
+  is crowned unless its maker turns it off.
+- **Imports.** The seven printings' `printed_crown` was `true` already; the
+  arch now draws it, so the `crown` gap drops there (`gapDrawnBy`): TDOM
+  #10, TCM2 #15, TUMA #6, TMH1 #6 and GS1 #T1 import `exact`; TWAR #17 and
+  TGK1 #11 stay `nearest` on the `two-colour` gap (print splits their frame
+  G|W; the arch draws gold). A legendary token printed WITHOUT the crown now
+  imports with the switch OFF (`crownSwitchFromPrinting`: a token qualifies,
+  both token designs drawing a crown) — the six above, which took the
+  new-card default before; nothing else of any token printing moves (3,222
+  token printings through the registry, before and after). The request
+  log's `era/2015+crown` rows on the arch (GS1 #T1, TGK1 #11) read as
+  answered (`signatureDrawnOn`).
+- **References** (`CROWN_REFERENCES`): `m15token` g GS1 #T1, m TWAR #17;
+  `m15tokentext` r TDOM #10, b TMH1 #6; `m15tokenartifacttext` c TCM2 #15.
+  No legendary arch token was printed white, blue, colourless outside the
+  artifact dress, or on the tall box.
+- **Cases.** Visual: `@crown` on every arch template (green, gold and the
+  see-through `c` textless; red and black on the text box, at HD and on
+  foil; the tall box; the artifact dresses) — new cases, every stored case
+  byte-identical. Parity: `m15tokentext/r/token-short@crown`.
+
 ### Type words
 
 A token's card types are WORDS in `supertype` (`card_type` stays `token`):
@@ -17277,9 +17361,10 @@ dress 7, the arch's tall box 21).
   colourless), CC's silver A crown (the artifact templates map `c` → `a`:
   TNEO #16 Tamiyo's Notebook) and the ten pairs (the two crowns across the
   token's split: TDMU #21). The slot says `tokens: true`: a Legendary TOKEN
-  qualifies for this crown only (`qualifiesForCrown(facts, tokens)`,
-  `crownsTokens`) — every other crown is never a token's, and the 2014–19
-  arch draws none (its crown would be 4.6f's).
+  qualifies for a token design's own crown only (`qualifiesForCrown(facts,
+  tokens)`, `crownsTokens`) — this one, and since 4.53b the 2014–19 arch's
+  gold band ([The arch token's crown](#the-arch-tokens-crown-453b)); every
+  other crown is never a token's.
 - **The two-colour split** (`twoColorMasters: ["split"]`, `<pair>.png` on
   all six templates): 32 two-colour prints measured (all ten pairs, three
   heights, 2019 → 2026) split the name pill, the rims, the box and the
