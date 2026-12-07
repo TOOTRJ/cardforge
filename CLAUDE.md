@@ -1329,16 +1329,50 @@ Rules and gotchas:
   while the match names the Prototype frame, not yet verified in the band's
   colour (extended art too, its missing dress said; "missing" only once
   verified), `landOn` main's frame (as the leveler's) — the printings grid
-  and the request log agree; a fallen-back patch is final. Until the frame's
-  AI PR the AI is taught NOTHING of it, as Class/Case
-  (`lib/cards/prototype-frame.ts`): never offered (`aiFrameOptions`), no
-  AI path lands a card on it (the kind gate, `withoutPrototypeFrames` beside
-  `withoutClassCaseFrames`; every remix of a printing as main's import; an
-  own card's remix keeps no Prototype frame), no fill writes its rules text
-  (`PROTOTYPE_UNFILLED_FIELDS`), an idea's rules text goes into the box with
-  the card's Prototype line kept; every AI landing held to
-  `tests/unit/ai/fixtures/prototype-ai-main.json`. An ADDITION: no bump, no
-  sweep, no badge. `docs/FRAMES.md` "The Prototype frame (4.7)".
+  and the request log agree; a fallen-back patch is final. The AI writes
+  the Prototype line since the frame's AI PR (#878,
+  `lib/ai/prototype-design.ts`): the AI dialog's **Prototype** kind
+  (`AI_LAYOUT_KINDS`, `LAYOUT_TEMPLATE` → `prototype`; no second part, no
+  field beside the text; the only way an AI DESIGN reaches the frame —
+  owner 2026-12-06, a plain creature with a Prototype line never moves onto
+  it; a printing's remix and an own card's remix reach it too, below) is
+  told print's shape (`PROTOTYPE_SHAPE_RULES`: an Artifact Creature, a
+  generic cost, the line FIRST and word for word, a cost in ONE colour, the
+  card's colour the prototype's) and its judge `PROTOTYPE_JUDGE_RULE` —
+  every other design's prompts are main's; a design's line is respelt
+  BEFORE the lint (`repairPrototypeText` in `normalizeLayoutDesign`: the
+  cost's letters, print's reminder, the line on top — never a line
+  invented, idempotent); the lint's ERRORS (no line, two lines, a cost with
+  no colour or too wide for print's longest box, no Artifact word, a colour
+  that isn't the prototype's, no P/T) and WARNINGS (a coloured card cost, a
+  prototype not the cheaper cast); the autofix the kind's word and the
+  prototype's colour; it lands only where it fits and is verified
+  (`layoutFitOf`; a kept text with no line, or a kept colour that isn't the
+  prototype's, refused before the model — `layoutPrecheckError`), and
+  `resolveGeneratedFrame` takes the frame only for a text it draws
+  (`prototypeFrameFits`; the kind gate keeps every other design off it). A
+  per-field fill of the rules text on the frame (`locked.prototype_text`,
+  sent by the creator there only, with the card type kept) keeps the card's
+  own line byte for byte — its characters, line end and place — and writes
+  the box under it, or a whole prototype's text where there is none
+  (`prototypeFillText`); out of shape it is `PROTOTYPE_TEXT_UNFIT`, 422,
+  nothing charged, on every fill path (`textShapeRefusal`, with the
+  station's and the leveler's); a colour it writes is the prototype's. An
+  idea is still designed without the frame: its rules text with no line goes
+  into the box, the card's line kept. Every remix of a printing lands where
+  its IMPORT lands (`scryfallRemixMechanics` finalizes a prototype's patch
+  first, as a Room's; `remixFrameFor` → `finalizeImportMatch`): the frame in
+  the band's colour once verified, main's landing exactly short of it
+  (`prototypeMainPatch`, the import's fallback — held to main by
+  `prototype-fallback-main.test.ts`); an own card's remix keeps the frame
+  only where the save's gates pass AND its text is a line the frame draws
+  (`keptOwnFrame` → `prototypeFrameFits`, as a Class's `classFrameFits`),
+  its Prototype line never renamed (`isPrototypeStructureLine` as
+  `keepLine`), a name that made, unmade or rewrote one — or a text with
+  none — failing the step before the art, refunded (`samePrototypeShape`,
+  `REMIX_PROTOTYPE_SHAPE_LOST`). Every landing of a design of another kind
+  is held to `tests/unit/ai/fixtures/prototype-ai-main.json`. An ADDITION:
+  no bump, no sweep, no badge. `docs/FRAMES.md` "The Prototype frame (4.7)".
 - The Omen frame (`omen`; TODO 4.27, the layout family's first step, owner
   Round 79: Omen before Room): Tarkir: Dragonstorm's Omen cards — a creature
   and the Omen spell it can be cast as instead (the spell shuffles the card
@@ -1379,7 +1413,26 @@ Rules and gotchas:
   main's own output by `fixtures/omen-main-landings.json`); a future "omen"
   layout value is read the same everywhere (`isOmenCard`); the draconic showcase nearest on `omen`, the
   borderless reversible printings (a `reversible_card`: the creature alone)
-  nearest with the `omen` gap. An ADDITION: no bump, no sweep.
+  nearest with the `omen` gap. The AI designs Omen cards since #878 (owner
+  2026-12-06): the AI dialog's **Omen** kind (`AI_LAYOUT_KINDS`,
+  `LAYOUT_TEMPLATE` → `omen`), told print's shape — the spell an instant or
+  sorcery whose subtypes are ["Omen"], its own cost, no P/T, ending with
+  ONE of print's reminders, `OMEN_REMINDER` or `OMEN_ALSO_REMINDER` (where
+  the effect already shuffles) — the lint's errors ("Omen" its subtype,
+  never "Adventure"; `omenReminderProblem`: ONE reminder in print's wording,
+  ending the text, and no other parenthetical or sentence about shuffling
+  this card) and the autofix (`withOmenReminder`: every shuffle reminder —
+  print's or a near miss, in brackets, or written out as the last sentence
+  — out, and ONE in print's wording at the end; where a reminder can't be
+  told from an effect the text is left and the lint's error stands; never
+  two reminders, never an effect's word changed); the judge the shared
+  two-part rule; the
+  fit and the colours every two-part kind's (M2: the whole card's colour
+  covers both parts, so a Stormbrood-shaped design is gold and lands only
+  where `omen/m` is verified — the page kinds keeping each part's colour as
+  imports do is a TODO 4.27 follow-up, owner 2026-12-06). A remix of an Omen
+  printing lands where its import lands; an own Omen's remix keeps the frame
+  and its spell. An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Omen frame (4.27)".
 - The mutate frame (`m15mutate`; TODO 4.7's mutate, owner 2026-12-04):
   Ikoria's 2020 bordered design — M15 with a see-through type bar and a
@@ -1960,27 +2013,44 @@ Rules and gotchas:
   `future-land-colour` (4.15b), the two-colour cards; the textless printings
   keep `textless/future` (4.15c / 4.43). An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Future Sight frame (4.15)".
-- The white border (TODO 4.30): `frame_style.border` (`"white"` or absent =
-  black; the form and an edit's patch also say `"black"`, never stored) — a
-  card's own switch on the four frames whose `PROFILES` entry declares
-  `whiteBorder` (`retro`, `retroland`, `modern`, `modernland`; never the
-  1993 pair — other drawings on another box, its own step). A NEW card
+- The coloured borders (TODO 4.30 white, 4.69 gold): `frame_style.border`
+  (`"white"`, `"gold"` or absent = black; the form and an edit's patch also
+  say `"black"`, never stored) — a card's own choice on the four frames
+  whose `PROFILES` entry declares the colour (`whiteBorder` / `goldBorder`:
+  `retro`, `retroland`, `modern`, `modernland`; never the 1993 pair — other
+  drawings on another box, 4.30b's ask-first — nor the reprint look). ONE
+  door, `lib/cards/card-border.ts` (`resolveCardBorder`,
+  `cardBorderDataUrl`, `cardBorderRgb`, `profileDrawsBorder`,
+  `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
+  fills, the tile's backing, `normalizeAnatomy` and the creator read it — a
+  new colour is added there, never as another `=== "white"`. A NEW card
   starts BLACK (with the text alignment, the other anatomy key no default
-  stamps), an import follows `border_color`. ONE inline SVG
-  (`lib/cards/white-border.ts`: the white over the master's own black
-  border, the black keyline — 3 px on 1997, 4 px on 2003 — drawn INSIDE the
-  frame box) is the same `data:` URL in the preview, the bake and both
-  finish masks; square corners fill the white (`squareCornerFillsOf`), a
-  bleed copies it out, and a tile backs the picture with it. TWO whites
-  (owner 2026-10-12): `#ececea` on every DISPLAY surface (stored bake,
-  thumb, OG, preview, the plain PNG round or square — the free Square too)
-  and pure `#ffffff` in a PRINT file, i.e. everything
+  stamps), an import follows `border_color` (`printedBorderOf`). Each colour
+  is ONE inline SVG, the same `data:` URL in the preview, the bake and both
+  finish masks: the white (`lib/cards/white-border.ts`) over the master's
+  own black border with a black keyline — 3 px on 1997, 4 px on 2003 —
+  drawn INSIDE the frame box; the gold (`lib/cards/gold-border.ts`, the
+  World Championship decks') ONE ring over the black border AND its
+  anti-aliased edge pixel (82 / 74 / 81 / 74 px on 1997, 72 on 2003) with
+  NO keyline — the decks print none. Square corners fill the border's
+  colour (`squareCornerFillsOf`), a bleed copies it out, and a tile backs
+  the picture with it (`bg-[#ececea]` / `bg-[#a7884b]`, held to the hexes
+  by a test). TWO whites (owner 2026-10-12): `#ececea` on every DISPLAY
+  surface (stored bake, thumb, OG, preview, the plain PNG round or square —
+  the free Square too) and pure `#ffffff` in a PRINT file, i.e. everything
   `lib/render/card-print.ts` makes (ring, squared corners, bleed) — the
   `"print"` medium is passed by that path alone (`renderCardImage`'s
   `printLayer`, `squareCornerFillsOf(card, "print")`); never read a white
-  as a literal. The keyline is the same black in both. No ink sits on these frames' borders: a profile may
-  declare the piece only beside a © slot inside the frame (a test holds
-  it). Never a sweep or a bump; `docs/FRAMES.md` "The white border".
+  as a literal. ONE gold, `#a7884b`, on screen and in print (Scryfall's one
+  gold template's mean; the gold is ink, not bare stock: a print file is
+  the display Square pixel for pixel). The keyline is the same black in
+  both whites. The creator offers them as ONE Black | White | Gold chip row
+  ("Border", only the colours the frame draws, `frameBorderColorsOf`). No
+  ink sits on these frames' borders: a profile may declare a colour only
+  beside a © slot inside the frame (a test holds it). The player's
+  signature on a World Championship card's art is the picture's, never
+  drawn. Never a sweep or a bump; `docs/FRAMES.md` "The white border" and
+  "The gold border (4.69)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never
   stored) — a card's own choice on EVERY frame with plain rules boxes

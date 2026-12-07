@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Coins,
   ChevronsUp,
+  Cog,
   Columns2,
   Dices,
   Copy,
@@ -171,8 +172,12 @@ const LAYOUT_KIND_ICONS: Record<AiLayoutKind, LucideIcon> = {
   saga: ScrollText,
   adventure: BookOpen,
   prepare: BookOpen,
+  // The Omen (TODO 4.27): its spell on a page, as the adventure's.
+  omen: BookOpen,
   // The leveler (TODO 4.5e, PR 2): its levels rise up the card.
   leveler: ChevronsUp,
+  // The prototype (TODO 4.7): an artifact creature, its smaller self.
+  prototype: Cog,
   split: Columns2,
   aftermath: Rows2,
   flip: FlipVertical2,

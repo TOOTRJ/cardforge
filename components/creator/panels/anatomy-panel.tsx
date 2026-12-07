@@ -13,12 +13,15 @@
 // the m15 / m15artifact / m15land PROFILES entries: the crown (4.6a) and the
 // two-colour pair masters (4.6b).
 //
-// The white border (TODO 4.30) is the third: the printed border of the core
-// sets up to Ninth Edition, on the frames whose profile declares it (the
-// 1997 and 2003 frames). It is the one switch here that starts OFF on a new
-// card — a white border is a printing choice, not a default — and it has no
-// "New:" hint (its stored key is "white" or absent, so "never set" and
-// "switched off" are the same card).
+// The border (TODO 4.30 white, 4.69 gold) is the third: the printed border
+// of the core sets up to Ninth Edition, or of the World Championship decks,
+// on the frames whose profile declares it (the 1997 and 2003 frames). Not a
+// switch but a Black | White | Gold chip row (BorderRow: one tab stop, the
+// arrows move the focus, Space / Enter picks — ChipGroup's single-select
+// keyboard), only the colours the frame draws. It is the one row here that
+// starts on BLACK for a new card — a coloured border is a printing choice,
+// not a default — and it has no "New:" hint (its stored key is "white",
+// "gold" or absent, so "never set" and "black" are the same card).
 //
 // Each part in its own colour (TODO 4.26) is the fourth: on the two-part
 // frames that draw it (split, aftermath — a seam; Prepare — the spell's
@@ -45,6 +48,7 @@ import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import { cn } from "@/lib/utils";
 import {
   frameAnatomyOf,
+  frameBorderColorsOf,
   pairColorIdentity,
   offersTwoColor,
   twoColorDressOf,
@@ -60,6 +64,7 @@ import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import type { FormValues } from "@/lib/creator/form-types";
 import type { ColorIdentity, FrameStyle } from "@/types/card";
+import { isCardBorderColor, type CardBorderColor } from "@/lib/cards/card-border";
 
 /** The keys this panel can show as a switch: the booleans and the collector
  *  line's two keys. The transform icon FAMILY (`dfcIcon`, TODO 5.0a) is a
@@ -109,8 +114,8 @@ const ANATOMY_COPY: Record<SwitchKey, { label: string; help: string }> = {
     help: "The silver oval printed in the bottom border of rares and mythics since 2014. Our own neutral oval, no symbol.",
   },
   border: {
-    label: "White border",
-    help: "As core sets printed until 2007: a white border with a thin black line round the frame. Off is the black border.",
+    label: "Border",
+    help: "Black is the standard border.",
   },
   partColor: {
     label: "Each part in its own colour",
@@ -533,6 +538,58 @@ export function SwitchRow({
   );
 }
 
+/** The border's words: each colour's chip, and the one line of help it adds
+ *  under the row's own (ANATOMY_COPY.border). */
+const BORDER_CHOICES: Record<"black" | CardBorderColor, { label: string; help?: string }> = {
+  black: { label: "Black" },
+  white: { label: "White", help: "White: as core sets printed until 2007, with a thin black line round the frame." },
+  gold: { label: "Gold", help: "Gold: as the World Championship decks printed it, 1997–2004." },
+};
+
+/**
+ * The border row (TODO 4.30, 4.69): Black, then each colour the frame draws,
+ * as ONE single-select chip row named for the field — no switch (three
+ * values) and no role on the wrapper (FieldGroup's `control` shape: the
+ * radiogroup is named "Border" and described by the help). The form holds
+ * "black" for the black border; the save never stores it.
+ */
+export function BorderRow({
+  colors,
+  value,
+  onChange,
+}: {
+  colors: readonly CardBorderColor[];
+  value: unknown;
+  onChange: (next: "black" | CardBorderColor) => void;
+}) {
+  const helpId = "anatomy-border-help";
+  const picked: "black" | CardBorderColor = isCardBorderColor(value) && colors.includes(value) ? value : "black";
+  const options: ChipOption<"black" | CardBorderColor>[] = (["black", ...colors] as const).map((color) => ({
+    value: color,
+    label: BORDER_CHOICES[color].label,
+  }));
+  const help = [ANATOMY_COPY.border.help, ...colors.map((color) => BORDER_CHOICES[color].help)].filter(Boolean).join(" ");
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-border/60 bg-elevated/30 px-4 py-3" data-anatomy="border">
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm font-medium text-foreground">{ANATOMY_COPY.border.label}</span>
+        <span id={helpId} className="text-xs leading-5 text-muted">
+          {help}
+        </span>
+      </span>
+      <ChipGroup
+        ariaLabel={ANATOMY_COPY.border.label}
+        ariaDescribedBy={helpId}
+        layout="wrap"
+        size="sm"
+        value={picked}
+        onChange={onChange}
+        options={options}
+      />
+    </div>
+  );
+}
+
 /** The stored card an EDIT starts from (frame_style and colours as saved). */
 export type AnatomyStoredCard = {
   frameStyle: FrameStyle | null;
@@ -609,9 +666,10 @@ export function AnatomyPanel({
   // land stored with no template draws on m15, whose gold-split isn't a
   // land's; owner round 17: hidden, with its hint).
   const showTwoColor = which.includes("twoColor") && offersTwoColor(colors, cost, { template, cardType });
-  // The white border (TODO 4.30): wherever the frame draws it, whatever the
-  // card's type or colours.
-  const showBorder = which.includes("border") && anatomy.border;
+  // The border (TODO 4.30, 4.69): wherever the frame draws a coloured one,
+  // whatever the card's type or colours.
+  const borderColors = frameBorderColorsOf(template);
+  const showBorder = which.includes("border") && anatomy.border && borderColors.length > 0;
   // Each part in its own colour (TODO 4.26): wherever the frame draws a
   // seam or a page.
   const showPartColor = which.includes("partColor") && anatomy.partColor;
@@ -722,12 +780,7 @@ export function AnatomyPanel({
           </SwitchRow>
         ) : null}
         {showBorder ? (
-          <SwitchRow
-            anatomy="border"
-            on={border === "white"}
-            hint={null}
-            onToggle={(next) => setValue("frame_style.border", next ? "white" : "black", { shouldDirty: true })}
-          />
+          <BorderRow colors={borderColors} value={border} onChange={(next) => setValue("frame_style.border", next, { shouldDirty: true })} />
         ) : null}
       </div>
     </div>

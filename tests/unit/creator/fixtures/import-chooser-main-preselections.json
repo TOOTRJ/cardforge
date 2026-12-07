@@ -1,5 +1,5 @@
 {
- "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870).",
+ "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27.",
  "rows": {
   "seed": {
    "adventure-part-colour-printings.json": {
@@ -1777,6 +1777,26 @@
     "mbc-79": "m15land",
     "mbc-80": "m15land",
     "pf27-2": "m15"
+   },
+   "gold-border-printings.json": {
+    "wc97-jk1": "retro",
+    "wc98-bs118": "retro",
+    "wc97-pm153": "retro",
+    "wc01-jt121": "retro",
+    "wc97-js424": "retroland",
+    "wc97-jk430": "retroland",
+    "wc99-kb298": "retro",
+    "wc02-bk11": "retro",
+    "wc02-bk128": "-",
+    "wc97-00": "reject",
+    "wc97-0": "reject",
+    "wc03-dh24": "modern",
+    "wc04-jn86": "modern",
+    "wc04-ap100": "modern",
+    "wc03-dz139": "modern",
+    "wc04-gn143": "modernland",
+    "wc03-dh20": "modern",
+    "ptc-bl1sb": "agclassic"
    },
    "import-printings.json": {
     "isd-51": "m15dfcfront",
@@ -5834,6 +5854,26 @@
     "mbc-80": "futureland",
     "pf27-2": "future"
    },
+   "gold-border-printings.json": {
+    "wc97-jk1": "retro",
+    "wc98-bs118": "retro",
+    "wc97-pm153": "retro",
+    "wc01-jt121": "retro",
+    "wc97-js424": "retroland",
+    "wc97-jk430": "retroland",
+    "wc99-kb298": "retro",
+    "wc02-bk11": "retro",
+    "wc02-bk128": "split",
+    "wc97-00": "reject",
+    "wc97-0": "reject",
+    "wc03-dh24": "modern",
+    "wc04-jn86": "modern",
+    "wc04-ap100": "modern",
+    "wc03-dz139": "modern",
+    "wc04-gn143": "modernland",
+    "wc03-dh20": "modern",
+    "ptc-bl1sb": "agclassic"
+   },
    "import-printings.json": {
     "isd-51": "m15dfcfront",
     "mh3-237": "m15",
@@ -9889,6 +9929,26 @@
     "mbc-79": "m15land",
     "mbc-80": "m15land",
     "pf27-2": "m15"
+   },
+   "gold-border-printings.json": {
+    "wc97-jk1": "retro",
+    "wc98-bs118": "retro",
+    "wc97-pm153": "retro",
+    "wc01-jt121": "retro",
+    "wc97-js424": "retroland",
+    "wc97-jk430": "retroland",
+    "wc99-kb298": "retro",
+    "wc02-bk11": "retro",
+    "wc02-bk128": "-",
+    "wc97-00": "reject",
+    "wc97-0": "reject",
+    "wc03-dh24": "modern",
+    "wc04-jn86": "modern",
+    "wc04-ap100": "modern",
+    "wc03-dz139": "modern",
+    "wc04-gn143": "modernland",
+    "wc03-dh20": "modern",
+    "ptc-bl1sb": "agclassic"
    },
    "import-printings.json": {
     "isd-51": "m15dfcfront",

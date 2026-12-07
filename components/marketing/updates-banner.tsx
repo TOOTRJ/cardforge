@@ -1,4 +1,5 @@
 import { getBannerContent } from "@/lib/updates/queries";
+import { updateAnchorId } from "@/lib/updates/shared";
 import { UpdatesBannerShell, type BannerSliceProps } from "./updates-banner-shell";
 
 // The what's-new ribbon under the site header (rendered by AppShell on every
@@ -15,7 +16,10 @@ export async function UpdatesBanner() {
       : {
           dismissKey: `${s.headline?.id ?? "none"}:${s.upcoming.map((u) => u.id).join(",")}`,
           headline: s.headline
-            ? { title: s.headline.title, summary: s.headline.summary, href: s.headline.link_href ?? "/news" }
+            ? // "See what's new" opens the post on /news — never the post's own
+              // link (its "Try it now" button there): a post linking to /create
+              // sent the ribbon to the creator.
+              { title: s.headline.title, summary: s.headline.summary, href: `/news#${updateAnchorId(s.headline.id)}` }
             : null,
           upcoming: s.upcoming.map((u) => u.title),
         };

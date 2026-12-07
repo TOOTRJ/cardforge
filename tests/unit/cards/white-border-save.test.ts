@@ -225,7 +225,7 @@ describe("updateCardAction — the border flips through frame_anatomy alone", ()
     expect("border" in (styleOf(stub, "update") ?? {})).toBe(false);
   });
 
-  it.each([["\"gold\"", { border: "gold" }], ["true", { border: true }], ["null", { border: null }]])("refuses a crafted frame_anatomy with border %s and writes nothing", async (_name, bad) => {
+  it.each([["\"silver\"", { border: "silver" }], ["true", { border: true }], ["null", { border: null }]])("refuses a crafted frame_anatomy with border %s and writes nothing", async (_name, bad) => {
     state.existing = stored({ frame_style: { template: "modern" } });
     const stub = db();
     const result = await updateCardAction(CARD, { frame_anatomy: bad });

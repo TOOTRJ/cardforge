@@ -185,12 +185,12 @@ describe("the switch", () => {
     expect(frameAnatomyPatchFor({ frame_style: { template: "modern", border: "white" }, color_identity: ["red"] }, values("white"))).toBeUndefined();
   });
 
-  it("the schemas take the two words and nothing else", () => {
-    for (const ok of ["white", "black"]) {
+  it("the schemas take the words and nothing else (gold since TODO 4.69: gold-border.test.ts)", () => {
+    for (const ok of ["white", "black", "gold"]) {
       expect(frameStyleSchema.safeParse({ template: "modern", border: ok }).success, ok).toBe(true);
       expect(frameAnatomyPatchSchema.safeParse({ border: ok }).success, ok).toBe(true);
     }
-    for (const bad of ["silver", "gold", "White", true, null, 1, "#ffffff"]) {
+    for (const bad of ["silver", "White", true, null, 1, "#ffffff"]) {
       expect(frameStyleSchema.safeParse({ template: "modern", border: bad }).success, String(bad)).toBe(false);
       expect(frameAnatomyPatchSchema.safeParse({ border: bad }).success, String(bad)).toBe(false);
     }

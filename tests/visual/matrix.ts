@@ -3251,6 +3251,29 @@ export function visualCases(): VisualCase[] {
     add(land, "land", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
   }
   add("modern", "creature", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  // TODO 4.69: the gold border (frame_style.border "gold" — an ADDITION,
+  // opt-in per card; no stored card has the value, so these are NEW cases
+  // and every case above stays byte-identical): the World Championship
+  // decks' gold, no keyline, on each of the four frames — the light, the
+  // dark, the gold and the artifact master, the land, a two-colour pair
+  // under it, the stored bake's size, both finishes and the squared print
+  // (gold corners).
+  const goldStyle = (template: FrameTemplate, finish: VisualCase["finish"] = "regular", more: Record<string, unknown> = {}) => ({
+    frame_style: { template, finish, border: "gold", ...more } as CardRowForBake["frame_style"],
+  });
+  for (const template of ["retro", "modern"] as const) {
+    for (const colour of ["w", "b", "wub", "c"] as const) add(template, "creature", colour, "short", { suffix: "@gold", row: goldStyle(template) });
+    add(template, "creature", "r", "long", { suffix: "@gold-hd", preset: "hd", row: goldStyle(template) });
+    add(template, "creature", "g", "short", { suffix: "@gold-foil", finish: "foil", row: goldStyle(template, "foil") });
+    add(template, "creature", "u", "short", { suffix: "@gold-etched", finish: "etched", row: goldStyle(template, "etched") });
+    add(template, "creature", "c", "short", { suffix: "@gold-square", corners: "square", row: goldStyle(template) });
+  }
+  for (const land of ["retroland", "modernland"] as const) {
+    add(land, "land", "c", "short", { suffix: "@gold", row: goldStyle(land) });
+    add(land, "land", "g", "long", { suffix: "@gold-hd", preset: "hd", row: goldStyle(land) });
+    add(land, "land", "wu", "short", { suffix: "@gold-pair", row: { ...goldStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
+  }
+  add("modern", "creature", "wu", "short", { suffix: "@gold-pair", row: { ...goldStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
   // TODO 5.5 (c): double-sided tokens — two tokens back to back (owner
   // Round 76). NEW cases (an addition: no stored token has a back with a
   // body, so every token case above stays byte-identical): the FRONT of a

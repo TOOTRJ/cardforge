@@ -227,7 +227,8 @@ import {
   type CopyrightSlotLayout,
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
-import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl, whiteBorderRgb, type WhiteBorderMedium } from "@/lib/cards/white-border";
+import type { WhiteBorderMedium } from "@/lib/cards/white-border";
+import { CARD_BORDER_RECT, cardBorderDataUrl, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, ColorIdentity, Rarity } from "@/types/card";
 import { clamp } from "@/lib/utils";
@@ -525,7 +526,8 @@ function CardImage({
    *  layer with the same fit. Off for every stored/display render. */
   omitArt?: boolean;
   /** Which white a white-bordered card draws (lib/cards/white-border.ts):
-   *  "print" only from lib/render/card-print.ts. */
+   *  "print" only from lib/render/card-print.ts. (The gold border, TODO
+   *  4.69, is one gold in both.) */
   whiteBorderMedium?: WhiteBorderMedium;
   /** NEVER rendered — Satori's image preload list (see renderCardImage). */
   children?: React.ReactNode;
@@ -585,14 +587,16 @@ function CardImage({
   const allOverlays = resolveFrameOverlays(layout, card.frameStyle, { ...anatomyFactsOf(card), colorKey, partSeam }).map(
     (overlay) => ({ ...overlay, href: getFrameOverlayDataUrl(overlay.path) }),
   );
-  // The white border (TODO 4.30): one inline SVG over the master's black
-  // border — the preview's twin, the same bytes (lib/cards/white-border.ts);
-  // null on every card whose switch is off or whose frame declares none.
-  const whiteBorder = resolveWhiteBorder(layout, card.frameStyle);
-  // A print file draws it pure white, a display surface the off-white
-  // (owner 2026-10-12; `whiteBorderMedium`, set by the print path alone).
-  const whiteBorderHref = whiteBorder ? whiteBorderDataUrl(whiteBorder, layout.orientation === "landscape", whiteBorderMedium) : null;
-  const borderMaskOverlays = whiteBorderHref ? [{ href: whiteBorderHref, rect: WHITE_BORDER_RECT }] : [];
+  // A coloured border (TODO 4.30 white, 4.69 gold): one inline SVG over the
+  // master's black border — the preview's twin, the same bytes
+  // (lib/cards/card-border.ts); null on every card whose border is black or
+  // whose frame declares that colour nowhere.
+  const cardBorder = resolveCardBorder(layout, card.frameStyle);
+  // A print file draws the white pure white, a display surface the
+  // off-white (owner 2026-10-12; `whiteBorderMedium`, set by the print path
+  // alone); the gold is one gold in both.
+  const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", whiteBorderMedium) : null;
+  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays above;
   // the oval is our bitmap, drawn over the sheens (never inside the foil
   // mask) at the same rect the preview stretches it over, and its arch is a
@@ -1211,14 +1215,15 @@ function CardImage({
         ) : null,
       )}
 
-      {/* The white border (TODO 4.30): the white over the master's black
-          border and the keyline inside it — right after the frame and its
-          overlays, under both finishes and every text layer; the preview's
-          twin. The corner cut rounds it; nothing on any other card. */}
-      {whiteBorderHref ? (
+      {/* A coloured border (TODO 4.30, 4.69): the white over the master's
+          black border and the keyline inside it, or the gold with none —
+          right after the frame and its overlays, under both finishes and
+          every text layer; the preview's twin. The corner cut rounds it;
+          nothing on any other card. */}
+      {borderHref ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={whiteBorderHref}
+          src={borderHref}
           alt=""
           width={width}
           height={height}
@@ -4879,10 +4884,12 @@ export function squareCornerFillsOf(card: CardPreviewData, medium: WhiteBorderMe
   // A white-bordered card (TODO 4.30) squares its border corners in the
   // white the card drew: the screen's off-white on a display Square (the
   // live one and the free one, a stored round bake squared), pure white in
-  // a print file (`medium`, passed by lib/render/card-print.ts alone).
-  if (!resolveWhiteBorder(layout, card.frameStyle)) return fills;
-  const white = whiteBorderRgb(medium);
-  return fills.map((fill) => (fill === null ? null : white)) as unknown as CardCornerFills;
+  // a print file (`medium`, passed by lib/render/card-print.ts alone). A
+  // gold-bordered one (TODO 4.69) in its gold, one value in both.
+  const border = resolveCardBorder(layout, card.frameStyle);
+  if (!border) return fills;
+  const fill = [...cardBorderRgb(border, medium)] as [number, number, number];
+  return fills.map((corner) => (corner === null ? null : fill)) as unknown as CardCornerFills;
 }
 
 /** True for frames (Battle) whose canvas is 7:5 instead of 5:7. */

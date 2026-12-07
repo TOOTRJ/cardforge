@@ -624,6 +624,9 @@ const PICKS: readonly Pick[] = [
   { from: "retro/r/creature-long", why: "1997: shadowed white ink, flat discs, centred © slot" },
   { from: "modern/g/creature-long", why: "2003: shadowed cost discs, the brush, two-line footer" },
   { from: "modern/wu/creature-short@pair", why: "the synthesised old-frame pair master" },
+  // --- the gold border (TODO 4.69): one inline SVG ring in both renderers
+  { from: "retro/w/creature-short@gold", why: "1997 gold border: the gold ring over the black border and its edge pixel, no keyline, the frame's bevel right inside it" },
+  { from: "modern/c/creature-short@gold", why: "2003 gold border: the gold ring to 72 px, straight into the frame" },
   // --- the futureshifted frame (TODO 4.15): its four pieces in both renderers
   { from: "future/g/creature-long", why: "Future Sight: the cost on its sockets down the art's arc (ringed pips), the type icon, the right-aligned artist with the brush riding it, the P/T plate" },
   { from: "future/w/creature-short", why: "Future Sight's dark ink on the white frame: the type icon, the name, the footer and the pips' cream rings" },

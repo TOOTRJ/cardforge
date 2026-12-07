@@ -2,7 +2,9 @@
 // decision 10), every one keyed, on four verification states. The same
 // function made tests/unit/ai/fixtures/prototype-ai-main.json on main
 // (87ded9070, its requests for the Prototype frame BY NAME left out: main has
-// no such template); tests/unit/ai/prototype-ai.test.ts holds the branch to it.
+// no such template); tests/unit/ai/prototype-ai.test.ts holds the branch to
+// it — every landing but a prototype printing's remix onto the frame where it
+// is verified in the band's colour (the frame's AI PR).
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { frameFitOf } from "@/lib/ai/frame-brief";
 import { remixFrameFor } from "@/lib/creator/frame-resolve";

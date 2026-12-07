@@ -337,11 +337,11 @@ export type ScryfallImportPatch = {
    *  (stampOfPrinting). The save drops it where the landed frame has no
    *  notch (a stamped SLD token, a UB emblem). */
   printed_stamp?: HoloStampSwitch;
-  /** `"white"` for a white-bordered printing (TODO 4.30; `border_color`),
-   *  else absent: the card's border switch follows the printing. The save
-   *  keeps it only where the landed frame draws the white border (the 1997
-   *  and 2003 frames). */
-  printed_border?: "white";
+  /** `"white"` for a white-bordered printing (TODO 4.30), `"gold"` for a
+   *  gold-bordered one (TODO 4.69; `border_color`), else absent: the card's
+   *  border follows the printing. The save keeps it only where the landed
+   *  frame draws that border (the 1997 and 2003 frames). */
+  printed_border?: "white" | "gold";
   /** The FIRST part's own frame colour (TODO 4.26, M2;
    *  ImportedAnatomyFacts): a split or aftermath half's, from its cost,
    *  where it is not the card's whole colour. */
@@ -376,11 +376,12 @@ export type ScryfallImportPatch = {
    *  colourless, its static match and the frame main landed it on (the
    *  artifact frame, or the extended-art one for a booster-fun printing). A
    *  prototype short of the Prototype frame in its band's colour still
-   *  lands there (finalizeImportMatch's fallback: main's landing), and EVERY
-   *  remix lands as main's import did, verified or not (prototypeMainPatch:
-   *  the deck remix, Bulk Customize, Re-art — the AI doesn't write the
-   *  Prototype line until the frame's AI PR). The finalized patch keeps it
-   *  for them; the creator reads nothing of it. */
+   *  lands there (finalizeImportMatch's fallback: main's landing,
+   *  prototypeMainPatch) — and so does every remix of it short of the
+   *  frame, which finalizes as the import does (the deck remix, Bulk
+   *  Customize, Re-art; onto the frame where it is verified, since the
+   *  frame's AI PR). The finalized patch keeps it for a second pass; the
+   *  creator reads nothing of it. */
   printed_prototype_main?: PrototypeImportFallback;
   /** A fuse printing finalized ONTO the split frame's fuse dress (TODO 4.7's
    *  fuse): the registry's static match it was finalized from. Written by
@@ -1505,6 +1506,15 @@ export function starOfPrinting(card: Pick<ScryfallCard, "finishes">): true | und
   return finishes.length > 0 && finishes.every((finish) => finish === "foil" || finish === "etched")
     ? true
     : undefined;
+}
+
+/** The border a printing prints, as the import names it (TODO 4.30 white,
+ *  4.69 gold): the key only for those two colours — black, borderless,
+ *  silver and yellow name none (the black border is absent; the rest are
+ *  drawn nowhere yet, the registry's `border` gap). */
+export function printedBorderOf(card: Pick<ScryfallCard, "border_color">): { printed_border?: "white" | "gold" } {
+  const border = (card.border_color ?? "").trim().toLowerCase();
+  return border === "white" || border === "gold" ? { printed_border: border } : {};
 }
 
 /**
@@ -2637,8 +2647,8 @@ export function mapScryfallToFormPatch(
     printed_star: starOfPrinting(card),
     // …and the holofoil stamp it carries (TODO 4.9c).
     printed_stamp: stampOfPrinting(card),
-    // …and its border (TODO 4.30): white, or no key at all.
-    ...((card.border_color ?? "").trim().toLowerCase() === "white" ? { printed_border: "white" as const } : {}),
+    // …and its border (TODO 4.30, 4.69): white or gold, or no key at all.
+    ...printedBorderOf(card),
     // …and its first part's own colour (TODO 4.26, M2): a split or
     // aftermath half's, where it is not the card's whole colour.
     ...(() => {

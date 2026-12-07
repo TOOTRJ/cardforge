@@ -178,6 +178,10 @@ const requestSchema = z.discriminatedUnion("kind", [
         // clipped: a cut tier would be merged back as written.
         station_text: z.string().max(4000).optional().catch(undefined),
         leveler_text: z.string().max(4000).optional().catch(undefined),
+        // …and a card on the Prototype frame keeping its kind (TODO 4.7, the
+        // frame's AI PR): its rules text as it stands, whose Prototype line
+        // a fill of the rules text keeps. Never clipped, as the others.
+        prototype_text: z.string().max(4000).optional().catch(undefined),
         // A mutate card's current text (TODO 4.7's mutate): its Mutate line
         // is kept and the fill writes the box under it. Never clipped.
         mutate_text: z.string().max(4000).optional().catch(undefined),
@@ -621,13 +625,18 @@ export async function POST(request: Request) {
       ...(assembled ? { assembled: { artStyle: assembled.artStyle, styleArt: assembled.styleArt } } : {}),
     });
     if (!result.ok) {
-      // A station fill whose empty tier came back empty, a leveler's text
-      // out of its shape, and a design that didn't fit the frame its maker
-      // picked (twice), are expected outcomes (422), not gateway faults;
-      // every other refusal stays 502.
+      // A station fill whose empty tier came back empty, a leveler's or a
+      // prototype's text out of its shape, and a design that didn't fit the
+      // frame its maker picked (twice), are expected outcomes (422), not
+      // gateway faults; every other refusal stays 502.
       return NextResponse.json(
         { ok: false, error: result.error, ...(result.code ? { code: result.code } : {}) },
-        { status: result.code === "STATION_TIER_UNFILLED" || result.code === "LEVELER_TEXT_UNFIT" || result.code === "frame_unfit" ? 422 : 502 },
+        {
+          status:
+            result.code === "STATION_TIER_UNFILLED" || result.code === "LEVELER_TEXT_UNFIT" || result.code === "PROTOTYPE_TEXT_UNFIT" || result.code === "frame_unfit"
+              ? 422
+              : 502,
+        },
       );
     }
     recordGeneration(user.id, parsed.data.kind);
