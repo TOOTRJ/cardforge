@@ -5886,19 +5886,28 @@ the colour scaled back to the mix's luminance (a hold, never a cut of the
 whole shift; a held pixel no darker than its neighbour); a pair print's own
 read turns round — w's and b's red against blue, a level or two — is left to
 print. A key's parent that is m15/m's pixel for pixel takes m15/m's coverage,
-so every pair is toned as `m` there, byte for byte. The shift is FITTED so
+so every pair is toned as `m` there, colour for colour (its alpha stays its
+own flood fill's: 54–107 of those pixels differ from m's per pair, as they
+have since 6a80f6209). The shift is FITTED so
 each source's toned fill lands on print's read, READ AS PRINT WAS (per
 column of the read rect the mean, then the median — never the mean of the
 rect, which the gold fill's falling ends pull under its median: #862's check
 of 5db1ed306, +5 levels on the read): `to` moved until it reads `to` ± 0.5 (a
-channel at the 255 ceiling within 2 — u's blue), else the build throws; it
-reads within 0.4 on every colour. The plain shift had moved every darker pixel by
-the fill's whole shift (u's strip mauve, r's slate, the gold one
-blue-grey) and every lighter or paler one toward cool white (the gold top
-highlight and end bevels); print's bevels read near-neutral-warm, and
-print's strip, seen through the painting, reads no colour of its own to
-follow (its luminance 0.49–0.63 of the bar's beside it on the 38 printings
-read, median 0.54), so they keep m15's. The strip is toned WHOLE: its darker
+channel at the 255 ceiling within 2 — u's blue). The tone the fit RETURNS
+is measured again after the loop, converged or not — m's and g's anchor
+alternates between two states that never settle, and the loop's last pass
+moves the tone after reading it (#862's re-check of 297ea4d9f) — and the
+build throws when that read misses print by more than the tolerance;
+provenance gives that read: within 0.4 on every colour. The plain shift had
+moved every darker pixel by the fill's whole shift (u's strip mauve, r's
+slate, the gold one blue-grey) and every lighter or paler one toward cool
+white (the gold top highlight and end bevels). Print's strip, seen through
+the painting, reads no colour of its own to follow (its luminance 0.49–0.63
+of the bar's beside it on the 38 printings read, median 0.54), so it keeps
+m15's hue. The end bevels sit in the fill's band and take the shift with the
+fill (judged by luminance alone, as the ends above); the top highlight,
+above the band, takes part of it (on the gold bar's highlight rows
+1186–1194 a median of about 0.4). The strip is toned WHOLE: its darker
 texture (luma 45–70, ~900 px on the gold bar), which the bar's flood fill
 (luma > 70) leaves out, joins the tone's region (`typeBarTones.footShade`:
 grown from the bar through the foot's rows 1286–1299, never the outline

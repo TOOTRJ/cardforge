@@ -1166,8 +1166,13 @@ export function describeSourceToneTable(tones) {
     Object.entries(tones).map(([name, t]) => {
       if (t.mode === "luma") return [name, `${t.from.join(", ")} → ${t.to.join(", ")}, each pixel scaled by its luminance against ${t.from.join(", ")}'s (at most × 1.25)`];
       if (t.shift) {
+        // The hue-kept curve as keepShadeTone draws it: on the anchor when
+        // the tone carries one (the fill's own mean luminance before and
+        // after), else luma(from) → luma(to).
+        const [fromLuma, toLuma] = t.keepShade?.anchor ?? [luma709(...t.from), luma709(...t.to)];
+        const curve = t.keepShade?.anchor ? `on the fill's own mean luminance, ${fromLuma} → ${toLuma}: ` : "";
         const shade = t.keepShade
-          ? `; its shading kept — only the flat fill takes the shift: its own measured luminance band, ${t.keepShade.fill[0]}–${t.keepShade.fill[1]} × luma(from) (crossing over to nothing at black below it and by ${SHADE_KEPT.crossover.light} × above it), outside the region's own shading rows; every other pixel — a shadow, rim, highlight or bevel — keeps its hue, its channels scaled together to the fill's luminance curve (× ${(luma709(...t.to) / luma709(...t.from)).toFixed(3)} below the fill, the distance to white × ${((255 - luma709(...t.to)) / (255 - luma709(...t.from))).toFixed(3)} above it, capped at 255); and the shift never carries a channel past the one that leads a pixel where the tone keeps that pair's order itself (from → ${(t.keepShade.order ?? t.to).join(", ")}; held 1.5 levels under it)`
+          ? `; its shading kept — the shift goes by luminance: a pixel in the fill's own measured band, ${t.keepShade.fill[0]}–${t.keepShade.fill[1]} × luma(from), takes it whole (whatever its place: the end bevels do), its share crossing over to nothing at black below the band and by ${SHADE_KEPT.crossover.light} × above it (a highlight takes part of it), and the region's own shading rows hold it back further; what a pixel doesn't take keeps its hue, its channels scaled together to the fill's luminance curve (${curve}× ${(toLuma / fromLuma).toFixed(3)} below the fill, the distance to white × ${((255 - toLuma) / (255 - fromLuma)).toFixed(3)} above it, capped at 255); and the shift never carries a channel past the one that leads a pixel where the tone keeps that pair's order itself (from → ${(t.keepShade.order ?? t.to).join(", ")}; held 1.5 levels under it)`
           : "";
         return [name, `${t.to.map((v, c) => `${v - t.from[c] >= 0 ? "+" : ""}${v - t.from[c]}`).join(" / ")} (${t.from.join(", ")} → ${t.to.join(", ")}), fading to nothing at white${shade}`];
       }

@@ -13,9 +13,12 @@ import { bucketMaster } from "@/tests/stubs/bucket-masters";
 // (the gold and pair bar first, #862's sheet 03, then every colour's), each
 // colour's see-through TYPE BAR toned onto print on its SOURCE: m15/m's gold
 // bar, which every m15/<pair> master carries, and m15/<k>'s for w u b r g;
-// `c` untoned (no colourless mutate print to read) — its SHADING kept
-// (#862's check: the rim, the foot's shadow strip and the end bevels keep
-// their own hue and their darkness against the fill).
+// `c` untoned (no colourless mutate print to read) — its SHADING kept by
+// luminance (#862's checks): a pixel in the fill's own band takes the shift
+// whole (the end bevels sit in it and take it with the fill), one above it
+// part of it (the top highlight), one below it less, to none at black, and
+// the zone holds the rim row and the foot's shadow strip back further; what
+// a pixel doesn't take keeps its own hue and its darkness against the fill.
 // ---------------------------------------------------------------------------
 
 type Entry = { hash: string; sha256: string };
@@ -199,7 +202,7 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
     expect(p.converter).toBe("scripts/build-mutate-frames.mjs");
     const tones = p.recipe.typeBarTones as Record<string, { keys: string[]; region: string; tone: string }>;
     expect(Object.keys(tones).sort()).toEqual(Object.keys(TONES.sources).sort());
-    expect(tones["m15/m"]!.region).toMatch(/every key's own WHOLE bar is toned by it — m's is the source's, .*come out identical, their own ends and rim through the same function/);
+    expect(tones["m15/m"]!.region).toMatch(/every key's own WHOLE bar is toned by it — m's is the source's, .*come out identical in colour \(the alpha cut is each master's own flood fill.*\), their own ends and rim through the same function/);
     for (const k of SINGLE) expect(tones[`m15/${k}`]!.region, k).toMatch(new RegExp(`toned whole in ${k}'s parent \\(its own source\\)`));
     for (const def of Object.values(tones)) expect(def.tone).toMatch(/its shading kept/);
     expect(tones["m15/m"]!.tone).toContain("204, 184, 126 → 243, 238, 214");
@@ -296,6 +299,46 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
         }
       }
       expect(off, pair).toBe(0);
+    }
+  });
+
+  it.skipIf(!have)("says in provenance the read of the tone the build RETURNED, within the fit's tolerance (#862's re-check of 297ea4d9f: m's and g's fit never settles, and provenance gave the read of the tone before) (set FRAMES_BUILD_DIR if skipped)", async () => {
+    const W = 1500;
+    const read = async (key: string) => (await sharp(bucketMaster(key)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
+    const printRead = (data: Buffer) =>
+      [0, 1, 2].map((c) => {
+        const cols: number[] = [];
+        for (let x = TONES.read.x[0]!; x <= TONES.read.x[1]!; x++) {
+          let sum = 0;
+          let n = 0;
+          for (let y = TONES.read.rows[0]!; y <= TONES.read.rows[1]!; y++) {
+            sum += data[(y * W + x) * 4 + c]!;
+            n++;
+          }
+          cols.push(sum / n);
+        }
+        cols.sort((a, b) => a - b);
+        const n = cols.length;
+        return n % 2 ? cols[(n - 1) / 2]! : (cols[n / 2 - 1]! + cols[n / 2]!) / 2;
+      });
+    const tones = PROVENANCE.m15mutate!.recipe.typeBarTones as Record<string, { fitted: string }>;
+    for (const [source, def] of Object.entries(TONES.sources)) {
+      // The source's own key: its master's bar is the source's toned bar.
+      const key = source.split("/")[1]!;
+      const said = /the tone built reads ([\d.]+), ([\d.]+), ([\d.]+) \(/.exec(tones[source]!.fitted)?.slice(1).map(Number);
+      expect(said, `${source}: ${tones[source]!.fitted}`).toHaveLength(3);
+      const aim = /the shift aimed at ([\d.]+), ([\d.]+), ([\d.]+) so/.exec(tones[source]!.fitted)?.slice(1).map(Number);
+      expect(aim, `${source}: ${tones[source]!.fitted}`).toHaveLength(3);
+      const got = printRead(await read(`m15mutate/${key}.png`));
+      got.forEach((v, c) => {
+        // Said to two decimals: the master's own read.
+        expect(Math.abs(v - said![c]!), `${source} channel ${c}: provenance ${said!.join(", ")}, the master ${got.map((x) => x.toFixed(2)).join(", ")}`).toBeLessThanOrEqual(0.0051);
+        // …and on print's read within the fit's tolerance (±0.5; 2 where a
+        // channel stops under print with its aim at the 255 ceiling — u's
+        // blue).
+        const d = def.tone.to[c]! - v;
+        expect(Math.abs(d), `${source} channel ${c}: ${v.toFixed(2)} against print's ${def.tone.to[c]}`).toBeLessThanOrEqual(d > 0 && aim![c]! >= 255 ? 2 : 0.5);
+      });
     }
   });
 
@@ -455,7 +498,7 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
     expect(turned).toEqual([]);
   });
 
-  it.skipIf(!haveSources)("tones a pair as `m` on every pixel its parent shares with m15/m, exactly (set FRAMES_BUILD_DIR if skipped)", async () => {
+  it.skipIf(!haveSources)("tones a pair as `m` on every pixel its parent shares with m15/m, colour for colour, exactly — its alpha is its own flood fill's (set FRAMES_BUILD_DIR if skipped)", async () => {
     const mSrc = await readRaw("m15/m.png");
     const mOut = await readRaw("m15mutate/m.png");
     for (const pair of PAIRS) {

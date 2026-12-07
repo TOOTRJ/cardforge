@@ -318,9 +318,14 @@ function readStatistic(data) {
  *  pull away from its mean): the same tone with `to` moved until the toned
  *  fill's readStatistic is `to` (±0.5 a channel). `to` stays within 0–255:
  *  a channel that can't reach print's read under that ceiling (u's blue,
- *  read at 255) must land within FIT_CEILING_SLACK of it, or the build
- *  throws — as it does for any channel that doesn't converge. The hold
- *  still judges its order against print's own `to` (keepShade.order). */
+ *  read at 255) must land within FIT_CEILING_SLACK of it. The tone the fit
+ *  RETURNS is measured again after the loop, converged or not, and the build
+ *  throws when that read misses print by more than the tolerance; that read
+ *  is what provenance says (#862's re-check of 297ea4d9f: m15/m's and
+ *  m15/g's anchor alternates between two states that never settle, and the
+ *  loop's last pass moved the tone after reading it — the guard judged a
+ *  read of the tone before the one returned). The hold still judges its
+ *  order against print's own `to` (keepShade.order). */
 const FIT_TOLERANCE = 0.5;
 const FIT_CEILING_SLACK = 2;
 /** The fill's mean luminance over the read rect (keepShade.anchor). */
@@ -338,10 +343,10 @@ function fillLuma(data) {
 function fitTone(sourceData, tone, coverage, zone) {
   const srcLuma = fillLuma(sourceData);
   let fitted = { ...tone, to: [...tone.to], keepShade: { ...tone.keepShade, order: [...tone.to] } };
-  let read = null;
+  const tonedBy = (t) => toneSourceRegions(sourceData, W, H, { type: coverage }, { type: t }, { zone: { type: zone } });
   for (let k = 0; k < 24; k++) {
-    const toned = toneSourceRegions(sourceData, W, H, { type: coverage }, { type: fitted }, { zone: { type: zone } });
-    read = readStatistic(toned);
+    const toned = tonedBy(fitted);
+    const read = readStatistic(toned);
     // The shading keeps its darkness against the fill AS TONED (keepShade
     // .anchor: the fill's own mean luminance, before and after).
     const anchor = [Math.round(srcLuma * 100) / 100, Math.round(fillLuma(toned) * 100) / 100];
@@ -354,6 +359,10 @@ function fitTone(sourceData, tone, coverage, zone) {
       keepShade: { ...fitted.keepShade, anchor },
     };
   }
+  // The tone returned, measured: the loop may have moved it after its last
+  // read (a pass that ends on an update), so it is judged — and said — by its
+  // own read, never the one before.
+  const read = readStatistic(tonedBy(fitted));
   tone.to.forEach((v, c) => {
     const d = v - read[c];
     const ceiling = d > 0 && fitted.to[c] >= 255;
@@ -430,8 +439,11 @@ const ownKeyOf = (source) => {
 /** A parent with its whole type bar toned by its source's tone; a key no
  *  tone names (c) as it is. On every pixel a key's parent shares with its
  *  source exactly (RGBA), it takes the SOURCE's coverage, so it comes out
- *  as the source's toned pixel, byte for byte (#862's check: a pair's own
- *  flood fill reached an outline pixel m15/m's doesn't); elsewhere its own. */
+ *  as the source's toned pixel, colour for colour (#862's check: a pair's
+ *  own flood fill reached an outline pixel m15/m's doesn't); elsewhere its
+ *  own. Its ALPHA is still its own flood fill's (mutateOf, on the untoned
+ *  parent): 54–107 of the shared pixels differ from m's per pair, as since
+ *  6a80f6209. */
 function withTonedBar(key, data) {
   const source = toneOf[key];
   if (!source) return data;
@@ -505,10 +517,10 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
             keys: def.keys,
             region:
               def.keys.length > 1
-                ? `${source}.png's type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade) gives the tone; every key's own WHOLE bar is toned by it — ${ownKeyOf(source)}'s is the source's, and the other keys' parents share ${toned[source].shared} of its px pixel for pixel (the outline rows and ends the pairs colour by their pair apart), which come out identical, their own ends and rim through the same function`
+                ? `${source}.png's type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade) gives the tone; every key's own WHOLE bar is toned by it — ${ownKeyOf(source)}'s is the source's, and the other keys' parents share ${toned[source].shared} of its px pixel for pixel (the outline rows and ends the pairs colour by their pair apart), which come out identical in colour (the alpha cut is each master's own flood fill: 54–107 of them differ from m's per pair), their own ends and rim through the same function`
                 : `${source}.png's type bar (${toned[source].area} px: its flood fill and ${toned[source].footArea} px of the foot's shade it leaves out, footShade), toned whole in ${def.keys[0]}'s parent (its own source)`,
-            tone: describeSourceToneTable({ type: def.tone }).type,
-            fitted: `the shift aimed at ${toned[source].tone.to.join(", ")} so the toned fill, read as print was (per column of the read rect the mean, then the median), lands on print's ${def.tone.to.join(", ")}: it reads ${toned[source].read.map((v) => v.toFixed(1)).join(", ")} (±${FIT_TOLERANCE}; a channel at the 255 ceiling within ${FIT_CEILING_SLACK}); the hold judges its order against print's ${def.tone.to.join(", ")}; the hue-kept shading follows the fill's own mean luminance, ${toned[source].tone.keepShade.anchor.join(" → ")}`,
+            tone: describeSourceToneTable({ type: { ...def.tone, keepShade: { ...def.tone.keepShade, anchor: toned[source].tone.keepShade.anchor } } }).type,
+            fitted: `the shift aimed at ${toned[source].tone.to.join(", ")} so the toned fill, read as print was (per column of the read rect the mean, then the median), lands on print's ${def.tone.to.join(", ")}: the tone built reads ${toned[source].read.map((v) => v.toFixed(2)).join(", ")} (±${FIT_TOLERANCE}; a channel at the 255 ceiling within ${FIT_CEILING_SLACK}); the hold judges its order against print's ${def.tone.to.join(", ")}; the hue-kept shading follows the fill's own mean luminance, ${toned[source].tone.keepShade.anchor.join(" → ")}`,
           },
         ]),
       ),
@@ -521,7 +533,7 @@ for (const [template, def] of Object.entries(MUTATE_RECIPE.templates)) {
       "PipGlyph's own derivation (TODO 4.7's mutate; owner 2026-12-04, answers 1–9): the 2020 bordered mutate design is the M15 frame with a see-through type bar, a see-through mutate band at the top of the text box and the box's top edge again under it. Card Conjurer's 'Mutate' pack draws it on its older M15 drawing (title bar ~5 px, lower half 1–2 px off the published masters); every pixel here is a published master's.",
       "The numbers are scripts/lib/mutate-2020.mjs (the 60 paper printings measured 2026-12-04, design-backup/mutate/research); no scan and no Card Conjurer file is read by the build.",
       "The crown, the holofoil stamp's notch and the P/T plates are M15's own pieces (m15crown/*, m15holostamp/*, m15/pt/*): the frame's top and foot are m15's pixels.",
-      "Every colour's type bar is toned onto print before any tick (owner 2026-12-05): the mutate prints draw the see-through bar paler than m15's bars at 0.75 — the gold one most (243, 238, 214 read per card against m15's 204, 184, 126; #862's sheet 03). Each by its source's tone (recipe.typeBarTones): m15/m's gold bar for the m and the ten pair parents — each key's whole bar toned by it, the part the pairs share with m15/m identical to m's — m15/<k>'s bar for w u b r g; c, the artifact frame standing in, untoned (no colourless mutate print to read). Only the flat fill takes the shift (#862's checks, keepShade): the rim, the top highlight, the foot's shadow strip, the end bevels and a pair's own colour keep their hue, their channels scaled together to the fill's luminance curve.",
+      "Every colour's type bar is toned onto print before any tick (owner 2026-12-05): the mutate prints draw the see-through bar paler than m15's bars at 0.75 — the gold one most (243, 238, 214 read per card against m15's 204, 184, 126; #862's sheet 03). Each by its source's tone (recipe.typeBarTones): m15/m's gold bar for the m and the ten pair parents — each key's whole bar toned by it, the part the pairs share with m15/m identical to m's in colour — m15/<k>'s bar for w u b r g; c, the artifact frame standing in, untoned (no colourless mutate print to read). The shift goes by luminance (#862's checks, keepShade): a pixel in the fill's own measured band takes it whole, wherever it lies — the end bevels sit in the band and take it with the fill; one above the band takes part of it — the top highlight (on the gold bar's highlight rows 1186–1194 a median of about 0.4 of it); one below it less, to none at black — and the zone holds the rim row and the foot's shadow strip back further. What a pixel doesn't take keeps its hue, its channels scaled together to the fill's luminance curve.",
     ],
   };
 }
