@@ -126,6 +126,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   omen: { front: M15_WINDOW },
   // The leveler frame (TODO 4.5e): M15's master above the box.
   m15leveler: { front: M15_WINDOW },
+  // The mutate frame (TODO 4.7's mutate, #862's check): ONE picture from the
+  // window's top to the band's foot, under the see-through bars.
+  m15mutate: { front: [1322, 1349] },
   prototype: { front: M15_WINDOW },
   flip: { front: [1273, 691] },
   // Landscape canvas; the right half has its own window.

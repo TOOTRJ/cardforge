@@ -21,7 +21,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { isModerationLocked } from "@/lib/moderation/lock";
 import { backFaceFromPatch, splitSubtypes } from "@/lib/scryfall/preview-from-patch";
 import { DFC_REMIX_CREDITS, dfcImportLanding } from "@/lib/scryfall/dfc-import";
-import { finalizeImportMatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
+import { finalizeImportMatch, mutateMainPatch, prototypeMainPatch, remixFrameFor, remixSavedFrame, withoutTextlessFrames } from "@/lib/creator/frame-resolve";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { extendedArtDressFor, kindFromCard, templatePaintsSecondFace, typeWordFrameFor } from "@/lib/creator/card-kinds";
@@ -116,6 +116,11 @@ export function scryfallRemixMechanics(
   // import exactly (the first door's colour, Scryfall's text). Every other
   // printing reads its mapped patch as before (job-payloads-pinned).
   if (patch.kind === "room") patch = finalizeImportMatch(patch, verifiedKeys);
+  // A mutate printing (TODO 4.7's mutate) remixes as main's import of it,
+  // verified or not, finalized or not (Bulk Customize and Re-art hand the
+  // finalized patch, the deck remix the mapped one): the AI doesn't write
+  // the Mutate line until the frame's own PR (mutateMainPatch).
+  patch = mutateMainPatch(patch);
   // A prototype printing (TODO 4.7) remixes as main's import of it — the
   // colourless creature on the artifact frame, its colour main's too: the
   // AI doesn't write the Prototype line until the frame's AI PR.
@@ -409,6 +414,10 @@ function keptOwnFrame(
   // any frame — the remix copies its levels, only the card's names in them
   // change; the step holds the renamed text to the same levels,
   // sameLevelerShape. PR 2.)
+  // The mutate frame (TODO 4.7's mutate) is never kept by a remix: the AI
+  // doesn't write the Mutate line yet (the frame's own PR) — the remix
+  // lands as a creature on the default landing.
+  if (getFrameProfile(template).mutate) return {};
   // The Prototype frame (TODO 4.7) is never kept by a remix: the AI doesn't
   // write the Prototype line yet (the frame's AI PR) — the remix lands as a
   // creature, the default landing.

@@ -750,6 +750,12 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // dresses an artifact whose subtype says Vehicle (SUBTYPE_DRESSES, below,
   // is the per-card half: the Artifact kind covers every artifact).
   m15vehicle: ["artifact"],
+  // The mutate frame (TODO 4.7's mutate) is new — no stored card sits on it
+  // — and dresses a creature: every printed mutate card is one (lib/creator/
+  // mutate-follow.ts is the per-card half — a new creature follows its
+  // Mutate line onto it; a creature without one may still wear it, its band
+  // left empty, owner answer 4).
+  m15mutate: ["creature"],
   // The Nyx dress (TODO 4.7) is new too, and dresses the kinds an
   // enchantment can be: the Enchantment kind itself, an Enchantment Creature
   // and an Enchantment Artifact (ENCHANTMENT_DRESSES, below, is the per-card
@@ -1661,6 +1667,10 @@ const KIND_SKIN_VARIANTS: Partial<
   // Class / Case.
   // …and their textured looks (TODO 4.5e PR 3), each beside its plain one.
   enchantment: { m15: ["m15nyx", "class", "classnyx", "case", "casenyx"] },
+  // The mutate frame (TODO 4.7's mutate, owner answer 1): the Creature
+  // kind's own dress of m15 — never offered to an instant or a sorcery,
+  // whose standard is m15 too.
+  creature: { m15: ["m15mutate"] },
 };
 
 // Showcase frames a kind borrows the same way (owner decision A3,

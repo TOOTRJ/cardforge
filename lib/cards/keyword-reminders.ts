@@ -62,6 +62,17 @@ export const KEYWORD_REMINDERS: readonly KeywordReminder[] = [
   { name: "Prowess", rule: "702.108", text: "Prowess", reminder: "Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn." },
   { name: "Crew", rule: "702.122", text: "Crew 1", reminder: "Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn." },
   { name: "Toxic", rule: "702.164", text: "Toxic 1", reminder: "Players dealt combat damage by this creature also get a poison counter." },
+  // Mutate (TODO 4.7's mutate, 2026-12-04): the rule read in CR_SOURCE's
+  // release and again in 2026-11-06's (still 702.140); the reminder as
+  // every printed mutate card sets it (34 of 34, IKO 2020 → MOC 2023 —
+  // none since Foundations), the mutate frame's band line.
+  {
+    name: "Mutate",
+    rule: "702.140",
+    text: "Mutate {2}",
+    reminder:
+      "If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.",
+  },
   { name: "Mill", rule: "701.17", text: "Mill two cards.", reminder: "Put the top two cards of your library into your graveyard." },
   { name: "Scry", rule: "701.22", text: "Scry 1.", reminder: "Look at the top card of your library. You may put that card on the bottom." },
   { name: "Surveil", rule: "701.25", text: "Surveil 1.", reminder: "Look at the top card of your library. You may put that card into your graveyard." },
