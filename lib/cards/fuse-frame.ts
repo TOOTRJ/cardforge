@@ -3,15 +3,16 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 
 // ---------------------------------------------------------------------------
-// The fuse dress and the AI (TODO 4.7's fuse) — as lib/cards/prototype-frame
-// .ts holds the Prototype frame and lib/cards/class-frame.ts the Class and
-// Case frames: until the dress's AI PR teaches the designer the fuse bar
+// The fuse dress and the AI (TODO 4.7's fuse) — as lib/cards/class-frame.ts
+// holds the Class and Case frames (and lib/cards/prototype-frame.ts held the
+// Prototype frame until its AI PR): until the dress's AI PR teaches the
+// designer the fuse bar
 // (one Fuse line, printed once, the halves' boxes shorter), the AI is
 // taught nothing of it. No AI path lands a card on it — the card job, the
 // deck AI, a fill, a remix of a printing (the deck remix, Bulk Customize and
 // Re-art, which resolve their frame through remixFrameFor), the estimate —
 // withoutFuseFrames, read by resolveGeneratedFrame and remixFrameFor beside
-// withoutPrototypeFrames; the AI dialog never offers it (lib/ai/
+// withoutClassCaseFrames; the AI dialog never offers it (lib/ai/
 // frame-choices.ts aiFrameOptions); and a remix of the maker's OWN fuse card
 // keeps no fuse frame (lib/ai/remix-mechanics.ts keptOwnFrame): it lands on
 // the split frame, the AI's text in both boxes, as main's.
@@ -25,7 +26,7 @@ export function isFuseFrame(template: string | null | undefined): boolean {
 }
 
 /** The verified combos with the fuse dress left out — what an AI path lands
- *  a card by until the dress's AI PR. Hot, as withoutPrototypeFrames: the
+ *  a card by until the dress's AI PR. Hot, as withoutClassCaseFrames: the
  *  templates are known once, a key is tested by its prefix, a list holding
  *  none comes back as it is, and one that does is filtered once per list. */
 export function withoutFuseFrames(verifiedKeys: ReadonlySet<string>): ReadonlySet<string> {
