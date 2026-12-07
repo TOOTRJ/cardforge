@@ -19,7 +19,7 @@
 // borrowed frame's Artifact word, an import, an AI fill) are followed by
 // useTypesFieldSync, mounted once per face by the creator form.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { RotateCcw } from "lucide-react";
 import { useProvidedBorrowedWordSeeds } from "@/components/creator/borrowed-words";
@@ -61,6 +61,49 @@ function sameWords(a: string | null | undefined, b: string | null | undefined): 
   return key(a) === key(b);
 }
 
+/** A face's type line exactly as an IMPORT wrote it (card type, supertype
+ *  and Types text at once): the printing's own, which the sync below never
+ *  re-reads (TODO 4.53b). */
+export type WrittenTypes = { cardType: string; supertype: string; printed: string | null };
+/** Per face, the type line an import just wrote — held by the creator form's
+ *  import handler after its writes, taken (once) by the next sync of that
+ *  face. */
+export type WrittenTypesHold = {
+  hold: (face: Face, types: WrittenTypes | null) => void;
+  take: (face: Face) => WrittenTypes | null;
+};
+
+/** One form's hold (stable for the form's life). */
+export function useWrittenTypesHold(): WrittenTypesHold {
+  const held = useRef<Record<Face, WrittenTypes | null>>({ front: null, back: null });
+  return useMemo(
+    () => ({
+      hold: (face, types) => {
+        held.current[face] = types;
+      },
+      take: (face) => {
+        const types = held.current[face];
+        held.current[face] = null;
+        return types;
+      },
+    }),
+    [],
+  );
+}
+
+/** What the form holds for one face's type line now (the hold's shape). */
+export function writtenTypesOf(
+  face: Face,
+  getValues: UseFormReturn<FormValues>["getValues"],
+): WrittenTypes {
+  const paths = PATHS[face];
+  return {
+    cardType: String(getValues(paths.cardType) ?? ""),
+    supertype: String(getValues(paths.supertype) ?? ""),
+    printed: (getValues(paths.printed) as string | null | undefined) ?? null,
+  };
+}
+
 /**
  * Keeps a face's typed Types text and its `supertype` in step when something
  * OTHER than the field changes the card (mounted once per face by the form;
@@ -75,11 +118,24 @@ function sameWords(a: string | null | undefined, b: string | null | undefined): 
  *     from the text, every other word left where the maker typed it.
  * A face whose field was never edited (`printed_types` null) needs nothing:
  * its line is built from the supertype.
+ * An IMPORT writes all three together, as the printing reads (`held`, set
+ * by the form's import handler): that state is the printing's and is left
+ * as it is. A printing whose words say more than its line prints — T2XM
+ * #28 / TCM2 #15 Tuktuk the Returned, whose crown makes it legendary, its
+ * line "Artifact Creature" (lib/scryfall/import-mapper.ts
+ * legendaryTokenSupertype) — kept "Legendary" in the patch's `supertype`
+ * and lost it here: the card type changed with the import (creature →
+ * token) and the supertype was re-read from the Types text, so the card
+ * saved crownless (TODO 4.53b's independent check; main's bug on the
+ * full-art design too). Only the state the import wrote is skipped: the
+ * next change of any kind — the maker's own card-type change included —
+ * syncs as before.
  */
 export function useTypesFieldSync(
   face: Face,
   enabled: boolean,
   { control, getValues, setValue }: Pick<UseFormReturn<FormValues>, "control" | "getValues" | "setValue">,
+  held?: WrittenTypesHold,
 ) {
   const paths = PATHS[face];
   const [cardType, supertype, printed] = useWatch({
@@ -91,6 +147,9 @@ export function useTypesFieldSync(
     const previousCardType = lastCardType.current;
     const typeChanged = previousCardType !== cardType;
     lastCardType.current = cardType;
+    // The type line an import just wrote, as it wrote it: the printing's own.
+    const imported = held?.take(face) ?? null;
+    if (imported && imported.cardType === (cardType ?? "") && imported.supertype === (supertype ?? "") && imported.printed === (printed ?? null)) return;
     if (!enabled || typeof printed !== "string") return;
     if (cardType === "emblem") {
       setValue(paths.printed, null, { shouldDirty: true });
@@ -109,7 +168,7 @@ export function useTypesFieldSync(
     if (next !== supertypeWords(getValues(paths.printed)).join(" ")) {
       setValue(paths.printed, next, { shouldDirty: true });
     }
-  }, [enabled, cardType, supertype, printed, paths, getValues, setValue]);
+  }, [enabled, cardType, supertype, printed, paths, getValues, setValue, held, face]);
 }
 
 type TypesFieldProps = {
