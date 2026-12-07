@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 import {
   frameAnatomyOf,
   frameBorderColorsOf,
+  frameStyleWithPick,
   pairColorIdentity,
   offersTwoColor,
   twoColorDressOf,
@@ -628,7 +629,7 @@ export function AnatomyPanel({
    *  passes false. */
   pairRow?: boolean;
 }) {
-  const { control, setValue, formState, clearErrors } = useFormContext<FormValues>();
+  const { control, setValue, getValues, formState, clearErrors } = useFormContext<FormValues>();
   const [template, crown, twoColor, cardType, cost, colorIdentity, border, partColor, backCost, backColors] = useWatch({
     control,
     name: [
@@ -781,7 +782,20 @@ export function AnatomyPanel({
           </SwitchRow>
         ) : null}
         {showBorder ? (
-          <BorderRow colors={borderColors} value={border} onChange={(next) => setValue("frame_style.border", next, { shouldDirty: true })} />
+          <BorderRow
+            colors={borderColors}
+            value={border}
+            // Black on a card the form opened without a border key takes
+            // the key back out: re-picking the card's own border is no
+            // change (frameStyleWithPick).
+            onChange={(next) =>
+              setValue(
+                "frame_style",
+                frameStyleWithPick(getValues("frame_style"), "border", next, formState.defaultValues?.frame_style?.border),
+                { shouldDirty: true },
+              )
+            }
+          />
         ) : null}
       </div>
     </div>

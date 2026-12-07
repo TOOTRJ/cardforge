@@ -116,10 +116,50 @@ export { TWO_COLOR_PAIRS, type TwoColorPair, type TwoColorDress };
  *  `dfcIcon` holds one of DFC_ICON_FAMILY_VALUES or is absent — and the
  *  rules text's alignment (4.21e) — `rulesAlign` is "center" or absent in a
  *  stored style ("left" only in the creator's form and an edit's patch) —
- *  and the border (4.30, 4.69) — `border` is "white", "gold" or absent in a
- *  stored style ("black" only in the creator's form and an edit's patch). */
+ *  and the border (4.30, 4.69, 4.78) — `border` is "white", "gold",
+ *  "silver" or absent in a stored style ("black" only in the creator's form
+ *  and an edit's patch). */
 export const FRAME_ANATOMY_KEYS = ["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate"] as const;
 export type FrameAnatomyKey = (typeof FRAME_ANATOMY_KEYS)[number];
+
+/** The form-only values that MEAN the absent key — the black border (4.30)
+ *  and left-aligned text (4.21e): a card never stores them. */
+const IMPLICIT_ANATOMY = { border: "black", rulesAlign: "left" } as const;
+type ImplicitAnatomyKey = keyof typeof IMPLICIT_ANATOMY;
+
+/** A frame_style read for COMPARISON: `border: "black"` and `rulesAlign:
+ *  "left"` dropped, so a form whose chip re-picked the card's own choice (a
+ *  Black chip on an import with no border key — ChipGroup fires onChange
+ *  for the picked chip) equals the card. The import baseline reads the
+ *  form through it (lib/creator/import-baseline.ts); never a writer's
+ *  input. */
+export function withoutImplicitAnatomy<T>(style: T): T {
+  if (!style || typeof style !== "object") return style;
+  let out: Record<string, unknown> | null = null;
+  for (const key of Object.keys(IMPLICIT_ANATOMY) as ImplicitAnatomyKey[]) {
+    if ((style as Record<string, unknown>)[key] === IMPLICIT_ANATOMY[key]) {
+      out ??= { ...(style as Record<string, unknown>) };
+      delete out[key];
+    }
+  }
+  return (out ?? style) as T;
+}
+
+/** The frame style the creator's chip row for `key` writes: the picked
+ *  value — but where the pick means the absent key and the form opened
+ *  without one (`opened`: the form's default value for the key), the key
+ *  taken back OUT, so re-picking the card's own choice leaves the form
+ *  exactly as it opened (not dirty — RHF compares key counts —, no
+ *  "change" for a remix or an edit, the import untouched). The style
+ *  without the key is the one the form opened with, so every reader
+ *  already reads it. */
+export function frameStyleWithPick<T extends object>(style: T, key: ImplicitAnatomyKey, picked: string, opened: unknown): T {
+  const out: Record<string, unknown> = { ...(style as Record<string, unknown>) };
+  const implicit = IMPLICIT_ANATOMY[key];
+  if (picked === implicit && opened === undefined) delete out[key];
+  else out[key] = picked;
+  return out as T;
+}
 /** …and the first part's own frame colour (TODO 4.26, M2: FrameStyle.
  *  firstPartColor — colour DATA beside the `partColor` switch, not a switch
  *  of its own, so not in FRAME_ANATOMY_KEYS; it rides wherever the switches

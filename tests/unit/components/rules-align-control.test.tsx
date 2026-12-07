@@ -70,8 +70,10 @@ describe("the Text step's alignment control", () => {
     expect(chip("Centred").getAttribute("aria-checked")).toBe("true");
     expect(chip("Left").getAttribute("aria-checked")).toBe("false");
 
+    // Left on a new card (no alignment key) takes the key back out:
+    // re-picking the card's own alignment is no change (#883's check, H2).
     fireEvent.click(chip("Left"));
-    expect(style().rulesAlign).toBe("left");
+    expect("rulesAlign" in style()).toBe(false);
     expect(chip("Left").getAttribute("aria-checked")).toBe("true");
   });
 

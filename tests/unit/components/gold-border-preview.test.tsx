@@ -135,8 +135,11 @@ describe("the creator's border row", () => {
     expect(chip("Gold").getAttribute("aria-checked")).toBe("true");
     fireEvent.click(chip("White"));
     expect(style().border).toBe("white");
+    // Black on a new card (no border key) takes the key back out: re-picking
+    // the card's own border is no change (#883's check, H2).
     fireEvent.click(chip("Black"));
-    expect(style().border).toBe("black");
+    expect("border" in style()).toBe(false);
+    expect(chip("Black").getAttribute("aria-checked")).toBe("true");
   });
 
   it("a stored gold-bordered card opens on Gold; a stored white one on White; a black one on Black, with no \"New:\" hint", () => {

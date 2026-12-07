@@ -20,7 +20,8 @@ import type { FrameStyle } from "@/types/card";
 // card whose border says "white" on a frame that declares it; and the
 // creator's border row (a switch until TODO 4.69 added Gold: now Black |
 // White | Gold chips) — Black on a new card, shown only on those frames,
-// writing "white" / "black" into the form. The bake half:
+// writing "white" into the form (Black on a card that opened without the
+// key takes it back out, #883's check H2). The bake half:
 // tests/unit/render/white-border-bake.test.tsx; in Chromium at 750 and HD:
 // the PR's parity run.
 // ---------------------------------------------------------------------------
@@ -112,13 +113,14 @@ describe("the creator's border row", () => {
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
-  it("White writes \"white\", Black writes \"black\" (never stored — the save drops it)", () => {
+  it("White writes \"white\"; Black on a card that opened without the key takes it back out (#883's check, H2: no change)", () => {
     render(<Harness template="modern" />);
     fireEvent.click(whiteChip());
     expect(style().border).toBe("white");
     expect(whiteChip().getAttribute("aria-checked")).toBe("true");
     fireEvent.click(blackChip());
-    expect(style().border).toBe("black");
+    expect("border" in style()).toBe(false);
+    expect(blackChip().getAttribute("aria-checked")).toBe("true");
     expect(whiteChip().getAttribute("aria-checked")).toBe("false");
   });
 
