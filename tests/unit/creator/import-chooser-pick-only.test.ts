@@ -82,11 +82,14 @@ const POLICIES: Record<string, () => Set<string>> = {
 const preselectionOf = (plan: ImportFramePlan): string =>
   plan.mode !== "choose" ? plan.mode : !plan.preselected ? "-" : "keepCurrent" in plan.preselected ? "keep" : plan.preselected.template;
 
-/** Every row's preselection, and the rows whose printing NAMES a pick-only
- *  frame (its finalized match's frame or landing). */
-function record(): { rows: Record<string, string>; named: Set<string> } {
+/** Every row's preselection, the rows whose printing NAMES a pick-only
+ *  frame (its finalized match's frame or landing), and the rows whose
+ *  printing names a frame made after the recording (the fuse dress, TODO
+ *  4.7's fuse: main had no such frame to preselect). */
+function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string> } {
   const rows: Record<string, string> = {};
   const named = new Set<string>();
+  const newFrame = new Set<string>();
   const cards = printings();
   for (const [policy, ticks] of Object.entries(POLICIES)) {
     const keys = ticks();
@@ -96,9 +99,10 @@ function record(): { rows: Record<string, string>; named: Set<string> } {
       rows[key] = preselectionOf(importFramePlan(patch, keys));
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
+      if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
     }
   }
-  return { rows, named };
+  return { rows, named, newFrame };
 }
 
 const FIXTURE = path.join(__dirname, "fixtures", "import-chooser-main-preselections.json");
@@ -123,6 +127,10 @@ const flatten = (nested: Nested): Record<string, string> =>
   );
 const capture = process.env.CHOOSER_CAPTURE;
 const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
+/** Frames made after the recording, whose printings land on them by name:
+ *  their own tests pin those rows (the fuse dress:
+ *  tests/unit/scryfall/fuse-dress-imports.test.ts). */
+const NEW_FRAMES = new Set<string>(["fuse"]);
 
 const printing = (over: Partial<ScryfallCard>) =>
   scryfallCardSchema.parse({
@@ -207,7 +215,7 @@ describe("the import chooser never preselects a frame that is a pick only", () =
 
   it("changes no other preselection: every fixture printing under the seed, everything and production's snapshot, against main", () => {
     const main = flatten((JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { rows: Nested }).rows);
-    const { rows: head, named } = record();
+    const { rows: head, named, newFrame } = record();
     expect(Object.keys(head).sort()).toEqual(Object.keys(main).sort());
     let pickOnlyOnMain = 0;
     let same = 0;
@@ -218,6 +226,9 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       // (tests/unit/scryfall/retro-reprint-imports.test.ts, the MH2 sketch
       // imports) — asked for by name.
       if (named.has(key)) continue;
+      // A printing that names a frame made after the recording (the fuse
+      // dress) is that frame's own tests' too.
+      if (newFrame.has(key)) continue;
       // …and no other printing is preselected onto one.
       expect(REPRINT.has(after), key).toBe(false);
       if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
