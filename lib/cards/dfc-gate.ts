@@ -87,6 +87,7 @@ import {
   dfcFaceTypeHasBody,
   dfcFamilyFitsBack,
   dfcLookOf,
+  isBattleFront,
   isDfcBackBody,
   isDfcFaceType,
   isDfcIconFamily,
@@ -95,6 +96,7 @@ import {
   type DfcLayout,
 } from "@/lib/cards/dfc";
 import { walkerRowCount, walkerRowTwinBase, walkerRowsTwinFor } from "@/lib/cards/walker-row-twins";
+import { typedForMatching } from "@/lib/validation/typed-forms";
 import { frameGateError, isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isTokenPairBack, isTokenPairFront, tokenDesignOf } from "@/lib/cards/token-faces";
 import { tokenBackBodyFor } from "@/lib/creator/token-back";
@@ -160,10 +162,15 @@ export type DfcBackGateInput = {
     familyChanged: boolean;
   };
   /** A CREATE that remixes a card (its `parent_card_id`): the parent's
-   *  back as stored. A battle remix keeps its parent's LEGACY walker back as
-   *  the parent keeps it (a planeswalker back with no body, imported before
-   *  the walker-face drop — TODO 5.13a, below); nothing else reads it. */
-  parentBack?: DfcBackFacePayload | null;
+   *  template and back as stored — its back's text through the save's
+   *  typography, as the sent back's is. A remix of a BATTLE keeps the
+   *  parent's LEGACY walker back (a planeswalker back with no body, imported
+   *  before the walker-face drop — TODO 5.13a, below) when it sends that
+   *  very back; nothing else reads it. */
+  parent?: {
+    template: FrameTemplate | string | null | undefined;
+    back: DfcBackFacePayload | null | undefined;
+  } | null;
 };
 
 export const DFC_FRONT_HAS_NO_BACK = "This frame has no back face of its own.";
@@ -344,7 +351,7 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
       // would have slipped through as a legacy back. A battle that already
       // HAS such a back (imported before the walker-face drop) keeps it on
       // an edit and in a remix, as it always did.
-      if (walkerFaceWithoutBody(back.card_type) && !keepsLegacyWalkerBack(input)) {
+      if (walkerFaceWithoutBody(back.card_type) && !keepsLegacyWalkerBack(input, back)) {
         return { ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED };
       }
       // (Its colour is never drawn — a legacy back draws on the battle's
@@ -544,12 +551,37 @@ function walkerFaceWithoutBody(cardType: unknown): boolean {
   return typeof cardType === "string" && dfcFaceKindOf(cardType) === "walker" && !dfcFaceTypeHasBody("transform", "back", cardType);
 }
 
-/** The battle's stored back (an edit) or its remixed parent's back (a
- *  create) is itself a body-less planeswalker back: the card keeps the
- *  legacy back it was saved with, as before TODO 5.13a. */
-function keepsLegacyWalkerBack(input: DfcBackGateInput): boolean {
-  const kept = input.stored ? input.stored.back : input.parentBack;
-  return Boolean(kept && !kept.frame_style?.template && typeof kept.card_type === "string" && dfcFaceKindOf(kept.card_type) === "walker");
+/** A body-less planeswalker back — a legacy walker back. */
+function isLegacyWalkerBack(back: DfcBackFacePayload | null | undefined): back is DfcBackFacePayload {
+  return Boolean(back && !back.frame_style?.template && typeof back.card_type === "string" && dfcFaceKindOf(back.card_type) === "walker");
+}
+
+/** A face's words, folded for a comparison: trimmed, runs of white space
+ *  as one, the printed quotes and dashes as typed (typedForMatching), an
+ *  empty value as none; subtypes as one line, a list or a text. */
+function faceWords(back: DfcBackFacePayload): string[] {
+  const text = (value: unknown) => typedForMatching(typeof value === "string" ? value : value == null ? "" : String(value)).replace(/\s+/g, " ").trim();
+  const subtypes = back.subtypes;
+  return [
+    text(back.card_type),
+    text(back.title),
+    text(back.supertype),
+    text(Array.isArray(subtypes) ? subtypes.join(" ") : subtypes),
+    text(back.rules_text),
+    text(back.loyalty),
+  ];
+}
+
+/** A battle keeps a legacy walker back it already HOLDS (TODO 5.13a): on an
+ *  edit, its stored back is one; in a remix, the parent is a battle whose
+ *  stored back is one and the sent back is that very back — its card type
+ *  and words. */
+function keepsLegacyWalkerBack(input: DfcBackGateInput, back: DfcBackFacePayload): boolean {
+  if (input.stored) return isLegacyWalkerBack(input.stored.back);
+  const parent = input.parent;
+  if (!parent || !isBattleFront(normalizeFrameTemplate(parent.template)) || !isLegacyWalkerBack(parent.back)) return false;
+  const sent = faceWords(back);
+  return faceWords(parent.back).every((word, i) => word === sent[i]);
 }
 
 /** A double-sided token's back (TODO 5.5 (c)): see the header. */

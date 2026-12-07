@@ -206,19 +206,39 @@ describe("the gates (no walker body: every walker face refused as before)", () =
       stored: { back: legacy, familyChanged: false },
     });
     expect(kept).toEqual({ ok: true, back: legacy, layout: null });
-    expect(resolveDfcBackFace({ frontTemplate: "battle", back: legacy, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, parentBack: legacy })).toEqual({
-      ok: true,
-      back: legacy,
-      layout: null,
-    });
-    // Not when the stored / parent back is another type, or has a body, or
-    // the back names a body.
+    // A remix keeps it only when its parent IS a battle holding that very
+    // back — its card type and words (folded: the save's typography may
+    // have curled a quote or a dash, and white space doesn't count).
+    const remixOf = (template: string, back: Record<string, unknown> | null) => ({ parent: { template, back } });
+    const spaced = { ...legacy, title: " Gideon,  Battle-Forged " };
+    for (const input of [remixOf("battle", legacy), remixOf("battle", spaced)]) {
+      expect(resolveDfcBackFace({ frontTemplate: "battle", back: legacy, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, ...input })).toEqual({
+        ok: true,
+        back: legacy,
+        layout: null,
+      });
+    }
+    expect(
+      resolveDfcBackFace({ frontTemplate: "battle", back: { ...legacy, rules_text: "+1: It’s up." }, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, ...remixOf("battle", { ...legacy, rules_text: "+1: It's up." }) }).ok,
+    ).toBe(true);
+    // Not when the stored / parent back is another type or has a body, the
+    // parent is no battle (a walker back on m15 — Chrollo's Tibalt), the sent
+    // back isn't the parent's, or there is no parent.
     const creatureBack = { title: "Some Phyrexian", card_type: "creature" };
     for (const input of [
       { stored: { back: creatureBack, familyChanged: false } },
-      { parentBack: creatureBack },
-      { parentBack: { ...legacy, frame_style: { template: "m15dfcback" } } },
-      { parentBack: null },
+      remixOf("battle", creatureBack),
+      remixOf("battle", { ...legacy, frame_style: { template: "m15dfcback" } }),
+      remixOf("battle", null),
+      remixOf("m15", legacy),
+      remixOf("m15dfcfront", legacy),
+      remixOf("battle", { ...legacy, title: "Another Walker" }),
+      remixOf("battle", { ...legacy, rules_text: "+1: Something else." }),
+      remixOf("battle", { ...legacy, loyalty: "5" }),
+      remixOf("battle", { ...legacy, subtypes: ["Teferi"] }),
+      remixOf("battle", { ...legacy, supertype: null }),
+      { parent: null },
+      {},
     ]) {
       expect(resolveDfcBackFace({ frontTemplate: "battle", back: legacy, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, ...input }), JSON.stringify(input)).toEqual({
         ok: false,

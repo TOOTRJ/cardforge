@@ -1,7 +1,7 @@
 "use server";
 
 import { withPrintedTypes, withPrintedTypesUpdate } from "@/lib/cards/type-line-field";
-import { withPrintTypography, withPrintTypographyUpdate } from "@/lib/validation/print-typography";
+import { withPrintTypography, withPrintTypographyUpdate, type TypographyPayload } from "@/lib/validation/print-typography";
 import { revalidatePath } from "next/cache";
 import { addCardAiFields, inheritedAiParts, verifiedAiClaims } from "@/lib/cards/ai-provenance-server";
 import { frameGateError, partColorGateError } from "@/lib/cards/frame-availability";
@@ -94,12 +94,16 @@ import { PIPGLYPH_ROSE_WATERMARK, sameWatermark, usesDefaultWatermark } from "@/
 import {
   VISIBILITY_VALUES,
   frameStyleRequiresPremium,
+  type Card,
   type CardInsert,
   type CardUpdate,
   type ColorIdentity,
   type FrameTemplate,
   type Visibility,
 } from "@/types/card";
+
+/** A remix whose parent can't be read (gone, or not the caller's to read). */
+const REMIX_PARENT_NOT_FOUND = "The card to remix could not be found.";
 import { getEntitlements } from "@/lib/billing/entitlements";
 import type { ZodIssue } from "zod";
 import { isUuid } from "@/lib/ids";
@@ -479,6 +483,14 @@ async function createCard(
   // inline layout) is untouched. The family is stamped like every other
   // switch (newCardFrameStyle, below), so it is read the same way here.
   const storedFrameStyle = newCardFrameStyle(data.frame_style ?? {}, data.card_type, data.color_identity ?? []);
+  // The remixed card (`parent_card_id`), read at most once — by the back
+  // face's gate for a battle's legacy walker back, else by the remix check.
+  const parentCardId = data.parent_card_id;
+  let parentRead: { card: Card | null } | null = null;
+  const readParent = async (): Promise<Card | null> => {
+    if (!parentRead) parentRead = { card: parentCardId ? await getCardById(parentCardId) : null };
+    return parentRead.card;
+  };
   {
     // The FRONT face's type rule (owner Q2: a wave-1 face type, on the body
     // its type derives) — the kind gate above can't see it: a card on a
@@ -507,17 +519,29 @@ async function createCard(
     const sentBack = data.back_face as DfcBackFacePayload | null | undefined;
     // A battle REMIX that keeps its parent's legacy planeswalker back (TODO
     // 5.13a: a planeswalker back is refused while no walker body exists, but
-    // a card that already holds one keeps it) — the parent's back, read only
-    // for that shape.
-    const parentBack =
+    // a battle that already holds one keeps it) — the parent, read only for
+    // that shape (and once: the remix check below reuses the read). A parent
+    // that can't be read fails as every remix of one does.
+    let parentForGate: { template: string | null | undefined; back: DfcBackFacePayload | null | undefined } | undefined;
+    if (
       data.parent_card_id &&
       isBattleFront(storedFrameStyle.template) &&
       sentBack &&
       !sentBack.frame_style?.template &&
       typeof sentBack.card_type === "string" &&
       dfcFaceKindOf(sentBack.card_type) === "walker"
-        ? (((await getCardById(data.parent_card_id))?.back_face ?? null) as DfcBackFacePayload | null)
-        : undefined;
+    ) {
+      const parentCard = await readParent();
+      if (!parentCard) return { ok: false, fieldErrors: { parent_card_id: REMIX_PARENT_NOT_FOUND } };
+      parentForGate = {
+        template: (parentCard.frame_style as { template?: string } | null | undefined)?.template,
+        // (Its text as the save's typography leaves the sent back's.)
+        back: withPrintTypography({ back_face: (parentCard.back_face ?? null) as TypographyPayload["back_face"] }).back_face as
+          | DfcBackFacePayload
+          | null
+          | undefined,
+      };
+    }
     const gate = resolveDfcBackFace({
       frontTemplate: storedFrameStyle.template,
       back: sentBack,
@@ -528,7 +552,7 @@ async function createCard(
           ? await verifiedKeysOf()
           : new Set<string>(),
       skipVerification: framePreview,
-      ...(parentBack !== undefined ? { parentBack } : {}),
+      ...(parentForGate ? { parent: parentForGate } : {}),
     });
     if (!gate.ok) {
       return { ok: false, fieldErrors: { [gate.field]: gate.message } };
@@ -574,11 +598,11 @@ async function createCard(
 
   // If the caller passed a parent_card_id, sanity-check it before insert so
   // we can return a friendlier error than the bare DB FK violation.
-  const parent = data.parent_card_id ? await getCardById(data.parent_card_id) : null;
+  const parent = data.parent_card_id ? await readParent() : null;
   if (data.parent_card_id && !parent) {
     return {
       ok: false,
-      fieldErrors: { parent_card_id: "The card to remix could not be found." },
+      fieldErrors: { parent_card_id: REMIX_PARENT_NOT_FOUND },
     };
   }
   // A card moderation hid (migration 0156) is never remixed (owner decision
@@ -1348,7 +1372,7 @@ async function updateCard(
       }
       const parent = await getCardById(data.parent_card_id);
       if (!parent) {
-        return { ok: false, fieldErrors: { parent_card_id: "The card to remix could not be found." } };
+        return { ok: false, fieldErrors: { parent_card_id: REMIX_PARENT_NOT_FOUND } };
       }
       // Never a remix of a card moderation hid (0156; owner 2026-10-30).
       if (isModerationLocked(parent) && parent.id !== existing.parent_card_id) {

@@ -14856,9 +14856,14 @@ list, the seed list and everything ticked).
   The gate refuses a planeswalker back on a battle too — body named or none
   — and the form says so on a NEW battle (`back_face.card_type`), except
   where the battle already HOLDS one as a legacy back (an import from before
-  the walker-face drop): its stored back on an edit, its parent's in a remix
-  (`DfcBackGateInput.parentBack`, read by `createCardAction` for that shape
-  only), which it keeps as before.
+  the walker-face drop): its stored back on an edit; in a remix, the parent's
+  when the parent IS a battle and the sent back is that very back — its card
+  type and words, folded (`DfcBackGateInput.parent`, read once by
+  `createCardAction` for that shape only; a parent it can't read fails as
+  every such remix does, "The card to remix could not be found."). Crafted
+  edits main kept are refused (a battle's legacy creature or land back
+  retyped Planeswalker, a back-less battle given a walker back); the creator
+  can't send them.
 - **The spark family** (`spark`: ORI's walkers and M19's Bolas — the
   `spark` glyph on the front, `planeswalker` in the back's left well) is a
   walker back's alone (owner Q3, `dfcFamilyFitsBack`): `bodyFor` names no

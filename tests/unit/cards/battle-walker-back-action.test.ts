@@ -16,7 +16,7 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 const USER = "11111111-1111-4111-8111-111111111111";
 const CARD = "22222222-2222-4222-8222-222222222222";
 
-const state = vi.hoisted(() => ({ verified: [] as string[], existing: null as unknown, client: null as unknown }));
+const state = vi.hoisted(() => ({ verified: [] as string[], existing: null as unknown, client: null as unknown, reads: 0 }));
 
 vi.mock("@/lib/supabase/env", () => ({ isSupabaseConfigured: () => true }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -28,7 +28,10 @@ vi.mock("@/lib/supabase/server", () => ({
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn(), isAdminConfigured: () => false }));
 vi.mock("@/lib/cards/frame-reviews", () => ({ getVerifiedFrameKeys: async () => state.verified }));
 vi.mock("@/lib/cards/queries", () => ({
-  getCardById: async () => state.existing,
+  getCardById: async () => {
+    state.reads += 1;
+    return state.existing;
+  },
   isSlugTakenForCurrentUser: async () => false,
 }));
 vi.mock("@/lib/billing/entitlements", () => ({
@@ -92,6 +95,7 @@ function battle(back: Record<string, unknown>, over: Record<string, unknown> = {
 function run(payload: Record<string, unknown>, existing: unknown = null) {
   state.verified = FRAME_TEMPLATE_VALUES.flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k)));
   state.existing = existing;
+  state.reads = 0;
   const stub = db();
   return createCardAction(payload as never).then((result) => ({ result, row: written(stub) }));
 }
@@ -116,25 +120,49 @@ describe("a new battle's planeswalker back (no walker body yet)", () => {
     expect(row?.back_face).not.toHaveProperty("frame_style");
   });
 
-  it("a REMIX that keeps its parent's legacy planeswalker back saves it, as before 5.13a", async () => {
-    const parent = {
-      id: PARENT,
-      owner_id: USER,
-      title: "Invasion of New Phyrexia",
-      slug: "invasion-of-new-phyrexia",
-      card_type: "battle",
-      color_identity: ["white"],
-      visibility: "public",
-      frame_style: { template: "battle", finish: "regular" },
-      back_face: WALKER_BACK,
-      frame_preview: false,
-    };
+  const parent = {
+    id: PARENT,
+    owner_id: USER,
+    title: "Invasion of New Phyrexia",
+    slug: "invasion-of-new-phyrexia",
+    card_type: "battle",
+    color_identity: ["white"],
+    visibility: "public",
+    frame_style: { template: "battle", finish: "regular" },
+    back_face: WALKER_BACK,
+    frame_preview: false,
+  };
+
+  it("a REMIX of a battle that sends its parent's very legacy planeswalker back saves it, as before 5.13a — the parent read once", async () => {
     const { result, row } = await run(battle(WALKER_BACK, { parent_card_id: PARENT }), parent);
     expect(result).toMatchObject({ ok: true });
     expect(row?.back_face).toMatchObject(WALKER_BACK);
     expect(row?.back_face).not.toHaveProperty("frame_style");
-    // A parent whose back is no legacy walker back keeps nothing of the kind.
-    const other = await run(battle(WALKER_BACK, { parent_card_id: PARENT }), { ...parent, back_face: { title: "X", card_type: "creature" } });
-    expect(other.result).toEqual({ ok: false, fieldErrors: { "back_face.card_type": DFC_BACK_TYPE_REFUSED } });
+    expect(state.reads).toBe(1);
+    // The parent's text as the save's typography leaves the sent back's: a
+    // straight apostrophe stored before 6.11 is the same back.
+    const straight = { ...WALKER_BACK, rules_text: "+1: It's up.\n−2: Hit." };
+    const curled = await run(battle(straight, { parent_card_id: PARENT }), { ...parent, back_face: straight });
+    expect(curled.result).toMatchObject({ ok: true });
+  });
+
+  it("a crafted remix keeps nothing: a parent that is no battle, or a back that isn't the parent's", async () => {
+    const refused = { ok: false, fieldErrors: { "back_face.card_type": DFC_BACK_TYPE_REFUSED } };
+    // A walker back on m15 (Chrollo's Tibalt), remixed onto the battle.
+    const onM15 = await run(battle(WALKER_BACK, { parent_card_id: PARENT }), { ...parent, card_type: "creature", frame_style: { template: "m15", finish: "regular" } });
+    expect(onM15.result).toEqual(refused);
+    // Another walker back than the parent's.
+    for (const sent of [{ ...WALKER_BACK, title: "Another Walker" }, { ...WALKER_BACK, rules_text: "+1: Win." }, { ...WALKER_BACK, loyalty: "9" }]) {
+      expect((await run(battle(sent, { parent_card_id: PARENT }), parent)).result, JSON.stringify(sent)).toEqual(refused);
+    }
+    // A parent whose back is no legacy walker back.
+    expect((await run(battle(WALKER_BACK, { parent_card_id: PARENT }), { ...parent, back_face: { title: "X", card_type: "creature" } })).result).toEqual(refused);
+  });
+
+  it("a remix whose parent can't be read fails as every remix of one does", async () => {
+    const { result, row } = await run(battle(WALKER_BACK, { parent_card_id: PARENT }), null);
+    expect(result).toEqual({ ok: false, fieldErrors: { parent_card_id: "The card to remix could not be found." } });
+    expect(row).toBeUndefined();
+    expect(state.reads).toBe(1);
   });
 });
