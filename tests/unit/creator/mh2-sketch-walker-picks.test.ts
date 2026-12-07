@@ -44,8 +44,10 @@ describe("the MH2 sketch walker is never the kind's first frame", () => {
 });
 
 describe("the MH2 sketch walker is never a random frame", () => {
-  it("is the one frame that is a pick only (PICK_ONLY_FRAMES)", () => {
-    expect([...PICK_ONLY_FRAMES]).toEqual(["mh2sketchpw"]);
+  it("is a frame that is a pick only (PICK_ONLY_FRAMES)", () => {
+    // (…beside the 1997 frame's reprint look, TODO 4.10e:
+    // tests/unit/cards/retro-reprint-profile.test.ts.)
+    expect([...PICK_ONLY_FRAMES]).toEqual(["mh2sketchpw", "retroreprint", "retrolandreprint"]);
   });
 
   it("a random planeswalker never lands on it — every draw, every colour, three rows or four", () => {

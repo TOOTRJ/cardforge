@@ -129,7 +129,13 @@ export function describeTitleRoomBakes(part: number): void {
   describe(`a name before a detached cost of Phyrexian symbols — real bakes — part ${part} of ${TITLE_ROOM_BAKE_PARTS}`, () => {
     let frames: StandInFrames;
     beforeAll(async () => {
-      frames = await serveStandInFrames(TITLE_ROOM_TEMPLATES.map((template) => ({ template, keys: ["r"], tone: 128 })));
+      // (The MH2 sketch walker draws its own loyalty badges, bucket pieces:
+      // flat stand-ins of their size.)
+      const badge = { rgb: [240, 240, 240], width: 265, height: 210 };
+      const sketchBadges = Object.fromEntries(["loyaltyup", "loyaltydown", "loyaltynaught"].map((n) => [`/frames/mh2sketchpw/${n}.png`, badge]));
+      frames = await serveStandInFrames(
+        TITLE_ROOM_TEMPLATES.map((template) => ({ template, keys: ["r"], tone: 128, ...(template === "mh2sketchpw" ? { pieces: sketchBadges } : {}) })),
+      );
     });
     afterAll(() => frames.restore());
 

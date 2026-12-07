@@ -46,8 +46,9 @@ const SNOW_KIND: Record<string, "snow" | "snowland"> = { m15snow: "snow", m15sno
  *  2a), the snow pair through snowPairLayers (wave 2c), the borderless land
  *  through its own mono recipe with a letter pair (borderlessLandLayers,
  *  TODO 4.56). */
-const OLD_FRAME = ["modern", "modernland", "retroland"];
-const PAIR_TEMPLATES = ["m15", "m15artifact", "m15land", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15snow", "m15snowland", "extendedart", "extendedartland", "modern", "modernland", "retroland"] as const;
+// (…and the 1997 land frame's reprint look, TODO 4.10e: retroland's recipe.)
+const OLD_FRAME = ["modern", "modernland", "retroland", "retrolandreprint"];
+const PAIR_TEMPLATES = ["m15", "m15artifact", "m15land", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15snow", "m15snowland", "extendedart", "extendedartland", "modern", "modernland", "retroland", "retrolandreprint"] as const;
 /** The extended-art frame's (TODO 4.7 follow-up): 4.6b's recipe over the
  *  extended pack (extendedPairLayers), its land dress the land's. */
 const EXTENDED_KIND: Record<string, "m15" | "land"> = { extendedart: "m15", extendedartland: "land" };
@@ -82,6 +83,9 @@ describe("the declared pair masters", () => {
       // …and 30 on the old frames (TODO 4.6h): the 2003 gold card, the 2003
       // and 1997 two-colour lands.
       modern: 10, modernland: 10, retroland: 10,
+      // …and the 1997 land frame's reprint look's ten (TODO 4.10e: built as
+      // retroland's, Ravnica Remastered's duals).
+      retrolandreprint: 10,
       // …and the Vehicle frame's ten (TODO 4.5c, owner 2026-10-12).
       m15vehicle: 10,
       // The Nyx dress (TODO 4.7): m15's two dresses over the starfield.

@@ -38,6 +38,9 @@ export const WALKER_TEMPLATE = "mh2sketchpw";
  *  hybrid master's drawing, where the gold spells print the split. */
 export const WALKER_KEYS = Object.freeze(["w", "u", "b", "r", "g", "m", "c"]);
 export const WALKER_PAIRS = Object.freeze(["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"]);
+/** The loyalty-cost badges (4.5b b3): print's white badges, MSE's M15 set
+ *  (public/frames/m15pw/<name>.png) with its luma inverted. */
+export const WALKER_BADGES = Object.freeze(["loyaltyup", "loyaltydown", "loyaltynaught"]);
 /** How far the tall walker draws the type bar and the box's top above the
  *  regular one (lib/cards/template-layout.ts TALL_WALKER_SHIFT_PCT). */
 export const TALL_SHIFT_PX = 138;
@@ -127,6 +130,80 @@ export function invertedShield(piece) {
   for (let o = 0; o < out.length; o += 4) {
     const v = Math.round(255 - luma(piece, o));
     out[o] = out[o + 1] = out[o + 2] = v;
+  }
+  return out;
+}
+
+/** The sketch badge's rule (rule D, owner 2026-12-05 — the #871 answers,
+ *  print MH2 #363 Dakkon's +1 / −3 read at 4×: a white face, a thin black
+ *  line, a mid-grey ring, a black outline; the first cut inverted the whole
+ *  badge, which drew a thick BLACK ring with a light line under it):
+ *   • the FACE alone inverted — the M15 badge's dark face, flood-filled from
+ *     the piece's centre over opaque pixels (α ≥ BADGE_OPAQUE_ALPHA) no
+ *     lighter than BADGE_FACE_LUMA;
+ *   • every other painted pixel (the bevel ring, its drop shadow) at
+ *     BADGE_RING_GAIN of the M15 badge's value, channel by channel;
+ *   • a black line BADGE_EDGE_PX wide on both sides of the ring: every
+ *     opaque non-face pixel within that many px (the 5 × 5 square) of the
+ *     face or of a pixel under BADGE_OPAQUE_ALPHA (or the piece's edge).
+ *  Alpha kept everywhere; the same geometry (LOYALTY_BADGE_ART). Print's
+ *  pencil hatching in the ring is not drawn. */
+export const BADGE_FACE_LUMA = 90;
+export const BADGE_OPAQUE_ALPHA = 200;
+export const BADGE_RING_GAIN = 0.6;
+export const BADGE_EDGE_PX = 2;
+
+/** The badge's face: a mask (1 = face) flood-filled from the centre. */
+export function badgeFaceMask(piece, width, height) {
+  const mask = new Uint8Array(width * height);
+  const stack = [Math.floor(height / 2) * width + Math.floor(width / 2)];
+  while (stack.length > 0) {
+    const p = stack.pop();
+    if (mask[p]) continue;
+    const o = p * 4;
+    if (piece[o + 3] < BADGE_OPAQUE_ALPHA || luma(piece, o) > BADGE_FACE_LUMA) continue;
+    mask[p] = 1;
+    const x = p % width;
+    const y = (p - x) / width;
+    if (x + 1 < width) stack.push(p + 1);
+    if (x > 0) stack.push(p - 1);
+    if (y + 1 < height) stack.push(p + width);
+    if (y > 0) stack.push(p - width);
+  }
+  return mask;
+}
+
+/** A loyalty-cost badge by rule D (above). Pure: returns a new buffer. */
+export function sketchBadge(piece, width, height) {
+  const out = Buffer.from(piece);
+  const face = badgeFaceMask(piece, width, height);
+  for (let p = 0; p < width * height; p += 1) {
+    const o = p * 4;
+    if (face[p]) {
+      for (let c = 0; c < 3; c += 1) out[o + c] = 255 - piece[o + c];
+    } else if (piece[o + 3] > 0) {
+      for (let c = 0; c < 3; c += 1) out[o + c] = Math.round(piece[o + c] * BADGE_RING_GAIN);
+    }
+  }
+  const ring = (p) => !face[p] && piece[p * 4 + 3] >= BADGE_OPAQUE_ALPHA;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const p = y * width + x;
+      if (!ring(p)) continue;
+      let edge = false;
+      for (let dy = -BADGE_EDGE_PX; dy <= BADGE_EDGE_PX && !edge; dy += 1) {
+        for (let dx = -BADGE_EDGE_PX; dx <= BADGE_EDGE_PX && !edge; dx += 1) {
+          const X = x + dx;
+          const Y = y + dy;
+          if (X < 0 || Y < 0 || X >= width || Y >= height) edge = true;
+          else {
+            const q = Y * width + X;
+            if (face[q] || piece[q * 4 + 3] < BADGE_OPAQUE_ALPHA) edge = true;
+          }
+        }
+      }
+      if (edge) out[p * 4] = out[p * 4 + 1] = out[p * 4 + 2] = 0;
+    }
   }
   return out;
 }

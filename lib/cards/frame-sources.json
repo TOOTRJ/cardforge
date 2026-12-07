@@ -19981,6 +19981,15 @@
       ],
       "loyalty/c": [
         "m15pw/loyalty/c.png@117ad7df3f73 (luma inverted)"
+      ],
+      "loyaltyup": [
+        "public/frames/m15pw/loyaltyup.png@1b4ada38ab5a (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
+      ],
+      "loyaltydown": [
+        "public/frames/m15pw/loyaltydown.png@6bdbdeda2f19 (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
+      ],
+      "loyaltynaught": [
+        "public/frames/m15pw/loyaltynaught.png@8b5e5fe03e40 (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
       ]
     },
     "changedPixels": {
@@ -20146,13 +20155,103 @@
       "mh2sketch/ur-h.png",
       "mh2sketch/w.png",
       "mh2sketch/wb-h.png",
-      "mh2sketch/wu-h.png"
+      "mh2sketch/wu-h.png",
+      "public/frames/m15pw/loyaltydown.png",
+      "public/frames/m15pw/loyaltynaught.png",
+      "public/frames/m15pw/loyaltyup.png"
     ],
     "notes": [
       "TODO 4.67 follow-up (owner 2026-12-05: the walker rule lifted): the Modern Horizons 2 sketch showcase's planeswalkers (MH2 #363 Dakkon, Shadow Slayer; #367 Geyadrone Dihada; #368 Grist, the Hunger Tide, 2021) — Card Conjurer's sketch pack draws the regular frame only",
       "the TALL walker: all three print a static ability over three loyalty rows on the type bar and box 138 px above the regular walker's (TALL_WALKER_SHIFT_PCT); no bordered tall walker master is published, so the shape is m15pw's alpha with its rows re-mapped",
       "the pairs (two-colour dress, opt-in per card) are the pack's HYBRID pair masters: #368 Grist ({1}{B}{G}, gold) prints white bars over a black | green field, the hybrid master's drawing",
       "c = the sketch pack's colourless frame (mh2sketch/c) on the opaque shape: a render stand-in (no colourless walker is printed)"
+    ]
+  },
+  "mh2sketchpwholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-borderless-stamp.mjs",
+    "derivedFrom": "the published Modern Horizons 2 sketch walker masters named per key below (PipGlyph's own re-cut: see \"mh2sketchpw\")",
+    "output": "180x42 at 660,1896 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the master's own column, read 2-px samples of WALKER_ARCH_LIFT_PX rows further down (|x - 750| = 0, 2, 4, …; linear between): 24.3 24.3 24.2 24.2 24.2 24.1 24.1 24.1 23.9 23.7 23.5 23.2 22.8 22.5 22.2 22 21.7 21.2 20.7 20.3 19.9 19.4 18.8 18.3 17.7 17 16.3 15.7 14.9 14.1 13.3 12.4 11.5 10.6 9.6 8.5 7.4 6.3 5.1 3.8 2.4 1.2 0.3 0",
+      "layer": "per pixel, the layer that over the master gives the lifted master (premultiplied): alpha (want − under) / (1 − under), clear where the master already shows it; rows from the black bar (1938) down are the master's black"
+    },
+    "colors": {
+      "w": [
+        "mh2sketchpw/w.png (published, sha256 fd606f8f1934): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "u": [
+        "mh2sketchpw/u.png (published, sha256 5039b0cf314e): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "b": [
+        "mh2sketchpw/b.png (published, sha256 6557c3c07904): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "r": [
+        "mh2sketchpw/r.png (published, sha256 f1bbc067e089): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "g": [
+        "mh2sketchpw/g.png (published, sha256 f86cf5fb5e8e): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "m": [
+        "mh2sketchpw/m.png (published, sha256 4b0e9b17c6b8): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "c": [
+        "mh2sketchpw/c.png (published, sha256 a1dacf725361): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "wu": [
+        "mh2sketchpw/wu.png (published, sha256 061e7426bd7a): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "wb": [
+        "mh2sketchpw/wb.png (published, sha256 3814244e01fc): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "ub": [
+        "mh2sketchpw/ub.png (published, sha256 190b5b8723a7): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "ur": [
+        "mh2sketchpw/ur.png (published, sha256 6a2985c8ff29): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "br": [
+        "mh2sketchpw/br.png (published, sha256 625eaf0b14fb): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "bg": [
+        "mh2sketchpw/bg.png (published, sha256 431cb069c342): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "rg": [
+        "mh2sketchpw/rg.png (published, sha256 4d4a398b378e): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "rw": [
+        "mh2sketchpw/rw.png (published, sha256 c89f1b5085bf): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "gw": [
+        "mh2sketchpw/gw.png (published, sha256 ed42c31ea14f): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "gu": [
+        "mh2sketchpw/gu.png (published, sha256 153fa9ebeca8): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ]
+    },
+    "sourceFiles": [
+      "mh2sketchpw/b.png",
+      "mh2sketchpw/bg.png",
+      "mh2sketchpw/br.png",
+      "mh2sketchpw/c.png",
+      "mh2sketchpw/g.png",
+      "mh2sketchpw/gu.png",
+      "mh2sketchpw/gw.png",
+      "mh2sketchpw/m.png",
+      "mh2sketchpw/r.png",
+      "mh2sketchpw/rg.png",
+      "mh2sketchpw/rw.png",
+      "mh2sketchpw/u.png",
+      "mh2sketchpw/ub.png",
+      "mh2sketchpw/ur.png",
+      "mh2sketchpw/w.png",
+      "mh2sketchpw/wb.png",
+      "mh2sketchpw/wu.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.67 follow-up): the holofoil stamp's notch on the Modern Horizons 2 sketch walker — the ability box's foot (its black outline and the rim under it) arched over the oval, as MH2 #363 / #367 / #368 (stamped mythics) draw it. No CC piece and no scan is read by the build: every painted pixel is the published master's own outline, rim and black, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs WALKER_ARCH_LIFT_PX (thirteen stamped borderless walkers, 24.3 px at the centre from x 666 to x 834): the three sketch walkers read the same arch within the scans' precision (25.7 ± 1.5 px, x 660–840). Above it the box keeps its own pixels.",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval, as on the borderless walkers. Nothing of a hologram is in a piece."
     ]
   },
   "mh2sketchsaga": {
@@ -24867,6 +24966,1418 @@
       "c = the plain land l.png (the orange box of Fifth Edition 1997 on); w–g = the pack's coloured land boxes (wl … gl: the land frame, the box and its rings in the colour), toned onto the seven black-bordered basics of each colour (MIR, TMP, USG, MMQ, INV, ODY, ONS); the rings (the pack's Pinline mask) are their own region",
       "m = a render STAND-IN, never ticked: the plain land with the pack's gold text box laid in through its Rules mask, the box toned onto the gold prints' box. No three-colour 1997 land was measured; two-colour lands print a blend (TODO 4.6h)",
       "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED — the pack's 'Dual Land' mask (nested rectangles) is not what the prints do. The finished plain land whole (its gold outer and art rings: the dual prints' rings read 174/131/56 against the plain land's 185/142/53 and a basic's 55/90/107), with the pair's two coloured lands — each the pack's drawing with its own tones, on the PLAIN land's cut — blended left to right across one straight ramp 40→60 %W inside the text box and its ring. Measured on 36 two-colour lands, Sixth Edition 1999 → Onslaught 2002: box 40.0→59.9, ring 39.9→59.5; the lands of 1997 and 1998 (Fifth Edition, Tempest, Anthologies: 11 of 11) print the plain land's orange box and are not this look"
+    ]
+  },
+  "retrolandreprint": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100 (c.png 2010x2814, worked at 1500x2100); re-cut onto the 2024 reprints edge by edge (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — outer frame, art window, text box, the columns centred on the originals' 749.7 px; Catmull-Rom, premultiplied, one resample); blue, black and gold then toned region by region (printRecipe.tones: (in − from) + to in the frame body and the text box — the drawing's texture kept — and × to ÷ from per bevel and trim side, black's near-black sides by an offset); corners rounded to the importer radius",
+    "colors": {
+      "w": [
+        "img/frames/seventh/regular/wl.png"
+      ],
+      "u": [
+        "img/frames/seventh/regular/ul.png"
+      ],
+      "b": [
+        "img/frames/seventh/regular/bl.png"
+      ],
+      "r": [
+        "img/frames/seventh/regular/rl.png"
+      ],
+      "g": [
+        "img/frames/seventh/regular/gl.png"
+      ],
+      "c": [
+        "img/frames/seventh/regular/l.png"
+      ],
+      "m": [
+        "img/frames/seventh/regular/l.png"
+      ],
+      "wu": [
+        "built:c",
+        "(built:w | built:u across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "wb": [
+        "built:c",
+        "(built:w | built:b across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "ub": [
+        "built:c",
+        "(built:u | built:b across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "ur": [
+        "built:c",
+        "(built:u | built:r across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "br": [
+        "built:c",
+        "(built:b | built:r across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "bg": [
+        "built:c",
+        "(built:b | built:g across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "rg": [
+        "built:c",
+        "(built:r | built:g across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "rw": [
+        "built:c",
+        "(built:r | built:w across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "gw": [
+        "built:c",
+        "(built:g | built:w across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ],
+      "gu": [
+        "built:c",
+        "(built:g | built:u across procedural:ramp(40→60 %W)) (each on the cut of c, as drawn: no tones) through the regions text + trimL + trimT + trimR + trimB"
+      ]
+    },
+    "printRecipe": {
+      "w": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1255.25
+            ],
+            [
+              1862,
+              1861.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.77
+            ],
+            [
+              1347,
+              1352.77
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.996–1.014",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.919–1.013"
+          }
+        },
+        "tones": {
+          "body": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "text": "(in − 242, 212, 157) × 1 + 238, 204.5, 138.5",
+          "pin": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)"
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      },
+      "u": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1255.25
+            ],
+            [
+              1862,
+              1861.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.77
+            ],
+            [
+              1347,
+              1352.77
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.996–1.014",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.919–1.013"
+          }
+        },
+        "tones": {
+          "body": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "text": "(in − 187, 208, 210) × 1 + 158.5, 172, 168.5",
+          "pin": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)"
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      },
+      "b": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1254.75
+            ],
+            [
+              1862,
+              1861.5
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.27
+            ],
+            [
+              1347,
+              1353.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.997–1.012",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.916–1.014"
+          }
+        },
+        "tones": {
+          "body": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "text": "(in − 158, 160, 154) × 1 + 136, 137, 125",
+          "pin": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)"
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      },
+      "r": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1254.75
+            ],
+            [
+              1862,
+              1861.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.77
+            ],
+            [
+              1347,
+              1353.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.997–1.014",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.916–1.013"
+          }
+        },
+        "tones": {
+          "body": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "text": "(in − 249, 196, 175) × 1 + 214.5, 170, 135",
+          "pin": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)"
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      },
+      "g": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1254.75
+            ],
+            [
+              1862,
+              1861.5
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.77
+            ],
+            [
+              1347,
+              1353.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.997–1.012",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.916–1.013"
+          }
+        },
+        "tones": {
+          "body": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "text": "(in − 207, 217, 144) × 1 + 182, 180.5, 113.5",
+          "pin": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "obevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "abevelB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimL": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimT": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimR": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)",
+          "trimB": "× 1.000 / 1.000 / 1.000 (128, 128, 128 → 128, 128, 128)"
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      },
+      "c": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1254.75
+            ],
+            [
+              1862,
+              1861.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.77
+            ],
+            [
+              1347,
+              1353.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.997–1.014",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.916–1.013"
+          }
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      },
+      "m": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1254.75
+            ],
+            [
+              1862,
+              1861.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              148.77
+            ],
+            [
+              1347,
+              1353.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.997–1.014",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.916–1.013"
+          }
+        },
+        "regions": "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's",
+        "rings": "img/frames/seventh/regular/pinline.svg = region \"pin\""
+      }
+    },
+    "sourceFiles": [
+      "img/frames/seventh/regular/bl.png",
+      "img/frames/seventh/regular/gl.png",
+      "img/frames/seventh/regular/l.png",
+      "img/frames/seventh/regular/pinline.svg",
+      "img/frames/seventh/regular/rl.png",
+      "img/frames/seventh/regular/ul.png",
+      "img/frames/seventh/regular/wl.png"
+    ],
+    "notes": [
+      "the 2021+ REPRINTS on the 1997 frame (owner 2026-12-05, TODO 4.10e), defined by the newest family — Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad Remastered, Commander Masters' basics: one identical design. The pack's drawing is theirs; as drawn it is their colour on w r g, the artifact, the colourless and the plain land (frame body / box ΔE ≤ 6.5 / 7.6), and blue, black, gold and the basic lands' boxes are toned onto them; every constant read off the per-pixel median of each key's prints once (scripts/lib/seventh-reprint.mjs) — no scan is read by the build",
+      "the originals (Mirage 1996 → Scourge 2003) are `retro` / `retroland`; Time Spiral's timeshifted 2006 redrawing is neither (it imports nearest)",
+      "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
+      "m = the PLAIN land l.png, the same drawing as c (owner 2026-12-05): the reprints' three-colour lands print its orange box — BRC #179 Crumbling Necropolis reads ΔE2000 0.7–3.2 from its own set's plain lands (Ash Barrens #174, Buried Ruin #177, Myriad Landscape #190, Reliquary Tower #196; the box face's median, ink left out), BRC #173 Arcane Sanctum the same drawing on a paler, pinker scan (5.2–6.3); against this master 6.1 and 10.6 (ΔE76 12.8 / 24.3), where the gold-box stand-in it replaces read 19.7 and 15.7 (ΔE76 32.7 / 22.0) — BRC's own plain lands read 5.6–8.2 from the master (Commander 2022's printing; the 2024 family's, which the masters follow, 2.4). Ticked with the frame's other keys: the two-colour pairs ride the m tick (owner V-A), and a two-colour land with its switch off draws the plain land",
+      "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame. The sides are AS DRAWN, never the basics' box tone (the #870 check, 2026-12-05): their boxes read ΔE76 1.7–7.7 (mean 4.5) from the twenty duals' — the per-strip MEDIANS of the box's margins (x 250–430 and 1070–1250, y 1745–1830; by the strips' means 1.8–11.6) — where the basics' tone put them 6.0–16.8 (mean 12.9) off — the duals print their boxes lighter than the basics'"
+    ]
+  },
+  "retroreprint": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packSeventh.js 'Seventh Edition' (w u b r g m, a, c)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "transforms": "native 1500x2100 (c.png 2010x2814, worked at 1500x2100); re-cut onto the 2024 reprints edge by edge (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — outer frame, art window, text box, the columns centred on the originals' 749.7 px; Catmull-Rom, premultiplied, one resample); blue, black and gold then toned region by region (printRecipe.tones: (in − from) + to in the frame body and the text box — the drawing's texture kept — and × to ÷ from per bevel and trim side, black's near-black sides by an offset); corners rounded to the importer radius",
+    "colors": {
+      "a": [
+        "img/frames/seventh/regular/a.png"
+      ],
+      "w": [
+        "img/frames/seventh/regular/w.png"
+      ],
+      "u": [
+        "img/frames/seventh/regular/u.png"
+      ],
+      "b": [
+        "img/frames/seventh/regular/b.png"
+      ],
+      "r": [
+        "img/frames/seventh/regular/r.png"
+      ],
+      "g": [
+        "img/frames/seventh/regular/g.png"
+      ],
+      "c": [
+        "img/frames/seventh/regular/c.png"
+      ],
+      "m": [
+        "img/frames/seventh/regular/m.png"
+      ]
+    },
+    "printRecipe": {
+      "a": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1253.5
+            ],
+            [
+              1862,
+              1863.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              153.27
+            ],
+            [
+              1347,
+              1348.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.996–1.004",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.976–1.049"
+          }
+        }
+      },
+      "w": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1250.75
+            ],
+            [
+              1862,
+              1869.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              153.02
+            ],
+            [
+              1347,
+              1348.77
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.962–1.016",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.967–1.046"
+          }
+        }
+      },
+      "u": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1257.25
+            ],
+            [
+              1862,
+              1871.3
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              151.02
+            ],
+            [
+              1347,
+              1352.27
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.949–1.028",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.925–1.021"
+          }
+        },
+        "tones": {
+          "body": "(in − 63.3, 150.6, 189.4) × 1 + 38.5, 154.8, 168.1",
+          "text": "(in − 231, 240.9, 252.4) × 1 + 214.1, 230, 236",
+          "obevelL": "× 0.895 / 0.846 / 0.651 (44.6, 96.3, 131.8 → 39.9, 81.5, 85.8)",
+          "obevelT": "× 0.673 / 1.000 / 0.899 (108.8, 161.4, 194.8 → 73.2, 161.4, 175.2)",
+          "obevelR": "× 1.177 / 1.203 / 1.068 (107.5, 154.9, 190.9 → 126.5, 186.4, 203.9)",
+          "obevelB": "× 0.945 / 0.845 / 0.678 (43.7, 113.7, 145.2 → 41.3, 96.1, 98.4)",
+          "abevelL": "× 1.287 / 1.127 / 1.039 (109.5, 163.7, 196.1 → 140.9, 184.5, 203.7)",
+          "abevelT": "× 0.978 / 1.076 / 0.855 (46.2, 104.7, 136.2 → 45.2, 112.7, 116.4)",
+          "abevelR": "× 1.014 / 1.151 / 0.817 (42, 83.9, 123.5 → 42.6, 96.6, 100.9)",
+          "abevelB": "× 1.218 / 1.054 / 1.025 (118.4, 183.9, 206.3 → 144.2, 193.9, 211.4)",
+          "trimL": "× 0.920 / 0.972 / 0.954 (208.7, 226.2, 240.5 → 192.1, 219.9, 229.4)",
+          "trimT": "× 0.834 / 0.949 / 0.954 (198.6, 220.5, 236.8 → 165.6, 209.3, 225.9)",
+          "trimR": "× 0.828 / 0.950 / 0.958 (200.1, 221.3, 236.5 → 165.6, 210.2, 226.5)",
+          "trimB": "× 0.943 / 0.987 / 0.965 (208.6, 226.9, 241.2 → 196.7, 224, 232.7)"
+        }
+      },
+      "b": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1255.5
+            ],
+            [
+              1862,
+              1868.5
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              153.02
+            ],
+            [
+              1347,
+              1351.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.967–1.013",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.940–1.046"
+          }
+        },
+        "tones": {
+          "body": "(in − 23.5, 17.8, 17.8) × 1 + 38.2, 32.6, 21",
+          "text": "(in − 233.8, 199.5, 143.5) × 1 + 232.7, 191, 131.6",
+          "obevelL": "(in − 15.4, 10.8, 10.8) × 1 + 66.8, 63.1, 49.3",
+          "obevelT": "× 1.118 / 1.139 / 0.951 (79.8, 75, 75 → 89.2, 85.4, 71.3)",
+          "obevelR": "× 1.217 / 1.278 / 1.077 (81.7, 77.1, 77.1 → 99.4, 98.5, 83)",
+          "obevelB": "(in − 16.3, 11.7, 11.7) × 1 + 71.9, 72.1, 53.3",
+          "abevelL": "× 1.366 / 1.406 / 1.280 (80.3, 75.7, 75.7 → 109.7, 106.4, 96.9)",
+          "abevelT": "(in − 15.4, 10.8, 10.8) × 1 + 54.1, 46.1, 35.4",
+          "abevelR": "(in − 15.4, 10.7, 10.7) × 1 + 34.8, 26.7, 17.5",
+          "abevelB": "× 1.366 / 1.417 / 1.258 (80.7, 76.1, 76.1 → 110.2, 107.8, 95.7)"
+        },
+        "textBox": "cut by colour (no drawn outline), no trim ring"
+      },
+      "r": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1252.75
+            ],
+            [
+              1862,
+              1863.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              152.77
+            ],
+            [
+              1347,
+              1346.77
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.989–1.004",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.991–1.043"
+          }
+        }
+      },
+      "g": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1256.5
+            ],
+            [
+              1862,
+              1871.75
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              158.02
+            ],
+            [
+              1347,
+              1335.52
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.946–1.021",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.991–1.127"
+          }
+        }
+      },
+      "c": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1252.75
+            ],
+            [
+              1862,
+              1863.25
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              152.27
+            ],
+            [
+              1347,
+              1348.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.989–1.004",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.976–1.036"
+          }
+        }
+      },
+      "m": {
+        "cut": {
+          "y": [
+            [
+              82.5,
+              82.25
+            ],
+            [
+              210,
+              210.25
+            ],
+            [
+              1136,
+              1136.5
+            ],
+            [
+              1253.5,
+              1255.25
+            ],
+            [
+              1862,
+              1867.5
+            ],
+            [
+              2017,
+              2018.38
+            ]
+          ],
+          "xUpper": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              181,
+              173.27
+            ],
+            [
+              1329,
+              1328.02
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "xLower": [
+            [
+              79.5,
+              70.4
+            ],
+            [
+              158.5,
+              151.02
+            ],
+            [
+              1347,
+              1346.27
+            ],
+            [
+              1430,
+              1429.02
+            ]
+          ],
+          "lerpRows": [
+            1172,
+            1244
+          ],
+          "localStretch": {
+            "y": "0.973–1.011",
+            "xUpper": "1.000–1.013",
+            "xLower": "0.997–1.021"
+          }
+        },
+        "tones": {
+          "body": "(in − 124.5, 109.5, 43.4) × 1 + 129.8, 112.1, 64.7",
+          "text": "(in − 193.1, 170.1, 172.2) × 1 + 196.6, 179.1, 181.1",
+          "obevelL": "× 0.471 / 0.465 / 1.040 (73.5, 63.5, 22.3 → 34.6, 29.5, 23.2)",
+          "obevelT": "× 1.194 / 1.169 / 1.367 (166.6, 155.7, 105 → 199, 182, 143.5)",
+          "obevelR": "× 1.306 / 1.274 / 1.480 (138.4, 128.2, 85.9 → 180.8, 163.3, 127.1)",
+          "obevelB": "× 0.485 / 0.463 / 0.933 (94, 82.9, 31.4 → 45.6, 38.4, 29.3)",
+          "abevelL": "× 1.201 / 1.168 / 1.328 (160.6, 149.8, 102.5 → 192.9, 174.9, 136.1)",
+          "abevelT": "× 0.383 / 0.351 / 0.420 (127.8, 117.8, 65.5 → 49, 41.4, 27.5)",
+          "abevelR": "× 0.514 / 0.489 / 0.774 (95.4, 84.9, 38.1 → 49, 41.5, 29.5)",
+          "abevelB": "× 1.164 / 1.134 / 1.271 (174.6, 164.7, 116.4 → 203.2, 186.7, 147.9)",
+          "trimL": "× 1.245 / 1.298 / 1.282 (177.1, 160.4, 163.1 → 220.5, 208.2, 209.1)",
+          "trimT": "× 0.784 / 0.783 / 0.778 (207.7, 189.2, 191.3 → 162.8, 148.1, 148.9)",
+          "trimR": "× 0.826 / 0.819 / 0.830 (218.9, 203.5, 206 → 180.9, 166.6, 171)",
+          "trimB": "× 1.278 / 1.352 / 1.338 (169.6, 150.2, 153.1 → 216.7, 203, 204.8)"
+        }
+      }
+    },
+    "sourceFiles": [
+      "img/frames/seventh/regular/a.png",
+      "img/frames/seventh/regular/b.png",
+      "img/frames/seventh/regular/c.png",
+      "img/frames/seventh/regular/g.png",
+      "img/frames/seventh/regular/m.png",
+      "img/frames/seventh/regular/r.png",
+      "img/frames/seventh/regular/u.png",
+      "img/frames/seventh/regular/w.png"
+    ],
+    "notes": [
+      "the 2021+ REPRINTS on the 1997 frame (owner 2026-12-05, TODO 4.10e), defined by the newest family — Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad Remastered, Commander Masters' basics: one identical design. The pack's drawing is theirs; as drawn it is their colour on w r g, the artifact, the colourless and the plain land (frame body / box ΔE ≤ 6.5 / 7.6), and blue, black, gold and the basic lands' boxes are toned onto them; every constant read off the per-pixel median of each key's prints once (scripts/lib/seventh-reprint.mjs) — no scan is read by the build",
+      "the originals (Mirage 1996 → Scourge 2003) are `retro` / `retroland`; Time Spiral's timeshifted 2006 redrawing is neither (it imports nearest)",
+      "c = the pack's c.png, the 2024 COLOURLESS (Eldrazi) frame, drawn at 2010 × 2814 and worked at 1500 × 2100 (Modern Horizons 3 #384–389, Innistrad Remastered #329–332: frame body / box ΔE 0.7 / 0.8, as drawn); a = the pack's ARTIFACT frame, the master a colourless artifact paints",
+      "m = the pack's GOLD drawing, toned (on the reprints the pack's gold is the printed drawing; the originals' retro/m keeps the MSE artwork)"
     ]
   },
   "room": {

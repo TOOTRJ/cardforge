@@ -283,6 +283,11 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   alphaland: ALL_BORDER,
   retro: ALL_BORDER,
   retroland: ALL_BORDER,
+  // The 1997 frame's reprint look (TODO 4.10e, the same Seventh drawing on
+  // the 2024 reprints' shape): the black border all round, as every reprint
+  // prints it, cut at the one card corner by the importer.
+  retroreprint: ALL_BORDER,
+  retrolandreprint: ALL_BORDER,
   modern: ALL_BORDER,
   modernland: ALL_BORDER,
   future: ALL_BORDER,
