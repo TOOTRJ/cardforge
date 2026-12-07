@@ -337,11 +337,11 @@ export type ScryfallImportPatch = {
    *  (stampOfPrinting). The save drops it where the landed frame has no
    *  notch (a stamped SLD token, a UB emblem). */
   printed_stamp?: HoloStampSwitch;
-  /** `"white"` for a white-bordered printing (TODO 4.30; `border_color`),
-   *  else absent: the card's border switch follows the printing. The save
-   *  keeps it only where the landed frame draws the white border (the 1997
-   *  and 2003 frames). */
-  printed_border?: "white";
+  /** `"white"` for a white-bordered printing (TODO 4.30), `"gold"` for a
+   *  gold-bordered one (TODO 4.69; `border_color`), else absent: the card's
+   *  border follows the printing. The save keeps it only where the landed
+   *  frame draws that border (the 1997 and 2003 frames). */
+  printed_border?: "white" | "gold";
   /** The FIRST part's own frame colour (TODO 4.26, M2;
    *  ImportedAnatomyFacts): a split or aftermath half's, from its cost,
    *  where it is not the card's whole colour. */
@@ -1508,6 +1508,15 @@ export function starOfPrinting(card: Pick<ScryfallCard, "finishes">): true | und
     : undefined;
 }
 
+/** The border a printing prints, as the import names it (TODO 4.30 white,
+ *  4.69 gold): the key only for those two colours — black, borderless,
+ *  silver and yellow name none (the black border is absent; the rest are
+ *  drawn nowhere yet, the registry's `border` gap). */
+export function printedBorderOf(card: Pick<ScryfallCard, "border_color">): { printed_border?: "white" | "gold" } {
+  const border = (card.border_color ?? "").trim().toLowerCase();
+  return border === "white" || border === "gold" ? { printed_border: border } : {};
+}
+
 /**
  * The holofoil stamp a printing carries (ScryfallImportPatch.printed_stamp,
  * TODO 4.9c): "oval" for Scryfall's `security_stamp` oval (every 2015-frame
@@ -2630,8 +2639,8 @@ export function mapScryfallToFormPatch(
     printed_star: starOfPrinting(card),
     // …and the holofoil stamp it carries (TODO 4.9c).
     printed_stamp: stampOfPrinting(card),
-    // …and its border (TODO 4.30): white, or no key at all.
-    ...((card.border_color ?? "").trim().toLowerCase() === "white" ? { printed_border: "white" as const } : {}),
+    // …and its border (TODO 4.30, 4.69): white or gold, or no key at all.
+    ...printedBorderOf(card),
     // …and its first part's own colour (TODO 4.26, M2): a split or
     // aftermath half's, where it is not the card's whole colour.
     ...(() => {

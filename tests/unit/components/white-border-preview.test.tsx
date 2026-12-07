@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 vi.mock("sonner", () => ({ toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
@@ -17,9 +17,10 @@ import type { FrameStyle } from "@/types/card";
 // TODO 4.30 in the browser: the PREVIEW draws the white border from the same
 // data: URL the bake draws (lib/cards/white-border.ts — one image over the
 // whole card, right after the frame, under every text layer), only for a
-// card whose switch says "white" on a frame that declares it; and the
-// creator's switch — off on a new card, shown only on those frames, writing
-// "white" / "black" into the form. The bake half:
+// card whose border says "white" on a frame that declares it; and the
+// creator's border row (a switch until TODO 4.69 added Gold: now Black |
+// White | Gold chips) — Black on a new card, shown only on those frames,
+// writing "white" / "black" into the form. The bake half:
 // tests/unit/render/white-border-bake.test.tsx; in Chromium at 750 and HD:
 // the PR's parity run.
 // ---------------------------------------------------------------------------
@@ -95,42 +96,44 @@ function Harness({ template, stored = false, border }: { template: string; store
     </FormProvider>
   );
 }
-const borderSwitch = () => screen.queryByRole("switch", { name: "White border" });
+const borderRow = () => screen.queryByRole("radiogroup", { name: "Border" });
+const whiteChip = () => within(borderRow()!).getByRole("radio", { name: "White" });
+const blackChip = () => within(borderRow()!).getByRole("radio", { name: "Black" });
 const style = () => JSON.parse(screen.getByTestId("style").textContent ?? "{}") as Record<string, unknown>;
 
-describe("the creator's switch", () => {
-  it.each(["retro", "retroland", "modern", "modernland"])("%s: shown, OFF on a new card, with plain copy and no hint", (template) => {
+describe("the creator's border row", () => {
+  it.each(["retro", "retroland", "modern", "modernland"])("%s: shown, BLACK on a new card, with plain copy and no hint", (template) => {
     render(<Harness template={template} />);
-    const sw = borderSwitch();
-    expect(sw).not.toBeNull();
-    expect(sw!.getAttribute("aria-checked")).toBe("false");
+    expect(borderRow()).not.toBeNull();
+    expect(whiteChip().getAttribute("aria-checked")).toBe("false");
+    expect(blackChip().getAttribute("aria-checked")).toBe("true");
     expect("border" in style()).toBe(false);
-    expect(screen.getByText(/As core sets printed until 2007/)).toBeTruthy();
+    expect(screen.getByText(/as core sets printed until 2007/)).toBeTruthy();
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
-  it("on writes \"white\", off writes \"black\" (never stored — the save drops it)", () => {
+  it("White writes \"white\", Black writes \"black\" (never stored — the save drops it)", () => {
     render(<Harness template="modern" />);
-    fireEvent.click(borderSwitch()!);
+    fireEvent.click(whiteChip());
     expect(style().border).toBe("white");
-    expect(borderSwitch()!.getAttribute("aria-checked")).toBe("true");
-    fireEvent.click(borderSwitch()!);
+    expect(whiteChip().getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(blackChip());
     expect(style().border).toBe("black");
-    expect(borderSwitch()!.getAttribute("aria-checked")).toBe("false");
+    expect(whiteChip().getAttribute("aria-checked")).toBe("false");
   });
 
-  it("a stored white-bordered card opens with it on; a stored black one off, with no \"New:\" hint", () => {
+  it("a stored white-bordered card opens on White; a stored black one on Black, with no \"New:\" hint", () => {
     render(<Harness template="retro" stored border="white" />);
-    expect(borderSwitch()!.getAttribute("aria-checked")).toBe("true");
+    expect(whiteChip().getAttribute("aria-checked")).toBe("true");
     cleanup();
     render(<Harness template="retro" stored />);
-    expect(borderSwitch()!.getAttribute("aria-checked")).toBe("false");
+    expect(blackChip().getAttribute("aria-checked")).toBe("true");
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
   it.each(["m15", "agclassic", "alphaland", "m15borderless", "split"])("%s: not shown — the frame draws no white border", (template) => {
     render(<Harness template={template} />);
-    expect(borderSwitch()).toBeNull();
+    expect(borderRow()).toBeNull();
   });
 });
 
