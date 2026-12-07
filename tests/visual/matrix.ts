@@ -1006,6 +1006,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   ["mh2sketch", ["w", "u", "b", "r", "g", "c", "wub"]],
   ["mh2sketchartifact", ["c", "u"]],
   ["m15ubartifact", ["c", "u"]],
+  // TODO 4.25 follow-up: the Universes Beyond Vehicle's crown — the artifact
+  // silver on a colourless Vehicle (WHO #171 Bessie), its colour on a
+  // coloured one (FIN #60), gold on three colours.
+  ["m15ubvehicle", ["c", "u", "wub"]],
   ["m15ubland", ["g", "c"]],
   ["m15land", ["g", "c", "wub"]],
   // TODO 4.6f (wave 2a): the borderless FLOATING crown, baked into the
@@ -1643,6 +1647,9 @@ const KIND_ANATOMY_CASES: readonly [FrameTemplate, CardKind, VisualColour, strin
   // oddest — two digits a side (the stat fit) and a star.
   ["m15vehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
   ["m15vehicle", "artifact", "r", "@star", { power: "*", toughness: "5" }],
+  // TODO 4.25 follow-up: the Universes Beyond Vehicle's toned plate, its
+  // white digits at their widest.
+  ["m15ubvehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
   // TODO 4.7: the Nyx dress as the cards that wear it — an Enchantment
   // Creature with its plate at its widest, a legendary Enchantment Artifact
   // (the colour's starfield, never an artifact frame: LCC #146) and a
@@ -2612,6 +2619,9 @@ export function visualCases(): VisualCase[] {
   // (new cases), at the 750 bake and at the stored bake's size.
   add("m15ub", "creature", "u", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   add("m15ubartifact", "artifact", "c", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("m15ubartifact", "auto", { rarity: "uncommon" }) });
+  // …and the Universes Beyond Vehicle's (TODO 4.25 follow-up): a common's
+  // matte triangle in its notch (FIN #252 Adventurer's Airship).
+  add("m15ubvehicle", "artifact", "c", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ubvehicle", "auto", { rarity: "common" }) });
   add("m15ub", "creature", "r", "long", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   // TODO 4.25 / 4.39: the Universes Beyond full-art basic (a new template,
   // no stored card: new cases, no bump) — a basic's common on "auto" (the
@@ -3268,8 +3278,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15mutate",
   // TODO 4.7: the Prototype frame (the artifact's notch under every band).
   "prototype",
-  // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
-  "m15ub", "m15ubartifact", "m15ubland",
+  // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp (and the
+  // Vehicle's, its follow-up: m15ubartifact's notch over the bronze frame).
+  "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // …and their extended-art dress's (the pack's own piece).
   "extendedartub", "extendedartubland",
   // TODO 4.9d: the borderless frames' arch (our own lifted pinline).
@@ -3354,7 +3365,7 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15artifact", "m15vehicle", "m15nyx", "m15land", "m15snow", "m15snowland",
   // TODO 4.7's mutate: M15's pair notch over the mutate frame's pair masters.
   "m15mutate",
-  "m15ub", "m15ubartifact", "m15ubland",
+  "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // TODO 4.25: the Universes Beyond extended-art pairs (one piece per pair,
   // the same bar on the spell, hybrid and land pair masters).
   "extendedartub", "extendedartubland",
@@ -3916,8 +3927,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15mutate",
   // The adventure frame (TODO 4.6f): each storybook page split, both dresses.
   "adventure",
-  // The Universes Beyond frames (TODO 4.25): their M15 twins' dresses.
-  "m15ub", "m15ubartifact", "m15ubland",
+  // The Universes Beyond frames (TODO 4.25): their M15 twins' dresses (the
+  // Vehicle, its follow-up: m15ubartifact's split over the bronze frame).
+  "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // The extended-art frame and its land dress (TODO 4.7 follow-up, owner
   // Round 63): m15's two dresses over the extended pack, the land's split.
   "extendedart", "extendedartland",
