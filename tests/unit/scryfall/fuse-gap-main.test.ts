@@ -37,6 +37,12 @@ import { allFixturePrintings } from "./fixture-printings";
 // (Before the PR, every fixture printing's outcome on the four lists was
 // also compared, hash for hash, with one recorded on origin/main fb08877a0:
 // 4,589 printings, no difference but the fuse printings' match.)
+// Since the fuse dress (TODO 4.7's fuse) "every combo" here leaves the
+// dress's own ticks out — the recording's list, which knew no such template:
+// what a fuse printing does once the dress is verified is
+// fuse-dress-imports.test.ts's. The 2003-frame printings' match moved with
+// it too (`fuse/older`: layout/older's words, a key of its own, the dress
+// named once verified); their landing is still main's.
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -55,7 +61,8 @@ const STATES: Record<string, ReadonlySet<string>> = {
   prod: productionKeys(),
   none: new Set(),
   "prod+split": new Set([...productionKeys(), ...KEYS.map((k) => frameComboKey("split", k))]),
-  all: new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => KEYS.map((k) => frameComboKey(t, k)))),
+  // (Every combo but the fuse dress's own — main's "all": see above.)
+  all: new Set(FRAME_TEMPLATE_VALUES.filter((t) => t !== "fuse").flatMap((t) => KEYS.map((k) => frameComboKey(t, k)))),
 };
 
 /** JSON with its keys sorted: the same outcome however its object was built. */
@@ -73,11 +80,15 @@ const hash = (value: unknown) => createHash("sha256").update(canonical(value)).d
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
-/** A printing's landing on one list — everything but the registry's match. */
+/** A printing's landing on one list — everything but the registry's match
+ *  (the finalized one, and — since the fuse dress, TODO 4.7's fuse — the
+ *  STATIC one a fuse printing's import keeps beside it, `printed_fuse_main`:
+ *  a match, held by matchOf below). */
 function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
   const bulkInput = { patch: finalized, fallbackTitle: card.name, scryfallSet: card.set, verifiedKeys: verified };
-  const { frame_match: match, ...patch } = finalized as typeof finalized & { frame_match?: Record<string, unknown> };
+  const { frame_match: match, printed_fuse_main: _static, ...patch } = finalized as typeof finalized & { frame_match?: Record<string, unknown> };
+  void _static;
   return {
     import: patch,
     // Where the import lands: the match's own frame, or the one it lands on.
@@ -88,10 +99,15 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   };
 }
 
-/** The registry's match on one list: the static one and the one the import carries. */
+/** The registry's match on one list: the static one and the one the import
+ *  carries (with, for a fuse printing, the static one it keeps beside it). */
 function matchOf(card: ScryfallCard, verified: ReadonlySet<string>) {
-  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified) as { frame_match?: unknown };
-  return { static: frameMatchFromScryfall(card), finalized: finalized.frame_match ?? null };
+  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified) as { frame_match?: unknown; printed_fuse_main?: unknown };
+  return {
+    static: frameMatchFromScryfall(card),
+    finalized: finalized.frame_match ?? null,
+    ...(finalized.printed_fuse_main ? { kept: finalized.printed_fuse_main } : {}),
+  };
 }
 
 const everyList = <T,>(fn: (verified: ReadonlySet<string>) => T) => Object.values(STATES).map((verified) => fn(verified));
@@ -101,6 +117,10 @@ const matchHash = (card: ScryfallCard) => hash(everyList((verified) => matchOf(c
 /** The printings the gap names: a fuse split card on the 2015 frame. */
 const isFuse2015 = (card: ScryfallCard) =>
   card.layout === "split" && card.frame === "2015" && (card.keywords ?? []).some((k) => k.toLowerCase() === "fuse");
+/** …and the fuse printings on an older frame (DGM's): `fuse/older` since
+ *  the fuse dress (TODO 4.7's fuse). */
+const isFuseOlder = (card: ScryfallCard) =>
+  card.layout === "split" && card.frame !== "2015" && (card.keywords ?? []).some((k) => k.toLowerCase() === "fuse");
 
 const FUSE_PRINTINGS = Object.fromEntries(
   Object.entries((fixture as { printings: Record<string, unknown> }).printings).map(([key, raw]) => [key, scryfallCardSchema.parse(raw) as ScryfallCard]),
@@ -139,8 +159,9 @@ describe.skipIf(Boolean(capture))("the fuse gap moves the fuse printings' match 
     for (const [key, card] of Object.entries(FUSE_PRINTINGS)) {
       if (landingHash(card) !== main.landings[key]) landed.push(key);
       const same = matchHash(card) === main.matches[key];
-      // The 2015 printings' match is what moved; every other one's is main's.
-      if (same === isFuse2015(card)) matched.push(`${key} (${same ? "unchanged" : "changed"})`);
+      // The 2015 printings' match is what moved — and, since the fuse dress,
+      // the 2003 ones' (their key); every other one's is main's.
+      if (same === (isFuse2015(card) || isFuseOlder(card))) matched.push(`${key} (${same ? "unchanged" : "changed"})`);
     }
     expect(landed).toEqual([]);
     expect(matched).toEqual([]);
@@ -154,7 +175,7 @@ describe.skipIf(Boolean(capture))("the fuse gap moves the fuse printings' match 
     const rules = FRAME_SIGNATURE_RULES as unknown as { key: string }[];
     const removed: { at: number; rule: { key: string } }[] = [];
     for (let at = rules.length - 1; at >= 0; at -= 1) {
-      if (rules[at]!.key.startsWith("fuse/2015")) removed.unshift({ at, rule: rules.splice(at, 1)[0]! });
+      if (rules[at]!.key.startsWith("fuse/")) removed.unshift({ at, rule: rules.splice(at, 1)[0]! });
     }
     let without = new Map<string, { match: string; landing: string }>();
     try {
@@ -163,6 +184,8 @@ describe.skipIf(Boolean(capture))("the fuse gap moves the fuse printings' match 
       expect(keys).toContain("fuse/2015");
       expect(keys).toContain("fuse/2015+fuse");
       expect(keys).toContain("fuse/2015+playtest");
+      // …and the 2003 printings' rule (TODO 4.7's fuse dress).
+      expect(keys).toContain("fuse/older");
       without = new Map([...printings].map(([key, card]) => [key, { match: matchHash(card), landing: landingHash(card) }]));
     } finally {
       for (const { at, rule } of removed) rules.splice(at, 0, rule);
@@ -171,18 +194,24 @@ describe.skipIf(Boolean(capture))("the fuse gap moves the fuse printings' match 
 
     const changed: string[] = [];
     let fuse = 0;
+    let older = 0;
     for (const [key, card] of printings) {
       const a = withRule.get(key)!;
       const b = without.get(key)!;
       if (a.landing !== b.landing) changed.push(`${key}: landing`);
-      if (isFuse2015(card)) {
-        fuse += 1;
+      if (isFuse2015(card) || isFuseOlder(card)) {
+        if (isFuse2015(card)) fuse += 1;
+        else older += 1;
         if (a.match === b.match) changed.push(`${key}: the fuse printing's match didn't move`);
       } else if (a.match !== b.match) changed.push(`${key}: match`);
     }
     expect(changed).toEqual([]);
-    // The fuse fixture's 2015 printings (24) and the part-colour fixture's
-    // Wear // Tear CMR #456.
-    expect(fuse).toBe(25);
+    // The fuse fixture's 2015 printings (24), the part-colour fixture's
+    // Wear // Tear CMR #456 — and, since the fuse dress (TODO 4.7's fuse),
+    // its four references in the reference-printings fixture (CMR #456, DMC
+    // #174, MOC #343, GK1 #45).
+    expect(fuse).toBe(29);
+    // …and its 2003-frame printings (21), and any other fixture's DGM card.
+    expect(older).toBeGreaterThanOrEqual(21);
   }, 600_000);
 });

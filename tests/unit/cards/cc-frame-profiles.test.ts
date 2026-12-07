@@ -30,6 +30,9 @@ describe("Card Conjurer frame profiles", () => {
     aftermath: -8.6 / 1500,
     battle: 2 / 2100,
     split: undefined,
+    // The split frame's fuse dress (TODO 4.7's fuse): split's slots on the
+    // same bars (FUSE_HALF_RECUT moves the halves as split's).
+    fuse: undefined,
     // The Room (TODO 4.27, PipGlyph's derivation of the split masters): the
     // split's slots 32 px up with the name bar, no lift (print centres the
     // discs on 128–130 px, ours 125: the second face's lift is a follow-up).

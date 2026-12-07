@@ -373,6 +373,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // from 2814 × 2010 with its border kept (the MSE battle was a borderless
   // PNG whose ring baked the root's #101015, 7.7).
   split: ALL_BORDER,
+  // …and its fuse dress (TODO 4.7's fuse): the same pack's border, cut at
+  // the one corner by the importer.
+  fuse: ALL_BORDER,
   battle: ALL_BORDER,
   // The Room (TODO 4.27): the split masters' own black border, whole (its
   // build moves the halves inside it).

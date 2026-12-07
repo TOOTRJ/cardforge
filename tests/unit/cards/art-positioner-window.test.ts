@@ -130,6 +130,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   flip: { front: [1273, 691] },
   // Landscape canvas; the right half has its own window.
   split: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
+  // The fuse dress (TODO 4.7's fuse): split's windows.
+  fuse: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
   // The bottom half is drawn in this box and turned a quarter turn.
   aftermath: { front: [1273, 471], second: { size: [741, 427], rotation: 90 } },
   // Landscape canvas (TODO 4.27): ONE picture across both doors — the

@@ -712,7 +712,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and each part in its own colour (TODO 4.26) on split, aftermath
       // and the Prepare frame (…and the Omen page and the Room's doors, TODO 4.27).
       // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)
-      const part = template === "split" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
+      const part = template === "split" || template === "fuse" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
       // borderless entries that declare it.
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};

@@ -361,6 +361,15 @@ export type ScryfallImportPatch = {
    *  Prototype line until the frame's AI PR). The finalized patch keeps it
    *  for them; the creator reads nothing of it. */
   printed_prototype_main?: PrototypeImportFallback;
+  /** A fuse printing finalized ONTO the split frame's fuse dress (TODO 4.7's
+   *  fuse): the registry's static match it was finalized from. Written by
+   *  finalizeImportMatch alone, on that swap — never by the mapper, so a
+   *  patch short of the dress is main's byte for byte. A second pass
+   *  (finalizeImportMatch: Bulk Customize and Re-art finalize the import,
+   *  then the remix finalizes it again) restarts from it (fuseMainPatch), so
+   *  every remix — the AI kept off the dress until its own PR — lands as
+   *  main's import did. The creator reads nothing of it. */
+  printed_fuse_main?: FrameMatch;
   /** `true` for a two-colour Zendikar Expedition (TODO 4.11, owner
    *  2026-10-22; twoColourLandOnPlainFrame): its frame draws the plain land
    *  master `c` (FrameStyle.plainLandMaster) while `color_identity` stays

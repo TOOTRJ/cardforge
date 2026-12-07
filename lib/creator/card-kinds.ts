@@ -725,6 +725,10 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   mh2sketchaftermath: ["aftermath"],
   mh2sketchsaga: ["saga"],
   mh2sketchpw: ["planeswalker"],
+  // The split frame's fuse dress (TODO 4.7's fuse) is new — no stored card
+  // sits on it — and the Split kind's alone, as the split frame it
+  // re-dresses.
+  fuse: ["split"],
   m15borderless:["creature", "instant", "sorcery", "enchantment", "artifact"],
   m15borderlessartifact: ["artifact", "creature"],
   // The light box (TODO 4.37) dresses what its dark twin dresses: a new
@@ -952,6 +956,10 @@ const LAYOUT_FRAME_CARD_TYPES: Partial<Record<FrameTemplate, readonly CardType[]
   // them (a saga whose words say Creature prints on the saga creature body).
   mh2sketchaftermath: LAYOUT_KIND_CARD_TYPES.aftermath,
   mh2sketchsaga: LAYOUT_KIND_CARD_TYPES.saga,
+  // The split frame's fuse dress (TODO 4.7's fuse): the split's own types
+  // (every fuse half is an instant or a sorcery) — new, so no stored card of
+  // another type predates it.
+  fuse: LAYOUT_KIND_CARD_TYPES.split,
   // The Room (TODO 4.27): an enchantment, every printing — new, so no
   // stored card of another type predates it.
   room: LAYOUT_KIND_CARD_TYPES.room,

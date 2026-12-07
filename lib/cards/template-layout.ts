@@ -561,6 +561,13 @@ export type TwoColorSplit = {
  *  finish masks). */
 export type PartColorSeam = { axis: "x" | "y"; atPct: number; exact?: true };
 
+/** The fuse bar's line — see FrameProfile.fuseBar. */
+export type FuseBarSlot = {
+  /** The box: its rect (the bar's paper), size (the ladder's ceiling), ink
+   *  and padding. Every line centred on it. */
+  rules: TextSlot;
+};
+
 /** A box of the frame's own words — see FrameProfile.reminderBand. */
 export type ReminderBandSlot = {
   /** The box: its rect, size (the ladder's ceiling), ink and padding. */
@@ -622,6 +629,16 @@ export type FrameOverlaySlot =
    *  `frame_style.partColor === true` where that key is not the page the
    *  card's master already paints. */
   | (FrameOverlaySlotBase & { anatomy: "partPage" })
+  /** The fuse bar's fade (TODO 4.7's fuse, FUSE_BAR_FADE_SLOTS): where a
+   *  card's two parts paint two masters past the seam (partColorSplitFor),
+   *  print fades the full-width fuse bar from one colour into the other
+   *  across it. Each piece is one key's master cut beside the seam over the
+   *  bar's rows, its alpha a linear ramp (`fuse/barfade/<side>/<key>`):
+   *  `in`, left of the seam, keyed by the SECOND part's master (rising over
+   *  the first); `out`, right of it, by the FIRST part's (falling over the
+   *  second). Drawn only where the two masters differ (AnatomyFacts.
+   *  partSeam); together the two masters read lerped across the ramp. */
+  | (FrameOverlaySlotBase & { anatomy: "partBar"; side: "in" | "out" })
   | (FrameOverlaySlotBase & {
       anatomy: "holoStamp";
       /** The stamp this notch is cut for: its shape, the oval the art
@@ -1256,6 +1273,17 @@ export type FrameProfile = {
    *  rules layout (lib/cards/rules-box.ts reminderBandLayout), every line
    *  centred on the box, and draw it like any rules box. Code-owned. */
   reminderBand?: ReminderBandSlot;
+  /** The FUSE bar (TODO 4.7's fuse): the full-width bar under a fuse split
+   *  card's halves, where print sets the card's Fuse line ONCE — "Fuse (You
+   *  may cast one or both halves of this card from your hand.)" — while
+   *  Oracle's text repeats it at the end of each half. Its words are the
+   *  CARD's, read at render time (lib/cards/fuse.ts fuseBarText: the first
+   *  half's Fuse line, else the second's), and both halves' boxes leave
+   *  their Fuse lines out (withFuseBar) — the stored text is never changed.
+   *  Both renderers set it through the ONE rules layout (lib/cards/
+   *  rules-box.ts fuseBarLayout), centred, and draw it like any rules box.
+   *  Code-owned. */
+  fuseBar?: FuseBarSlot;
   /** Where the pipglyph.com brand mark sits, for frames whose bottom black
    *  border is thinner than M15's — the default straddles their coloured
    *  frame edge (the Alpha, 1997, 2003, battle and split frames have since
@@ -5172,6 +5200,75 @@ const SPLIT: FrameProfile = {
     rules: rightHalf(SPLIT_RULES),
   },
 };
+
+// Fuse — the split frame's FUSE dress (TODO 4.7's fuse; research 2026-12-04,
+// design-backup/mutate/research). Card Conjurer's 'Fuse' pack is its split
+// pack with each half's text box 96 px shorter, a full-width fuse bar under
+// the halves and the halves' name and type bars joined across the spine;
+// the importer moves its halves onto the prints exactly as split's
+// (FUSE_HALF_RECUT = SPLIT_HALF_RECUT's blocks, the spine resampled), so
+// every slot is split's — the left half the front, the right half the
+// second part — but the boxes and the bar (px of the MASTER, 2100 × 1500;
+// measured 2026-12-05 on CMR #456 Wear // Tear, GK1 #45 Turn // Burn, DMC
+// #174 and the published master):
+//   • The rules boxes — the paper from 913 to 1336 on every key (print's to
+//     1339–1342: the pack's lower rows sit 3 px high, as its bar does; no
+//     flat zone lets them move), so each half's rules rect is split's from
+//     927 to 1331 (split's: to 1426 in a box to 1432) — the same 5 px above
+//     the paper's foot.
+//   • The fuse bar — its paper 1351–1428 (print's 1354–1431) from the left
+//     half's end to the right half's. Print sets ONE line on it in MPlantin
+//     (the keyword roman, the reminder italic), centred on the bar (ink
+//     centred on 1092–1100 px, CMR / GK1 / DMC / TMC #35 / MOC #343), at
+//     about 56 px (FUSE_BAR_SIZE_PX: the line's ink 1534–1597 px wide, the
+//     F's stem 36–38 px tall; our MPlantin sets the same words 1548 px wide
+//     at 56), its baseline 48–51 px below the paper's top (1404 / 1405 on
+//     CMR / GK1 under a top at 1354, 1401 on DMC under 1353) — ours 50 px
+//     below the master's (1401 under 1351: FUSE_BAR_RECT, its rows the
+//     bar's paper 4 px up).
+// Each half in its own colour (TODO 4.26) as split's: the same seam
+// (SPLIT_PART_SEAM, x 1092 in the black spine — the joints' tips meet
+// there), and the bar's fade across it (FUSE_BAR_FADE_SLOTS).
+/** The fuse bar's text size, HD px (see above). */
+export const FUSE_BAR_SIZE_PX = 56;
+/** Where a half's rules box ends on the fuse masters, HD px (the paper's
+ *  foot at 1336, split's 5 px above it). */
+const FUSE_RULES_BOTTOM_PX = 1331;
+const FUSE_RULES: TextSlot = {
+  ...SPLIT_RULES,
+  rect: { ...SPLIT_RULES.rect, heightPct: (FUSE_RULES_BOTTOM_PX - 927) / 15 },
+};
+/** The fuse bar's line: across the bar's paper (1351–1428, from 200 to
+ *  1990 px), its rows 4 px up so a centred 56 px line's baseline lands
+ *  50 px below the paper's top, as print's does (checked by
+ *  tests/unit/render/fuse-bake.test.tsx). */
+export const FUSE_BAR_RECT: Rect = { topPct: 1347 / 15, leftPct: 200 / 21, widthPct: 1790 / 21, heightPct: 78 / 15 };
+const FUSE: FrameProfile = {
+  ...SPLIT,
+  label: "Fuse",
+  rules: FUSE_RULES,
+  secondFace: { ...SPLIT.secondFace!, rules: rightHalf(FUSE_RULES) },
+  fuseBar: {
+    rules: {
+      rect: FUSE_BAR_RECT,
+      sizePct: rulesPxToPct(FUSE_BAR_SIZE_PX, "landscape"),
+      colorHex: INK_DARK,
+      vAlign: "center",
+      font: "body",
+      padPx: { x: 0, y: 0 },
+    },
+  },
+};
+/** The fuse bar's fade pieces (TODO 4.7's fuse; scripts/lib/cc-frames.mjs
+ *  FUSE_BAR_FADE — print's ramp across the seam, measured on GK1 #45, TMC
+ *  #35, CMR #456 and DMC #174): x 1036–1092 (in) and 1092–1148 (out) over
+ *  the bar's rows 1336–1444 — even px, whole at the 1050 bake. */
+const FUSE_BAR_FADE_KEYS = ["w", "u", "b", "r", "g", "m", "c"] as const;
+const fuseBarFadeRect = (x0: number, x1: number): Rect => ({ topPct: 1336 / 15, leftPct: x0 / 21, widthPct: (x1 - x0) / 21, heightPct: (1444 - 1336) / 15 });
+export const FUSE_BAR_FADE_SLOTS: readonly FrameOverlaySlot[] = [
+  { anatomy: "partBar", side: "in", rect: fuseBarFadeRect(1036, 1092), assetPathTemplate: "/frames/fuse/barfade/in/{key}.png", keys: FUSE_BAR_FADE_KEYS },
+  { anatomy: "partBar", side: "out", rect: fuseBarFadeRect(1092, 1148), assetPathTemplate: "/frames/fuse/barfade/out/{key}.png", keys: FUSE_BAR_FADE_KEYS },
+];
 
 // Aftermath — the M15 Aftermath frame. A normal TOP half (cast from hand) over a
 // BOTTOM half rotated 90° (cast from the graveyard). The top half is a standard
@@ -10930,6 +11027,10 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // TODO 4.26: each half in its own colour (SPLIT_PART_SEAM,
   // AFTERMATH_PART_SEAM).
   split: { ...SPLIT, partColorSeam: SPLIT_PART_SEAM },
+  // The split frame's fuse dress (TODO 4.7's fuse): split's seam, and the
+  // fuse bar fading across it (FUSE_BAR_FADE_SLOTS). No crown, stamp or
+  // collector line, as split declares none.
+  fuse: { ...FUSE, partColorSeam: SPLIT_PART_SEAM, overlays: FUSE_BAR_FADE_SLOTS },
   aftermath: { ...AFTERMATH, partColorSeam: AFTERMATH_PART_SEAM },
   // The Room (TODO 4.27): its own derivation of the split masters, each
   // door in its own colour past the gutter's seam.

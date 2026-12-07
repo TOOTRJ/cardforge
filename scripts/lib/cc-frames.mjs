@@ -2632,6 +2632,7 @@ const NATIVE_1500 = "native 1500x2100, pixels copied 1:1 (no resample), corners 
 //     family's one-downscale rule (2010×2814 → 1500×2100, the same ratio).
 // ---------------------------------------------------------------------------
 const SPLIT = "img/frames/m15/split";
+const FUSE = "img/frames/m15/split/fuse";
 const BATTLE = "img/frames/m15/battle";
 /** A landscape master's size: the portrait one turned. */
 export const LANDSCAPE_OUT = Object.freeze({ width: OUT_H, height: OUT_W });
@@ -2676,6 +2677,16 @@ export function rotateCwRgba8(buf, width, height) {
  * block leaves the image, when two blocks would meet (a zone keeps ≥ 1
  * line; an empty one stays empty) or when the blocks are out of order.
  * Returns a new buffer.
+ *
+ * `spec.resampleZones` (the fuse dress, TODO 4.7's fuse) names zones — by
+ * index: 0 before the first block, i between block i − 1 and block i — that
+ * need not be flat: each LINE of such a zone (each row, for axis "x") is
+ * resampled to the zone's new length (Lanczos-3, premultiplied, the zone's
+ * own pixels only — edge-replicated, never a block's), so a line that is
+ * one colour across the zone comes out byte for byte the one line repeated,
+ * as a flat zone does. Card Conjurer's fuse pack joins the split halves'
+ * name and type bars and runs its fuse bar across the spine: those rows
+ * are stretched, every black row is what split's flat spine gives.
  */
 export function shiftBlocksRgba8(buf, width, height, spec) {
   if (buf.length !== width * height * 4) throw new Error(`shiftBlocksRgba8: ${buf.length} bytes is not ${width}×${height} RGBA`);
@@ -2698,11 +2709,23 @@ export function shiftBlocksRgba8(buf, width, height, spec) {
   const src = new Int32Array(lines).fill(-1);
   let sourceAt = 0;
   let targetAt = 0;
+  // The zones resampled line by line (spec.resampleZones), filled last.
+  const resampleZones = new Set(spec.resampleZones ?? []);
+  for (const z of resampleZones) if (!Number.isInteger(z) || z < 0 || z > blocks.length) throw bad(`no zone ${z} to resample`);
+  const resampled = [];
+  let zoneIndex = 0;
   const zone = (sourceEnd, targetEnd) => {
     const had = sourceEnd - sourceAt;
     const has = targetEnd - targetAt;
     if (had < 0 || has < 0) throw bad("blocks out of order or overlapping");
     if (had === 0 ? has !== 0 : has < 1) throw bad(`the zone at source ${sourceAt}–${sourceEnd} can't become ${has} lines`);
+    if (resampleZones.has(zoneIndex)) {
+      if (had < 1) throw bad(`the zone at source ${sourceAt}–${sourceEnd} has no lines to resample`);
+      resampled.push({ s0: sourceAt, s1: sourceEnd, t0: targetAt, t1: targetEnd });
+      zoneIndex += 1;
+      return;
+    }
+    zoneIndex += 1;
     for (let line = sourceAt + 1; line < sourceEnd; line += 1) {
       if (!sameLine(sourceAt, line)) throw bad(`the zone ${sourceAt}–${sourceEnd} is not flat: line ${line} differs from line ${sourceAt}`);
     }
@@ -2719,17 +2742,102 @@ export function shiftBlocksRgba8(buf, width, height, spec) {
   zone(lines, lines);
   const out = Buffer.alloc(buf.length);
   if (axis === "y") {
-    for (let t = 0; t < lines; t += 1) buf.copy(out, t * width * 4, src[t] * width * 4, (src[t] + 1) * width * 4);
+    for (let t = 0; t < lines; t += 1) if (src[t] >= 0) buf.copy(out, t * width * 4, src[t] * width * 4, (src[t] + 1) * width * 4);
   } else {
     for (let y = 0; y < height; y += 1) {
       const row = y * width;
       for (let t = 0; t < lines; t += 1) {
+        if (src[t] < 0) continue;
         const from = (row + src[t]) * 4;
         buf.copy(out, (row + t) * 4, from, from + 4);
       }
     }
   }
+  for (const z of resampled) resampleZoneLines(buf, out, width, height, axis, z);
   return out;
+}
+
+/** The Lanczos-3 kernel. */
+function lanczos3(x) {
+  if (x === 0) return 1;
+  if (x <= -3 || x >= 3) return 0;
+  const px = Math.PI * x;
+  return (3 * Math.sin(px) * Math.sin(px / 3)) / (px * px);
+}
+/**
+ * One resampled zone of shiftBlocksRgba8: every line across the zone (each
+ * row's columns s0…s1 − 1, for axis "x") resampled onto t0…t1 − 1 of `out`
+ * — Lanczos-3 on premultiplied RGBA, the taps edge-replicated inside the
+ * zone (a block's pixel never reaches it), each channel rounded and clamped.
+ * A line of one colour across the zone comes out that colour exactly.
+ */
+function resampleZoneLines(buf, out, width, height, axis, { s0, s1, t0, t1 }) {
+  const nS = s1 - s0;
+  const nT = t1 - t0;
+  const scale = nS / nT;
+  const support = scale > 1 ? 3 * scale : 3;
+  const kernelScale = scale > 1 ? 1 / scale : 1;
+  // Each target's taps and weights, once.
+  const taps = [];
+  for (let t = 0; t < nT; t += 1) {
+    const centre = (t + 0.5) * scale - 0.5;
+    const lo = Math.floor(centre - support) + 1;
+    const hi = Math.floor(centre + support);
+    const list = [];
+    let sum = 0;
+    for (let i = lo; i <= hi; i += 1) {
+      const w = lanczos3((centre - i) * kernelScale);
+      if (w === 0) continue;
+      list.push([Math.min(nS - 1, Math.max(0, i)), w]);
+      sum += w;
+    }
+    taps.push(list.map(([i, w]) => [i, w / sum]));
+  }
+  const across = axis === "x" ? height : width;
+  const at = (k, line) => (axis === "x" ? k * width + line : line * width + k) * 4;
+  for (let k = 0; k < across; k += 1) {
+    for (let t = 0; t < nT; t += 1) {
+      let a = 0;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      // One colour across the zone: that colour, exactly (no arithmetic).
+      const first = at(k, s0 + taps[t][0][0]);
+      let same = true;
+      for (const [i] of taps[t]) {
+        const p = at(k, s0 + i);
+        if (buf[p] !== buf[first] || buf[p + 1] !== buf[first + 1] || buf[p + 2] !== buf[first + 2] || buf[p + 3] !== buf[first + 3]) {
+          same = false;
+          break;
+        }
+      }
+      const o = at(k, t0 + t);
+      if (same) {
+        buf.copy(out, o, first, first + 4);
+        continue;
+      }
+      for (const [i, w] of taps[t]) {
+        const p = at(k, s0 + i);
+        const alpha = buf[p + 3];
+        a += w * alpha;
+        r += w * alpha * buf[p];
+        g += w * alpha * buf[p + 1];
+        b += w * alpha * buf[p + 2];
+      }
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      const alpha = clamp(a);
+      out[o + 3] = alpha;
+      if (a <= 0) {
+        out[o] = 0;
+        out[o + 1] = 0;
+        out[o + 2] = 0;
+      } else {
+        out[o] = clamp(r / a);
+        out[o + 1] = clamp(g / a);
+        out[o + 2] = clamp(b / a);
+      }
+    }
+  }
 }
 /** Where a line of the source lands after `spec`'s blocks moved (the `by`
  *  of the block that holds it), or null inside a zone — a zone's lines have
@@ -2745,18 +2853,22 @@ export function describeBlockShift(spec, width, height) {
   const zones = [];
   let at = 0;
   let landed = 0;
-  for (const b of spec.blocks) {
-    if (b.from > at) zones.push(`${unit} ${at}–${b.from - 1} (flat) → ${b.from + b.by - landed} px`);
+  const resampled = new Set(spec.resampleZones ?? []);
+  const kind = (i) => (resampled.has(i) ? "resampled line by line" : "flat");
+  spec.blocks.forEach((b, i) => {
+    if (b.from > at) zones.push(`${unit} ${at}–${b.from - 1} (${kind(i)}) → ${b.from + b.by - landed} px`);
     at = b.to;
     landed = b.to + b.by;
-  }
-  if (lines > at) zones.push(`${unit} ${at}–${lines - 1} (flat) → ${lines - landed} px`);
+  });
+  if (lines > at) zones.push(`${unit} ${at}–${lines - 1} (${kind(spec.blocks.length)}) → ${lines - landed} px`);
   return {
     axis: spec.axis,
     blocks: spec.blocks.map((b) => ({ ...b })),
     zones,
     why: spec.why,
-    lossless: "each block is copied byte for byte; each zone between them is one flat line repeated (checked: every line of a zone is identical) — no resample, no blend",
+    lossless: resampled.size
+      ? "each block is copied byte for byte; each flat zone is one flat line repeated (checked: every line of it is identical); each resampled zone's lines are Lanczos-3 resampled to its new length on premultiplied RGBA, the zone's own pixels only, edge-replicated — a line of one colour across it comes out byte for byte that colour"
+      : "each block is copied byte for byte; each zone between them is one flat line repeated (checked: every line of a zone is identical) — no resample, no blend",
   };
 }
 /**
@@ -2831,6 +2943,106 @@ export const SPLIT_HALF_MASKS = Object.freeze({
   packSeamX: 1100,
   seamX: 1093,
 });
+/**
+ * The fuse dress's halves, onto the prints (TODO 4.7's fuse; research
+ * 2026-12-04, design-backup/mutate/research). Card Conjurer's 'Fuse' pack
+ * (packFuse.js) is its split pack with three changes — each half's text box
+ * about 85 px shorter, a full-width bar along the bottom ("Fuse (You may
+ * cast one or both halves of this card from your hand.)") and the two
+ * halves' name and type bars JOINED across the spine — and its halves sit
+ * where the split pack's do: the prints' bar ends 11 px left of the pack's
+ * on the left (CMR #456 / GK1 #45 / DMC #174: the bar's paper from 182–187
+ * px, the pack's 192–203) and 3–7 px on the right (print 2000–2014, the
+ * pack 2006–2021), the halves as split's (SPLIT_HALF_RECUT). So the same two
+ * blocks move — but the pack's spine (columns 1082–1117) is NOT flat: the
+ * joined name bars (rows 133–190), the joined type bars (829–875) and the
+ * fuse bar (1336–1443) cross it. Those rows are RESAMPLED across the spine
+ * (36 → 44 px, Lanczos-3: resampleZones), every other row of it is black
+ * and comes out byte for byte the split recut's. The joints' tips then meet
+ * at x ≈ 1092.5 (the pack's 1099.5), where print's meet (CMR #456, GK1 #45:
+ * 1091–1095), and the bar's paper runs from the left half's end to the
+ * right half's, as print's does.
+ */
+export const FUSE_HALF_RECUT = Object.freeze({
+  axis: "x",
+  blocks: SPLIT_HALF_RECUT.blocks,
+  resampleZones: Object.freeze([1]),
+  why: "split's recut (SPLIT_HALF_RECUT: the left half 11 px left, the right half 3 px, onto MH2 #123 / #60 and TSR #161 / #186; the fuse prints' bar ends sit 11 px left and 3–7 px left of the pack's on CMR #456 / GK1 #45 / DMC #174) with the spine resampled line by line (36 → 44 px): the fuse pack's joined name bars (rows 133–190), joined type bars (829–875) and fuse bar (1336–1443) cross it; every other row of it is flat black",
+});
+/**
+ * The fuse bar's two colours (TODO 4.7's fuse; TODO 4.26's per-part colour):
+ * every fuse card printed on the 2015 frame is two colours, and print FADES
+ * the bar — its paper and both rims — from the left half's colour to the
+ * right half's across the seam, where the halves themselves meet hard in
+ * the black spine. Measured 2026-12-05 (Scryfall PNGs turned onto the
+ * 2100 × 1500 card, each column's median of the rows, smoothed 13 px; the
+ * 10 / 50 / 90 % crossings of the channel the two colours differ in): the
+ * paper (rows 1356–1363, 1421–1428 — clear of the text) GK1 #45 Turn //
+ * Burn 1059 / 1100 / 1147, TMC #35 1052 / 1095 / 1136; the bottom rim
+ * (1435–1439) GK1 1048 / 1087 / 1139, TMC 1048 / 1089 / 1144, CMR #456
+ * 1042 / 1080 / 1130, DMC #174 1053 / 1100 / 1139; the top rim (1340–1346)
+ * GK1 1048 / 1085 / 1137, TMC 1050 / 1088 / 1143, CMR 1048 / 1087 / 1138,
+ * DMC 1057 / 1099 / 1141 — means 1050.5 / 1091.0 / 1139.4: a linear ramp of
+ * about 111 px centred on the seam. (Card Conjurer's own half masks fade
+ * wider, x ≈ 1015 → 1220.) Ours: linear from x 1036 to 1148 (112 px,
+ * centred on the master's seam, 1092 — 10 / 50 / 90 % at 1047 / 1092 /
+ * 1137), over the bar's rows 1336–1443 (its top rim under the spine's foot
+ * to its bottom rim; the halves' bodies end at row 1335). Two pieces per
+ * key, each that key's master cut and its alpha ramped — `barfade/in/<key>`
+ * (columns 1036–1091, alpha rising 0 → ½: the SECOND part's colour, drawn
+ * over the first part's master) and `barfade/out/<key>` (1092–1147, alpha
+ * falling ½ → 0: the FIRST part's colour, drawn over the second's) — so the
+ * card reads the two masters lerped across the ramp, one hard seam
+ * nowhere. Every edge is even (whole px at the 1050 bake).
+ */
+export const FUSE_BAR_FADE = Object.freeze({ seamX: 1092, x0: 1036, x1: 1148, y0: 1336, y1: 1444 });
+/** A fuse bar piece's box on the master: `in` left of the seam, `out` right. */
+export function fuseBarFadeBox(fade, side) {
+  if (side !== "in" && side !== "out") throw new Error(`fuseBarFadeBox: side ${JSON.stringify(side)}`);
+  const x = side === "in" ? fade.x0 : fade.seamX;
+  return { x, y: fade.y0, width: (side === "in" ? fade.seamX : fade.x1) - x, height: fade.y1 - fade.y0 };
+}
+/** The ramp's share of the piece's colour at master column `x`: rising 0 → 1
+ *  across the ramp for `in`, falling for `out` (pixel centres). */
+export function fuseBarFadeShare(fade, side, x) {
+  const t = Math.min(1, Math.max(0, (x + 0.5 - fade.x0) / (fade.x1 - fade.x0)));
+  return side === "in" ? t : 1 - t;
+}
+/** A fuse bar piece: the master's pixels in the side's box, each alpha times
+ *  the ramp's share (rounded), colour as the master's. */
+export function cutFuseBarFade(master, width, height, fade, side) {
+  if (master.length !== width * height * 4) throw new Error(`cutFuseBarFade: ${master.length} bytes is not ${width}×${height} RGBA`);
+  const box = fuseBarFadeBox(fade, side);
+  if (box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height) throw new Error(`cutFuseBarFade: the box ${JSON.stringify(box)} leaves the ${width}×${height} master`);
+  const out = Buffer.alloc(box.width * box.height * 4);
+  for (let y = 0; y < box.height; y += 1) {
+    for (let x = 0; x < box.width; x += 1) {
+      const from = ((box.y + y) * width + box.x + x) * 4;
+      const to = (y * box.width + x) * 4;
+      master.copy(out, to, from, from + 3);
+      out[to + 3] = Math.round(master[from + 3] * fuseBarFadeShare(fade, side, box.x + x));
+    }
+  }
+  return { piece: out, box };
+}
+/** Every way a fuse master's bar is not what the fade pieces assume: a
+ *  pixel of the bar's box that isn't opaque (the pieces are lerps of two
+ *  opaque masters). */
+export function fuseBarFadeFindings(master, width, height, fade) {
+  const failures = [];
+  let clear = 0;
+  for (let y = fade.y0; y < fade.y1; y += 1) for (let x = fade.x0; x < fade.x1; x += 1) if (master[(y * width + x) * 4 + 3] !== 255) clear += 1;
+  if (clear) failures.push(`${clear} px of the bar's fade box (x ${fade.x0}–${fade.x1 - 1}, y ${fade.y0}–${fade.y1 - 1}) are not opaque`);
+  return failures;
+}
+/** How provenance records the fade pieces. */
+export function describeFuseBarFade(fade) {
+  return {
+    ...fade,
+    output: "barfade/in/<key>.png (columns x0 … seamX − 1) and barfade/out/<key>.png (seamX … x1 − 1), rows y0 … y1 − 1, + .webp: each key's published master cut, its alpha × a linear ramp (in: rising 0 → ½, out: falling ½ → 0, pixel centres) — drawn with the per-part colour on where the two parts' masters differ: the second part's `in` over the first master, the first part's `out` over the second (lib/cards/template-layout.ts FUSE_BAR_FADE_SLOTS)",
+    measured: "print fades the bar (paper and both rims) across the seam: 10 / 50 / 90 % at 1050.5 / 1091.0 / 1139.4 px, the mean of GK1 #45, TMC #35, CMR #456 and DMC #174 (FUSE_BAR_FADE in scripts/lib/cc-frames.mjs); ours 1047 / 1092 / 1137",
+  };
+}
 /** The flat zone between a two-block shift's blocks — the spine between the
  *  split's halves — before (`pack`) and after (`master`) the move: [x0, x1). */
 export function spineOf(shift) {
@@ -3331,6 +3543,8 @@ export function describeBattleRecut({ shield, right, icon }) {
 }
 const SPLIT_TRANSFORM =
   "native 1500x2100 (the pack draws the card portrait, its text at −90°), turned a quarter turn CLOCKWISE to 2100x1500 — a pixel permutation, no resample: source (x, y) → (2099 − y, x); then the two halves moved onto the prints through the flat black border and spine (shift: the left half 11 px left, the right half 3 px — whole blocks, byte for byte); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)";
+const FUSE_TRANSFORM =
+  "native 1500x2100 (the pack draws the card portrait, its text at −90°), turned a quarter turn CLOCKWISE to 2100x1500 — a pixel permutation, no resample: source (x, y) → (2099 − y, x); then the two halves moved onto the prints as split's (shift: the left half 11 px left, the right half 3 px — whole blocks, byte for byte), the spine between them resampled row by row from 36 to 44 px (Lanczos-3, premultiplied: its black rows come out byte for byte, the joined name and type bars and the fuse bar stretch across it); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)";
 const BATTLE_TRANSFORM =
   "native 2814x2010 (the pack's landscape canvas), downscaled ONCE with Lanczos to 2100x1500 (the M15 family's one-downscale rule: the same 1.34 ratio as 2010x2814 → 1500x2100); then two blocks moved onto the prints through the flat rows between them (shift: the name pill and icon 2 px up, the type bar, text box and shield 4 px down — whole rows, byte for byte); then the right side re-cut onto the prints (printRecut: the name pill's paper stretched 10 px right, the type bar's and text box's 8 px, the shield lifted through the pack's Defense mask and set 12 px right over the border, the icon's three rings redrawn at the prints' radii); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)";
 
@@ -10282,6 +10496,31 @@ export const CC_TEMPLATES = {
       "the pack's 'Top Half' / 'Bottom Half' masks (top.svg, bottom.svg) are plain rectangles cutting the PORTRAIT card at y 1000: after the turn 'Bottom Half' is the LEFT half (x 0–1099) and 'Top Half' the RIGHT half (x 1100–2099), the seam at x 1100 (52.38 %W) inside the pack's spine — importer inputs, checked and recorded (halfMasks), never published; on the master, whose halves moved, the seam is the middle of its spine, x 1093: TODO 4.26's per-half colour is a hard seam between two masters there, no mask asset",
       "gold (m) is the pack's 'Multicolored Frame' on BOTH halves (C16 #239 Trial // Error, the only gold // gold M15 split outside a showcase — printed in the frame's 2016 arrangement, its collector line along the bottom border); a mixed split (GRN's hybrid // gold, a mono // mono of two colours) needs TODO 4.26",
       "the pack hides the set symbol (setSymbolBounds off the card) and has no fuse dress here (split/fuse/ is its own pack): neither is built",
+    ],
+  },
+  // TODO 4.7's fuse — the split frame's FUSE dress (CMR #456 Wear // Tear,
+  // GK1 #45 Turn // Burn, DMC #174, MOC #343, TMC #35): the split halves
+  // with shorter text boxes over a full-width fuse bar, their name and type
+  // bars joined across the spine.
+  fuse: {
+    orientation: "landscape",
+    transform: "rotate-cw",
+    colors: {
+      ...perColor((k) => [layer(`${FUSE}/${k}.png`)], WUBRGM),
+      c: [layer(`${FUSE}/a.png`)],
+    },
+    shift: FUSE_HALF_RECUT,
+    barFade: FUSE_BAR_FADE,
+    pack: "packFuse.js 'Fuse'",
+    transforms: FUSE_TRANSFORM,
+    notes: [
+      "source: CC 'Fuse' (packFuse.js): its split pack's two half-cards with three changes — each half's text box about 85 px shorter, a full-width fuse bar along the bottom (CC prints 'Fuse {i}(You may cast one or both halves of this card from your hand.){/i}' there as a fixed reminder; PipGlyph draws the card's own Fuse line, lib/cards/fuse.ts) and the halves' name and type bars JOINED across the spine, as the 2015-frame fuse prints draw them",
+      "the pack draws the card PORTRAIT with its text turned −90°, as the split pack: turned a quarter turn clockwise (no resample), its 'Right' texts our right half",
+      "the halves moved onto the prints as split's (FUSE_HALF_RECUT = SPLIT_HALF_RECUT's two blocks: the left half 11 px left, the right half 3 px) — the prints' bar ends sit 11 px and 3–7 px left of the pack's (CMR #456, GK1 #45, DMC #174) as the split prints' halves do — but the pack's spine is not flat (the joined bars and the fuse bar cross it), so it is resampled row by row from 36 to 44 px (resampleZones): every black row of it byte for byte the split recut's, the joints' tips meeting at x ≈ 1092.5 as print's (1091–1095)",
+      "the bar's rows are the pack's (its paper 1351–1428, print's 1354–1431 on CMR #456 / DMC #174: 3 px high, like split's rows; no flat zone lies above the bar to move it through): the bar's text is placed on the master's own bar",
+      "colourless = CC's 'Artifact Frame' (split/fuse/a.png) as a RENDER STAND-IN only, as split's: no colourless fuse card was printed; never offered (no reference, never ticked). No b, g or gold fuse card is printed on the 2015 frame (Magic Online's PIO renders only): built, never referenced",
+      "the pack's 'Top Half' / 'Bottom Half' masks (split/fuse/top.png, bottom.png) are not read: they fade the halves into each other across x ≈ 1015–1220 on the bar's rows, wider than print (FUSE_BAR_FADE); the per-part colour is split's hard seam through the spine (x 1092) and the bar's fade pieces (barFade)",
+      "the fade pieces (barFade, FUSE_BAR_FADE): each key's finished master cut at the bar's rows 1336–1443, columns 1036–1091 (in) and 1092–1147 (out), alpha × a linear ramp — print's two-colour bar (GK1 #45 blue → red, CMR #456 red → white) fades 10 / 50 / 90 % at 1050.5 / 1091.0 / 1139.4 px",
     ],
   },
   // 4.21b — the March of the Machine battle (Siege) frame, front face (MOM

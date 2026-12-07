@@ -88,7 +88,9 @@ describe("a landscape recipe's output", () => {
     expect(LANDSCAPE_OUT).toEqual({ width: OUT_H, height: OUT_W });
     expect([OUT_W, OUT_H]).toEqual([1500, 2100]);
     for (const [template, def] of Object.entries(CC_TEMPLATES) as [string, { orientation?: string }][]) {
-      const landscape = template === "split" || template === "battle";
+      // (…and the split frame's fuse dress, TODO 4.7's fuse:
+      // tests/unit/frames/fuse-recipe.test.ts.)
+      const landscape = template === "split" || template === "battle" || template === "fuse";
       expect(def.orientation, template).toBe(landscape ? "landscape" : undefined);
       expect(outputSizeOf(def), template).toEqual(landscape ? { width: 2100, height: 1500 } : { width: 1500, height: 2100 });
       // The profile draws the same orientation the recipe writes.
@@ -734,7 +736,8 @@ describe("provenance (lib/cards/frame-sources.json)", () => {
     // written master's rows (the Enchanting Tales' lower block, TODO 4.11
     // wave 2; tests/unit/frames/enchanting-tales-importer.test.ts).
     for (const [template, entry] of Object.entries(provenance) as [string, Record<string, unknown>][]) {
-      if (template === "split" || template === "battle") continue;
+      // (The fuse dress's provenance: tests/unit/frames/fuse-recipe.test.ts.)
+      if (template === "split" || template === "battle" || template === "fuse") continue;
       expect(entry.orientation, template).toBeUndefined();
       if (template !== "expeditionland" && template !== "enchantingtales") expect(entry.shift, template).toBeUndefined();
       expect(entry.printRecut, template).toBeUndefined();

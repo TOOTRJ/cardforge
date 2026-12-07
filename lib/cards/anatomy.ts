@@ -663,6 +663,12 @@ export type AnatomyFacts = {
    *  absent or empty = the card's) and its cost, which picks a pair page's
    *  dress. */
   part?: PartFacts | null;
+  /** The two masters the card's per-part colour seam paints (TODO 4.26 —
+   *  partColorSplitFor in components/cards/frame-layer.tsx: the first
+   *  part's left of the seam, the second part's right of it), or null where
+   *  the card paints one master. The fuse bar's fade reads it (the
+   *  `partBar` overlay, TODO 4.7's fuse); every other rider ignores it. */
+  partSeam?: { leftKey: string; rightKey: string } | null;
 };
 
 /** The second part's colour facts (TODO 4.26). */
@@ -861,6 +867,15 @@ export function resolveFrameOverlays(
       const page = drawnPartPageKey(profile, slot, style, facts);
       if (page === null) continue;
       key = page;
+    } else if (slot.anatomy === "partBar") {
+      // The fuse bar's fade (TODO 4.7's fuse): only where the card's two
+      // parts paint two DIFFERENT masters past the seam — the caller's
+      // partColorSplitFor (components/cards/frame-layer.tsx), the split
+      // both renderers draw; the `in` piece in the second part's colour,
+      // the `out` piece in the first's.
+      const seam = facts.partSeam;
+      if (!seam || seam.leftKey === seam.rightKey) continue;
+      key = slot.side === "in" ? seam.rightKey : seam.leftKey;
     } else if (slot.anatomy === "mdfcStrip") {
       const other = facts.dfc?.stripKey;
       if (!other) continue;
@@ -953,7 +968,7 @@ export function mdfcStripOwnKey(look: TwoColorLook | null, colorKey: string): st
  *  all — each rider's own rule, keyed by the slot's discriminant (the
  *  master's key is the caller's). */
 function overlayWanted(
-  anatomy: Exclude<FrameOverlaySlot["anatomy"], "dfcIcon" | "mdfcStrip" | "partPage">,
+  anatomy: Exclude<FrameOverlaySlot["anatomy"], "dfcIcon" | "mdfcStrip" | "partPage" | "partBar">,
   style: FrameAnatomyStyle | null | undefined,
   facts: AnatomyFacts & HoloStampFacts,
   /** The crown slot is a token design's own (FrameOverlaySlot `tokens`). */

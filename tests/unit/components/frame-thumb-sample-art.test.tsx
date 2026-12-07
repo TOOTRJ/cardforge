@@ -239,7 +239,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     // + the Modern Horizons 2 sketch walker (TODO 4.67 follow-up: no sample).
     // + the 1997 frame's reprint look (TODO 4.10e: retro's opaque masters,
     //   no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(128);
+    // + the split frame's fuse dress (TODO 4.7's fuse: split's opaque bodies
+    //   round their windows, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(129);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

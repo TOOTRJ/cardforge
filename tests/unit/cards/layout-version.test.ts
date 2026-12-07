@@ -508,6 +508,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "prototype",
   // TODO 4.10e's reprint look of the 1997 frame.
   "retroreprint", "retrolandreprint",
+  // TODO 4.7's fuse dress of the split frame.
+  "fuse",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -606,6 +608,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "case",
   // TODO 4.7's Prototype frame.
   "prototype",
+  // TODO 4.7's fuse dress of the split frame.
+  "fuse",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {

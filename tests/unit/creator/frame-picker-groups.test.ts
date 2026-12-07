@@ -93,7 +93,8 @@ const isMoved = (template: string) => (MOVED as readonly string[]).includes(temp
 // …and the textured saga (TODO 4.5d), the saga frame's Variations skin.
 // …and the Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-
 // ups), the aftermath and saga frames' Variations skins.
-const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx", "mh2sketchaftermath", "mh2sketchsaga"];
+// …and the split frame's fuse dress (TODO 4.7's fuse), its Variations skin.
+const ADDED_SINCE: readonly FrameTemplate[] = ["m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "saganyx", "mh2sketchaftermath", "mh2sketchsaga", "fuse"];
 const isAdded = (template: string) => (ADDED_SINCE as readonly string[]).includes(template);
 const TEMPLATES = FRAME_TEMPLATE_VALUES.filter((t) => !isAdded(t));
 /** Extended art's LAND dress (TODO 4.7, owner Round 63, 2026-10-14), made
@@ -353,6 +354,11 @@ const STATION_DRESSES: readonly string[] = [
   // .test.ts (the 2021+ printings land there once verified).
   "retroreprint",
   "retrolandreprint",
+  // …and the split frame's fuse dress (TODO 4.7's fuse): a new skin of the
+  // split frame — pinned in tests/unit/scryfall/fuse-dress-imports.test.ts
+  // (every fuse printing's landing once verified, main's until then) and
+  // tests/unit/frames/fuse-recipe.test.ts.
+  "fuse",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"

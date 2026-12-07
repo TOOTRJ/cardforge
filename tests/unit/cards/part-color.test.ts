@@ -35,7 +35,11 @@ describe("the declaration", () => {
     // (…and the Room's doors since TODO 4.27: a seam in its gutter.)
     // (…and the Modern Horizons 2 sketch aftermath since TODO 4.67's
     // follow-up: the aftermath's seam in its re-cut masters' black band.)
-    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
+    // (…and the split frame's fuse dress since TODO 4.7's fuse: split's seam,
+    // and the fuse bar's fade across it.)
+    expect(drawing.sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "fuse", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
+    expect(getFrameProfile("fuse").partColorSeam).toEqual(SPLIT_PART_SEAM);
+    expect((getFrameProfile("fuse").overlays ?? []).map((s) => s.anatomy)).toEqual(["partBar", "partBar"]);
     expect((getFrameProfile("omen").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([OMEN_PAGE]);
     expect((getFrameProfile("extendedartprepare").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([PREPARE_PAGE]);
     expect((getFrameProfile("adventure").overlays ?? []).filter((s) => s.anatomy === "partPage")).toEqual([ADVENTURE_PAGE]);
