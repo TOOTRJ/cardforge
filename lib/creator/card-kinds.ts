@@ -1073,9 +1073,11 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   class: { subtype: "Class", plural: "Classes", base: "m15", look: "the picture in a tall column, the levels beside it" },
   case: { subtype: "Case", plural: "Cases", base: "m15", look: "the picture in a tall column, To solve and Solved beside it" },
   // …and their textured (starfield) looks (TODO 4.5e PR 3, owner decision
-  // 11a: every Class and Case printed in 2026): the same gate, a PICK for
-  // now (`follow: false`) — the new card's follow onto them waits for the
-  // owner's answers on its details.
+  // 11a: every Class and Case printed in 2026): the same gate, and never a
+  // follow's destination themselves (`follow: false`) — the follow lands a
+  // NEW card on the plain Class / Case and the creator's default switch
+  // takes it on to the textured look where that is verified in its colour
+  // (owner answers N1–N3, lib/creator/class-frame-auto.ts).
   classnyx: { subtype: "Class", plural: "Classes", base: "m15", look: "the starfield frame, the picture in a tall column, the levels beside it", follow: false },
   casenyx: { subtype: "Case", plural: "Cases", base: "m15", look: "the starfield frame, the picture in a tall column, To solve and Solved beside it", follow: false },
 };

@@ -7,7 +7,8 @@
 // scripts/lib/class-nyx.mjs).
 //
 //   classnyx/<k>, casenyx/<k>   (w u b r g m c; the two the same bytes, as
-//                               class/<k> and case/<k> are)
+//                               class/<k> and case/<k> are but for `c`,
+//                               the see-through Case since PR 3)
 //
 //   node scripts/build-class-nyx-frames.mjs                # → .frames-build
 //   node scripts/build-class-nyx-frames.mjs --out <dir> [--masters <dir>] [--dry-run]
@@ -167,7 +168,7 @@ const record = (folder) => ({
     "the prints are the plain Class (class/<k>: title bar, type bar, text column, pinline and border within 1–8 levels a region) with the frame field a starfield; through a high-pass filter the prints' margins correlate 0.70–0.96 at zero offset with Card Conjurer's textless token Nyx masters, 0.35–0.79 with m15nyx's and −0.02–0.13 with saganyx's — the token's starfield is the one printed, at the same place",
     `the frame field's median against print, a colour (master laid over the print; ${CLASS_NYX.measuredOn}): ${Object.entries(CLASS_NYX.reads).map(([k, r]) => `${k} ${r.print} ${r.printRgb.join(",")} / ours ${r.oursRgb.join(",")}`).join("; ")} — no tone pass`,
     folder === "casenyx"
-      ? "the Case's masters are the Class's byte for byte (case/<k> = class/<k>): one textured Case is printed (MBC #62, blue)"
+      ? "the Case's textured masters are the Class's byte for byte (casenyx/<k> = classnyx/<k>, as the plain case/<k> = class/<k> but for c — case/c is the see-through Case since PR 3, while casenyx/c stays the artifact stand-in like classnyx/c, never referenced): one textured Case is printed (MBC #62, blue)"
       : "the Class's masters (casenyx/<k> are the same bytes)",
     "m and c: no gold or colourless textured Class or Case is printed — the gold master and the artifact frame (`a`: class/c, the token's a.png, m15nyx/c, saganyx/c) standing in so no colour resolves to a missing master; never referenced",
     "no two-colour pair masters (no two-colour textured Class or Case is printed) and no crown; the holofoil stamp is the Class's notch (classholostamp/k: the profiles' CLASS_HOLO_STAMP)",

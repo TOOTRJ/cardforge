@@ -46,7 +46,9 @@
 // wherever the plain master draws its dark line there (class/w's luma
 // under `footShadow.darkBelow`).
 //
-// The Case: the same masters (case/<k> = class/<k> byte for byte), only
+// The Case: the same masters (casenyx/<k> = classnyx/<k> byte for byte, as
+// the plain case/<k> = class/<k> but for `c` — case/c is the see-through
+// Case since PR 3, casenyx/c the artifact stand-in like classnyx/c), only
 // one textured Case printed (MBC #62, blue). `m` and `c`: no gold or
 // colourless textured Class or Case is printed — the gold and the artifact
 // frame (`a`) standing in, built so no colour resolves to a missing master,

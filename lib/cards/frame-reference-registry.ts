@@ -59,7 +59,6 @@ export type FrameReference = {
   note?: string;
 };
 
-/** The face a registry entry stands for. */
 /** The Class and Case templates and what their text column holds (the
  *  profiles' `classText` sections; tests/unit/frames/class-nyx-and-see-
  *  through.test.ts holds the two together). */
@@ -70,6 +69,7 @@ export const CLASS_SAMPLE_TEMPLATES: Readonly<Partial<Record<string, "levels" | 
   casenyx: "solve",
 };
 
+/** The face a registry entry stands for. */
 export function referenceFace(ref: FrameReference | { face?: 1 }): CardFace {
   return ref.face === 1 ? "back" : "front";
 }
