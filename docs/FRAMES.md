@@ -13304,10 +13304,13 @@ layout bump, no sweep, no badge, no migration.
     the left and 53 on the right: it follows the master, never the frame.
     Not built: the foot's last ~20 px. Scryfall's Unstable / Unsanctioned
     images run the silver down to y ≈ 1830–1840 (ours ends at ≈ 1816)
-    because those prints' frame turns its bottom corner on a WIDER curve
-    than the published `m15` master (and the black-bordered prints, DOM #168,
-    M19 #180, match the master): following them would paint silver and the
-    dark line over the master's frame — the owner's question on the PR.
+    because the PRINTS turn the frame's bottom corner on a slimmer curve
+    than the published `m15` master — the black-bordered ones too (DOM
+    #168, M19 #180): near y 1790–1830 the master's frame sits 5–8 px further
+    out, and the silver keeps its 4 px off the master's frame. Following the
+    prints would paint silver and the dark line over the master's frame, or
+    correct the master's corner (a correction: a sweep) — the owner's
+    question on the PR (sheet `silver-2015-foot-shoulder.png`).
 - **The colour** is a choice, not a measurement, as white's and gold's are:
   Scryfall regenerates silver borders too. Its 2015-frame scans share one
   template, (162, 173, 182) σ ≈ 2 — a scanned light, bluish silver —
