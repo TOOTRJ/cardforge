@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classLookAvailable, classLookBase, defaultClassFrameIn, newClassFrame, texturedClassLookFits } from "@/lib/creator/class-frame-auto";
+import { classLookAvailable, classLookBase, classLookFor, defaultClassFrameIn, newClassFrame, texturedClassLookFits } from "@/lib/creator/class-frame-auto";
 import { isTexturedClassLook, plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
 import { subtypeFrameFor, subtypeFrameFits, isPickOnlyDress } from "@/lib/creator/card-kinds";
 
@@ -76,5 +76,22 @@ describe("newClassFrame / defaultClassFrameIn", () => {
     expect(classLookAvailable("class", "w", keys())).toBe(false);
     expect(classLookAvailable("m15vehicle", "w", keys("m15vehicle/w"))).toBe(true);
     expect(classLookAvailable("m15vehicle", "w", keys())).toBe(false);
+  });
+});
+
+describe("classLookFor — a Class retyped as a Case (and back), or a card arriving on the Class / Case", () => {
+  const all = keys("class/u", "case/u", "classnyx/u", "casenyx/u", "case/w", "class/w");
+  it("takes the textured look where asked for and verified in the colour", () => {
+    expect(classLookFor("case", "u", all, true)).toBe("casenyx");
+    expect(classLookFor("case", "w", all, true)).toBe("case"); // casenyx/w unverified
+  });
+  it("keeps a plain look plain where the maker picked it", () => {
+    expect(classLookFor("case", "u", all, false)).toBe("case");
+  });
+  it("never answers a look the save refuses: the textured one where it alone is verified, else null", () => {
+    expect(classLookFor("case", "u", keys("casenyx/u"), false)).toBe("casenyx");
+    expect(classLookFor("case", "u", keys("casenyx/u"), true)).toBe("casenyx");
+    expect(classLookFor("case", "m", keys("casenyx/m"), true)).toBeNull(); // never gold
+    expect(classLookFor("case", "r", keys(), true)).toBeNull();
   });
 });
