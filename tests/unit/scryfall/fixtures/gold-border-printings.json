@@ -1,0 +1,597 @@
+{
+  "wc97-jk1": {
+    "id": "1025ced4-9cec-45ab-98de-801c77a3ad1e",
+    "name": "Abeyance",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc97",
+    "set_name": "World Championship Decks 1997",
+    "set_type": "memorabilia",
+    "collector_number": "jk1",
+    "rarity": "rare",
+    "released_at": "1997-08-13",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Instant",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "Until end of turn, target player can't cast instant or sorcery spells, and that player can't activate abilities that aren't mana abilities.\nDraw a card.",
+    "flavor_text": "\"I'm too modest a wizard to reveal the full extent of my abilities.\"\n—Ertai, wizard adept",
+    "artist": "Thomas Gianni"
+  },
+  "wc98-bs118": {
+    "id": "cdbf84e9-74d5-4d6b-9724-bae0d28639f0",
+    "name": "Spike Feeder",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc98",
+    "set_name": "World Championship Decks 1998",
+    "set_type": "memorabilia",
+    "collector_number": "bs118",
+    "rarity": "uncommon",
+    "released_at": "1998-08-12",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Creature — Spike",
+    "mana_cost": "{1}{G}{G}",
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "oracle_text": "This creature enters with two +1/+1 counters on it.\n{2}, Remove a +1/+1 counter from this creature: Put a +1/+1 counter on target creature.\nRemove a +1/+1 counter from this creature: You gain 2 life.",
+    "power": "0",
+    "toughness": "0",
+    "artist": "Heather Hudson"
+  },
+  "wc97-pm153": {
+    "id": "c0757550-cf9e-4111-b1e3-7c422d4c1f8d",
+    "name": "Mind Stone",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc97",
+    "set_name": "World Championship Decks 1997",
+    "set_type": "memorabilia",
+    "collector_number": "pm153",
+    "rarity": "common",
+    "released_at": "1997-08-13",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Artifact",
+    "mana_cost": "{2}",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card.",
+    "produced_mana": [
+      "C"
+    ],
+    "artist": "Adam Rex"
+  },
+  "wc01-jt121": {
+    "id": "ce956487-639e-49ea-a48a-e168322398dd",
+    "name": "Spiritmonger",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc01",
+    "set_name": "World Championship Decks 2001",
+    "set_type": "memorabilia",
+    "collector_number": "jt121",
+    "rarity": "rare",
+    "released_at": "2001-08-08",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [
+      "Regenerate"
+    ],
+    "type_line": "Creature — Beast",
+    "mana_cost": "{3}{B}{G}",
+    "colors": [
+      "B",
+      "G"
+    ],
+    "color_identity": [
+      "B",
+      "G"
+    ],
+    "oracle_text": "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.\n{B}: Regenerate this creature.\n{G}: This creature becomes the color of your choice until end of turn.",
+    "power": "6",
+    "toughness": "6",
+    "artist": "Glen Angus"
+  },
+  "wc97-js424": {
+    "id": "d5f256c1-e51c-47de-a605-ca8e0491c30c",
+    "name": "Sulfurous Springs",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc97",
+    "set_name": "World Championship Decks 1997",
+    "set_type": "memorabilia",
+    "collector_number": "js424",
+    "rarity": "rare",
+    "released_at": "1997-08-13",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "B",
+      "R"
+    ],
+    "oracle_text": "{T}: Add {C}.\n{T}: Add {B} or {R}. This land deals 1 damage to you.",
+    "produced_mana": [
+      "B",
+      "C",
+      "R"
+    ],
+    "artist": "Jeff Miracola"
+  },
+  "wc97-jk430": {
+    "id": "bf756c6e-df34-4834-b0ef-824e0aec3ee3",
+    "name": "Plains",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc97",
+    "set_name": "World Championship Decks 1997",
+    "set_type": "memorabilia",
+    "collector_number": "jk430",
+    "rarity": "common",
+    "released_at": "1997-08-13",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Basic Land — Plains",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "({T}: Add {W}.)",
+    "produced_mana": [
+      "W"
+    ],
+    "artist": "Pat Lewis"
+  },
+  "wc99-kb298": {
+    "id": "11a699e0-ac11-4257-ae41-891fb7284c6d",
+    "name": "Karn, Silver Golem",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc99",
+    "set_name": "World Championship Decks 1999",
+    "set_type": "memorabilia",
+    "collector_number": "kb298",
+    "rarity": "rare",
+    "released_at": "1999-08-04",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Legendary Artifact Creature — Golem",
+    "mana_cost": "{5}",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "Whenever Karn blocks or becomes blocked, it gets -4/+4 until end of turn.\n{1}: Target noncreature artifact becomes an artifact creature with power and toughness each equal to its mana value until end of turn.",
+    "power": "4",
+    "toughness": "4",
+    "artist": "Mark Zug"
+  },
+  "wc02-bk11": {
+    "id": "cf15ac9c-0e20-43bd-a957-8591020e6434",
+    "name": "Glory",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc02",
+    "set_name": "World Championship Decks 2002",
+    "set_type": "memorabilia",
+    "collector_number": "bk11",
+    "rarity": "rare",
+    "released_at": "2002-12-01",
+    "frame": "1997",
+    "frame_effects": [
+      "tombstone"
+    ],
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [
+      "Flying"
+    ],
+    "type_line": "Creature — Incarnation",
+    "mana_cost": "{3}{W}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "Flying\n{2}{W}: Choose a color. Creatures you control gain protection from the chosen color until end of turn. Activate only if this card is in your graveyard.",
+    "flavor_text": "\"Glory was gone; Glory was everywhere.\"\n—*Scroll of Beginnings*",
+    "power": "3",
+    "toughness": "3",
+    "artist": "Donato Giancola"
+  },
+  "wc02-bk128": {
+    "id": "12279d5e-eff2-45bd-bb56-a953b56ff76a",
+    "name": "Fire // Ice",
+    "layout": "split",
+    "lang": "en",
+    "set": "wc02",
+    "set_name": "World Championship Decks 2002",
+    "set_type": "memorabilia",
+    "collector_number": "bk128",
+    "rarity": "uncommon",
+    "released_at": "2002-12-01",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Instant // Instant",
+    "mana_cost": "{1}{R} // {1}{U}",
+    "colors": [
+      "R",
+      "U"
+    ],
+    "color_identity": [
+      "R",
+      "U"
+    ],
+    "artist": "David Martin & Franz Vohwinkel",
+    "card_faces": [
+      {
+        "name": "Fire",
+        "mana_cost": "{1}{R}",
+        "type_line": "Instant",
+        "oracle_text": "Fire deals 2 damage divided as you choose among one or two targets."
+      },
+      {
+        "name": "Ice",
+        "mana_cost": "{1}{U}",
+        "type_line": "Instant",
+        "oracle_text": "Tap target permanent.\nDraw a card."
+      }
+    ]
+  },
+  "wc97-00": {
+    "id": "8d7f421e-6947-4509-a179-8522fa4a29f8",
+    "name": "Blank Card",
+    "layout": "token",
+    "lang": "en",
+    "set": "wc97",
+    "set_name": "World Championship Decks 1997",
+    "set_type": "memorabilia",
+    "collector_number": "00",
+    "rarity": "common",
+    "released_at": "1997-08-13",
+    "frame": "1993",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Card",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "",
+    "artist": ""
+  },
+  "wc97-0": {
+    "id": "40b9dcb9-05c1-4a2e-b0cb-6554483ca5c9",
+    "name": "1997 World Championships Ad",
+    "layout": "token",
+    "lang": "en",
+    "set": "wc97",
+    "set_name": "World Championship Decks 1997",
+    "set_type": "memorabilia",
+    "collector_number": "0",
+    "rarity": "common",
+    "released_at": "1997-08-13",
+    "frame": "1997",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Card",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "",
+    "artist": ""
+  },
+  "wc03-dh24": {
+    "id": "78eb2ea6-78cc-4f97-a692-34d95cf9a540",
+    "name": "Aquamoeba",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc03",
+    "set_name": "World Championship Decks 2003",
+    "set_type": "memorabilia",
+    "collector_number": "dh24",
+    "rarity": "common",
+    "released_at": "2003-08-06",
+    "frame": "2003",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Creature — Elemental Beast",
+    "mana_cost": "{1}{U}",
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "oracle_text": "Discard a card: Switch this creature's power and toughness until end of turn.",
+    "flavor_text": "Some tides need no moon.",
+    "power": "1",
+    "toughness": "3",
+    "artist": "Arnie Swekel"
+  },
+  "wc04-jn86": {
+    "id": "c523bdf0-7e61-4b28-bd94-1a21b00aa494",
+    "name": "Eternal Witness",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc04",
+    "set_name": "World Championship Decks 2004",
+    "set_type": "memorabilia",
+    "collector_number": "jn86",
+    "rarity": "uncommon",
+    "released_at": "2004-09-01",
+    "frame": "2003",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Creature — Human Shaman",
+    "mana_cost": "{1}{G}{G}",
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "oracle_text": "When this creature enters, you may return target card from your graveyard to your hand.",
+    "flavor_text": "She remembers every word spoken, from the hero's oath to the baby's cry.",
+    "power": "2",
+    "toughness": "1",
+    "artist": "Terese Nielsen"
+  },
+  "wc04-ap100": {
+    "id": "d8ba1df5-ddfd-4fa2-b522-5241493f6109",
+    "name": "Arcbound Ravager",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc04",
+    "set_name": "World Championship Decks 2004",
+    "set_type": "memorabilia",
+    "collector_number": "ap100",
+    "rarity": "rare",
+    "released_at": "2004-09-01",
+    "frame": "2003",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [
+      "Modular"
+    ],
+    "type_line": "Artifact Creature — Beast",
+    "mana_cost": "{2}",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "Sacrifice an artifact: Put a +1/+1 counter on this creature.\nModular 1 (This creature enters with a +1/+1 counter on it. When it dies, you may put its +1/+1 counters on target artifact creature.)",
+    "power": "0",
+    "toughness": "0",
+    "artist": "Carl Critchlow"
+  },
+  "wc03-dz139": {
+    "id": "12ccf093-2609-4106-9898-cc00f36df94f",
+    "name": "Mirari's Wake",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc03",
+    "set_name": "World Championship Decks 2003",
+    "set_type": "memorabilia",
+    "collector_number": "dz139",
+    "rarity": "rare",
+    "released_at": "2003-08-06",
+    "frame": "2003",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Enchantment",
+    "mana_cost": "{3}{G}{W}",
+    "colors": [
+      "G",
+      "W"
+    ],
+    "color_identity": [
+      "G",
+      "W"
+    ],
+    "oracle_text": "Creatures you control get +1/+1.\nWhenever you tap a land for mana, add one mana of any type that land produced.",
+    "flavor_text": "The land drank power from the Mirari as though it had thirsted forever.",
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "artist": "David Martin"
+  },
+  "wc04-gn143": {
+    "id": "251b77d1-749b-4404-8457-2aae6d3cc7f6",
+    "name": "Temple of the False God",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc04",
+    "set_name": "World Championship Decks 2004",
+    "set_type": "memorabilia",
+    "collector_number": "gn143",
+    "rarity": "uncommon",
+    "released_at": "2004-09-01",
+    "frame": "2003",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "{T}: Add {C}{C}. Activate only if you control five or more lands.",
+    "flavor_text": "Those who bring nothing to the temple take nothing away.",
+    "produced_mana": [
+      "C"
+    ],
+    "artist": "Brian Snõddy"
+  },
+  "wc03-dh20": {
+    "id": "d7dc17f9-3928-46d1-9686-b50a2167b330",
+    "name": "Ray of Revelation",
+    "layout": "normal",
+    "lang": "en",
+    "set": "wc03",
+    "set_name": "World Championship Decks 2003",
+    "set_type": "memorabilia",
+    "collector_number": "dh20",
+    "rarity": "common",
+    "released_at": "2003-08-06",
+    "frame": "2003",
+    "frame_effects": [
+      "tombstone"
+    ],
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [
+      "Flashback"
+    ],
+    "type_line": "Instant",
+    "mana_cost": "{1}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "G",
+      "W"
+    ],
+    "oracle_text": "Destroy target enchantment.\nFlashback {G} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+    "flavor_text": "Webs of illusion unravel in the light of truth.",
+    "artist": "Doug Chaffee"
+  },
+  "ptc-bl1sb": {
+    "id": "b1fe1429-d008-4a41-b16f-b823d5979026",
+    "name": "Abbey Gargoyles",
+    "layout": "normal",
+    "lang": "en",
+    "set": "ptc",
+    "set_name": "Pro Tour Collector Set",
+    "set_type": "memorabilia",
+    "collector_number": "bl1sb",
+    "rarity": "uncommon",
+    "released_at": "1996-05-01",
+    "frame": "1993",
+    "border_color": "gold",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [
+      "Flying",
+      "Protection"
+    ],
+    "type_line": "Creature — Gargoyle",
+    "mana_cost": "{2}{W}{W}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "Flying, protection from red",
+    "flavor_text": "\"Though Serra has not been seen for twenty years, her Gargoyles still watch over our city and punish the guilty.\"\n—Gulsen, Abbey Matron",
+    "power": "3",
+    "toughness": "4",
+    "artist": "Christopher Rush"
+  }
+}

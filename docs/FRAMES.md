@@ -12689,7 +12689,9 @@ bump, no sweep, no badge.
   choice, not a default — an import follows its printing's `border_color`,
   a remix keeps its parent's. Every save runs `normalizeAnatomy`: the key
   stays only as `"white"` and only on a template whose `PROFILES` entry
-  declares `whiteBorder`.
+  declares `whiteBorder`. (Since 4.69 the key may also say `"gold"`, and
+  the creator's switch is a Black | White | Gold chip row: [the gold
+  border](#the-gold-border-469).)
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — declared on
   those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases. Not
   the 1993 pair (below), not the 2015 frames.
@@ -12782,8 +12784,9 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every silver, gold or
-  yellow border, stays `nearest`. A `…+border` request row logged before
+  white border on the 1993 or the 2015 frame, and every silver or yellow
+  border, stays `nearest` (gold on these two frames is drawn since 4.69:
+  [the gold border](#the-gold-border-469)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
   reads the frame and the border, never the set, so the white-bordered
   printings outside that list land the same way: Starter 2000 (S00, 1997
@@ -12814,6 +12817,113 @@ bump, no sweep, no badge.
   `white-border-preview.test.tsx` (the preview's image, the creator's
   switch, the tile's backing), `white-border-import.test.ts`; 23 visual
   cases (`@white…`).
+
+### The gold border (4.69)
+
+TODO 4.69 (owner 2026-12-01: in scope — that the decks are not tournament
+legal doesn't matter on a custom card site). The printed border of the
+**World Championship decks**, 1997–2004 — WC97 → WC02 on the 1997 frame,
+WC03 and WC04 on the 2003 frame — as a third value of the card's border
+choice beside 4.30's white. An addition: opt-in per card, no layout bump,
+no sweep, no badge.
+
+- **The choice.** `frame_style.border`: `"white"`, `"gold"` or absent
+  (= black). The form and an edit's patch also say `"black"`, never stored.
+  ONE door, `lib/cards/card-border.ts` (`resolveCardBorder`,
+  `cardBorderDataUrl`, `cardBorderRgb`, `profileDrawsBorder`,
+  `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
+  fills, the tile's backing, the save's normalisation and the creator read
+  it, so the colours stay one list — and a white border through it is the
+  white border's own bytes. Every save runs `normalizeAnatomy`: `"gold"`
+  stays only on a template whose `PROFILES` entry declares `goldBorder`. A
+  new card starts BLACK, an import follows its printing's `border_color`
+  (`printed_border: "gold"`, `printedBorderOf`), a remix keeps its
+  parent's.
+- **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
+  declare `whiteBorder`. Not the 1993 pair (Collectors' / International
+  Edition and the Pro Tour Collector Set print gold on it — 4.30b's
+  ask-first holds the 1993 frame's coloured borders) and not the reprint
+  look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
+  border).
+- **What is drawn** (`lib/cards/gold-border.ts`): ONE inline SVG of ONE flat
+  ring, the gold from the card's edge to the frame box, stretched over the
+  whole card at the white border's place in the stack (right after the
+  frame master and its overlays, under both finishes and every text layer)
+  — the same `data:` URL in the preview (`[data-gold-border]`), the bake
+  and both finish masks. **No keyline.** `goldBorder.insetPx` is the
+  master's black border WITH its anti-aliased edge pixel: on the 1997 pair
+  82 px on top, 74 at the sides, 81 below; on the 2003 pair 72 all round
+  (black to 69, a soft edge at 70–71). Nothing of Card Conjurer's: its
+  'Colored Borders' gold was read for reference only.
+- **Measured (2026-12-06).** 1,005 World Championship printings sit on
+  these two frames (760 on 1997, 245 on 2003; 1,373 are gold-bordered in
+  all). 98 of their scans were read (73 / 25), 14 beside the same card's
+  black-bordered printing (WTH, EXO, STH, ULG, UDS, NEM, PLS, JUD; MRD,
+  5DN), and 24 white-bordered core-set scans beside those:
+  - **No keyline on either frame.** The white border's black line (3 px on
+    1997, 4 on 2003) is not printed with the gold. On 2003 the gold runs
+    straight into the frame (17 scans averaged: no pixel darker than
+    either side), ending where the black of the same card's black-bordered
+    printing ends (±0.3 px). On 1997 the frame's light bevel follows the
+    gold: aligned on the frame's inner line, the luma between them dips to
+    130–135 where a white-bordered card's keyline dips to 49–74 (8 gold and
+    12 white scans on the white frame).
+  - **The colour is a choice, not a measurement**, as the white's is.
+    Scryfall regenerates the border of its gold scans as it does its white
+    ones: every gold-bordered scan — 1997, 2003, the Pro Tour Collector Set,
+    the decks' ad and blank cards — carries one template, its mean
+    (167, 136, 75) to the integer on all of them (two grains of it, 1997
+    and 2003 scans, 96 % of border pixels byte-equal within each).
+    `#a7884b` is that mean (Lab 58.4 / 4.4 / 36.9).
+  - **Flat.** The template's grain (σ 6–11 levels a channel), a 1.5 % luma
+    ramp down a side and a lighter bottom edge (ΔE ≈ 3) are its one source
+    scan's paper and lighting, not a printed gradient.
+- **One gold, screen and print.** The white border's two whites exist
+  because the printed white was bare card stock; the gold is ink. A print
+  file (`lib/render/card-print.ts`) draws the same `#a7884b` ring, squares
+  its corners in it and copies it into the bleed — a print file is the
+  display Square, pixel for pixel (`gold-border-bake.test.tsx`).
+- **Corners, finishes, tiles.** As the white border: the bake's corner cut
+  rounds the gold; a square output (`squareCornerFillsOf`, the free Square
+  too) fills its corners gold; a bleed (1/8 in, MakePlayingCards', 800 ppi)
+  copies it out; foil and etched mask their sheen with it; a gallery tile
+  (`BakedCardThumbnail`) backs the picture with `bg-[#a7884b]` (the
+  literal Tailwind reads, held to `GOLD_BORDER_HEX` by a test). The
+  surfaces that back a bake with `#101015` in their own markup show a
+  faint arc at its corners, as they do for a white card (owner
+  2026-10-12: left).
+- **The signature** printed across the art of these cards (the player's,
+  in gold ink) is part of the picture: never drawn.
+- **No ink moves.** Inside the gold the bake is the black-bordered bake,
+  pixel for pixel: the © slot, the credit, the P/T and the set symbol stay
+  inside the frame, as on the prints; the gold reaches no further in than
+  the white border's keyline does (`gold-border.test.ts`).
+- **The creator.** The Card step's (and an edit's Identity step's)
+  **Border** row: Black | White | Gold chips — only the colours the frame
+  draws (`frameBorderColorsOf`) — ONE single-select `ChipGroup` named
+  "Border", described by its help, no role on the wrapper; one tab stop,
+  the arrows move the focus and never pick, Space / Enter picks. It
+  replaced 4.30's "White border" switch (three values). Bulk Customize's
+  Border choice gains Gold too, and its "Each printing's border" keeps a
+  World Championship printing's gold.
+- **Imports** (`lib/scryfall/frame-signatures.ts`): the `border` gap is no
+  gap for a gold border on a frame that declares it (`gapDrawnBy` →
+  `profileDrawsBorder`). Census over the 1,005: 892 go from `nearest` to
+  `exact` on the same template and import gold (457 `retro`, 229
+  `retroland`, 138 `modern`, 68 `modernland`); 33 with Odyssey block's
+  flashback tombstone stay `nearest` on the `marks` gap alone and import
+  gold; the decks' six split cards (the split frame draws no border), their
+  74 ad and bio cards (unsupported) and every 1993-frame gold printing land
+  as before. Over every other fixture printing of the suite (5,493) nothing
+  lands differently. A logged `…+border` row from a WC set
+  (`printedBorderOfRowSet` → `"gold"`) reads answered on the admin page.
+- **Tests:** `gold-border.test.ts` (the rules, the insets against the
+  bucket's masters when present), `gold-border-save.test.ts` (the
+  actions), `gold-border-bake.test.tsx` (real bakes), `gold-border-preview
+  .test.tsx` (the preview, the creator's row, the tile),
+  `gold-border-import.test.ts` (with `fixtures/gold-border-printings.json`);
+  23 visual cases (`@gold…`) and two parity cases
+  (`retro/w/creature-short@gold`, `modern/c/creature-short@gold`).
 
 ### Double-faced cards (TODO 5; the 5.0a plumbing)
 

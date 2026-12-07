@@ -23,6 +23,7 @@ import { standardFrameFor } from "@/lib/creator/frame-picker";
 import { describeFrame } from "@/lib/creator/frame-resolve";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
+import { profileDrawsBorder } from "@/lib/cards/card-border";
 import { IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
 
@@ -1779,14 +1780,15 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     reason: "PipGlyph doesn't have the foil-etched frame yet",
     blockedBy: "4.28",
   },
-  // The border (TODO 4.30): white is drawn on the 1997 and 2003 frames — no
-  // gap there (gapDrawnBy) — and nowhere else yet; silver, gold and yellow
-  // are 4.15's.
+  // The border (TODO 4.30): white — and since TODO 4.69 gold — is drawn on
+  // the 1997 and 2003 frames — no gap there (gapDrawnBy) — and nowhere else
+  // yet (the 1993 frame's white and gold wait on 4.30b's ask-first); silver
+  // and yellow are 4.78's / 4.15's.
   border: {
     match: { borders: Object.keys(BORDER_WORD) },
     reason: ({ border }) =>
-      border === "white"
-        ? "PipGlyph doesn't print a white border on this frame yet"
+      border === "white" || border === "gold"
+        ? `PipGlyph doesn't print a ${border} border on this frame yet`
         : `PipGlyph doesn't print a ${BORDER_WORD[border] ?? border} border yet`,
     blockedBy: "4.30",
   },
@@ -5420,14 +5422,14 @@ const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub"
 function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): boolean {
   switch (gap) {
     // The border gap is ONE gap for white, silver, gold and yellow (TODO
-    // 4.30): only a WHITE border is drawn, and only by a frame whose profile
-    // declares it (the 1997 and 2003 frames). A caller that doesn't know the
-    // printing's border (signatureDrawnOn without one: a logged "+border"
-    // row may be a gold-bordered World Championship card) gets false; the
-    // admin page reads it off the row's set (lib/frames/frame-requests.ts
-    // printedBorderOfRowSet).
+    // 4.30): a WHITE (4.30) or GOLD (4.69) border is drawn, and only by a
+    // frame whose profile declares that colour (the 1997 and 2003 frames).
+    // A caller that doesn't know the printing's border (signatureDrawnOn
+    // without one: a logged "+border" row may be a silver-bordered Unglued
+    // card) gets false; the admin page reads it off the row's set
+    // (lib/frames/frame-requests.ts printedBorderOfRowSet).
     case "border":
-      return border === "white" && frameAnatomyOf(template).border;
+      return profileDrawsBorder(getFrameProfile(template), border);
     case "crown":
       return frameAnatomyOf(template).crown;
     case "two-colour":

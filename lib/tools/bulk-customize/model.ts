@@ -69,15 +69,17 @@ export const BULK_LOOK_HINTS: Record<BulkLook, string> = {
   classic: "Alpha and Beta.",
 };
 
-/** The border, on the frames that draw a white one (the 1997 and 2003
- *  frames — lib/cards/white-border.ts). "keep" = the printing's. */
-export const BULK_BORDER_VALUES = ["keep", "black", "white"] as const;
+/** The border, on the frames that draw a coloured one (the 1997 and 2003
+ *  frames — lib/cards/card-border.ts: white, TODO 4.30; gold, TODO 4.69).
+ *  "keep" = the printing's. */
+export const BULK_BORDER_VALUES = ["keep", "black", "white", "gold"] as const;
 export type BulkBorder = (typeof BULK_BORDER_VALUES)[number];
 
 export const BULK_BORDER_LABELS: Record<BulkBorder, string> = {
   keep: "Each printing's border",
   black: "Black",
   white: "White",
+  gold: "Gold",
 };
 
 /** The set symbol. An import draws none (the collector line keeps the

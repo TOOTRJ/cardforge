@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { importedAnatomy, importedFormAnatomy, newCardFrameStyle } from "@/lib/cards/anatomy";
+import { printedBorderOfRowSet } from "@/lib/frames/frame-requests";
+import type { ScryfallCard } from "@/lib/scryfall/client";
+import { signatureDrawnOn } from "@/lib/scryfall/frame-signatures";
+import { frameMatchFromScryfall, mapScryfallToFormPatch, printedBorderOf } from "@/lib/scryfall/import-mapper";
+import { previewFromImportPatch } from "@/lib/scryfall/preview-from-patch";
+import printings from "./fixtures/gold-border-printings.json";
+
+// ---------------------------------------------------------------------------
+// TODO 4.69 — "imports follow the printing" for the gold border. The World
+// Championship decks (WC97 → WC04, every printing `border_color: gold`) on
+// the 1997 frame (WC97 → WC02) and the 2003 frame (WC03, WC04) are EXACT on
+// their frame and import with the gold border on — nothing else about their
+// landing changes (the same template as before, when the `border` gap held
+// them `nearest`). Census 2026-12-06 over all 1,005 such printings: 892
+// nearest → exact (457 retro, 229 retroland, 138 modern, 68 modernland),
+// 33 Odyssey-block printings with the flashback tombstone stay nearest on
+// their `marks` gap alone and import gold; every other fixture printing of
+// the suite (5,493) lands as it did. What stays as it was: the decks' split
+// cards (the split frame draws no border of its own), their ad, bio and
+// blank cards (unsupported), the Pro Tour Collector Set (the 1993 frame —
+// 4.30b's ask-first), and a silver or yellow border.
+// The player's signature printed on the art is part of the picture.
+// Fixtures: real Scryfall printings, trimmed by scripts/lib/reference-
+// printings.mjs.
+// ---------------------------------------------------------------------------
+
+const P = printings as unknown as Record<string, ScryfallCard>;
+const match = (card: ScryfallCard) => {
+  const m = frameMatchFromScryfall(card);
+  return [m.status, m.template, (m.gaps ?? []).join("+")];
+};
+const savedBorder = (card: ScryfallCard, template: string) => {
+  const patch = mapScryfallToFormPatch(card);
+  return newCardFrameStyle({ template: template as never, ...importedAnatomy(patch, template).style }, patch.card_type ?? "creature").border;
+};
+
+describe("gold-bordered printings on the frames that draw the border", () => {
+  it.each([
+    ["wc97-jk1", "retro"],
+    ["wc98-bs118", "retro"],
+    ["wc97-pm153", "retro"],
+    ["wc01-jt121", "retro"],
+    ["wc99-kb298", "retro"],
+    ["wc97-js424", "retroland"],
+    ["wc97-jk430", "retroland"],
+  ])("%s (1997 frame): exact on `%s`, gold", (key, template) => {
+    expect(P[key].border_color).toBe("gold");
+    expect(P[key].frame).toBe("1997");
+    expect(match(P[key])).toEqual(["exact", template, ""]);
+    const patch = mapScryfallToFormPatch(P[key]);
+    expect(patch.printed_border).toBe("gold");
+    const style = importedAnatomy(patch, template).style;
+    expect(style.border).toBe("gold");
+    expect(importedFormAnatomy(style).border).toBe("gold");
+    expect(savedBorder(P[key], template)).toBe("gold");
+  });
+
+  it.each([
+    ["wc03-dh24", "modern"],
+    ["wc04-jn86", "modern"],
+    ["wc04-ap100", "modern"],
+    ["wc03-dz139", "modern"],
+    ["wc04-gn143", "modernland"],
+  ])("%s (2003 frame): exact on `%s`, gold", (key, template) => {
+    expect(P[key].border_color).toBe("gold");
+    expect(P[key].frame).toBe("2003");
+    expect(match(P[key])).toEqual(["exact", template, ""]);
+    expect(savedBorder(P[key], template)).toBe("gold");
+  });
+
+  it.each([["wc02-bk11", "retro"], ["wc03-dh20", "modern"]])("%s — a flashback tombstone: still nearest on its own gap, and gold", (key, template) => {
+    expect(match(P[key])).toEqual(["nearest", template, "marks"]);
+    expect(savedBorder(P[key], template)).toBe("gold");
+  });
+
+  it("a reference printing is compared with its gold border drawn", () => {
+    const patch = mapScryfallToFormPatch(P["wc04-jn86"]);
+    expect(previewFromImportPatch(patch, "Eternal Witness", "modern").frameStyle?.border).toBe("gold");
+  });
+});
+
+describe("what doesn't change", () => {
+  it("the split cards: on the split frame as before, which draws no border of its own", () => {
+    expect(match(P["wc02-bk128"])).toEqual(["nearest", "split", ""]);
+    expect(savedBorder(P["wc02-bk128"], "split")).toBeUndefined();
+  });
+
+  it("the 1993 frame (the Pro Tour Collector Set): nearest on its border gap, and the save drops the border", () => {
+    const m = frameMatchFromScryfall(P["ptc-bl1sb"]);
+    expect(m).toMatchObject({ status: "nearest", template: "agclassic" });
+    expect(m.gaps).toContain("border");
+    expect(mapScryfallToFormPatch(P["ptc-bl1sb"]).printed_border).toBe("gold");
+    expect(savedBorder(P["ptc-bl1sb"], "agclassic")).toBeUndefined();
+  });
+
+  it("the decks' ad and blank cards stay unsupported", () => {
+    for (const key of ["wc97-0", "wc97-00"]) expect(frameMatchFromScryfall(P[key]).status, key).toBe("unsupported");
+  });
+
+  it("silver and yellow borders name no border and stay a gap", () => {
+    expect(printedBorderOf({ border_color: "silver" })).toEqual({});
+    expect(printedBorderOf({ border_color: "yellow" })).toEqual({});
+    expect(printedBorderOf({ border_color: "black" })).toEqual({});
+    expect(printedBorderOf({ border_color: "Gold " })).toEqual({ printed_border: "gold" });
+    expect(printedBorderOf({ border_color: "white" })).toEqual({ printed_border: "white" });
+  });
+});
+
+describe("a \"+border\" request row from a World Championship deck", () => {
+  it("is answered on the 1997 and 2003 frames, read off its set", () => {
+    for (const set of ["wc97", "wc98", "wc99", "wc00", "wc01", "wc02", "wc03", "WC04"]) expect(printedBorderOfRowSet(set), set).toBe("gold");
+    expect(signatureDrawnOn("era/1997+border", "retro", "gold")).toBe(true);
+    expect(signatureDrawnOn("era/2003+border", "modernland", "gold")).toBe(true);
+    // …never on the 1993 frame, and never without the set.
+    expect(signatureDrawnOn("era/1993+border", "agclassic", "gold")).toBe(false);
+    expect(signatureDrawnOn("era/1997+border", "retro")).toBe(false);
+  });
+});
