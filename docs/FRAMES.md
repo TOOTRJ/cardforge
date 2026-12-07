@@ -5189,20 +5189,62 @@ borderless (`tests/unit/scryfall/omen-imports.test.ts`). A future "omen"
 layout value is read as these (`isOmenCard` — the registry's `omen` fact,
 the part-colour layouts and the `part-colour` gap's layouts alike). The AI
 deck remix lands where the import does and names the spell as the creature's Omen
-(`SECOND_HALF_RELATIONSHIP.omen`); the AI does not design Omen cards.
+(`SECOND_HALF_RELATIONSHIP.omen`).
+
+**The AI** (the frames' AI PR, with the Prototype frame's; lib/ai/
+layout-design.ts): the AI dialog's layout kinds gain **Omen**
+(`AI_LAYOUT_KINDS`, `LAYOUT_TEMPLATE` → `omen`; a creature with a second
+part, after Prepare in the creator's chip order), dark until a colour is
+verified. Its brief tells the designer print's shape: the creature, and the
+Omen spell on its page — an instant or sorcery whose subtypes are
+["Omen"], its own cost, no P/T, one short effect ending with print's
+reminder "(Then shuffle this card into its owner's library.)" (or "(Also
+shuffle this card.)" when the effect already shuffles). The lint holds the
+spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE shuffle
+reminder in print's wording, ending the text, and no other parenthetical or
+sentence about shuffling this card — `omenReminderProblem`), on top of every
+two-part rule (its own name and cost, no P/T, the whole card's colours
+covering both parts — M2); the autofix sets "Omen" as its subtype (an
+"Adventure" taken off) and repairs the reminder (`withOmenReminder`). Every
+parenthetical that is a shuffle reminder — print's, or a near miss about
+this card / the Omen / the spell, or "it" into its owner's library,
+misspellings and a parenthesis inside included — and the reminder written
+out as the LAST sentence are taken out (a stray full stop after one with
+it), and ONE goes at the end: the first in print's wording as written, else
+print's own for the first found ("Also" where it said "also"). With none,
+"(Also shuffle this card.)" where the effect already shuffles, else
+print's "(Then shuffle…)". Where a reminder can't be told from an effect —
+a parenthetical about shuffling something else ("(Then shuffle your
+library.)"), or a sentence about shuffling this card that isn't the last —
+the text comes back as it is and the lint's error stands, so the judge is
+asked again and the plan refuses a design still out of shape. It never
+writes two reminders and never changes an effect's word (the #878 checks:
+every probed near miss and a 6,000-text fuzz in
+`tests/unit/ai/layout-design.test.ts`). The judge reads the shared
+two-part rule, so every other kind's prompts are main's. The plan's fit is
+the Prepare page's (`layoutFitOf`: the kind gate, the page in its own colour
+where both are verified, else off, the frame gated in the card's colour),
+refused at plan time otherwise. As every two-part kind, the WHOLE card's
+colour covers both parts (M2): a Stormbrood-shaped design (a green creature,
+a black spell) is gold and lands only where `omen/m` is verified — an import
+of a Stormbrood stays in its creature's colour, its page in the spell's
+(owner 2026-12-06: kept in this PR; the page kinds keeping each part's
+colour as imports do is a follow-up, TODO 4.27). A
+remix of an Omen printing lands where its import lands (it did since #856);
+a remix of an own Omen keeps the frame and the spell on its page where the
+save's gates pass (keptOwnFrame).
 
 **Owner decisions (2026-12-02, as recommended).** Verified in `w u b r g`;
 `m` and `c` stay unticked (no paper printing). The borderless reversible
 printings stay nearest with the `omen` gap. The crown stays opt-in, though
 no Omen is legendary in print. No two-colour pair masters until a paper
 print exists. Both boxes at most 64 px, as print. The AI designing Omen
-cards is a follow-up, only if wanted.
+cards is a follow-up, only if wanted (built in the frames' AI PR, above).
 
 **Left for later** (TODO 4.27): the draconic showcase's Omen page and the
 borderless reversible look (their own frames); two-colour Omen creatures
-(pair masters, only once a paper print exists); the AI's layout fill for the
-kind (a follow-up only if wanted, owner 2026-12-02). (Room is its own
-frame, below.)
+(pair masters, only once a paper print exists). (Room is its own frame,
+below.)
 
 ### The Room frame (4.27)
 
@@ -6201,22 +6243,61 @@ main's generic "no prototype layout yet" (#863 round 2). The record stays
 on the patch; a second pass leaves a patch that already fell back alone.
 Already-imported cards keep their look (decision 12).
 
-**The AI** (PR 2): until then the AI is taught nothing of the frame, as
-the Class and Case frames until theirs (lib/cards/prototype-frame.ts): the
-dialog never offers it (`aiFrameOptions`); no AI path lands a card on it —
-the kind gate keeps a generated creature off it, and
-`withoutPrototypeFrames` leaves its combos out beside
-`withoutClassCaseFrames` in resolveGeneratedFrame and remixFrameFor;
-EVERY remix of a prototype printing lands where main's import did,
-whatever is verified (`prototypeMainPatch` in scryfallRemixMechanics and
-remixFrameFor); no per-field fill writes its rules text
-(`PROTOTYPE_UNFILLED_FIELDS`: the designer doesn't write the Prototype
-line — decision 10), and an idea's rules text goes into the box under the
-band, the card's Prototype line kept. Every AI landing of a design with a
-Prototype line is main's (tests/unit/ai/fixtures/prototype-ai-main.json,
-recorded on 87ded9070). A remix of an own prototype card keeps no
-Prototype frame (keptOwnFrame). The first ticks follow PR 1 (decision
-10).
+**The AI** (the frame's AI PR, lib/ai/prototype-design.ts; PR 1 taught it
+nothing of the frame — decision 10: the first ticks with the rules-text fill
+hidden). The AI dialog's layout kinds gain **Prototype** (`AI_LAYOUT_KINDS`,
+`LAYOUT_TEMPLATE` → `prototype`; a creature, no second part, no field
+beside the rules text — `layoutDesignPart` is null), offered only for that
+kind and dark until a colour is verified. Its brief (`PROTOTYPE_SHAPE_RULES`)
+tells the designer print's shape: an Artifact Creature with a generic cost
+of its own, its rules text's FIRST line the Prototype line word for word —
+a cost in ONE colour, at most five plain symbols, a P/T below the card's —
+then its abilities, and the card's colour the prototype's (decision 3); the
+judge is told to keep that shape (`PROTOTYPE_JUDGE_RULE`). Every other
+design's prompts are main's. A design's Prototype line is put into print's
+spelling BEFORE the lint (`normalizeLayoutDesign` → `repairPrototypeText`:
+the word, a colon or a comma before the P/T, the cost's letters, print's
+reminder word for word, the line moved to the top — never a line invented,
+idempotent). The lint's ERRORS (`prototypeDesignProblems`): no Prototype
+line (an empty band), two of them, a cost that names no colour or is too
+wide for print's longest box (`prototypeCostFits`), no "Artifact" word, a
+colour that isn't the prototype's — plus the card's own P/T; WARNINGS (the
+judge reads them, nothing is refused): a coloured card cost, a prototype that
+isn't the cheaper cast. The autofix gives the kind's word and the
+prototype's colour (decision 3: one right value). A generated card lands on
+the frame only through the dialog's Prototype kind and only where it fits
+and is verified in its colour (`layoutFitOf`, else `frame_unfit` at plan
+time, nothing charged); a kept rules text that is no prototype's, or one
+whose prototype is another colour than the colour kept, is refused before
+the AI is called (`layoutPrecheckError`). resolveGeneratedFrame never lands
+a design of another kind on it (the kind gate) and takes it only for a text
+it draws (`prototypeFrameFits`). A per-field fill of the RULES TEXT on a card
+on the frame (`locked.prototype_text`, sent by the creator only there)
+keeps the card's own Prototype line byte for byte — its characters, line
+end and place — and writes the box under it, or a whole prototype's text
+where the card has none yet (`prototypeFillText`); a text that comes back
+out of shape is refused at plan time (`PROTOTYPE_TEXT_UNFIT`, 422: no job,
+nothing charged, nothing in the form moves); a colour the fill writes is
+the prototype's. An idea is still designed without the frame: its rules
+text with no Prototype line goes into the box under the band, the card's
+line kept. A REMIX of a prototype printing — the deck remix, Bulk
+Customize, Re-art — lands where the import lands (`scryfallRemixMechanics`
+finalizes the patch first, as a Room's; `remixFrameFor` →
+`finalizeImportMatch`): the Prototype kind on the frame once verified in
+the band's colour, the card in that colour, its Scryfall text; else main's
+landing exactly (`prototypeMainPatch`, held to main's recorded outcomes by
+tests/unit/scryfall/prototype-fallback-main.test.ts). A remix of an OWN card
+on the frame keeps it where the save's gates pass (`keptOwnFrame`, as any
+frame) AND its text is a Prototype line the frame draws (`prototypeFrameFits`,
+as a Class's `classFrameFits`: a source with no line, a cost that names no
+colour or one too wide for the box lands on the default frame — the #878
+check); the renaming never touches its Prototype line
+(`isPrototypeStructureLine`, applyRemixNames' `keepLine`: a card titled "2"
+keeps its 2/2 and its {2}), and a new name that made, unmade or rewrote one
+— or a text with none — fails the step before the art, refunded once
+(`samePrototypeShape`, `REMIX_PROTOTYPE_SHAPE_LOST`). Every landing of a design of another kind is
+main's (tests/unit/ai/fixtures/prototype-ai-main.json, recorded on
+87ded9070).
 
 An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
 template.
@@ -12923,7 +13004,9 @@ bump, no sweep, no badge.
   choice, not a default — an import follows its printing's `border_color`,
   a remix keeps its parent's. Every save runs `normalizeAnatomy`: the key
   stays only as `"white"` and only on a template whose `PROFILES` entry
-  declares `whiteBorder`.
+  declares `whiteBorder`. (Since 4.69 the key may also say `"gold"`, and
+  the creator's switch is a Black | White | Gold chip row: [the gold
+  border](#the-gold-border-469).)
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — declared on
   those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases. Not
   the 1993 pair (below), not the 2015 frames.
@@ -13016,8 +13099,9 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every silver, gold or
-  yellow border, stays `nearest`. A `…+border` request row logged before
+  white border on the 1993 or the 2015 frame, and every silver or yellow
+  border, stays `nearest` (gold on these two frames is drawn since 4.69:
+  [the gold border](#the-gold-border-469)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
   reads the frame and the border, never the set, so the white-bordered
   printings outside that list land the same way: Starter 2000 (S00, 1997
@@ -13048,6 +13132,115 @@ bump, no sweep, no badge.
   `white-border-preview.test.tsx` (the preview's image, the creator's
   switch, the tile's backing), `white-border-import.test.ts`; 23 visual
   cases (`@white…`).
+
+### The gold border (4.69)
+
+TODO 4.69 (owner 2026-12-01: in scope — that the decks are not tournament
+legal doesn't matter on a custom card site). The printed border of the
+**World Championship decks**, 1997–2004 — WC97 → WC02 on the 1997 frame,
+WC03 and WC04 on the 2003 frame — as a third value of the card's border
+choice beside 4.30's white. An addition: opt-in per card, no layout bump,
+no sweep, no badge.
+
+- **The choice.** `frame_style.border`: `"white"`, `"gold"` or absent
+  (= black). The form and an edit's patch also say `"black"`, never stored.
+  ONE door, `lib/cards/card-border.ts` (`resolveCardBorder`,
+  `cardBorderDataUrl`, `cardBorderRgb`, `profileDrawsBorder`,
+  `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
+  fills, the tile's backing, the save's normalisation and the creator read
+  it, so the colours stay one list — and a white border through it is the
+  white border's own bytes. Every save runs `normalizeAnatomy`: `"gold"`
+  stays only on a template whose `PROFILES` entry declares `goldBorder`. A
+  new card starts BLACK, an import follows its printing's `border_color`
+  (`printed_border: "gold"`, `printedBorderOf`), a remix keeps its
+  parent's.
+- **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
+  declare `whiteBorder`. Not the 1993 pair (the 1996 Pro Tour Collector
+  Set prints gold on it — Collectors' and International Edition are
+  black-bordered on Scryfall; 4.30b's ask-first holds the 1993 frame's
+  coloured borders, and the border gap names gold's own item there, 4.69)
+  and not the reprint
+  look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
+  border).
+- **What is drawn** (`lib/cards/gold-border.ts`): ONE inline SVG of ONE flat
+  ring, the gold from the card's edge to the frame box, stretched over the
+  whole card at the white border's place in the stack (right after the
+  frame master and its overlays, under both finishes and every text layer)
+  — the same `data:` URL in the preview (`[data-gold-border]`), the bake
+  and both finish masks. **No keyline.** `goldBorder.insetPx` is the
+  master's black border WITH its anti-aliased edge pixel: on the 1997 pair
+  82 px on top, 74 at the sides, 81 below; on the 2003 pair 72 all round
+  (black to 69, a soft edge at 70–71). Nothing of Card Conjurer's: its
+  'Colored Borders' gold was read for reference only.
+- **Measured (2026-12-06).** 1,005 World Championship printings sit on
+  these two frames (760 on 1997, 245 on 2003; 1,373 are gold-bordered in
+  all). 98 of their scans were read (73 / 25), 14 beside the same card's
+  black-bordered printing (WTH, EXO, STH, ULG, UDS, NEM, PLS, JUD; MRD,
+  5DN), and 24 white-bordered core-set scans beside those:
+  - **No keyline on either frame.** The white border's black line (3 px on
+    1997, 4 on 2003) is not printed with the gold. On 2003 the gold runs
+    straight into the frame (17 scans averaged: no pixel darker than
+    either side), ending where the black of the same card's black-bordered
+    printing ends (±0.3 px). On 1997 the frame's light bevel follows the
+    gold: aligned on the frame's inner line, the luma between them dips to
+    130–135 where a white-bordered card's keyline dips to 49–74 (8 gold and
+    12 white scans on the white frame).
+  - **The colour is a choice, not a measurement**, as the white's is.
+    Scryfall regenerates the border of its gold scans as it does its white
+    ones: every gold-bordered scan — 1997, 2003, the Pro Tour Collector Set,
+    the decks' ad and blank cards — carries one template, its mean
+    (167, 136, 75) to the integer on all of them (two grains of it, 1997
+    and 2003 scans, 96 % of border pixels byte-equal within each).
+    `#a7884b` is that mean (Lab 58.4 / 4.4 / 36.9).
+  - **Flat.** The template's grain (σ 6–11 levels a channel), a 1.5 % luma
+    ramp down a side and a lighter bottom edge (ΔE ≈ 3) are its one source
+    scan's paper and lighting, not a printed gradient.
+- **One gold, screen and print.** The white border's two whites exist
+  because the printed white was bare card stock; the gold is ink. A print
+  file (`lib/render/card-print.ts`) draws the same `#a7884b` ring, squares
+  its corners in it and copies it into the bleed — a print file is the
+  display Square, pixel for pixel (`gold-border-bake.test.tsx`).
+- **Corners, finishes, tiles.** As the white border: the bake's corner cut
+  rounds the gold; a square output (`squareCornerFillsOf`, the free Square
+  too) fills its corners gold; a bleed (1/8 in, MakePlayingCards', 800 ppi)
+  copies it out; foil and etched mask their sheen with it; a gallery tile
+  (`BakedCardThumbnail`) backs the picture with `bg-[#a7884b]` (the
+  literal Tailwind reads, held to `GOLD_BORDER_HEX` by a test). The
+  surfaces that back a bake with `#101015` in their own markup show a
+  faint arc at its corners, as they do for a white card (owner
+  2026-10-12: left).
+- **The signature** printed across the art of these cards (the player's,
+  in gold ink) is part of the picture: never drawn.
+- **No ink moves.** Inside the gold the bake is the black-bordered bake,
+  pixel for pixel: the © slot, the credit, the P/T and the set symbol stay
+  inside the frame, as on the prints; the gold reaches no further in than
+  the white border's keyline does (`gold-border.test.ts`).
+- **The creator.** The Card step's (and an edit's Identity step's)
+  **Border** row: Black | White | Gold chips — only the colours the frame
+  draws (`frameBorderColorsOf`) — ONE single-select `ChipGroup` named
+  "Border", described by its help, no role on the wrapper; one tab stop,
+  the arrows move the focus and never pick, Space / Enter picks. It
+  replaced 4.30's "White border" switch (three values). Bulk Customize's
+  Border choice gains Gold too, and its "Each printing's border" keeps a
+  World Championship printing's gold.
+- **Imports** (`lib/scryfall/frame-signatures.ts`): the `border` gap is no
+  gap for a gold border on a frame that declares it (`gapDrawnBy` →
+  `profileDrawsBorder`). Census over the 1,005: 892 go from `nearest` to
+  `exact` on the same template and import gold (457 `retro`, 229
+  `retroland`, 138 `modern`, 68 `modernland`); 33 with Odyssey block's
+  flashback tombstone stay `nearest` on the `marks` gap alone and import
+  gold; the decks' six split cards (the split frame draws no border), their
+  74 ad and bio cards (unsupported) and every 1993-frame gold printing land
+  as before. Over every other fixture printing of the suite (5,493) nothing
+  lands differently. A logged `…+border` row from a WC set
+  (`printedBorderOfRowSet` → `"gold"`) reads answered on the admin page.
+- **Tests:** `gold-border.test.ts` (the rules, the insets against the
+  bucket's masters when present), `gold-border-save.test.ts` (the
+  actions), `gold-border-bake.test.tsx` (real bakes), `gold-border-preview
+  .test.tsx` (the preview, the creator's row, the tile),
+  `gold-border-import.test.ts` (with `fixtures/gold-border-printings.json`);
+  23 visual cases (`@gold…`) and two parity cases
+  (`retro/w/creature-short@gold`, `modern/c/creature-short@gold`).
 
 ### The List's stamp (4.76)
 
@@ -13125,9 +13318,12 @@ badge.
   Conjurer's 'TheList' SVGs draw the same glyph at nearly the same places
   (its 2015 stamp 1 px left and 2 px higher; its "old" tab 114 / 1957 /
   35.5, the 2003 frame's); none of its files is read.
-- **Not drawn** with the white border (4.30): The List printed no
-  white-bordered card, and the tab is the black border's own black — the
-  key is kept, and the creator hides the switch while the border is white.
+- **Not drawn** with a coloured border — the white (4.30) or the gold
+  (4.69), through `resolveCardBorder`: The List printed neither, and the
+  tab is the black border's own black. The key is kept, and the creator
+  hides the switch while the frame draws a coloured border (a border the
+  card names on a frame that draws none is black: the stamp and the switch
+  stay).
 - **Imports.** `listStampOfPrinting`: every `plst` printing names it; the
   save keeps it where the landed frame declares the stamp. On production's
   verified frames (seed.sql) all 5,742 List printings save with it; with

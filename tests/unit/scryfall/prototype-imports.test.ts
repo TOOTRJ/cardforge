@@ -20,7 +20,9 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 //     extended-art dress is the frame's PR 3);
 //   • short of the frame in the colour, the import is main's: the
 //     colourless creature on m15artifact / extendedart;
-//   • no AI remix lands on the frame (the Prototype line is the AI PR's).
+//   • an AI remix lands where the import lands (the frame's AI PR): the
+//     Prototype frame once verified in the band's colour, main's landing
+//     short of it.
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as { printings: Record<string, ScryfallCard> }).printings;
@@ -116,12 +118,32 @@ describe("the prototype printings, imported", () => {
     }
   });
 
-  it("no remix of a printing lands on the frame, verified or not", () => {
+  it("an AI remix lands where the import does (the frame's AI PR): the Prototype frame once verified in its band's colour, main's landing short of it", () => {
     for (const key of KEYS) {
-      const finalized = finalizeImportMatch(mapScryfallToFormPatch(card(key)), ALL_VERIFIED);
-      const landing = remixFrameFor(finalized, ALL_VERIFIED);
-      expect(landing.ok && landing.template, key).toBe(EXTENDED.includes(key) ? "extendedart" : "m15artifact");
+      const mapped = mapScryfallToFormPatch(card(key));
+      const onFrame = remixFrameFor(mapped, ALL_VERIFIED);
+      expect(onFrame.ok && [onFrame.template, onFrame.card_type], key).toEqual(["prototype", "creature"]);
+      // (…the finalized patch too: Bulk Customize and Re-art remix it.)
+      const finalized = finalizeImportMatch(mapped, ALL_VERIFIED);
+      const again = remixFrameFor(finalized, ALL_VERIFIED);
+      expect(again.ok && again.template, key).toBe("prototype");
+      // Short of it: main's landing, main's colour.
+      const before = remixFrameFor(mapped, PROTOTYPE_UNVERIFIED);
+      expect(before.ok && [before.template, before.card_type], key).toEqual([EXTENDED.includes(key) ? "extendedart" : "m15artifact", "creature"]);
       expect(prototypeMainPatch(finalized).color_identity, key).toEqual(["colorless"]);
+    }
+  });
+
+  it("finalized twice — Bulk Customize and Re-art finalize the import, then the remix again — lands as once with the second list, or stays where it fell", () => {
+    for (const key of KEYS) {
+      const mapped = mapScryfallToFormPatch(card(key));
+      const once = (keys: ReadonlySet<string>) => finalizeImportMatch(mapped, keys);
+      const twice = (a: ReadonlySet<string>, b: ReadonlySet<string>) => finalizeImportMatch(finalizeImportMatch(mapped, a), b);
+      expect(twice(ALL_VERIFIED, ALL_VERIFIED), key).toEqual(once(ALL_VERIFIED));
+      expect(twice(PROTOTYPE_UNVERIFIED, PROTOTYPE_UNVERIFIED), key).toEqual(once(PROTOTYPE_UNVERIFIED));
+      // Fallen back once, it stays there whatever the second list: never the
+      // creature kind on the Prototype frame.
+      expect(twice(PROTOTYPE_UNVERIFIED, ALL_VERIFIED), key).toEqual(once(PROTOTYPE_UNVERIFIED));
     }
   });
 });

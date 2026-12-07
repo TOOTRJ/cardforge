@@ -14,6 +14,7 @@ import {
   twoColorPairOf,
   type FrameAnatomyPatch,
 } from "@/lib/cards/anatomy";
+import { isCardBorderColor } from "@/lib/cards/card-border";
 import { isCollectorSwitch } from "@/lib/cards/collector-line";
 import { isDfcIconFamily } from "@/lib/cards/dfc";
 import { isHoloStampSwitch } from "@/lib/cards/holo-stamp";
@@ -202,10 +203,11 @@ export function frameAnatomyPatchFor(
   // sent only to take a stored "center" off.
   const centred = values.frame_style.rulesAlign === "center";
   if (centred !== (storedStyle.rulesAlign === "center")) patch.rulesAlign = centred ? "center" : "left";
-  // The border (TODO 4.30): the stored key is "white" or absent — "black"
-  // is sent only to take a stored "white" off.
-  const white = values.frame_style.border === "white";
-  if (white !== (storedStyle.border === "white")) patch.border = white ? "white" : "black";
+  // The border (TODO 4.30, 4.69): the stored key is "white", "gold" or
+  // absent — "black" is sent only to take a stored colour off.
+  const border = isCardBorderColor(values.frame_style.border) ? values.frame_style.border : "black";
+  const storedBorder = isCardBorderColor(storedStyle.border) ? storedStyle.border : "black";
+  if (border !== storedBorder) patch.border = border;
   // The List's stamp (TODO 4.76): the stored key is `true` or absent —
   // `false` is sent only to take a stored `true` off.
   const listed = values.frame_style.listStamp === true;

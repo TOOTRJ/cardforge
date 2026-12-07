@@ -160,18 +160,26 @@ describe("the switch", () => {
     expect(wantsListStamp(null)).toBe(false);
   });
 
-  it("resolves the profile's slot — never on a frame without one, never with the white border", () => {
+  it("resolves the profile's slot — never on a frame without one, never with a coloured border", () => {
     expect(resolveListStamp(getFrameProfile("m15"), { listStamp: true })).toBe(M15_LIST_STAMP);
     expect(resolveListStamp(getFrameProfile("m15"), { listStamp: false })).toBeNull();
     expect(resolveListStamp(getFrameProfile("m15"), {})).toBeNull();
     expect(resolveListStamp(getFrameProfile("m15borderless"), { listStamp: true })).toBeNull();
     expect(resolveListStamp(getFrameProfile("split"), { listStamp: true })).toBeNull();
     expect(resolveListStamp(getFrameProfile("modern"), { listStamp: true })).toBe(MODERN_LIST_STAMP);
-    // The List printed no white-bordered card: the stamp waits for the black border.
-    expect(resolveListStamp(getFrameProfile("modern"), { listStamp: true, border: "white" })).toBeNull();
+    // The List printed no white- or gold-bordered card: the stamp waits for
+    // the black border.
+    for (const template of ["retro", "retroland", "modern", "modernland"] as const) {
+      for (const border of ["white", "gold"]) expect(resolveListStamp(getFrameProfile(template), { listStamp: true, border }), `${template} ${border}`).toBeNull();
+    }
     expect(resolveListStamp(getFrameProfile("retro"), { listStamp: true, border: "black" })).toBe(RETRO_LIST_STAMP);
-    // A frame with no white border reads no border at all.
-    expect(resolveListStamp(getFrameProfile("m15"), { listStamp: true, border: "white" })).toBe(M15_LIST_STAMP);
+    // A frame that draws no coloured border reads no border at all: the card
+    // is black-bordered there, and stamped.
+    for (const border of ["white", "gold"]) {
+      expect(resolveListStamp(getFrameProfile("m15"), { listStamp: true, border })).toBe(M15_LIST_STAMP);
+      expect(resolveListStamp(getFrameProfile("retroreprint"), { listStamp: true, border })).toBe(RETRO_LIST_STAMP);
+      expect(resolveListStamp(getFrameProfile("future"), { listStamp: true, border })).toBe(MODERN_LIST_STAMP);
+    }
   });
 
   it("a back face's style drops it, and is the same object when it names none", () => {

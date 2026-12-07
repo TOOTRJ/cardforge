@@ -8,6 +8,10 @@ import { PageContainer } from "@/components/layout/page-container";
 
 const STORAGE_KEY = "pipglyph:updates-banner:dismissed";
 
+/** Where a ribbon of teasers alone ("Next up", no headline) leads: the
+ *  "Coming soon" column of /news. */
+export const NEWS_UPCOMING_HREF = "/news#upcoming-heading";
+
 function readDismissed(): string | null {
   try {
     return window.localStorage.getItem(STORAGE_KEY);
@@ -23,7 +27,9 @@ function subscribeStorage(onChange: () => void): () => void {
 
 // ---------------------------------------------------------------------------
 // UpdatesBannerShell — the "what's new" ribbon under the site header. One
-// tap target: the whole ribbon links to the news (or the update's own link),
+// tap target: the whole ribbon links to the headline update's entry on /news
+// (the "Coming soon" column when only teasers show) — never the update's own
+// link, which is its "Try it now" button there,
 // with a pulsing NEW beacon, the headline, the teased features and an arrow
 // that slides on hover. Dismiss is a small X that doesn't follow the link.
 // ---------------------------------------------------------------------------
@@ -71,7 +77,7 @@ function RibbonBody({ dismissKey, headline, upcoming }: BannerSliceProps) {
     }
   };
 
-  const href = headline?.href ?? "/news";
+  const href = headline?.href ?? NEWS_UPCOMING_HREF;
 
   return (
     <section aria-label="What's new on PipGlyph" className="relative z-10 border-b border-gold/25">

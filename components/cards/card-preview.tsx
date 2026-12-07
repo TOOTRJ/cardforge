@@ -132,7 +132,7 @@ import {
   type CopyrightSlotLayout,
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
-import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl } from "@/lib/cards/white-border";
+import { CARD_BORDER_RECT, cardBorderDataUrl, resolveCardBorder } from "@/lib/cards/card-border";
 import { listStampDataUrl, resolveListStamp, withoutListStamp } from "@/lib/cards/list-stamp";
 import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
@@ -1009,15 +1009,17 @@ function CardFace({
   // TODO 4.7's fuse — the split drawn below, from the same answer.)
   const partSeam = partSeamKeysFor(layout, colorIdentity, face, anatomy, part ?? null);
   const allOverlays = resolveFrameOverlays(layout, anatomy, { ...anatomyFacts, colorKey, partSeam });
-  // The white border (TODO 4.30): one inline SVG over the master's black
-  // border, the same bytes the bake draws (lib/cards/white-border.ts) —
-  // null on every card whose switch is off or whose frame declares none.
-  const whiteBorder = resolveWhiteBorder(layout, anatomy);
-  const whiteBorderHref = whiteBorder ? whiteBorderDataUrl(whiteBorder, layout.orientation === "landscape") : null;
-  const borderMaskOverlays = whiteBorderHref ? [{ href: whiteBorderHref, rect: WHITE_BORDER_RECT }] : [];
+  // A coloured border (TODO 4.30 white, 4.69 gold): one inline SVG over the
+  // master's black border, the same bytes the bake draws
+  // (lib/cards/card-border.ts) — null on every card whose border is black or
+  // whose frame declares that colour nowhere.
+  const cardBorder = resolveCardBorder(layout, anatomy);
+  const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape") : null;
+  const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
   // The List's stamp (TODO 4.76): one inline SVG over the sheens, the same
   // bytes the bake draws (lib/cards/list-stamp.ts) — null on every card
-  // whose switch is off or whose frame declares none.
+  // whose switch is off, whose frame declares none, or that is drawn with
+  // a coloured border.
   const listStamp = resolveListStamp(layout, anatomy);
   const listStampHref = listStamp ? listStampDataUrl(listStamp) : null;
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays; the
@@ -1523,17 +1525,18 @@ function CardFace({
       <FrameWindowLayer href={crownFeetHref} windows={crownFeetWindows} zIndex={5} />
       <MastheadPieceLayer pieces={masthead?.pieces} zIndex={5} />
       <FrameOverlayLayer overlays={overlays} zIndex={5} />
-      {/* The white border (TODO 4.30): the white over the master's black
-          border and the keyline inside it — right after the frame and its
-          overlays, under both finishes and every text layer; the bake's
-          twin. The display clip (.card-corners) rounds it. */}
-      {whiteBorderHref ? (
+      {/* A coloured border (TODO 4.30, 4.69): the white over the master's
+          black border and the keyline inside it, or the gold with none —
+          right after the frame and its overlays, under both finishes and
+          every text layer; the bake's twin. The display clip (.card-corners)
+          rounds it. `data-white-border` / `data-gold-border` name which. */}
+      {borderHref && cardBorder ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           aria-hidden
           alt=""
-          data-white-border=""
-          src={whiteBorderHref}
+          {...(cardBorder.color === "white" ? { "data-white-border": "" } : { "data-gold-border": "" })}
+          src={borderHref}
           className="pointer-events-none absolute inset-0 h-full w-full"
           style={{ zIndex: 5 }}
         />

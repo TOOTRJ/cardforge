@@ -59,8 +59,8 @@ describe("CardPreview — The List's stamp", () => {
     expect(img.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("nothing when off, on a frame without it, or with the white border", () => {
-    for (const style of [{ template: "m15" }, { template: "m15", listStamp: false }, { template: "m15borderless", listStamp: true }, { template: "split", listStamp: true }, { template: "modern", listStamp: true, border: "white" }]) {
+  it("nothing when off, on a frame without it, or with a coloured border", () => {
+    for (const style of [{ template: "m15" }, { template: "m15", listStamp: false }, { template: "m15borderless", listStamp: true }, { template: "split", listStamp: true }, { template: "modern", listStamp: true, border: "white" }, { template: "retro", listStamp: true, border: "gold" }]) {
       expect(preview(style).querySelector("[data-list-stamp]"), JSON.stringify(style)).toBeNull();
       cleanup();
     }
@@ -85,10 +85,10 @@ describe("CardPreview — The List's stamp", () => {
 });
 
 /** The harness's form, for a test that changes a field the way another
- *  control would (the frame picker, the white-border switch). */
+ *  control would (the frame picker, the border choice). */
 const harnessForm: { current: UseFormReturn<FormValues> | null } = { current: null };
 
-function Harness({ template, stored, border }: { template: string; stored?: boolean; border?: "white" }) {
+function Harness({ template, stored, border }: { template: string; stored?: boolean; border?: "white" | "gold" }) {
   const frameStyle = { template, ...NEW_CARD_ANATOMY, ...(stored ? { listStamp: true } : {}), ...(border ? { border } : {}) } as FrameStyle;
   const methods = useForm<FormValues>({
     defaultValues: { card_type: "creature", color_identity: ["red"], frame_style: frameStyle, title: "" } as Partial<FormValues> as FormValues,
@@ -167,11 +167,19 @@ describe("the creator's switch", () => {
     expect(listSwitch()).toBeNull();
   });
 
-  it("not shown with the white border where the frame draws it: The List printed none", () => {
+  it("not shown with a coloured border where the frame draws it: The List printed none", () => {
     for (const template of ["retro", "retroland", "modern", "modernland"]) {
-      render(<Harness template={template} border="white" />);
-      expect(listSwitch(), template).toBeNull();
-      cleanup();
+      for (const border of ["white", "gold"] as const) {
+        render(<Harness template={template} border={border} />);
+        expect(listSwitch(), `${template} ${border}`).toBeNull();
+        cleanup();
+      }
     }
+  });
+
+  it("a gold border the frame does not draw hides nothing: the reprint look stays stamped", () => {
+    render(<Harness template="retroreprint" border="gold" stored />);
+    expect(listSwitch()!.getAttribute("aria-checked")).toBe("true");
+    expect(previewDrawsStamp()).toBe(true);
   });
 });

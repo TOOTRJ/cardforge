@@ -34,8 +34,8 @@
 // Mystery Booster List's OWN look (1,788 printings dated 2019-11-07 and
 // 2020-03-13: a symbol 20 % larger and 17 px further left; on the old frames
 // a narrow tab, radius 10–15) — they take the look above; the landscape
-// cards (split, Room: the stamp turns with the card); the white border (The
-// List printed none — not drawn there).
+// cards (split, Room: the stamp turns with the card); a coloured border —
+// white or gold (The List printed neither — not drawn there).
 //
 // DRAWN, not an asset: ONE inline SVG on the HD canvas (the tab, when the
 // look has one, then the glyph), stretched over the whole card — the same
@@ -43,10 +43,11 @@
 // finish sheens with the holofoil oval (a real stamp is ink, and the tab is
 // printed black over the foil frame), under every text layer.
 //
-// Client-safe; its one import (white-border.ts) has none of its own.
+// Client-safe; its one import (card-border.ts) imports only the two border
+// drawings, which have none of their own.
 // ---------------------------------------------------------------------------
 
-import { resolveWhiteBorder, type WhiteBorderSlot } from "@/lib/cards/white-border";
+import { resolveCardBorder, type CardBorderProfile } from "@/lib/cards/card-border";
 import type { FrameTemplate } from "@/types/card";
 
 /** The black tab cut into an old frame's lower-left corner, HD px: from the
@@ -248,16 +249,18 @@ export function wantsListStamp(style: { listStamp?: unknown } | null | undefined
 
 /**
  * The stamp a card draws on a profile, or null: the profile declares it,
- * the card's switch is on, and the card is not drawn with the white border
- * (The List printed no white-bordered card, and the tab is the border's
- * black). Both renderers and the creator read this.
+ * the card's switch is on, and the card is not drawn with a coloured border
+ * (The List printed no white- or gold-bordered card, and the tab is the
+ * border's black) — a border the card names but its frame does not draw
+ * leaves it black, so the stamp stays (lib/cards/card-border.ts, the
+ * renderers' rule). Both renderers and the creator read this.
  */
 export function resolveListStamp(
-  profile: { listStamp?: ListStampSlot; whiteBorder?: WhiteBorderSlot },
+  profile: { listStamp?: ListStampSlot } & CardBorderProfile,
   style: { listStamp?: unknown; border?: unknown } | null | undefined,
 ): ListStampSlot | null {
   if (!profile.listStamp || !wantsListStamp(style)) return null;
-  if (resolveWhiteBorder(profile, style)) return null;
+  if (resolveCardBorder(profile, style)) return null;
   return profile.listStamp;
 }
 

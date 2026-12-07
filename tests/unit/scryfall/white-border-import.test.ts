@@ -13,7 +13,8 @@ import printings from "./fixtures/white-border-printings.json";
 // (7ED ★, 8ED ★) is exact too and names none. Everything else keeps the
 // `border` gap: a white border on the 1993 frame (Unlimited, Revised, Fourth
 // Edition: other drawings on another box — its own step) or on the 2015
-// frame, and every silver, gold or yellow border.
+// frame, and every silver or yellow border (gold on these two frames is
+// drawn since TODO 4.69: gold-border-import.test.ts).
 // Fixtures: real Scryfall printings, trimmed.
 // ---------------------------------------------------------------------------
 
@@ -92,7 +93,7 @@ describe("what stays a gap", () => {
     expect(m.gaps).toContain("border");
   });
 
-  it.each(["silver", "gold", "yellow"])("a %s border on the 1997 / 2003 frames: nearest, in its own words", (border_color) => {
+  it.each(["silver", "yellow"])("a %s border on the 1997 / 2003 frames: nearest, in its own words", (border_color) => {
     for (const frame of ["1997", "2003"]) {
       const m = frameMatchFromScryfall(probe({ frame, border_color }));
       expect(m, frame).toMatchObject({ status: "nearest", gaps: ["border"], reason: `PipGlyph doesn't print a ${border_color} border yet` });

@@ -343,9 +343,9 @@ const frameStyleBaseSchema = z
     // the form's "left" or "center". The save stores "center" only, and only
     // on a template that offers the choice (normalizeAnatomy).
     rulesAlign: z.enum(RULES_ALIGN_VALUES).optional(),
-    // The border (TODO 4.30, FrameProfile.whiteBorder): the form's "black"
-    // or "white". The save stores "white" only, and only on a template that
-    // draws the white border (normalizeAnatomy).
+    // The border (TODO 4.30 FrameProfile.whiteBorder, 4.69 goldBorder): the
+    // form's "black", "white" or "gold". The save stores "white" or "gold"
+    // only, and only on a template that draws that colour (normalizeAnatomy).
     border: z.enum(CARD_BORDER_VALUES).optional(),
     // CARDNAME / `~` (TODO 6.2): "literal" only on a card migration 0142
     // flagged (a remix of one keeps its parent's look); absent = the name.
@@ -401,8 +401,8 @@ export const frameAnatomyPatchSchema = z
     // The rules text's alignment (TODO 4.21e): "center", or "left" to take
     // a stored "center" off.
     rulesAlign: z.enum(RULES_ALIGN_VALUES).optional(),
-    // The border (TODO 4.30): "white", or "black" to take a stored "white"
-    // off.
+    // The border (TODO 4.30, 4.69): "white" or "gold", or "black" to take a
+    // stored colour off.
     border: z.enum(CARD_BORDER_VALUES).optional(),
     // CARDNAME / `~` (TODO 6.2): "name" takes a stored "literal" off — the
     // card's `~` then draws as its name. Nothing switches it back on.

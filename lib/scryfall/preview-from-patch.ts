@@ -84,9 +84,10 @@ export function previewFromImportPatch(
     frameStyle: {
       template,
       ...(patch.printed_stamp && patch.printed_stamp !== "none" ? { stamp: patch.printed_stamp } : {}),
-      // …and its border (TODO 4.30): a white-bordered reference is compared
-      // with the white border drawn, where the frame draws one.
-      ...(patch.printed_border === "white" ? { border: "white" as const } : {}),
+      // …and its border (TODO 4.30, 4.69): a white- or gold-bordered
+      // reference is compared with its border drawn, where the frame draws
+      // one.
+      ...(patch.printed_border ? { border: patch.printed_border } : {}),
       // …and each part in its own colour (TODO 4.26), as every two-part
       // printing prints it, where the frame draws it.
       ...(drawsPartColor(template) ? { partColor: true } : {}),

@@ -17,7 +17,7 @@ import { serveStandInFrames, type StandInFrames } from "@/tests/stubs/stand-in-f
 //     nothing outside the tab;
 //   • above the foil sheen: the glyph's white is not tinted;
 //   • off, absent, `false`, a non-boolean, a frame without the stamp, the
-//     white border, a back face: the bake is today's, byte for byte.
+//     white or gold border, a back face: the bake is today's, byte for byte.
 // ---------------------------------------------------------------------------
 
 const TONE = 128;
@@ -164,6 +164,11 @@ describe("no other card changes", () => {
   it("the white border: no stamp (The List printed none)", async () => {
     const [white, both] = await Promise.all([bake(card("retro", { border: "white" })), bake(card("retro", { border: "white", listStamp: true }))]);
     expect(both.png.equals(white.png)).toBe(true);
+  }, 120_000);
+
+  it("the gold border: no stamp (The List printed none)", async () => {
+    const [gold, both] = await Promise.all([bake(card("modern", { border: "gold" })), bake(card("modern", { border: "gold", listStamp: true }))]);
+    expect(both.png.equals(gold.png)).toBe(true);
   }, 120_000);
 
   it("a transform card's back: the front's stamp only", async () => {

@@ -143,9 +143,11 @@ import type { DeckFormat } from "@/types/deck";
 import { withCreditedStep } from "@/lib/ai/credited-step";
 import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/lib/ai/station-design";
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
+import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isLevelerFrame } from "@/lib/cards/leveler-frame";
+import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { stationPtChoiceOf } from "@/lib/creator/station-rows";
 import { getCardCapacity } from "@/lib/cards/capacity";
 import { describeCapacity, remainingCapacity } from "@/lib/billing/capacity-copy";
@@ -1006,7 +1008,7 @@ export type CreateCardJobResult =
    *  nothing charged), or the kind of a plan-time design failure
    *  (lib/ai/failure.ts) — nothing is reserved at plan time, so its message
    *  always says no credits were used. */
-  | { ok: false; error: string; code?: "STATION_TIER_UNFILLED" | "LEVELER_TEXT_UNFIT" | AiFailureKind };
+  | { ok: false; error: string; code?: "STATION_TIER_UNFILLED" | "LEVELER_TEXT_UNFIT" | "PROTOTYPE_TEXT_UNFIT" | AiFailureKind };
 
 /** A card or fill plan refused because the verified frame list couldn't be
  *  read (lib/cards/frame-list-unavailable.ts): before any AI call, nothing
@@ -1253,12 +1255,28 @@ export type CreateCardFillJobInput = {
   assembled?: { artStyle?: string; styleArt: string };
 };
 
+/**
+ * A fill's text that came back out of the shape its frame draws — a station
+ * card's empty tier left empty (STATION_TIER_UNFILLED), a leveler's levels
+ * (LEVELER_TEXT_UNFIT), a prototype's Prototype line (PROTOTYPE_TEXT_UNFIT)
+ * — as the plan's refusal: no job row, no step, so no credit is reserved,
+ * settled or refunded, and the form is left as it was (the route answers
+ * 422). Null for any other error.
+ */
+function textShapeRefusal(error: unknown): CreateCardJobResult | null {
+  if (error instanceof StationGapUnfilledError || error instanceof LevelerTextUnfitError || error instanceof PrototypeTextUnfitError) {
+    return { ok: false, error: error.message, code: error.code };
+  }
+  return null;
+}
+
 /** PLAN a fill job: design the wanted fields around the pinned ones (fast
  *  text call); the step paints the art if it was wanted. Same 1-credit
  *  price whatever was ticked — charged by the step, refunded on failure.
  *  A station card's fill whose empty tier came back empty never becomes a
  *  job (STATION_TIER_UNFILLED), nor a leveler's text out of its shape
- *  (LEVELER_TEXT_UNFIT): nothing is charged. */
+ *  (LEVELER_TEXT_UNFIT), nor a prototype's (PROTOTYPE_TEXT_UNFIT): nothing
+ *  is charged. */
 export async function createCardFillJob(
   input: CreateCardFillJobInput,
 ): Promise<CreateCardJobResult> {
@@ -1422,17 +1440,10 @@ export async function createCardFillJob(
       },
     );
   } catch (error) {
-    // A station card's empty tier came back empty from the model AND the
-    // judge: refused here, at PLAN time — no job row, no step, so no credit
-    // is reserved, settled or refunded, and the form is left as it was.
-    if (error instanceof StationGapUnfilledError) {
-      return { ok: false, error: error.message, code: error.code };
-    }
-    // …and a leveler's text that came back out of its shape (TODO 4.5e,
-    // PR 2): refused the same way, nothing reserved.
-    if (error instanceof LevelerTextUnfitError) {
-      return { ok: false, error: error.message, code: error.code };
-    }
+    // A station's empty tier, a leveler's or a prototype's text out of its
+    // shape: refused here, at PLAN time (textShapeRefusal).
+    const refused = textShapeRefusal(error);
+    if (refused) return refused;
     // Two designs that the frame picked can't dress: refused, nothing
     // reserved (the same plan-time refusal as an unavailable type).
     if (pickedFrame && error instanceof DesignNotUsableError) {
@@ -1687,6 +1698,11 @@ async function createLayoutFillJob(
       console.warn(`[ai:design] card_fill didn't fit ${LAYOUT_TEMPLATE[layout]} twice`);
       return unfit();
     }
+    // (A request that names the card's current text beside the card type —
+    // never the creator's, which sends it only with the type kept — is
+    // refused as the plain fill refuses it, 422, never a gateway fault.)
+    const refused = textShapeRefusal(error);
+    if (refused) return refused;
     return planDesignFailure(error, "card_fill");
   }
 
@@ -1856,6 +1872,9 @@ async function createDfcFillJob(
       console.warn(`[ai:design] card_fill didn't fit the ${kind} frames twice`);
       return { ok: false, error: aiFailureMessage("frame_unfit"), code: "frame_unfit" };
     }
+    // (…as the layout fill's, above.)
+    const refused = textShapeRefusal(error);
+    if (refused) return refused;
     return planDesignFailure(error, "card_fill");
   }
 
@@ -2671,6 +2690,11 @@ export const REMIX_STATION_SHAPE_LOST =
 export const REMIX_LEVELER_SHAPE_LOST =
   "The new name changed this card's levels — retry this card.";
 
+/** A prototype remix whose new name made, unmade or rewrote a Prototype
+ *  line (TODO 4.7, the frame's AI PR): failed before the art, refunded. */
+export const REMIX_PROTOTYPE_SHAPE_LOST =
+  "The new name changed this card's Prototype line — retry this card.";
+
 async function runDeckRemixStep(
   userId: string,
   job: GenerationJobRow,
@@ -2893,8 +2917,18 @@ async function executeDeckRemixStep(
   // left on a renamed card), and a second half without a new name fails
   // here — before the art is paid for.
   // (On the leveler frame, TODO 4.5e PR 2, the LEVEL, P/T and Level up
-  // lines hold no name and are never renamed: isLevelerStructureLine.)
-  const named = applyRemixNames(mechanics, identity, isLevelerFrame(mechanics.frame_template) ? { keepLine: isLevelerStructureLine } : {});
+  // lines hold no name and are never renamed: isLevelerStructureLine — nor,
+  // on the Prototype frame, TODO 4.7, the Prototype line:
+  // isPrototypeStructureLine.)
+  const named = applyRemixNames(
+    mechanics,
+    identity,
+    isLevelerFrame(mechanics.frame_template)
+      ? { keepLine: isLevelerStructureLine }
+      : isPrototypeFrame(mechanics.frame_template)
+        ? { keepLine: isPrototypeStructureLine }
+        : {},
+  );
   if (!named.ok) {
     return { ...step, status: "failed", error: named.error };
   }
@@ -2938,6 +2972,12 @@ async function executeDeckRemixStep(
   // new name that made one of another line fails here.
   if (isLevelerFrame(mechanics.frame_template) && !sameLevelerShape(mechanics.rules_text, named.rules_text)) {
     return { ...step, status: "failed", error: REMIX_LEVELER_SHAPE_LOST };
+  }
+  // …and one on the PROTOTYPE frame (TODO 4.7, the frame's AI PR): its
+  // Prototype line, which the renaming leaves alone; a new name that made
+  // one of another line fails here.
+  if (isPrototypeFrame(mechanics.frame_template) && !samePrototypeShape(mechanics.rules_text, named.rules_text)) {
+    return { ...step, status: "failed", error: REMIX_PROTOTYPE_SHAPE_LOST };
   }
 
   // ---- The frames the card SAVES on, decided BEFORE any art (owner Round

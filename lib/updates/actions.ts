@@ -358,6 +358,7 @@ export async function emailNewsletterAction(id: string): Promise<NewsletterResul
   if (pending.length === 0) return { ok: true, sent: 0, skipped, failed: 0 };
 
   const content = {
+    id: update.id,
     kind: update.kind as "update" | "upcoming",
     title: update.title,
     summary: update.summary,
