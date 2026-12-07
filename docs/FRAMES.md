@@ -5561,7 +5561,7 @@ boxes), so neither renderer grew a path of its own:
   column's ends (print's size within 1.2 px on average over the 14 read).
 
 No piece sits in the text column's way: the holofoil stamp's oval bites the
-frame's foot (PR 2's notch), never the text. The frames offer no centred
+frame's foot (the notch, below), never the text. The frames offer no centred
 text (owner decision 14, `rulesAlignSwitch: false`) and no crown (decision
 13: none printed). They print no power / toughness, so neither dresses a
 card whose type words say Creature (`classCaseFrameFits`: the server's kind
@@ -5605,9 +5605,15 @@ blank lines), converted whole.
 
 **The import** (`class/2015`, `case/2015` in `lib/scryfall/frame-signatures
 .ts`): a plain black-bordered Class or Case lands on M15 — main's landing —
-until its frame is verified in the card's colour, then EXACT on it. Still
-nearest there: the two-colour Classes (the gold frame until the gold-split
-pairs, PR 2) and the textured 2026 printings (the starfield look, PR 3). The
+until its frame is verified in the card's colour, then EXACT on it, the
+two-colour Classes on their gold-split pairs (PR 2: the `m` tick, the
+switch on as printed) and the stamp as printed. Still nearest there: the
+textured 2026 printings (the starfield look, PR 3) and the Arena hybrid
+Class (YSOS #13: no hybrid dress, none printed on paper) — which, with the
+`m` tick, lands there with the switch on and its pair as its colour and
+DRAWS the gold-split `bg` pair (`resolveTwoColor` falls back from the
+hybrid dress to the split one, as on every split-only frame), where main
+drew plain gold. The
 colourless Case (MKM #1) prints the see-through frame: `case/colourless`
 lands it on M15 whatever is ticked, naming the Case frame and 4.5e (PR 3) —
 never exact on `case/c`, the artifact frame standing in. The borderless
@@ -5630,9 +5636,58 @@ landing. A Card Idea whose text is outside the grammar moves a new card off
 the frame to its base (an edit or a remix keeps its own text). The guard
 stays for PR 4: `classFrameFits` keeps a text outside the grammar off them.
 
+**The two-colour Class** (PR 2, owner decision 10a — an addition each card
+opts into, `frame_style.twoColor`): `class/<pair>`, the ten gold-split pair
+masters (`twoColorMasters: ["split"]` on the class entry alone). Card
+Conjurer has no two-colour Class recipe, so it is 4.6b's carried onto the
+pack's own masks (`classPairLayers`, `scripts/lib/cc-frames.mjs`): the gold
+master whole, the pinline (pinline.svg) across 4.6b's 40→60 %W and the text
+column's paper (text.svg, toned as the monos') from the first colour's to
+the second's across 55→89 %W (`CLASS_PAIR_TEXT_RAMP`). Measured on the 21
+plain two-colour printings (AFR #217 / #222 / #228 / #230 / #233 and their
+15 promos, BLC #36): each ring's own ends as 0 and 1, the pinline crosses
+10 / 50 / 90 % at 41–42 / 49–50 / 57–58 %W on all 21; the paper, each
+column's median de-shaded between the print's own ends, fits one ramp at
+830 → 1335 px over the 11 prints whose two papers differ (the embossed and
+datestamped promos' scans read washed). No hybrid Class was printed on
+paper and no two-colour Case at all, so neither is built: a hybrid-cost
+Class (the creator's, or the Arena YSOS #13's import) draws the gold-split
+pair of its two colours (the split dress standing in, as on every
+split-only frame); a two-colour Case can't be saved on `case` at all
+(`case/m` is a documented null in `lib/cards/frame-references.json`: no gold Case was printed). The pairs ride
+the Class's `m` tick (4.6b's V-A), which is referenced to two of them (BLC
+#36 Fisher's Talent, AFR #217 Bard Class: the switch gives them their
+printed look).
+
+**The holofoil stamp** (PR 2, owner decision 10a — opt-in through
+`frame_style.stamp`, "auto" a rare or a mythic): print does not arch the
+pinline here as M15's notch does — the type bar's ring and the dark line
+under it stay straight, and the BLACK BORDER rises into the frame's foot
+over the oval (48 of the 62 plain Classes, 16 of the 24 plain Cases: the
+rares). Measured on 21 stamped prints (`scripts/lib/class-stamp.mjs`
+`CLASS_STAMP`): the foot's lower edge rises from |x − 750| = 66 to the
+strip's whole height by ≈ 24, one ellipse within 0.6 px; the oval sits 6 px
+above M15's (`CLASS_HOLO_STAMP_OVAL`: the silver reads 686–814 × 1921–1986).
+The notch is PipGlyph's own piece (`scripts/build-class-stamp.mjs`, no CC
+file, no scan): black, each pixel's alpha the share the risen border
+covers, 140 × 20 px at 680, 1914 — ONE piece over every master (the build
+checks every Class and Case master and the Class's pairs end their foot on
+row 1932 with the border from 1933), so `CLASS_HOLO_STAMP` maps every key
+onto `classholostamp/k`. The oval is our own art over it. Our masters'
+strip is 15 px tall where print's is 17, and the piece keeps print's 17 px
+rise: at the arch's crown (|x − 750| < 24) it also covers the dark line's
+two last rows (1916–1917, the light end of its bevel into the strip — not
+black on our masters: `class/w` 137,134,115 / 185,179,156 at x 750) and
+paints them solid black, where print's arch stops at the dark line. The
+stamp's keep-out (`CLASS_HOLO_STAMP_KEEP_OUT`) is INERT on these frames:
+their text is `cardClassCase`'s, which takes no keep-outs, and the column
+ends at 1758 px; `CLASS_ARCH_LIFT_PX` is a record no renderer reads (a test
+holds it equal to the build's table).
+
 ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
-either template. Later (owner decisions 10–11): PR 2 the gold-split pairs
-and the oval's notch in the frame foot; PR 3 the starfield dress (a new
+either template, and the pairs and the stamp are new switches each card
+opts into (a new card starts with them on, an import follows its
+printing). Later (owner decisions 10–11): PR 3 the starfield dress (a new
 Class / Case following onto it where verified) and the see-through
 colourless Case; PR 4 the AI designer and its lint.
 

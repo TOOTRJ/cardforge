@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "7e496b167317cc48"
+    "manifest": "d46a6f82f923eb6a"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -301,6 +301,7 @@
     "case/u/enchantment-long": "c1c8e9825c1d1047:55c7abfb",
     "case/u/enchantment-short": "899e7e4981db5152:eccb5135",
     "case/u/enchantment-short@collector-2015": "cebdd7d3efb20955:fe13e6f3",
+    "case/u/enchantment-short@stamp": "617bcde961d42cda:36f453ea",
     "case/w/enchantment-long": "96f3bca2a535f3a0:11764efd",
     "case/w/enchantment-short": "5a5a166a29ceae9e:e35aefbe",
     "case/wu/enchantment-long": "a41664ff5d4876f3:e70b0a35",
@@ -320,10 +321,13 @@
     "class/u/enchantment-long": "6b58cbfc4a20f2cd:d514f967",
     "class/u/enchantment-short": "43c3810fa2935aba:d664f77e",
     "class/u/enchantment-short@collector-2015": "c366e3ffd9598821:068ef05a",
+    "class/u/enchantment-short@stamp": "5a73ae029b0039c9:789d810d",
     "class/w/enchantment-long": "1eac74e8a46d182b:b7159d44",
     "class/w/enchantment-short": "26726b8eda302282:575e5f65",
     "class/wu/enchantment-long": "b87eb8bc7cc040db:9135016e",
     "class/wu/enchantment-short": "a5f31454054dc585:ff58a821",
+    "class/wu/enchantment-short@pair": "3add24865d61a6eb:d6553eea",
+    "class/wu/enchantment-short@stamp-pair-split": "09dd224d996b0146:39194270",
     "class/wub/enchantment-long": "2c1145187f28de0d:909fa9fa",
     "class/wub/enchantment-short": "8566d8049975db3e:cd7f33d2",
     "dndsourcebook/b/creature-long": "0308f1bb2fb39910:d1de8ca9",

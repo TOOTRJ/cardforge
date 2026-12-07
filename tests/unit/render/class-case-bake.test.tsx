@@ -24,7 +24,12 @@ import { haveBucketMasters, serveBucketMasters, type ServedBucketMasters } from 
 // CLASS_BAKE_SAVE_DIR keeps the PNGs (local use only).
 // ---------------------------------------------------------------------------
 
-const KEYS = ["class", "case"].flatMap((t) => ["w", "u", "b", "r", "g", "m", "c"].map((k) => `${t}/${k}.png`));
+const KEYS = [
+  ...["class", "case"].flatMap((t) => ["w", "u", "b", "r", "g", "m", "c"].map((k) => `${t}/${k}.png`)),
+  // TODO 4.5e PR 2: the Class's gold-split pairs and the stamp's notch.
+  ...["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].map((p) => `class/${p}.png`),
+  "classholostamp/k.png",
+];
 const SAVE_DIR = process.env.CLASS_BAKE_SAVE_DIR ?? null;
 const haveMasters = haveBucketMasters(KEYS);
 let served: ServedBucketMasters | null = null;
@@ -189,7 +194,40 @@ describe.skipIf(!haveMasters)("the Case frame, baked", () => {
     expect(laid.drawing.values).toEqual([]);
   }, 120_000);
 
-  it("reads only the class and case masters it draws", () => {
-    expect(new Set(served?.fetched)).toEqual(new Set(["class/w.png", "case/w.png"]));
+});
+
+describe.skipIf(!haveMasters)("the Class's pairs and the stamp, baked (TODO 4.5e PR 2)", () => {
+  it("draws a two-colour Class on its gold-split pair: the paper from the first colour's to the second's, the pinline left and right", async () => {
+    const pair = await bake(card("class", { colorIdentity: ["green", "blue"], cost: "{2}{G}{U}", frameStyle: { template: "class", finish: "regular", twoColor: true } }), "gu-pair");
+    const green = await bake(card("class", { colorIdentity: ["green"], cost: "{2}{G}" }), "g-mono");
+    const blue = await bake(card("class", { colorIdentity: ["blue"], cost: "{2}{U}" }), "u-mono");
+    const same = (a: Baked, b: Baked, x: number, y: number) => px(a, x, y).every((v, i) => Math.abs(v - px(b, x, y)[i]!) <= 2);
+    // The pinline's outer lines: green on the left, blue on the right.
+    expect(same(pair, green, 105, 1000)).toBe(true);
+    expect(same(pair, blue, 1394, 1000)).toBe(true);
+    // The paper: green's at the column's left (before 55 %W), blue's at its right (after 89 %W).
+    expect(same(pair, green, 790, 1745)).toBe(true);
+    expect(same(pair, blue, 1370, 1745)).toBe(true);
+    // The frame beside the art: gold, neither colour's.
+    expect(same(pair, green, 60, 1000) || same(pair, blue, 60, 1000)).toBe(false);
+  }, 120_000);
+
+  it("draws the stamp: the black border risen into the frame's foot and the oval over it — none without it", async () => {
+    const stamped = await bake(card("class", { rarity: "rare", frameStyle: { template: "class", finish: "regular", stamp: "auto" } }), "w-stamp");
+    const plain = await bake(card("class", { rarity: "rare", frameStyle: { template: "class", finish: "regular" } }), "w-no-stamp");
+    // The foot at the centre: the strip on the plain card, black (the risen
+    // border) above the oval on the stamped one.
+    expect(luma(px(plain, 750, 1919))).toBeGreaterThan(150);
+    expect(luma(px(stamped, 750, 1919))).toBeLessThan(20);
+    // The silver oval (our art) inside the black, 6 px above M15's.
+    expect(region(stamped, 700, 1940, 800, 1970).max).toBeGreaterThan(150);
+    expect(region(plain, 700, 1940, 800, 1970).max).toBeLessThan(40);
+    // Beside the arch the foot is untouched.
+    expect(px(stamped, 600, 1925)).toEqual(px(plain, 600, 1925));
+    expect(px(stamped, 900, 1925)).toEqual(px(plain, 900, 1925));
+  }, 120_000);
+
+  it("reads only the class and case masters and the notch it draws", () => {
+    expect(new Set(served?.fetched)).toEqual(new Set(["class/w.png", "case/w.png", "class/gu.png", "class/g.png", "class/u.png", "classholostamp/k.png"]));
   });
 });

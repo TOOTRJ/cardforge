@@ -1128,7 +1128,7 @@
       "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
       "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
       "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
-      "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)"
+      "no crown (no legendary Class or Case is printed); the holofoil stamp's notch is PipGlyph's own piece (classholostamp, scripts/build-class-stamp.mjs: the black border lifted into the frame foot along print's arch, TODO 4.5e PR 2)"
     ]
   },
   "class": {
@@ -1160,6 +1160,56 @@
       ],
       "m": [
         "img/frames/class/m.png"
+      ],
+      "wu": [
+        "img/frames/class/m.png",
+        "(img/frames/class/w.png | img/frames/class/u.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/w.png | img/frames/class/u.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "wb": [
+        "img/frames/class/m.png",
+        "(img/frames/class/w.png | img/frames/class/b.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/w.png | img/frames/class/b.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "ub": [
+        "img/frames/class/m.png",
+        "(img/frames/class/u.png | img/frames/class/b.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/u.png | img/frames/class/b.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "ur": [
+        "img/frames/class/m.png",
+        "(img/frames/class/u.png | img/frames/class/r.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/u.png | img/frames/class/r.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "br": [
+        "img/frames/class/m.png",
+        "(img/frames/class/b.png | img/frames/class/r.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/b.png | img/frames/class/r.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "bg": [
+        "img/frames/class/m.png",
+        "(img/frames/class/b.png | img/frames/class/g.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/b.png | img/frames/class/g.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "rg": [
+        "img/frames/class/m.png",
+        "(img/frames/class/r.png | img/frames/class/g.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/r.png | img/frames/class/g.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "rw": [
+        "img/frames/class/m.png",
+        "(img/frames/class/r.png | img/frames/class/w.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/r.png | img/frames/class/w.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "gw": [
+        "img/frames/class/m.png",
+        "(img/frames/class/g.png | img/frames/class/w.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/g.png | img/frames/class/w.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
+      ],
+      "gu": [
+        "img/frames/class/m.png",
+        "(img/frames/class/g.png | img/frames/class/u.png across procedural:ramp(55→89 %W)) through img/frames/class/text.svg",
+        "(img/frames/class/g.png | img/frames/class/u.png across procedural:ramp(40→60 %W)) through img/frames/class/pinline.svg"
       ]
     },
     "maskInputs": {
@@ -1219,7 +1269,77 @@
       "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
       "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
       "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
-      "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)"
+      "no crown (no legendary Class or Case is printed); the holofoil stamp's notch is PipGlyph's own piece (classholostamp, scripts/build-class-stamp.mjs: the black border lifted into the frame foot along print's arch, TODO 4.5e PR 2)",
+      "two-colour pair masters on the Class (TODO 4.5e PR 2, owner decision 10a): Card Conjurer has no two-colour Class recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (classPairLayers) — gold-split <pair> = class/m.png whole (its paper toned as the monos'), the text column's paper split from the first colour's (toned) paper to the second's across 55→89 %W (CLASS_PAIR_TEXT_RAMP, measured on 11 AFR / BLC prints) and the pinline (pinline.svg) across 40→60 %W; no hybrid dress (none printed on paper); the Case builds no pairs (no two-colour Case was printed)"
+    ]
+  },
+  "classholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-class-stamp.mjs",
+    "derivedFrom": "nothing published: the printed arch (scripts/lib/class-stamp.mjs CLASS_STAMP), drawn as the black border's rise; checked over the published Class and Case masters named below",
+    "output": "140x20 at 680,1914 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the black border risen at each column by 2-px samples of CLASS_STAMP.lift (|x - 750| = 0, 2, 4, …; linear between): 17 17 17 16.9 16.8 16.7 16.6 16.4 16.2 16 15.7 15.5 15.2 14.8 14.5 14.1 13.7 13.2 12.7 12.2 11.7 11.1 10.4 9.8 9.1 8.3 7.5 6.7 5.8 4.9 3.9 2.8 1.7 0.5 0",
+      "layer": "per pixel, black with alpha = the share of the pixel the risen border covers (its edge at row 1933 − lift in its column); clear elsewhere"
+    },
+    "colors": {
+      "k": [
+        "class/w.png (published, sha256 2392b8476ed2): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/w.png (published, sha256 2392b8476ed2): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/u.png (published, sha256 109760e7e855): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/u.png (published, sha256 109760e7e855): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/b.png (published, sha256 0941a8ccc352): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/b.png (published, sha256 0941a8ccc352): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/r.png (published, sha256 a23f102a129c): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/r.png (published, sha256 a23f102a129c): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/g.png (published, sha256 d1b37ba66fbf): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/g.png (published, sha256 d1b37ba66fbf): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/m.png (published, sha256 43a298ccab32): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/m.png (published, sha256 43a298ccab32): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/c.png (published, sha256 661d91a11d36): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/c.png (published, sha256 661d91a11d36): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/wu.png (published, sha256 cb2bcec8c6e5): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/wb.png (published, sha256 6064d661df30): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/ub.png (published, sha256 d88b766f67c5): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/ur.png (published, sha256 25d46443a054): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/br.png (published, sha256 4b05fd51911c): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/bg.png (published, sha256 1553ed760568): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/rg.png (published, sha256 a2ac17a2666e): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/rw.png (published, sha256 37c767756277): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/gw.png (published, sha256 ce422f4729b2): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "class/gu.png (published, sha256 4ff87c8eba10): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece"
+      ]
+    },
+    "sourceFiles": [
+      "case/b.png",
+      "case/c.png",
+      "case/g.png",
+      "case/m.png",
+      "case/r.png",
+      "case/u.png",
+      "case/w.png",
+      "class/b.png",
+      "class/bg.png",
+      "class/br.png",
+      "class/c.png",
+      "class/g.png",
+      "class/gu.png",
+      "class/gw.png",
+      "class/m.png",
+      "class/r.png",
+      "class/rg.png",
+      "class/rw.png",
+      "class/u.png",
+      "class/ub.png",
+      "class/ur.png",
+      "class/w.png",
+      "class/wb.png",
+      "class/wu.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.5e PR 2, owner decision 10a): the holofoil stamp's notch on the Class and Case frames — the black border risen into the frame's foot over the oval, as every stamped Class and Case print draws it (48 of the 62 plain Classes, 16 of the 24 plain Cases: the rares). Card Conjurer's class pack has no stamp piece; no CC file and no scan is read by the build.",
+      "The arch is scripts/lib/class-stamp.mjs CLASS_STAMP.lift: 21 stamped plain prints measured 2026-12-05 (the foot's lower edge risen from |x − 750| = 66 to the strip's whole height by ≈ 24; one ellipse within 0.6 px). The type bar's ring stays straight, as on print. Our strip is 15 px tall where print's is 17, and the rise keeps print's 17 px: at the arch's crown (|x − 750| < 24) the piece also covers the dark line's two last rows (1916–1917, the light end of its bevel into the strip — not black on our masters) and paints them solid black; on print the arch stops at the dark line.",
+      "ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — the same pixels over any master's foot (the strip, and the dark line's two last rows at the crown); the build checks every Class and Case master (the seven, the Class's ten pairs) ends its foot on row 1932 with the border from 1933 across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's."
     ]
   },
   "dfcicon": {
