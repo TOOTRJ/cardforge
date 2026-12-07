@@ -144,8 +144,12 @@ export function futureReprintPrintRecipe(template, key) {
 //     the whole card (the rim follows it more loosely, the box's two colours
 //     sit within 10 levels) — with the plain LAND's tan bars laid in: its
 //     title bar's and type bar's faces (Hogaak's bars read 187/176/157 and
-//     177/166/149, the 2024 land's 181/169/151 and 174/160/143). Its P/T is
-//     the second colour's plate (FrameProfile.hybridPlateSecond).
+//     177/166/149, the 2024 land's 181/169/151 and 174/160/143).
+//   • Their PLATES (FrameProfile.pairPlates: a pair paints pt/<masterKey>):
+//     the gold card's face inside the SECOND colour's rim — Hostage Taker's
+//     black rim, Xantcha's red, Gerrard's and Mirri's white — and the
+//     hybrid's face toned onto Hogaak's pale grey-olive inside the same rim,
+//     its digits dark (FUTURE_REPRINT_HYBRID_PLATE_TONE).
 // ---------------------------------------------------------------------------
 
 export const FUTURE_REPRINT_PAIR_RECIPE = Object.freeze({
@@ -154,9 +158,10 @@ export const FUTURE_REPRINT_PAIR_RECIPE = Object.freeze({
   /** The field (left out of the rim): flooded as 4.15b's land stone, from the
    *  same seeds, through the lines every 2024 master shares. */
   field: Object.freeze({ lineMin: 4, lineDilatePx: 2, borderLumaMax: 40, seeds: Object.freeze([[700, 1990], [80, 150], [1415, 150]]), closePx: 4 }),
-  /** The rim selection (future-2024-rim.json) widened onto the master's own
-   *  lines, then feathered. */
-  rim: Object.freeze({ dilatePx: 2, featherSigma: 1 }),
+  /** The rim selection (future-2024-rim.json) closed (the tube's highlight
+   *  between its two sides), widened onto the master's own lines — never into
+   *  the field — then feathered. */
+  rim: Object.freeze({ closePx: 6, dilatePx: 2, featherSigma: 1 }),
   centre: Object.freeze({ cx: 751, cy: 697 }),
   firstArc: Object.freeze({ from: [84, 96], to: [222, 234] }),
   hybridRamp: Object.freeze([640, 860]),
@@ -199,6 +204,15 @@ export const FUTURE_PLATE_TONES_2024 = Object.freeze({
   M: { from: [218.0, 188.0, 108.0], to: [195.5, 164.0, 103.5], k: 1 },
   A: { from: [193.0, 192.0, 189.0], to: [146.5, 172.5, 183.0], k: 1 },
 });
+
+/** The HYBRID plate's face (TODO 4.15d, MB2 #136 Hogaak — the one print):
+ *  the gold plate's face toned by the gain onto Hogaak's plate face, read
+ *  where the other tones were (the printed box's rows 1868–1889 and
+ *  1975–1994, columns 1170–1379: median 149/155/130 — a pale grey-olive, its
+ *  digits printed BLACK; the mono-green prints' plate is the dark green one,
+ *  so the hybrid's is its own). `from` is FUTURE_PLATE_TONES_2024.M's `to`,
+ *  the toned gold plate's face. */
+export const FUTURE_REPRINT_HYBRID_PLATE_TONE = Object.freeze({ from: [195.5, 164.0, 103.5], to: [149.0, 155.0, 130.0] });
 
 /** One channel of a tone ({ from, to, k? }): the offset with `k`, else the gain. */
 export function tonedChannel(tone, c, v) {

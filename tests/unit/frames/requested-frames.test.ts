@@ -453,6 +453,32 @@ describe("a gap row logged on a stand-in, answered once the frame it stood in fo
     expect(signatureAnsweredOnceVerified("era/2015+nyx", "m15", short)).toBe(false);
   });
 
+  it("the 2024 futureshifted printings (TODO 4.15d, #886's check): the old `future+future-redrawn` rows once the 2024 frame for their kind is ticked, and the rows logged on the 2007 fallback", () => {
+    const spell = everyColourOf("futurereprint");
+    const land = everyColourOf("futurelandreprint");
+    // The old signature (main's, before `future/reprint` took its
+    // printings): its rows on the M15 frames and the 2007 frame.
+    for (const template of ["m15", "m15artifact", "future"]) {
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, NONE), template).toBe(false);
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, spell), template).toBe(true);
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, land), template).toBe(false);
+    }
+    for (const template of ["m15land", "futureland"]) {
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, spell), template).toBe(false);
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, land), template).toBe(true);
+    }
+    // One printed colour short: still open.
+    expect(signatureAnsweredOnceVerified("future+future-redrawn", "m15", new Set([...spell].filter((k) => k !== frameComboKey("futurereprint", "m"))))).toBe(false);
+    // A two-colour row logged on the 2007 frame meanwhile (fallbackOnceVerified):
+    // answered once the 2024 frame is ticked, as its M15 row is.
+    for (const signature of ["future/reprint+two-colour", "future/reprint+two-colour-hybrid"]) {
+      for (const template of ["future", "m15"]) {
+        expect(signatureAnsweredOnceVerified(signature, template, NONE), `${signature}|${template}`).toBe(false);
+        expect(signatureAnsweredOnceVerified(signature, template, spell), `${signature}|${template}`).toBe(true);
+      }
+    }
+  });
+
   it("never where the Nyx frame doesn't dress the logged frame's kinds: a land, a battle", () => {
     for (const template of ["m15land", "battle"]) {
       expect(signatureAnsweredOnceVerified("era/2015+nyx", template, ALL_VERIFIED), template).toBe(false);

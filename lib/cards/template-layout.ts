@@ -808,11 +808,13 @@ export type FrameProfile = {
    *  Absent: the split dress keeps the card's colour key (gold "m"), the
    *  hybrid dress the grey "c". Code-owned; set only on PROFILES entries. */
   twoColorPlate?: string;
-  /** The HYBRID dress paints its pair's SECOND colour's plate (TODO 4.15d:
-   *  the futureshifted 2024 redrawing's hybrid card, MB2 #136 Hogaak B/G,
-   *  prints its P/T on the green plate) — where `twoColorPlate` names
-   *  none. Code-owned; set only on PROFILES entries. */
-  hybridPlateSecond?: true;
+  /** A pair paints its OWN plate, `pt/<masterKey>` — `<pair>` or
+   *  `<pair>-h` (TODO 4.15d: the futureshifted 2024 redrawing's two-colour
+   *  cards print the gold face inside the SECOND colour's rim, MB2 #137
+   *  #250–#253; its hybrid a pale grey-olive face inside it, MB2 #136
+   *  Hogaak) — where `twoColorPlate` names none. Code-owned; set only on
+   *  PROFILES entries. */
+  pairPlates?: true;
   /** The stat plate a COLOURLESS card paints when no two-colour look names
    *  one (lib/cards/anatomy.ts plateKeyFor): TODO 4.25's Universes Beyond
    *  extended-art frame, whose `c` master is the pack's ARTIFACT frame —
@@ -4226,8 +4228,9 @@ const FUTURE_REPRINT_PT_DY_PX = 8;
 // with its RIM in the pair's two colours (MB2 #137, #250–#253: the left
 // arc the cost's first colour, the rest of the rim its second — the
 // `split` dress) and the HYBRID split (MB2 #136 Hogaak: the frame, rim and
-// box split left to right, the bars the plain land's tan — `hybrid`; its
-// P/T on the second colour's plate, `hybridPlateSecond`). PipGlyph's own
+// box split left to right, the bars the plain land's tan — `hybrid`). Each
+// pair paints its own plate (`pairPlates`: the gold face, or the hybrid's
+// pale grey-olive one with dark digits, inside the second colour's rim). PipGlyph's own
 // derivation of the published masters (scripts/build-future-frames.mjs
 // --only reprint-pairs). The name and type line print dark on the hybrid's
 // tan bars, light on the gold.
@@ -4243,13 +4246,13 @@ const FUTUREREPRINT: FrameProfile = {
   artifactPlateKeys: undefined,
   underFrameArt: undefined,
   twoColorMasters: ["split", "hybrid"],
-  hybridPlateSecond: true,
+  pairPlates: true,
   // The set symbol's box stays the 2007 frame's (the same ring): without it
   // the box follows the larger type line (setSymbolBoxPct: type × 1.1,
   // 74.8 px against 68.2) and the mark crowds its ring.
   symbolSizePct: FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
-  // The hybrid's type icon sits on its FIRST colour's disc (dark on white),
-  // its P/T on the SECOND colour's plate (dark on white).
+  // The hybrid's type icon sits on its FIRST colour's disc (dark on white);
+  // its P/T prints dark on its own pale grey-olive plate (every hybrid key).
   typeIcon: { ...FUTURE_TYPE_ICON, inkByColorKey: { ...FUTURE_TYPE_ICON.inkByColorKey, "wu-h": INK_DARK, "wb-h": INK_DARK } },
   title: {
     ...FUTURE.title,
@@ -4268,7 +4271,7 @@ const FUTUREREPRINT: FrameProfile = {
   pt: {
     ...FUTURE.pt!,
     rect: futureLower(FUTURE.pt!.rect, (FUTURE_REPRINT_PT_DY_PX / 2100) * 100),
-    inkByColorKey: { ...FUTURE.pt!.inkByColorKey, "rw-h": { colorHex: INK_DARK }, "gw-h": { colorHex: INK_DARK } },
+    inkByColorKey: { ...FUTURE.pt!.inkByColorKey, ...Object.fromEntries(FUTURE_REPRINT_HYBRID_KEYS.map((k) => [k, { colorHex: INK_DARK }])) },
     plateAssetPathTemplate: "/frames/futurereprint/pt/{color}.png",
   },
 };

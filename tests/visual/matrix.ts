@@ -2076,9 +2076,14 @@ export function visualCases(): VisualCase[] {
   }
   add("m15", "creature", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("m15"), cost: "{W/U}{W/U}" } });
   // TODO 4.15d: the futureshifted 2024 hybrid split (MB2 #136 Hogaak: the
-  // land's tan bars, the second colour's plate) — and a dark pair's.
+  // land's tan bars, its own pale plate with dark digits) — on a light pair,
+  // and on Hogaak's own dark one (black → green).
   add("futurereprint", "creature", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("futurereprint"), cost: "{W/U}{W/U}" } });
   add("futurereprint", "creature", "wu", "long", { suffix: "@pair-hybrid", row: { ...pairStyle("futurereprint"), cost: "{3}{W/U}{W/U}" } });
+  add("futurereprint", "creature", "wu", "short", { suffix: "@pair-hybrid-bg", row: { ...pairStyle("futurereprint"), color_identity: ["black", "green"], cost: "{B/G}{B/G}" } });
+  // …and its rim pair on a dark second colour (MB2 #253 Xantcha, black →
+  // red: the box's right tube and the plate's rim in the second colour).
+  add("futurereprint", "creature", "wu", "short", { suffix: "@pair-br", row: { ...pairStyle("futurereprint"), color_identity: ["black", "red"], cost: "{1}{B}{R}" } });
   // TODO 4.6f: the adventure's hybrid dress (ELD #212 Oakhame Ranger: the two
   // frames split, grey bars and a grey spell page, the grey plate), its
   // legend's split crown over it (HOB #166 Thranduil), and the gold-split

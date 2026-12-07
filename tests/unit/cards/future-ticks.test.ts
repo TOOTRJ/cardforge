@@ -9,7 +9,7 @@ import { frameGateError, isFrameComboAvailable, lilacReviewKey, verifiedKeysForT
 import { verificationState } from "@/lib/cards/frame-verification-state";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FUTURE_FOLLOWUPS_LAYOUT_VERSION } from "@/lib/cards/layout-version";
-import { FUTURE_LILAC_KEY, futureStaleTickKeys, futureTickKeys, futureTickStaleReason } from "@/lib/cards/future-ticks";
+import { FUTURE_LAND_REPRINT_STAND_IN_KEYS, FUTURE_LILAC_KEY, futureStaleTickKeys, futureTickKeys, futureTickStaleReason } from "@/lib/cards/future-ticks";
 import { importedAnatomy } from "@/lib/cards/anatomy";
 import type { FrameTemplate } from "@/types/card";
 
@@ -132,5 +132,26 @@ describe("the Future Sight frame's ticks (TODO 4.15b, layout v79)", () => {
     }
     expect(at("futureland", "c", V - 1).stale).toBe(false);
     expect(futureTickStaleReason("futuretextless", "c", V - 1)).toBeNull();
+  });
+
+  it("the 2024 land's stand-ins publish nothing, whenever ticked (TODO 4.15d, #886's check) — its printed `c` and `m` do", () => {
+    const reprintLand = (version: number) =>
+      (["w", "u", "b", "r", "g", "c", "m"] as const).map((color_key) => ({ template: "futurelandreprint", color_key, verified_layout_version: version }));
+    for (const version of [V - 1, V, V + 5]) {
+      const keys = new Set(verifiedKeysOfRows(reprintLand(version)));
+      for (const k of FUTURE_LAND_REPRINT_STAND_IN_KEYS) expect(keys.has(`futurelandreprint/${k}`), `${k} at v${version}`).toBe(false);
+      expect([keys.has("futurelandreprint/c"), keys.has("futurelandreprint/m")], `v${version}`).toEqual([true, true]);
+      expect([...futureStaleTickKeys(reprintLand(version))].sort()).toEqual(FUTURE_LAND_REPRINT_STAND_IN_KEYS.map((k) => `futurelandreprint/${k}`).sort());
+    }
+    // …so a green land never wears it, even after a tick by eye.
+    const ticked = new Set([...M15_ERA, ...verifiedKeysOfRows(reprintLand(V))]);
+    expect(isFrameComboAvailable("futurelandreprint", "g", ticked)).toBe(false);
+    expect(isFrameComboAvailable("futurelandreprint", "c", ticked)).toBe(true);
+    // The admin checklist says why.
+    const at = (colorKey: string) =>
+      verificationState({ verified: true, verifiedLayoutVersion: V, verifiedOverrideHash: "none", colorKey }, "futurelandreprint", "none");
+    for (const k of FUTURE_LAND_REPRINT_STAND_IN_KEYS) expect(at(k).reasons.join(" "), k).toMatch(/stand-in with no print/);
+    expect(at("c").stale).toBe(false);
+    expect(at("m").stale).toBe(false);
   });
 });

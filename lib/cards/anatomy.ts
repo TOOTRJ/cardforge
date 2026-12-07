@@ -168,7 +168,7 @@ type AnatomyProfile = Pick<
   | "twoColorMasters"
   | "twoColorForLands"
   | "twoColorPlate"
-  | "hybridPlateSecond"
+  | "pairPlates"
   | "crownMasters"
   | "collector"
   | "dfc"
@@ -747,11 +747,7 @@ export function resolveTwoColor(
     pair,
     dress,
     masterKey: dress === "hybrid" ? `${pair}-h` : pair,
-    ...(profile.twoColorPlate
-      ? { plateKey: profile.twoColorPlate }
-      : dress === "hybrid" && profile.hybridPlateSecond
-        ? { plateKey: pair.charAt(1) }
-        : {}),
+    ...(profile.twoColorPlate ? { plateKey: profile.twoColorPlate } : profile.pairPlates ? { plateKey: dress === "hybrid" ? `${pair}-h` : pair } : {}),
   };
 }
 

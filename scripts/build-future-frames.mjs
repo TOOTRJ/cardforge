@@ -64,6 +64,7 @@ import {
 } from "./lib/future-2007.mjs";
 import {
   FUTURE_PLATE_TONES_2024,
+  FUTURE_REPRINT_HYBRID_PLATE_TONE,
   FUTURE_REPRINT_MASTER_OF,
   FUTURE_REPRINT_PAIR_RECIPE as RP,
   futureRimFirstWeight,
@@ -127,6 +128,30 @@ async function raw(file, w = W, h = H) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   if (info.width !== w || info.height !== h) throw new Error(`${file}: ${info.width}×${info.height}, expected ${w}×${h}`);
   return data;
+}
+
+/** A P/T plate's FACE: every pixel inside its opaque rim — flooded
+ *  (4-connected) from the plate's centre through alpha < 250. Throws if the
+ *  flood reaches the plate's edge (an open rim). */
+function floodPlateFace(rgba, w, h) {
+  const face = new Uint8Array(w * h);
+  const start = Math.floor(h / 2) * w + Math.floor(w / 2);
+  if (rgba[start * 4 + 3] >= 250) throw new Error("plate: its centre is not its face");
+  const queue = [start];
+  face[start] = 1;
+  while (queue.length > 0) {
+    const p = queue.pop();
+    const x = p % w;
+    const y = (p - x) / w;
+    if (x === 0 || y === 0 || x === w - 1 || y === h - 1) throw new Error("plate: the face flood reached the edge (an open rim)");
+    for (const q of [p - 1, p + 1, p - w, p + w]) {
+      if (!face[q] && rgba[q * 4 + 3] < 250) {
+        face[q] = 1;
+        queue.push(q);
+      }
+    }
+  }
+  return face;
 }
 
 /** Any published image's raw RGBA and its own size (the plates are 129 × 81). */
@@ -561,8 +586,11 @@ if (parts.has("reprint-pairs")) {
   const land = await raw(landSrc.file);
   const gold = bufs.m;
 
-  // The rim: the selection read off the prints (data), widened onto the
-  // master's own lines, never the field, only the gold master's opaque frame.
+  // The rim: the selection read off the prints (data) — every pixel of it —
+  // widened onto the master's own lines but never into the field, only the
+  // gold master's opaque frame. (The field's flood reaches into the box's
+  // right tube, which the prints colour whole: it bounds the widening, never
+  // the selection itself — #886's check.)
   const rimData = JSON.parse(fs.readFileSync("scripts/lib/future-2024-rim.json", "utf8"));
   const sx = W / rimData.width;
   const sy = H / rimData.height;
@@ -573,9 +601,13 @@ if (parts.has("reprint-pairs")) {
         for (let x = Math.round(x0 * sx); x < Math.round(x1 * sx); x++) selection[y * W + x] = 1;
   });
   const field = sharedLineFlood([...keys.map((k) => bufs[k]), land], gold, RP.field);
-  const widened = dilate(selection, RP.rim.dilatePx);
+  // The selection CLOSED (a dilation, then an erosion, of closePx): the
+  // tube's highlight, which fewer prints read as the colour than its sides
+  // do, fills between them.
+  const closed = erode(dilate(selection, RP.rim.closePx), RP.rim.closePx);
+  const widened = dilate(closed, RP.rim.dilatePx);
   const rimMask = new Float32Array(N);
-  for (let p = 0; p < N; p++) rimMask[p] = widened[p] && !field[p] && gold[p * 4 + 3] >= 250 ? 1 : 0;
+  for (let p = 0; p < N; p++) rimMask[p] = (closed[p] || (widened[p] && !field[p])) && gold[p * 4 + 3] >= 250 ? 1 : 0;
   const rim = gaussian(rimMask, RP.rim.featherSigma);
   const first = new Float32Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) first[y * W + x] = futureRimFirstWeight(x, y);
@@ -630,9 +662,9 @@ if (parts.has("reprint-pairs")) {
       converter: "scripts/build-future-frames.mjs --only reprint-pairs",
       template: "futurereprint",
       derivedFrom: 'the published futurereprint/<key> and futurelandreprint/c masters (Card Conjurer imports: see "futurereprint" and "futurelandreprint")',
-      output: `${W}x${H}, the sources' corners, webp q${WEBP.quality} with the PNG's alpha exactly; no plates of its own (the split dress paints the gold plate, the hybrid its second colour's — FrameProfile.hybridPlateSecond)`,
+      output: `${W}x${H}, the sources' corners, webp q${WEBP.quality} with the PNG's alpha exactly; its plates are futurereprintplates' pt/<pair> and pt/<pair>-h (FrameProfile.pairPlates)`,
       recipe: {
-        rim: `scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at ${rimData.width}×${rimData.height} scaled ×${sx}, widened ${RP.rim.dilatePx} px, never the field (the regions every 2024 master and the land enclose by their shared lines, flooded from ${RP.field.seeds.map(([x, y]) => `${x},${y}`).join(" / ")} — 4.15b's stone), only the gold master's opaque frame; feathered σ ${RP.rim.featherSigma}`,
+        rim: `scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at ${rimData.width}×${rimData.height} scaled ×${sx}, every pixel of it closed by ${RP.rim.closePx} px (the tube's highlight between its sides), widened ${RP.rim.dilatePx} px but never into the field (the regions every 2024 master and the land enclose by their shared lines, flooded from ${RP.field.seeds.map(([x, y]) => `${x},${y}`).join(" / ")} — 4.15b's stone), only the gold master's opaque frame; feathered σ ${RP.rim.featherSigma}`,
         split: `<pair>: the gold master, its rim from the first colour's master where smoothstep(${RP.firstArc.from.join("°, ")}°) × (1 − smoothstep(${RP.firstArc.to.join("°, ")}°)) of the angle round ${RP.centre.cx},${RP.centre.cy} holds and the second colour's elsewhere (premultiplied)`,
         hybrid: `<pair>-h: the two colour masters blended left to right (smoothstep ${RP.hybridRamp.join(" → ")} px, premultiplied), the plain land's title bar face (futureRegions) and type bar face (futureTypeBarRegion) laid in`,
       },
@@ -652,6 +684,7 @@ if (parts.has("reprint-pairs")) {
 if (parts.has("reprint-plates")) {
   const plates = {};
   const sources = [];
+  const toned = {};
   for (const [key, master] of Object.entries(FUTURE_REPRINT_MASTER_OF.futurereprint)) {
     const rel = `future/pt/${key === "c" ? "a" : key}`;
     const src = published(rel);
@@ -661,8 +694,47 @@ if (parts.has("reprint-plates")) {
     for (let p = 0; p < w * h; p++) for (let c = 0; c < 3; c++) out[p * 4 + c] = tonedChannel(tone, c, data[p * 4 + c]);
     plates[key] = `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}) toned ${tone.k === undefined ? "× to ÷ from" : "(in − from) + to"}: ${tone.from.join("/")} → ${tone.to.join("/")}`;
     sources.push(`${rel}.png`);
+    toned[key] = { data: out, w, h };
     if (dryRun) console.log(`futurereprint/pt/${key}: built (dry run)`);
     else console.log(`wrote ${path.relative(process.cwd(), await write("futurereprint", `pt/${key}`, out, w, h))} (+ .webp, alpha equal)`);
+  }
+  // The two-colour cards' plates (FrameProfile.pairPlates; #886's check):
+  // the plate's FACE — everything inside its opaque rim, flooded from the
+  // plate's centre through alpha < 250 — and its RIM, the rest. A rim pair
+  // prints the gold face inside the SECOND colour's rim; the hybrid
+  // (Hogaak) a pale grey-olive face inside the same rim, toned from the gold
+  // face (FUTURE_REPRINT_HYBRID_PLATE_TONE).
+  const { w: pw, h: ph } = toned.m;
+  const plateFace = floodPlateFace(toned.m.data, pw, ph);
+  const faceCount = plateFace.reduce((a, b) => a + b, 0);
+  // (The pack's plates are two drawings of one shape — w and m, the rest —
+  // whose faces agree within a few px: each pair's face is the gold plate's,
+  // its colour AND alpha, the rest the second colour's plate.)
+  for (const key of Object.keys(toned)) {
+    const own = floodPlateFace(toned[key].data, pw, ph);
+    let apart = 0;
+    for (let p = 0; p < pw * ph; p++) if (own[p] !== plateFace[p]) apart++;
+    if (apart > 10) throw new Error(`futurereprint/pt/${key}: its face is ${apart} px off the gold plate's — the face/rim cut assumes one plate shape`);
+  }
+  for (const pair of LAND.pairs) {
+    const second = toned[pair[1]].data;
+    for (const [suffix, faceOf] of [
+      ["", (p, c) => toned.m.data[p * 4 + c]],
+      ["-h", (p, c) => tonedChannel(FUTURE_REPRINT_HYBRID_PLATE_TONE, c, toned.m.data[p * 4 + c])],
+    ]) {
+      const out = Buffer.from(second);
+      for (let p = 0; p < pw * ph; p++) {
+        if (!plateFace[p]) continue;
+        for (let c = 0; c < 3; c++) out[p * 4 + c] = faceOf(p, c);
+        out[p * 4 + 3] = toned.m.data[p * 4 + 3];
+      }
+      const key = `${pair}${suffix}`;
+      plates[key] = suffix
+        ? `the gold plate's face (${faceCount} px, flooded from the centre through alpha < 250) toned × to ÷ from: ${FUTURE_REPRINT_HYBRID_PLATE_TONE.from.join("/")} → ${FUTURE_REPRINT_HYBRID_PLATE_TONE.to.join("/")} (Hogaak's grey-olive), inside futurereprint/pt/${pair[1]}'s rim (the second colour's)`
+        : `futurereprint/pt/m's face (${faceCount} px, flooded from the centre through alpha < 250) inside futurereprint/pt/${pair[1]}'s rim (the second colour's)`;
+      if (dryRun) console.log(`futurereprint/pt/${key}: built (dry run)`);
+      else console.log(`wrote ${path.relative(process.cwd(), await write("futurereprint", `pt/${key}`, out, pw, ph))} (+ .webp, alpha equal)`);
+    }
   }
   if (!dryRun) {
     writeProvenance("futurereprintplates", {
@@ -673,6 +745,7 @@ if (parts.has("reprint-plates")) {
       output: "each plate at its own size (129 × 81), alpha as the source's; webp with the PNG's alpha exactly",
       recipe: {
         tone: "every pixel's colour toned whole onto the 2024 prints' plate faces (scripts/lib/future-2024.mjs FUTURE_PLATE_TONES_2024: 4.15's rule, the offset where print is darker, the gain where lighter and under × 1.35)",
+        pairs: "<pair>: the gold plate's face inside the second colour's rim (MB2 #137, #250–#253); <pair>-h: that face toned onto Hogaak's grey-olive (FUTURE_REPRINT_HYBRID_PLATE_TONE, MB2 #136) inside the same rim — the face every pixel inside the plate's opaque rim, flooded from its centre through alpha < 250",
       },
       // No master of its own: the plates alone (the masters are "futurereprint").
       colors: {},

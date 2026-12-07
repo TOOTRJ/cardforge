@@ -645,8 +645,8 @@ const PICKS: readonly Pick[] = [
   { from: "futuretextless/w/creature-short", why: "Future Sight's textless body (4.15c): no box, the type line 546 px lower, the footer 33 px lower, the P/T where it was" },
   // …and its 2024 redrawing (TODO 4.15d)
   { from: "futurereprint/r/creature-short", why: "Future Sight 2024: the name, type line, artist, © and P/T at the 2024 prints' sizes and rows" },
-  { from: "futurereprint/wu/creature-short@pair", why: "Future Sight 2024's two-colour card: the gold card, its rim in the two colours, the gold plate" },
-  { from: "futurereprint/wu/creature-short@pair-hybrid", why: "Future Sight 2024's hybrid split: the dark name and type line on the land's tan bars, the second colour's plate" },
+  { from: "futurereprint/wu/creature-short@pair", why: "Future Sight 2024's two-colour card: the gold card, its rim in the two colours, its own plate (the gold face inside the second colour's rim)" },
+  { from: "futurereprint/wu/creature-short@pair-hybrid", why: "Future Sight 2024's hybrid split: the dark name and type line on the land's tan bars, its own pale plate with dark digits" },
   { from: "futurelandreprint/c/land-short", why: "Future Sight 2024's plain land: the dark name and glyph on its tan bars, the light footer" },
   {
     from: "future/r/creature-short",

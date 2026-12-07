@@ -38,6 +38,7 @@ const manifest = (manifestJson as { files: Record<string, { sha256: string }> })
 const provenance = provenanceJson as Record<string, { converter?: string; colors?: Record<string, string[]>; template?: string; sourceFiles?: string[] }>;
 const PAIRS = ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"];
 const luma = (c: readonly number[]) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+const hexRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 describe("the 2024 redrawing's masters (TODO 4.15d)", () => {
   it("are 4.15's pack on 4.15's cut: `c` the artifact frame, the land the plain land under every key", () => {
@@ -126,17 +127,21 @@ describe("the 2024 redrawing's masters (TODO 4.15d)", () => {
 });
 
 describe("its two colours (TODO 4.15b's 2024 part)", () => {
-  it("are the rim split and the hybrid split, the hybrid on its SECOND colour's plate", () => {
+  it("are the rim split and the hybrid split, each on its OWN plate (pt/<masterKey>)", () => {
     const profile = getFrameProfile("futurereprint");
     expect(profile.twoColorMasters).toEqual(["split", "hybrid"]);
-    expect(profile.hybridPlateSecond).toBe(true);
+    expect(profile.pairPlates).toBe(true);
     const on = { template: "futurereprint", finish: "regular", twoColor: true } as never;
+    // Hogaak (MB2 #136): its pale grey-olive plate inside the green rim.
     const hybrid = resolveTwoColor(profile, on, { colors: ["black", "green"], cost: "{5}{B/G}{B/G}", cardType: "creature" });
-    expect(hybrid).toEqual({ pair: "bg", dress: "hybrid", masterKey: "bg-h", plateKey: "g" });
-    expect(plateKeyFor("m", hybrid, profile)).toBe("g");
+    expect(hybrid).toEqual({ pair: "bg", dress: "hybrid", masterKey: "bg-h", plateKey: "bg-h" });
+    expect(plateKeyFor("m", hybrid, profile)).toBe("bg-h");
+    // Hostage Taker (MB2 #137): the gold face inside the black rim.
     const split = resolveTwoColor(profile, on, { colors: ["blue", "black"], cost: "{2}{U}{B}", cardType: "creature" });
-    expect(split).toEqual({ pair: "ub", dress: "split", masterKey: "ub" });
-    expect(plateKeyFor("m", split, profile)).toBe("m");
+    expect(split).toEqual({ pair: "ub", dress: "split", masterKey: "ub", plateKey: "ub" });
+    expect(plateKeyFor("m", split, profile)).toBe("ub");
+    // The switch off: the gold plate.
+    expect(plateKeyFor("m", null, profile)).toBe("m");
     // Every other profile's hybrid keeps the grey plate.
     expect(plateKeyFor("m", resolveTwoColor(getFrameProfile("m15"), { template: "m15", finish: "regular", twoColor: true } as never, { colors: ["black", "green"], cost: "{B/G}", cardType: "creature" }), getFrameProfile("m15"))).toBe("c");
   });
@@ -176,18 +181,28 @@ describe("its two colours (TODO 4.15b's 2024 part)", () => {
     expect(FUTURE_REPRINT_PAIR_RECIPE.land).toBe("futurelandreprint/c");
   });
 
-  it("prints the name and type line dark on the hybrid's tan bars, light on the gold", () => {
+  it("prints the name and type line dark on the hybrid's tan bars, light on the gold — and the hybrid's P/T dark on its pale plate", () => {
     const p = getFrameProfile("futurereprint");
+    const dark = getFrameProfile("future").pt!.inkByColorKey!.w!.colorHex;
+    expect(luma(hexRgb(dark))).toBeLessThan(60);
+    expect(luma(hexRgb(p.title.colorHex!))).toBeGreaterThan(200);
     for (const pair of PAIRS) {
-      expect(p.title.inkByColorKey?.[`${pair}-h` as never], pair).toBeDefined();
+      expect(p.title.inkByColorKey?.[`${pair}-h` as never]?.colorHex, pair).toBe(dark);
+      expect(p.type.inkByColorKey?.[`${pair}-h` as never]?.colorHex, pair).toBe(dark);
       expect(p.title.inkByColorKey?.[pair as never], pair).toBeUndefined();
+      // Hogaak's 8/8 prints BLACK on its grey-olive plate; a rim pair's
+      // digits stay light on the gold face (MB2 #137, #250–#253).
+      expect(p.pt!.inkByColorKey?.[`${pair}-h` as never]?.colorHex, `${pair}-h`).toBe(dark);
+      expect(p.pt!.inkByColorKey?.[pair as never], pair).toBeUndefined();
     }
+    expect(luma(hexRgb(p.pt!.colorHex!))).toBeGreaterThan(200);
   });
 });
 
 const KEYS = ["w", "u", "b", "r", "g", "m", "c"];
 const DERIVED = PAIRS.flatMap((pair) => [`futurereprint/${pair}.png`, `futurereprint/${pair}-h.png`]);
-const PUBLISHED = [...KEYS.map((k) => `futurereprint/${k}.png`), "futurelandreprint/c.png", ...DERIVED];
+const PLATES = [...KEYS, ...PAIRS.flatMap((pair) => [pair, `${pair}-h`])].map((k) => `futurereprint/pt/${k}.png`);
+const PUBLISHED = [...KEYS.map((k) => `futurereprint/${k}.png`), "futurelandreprint/c.png", ...DERIVED, ...PLATES];
 const published = haveBucketMasters(PUBLISHED);
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -204,22 +219,54 @@ describe.runIf(published)("the published 2024 masters", { timeout: 240_000 }, ()
     for (const key of PUBLISHED) expect(sha(bucketMaster(key)!), key).toBe(manifest[key].sha256);
   });
 
-  it("a rim pair is the gold card with its left arc the first colour's and its right tube the second's", async () => {
-    const [ub, u, b, m] = [await raw("futurereprint/ub.png"), await raw("futurereprint/u.png"), await raw("futurereprint/b.png"), await raw("futurereprint/m.png")];
-    // The middle of the rim's run at the left arc (row 700) and at the box's
-    // right tube (row 1600), from the rim data.
-    const mid = (row: number, side: "left" | "right") => {
+  it("a rim pair is the gold card with its left arc the first colour's and its right tube the second's — the WHOLE run", async () => {
+    const [ub, u, b, m, br, r] = await Promise.all(["ub", "u", "b", "m", "br", "r"].map((k) => raw(`futurereprint/${k}.png`)));
+    // Every pixel of the rim's run at the left arc (row 700), and of the
+    // box's right tube from its first run to its last at rows 1400, 1600
+    // and 1780 — the tube's highlight between them included (#886's check:
+    // the field's flood had cut it, leaving a gold tube with a thin line) —
+    // 3 px in from each feathered end.
+    const span = (row: number, side: "left" | "right"): [number, number] => {
       const runs = (rimData.rows as number[][][])[row / 2]!;
-      const run = side === "left" ? runs[0]! : runs[runs.length - 1]!;
-      return Math.round(run[0]! + run[1]!);
+      if (side === "left") return [runs[0]![0]! * 2, runs[0]![1]! * 2];
+      const tube = runs.filter(([x0]) => x0! * 2 > 1300);
+      return [tube[0]![0]! * 2, tube[tube.length - 1]![1]! * 2];
     };
-    const left = mid(700, "left");
-    const right = mid(1600, "right");
-    expect(near(px(ub, left, 700), px(u, left, 700), 2), `left ${left}`).toBe(true);
-    expect(near(px(ub, right, 1600), px(b, right, 1600), 2), `right ${right}`).toBe(true);
+    const whole = (img: Buffer, want: Buffer, row: number, [x0, x1]: [number, number], label: string) => {
+      for (let x = x0 + 3; x < x1 - 3; x++) expect(near(px(img, x, row), px(want, x, row), 2), `${label} ${x},${row}`).toBe(true);
+    };
+    whole(ub, u, 700, span(700, "left"), "left");
+    for (const row of [1400, 1600, 1780]) {
+      const [x0, x1] = span(row, "right");
+      expect(x1 - x0, `the tube at ${row}`).toBeGreaterThanOrEqual(24);
+      whole(ub, b, row, [x0, x1], "right");
+      whole(br, r, row, [x0, x1], "right (Xantcha's red)");
+    }
     // The field and the box: the gold card's.
     expect(px(ub, 700, 1990)).toEqual(px(m, 700, 1990));
     expect(px(ub, 700, 1600)).toEqual(px(m, 700, 1600));
+  });
+
+  it("the pair plates: the gold face inside the SECOND colour's rim, the hybrid's pale grey-olive face inside the same rim", async () => {
+    const plate = async (key: string) => {
+      const { data, info } = await sharp(bucketMaster(`futurereprint/pt/${key}.png`)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      return { data, w: info.width };
+    };
+    const at = (p: { data: Buffer; w: number }, x: number, y: number) => [...p.data.subarray((y * p.w + x) * 4, (y * p.w + x) * 4 + 4)];
+    const [m, b, r, g, ub, br, bgh] = await Promise.all(["m", "b", "r", "g", "ub", "br", "bg-h"].map(plate));
+    // The face (the centre band) is the gold plate's, the rim (the thick
+    // right edge, the bottom) the second colour's.
+    for (const [pair, second] of [[ub, b], [br, r]] as const) {
+      expect(at(pair, 64, 40)).toEqual(at(m, 64, 40));
+      expect(at(pair, 124, 40)).toEqual(at(second, 124, 40));
+      expect(at(pair, 64, 76)).toEqual(at(second, 64, 76));
+    }
+    // Hogaak's plate: the green rim, the face toned onto the print's
+    // grey-olive (MB2 #136: 149/155/130 where the other tones were read).
+    expect(at(bgh, 124, 40)).toEqual(at(g, 124, 40));
+    const face = at(bgh, 64, 40);
+    expect(face.slice(0, 3).map((v, c) => Math.abs(v - [149, 155, 130][c]!)).every((d) => d <= 3), String(face)).toBe(true);
+    expect(face[3]).toBe(at(m, 64, 40)[3]);
   });
 
   it("a hybrid split is its first colour on the left, its second on the right, the land's tan title bar", async () => {
@@ -235,5 +282,6 @@ describe.runIf(published)("the published 2024 masters", { timeout: 240_000 }, ()
     expect(Object.keys(provenance.futurereprintpairs?.colors ?? {}).sort()).toEqual(PAIRS.flatMap((p) => [p, `${p}-h`]).sort());
     expect(provenance.futurereprint?.converter).toMatch(/import-cc-frames/);
     expect(provenance.futurereprintplates?.converter).toBe("scripts/build-future-frames.mjs --only reprint-plates");
+    expect(Object.keys((provenance.futurereprintplates as { plates?: Record<string, string> })?.plates ?? {}).sort()).toEqual([...KEYS, ...PAIRS.flatMap((p) => [p, `${p}-h`])].sort());
   });
 });

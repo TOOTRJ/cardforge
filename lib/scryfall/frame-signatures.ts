@@ -13,6 +13,8 @@ import {
   isEnchantmentDress,
   subtypeDressOf,
   subtypeFrameFits,
+  colorlessFrameFits,
+  colorlessFrameReason,
   templateIsBasicOnly,
   templateSupportsKind,
   walkerRowCount,
@@ -5639,6 +5641,14 @@ function kindMisfit(template: FrameTemplate, kind: CardKind, ctx: Ctx): string |
   // A subtype dress (the Vehicle frame, TODO 4.5c) for its subtype only.
   if (!subtypeFrameFits(template, facts.subtypes)) {
     return `PipGlyph's ${describeFrame(template)} frame dresses ${subtypeDressOf(template)}s only`;
+  }
+  // A frame whose colourless `c` is the artifact frame (COLORLESS_ARTIFACT_
+  // FRAMES — the 2024 futureshifted frame, TODO 4.15d) dresses a colourless
+  // card only as an artifact, as the save's kind gate does
+  // (colorlessFrameFits): never an import or a remix landing the save
+  // refuses after its art (#886's check).
+  if (!colorlessFrameFits(template, colorKeyOf(facts), { cardType: facts.cardTypes.has("artifact") ? "artifact" : null, supertype: null })) {
+    return colorlessFrameReason(template)!;
   }
   const word = borrowedTypeWord(kind, template);
   if (word && !facts.cardTypes.has(word.toLowerCase() as CardType)) {

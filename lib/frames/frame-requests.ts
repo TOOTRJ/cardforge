@@ -295,6 +295,19 @@ const isTemplate = (value: string | null | undefined): value is FrameTemplate =>
   value != null && Object.prototype.hasOwnProperty.call(FRAME_TEMPLATE_SET, value);
 
 /**
+ * Gap signatures whose printings a LATER rule took over, with the frames
+ * that rule lands them on, exact, once verified. `future+future-redrawn`:
+ * every 2024 futureshifted printing logged it (nearest on the 2007 frame,
+ * or on M15) until `future/reprint` (TODO 4.15d) took them — and no
+ * printing reaches the old signature since. Its rows carry no colour, so
+ * they are answered once the 2024 frame the row's kind wears is verified in
+ * every colour a printing exists in (verifiedInEveryPrintedColour).
+ */
+const TAKEN_OVER: Readonly<Record<string, readonly FrameTemplate[]>> = {
+  "future+future-redrawn": ["futurereprint", "futurelandreprint"],
+};
+
+/**
  * Whether a gap row logged on a STAND-IN is answered now that the frame it
  * stood in for is verified: the "+nyx" rows logged on the M15 frame before
  * the Nyx frame was ticked, the extended-art Spacecraft on the extended-art
@@ -328,6 +341,15 @@ export function signatureAnsweredOnceVerified(
 ): boolean {
   const rule = RULE_BY_KEY.get(signature);
   if (!rule || !signature.includes("+") || !isTemplate(template)) return false;
+  // A gap signature whose printings a later rule took over (TAKEN_OVER):
+  // answered once that rule's frame for the row's kind is verified in every
+  // printed colour.
+  const takenOver = TAKEN_OVER[signature];
+  if (takenOver !== undefined) {
+    const loggedKinds = kindsOf(template);
+    const frames = takenOver.filter((frame) => [...kindsOf(frame)].some((kind) => loggedKinds.has(kind)));
+    return frames.length > 0 && frames.every((frame) => verifiedInEveryPrintedColour(frame, verifiedKeys));
+  }
   const { outcome } = rule;
   const later: FrameTemplate[] = [];
   if (outcome.onceVerified !== undefined && outcome.exactOnceVerified === true) {
@@ -337,12 +359,17 @@ export function signatureAnsweredOnceVerified(
   if (later.length === 0 || later.includes(template)) return false;
   const before = templatesOfRule({ ...rule, outcome: { ...outcome, onceVerified: undefined } });
   // …or the stand-in landing it took while its own frame wasn't verified
-  // (the extended-art Spacecraft on the bordered Station frame).
+  // (the extended-art Spacecraft on the bordered Station frame), or the
+  // frame the rule falls back to meanwhile where THAT is verified
+  // (`fallbackOnceVerified`: a 2024 futureshifted printing on the 2007
+  // frame, TODO 4.15d).
   const standIn = outcome.landOnOnceVerified;
+  const fallback = outcome.fallbackOnceVerified;
   const loggedBefore =
     before.includes(template) ||
     before.some((frame) => borderedLandingOf(frame) === template) ||
-    (standIn !== undefined && !standIn.answersRows && standIn.template === template);
+    (standIn !== undefined && !standIn.answersRows && standIn.template === template) ||
+    (fallback !== undefined && templatesOfRule({ ...rule, outcome: { ...outcome, template: { family: fallback.family }, onceVerified: undefined } }).includes(template));
   if (!loggedBefore) return false;
   const kinds = kindsOf(template);
   const frames = later.filter((frame) => [...kindsOf(frame)].some((kind) => kinds.has(kind)));

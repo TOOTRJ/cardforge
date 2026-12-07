@@ -22,6 +22,10 @@ import { FUTURE_FOLLOWUPS_LAYOUT_VERSION } from "@/lib/cards/layout-version";
 //     tick of any of the six before v79 publishes nothing: they are left out
 //     of the verified set until ticked again (futureStaleTickKeys).
 //
+// And the 2024 redrawing's land (TODO 4.15d): `futurelandreprint/<w u b r
+// g>` are the plain land, stand-ins with no print — a tick of them, whenever
+// made, publishes nothing (FUTURE_LAND_REPRINT_STAND_IN_KEYS).
+//
 // Every other tick of the two templates (the 2007 spell colours, the plain
 // land `c`) stays as it is: their looks didn't change.
 // ---------------------------------------------------------------------------
@@ -40,18 +44,28 @@ export const FUTURE_LILAC_KEY = "future/c:see-through";
  *  gone (w u b r g) or now publishes the new pairs (m). */
 export const FUTURE_LAND_RETICK_KEYS: readonly string[] = ["w", "u", "b", "r", "g", "m"];
 
+/** The 2024 futureshifted land's stand-ins (TODO 4.15d, #886's check):
+ *  `futurelandreprint` w u b r g draw the plain land — the 2024 drawing
+ *  printed no land in one or two colours, and they have no reference. A
+ *  tick of them, whenever made, publishes nothing: a coloured build would
+ *  otherwise be a correction of a look ticked by eye, as 4.15b's 2007 land
+ *  became at v79. (`c` and `m` are printed: the plain land.) */
+export const FUTURE_LAND_REPRINT_STAND_IN_KEYS: readonly string[] = ["w", "u", "b", "r", "g"];
+
 type TickRow = { template: string; color_key: string; verified?: boolean | null; verified_layout_version?: number | null };
 
 const before = (row: Pick<TickRow, "verified_layout_version">) => (row.verified_layout_version ?? -1) < FUTURE_FOLLOWUPS_TICK_SINCE;
 
-/** The combo keys ("template/color") of rows whose tick is too old to
- *  publish what the combo draws now: `futureland/<w u b r g m>` ticked
- *  before v79. The verified-key readers leave them out
+/** The combo keys ("template/color") of rows whose tick publishes nothing:
+ *  `futureland/<w u b r g m>` ticked before v79 (too old to publish what the
+ *  combo draws now) and `futurelandreprint/<w u b r g>` whenever ticked (a
+ *  stand-in with no print). The verified-key readers leave them out
  *  (lib/cards/frame-reviews.ts verifiedKeysOfRows). */
 export function futureStaleTickKeys(rows: readonly TickRow[]): Set<string> {
   const out = new Set<string>();
   for (const row of rows) {
     if (row.template === "futureland" && FUTURE_LAND_RETICK_KEYS.includes(row.color_key) && before(row)) out.add(`${row.template}/${row.color_key}`);
+    if (row.template === "futurelandreprint" && FUTURE_LAND_REPRINT_STAND_IN_KEYS.includes(row.color_key)) out.add(`${row.template}/${row.color_key}`);
   }
   return out;
 }
@@ -73,6 +87,9 @@ export function futureTickKeys(rows: readonly TickRow[]): string[] {
  *  admin checklist's stale reason, lib/cards/frame-verification-state.ts),
  *  or null. */
 export function futureTickStaleReason(template: string, colorKey: string, verifiedLayoutVersion: number | null | undefined): string | null {
+  if (template === "futurelandreprint" && FUTURE_LAND_REPRINT_STAND_IN_KEYS.includes(colorKey)) {
+    return "a render stand-in with no print (TODO 4.15d: the 2024 drawing printed no land in one or two colours — this key draws the plain land) — a tick of it publishes nothing";
+  }
   if ((verifiedLayoutVersion ?? -1) >= FUTURE_FOLLOWUPS_TICK_SINCE) return null;
   if (template === "future" && colorKey === "c") {
     return `the colourless master is now the LILAC see-through frame for a colourless card that is no artifact (TODO 4.15b: FUT #115 Ghostfire) — this tick verified the artifact frame, which a colourless artifact still paints; the lilac isn't offered until the row is ticked again (layout v${FUTURE_FOLLOWUPS_TICK_SINCE})`;

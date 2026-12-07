@@ -3689,16 +3689,31 @@ land's tan bars.
   294°, the first t ≤ 0.4 from 96° to 222°). The rim is DATA read off the
   same five prints once (`scripts/lib/future-2024-rim.json`: where 4 of 5
   are nearer their colour medians than the gold, the text box, bars'
-  faces, sockets, ring and plate left out), widened 2 px onto the master's
-  lines, never the field (4.15b's stone flood), feathered.
+  faces, sockets, ring and plate left out). EVERY pixel of it is rim,
+  closed by 6 px (`rim.closePx`: the tube's highlight, which fewer prints
+  read as the colour than its sides, fills between them), then widened
+  2 px onto the master's lines but never into the field (4.15b's stone
+  flood — which reaches into the box's right tube, so it bounds only the
+  widening), feathered. #886's check: with the flood cutting the selection
+  itself the right tube stayed gold with a thin coloured line (Xantcha's
+  row 1400: 9 px of red against print's 36); now the whole tube is the
+  second colour (row 1400: 28–34 px).
 - `<pair>-h` — the HYBRID split (MB2 #136 Hogaak B/G): the two colour
   masters blended left to right, one smoothstep 640 → 860 px (the field
   under the box: B to 640, G from 860), with the plain land's TAN bars laid
   in (Hogaak's 187/176/157 and 177/166/149 against the 2024 land's
-  181/169/151 and 174/160/143); its P/T on the SECOND colour's plate
-  (`FrameProfile.hybridPlateSecond`, plateKeyFor); the name and type line
-  dark on the tan bars, the type icon dark on a white first colour's disc,
-  the P/T dark on a white second colour's plate.
+  181/169/151 and 174/160/143); the name and type line dark on the tan
+  bars, the type icon dark on a white first colour's disc.
+- **Their plates** (`FrameProfile.pairPlates`: a pair paints
+  `pt/<masterKey>`; built with the plates, `--only reprint-plates`): the
+  plate's FACE — every pixel inside its opaque rim, flooded from its
+  centre — and its RIM, the rest. `<pair>`: the gold plate's face inside
+  the SECOND colour's rim (Hostage Taker's black, Xantcha's red, Gerrard's
+  and Mirri's white), its digits light. `<pair>-h`: Hogaak's own plate — a
+  pale grey-olive face (149/155/130 where the other tones were read; the
+  mono-green prints' plate is the dark green one, so the hybrid's is its
+  own: `FUTURE_REPRINT_HYBRID_PLATE_TONE`, the gold face toned by the
+  gain) inside the same rim, its digits DARK on every hybrid key.
 
 **Import** (the `future/reprint` rule, before `future`): a printing
 released on or after `FUTURE_REDRAWN_FROM` names `futurereprint` /
@@ -3708,7 +3723,21 @@ switch on (`printsTwoColorFrame`, only where the card lands on the frame:
 `printed_two_color_frames`). Until then it lands where main landed it: on
 the 2007 frame where THAT is verified, nearest with the `future-redrawn`
 reason (the rule's `fallbackOnceVerified`, FrameMatch.onceVerifiedFallback),
-else on M15. The three MB2 textless printings stay `textless/future`'s.
+else on M15. The three MB2 textless printings stay `textless/future`'s. A
+colourless card that is no artifact never lands on `futurereprint` (its
+`c` is the artifact frame): the registry's kind misfit asks
+`colorlessFrameFits`, as the save's kind gate does — none is printed.
+
+**Ticks and the request log.** `futurelandreprint/<w u b r g>` are stand-ins
+with no print: a tick of them, whenever made, publishes nothing
+(`FUTURE_LAND_REPRINT_STAND_IN_KEYS`, `lib/cards/future-ticks.ts`; the
+checklist says why). The old signature `future+future-redrawn` (every 2024
+printing logged it before `future/reprint`) is TAKEN OVER
+(`lib/frames/frame-requests.ts`): its rows are answered once the 2024 frame
+for the row's kind is verified in every printed colour; and a gap row
+logged on the 2007 fallback (`future/reprint+two-colour|future`) is
+answered as its M15 row is (`signatureAnsweredOnceVerified` reads
+`fallbackOnceVerified`).
 
 ### Two colours on the old frames (4.6h)
 

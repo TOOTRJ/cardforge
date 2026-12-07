@@ -13,6 +13,7 @@ import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
 import { importedAnatomy, resolveTwoColor } from "@/lib/cards/anatomy";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import type { FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -134,15 +135,16 @@ describe("the futureshifted imports", () => {
       // …and MB2 #136 Hogaak: the hybrid split.
       "futurereprint exact bg": 1,
     });
-    // What the two draw: Hogaak's hybrid split on its second colour's plate,
-    // Hostage Taker's rim on the gold plate.
+    // What the two draw: Hogaak's hybrid split on its own pale plate (inside
+    // the green rim), Hostage Taker's rim pair on its own (the gold face
+    // inside the black rim) — FrameProfile.pairPlates.
     const profile = getFrameProfile("futurereprint");
     const hogaak = finalizeImportMatch(mapScryfallToFormPatch(card("mb2-136")), ticked);
     const hogaakStyle = importedAnatomy(hogaak as never, hogaak.frame_template).style;
-    expect(resolveTwoColor(profile, hogaakStyle, { colors: ["black", "green"], cost: hogaak.cost ?? null, cardType: "creature" })).toEqual({ pair: "bg", dress: "hybrid", masterKey: "bg-h", plateKey: "g" });
+    expect(resolveTwoColor(profile, hogaakStyle, { colors: ["black", "green"], cost: hogaak.cost ?? null, cardType: "creature" })).toEqual({ pair: "bg", dress: "hybrid", masterKey: "bg-h", plateKey: "bg-h" });
     const hostage = finalizeImportMatch(mapScryfallToFormPatch(card("mb2-137")), ticked);
     const hostageStyle = importedAnatomy(hostage as never, hostage.frame_template).style;
-    expect(resolveTwoColor(profile, hostageStyle, { colors: ["blue", "black"], cost: hostage.cost ?? null, cardType: "creature" })).toEqual({ pair: "ub", dress: "split", masterKey: "ub" });
+    expect(resolveTwoColor(profile, hostageStyle, { colors: ["blue", "black"], cost: hostage.cost ?? null, cardType: "creature" })).toEqual({ pair: "ub", dress: "split", masterKey: "ub", plateKey: "ub" });
     // Until it is verified: main's landing — the 2007 frame where THAT is
     // verified (nearest, the 2024 reason), the two-colour switch off.
     const without2024 = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
@@ -241,6 +243,27 @@ describe("the futureshifted imports", () => {
     }
     const tiger = remixFrameFor(mapScryfallToFormPatch(card("fut-31")), ticked);
     expect(tiger).toEqual({ ok: true, template: "future", card_type: "creature" });
+  });
+
+  it("never lands a colourless card that is no artifact on the 2024 frame, whose `c` is the artifact frame (#886's check: a refused save after paid art)", () => {
+    // None is printed (every colourless 2024 printing is an artifact): a
+    // synthetic 2024 colourless INSTANT, Walking Ballista's printing retyped.
+    const ballista = printings["mb2-238"] as Record<string, unknown>;
+    const synthetic = scryfallCardSchema.parse({ ...ballista, id: "00000000-0000-4000-8000-000000000886", name: "Synthetic Bolt", type_line: "Instant", mana_cost: "{3}", oracle_text: "Synthetic Bolt deals 2 damage to any target.", power: undefined, toughness: undefined });
+    const everything = new Set([...M15_ERA, ...every("future"), FUTURE_LILAC_KEY, ...every("futureland"), ...every("futurereprint"), ...every("futurelandreprint")]);
+    const raw = mapScryfallToFormPatch(synthetic);
+    expect(raw.card_type).toBe("instant");
+    for (const verified of [M15_ERA, everything]) {
+      const landed = finalizeImportMatch(raw, verified);
+      expect(landed.frame_template, "the import").not.toBe("futurereprint");
+      const remix = remixFrameFor(raw, verified);
+      if (!remix.ok) throw new Error(remix.error);
+      expect(remix.template, "the remix").toBe(landed.frame_template);
+      // …and wherever it lands, the save's kind gate passes it.
+      expect(frameKindGateError(remix.template, { cardType: "instant", supertype: null, colorIdentity: [] }), String(remix.template)).toBeNull();
+    }
+    // The same printing as an artifact (Walking Ballista): exact there.
+    expect(finalizeImportMatch(mapScryfallToFormPatch(card("mb2-238")), everything).frame_template).toBe("futurereprint");
   });
 
   it("is never the AI's random pick — only a request by name lands there", () => {
