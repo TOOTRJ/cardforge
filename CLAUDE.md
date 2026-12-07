@@ -1329,16 +1329,50 @@ Rules and gotchas:
   while the match names the Prototype frame, not yet verified in the band's
   colour (extended art too, its missing dress said; "missing" only once
   verified), `landOn` main's frame (as the leveler's) — the printings grid
-  and the request log agree; a fallen-back patch is final. Until the frame's
-  AI PR the AI is taught NOTHING of it, as Class/Case
-  (`lib/cards/prototype-frame.ts`): never offered (`aiFrameOptions`), no
-  AI path lands a card on it (the kind gate, `withoutPrototypeFrames` beside
-  `withoutClassCaseFrames`; every remix of a printing as main's import; an
-  own card's remix keeps no Prototype frame), no fill writes its rules text
-  (`PROTOTYPE_UNFILLED_FIELDS`), an idea's rules text goes into the box with
-  the card's Prototype line kept; every AI landing held to
-  `tests/unit/ai/fixtures/prototype-ai-main.json`. An ADDITION: no bump, no
-  sweep, no badge. `docs/FRAMES.md` "The Prototype frame (4.7)".
+  and the request log agree; a fallen-back patch is final. The AI writes
+  the Prototype line since the frame's AI PR (#878,
+  `lib/ai/prototype-design.ts`): the AI dialog's **Prototype** kind
+  (`AI_LAYOUT_KINDS`, `LAYOUT_TEMPLATE` → `prototype`; no second part, no
+  field beside the text; the only way an AI DESIGN reaches the frame —
+  owner 2026-12-06, a plain creature with a Prototype line never moves onto
+  it; a printing's remix and an own card's remix reach it too, below) is
+  told print's shape (`PROTOTYPE_SHAPE_RULES`: an Artifact Creature, a
+  generic cost, the line FIRST and word for word, a cost in ONE colour, the
+  card's colour the prototype's) and its judge `PROTOTYPE_JUDGE_RULE` —
+  every other design's prompts are main's; a design's line is respelt
+  BEFORE the lint (`repairPrototypeText` in `normalizeLayoutDesign`: the
+  cost's letters, print's reminder, the line on top — never a line
+  invented, idempotent); the lint's ERRORS (no line, two lines, a cost with
+  no colour or too wide for print's longest box, no Artifact word, a colour
+  that isn't the prototype's, no P/T) and WARNINGS (a coloured card cost, a
+  prototype not the cheaper cast); the autofix the kind's word and the
+  prototype's colour; it lands only where it fits and is verified
+  (`layoutFitOf`; a kept text with no line, or a kept colour that isn't the
+  prototype's, refused before the model — `layoutPrecheckError`), and
+  `resolveGeneratedFrame` takes the frame only for a text it draws
+  (`prototypeFrameFits`; the kind gate keeps every other design off it). A
+  per-field fill of the rules text on the frame (`locked.prototype_text`,
+  sent by the creator there only, with the card type kept) keeps the card's
+  own line byte for byte — its characters, line end and place — and writes
+  the box under it, or a whole prototype's text where there is none
+  (`prototypeFillText`); out of shape it is `PROTOTYPE_TEXT_UNFIT`, 422,
+  nothing charged, on every fill path (`textShapeRefusal`, with the
+  station's and the leveler's); a colour it writes is the prototype's. An
+  idea is still designed without the frame: its rules text with no line goes
+  into the box, the card's line kept. Every remix of a printing lands where
+  its IMPORT lands (`scryfallRemixMechanics` finalizes a prototype's patch
+  first, as a Room's; `remixFrameFor` → `finalizeImportMatch`): the frame in
+  the band's colour once verified, main's landing exactly short of it
+  (`prototypeMainPatch`, the import's fallback — held to main by
+  `prototype-fallback-main.test.ts`); an own card's remix keeps the frame
+  only where the save's gates pass AND its text is a line the frame draws
+  (`keptOwnFrame` → `prototypeFrameFits`, as a Class's `classFrameFits`),
+  its Prototype line never renamed (`isPrototypeStructureLine` as
+  `keepLine`), a name that made, unmade or rewrote one — or a text with
+  none — failing the step before the art, refunded (`samePrototypeShape`,
+  `REMIX_PROTOTYPE_SHAPE_LOST`). Every landing of a design of another kind
+  is held to `tests/unit/ai/fixtures/prototype-ai-main.json`. An ADDITION:
+  no bump, no sweep, no badge. `docs/FRAMES.md` "The Prototype frame (4.7)".
 - The Omen frame (`omen`; TODO 4.27, the layout family's first step, owner
   Round 79: Omen before Room): Tarkir: Dragonstorm's Omen cards — a creature
   and the Omen spell it can be cast as instead (the spell shuffles the card
@@ -1379,7 +1413,26 @@ Rules and gotchas:
   main's own output by `fixtures/omen-main-landings.json`); a future "omen"
   layout value is read the same everywhere (`isOmenCard`); the draconic showcase nearest on `omen`, the
   borderless reversible printings (a `reversible_card`: the creature alone)
-  nearest with the `omen` gap. An ADDITION: no bump, no sweep.
+  nearest with the `omen` gap. The AI designs Omen cards since #878 (owner
+  2026-12-06): the AI dialog's **Omen** kind (`AI_LAYOUT_KINDS`,
+  `LAYOUT_TEMPLATE` → `omen`), told print's shape — the spell an instant or
+  sorcery whose subtypes are ["Omen"], its own cost, no P/T, ending with
+  ONE of print's reminders, `OMEN_REMINDER` or `OMEN_ALSO_REMINDER` (where
+  the effect already shuffles) — the lint's errors ("Omen" its subtype,
+  never "Adventure"; `omenReminderProblem`: ONE reminder in print's wording,
+  ending the text, and no other parenthetical or sentence about shuffling
+  this card) and the autofix (`withOmenReminder`: every shuffle reminder —
+  print's or a near miss, in brackets, or written out as the last sentence
+  — out, and ONE in print's wording at the end; where a reminder can't be
+  told from an effect the text is left and the lint's error stands; never
+  two reminders, never an effect's word changed); the judge the shared
+  two-part rule; the
+  fit and the colours every two-part kind's (M2: the whole card's colour
+  covers both parts, so a Stormbrood-shaped design is gold and lands only
+  where `omen/m` is verified — the page kinds keeping each part's colour as
+  imports do is a TODO 4.27 follow-up, owner 2026-12-06). A remix of an Omen
+  printing lands where its import lands; an own Omen's remix keeps the frame
+  and its spell. An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Omen frame (4.27)".
 - The mutate frame (`m15mutate`; TODO 4.7's mutate, owner 2026-12-04):
   Ikoria's 2020 bordered design — M15 with a see-through type bar and a

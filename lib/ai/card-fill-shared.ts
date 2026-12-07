@@ -15,8 +15,8 @@ import {
 import { buildTypeLine } from "@/lib/cards/card-display";
 import { stationFillNote } from "@/lib/ai/station-design";
 import { levelerFillNote } from "@/lib/ai/leveler-design";
+import { prototypeFillNote } from "@/lib/ai/prototype-design";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
-import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
 
@@ -57,12 +57,6 @@ export const EMBLEM_UNFILLED_FIELDS: readonly CardFillField[] = [
  *  text showed as level 1 alone. Every other field's fill stays. */
 export const CLASS_CASE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
 
-/** The field no fill writes on the Prototype frame until its AI PR (TODO
- *  4.7, owner decision 10): the designer doesn't write the Prototype line, so
- *  a fill's free rules text would wipe the card's prototype. Every other
- *  field's fill stays. */
-export const PROTOTYPE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
-
 /** The field no fill writes on the split frame's fuse dress until its AI PR
  *  (TODO 4.7's fuse): the designer doesn't write the Fuse line the bar
  *  prints (lib/cards/fuse.ts), so a fill's free rules text would empty the
@@ -71,12 +65,12 @@ export const FUSE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
 
 /** The fields the fill dialog leaves out for a card of `kind` on
  *  `template`: an emblem's (EMBLEM_UNFILLED_FIELDS), a Class's or a Case's
- *  (CLASS_CASE_UNFILLED_FIELDS), a prototype's (PROTOTYPE_UNFILLED_FIELDS),
- *  a fuse card's (FUSE_UNFILLED_FIELDS); none for any other card. */
+ *  (CLASS_CASE_UNFILLED_FIELDS), a fuse card's (FUSE_UNFILLED_FIELDS); none
+ *  for any other card. (The Prototype frame's rules text is filled in its
+ *  shape since the frame's AI PR, TODO 4.7: `prototype_text`.) */
 export function fillHiddenFieldsFor(kind: string | null | undefined, template: string | null | undefined): readonly CardFillField[] | undefined {
   if (kind === "emblem") return EMBLEM_UNFILLED_FIELDS;
   if (isClassCaseFrame(template)) return CLASS_CASE_UNFILLED_FIELDS;
-  if (isPrototypeFrame(template)) return PROTOTYPE_UNFILLED_FIELDS;
   if (isFuseFrame(template)) return FUSE_UNFILLED_FIELDS;
   return undefined;
 }
@@ -153,6 +147,13 @@ export type CardFillLocked = {
    *  kept byte for byte and only the Level up line and each level's
    *  abilities are written (lib/ai/leveler-design.ts levelerFillText). */
   leveler_text?: string;
+  /** The card's CURRENT rules text when the rules text is being generated
+   *  for a card on the Prototype frame with its kind kept (TODO 4.7, the
+   *  frame's AI PR) — never set otherwise. The designer is told the
+   *  prototype's shape and the card's own Prototype line, which a fill keeps
+   *  byte for byte (or, with none yet, a whole prototype's text is written —
+   *  lib/ai/prototype-design.ts prototypeFillText). */
+  prototype_text?: string;
   /** The card's CURRENT rules text when the rules text is being generated
    *  for a card on the mutate frame with its kind kept whose text opens with
    *  a Mutate line (TODO 4.7's mutate) — never set otherwise. The fill keeps
@@ -329,6 +330,9 @@ export function fillPromptNote(
   // A card on the leveler frame (TODO 4.5e, PR 2): the leveler's shape, and
   // the card's two levels to keep.
   if (has("rules_text") && locked.leveler_text !== undefined) lines.push(levelerFillNote(locked.leveler_text));
+  // A card on the Prototype frame (TODO 4.7): the prototype's shape, and the
+  // card's own Prototype line to keep.
+  if (has("rules_text") && locked.prototype_text !== undefined) lines.push(prototypeFillNote(locked.prototype_text));
   if (generate.length > 0) {
     lines.push(
       `Design only: ${generate.join(", ")} — make them fit the kept parts naturally.`,

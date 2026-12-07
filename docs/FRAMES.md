@@ -5186,20 +5186,62 @@ borderless (`tests/unit/scryfall/omen-imports.test.ts`). A future "omen"
 layout value is read as these (`isOmenCard` — the registry's `omen` fact,
 the part-colour layouts and the `part-colour` gap's layouts alike). The AI
 deck remix lands where the import does and names the spell as the creature's Omen
-(`SECOND_HALF_RELATIONSHIP.omen`); the AI does not design Omen cards.
+(`SECOND_HALF_RELATIONSHIP.omen`).
+
+**The AI** (the frames' AI PR, with the Prototype frame's; lib/ai/
+layout-design.ts): the AI dialog's layout kinds gain **Omen**
+(`AI_LAYOUT_KINDS`, `LAYOUT_TEMPLATE` → `omen`; a creature with a second
+part, after Prepare in the creator's chip order), dark until a colour is
+verified. Its brief tells the designer print's shape: the creature, and the
+Omen spell on its page — an instant or sorcery whose subtypes are
+["Omen"], its own cost, no P/T, one short effect ending with print's
+reminder "(Then shuffle this card into its owner's library.)" (or "(Also
+shuffle this card.)" when the effect already shuffles). The lint holds the
+spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE shuffle
+reminder in print's wording, ending the text, and no other parenthetical or
+sentence about shuffling this card — `omenReminderProblem`), on top of every
+two-part rule (its own name and cost, no P/T, the whole card's colours
+covering both parts — M2); the autofix sets "Omen" as its subtype (an
+"Adventure" taken off) and repairs the reminder (`withOmenReminder`). Every
+parenthetical that is a shuffle reminder — print's, or a near miss about
+this card / the Omen / the spell, or "it" into its owner's library,
+misspellings and a parenthesis inside included — and the reminder written
+out as the LAST sentence are taken out (a stray full stop after one with
+it), and ONE goes at the end: the first in print's wording as written, else
+print's own for the first found ("Also" where it said "also"). With none,
+"(Also shuffle this card.)" where the effect already shuffles, else
+print's "(Then shuffle…)". Where a reminder can't be told from an effect —
+a parenthetical about shuffling something else ("(Then shuffle your
+library.)"), or a sentence about shuffling this card that isn't the last —
+the text comes back as it is and the lint's error stands, so the judge is
+asked again and the plan refuses a design still out of shape. It never
+writes two reminders and never changes an effect's word (the #878 checks:
+every probed near miss and a 6,000-text fuzz in
+`tests/unit/ai/layout-design.test.ts`). The judge reads the shared
+two-part rule, so every other kind's prompts are main's. The plan's fit is
+the Prepare page's (`layoutFitOf`: the kind gate, the page in its own colour
+where both are verified, else off, the frame gated in the card's colour),
+refused at plan time otherwise. As every two-part kind, the WHOLE card's
+colour covers both parts (M2): a Stormbrood-shaped design (a green creature,
+a black spell) is gold and lands only where `omen/m` is verified — an import
+of a Stormbrood stays in its creature's colour, its page in the spell's
+(owner 2026-12-06: kept in this PR; the page kinds keeping each part's
+colour as imports do is a follow-up, TODO 4.27). A
+remix of an Omen printing lands where its import lands (it did since #856);
+a remix of an own Omen keeps the frame and the spell on its page where the
+save's gates pass (keptOwnFrame).
 
 **Owner decisions (2026-12-02, as recommended).** Verified in `w u b r g`;
 `m` and `c` stay unticked (no paper printing). The borderless reversible
 printings stay nearest with the `omen` gap. The crown stays opt-in, though
 no Omen is legendary in print. No two-colour pair masters until a paper
 print exists. Both boxes at most 64 px, as print. The AI designing Omen
-cards is a follow-up, only if wanted.
+cards is a follow-up, only if wanted (built in the frames' AI PR, above).
 
 **Left for later** (TODO 4.27): the draconic showcase's Omen page and the
 borderless reversible look (their own frames); two-colour Omen creatures
-(pair masters, only once a paper print exists); the AI's layout fill for the
-kind (a follow-up only if wanted, owner 2026-12-02). (Room is its own
-frame, below.)
+(pair masters, only once a paper print exists). (Room is its own frame,
+below.)
 
 ### The Room frame (4.27)
 
@@ -6280,22 +6322,61 @@ main's generic "no prototype layout yet" (#863 round 2). The record stays
 on the patch; a second pass leaves a patch that already fell back alone.
 Already-imported cards keep their look (decision 12).
 
-**The AI** (PR 2): until then the AI is taught nothing of the frame, as
-the Class and Case frames until theirs (lib/cards/prototype-frame.ts): the
-dialog never offers it (`aiFrameOptions`); no AI path lands a card on it —
-the kind gate keeps a generated creature off it, and
-`withoutPrototypeFrames` leaves its combos out beside
-`withoutClassCaseFrames` in resolveGeneratedFrame and remixFrameFor;
-EVERY remix of a prototype printing lands where main's import did,
-whatever is verified (`prototypeMainPatch` in scryfallRemixMechanics and
-remixFrameFor); no per-field fill writes its rules text
-(`PROTOTYPE_UNFILLED_FIELDS`: the designer doesn't write the Prototype
-line — decision 10), and an idea's rules text goes into the box under the
-band, the card's Prototype line kept. Every AI landing of a design with a
-Prototype line is main's (tests/unit/ai/fixtures/prototype-ai-main.json,
-recorded on 87ded9070). A remix of an own prototype card keeps no
-Prototype frame (keptOwnFrame). The first ticks follow PR 1 (decision
-10).
+**The AI** (the frame's AI PR, lib/ai/prototype-design.ts; PR 1 taught it
+nothing of the frame — decision 10: the first ticks with the rules-text fill
+hidden). The AI dialog's layout kinds gain **Prototype** (`AI_LAYOUT_KINDS`,
+`LAYOUT_TEMPLATE` → `prototype`; a creature, no second part, no field
+beside the rules text — `layoutDesignPart` is null), offered only for that
+kind and dark until a colour is verified. Its brief (`PROTOTYPE_SHAPE_RULES`)
+tells the designer print's shape: an Artifact Creature with a generic cost
+of its own, its rules text's FIRST line the Prototype line word for word —
+a cost in ONE colour, at most five plain symbols, a P/T below the card's —
+then its abilities, and the card's colour the prototype's (decision 3); the
+judge is told to keep that shape (`PROTOTYPE_JUDGE_RULE`). Every other
+design's prompts are main's. A design's Prototype line is put into print's
+spelling BEFORE the lint (`normalizeLayoutDesign` → `repairPrototypeText`:
+the word, a colon or a comma before the P/T, the cost's letters, print's
+reminder word for word, the line moved to the top — never a line invented,
+idempotent). The lint's ERRORS (`prototypeDesignProblems`): no Prototype
+line (an empty band), two of them, a cost that names no colour or is too
+wide for print's longest box (`prototypeCostFits`), no "Artifact" word, a
+colour that isn't the prototype's — plus the card's own P/T; WARNINGS (the
+judge reads them, nothing is refused): a coloured card cost, a prototype that
+isn't the cheaper cast. The autofix gives the kind's word and the
+prototype's colour (decision 3: one right value). A generated card lands on
+the frame only through the dialog's Prototype kind and only where it fits
+and is verified in its colour (`layoutFitOf`, else `frame_unfit` at plan
+time, nothing charged); a kept rules text that is no prototype's, or one
+whose prototype is another colour than the colour kept, is refused before
+the AI is called (`layoutPrecheckError`). resolveGeneratedFrame never lands
+a design of another kind on it (the kind gate) and takes it only for a text
+it draws (`prototypeFrameFits`). A per-field fill of the RULES TEXT on a card
+on the frame (`locked.prototype_text`, sent by the creator only there)
+keeps the card's own Prototype line byte for byte — its characters, line
+end and place — and writes the box under it, or a whole prototype's text
+where the card has none yet (`prototypeFillText`); a text that comes back
+out of shape is refused at plan time (`PROTOTYPE_TEXT_UNFIT`, 422: no job,
+nothing charged, nothing in the form moves); a colour the fill writes is
+the prototype's. An idea is still designed without the frame: its rules
+text with no Prototype line goes into the box under the band, the card's
+line kept. A REMIX of a prototype printing — the deck remix, Bulk
+Customize, Re-art — lands where the import lands (`scryfallRemixMechanics`
+finalizes the patch first, as a Room's; `remixFrameFor` →
+`finalizeImportMatch`): the Prototype kind on the frame once verified in
+the band's colour, the card in that colour, its Scryfall text; else main's
+landing exactly (`prototypeMainPatch`, held to main's recorded outcomes by
+tests/unit/scryfall/prototype-fallback-main.test.ts). A remix of an OWN card
+on the frame keeps it where the save's gates pass (`keptOwnFrame`, as any
+frame) AND its text is a Prototype line the frame draws (`prototypeFrameFits`,
+as a Class's `classFrameFits`: a source with no line, a cost that names no
+colour or one too wide for the box lands on the default frame — the #878
+check); the renaming never touches its Prototype line
+(`isPrototypeStructureLine`, applyRemixNames' `keepLine`: a card titled "2"
+keeps its 2/2 and its {2}), and a new name that made, unmade or rewrote one
+— or a text with none — fails the step before the art, refunded once
+(`samePrototypeShape`, `REMIX_PROTOTYPE_SHAPE_LOST`). Every landing of a design of another kind is
+main's (tests/unit/ai/fixtures/prototype-ai-main.json, recorded on
+87ded9070).
 
 An ADDITION: no layout bump, no sweep, no badge; no stored card is on the
 template.
