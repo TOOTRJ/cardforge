@@ -220,6 +220,11 @@ describe("the remix's renamed text", () => {
     expect(samePrototypeShape(SHAPED, "Vigilance")).toBe(false);
     expect(samePrototypeShape(SHAPED, SHAPED.replace("2/2", "3/3"))).toBe(false);
     expect(samePrototypeShape("Vigilance", "Prototype {1}{W} — 2/2\nVigilance")).toBe(false);
+    // A source with no Prototype line has no shape to keep on the frame (the
+    // #878 check): never "the same" — the band would print empty.
+    expect(samePrototypeShape("Vigilance", "Vigilance")).toBe(false);
+    expect(samePrototypeShape("", "")).toBe(false);
+    expect(samePrototypeShape(null, null)).toBe(false);
   });
 });
 

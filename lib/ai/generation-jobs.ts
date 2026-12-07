@@ -1255,6 +1255,21 @@ export type CreateCardFillJobInput = {
   assembled?: { artStyle?: string; styleArt: string };
 };
 
+/**
+ * A fill's text that came back out of the shape its frame draws — a station
+ * card's empty tier left empty (STATION_TIER_UNFILLED), a leveler's levels
+ * (LEVELER_TEXT_UNFIT), a prototype's Prototype line (PROTOTYPE_TEXT_UNFIT)
+ * — as the plan's refusal: no job row, no step, so no credit is reserved,
+ * settled or refunded, and the form is left as it was (the route answers
+ * 422). Null for any other error.
+ */
+function textShapeRefusal(error: unknown): CreateCardJobResult | null {
+  if (error instanceof StationGapUnfilledError || error instanceof LevelerTextUnfitError || error instanceof PrototypeTextUnfitError) {
+    return { ok: false, error: error.message, code: error.code };
+  }
+  return null;
+}
+
 /** PLAN a fill job: design the wanted fields around the pinned ones (fast
  *  text call); the step paints the art if it was wanted. Same 1-credit
  *  price whatever was ticked — charged by the step, refunded on failure.
@@ -1425,22 +1440,10 @@ export async function createCardFillJob(
       },
     );
   } catch (error) {
-    // A station card's empty tier came back empty from the model AND the
-    // judge: refused here, at PLAN time — no job row, no step, so no credit
-    // is reserved, settled or refunded, and the form is left as it was.
-    if (error instanceof StationGapUnfilledError) {
-      return { ok: false, error: error.message, code: error.code };
-    }
-    // …and a leveler's text that came back out of its shape (TODO 4.5e,
-    // PR 2): refused the same way, nothing reserved.
-    if (error instanceof LevelerTextUnfitError) {
-      return { ok: false, error: error.message, code: error.code };
-    }
-    // …and a prototype's text with no Prototype line in shape (TODO 4.7,
-    // the frame's AI PR): refused the same way, nothing reserved.
-    if (error instanceof PrototypeTextUnfitError) {
-      return { ok: false, error: error.message, code: error.code };
-    }
+    // A station's empty tier, a leveler's or a prototype's text out of its
+    // shape: refused here, at PLAN time (textShapeRefusal).
+    const refused = textShapeRefusal(error);
+    if (refused) return refused;
     // Two designs that the frame picked can't dress: refused, nothing
     // reserved (the same plan-time refusal as an unavailable type).
     if (pickedFrame && error instanceof DesignNotUsableError) {
@@ -1695,6 +1698,11 @@ async function createLayoutFillJob(
       console.warn(`[ai:design] card_fill didn't fit ${LAYOUT_TEMPLATE[layout]} twice`);
       return unfit();
     }
+    // (A request that names the card's current text beside the card type —
+    // never the creator's, which sends it only with the type kept — is
+    // refused as the plain fill refuses it, 422, never a gateway fault.)
+    const refused = textShapeRefusal(error);
+    if (refused) return refused;
     return planDesignFailure(error, "card_fill");
   }
 
@@ -1864,6 +1872,9 @@ async function createDfcFillJob(
       console.warn(`[ai:design] card_fill didn't fit the ${kind} frames twice`);
       return { ok: false, error: aiFailureMessage("frame_unfit"), code: "frame_unfit" };
     }
+    // (…as the layout fill's, above.)
+    const refused = textShapeRefusal(error);
+    if (refused) return refused;
     return planDesignFailure(error, "card_fill");
   }
 

@@ -317,7 +317,9 @@ export function isPrototypeStructureLine(line: string): boolean {
 /** True when a remix's renamed text still has the source's Prototype lines,
  *  character for character, in the same order — the guard that a new name
  *  never made, unmade or rewrote one (the remix copies the rules and only
- *  swaps the card's names in them, never on that line). */
+ *  swaps the card's names in them, never on that line). A source with NO
+ *  Prototype line has no shape to keep on the frame: false (the band would
+ *  print empty — a remix only lands there with one, keptOwnFrame). */
 export function samePrototypeShape(before: string | null | undefined, after: string | null | undefined): boolean {
   const structure = (text: string | null | undefined) =>
     prototypeLinesOf(text ?? "")
@@ -325,5 +327,5 @@ export function samePrototypeShape(before: string | null | undefined, after: str
       .filter(isPrototypeStructureLine);
   const a = structure(before);
   const b = structure(after);
-  return a.length === b.length && a.every((line, i) => line === b[i]);
+  return a.length > 0 && a.length === b.length && a.every((line, i) => line === b[i]);
 }

@@ -17,7 +17,10 @@ import {
   layoutPrecheckError,
   lintLayoutDesign,
   mergedSecondPart,
+  OMEN_ALSO_REMINDER,
   OMEN_REMINDER,
+  omenReminderProblem,
+  withOmenReminder,
   normalizeLayoutDesign,
   repairSagaRows,
   sagaReminder,
@@ -250,7 +253,9 @@ describe("a second part", () => {
     // reminder at its end — either of print's two.
     expect(errors("omen", { subtypes: [] })).toContain('An Omen spell\'s subtypes are ["Omen"] (never "Adventure").');
     expect(errors("omen", { subtypes: ["Omen", "Adventure"] })).toContain('An Omen spell\'s subtypes are ["Omen"] (never "Adventure").');
-    expect(errors("omen", { rules_text: "Create a 3/3 green Beast creature token." })).toContain(`The Omen spell's rules end with print's reminder "${OMEN_REMINDER}".`);
+    expect(errors("omen", { rules_text: "Create a 3/3 green Beast creature token." })).toContain(
+      `The Omen spell's rules end with print's reminder "${OMEN_REMINDER}" — or "${OMEN_ALSO_REMINDER}" when its effect already shuffles the library.`,
+    );
     expect(errors("omen", { rules_text: "Search your library for a basic land card, put it into your hand, then shuffle. (Also shuffle this card.)" })).toEqual([]);
     expect(errors("omen", { power: "2", toughness: "2" })).toContain("The second part has no power / toughness on this frame — use null.");
     expect(errors("split", {}, { color_identity: ["red"] })[0]).toMatch(/^The second part's mana symbols use U/);
@@ -347,5 +352,74 @@ describe("the fit — every gate the save runs, at plan time", () => {
     for (const current of [undefined, null, "prepare", "m15", "extendedart"]) {
       expect(layoutFrameFitOf("prepare", face, dress, current)).toEqual({ ...layoutFitOf("prepare", face, dress), template: "prepare" });
     }
+  });
+});
+
+// The #878 check (L4): the Omen autofix added a SECOND reminder to a text
+// whose own one had something after it.
+describe("the Omen spell's reminder — ONE, at the end, never an effect rewritten", () => {
+  const THEN = OMEN_REMINDER;
+  const ALSO = OMEN_ALSO_REMINDER;
+  const VARIANTS: [string, string][] = [
+    // A stray full stop after the reminder: dropped, never a second reminder.
+    [`Destroy target creature. ${THEN}.`, `Destroy target creature. ${THEN}`],
+    // A reminder with something after it: moved to the end, the effect's words as they were.
+    [`Destroy target creature (${THEN.slice(1, -1)}) Draw a card.`, `Destroy target creature Draw a card. ${THEN}`],
+    // Two reminders: one, the first, kept as written.
+    [`Destroy target creature. ${THEN} ${ALSO}`, `Destroy target creature. ${THEN}`],
+    // None, and the effect shuffles: print's "Also" reminder.
+    ["Search your library for a land, put it onto the battlefield, then shuffle.", `Search your library for a land, put it onto the battlefield, then shuffle. ${ALSO}`],
+    // None, and it doesn't: print's own.
+    ["Destroy target creature.", `Destroy target creature. ${THEN}`],
+  ];
+
+  it.each(VARIANTS)("%s", (text, fixed) => {
+    expect(omenReminderProblem(text)).not.toBeNull();
+    expect(withOmenReminder(text)).toBe(fixed);
+    expect(omenReminderProblem(fixed)).toBeNull();
+    expect(withOmenReminder(fixed)).toBe(fixed);
+  });
+
+  it("leaves a text in shape as it is — print's two reminders, a looser wording, a reminder on its own line", () => {
+    for (const text of [
+      `Destroy target creature. ${THEN}`,
+      `Search your library for a land, then shuffle. ${ALSO}`,
+      "Destroy target creature. (Then shuffle this card into its owner's library)",
+      "Destroy target creature.\n(Then shuffle this card into its owner’s library.)",
+    ]) {
+      expect(omenReminderProblem(text), text).toBeNull();
+      expect(withOmenReminder(text), text).toBe(text);
+    }
+  });
+
+  it("over many texts: always exactly one reminder, at the end; idempotent; the effect's words kept in order", () => {
+    const pieces = ["Destroy target creature.", "Draw a card", "then shuffle.", THEN, ALSO, `${THEN}.`, "(Then shuffle this card)", "Scry 2.", "\n"];
+    let seed = 0x0e3e;
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    };
+    const reminders = (text: string) => (text.match(/\((?:then|also) shuffle this card\b[^()]*\)/gi) ?? []).length;
+    const words = (text: string) => text.replace(/\((?:then|also) shuffle this card\b[^()]*\)/gi, " ").match(/[a-z0-9]+/gi) ?? [];
+    const failures: string[] = [];
+    for (let i = 0; i < 4000; i += 1) {
+      const text = Array.from({ length: 1 + Math.floor(rand() * 5) }, () => pieces[Math.floor(rand() * pieces.length)]).join(" ");
+      if (!text.trim()) continue;
+      const fixed = withOmenReminder(text);
+      if (reminders(fixed) !== 1) failures.push(`reminders: ${JSON.stringify(text)} → ${JSON.stringify(fixed)}`);
+      if (omenReminderProblem(fixed) !== null) failures.push(`not at the end: ${JSON.stringify(fixed)}`);
+      if (withOmenReminder(fixed) !== fixed) failures.push(`not idempotent: ${JSON.stringify(text)}`);
+      if (words(fixed).join(" ") !== words(text).join(" ")) failures.push(`words changed: ${JSON.stringify(text)} → ${JSON.stringify(fixed)}`);
+    }
+    expect(failures.slice(0, 5)).toEqual([]);
+  });
+
+  it("the autofix and the lint read the same rule", () => {
+    const fixed = autofixLayoutParts(
+      { ...card("omen"), second_part: { ...card("omen").second_part!, rules_text: `Destroy target creature. ${THEN}.` } } as LayoutDesignCard,
+      "omen",
+    );
+    expect(fixed.second_part!.rules_text).toBe(`Destroy target creature. ${THEN}`);
+    expect(lintLayoutDesign(fixed, "omen").errors).toEqual([]);
   });
 });

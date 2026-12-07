@@ -263,8 +263,47 @@ const PREPARE_LINE = "This creature enters prepared. (While it's prepared, you m
  *  Omen but those whose effect already shuffles, which print "(Also shuffle
  *  this card.)" — TDM #136, #157). */
 export const OMEN_REMINDER = "(Then shuffle this card into its owner's library.)";
-/** An Omen spell's text ends with one of print's two reminders. */
-const OMEN_REMINDER_END = /\((?:then|also) shuffle this card\b[^()]*\)\s*$/i;
+/** …and the one print uses where the spell's effect already shuffles the
+ *  library (TDM #136 Claim Territory, #157 Roost Seek). */
+export const OMEN_ALSO_REMINDER = "(Also shuffle this card.)";
+/** One of print's two reminders, wherever it sits (its wording read
+ *  loosely: a missing full stop, a curly apostrophe). */
+const OMEN_REMINDER_ANY = /\((?:then|also) shuffle this card\b[^()]*\)/gi;
+
+/** What is wrong with an Omen spell's reminder against print: none, two or
+ *  more, or one that something follows (print ends the text with it). Null
+ *  when the text ends with exactly one. */
+export function omenReminderProblem(rulesText: string | null | undefined): string | null {
+  const text = (rulesText ?? "").trim();
+  const found = text.match(OMEN_REMINDER_ANY) ?? [];
+  if (found.length === 0) {
+    return `The Omen spell's rules end with print's reminder "${OMEN_REMINDER}" — or "${OMEN_ALSO_REMINDER}" when its effect already shuffles the library.`;
+  }
+  if (found.length > 1) return "The Omen spell has ONE shuffle reminder.";
+  if (!text.endsWith(found[0]!)) return "The Omen spell's shuffle reminder ends its rules text: nothing comes after it.";
+  return null;
+}
+
+/**
+ * An Omen spell's text with print's ONE reminder at its end — the autofix's
+ * (never two, never an effect's word rewritten): a reminder already there is
+ * kept as written and moved to the end (a stray full stop after it and any
+ * second one dropped); with none, print's is added — "(Also shuffle this
+ * card.)" where the effect already shuffles the library, else
+ * OMEN_REMINDER. A text already in shape comes back as it is.
+ */
+export function withOmenReminder(rulesText: string): string {
+  if (omenReminderProblem(rulesText) === null) return rulesText;
+  const text = rulesText.trim();
+  const kept = (text.match(OMEN_REMINDER_ANY) ?? [])[0];
+  const effect = text
+    .replace(/\((?:then|also) shuffle this card\b[^()]*\)(?:[ \t]*\.(?=\s|$))?/gi, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+(\r\n|\r|\n)/g, "$1")
+    .trim();
+  const reminder = kept ?? (/\bshuffle\b/i.test(effect) ? OMEN_ALSO_REMINDER : OMEN_REMINDER);
+  return effect ? `${effect} ${reminder}` : reminder;
+}
 
 /** The saga's standard reminder for its last chapter. */
 export function sagaReminder(lastChapter: number): string {
@@ -318,7 +357,7 @@ export function layoutShapeRules(kind: AiLayoutKind): string {
         "It is an OMEN card (as Tarkir: Dragonstorm prints them): a creature, and the Omen spell on a page beside it — cast instead of the creature, after which the card is shuffled back into its owner's library.",
         'The first part is the creature: card_type "creature" with its power and toughness.',
         SECOND_PART_FIELDS,
-        `The second part is an "instant" or "sorcery" whose subtypes are ["Omen"], with its own mana cost and no power / toughness (null); its rules_text one short effect under about 120 characters, ending with the reminder "${OMEN_REMINDER}" — or "(Also shuffle this card.)" when the effect itself already shuffles your library.`,
+        `The second part is an "instant" or "sorcery" whose subtypes are ["Omen"], with its own mana cost and no power / toughness (null); its rules_text one short effect under about 120 characters, ending with the reminder "${OMEN_REMINDER}" — or "${OMEN_ALSO_REMINDER}" when the effect itself already shuffles your library.`,
       ].join(" ");
     case "leveler":
       return LEVELER_SHAPE_RULES;
@@ -527,9 +566,8 @@ export function lintLayoutDesign(card: LayoutDesignCard, kind: AiLayoutKind): { 
     if (!words.includes("omen") || words.includes("adventure")) {
       errors.push(issue("supertype", 'An Omen spell\'s subtypes are ["Omen"] (never "Adventure").'));
     }
-    if (!OMEN_REMINDER_END.test(second.rules_text)) {
-      errors.push(issue("rules_text", `The Omen spell's rules end with print's reminder "${OMEN_REMINDER}".`));
-    }
+    const reminder = omenReminderProblem(second.rules_text);
+    if (reminder) errors.push(issue("rules_text", reminder));
   }
   if (kind === "aftermath" && !/^aftermath\b/i.test(second.rules_text.trim())) {
     errors.push(issue("rules_text", `The aftermath half's rules begin with "${AFTERMATH_LINE}".`));
@@ -640,7 +678,7 @@ export function autofixLayoutParts<T extends LayoutDesignCard>(card: T, kind: Ai
   // and print's reminder after its effect.
   if (kind === "omen") {
     part.subtypes = ["Omen", ...part.subtypes.filter((subtype) => !["omen", "adventure"].includes(subtype.trim().toLowerCase()))];
-    if (!OMEN_REMINDER_END.test(part.rules_text)) part.rules_text = `${part.rules_text.trim()} ${OMEN_REMINDER}`.trim();
+    part.rules_text = withOmenReminder(part.rules_text);
   }
   fixed.second_part = part;
   // The whole card's colours: both parts' symbols (M2).

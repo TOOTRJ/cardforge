@@ -579,6 +579,16 @@ describe("a prototype, planned", () => {
     expect(s.spend).not.toHaveBeenCalled();
   });
 
+  // The #878 check (nit): a request naming the card's text beside the card
+  // type (never the creator's) answered a gateway fault.
+  it("a crafted request with the card's text AND the card type is the same refusal: PROTOTYPE_TEXT_UNFIT, no job, nothing reserved", async () => {
+    s.answers = [[{ ...structuredClone(LAYOUT_DESIGNS.prototype), rules_text: "Vigilance" }], []];
+    const out = await fill("prototype", { locked: { prototype_text: "" } });
+    expect(out).toMatchObject({ ok: false, code: "PROTOTYPE_TEXT_UNFIT" });
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
   it("a fill of a card on another frame asks for what it always did: no prototype words", async () => {
     s.answers = [[structuredClone(LAYOUT_DESIGNS.adventure)]];
     const out = await createCardFillJob({ want: ["rules_text"] as never, locked: { title: "Hearthwood Giant", card_type: "creature" } as never, steer: {} });

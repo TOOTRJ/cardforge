@@ -49,6 +49,7 @@ import { isStationFrame } from "@/lib/cards/station-frame";
 import { isArchTallTokenTemplate } from "@/lib/cards/token-height";
 import { stationOpenText } from "@/lib/creator/station-rows";
 import { classFrameFits } from "@/lib/cards/class-frame";
+import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
 
 export type ScryfallRemixMechanics = {
   title: string;
@@ -413,10 +414,6 @@ function keptOwnFrame(
   // any frame — the remix copies its levels, only the card's names in them
   // change; the step holds the renamed text to the same levels,
   // sameLevelerShape. PR 2.)
-  // (The Prototype frame, TODO 4.7: kept where the save's gates pass, as
-  // any frame — the remix copies its Prototype line, which the renaming
-  // never touches; the step holds the renamed text to the same line,
-  // samePrototypeShape. The frame's AI PR.)
   // (A two-colour Expedition keeps its plain land master `c`, TODO 4.11:
   // gated there, as the save gates it.)
   // (…and an artifact's artifact master on a frame that dresses its colour
@@ -427,6 +424,13 @@ function keptOwnFrame(
   // frame's grammar (the kind gate above refused a Creature word): the
   // remix keeps the source's text, renamed — else the default landing.
   if (!classFrameFits(template, source.rules_text)) return {};
+  // …and a prototype (TODO 4.7, the frame's AI PR) only with a Prototype
+  // line the frame draws as print does — a colour its cost names, inside
+  // print's longest cost box (prototypeFrameFits, resolveGeneratedFrame's
+  // gate): never an empty band or a cost run over the band's text. The remix
+  // copies that line, which the renaming never touches; the step holds the
+  // renamed text to it (samePrototypeShape).
+  if (!prototypeFrameFits(template, source.rules_text)) return {};
 
   const back = (source.back_face ?? null) as CardBackFace | null;
   // A battle with no back of its own (TODO 5.5: none, or a legacy back)

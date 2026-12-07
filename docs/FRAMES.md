@@ -5197,18 +5197,25 @@ Omen spell on its page — an instant or sorcery whose subtypes are
 ["Omen"], its own cost, no P/T, one short effect ending with print's
 reminder "(Then shuffle this card into its owner's library.)" (or "(Also
 shuffle this card.)" when the effect already shuffles). The lint holds the
-spell to it as ERRORS ("Omen" its subtype, never "Adventure"; one of print's
-two reminders at its end), on top of every two-part rule (its own name and
-cost, no P/T, the whole card's colours covering both parts — M2); the
-autofix sets "Omen" as its subtype (an "Adventure" taken off) and appends
-print's reminder — never an effect rewritten. The judge reads the shared
+spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE of print's
+two reminders, ending the text — `omenReminderProblem`), on top of every
+two-part rule (its own name and cost, no P/T, the whole card's colours
+covering both parts — M2); the autofix sets "Omen" as its subtype (an
+"Adventure" taken off) and gives the text exactly one reminder at its end
+(`withOmenReminder`: one already there is kept as written and moved to the
+end, a stray full stop after it and a second one dropped; with none, "(Also
+shuffle this card.)" where the effect already shuffles, else print's
+"(Then shuffle…)") — never two reminders, never an effect's word rewritten
+(the #878 check). The judge reads the shared
 two-part rule, so every other kind's prompts are main's. The plan's fit is
 the Prepare page's (`layoutFitOf`: the kind gate, the page in its own colour
 where both are verified, else off, the frame gated in the card's colour),
 refused at plan time otherwise. As every two-part kind, the WHOLE card's
 colour covers both parts (M2): a Stormbrood-shaped design (a green creature,
 a black spell) is gold and lands only where `omen/m` is verified — an import
-of a Stormbrood stays in its creature's colour, its page in the spell's. A
+of a Stormbrood stays in its creature's colour, its page in the spell's
+(owner 2026-12-06: kept in this PR; the page kinds keeping each part's
+colour as imports do is a follow-up, TODO 4.27). A
 remix of an Omen printing lands where its import lands (it did since #856);
 a remix of an own Omen keeps the frame and the spell on its page where the
 save's gates pass (keptOwnFrame).
@@ -6036,11 +6043,14 @@ the band's colour, the card in that colour, its Scryfall text; else main's
 landing exactly (`prototypeMainPatch`, held to main's recorded outcomes by
 tests/unit/scryfall/prototype-fallback-main.test.ts). A remix of an OWN card
 on the frame keeps it where the save's gates pass (`keptOwnFrame`, as any
-frame); the renaming never touches its Prototype line
+frame) AND its text is a Prototype line the frame draws (`prototypeFrameFits`,
+as a Class's `classFrameFits`: a source with no line, a cost that names no
+colour or one too wide for the box lands on the default frame — the #878
+check); the renaming never touches its Prototype line
 (`isPrototypeStructureLine`, applyRemixNames' `keepLine`: a card titled "2"
 keeps its 2/2 and its {2}), and a new name that made, unmade or rewrote one
-fails the step before the art, refunded once (`samePrototypeShape`,
-`REMIX_PROTOTYPE_SHAPE_LOST`). Every landing of a design of another kind is
+— or a text with none — fails the step before the art, refunded once
+(`samePrototypeShape`, `REMIX_PROTOTYPE_SHAPE_LOST`). Every landing of a design of another kind is
 main's (tests/unit/ai/fixtures/prototype-ai-main.json, recorded on
 87ded9070).
 

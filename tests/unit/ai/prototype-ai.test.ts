@@ -178,4 +178,15 @@ describe("a remix of the maker's OWN prototype", () => {
     // (A card on the frame that isn't a creature fails the kind gate.)
     expect(ownCardRemixFrame({ ...source, card_type: "artifact" }, ALL)).toEqual({});
   });
+
+  // The #878 check (L2): the frame was kept whatever the text said.
+  it("…and as before where its text isn't a Prototype line the frame draws: none, a cost with no colour, a cost too wide for the box", () => {
+    expect(ownCardRemixFrame({ ...source, rules_text: "Vigilance" }, ALL)).toEqual({});
+    expect(ownCardRemixFrame({ ...source, rules_text: null }, ALL)).toEqual({});
+    expect(ownCardRemixFrame({ ...source, rules_text: source.rules_text!.replace("{1}{W}", "{3}") }, ALL)).toEqual({});
+    expect(ownCardRemixFrame({ ...source, rules_text: source.rules_text!.replace("{1}{W}", "{1}{W}{W}{W}{W}{W}") }, ALL)).toEqual({});
+    // (A card kept in another colour than its band is the maker's — an edit
+    // and a remix keep a card's colour, decision 4 — and keeps the frame.)
+    expect(ownCardRemixFrame({ ...source, rules_text: source.rules_text!.replace("{1}{W}", "{1}{U}") }, ALL)).toEqual({ frame_template: "prototype" });
+  });
 });
