@@ -1,5 +1,5 @@
 {
- "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27.",
+ "about": "origin/main's import-chooser preselection (importFramePlan) for every printing of the Scryfall printing fixtures, under three ticked sets — seed (supabase/seed.sql), all (every template in every colour), prod (tests/unit/creator/fixtures/prod-verified-frames-2026-11-22.json): policy → fixture file → the printing's place → a template, keep, - (none), or the mode when no chooser shows. Recorded by tests/unit/creator/import-chooser-pick-only.test.ts (CHOOSER_CAPTURE) on cebfb82ad (origin/main + #872 + #869, the stack under #870); the gold-border-printings.json rows (TODO 4.69) recorded the same way on main 3a4c6cc27; the silver-border-printings.json rows (TODO 4.78) recorded the same way on feat/gold-border 90aafd124.",
  "rows": {
   "seed": {
    "adventure-part-colour-printings.json": {
@@ -3404,6 +3404,21 @@
     "ltr-343": "m15land",
     "ltc-366": "m15land",
     "mkm-328": "m15land"
+   },
+   "silver-border-printings.json": {
+    "ugl-1": "retro",
+    "ugl-70": "retro",
+    "unh-24": "modern",
+    "unh-121": "modern",
+    "unh-134": "modernland",
+    "unh-106": "none",
+    "ust-102": "m15",
+    "ust-140": "m15artifact",
+    "ust-165a": "m15land",
+    "und-5": "m15",
+    "und-2": "m15",
+    "ust-1": "m15",
+    "h17-4": "m15tokentext"
    },
    "snc-art-deco-printings.json": {
     "snc-295": "m15land",
@@ -7466,6 +7481,21 @@
     "ltc-366": "m15land",
     "mkm-328": "m15land"
    },
+   "silver-border-printings.json": {
+    "ugl-1": "retro",
+    "ugl-70": "retro",
+    "unh-24": "modern",
+    "unh-121": "modern",
+    "unh-134": "modernland",
+    "unh-106": "none",
+    "ust-102": "m15",
+    "ust-140": "m15artifact",
+    "ust-165a": "m15land",
+    "und-5": "m15",
+    "und-2": "m15",
+    "ust-1": "m15",
+    "h17-4": "m15tokentext"
+   },
    "snc-art-deco-printings.json": {
     "snc-295": "m15land",
     "snc-296": "none",
@@ -11526,6 +11556,21 @@
     "ltr-343": "m15land",
     "ltc-366": "m15land",
     "mkm-328": "m15land"
+   },
+   "silver-border-printings.json": {
+    "ugl-1": "retro",
+    "ugl-70": "retro",
+    "unh-24": "modern",
+    "unh-121": "modern",
+    "unh-134": "modernland",
+    "unh-106": "none",
+    "ust-102": "m15",
+    "ust-140": "m15artifact",
+    "ust-165a": "m15land",
+    "und-5": "m15",
+    "und-2": "m15",
+    "ust-1": "m15",
+    "h17-4": "m15tokentext"
    },
    "snc-art-deco-printings.json": {
     "snc-295": "m15land",

@@ -11,10 +11,10 @@
 // absent — every line of the card's rules boxes centred, on any frame with
 // plain rules boxes (owner 2026-10-07: every kind of card may choose it; the
 // one switch a new card starts OFF on — left) and, since TODO 4.30, the
-// card's BORDER (`border`: "white", "gold" or absent — the printed white
-// border of the core sets up to Ninth Edition, 4.30, and since TODO 4.69 the
-// World Championship decks' gold border, each on a frame whose profile
-// declares it, lib/cards/card-border.ts; a new card starts BLACK — a
+// card's BORDER (`border`: "white", "gold", "silver" or absent — the printed
+// white border of the core sets up to Ninth Edition, 4.30, since TODO 4.69
+// the World Championship decks' gold border and since 4.78 the Un-sets'
+// silver, each on a frame whose profile declares it, lib/cards/card-border.ts; a new card starts BLACK — a
 // coloured border is a printing choice, never a default — and an import
 // follows its printing).
 //
@@ -387,8 +387,8 @@ export function anatomyDefaults(
  * The text alignment (4.21e) is stored as "center" or not at all: the
  * form's "left" — and anything else — is dropped on every template, so a
  * stored frame_style never names the default. The border (4.30, 4.69) the
- * same way: "white" or "gold" on a template that draws that colour, or not
- * at all.
+ * same way: "white", "gold" or "silver" on a template that draws that
+ * colour, or not at all.
  * Everything else is kept as it is. Returns the input itself when nothing is
  * dropped.
  */
@@ -1140,9 +1140,9 @@ export type FrameAnatomyPatch = {
    *  takes a stored "center" off (the stored key is "center" or absent);
    *  the save drops it on a template without the choice. */
   rulesAlign?: RulesAlign;
-  /** The border (TODO 4.30, 4.69): "white" or "gold" sets it, "black" takes
-   *  a stored colour off (the stored key is "white", "gold" or absent); the
-   *  save drops it on a template that draws no such border. */
+  /** The border (TODO 4.30, 4.69, 4.78): "white", "gold" or "silver" sets
+   *  it, "black" takes a stored colour off; the save drops it on a template
+   *  that draws no such border. */
   border?: CardBorder;
   /** CARDNAME / `~` (TODO 6.2): "name" takes a stored `selfName:
    *  "literal"` off (migration 0142's flag) — the card's `~` then draws as
@@ -1275,7 +1275,7 @@ export type ImportedAnatomyFacts = {
    *  gold-bordered one (TODO 4.69; Scryfall's `border_color`), else absent —
    *  never "black". The save drops it on a frame that draws no such
    *  border. */
-  printed_border?: "white" | "gold";
+  printed_border?: "white" | "gold" | "silver";
   /** The FIRST part's own frame colour (TODO 4.26, M2): a split or
    *  aftermath printing's first half, from its own cost — where it is not
    *  the card's whole colour (`color_identity`, which stays both halves').

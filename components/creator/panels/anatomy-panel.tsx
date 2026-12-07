@@ -544,6 +544,7 @@ const BORDER_CHOICES: Record<"black" | CardBorderColor, { label: string; help?: 
   black: { label: "Black" },
   white: { label: "White", help: "White: as core sets printed until 2007, with a thin black line round the frame." },
   gold: { label: "Gold", help: "Gold: as the World Championship decks printed it, 1997–2004." },
+  silver: { label: "Silver", help: "Silver: as the Un-sets printed it (Unglued, Unhinged, Unstable)." },
 };
 
 /**

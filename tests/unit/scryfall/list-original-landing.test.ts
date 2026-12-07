@@ -60,13 +60,13 @@ describe("imports — a List copy of an ORIGINAL 1997-frame card lands like the 
     });
   });
 
-  it("every other gap still holds: a tombstone copy is the marks gap's, a silver-bordered one the border's", () => {
+  it("every other gap still holds: a tombstone copy is the marks gap's, a yellow-bordered one the border's", () => {
     expect(frameMatchFromScryfall(listCopy("ODY-233", "2024-08-02", { frame_effects: ["tombstone"] }))).toMatchObject({
       status: "nearest",
       template: "retro",
       gaps: ["marks"],
     });
-    expect(frameMatchFromScryfall(listCopy("TMP-280", "2024-08-02", { border_color: "silver" }))).toMatchObject({
+    expect(frameMatchFromScryfall(listCopy("TMP-280", "2024-08-02", { border_color: "yellow" }))).toMatchObject({
       status: "nearest",
       gaps: ["border"],
     });

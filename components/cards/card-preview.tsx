@@ -1005,7 +1005,9 @@ function CardFace({
   // (lib/cards/card-border.ts) — null on every card whose border is black or
   // whose frame declares that colour nowhere.
   const cardBorder = resolveCardBorder(layout, anatomy);
-  const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape") : null;
+  // (The 2015 frame's silver follows a legendary crown's outline, TODO 4.78.)
+  const crownDrawn = allOverlays.some((overlay) => overlay.anatomy === "crown");
+  const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", "screen", crownDrawn) : null;
   const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays; the
   // oval is our bitmap over the sheens (HoloStampOval), and its arch keeps
@@ -1514,13 +1516,14 @@ function CardFace({
           black border and the keyline inside it, or the gold with none —
           right after the frame and its overlays, under both finishes and
           every text layer; the bake's twin. The display clip (.card-corners)
-          rounds it. `data-white-border` / `data-gold-border` name which. */}
+          rounds it. `data-white-border` / `data-gold-border` /
+          `data-silver-border` name which. */}
       {borderHref && cardBorder ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           aria-hidden
           alt=""
-          {...(cardBorder.color === "white" ? { "data-white-border": "" } : { "data-gold-border": "" })}
+          {...{ [`data-${cardBorder.color}-border`]: "" }}
           src={borderHref}
           className="pointer-events-none absolute inset-0 h-full w-full"
           style={{ zIndex: 5 }}

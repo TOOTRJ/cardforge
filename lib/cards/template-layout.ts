@@ -139,6 +139,7 @@ import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { GoldBorderSlot } from "@/lib/cards/gold-border";
+import type { SilverBorderSlot } from "@/lib/cards/silver-border";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
 
@@ -1031,6 +1032,14 @@ export type FrameProfile = {
    *  `whiteBorder` (the same © slot rule holds), never on a base. Code-owned
    *  (the override schema refuses it). */
   goldBorder?: GoldBorderSlot;
+  /** The printed SILVER BORDER a card switches on (TODO 4.78; FrameStyle.
+   *  border "silver", opt-in per card): the Un-sets' — on the 1997 and 2003
+   *  frames the white border's geometry and keyline in silver (`ring`), on
+   *  the 2015 frame the traced shape of lib/cards/silver-border-m15.ts
+   *  (`m15`: the bottom border stays black). Drawn by both renderers from
+   *  lib/cards/silver-border.ts. Set only on PROFILES entries, never on a
+   *  base another profile spreads. Code-owned. */
+  silverBorder?: SilverBorderSlot;
   pt?: StatSlot;
   loyalty?: StatSlot;
   defense?: StatSlot;
@@ -3905,6 +3914,18 @@ const RETRO_GOLD_BORDER: GoldBorderSlot = { insetPx: { top: 82, right: 74, botto
  *  into the frame, ending where the black of the same card's black-bordered
  *  printing ends. */
 const MODERN_GOLD_BORDER: GoldBorderSlot = { insetPx: { top: 72, right: 72, bottom: 72, left: 72 } };
+/** The old frames' SILVER border (TODO 4.78): Unglued (1997) and Unhinged
+ *  (2003) print the white border's black keyline inside the silver (the
+ *  luma between the silver and the frame dips to 32–50 on 1997 and to 13–21
+ *  on 2003, as a white card's keyline does) — so the white border's own
+ *  geometry, in silver. */
+const RETRO_SILVER_BORDER: SilverBorderSlot = { shape: "ring", ...RETRO_WHITE_BORDER };
+const MODERN_SILVER_BORDER: SilverBorderSlot = { shape: "ring", ...MODERN_WHITE_BORDER };
+/** The 2015 frame's (Unstable, Unsanctioned): the traced shape — the black
+ *  border eroded by 4 px, the bottom border left black on its foot
+ *  (scripts/build-silver-border-path.mjs). The same on m15, m15artifact and
+ *  m15land: their borders trace within a pixel of each other. */
+const M15_SILVER_BORDER: SilverBorderSlot = { shape: "m15" };
 
 // Modern land — the 2003 land frame: the same geometry, no mana cost. `c` is
 // the plain land, w–g the basics' coloured frames, `m` the gold land. One
@@ -10392,6 +10413,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split", "hybrid"],
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SLOT,
+    // The silver border (TODO 4.78): Unstable / Unsanctioned.
+    silverBorder: M15_SILVER_BORDER,
   },
   // A land's crown is its colour (NEO #266–278); a colourless land's the
   // land grey "l" (UMA #241 Dark Depths).
@@ -10404,6 +10427,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorForLands: true,
     collector: M15_COLLECTOR,
     nickname: NICKNAME_LAND_SLOT,
+    silverBorder: M15_SILVER_BORDER,
   },
   // The collector line (TODO 4.9b, M15_COLLECTOR) is set on each wave-1
   // entry here, like the crown — never on the M15 / M15LAND / M15TOKEN /
@@ -10508,6 +10532,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split"],
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SLOT,
+    silverBorder: M15_SILVER_BORDER,
   },
   // The station frame (TODO 4.27a; owner rounds 2026-10-13 and 54): Edge of
   // Eternities' Spacecraft and Planets. PipGlyph's own masters — the
@@ -11351,7 +11376,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // black border (the white covers exactly it); `keylinePx` the prints'.
   // The gold border (TODO 4.69; `goldBorder`) beside it on the same four:
   // the World Championship decks' (no keyline).
-  retro: { ...RETRO, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER },
+  retro: { ...RETRO, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER, silverBorder: RETRO_SILVER_BORDER },
   // Two colours on the old frames (TODO 4.6h; `twoColorMasters`, opt-in per
   // card — FrameStyle.twoColor, as on m15): declared on these three PROFILES
   // entries only, never on the RETRO / MODERN bases. The pair masters are
@@ -11369,14 +11394,14 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // `retro` declares none: the 1997 frame printed ONE gold card, whatever
   // its colours. No hybrid dress on any of them (a 2003 hybrid card splits
   // the frame body itself: not built).
-  retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER },
+  retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER, silverBorder: RETRO_SILVER_BORDER },
   // The 1997 frame's reprint look (TODO 4.10e): the land frame's two-colour
   // pairs as retroland's (Ravnica Remastered's twenty duals), no white
   // border (no reprint prints one).
   retroreprint: RETROREPRINT,
   retrolandreprint: { ...withPairInk(RETROLANDREPRINT, "c"), twoColorMasters: ["split"], twoColorForLands: true },
-  modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER },
-  modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER },
+  modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER, silverBorder: MODERN_SILVER_BORDER },
+  modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER, silverBorder: MODERN_SILVER_BORDER },
   future: FUTURE,
   futureland: FUTURELAND,
 };

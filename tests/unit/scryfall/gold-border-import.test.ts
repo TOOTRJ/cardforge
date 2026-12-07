@@ -117,8 +117,8 @@ describe("what doesn't change", () => {
     for (const key of ["wc97-0", "wc97-00"]) expect(frameMatchFromScryfall(P[key]).status, key).toBe("unsupported");
   });
 
-  it("silver and yellow borders name no border and stay a gap", () => {
-    expect(printedBorderOf({ border_color: "silver" })).toEqual({});
+  it("a yellow border names no border and stays a gap (silver is drawn since TODO 4.78)", () => {
+    expect(printedBorderOf({ border_color: "silver" })).toEqual({ printed_border: "silver" });
     expect(printedBorderOf({ border_color: "yellow" })).toEqual({});
     expect(printedBorderOf({ border_color: "black" })).toEqual({});
     expect(printedBorderOf({ border_color: "Gold " })).toEqual({ printed_border: "gold" });

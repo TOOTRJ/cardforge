@@ -1,9 +1,11 @@
 // ---------------------------------------------------------------------------
 // A card's printed COLOURED border — the ONE door every reader goes through:
-// white (TODO 4.30, lib/cards/white-border.ts) and gold (TODO 4.69,
-// lib/cards/gold-border.ts), each drawn only on a frame whose PROFILES entry
-// declares it (`whiteBorder` / `goldBorder`: the 1997 and 2003 frames) and
-// only when the card's `frame_style.border` names it. Both renderers, both
+// white (TODO 4.30, lib/cards/white-border.ts), gold (TODO 4.69,
+// lib/cards/gold-border.ts) and silver (TODO 4.78, lib/cards/silver-border.ts),
+// each drawn only on a frame whose PROFILES entry declares it (`whiteBorder` /
+// `goldBorder`: the 1997 and 2003 frames; `silverBorder`: those and the 2015
+// frame's m15 / m15artifact / m15land) and only when the card's
+// `frame_style.border` names it. Both renderers, both
 // finish masks, the square-corner fills, the gallery tile's backing, the
 // save's normalisation and the creator's choice read this module, so the
 // colours stay one list.
@@ -18,6 +20,14 @@
 
 import { GOLD_BORDER_HEX, GOLD_BORDER_RGB, goldBorderDataUrl, resolveGoldBorder, type GoldBorderSlot } from "@/lib/cards/gold-border";
 import {
+  SILVER_BORDER_HEX,
+  SILVER_BORDER_RGB,
+  resolveSilverBorder,
+  silverBorderCorners,
+  silverBorderDataUrl,
+  type SilverBorderSlot,
+} from "@/lib/cards/silver-border";
+import {
   WHITE_BORDER_HEX,
   WHITE_BORDER_RECT,
   resolveWhiteBorder,
@@ -29,24 +39,28 @@ import {
 
 /** The coloured borders PipGlyph draws, in the creator's order (black, the
  *  default, is no border of its own: absent). */
-export const CARD_BORDER_COLORS = ["white", "gold"] as const;
+export const CARD_BORDER_COLORS = ["white", "gold", "silver"] as const;
 export type CardBorderColor = (typeof CARD_BORDER_COLORS)[number];
 
 /** A profile's border slots. */
-export type CardBorderProfile = { whiteBorder?: WhiteBorderSlot; goldBorder?: GoldBorderSlot };
+export type CardBorderProfile = { whiteBorder?: WhiteBorderSlot; goldBorder?: GoldBorderSlot; silverBorder?: SilverBorderSlot };
 
 /** The border a card draws, or null for the black one. */
-export type DrawnCardBorder = { color: "white"; slot: WhiteBorderSlot } | { color: "gold"; slot: GoldBorderSlot };
+export type DrawnCardBorder =
+  | { color: "white"; slot: WhiteBorderSlot }
+  | { color: "gold"; slot: GoldBorderSlot }
+  | { color: "silver"; slot: SilverBorderSlot };
 
 /** A stored or form value that names a coloured border (anything else —
  *  absent, "black", a stray word — is the black border). */
 export function isCardBorderColor(value: unknown): value is CardBorderColor {
-  return value === "white" || value === "gold";
+  return value === "white" || value === "gold" || value === "silver";
 }
 
 /** The coloured borders a profile draws, in CARD_BORDER_COLORS order. */
 export function profileBorderColors(profile: CardBorderProfile): CardBorderColor[] {
-  return CARD_BORDER_COLORS.filter((color) => (color === "white" ? profile.whiteBorder : profile.goldBorder) !== undefined);
+  const slots: Record<CardBorderColor, unknown> = { white: profile.whiteBorder, gold: profile.goldBorder, silver: profile.silverBorder };
+  return CARD_BORDER_COLORS.filter((color) => slots[color] !== undefined);
 }
 
 /** True when `profile` draws the coloured border `value` names — the save's
@@ -62,26 +76,39 @@ export function resolveCardBorder(profile: CardBorderProfile, style: { border?: 
   if (white) return { color: "white", slot: white };
   const gold = resolveGoldBorder(profile, style);
   if (gold) return { color: "gold", slot: gold };
+  const silver = resolveSilverBorder(profile, style);
+  if (silver) return { color: "silver", slot: silver };
   return null;
 }
 
 /** The border's inline SVG as a data: URL — the same bytes for the preview,
  *  the bake and both finish masks. `medium` picks the white's print white;
- *  the gold is one value in both. */
-export function cardBorderDataUrl(border: DrawnCardBorder, landscape = false, medium: WhiteBorderMedium = "screen"): string {
-  return border.color === "white" ? whiteBorderDataUrl(border.slot, landscape, medium) : goldBorderDataUrl(border.slot, landscape);
+ *  the gold and the silver are one value in both. `crowned`: the card draws
+ *  its legendary crown (the 2015 frame's silver follows its outline; no
+ *  other shape reads it). */
+export function cardBorderDataUrl(border: DrawnCardBorder, landscape = false, medium: WhiteBorderMedium = "screen", crowned = false): string {
+  if (border.color === "white") return whiteBorderDataUrl(border.slot, landscape, medium);
+  if (border.color === "gold") return goldBorderDataUrl(border.slot, landscape);
+  return silverBorderDataUrl(border.slot, landscape, crowned);
 }
 
 /** The colour a square corner of this border fills with. */
 export function cardBorderRgb(border: DrawnCardBorder, medium: WhiteBorderMedium = "screen"): readonly [number, number, number] {
-  return border.color === "white" ? whiteBorderRgb(medium) : GOLD_BORDER_RGB;
+  return border.color === "white" ? whiteBorderRgb(medium) : border.color === "gold" ? GOLD_BORDER_RGB : SILVER_BORDER_RGB;
+}
+
+/** Which of the card's corners ([tl, tr, bl, br]) the border reaches: all
+ *  four but on the 2015 frame's silver, whose bottom corners stay the black
+ *  of its foot. */
+export function cardBorderCorners(border: DrawnCardBorder): readonly [boolean, boolean, boolean, boolean] {
+  return border.color === "silver" ? silverBorderCorners(border.slot) : [true, true, true, true];
 }
 
 /** The display colour behind a baked picture of this card (a gallery
  *  tile's backing): the border's own, so the soft corner edge of the bake
  *  never shows a dark arc round a coloured border. */
 export function cardBorderBackdropHex(border: DrawnCardBorder): string {
-  return border.color === "white" ? WHITE_BORDER_HEX : GOLD_BORDER_HEX;
+  return border.color === "white" ? WHITE_BORDER_HEX : border.color === "gold" ? GOLD_BORDER_HEX : SILVER_BORDER_HEX;
 }
 
 /** The full-card rect the border image is stretched over. */

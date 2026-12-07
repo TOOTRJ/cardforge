@@ -3255,6 +3255,32 @@ export function visualCases(): VisualCase[] {
     add(land, "land", "wu", "short", { suffix: "@gold-pair", row: { ...goldStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
   }
   add("modern", "creature", "wu", "short", { suffix: "@gold-pair", row: { ...goldStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  // TODO 4.78: the silver border (frame_style.border "silver" — an
+  // ADDITION, opt-in per card; no stored card has the value, so these are NEW
+  // cases): the Un-sets' silver on the old frames (the white border's ring
+  // and keyline) and on the 2015 frame (the traced shape, the bottom foot
+  // black) — the light, the dark, the gold and the see-through / artifact
+  // master, the lands, a two-colour pair, the stored bake's size, both
+  // finishes, the squared print, the 2015 artifact frame and a crowned 2015
+  // card (the silver round the crown).
+  const silverStyle = (template: FrameTemplate, finish: VisualCase["finish"] = "regular", more: Record<string, unknown> = {}) => ({
+    frame_style: { template, finish, border: "silver", ...more } as CardRowForBake["frame_style"],
+  });
+  for (const template of ["retro", "modern", "m15"] as const) {
+    for (const colour of ["w", "b", "wub", "c"] as const) add(template, "creature", colour, "short", { suffix: "@silver", row: silverStyle(template) });
+    add(template, "creature", "r", "long", { suffix: "@silver-hd", preset: "hd", row: silverStyle(template) });
+    add(template, "creature", "g", "short", { suffix: "@silver-foil", finish: "foil", row: silverStyle(template, "foil") });
+    add(template, "creature", "u", "short", { suffix: "@silver-etched", finish: "etched", row: silverStyle(template, "etched") });
+    add(template, "creature", "c", "short", { suffix: "@silver-square", corners: "square", row: silverStyle(template) });
+  }
+  for (const land of ["retroland", "modernland", "m15land"] as const) {
+    add(land, "land", "c", "short", { suffix: "@silver", row: silverStyle(land) });
+    add(land, "land", "g", "long", { suffix: "@silver-hd", preset: "hd", row: silverStyle(land) });
+    add(land, "land", "wu", "short", { suffix: "@silver-pair", row: { ...silverStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
+  }
+  add("modern", "creature", "wu", "short", { suffix: "@silver-pair", row: { ...silverStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  add("m15artifact", "artifact", "c", "short", { suffix: "@silver", row: silverStyle("m15artifact") });
+  add("m15", "creature", "g", "long", { crown: true, suffix: "@crown-silver", row: silverStyle("m15", "regular", { crown: true }) });
   // TODO 5.5 (c): double-sided tokens — two tokens back to back (owner
   // Round 76). NEW cases (an addition: no stored token has a back with a
   // body, so every token case above stays byte-identical): the FRONT of a

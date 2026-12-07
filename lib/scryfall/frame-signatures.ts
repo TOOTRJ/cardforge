@@ -1791,13 +1791,13 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     blockedBy: "4.28",
   },
   // The border (TODO 4.30): white — and since TODO 4.69 gold — is drawn on
-  // the 1997 and 2003 frames — no gap there (gapDrawnBy) — and nowhere else
-  // yet (the 1993 frame's white and gold wait on 4.30b's ask-first); silver
-  // and yellow are 4.78's / 4.15's.
+  // the 1997 and 2003 frames, silver (4.78) on those and m15 / m15artifact /
+  // m15land — no gap there (gapDrawnBy) — and nowhere else yet (the 1993
+  // frame's white and gold wait on 4.30b's ask-first); yellow is 4.15's.
   border: {
     match: { borders: Object.keys(BORDER_WORD) },
     reason: ({ border }) =>
-      border === "white" || border === "gold"
+      border === "white" || border === "gold" || border === "silver"
         ? `PipGlyph doesn't print a ${border} border on this frame yet`
         : `PipGlyph doesn't print a ${BORDER_WORD[border] ?? border} border yet`,
     blockedBy: "4.30",

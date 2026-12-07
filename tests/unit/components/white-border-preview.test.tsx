@@ -131,7 +131,7 @@ describe("the creator's border row", () => {
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
-  it.each(["m15", "agclassic", "alphaland", "m15borderless", "split"])("%s: not shown — the frame draws no white border", (template) => {
+  it.each(["agclassic", "alphaland", "m15borderless", "split"])("%s: not shown — the frame draws no white border", (template) => {
     render(<Harness template={template} />);
     expect(borderRow()).toBeNull();
   });

@@ -13015,9 +13015,10 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every silver or yellow
-  border, stays `nearest` (gold on these two frames is drawn since 4.69:
-  [the gold border](#the-gold-border-469)). A `…+border` request row logged before
+  white border on the 1993 or the 2015 frame, and every yellow border,
+  stays `nearest` (gold on these two frames is drawn since 4.69: [the gold
+  border](#the-gold-border-469); silver since 4.78, on these and the 2015
+  frame: [the silver border](#the-silver-border-478)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
   reads the frame and the border, never the set, so the white-bordered
   printings outside that list land the same way: Starter 2000 (S00, 1997
@@ -13155,6 +13156,75 @@ no sweep, no badge.
   `gold-border-import.test.ts` (with `fixtures/gold-border-printings.json`);
   23 visual cases (`@gold…`) and two parity cases
   (`retro/w/creature-short@gold`, `modern/c/creature-short@gold`).
+
+### The silver border (4.78)
+
+TODO 4.78 (owner, 2026-12-07: approved). The printed border of the
+**Un-sets** — Unglued (1998, the 1997 frame), Unhinged (2004, the 2003
+frame), Unstable (2017) and Unsanctioned (2020) on the 2015 frame, and the
+silver printings of The List, Secret Lair and the promos — as a fourth value
+of the card's border beside white and gold. An addition: opt-in per card, no
+layout bump, no sweep, no badge, no migration.
+
+- **The choice.** `frame_style.border: "silver"`, through the same door as
+  white and gold (`lib/cards/card-border.ts`); a new card starts black, an
+  import follows `border_color: "silver"`, a remix keeps its parent's; the
+  save keeps it only on a template whose `PROFILES` entry declares
+  `silverBorder`.
+- **Where.** `retro`, `retroland`, `modern`, `modernland` (as white and
+  gold) and the 2015 frame's `m15`, `m15artifact`, `m15land` — the frames
+  the silver printings land on. On the 2015 frame silver is the only
+  coloured border, so the creator's Border row there reads Black | Silver;
+  on the old frames Black | White | Gold | Silver. Not the tokens, the
+  walkers, the borderless or the two-part frames (their silver printings
+  land as before and the save drops the key).
+- **What is drawn** (`lib/cards/silver-border.ts`), one inline SVG per card,
+  the same `data:` URL in the preview (`[data-silver-border]`), the bake and
+  both finish masks, two shapes:
+  - **`ring`** (1997 / 2003) — the WHITE border's own two rings in silver:
+    its insets and its black keyline (3 px on 1997, 4 px on 2003). Measured:
+    Unglued and Unhinged print the keyline — between the silver and the
+    frame the luma dips to 32–50 on 1997 (aligned on the frame's inner line;
+    a white card's keyline 49–74, a gold card 130) and to 13–21 over 4 px
+    on 2003 (a white card's 14–38).
+  - **`m15`** (2015) — a traced shape: the frame's black border on the
+    published `m15` master, eroded by 4 px — the dark line the prints keep
+    round the frame — with the BOTTOM border left black under the collector
+    line on a curved "foot" (from the card's side at y ≈ 1586 to x ≈ 71 at
+    y 1824, measured on 29 Unstable / Unsanctioned scans — the same edge on
+    each). A legendary card that draws its crown takes the CROWNED shape: the
+    `m15crown` band rises 17 px into the border, and the silver keeps the
+    same 4 px line round it (`resolveFrameOverlays` says whether the crown is
+    drawn; both renderers ask). `scripts/build-silver-border-path.mjs`
+    traces both paths off the masters in the bucket into
+    `lib/cards/silver-border-m15.ts` (generated; `--check` in the unit
+    suite when the frame cache is present); `m15artifact` and `m15land`
+    trace within a pixel of `m15`, so one shape serves the three.
+- **The colour** is a choice, not a measurement, as white's and gold's are:
+  Scryfall regenerates silver borders too. Its 2015-frame scans share one
+  template, (162, 173, 182) σ ≈ 2 — a scanned light, bluish silver —
+  `#a2adb6` is its mean. Its Unglued / Unhinged non-foil scans carry a flat
+  synthetic grey (128, 128, 128 with monochrome noise: a placeholder), its
+  Unhinged foils a third template (150, 166, 179). ONE silver on every frame
+  and in print (ink, not bare stock); the old frames' Scryfall grey is the
+  owner's question on the PR.
+- **Corners, bleeds, tiles.** A ring reaches all four corners: a square
+  output fills them silver. The 2015 shape reaches the TOP two only; the
+  bottom two keep the border black (`cardBorderCorners`,
+  `squareCornerFillsOf`). A bleed copies the trim edge out. A gallery tile
+  backs a ring's picture with `bg-[#a2adb6]` and a 2015 card's with silver
+  over its top half and the card black below.
+- **Imports.** Census over the 667 `border:silver` printings: 584 go from
+  `nearest` to `exact` on the same template (83 `retro`, 170 `modern`, 2
+  `modernland`, 247 `m15`, 73 `m15artifact`, 9 `m15land`); 51 keep another
+  gap (host / augment layouts, the tombstone, a reprint's colours) and
+  import silver; the rest land as before. Three printings already in the
+  suite's other fixtures change, all silver ones.
+- **Tests:** `silver-border.test.ts` (the rules; the generated shape against
+  the masters), `silver-border-save.test.ts`, `silver-border-bake.test.tsx`,
+  `silver-border-preview.test.tsx`, `silver-border-import.test.ts` (with
+  `fixtures/silver-border-printings.json`); 36 visual cases (`@silver…`,
+  `@crown-silver`) and two parity cases.
 
 ### Double-faced cards (TODO 5; the 5.0a plumbing)
 

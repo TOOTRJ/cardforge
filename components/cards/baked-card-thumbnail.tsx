@@ -196,7 +196,18 @@ export function BakedCardThumbnail({
   // literals are lib/cards/card-border.ts cardBorderBackdropHex's, held
   // together by a unit test — Tailwind needs them written out).
   const border = resolveCardBorder(getFrameProfile(previewData.frameStyle?.template), previewData.frameStyle);
-  const backdrop = border?.color === "white" ? "bg-[#ececea]" : border?.color === "gold" ? "bg-[#a7884b]" : "bg-[#101015]";
+  // A silver card on the 2015 frame keeps its black foot at the bottom
+  // corners (TODO 4.78): silver over the top half, the card black below.
+  const backdrop =
+    border?.color === "white"
+      ? "bg-[#ececea]"
+      : border?.color === "gold"
+        ? "bg-[#a7884b]"
+        : border?.color === "silver"
+          ? border.slot.shape === "m15"
+            ? "bg-[linear-gradient(#a2adb6_50%,#101015_50%)]"
+            : "bg-[#a2adb6]"
+          : "bg-[#101015]";
   // The #101015 backdrop sits directly behind the image (see the header): it
   // only ever shows through a rounded bake's transparent corner sliver.
   const flips = Boolean(backThumbUrl && thumbUrl && backFaceButton);
