@@ -21,7 +21,8 @@
 
 import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { remixSavedFrames, scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
-import { importedAnatomy, frameAnatomyOf, type FrameAnatomyStyle } from "@/lib/cards/anatomy";
+import { importedAnatomy, frameAnatomyOf, frameBorderColorsOf, type FrameAnatomyStyle } from "@/lib/cards/anatomy";
+import { isCardBorderColor } from "@/lib/cards/card-border";
 import { templateTakesBackBody } from "@/lib/cards/dfc";
 import { frameGateError } from "@/lib/cards/frame-availability";
 import { cardFieldsFace, frameKindGateError } from "@/lib/cards/frame-kind-gate";
@@ -307,11 +308,14 @@ export function planCustomizedCard(input: BulkPlanInput): BulkPlannedCard {
     }
   }
 
-  // ---- The border (only where the frame draws a white one) ----
+  // ---- The border (only where the frame draws that colour) ----
   if (frameAnatomyOf(template).border) {
-    const printed = style.border === "white" ? "white" : "black";
-    const wanted = choices.border === "keep" ? printed : choices.border;
-    if (wanted === "white") style = { ...style, border: "white" };
+    const colors = frameBorderColorsOf(template);
+    const printed = isCardBorderColor(style.border) && colors.includes(style.border) ? style.border : "black";
+    const asked = choices.border === "keep" ? printed : choices.border;
+    // A colour this frame doesn't draw leaves the printing's border alone.
+    const wanted = isCardBorderColor(asked) && !colors.includes(asked) ? printed : asked;
+    if (isCardBorderColor(wanted)) style = { ...style, border: wanted };
     else {
       const { border: _border, ...rest } = style;
       void _border;

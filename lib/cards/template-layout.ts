@@ -138,6 +138,7 @@ import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
+import type { GoldBorderSlot } from "@/lib/cards/gold-border";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
 
@@ -1021,6 +1022,15 @@ export type FrameProfile = {
    *  tests/unit/cards/white-border.test.ts). Code-owned (the override
    *  schema refuses it). */
   whiteBorder?: WhiteBorderSlot;
+  /** The printed GOLD BORDER a card switches on (TODO 4.69; FrameStyle.
+   *  border "gold", opt-in per card: declaring it changes no stored card):
+   *  the master's black border on each edge with its anti-aliased edge
+   *  pixel, which the gold covers — no keyline (the World Championship
+   *  decks print none) — drawn by both renderers from
+   *  lib/cards/gold-border.ts. Set only on PROFILES entries beside
+   *  `whiteBorder` (the same © slot rule holds), never on a base. Code-owned
+   *  (the override schema refuses it). */
+  goldBorder?: GoldBorderSlot;
   pt?: StatSlot;
   loyalty?: StatSlot;
   defense?: StatSlot;
@@ -3878,6 +3888,23 @@ const RETRO_WHITE_BORDER: WhiteBorderSlot = { insetPx: { top: 82, right: 73, bot
  *  four (12 prints; the 8ED scans sit up to 8 px off-centre). Keyline:
  *  3.9 px on 9ED, 4.3 on 8ED. */
 const MODERN_WHITE_BORDER: WhiteBorderSlot = { insetPx: { top: 70, right: 70, bottom: 70, left: 70 }, keylinePx: 4 };
+/** The 1997 frame's GOLD border (TODO 4.69): the World Championship decks of
+ *  1997–2002 print no keyline — the gold meets the frame's edge as the black
+ *  does — so the gold covers the masters' black border with its
+ *  anti-aliased edge pixel: 82 px on top, 81 below (black to 79, a
+ *  near-black pixel at 80), 74 at the sides (black to 72, a dark edge pixel
+ *  at 73, which left in place would be a 1 px line no print has). The MSE
+ *  gold master's softer edge (74 / 71 / 80 / 81) is covered the same way.
+ *  lib/cards/gold-border.ts has the measurements. */
+const RETRO_GOLD_BORDER: GoldBorderSlot = { insetPx: { top: 82, right: 74, bottom: 81, left: 74 } };
+/** The 2003 frame's (WC03, WC04), both templates: black to 69 on every
+ *  edge of every master and a soft edge two pixels wide — 70 and 71, 15–65 %
+ *  of the way to the frame's colour (the land frame's bottom a pixel lower:
+ *  71 near-black) — so the gold runs to 72 all round, and the frame's first
+ *  pixel inside it is its own colour. On the prints the gold runs straight
+ *  into the frame, ending where the black of the same card's black-bordered
+ *  printing ends. */
+const MODERN_GOLD_BORDER: GoldBorderSlot = { insetPx: { top: 72, right: 72, bottom: 72, left: 72 } };
 
 // Modern land — the 2003 land frame: the same geometry, no mana cost. `c` is
 // the plain land, w–g the basics' coloured frames, `m` the gold land. One
@@ -11341,7 +11368,9 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // FrameStyle.border): declared on these four PROFILES entries only, never
   // on the RETRO / MODERN bases. `insetPx` is each template's own masters'
   // black border (the white covers exactly it); `keylinePx` the prints'.
-  retro: { ...RETRO, whiteBorder: RETRO_WHITE_BORDER },
+  // The gold border (TODO 4.69; `goldBorder`) beside it on the same four:
+  // the World Championship decks' (no keyline).
+  retro: { ...RETRO, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER },
   // Two colours on the old frames (TODO 4.6h; `twoColorMasters`, opt-in per
   // card — FrameStyle.twoColor, as on m15): declared on these three PROFILES
   // entries only, never on the RETRO / MODERN bases. The pair masters are
@@ -11359,14 +11388,14 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // `retro` declares none: the 1997 frame printed ONE gold card, whatever
   // its colours. No hybrid dress on any of them (a 2003 hybrid card splits
   // the frame body itself: not built).
-  retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER },
+  retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER },
   // The 1997 frame's reprint look (TODO 4.10e): the land frame's two-colour
   // pairs as retroland's (Ravnica Remastered's twenty duals), no white
   // border (no reprint prints one).
   retroreprint: RETROREPRINT,
   retrolandreprint: { ...withPairInk(RETROLANDREPRINT, "c"), twoColorMasters: ["split"], twoColorForLands: true },
-  modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER },
-  modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER },
+  modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER },
+  modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER },
   future: FUTURE,
   futureland: FUTURELAND,
 };

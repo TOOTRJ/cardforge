@@ -253,14 +253,23 @@ export function scryfallPrintingUrl(
  *  in every non-foil printing — TODO 4.30's own (Fifth to Ninth Edition,
  *  Anthologies, Deckmasters: tests/unit/scryfall/fixtures/
  *  white-border-printings.json); their black-bordered foils log no
- *  "+border" row. A set not listed keeps its "+border" rows open — a World
- *  Championship deck (gold), Unglued / Unhinged (silver) — so the list can
- *  be short of a white set, never wrong about one. */
+ *  "+border" row. A set not listed keeps its "+border" rows open — Unglued
+ *  / Unhinged (silver) — so the list can be short of a white set, never
+ *  wrong about one. */
 const WHITE_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["5ed", "6ed", "7ed", "ath", "dkm", "8ed", "9ed"]);
 
+/** …and the gold-bordered ones (TODO 4.69): the World Championship decks of
+ *  1997–2004, every printing gold-bordered (Scryfall, 2026-12-06: 1,012
+ *  printings, none in another border). Their few 1993-frame cards (the
+ *  blank cards) log on the 1993 frame, which draws no gold border, so the
+ *  row stays open there whatever the set says. */
+const GOLD_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["wc97", "wc98", "wc99", "wc00", "wc01", "wc02", "wc03", "wc04"]);
+
 /** The printed border a request row's set says, where it says one. */
-export function printedBorderOfRowSet(setCode: string | null | undefined): "white" | undefined {
-  return setCode && WHITE_BORDER_ROW_SETS.has(setCode.trim().toLowerCase()) ? "white" : undefined;
+export function printedBorderOfRowSet(setCode: string | null | undefined): "white" | "gold" | undefined {
+  const set = setCode?.trim().toLowerCase();
+  if (!set) return undefined;
+  return WHITE_BORDER_ROW_SETS.has(set) ? "white" : GOLD_BORDER_ROW_SETS.has(set) ? "gold" : undefined;
 }
 
 /** Whether a frame is verified in every colour a real printing exists in

@@ -2013,27 +2013,44 @@ Rules and gotchas:
   `future-land-colour` (4.15b), the two-colour cards; the textless printings
   keep `textless/future` (4.15c / 4.43). An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Future Sight frame (4.15)".
-- The white border (TODO 4.30): `frame_style.border` (`"white"` or absent =
-  black; the form and an edit's patch also say `"black"`, never stored) — a
-  card's own switch on the four frames whose `PROFILES` entry declares
-  `whiteBorder` (`retro`, `retroland`, `modern`, `modernland`; never the
-  1993 pair — other drawings on another box, its own step). A NEW card
+- The coloured borders (TODO 4.30 white, 4.69 gold): `frame_style.border`
+  (`"white"`, `"gold"` or absent = black; the form and an edit's patch also
+  say `"black"`, never stored) — a card's own choice on the four frames
+  whose `PROFILES` entry declares the colour (`whiteBorder` / `goldBorder`:
+  `retro`, `retroland`, `modern`, `modernland`; never the 1993 pair — other
+  drawings on another box, 4.30b's ask-first — nor the reprint look). ONE
+  door, `lib/cards/card-border.ts` (`resolveCardBorder`,
+  `cardBorderDataUrl`, `cardBorderRgb`, `profileDrawsBorder`,
+  `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
+  fills, the tile's backing, `normalizeAnatomy` and the creator read it — a
+  new colour is added there, never as another `=== "white"`. A NEW card
   starts BLACK (with the text alignment, the other anatomy key no default
-  stamps), an import follows `border_color`. ONE inline SVG
-  (`lib/cards/white-border.ts`: the white over the master's own black
-  border, the black keyline — 3 px on 1997, 4 px on 2003 — drawn INSIDE the
-  frame box) is the same `data:` URL in the preview, the bake and both
-  finish masks; square corners fill the white (`squareCornerFillsOf`), a
-  bleed copies it out, and a tile backs the picture with it. TWO whites
-  (owner 2026-10-12): `#ececea` on every DISPLAY surface (stored bake,
-  thumb, OG, preview, the plain PNG round or square — the free Square too)
-  and pure `#ffffff` in a PRINT file, i.e. everything
+  stamps), an import follows `border_color` (`printedBorderOf`). Each colour
+  is ONE inline SVG, the same `data:` URL in the preview, the bake and both
+  finish masks: the white (`lib/cards/white-border.ts`) over the master's
+  own black border with a black keyline — 3 px on 1997, 4 px on 2003 —
+  drawn INSIDE the frame box; the gold (`lib/cards/gold-border.ts`, the
+  World Championship decks') ONE ring over the black border AND its
+  anti-aliased edge pixel (82 / 74 / 81 / 74 px on 1997, 72 on 2003) with
+  NO keyline — the decks print none. Square corners fill the border's
+  colour (`squareCornerFillsOf`), a bleed copies it out, and a tile backs
+  the picture with it (`bg-[#ececea]` / `bg-[#a7884b]`, held to the hexes
+  by a test). TWO whites (owner 2026-10-12): `#ececea` on every DISPLAY
+  surface (stored bake, thumb, OG, preview, the plain PNG round or square —
+  the free Square too) and pure `#ffffff` in a PRINT file, i.e. everything
   `lib/render/card-print.ts` makes (ring, squared corners, bleed) — the
   `"print"` medium is passed by that path alone (`renderCardImage`'s
   `printLayer`, `squareCornerFillsOf(card, "print")`); never read a white
-  as a literal. The keyline is the same black in both. No ink sits on these frames' borders: a profile may
-  declare the piece only beside a © slot inside the frame (a test holds
-  it). Never a sweep or a bump; `docs/FRAMES.md` "The white border".
+  as a literal. ONE gold, `#a7884b`, on screen and in print (Scryfall's one
+  gold template's mean; the gold is ink, not bare stock: a print file is
+  the display Square pixel for pixel). The keyline is the same black in
+  both whites. The creator offers them as ONE Black | White | Gold chip row
+  ("Border", only the colours the frame draws, `frameBorderColorsOf`). No
+  ink sits on these frames' borders: a profile may declare a colour only
+  beside a © slot inside the frame (a test holds it). The player's
+  signature on a World Championship card's art is the picture's, never
+  drawn. Never a sweep or a bump; `docs/FRAMES.md` "The white border" and
+  "The gold border (4.69)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never
   stored) — a card's own choice on EVERY frame with plain rules boxes
