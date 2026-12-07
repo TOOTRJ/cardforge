@@ -176,6 +176,14 @@ describe("the see-through Case", () => {
     expect(onC.slot).toEqual(p.underFrameArt!.rect);
     expect(onC.under).toBeNull();
     for (const k of ["w", "u", "b", "r", "g", "m"]) expect(artLayersFor(p, k, true)).toEqual({ slot: p.artSlot, under: null });
+    // The art-window check looks for the window in the column (the one
+    // picture's centre is the opaque divider at 750 px).
+    const seed = p.artWindowSeed!;
+    const [sx, sy] = [(seed.leftPct / 100) * 1500, (seed.topPct / 100) * 2100];
+    expect(sx).toBeGreaterThan(115);
+    expect(sx).toBeLessThan(747);
+    expect(sy).toBeGreaterThan(237);
+    expect(sy).toBeLessThan(1758);
     expect(getFrameProfile("class").underFrameArt).toBeUndefined();
     expect(artLayersFor(getFrameProfile("class"), "c", true)).toEqual({ slot: getFrameProfile("class").artSlot, under: null });
   });

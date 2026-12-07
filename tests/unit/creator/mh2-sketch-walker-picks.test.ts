@@ -92,7 +92,10 @@ describe("the MH2 sketch walker's art slot", () => {
     const seedY = (sketch.artWindowSeed!.topPct / 100) * 2100;
     expect(seedY).toBeGreaterThan(212);
     expect(seedY).toBeLessThan(1021);
-    // No other profile names a seed.
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artWindowSeed)).toEqual(["mh2sketchpw"]);
+    // No other profile names a seed but the Case (TODO 4.5e PR 3: its
+    // see-through `c` is one picture centred on the opaque divider, so the
+    // check is told the window is the column —
+    // tests/unit/frames/class-nyx-and-see-through.test.ts).
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artWindowSeed).sort()).toEqual(["case", "mh2sketchpw"]);
   });
 });
