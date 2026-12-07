@@ -30,6 +30,8 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // Its `mutate-printings.json` rows (TODO 4.7's mutate, #862: a fixture file
 // main didn't have) were recorded the same way on 3a4c6cc27 with that one
 // file copied in, and inserted — main's import of them (m15 throughout);
+// and its `arch-token-crown-printings.json` rows (TODO 4.53b) the same way
+// on d62e96ab9 — main's import of them, the arch with the crown's gap;
 // every other row is as recorded.
 // ---------------------------------------------------------------------------
 
@@ -90,10 +92,15 @@ const preselectionOf = (plan: ImportFramePlan): string =>
  *  frame (its finalized match's frame or landing), and the rows whose
  *  printing names a frame made after the recording (the fuse dress, TODO
  *  4.7's fuse: main had no such frame to preselect). */
-function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string> } {
+function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string>; archCrown: Set<string> } {
   const rows: Record<string, string> = {};
   const named = new Set<string>();
   const newFrame = new Set<string>();
+  // TODO 4.53b: a legendary arch token printing (Scryfall's `legendary`
+  // effect) lands on the arch, which draws its crown now — exact where its
+  // colour is ticked, so no chooser shows (arch-token-crown-imports.test.ts
+  // pins them).
+  const archCrown = new Set<string>();
   const cards = printings();
   for (const [policy, ticks] of Object.entries(POLICIES)) {
     const keys = ticks();
@@ -104,9 +111,10 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
       if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
+      if (patch.card_type === "token" && (card.frame_effects ?? []).includes("legendary") && String(patch.frame_template ?? "").startsWith("m15token")) archCrown.add(key);
     }
   }
-  return { rows, named, newFrame };
+  return { rows, named, newFrame, archCrown };
 }
 
 const FIXTURE = path.join(__dirname, "fixtures", "import-chooser-main-preselections.json");
@@ -222,7 +230,7 @@ describe("the import chooser never preselects a frame that is a pick only", () =
 
   it("changes no other preselection: every fixture printing under the seed, everything and production's snapshot, against main", () => {
     const main = flatten((JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { rows: Nested }).rows);
-    const { rows: head, named, newFrame } = record();
+    const { rows: head, named, newFrame, archCrown } = record();
     expect(Object.keys(head).sort()).toEqual(Object.keys(main).sort());
     let pickOnlyOnMain = 0;
     let same = 0;
@@ -236,6 +244,12 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       // A printing that names a frame made after the recording (the fuse
       // dress) is that frame's own tests' too.
       if (newFrame.has(key)) continue;
+      // A legendary arch token whose crown the arch draws now (TODO 4.53b)
+      // imports exact once ticked: no chooser, else main's preselection.
+      if (archCrown.has(key)) {
+        expect(["none", before], key).toContain(after);
+        continue;
+      }
       // …and no other printing is preselected onto one.
       expect(REPRINT.has(after), key).toBe(false);
       if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
