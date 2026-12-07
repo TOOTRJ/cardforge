@@ -18,7 +18,7 @@ import {
 import {
   CARD_BORDER_COLORS,
   CARD_BORDER_RECT,
-  cardBorderBackdropHex,
+  cardBorderBackdropClass,
   cardBorderDataUrl,
   cardBorderRgb,
   isCardBorderColor,
@@ -88,44 +88,60 @@ describe("where the gold border is declared", () => {
   });
 
   // With the bucket's masters present (FRAMES_BUILD_DIR / .frames-cache):
-  // inside the gold the master's own frame starts — no black pixel the gold
-  // leaves uncovered (a 1 px line no print has), and no frame pixel more than
-  // the one anti-aliased edge pixel under it.
+  // EVERY master of the four templates (every colour key and pair master),
+  // twenty points along each edge (12 % → 88 %). At each:
+  //   • no border black is left uncovered — the run of pure black (every
+  //     channel ≤ 3) from the card's edge ends inside the gold; the one
+  //     exception allowed is a dark pixel of the frame's own artwork right at
+  //     the gold's edge (≤ 2 px, at most one point an edge: modernland/g's
+  //     bottom-left texture);
+  //   • the gold covers border black only — the pixel three in from its inner
+  //     edge is the border's (every channel ≤ 12) — but on the MSE gold master
+  //     `retro/m`, whose box is smaller than the era's: the gold (as the white
+  //     border, 4.30) takes its outer rows there.
   const cache = [process.env.FRAMES_BUILD_DIR, ".frames-cache", ".frames-build"].find(
     (dir) => dir && fs.existsSync(path.join(dir, "retro", "w.png")),
   );
   it.runIf(Boolean(cache))("leaves no black of the master's border uncovered on any of its masters", async () => {
+    let masters = 0;
     for (const t of SCOPE) {
-      const { insetPx } = getFrameProfile(t).goldBorder!;
-      for (const key of ["w", "u", "b", "r", "g", "c"]) {
-        const file = path.join(cache!, t, `${key}.png`);
-        if (!fs.existsSync(file)) continue;
-        const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-        const luma = (x: number, y: number) => {
-          const i = (y * info.width + x) * 4;
-          return 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+      const { top, right, bottom, left } = getFrameProfile(t).goldBorder!.insetPx;
+      const files = fs.readdirSync(path.join(cache!, t)).filter((f) => /^[a-z]+\.png$/.test(f));
+      for (const file of files) {
+        masters += 1;
+        const { data, info } = await sharp(path.join(cache!, t, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        const W = info.width;
+        const H = info.height;
+        const peak = (x: number, y: number) => {
+          const i = (y * W + x) * 4;
+          return Math.max(data[i], data[i + 1], data[i + 2]);
         };
-        // The first pixel inside the gold, mid-edge, is the frame's own
-        // colour, no longer the soft edge's blend with the black: it is as
-        // light as the pixel a step further in, give or take a fifth. A
-        // black master (`b`) is dark all the way in: only the others say.
-        if (key === "b") continue;
-        const inside = [
-          [insetPx.left, 1050, insetPx.left + 3, 1050, "left"],
-          [info.width - 1 - insetPx.right, 1050, info.width - 4 - insetPx.right, 1050, "right"],
-          [750, insetPx.top, 750, insetPx.top + 3, "top"],
-          [750, info.height - 1 - insetPx.bottom, 750, info.height - 4 - insetPx.bottom, "bottom"],
+        const edges = [
+          ["top", top, (s: number, d: number) => [Math.round(W * s), d]],
+          ["right", right, (s: number, d: number) => [W - 1 - d, Math.round(H * s)]],
+          ["bottom", bottom, (s: number, d: number) => [Math.round(W * s), H - 1 - d]],
+          ["left", left, (s: number, d: number) => [d, Math.round(H * s)]],
         ] as const;
-        for (const [x, y, x2, y2, edge] of inside) {
-          expect(luma(x, y), `${t}/${key} ${edge}`).toBeGreaterThan(Math.min(32, 0.8 * luma(x2, y2)));
+        for (const [edge, inset, at] of edges) {
+          let past = 0;
+          for (let k = 0; k <= 19; k += 1) {
+            const s = 0.12 + k * 0.04;
+            let d = 0;
+            while (d < 140 && peak(...(at(s, d) as [number, number])) <= 3) d += 1;
+            if (d > inset) {
+              past += 1;
+              expect(d - inset, `${t}/${file} ${edge} at ${s.toFixed(2)}: black runs ${d} px`).toBeLessThanOrEqual(2);
+            }
+            if (file !== "m.png" || t !== "retro") {
+              expect(peak(...(at(s, inset - 3) as [number, number])), `${t}/${file} ${edge} at ${s.toFixed(2)}: under the gold`).toBeLessThanOrEqual(12);
+            }
+          }
+          expect(past, `${t}/${file} ${edge}`).toBeLessThanOrEqual(1);
         }
-        // …and the gold covers the black and its soft edge only: the pixel
-        // three in from the gold's edge is still the border's black.
-        expect(luma(insetPx.left - 3, 1050), `${t}/${key} left`).toBeLessThan(8);
-        expect(luma(750, insetPx.top - 3), `${t}/${key} top`).toBeLessThan(8);
       }
     }
-  });
+    expect(masters).toBeGreaterThanOrEqual(58);
+  }, 300_000);
 });
 
 describe("the drawing", () => {
@@ -154,7 +170,7 @@ describe("the drawing", () => {
     expect(cardBorderDataUrl(border, false, "print")).toBe(url);
     expect([...cardBorderRgb(border)]).toEqual([0xa7, 0x88, 0x4b]);
     expect([...cardBorderRgb(border, "print")]).toEqual([0xa7, 0x88, 0x4b]);
-    expect(cardBorderBackdropHex(border)).toBe(GOLD_BORDER_HEX);
+    expect(cardBorderBackdropClass(border)).toBe(`bg-[${GOLD_BORDER_HEX}]`);
     expect(CARD_BORDER_RECT).toBe(WHITE_BORDER_RECT);
   });
 
@@ -166,7 +182,7 @@ describe("the drawing", () => {
       expect(cardBorderDataUrl(white)).toBe(whiteBorderDataUrl(profile.whiteBorder!));
       expect(cardBorderDataUrl(white, false, "print")).toBe(whiteBorderDataUrl(profile.whiteBorder!, false, "print"));
       expect([...cardBorderRgb(white, "print")]).toEqual([255, 255, 255]);
-      expect(cardBorderBackdropHex(white)).toBe(WHITE_BORDER_HEX);
+      expect(cardBorderBackdropClass(white)).toBe(`bg-[${WHITE_BORDER_HEX}]`);
     }
   });
 

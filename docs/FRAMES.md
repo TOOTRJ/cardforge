@@ -13071,9 +13071,11 @@ no sweep, no badge.
   (`printed_border: "gold"`, `printedBorderOf`), a remix keeps its
   parent's.
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
-  declare `whiteBorder`. Not the 1993 pair (Collectors' / International
-  Edition and the Pro Tour Collector Set print gold on it — 4.30b's
-  ask-first holds the 1993 frame's coloured borders) and not the reprint
+  declare `whiteBorder`. Not the 1993 pair (the 1996 Pro Tour Collector
+  Set prints gold on it — Collectors' and International Edition are
+  black-bordered on Scryfall; 4.30b's ask-first holds the 1993 frame's
+  coloured borders, and the border gap names gold's own item there, 4.69)
+  and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).
 - **What is drawn** (`lib/cards/gold-border.ts`): ONE inline SVG of ONE flat

@@ -3,8 +3,9 @@
 // decks (1997–2004: WC97 → WC02 on the 1997 frame, WC03 and WC04 on the 2003
 // frame), as a per-card choice beside 4.30's white: FrameStyle.border "gold"
 // (absent = black, today's look). An ADDITION, opt-in per card: no layout
-// bump, no sweep, no badge. Collectors' / International Edition (the 1993
-// frame) are not drawn here — 4.30b's ask-first.
+// bump, no sweep, no badge. The 1993 frame's gold — the 1996 Pro Tour
+// Collector Set (Collectors' and International Edition are black-bordered
+// on Scryfall) — is not drawn here: 4.30b's ask-first.
 //
 // DRAWN, not an asset — the white border's rule (lib/cards/white-border.ts,
 // decision D13): ONE inline SVG over the frame master, the SAME bytes in the

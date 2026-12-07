@@ -16,9 +16,8 @@
 // own).
 // ---------------------------------------------------------------------------
 
-import { GOLD_BORDER_HEX, GOLD_BORDER_RGB, goldBorderDataUrl, resolveGoldBorder, type GoldBorderSlot } from "@/lib/cards/gold-border";
+import { GOLD_BORDER_RGB, goldBorderDataUrl, resolveGoldBorder, type GoldBorderSlot } from "@/lib/cards/gold-border";
 import {
-  WHITE_BORDER_HEX,
   WHITE_BORDER_RECT,
   resolveWhiteBorder,
   whiteBorderDataUrl,
@@ -77,11 +76,13 @@ export function cardBorderRgb(border: DrawnCardBorder, medium: WhiteBorderMedium
   return border.color === "white" ? whiteBorderRgb(medium) : GOLD_BORDER_RGB;
 }
 
-/** The display colour behind a baked picture of this card (a gallery
- *  tile's backing): the border's own, so the soft corner edge of the bake
- *  never shows a dark arc round a coloured border. */
-export function cardBorderBackdropHex(border: DrawnCardBorder): string {
-  return border.color === "white" ? WHITE_BORDER_HEX : GOLD_BORDER_HEX;
+/** The Tailwind class behind a baked picture of this card (a gallery tile's
+ *  backing): the border's own colour, so the soft corner edge of the bake
+ *  never shows a dark arc round a coloured border. Written out as literals
+ *  (Tailwind reads the class from the source); a test holds each to its
+ *  hex (WHITE_BORDER_HEX, GOLD_BORDER_HEX). */
+export function cardBorderBackdropClass(border: DrawnCardBorder): string {
+  return border.color === "white" ? "bg-[#ececea]" : "bg-[#a7884b]";
 }
 
 /** The full-card rect the border image is stretched over. */

@@ -177,6 +177,6 @@ describe("a gallery tile of a gold-bordered card", () => {
     for (const style of [{ template: "retro" }, { template: "m15", border: "gold" }]) expect(tile(style), JSON.stringify(style)).toContain("bg-[#101015]");
     vi.unstubAllEnvs();
     // Tailwind reads the class from the source: it is written out there.
-    expect(readFileSync(join(process.cwd(), "components/cards/baked-card-thumbnail.tsx"), "utf8")).toContain(`"bg-[${GOLD_BORDER_HEX}]"`);
+    expect(readFileSync(join(process.cwd(), "lib/cards/card-border.ts"), "utf8")).toContain(`"bg-[${GOLD_BORDER_HEX}]"`);
   });
 });

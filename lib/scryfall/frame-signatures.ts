@@ -826,6 +826,13 @@ type Text = string | ((ctx: Ctx) => string);
  *  row's template (lib/frames/frame-requests.ts signatureBlockedBy). */
 export type BlockedBy = string | ((template: FrameTemplate | null) => string);
 
+/** A gap's TODO item for this printing: the gap's own, but a GOLD border's
+ *  gap names gold's own item (TODO 4.69 — what is left of it: the 1993
+ *  frame, after 4.30b's ask-first), never the white border's 4.30. */
+function gapItemFor(gap: GapKey | null | undefined, item: BlockedBy | undefined, border: string): BlockedBy | undefined {
+  return gap === "border" && border === "gold" ? "4.69" : item;
+}
+
 /** `blockedBy` for the frame a match landed on. */
 export function blockedByOn(item: BlockedBy | undefined, template: FrameTemplate | null): string | undefined {
   return typeof item === "function" ? item(template) : item;
@@ -5229,7 +5236,8 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
 
   let status = rule.outcome.status;
   let reason = status === "exact" ? null : textOf(rule.outcome.reason, ctx);
-  let blockedBy = blockedByOn(rule.outcome.blockedBy, template);
+  const ownGapKey = rule.key.includes("+") ? (rule.key.slice(rule.key.indexOf("+") + 1) as GapKey) : null;
+  let blockedBy = blockedByOn(gapItemFor(ownGapKey, rule.outcome.blockedBy, ctx.border), template);
   let landOn: FrameTemplate | undefined;
 
   // A gap rule whose own gap the rule names `undrawnGaps` for the frame it
@@ -5359,7 +5367,7 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
       onceVerifiedMatch = {
         status: "nearest",
         reason: textOf(first.reason, ctx),
-        blockedBy: blockedByOn(rule.gapBlockedBy?.[laterGaps[0]!] ?? first.blockedBy, onceVerified),
+        blockedBy: blockedByOn(gapItemFor(laterGaps[0], rule.gapBlockedBy?.[laterGaps[0]!] ?? first.blockedBy, ctx.border), onceVerified),
         gaps: laterGaps,
       };
     } else if (isBorderPending(onceVerified, colorKeyOf(facts))) {
@@ -5395,7 +5403,7 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
         match: {
           status: "nearest",
           reason: textOf(first.reason, ctx),
-          blockedBy: blockedByOn(rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, plain),
+          blockedBy: blockedByOn(gapItemFor(plainGaps[0], rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, ctx.border), plain),
           gaps: plainGaps,
         },
       };
