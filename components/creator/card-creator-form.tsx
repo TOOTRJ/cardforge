@@ -6369,22 +6369,10 @@ export function CardCreatorForm({
                       onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "stats" && f !== "rules_text"))}
                     />
                   </div>
-                ) : !landBasicKey && isPrototypeFrame(watched.frame_style?.template) ? (
-                  // The Prototype frame (TODO 4.7, owner decision 10): the AI
-                  // doesn't write the Prototype line until the frame's AI
-                  // PR — the flavor and the card's own power / toughness only.
-                  <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
-                    <p className="text-xs leading-5 text-muted">
-                      The AI writes the flavor{hasStats ? ` and ${statsLabel.toLowerCase()}` : ""} to fit the
-                      rest of the card. It doesn&rsquo;t write a prototype&rsquo;s rules text yet — that stays yours.
-                    </p>
-                    <AiFillButton
-                      label={hasStats ? `Generate flavor & ${statsLabel.toLowerCase()} with AI` : "Generate flavor with AI"}
-                      disabled={(!userId && !guestEditing) || !aiConfigured || fillPhase !== null}
-                      onClick={() => openFill(FILL_PRESETS.textStep.filter((f) => f !== "rules_text" && (hasStats || f !== "stats")))}
-                    />
-                  </div>
                 ) : !landBasicKey ? (
+                  // (The Prototype frame's rules text too since the frame's AI
+                  // PR, TODO 4.7: a fill keeps the card's own Prototype line
+                  // and writes the box under it — `prototype_text`.)
                   <div className="flex flex-col gap-2 rounded-lg border border-accent/30 bg-accent/5 px-4 py-3">
                     <p className="text-xs leading-5 text-muted">
                       Stuck on the words? The AI writes the rules

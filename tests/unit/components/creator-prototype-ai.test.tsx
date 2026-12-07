@@ -186,6 +186,10 @@ describe("an AI fill of the rules text on a prototype card", () => {
     renderForm(savedCard());
     await goTo("Text & stats");
     expect(dialog.hidden.at(-1)).toBeUndefined();
+    // The Text step's AI block is the ordinary one (PR 1's read "It doesn't
+    // write a prototype's rules text yet" and offered flavour only).
+    expect(screen.getByRole("button", { name: /^Generate rules, flavor & .+ with AI$/ })).toBeTruthy();
+    expect(screen.queryByText(/doesn.t write a prototype/)).toBeNull();
     const filled = `${LINE}\nFlying\nWhen this creature enters, scry 2.`;
     await runFill({ rules_text: filled });
     expect(jobs.posted[0]).toMatchObject({ kind: "card_fill", want: ["rules_text"], locked: { prototype_text: TEXT } });
