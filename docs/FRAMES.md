@@ -6457,8 +6457,10 @@ portrait frame). Every 2015-frame fuse card is two colours.
   the colour follow leaves it there. Both gates are judged on the set the
   action will gate with: in an admin's `?previewFrames=` session, a save the
   creator FLAGS as a frame preview (the payload's `frame_preview`,
-  `isFramePreviewSave`, which the server trusts for an admin) is gated on
-  nothing, so the pickable set; every other save on the PUBLISHED set, in
+  `isFramePreviewSave`, which the server trusts for an admin — asked of the
+  card being judged, its own colour, for the inputs before an edit as for
+  the card now) is gated on nothing, so the pickable set; every other save
+  on the PUBLISHED set, in
   `frameGateColors`' colour (the first part's own) — a Turn // Burn whose
   gold `fuse/m` is published carries no flag, so the dress is judged in its
   blue first half and refused while only `fuse/u` is previewed. The follow
@@ -6469,8 +6471,11 @@ portrait frame). Every 2015-frame fuse card is two colours.
   the import lands it and saves untouched, the AI never lands a card on the
   dress — stands until the maker's own edits change the follow's answer to
   the frame it wears, and an edit undone (the inputs back to the settled
-  ones) never moves anything (the Fast // Furious playtest card stays on
-  split, untouched, when "Each part in its own colour" goes off and on). A
+  ones, the card still on the frame it was settled on) never moves anything
+  (the Fast // Furious playtest card stays on split, untouched, when "Each
+  part in its own colour" goes off and on); a card that has left that frame
+  — a Frame-section pick, a kind changed and changed back, which also
+  forgets the settled frame — follows as a typed card does. A
   change of the halves' text waits `FUSE_FOLLOW_SETTLE_MS` (400 ms) after
   the LAST keystroke — every keystroke restarts a pending wait — or until a
   field loses focus, so the frame never flips while the maker is typing

@@ -74,7 +74,7 @@ vi.mock("@/components/cards/mana-cost-picker", () => ({
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
 import { ADD_FUSE_LABEL, FUSE_BAR_NOTE } from "@/components/creator/fuse-bar-note";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
-import { FUSE_FOLLOW_SETTLE_MS, fuseFollowTarget, halvesHoldFuseLine } from "@/lib/creator/fuse-follow";
+import { FUSE_FOLLOW_SETTLE_MS, fuseFollowSaveRefusal, fuseFollowTarget, halvesHoldFuseLine } from "@/lib/creator/fuse-follow";
 
 const GAME = "33333333-3333-4333-8333-333333333333";
 const CARD_ID = "22222222-2222-4222-8222-222222222222";
@@ -521,6 +521,52 @@ describe("Q1: an admin's frame preview never moves a card onto a save the server
     expect(payload.frame_style?.template).toBe("fuse");
     expect(payload.frame_preview).toBe(true);
   });
+});
+
+describe("Q1: in an admin's frame preview the inputs before an edit are judged with their own preview flag (the second re-check's PREV)", () => {
+  // Everything published but the dress in blue and white; the admin
+  // previews the dress.
+  const PUBLISHED = [...BASE, ...combos("fuse", ["r", "b", "g", "c", "m"])];
+  const PICKABLE = [...BASE, ...combos("fuse")];
+  const preview = { verifiedFrameKeys: PICKABLE, framePreview: { param: "fuse", publishedKeys: PUBLISHED, walkthrough: null } as never };
+  const EDITS: Record<string, () => Promise<void>> = {
+    costW: () => typeBackCost("{W}"),
+    line: () => typeRules("rules_text", WEAR),
+    red: async () => {
+      await goTo("Card");
+      await chip("Color identity", /^red/i);
+    },
+  };
+  it.each(["costW > line > red", "line > costW > red", "costW > red > line", "red > costW > line"])(
+    "a blue card, then %s: split — never a red card with a white half on the dress without the preview flag",
+    { timeout: 60_000 },
+    async (order) => {
+      await newSplit(preview, /^blue/i);
+      for (const edit of order.split(" > ")) await EDITS[edit]!();
+      const payload = (await saveAsDraft()) as Awaited<ReturnType<typeof saveAsDraft>> & Record<string, unknown>;
+      expect(payload.frame_style?.template).toBe("split");
+      expect(payload.back_face?.color_identity).toEqual(["white"]);
+      // What the action would do with it: no preview flag (split/r is
+      // published), and the published set saves it.
+      expect(payload.frame_preview ?? null).toBeNull();
+      expect(
+        fuseFollowSaveRefusal(
+          payload.frame_style!.template as never,
+          {
+            cardType: "instant",
+            supertype: null,
+            subtypes: [],
+            title: "Wear",
+            rulesText: payload.rules_text,
+            colorIdentity: payload.color_identity as never,
+            frameStyle: payload.frame_style as never,
+            backColors: payload.back_face?.color_identity as never,
+          },
+          new Set(PUBLISHED),
+        ),
+      ).toBeNull();
+    },
+  );
 });
 
 describe("Q1: the line typed key by key never flips the frame under the caret (L2)", () => {

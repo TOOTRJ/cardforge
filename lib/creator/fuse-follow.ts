@@ -213,14 +213,16 @@ export type FuseFollowKeys = {
   /** The set createCardAction gates a save that is no frame preview with
    *  (the published one; the same set outside a frame preview). */
   published: ReadonlySet<string>;
-  /** Whether the card's save on `template` would carry the FRAME PREVIEW
+  /** Whether `card`'s save on `template` would carry the FRAME PREVIEW
    *  flag (the creator's own answer, previewSaveFor / isFramePreviewSave —
    *  the payload's `frame_preview`, which the server trusts for an admin):
    *  createCardAction gates no verification on such a save, so both gates
    *  read the pickable set there; every other save is gated on the
-   *  published set. Absent: never (every account but an admin's preview,
-   *  where the two sets are one). */
-  previewSave?: (template: FrameTemplate) => boolean;
+   *  published set. Asked of the card BEING JUDGED — its own colour and
+   *  frame style — never the form's card of the moment: a step judges the
+   *  inputs before an edit too (the #877 re-check's PREV). Absent: never
+   *  (every account but an admin's preview, where the two sets are one). */
+  previewSave?: (template: FrameTemplate, card: FuseFollowState["card"]) => boolean;
 };
 
 /**
@@ -249,7 +251,7 @@ export function fuseFollowTarget(state: FuseFollowState, keys: FuseFollowKeys): 
   // reads (frameGateColors: the first part's own colour where the card
   // names one).
   const saves = (on: FrameTemplate, backColors: readonly ColorIdentity[] | null) => {
-    const gateKeys = keys.previewSave?.(on) ? keys.pickable : keys.published;
+    const gateKeys = keys.previewSave?.(on, state.card) ? keys.pickable : keys.published;
     return fuseFollowSaveRefusal(on, { ...state.card, backColors }, gateKeys, gateKeys) === null;
   };
   if (state.holdsFuseLine && saves(FUSE_DRESS.template, intendedSecondPartColors(state.secondPart))) return FUSE_DRESS.template;

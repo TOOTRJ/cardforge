@@ -2340,10 +2340,13 @@ export function CardCreatorForm({
   const fuseSeenRef = useRef<FuseSeen | null>(null);
   const fuseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // The inputs the frame was last judged on (fuseFollowStep's `previous`),
-  // and the key of the inputs an import, an idea or an AI fill settled the
-  // card with — while the inputs are back to those, nothing moves (N1).
+  // and the inputs (their key) and FRAME an import, an idea or an AI fill
+  // settled the card with: while the card still wears that frame and its
+  // inputs are back to those, nothing moves (N1) — a card the follow (or a
+  // kind change) has since moved off it is no round trip (the second
+  // re-check's NK / FPICK), and a kind change forgets it.
   const fuseJudgedRef = useRef<FuseFollowInputs | null>(null);
-  const fuseSettledKeyRef = useRef<string | null>(null);
+  const fuseSettledRef = useRef<{ key: string; frame: FrameTemplate } | null>(null);
   // A frame picked under Variations: it sticks while the card stays a split
   // card (fusePinnedRef — onFramePick, the walk-through's combo under test).
   const fusePinnedRef = useRef(false);
@@ -2360,21 +2363,28 @@ export function CardCreatorForm({
     if (isRevise || !isDirty || fusePinnedRef.current) return;
     const { values } = now;
     const current = normalizeFrameTemplate(values.frame_style?.template);
+    const settled = fuseSettledRef.current;
     const next = fuseFollowStep(
-      { template: current, previous, next: now.inputs, settledHere: fuseSettledKeyRef.current === now.key },
+      { template: current, previous, next: now.inputs, settledHere: settled !== null && settled.key === now.key && settled.frame === current },
       // The gates on the set the action will gate with: the pickable one —
       // the one the colour follow fills from — where the save carries the
       // frame-preview flag (an admin's previewed combo: the server gates
-      // none of it), else the published one (L1).
+      // none of it), else the published one (L1). The flag is the JUDGED
+      // card's — its own colour — for the inputs before the edit as for
+      // the card now (the second re-check's PREV).
       {
         pickable: partColorVerifiedKeys,
         published: new Set(publishedFrameKeys),
-        previewSave: (template) => previewSaveFor({ ...values, frame_style: { ...values.frame_style, template } }),
+        previewSave: (template, judged) =>
+          previewSaveFor({
+            color_identity: [...(judged.colorIdentity ?? [])],
+            frame_style: { ...values.frame_style, ...(judged.frameStyle ?? {}), template } as FormValues["frame_style"],
+          }),
       },
     );
     if (next === current) return;
     // (The settled frame is gone: the follow carries the card from here.)
-    fuseSettledKeyRef.current = null;
+    fuseSettledRef.current = null;
     setValue("frame_style.template", next, { shouldDirty: true });
   };
   // The timer and the blur call the latest render's (its isDirty).
@@ -2399,8 +2409,12 @@ export function CardCreatorForm({
       fuseJudgedRef.current = now.inputs;
       return;
     }
-    // Another kind's pick is no split card's (the token's rule).
-    if (seen.kind !== now.kind) fusePinnedRef.current = false;
+    // Another kind's pick is no split card's (the token's rule) — nor is
+    // a frame an import settled the other kind's card on.
+    if (seen.kind !== now.kind) {
+      fusePinnedRef.current = false;
+      fuseSettledRef.current = null;
+    }
     if (seen.kind === now.kind && seen.colours === now.colours) {
       // The halves' text alone (L2): a changed answer starts the wait, and
       // every keystroke while it waits starts it again — the frame never
@@ -2442,7 +2456,7 @@ export function CardCreatorForm({
     const now = fuseFollowInputs();
     fuseSeenRef.current = { kind: now.kind, holds: now.holds, colours: now.colours, text: now.text };
     fuseJudgedRef.current = now.inputs;
-    fuseSettledKeyRef.current = now.key;
+    fuseSettledRef.current = { key: now.key, frame: normalizeFrameTemplate(now.values.frame_style?.template) };
     if (pinned !== undefined) fusePinnedRef.current = pinned;
     else if (before && before.kind !== now.kind) fusePinnedRef.current = false;
   };
@@ -4872,7 +4886,7 @@ export function CardCreatorForm({
     reset(defaults);
     // (Another card: nothing an import settled stands for it — TODO 4.7's
     // fuse.)
-    fuseSettledKeyRef.current = null;
+    fuseSettledRef.current = null;
     // The saga's switch and look memory start again (TODO 4.5d).
     setSagaDefaultFrame(false);
     resetSagaLook(defaults.frame_style?.template);

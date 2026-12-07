@@ -67,6 +67,13 @@ vi.mock("@/components/creator/scryfall-import-dialog", () => ({
 vi.mock("@/components/creator/ai-fill-dialog", () => ({ AiFillDialog: () => null }));
 vi.mock("@/components/creator/card-ideas-dialog", () => ({ CardIdeasDialog: () => null }));
 vi.mock("@/components/cards/card-preview", () => ({ CardPreview: () => <div data-testid="card-preview" /> }));
+// The cost picker as a plain box (its own tests hold the picker; the
+// imports never read it).
+vi.mock("@/components/cards/mana-cost-picker", () => ({
+  ManaCostPicker: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+    <input aria-label="cost" value={value} onChange={(e) => onChange(e.target.value)} />
+  ),
+}));
 
 import { CardCreatorForm } from "@/components/creator/card-creator-form";
 
@@ -391,3 +398,140 @@ describe("L1 (the re-check): an admin's frame preview gates a save that is no pr
     expect(payload.frame_style?.template).toBe("split");
   });
 });
+
+// The second re-check of #877: the round-trip guard holds only while the card
+// still wears the frame it was settled on, and a kind change forgets it.
+const EVERY_FUSE_LINE = "Fuse (You may cast one or both halves of this card from your hand.)";
+/** The frame the card wears: the Variations / Frame chips' checked value. */
+async function frameNow(): Promise<string> {
+  await goTo("Card");
+  const variations = screen.getByRole("radiogroup", { name: "Frame variations" });
+  const checked = within(variations).getAllByRole("radio").find((chip) => chip.getAttribute("aria-checked") === "true");
+  return /^Fuse/.test(checked?.textContent ?? "") ? "fuse" : "split";
+}
+async function kindChip(label: RegExp) {
+  await goTo("Card");
+  const group = screen.getByRole("radiogroup", { name: "Card type" });
+  const chip = within(group).getAllByRole("radio").find((c) => label.test(c.textContent ?? ""))!;
+  await act(async () => {
+    fireEvent.click(chip);
+  });
+}
+/** Instant (the right half removed), then Split again (it comes back). */
+async function kindAwayAndBack() {
+  await kindChip(/^Instant/);
+  const remove = screen.queryByRole("button", { name: /^Remove the right half/ });
+  if (remove) {
+    await act(async () => {
+      fireEvent.click(remove);
+    });
+  }
+  await kindChip(/^Split/);
+}
+async function typeBackCost(value: string) {
+  await goTo("Text & stats");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("tab", { name: /^Right half/ }));
+  });
+  await act(async () => {
+    fireEvent.change(screen.getByRole("textbox", { name: "cost" }), { target: { value } });
+  });
+}
+async function frameSectionSplit() {
+  await goTo("Card");
+  const group = screen.getByRole("radiogroup", { name: "M15 (2015) frames" });
+  const chip = within(group).getAllByRole("radio").find((c) => /^Split/.test(c.textContent ?? ""))!;
+  await act(async () => {
+    fireEvent.click(chip);
+  });
+}
+/** A maker-typed red split card with a Fuse line (the controls). */
+async function makerTyped() {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false }), { status: 200 })));
+  actions.createCardAction.mockResolvedValue({ ok: true, cardId: "44444444-4444-4444-8444-444444444444", slug: "typed" });
+  render(<CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={[...EVERYTHING]} />);
+  await kindChip(/^Split/);
+  const colours = screen.getByRole("radiogroup", { name: "Color identity" });
+  await act(async () => {
+    fireEvent.click(within(colours).getAllByRole("radio").find((c) => /^red/i.test(c.textContent ?? ""))!);
+  });
+  await goTo("Identity");
+  await act(async () => {
+    fireEvent.change(document.querySelector("[name='title']")!, { target: { value: "Wear" } });
+  });
+  await typeRules("rules_text", `Destroy target artifact.\n${EVERY_FUSE_LINE}`);
+}
+
+describe("N1 (the second re-check): a frame the card no longer wears is no round trip", () => {
+  it.each(["dgm-135", "dgm-134", "pio-398", "cmr-456"])(
+    "NK %s: imported onto the dress, the kind away and back — the dress again",
+    { timeout: 120_000 },
+    async (key) => {
+      const card = printing(key);
+      expect(landingOf(card, EVERYTHING)).toBe("fuse");
+      await importInDialog(card, EVERYTHING);
+      expect(await frameNow()).toBe("fuse");
+      await kindAwayAndBack();
+      expect(await frameNow()).toBe("fuse");
+      const payload = await saveAsDraft();
+      expect(payload.frame_style?.template).toBe("fuse");
+    },
+  );
+
+  it("NK-control: a maker-typed card, the kind away and back — the dress again", { timeout: 120_000 }, async () => {
+    await makerTyped();
+    expect(await frameNow()).toBe("fuse");
+    await kindAwayAndBack();
+    expect(await templateSavedOf()).toBe("fuse");
+  });
+
+  it("NK2 dgm-135: the kind away and back, the Fuse lines off (split) and the left one typed back (the dress)", { timeout: 120_000 }, async () => {
+    const card = printing("dgm-135");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(EVERYTHING)) as unknown as { rules_text?: string; back_face?: { rules_text?: string } };
+    await importInDialog(card, EVERYTHING);
+    await kindAwayAndBack();
+    await typeRules("rules_text", withoutFuseLines(patch.rules_text));
+    await typeRules("back_face.rules_text", withoutFuseLines(patch.back_face?.rules_text));
+    expect(await frameNow()).toBe("split");
+    await typeRules("rules_text", `${withoutFuseLines(patch.rules_text)}\n${EVERY_FUSE_LINE}`);
+    expect(await frameNow()).toBe("fuse");
+    expect((await saveAsDraft()).frame_style?.template).toBe("fuse");
+  });
+
+  it("NK3 dgm-135: the kind away and back, then the second half re-costed {R} and {W}: the dress throughout", { timeout: 120_000 }, async () => {
+    await importInDialog(printing("dgm-135"), EVERYTHING);
+    await kindAwayAndBack();
+    expect(await frameNow()).toBe("fuse");
+    await typeBackCost("{R}");
+    expect(await frameNow()).toBe("fuse");
+    await typeBackCost("{W}");
+    expect((await saveAsDraft()).frame_style?.template).toBe("fuse");
+  });
+
+  it("FPICK-import dgm-135: Split picked in the Frame section, the lines off and the left one on: the dress, as for a maker-typed card", { timeout: 120_000 }, async () => {
+    const card = printing("dgm-135");
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(EVERYTHING)) as unknown as { rules_text?: string; back_face?: { rules_text?: string } };
+    await importInDialog(card, EVERYTHING);
+    await frameSectionSplit();
+    expect(await frameNow()).toBe("split");
+    await typeRules("rules_text", withoutFuseLines(patch.rules_text));
+    await typeRules("back_face.rules_text", withoutFuseLines(patch.back_face?.rules_text));
+    expect(await frameNow()).toBe("split");
+    await typeRules("rules_text", `${withoutFuseLines(patch.rules_text)}\n${EVERY_FUSE_LINE}`);
+    expect((await saveAsDraft()).frame_style?.template).toBe("fuse");
+  });
+
+  it("FPICK-maker (control): the same edits on a maker-typed card: the dress", { timeout: 120_000 }, async () => {
+    await makerTyped();
+    await frameSectionSplit();
+    expect(await frameNow()).toBe("split");
+    await typeRules("rules_text", "Destroy target artifact.");
+    expect(await frameNow()).toBe("split");
+    await typeRules("rules_text", `Destroy target artifact.\n${EVERY_FUSE_LINE}`);
+    expect((await saveAsDraft()).frame_style?.template).toBe("fuse");
+  });
+});
+
+async function templateSavedOf() {
+  return (await saveAsDraft()).frame_style?.template;
+}
