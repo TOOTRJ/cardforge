@@ -6473,9 +6473,10 @@ portrait frame). Every 2015-frame fuse card is two colours.
   the frame it wears, and an edit undone (the inputs back to the settled
   ones, the card still on the frame it was settled on) never moves anything
   (the Fast // Furious playtest card stays on split, untouched, when "Each
-  part in its own colour" goes off and on); a card that has left that frame
-  — a Frame-section pick, a kind changed and changed back, which also
-  forgets the settled frame — follows as a typed card does. A
+  part in its own colour" goes off and on, or its kind goes to Instant and
+  back); a card that has left that frame — a Frame-section pick, a kind
+  round trip that brought a dress import back on split — follows as a typed
+  card does. A
   change of the halves' text waits `FUSE_FOLLOW_SETTLE_MS` (400 ms) after
   the LAST keystroke — every keystroke restarts a pending wait — or until a
   field loses focus, so the frame never flips while the maker is typing

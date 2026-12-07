@@ -2342,9 +2342,10 @@ export function CardCreatorForm({
   // The inputs the frame was last judged on (fuseFollowStep's `previous`),
   // and the inputs (their key) and FRAME an import, an idea or an AI fill
   // settled the card with: while the card still wears that frame and its
-  // inputs are back to those, nothing moves (N1) — a card the follow (or a
-  // kind change) has since moved off it is no round trip (the second
-  // re-check's NK / FPICK), and a kind change forgets it.
+  // inputs are back to those, nothing moves (N1) — a kind changed and
+  // changed back included — while a card the follow, a pick or a kind change
+  // has since moved off that frame is no round trip (the second re-check's
+  // NK / FPICK).
   const fuseJudgedRef = useRef<FuseFollowInputs | null>(null);
   const fuseSettledRef = useRef<{ key: string; frame: FrameTemplate } | null>(null);
   // A frame picked under Variations: it sticks while the card stays a split
@@ -2409,12 +2410,12 @@ export function CardCreatorForm({
       fuseJudgedRef.current = now.inputs;
       return;
     }
-    // Another kind's pick is no split card's (the token's rule) — nor is
-    // a frame an import settled the other kind's card on.
-    if (seen.kind !== now.kind) {
-      fusePinnedRef.current = false;
-      fuseSettledRef.current = null;
-    }
+    // Another kind's pick is no split card's (the token's rule). (The
+    // settled frame is NOT forgotten here: a kind changed and changed back
+    // is a round trip like any other — the guard reads the frame the card
+    // wears, so a card a kind change took off its settled frame follows
+    // again, and one still on it stays; the third re-check's FFKRT.)
+    if (seen.kind !== now.kind) fusePinnedRef.current = false;
     if (seen.kind === now.kind && seen.colours === now.colours) {
       // The halves' text alone (L2): a changed answer starts the wait, and
       // every keystroke while it waits starts it again — the frame never

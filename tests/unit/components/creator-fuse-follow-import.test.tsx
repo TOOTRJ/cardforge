@@ -417,9 +417,10 @@ async function kindChip(label: RegExp) {
     fireEvent.click(chip);
   });
 }
-/** Instant (the right half removed), then Split again (it comes back). */
-async function kindAwayAndBack() {
-  await kindChip(/^Instant/);
+/** Another kind (Instant: the right half removed), then Split again (it
+ *  comes back). */
+async function kindAwayAndBack(away: RegExp = /^Instant/) {
+  await kindChip(away);
   const remove = screen.queryByRole("button", { name: /^Remove the right half/ });
   if (remove) {
     await act(async () => {
@@ -535,3 +536,28 @@ describe("N1 (the second re-check): a frame the card no longer wears is no round
 async function templateSavedOf() {
   return (await saveAsDraft()).frame_style?.template;
 }
+
+// The third re-check of #877: a kind changed and changed back is a round trip
+// like any other — a card still on the frame it was settled on stays.
+describe("N1 (the third re-check): a kind round trip never moves a settled frame (FFKRT)", () => {
+  const PLAYTEST = ["unk-20230922", "unk-20250206", "unk-20250218", "unk-20260505", "unk-20260508"];
+  it.each(PLAYTEST)("%s (the playtest rule lands it on split), the kind to Instant and back: still split", { timeout: 120_000 }, async (key) => {
+    const card = printing(key);
+    expect(landingOf(card, EVERYTHING)).toBe("split");
+    await importInDialog(card, EVERYTHING);
+    await kindAwayAndBack();
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    // (The kind round trip itself keeps the import untouched, but for
+    // Fear (split card) // Loathing, whose name it rewrites.)
+    if (key !== "unk-20260508") expect(payload.import_unchanged).toBe(true);
+  });
+
+  it("unk-20250218 through Aftermath and back: still split, untouched", { timeout: 120_000 }, async () => {
+    await importInDialog(printing("unk-20250218"), EVERYTHING);
+    await kindAwayAndBack(/^Aftermath/);
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    expect(payload.import_unchanged).toBe(true);
+  });
+});

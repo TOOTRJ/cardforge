@@ -835,6 +835,34 @@ describe("Q1: the AI never lands a card on the dress", () => {
     expect(await templateSaved()).toBe("split");
   });
 
+  /** The kind to `away` and back to Split (the right half removed, then
+   *  restored). */
+  async function kindAwayAndBack(away: RegExp) {
+    await goTo("Card");
+    await chip("Card type", away);
+    const remove = screen.queryByRole("button", { name: /^Remove the right half/ });
+    if (remove) await click(remove);
+    await chip("Card type", /^Split/);
+  }
+
+  it.each([/^Instant/, /^Aftermath/])("IDEAKRT: an idea's Fuse line on split, the kind to %s and back: still split (a round trip)", async (away) => {
+    await newSplit();
+    ai.idea = { rules_text: WEAR };
+    await click(screen.getByTestId("apply-idea"));
+    await kindAwayAndBack(away);
+    expect(await templateSaved()).toBe("split");
+  });
+
+  it("FILLKRT: an AI fill's Fuse line on split, the kind to Instant and back: still split", async () => {
+    await newSplit();
+    await goTo("Text & stats");
+    ai.fill = { rules_text: WEAR };
+    await click(screen.getByTestId("run-fill"));
+    await waitFor(() => expect(toast.success).toHaveBeenCalled());
+    await kindAwayAndBack(/^Instant/);
+    expect(await templateSaved()).toBe("split");
+  });
+
   it("…and once the maker's own edits change the answer, the card follows again (the token text box's rule)", async () => {
     await newSplit();
     ai.idea = { rules_text: WEAR };
