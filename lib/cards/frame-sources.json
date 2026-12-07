@@ -7730,14 +7730,14 @@
     "derivedFrom": "the published futurereprint/<key> and futurelandreprint/c masters (Card Conjurer imports: see \"futurereprint\" and \"futurelandreprint\")",
     "output": "1500x2100, the sources' corners, webp q90 with the PNG's alpha exactly; its plates are futurereprintplates' pt/<pair> and pt/<pair>-h (FrameProfile.pairPlates)",
     "recipe": {
-      "rim": "scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at 750×1050 scaled ×2, every pixel of it closed by 6 px (the tube's highlight between its sides), widened 2 px but never into the field (the regions every 2024 master and the land enclose by their shared lines, flooded from 700,1990 / 80,150 / 1415,150 — 4.15b's stone), only the gold master's opaque frame; feathered σ 1",
+      "rim": "scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at 750×1050 scaled ×2, every pixel of it closed by 6 px (the tube's highlight between its sides), never the bottom border (rows from 2013), carried down under the plate's top edge (1142–1396 × 1852–1872), widened 2 px but never into the field (the regions every 2024 master and the land enclose by their shared lines, flooded from 700,1990 / 80,150 / 1415,150 — 4.15b's stone), only the gold master's opaque frame; feathered σ 1",
       "split": "<pair>: the gold master, its rim from the first colour's master where smoothstep(84°, 96°) × (1 − smoothstep(222°, 234°)) of the angle round 751,697 holds and the second colour's elsewhere (premultiplied)",
       "hybrid": "<pair>-h: the two colour masters blended left to right (smoothstep 640 → 860 px, premultiplied), the plain land's title bar face (futureRegions) and type bar face (futureTypeBarRegion) laid in"
     },
     "colors": {
       "wu": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/w.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/u.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/w.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/u.png (the rest)"
       ],
       "wu-h": [
         "futurereprint/w.png → futurereprint/u.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7745,7 +7745,7 @@
       ],
       "wb": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/w.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/b.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/w.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/b.png (the rest)"
       ],
       "wb-h": [
         "futurereprint/w.png → futurereprint/b.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7753,7 +7753,7 @@
       ],
       "ub": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/u.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/b.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/u.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/b.png (the rest)"
       ],
       "ub-h": [
         "futurereprint/u.png → futurereprint/b.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7761,7 +7761,7 @@
       ],
       "ur": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/u.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/r.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/u.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/r.png (the rest)"
       ],
       "ur-h": [
         "futurereprint/u.png → futurereprint/r.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7769,7 +7769,7 @@
       ],
       "br": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/b.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/r.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/b.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/r.png (the rest)"
       ],
       "br-h": [
         "futurereprint/b.png → futurereprint/r.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7777,7 +7777,7 @@
       ],
       "bg": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/b.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/g.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/b.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/g.png (the rest)"
       ],
       "bg-h": [
         "futurereprint/b.png → futurereprint/g.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7785,7 +7785,7 @@
       ],
       "rg": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/r.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/g.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/r.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/g.png (the rest)"
       ],
       "rg-h": [
         "futurereprint/r.png → futurereprint/g.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7793,7 +7793,7 @@
       ],
       "rw": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/r.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/w.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/r.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/w.png (the rest)"
       ],
       "rw-h": [
         "futurereprint/r.png → futurereprint/w.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7801,7 +7801,7 @@
       ],
       "gw": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/g.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/w.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/g.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/w.png (the rest)"
       ],
       "gw-h": [
         "futurereprint/g.png → futurereprint/w.png (published), blended left to right (smoothstep 640 → 860 px)",
@@ -7809,7 +7809,7 @@
       ],
       "gu": [
         "futurereprint/m.png (published, sha256 44d39924872c): the gold card",
-        "its rim (scripts/lib/future-2024-rim.json, 122624 px) from futurereprint/g.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/u.png (the rest)"
+        "its rim (scripts/lib/future-2024-rim.json, 122147 px) from futurereprint/g.png (the left arc: smoothstep 84°–96° × (1 − smoothstep 222°–234°) round 751,697) and futurereprint/u.png (the rest)"
       ],
       "gu-h": [
         "futurereprint/g.png → futurereprint/u.png (published), blended left to right (smoothstep 640 → 860 px)",

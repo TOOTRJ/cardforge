@@ -3694,7 +3694,10 @@ land's tan bars.
   read as the colour than its sides, fills between them), then widened
   2 px onto the master's lines but never into the field (4.15b's stone
   flood — which reaches into the box's right tube, so it bounds only the
-  widening), feathered. #886's check: with the flood cutting the selection
+  widening), never the bottom border (rows from 2013: gold on every print;
+  the selection held one stray row of print's own text there), carried
+  straight down under the P/T plate's top 20 rows (where the plate's edge is
+  see-through the tube shows, not the gold), feathered. #886's check: with the flood cutting the selection
   itself the right tube stayed gold with a thin coloured line (Xantcha's
   row 1400: 9 px of red against print's 36); now the whole tube is the
   second colour (row 1400: 28–34 px).

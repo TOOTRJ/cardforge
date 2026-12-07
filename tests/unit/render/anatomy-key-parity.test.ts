@@ -28,7 +28,7 @@ import {
 } from "@/lib/render/card-frames";
 import { FRAME_COLOR_KEYS, LEGENDARY_MASTER_KEYS, TWO_COLOR_MASTER_KEYS, legendaryMasterKey } from "@/lib/cards/frame-reference-registry";
 import { getFrameProfile, resolveColorAsset } from "@/lib/cards/template-layout";
-import { plateKeyFor, type TwoColorLook } from "@/lib/cards/anatomy";
+import { plateKeyFor, resolveTwoColor } from "@/lib/cards/anatomy";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
 function masterKeysOf(template: string): string[] {
@@ -53,9 +53,18 @@ function plateKeysOf(template: string): string[] {
     // An artifact's plate where the profile dresses it by type
     // (artifactPlateKeys, TODO 4.61).
     keys.add(plateKeyFor(colorKey, null, profile, { cardType: "artifact" }));
-    for (const dress of profile.twoColorMasters ?? []) {
-      keys.add(plateKeyFor(colorKey, { pair: "wu", dress, masterKey: "wu" } as TwoColorLook, profile));
-    }
+  }
+  // A two-colour card's plate, read off the REAL look resolveTwoColor
+  // produces (its `plateKey` included: a profile's twoColorPlate, or the
+  // pair's own plate where FrameProfile.pairPlates says so — TODO 4.15d,
+  // #886's re-check: a hand-built look without `plateKey` never asked for
+  // `pt/wu` and let the bake read `pt/c`), for a gold-split and a hybrid
+  // cost on each dress the profile declares.
+  const on = { template, finish: "regular", twoColor: true } as never;
+  const cardType = profile.twoColorForLands ? "land" : "creature";
+  for (const cost of ["{1}{W}{U}", "{W/U}{W/U}"]) {
+    const look = resolveTwoColor(profile, on, { colors: ["white", "blue"], cost, cardType });
+    if (look) keys.add(plateKeyFor("m", look, profile));
   }
   return [...keys];
 }

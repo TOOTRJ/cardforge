@@ -160,8 +160,11 @@ export const FUTURE_REPRINT_PAIR_RECIPE = Object.freeze({
   field: Object.freeze({ lineMin: 4, lineDilatePx: 2, borderLumaMax: 40, seeds: Object.freeze([[700, 1990], [80, 150], [1415, 150]]), closePx: 4 }),
   /** The rim selection (future-2024-rim.json) closed (the tube's highlight
    *  between its two sides), widened onto the master's own lines — never into
-   *  the field — then feathered. */
-  rim: Object.freeze({ closePx: 6, dilatePx: 2, featherSigma: 1 }),
+   *  the field — then feathered; never the bottom border (rows from bottomY:
+   *  gold on every print, #886's re-check), and carried straight down under
+   *  the P/T plate's top edge (`underPlate`: the plate's box, its first 20
+   *  rows — the tube where the plate's edge is see-through). */
+  rim: Object.freeze({ closePx: 6, dilatePx: 2, featherSigma: 1, bottomY: 2013, underPlate: Object.freeze({ x0: 1142, x1: 1396, fromY: 1852, toY: 1872 }) }),
   centre: Object.freeze({ cx: 751, cy: 697 }),
   firstArc: Object.freeze({ from: [84, 96], to: [222, 234] }),
   hybridRamp: Object.freeze([640, 860]),

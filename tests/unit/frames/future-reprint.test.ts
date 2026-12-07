@@ -248,6 +248,18 @@ describe.runIf(published)("the published 2024 masters", { timeout: 240_000 }, ()
     expect(px(ub, 700, 1600)).toEqual(px(m, 700, 1600));
   });
 
+  it("a rim pair's bottom border, under the P/T plate, is the gold card's — every pixel (#886's re-check: a stray row of the selection painted a dotted line there)", async () => {
+    const m = await raw("futurereprint/m.png");
+    const { bottomY } = FUTURE_REPRINT_PAIR_RECIPE.rim;
+    expect(bottomY).toBe(2013);
+    for (const pair of PAIRS) {
+      const img = await raw(`futurereprint/${pair}.png`);
+      let differ = 0;
+      for (let y = bottomY; y < H; y++) for (let x = 0; x < W; x++) if (px(img, x, y).some((v, c) => v !== px(m, x, y)[c])) differ++;
+      expect(differ, pair).toBe(0);
+    }
+  });
+
   it("the pair plates: the gold face inside the SECOND colour's rim, the hybrid's pale grey-olive face inside the same rim", async () => {
     const plate = async (key: string) => {
       const { data, info } = await sharp(bucketMaster(`futurereprint/pt/${key}.png`)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

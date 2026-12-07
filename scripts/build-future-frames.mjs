@@ -607,7 +607,15 @@ if (parts.has("reprint-pairs")) {
   const closed = erode(dilate(selection, RP.rim.closePx), RP.rim.closePx);
   const widened = dilate(closed, RP.rim.dilatePx);
   const rimMask = new Float32Array(N);
-  for (let p = 0; p < N; p++) rimMask[p] = (closed[p] || (widened[p] && !field[p])) && gold[p * 4 + 3] >= 250 ? 1 : 0;
+  // (Never the bottom border under the plate: every print is gold there —
+  // the selection's one stray row of print's own text, #886's re-check.)
+  for (let p = 0; p < N; p++) rimMask[p] = (closed[p] || (widened[p] && !field[p])) && gold[p * 4 + 3] >= 250 && Math.floor(p / W) < RP.rim.bottomY ? 1 : 0;
+  // …and the tube carried on under the P/T plate's top edge (the selection
+  // leaves the plate's box out): the plate's own rim covers it, but where the
+  // plate's edge is see-through the tube shows, never the gold under it.
+  const under = RP.rim.underPlate;
+  for (let y = under.fromY; y < under.toY; y++)
+    for (let x = under.x0; x < under.x1; x++) if (rimMask[(under.fromY - 1) * W + x] && gold[(y * W + x) * 4 + 3] >= 250) rimMask[y * W + x] = 1;
   const rim = gaussian(rimMask, RP.rim.featherSigma);
   const first = new Float32Array(N);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) first[y * W + x] = futureRimFirstWeight(x, y);
@@ -664,7 +672,7 @@ if (parts.has("reprint-pairs")) {
       derivedFrom: 'the published futurereprint/<key> and futurelandreprint/c masters (Card Conjurer imports: see "futurereprint" and "futurelandreprint")',
       output: `${W}x${H}, the sources' corners, webp q${WEBP.quality} with the PNG's alpha exactly; its plates are futurereprintplates' pt/<pair> and pt/<pair>-h (FrameProfile.pairPlates)`,
       recipe: {
-        rim: `scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at ${rimData.width}×${rimData.height} scaled ×${sx}, every pixel of it closed by ${RP.rim.closePx} px (the tube's highlight between its sides), widened ${RP.rim.dilatePx} px but never into the field (the regions every 2024 master and the land enclose by their shared lines, flooded from ${RP.field.seeds.map(([x, y]) => `${x},${y}`).join(" / ")} — 4.15b's stone), only the gold master's opaque frame; feathered σ ${RP.rim.featherSigma}`,
+        rim: `scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at ${rimData.width}×${rimData.height} scaled ×${sx}, every pixel of it closed by ${RP.rim.closePx} px (the tube's highlight between its sides), never the bottom border (rows from ${RP.rim.bottomY}), carried down under the plate's top edge (${RP.rim.underPlate.x0}–${RP.rim.underPlate.x1} × ${RP.rim.underPlate.fromY}–${RP.rim.underPlate.toY}), widened ${RP.rim.dilatePx} px but never into the field (the regions every 2024 master and the land enclose by their shared lines, flooded from ${RP.field.seeds.map(([x, y]) => `${x},${y}`).join(" / ")} — 4.15b's stone), only the gold master's opaque frame; feathered σ ${RP.rim.featherSigma}`,
         split: `<pair>: the gold master, its rim from the first colour's master where smoothstep(${RP.firstArc.from.join("°, ")}°) × (1 − smoothstep(${RP.firstArc.to.join("°, ")}°)) of the angle round ${RP.centre.cx},${RP.centre.cy} holds and the second colour's elsewhere (premultiplied)`,
         hybrid: `<pair>-h: the two colour masters blended left to right (smoothstep ${RP.hybridRamp.join(" → ")} px, premultiplied), the plain land's title bar face (futureRegions) and type bar face (futureTypeBarRegion) laid in`,
       },
