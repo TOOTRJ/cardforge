@@ -13098,7 +13098,8 @@ badge.
   full-art land) and the 1993 frame (no List printing). A unit test holds
   every template to exactly one list and every declaring 2015-frame master
   black (#000) under the stamp. Declared on the `PROFILES` entries through
-  those lists (`withListStamps`), never on a base another profile spreads.
+  those lists (set right after the `PROFILES` literal), never on a base
+  another profile spreads.
 - **What is drawn** (`lib/cards/list-stamp.ts`): ONE inline SVG on the HD
   canvas — the tab (black, the masters' own border black) where the look
   has one, then the glyph in the frame's white (`#f4eee2` on the 2015

@@ -11,6 +11,7 @@ import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import { allFixturePrintings } from "./fixture-printings";
+import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
 // The List's stamp (TODO 4.76) is an import ADDITION: a `plst` printing names
@@ -63,25 +64,12 @@ function canonical(value: unknown): string {
 }
 const hash = (value: unknown) => createHash("sha256").update(canonical(value)).digest("hex").slice(0, 16);
 
-/** The List stamp's keys, wherever they sit in an outcome. */
-const LIST_KEYS = new Set(["printed_list_stamp", "listStamp"]);
-function withoutListKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutListKeys);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>)
-        .filter(([k]) => !LIST_KEYS.has(k))
-        .map(([k, v]) => [k, withoutListKeys(v)]),
-    );
-  }
-  return value;
-}
 /** Every List-stamp value an outcome holds, by its path. */
 function listKeysIn(value: unknown, at = "", out: Record<string, unknown> = {}): Record<string, unknown> {
   if (Array.isArray(value)) value.forEach((v, i) => listKeysIn(v, `${at}[${i}]`, out));
   else if (value && typeof value === "object") {
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (LIST_KEYS.has(k)) out[`${at}.${k}`] = v;
+      if (LIST_STAMP_KEYS.has(k)) out[`${at}.${k}`] = v;
       else listKeysIn(v, `${at}.${k}`, out);
     }
   }
@@ -139,7 +127,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     let gained = 0;
     for (const [key, card] of printings) {
       const outcome = everyList(card);
-      if (hash(withoutListKeys(outcome)) !== main.outcomes[key]) moved.push(key);
+      if (hash(withoutListStampKeys(outcome)) !== main.outcomes[key]) moved.push(key);
       const keys = listKeysIn(outcome);
       if (!isList(card)) {
         if (Object.keys(keys).length > 0) strangers.push(key);

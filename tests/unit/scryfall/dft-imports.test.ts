@@ -8,6 +8,7 @@ import { doubleFacedTokenShapeOf, droppedFaceNotice, mapScryfallToFormPatch } fr
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import printingsData from "./fixtures/dft-printings.json";
 import { asBeforeSeedRefresh } from "../helpers/seed-refresh-2026-11-22";
+import { withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
 // TODO 5.5 (c) — every printing Scryfall lays out as `double_faced_token`
@@ -55,7 +56,8 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   const { frame_match: _match, ...rest } = patch;
   void _match;
   const remix = remixFrameFor(mapScryfallToFormPatch(card, { artPreviewUrl: null }) as never, verified);
-  return { patch: JSON.parse(JSON.stringify(rest)) as Record<string, unknown>, remix: remix.ok ? remix.template : remix.error };
+  // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's.)
+  return { patch: withoutListStampKeys(JSON.parse(JSON.stringify(rest)) as Record<string, unknown>), remix: remix.ok ? remix.template : remix.error };
 }
 const matchOf = (card: ScryfallCard, verified: ReadonlySet<string>) =>
   (finalizeImportMatch(mapScryfallToFormPatch(card) as never, verified) as { frame_match?: { status?: string; signature?: string; blockedBy?: unknown; reason?: string | null } }).frame_match;

@@ -30,7 +30,8 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // Its `mutate-printings.json` rows (TODO 4.7's mutate, #862: a fixture file
 // main didn't have) were recorded the same way on 3a4c6cc27 with that one
 // file copied in, and inserted — main's import of them (m15 throughout);
-// every other row is as recorded.
+// so are its `list-stamp-printings.json` rows (TODO 4.76's The List
+// printings), on d62e96ab9; every other row is as recorded.
 // ---------------------------------------------------------------------------
 
 /** Every Scryfall card object in a fixture file (a map, a list, or one
