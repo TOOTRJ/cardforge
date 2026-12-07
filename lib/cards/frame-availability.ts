@@ -194,7 +194,13 @@ export function frameGateError(
   const resolved = normalizeFrameTemplate(template);
   const colorKey = pickFrameColorKey(colorIdentity ? [...colorIdentity] : undefined);
   if (isFrameComboAvailable(resolved, colorKey, verifiedKeys, type)) return null;
-  if (isFrameComboAvailable(resolved, colorKey, verifiedKeys)) return ARTIFACT_MASTER_UNVERIFIED;
+  if (isFrameComboAvailable(resolved, colorKey, verifiedKeys)) {
+    // The colour is published; the look the TYPE asks for isn't: the lilac
+    // see-through frame of a colourless card that is no artifact, or the
+    // artifact master of an artifact.
+    const lilac = lilacReviewKey(resolved, colorKey, type);
+    return lilac !== null && !verifiedKeys.has(lilac) ? LILAC_UNVERIFIED : ARTIFACT_MASTER_UNVERIFIED;
+  }
   return `That frame isn't available in ${colorWord(colorKey)} yet — pick another frame or colour.`;
 }
 
@@ -203,3 +209,9 @@ export function frameGateError(
  *  (artifactMasterReviewKey). */
 export const ARTIFACT_MASTER_UNVERIFIED =
   "That frame's artifact version isn't available yet — pick another frame, or a type that isn't an artifact.";
+
+/** frameGateError's words when a colourless card that is no artifact asks
+ *  for the frame's lilac see-through look and only its artifact look is
+ *  published (lilacReviewKey: the Future Sight frame, TODO 4.15b). */
+export const LILAC_UNVERIFIED =
+  "That frame's colourless look for a card that isn't an artifact isn't available yet — pick another frame or colour, or make the card an artifact.";

@@ -4,7 +4,7 @@ import { withPrintedTypes, withPrintedTypesUpdate } from "@/lib/cards/type-line-
 import { withPrintTypography, withPrintTypographyUpdate } from "@/lib/validation/print-typography";
 import { revalidatePath } from "next/cache";
 import { addCardAiFields, inheritedAiParts, verifiedAiClaims } from "@/lib/cards/ai-provenance-server";
-import { frameGateError, partColorGateError } from "@/lib/cards/frame-availability";
+import { frameGateError, lilacReviewKey, partColorGateError } from "@/lib/cards/frame-availability";
 import {
   FRAME_LIST_UNAVAILABLE_CODE,
   FRAME_LIST_UNAVAILABLE_MESSAGE,
@@ -996,10 +996,18 @@ async function updateCard(
       cardType: data.card_type !== undefined ? data.card_type : existing.card_type,
       supertype: data.supertype !== undefined ? data.supertype : existing.supertype,
     };
-    const becomesArtifact =
-      isArtifactFrameType(typeAfter) &&
-      !isArtifactFrameType({ cardType: existing.card_type, supertype: existing.supertype });
-    if (templateChanged || colorChanged || partSwitchMovesFrame || becomesArtifact) {
+    const wasArtifact = isArtifactFrameType({ cardType: existing.card_type, supertype: existing.supertype });
+    const becomesArtifact = isArtifactFrameType(typeAfter) && !wasArtifact;
+    // …and the reverse on a frame whose colourless `c` is TWO looks by type
+    // (the Future Sight frame, TODO 4.15b): a colourless artifact that stops
+    // being one (its card type, or "Artifact" dropped from its supertype)
+    // moves from the artifact frame onto the lilac see-through frame, which
+    // its own tick publishes (lilacReviewKey) — a crafted payload too.
+    const becomesLilac =
+      wasArtifact &&
+      !isArtifactFrameType(typeAfter) &&
+      lilacReviewKey(nextTemplate ?? existingTemplate, pickFrameColorKey(gateColorsAfter), typeAfter) !== null;
+    if (templateChanged || colorChanged || partSwitchMovesFrame || becomesArtifact || becomesLilac) {
       const gateError = frameGateError(nextTemplate ?? existingTemplate, gateColorsAfter, await verifiedKeysOf(), typeAfter);
       if (gateError) {
         if (!(await previewAllowed())) {

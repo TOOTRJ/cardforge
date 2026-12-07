@@ -2998,28 +2998,6 @@ function v35Changed(card: ScopeCard): boolean {
  * other colour bakes byte-identical. A row without its identities can't be
  * judged → conservative.
  */
-/**
- * Whether layout v79 (the Future Sight frame's follow-ups) changed a card's
- * bake, on a template the template scope lets through (`future`,
- * `futureland`): a card on `futureland` painting `w` `u` `b` `r` or `g`
- * (the land in one colour, its plate the colour's), or a COLOURLESS card on
- * `future` whose type words say no Artifact (the lilac see-through frame).
- * A colourless artifact paints `a` — the bytes `c` held — and every other
- * key either master as before. A row that doesn't carry what this reads →
- * affected.
- */
-function v79Changed(card: ScopeCard): boolean {
-  if (card.frame_style === undefined || card.color_identity === undefined) return true;
-  const template = normalizeFrameTemplate(templateOfFrameStyle(card.frame_style), card);
-  const key = pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity));
-  if (template === "futureland") return ["w", "u", "b", "r", "g"].includes(key);
-  if (template !== "future" || key !== "c") return false;
-  if (card.card_type === undefined || card.supertype === undefined) return true;
-  const artifact =
-    card.card_type === "artifact" || (card.supertype ?? "").split(/\s+/).some((word) => word.toLowerCase() === "artifact");
-  return !artifact;
-}
-
 function v57Changed(card: ScopeCard): boolean {
   if (card.color_identity === undefined) return true;
   return pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity)) === "c";
@@ -3631,6 +3609,28 @@ export const V33_SCOPE_TEMPLATES = {
   textless: V33_TEXTLESS_TEMPLATES,
   chapters: V33_CHAPTER_TEMPLATES,
 } as const;
+
+/**
+ * Whether layout v79 (the Future Sight frame's follow-ups) changed a card's
+ * bake, on a template the template scope lets through (`future`,
+ * `futureland`): a card on `futureland` painting `w` `u` `b` `r` or `g`
+ * (the land in one colour, its plate the colour's), or a COLOURLESS card on
+ * `future` whose type words say no Artifact (the lilac see-through frame).
+ * A colourless artifact paints `a` — the bytes `c` held — and every other
+ * key either master as before. A row that doesn't carry what this reads →
+ * affected.
+ */
+function v79Changed(card: ScopeCard): boolean {
+  if (card.frame_style === undefined || card.color_identity === undefined) return true;
+  const template = normalizeFrameTemplate(templateOfFrameStyle(card.frame_style), card);
+  const key = pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity));
+  if (template === "futureland") return ["w", "u", "b", "r", "g"].includes(key);
+  if (template !== "future" || key !== "c") return false;
+  if (card.card_type === undefined || card.supertype === undefined) return true;
+  const artifact =
+    card.card_type === "artifact" || (card.supertype ?? "").split(/\s+/).some((word) => word.toLowerCase() === "artifact");
+  return !artifact;
+}
 
 /**
  * Bumps that changed the output of only SOME cards regardless of template,
