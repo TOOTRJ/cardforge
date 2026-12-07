@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { seeThroughTickKeys } from "@/lib/cards/dfc";
+import { futureStaleTickKeys, futureTickKeys } from "@/lib/cards/future-ticks";
 import { VerifiedFramesUnavailableError, isVerifiedFramesUnavailable } from "@/lib/cards/frame-list-unavailable";
 
 // ---------------------------------------------------------------------------
@@ -81,11 +82,19 @@ export async function getFrameReviews(): Promise<Map<string, FrameReview>> {
  *  the see-through keys their ticks publish (TODO 5.11a,
  *  lib/cards/dfc.ts seeThroughTickKeys: a modal body's see-through `c` is
  *  offered to a colourless face with no Artifact word only once its `c`
- *  row was ticked at the version it shipped or later). */
+ *  row was ticked at the version it shipped or later) — and the Future
+ *  Sight frame's (TODO 4.15b, lib/cards/future-ticks.ts: the lilac `c` only
+ *  from a tick at v79 or later; `futureland/<w u b r g m>` left out while
+ *  their tick predates v79). */
 export function verifiedKeysOfRows(
   rows: readonly { template: string; color_key: string; verified_layout_version?: number | null }[],
 ): string[] {
-  return [...rows.map((row) => `${row.template}/${row.color_key}`), ...seeThroughTickKeys(rows)];
+  const stale = futureStaleTickKeys(rows);
+  return [
+    ...rows.map((row) => `${row.template}/${row.color_key}`).filter((key) => !stale.has(key)),
+    ...seeThroughTickKeys(rows),
+    ...futureTickKeys(rows),
+  ];
 }
 
 // ---------------------------------------------------------------------------

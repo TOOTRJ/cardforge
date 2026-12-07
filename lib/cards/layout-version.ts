@@ -1846,6 +1846,31 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            opt-in per card. Not verification-neutral: a tick on
 //            `mh2sketchpw` is judged at v78 (the badges are its look).
 //            MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION below — the ONE constant.
+//   v79 — the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882):
+//            the masters of two looks that production had TICKED by eye on
+//            their stand-ins (2026-12-07, at v78) change — a CORRECTION of a
+//            ticked look, so a bump, "sweep" (the owner signs off the
+//            before / after: the PR's sheets), never a badge. Card-scoped
+//            (v79Changed) on the two templates (V79_FUTURE_TEMPLATES):
+//            (a) a card on `futureland` painting `w` `u` `b` `r` or `g` —
+//            the land in ONE colour (FUT #174 Dryad Arbor: the colour's
+//            spell master over the land's rock and box) where those keys
+//            drew the plain land, and its plate the colour's spell plate
+//            where they drew the land's; (b) a COLOURLESS card on `future`
+//            that is no artifact — the pack's LILAC see-through frame
+//            (FUT #115 Ghostfire), the art one picture under the whole
+//            frame, where `c` drew the artifact frame (a colourless
+//            artifact paints `a`, the very bytes `c` held: byte-identical).
+//            Every other card on the two — the 2007 spell colours, the
+//            plain land, `futureland/m` — bakes byte-identical; the textless
+//            body (`futuretextless`) and the land's pairs are additions (no
+//            stored card is on them). VERIFICATION-NEUTRAL here: the ticks
+//            that judged the old looks (`futureland/<w u b r g m>` — `m`
+//            publishes the new pairs — and `future/c`'s lilac) go stale by
+//            their own rule, lib/cards/future-ticks.ts (a tick before v79
+//            publishes nothing of what changed; the 5.11a way), and the
+//            other colours' ticks stay fresh.
+//            FUTURE_FOLLOWUPS_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2204,7 +2229,17 @@ export const MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION = 78;
  *  ticked: an unticked frame saves no card). Frozen with v78. */
 export const V78_MH2_SKETCH_WALKER_TEMPLATES: readonly string[] = ["mh2sketchpw"];
 
-export const CARD_LAYOUT_VERSION = MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION;
+/** The Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): ITS
+ *  version lives here alone — CARD_LAYOUT_VERSION, the template and card
+ *  scopes, the rollout, the verification list and the tick rules
+ *  (lib/cards/future-ticks.ts) read this constant — so a bump that merges
+ *  first moves it in one place (this constant and the test's `V` move
+ *  together). Frozen once it ships. */
+export const FUTURE_FOLLOWUPS_LAYOUT_VERSION = 79;
+/** v79's templates, card-scoped by v79Changed. Frozen with v79. */
+export const V79_FUTURE_TEMPLATES: readonly string[] = ["future", "futureland"];
+
+export const CARD_LAYOUT_VERSION = FUTURE_FOLLOWUPS_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2465,6 +2500,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // The MH2 sketch walker's own white loyalty badges: every card on
   // `mh2sketchpw` — none at merge (never ticked before v78).
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: V78_MH2_SKETCH_WALKER_TEMPLATES,
+  // The Future Sight frame's follow-ups: `future` and `futureland` —
+  // card-scoped below (v79Changed). Verification-neutral
+  // (VERIFICATION_NEUTRAL_VERSIONS): its ticks go stale by their own rule.
+  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: V79_FUTURE_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2688,6 +2727,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   DISPLAY_KERNING_LAYOUT_VERSION,
   CUSTOM_SYMBOLS_LAYOUT_VERSION,
   LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION,
+  FUTURE_FOLLOWUPS_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -2958,6 +2998,28 @@ function v35Changed(card: ScopeCard): boolean {
  * other colour bakes byte-identical. A row without its identities can't be
  * judged → conservative.
  */
+/**
+ * Whether layout v79 (the Future Sight frame's follow-ups) changed a card's
+ * bake, on a template the template scope lets through (`future`,
+ * `futureland`): a card on `futureland` painting `w` `u` `b` `r` or `g`
+ * (the land in one colour, its plate the colour's), or a COLOURLESS card on
+ * `future` whose type words say no Artifact (the lilac see-through frame).
+ * A colourless artifact paints `a` — the bytes `c` held — and every other
+ * key either master as before. A row that doesn't carry what this reads →
+ * affected.
+ */
+function v79Changed(card: ScopeCard): boolean {
+  if (card.frame_style === undefined || card.color_identity === undefined) return true;
+  const template = normalizeFrameTemplate(templateOfFrameStyle(card.frame_style), card);
+  const key = pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity));
+  if (template === "futureland") return ["w", "u", "b", "r", "g"].includes(key);
+  if (template !== "future" || key !== "c") return false;
+  if (card.card_type === undefined || card.supertype === undefined) return true;
+  const artifact =
+    card.card_type === "artifact" || (card.supertype ?? "").split(/\s+/).some((word) => word.toLowerCase() === "artifact");
+  return !artifact;
+}
+
 function v57Changed(card: ScopeCard): boolean {
   if (card.color_identity === undefined) return true;
   return pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity)) === "c";
@@ -3654,6 +3716,10 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // rules text, rows, back face, name or nickname names `{*CODE}` —
   // customSymbolsChanged.
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: customSymbolsChanged,
+  // v79 — the Future Sight frame's follow-ups: on `future` and `futureland`
+  // (the template scope), a land painting one colour, or a colourless card
+  // that is no artifact on the spell frame — v79Changed.
+  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: v79Changed,
 };
 
 /**
@@ -3783,6 +3849,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v79Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the MH2 sketch walker's own white loyalty badges (print's, the M15 badges inverted; owner 2026-12-05) where it drew the M15 set's dark ones — template-scoped to mh2sketchpw, which no card is saved on at merge (never ticked before it: an unticked frame saves no card), so the sweep re-bakes nothing; never a badge
   [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: "sweep", // the pipglyph.com mark on split and battle down the left border in print's legal-line column, turned with the card (owner 2026-11-30), where it lay flat in the bottom border; a paid clean download's footer text there too — a correction of what both renderers drew against the prints (MH2 #123, MOM #149), template-scoped to the two (no public or unlisted card on either at merge), never a badge
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: "sweep", // the card owner's own mana symbols ({*CODE}: the symbol's picture, else a placeholder disc; owner 2026-11-09) — where both renderers drew nothing; card-scoped to texts that name a code (no public or unlisted card at merge), never a badge

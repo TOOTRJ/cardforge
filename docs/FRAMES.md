@@ -3489,8 +3489,13 @@ import lands.
 FUT #115 Ghostfire — the one colourless card of the frame that is no
 artifact — prints the pack's LILAC colourless frame, and it is
 SEE-THROUGH: the art runs under the whole frame inside the black border
-(the field α 0.6, the bars and box 0.9–0.95). An ADDITION on the existing
-template, no bump and no sweep:
+(the field α 0.6, the bars and box 0.9–0.95). A CORRECTION under layout
+v79 (`FUTURE_FOLLOWUPS_LAYOUT_VERSION`, "sweep", card-scoped by
+`v79Changed`): production had ticked `future/c` (2026-12-07, v78) against
+the artifact frame it drew for every colourless card, so a colourless card
+that is no artifact changes look — none could be saved there (the kind gate
+refused it), and the visual matrix's colourless-creature rows record the
+change under the bump:
 
 - `future/c` is Card Conjurer's `futureFrameC.png` on the same cut, its
   title bar and box toned onto Ghostfire's (the 5–10 % of art under them
@@ -3508,11 +3513,22 @@ template, no bump and no sweep:
   0.05 % to spare).
 - `future` leaves `COLORLESS_ARTIFACT_FRAMES`: a colourless creature,
   instant, sorcery or enchantment may wear it, on the lilac frame.
-  **The `c` tick is the look at both masters** (its references: Ghostfire,
-  and the artifacts on `a`). A tick of `future/c` made before this shipped
-  looked at the artifact frame alone: re-tick it (owner question on the PR).
-- Import: Ghostfire is exact on `future/c` once `c` is verified (the
-  `future-colourless` gap is gone).
+- **The ticks** (`lib/cards/future-ticks.ts`, the 5.11a way): a `future/c`
+  tick before v79 verified the ARTIFACT frame — it keeps publishing that
+  (a colourless artifact saves and imports there); the LILAC is published
+  only by a `c` tick at v79 or later, the derived key `future/c:see-through`
+  (`FUTURE_LILAC_KEY`) that every gate asks of a colourless card that is no
+  artifact (`lilacReviewKey` in `isFrameComboAvailable` and
+  `verifiedKeysForType`: the save, the creator's offer, the import, the AI,
+  the remix). The admin checklist marks an older `c` tick stale with the
+  reason; an admin's `?previewFrames=future/c` previews the lilac before.
+- Import: Ghostfire is exact on `future/c` once the lilac is published (the
+  `future-colourless` gap is gone); main's landing until then.
+- The window (owner question on #882): the art is ONE picture across the
+  frame (1363 × 1965 px), so Ghostfire's Scryfall art crop — print's window
+  at 2.00 × its own px, x 328–1408 × y 264–1160 — is drawn at 4.39 ×, 2.2 ×
+  print's (the regular futureshifted frames' 1360 × 1260 slot draws it at
+  2.81 ×, 1.4 ×).
 
 ### The futureshifted land in its colours (4.15b)
 
@@ -3520,13 +3536,19 @@ The 2007 drawing prints the land body in its colours on six cards (Card
 Conjurer draws one plain land; MSE's coloured land boxes are 375 px), so the
 masters are PipGlyph's OWN derivation of the published masters
 (`scripts/build-future-frames.mjs --only lands`, the numbers in
-`scripts/lib/future-2007.mjs` `FUTURE_LAND_RECIPE`; no scan is read):
+`scripts/lib/future-2007.mjs` `FUTURE_LAND_RECIPE`; no scan is read). The
+one-colour keys REPLACE the plain land that stood in for them — and
+production had ticked those stand-ins by eye (2026-12-07, v78) — so it is a
+CORRECTION under layout v79 ("sweep", card-scoped: a card on `futureland`
+painting `w u b r g`; the owner signs off the before / after), and their
+ticks go stale (below):
 
 - **One colour** (`w u b r g`; FUT #174 Dryad Arbor is the one print, green):
   the colour's SPELL master — its rim, socket column, disc, title bar and
   type bar — with the plain land's ROCK and its light text box laid in
   (Arbor's box reads within 3 levels of Zoetic Cavern's). Its plate is the
-  colour's (`futureland/pt/<key>` = `future/pt/<key>`: Arbor's green 1/1).
+  colour's (`futureland/pt/<key>` = `future/pt/<key>`, its PNG and WebP
+  the same bytes: Arbor's green 1/1).
 - **Two colours** (the ten pairs; FUT #175–179 print the allied five): the
   PLAIN land — its rock, its tan title bar and type bar — with the rim drawn
   from the two colours' spell masters and the box toned into them, both
@@ -3544,15 +3566,25 @@ masters are PipGlyph's OWN derivation of the published masters
   whose box is dark (FUT #175 Graven Cairns, #176 Grove, #179 River of
   Tears) and dark on the ones with a light side (#177 Horizon Canopy, #178
   Nimbus Maze) — `rules.inkByColorKey`, a new profile field both renderers
-  read through `rulesInkHex` (absent on every other profile: no bake moves).
+  read through `rulesInkHex` (absent on every other profile: no bake moves;
+  the preview's half held by `future-land-rules-ink-preview.test.tsx`).
 - **Switch**: `twoColorMasters: ["split"]`, `twoColorForLands` (4.6h's): a
   two-colour land with `frame_style.twoColor` on paints its pair; the import
-  turns it on for a futureshifted land (`printsTwoColorFrame`). The pairs
-  ride the `m` tick (its references are the five duals); `m` itself stays
-  the plain land, the stand-in of three colours or more.
+  turns it on for a futureshifted land (`printsTwoColorFrame`) — only where
+  the card LANDS on `futureland` (`printed_two_color_frames`: short of that
+  a dual keeps main's gold M15 land, switch off). The pairs ride the `m`
+  tick (its references are the five duals); `m` itself stays the plain land,
+  the stand-in of three colours or more.
+- **The ticks** (`lib/cards/future-ticks.ts`): a `futureland/<w u b r g>`
+  tick before v79 judged the plain land standing in, and an `m` tick before
+  v79 never saw the pairs it now publishes — the six publish NOTHING until
+  ticked again at v79 (`futureStaleTickKeys`, read by `verifiedKeysOfRows`):
+  Arbor and the duals land where main landed them meanwhile, and the admin
+  checklist marks the six stale with the reason. `futureland/c` (the plain
+  land, unchanged) keeps its tick.
 - `w u b r` print nowhere: stand-ins judged by eye (no reference). The
   `future-land-colour` gap is gone: Arbor is exact on `futureland/g`, the
-  duals on their pairs, once verified.
+  duals on their pairs, once verified at v79.
 
 ### The futureshifted textless body (4.15c)
 

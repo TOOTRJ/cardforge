@@ -77,26 +77,37 @@ const sourceDirs = [
 ];
 
 /** A published file's local copy, at the manifest's sha256. */
-function published(rel) {
-  const want = MANIFEST[`${rel}.png`]?.sha256;
-  if (!want) throw new Error(`${rel}.png is not in lib/frames/frame-manifest.json`);
+function published(rel, ext = "png") {
+  const want = MANIFEST[`${rel}.${ext}`]?.sha256;
+  if (!want) throw new Error(`${rel}.${ext} is not in lib/frames/frame-manifest.json`);
   for (const dir of sourceDirs) {
-    const file = path.join(dir, `${rel}.png`);
+    const file = path.join(dir, `${rel}.${ext}`);
     if (!fs.existsSync(file)) continue;
     if (createHash("sha256").update(fs.readFileSync(file)).digest("hex") === want) return { file, sha: want };
   }
-  throw new Error(`no copy of ${rel}.png at the manifest's sha256 (${want.slice(0, 12)}) under ${sourceDirs.join(", ")} — node scripts/frames-fetch.mjs`);
+  throw new Error(`no copy of ${rel}.${ext} at the manifest's sha256 (${want.slice(0, 12)}) under ${sourceDirs.join(", ")} — node scripts/frames-fetch.mjs`);
+}
+
+/** A published file's PNG and its WebP sibling copied byte for byte to
+ *  <out>/<folder>/<rel>.png / .webp (the same objects' bytes: nothing
+ *  re-encoded). The WebP is the PNG's sibling as published, so its alpha is
+ *  the PNG's (checked at publish). */
+function copyPublished(srcRel, folder, rel) {
+  const out = [];
+  for (const ext of ["png", "webp"]) {
+    const src = published(srcRel, ext);
+    const dst = path.join(outDir, folder, `${rel}.${ext}`);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src.file, dst);
+    out.push(dst);
+  }
+  return out;
 }
 
 async function raw(file, w = W, h = H) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   if (info.width !== w || info.height !== h) throw new Error(`${file}: ${info.width}×${info.height}, expected ${w}×${h}`);
   return data;
-}
-
-async function rawAny(file) {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return { data, w: info.width, h: info.height };
 }
 
 async function write(folder, rel, out, w = W, h = H) {
@@ -364,13 +375,14 @@ if (parts.has("lands")) {
     if (dryRun) console.log(`futureland/${pair}: built (dry run)`);
     else console.log(`wrote ${path.relative(process.cwd(), await write("futureland", pair, unpremul(rim)))} (+ .webp, alpha equal)`);
   }
-  // The colour's plate (Arbor's 1/1 is the green plate): the spell's, as published.
+  // The colour's plate (Arbor's 1/1 is the green plate): the spell's, as
+  // published — its PNG and WebP copied byte for byte (#882: nothing
+  // re-encoded, the manifest names the same bytes under the land's path).
   const plates = {};
   for (const key of ["w", "u", "b", "r", "g"]) {
     const src = published(`future/pt/${key}`);
-    const { data, w, h } = await rawAny(src.file);
-    plates[key] = `future/pt/${key}.png (published, sha256 ${src.sha.slice(0, 12)}), as it is`;
-    if (!dryRun) await write("futureland", `pt/${key}`, data, w, h);
+    plates[key] = `future/pt/${key}.png (published, sha256 ${src.sha.slice(0, 12)}) and its .webp, copied byte for byte`;
+    if (!dryRun) copyPublished(`future/pt/${key}`, "futureland", `pt/${key}`);
   }
   if (!dryRun) {
     writeProvenance("futurelandcolours", {
@@ -384,7 +396,7 @@ if (parts.has("lands")) {
         oneColour: "w u b r g: the spell master of the colour, the plain land's stone and text box laid in",
         box: `the plain land's text box, its see-through top included: the row runs between its outlines from x ${LAND.boxSeeds.map((s) => s.from).join(", ")}, united (FUTURE_LAND_RECIPE.boxSeeds)`,
         pairs: `${LAND.pairs.join(" ")}: the two spell masters blended left to right (${LAND.ramp.join(" → ")} px, premultiplied), the plain land's stone, title bar face and type bar face (FUTURE_LAND_RECIPE.typeBar) laid in, the plain land's text box toned into the two colours across the same ramp (a gain to ÷ from, from ${LAND.box.from.join("/")})`,
-        plates: "pt/<w u b r g>: future/pt/<key> as published",
+        plates: "pt/<w u b r g>: future/pt/<key> as published, its PNG and WebP copied byte for byte",
       },
       colors,
       plates,

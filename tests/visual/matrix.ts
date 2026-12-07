@@ -317,15 +317,6 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
       toughness: null,
     };
   }
-  // The futureshifted frame's follow-ups (TODO 4.15b). Before them its
-  // colourless creature cases drew a colourless NON-artifact on the
-  // artifact stand-in, and its land's coloured cases the plain-land
-  // stand-in — cards no save could store. Since, `future/c` is the lilac
-  // colourless frame (FUT #115 Ghostfire's shape: its colourless line) and
-  // `futureland/<w u b r g>` the land in its colour (FUT #174 Dryad Arbor's
-  // shape: a land creature of the colour).
-  if (template === "future" && key === "c" && kind === "creature") return futureColourlessContent(shape);
-  if (template === "futureland" && kind === "land" && (["w", "u", "b", "r", "g"] as string[]).includes(key)) return futureLandColourContent(shape, key);
   switch (kind) {
     case "transform":
       // (The borderless front's back is the borderless back, TODO 5.7.)
@@ -820,48 +811,6 @@ function modalContent(shape: VisualShape, colour: VisualColour, land: boolean, b
  *  Explore the Vastlands — both faces colourless with no Artifact word, on
  *  the bodies' see-through `c`. The long card: the same shape, Legendary
  *  (the crown's case) with the long texts. */
-/** A colourless creature that is no artifact, on the futureshifted lilac
- *  frame (TODO 4.15b): FUT #115 Ghostfire's colourless line, a creature's
- *  shape. */
-function futureColourlessContent(shape: VisualShape): Fields {
-  const long = shape === "long";
-  return {
-    title: long ? "Ghostfire Wanderer of the Spirit Dragon's Breath" : "Ghostfire Wraith",
-    card_type: "creature",
-    supertype: long ? "Legendary" : null,
-    subtypes: ["Spirit"],
-    cost: long ? "{4}{R}{R}" : "{2}{R}",
-    rules_text: long
-      ? "Ghostfire Wanderer is colorless.\nFlying, haste\nWhenever Ghostfire Wanderer attacks, it deals 3 damage to any target."
-      : "Ghostfire Wraith is colorless.\nFlying",
-    flavor_text: long ? "Only those gifted with the eye of Ugin, the spirit dragon, can see his fiery breath." : null,
-    power: long ? "5" : "2",
-    toughness: long ? "4" : "2",
-  };
-}
-
-/** A land of one colour on the futureshifted land (TODO 4.15b): FUT #174
- *  Dryad Arbor's shape — a land creature of the colour. */
-function futureLandColourContent(shape: VisualShape, key: string): Fields {
-  const long = shape === "long";
-  const name = BASIC_LAND_NAME_BY_KEY[key as "w"];
-  const mana = `{${key.toUpperCase()}}`;
-  return {
-    title: long ? `${name} Arbor of the Endless Grove` : `${name} Arbor`,
-    card_type: "land",
-    supertype: "Creature",
-    subtypes: [name, "Dryad"],
-    cost: null,
-    rules_text: long
-      ? `(This land isn't a spell, it's affected by summoning sickness, and it has "{T}: Add ${mana}.")\nThis land is ${COLOUR_WORD[key]}.\n${mana}, {T}: This creature gets +1/+1 until end of turn.`
-      : `(This land isn't a spell, it's affected by summoning sickness, and it has "{T}: Add ${mana}.")\nThis land is ${COLOUR_WORD[key]}.`,
-    flavor_text: long ? LONG_FLAVOR : null,
-    power: "1",
-    toughness: "1",
-  };
-}
-const COLOUR_WORD: Record<string, string> = { w: "white", u: "blue", b: "black", r: "red", g: "green" };
-
 function archaicContent(shape: VisualShape): Fields {
   const long = shape === "long";
   const backStyle = {

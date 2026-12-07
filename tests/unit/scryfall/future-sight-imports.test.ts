@@ -10,6 +10,8 @@ import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve"
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
+import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
+import { importedAnatomy } from "@/lib/cards/anatomy";
 import type { FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -78,7 +80,7 @@ describe("the futureshifted imports", () => {
   });
 
   it("is exact on every 2007 printing with a text box once verified — the lilac card and the coloured lands too — and Magic Online's three", () => {
-    const ticked = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
+    const ticked = new Set([...M15_ERA, ...every("future"), FUTURE_LILAC_KEY, ...every("futureland")]);
     const exact: string[] = [];
     const nearest: string[] = [];
     for (const r of rows.filter((x) => !x.c.textless)) {
@@ -106,11 +108,14 @@ describe("the futureshifted imports", () => {
   });
 
   it("lands the lilac colourless card on `c` and the coloured lands on their colour or pair (TODO 4.15b), exact once verified", () => {
-    const ticked = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
+    const ticked = new Set([...M15_ERA, ...every("future"), FUTURE_LILAC_KEY, ...every("futureland")]);
     const land = (key: string, verified: ReadonlySet<string> = ticked) => finalizeImportMatch(mapScryfallToFormPatch(card(key)), verified);
-    // Ghostfire: colourless, no artifact — the lilac frame `c`.
+    // Ghostfire: colourless, no artifact — the lilac frame `c`, once a `c`
+    // tick at v79 publishes it (FUTURE_LILAC_KEY); a `c` tick alone (v78:
+    // the artifact frame) leaves it where main landed it.
     const ghostfire = land("fut-115");
     expect([ghostfire.frame_template, ghostfire.frame_match?.status]).toEqual(["future", "exact"]);
+    expect(land("fut-115", new Set([...ticked].filter((k) => k !== FUTURE_LILAC_KEY))).frame_template).not.toBe("future");
     expect(pickFrameColorKey(ghostfire.color_identity)).toBe("c");
     // Dryad Arbor: the green land.
     const arbor = land("fut-174");
@@ -126,8 +131,13 @@ describe("the futureshifted imports", () => {
       const dual = land(key);
       expect([dual.frame_template, dual.frame_match?.status, dual.color_pair, dual.printed_two_color], key).toEqual(["futureland", "exact", pair, true]);
       // The pairs ride the `m` tick (4.6h's rule): without it, main's landing.
+      // (#882: the guard is printed_two_color_frames — the pair look is the
+      // futureshifted land's, never a gold M15 land's.)
       const noGold = new Set([...ticked].filter((k) => k !== frameComboKey("futureland", "m")));
-      expect(land(key, noGold).frame_template?.startsWith("future"), key).toBe(false);
+      const main = land(key, noGold);
+      expect([main.frame_template, main.frame_match?.status], key).toEqual(["m15land", "nearest"]);
+      expect(importedAnatomy(main as never, main.frame_template).style.twoColor, key).toBeFalsy();
+      expect(importedAnatomy(dual as never, dual.frame_template).style.twoColor, key).toBe(true);
     }
     // Zoetic Cavern: the plain land, exact on `futureland` once ticked.
     const zoetic = land("fut-180");
@@ -149,7 +159,7 @@ describe("the futureshifted imports", () => {
   });
 
   it("lands each card in its own colour, on the artifact frame's `c` for a colourless artifact", () => {
-    const ticked = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
+    const ticked = new Set([...M15_ERA, ...every("future"), FUTURE_LILAC_KEY, ...every("futureland")]);
     for (const [key, template, colour] of [
       ["fut-31", "future", "w"],
       ["fut-61", "future", "u"],
@@ -171,7 +181,7 @@ describe("the futureshifted imports", () => {
   it("every remix path lands where the import lands: main's frame while unverified, the futureshifted frame once verified", () => {
     // remixFrameFor is the deck remix's, Bulk Customize's and Re-art's
     // landing for a printing (finalizeImportMatch, the import's own).
-    const ticked = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
+    const ticked = new Set([...M15_ERA, ...every("future"), FUTURE_LILAC_KEY, ...every("futureland")]);
     for (const r of rows) {
       const raw = mapScryfallToFormPatch(r.c);
       for (const verified of [M15_ERA, ticked]) {
@@ -187,7 +197,8 @@ describe("the futureshifted imports", () => {
   });
 
   it("is never the AI's random pick — only a request by name lands there", () => {
-    const verified = new Set([...every("m15"), ...every("m15artifact"), ...every("future")]);
+    // (The lilac `c` a tick at layout v79 publishes — lib/cards/future-ticks.ts.)
+    const verified = new Set([...every("m15"), ...every("m15artifact"), ...every("future"), FUTURE_LILAC_KEY]);
     const pool = new Set<string | null>();
     for (let i = 0; i < 400; i += 1) {
       pool.add(resolveGeneratedFrame({ cardType: "creature", requested: "random", colorIdentity: ["red"], verifiedKeys: verified, random: () => i / 400 }));

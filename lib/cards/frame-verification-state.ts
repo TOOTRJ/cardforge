@@ -4,6 +4,7 @@ import {
   isRenderStale,
 } from "@/lib/cards/layout-version";
 import { SEE_THROUGH_COLORLESS_SINCE_LAYOUT_VERSION, hasSeeThroughColorless } from "@/lib/cards/dfc";
+import { futureTickStaleReason } from "@/lib/cards/future-ticks";
 
 // ---------------------------------------------------------------------------
 // Is a frame verification still meaningful? A tick in /admin/frame-compare
@@ -139,5 +140,12 @@ export function verificationState(
       "the colourless master is now the see-through frame (TODO 5.11a: STX #6 Wandering Archaic) — this tick verified the artifact stand-in, so the see-through frame isn't offered until the row is ticked again",
     );
   }
+  // The Future Sight frame's follow-ups (TODO 4.15b, layout v79, no
+  // verification bump): a `future/c` tick before v79 verified the artifact
+  // frame, a `futureland/<w u b r g m>` one the plain land standing in —
+  // what changed isn't offered until the row is ticked again
+  // (lib/cards/future-ticks.ts).
+  const futureReason = futureTickStaleReason(template, snapshot.colorKey ?? "", snapshot.verifiedLayoutVersion);
+  if (futureReason) reasons.push(futureReason);
   return { verified: true, stale: reasons.length > 0, legacy, reasons };
 }
