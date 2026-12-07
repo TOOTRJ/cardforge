@@ -133,9 +133,10 @@ describe("the published band (frames bucket)", () => {
   // The WebP sibling (what the browser preview draws) must carry the bake's
   // PNG alpha exactly. CI's frame fetch brings the PNGs only, so this
   // encodes the published PNG with the build's own settings
-  // (ARCH_TOKEN_CROWN_RECIPE.webp: lossless alpha) and decodes it — and,
-  // where the published WebP is on disk too, holds that one to the PNG and
-  // to the re-encode, byte for byte.
+  // (ARCH_TOKEN_CROWN_RECIPE.webp: lossless alpha) and decodes it, its
+  // alpha against the PNG's — and, where the published WebP is on disk too,
+  // that file's decoded alpha against the PNG's as well (alpha only: the
+  // colours are lossy).
   it.skipIf(!band)("its WebP sibling carries the PNG's alpha exactly", async () => {
     expect(ARCH_TOKEN_CROWN_RECIPE.webp).toMatchObject({ alphaQuality: 100 });
     const png = await raw(band!);

@@ -9,6 +9,7 @@ import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import archCrownPrintings from "../scryfall/fixtures/arch-token-crown-printings.json";
 import legendaryWordPrintings from "../scryfall/fixtures/token-legendary-word.json";
+import importPrintings from "../scryfall/fixtures/import-printings.json";
 
 // ---------------------------------------------------------------------------
 // TODO 4.53b's independent check: a token the printing makes legendary
@@ -193,5 +194,141 @@ describe.each([
     expect(payload).toMatchObject({ card_type: "token", supertype: "Legendary Creature", import_unchanged: true });
     expect(payload.printed_types ?? null).toBeNull();
     expect(payload.frame_style).toMatchObject({ template: "m15tokentext", crown: true });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// …and after the import (the 4.53b re-check): the word the printed line
+// leaves out on purpose — Tuktuk's "Legendary" — stays out of the line and
+// keeps its place in the supertype through every later sync: a token type
+// word on or off moves only its own word in the line; the Legendary chip
+// off and on moves only the supertype; a Types-field edit or a card-type
+// change keeps the word the card had. And the import's hold is ONE state,
+// once: after a second import of the same card (no value changes, so the
+// hold is never taken there), the next type-word change syncs the line.
+// ---------------------------------------------------------------------------
+
+const click = async (el: Element) => {
+  await act(async () => {
+    fireEvent.click(el);
+  });
+};
+/** Finds an element on whichever step shows it (walking the step rail). */
+async function reach<T extends Element>(find: () => T | null, what: string): Promise<T> {
+  if (find()) return find()!;
+  for (const step of [/^card/i, /^identity/i, /^text/i, /^publish/i]) {
+    const rail = screen.getByRole("navigation", { name: /card editor steps/i });
+    const button = Array.from(rail.querySelectorAll("button")).find((b) => step.test(b.textContent ?? ""));
+    if (button) await click(button);
+    if (find()) return find()!;
+  }
+  throw new Error(`not found on any step: ${what}`);
+}
+/** A chip of a named group (a radiogroup or a group of toggles). */
+async function chip(group: string, label: RegExp) {
+  const el = await reach(() => {
+    const g = Array.from(document.querySelectorAll("[role='radiogroup'],[role='group']")).find((x) => x.getAttribute("aria-label") === group);
+    return (Array.from(g?.querySelectorAll("[role='radio'],button") ?? []).find((c) => label.test(c.textContent ?? "")) as HTMLElement | undefined) ?? null;
+  }, `${group} ${label}`);
+  await click(el);
+}
+/** Types typed into the front's Types field, and the field left. */
+async function typeTypes(value: string) {
+  const el = await reach(() => document.querySelector<HTMLInputElement>("[data-testid='types-field-input-front']"), "the Types field");
+  await act(async () => {
+    fireEvent.change(el, { target: { value } });
+    fireEvent.blur(el);
+  });
+}
+const words = (text: unknown) => String(text ?? "").split(/\s+/).filter(Boolean).sort();
+
+describe("Tuktuk after the import: the word its line leaves out stays out of the line and on the card", () => {
+  const tuktuk = () => printing("tcm2-15");
+
+  it("S07 — a Types-field edit keeps Legendary on the card (and out of the typed line)", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    await typeTypes("Creature Artifact");
+    const payload = await saveAsDraft();
+    expect(words(payload.supertype)).toEqual(words("Legendary Creature Artifact"));
+    expect(payload.printed_types).toBe("Creature Artifact");
+    expect(payload.frame_style).toMatchObject({ crown: true });
+  });
+
+  it("S09 — a token type word on puts that word in the line, never Legendary", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    await chip("Token types", /^Enchantment/);
+    const payload = await saveAsDraft();
+    expect(words(payload.supertype)).toEqual(words("Legendary Enchantment Artifact Creature"));
+    expect(payload.printed_types).toBe("Enchantment Artifact Creature");
+  });
+
+  it("S10 — the same word on then off is the import again", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    await chip("Token types", /^Enchantment/);
+    await chip("Token types", /^Enchantment/);
+    const payload = await saveAsDraft();
+    expect(payload.supertype).toBe("Legendary Artifact Creature");
+    expect(payload.printed_types).toBe("Artifact Creature");
+    expect(payload.import_unchanged).toBe(true);
+  });
+
+  it("S12 — the Legendary chip off then on moves only the supertype: the import again", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    await chip("Token supertypes", /^Legendary/);
+    await chip("Token supertypes", /^Legendary/);
+    const payload = await saveAsDraft();
+    expect(payload.supertype).toBe("Legendary Artifact Creature");
+    expect(payload.printed_types).toBe("Artifact Creature");
+    expect(payload.import_unchanged).toBe(true);
+  });
+
+  it("S11 — the Legendary chip off takes the word off the card alone", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    await chip("Token supertypes", /^Legendary/);
+    const payload = await saveAsDraft();
+    expect(payload.supertype).toBe("Artifact Creature");
+    expect(payload.printed_types).toBe("Artifact Creature");
+  });
+
+  it("S13 — a card-type change keeps the word the card had", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    await chip("Card type", /^Creature/);
+    const payload = await saveAsDraft();
+    expect(payload.card_type).toBe("creature");
+    expect(words(payload.supertype)).toEqual(words("Legendary Artifact"));
+    expect(payload.printed_types).toBe("Artifact Creature");
+  });
+
+  it("the deck pre-fill the same (S27: a token type word on)", { timeout: 60_000 }, async () => {
+    await prefill(tuktuk());
+    await chip("Token types", /^Enchantment/);
+    const payload = await saveAsDraft();
+    expect(words(payload.supertype)).toEqual(words("Legendary Enchantment Artifact Creature"));
+    expect(payload.printed_types).toBe("Enchantment Artifact Creature");
+  });
+
+  it("the hold is one state, once: a re-import, then a type word on, syncs the line (S19)", { timeout: 60_000 }, async () => {
+    await viaDialog(tuktuk());
+    importer.payload = { patch: patchOf(tuktuk()), importedArtUrl: ART, source: { name: tuktuk().name, scryfallUri: null } };
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "test: import" }));
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await chip("Token types", /^Enchantment/);
+    const payload = await saveAsDraft();
+    expect(words(payload.supertype)).toEqual(words("Legendary Enchantment Artifact Creature"));
+    expect(payload.printed_types).toBe("Enchantment Artifact Creature");
+  });
+
+  it("a card whose line leaves nothing out syncs exactly as before (DOM #168: Types typed, then the Nyx frame)", { timeout: 60_000 }, async () => {
+    const elves = scryfallCardSchema.parse(structuredClone((importPrintings as Record<string, unknown>)["dom-168"]));
+    await viaDialog(elves);
+    await typeTypes("Legendary Creature");
+    await chip("Frame variations", /^Nyx/);
+    const payload = await saveAsDraft();
+    expect(payload.supertype).toBe("Legendary Enchantment");
+    expect(payload.printed_types).toBe("Legendary Enchantment Creature");
   });
 });

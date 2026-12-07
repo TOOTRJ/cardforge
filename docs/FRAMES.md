@@ -17331,7 +17331,14 @@ bump, no sweep, no badge.
   (`useTypesFieldSync`'s `held`, set by `handleScryfallImport`: only that
   state is skipped; the next change, the maker's own card-type change
   included, syncs as before) — `creator-import-legendary-token.test.tsx`,
-  through the deck pre-fill and the import dialog.
+  through the deck pre-fill and the import dialog. The word such a line
+  leaves out ON PURPOSE (`wordsLineLeavesOut`, remembered from the import)
+  stays out of the line and on the card through every later sync: a token
+  type word on or off moves only its own word in the line, never writing
+  "Legendary" into it; the Legendary chip off and on moves only the
+  supertype (on then off returns to the import); a Types-field edit or a
+  card-type change keeps the word the card had. It stops being left out
+  when the maker types it into the line, and is forgotten with the text.
 - **Remixes.** A remix of a stored legendary arch token (no crown key) takes
   the new-card default, the crown ON — as every crowned frame's remix does
   (`storedAnatomyOf` keeps only an explicit switch); so does the paused AI
