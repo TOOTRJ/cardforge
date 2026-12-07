@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import type { Card, GameSystem } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { CLASS_REMINDER } from "@/lib/cards/class-case";
@@ -107,14 +107,6 @@ afterEach(() => {
   for (const fn of [...Object.values(toast), ...Object.values(router), ...Object.values(actions)]) fn.mockReset();
 });
 
-/** The pip editors (a walker's rows, a saga's chapters) are contenteditable
- *  boxes named by `data-field`. */
-/** Focus each rich box and leave it, typing nothing. */
-const goTo = async (step: string) => {
-  await act(async () => {
-    fireEvent.click(screen.getAllByTitle(`Go to ${step}`)[0]);
-  });
-};
 
 
 
