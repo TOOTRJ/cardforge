@@ -286,6 +286,22 @@ const isTemplate = (value: string | null | undefined): value is FrameTemplate =>
   value != null && Object.prototype.hasOwnProperty.call(FRAME_TEMPLATE_SET, value);
 
 /**
+ * Gap signatures whose printings a LATER rule took over, with the frame that
+ * rule lands them on, exact, once verified. `vehicle/2015+universes-beyond`:
+ * every plain Universes Beyond Vehicle logged it — on the artifact frame, or
+ * on the Vehicle frame once that was ticked — until `ub/vehicle` (TODO 4.25
+ * follow-up) took them: the 44 printings, and no printing reaches the old
+ * signature since. Its rows carry no colour, so they are answered once the
+ * Universes Beyond Vehicle is verified in every colour a printing exists in
+ * (verifiedInEveryPrintedColour) — as a "+nyx" row is by the Nyx frame.
+ * (The old rule's own frames never draw the dress: the Vehicle frame's
+ * rows would otherwise stay open for good.)
+ */
+const TAKEN_OVER: Readonly<Record<string, FrameTemplate>> = {
+  "vehicle/2015+universes-beyond": "m15ubvehicle",
+};
+
+/**
  * Whether a gap row logged on a STAND-IN is answered now that the frame it
  * stood in for is verified: the "+nyx" rows logged on the M15 frame before
  * the Nyx frame was ticked, the extended-art Spacecraft on the extended-art
@@ -319,6 +335,12 @@ export function signatureAnsweredOnceVerified(
 ): boolean {
   const rule = RULE_BY_KEY.get(signature);
   if (!rule || !signature.includes("+") || !isTemplate(template)) return false;
+  // A gap signature whose printings a later rule took over (TAKEN_OVER):
+  // answered once that rule's frame is verified in every printed colour.
+  const takenOver = TAKEN_OVER[signature];
+  if (takenOver !== undefined) {
+    return verifiedInEveryPrintedColour(takenOver, verifiedKeys);
+  }
   const { outcome } = rule;
   const later: FrameTemplate[] = [];
   if (outcome.onceVerified !== undefined && outcome.exactOnceVerified === true) {

@@ -7445,22 +7445,33 @@ EXACT (the crown, the split and the stamp are drawn there;
 `gapsOnceVerified`). Until then it lands where it did before the frame
 existed — `vehicle/2015+universes-beyond`'s landing: the Vehicle frame
 where THAT is verified in the colour, `nearest`, the dress its gap (the
-rule's `onceVerifiedFallback`, a field the M20+ Nyx token's derived
-fallback already had — now one a rule may name), else the artifact frame,
-"not yet verified". Every other Universes Beyond Vehicle keeps its rule
+rule's `Outcome.onceVerifiedFallback`, a field the M20+ Nyx token's derived
+fallback already had — now one a rule may name), else the artifact frame.
+Either way the answer says what it waits for — "PipGlyph's Universes Beyond
+Vehicle frame isn't verified in blue yet" (the fallback's `waits`; never
+the plain "not yet verified in …", which a second pass would read as an
+exact match downgraded) — and is marked `unverified`, so the frame request
+log files it under "Not yet verified", never "Missing frames". The rows the
+44 logged before, `vehicle/2015+universes-beyond` on the artifact or the
+Vehicle frame, read as answered once the Universes Beyond Vehicle is
+verified in every colour a printing exists in (`TAKEN_OVER` in
+`lib/frames/frame-requests.ts`: no printing reaches that signature any
+more). Every other Universes Beyond Vehicle keeps its rule
 and landing: the 14 extended-art ones (`extendedart+…`, the bordered
 Vehicle frame their stand-in), the borderless and showcase ones, ACR's
 etched run, the double-faced cards whose back is a Vehicle (BOT, FIN #73 /
 #272). The AI deck remix, Bulk Customize and Re-art follow (they finalize
 the same match).
 
-Measured against `origin/main` (d62e96ab9) on 5,661 entries — the 5,422
-printings the unit fixtures held and the two Scryfall searches' 239 — through
-the import, the deck remix, Bulk Customize and Re-art, on six lists: no
-landing moves while `m15ubvehicle` is unverified (production's list, none,
-every other template ticked); with it ticked the 44 — 91 entries, the same
-printings in several files — and nothing else move from `m15vehicle` (or the
-artifact frame) onto it. Their ANSWER moves on every list (the `ub/vehicle`
+Measured against `origin/main` (d62e96ab9) on every printing the unit
+fixtures hold and the two Scryfall searches' 239, through the import, the
+deck remix, Bulk Customize and Re-art, on six lists: no landing moves while
+`m15ubvehicle` is unverified (production's list, none, every other template
+ticked); with it ticked the 44 and nothing else move from `m15vehicle` (or
+the artifact frame) onto it. The 44 are 148 entries there — 60 in the unit
+fixtures (this frame's 44, its 13 references, WHO #187 / #792 and 40K #156
+in older files: the count `ub-vehicle-imports.test.ts` holds) and 88 in the
+two searches. Their ANSWER moves on every list (the `ub/vehicle`
 signature).
 
 *Reference printings* (`lib/cards/frame-references.json`): w FIN #24, PIP

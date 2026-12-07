@@ -4,6 +4,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import fixture from "./fixtures/ub-vehicle-printings.json";
 import { frameComboKey, FRAME_COLOR_KEYS } from "@/lib/cards/frame-reference-registry";
+import { colorWord } from "@/components/cards/frame-layer";
+import { frameRequestAnswered, frameRequestFromImport } from "@/lib/frames/frame-requests";
+import { answeredSignaturePairs } from "@/lib/frames/requested-frames";
 import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
 import { finalizeImportMatch, withVerification } from "@/lib/creator/frame-resolve";
 import { FRAME_SIGNATURE_KEYS, FRAME_SIGNATURE_RULES } from "@/lib/scryfall/frame-signatures";
@@ -20,7 +23,9 @@ import { allFixturePrintings } from "./fixture-printings";
 // is verified in the card's colour — exact — and until then the import lands
 // where it did before the frame existed (the `vehicle/2015` rule's
 // `universes-beyond` gap): the Vehicle frame where IT is verified
-// (`onceVerifiedFallback`), else the artifact frame.
+// (`onceVerifiedFallback`), else the artifact frame — the answer saying the
+// Universes Beyond Vehicle isn't verified in the colour yet (`unverified`:
+// the request log's "Not yet verified").
 //   • fixtures/ub-vehicle-printings.json: every Vehicle printing Scryfall
 //     lists as Universes Beyond or triangle-stamped (141, 2026-12-06) — the
 //     44 plain ones the rule takes and every other dress;
@@ -115,14 +120,22 @@ describe("the registry's ub/vehicle rule", () => {
       },
     });
     // Production's list (the Vehicle frame ticked in every colour): the
-    // Vehicle frame, nearest, the dress its gap — the landing main gave it.
-    expect(withVerification(match, colour, PROD)).toMatchObject({
+    // Vehicle frame, nearest, the dress its gap — the landing main gave it —
+    // the answer saying what it waits for (the frame is built: a tick).
+    const onProd = withVerification(match, colour, PROD);
+    expect(onProd).toMatchObject({
       status: "nearest",
       template: "m15vehicle",
-      reason: "this printing wears the Universes Beyond dress, which PipGlyph draws on its plain spell, artifact and land frames only",
-      blockedBy: "4.25",
+      reason: `PipGlyph's Universes Beyond Vehicle frame isn't verified in ${colorWord(colour)} yet`,
+      unverified: true,
       gaps: ["universes-beyond"],
     });
+    expect(onProd.blockedBy).toBeUndefined();
+    // …and finalizing twice is finalizing once (never read back as an exact
+    // match downgraded).
+    const twice = finalizeImportMatch(finalizeImportMatch(mapScryfallToFormPatch(card), PROD), PROD);
+    expect(twice.frame_template).toBe("m15vehicle");
+    expect(twice.frame_match).toEqual(finalizeImportMatch(mapScryfallToFormPatch(card), PROD).frame_match);
     // Nothing ticked: the artifact frame, "not yet verified".
     expect(withVerification(match, colour, new Set())).toMatchObject({ status: "nearest", template: "m15artifact", unverified: true });
     // Ticked in the colour: exact (the crown, the split and the stamp are drawn).
@@ -163,6 +176,49 @@ describe("the registry's ub/vehicle rule", () => {
     }
     // The extended-art ones keep the Vehicle frame as their stand-in landing.
     expect(frameMatchFromScryfall(printing("who-458"))).toMatchObject({ template: "extendedart", landOnOnceVerified: { template: "m15vehicle" } });
+  });
+});
+
+describe("the frame request log", () => {
+  const TICKED = STATES["prod+ubvehicle"]!;
+
+  it("logs a printing that waits for the tick as 'Not yet verified' — never as a frame to build", () => {
+    for (const key of PLAIN) {
+      const patch = mapScryfallToFormPatch(printing(key));
+      expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: PROD }), key).toMatchObject({
+        signature: "ub/vehicle",
+        status: "nearest",
+        cause: "unverified",
+        template: "m15vehicle",
+      });
+      // …as it does with nothing ticked (the artifact frame its landing).
+      expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: new Set() }), key).toMatchObject({
+        signature: "ub/vehicle",
+        cause: "unverified",
+        template: "m15artifact",
+      });
+      // Ticked in its colour: exact, nothing to log.
+      expect(frameRequestFromImport(patch, { artImported: false, source: "import", verifiedKeys: TICKED }), key).toBeNull();
+    }
+  });
+
+  it("no printing reaches the old signature any more", () => {
+    for (const [key, card] of Object.entries(PRINTINGS)) expect(frameMatchFromScryfall(card).signature, key).not.toBe("vehicle/2015+universes-beyond");
+  });
+
+  it("answers the old vehicle/2015+universes-beyond rows once the frame is verified in every printed colour", () => {
+    const rows = ["m15vehicle", "m15artifact"].map((template) => ({ signature: "vehicle/2015+universes-beyond", template, setCode: "fin" }));
+    for (const row of rows) {
+      expect(frameRequestAnswered(row, PROD), row.template).toBe(false);
+      // Ticked in some colours only: still open (a row carries no colour).
+      expect(frameRequestAnswered(row, new Set([...PROD, frameComboKey("m15ubvehicle", "c"), frameComboKey("m15ubvehicle", "u")])), row.template).toBe(false);
+      // Every colour a Universes Beyond Vehicle prints in (no green one).
+      expect(frameRequestAnswered(row, TICKED), row.template).toBe(true);
+      const printed = new Set([...PROD, ...["w", "u", "b", "r", "c", "m"].map((k) => frameComboKey("m15ubvehicle", k))]);
+      expect(frameRequestAnswered(row, printed), row.template).toBe(true);
+      expect(answeredSignaturePairs(printed), row.template).toContain(`vehicle/2015+universes-beyond|${row.template}`);
+      expect(answeredSignaturePairs(PROD), row.template).not.toContain(`vehicle/2015+universes-beyond|${row.template}`);
+    }
   });
 });
 

@@ -122,10 +122,17 @@ export type FrameMatch = {
    *  Nyx dress of its full-art template; until that dress is verified in
    *  the card's colour the plain full-art template stands in where IT is —
    *  nearest, the starfield its gap — as it did before the dress existed.
-   *  withVerification applies it only when `onceVerified` isn't verified. */
+   *  withVerification applies it only when `onceVerified` isn't verified.
+   *  `waits`: the frame named once verified is BUILT and only waits for its
+   *  tick (the Universes Beyond Vehicle's fallback, TODO 4.25 follow-up — a
+   *  rule's own `Outcome.onceVerifiedFallback`): the stand-in's answer says
+   *  that frame isn't verified in the colour yet and is marked `unverified`
+   *  (the request log's "Not yet verified", never "Missing frames"). The
+   *  Nyx token's derived fallback has no `waits`: its answer is the gap's. */
   onceVerifiedFallback?: {
     template: FrameTemplate;
     match: NonNullable<FrameMatch["onceVerifiedMatch"]>;
+    waits?: true;
   };
   /** Set by withVerification only: the registry answered `exact`, but that
    *  frame isn't verified in the card's colour yet, so the match was
@@ -4879,7 +4886,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // the etched run, a Vehicle back) keeps its rule and gap.
   {
     key: "ub/vehicle",
-    exactLabel: "Universes Beyond Vehicle frame (2021–25)",
+    exactLabel: "Universes Beyond Vehicle frame (2022–25)",
     match: UB_VEHICLE_DRAWS,
     outcome: {
       status: "nearest",
@@ -5468,6 +5475,9 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
           blockedBy: blockedByOn(rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, plain),
           gaps: plainGaps,
         },
+        // A fallback the RULE names stands in for a frame that is built and
+        // only waits for its tick (FrameMatch.onceVerifiedFallback.waits).
+        ...(plain === namedFallback ? { waits: true as const } : {}),
       };
     }
   }

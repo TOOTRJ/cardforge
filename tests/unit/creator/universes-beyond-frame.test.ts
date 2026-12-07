@@ -570,12 +570,19 @@ describe("imports follow the printing (the registry's ub/2015 rule)", () => {
     // A plain Vehicle has a frame of its own since the Universes Beyond
     // Vehicle (TODO 4.25 follow-up, `ub/vehicle`: tests/unit/scryfall/
     // ub-vehicle-imports.test.ts) — exact there once verified; until then the
-    // Vehicle frame stands in, the dress its gap, as before.
+    // Vehicle frame stands in, the dress its gap, as before, the answer
+    // saying the frame waits for its tick.
     const ark = frameMatchFromScryfall(printing("40k-156"));
     expect(ark).toMatchObject({ signature: "ub/vehicle", template: "m15artifact", onceVerified: "m15ubvehicle", onceVerifiedFallback: { template: "m15vehicle" } });
     expect(withVerification(ark, "c", EVERY)).toMatchObject({ status: "exact", template: "m15ubvehicle" });
     const noUbVehicle = new Set([...EVERY].filter((key) => !key.startsWith("m15ubvehicle/")));
-    expect(withVerification(ark, "c", noUbVehicle)).toMatchObject({ status: "nearest", template: "m15vehicle", reason: gap });
+    expect(withVerification(ark, "c", noUbVehicle)).toMatchObject({
+      status: "nearest",
+      template: "m15vehicle",
+      reason: "PipGlyph's Universes Beyond Vehicle frame isn't verified in colorless yet",
+      unverified: true,
+      gaps: ["universes-beyond"],
+    });
     // An extended-art one lands on the extended-art frame until its own
     // Universes Beyond dress is verified (TODO 4.25, `ub/extendedart`:
     // tests/unit/creator/ub-extended-art-frame.test.ts).
