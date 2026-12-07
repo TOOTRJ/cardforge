@@ -30,6 +30,7 @@ import { LevelerEditor } from "@/components/creator/panels/leveler-editor";
 import { PrototypeEditor, type PrototypeEditorContext } from "@/components/creator/panels/prototype-editor";
 import { selfReferenceFor } from "@/lib/cards/self-name";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { FuseBarNote } from "@/components/creator/fuse-bar-note";
 import { parseSubtypes } from "@/lib/creator/card-fields";
 import type { RulesAlign } from "@/types/card";
 import { FLAVOR_MARKUP_HINT } from "@/lib/cards/flavor-markup";
@@ -133,6 +134,8 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
           <div className="flex flex-col gap-2">
             <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReference} />
             <SelfNameLiteralNote texts={[field.value]} />
+            {/* The fuse dress (TODO 4.7's fuse, Q3): what its bar prints. */}
+            <FuseBarNote />
             <PipTextEditor
               ref={(handle) => {
                 rulesTextRef.current = handle;

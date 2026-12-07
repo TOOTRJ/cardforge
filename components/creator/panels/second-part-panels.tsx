@@ -46,6 +46,7 @@ import { ChipGroup } from "@/components/ui/chip-group";
 import { ManaCostPicker } from "@/components/cards/mana-cost-picker";
 import { RulesSymbolToolbar } from "@/components/creator/rules-symbol-toolbar";
 import { SelfNameLiteralNote } from "@/components/creator/self-name-literal-note";
+import { FuseBarNote } from "@/components/creator/fuse-bar-note";
 import {
   PipTextEditor,
   type PipTextEditorHandle,
@@ -355,6 +356,9 @@ export function SecondPartRulesField({
           <RulesSymbolToolbar onInsert={onInsertSymbol} selfReference={selfReferenceFor(backType, parseSubtypes(backSubtypes ?? ""))} />
           {/* A card stored with a literal ~ (TODO 6.2): the switch here too. */}
           <SelfNameLiteralNote texts={[backRulesField.value]} />
+          {/* The fuse dress (TODO 4.7's fuse, Q3): the same note as the
+              first half's — the bar is the card's. */}
+          <FuseBarNote />
           <PipTextEditor
             ref={(handle) => {
               backRulesTextRef.current = handle;

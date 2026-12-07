@@ -266,6 +266,7 @@ import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame 
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { fuseLineOf } from "@/lib/cards/fuse";
+import { fuseFollowFrameFor, fuseFollowSaveRefusal, halvesHoldFuseLine } from "@/lib/creator/fuse-follow";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
@@ -2262,6 +2263,75 @@ export function CardCreatorForm({
     setValue("saga_chapters", rows.saga_chapters, { shouldDirty: true });
     setValue("saga_creature_text", rows.saga_creature_text, { shouldDirty: true });
   }, [onSagaCreatureFrame, isEdit, card, kind, defaults, getValues, setValue]);
+  // A NEW split card follows its Fuse line onto the split frame's fuse dress
+  // (TODO 4.7's fuse, owner Q1 of #873 "as recommended";
+  // lib/creator/fuse-follow.ts): once either half's text holds a Fuse line
+  // — the line the bar would print — a card on the split frame moves onto
+  // the dress, and back to split once no half does. Only where the move's
+  // save passes the save's own gates in the colours the card has
+  // (fuseFollowSaveRefusal: the first part's colour, and the second part's
+  // while each part is in its own colour) — silently, as the Nyx follow:
+  // until the owner ticks the dress nothing changes. Real edits only, only
+  // when the halves' answer (or the kind) changes, never on an edit or a
+  // remix (stored cards keep their frame). A Variations pick sticks (the
+  // token text box's rule; a Frame-section pick goes back to automatic), and
+  // an import, an AI fill or an idea settles it where it lands
+  // (settleFuseFollow): an import lands where the import lands it, and the
+  // AI never lands a card on the dress (withoutFuseFrames).
+  const fuseWordsOf = (kindNow: CardKind, front: string | null | undefined, hasBack: boolean | null | undefined, back: string | null | undefined) =>
+    `${kindNow}|${halvesHoldFuseLine(front, hasBack ? back : null)}`;
+  const fuseWords = fuseWordsOf(kind, watched.rules_text, watched.has_back_face, watched.back_face?.rules_text);
+  const lastFuseRef = useRef(fuseWords);
+  // A frame picked under Variations: it sticks while the card stays a split
+  // card (fusePinnedRef — onFramePick, the walk-through's combo under test).
+  const fusePinnedRef = useRef(false);
+  useEffect(() => {
+    if (lastFuseRef.current === fuseWords) return;
+    const [kindBefore] = lastFuseRef.current.split("|");
+    lastFuseRef.current = fuseWords;
+    // Another kind's pick is no split card's (the token's rule).
+    if (kindBefore !== kind) fusePinnedRef.current = false;
+    if (isRevise || !isDirty || fusePinnedRef.current) return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    const holds = halvesHoldFuseLine(getValues("rules_text"), getValues("has_back_face") ? getValues("back_face.rules_text") : null);
+    const next = fuseFollowFrameFor(kind, current, holds);
+    if (next === current) return;
+    const values = getValues();
+    const refusal = fuseFollowSaveRefusal(
+      next,
+      {
+        cardType: values.card_type,
+        supertype: values.supertype,
+        subtypes: parseSubtypes(values.subtypes_text),
+        title: values.title,
+        rulesText: values.rules_text,
+        colorIdentity: values.color_identity,
+        frameStyle: values.frame_style,
+        backColors: values.has_back_face ? values.back_face.color_identity : null,
+      },
+      new Set(verifiedFrameKeys),
+    );
+    if (refusal) return;
+    setValue("frame_style.template", next, { shouldDirty: true });
+  }, [kind, fuseWords, isRevise, isDirty, getValues, setValue, verifiedFrameKeys]);
+  /** An import, an AI fill or an idea wrote the card (or the admin's walk
+   *  through its combo under test): the fuse follow starts from here — the
+   *  frame the card wears stands for the halves it has now. `pinned` sets
+   *  the pick (an import's frame: automatic again; the walk-through's combo:
+   *  pinned); absent, a pick the maker made stays (an AI fill or an idea
+   *  that names no frame) — while the card stays of its kind. */
+  const settleFuseFollow = (pinned?: boolean) => {
+    const [kindBefore] = lastFuseRef.current.split("|");
+    const kindNow = kindFromCard(getValues("card_type"), getValues("frame_style.template"));
+    lastFuseRef.current = fuseWordsOf(
+      kindNow,
+      getValues("rules_text"),
+      getValues("has_back_face"),
+      getValues("back_face.rules_text"),
+    );
+    if (pinned !== undefined) fusePinnedRef.current = pinned;
+    else if (kindBefore !== kindNow) fusePinnedRef.current = false;
+  };
   // The token's frame follows its text (TODO 4.49 (b) and 4.48, owner
   // decisions 2026-09-29). On the 2014–19 arch the text box comes and goes
   // with the rules or flavour text; on the full-art design the height (no
@@ -2464,6 +2534,9 @@ export function CardCreatorForm({
       walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }) >=
       TALL_WALKER_MIN_ROWS;
     walkerRowsPinnedRef.current = manual;
+    // …and the fuse dress's follow (TODO 4.7's fuse): the card's frame
+    // stands for the halves it came with.
+    settleFuseFollow(manual);
     setTokenDefaultFrame(false);
     setSagaDefaultFrame(false);
     // …and its saga look is its own frame (TODO 4.5d).
@@ -3499,6 +3572,10 @@ export function CardCreatorForm({
       fillWrittenParts(written, { revise: isRevise }),
       { ...written, subtypes: written.subtypes_text !== undefined ? parseSubtypes(written.subtypes_text) : undefined },
     );
+    // The AI never moves a card onto the fuse dress (TODO 4.7's fuse — the
+    // dress's AI is its own PR): an idea's Fuse line is the card's from
+    // here, the maker's pick untouched.
+    settleFuseFollow();
   };
 
   // Apply a Scryfall import payload. Fields not present in the patch are
@@ -4407,6 +4484,9 @@ export function CardCreatorForm({
     }
     // The fill's parts, as the AI wrote them (TODO CP1).
     recordAiOrigins(aiOrigins.parts, fillWrittenParts(fill, { revise: isRevise }), fill);
+    // …and never a move onto the fuse dress (TODO 4.7's fuse): the fill's
+    // halves are the card's from here, the maker's pick untouched.
+    settleFuseFollow();
   };
 
   const handleAiFill = async (options: AiFillOptions): Promise<void> => {
@@ -5939,6 +6019,10 @@ export function CardCreatorForm({
                   // A variation picked by hand sticks (owner decision 5); a
                   // frame picked in the Frame section follows the text again.
                   manualTokenFrameRef.current = variation;
+                  // …and so does the fuse dress's or the split frame's
+                  // (TODO 4.7's fuse, Q1): the halves' Fuse line no longer
+                  // moves it.
+                  fusePinnedRef.current = variation;
                   // Either is the user's frame, no longer the default
                   // switch's: a colour picked after it never moves it.
                   setTokenDefaultFrame(false);
