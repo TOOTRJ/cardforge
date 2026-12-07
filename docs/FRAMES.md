@@ -5862,14 +5862,24 @@ with **layout v79** (`CASE_SEE_THROUGH_C_LAYOUT_VERSION`), as v57's
 see-through Universes Beyond frame did: the visual gate holds main's
 baseline and the two `case/c` cases change, so it is a bump — "sweep",
 never a badge, template-scoped to `case` and card-scoped to a card that
-paints the colourless master (`v79Changed`), verification-neutral — and it
-re-bakes NOTHING: `case/c` was never ticked, so no stored card is on it
-(`tests/unit/cards/layout-v79.test.ts`).
+paints the colourless master (`v79Changed`): only a colourless Case is
+re-baked, onto the see-through frame. Production ticked `case/c` on
+2026-12-07 at v78 — on the stand-in, with every other Class / Case colour
+— and held no public or unlisted Class / Case card at merge
+(`tests/unit/cards/layout-v79.test.ts`). The tick is judged AT v79, the
+way 5.11a judged the modal bodies' see-through `c`: a `case/c` tick made
+before v79 verified the stand-in, so it is stale on the admin pages and
+PUBLISHES NOTHING — the creator, every save gate, the import's landing and
+the AI read no `case/c` until the row is ticked again
+(`lib/cards/frame-verification-state.ts` `REPLACED_COLORLESS_MASTER_SINCE`,
+read by `verifiedKeysOfRows`). Every other Case colour's tick stays fresh.
+An edit of a stored card that keeps its frame and colour is not gated, so
+a colourless Case already on `case/c` stays editable.
 
 ADDITIONS: no badge and no stored card re-baked — no stored card sits on
 any of the four templates' new pieces (the textured looks are new
-templates, needing no bump; `case/c` was never verified, its bump, v79,
-re-bakes nothing), and the pairs and the stamp are new switches
+templates, needing no bump; `case/c`'s bump, v79, re-bakes a colourless
+Case alone and its stand-in tick publishes nothing), and the pairs and the stamp are new switches
 each card opts into (a new card starts with them on, an import follows its
 printing). The AI is taught none of them until PR 4 (the designer and its
 lint): `classnyx` / `casenyx` are Class / Case frames by their profile

@@ -1,5 +1,6 @@
 import {
   CARD_LAYOUT_VERSION,
+  CASE_SEE_THROUGH_C_LAYOUT_VERSION,
   VERIFICATION_SCOPED_VERSIONS,
   isRenderStale,
 } from "@/lib/cards/layout-version";
@@ -73,6 +74,40 @@ export function overrideHash(override: unknown): string {
  */
 export const LEGACY_TICK_LAYOUT_VERSION = 33;
 
+/**
+ * Templates whose colourless `c` master was REPLACED at a layout version —
+ * not dressed beside the old one, as 5.11a's see-through `c` was (there the
+ * artifact stand-in still dresses an artifact face, so the old tick keeps
+ * verifying it). A `c` tick made before that version verified a master no
+ * card draws any more: it is STALE (the admin pages ask for a re-tick) and
+ * it PUBLISHES NOTHING (lib/cards/frame-reviews.ts verifiedKeysOfRows: the
+ * creator, every save gate, the import's landing and the AI read no `c` on
+ * the template until the row is ticked again).
+ *
+ *   case: layout v79 (TODO 4.5e PR 3) — the class pack's artifact frame
+ *   standing in → the SEE-THROUGH colourless Case MKM #1 prints. Production
+ *   ticked `case/c` on 2026-12-07 at v78, on the stand-in.
+ *
+ * This is how v79 judges a tick: verification-neutral for every other
+ * Case colour (VERIFICATION_NEUTRAL_VERSIONS), judged at v79 for `case/c`.
+ */
+export const REPLACED_COLORLESS_MASTER_SINCE: Readonly<Record<string, number>> = {
+  case: CASE_SEE_THROUGH_C_LAYOUT_VERSION,
+};
+
+/** Whether a tick of `template` in `colorKey` made at `verifiedLayoutVersion`
+ *  (null: before 0115 recorded one) predates its template's replaced `c`
+ *  master (REPLACED_COLORLESS_MASTER_SINCE) — it verified the old master. */
+export function tickPredatesColorlessMaster(
+  template: string,
+  colorKey: string | null | undefined,
+  verifiedLayoutVersion: number | null | undefined,
+): boolean {
+  if (colorKey !== "c") return false;
+  const since = REPLACED_COLORLESS_MASTER_SINCE[template];
+  return since !== undefined && (verifiedLayoutVersion ?? -1) < since;
+}
+
 export type VerificationSnapshot = {
   verified: boolean;
   verifiedLayoutVersion: number | null;
@@ -137,6 +172,14 @@ export function verificationState(
   ) {
     reasons.push(
       "the colourless master is now the see-through frame (TODO 5.11a: STX #6 Wandering Archaic) — this tick verified the artifact stand-in, so the see-through frame isn't offered until the row is ticked again",
+    );
+  }
+  // A template whose `c` master was REPLACED (REPLACED_COLORLESS_MASTER_SINCE:
+  // the see-through Case, layout v79): a tick from before verified the old
+  // master, and the combo isn't offered until the row is ticked again.
+  if (tickPredatesColorlessMaster(template, snapshot.colorKey, snapshot.verifiedLayoutVersion)) {
+    reasons.push(
+      `the colourless master was replaced at layout v${REPLACED_COLORLESS_MASTER_SINCE[template]} (TODO 4.5e PR 3: the see-through Case, MKM #1 Case of the Shattered Pact) — this tick verified the artifact stand-in, so the frame isn't offered in colourless until the row is ticked again`,
     );
   }
   return { verified: true, stale: reasons.length > 0, legacy, reasons };
