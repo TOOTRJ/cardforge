@@ -46,7 +46,7 @@ const row = (template: string, colors: string[], version = V - 1) => ({
   rules_text: "When this Case enters, draw a card.\nTo solve — You control three artifacts.\nSolved — Scry 1.",
 });
 
-describe("v79 — the see-through colourless Case", () => {
+describe(`v${V} — the see-through colourless Case`, () => {
   it("is shipped, a sweep (never a badge), the latest sweep, and verification-neutral but for `case/c` (below)", () => {
     expect(V).toBe(79);
     expect(CARD_LAYOUT_VERSION).toBeGreaterThanOrEqual(V);
@@ -64,7 +64,7 @@ describe("v79 — the see-through colourless Case", () => {
     expect(isRenderStale(V - 1, "case", undefined, V, { frame_style: { template: "case" }, color_identity: ["white", "blue"] } as never)).toBe(false);
   });
 
-  it("the auto-rebake's read: every other card stamped under v79 is STAMPED, never re-baked — only a colourless Case would be", () => {
+  it(`the auto-rebake's read: every other card stamped under v${V} is STAMPED, never re-baked — only a colourless Case would be`, () => {
     for (const [t, colors] of [["case", ["blue"]], ["class", ["colorless"]], ["casenyx", ["blue"]], ["m15", ["colorless"]]] as const) {
       expect(classifyForSweep(row(t, [...colors])), `${t} ${colors}`).toBe("stamp");
       expect(rebakeVerdictFor(row(t, [...colors]) as never, { kind: "sweep" }), `${t} ${colors}`).toBe("stamp");
@@ -80,7 +80,7 @@ describe("v79 — the see-through colourless Case", () => {
     expect(frameGateError("case", ["colorless"], new Set([...everyOther, "case/c"]), { cardType: "enchantment" })).toBeNull();
   });
 
-  it("judges a `case/c` tick AT v79: one from before verified the stand-in — stale, and it publishes nothing", () => {
+  it(`judges a \`case/c\` tick AT v${V}: one from before verified the stand-in — stale, and it publishes nothing`, () => {
     expect(REPLACED_COLORLESS_MASTER_SINCE).toEqual({ case: V });
     const tick = (colorKey: string, version: number | null) =>
       verificationState({ verified: true, verifiedLayoutVersion: version, verifiedOverrideHash: version === null ? null : "none", colorKey }, "case", "none", V);
@@ -88,7 +88,7 @@ describe("v79 — the see-through colourless Case", () => {
     const old = tick("c", V - 1);
     expect(old.verified).toBe(true);
     expect(old.stale).toBe(true);
-    expect(old.reasons.join(" ")).toMatch(/colourless master was replaced at layout v79/);
+    expect(old.reasons.join(" ")).toContain(`colourless master was replaced at layout v${V}`);
     expect(tick("c", null).stale).toBe(true); // a pre-0115 tick too
     expect(tick("c", V).stale).toBe(false);
     // Every other Case colour, and every other template's `c`, stays fresh.
