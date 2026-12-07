@@ -10754,6 +10754,25 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SLOT,
   },
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up, owner approval
+  // 2026-12-07): the pack's bronze 'Vehicle Frame' where m15ubartifact has
+  // its silver one, under the same bars, box and pinline — so
+  // m15ubartifact's slots, crown (a colourless Vehicle's the artifact
+  // silver "a", as m15vehicle's), triangle notch and collector line — and
+  // the pack's ONE brown plate (`m15/ub/pt/v.png`) under every colour key
+  // with WHITE digits, as m15vehicle draws m15PTV: 44 plain printings, 40K
+  // 2022 → FIN 2025. Its two-colour dress is m15ubartifact's split over the
+  // bronze frame (ACR #58 Jackdaw), no hybrid. An ADDITION: a new template
+  // no stored card sits on.
+  m15ubvehicle: {
+    ...M15ARTIFACT,
+    label: "M15 Universes Beyond Vehicle",
+    pt: { ...M15ARTIFACT.pt!, plateAssetPathTemplate: "/frames/m15ubvehicle/pt/{color}.png", colorHex: VEHICLE_PT_INK },
+    overlays: [{ ...UB_CROWN, keyMap: { c: "a" } }, { ...M15UB_HOLO_STAMP, keyMap: { c: "a" } }],
+    twoColorMasters: ["split"],
+    collector: M15_COLLECTOR,
+    nickname: NICKNAME_SLOT,
+  },
   // A land creature (Dryad Arbor's kind) draws the spell frame's plates.
   m15ubland: {
     ...M15LAND,

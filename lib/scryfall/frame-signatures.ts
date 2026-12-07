@@ -854,6 +854,14 @@ type Outcome = {
    *  promo frame (4.37's), and only their own design on the borderless
    *  textless frame (4.11's). */
   nearestOnceVerified?: { reason: Text; blockedBy?: BlockedBy };
+  /** FrameMatch.onceVerifiedFallback, named by the rule: the frame that
+   *  stands in for `onceVerified` while that one isn't verified in the
+   *  card's colour and this one is — judged by the rule's
+   *  `gapsOnceVerified` there (the first that holds says why it is
+   *  `nearest`). The Universes Beyond Vehicle (TODO 4.25 follow-up): the
+   *  Vehicle frame, where the import landed before the dress existed. (The
+   *  M20+ Nyx token's plain twin is derived, TODO 4.51.) */
+  onceVerifiedFallback?: FrameTemplate;
   /** FrameMatch.landOnOnceVerified: the frame the import lands on once it is
    *  verified, for the printings `match` holds on — `template` stays the
    *  printing's own frame and the status its own. A match whose reason is
@@ -2208,6 +2216,28 @@ const BROWN_PLATE_VEHICLE: Match = {
   kinds: ["artifact"],
   subtypesAny: ["Vehicle"],
   notCollectorIds: SILVER_PLATE_VEHICLE_PINS,
+};
+
+/**
+ * The Universes Beyond Vehicles the Universes Beyond Vehicle frame draws
+ * (TODO 4.25 follow-up, owner approval 2026-12-07; Scryfall 2026-12-06: 44
+ * printings — 40K #156–167's seven and their surge foils, LTR #89, PF23 #4,
+ * WHO #93 / #171 / #177 / #179 / #187 and their surge foils, PIP #22 / #128
+ * / #141 and #550 / #656 / #669, ACR #58 / #68, FIN #24 / #47 / #60 / #64 /
+ * #110 / #252 / #267, FIC #45, PFIN #60s / #267s): a brown-plate Vehicle on
+ * the plain black-bordered 2015 frame in the Universes Beyond dress, layout
+ * `normal` — never a foil-etched or inverted dress (ACR #239 / #252), a
+ * double-faced card (FIN #73 / #272's Vehicle backs) or a printing an
+ * earlier rule takes (extended art, borderless, the showcases). Every one
+ * prints the pack's bronze 'Vehicle Frame' with the colour's streaked bars
+ * and box and the brown plate with white digits.
+ */
+const UB_VEHICLE_DRAWS: Match = {
+  ...BROWN_PLATE_VEHICLE,
+  borders: ["black"],
+  layouts: ["normal"],
+  effectsNone: ["etched", "inverted"],
+  allOf: [UB_DRESS],
 };
 
 /** The gap rule of the Nyx starfield, naming the Nyx frame once it is
@@ -4832,6 +4862,34 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // silver-plated print (SILVER_PLATE_VEHICLE_PINS) keep the `vehicle` gap —
   // the extended-art and borderless ones LANDING on the Vehicle frame once
   // it is verified (their rules' `landOnOnceVerified`), still `nearest`.
+  // A Universes Beyond Vehicle on the plain 2015 frame (TODO 4.25
+  // follow-up, owner approval 2026-12-07; UB_VEHICLE_DRAWS: 44 printings,
+  // 40K 2022 → FIN 2025) prints the Vehicle frame in the Universes Beyond
+  // dress — the pack's bronze 'Vehicle Frame', the streaked bars and box,
+  // the brown plate with white digits. Once `m15ubvehicle` is verified in
+  // the card's colour this rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`: the crown, the two-colour split and the triangle
+  // stamp are drawn there). Until then the import lands where it did before
+  // the frame existed (the `vehicle/2015` rule's `universes-beyond` gap):
+  // the Vehicle frame where IT is verified in the colour
+  // (`onceVerifiedFallback`), nearest, the dress its gap; else the artifact
+  // frame. Every other Universes Beyond Vehicle (extended art, borderless,
+  // the etched run, a Vehicle back) keeps its rule and gap.
+  {
+    key: "ub/vehicle",
+    exactLabel: "Universes Beyond Vehicle frame (2021–25)",
+    match: UB_VEHICLE_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "m15ubvehicle",
+      exactOnceVerified: true,
+      onceVerifiedFallback: "m15vehicle",
+      reason: "PipGlyph's Universes Beyond Vehicle frame isn't verified yet",
+      blockedBy: "4.25",
+    },
+    gapsOnceVerified: M15_ERA_GAPS.filter((gap) => gap !== "vehicle"),
+  },
   ...withGaps(
     {
       key: "vehicle/2015",
@@ -5382,9 +5440,21 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // full-art template once verified; until the dress is, the plain template
   // — nearest, with whatever of the rule's gaps it doesn't draw (the
   // starfield first) — where that one is verified, as before the dress.
+  // The rule may name such a stand-in itself (the Universes Beyond
+  // Vehicle's: the Vehicle frame, TODO 4.25 follow-up) — only one that
+  // dresses this card as it stands.
   let onceVerifiedFallback: FrameMatch["onceVerifiedFallback"];
-  if (onceVerified && rule.outcome.exactOnceVerified && isM20NyxTokenTemplate(onceVerified)) {
-    const plain = m20TokenTwinWithoutNyx(onceVerified);
+  const namedFallback = rule.outcome.onceVerifiedFallback;
+  const plainFrame =
+    onceVerified && rule.outcome.exactOnceVerified
+      ? isM20NyxTokenTemplate(onceVerified)
+        ? m20TokenTwinWithoutNyx(onceVerified)
+        : namedFallback && !(kind && kindMisfit(namedFallback, kind, ctx))
+          ? namedFallback
+          : undefined
+      : undefined;
+  if (plainFrame) {
+    const plain = plainFrame;
     const plainGaps = holding(rule.gapsOnceVerified, plain);
     if (plainGaps.length > 0) {
       const first = GAPS[plainGaps[0]!];
@@ -5464,7 +5534,7 @@ const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([
  *  crown, 4.6a, and the pairs, 4.6b; the borderless, extended-art and snow
  *  frames theirs, 4.6f) — or, for the gold-split gap, where the frame's
  *  two-colour printings are its plain gold master (GOLD_PAIR_TEMPLATES). */
-const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "extendedartub", "extendedartubland"]);
+const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland"]);
 
 function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): boolean {
   switch (gap) {

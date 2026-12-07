@@ -697,6 +697,89 @@
       ]
     }
   },
+  "m15ubvehicle": {
+    "note": "The Universes Beyond Vehicle frame (TODO 4.25 follow-up): plain black-bordered Vehicle printings with the triangle stamp, 40K 2022 → FIN 2025 — the pack's bronze Vehicle frame under the colour's streaked bars and box, the brown P/T plate with white digits. Non-legendary first where one was printed; red and two colours print only legends (the crown is drawn). m: two-colour Vehicles, which print the split box and pinline over gold bars (ACR #58 Jackdaw, u|r — the pair masters ride this tick); no three-colour Vehicle was printed on the frame. g: no green Universes Beyond Vehicle.",
+    "colors": {
+      "w": [
+        {
+          "name": "Magitek Armor",
+          "set": "fin",
+          "scryfallId": "59c4a1a2-623c-43b2-8005-ecb5c6436c10"
+        },
+        {
+          "name": "The Prydwen, Steel Flagship",
+          "set": "pip",
+          "scryfallId": "9c0a8eda-bfeb-4fd9-9e41-12fce02883d8"
+        }
+      ],
+      "u": [
+        {
+          "name": "Cargo Ship",
+          "set": "fin",
+          "scryfallId": "932b865c-bfe7-4bb7-82e9-2403cf0e0522"
+        },
+        {
+          "name": "The Lunar Whale",
+          "set": "fin",
+          "scryfallId": "ae875471-346c-4a76-b26f-b7205dad5b80"
+        },
+        {
+          "name": "The Prima Vista",
+          "set": "fin",
+          "scryfallId": "e3998132-5746-4dde-9529-97d3ad7d7361"
+        }
+      ],
+      "b": [
+        {
+          "name": "Phantom Train",
+          "set": "fin",
+          "scryfallId": "7a50d2ac-101d-41e1-b400-18fa7d2d7125"
+        },
+        {
+          "name": "Grond, the Gatebreaker",
+          "set": "ltr",
+          "scryfallId": "4bc61b28-afdd-4de9-829b-ffe5ca7c7f19"
+        },
+        {
+          "name": "The Falcon, Airship Restored",
+          "set": "fic",
+          "scryfallId": "080fc2be-d463-4e8e-ba42-8f3cb0c95ed3"
+        }
+      ],
+      "r": [
+        {
+          "name": "RMS Titanic",
+          "set": "who",
+          "scryfallId": "3f5bcf60-f956-4e0d-beb7-a7f5c1c83692"
+        }
+      ],
+      "g": null,
+      "c": [
+        {
+          "name": "Cybership",
+          "set": "who",
+          "scryfallId": "b0b9d006-7179-4d59-88ef-34b4d4b2e2fc"
+        },
+        {
+          "name": "Recon Craft Theta",
+          "set": "pip",
+          "scryfallId": "21aa59d3-e786-4ba0-9802-01b57597cda2"
+        },
+        {
+          "name": "Adventurer's Airship",
+          "set": "fin",
+          "scryfallId": "0a1d6dcd-bd41-4f57-a35b-6613811fe4d4"
+        }
+      ],
+      "m": [
+        {
+          "name": "Jackdaw",
+          "set": "acr",
+          "scryfallId": "63056bb9-e825-418a-a8ff-692980aa65fe"
+        }
+      ]
+    }
+  },
   "m15nyx": {
     "note": "The Nyx dress (TODO 4.7): plain black-bordered, non-legendary printings that wear the starfield on the 2015 frame — an enchantment creature first (Theros Beyond Death 2020, with its P/T plate), then a plain enchantment from Foundations 2024 on, then another creature. c: the one colourless print on the silver starfield (SOC #131; CLB #1 Faceless One prints a tan frame of its own). m: gold — five colours, three colours, and a two-colour card, which prints the split box and pinline over the gold starfield (the pair masters ride this tick).",
     "colors": {

@@ -805,6 +805,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15ub: ["creature", "instant", "sorcery", "enchantment"],
   m15ubartifact: ["artifact", "creature"],
   m15ubland: ["land"],
+  // …and its Vehicle (TODO 4.25 follow-up), new too: an artifact whose
+  // subtype says Vehicle (SUBTYPE_DRESSES), as the Vehicle frame it dresses.
+  m15ubvehicle: ["artifact"],
   // The 1997 frame's reprint look (TODO 4.10e) is new — no stored card sits
   // on it — and a skin of the Retro standard and land frame: the kinds the
   // 1997 standard dresses (an artifact on the spell frame, its `a` master),
@@ -1061,6 +1064,13 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // frame), never the M15 artifact frame.
   extendedartstation: { subtype: "Spacecraft", plural: "Spacecraft", base: "extendedart", look: "extended art, tiers in the text box", follow: false },
   m15borderlessstation: { subtype: "Spacecraft", plural: "Spacecraft", base: "m15borderlessartifact", look: "borderless, tiers in the text box", follow: false },
+  // The Vehicle frame's Universes Beyond dress (TODO 4.25 follow-up, owner
+  // approval 2026-12-07): the same gate, a PICK, never followed — the
+  // Universes Beyond frames are no new card's frame (a stored skin, reached
+  // by a pick or an import). Its base is the frame it re-dresses, the
+  // Universes Beyond artifact frame: a card whose subtypes stop saying
+  // Vehicle goes back there, never to the M15 artifact frame.
+  m15ubvehicle: { subtype: "Vehicle", plural: "Vehicles", base: "m15ubartifact", look: "Universes Beyond's streaked bars over bronze, with white numbers on a brown plate", follow: false },
   // The Class and Case frames (TODO 4.5e; owner decision 2, 2026-12-04):
   // looks of the Enchantment kind — a NEW enchantment whose subtypes say
   // Class (or Case) follows onto its frame where it is verified in the

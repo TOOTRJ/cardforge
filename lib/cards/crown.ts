@@ -190,6 +190,20 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
     m: ref("Anikthea, Hand of Erebos", "cmm", "773", "a71221a0-c474-4da1-9970-bb5adaad4f4d"),
     gw: ref("Calix, Guided by Fate", "mat", "165", "581e61d0-95b2-433b-b835-86f00bfb840b"),
   },
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up): the standard
+  // Universes Beyond crown over the bronze frame — a crowned print per
+  // colour from Fallout, Final Fantasy, The Lord of the Rings and Doctor
+  // Who, Bessie for `c` (the artifact silver A crown, as the Vehicle
+  // frame's) and Assassin's Creed's Jackdaw for the u|r split crown. No
+  // green or three-colour Universes Beyond Vehicle was printed.
+  m15ubvehicle: {
+    w: ref("The Prydwen, Steel Flagship", "pip", "22", "9c0a8eda-bfeb-4fd9-9e41-12fce02883d8"),
+    u: ref("The Lunar Whale", "fin", "60", "ae875471-346c-4a76-b26f-b7205dad5b80"),
+    b: ref("Grond, the Gatebreaker", "ltr", "89", "4bc61b28-afdd-4de9-829b-ffe5ca7c7f19"),
+    r: ref("RMS Titanic", "who", "93", "3f5bcf60-f956-4e0d-beb7-a7f5c1c83692"),
+    c: ref("Bessie, the Doctor's Roadster", "who", "171", "e5bb585d-2b49-44a0-93d0-98dc8e0727c2"),
+    ur: ref("Jackdaw", "acr", "58", "63056bb9-e825-418a-a8ff-692980aa65fe"),
+  },
   extendedartubland: {
     u: ref("Trenzalore Clocktower", "who", "1054", "7f517d29-aa30-4890-ba4e-b572ac873bb4"),
     b: ref("The Black Gate", "ltc", "160", "d6f6dca3-c618-4916-b93c-17c83ac3af0b"),
