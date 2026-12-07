@@ -40,7 +40,7 @@ describe("the glyph", () => {
     const notice = fs.readFileSync(path.join(ROOT, "public/fonts/mana-OFL.txt"), "utf8");
     expect(notice).toContain("mana-font 1.18.0");
     expect(notice).toContain("lib/cards/list-stamp.ts (LIST_STAMP_GLYPH_PATH)");
-    expect(notice).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    expect(notice).toContain("licensed under the SIL Open Font License, Version 1.1.");
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "node_modules/mana-font/package.json"), "utf8")) as { version: string };
     expect(pkg.version).toBe("1.18.0");
     expect(fs.readFileSync(path.join(ROOT, "lib/cards/list-stamp.ts"), "utf8")).toContain("public/fonts/mana-OFL.txt");
