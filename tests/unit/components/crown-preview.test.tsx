@@ -123,7 +123,9 @@ describe("the preview draws the bake's crown", () => {
       card({ frameStyle: { template: "m15", crown: false } }),
       card({ supertype: null }),
       card({ cardType: "planeswalker", loyalty: "3", frameStyle: { template: "m15pw", crown: true } }),
-      card({ cardType: "token", frameStyle: { template: "m15token", crown: true } }),
+      // (A token on m15: that crown is no token's. The arch draws a token's
+      // own gold crown since TODO 4.53b — arch-token-crown-preview.test.tsx.)
+      card({ cardType: "token", frameStyle: { template: "m15", crown: true } }),
       card({ frameStyle: { template: "m15devoid", crown: true } }),
       card({ frameStyle: { template: "m15borderlessland", crown: true } }),
     ]) {
