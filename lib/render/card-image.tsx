@@ -3729,7 +3729,7 @@ function LoyaltyRowsBake({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={`badge-${b.row}`}
-          src={getPlateDataUrlForPath(loyaltyBadgeAssetFor(abilities[b.row].cost ?? ""), "c") ?? ""}
+          src={getPlateDataUrlForPath(loyaltyBadgeAssetFor(abilities[b.row].cost ?? "", rows.badgeSet), "c") ?? ""}
           width={b.art.width}
           height={b.art.height}
           alt=""
@@ -4973,7 +4973,7 @@ export function frameAssetPathsFor(source: CardPreviewData): string[] {
   }
   if (layout.loyaltyRows && showsLoyalty(card.cardType) && !layout.textless) {
     for (const ability of resolveLoyaltyRows(card.faceContent, card.rulesText)) {
-      if (ability.cost) paths.push(loyaltyBadgeAssetFor(ability.cost));
+      if (ability.cost) paths.push(loyaltyBadgeAssetFor(ability.cost, layout.loyaltyRows.badgeSet));
     }
   }
   // The saga rail's chapter badge and row divider (TODO 4.21c) — bucket

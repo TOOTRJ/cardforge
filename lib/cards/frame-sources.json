@@ -19679,6 +19679,15 @@
       ],
       "loyalty/c": [
         "m15pw/loyalty/c.png@117ad7df3f73 (luma inverted)"
+      ],
+      "loyaltyup": [
+        "public/frames/m15pw/loyaltyup.png@1b4ada38ab5a (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
+      ],
+      "loyaltydown": [
+        "public/frames/m15pw/loyaltydown.png@6bdbdeda2f19 (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
+      ],
+      "loyaltynaught": [
+        "public/frames/m15pw/loyaltynaught.png@8b5e5fe03e40 (rule D: the face inverted, the ring at 0.6, 2 px black lines either side of it)"
       ]
     },
     "changedPixels": {
@@ -19844,13 +19853,103 @@
       "mh2sketch/ur-h.png",
       "mh2sketch/w.png",
       "mh2sketch/wb-h.png",
-      "mh2sketch/wu-h.png"
+      "mh2sketch/wu-h.png",
+      "public/frames/m15pw/loyaltydown.png",
+      "public/frames/m15pw/loyaltynaught.png",
+      "public/frames/m15pw/loyaltyup.png"
     ],
     "notes": [
       "TODO 4.67 follow-up (owner 2026-12-05: the walker rule lifted): the Modern Horizons 2 sketch showcase's planeswalkers (MH2 #363 Dakkon, Shadow Slayer; #367 Geyadrone Dihada; #368 Grist, the Hunger Tide, 2021) — Card Conjurer's sketch pack draws the regular frame only",
       "the TALL walker: all three print a static ability over three loyalty rows on the type bar and box 138 px above the regular walker's (TALL_WALKER_SHIFT_PCT); no bordered tall walker master is published, so the shape is m15pw's alpha with its rows re-mapped",
       "the pairs (two-colour dress, opt-in per card) are the pack's HYBRID pair masters: #368 Grist ({1}{B}{G}, gold) prints white bars over a black | green field, the hybrid master's drawing",
       "c = the sketch pack's colourless frame (mh2sketch/c) on the opaque shape: a render stand-in (no colourless walker is printed)"
+    ]
+  },
+  "mh2sketchpwholostamp": {
+    "source": "pipglyph",
+    "converter": "scripts/build-borderless-stamp.mjs",
+    "derivedFrom": "the published Modern Horizons 2 sketch walker masters named per key below (PipGlyph's own re-cut: see \"mh2sketchpw\")",
+    "output": "180x42 at 660,1896 of the 1500x2100 card (1:1 at HD), webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "lift": "the master's own column, read 2-px samples of WALKER_ARCH_LIFT_PX rows further down (|x - 750| = 0, 2, 4, …; linear between): 24.3 24.3 24.2 24.2 24.2 24.1 24.1 24.1 23.9 23.7 23.5 23.2 22.8 22.5 22.2 22 21.7 21.2 20.7 20.3 19.9 19.4 18.8 18.3 17.7 17 16.3 15.7 14.9 14.1 13.3 12.4 11.5 10.6 9.6 8.5 7.4 6.3 5.1 3.8 2.4 1.2 0.3 0",
+      "layer": "per pixel, the layer that over the master gives the lifted master (premultiplied): alpha (want − under) / (1 − under), clear where the master already shows it; rows from the black bar (1938) down are the master's black"
+    },
+    "colors": {
+      "w": [
+        "mh2sketchpw/w.png (published, sha256 fd606f8f1934): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "u": [
+        "mh2sketchpw/u.png (published, sha256 5039b0cf314e): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "b": [
+        "mh2sketchpw/b.png (published, sha256 6557c3c07904): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "r": [
+        "mh2sketchpw/r.png (published, sha256 f1bbc067e089): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "g": [
+        "mh2sketchpw/g.png (published, sha256 f86cf5fb5e8e): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "m": [
+        "mh2sketchpw/m.png (published, sha256 4b0e9b17c6b8): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "c": [
+        "mh2sketchpw/c.png (published, sha256 a1dacf725361): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "wu": [
+        "mh2sketchpw/wu.png (published, sha256 061e7426bd7a): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "wb": [
+        "mh2sketchpw/wb.png (published, sha256 3814244e01fc): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "ub": [
+        "mh2sketchpw/ub.png (published, sha256 190b5b8723a7): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "ur": [
+        "mh2sketchpw/ur.png (published, sha256 6a2985c8ff29): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "br": [
+        "mh2sketchpw/br.png (published, sha256 625eaf0b14fb): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "bg": [
+        "mh2sketchpw/bg.png (published, sha256 431cb069c342): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "rg": [
+        "mh2sketchpw/rg.png (published, sha256 4d4a398b378e): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "rw": [
+        "mh2sketchpw/rw.png (published, sha256 c89f1b5085bf): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "gw": [
+        "mh2sketchpw/gw.png (published, sha256 ed42c31ea14f): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ],
+      "gu": [
+        "mh2sketchpw/gu.png (published, sha256 153fa9ebeca8): its pinline lifted along the printed arch; worst 0.63 levels from the lifted master over four flat arts"
+      ]
+    },
+    "sourceFiles": [
+      "mh2sketchpw/b.png",
+      "mh2sketchpw/bg.png",
+      "mh2sketchpw/br.png",
+      "mh2sketchpw/c.png",
+      "mh2sketchpw/g.png",
+      "mh2sketchpw/gu.png",
+      "mh2sketchpw/gw.png",
+      "mh2sketchpw/m.png",
+      "mh2sketchpw/r.png",
+      "mh2sketchpw/rg.png",
+      "mh2sketchpw/rw.png",
+      "mh2sketchpw/u.png",
+      "mh2sketchpw/ub.png",
+      "mh2sketchpw/ur.png",
+      "mh2sketchpw/w.png",
+      "mh2sketchpw/wb.png",
+      "mh2sketchpw/wu.png"
+    ],
+    "notes": [
+      "PipGlyph's own derivation (TODO 4.67 follow-up): the holofoil stamp's notch on the Modern Horizons 2 sketch walker — the ability box's foot (its black outline and the rim under it) arched over the oval, as MH2 #363 / #367 / #368 (stamped mythics) draw it. No CC piece and no scan is read by the build: every painted pixel is the published master's own outline, rim and black, moved up.",
+      "The arch is scripts/lib/borderless-stamp.mjs WALKER_ARCH_LIFT_PX (thirteen stamped borderless walkers, 24.3 px at the centre from x 666 to x 834): the three sketch walkers read the same arch within the scans' precision (25.7 ± 1.5 px, x 660–840). Above it the box keeps its own pixels.",
+      "The oval is drawn by both renderers over the black (our own art, lib/cards/holo-stamp-art.ts) at M15's oval, as on the borderless walkers. Nothing of a hologram is in a piece."
     ]
   },
   "mh2sketchsaga": {

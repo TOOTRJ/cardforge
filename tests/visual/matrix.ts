@@ -2178,6 +2178,25 @@ export function visualCases(): VisualCase[] {
   // The sketch walker (MH2 #363 Dakkon, gold): the tall box's rows, the
   // inverted shield and its dark digits under the foil's mask.
   add("mh2sketchpw", "planeswalker", "wub", "long", { finish: "foil", suffix: "@foil" });
+  // …and its three white badges in one card — the naught "0" no other
+  // walker case draws (the #871 check), with the up and the down.
+  add("mh2sketchpw", "planeswalker", "b", "short", {
+    suffix: "@badges",
+    row: {
+      rules_text: "+1: Draw a card.\n0: Create a 2/2 black Zombie creature token.\n-3: Destroy target creature.",
+      face_content: {
+        v: 1,
+        loyalty: {
+          abilities: [
+            { cost: "+1", text: "Draw a card." },
+            { cost: "0", text: "Create a 2/2 black Zombie creature token." },
+            { cost: "-3", text: "Destroy target creature." },
+          ],
+        },
+      },
+      flavor_text: null,
+    },
+  });
   // The adventure's storybook page in its spell's colour (owner decision
   // 2026-10-22: pre-cut pieces, `adventure/page/<key>`): WOE #221's red page
   // beside a black frame, WOE #229's white page beside red, a green page at
@@ -3219,6 +3238,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // …and the borderless walkers' (owner Round 70: the window's arch, drawn
   // above the ability rows).
   "m15borderlesspw", "m15borderlesspwtall",
+  // …and the MH2 sketch walker's (a TODO 4.67 follow-up: its foot lifted
+  // along the walkers' arch).
+  "mh2sketchpw",
   // TODO 4.11: the Lord of the Rings scroll's triangle notch (the pack's own
   // piece per key).
   "lotrscroll",
@@ -3311,6 +3333,8 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.67: the Modern Horizons 2 sketch pairs (the split strip lifted
   // with each pair master's foot; the hybrid and artifact pairs share it).
   "mh2sketch", "mh2sketchartifact",
+  // …and its walker's pairs (a 4.67 follow-up: each pair master's own foot).
+  "mh2sketchpw",
   // TODO 4.27b: the Prepare pairs (a piece per pair master, either dress)
   // and the extended-art dress's.
   "prepare", "extendedartprepare",

@@ -250,6 +250,9 @@ describe("bake path = preview path", () => {
                                     : template === "mh2sketch" || template === "mh2sketchartifact"
                                       ? // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67).
                                         "mh2sketchholostamp"
+                                    : template === "mh2sketchpw"
+                                      ? // …and its walker's (a 4.67 follow-up: the walkers' arch).
+                                        "mh2sketchpwholostamp"
                                     : template === "prepare" || template === "extendedartprepare"
                                       ? // …and the Prepare frame's lifted foot, both looks (4.27b).
                                         "prepareholostamp"
@@ -412,9 +415,11 @@ describe("bake path = preview path", () => {
     // page runs down into the arch: `<key>/page-<page>`, pageKeyed) — and the leveler frame's (TODO 4.5e): M15's slot, so
     // twelve M15-family entries — and the Prototype frame's (TODO 4.7): the
     // same slot, its keys the artifact's (keyMap), so thirteen.
+    // …and the Modern Horizons 2 sketch walker's (a 4.67 follow-up): 7 keys +
+    // 10 pairs.
     // …and the Class and Case frames' (TODO 4.5e PR 2): ONE key each (`k`,
     // the black border risen — the same piece over every master).
-    expect(notches).toBe((9 + 10) * 13 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + 1 * 2);
+    expect(notches).toBe((9 + 10) * 13 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 2);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

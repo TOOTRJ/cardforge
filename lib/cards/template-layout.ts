@@ -1126,6 +1126,12 @@ export type FrameProfile = {
     /** Alternating row backdrops (odd/even), translucent over the art. */
     stripeAHex: string;
     stripeBHex: string;
+    /** The body's own loyalty-cost badges (TODO 4.5b b3): the three shapes'
+     *  art, the M15 set's geometry (LOYALTY_BADGE_ART). Unset = MSE's M15
+     *  set, every walker's but the MH2 sketch walker's (its print's white
+     *  badges, TODO 4.67 follow-up). Read through loyaltyBadgeAssetFor by
+     *  both renderers and the bake's preload. Code-owned. */
+    badgeSet?: LoyaltyBadgeSet;
   };
   /** Saga chapter rail (TODO 4.21c = 3.7). When set, the card's rules text is
    *  parsed into a reminder block and chapters (parseChapters in
@@ -1579,6 +1585,10 @@ const LOYALTY_BADGE_ASSETS = {
   zero: "/frames/m15pw/loyaltynaught.png",
 } as const;
 
+/** A body's own loyalty-cost badges, by shape (FrameProfile.loyaltyRows
+ *  .badgeSet): art drawn on the M15 badges' geometry. */
+export type LoyaltyBadgeSet = Readonly<Record<keyof typeof LOYALTY_BADGE_ASSETS, string>>;
+
 export function loyaltyBadgeShapeFor(
   cost: string,
 ): keyof typeof LOYALTY_BADGE_ASSETS {
@@ -1587,9 +1597,11 @@ export function loyaltyBadgeShapeFor(
   return "zero";
 }
 
-/** The badge PNG for a loyalty cost ("+1" → the peaked-top shield). */
-export function loyaltyBadgeAssetFor(cost: string): string {
-  return LOYALTY_BADGE_ASSETS[loyaltyBadgeShapeFor(cost)];
+/** The badge PNG for a loyalty cost ("+1" → the peaked-top shield) — the
+ *  body's own set where its profile names one (loyaltyRows.badgeSet), else
+ *  the M15 set. */
+export function loyaltyBadgeAssetFor(cost: string, set?: LoyaltyBadgeSet | null): string {
+  return (set ?? LOYALTY_BADGE_ASSETS)[loyaltyBadgeShapeFor(cost)];
 }
 
 const INK_DARK = "#17120c";
@@ -6471,9 +6483,11 @@ const MH2SKETCHSAGA: FrameProfile = { ...SAGA, label: "Sketch Saga" };
 // walker's shift, and its own walker anatomy: print's shield has a WHITE face
 // and a dark rim with BLACK digits (the m15pw shield's luma inverted, cut
 // into its own plate) and its rows one even white wash (no alternate stripe;
-// print separates them with a pencil line no renderer draws yet). The
-// loyalty-cost badges are every walker's (MSE's M15 set) until a body can
-// name its own (4.5b b3: print's are white). No crown (none prints); M15's
+// print separates them with a pencil line no renderer draws yet). Its
+// loyalty-cost badges are its own (4.5b b3, loyaltyRows.badgeSet): print's
+// WHITE badges with black digits — the M15 set's art by rule D (the face
+// inverted, the ring at 0.6, a 2 px black line on both its sides:
+// scripts/lib/mh2-sketch-walker.mjs sketchBadge). No crown (none prints); M15's
 // collector line, opt-in; the two-colour dress from the pack's HYBRID pair
 // masters (#368 Grist, gold, prints white bars over a black | green field).
 const MH2SKETCHPW_STRIPE = "rgba(248,248,250,0.88)";
@@ -6483,7 +6497,8 @@ const MH2SKETCHPW_WALKER = (() => {
   return walkerAnatomy({
     shield: { ...shield, colorHex: INK_DARK },
     stripes: { a: MH2SKETCHPW_STRIPE, b: MH2SKETCHPW_STRIPE },
-    badgeTextHex: WALKER_BADGE_TEXT_HEX,
+    badges: { up: "/frames/mh2sketchpw/loyaltyup.png", down: "/frames/mh2sketchpw/loyaltydown.png", zero: "/frames/mh2sketchpw/loyaltynaught.png" },
+    badgeTextHex: INK_DARK,
     maxSizePct: WALKER_MAX_SIZE_PCT,
     rulesBackdropHex: MH2SKETCHPW_STRIPE,
   });
@@ -9315,6 +9330,34 @@ export const M15BORDERLESSSTATION_HOLO_STAMP: FrameOverlaySlot = {
  * it), as on the other borderless frames. Opt-in per card: declaring it
  * changes no stored card.
  */
+/**
+ * The holofoil stamp's notch on the MH2 sketch walker (TODO 4.67 follow-up):
+ * MH2 #363 / #367 / #368 are stamped mythics whose ability box's foot
+ * arches over the oval as the borderless walkers' does. Ours is PipGlyph's
+ * own derivation (scripts/build-borderless-stamp.mjs, the folder
+ * MH2_SKETCH_WALKER_STAMP_FOLDERS in scripts/lib/borderless-stamp.mjs): each
+ * master's own outline and rim LIFTED along the walkers' measured arch, in
+ * the borderless walkers' box — the sketch walker's foot is their structure
+ * (the outline at 1922). Keys: the seven and the ten pairs (a pair's foot
+ * is its own colours). The keep-out is the borderless walkers' (the same
+ * outline and rules box). Opt-in per card like every stamp.
+ */
+export const MH2SKETCHPW_HOLO_STAMP: FrameOverlaySlot = {
+  anatomy: "holoStamp",
+  // WALKER_NOTCH_BOX in scripts/lib/borderless-stamp.mjs (MH2_SKETCH_WALKER_ARCH = WALKER_ARCH).
+  rect: { leftPct: (660 / 1500) * 100, topPct: (1896 / 2100) * 100, widthPct: (180 / 1500) * 100, heightPct: (42 / 2100) * 100 },
+  assetPathTemplate: "/frames/mh2sketchpwholostamp/{key}.png",
+  keys: ["w", "u", "b", "r", "g", "m", "c", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
+  stamp: {
+    shape: "oval",
+    oval: M15_HOLO_STAMP_OVAL,
+    keepOut: M15BORDERLESSPW_HOLO_STAMP_KEEP_OUT,
+    keepOutShape: M15BORDERLESSPW_HOLO_STAMP_KEEP_OUT_SHAPE,
+    ownShapeOnly: true,
+    aboveRows: true,
+  },
+};
+
 export const M15BORDERLESSPW_HOLO_STAMP: FrameOverlaySlot = {
   anatomy: "holoStamp",
   // WALKER_NOTCH_BOX in scripts/lib/borderless-stamp.mjs (a unit test holds
@@ -10990,11 +11033,12 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // pairs (no two-colour sketch saga is printed — a pair draws gold).
   mh2sketchaftermath: { ...MH2SKETCHAFTERMATH, partColorSeam: AFTERMATH_PART_SEAM },
   mh2sketchsaga: MH2SKETCHSAGA,
-  // The sketch walker (TODO 4.67 follow-up): M15's collector line and the
-  // two-colour dress (its pairs the pack's hybrid drawing, as #368 prints),
-  // opt-in per card; no crown, none prints. The oval stamp's notch is not
-  // drawn yet (all three are stamped mythics: a follow-up).
-  mh2sketchpw: { ...MH2SKETCHPW, collector: M15PW_COLLECTOR, twoColorMasters: ["split"] },
+  // The sketch walker (TODO 4.67 follow-up): the oval stamp's notch (its
+  // foot lifted along the walkers' arch: all three prints are stamped
+  // mythics), M15's collector line and the two-colour dress (its pairs the
+  // pack's hybrid drawing, as #368 prints), opt-in per card; no crown, none
+  // prints.
+  mh2sketchpw: { ...MH2SKETCHPW, overlays: [MH2SKETCHPW_HOLO_STAMP], collector: M15PW_COLLECTOR, twoColorMasters: ["split"] },
   tarkirdragon: { ...TARKIRDRAGON, overlays: [TARKIRDRAGON_CROWN, TARKIRDRAGON_HOLO_STAMP], collector: EXPEDITION_ZNR_COLLECTOR },
   // The D&D Sourcebook showcase (TODO 4.11 wave 2): the stamp and the
   // collector line, opt-in per card; no crown (none prints).

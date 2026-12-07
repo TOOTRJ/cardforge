@@ -684,6 +684,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and the Modern Horizons 2 sketch pair's (TODO 4.67): each master's own
     // foot lifted along print's arch.
     "mh2sketch", "mh2sketchartifact",
+    // …and its walker's (a 4.67 follow-up): its foot along the walkers' arch.
+    "mh2sketchpw",
     // …and the Class and Case frames' (TODO 4.5e PR 2): the black border
     // risen into the frame's foot.
     "class", "case"];
