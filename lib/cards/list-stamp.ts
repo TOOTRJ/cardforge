@@ -8,9 +8,10 @@
 // NEW card starts OFF (a reprint marker is a printing's, never a default) and
 // an import of a `plst` printing turns it on where its frame draws it.
 //
-// What print shows (every List printing read on Scryfall's PNGs, resized to
-// 1500 × 2100; the stamp sits on the same pixels on every card of a frame,
-// so each look was fitted on the MEAN of its printings):
+// What print shows (155 List printings read on Scryfall's PNGs, resized to
+// 1500 × 2100, across every frame and release date; the stamp sits on the
+// same pixels on every card of a look, so each look was fitted on the MEAN
+// of its printings):
 //   • the 2015 frame: the symbol alone, white, on the black bottom border
 //     left of the collector line (2,317 printings dated 2020-09-01 on; 67
 //     read): 53.5–89.0 × 1966.7–2030.4 px;

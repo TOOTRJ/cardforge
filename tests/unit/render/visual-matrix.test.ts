@@ -65,7 +65,7 @@ describe("visual-regression matrix", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(
-        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)))?$/,
+        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?))?$/,
       );
     }
     expect(ids).toEqual([...ids].sort());
@@ -213,7 +213,8 @@ describe("visual-regression matrix", () => {
   it("switches the collector line on only in its collector cases: both styles on every slotted template, the line's shapes on m15 (TODO 4.9b)", () => {
     // (…and the borderless frames' two cases with the line AND the stamp,
     // TODO 4.9d: "@stamp-collector-hd" / "@stamp-collector-2015".)
-    const lined = cases.filter((c) => c.id.includes("@collector") || c.id.includes("@stamp-collector"));
+    // (…and The List's stamp beside the line, TODO 4.76: "@list-collector".)
+    const lined = cases.filter((c) => c.id.includes("@collector") || c.id.includes("@stamp-collector") || c.id.endsWith("@list-collector"));
     const keyed = cases.filter((c) => "collector" in (c.row.frame_style as object));
     expect(keyed.map((c) => c.id)).toEqual(lined.map((c) => c.id));
     expect([...new Set(lined.map((c) => c.template))].sort()).toEqual([...COLLECTOR_TEMPLATES].sort());
@@ -244,7 +245,8 @@ describe("visual-regression matrix", () => {
   it("switches the holofoil stamp on only in its stamp cases: a rare on auto on every notched template, the stamp's shapes on m15 (TODO 4.9c)", () => {
     // (…and the Omen's stamped part-colour cases, TODO 4.27: the notch keyed
     // by the page drawn — "@part-<key>-stamp…".)
-    const stamped = cases.filter((c) => c.id.includes("@stamp") || /@part-[a-z-]+-stamp(-|$)/.test(c.id));
+    // (…and The List's stamp beside the oval, TODO 4.76: "@list-stamp".)
+    const stamped = cases.filter((c) => c.id.includes("@stamp") || /@part-[a-z-]+-stamp(-|$)/.test(c.id) || c.id.endsWith("@list-stamp"));
     const keyed = cases.filter((c) => "stamp" in (c.row.frame_style as object));
     expect(keyed.map((c) => c.id)).toEqual(stamped.map((c) => c.id));
     expect([...STAMP_TEMPLATES].sort()).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp).sort());
@@ -351,6 +353,15 @@ describe("visual-regression matrix", () => {
         expect(["transform", "saga"], c.id).toContain(c.kind);
         expect(family, c.id).not.toBe("arrows");
         expect(keys, c.id).toEqual(["dfcIcon", "finish", "template"]);
+        continue;
+      }
+      // The List's stamp's cases (TODO 4.76) name it — and are the ONLY
+      // cases that do; two of them with the collector line or the
+      // holofoil stamp beside it.
+      if (c.id.includes("@list")) {
+        expect((c.row.frame_style as { listStamp?: boolean }).listStamp, c.id).toBe(true);
+        const extra = c.id.endsWith("@list-collector") ? ["collector"] : c.id.endsWith("@list-stamp") ? ["stamp"] : [];
+        expect(keys, c.id).toEqual(["finish", "listStamp", "template", ...extra].sort());
         continue;
       }
       // The text alignment's cases (TODO 4.21e) name "center" — and are the

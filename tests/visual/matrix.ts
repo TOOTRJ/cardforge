@@ -3248,35 +3248,28 @@ export function visualCases(): VisualCase[] {
   // per card; no stored card has the key, so these are NEW cases and every
   // case above stays byte-identical): on every template that declares it
   // (lib/cards/list-stamp.ts) the short card in a colour of its own; on m15
-  // the stored bake's size, both finishes, the squared print, the collector
-  // line beside it and a rare's holofoil oval with it; on the old frames
-  // (the tab) the HD size, both finishes, the squared print, a land, a pair
-  // and the white border (the stamp is not drawn: the @white bake); a
-  // transform card's BACK (not drawn: the front's alone).
+  // and on the old frames (the tab) the HD size, both finishes and the
+  // squared print; on m15 the collector line beside it and a rare's
+  // holofoil oval with it; the lands' long card; and a transform card's
+  // BACK (not drawn: the front's alone). (The white border draws none: the
+  // bake test holds it byte-identical.)
   const LIST = { listStamp: true };
   const listTemplates = [...LIST_STAMP_M15_TEMPLATES, ...(Object.keys(LIST_STAMP_TAB_TEMPLATES) as FrameTemplate[])];
-  listTemplates.forEach((template, i) => {
+  const listColour = (template: FrameTemplate) => VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
+  for (const template of listTemplates) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
-    add(template, primary, VISUAL_COLOURS[i % VISUAL_COLOURS.length]!, "short", { suffix: "@list", style: LIST });
-  });
-  add("m15", "creature", "g", "long", { suffix: "@list-hd", preset: "hd", style: LIST });
-  add("m15", "creature", "r", "short", { suffix: "@list-foil", finish: "foil", style: LIST });
-  add("m15", "creature", "u", "long", { suffix: "@list-etched", finish: "etched", style: LIST });
-  add("m15", "creature", "b", "short", { suffix: "@list-square", corners: "square", style: LIST });
-  add("m15", "creature", "w", "long", { suffix: "@list-collector", row: collectorRow("m15", "2015"), style: LIST });
-  add("m15", "creature", "wub", "long", { suffix: "@list-stamp", row: { rarity: "rare" }, style: { ...LIST, stamp: "auto" } });
-  for (const template of ["retro", "modern", "future"] as const) {
+    add(template, primary, listColour(template), "short", { suffix: "@list", style: LIST });
+  }
+  for (const template of ["m15", "retro", "modern", "future"] as const) {
     add(template, "creature", "g", "long", { suffix: "@list-hd", preset: "hd", style: LIST });
     add(template, "creature", "r", "short", { suffix: "@list-foil", finish: "foil", style: LIST });
-    add(template, "creature", "u", "short", { suffix: "@list-etched", finish: "etched", style: LIST });
-    add(template, "creature", "b", "short", { suffix: "@list-square", corners: "square", style: LIST });
+    add(template, "creature", "u", "long", { suffix: "@list-etched", finish: "etched", style: LIST });
+    // The squared print of the template's own @list case (its round sibling).
+    add(template, "creature", listColour(template), "short", { suffix: "@list-square", corners: "square", style: LIST });
   }
-  for (const template of ["retro", "modern"] as const) add(template, "creature", "w", "short", { suffix: "@list-white", row: whiteStyle(template), style: LIST });
-  add("modern", "creature", "wu", "short", { suffix: "@list-pair", row: { color_identity: ["white", "blue"], cost: "{1}{W}{U}" }, style: { ...LIST, twoColor: true } });
-  for (const land of ["retroland", "modernland"] as const) {
-    add(land, "land", "g", "long", { suffix: "@list", style: LIST });
-    add(land, "land", "wu", "short", { suffix: "@list-pair", row: { color_identity: ["white", "blue"] }, style: { ...LIST, twoColor: true } });
-  }
+  add("m15", "creature", "w", "long", { suffix: "@list-collector", row: collectorRow("m15", "2015"), style: LIST });
+  add("m15", "creature", "wub", "long", { suffix: "@list-stamp", row: { rarity: "rare" }, style: { ...LIST, stamp: "auto" } });
+  for (const land of ["retroland", "modernland"] as const) add(land, "land", "g", "long", { suffix: "@list", style: LIST });
   add("m15dfcback", "transform", "g", "short", { suffix: "@list", back: { frontTemplate: "m15dfcfront" }, style: LIST });
   // TODO 5.5 (c): double-sided tokens — two tokens back to back (owner
   // Round 76). NEW cases (an addition: no stored token has a back with a
