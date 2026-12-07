@@ -20,7 +20,7 @@
       "public/fonts/mplantin-italic.ttf": "e81d83608cfa12d5",
       "public/fonts/Montserrat-Medium.ttf": "4a5a218d2b8efa4f"
     },
-    "manifest": "f8b2a9bde234f170"
+    "manifest": "57cbe0c67fd8af9c"
   },
   "cases": {
     "adventure/b/adventure-long": "79ea512d1db3721e:42614af9",
@@ -958,8 +958,8 @@
     "futurereprint/wu/creature-long": "08a6652ea0bd40a8:4127fd98",
     "futurereprint/wu/creature-long@pair-hybrid": "8517b617364eb078:1c5bfd49",
     "futurereprint/wu/creature-short": "b0123b7b3d8eafd6:48602d79",
-    "futurereprint/wu/creature-short@pair": "b1c5e0791a975f87:bdbeb347",
-    "futurereprint/wu/creature-short@pair-br": "6f0d3f6b282400f7:124679ef",
+    "futurereprint/wu/creature-short@pair": "417085d572822f2f:bdbeb347",
+    "futurereprint/wu/creature-short@pair-br": "30482d58aa1e2b5e:124679ef",
     "futurereprint/wu/creature-short@pair-hybrid": "bac39039beedefcc:00d64a7e",
     "futurereprint/wu/creature-short@pair-hybrid-bg": "6e34943e2e19a624:a57f4d53",
     "futurereprint/wub/creature-long": "6fc5a4b75ebc0636:f32d0b8f",
