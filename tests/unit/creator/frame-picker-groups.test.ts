@@ -335,6 +335,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/class-case-imports.test.ts (the import).
   "class",
   "case",
+  // …and the mutate frame (TODO 4.7's mutate): a new creature dress under
+  // M15's Variations — pinned in tests/unit/creator/mutate-follow.test.ts
+  // (the kinds, the follow, the AI kept off) and
+  // tests/unit/scryfall/mutate-imports.test.ts (its printings land there
+  // once verified; main's landing until then).
+  "m15mutate",
   // …and the futureshifted frame and its land (TODO 4.15): two new
   // templates in an era of their own ("Future Sight (2007)") — every row
   // naming either dropped; pinned in tests/unit/scryfall/future-sight-imports

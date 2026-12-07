@@ -178,6 +178,9 @@ const requestSchema = z.discriminatedUnion("kind", [
         // clipped: a cut tier would be merged back as written.
         station_text: z.string().max(4000).optional().catch(undefined),
         leveler_text: z.string().max(4000).optional().catch(undefined),
+        // A mutate card's current text (TODO 4.7's mutate): its Mutate line
+        // is kept and the fill writes the box under it. Never clipped.
+        mutate_text: z.string().max(4000).optional().catch(undefined),
         // A two-part card's second part as the maker keeps it (the AI
         // dialog, PR 2) — context, clipped like every other pin.
         back_face: z

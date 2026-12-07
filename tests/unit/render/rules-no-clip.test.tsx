@@ -32,6 +32,9 @@ import { stationLayout, type StationLayout } from "@/lib/cards/station-layout";
 import { levelerLayout, type LevelerLayout } from "@/lib/cards/leveler-layout";
 import { LEVELER, parseLevelerText } from "@/lib/cards/leveler";
 import levelerOracle from "@/tests/unit/scryfall/fixtures/leveler-printings.json";
+import { mutateLayout, type MutateLayout } from "@/lib/cards/mutate-layout";
+import { MUTATE, MUTATE_REMINDER } from "@/lib/cards/mutate";
+import mutateOracle from "@/tests/unit/scryfall/fixtures/mutate-printings.json";
 import { prototypeLayout } from "@/lib/cards/prototype-layout";
 import { PROTOTYPE, PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
 import prototypeOracle from "@/tests/unit/scryfall/fixtures/prototype-printings.json";
@@ -283,7 +286,8 @@ function consumersOf(template: FrameTemplate, text: RulesCase, rulesAlign?: "cen
   // (The station frame sets its text through its own tiers layout, never this box — TODO 4.27a; "the station box" below holds its bands to the same rules.)
   // (…and so does the leveler frame, through its three fixed bands — TODO 4.5e; "the leveler box" below.)
   // (…and so do the Class and Case frames, through their column's layout — TODO 4.5e; "the Class and Case columns" below.)
-  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.levels && !layout.classText) {
+  // (…and the mutate frame, through its band and its box — TODO 4.7's mutate; "the mutate box" below.)
+  if (!layout.chapters && !layout.textless && !layout.tiers && !layout.levels && !layout.classText && !layout.mutate) {
     out.push({ key: `${template}/main`, layout: mainRulesLayout({ layout, rulesText: text.rules, flavorText: text.flavor, aspect, show, rulesAlign }) });
   }
   // …but the saga CREATURE's rail has a second box beside it (TODO 4.5d:
@@ -525,6 +529,13 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
   ],
 ];
 
+/** The matrix texts the mutate box clips at the floor (a Mutate line in the
+ *  band, the text in the 330 px box under it, its corner the leveler's rule
+ *  — set from the top, else round the plate and the arch: 400 characters
+ *  and TLA #112 fit that way; a printed mutate box holds two or three
+ *  abilities, never a full card's). */
+const EXPECTED_MUTATE_CLIPS: readonly string[] = ["1200 chars", "EOE #30", "level up", "typed, as printed"];
+
 const expectedClips = () =>
   new Set(EXPECTED_FLOOR_CLIPS.flatMap(([consumers, texts]) => consumers.flatMap((c) => texts.map((t) => `${c} · ${t}`))));
 
@@ -535,7 +546,7 @@ describe("rules consumers — no clip, no keep-out ink, the layout's lines (Sato
     const keys = new Set(cases.flatMap((c) => c.keys.map((k) => k.split(" · ")[0])));
     for (const t of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(t);
-      if (!p.chapters && !p.textless && !p.tiers && !p.levels && !p.classText) expect(keys.has(`${t}/main`), t).toBe(true);
+      if (!p.chapters && !p.textless && !p.tiers && !p.levels && !p.classText && !p.mutate) expect(keys.has(`${t}/main`), t).toBe(true);
       // Neither renderer draws a Class's or a Case's text in the plain box.
       if (p.classText) expect(keys.has(`${t}/main`), t).toBe(false);
       if (p.textless) expect(keys.has(`${t}/main`), t).toBe(false);
@@ -1312,6 +1323,66 @@ describe("the Class and Case columns (TODO 4.5e)", () => {
       }
     }
   });
+});
+
+describe("the mutate box — the band and the box at ONE size (TODO 4.7's mutate)", () => {
+  const PROFILE = getFrameProfile("m15mutate");
+  const LINE = `Mutate {1}{G}{G} ${MUTATE_REMINDER}`;
+  // A rare's stamp and the P/T plate: the box's keep-outs, as on M15.
+  const SHOW: DrawnStats = { pt: true, stamp: M15_HOLO_STAMP_KEEP_OUT };
+  /** A matrix text as a mutate card: the Mutate line in the band, the
+   *  matrix's rules and flavour in the box. */
+  const mutateOf = (text: RulesCase): MutateLayout =>
+    mutateLayout(PROFILE, { rulesText: [LINE, text.rules].filter(Boolean).join("\n"), flavorText: text.flavor }, SHOW);
+  const printed = (mutateOracle as unknown as { printings: Record<string, { name: string; oracle_text?: string }> }).printings;
+  const PRINTED: [string, MutateLayout][] = [...new Map(Object.values(printed).map((card) => [card.name, card.oracle_text ?? ""])).entries()].map(
+    ([name, oracle]) => [name, mutateLayout(PROFILE, { rulesText: oracle }, SHOW)],
+  );
+  const mutates = (): [string, MutateLayout][] => [...RULES_MATRIX.map((text): [string, MutateLayout] => [text.name, mutateOf(text)]), ...PRINTED];
+
+  it("holds every printed mutate card's text — and clips only what the box can't hold at the floor", () => {
+    expect(PRINTED.length).toBe(34);
+    for (const [name, laid] of PRINTED) {
+      expect(laid.clipped, name).toBe(false);
+      // Every printed card opens with its Mutate line: the band is never empty.
+      expect(laid.band, name).not.toBeNull();
+      // …at print's size or a step or two under it (print: 56–62 px; the
+      // box's corner as the leveler's — M15's step-only rule set IKO #84
+      // Dirge Bat at 50 px, its last line kept off the plate's rows).
+      expect(laid.sizePx, name).toBeGreaterThanOrEqual(56);
+    }
+    const clipped = mutates().filter(([, laid]) => laid.clipped).map(([name]) => name).sort();
+    // The box under the band is 330 px (1598–1928): the matrix's long texts
+    // clip at the floor there, as on any short box — and the editor says so
+    // (lib/creator/mutate-fit.ts).
+    expect(clipped).toEqual(EXPECTED_MUTATE_CLIPS);
+  });
+
+  it("sets the band and the box at ONE size, never past print's 62 px", () => {
+    for (const [name, laid] of mutates()) {
+      expect(laid.sizePx, name).toBeLessThanOrEqual(RULES_SIZE_PX.mutate);
+      for (const part of [laid.band, laid.box]) if (part) expect(part.sizePx, name).toBe(laid.sizePx);
+    }
+  });
+
+  for (const target of ["default", "hd"] as const) {
+    it(`draws each fitted part inside its own rect, clear of the plate and the stamp, line for line (${target})`, async () => {
+      let parts = 0;
+      const scale = RULES_TARGET_SCALE[target];
+      const rects = MUTATE.textRects;
+      for (const [name, laid] of mutates()) {
+        if (laid.clipped) continue;
+        for (const [i, part] of [laid.band, laid.box].entries()) {
+          if (!part || part.blocks.every((b) => b.lines.length === 0)) continue;
+          const { placed } = await checkDrawn(part, target, `mutate · ${name} · part ${i}`);
+          expect(placed.box.top, `${name} part ${i}`).toBeGreaterThanOrEqual(rects[i]!.y0 * scale - EPS);
+          expect(placed.box.top + placed.box.height, `${name} part ${i}`).toBeLessThanOrEqual(rects[i]!.y1 * scale + EPS);
+          parts += 1;
+        }
+      }
+      expect(parts).toBeGreaterThan(60);
+    }, 300_000);
+  }
 });
 
 describe("the prototype band — the Prototype line on its fixed band (TODO 4.7)", () => {

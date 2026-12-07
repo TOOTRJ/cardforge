@@ -586,6 +586,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // (scripts/lib/cc-frames.mjs, the CC importer). An addition: no stored
   // card changes.
   "m15leveler",
+  // The MUTATE frame (TODO 4.7's mutate; owner 2026-12-04): Ikoria's 2020
+  // design — the M15 frame with a see-through type bar and, at the top of
+  // the text box, a see-through band holding the card's Mutate line. A
+  // creature's dress of m15 (lib/creator/mutate-frame.ts), PipGlyph's own
+  // derivation of the published M15 masters (scripts/build-mutate-frames.mjs).
+  // An addition: no stored card changes.
+  "m15mutate",
   // The PROTOTYPE frame (TODO 4.7; The Brothers' War's prototype creatures,
   // BRO 2022 / MH3 2024): the M15 artifact frame with an inset band in the
   // prototype cost's colour — the Prototype ability, the prototype's cost in
@@ -937,6 +944,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   prepare: "Prepare",
   omen: "Omen",
   m15leveler: "Leveler",
+  m15mutate: "Mutate",
   prototype: "Prototype",
   flip: "Flip",
   split: "Split",
@@ -1164,6 +1172,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   prepare: "m15",
   omen: "m15",
   m15leveler: "m15",
+  m15mutate: "m15",
   prototype: "m15",
   flip: "m15",
   split: "m15",

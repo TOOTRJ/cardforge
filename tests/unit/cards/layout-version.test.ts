@@ -501,6 +501,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // TODO 4.5e's Class and Case frames.
   "class",
   "case",
+  // TODO 4.7's mutate frame.
+  "m15mutate",
   // TODO 4.15's futureshifted pair.
   "future",
   "futureland",
@@ -608,6 +610,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // TODO 4.5e's Class and Case frames.
   "class",
   "case",
+  // TODO 4.7's mutate frame.
+  "m15mutate",
   // TODO 4.7's Prototype frame.
   "prototype",
   // TODO 4.7's fuse dress of the split frame.
@@ -1049,6 +1053,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and TODO 4.5e's Class and Case frames: the same, no bump.
       "class",
       "case",
+      // …and TODO 4.7's mutate frame: the same, no bump.
+      "m15mutate",
       // …and TODO 4.7's Prototype frame: the same, no bump.
       "prototype",
     ];
@@ -3476,7 +3482,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "class", "case", "prototype"];
+    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "prototype"];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on

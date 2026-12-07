@@ -27,6 +27,10 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // fixtures under three ticked sets (the seed's, everything, production's
 // 2026-11-22 snapshot). Re-record on a checkout of main with
 //   CHOOSER_CAPTURE=<out.json> npx vitest run <this file>
+// Its `mutate-printings.json` rows (TODO 4.7's mutate, #862: a fixture file
+// main didn't have) were recorded the same way on 3a4c6cc27 with that one
+// file copied in, and inserted — main's import of them (m15 throughout);
+// every other row is as recorded.
 // ---------------------------------------------------------------------------
 
 /** Every Scryfall card object in a fixture file (a map, a list, or one
@@ -133,8 +137,11 @@ const capture = process.env.CHOOSER_CAPTURE;
 const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
 /** Frames made after the recording, whose printings land on them by name:
  *  their own tests pin those rows (the fuse dress:
- *  tests/unit/scryfall/fuse-dress-imports.test.ts). */
-const NEW_FRAMES = new Set<string>(["fuse"]);
+ *  tests/unit/scryfall/fuse-dress-imports.test.ts; the mutate frame, TODO
+ *  4.7's mutate — a mutate printing lands on it once it is verified in the
+ *  card's colour, where main had no such frame and preselected M15:
+ *  tests/unit/scryfall/mutate-imports.test.ts). */
+const NEW_FRAMES = new Set<string>(["fuse", "m15mutate"]);
 /** The futureshifted printings TODO 4.15b drew after the recording (Ghostfire,
  *  Dryad Arbor and the duals, FUT and The List). */
 const FUTURE_FOLLOW_UP_LOOKS = new Set<string>(["fut-115", "fut-174", "fut-175", "fut-176", "fut-177", "fut-178", "fut-179", "plst-FUT-174"]);

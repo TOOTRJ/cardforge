@@ -93,6 +93,9 @@ describe("the declared pair masters", () => {
       m15vehicle: 10,
       // The Nyx dress (TODO 4.7): m15's two dresses over the starfield.
       m15nyx: 20,
+      // …and the mutate frame's ten (TODO 4.7's mutate): m15's split, its
+      // bars and band see-through (scripts/build-mutate-frames.mjs).
+      m15mutate: 10,
       // …and the Universes Beyond frames' forty (TODO 4.25): their M15
       // twins' dresses.
       m15ub: 20, m15ubartifact: 10, m15ubland: 10,

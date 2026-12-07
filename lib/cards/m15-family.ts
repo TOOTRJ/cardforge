@@ -242,6 +242,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // The leveler frame (TODO 4.5e): a new template, no stored card — M15's
   // bars over Card Conjurer's leveler box — no bump.
   "m15leveler",
+  // The mutate frame (TODO 4.7's mutate): a new template, no stored card —
+  // M15's bars and box — no bump.
+  "m15mutate",
   // The Prototype frame (TODO 4.7): a new template, no stored card — M15
   // artifact's bars over Card Conjurer's prototype band — no bump.
   "prototype",
