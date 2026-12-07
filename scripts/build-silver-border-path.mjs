@@ -86,8 +86,14 @@ function outerBlack(data) {
       stack.push(i);
     }
   };
-  for (let x = 0; x < W; x++) push(x, 0), push(x, H - 1);
-  for (let y = 0; y < H; y++) push(0, y), push(W - 1, y);
+  for (let x = 0; x < W; x++) {
+    push(x, 0);
+    push(x, H - 1);
+  }
+  for (let y = 0; y < H; y++) {
+    push(0, y);
+    push(W - 1, y);
+  }
   while (stack.length) {
     const i = stack.pop();
     const x = i % W;

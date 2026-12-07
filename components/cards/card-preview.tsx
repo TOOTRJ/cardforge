@@ -1005,8 +1005,11 @@ function CardFace({
   // (lib/cards/card-border.ts) — null on every card whose border is black or
   // whose frame declares that colour nowhere.
   const cardBorder = resolveCardBorder(layout, anatomy);
-  // (The 2015 frame's silver follows a legendary crown's outline, TODO 4.78.)
-  const crownDrawn = allOverlays.some((overlay) => overlay.anatomy === "crown");
+  // (The 2015 frame's silver follows a legendary crown's outline, TODO 4.78:
+  // the bake's `allOverlays.some(…)`, written as a loop — a call on
+  // allOverlays here makes the React Compiler give up the memos below.)
+  let crownDrawn = false;
+  for (const overlay of allOverlays) if (overlay.anatomy === "crown") crownDrawn = true;
   const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", "screen", crownDrawn) : null;
   const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays; the
