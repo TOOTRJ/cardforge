@@ -12,10 +12,10 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
-import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
+import { drawsPartColor, frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
 import { withRoomDoorTexts } from "@/lib/cards/room";
 import { IXALAN_LAND_BACK_BODY, IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
-import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { FRAME_COLOR_KEYS, frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { archTallStandIn, isArchTallTokenTemplate } from "@/lib/cards/token-height";
@@ -804,6 +804,54 @@ function roomFrameLanding<P extends RoomPatchFields>(patch: P): P {
   return withRoomDoorTexts(rest as P);
 }
 
+/** What withVerification's last step says of an EXACT match that isn't
+ *  verified in the card's colour — one reason per colour key. */
+const NOT_YET_VERIFIED_REASONS: ReadonlySet<string> = new Set(FRAME_COLOR_KEYS.map((key) => `not yet verified in ${colorWord(key)}`));
+
+/**
+ * A patch a previous pass of finalizeImportMatch finalized, its verdicts
+ * taken off where they can be read back — so a second pass with another
+ * list decides them again (Bulk Customize and Re-art finalize the import,
+ * then the remix finalizes it again):
+ *   • the per-part colour verdict (`printed_part_color: false`, TODO 4.26 —
+ *     the mapper never writes it; only finalizeImportMatch does), dropped
+ *     where the match's landing draws the parts' colours (this pass judges
+ *     it there again): a split card finalized with its halves unverified,
+ *     then with them ticked, keeps the look ON as a first pass would;
+ *   • an EXACT match that pass marked "not yet verified in <colour>"
+ *     (withVerification's last step: the status, the reason and the mark
+ *     are all it changes, and a static exact match has no reason), exact
+ *     again — never a ticked frame still "not yet verified". A match whose
+ *     "not yet verified" replaced a reason of its own (one still naming the
+ *     frame it waits for, `onceVerified`; the prototype's or a double-faced
+ *     body's longer words) can't be read back and is left as it is.
+ * A patch the mapper wrote carries neither, so a first pass is unchanged.
+ * What a first pass consumed or rewrote beyond these — a frame named once
+ * verified taken, a fallback's kind or a Room's record — is not restored.
+ * Pure.
+ */
+function withoutPreviousVerdicts<P extends { frame_match: FrameMatch; printed_part_color?: false }>(patch: P): P {
+  const match = patch.frame_match;
+  // (Only where this pass judges it again — the frame the match lands on
+  // draws the parts' colours. A Prepare printing that fell back to the
+  // creature on M15 keeps the verdict its first pass made on the Prepare
+  // frame, as main does: nothing judges it on M15.)
+  const rejudged = drawsPartColor(match.landOn ?? match.template);
+  const { printed_part_color: _verdict, ...unjudged } = patch;
+  void _verdict;
+  const rest = rejudged ? unjudged : patch;
+  const marked =
+    match.unverified === true &&
+    match.status === "nearest" &&
+    match.onceVerified === undefined &&
+    match.reason !== null &&
+    NOT_YET_VERIFIED_REASONS.has(match.reason);
+  if (!marked) return rest as P;
+  const { unverified: _mark, ...exact } = match;
+  void _mark;
+  return { ...(rest as P), frame_match: { ...exact, status: "exact", reason: null } };
+}
+
 /**
  * An import patch with its frame match finalized (withVerification, in the
  * patch's own colour) — what /api/scryfall/named returns. `frame_template`
@@ -820,18 +868,22 @@ export function finalizeImportMatch<
   } & Partial<
     Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_prototype_main">
   >,
->(given: P, allVerifiedKeys: ReadonlySet<string>): P {
-  if (!given.frame_match) return given;
+>(input: P, allVerifiedKeys: ReadonlySet<string>): P {
+  if (!input.frame_match) return input;
   // A leveler printing that already landed short of the leveler frame (TODO
   // 4.5e: its record kept, the creature kind — the mapper writes the record
   // on the Leveler kind only) is final: a second pass — Bulk Customize and
   // Re-art finalize the import, then the remix finalizes it again — leaves
   // it as it is, whatever the list.
-  if (given.printed_leveler_main && given.kind !== "leveler") return given;
+  if (input.printed_leveler_main && input.kind !== "leveler") return input;
   // …and so is a prototype printing that already landed short of the
   // Prototype frame (TODO 4.7: its record kept, main's creature kind — the
   // mapper writes the record on the Prototype kind only).
-  if (given.printed_prototype_main && given.kind !== "prototype") return given;
+  if (input.printed_prototype_main && input.kind !== "prototype") return input;
+  // Any other patch a previous pass finalized is judged again: its part
+  // colour verdict dropped and a match it marked "not yet verified" exact
+  // again (withoutPreviousVerdicts) — a no-op on the mapper's patch.
+  const given = withoutPreviousVerdicts({ ...input, frame_match: input.frame_match });
   // An artifact reads a frame that dresses its colour as the artifact
   // master (Double Feature, TODO 5.9) as verified only once that master's
   // review (`c`) is ticked too — the save's gate (artifactMasterReviewKey).
