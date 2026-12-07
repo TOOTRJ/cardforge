@@ -142,6 +142,9 @@ describe("the main box on every template", () => {
         // The leveler frame (TODO 4.5e): M15's margins on its top band's
         // column (the prints' lines from x 131–134).
         "m15leveler",
+        // The mutate frame (TODO 4.7's mutate): M15's margins in its band and
+        // its box (the prints' lines from x 128–134).
+        "m15mutate",
         // The Prototype frame (TODO 4.7): M15's margins on the box under its
         // band (the prints' lines from x 131–133).
         "prototype",

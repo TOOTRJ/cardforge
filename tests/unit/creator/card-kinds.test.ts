@@ -145,6 +145,9 @@ describe("framesForKind", () => {
       // …and its light box (TODO 4.37), beside it.
       "m15borderlesslight",
       "m15ub",
+      // …and the mutate frame (TODO 4.7's mutate), the creature kind's own
+      // skin of m15 — after m15's own skins, as the Enchantment kind's Nyx.
+      "m15mutate",
       "m15artifact",
       "m15borderlessartifact",
       // …and the Nyx dress (TODO 4.7), an Enchantment Creature's frame.

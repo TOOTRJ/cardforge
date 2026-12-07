@@ -1381,6 +1381,66 @@ Rules and gotchas:
   borderless reversible printings (a `reversible_card`: the creature alone)
   nearest with the `omen` gap. An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Omen frame (4.27)".
+- The mutate frame (`m15mutate`; TODO 4.7's mutate, owner 2026-12-04):
+  Ikoria's 2020 bordered design — M15 with a see-through type bar and a
+  see-through BAND at the top of the box for the Mutate line, the art under
+  both as ONE picture (`underFrameArt.artSlot` = the rect). Masters are OUR OWN derivation of the published
+  M15 masters and pairs (`scripts/build-mutate-frames.mjs`, numbers in
+  `scripts/lib/mutate-2020.mjs`; `c` the artifact frame; bucket only) —
+  never Card Conjurer's older 'Mutate' pack. Every colour's see-through
+  type bar is toned onto print ON ITS SOURCE (`MUTATE_RECIPE.typeBarTones`,
+  shifted: m15/m's gold bar's for `m` and every pair, m15/<k>'s for w u b
+  r g; `c` untoned — no colourless print; print read per card in
+  `MUTATE_MEASURED.typeBars`, each read clamped to 255 before the median),
+  each key's WHOLE bar toned by it (never a pasted region: what a pair
+  shares with m15/m comes out identical, its ends and rim follow), its
+  SHADING KEPT (`keepShade`, cc-frames.mjs `SHADE_KEPT`: only the flat fill
+  takes the shift — each source's OWN measured luminance band,
+  `keepShade.fill` / `fillBand`, the share falling to nothing at black
+  below it; never a hue test, which flecked r's own mottling, and never a
+  distance ramp at the ends, which drew a tinted line inside the outline —
+  held back where the bar's own shading lies by its place (`zone`: the rim
+  row and a smoothstep hand-over onto the foot's strip, over pixels darker
+  than the fill alone); what it leaves keeps its hue on the fill's
+  luminance curve (anchored on the fill's own mean, `keepShade.anchor`, the
+  scale capped at 255); a channel the shift would carry past a pixel's lead
+  is HELD under it where print's own read keeps that order
+  (`keepShade.order`, the colour scaled back to its luminance), a pair's
+  pixel that is m15/m's toned as m's colour for colour (its alpha its own
+  flood fill's), the shift FITTED so each fill reads print's value READ AS
+  PRINT WAS (per-column means, their median; the tone RETURNED is measured
+  again and the build throws unless it lands), and the alpha cut read on the
+  UNTONED parent — never one master, and a tone change after a tick is a
+  correction. ONE `rules_text`: its FIRST
+  line, when a Mutate line, is the band's (`splitMutateText`,
+  `lib/cards/mutate.ts`), the rest the box's; no `face_content`. ONE layout,
+  `cardMutate` (`lib/cards/mutate-layout.ts`): both parts at ONE size ≤
+  `RULES_SIZE_PX.mutate` on the leveler's `fitTogether`, drawn through the
+  station's path — never a second rules box. A creature dress under
+  Variations (`KIND_SKIN_VARIANTS.creature`); a NEW creature follows the
+  Mutate KEYWORD on where verified and off only the frame the follow chose
+  (`stepMutateFollow`, `saysMutateKeyword` — no flicker mid-typing); any
+  hand pick ends the follow, and an import / guest draft / AI fill that
+  names its frame settles it (`settleMutateFollow`) — the frame a card
+  arrives with stands; a rules-only AI fill moves nothing, a Card Idea
+  follows like typing;
+  the Text step's Mutate cost / Reminder tick are VIEWS of the first line
+  (`MutateControl`). Print typography by PART on an edit
+  (`mutatePartsTypeset` against the OPENED text, `mapMutateParts` on the
+  server, "the same part" by `sameStoredText` in both). Import `mutate/2015`: nearest on M15, exact once verified; every
+  other mutate printing keeps main's. The AI is kept OFF it until its own
+  PR, the Class / Case way: `withoutMutateFrame` on the verified combos
+  `resolveGeneratedFrame` and `remixFrameFor` read, never in
+  `aiFrameOptions`, every remix of a printing lands as main
+  (`mutateMainPatch` over `printed_mutate_main`,
+  `mutate-fallback-main.test.ts`), an own-card remix keeps no mutate frame,
+  a rules fill keeps the card's Mutate line — merged on the SERVER
+  (`locked.mutate_text`, `mergeMutateFill`) so its receipt is the text the
+  creator claims. The box's
+  corner is the leveler's rule (from the top, else round the plate and the
+  arch, before a size step). An
+  ADDITION: no bump, no sweep. `docs/FRAMES.md` "The mutate frame (4.7's
+  mutate)".
 - The saga creature (`sagacreature`; TODO 4.5d): FIN / FIC's "Summon:"
   cards — a saga whose type words say Creature (the card type or a
   supertype word, never `printed_types`), the Saga kind's third layout frame

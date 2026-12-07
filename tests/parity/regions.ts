@@ -20,6 +20,7 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //   strip   a modal face's flipside strip
 //   tiers   the station frame's box with its badges and plate
 //   levels  the leveler frame's box: its bands' text, labels and P/Ts
+//   mutate  the mutate frame's box: the band's Mutate line and the box's lines
 //   prototype.text / .cost / .pt  the Prototype frame's band: its text,
 //           the cost in its box and the prototype's P/T on the band's plate
 //           — three regions, so a disc or a digit is never judged under the
@@ -96,6 +97,11 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   // the right one — wider than the rules slot, the top band alone.
   if (profile.levels) {
     out.push({ name: "levels", x: 86 / 1500, y: 1314 / 2100, w: (1417 - 86) / 1500, h: (1937 - 1314) / 2100 });
+  }
+  // The mutate frame's box (TODO 4.7's mutate): the band's Mutate line and
+  // the box's lines below the separator, M15's rules columns.
+  if (profile.mutate) {
+    out.push({ name: "mutate", x: 110 / 1500, y: 1314 / 2100, w: (1390 - 110) / 1500, h: (1937 - 1314) / 2100 });
   }
   if (profile.typeIcon) out.push(of("icon", profile.typeIcon.rect, 0.004));
   // The Prototype frame's band (TODO 4.7): its text, the prototype's cost

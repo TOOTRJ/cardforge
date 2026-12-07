@@ -291,6 +291,12 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // The mutate frame (TODO 4.7's mutate): the Mutate line in the see-through
+  // band, the rest in the box under it, both at ONE size; the art ONE
+  // picture under the window and the see-through bars.
+  { from: "m15mutate/g/creature-short", why: "mutate: the Mutate line in the band, the box's lines, one size, the art under the bars" },
+  { from: "m15mutate/wub/creature-long", why: "mutate: a full band and box at one shared size, a long legendary name before the pips" },
+  { from: "m15mutate/u/creature-short@stamp", why: "mutate: the oval stamp's notch under the box, the box's lines clear of the arch" },
   // TODO 4.5e PR 2: the two-colour Class (the gold master, the pinline split
   // 40→60 %W, the column's paper 55→89 %W) and the holofoil stamp's notch
   // on both frames (the black border risen into the foot, the oval 6 px
