@@ -29,6 +29,7 @@ describe("email builders", () => {
         total: 1,
       }),
       newsletterEmail(recipient, {
+        id: "5d29de3a-fcf3-4dbb-bb76-826daf05f6e9",
         kind: "update",
         title: "New frames",
         summary: "Three new eras.",
@@ -170,6 +171,7 @@ describe("email builders", () => {
 
   it("newsletter uses the marketing sender's postal address when set", () => {
     const email = newsletterEmail(recipient, {
+      id: "76cabca0-78d8-49a0-8bcd-ee6ef1212e92",
       kind: "upcoming",
       title: "Soon",
       summary: "Teaser",
@@ -179,6 +181,50 @@ describe("email builders", () => {
     expect(email.html).toContain("See what&#39;s coming".replace("&#39;", "'"));
     expect(email.html).toContain("Para one");
     expect(email.html).toContain("Para two");
+  });
+
+  // "See what's new" opens the post on /news — never the post's own link,
+  // which is a "Try it now" line under the body (a post linking to /create
+  // sent the button to the creator, 2026-12-07).
+  it("newsletter: the button opens the post on /news; the post's own link is Try it now", () => {
+    const id = "5d29de3a-fcf3-4dbb-bb76-826daf05f6e9";
+    const email = newsletterEmail(recipient, {
+      id,
+      kind: "update",
+      title: "20+ new frames added!",
+      summary: "A big week in the PipGlyph frame workshop",
+      body: "New layouts.",
+      linkHref: "/create",
+    });
+    const button = /<a href="([^"]+)"[^>]*>See what(?:'|&#39;)s new<\/a>/.exec(email.html);
+    expect(button?.[1]).toMatch(new RegExp(`/news#update-${id}$`));
+    expect(email.html).toMatch(/<a href="[^"]+\/create"[^>]*>Try it now<\/a>/);
+    expect(email.text).toMatch(new RegExp(`/news#update-${id}`));
+    expect(email.text).toMatch(/Try it now: \S+\/create/);
+  });
+
+  it("newsletter: no own link, no Try it now; an upcoming post opens Coming soon", () => {
+    const plain = newsletterEmail(recipient, {
+      id: "ee0f9405-2fc5-4023-b5fb-7f207bf81ba0",
+      kind: "update",
+      title: "Refer a friend",
+      summary: "Free days",
+      body: null,
+      linkHref: null,
+    });
+    expect(plain.html).not.toContain("Try it now");
+    expect(plain.text).not.toContain("Try it now");
+    const upcoming = newsletterEmail(recipient, {
+      id: "76cabca0-78d8-49a0-8bcd-ee6ef1212e92",
+      kind: "upcoming",
+      title: "Soon",
+      summary: "Teaser",
+      body: null,
+      linkHref: "https://www.pipglyph.com/create",
+    });
+    const button = /<a href="([^"]+)"[^>]*>See what(?:'|&#39;)s coming<\/a>/.exec(upcoming.html);
+    expect(button?.[1]).toMatch(/\/news#upcoming-heading$/);
+    expect(upcoming.html).toContain('href="https://www.pipglyph.com/create"');
   });
 });
 
