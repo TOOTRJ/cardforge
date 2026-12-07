@@ -120,6 +120,10 @@ import {
   FUTURE_PT_SIZE_PCT,
   FUTURE_TITLE_SIZE_PCT,
   FUTURE_TYPE_SIZE_PCT,
+  FUTURE_REPRINT_ARTIST_SIZE_PCT,
+  FUTURE_REPRINT_TITLE_SIZE_PCT,
+  FUTURE_REPRINT_TYPE_SIZE_PCT,
+  FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
   RETRO_ARTIST_SIZE_PCT,
   RETRO_COPYRIGHT_SIZE_PCT,
   RETRO_COST_DISC_PCT,
@@ -804,6 +808,11 @@ export type FrameProfile = {
    *  Absent: the split dress keeps the card's colour key (gold "m"), the
    *  hybrid dress the grey "c". Code-owned; set only on PROFILES entries. */
   twoColorPlate?: string;
+  /** The HYBRID dress paints its pair's SECOND colour's plate (TODO 4.15d:
+   *  the futureshifted 2024 redrawing's hybrid card, MB2 #136 Hogaak B/G,
+   *  prints its P/T on the green plate) — where `twoColorPlate` names
+   *  none. Code-owned; set only on PROFILES entries. */
+  hybridPlateSecond?: true;
   /** The stat plate a COLOURLESS card paints when no two-colour look names
    *  one (lib/cards/anatomy.ts plateKeyFor): TODO 4.25's Universes Beyond
    *  extended-art frame, whose `c` master is the pack's ARTIFACT frame —
@@ -4193,6 +4202,96 @@ const FUTURETEXTLESS: FrameProfile = {
   copyrightSlot: { ...FUTURE_COPYRIGHT, baselinePct: FUTURE_COPYRIGHT.baselinePct + (FUTURE_TEXTLESS_FOOTER_DY_PX / 2100) * 100 },
   textless: true,
   textlessTypeLine: true,
+};
+
+// The futureshifted frame's 2024 REDRAWING (TODO 4.15d; owner 2026-12-06: its
+// own frame, a pick-only Variation of Future Sight): Mystery Booster 2 and
+// every futureshifted printing since. The same geometry — the masters are
+// 4.15's cut toned onto the 2024 prints (scripts/lib/future-2024.mjs) — and
+// the same cost sockets, type icon, rules column and P/T plate; the name
+// 12.5 px and the type line 9 px lower and larger, the artist larger and
+// 6 px lower, the © line 8 px lower, the P/T 5–7 px lower (its digits as
+// tall as 2007's) (FUTURE_REPRINT_* in lib/cards/typography.ts, 10 MB2
+// prints; each slot's offset set on a bake of eight MB2 printings against
+// their scans: the name's and type line's baselines within 1 px). `c` is the
+// ARTIFACT frame (the 2024 prints' blue-silver; every colourless 2024
+// printing is an artifact), so there is no lilac frame and nothing under
+// the frame. Ink as 2007: dark on the white and artifact frames.
+const FUTURE_REPRINT_TITLE_DY_PX = 11.5;
+const FUTURE_REPRINT_TYPE_DY_PX = 7.5;
+const FUTURE_REPRINT_ARTIST_DY_PX = 6;
+const FUTURE_REPRINT_COPYRIGHT_BASELINE_PX = 1987;
+const FUTURE_REPRINT_PT_DY_PX = 8;
+// TWO COLOURS on the 2024 drawing (TODO 4.15b's 2024 part): the gold card
+// with its RIM in the pair's two colours (MB2 #137, #250–#253: the left
+// arc the cost's first colour, the rest of the rim its second — the
+// `split` dress) and the HYBRID split (MB2 #136 Hogaak: the frame, rim and
+// box split left to right, the bars the plain land's tan — `hybrid`; its
+// P/T on the second colour's plate, `hybridPlateSecond`). PipGlyph's own
+// derivation of the published masters (scripts/build-future-frames.mjs
+// --only reprint-pairs). The name and type line print dark on the hybrid's
+// tan bars, light on the gold.
+const FUTURE_REPRINT_HYBRID_KEYS = OLD_FRAME_PAIR_KEYS.map((pair) => `${pair}-h` as const);
+const FUTURE_REPRINT_BAR_INK: InkByColorKey = {
+  ...FUTURE_DARK_KEYS,
+  ...Object.fromEntries(FUTURE_REPRINT_HYBRID_KEYS.map((k) => [k, { colorHex: INK_DARK }])),
+};
+const FUTUREREPRINT: FrameProfile = {
+  ...FUTURE,
+  label: "Futureshifted (2024 reprints)",
+  artifactMasterKeys: undefined,
+  artifactPlateKeys: undefined,
+  underFrameArt: undefined,
+  twoColorMasters: ["split", "hybrid"],
+  hybridPlateSecond: true,
+  // The set symbol's box stays the 2007 frame's (the same ring): without it
+  // the box follows the larger type line (setSymbolBoxPct: type × 1.1,
+  // 74.8 px against 68.2) and the mark crowds its ring.
+  symbolSizePct: FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
+  // The hybrid's type icon sits on its FIRST colour's disc (dark on white),
+  // its P/T on the SECOND colour's plate (dark on white).
+  typeIcon: { ...FUTURE_TYPE_ICON, inkByColorKey: { ...FUTURE_TYPE_ICON.inkByColorKey, "wu-h": INK_DARK, "wb-h": INK_DARK } },
+  title: {
+    ...FUTURE.title,
+    sizePct: FUTURE_REPRINT_TITLE_SIZE_PCT,
+    rect: futureLower(FUTURE.title.rect, (FUTURE_REPRINT_TITLE_DY_PX / 2100) * 100),
+    inkByColorKey: FUTURE_REPRINT_BAR_INK,
+  },
+  type: {
+    ...FUTURE.type,
+    sizePct: FUTURE_REPRINT_TYPE_SIZE_PCT,
+    rect: futureLower(FUTURE.type.rect, (FUTURE_REPRINT_TYPE_DY_PX / 2100) * 100),
+    inkByColorKey: FUTURE_REPRINT_BAR_INK,
+  },
+  footer: { ...FUTURE.footer!, sizePct: FUTURE_REPRINT_ARTIST_SIZE_PCT, rect: futureLower(FUTURE.footer!.rect, (FUTURE_REPRINT_ARTIST_DY_PX / 2100) * 100) },
+  copyrightSlot: { ...FUTURE_COPYRIGHT, baselinePct: (FUTURE_REPRINT_COPYRIGHT_BASELINE_PX / 2100) * 100 },
+  pt: {
+    ...FUTURE.pt!,
+    rect: futureLower(FUTURE.pt!.rect, (FUTURE_REPRINT_PT_DY_PX / 2100) * 100),
+    inkByColorKey: { ...FUTURE.pt!.inkByColorKey, "rw-h": { colorHex: INK_DARK }, "gw-h": { colorHex: INK_DARK } },
+    plateAssetPathTemplate: "/frames/futurereprint/pt/{color}.png",
+  },
+};
+// …and its land (MB2 #239–#242, #256, #257, MBC #79, #80): the plain land
+// under every key — `c` and `m` are printed (a land tapping for every colour
+// imports as `m` and prints plain), and the 2024 drawing printed no land in
+// one or two colours, so w u b r g are its render stand-ins, never ticked —
+// dark names on its tan bars, the glyph dark on its light disc, the footer
+// light on the rock.
+const FUTURELANDREPRINT: FrameProfile = {
+  ...FUTURELAND,
+  label: "Futureshifted Land (2024 reprints)",
+  twoColorMasters: undefined,
+  twoColorForLands: undefined,
+  // The 2007 land's set-symbol box (the same ring), as the spell frame's.
+  symbolSizePct: FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
+  title: { ...FUTURELAND.title, sizePct: FUTURE_REPRINT_TITLE_SIZE_PCT, rect: FUTUREREPRINT.title.rect, inkByColorKey: undefined },
+  type: { ...FUTURELAND.type, sizePct: FUTURE_REPRINT_TYPE_SIZE_PCT, rect: FUTUREREPRINT.type.rect, inkByColorKey: undefined },
+  rules: { ...FUTURELAND.rules, inkByColorKey: undefined },
+  typeIcon: { ...FUTURELAND.typeIcon!, inkByColorKey: undefined },
+  footer: { ...FUTURELAND.footer!, sizePct: FUTURE_REPRINT_ARTIST_SIZE_PCT, rect: FUTUREREPRINT.footer!.rect },
+  copyrightSlot: { ...FUTURELAND.copyrightSlot!, baselinePct: FUTUREREPRINT.copyrightSlot!.baselinePct },
+  pt: { ...FUTURELAND.pt!, rect: FUTUREREPRINT.pt!.rect, plateAssetPathTemplate: "/frames/futurelandreprint/pt/{color}.png" },
 };
 
 // ---------------------------------------------------------------------------
@@ -11494,6 +11593,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   future: FUTURE,
   futureland: { ...FUTURELAND, twoColorMasters: ["split"], twoColorForLands: true },
   futuretextless: FUTURETEXTLESS,
+  futurereprint: FUTUREREPRINT,
+  futurelandreprint: FUTURELANDREPRINT,
 };
 
 /** Resolve a frame profile, defaulting to M15 for unknown/legacy templates

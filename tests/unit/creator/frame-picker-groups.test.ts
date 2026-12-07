@@ -353,6 +353,12 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/scryfall/future-sight-imports.test.ts (the textless
   // printings land there once verified) and tests/unit/frames/future-followups.test.ts.
   "futuretextless",
+  // …and its 2024 redrawing (TODO 4.15d): two new pick-only Variations of
+  // Future Sight — every row naming either dropped; pinned in
+  // tests/unit/scryfall/future-sight-imports.test.ts (the 2024 printings land
+  // there once verified) and tests/unit/frames/future-reprint.test.ts.
+  "futurereprint",
+  "futurelandreprint",
   // …and the Prototype frame AND kind (TODO 4.7): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // leveler's; pinned in tests/unit/cards/prototype.test.ts and

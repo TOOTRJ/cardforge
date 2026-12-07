@@ -9810,5 +9810,168 @@
         }
       ]
     }
+  },
+  "futurereprint": {
+    "note": "The futureshifted frame's 2024 REDRAWING (TODO 4.15d; 4.15's masters toned onto the 2024 prints): Mystery Booster 2 and every futureshifted printing since. Compare the bars', field's and box's colours and the name and type line set lower and larger — not the art. c is the ARTIFACT frame, the 2024 blue-silver (every colourless 2024 printing is an artifact). m: the gold card (MB2 #138 O-Kagachi, PF25 #3 The First Sliver); its tick also publishes the twenty pairs (4.6h's rule), so its references are the two-colour prints too — the gold card with its rim in the two colours (MB2 #137 U/B, #250 G/W, #251 R/W, #252 G/W, #253 B/R: the left arc the cost's first colour, the rest of the rim its second) and the hybrid split (MB2 #136 Hogaak B/G: frame, rim and box split left to right, the bars the land's tan).",
+    "colors": {
+      "w": [
+        {
+          "name": "Giver of Runes",
+          "set": "mb2",
+          "scryfallId": "5adb3391-06cc-4fd2-9e72-a3500940b450"
+        },
+        {
+          "name": "Swords to Plowshares",
+          "set": "mb2",
+          "scryfallId": "b635680a-12ae-49f8-a3d7-7254cb0962ec"
+        }
+      ],
+      "u": [
+        {
+          "name": "Hullbreacher",
+          "set": "mb2",
+          "scryfallId": "c2a0530f-7b72-4a33-8eec-bcd75d9c3045"
+        },
+        {
+          "name": "Brainstorm",
+          "set": "mb2",
+          "scryfallId": "2890c2ee-e989-43e5-ac4b-683c52bd6527"
+        }
+      ],
+      "b": [
+        {
+          "name": "Dakmor Sorceress",
+          "set": "mb2",
+          "scryfallId": "776faedb-9709-48f7-a669-cc47321f25f3"
+        },
+        {
+          "name": "Death's Shadow",
+          "set": "mb2",
+          "scryfallId": "15c706a3-d100-489b-a069-b0b152afa994"
+        }
+      ],
+      "r": [
+        {
+          "name": "Ball Lightning",
+          "set": "mb2",
+          "scryfallId": "0aab429c-0ac5-4829-a1e5-aad379851e20"
+        },
+        {
+          "name": "Goblin King",
+          "set": "mb2",
+          "scryfallId": "6524a705-d6b0-405d-a10c-d3e46224e8fb"
+        }
+      ],
+      "g": [
+        {
+          "name": "Erhnam Djinn",
+          "set": "mb2",
+          "scryfallId": "d8aa6020-3a1f-43c6-a8ca-d8caf09fa0c4"
+        },
+        {
+          "name": "Elvish Reclaimer",
+          "set": "mb2",
+          "scryfallId": "3826a901-7219-46d1-acae-07a981877149"
+        }
+      ],
+      "c": [
+        {
+          "name": "Walking Ballista",
+          "set": "mb2",
+          "scryfallId": "0db963e2-38df-4036-a312-35854dc3521c"
+        },
+        {
+          "name": "Black Vise",
+          "set": "mb2",
+          "scryfallId": "43b2cd83-e7e9-4c02-82ef-74ba23f25d4e"
+        }
+      ],
+      "m": [
+        {
+          "name": "O-Kagachi, Vengeful Kami",
+          "set": "mb2",
+          "scryfallId": "bc6ac0e9-7419-4a77-a144-d2983fc6aa6d"
+        },
+        {
+          "name": "The First Sliver",
+          "set": "pf25",
+          "scryfallId": "24b23aef-6aca-4316-b904-76d4d1070e95"
+        },
+        {
+          "name": "Hostage Taker",
+          "set": "mb2",
+          "scryfallId": "468f63f2-d783-43e4-9e33-3d9d81dd8642"
+        },
+        {
+          "name": "Captain Sisay",
+          "set": "mb2",
+          "scryfallId": "bdf479f3-807c-4a2d-978f-89ee7bbab8aa"
+        },
+        {
+          "name": "Gerrard, Weatherlight Hero",
+          "set": "mb2",
+          "scryfallId": "0137f066-68ec-44d1-877e-009256127ede"
+        },
+        {
+          "name": "Mirri, Weatherlight Duelist",
+          "set": "mb2",
+          "scryfallId": "e5436ba2-1b89-4d1a-ab5a-6f64ded34078"
+        },
+        {
+          "name": "Xantcha, Sleeper Agent",
+          "set": "mb2",
+          "scryfallId": "d0276898-a1ef-4ae3-bcfa-75dd54d554ee"
+        },
+        {
+          "name": "Hogaak, Arisen Necropolis",
+          "set": "mb2",
+          "scryfallId": "3f0c93e1-1057-42b9-8503-10ab757df2e8"
+        }
+      ]
+    }
+  },
+  "futurelandreprint": {
+    "note": "The futureshifted land's 2024 redrawing (TODO 4.15d): the plain land toned onto the 2024 prints. c: MB2 #239 Arena, #241 Rishadan Port, #242 Tower of the Magistrate. m: the SAME plain land, as printed — a land that taps for every colour (MB2 #240 City of Brass, #256 Command Tower, #257 Reflecting Pool; MBC #79 Exotic Orchard, #80 Path of Ancestry) is read as multicolour by the import and lands on m, so m is printed and referenced. The 2024 drawing printed no land in one or two colours: w u b r g are the plain land, render stand-ins with no reference — never tick them (a tick by eye would make a later coloured build a correction under a layout bump, as 4.15b's 2007 land became at v79).",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": null,
+      "m": [
+        {
+          "name": "City of Brass",
+          "set": "mb2",
+          "scryfallId": "10eb8117-c009-4d50-b3fb-4879081f38be"
+        },
+        {
+          "name": "Command Tower",
+          "set": "mb2",
+          "scryfallId": "99eed556-06b8-4063-8d72-24f010dd372e"
+        },
+        {
+          "name": "Reflecting Pool",
+          "set": "mb2",
+          "scryfallId": "b423480c-2fe5-4b15-a8cb-6c6581bad8cf"
+        }
+      ],
+      "c": [
+        {
+          "name": "Arena",
+          "set": "mb2",
+          "scryfallId": "2a972559-249a-4a35-92e6-71e7e0474c9d"
+        },
+        {
+          "name": "Rishadan Port",
+          "set": "mb2",
+          "scryfallId": "125de79a-2b28-45ac-a066-92a9b73c3cb8"
+        },
+        {
+          "name": "Tower of the Magistrate",
+          "set": "mb2",
+          "scryfallId": "0743db09-bf73-4d56-8c0c-7834cb535055"
+        }
+      ]
+    }
   }
 }

@@ -11,7 +11,8 @@ import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { frameRequestFromImport } from "@/lib/frames/frame-requests";
 import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
-import { importedAnatomy } from "@/lib/cards/anatomy";
+import { importedAnatomy, resolveTwoColor } from "@/lib/cards/anatomy";
+import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -25,9 +26,11 @@ import type { FrameTemplate } from "@/types/card";
 // is verified in its colour, then there, EXACT for every 2007 printing with
 // a text box (and Magic Online's three renders) — since TODO 4.15b the lilac
 // colourless Ghostfire on `future/c`, Dryad Arbor on the green land and the
-// five duals on the land's pairs too; the 2024 redrawing stays nearest with
-// its reason; the textless printings are `textless/future`'s, exact on the
-// textless body once verified (TODO 4.15c).
+// five duals on the land's pairs too; the 2024 redrawing names its own frame
+// (TODO 4.15d: `futurereprint` / `futurelandreprint`, exact there once
+// verified — the two-colour rim and the hybrid split drawn) and keeps main's
+// landing until then; the textless printings are `textless/future`'s, exact
+// on the textless body once verified (TODO 4.15c).
 // ---------------------------------------------------------------------------
 
 const printings = printingsData as Record<string, unknown>;
@@ -58,7 +61,9 @@ describe("the futureshifted imports", () => {
     for (const r of rows.filter((x) => !x.c.textless && !x.c.full_art)) {
       expect(r.match.signature.startsWith("future"), r.key).toBe(true);
       expect(r.match.status, r.key).toBe("nearest");
-      expect(["future", "futureland"], r.key).toContain(r.match.onceVerified);
+      // The 2024 redrawing names its own frame (TODO 4.15d).
+      expect(redrawn(r.c) ? ["futurereprint", "futurelandreprint"] : ["future", "futureland"], r.key).toContain(r.match.onceVerified);
+      expect(r.match.signature.startsWith("future/reprint"), r.key).toBe(redrawn(r.c));
     }
     // The textless printings keep their own rule (4.15c), and so does The
     // List's full-art Fomori Nomad (a full-art one-off, as on main).
@@ -104,6 +109,48 @@ describe("the futureshifted imports", () => {
       const landed = finalizeImportMatch(mapScryfallToFormPatch(r.c), ticked);
       expect(landed.frame_match?.status, r.key).toBe("nearest");
       expect(String(landed.frame_match?.reason), r.key).toMatch(/2024 redrawing/);
+    }
+  });
+
+  it("lands the 2024 redrawing on its own frame once verified (TODO 4.15d): all 149 with a text box exact, the two-colour cards on their rim pair or the hybrid split", () => {
+    const ticked = new Set([...M15_ERA, ...every("future"), ...every("futureland"), ...every("futurereprint"), ...every("futurelandreprint")]);
+    const landings: Record<string, number> = {};
+    for (const r of rows.filter((x) => !x.c.textless && redrawn(x.c))) {
+      const landed = finalizeImportMatch(mapScryfallToFormPatch(r.c), ticked);
+      const anatomy = importedAnatomy(landed as never, landed.frame_template);
+      const tag = `${landed.frame_template} ${landed.frame_match?.status}${anatomy.style.twoColor ? ` ${landed.color_pair}` : ""}`;
+      landings[tag] = (landings[tag] ?? 0) + 1;
+      expect(frameRequestFromImport(landed, { artImported: true, source: "import", verifiedKeys: ticked }), r.key).toBeNull();
+    }
+    expect(landings).toEqual({
+      "futurereprint exact": 135,
+      "futurelandreprint exact": 8,
+      // MB2 #137 Hostage Taker, #250 Captain Sisay, #251 Gerrard, #252 Mirri,
+      // #253 Xantcha: the gold card, its rim in the two colours…
+      "futurereprint exact ub": 1,
+      "futurereprint exact gw": 2,
+      "futurereprint exact rw": 1,
+      "futurereprint exact br": 1,
+      // …and MB2 #136 Hogaak: the hybrid split.
+      "futurereprint exact bg": 1,
+    });
+    // What the two draw: Hogaak's hybrid split on its second colour's plate,
+    // Hostage Taker's rim on the gold plate.
+    const profile = getFrameProfile("futurereprint");
+    const hogaak = finalizeImportMatch(mapScryfallToFormPatch(card("mb2-136")), ticked);
+    const hogaakStyle = importedAnatomy(hogaak as never, hogaak.frame_template).style;
+    expect(resolveTwoColor(profile, hogaakStyle, { colors: ["black", "green"], cost: hogaak.cost ?? null, cardType: "creature" })).toEqual({ pair: "bg", dress: "hybrid", masterKey: "bg-h", plateKey: "g" });
+    const hostage = finalizeImportMatch(mapScryfallToFormPatch(card("mb2-137")), ticked);
+    const hostageStyle = importedAnatomy(hostage as never, hostage.frame_template).style;
+    expect(resolveTwoColor(profile, hostageStyle, { colors: ["blue", "black"], cost: hostage.cost ?? null, cardType: "creature" })).toEqual({ pair: "ub", dress: "split", masterKey: "ub" });
+    // Until it is verified: main's landing — the 2007 frame where THAT is
+    // verified (nearest, the 2024 reason), the two-colour switch off.
+    const without2024 = new Set([...M15_ERA, ...every("future"), ...every("futureland")]);
+    for (const key of ["mb2-137", "mb2-147", "mb2-239"]) {
+      const landed = finalizeImportMatch(mapScryfallToFormPatch(card(key)), without2024);
+      expect([landed.frame_template?.startsWith("future"), landed.frame_template?.includes("reprint"), landed.frame_match?.status], key).toEqual([true, false, "nearest"]);
+      expect(String(landed.frame_match?.reason), key).toMatch(/2024 redrawing/);
+      expect(importedAnatomy(landed as never, landed.frame_template).style.twoColor, key).toBeFalsy();
     }
   });
 

@@ -514,6 +514,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "fuse",
   // TODO 4.15c's futureshifted textless body.
   "futuretextless",
+  // TODO 4.15d's 2024 redrawing of the futureshifted pair.
+  "futurereprint", "futurelandreprint",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -618,6 +620,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "fuse",
   // TODO 4.15c's futureshifted textless body.
   "futuretextless",
+  // TODO 4.15d's 2024 redrawing of the futureshifted pair.
+  "futurereprint", "futurelandreprint",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -2644,7 +2648,7 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // (…and the futureshifted pair, TODO 4.15, with "future": socketed cost
     // pips, its rules pips M15's flat ones — new templates, no card baked.)
     // (…and its textless body, TODO 4.15c.)
-    const POST_V49_STYLED = ["sourcematerial", "future", "futureland", "futuretextless"];
+    const POST_V49_STYLED = ["sourcematerial", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"];
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && !POST_V49_STYLED.includes(t) && !POST_V49_OLD_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());

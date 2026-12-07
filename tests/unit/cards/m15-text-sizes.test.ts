@@ -860,7 +860,7 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
   const MODERN_2003 = new Set<string>(["modern", "modernland"]);
   // The futureshifted pair (TODO 4.15): measured name and type line, each
   // raised onto its 2007 baseline (195 / 1258 px).
-  const FUTURE_2007 = new Set<string>(["future", "futureland", "futuretextless"]);
+  const FUTURE_2007 = new Set<string>(["future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"]);
   const ALPHA_1993 = new Set<string>(["agclassic", "alphaland"]);
   it("sets TextSlot.dy only on family frames, and the measured fit on them, on split's two halves and on the 1997 and 2003 pairs' name and type line", () => {
     for (const t of FRAME_TEMPLATE_VALUES) {
@@ -971,7 +971,7 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
     // (The Room, TODO 4.27, is NEW outside the family: no v31 self — and so
     // is the futureshifted pair, TODO 4.15, the 1997 frame's reprint
     // look, TODO 4.10e, and the split frame's fuse dress, TODO 4.7's fuse.)
-    const REBUILT = new Set<string>(["split", "fuse", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland", "futuretextless", "retroreprint", "retrolandreprint"]);
+    const REBUILT = new Set<string>(["split", "fuse", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint", "retroreprint", "retrolandreprint"]);
     const outside = FRAME_TEMPLATE_VALUES.filter((t) => !FAMILY.has(t) && !REBUILT.has(t));
     expect([...outside].sort()).toEqual(Object.keys(V31_DIGESTS).sort());
     for (const t of outside) {

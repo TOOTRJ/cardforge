@@ -89,6 +89,9 @@ describe("the declared pair masters", () => {
       // …and the futureshifted land's ten (TODO 4.15b: PipGlyph's own
       // derivation, scripts/build-future-frames.mjs --only lands).
       futureland: 10,
+      // …and its 2024 redrawing's twenty (TODO 4.15d: the rim split and the
+      // hybrid split, scripts/build-future-frames.mjs --only reprint-pairs).
+      futurereprint: 20,
       // …and the Vehicle frame's ten (TODO 4.5c, owner 2026-10-12).
       m15vehicle: 10,
       // The Nyx dress (TODO 4.7): m15's two dresses over the starfield.

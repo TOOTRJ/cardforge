@@ -369,6 +369,32 @@ export const FUTURE_COPYRIGHT_SIZE_PCT = 34 / 1500;
  *  "future", lib/cards/symbol-style.ts). */
 export const FUTURE_COST_DISC_PCT = 106 / 1500;
 
+// The 2024 REDRAWING (TODO 4.15d: Mystery Booster 2 on, `futurereprint` /
+// `futurelandreprint`), read the same way off 10 MB2 prints
+// (design-backup/future-followups/pr-b, 2026-12-06): the name's capitals
+// 56–58 px, baseline 207–208 px (12.5 px lower than 2007's), from the same
+// 268 px; the type line's capitals 46–49 px, baseline 1267–1268 px (9.5 px
+// lower); the artist's capitals 38–40 px, baseline 1941–1942 px, still
+// ENDING at 1109 px; the © line's capitals 23–24 px, baseline 1986–1987 px,
+// ending at 1108 px; the P/T digits 56 px as 2007's (FUTURE_PT_SIZE_PCT),
+// baseline 1960–1964 px (2007's 1956–1957). The cost and the rules are the
+// 2007 prints'.
+
+/** The 2024 futureshifted name — 82 px at HD (Beleren Bold). */
+export const FUTURE_REPRINT_TITLE_SIZE_PCT = 82 / 1500;
+
+/** The 2024 futureshifted type line — 68 px at HD (Beleren Bold). */
+export const FUTURE_REPRINT_TYPE_SIZE_PCT = 68 / 1500;
+
+/** The 2024 futureshifted artist line — 56 px at HD (Beleren Bold). */
+export const FUTURE_REPRINT_ARTIST_SIZE_PCT = 56 / 1500;
+
+/** The 2024 futureshifted set-symbol box: the 2007 frame's, its 62 px type
+ *  line × 1.1 (68.2 px at HD — the same ring). Pinned: left to follow the
+ *  68 px type line (setSymbolBoxPct) the mark grew to 74.8 px, crowded the
+ *  ring, and the preview and the bake placed it a px apart. */
+export const FUTURE_REPRINT_SET_SYMBOL_BOX_PCT = FUTURE_TYPE_SIZE_PCT * 1.1;
+
 // ---------------------------------------------------------------------------
 // The 1993 frame's sizes (TODO 4.10c, layout v48: `agclassic`, `alphaland`)
 // — per-era constants like the two above, print-matched for the faces the

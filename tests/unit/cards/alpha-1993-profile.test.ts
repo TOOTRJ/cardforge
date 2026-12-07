@@ -250,7 +250,7 @@ describe("the © slot — the black border under the frame", () => {
     // its artist line is, TODO 4.15.)
     for (const t of FRAME_TEMPLATE_VALUES) {
       const slot = getFrameProfile(t).copyrightSlot;
-      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland", "futuretextless"].includes(t));
+      if (slot) expect(slot.endPct !== undefined, t).toBe(["agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"].includes(t));
     }
   });
 });

@@ -23,6 +23,7 @@ import { SEVENTH_BOX_BY_COLOUR, SEVENTH_TONES, retroGoldCut, seventhCut } from "
 import { REPRINT_TONES, reprintCut } from "./seventh-reprint.mjs";
 import { EIGHTH_MASTER_OF, EIGHTH_PLATE_TONES, eighthPrintRecipe } from "./eighth-2003.mjs";
 import { FUTURE_MASTER_OF, flattenFutureRim, futureMasterPass, futurePrintRecipe } from "./future-2007.mjs";
+import { FUTURE_REPRINT_MASTER_OF, futureReprintPrintRecipe } from "./future-2024.mjs";
 import { NYX_CC_TEXT_BOX_ROWS, NYX_CC_TYPE_BAR_ROWS, NYX_TEXT_BOX_ALPHA, NYX_TYPE_BAR_ALPHA, toneNyxMaster } from "./nyx-tone.mjs";
 import { NYX_RIM_TONES, toneNyxRim } from "./nyx-frame.mjs";
 import {
@@ -5187,13 +5188,22 @@ const FUTURE_NOTES = [
   "the pack's art window, translucent type bar and see-through text-box top are kept as drawn: the art shows through all three on every print; the type icon's disc is empty (the renderers draw the card type's glyph)",
   "the pack is 744 px wide, about half the master's: its edges are soft at 1500 px (the MSE conversion, the other source, is 375 px)",
 ];
-/** The pack's P/T plates (129 × 81, native size) per colour key: `c` is the
- *  lilac colourless frame's plate and `a` the ARTIFACT plate, as the masters
- *  are (the profile's artifactPlateKeys { c: "a" }, TODO 4.15b). */
 /** Why the importer leaves the futureshifted land's colour keys alone
  *  (TODO 4.15b). */
 const FUTURE_LAND_DERIVED = "the coloured futureshifted land (TODO 4.15b) is PipGlyph's own derivation of the published masters: scripts/build-future-frames.mjs";
+/** The pack's P/T plates (129 × 81, native size) per colour key: `c` is the
+ *  lilac colourless frame's plate and `a` the ARTIFACT plate, as the masters
+ *  are (the profile's artifactPlateKeys { c: "a" }, TODO 4.15b). */
 const FUTURE_PT = Object.freeze(Object.fromEntries([...COLORS, "a"].map((k) => [k, `${FUTURE}/futurePT${FUTURE_MASTER_OF.future[k]}.png`])));
+/** The 2024 redrawing's two colours (TODO 4.15b's 2024 part): the rim pairs
+ *  and the hybrid split are PipGlyph's own derivation of the published
+ *  masters, never this run's. */
+const FUTURE_REPRINT_PAIRS_DERIVED = "the 2024 futureshifted two-colour rim and hybrid split (TODO 4.15b's 2024 part) are PipGlyph's own derivation of the published masters: scripts/build-future-frames.mjs --only reprint-pairs";
+const FUTURE_REPRINT_TRANSFORM = FUTURE_TRANSFORM.replace("onto the 2007 prints", "onto the 2007 prints (the 2024 prints' geometry is theirs)").replace("toned region by region", "toned region by region onto the 2024 prints");
+const FUTURE_REPRINT_NOTES = [
+  "the 2024 REDRAWING of the futureshifted frame (TODO 4.15d): Mystery Booster 2 (2024-08-02) and every futureshifted printing since — the 2007 geometry (4.15's cut, FUTURE_CUT) with brighter colours and a blue-silver artifact frame; every key toned region by region onto the per-pixel median of its 2024 prints (scripts/lib/future-2024.mjs FUTURE_TONES_2024: W 9, U B R G A 8, M 3, L 3 prints; design-backup/future-followups/pr-b, 2026-12-06) — no scan is read by the build",
+  ...FUTURE_NOTES.slice(1),
+];
 
 // ---------------------------------------------------------------------------
 // TODO 4.6h: two colours on the old frames — `modern` (the 2003 gold card),
@@ -10995,6 +11005,38 @@ export const CC_TEMPLATES = {
       "c = the pack's land frame futureFrameL.png, toned on Zoetic Cavern (FUT #180, the 2007 drawing's one land with no colour); m = the SAME plain land, the render stand-in of a land of three colours or more (no 2007 print; the 2024 gold land is TODO 4.15d's) whose tick also publishes the ten pairs (4.6h's rule)",
       "w u b r g and the ten pairs are NOT this run's (TODO 4.15b): PipGlyph's own derivation of the published masters, scripts/build-future-frames.mjs",
       "P/T plate = the pack's land plate futurePTL.png under c and m (a land creature's; native size, kept as drawn); the coloured lands' plates are the derivation's",
+    ],
+  },
+  // TODO 4.15d: the futureshifted frame's 2024 redrawing — 4.15's cut, the
+  // 2024 prints' tones (scripts/lib/future-2024.mjs).
+  futurereprint: {
+    workSize: { width: OUT_W, height: OUT_H },
+    colors: perColor((k) => [layer(`${FUTURE}/futureFrame${FUTURE_REPRINT_MASTER_OF.futurereprint[k]}.png`)]),
+    printRecipe: (key) => futureReprintPrintRecipe("futurereprint", key),
+    masterPass: flattenFutureRim,
+    excluded: Object.fromEntries(TWO_COLOR_PAIRS.flatMap((pair) => [pair, `${pair}-h`]).map((k) => [k, FUTURE_REPRINT_PAIRS_DERIVED])),
+    // No plates of this run's: the 2024 plates are the pack's toned onto the
+    // 2024 prints (scripts/build-future-frames.mjs --only reprint-plates).
+    pack: "packFutureRegular.js 'Future Shifted' (W U B R G M A)",
+    transforms: FUTURE_REPRINT_TRANSFORM,
+    notes: [
+      ...FUTURE_REPRINT_NOTES,
+      "c = the pack's ARTIFACT frame futureFrameA.png toned onto the 2024 prints' blue-silver (every colourless 2024 printing is an artifact: no lilac frame); m = the pack's gold toned onto the 2024 five-colour cards (MB2 #138, PF25 #3 / #15)",
+      "P/T plates: NOT this run's — the pack's plates toned onto the 2024 prints' (scripts/build-future-frames.mjs --only reprint-plates, provenance futurereprintplates)",
+    ],
+  },
+  futurelandreprint: {
+    workSize: { width: OUT_W, height: OUT_H },
+    colors: perColor((k) => [layer(`${FUTURE}/futureFrame${FUTURE_REPRINT_MASTER_OF.futurelandreprint[k]}.png`)]),
+    printRecipe: (key) => futureReprintPrintRecipe("futurelandreprint", key),
+    masterPass: flattenFutureRim,
+    plates: perColor(() => `${FUTURE}/futurePTL.png`),
+    pack: "packFutureRegular.js 'Future Shifted' land frame (L) + its land P/T plate",
+    transforms: FUTURE_REPRINT_TRANSFORM,
+    notes: [
+      ...FUTURE_REPRINT_NOTES,
+      "every key = the pack's land frame futureFrameL.png toned onto the 2024 plain lands (MB2 #239–#241); c and m are printed plain (m: a land tapping for every colour, MB2 #240, #256, #257, MBC #79, #80), w u b r g its render stand-ins (the 2024 drawing printed no land in one or two colours), never ticked",
+      "P/T plate = the pack's land plate futurePTL.png under every key (native size, kept as drawn)",
     ],
   },
   // TODO 4.11 wave 2: the New Capenna Art Deco showcase (see SNC_DECO

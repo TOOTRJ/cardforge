@@ -215,7 +215,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the 1997 frame's reprint look, TODO 4.10e, as retro; and the
     // split frame's fuse dress, TODO 4.7's fuse: both halves' boxes, as
     // split's — the fuse bar is always centred.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(103);
+    // (…and the futureshifted pair's 2024 redrawing, TODO 4.15d, as 2007's.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(105);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

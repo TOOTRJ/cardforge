@@ -143,7 +143,7 @@ describe("faceOf — every shipped profile resolves to what it drew", () => {
       const retro = RETRO_1997.includes(template);
       // The 2003 pair prints the bare credit after its brush (TODO 4.10b).
       // …and so does the futureshifted pair, right-aligned (TODO 4.15).
-      const future = template === "future" || template === "futureland" || template === "futuretextless";
+      const future = template === "future" || template === "futureland" || template === "futuretextless" || template === "futurereprint" || template === "futurelandreprint";
       const modern = template === "modern" || template === "modernland" || future;
       const illus = retro || ALPHA_1993.includes(template);
       expect(profile.footer?.prefix, template).toBe(illus ? "Illus. " : modern ? "" : undefined);

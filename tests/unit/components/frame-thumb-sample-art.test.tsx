@@ -245,7 +245,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   round their windows, no sample).
     // + the futureshifted textless body (TODO 4.15c: the spell frame's
     //   opaque master grown down round its tall window, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(131);
+    // + the futureshifted pair's 2024 redrawing (TODO 4.15d: the 2007 masters
+    //   toned, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(133);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

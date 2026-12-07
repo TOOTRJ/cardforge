@@ -64,6 +64,7 @@ import { qualifiesForCrown, twoColorDressOf, twoColorPairOf, type TwoColorPair }
 import { supertypeHasWord } from "@/lib/cards/card-display";
 import {
   FULL_ART_BASIC_2022_SETS,
+  FUTURE_REDRAWN_FROM,
   isM20DesignPrinting,
   landFrameColorRule,
   twoColourLandOnPlainFrame,
@@ -2364,24 +2365,27 @@ export const TWO_COLOUR_1997_LAND_FROM = "1999-01-01";
  *   • the 1997 frame — a land only (the frame's gold cards print one
  *     gold), and only one landFrameColors dresses as a pair (it taps for
  *     both colours and was printed from 1999 on);
- *   • the futureshifted frame (TODO 4.15b) — a land only: FUT #175–179
- *     print their rim and box in their two colours (the 2007 drawing has no
- *     two-colour spell; the 2024 redrawing's are TODO 4.15d's). */
-/** The frames a two-colour printing's look is its own frame's (TODO 4.15b;
- *  ScryfallImportPatch.printed_two_color_frames): the futureshifted land's
- *  for a futureshifted printing — its duals' rim and box — else null (the
- *  look follows the printing onto any frame that draws pairs). */
+ *   • the futureshifted frame — a land (TODO 4.15b: FUT #175–179 print their
+ *     rim and box in their two colours) and, on the 2024 redrawing (TODO
+ *     4.15d, released FUTURE_REDRAWN_FROM on), a spell: the gold card with
+ *     its rim in the two colours (MB2 #137, #250–#253) or the hybrid split
+ *     (MB2 #136); the 2007 drawing has no two-colour spell. */
+/** The frames a two-colour printing's look is its own frame's (TODO 4.15b /
+ *  4.15d; ScryfallImportPatch.printed_two_color_frames): for a futureshifted
+ *  printing the futureshifted land's (its duals' rim and box) and the 2024
+ *  redrawing's (its rim, its hybrid split) — else null (the look follows the
+ *  printing onto any frame that draws pairs). */
 export function twoColourFramesOf(card: ScryfallCard): readonly FrameTemplate[] | null {
   return (card.frame ?? "").trim() === "future" ? FUTURE_TWO_COLOUR_FRAMES : null;
 }
-const FUTURE_TWO_COLOUR_FRAMES: readonly FrameTemplate[] = Object.freeze(["futureland"]);
+const FUTURE_TWO_COLOUR_FRAMES: readonly FrameTemplate[] = Object.freeze(["futureland", "futurereprint"]);
 
 export function printsTwoColorFrame(card: ScryfallCard, pair: TwoColorPair | null = frontFacePairFromScryfall(card)): boolean {
   if (pair === null) return false;
   const frame = (card.frame ?? "").trim();
   if (frame === "2015") return true;
   const land = typeLineWords(frontTypeLine(card)).words.some((w) => w.cardType === "land");
-  if (frame === "future") return land;
+  if (frame === "future") return land || (card.released_at ?? "").trim() >= FUTURE_REDRAWN_FROM;
   if (frame === "1997") return land;
   if (frame !== "2003") return false;
   if (land) return true;

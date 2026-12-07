@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 94 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 96 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the split frame's fuse dress (4.7's fuse, an addition): fuse — the 'Fuse'
@@ -314,6 +314,12 @@ into `.frames-build/` — 94 templates today (`CC_TEMPLATES` in
   `m`; its colours and the textless body are PipGlyph's own derivations,
   `scripts/build-future-frames.mjs`), its plates as drawn
   ([The Future Sight frame](#the-future-sight-frame-415));
+- its 2024 redrawing (4.15d, an addition): futurereprint and
+  futurelandreprint — the same pack on the same cut, toned region by region
+  onto the 2024 prints (`scripts/lib/future-2024.mjs`, the type bar with the
+  title bar), `c` the blue-silver artifact frame; its two-colour rim and
+  hybrid split are PipGlyph's own derivation
+  ([The 2024 redrawing](#the-futureshifted-frames-2024-redrawing-415d));
 
 - the extended-art frame and the textless promo pair (4.7 / 4.35 / 4.42,
   layout v58): extendedart — the accurate 'Extended Art Frames' pack whole,
@@ -3477,8 +3483,8 @@ its template is verified in the card's colour, then on `future` /
 `futureland`, exact: every 2007 printing with a text box (93 — the lilac
 Ghostfire on `future/c`, Dryad Arbor on the green land and the five duals
 on the land's pairs since TODO 4.15b — and Magic Online's three renders).
-Nearest, each with its reason: the 2024 redrawing (`future-redrawn`,
-4.15d) and a two-colour spell (the redrawing's alone); the textless
+The 2024 redrawing names its own frame (`future/reprint`, [the 2024
+redrawing](#the-futureshifted-frames-2024-redrawing-415d)); the textless
 printings are `textless/future`'s ([the textless
 body](#the-futureshifted-textless-body-415c)). The key stays `future`, so
 the request log keeps counting the ask. Every remix path lands where the
@@ -3615,8 +3621,94 @@ footer and © 33 px lower (FUT #19 #49 against #31 #61); the name, type icon
 and P/T plate where the regular frame's are (measured within 3 px).
 
 Import (`textless/future`): FUT's five exact on it once verified in the
-colour; MB2's three nearest there with the `future-redrawn` reason (4.15d);
-until then the textless promo frame, where they always landed.
+colour; MB2's three nearest there with the `future-redrawn` reason (the
+2024 drawing has no textless body); until then the textless promo frame,
+where they always landed.
+
+### The futureshifted frame's 2024 redrawing (4.15d)
+
+Mystery Booster 2 (2024-08-02, `FUTURE_REDRAWN_FROM`) and every
+futureshifted printing since — Mystery Booster Commander, the MagicFest
+promos 2025–27: 149 printings with a text box — print the 2007 geometry
+REDRAWN: brighter colours, a blue-silver artifact frame, the name and the
+type line set lower and larger. Owner 2026-12-06: its OWN frame,
+`futurereprint` and `futurelandreprint`, a pick-only Variation of Future
+Sight (2007) (`TEMPLATE_SKIN_VARIANTS.future` / `.futureland`,
+`PICK_ONLY_FRAMES`, ask-only with the 2007 frame's kinds). An ADDITION: no
+stored card is on it, no bump, no sweep.
+
+**Masters** (the importer, `CC_TEMPLATES.futurereprint` /
+`.futurelandreprint`, `scripts/lib/future-2024.mjs`): Card Conjurer's
+'Future Shifted' pack on 4.15's cut (`FUTURE_CUT` — the 2024 prints' frame
+box, bars and box sit where the 2007 prints' do), TONED region by region
+onto the per-pixel median of each key's 2024 prints (`FUTURE_TONES_2024`:
+W 9, U B R G A 8, M 3 — the five-colour cards — L 3; 4.15's rule, offset
+where the prints are darker, gain where lighter). One region more than
+2007's: the translucent type bar takes the title bar's tone
+(`futureReprintRegions`) — the 2024 prints draw the two bars alike (each
+key's type bar, the art's 8 % taken out, within 2–13 levels of its title
+bar), where the pack's bar is the 2007 colour (red's orange, the
+artifact's grey). Keys: `futurereprint` w u b r g m, `c` the ARTIFACT
+frame (every colourless 2024 printing is an artifact:
+`COLORLESS_ARTIFACT_FRAMES`, no lilac frame); `futurelandreprint` the plain
+land under every key (`c` printed — MB2 #239, #241, #242 — and `m` printed
+too: a land that taps for every colour, MB2 #240, #256, #257, MBC #79, #80,
+imports as `m` and prints plain; w u b r g are stand-ins with no print and
+no reference, never to be ticked — a tick by eye would make a later coloured
+build a correction, as 4.15b's 2007 land became at v79). Plates: the pack's,
+toned whole onto the 2024 prints' plate faces (`FUTURE_PLATE_TONES_2024`,
+`scripts/build-future-frames.mjs --only reprint-plates`: they follow the
+bars — blue's cyan, red's red, the artifact's blue-silver); the land's as
+drawn.
+
+**Text** (`FUTURE_REPRINT_*` in `lib/cards/typography.ts`, 10 MB2 prints;
+each offset set on a bake of eight MB2 printings against their scans): the
+name 82 px, baseline 207 (12.5 px lower than 2007's); the type line 68 px,
+baseline 1267–1268; the artist 56 px, baseline 1942, still ending at
+1109 px; the © 8 px lower (baseline 1987 — a whole px: the two renderers
+place a half-px baseline apart); the P/T as tall as 2007's, 5–7 px lower.
+Cost sockets, type icon, rules column, plate box and the set symbol's box
+are the 2007 frame's (`symbolSizePct` pinned to the 62 px type line's
+68.2 px: left to follow the larger type line, the mark grew to 74.8 px and
+crowded its ring, and the preview and the bake placed it a px apart). Ink as 2007: dark on the white and artifact frames and the
+land's tan bars.
+
+**Two colours** (TODO 4.15b's 2024 part; PipGlyph's own derivation,
+`scripts/build-future-frames.mjs --only reprint-pairs`,
+`FUTURE_REPRINT_PAIR_RECIPE`; the pairs ride the `m` tick, 4.6h's rule):
+
+- `<pair>` — the GOLD card with its RIM in the two colours (MB2 #137 U/B,
+  #250 / #252 G/W, #251 R/W, #253 B/R): the published gold master
+  everywhere but the rim — the tube down the left arc and round the title
+  bar, the bars' outlines, the text box's right tube — where it is the
+  colour masters' own rim: the cost's FIRST colour on the left arc, the
+  SECOND on the rest, by the angle round the window's centre (751, 697):
+  smoothstep(84°, 96°) × (1 − smoothstep(222°, 234°)) — each rim pixel's
+  share between its pair's two 2024 colour medians, read off the five
+  prints by 6° bins (the second colour t 0.90–1.00 from 30° to 84° and past
+  294°, the first t ≤ 0.4 from 96° to 222°). The rim is DATA read off the
+  same five prints once (`scripts/lib/future-2024-rim.json`: where 4 of 5
+  are nearer their colour medians than the gold, the text box, bars'
+  faces, sockets, ring and plate left out), widened 2 px onto the master's
+  lines, never the field (4.15b's stone flood), feathered.
+- `<pair>-h` — the HYBRID split (MB2 #136 Hogaak B/G): the two colour
+  masters blended left to right, one smoothstep 640 → 860 px (the field
+  under the box: B to 640, G from 860), with the plain land's TAN bars laid
+  in (Hogaak's 187/176/157 and 177/166/149 against the 2024 land's
+  181/169/151 and 174/160/143); its P/T on the SECOND colour's plate
+  (`FrameProfile.hybridPlateSecond`, plateKeyFor); the name and type line
+  dark on the tan bars, the type icon dark on a white first colour's disc,
+  the P/T dark on a white second colour's plate.
+
+**Import** (the `future/reprint` rule, before `future`): a printing
+released on or after `FUTURE_REDRAWN_FROM` names `futurereprint` /
+`futurelandreprint` once verified in the card's colour — exact there, all
+149 with a text box, the five rim cards and Hogaak with the two-colour
+switch on (`printsTwoColorFrame`, only where the card lands on the frame:
+`printed_two_color_frames`). Until then it lands where main landed it: on
+the 2007 frame where THAT is verified, nearest with the `future-redrawn`
+reason (the rule's `fallbackOnceVerified`, FrameMatch.onceVerifiedFallback),
+else on M15. The three MB2 textless printings stay `textless/future`'s.
 
 ### Two colours on the old frames (4.6h)
 

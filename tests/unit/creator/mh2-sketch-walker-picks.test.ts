@@ -49,7 +49,7 @@ describe("the MH2 sketch walker is never a random frame", () => {
     // tests/unit/cards/retro-reprint-profile.test.ts.)
     // (…and the futureshifted textless body, TODO 4.15c:
     // tests/unit/frames/future-followups.test.ts.)
-    expect([...PICK_ONLY_FRAMES]).toEqual(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless"]);
+    expect([...PICK_ONLY_FRAMES]).toEqual(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless", "futurereprint", "futurelandreprint"]);
   });
 
   it("a random planeswalker never lands on it — every draw, every colour, three rows or four", () => {

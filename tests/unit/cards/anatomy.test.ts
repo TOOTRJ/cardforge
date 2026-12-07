@@ -414,7 +414,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
    *  lands — pairs and no crown; `retro` none, its gold cards print one
    *  gold) — and the futureshifted land's (TODO 4.15b: the five duals'
    *  split, no crown). */
-  const OLD_FRAME_PAIRED = ["modern", "modernland", "retroland", "retrolandreprint", "futureland"];
+  const OLD_FRAME_PAIRED = ["modern", "modernland", "retroland", "retrolandreprint", "futureland", "futurereprint"];
   /** The full-art token's Nyx dress (TODO 4.51): the crown, no pairs (no
    *  two-colour Nyx token is printed). */
   const NYX_TOKENS: readonly string[] = ["m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"];
@@ -475,6 +475,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       modernland: ["split"],
       // …and the futureshifted land (TODO 4.15b): the five duals' split.
       futureland: ["split"],
+      // …and its 2024 redrawing (TODO 4.15d): the rim split and the hybrid.
+      futurereprint: ["split", "hybrid"],
       retroland: ["split"],
       // …and the 1997 frame's reprint look (TODO 4.10e): its land frame's
       // pairs built as retroland's.

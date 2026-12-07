@@ -833,6 +833,12 @@ export const FRAME_TEMPLATE_VALUES = [
   // of the published `future` masters. A Variation of the futureshifted
   // frame, a pick only.
   "futuretextless",
+  // Its 2024 REDRAWING (TODO 4.15d): Mystery Booster 2 (2024) and everything
+  // since — the same geometry, brighter colours, a blue-silver artifact
+  // frame, the name and type line set lower and larger. 4.15's masters
+  // toned onto the 2024 prints; a Variation of Future Sight, a pick only.
+  "futurereprint",
+  "futurelandreprint",
 ] as const;
 export type FrameTemplate = (typeof FRAME_TEMPLATE_VALUES)[number];
 
@@ -1026,6 +1032,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   future: "Futureshifted",
   futureland: "Futureshifted Land",
   futuretextless: "Futureshifted Textless",
+  futurereprint: "2024 Reprints",
+  futurelandreprint: "2024 Reprints Land",
 };
 
 // ---------------------------------------------------------------------------
@@ -1236,6 +1244,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   future: "future",
   futureland: "future",
   futuretextless: "future",
+  futurereprint: "future",
+  futurelandreprint: "future",
 };
 
 // ---------------------------------------------------------------------------
@@ -1443,7 +1453,9 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   retroland: ["retrolandreprint"],
   // The futureshifted frame's full-art textless body (TODO 4.15c): a
   // Variation of Future Sight (2007), a pick only.
-  future: ["futuretextless"],
+  // …and its 2024 redrawing (TODO 4.15d), spell and land: a pick only.
+  future: ["futuretextless", "futurereprint"],
+  futureland: ["futurelandreprint"],
   // The Prepare frame's extended-art dress (TODO 4.27b): the Prepare kind's
   // one variation (its frame is its layout template — lib/creator/
   // card-kinds.ts framesForKind lists a layout template's skins).

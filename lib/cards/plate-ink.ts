@@ -85,6 +85,11 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   // under `c` and `m`, its colour's spell plate under w u b r g (4.15b).
   "/frames/future/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
   "/frames/futureland/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
+  // …and its 2024 redrawing's (TODO 4.15d): the same pack plates, toned
+  // whole (`c` the artifact plate; the land's futurePTL under every key, as
+  // drawn) — the alpha, and so the ink box, the pack's.
+  "/frames/futurereprint/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
+  "/frames/futurelandreprint/pt/{color}.png": { left: 0, top: 0, right: 1, bottom: 0.9877 },
   // The Lord of the Rings scroll's plates (TODO 4.11): Card Conjurer's
   // scroll P/T (435 × 266), drawn at the pack's ptBounds — the rolled
   // parchment with its curls, none of the soft shadow round it.

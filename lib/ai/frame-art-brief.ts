@@ -39,8 +39,9 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     // window, the cost's pips down its left edge.
     brief: "Paint it as a 2000s fantasy card painting seen through a round window: the subject in the middle, calm edges where the frame's arc and the cost cover the picture.",
     // …and its full-art textless body (TODO 4.15c): the same window grown
-    // down to the type bar.
-    templates: ["future", "futureland", "futuretextless"],
+    // down to the type bar — and the 2024 redrawing (TODO 4.15d), the same
+    // window.
+    templates: ["future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"],
   },
   {
     brief: FULL_CARD,

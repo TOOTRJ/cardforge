@@ -215,6 +215,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   futureland: ["1040x1008", "1:1", 1.029],
   // …and its textless body (TODO 4.15c): the window grown down.
   futuretextless: ["896x1136", "3:4", 0.793],
+  // …and its 2024 redrawing (TODO 4.15d): the same windows.
+  futurereprint: ["1056x976", "1:1", 1.079],
+  futurelandreprint: ["1040x1008", "1:1", 1.029],
 };
 
 const red = (template: string) => ({ template, colorIdentity: ["red"] as const, cardType: "creature" });

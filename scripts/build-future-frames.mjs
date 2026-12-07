@@ -20,9 +20,18 @@
 //                             (FUT #19 #49 #88 #114 #148): the published
 //                             future/<key> (future/a for c) grown down 546 px,
 //                             no text box
+//   futurereprint/<pair>      (`--only reprint-pairs`, TODO 4.15d) the 2024
+//                             drawing's two-colour card: the published gold
+//                             futurereprint/m with its rim in the pair's
+//                             colours (MB2 #137, #250–#253)
+//   futurereprint/<pair>-h    the 2024 hybrid split (MB2 #136): the two colour
+//                             masters left to right, the land's tan bars
+//   futurereprint/pt/<key>    (`--only reprint-plates`) the 2024 plates: the
+//                             published future/pt/<key> (future/pt/a for c)
+//                             toned onto the 2024 prints' plates
 //
 //   node scripts/build-future-frames.mjs                 # → .frames-build
-//   node scripts/build-future-frames.mjs --out <dir> [--masters <dir>] [--only lands|textless] [--dry-run]
+//   node scripts/build-future-frames.mjs --out <dir> [--masters <dir>] [--only lands|textless|reprint-pairs] [--dry-run]
 //   npm run frames:publish -- --source .frames-build --only futureland,futuretextless --write
 //
 // The sources are local copies of the PUBLISHED masters, each sha256-checked
@@ -30,8 +39,10 @@
 // .frames-cache — scripts/frames-fetch.mjs — or .frames-build): run it after
 // the importer's `future` masters are published (it reads `future/a`). The
 // output is gitignored: a master derived from a bucket master never enters
-// git. Provenance → lib/cards/frame-sources.json (records "futurelandcolours"
-// and "futuretextless").
+// git. Provenance → lib/cards/frame-sources.json (records "futurelandcolours",
+// "futuretextless", "futurereprintpairs" and "futurereprintplates"). The reprint pairs read the
+// published `futurereprint` / `futurelandreprint` masters (TODO 4.15d) and
+// the rim selection scripts/lib/future-2024-rim.json (data).
 //
 // The WebP sibling's ALPHA must equal the PNG's exactly (the browser preview
 // reads the WebP, the bake the PNG): the run decodes every WebP it wrote and
@@ -51,6 +62,14 @@ import {
   futureRegions,
   futureTypeBarRegion,
 } from "./lib/future-2007.mjs";
+import {
+  FUTURE_PLATE_TONES_2024,
+  FUTURE_REPRINT_MASTER_OF,
+  FUTURE_REPRINT_PAIR_RECIPE as RP,
+  futureRimFirstWeight,
+  smoothstep,
+  tonedChannel,
+} from "./lib/future-2024.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -58,7 +77,7 @@ const flag = (name) => {
   return at >= 0 ? args[at + 1] : undefined;
 };
 const dryRun = args.includes("--dry-run");
-const PARTS = ["lands", "textless"];
+const PARTS = ["lands", "textless", "reprint-pairs", "reprint-plates"];
 const parts = new Set(flag("--only")?.split(",").filter(Boolean) ?? PARTS);
 for (const part of parts) if (!PARTS.includes(part)) throw new Error(`--only ${part}: known ${PARTS.join(", ")}`);
 const outDir = path.resolve(flag("--out") ?? ".frames-build");
@@ -108,6 +127,12 @@ async function raw(file, w = W, h = H) {
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   if (info.width !== w || info.height !== h) throw new Error(`${file}: ${info.width}×${info.height}, expected ${w}×${h}`);
   return data;
+}
+
+/** Any published image's raw RGBA and its own size (the plates are 129 × 81). */
+async function rawAny(file) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { data, w: info.width, h: info.height };
 }
 
 async function write(folder, rel, out, w = W, h = H) {
@@ -496,6 +521,166 @@ if (parts.has("textless")) {
         "PipGlyph's own derivation (TODO 4.15c): MSE's magic-future-textless is 375 px and Card Conjurer has no textless futureshifted frame, so the body is the published spell masters grown down — no pixel is drawn.",
         `The numbers are scripts/lib/future-2007.mjs FUTURE_TEXTLESS_RECIPE (${TL.measuredOn}); no scan is read by the build.`,
         "c is the ARTIFACT frame (future/a; the template is an artifact frame for a colourless card, as `future` was before 4.15b): FUT printed no colourless textless card, MB2 #228 Memnite (2024) is an artifact. m is the pack's gold, unprinted on the 2007 drawing, kept as drawn.",
+      ],
+    });
+  }
+}
+
+// ---- TODO 4.15d: the 2024 drawing's two colours ----------------------------------------
+
+/** The regions every one of `bufs` encloses by its shared lines, flooded from
+ *  `S.seeds` (4.15b's stone, as a function): no shared line (the 3×3 luma's
+ *  gradient > S.lineMin on all of them, widened S.lineDilatePx), no border
+ *  (every master's luma < S.borderLumaMax) and none of `ref`'s see-through
+ *  pixels; closed S.closePx. */
+function sharedLineFlood(bufs, ref, S) {
+  const gmin = new Float32Array(N).fill(Infinity);
+  const lmax = new Float32Array(N);
+  for (const buf of bufs) {
+    const g = gradientOf(buf);
+    for (let p = 0; p < N; p++) {
+      if (g[p] < gmin[p]) gmin[p] = g[p];
+      const l = luma(buf, p);
+      if (l > lmax[p]) lmax[p] = l;
+    }
+  }
+  const line = dilate(
+    gmin.map((v) => (v > S.lineMin ? 1 : 0)),
+    S.lineDilatePx,
+  );
+  const free = new Uint8Array(N);
+  for (let p = 0; p < N; p++) free[p] = !line[p] && ref[p * 4 + 3] >= 250 && lmax[p] >= S.borderLumaMax ? 1 : 0;
+  return erode(dilate(Float32Array.from(flood(free, S.seeds)), S.closePx), S.closePx);
+}
+
+if (parts.has("reprint-pairs")) {
+  const keys = ["w", "u", "b", "r", "g", "m", "c"];
+  const srcs = Object.fromEntries(keys.map((k) => [k, published(`futurereprint/${k}`)]));
+  const bufs = Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await raw(srcs[k].file)])));
+  const landSrc = published(RP.land);
+  const land = await raw(landSrc.file);
+  const gold = bufs.m;
+
+  // The rim: the selection read off the prints (data), widened onto the
+  // master's own lines, never the field, only the gold master's opaque frame.
+  const rimData = JSON.parse(fs.readFileSync("scripts/lib/future-2024-rim.json", "utf8"));
+  const sx = W / rimData.width;
+  const sy = H / rimData.height;
+  const selection = new Float32Array(N);
+  rimData.rows.forEach((runs, row) => {
+    for (const [x0, x1] of runs)
+      for (let y = Math.round(row * sy); y < Math.round((row + 1) * sy); y++)
+        for (let x = Math.round(x0 * sx); x < Math.round(x1 * sx); x++) selection[y * W + x] = 1;
+  });
+  const field = sharedLineFlood([...keys.map((k) => bufs[k]), land], gold, RP.field);
+  const widened = dilate(selection, RP.rim.dilatePx);
+  const rimMask = new Float32Array(N);
+  for (let p = 0; p < N; p++) rimMask[p] = widened[p] && !field[p] && gold[p * 4 + 3] >= 250 ? 1 : 0;
+  const rim = gaussian(rimMask, RP.rim.featherSigma);
+  const first = new Float32Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) first[y * W + x] = futureRimFirstWeight(x, y);
+  const rimCount = rimMask.reduce((a, b) => a + b, 0);
+  console.log(`futurereprint pairs: rim ${rimCount} px (selection ${selection.reduce((a, b) => a + b, 0)} px), field ${field.reduce((a, b) => a + b, 0)} px`);
+
+  // The hybrid's tan bars: the plain land's title bar and type bar faces.
+  const landRegions = futureRegions(land, W, H);
+  const landTitle = bytesToPlane(landRegions.title);
+  const landBar = bytesToPlane(futureTypeBarRegion(land));
+  const landPm = premul(land);
+  const pm = Object.fromEntries(keys.map((k) => [k, premul(bufs[k])]));
+  const ramp = new Float32Array(W);
+  for (let x = 0; x < W; x++) ramp[x] = smoothstep(RP.hybridRamp[0], RP.hybridRamp[1], x);
+
+  const colors = {};
+  for (const pair of LAND.pairs) {
+    const [a, b] = [pair[0], pair[1]];
+    // The split dress: the gold card, its rim in the two colours.
+    const rimColour = new Float32Array(N * 4);
+    for (let p = 0; p < N; p++) {
+      const w1 = first[p];
+      for (let c = 0; c < 4; c++) rimColour[p * 4 + c] = pm[a][p * 4 + c] * w1 + pm[b][p * 4 + c] * (1 - w1);
+    }
+    const split = Float32Array.from(pm.m);
+    mixInto(split, rimColour, rim);
+    colors[pair] = [
+      `futurereprint/m.png (published, sha256 ${srcs.m.sha.slice(0, 12)}): the gold card`,
+      `its rim (scripts/lib/future-2024-rim.json, ${rimCount} px) from futurereprint/${a}.png (the left arc: smoothstep ${RP.firstArc.from.join("°–")}° × (1 − smoothstep ${RP.firstArc.to.join("°–")}°) round ${RP.centre.cx},${RP.centre.cy}) and futurereprint/${b}.png (the rest)`,
+    ];
+    // The hybrid dress: the two colours left to right, the land's tan bars.
+    const hybrid = new Float32Array(N * 4);
+    for (let p = 0; p < N; p++) {
+      const s = ramp[p % W];
+      for (let c = 0; c < 4; c++) hybrid[p * 4 + c] = pm[a][p * 4 + c] * (1 - s) + pm[b][p * 4 + c] * s;
+    }
+    mixInto(hybrid, landPm, landTitle);
+    mixInto(hybrid, landPm, landBar);
+    colors[`${pair}-h`] = [
+      `futurereprint/${a}.png → futurereprint/${b}.png (published), blended left to right (smoothstep ${RP.hybridRamp.join(" → ")} px)`,
+      `futurelandreprint/c.png (published, sha256 ${landSrc.sha.slice(0, 12)}): the title bar's face and the type bar's face`,
+    ];
+    if (dryRun) console.log(`futurereprint/${pair}, ${pair}-h: built (dry run)`);
+    else {
+      console.log(`wrote ${path.relative(process.cwd(), await write("futurereprint", pair, unpremul(split)))} (+ .webp, alpha equal)`);
+      console.log(`wrote ${path.relative(process.cwd(), await write("futurereprint", `${pair}-h`, unpremul(hybrid)))} (+ .webp, alpha equal)`);
+    }
+  }
+  if (!dryRun) {
+    writeProvenance("futurereprintpairs", {
+      source: "pipglyph",
+      converter: "scripts/build-future-frames.mjs --only reprint-pairs",
+      template: "futurereprint",
+      derivedFrom: 'the published futurereprint/<key> and futurelandreprint/c masters (Card Conjurer imports: see "futurereprint" and "futurelandreprint")',
+      output: `${W}x${H}, the sources' corners, webp q${WEBP.quality} with the PNG's alpha exactly; no plates of its own (the split dress paints the gold plate, the hybrid its second colour's — FrameProfile.hybridPlateSecond)`,
+      recipe: {
+        rim: `scripts/lib/future-2024-rim.json (read off MB2 #137, #250–#253 once: see its note) at ${rimData.width}×${rimData.height} scaled ×${sx}, widened ${RP.rim.dilatePx} px, never the field (the regions every 2024 master and the land enclose by their shared lines, flooded from ${RP.field.seeds.map(([x, y]) => `${x},${y}`).join(" / ")} — 4.15b's stone), only the gold master's opaque frame; feathered σ ${RP.rim.featherSigma}`,
+        split: `<pair>: the gold master, its rim from the first colour's master where smoothstep(${RP.firstArc.from.join("°, ")}°) × (1 − smoothstep(${RP.firstArc.to.join("°, ")}°)) of the angle round ${RP.centre.cx},${RP.centre.cy} holds and the second colour's elsewhere (premultiplied)`,
+        hybrid: `<pair>-h: the two colour masters blended left to right (smoothstep ${RP.hybridRamp.join(" → ")} px, premultiplied), the plain land's title bar face (futureRegions) and type bar face (futureTypeBarRegion) laid in`,
+      },
+      colors,
+      sourceFiles: [...new Set([...keys.map((k) => `futurereprint/${k}.png`), `${RP.land}.png`])].sort(),
+      notes: [
+        "PipGlyph's own derivation (TODO 4.15d): no source draws the 2024 futureshifted two-colour cards — every pixel is a published master's, mixed.",
+        `The numbers are scripts/lib/future-2024.mjs FUTURE_REPRINT_PAIR_RECIPE (${RP.measuredOn}) and the rim selection scripts/lib/future-2024-rim.json; no scan is read by the build.`,
+        "The split dress: the allied and enemy ten alike (MB2 printed U/B, G/W, R/W, B/R). The hybrid: one print (MB2 #136 Hogaak B/G); the other nine are the same build.",
+      ],
+    });
+  }
+}
+
+// ---- TODO 4.15d: the 2024 drawing's plates ---------------------------------------------
+
+if (parts.has("reprint-plates")) {
+  const plates = {};
+  const sources = [];
+  for (const [key, master] of Object.entries(FUTURE_REPRINT_MASTER_OF.futurereprint)) {
+    const rel = `future/pt/${key === "c" ? "a" : key}`;
+    const src = published(rel);
+    const { data, w, h } = await rawAny(src.file);
+    const tone = FUTURE_PLATE_TONES_2024[master];
+    const out = Buffer.from(data);
+    for (let p = 0; p < w * h; p++) for (let c = 0; c < 3; c++) out[p * 4 + c] = tonedChannel(tone, c, data[p * 4 + c]);
+    plates[key] = `${rel}.png (published, sha256 ${src.sha.slice(0, 12)}) toned ${tone.k === undefined ? "× to ÷ from" : "(in − from) + to"}: ${tone.from.join("/")} → ${tone.to.join("/")}`;
+    sources.push(`${rel}.png`);
+    if (dryRun) console.log(`futurereprint/pt/${key}: built (dry run)`);
+    else console.log(`wrote ${path.relative(process.cwd(), await write("futurereprint", `pt/${key}`, out, w, h))} (+ .webp, alpha equal)`);
+  }
+  if (!dryRun) {
+    writeProvenance("futurereprintplates", {
+      source: "pipglyph",
+      converter: "scripts/build-future-frames.mjs --only reprint-plates",
+      template: "futurereprint",
+      derivedFrom: 'the published future/pt/<key> plates, future/pt/a for c (Card Conjurer\'s pack plates as drawn: see "future")',
+      output: "each plate at its own size (129 × 81), alpha as the source's; webp with the PNG's alpha exactly",
+      recipe: {
+        tone: "every pixel's colour toned whole onto the 2024 prints' plate faces (scripts/lib/future-2024.mjs FUTURE_PLATE_TONES_2024: 4.15's rule, the offset where print is darker, the gain where lighter and under × 1.35)",
+      },
+      // No master of its own: the plates alone (the masters are "futurereprint").
+      colors: {},
+      plates,
+      sourceFiles: [...new Set(sources)].sort(),
+      notes: [
+        "PipGlyph's own derivation (TODO 4.15d): the 2024 prints' plates follow their bars (blue's cyan, red's red, the artifact's blue-silver); the pack's are the 2007 colours.",
+        "The land's plate (futurelandreprint/pt) stays the importer's: the pack's land plate as drawn (no 2024 land creature to read).",
       ],
     });
   }

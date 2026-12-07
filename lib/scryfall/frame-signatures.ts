@@ -813,7 +813,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "futuretextless" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "futuretextless" | "futurereprint" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -862,6 +862,13 @@ type Outcome = {
    *  promo frame (4.37's), and only their own design on the borderless
    *  textless frame (4.11's). */
   nearestOnceVerified?: { reason: Text; blockedBy?: BlockedBy };
+  /** FrameMatch.onceVerifiedFallback, named by the rule: while `onceVerified`
+   *  isn't verified in the card's colour, the frame `family` picks stands in
+   *  where IT is — nearest, with the first of `gaps` that holds there (the
+   *  futureshifted frame's 2024 redrawing, TODO 4.15d: until
+   *  `futurereprint` is verified a 2024 printing lands where main landed it,
+   *  the 2007 `future`, nearest with the `future-redrawn` reason). */
+  fallbackOnceVerified?: { family: Family; gaps: readonly GapKey[] };
   /** FrameMatch.landOnOnceVerified: the frame the import lands on once it is
    *  verified, for the printings `match` holds on — `template` stays the
    *  printing's own frame and the status its own. A match whose reason is
@@ -1146,6 +1153,10 @@ const RETRO_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcer
  *  spell frame's, lib/creator/card-kinds.ts NEW_ERA_FRAME_KINDS). */
 const FUTURE_TEXTLESS_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "artifact", "enchantment"];
 
+/** The kinds the futureshifted frame's 2024 redrawing dresses (TODO 4.15d:
+ *  `futurereprint`'s five spell kinds and `futurelandreprint`'s land). */
+const FUTURE_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "artifact", "enchantment", "land"];
+
 const FAMILIES: Record<
   Family,
   { produces: readonly FrameTemplate[]; pick: (ctx: Ctx) => FrameTemplate }
@@ -1277,6 +1288,19 @@ const FAMILIES: Record<
     produces: ["m15textlessland", "m15textless", "futuretextless"],
     pick: ({ facts }) =>
       facts.kind === "land" ? "m15textlessland" : facts.kind && FUTURE_TEXTLESS_KINDS.includes(facts.kind) ? "futuretextless" : "m15textless",
+  },
+  // Its 2024 redrawing (TODO 4.15d): the land frame for a land, the spell
+  // frame for every other kind it dresses; a layout, token, walker or
+  // battle takes the 2007 family's pick (the M15 frames), as before.
+  futurereprint: {
+    produces: ["futurelandreprint", "futurereprint"],
+    pick: (ctx) => {
+      const { facts } = ctx;
+      if (layoutTemplateOf(facts)) return FAMILIES.future.pick(ctx);
+      if (facts.kind === "land") return "futurelandreprint";
+      if (facts.kind && FUTURE_REPRINT_KINDS.includes(facts.kind)) return "futurereprint";
+      return FAMILIES.future.pick(ctx);
+    },
   },
   retro: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
@@ -4208,6 +4232,32 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // alone) keep that landing with their own reason (the gaps below, first
   // match wins); the textless printings are `textless/future`'s (above).
   // Its key stays `future`, so the request log keeps counting the ask.
+  //
+  // The 2024 REDRAWING (TODO 4.15d, owner 2026-12-06: its own frame, a
+  // pick-only Variation of Future Sight): a printing released on or after
+  // FUTURE_REDRAWN_FROM names `futurereprint` (or its land) once that is
+  // verified in the card's colour — exact there, the two-colour rim and the
+  // hybrid split drawn (its pairs, the `m` tick); until then it lands where
+  // main landed it: on the 2007 frame where THAT is verified, nearest with
+  // the `future-redrawn` reason (`fallbackOnceVerified`), else on M15. A
+  // layout, a double-faced or an etched printing keeps its gap, as on 2007.
+  ...withGaps(
+    {
+      key: "future/reprint",
+      exactLabel: "Future Sight frame, 2024 reprints",
+      match: { frames: ["future"], releasedFrom: FUTURE_REDRAWN_FROM },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: { family: "futurereprint" },
+        exactOnceVerified: true,
+        fallbackOnceVerified: { family: "future", gaps: ["future-redrawn", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"] },
+        reason: "PipGlyph's Future Sight (2024 reprints) frame isn't verified in this colour yet",
+        blockedBy: "4.15d",
+      },
+    },
+    ["layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
+  ),
   ...withGaps(
     {
       key: "future",
@@ -5412,6 +5462,29 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
           gaps: plainGaps,
         },
       };
+    }
+  }
+
+  // …and a rule's own stand-in for its once-verified frame (TODO 4.15d: the
+  // 2007 futureshifted frame for the 2024 redrawing), where the frame it
+  // picks differs — nearest there, with the first of its gaps that holds.
+  const fallbackSpec = rule.outcome.fallbackOnceVerified;
+  if (!onceVerifiedFallback && onceVerified && rule.outcome.exactOnceVerified && fallbackSpec) {
+    const plain = FAMILIES[fallbackSpec.family].pick(ctx);
+    if (plain !== onceVerified && plain !== template && !(kind && kindMisfit(plain, kind, ctx))) {
+      const plainGaps = holding(fallbackSpec.gaps, plain);
+      if (plainGaps.length > 0) {
+        const first = GAPS[plainGaps[0]!];
+        onceVerifiedFallback = {
+          template: plain,
+          match: {
+            status: "nearest",
+            reason: textOf(first.reason, ctx),
+            blockedBy: blockedByOn(rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, plain),
+            gaps: plainGaps,
+          },
+        };
+      }
     }
   }
 

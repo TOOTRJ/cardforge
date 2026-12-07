@@ -284,6 +284,11 @@ const DOCUMENTED_NULLS = new Set([
   // The futureshifted textless body (TODO 4.15c): FUT's five textless spells
   // are w u b r g and MB2's a colourless artifact — no gold textless print.
   "futuretextless/m",
+  // The futureshifted land's 2024 redrawing (TODO 4.15d): the 2024 drawing
+  // printed only plain lands — `c` (MB2 #239, #241, #242) and `m` (a land
+  // tapping for every colour: MB2 #240, #256, #257, MBC #79, #80) — so w u b
+  // r g are the plain land, stand-ins never ticked.
+  "futurelandreprint/w", "futurelandreprint/u", "futurelandreprint/b", "futurelandreprint/r", "futurelandreprint/g",
 ]);
 
 describe("frame-references.json", () => {

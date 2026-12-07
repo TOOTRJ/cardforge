@@ -245,6 +245,9 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   // …and its textless body (TODO 4.15c): the window grown down to the type
   // bar's foot.
   futuretextless: { front: [1360, 1716] },
+  // …and its 2024 redrawing (TODO 4.15d): the same windows (no lilac frame).
+  futurereprint: { front: [1360, 1260] },
+  futurelandreprint: { front: [1360, 1322] },
 };
 
 const COLOURS: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"]];

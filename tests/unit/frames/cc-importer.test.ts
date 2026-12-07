@@ -198,6 +198,8 @@ describe("Card Conjurer recipe", () => {
       // The Future Sight frame (TODO 4.15; tests/unit/frames/future-sight-importer.test.ts).
       "future",
       "futureland",
+      "futurelandreprint",
+      "futurereprint",
       // The Ixalan parchment land back (TODO 5.8; tests/unit/frames/ixalan-land-back-recipe.test.ts).
       "ixalanlandback",
       // The Lord of the Rings ring (TODO 4.11, layout v65; tests/unit/frames/lotr-ring-importer.test.ts).
@@ -2296,6 +2298,14 @@ describe("provenance and hygiene", () => {
         // futureland masters; its own test: tests/unit/frames/future-followups.test.ts.
         "futurelandcolours",
         "futuretextless",
+        // …and the 2024 redrawing's two colours (TODO 4.15d): PipGlyph's own
+        // derivation (scripts/build-future-frames.mjs --only reprint-pairs)
+        // of the published futurereprint masters; its own test:
+        // tests/unit/frames/future-reprint.test.ts.
+        "futurereprintpairs",
+        // …and its plates (--only reprint-plates: the published future/pt
+        // plates toned onto the 2024 prints'; no master of its own).
+        "futurereprintplates",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

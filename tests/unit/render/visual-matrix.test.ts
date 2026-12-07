@@ -440,14 +440,16 @@ describe("visual-regression matrix", () => {
     // — and the Innistrad: Double Feature land's (TODO 5.9: the pack's land
     // crown 404s; no legendary land prints) — and the textured saga's (TODO
     // 4.5d: no legendary textured saga is printed) — and the MH2 sketch
-    // walker's (a 4.67 follow-up: no sketch walker prints a crown).
+    // walker's (a 4.67 follow-up: no sketch walker prints a crown) — and
+    // the futureshifted land's and the 2024 futureshifted frame's (TODO
+    // 4.15b / 4.15d: the Future Sight frame draws no crown).
     // (The borderless nickname plate, TODO 6.3a: switched on only in its own
     // cases, on the three frames that draw it.)
     expect(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).every((c) => c.id.includes("@nickname-plate"))).toBe(true);
     expect([...new Set(cases.filter((c) => "nicknamePlate" in (c.row.frame_style as object)).map((c) => c.template))].sort()).toEqual(
       FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).nicknamePlate).sort(),
     );
-    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "retrolandreprint", "mysticalarchive", "tardis", "saganyx", "doublefeatureland", "mh2sketchpw", "class", "futureland"]);
+    expect(PAIR_TEMPLATES.filter((t) => !frameAnatomyOf(t).crown)).toEqual(["m15borderlessland", "modern", "modernland", "retroland", "retrolandreprint", "mysticalarchive", "tardis", "saganyx", "doublefeatureland", "mh2sketchpw", "class", "futureland", "futurereprint"]);
   });
 
   it("bakes the two-colour frame (TODO 4.6b) on every template that draws pairs, in each dress it draws", () => {

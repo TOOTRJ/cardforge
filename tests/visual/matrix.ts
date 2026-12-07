@@ -2075,6 +2075,10 @@ export function visualCases(): VisualCase[] {
     if (frameAnatomyOf(template).crown) add(template, primary, "wu", "long", { suffix: "@pair-crown", row: { ...pairStyle(template, "regular", true), ...legend } });
   }
   add("m15", "creature", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("m15"), cost: "{W/U}{W/U}" } });
+  // TODO 4.15d: the futureshifted 2024 hybrid split (MB2 #136 Hogaak: the
+  // land's tan bars, the second colour's plate) — and a dark pair's.
+  add("futurereprint", "creature", "wu", "short", { suffix: "@pair-hybrid", row: { ...pairStyle("futurereprint"), cost: "{W/U}{W/U}" } });
+  add("futurereprint", "creature", "wu", "long", { suffix: "@pair-hybrid", row: { ...pairStyle("futurereprint"), cost: "{3}{W/U}{W/U}" } });
   // TODO 4.6f: the adventure's hybrid dress (ELD #212 Oakhame Ranger: the two
   // frames split, grey bars and a grey spell page, the grey plate), its
   // legend's split crown over it (HOB #166 Thranduil), and the gold-split
@@ -4005,6 +4009,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The futureshifted land (TODO 4.15b): the plain land with its rim and box
   // blended left to right through the two colours.
   "futureland",
+  // The futureshifted frame's 2024 redrawing (TODO 4.15d): the gold card with
+  // its rim in the two colours (its hybrid split below).
+  "futurereprint",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

@@ -893,6 +893,9 @@ const NEW_ERA_FRAME_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> =
   // down, so the kinds it dresses are `future`'s), never a land — no
   // futureshifted land prints without its box.
   futuretextless: ["creature", "instant", "sorcery", "artifact", "enchantment"],
+  // …and its 2024 redrawing (TODO 4.15d): the same kinds, spell and land.
+  futurereprint: ["creature", "instant", "sorcery", "artifact", "enchantment"],
+  futurelandreprint: ["land"],
 };
 
 /** True for a frame a card wears only when it is ASKED for (the
@@ -1488,9 +1491,10 @@ const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEX
  *  onto four rows' room). The 1997 frame's reprint look (TODO 4.10e, owner
  *  2026-12-05): two Variations of Retro (1997), not showcases — the #870
  *  check: with only `retroreprint/u` ticked, a blue creature wanting M15
- *  came back on it. The futureshifted frame's textless body (TODO 4.15c):
- *  a Variation of Future Sight (2007). */
-export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless"]);
+ *  came back on it. The futureshifted frame's textless body (TODO 4.15c)
+ *  and its 2024 redrawing (TODO 4.15d, owner 2026-12-06): Variations of
+ *  Future Sight (2007). */
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless", "futurereprint", "futurelandreprint"]);
 export function isPickOnlyFrame(template: FrameTemplate): boolean {
   return PICK_ONLY_FRAMES.has(template);
 }
@@ -1566,10 +1570,13 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // colourless card. Its full-art TEXTLESS body (TODO 4.15c) keeps the rule:
 // its `c` is the artifact frame grown down (no colourless textless card was
 // printed). Its land is no such case: the plain land IS the colourless land.
+// Its 2024 REDRAWING (TODO 4.15d) is one: its `c` is the 2024 artifact frame
+// (blue-silver), no lilac frame — every colourless 2024 printing is an
+// artifact.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "futuretextless"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "futuretextless", "futurereprint"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

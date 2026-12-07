@@ -181,6 +181,8 @@ describe("declared and published", () => {
       "modern", "modernland",
       // …and the futureshifted land since 4.15b (the five duals' split).
       "futureland",
+      // …and its 2024 redrawing since 4.15d (the rim split, the hybrid split).
+      "futurereprint",
     ]);
   });
 
