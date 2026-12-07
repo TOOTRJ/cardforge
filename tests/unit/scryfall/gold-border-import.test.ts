@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { importedAnatomy, importedFormAnatomy, newCardFrameStyle } from "@/lib/cards/anatomy";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { FRAME_COLOR_KEYS } from "@/lib/creator/card-kinds";
+import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import { printedBorderOfRowSet } from "@/lib/frames/frame-requests";
+import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { signatureDrawnOn } from "@/lib/scryfall/frame-signatures";
 import { frameMatchFromScryfall, mapScryfallToFormPatch, printedBorderOf } from "@/lib/scryfall/import-mapper";
@@ -78,6 +83,19 @@ describe("gold-bordered printings on the frames that draw the border", () => {
   it("a reference printing is compared with its gold border drawn", () => {
     const patch = mapScryfallToFormPatch(P["wc04-jn86"]);
     expect(previewFromImportPatch(patch, "Eternal Witness", "modern").frameStyle?.border).toBe("gold");
+  });
+});
+
+describe("the import chooser", () => {
+  it("opens for none of the exact ones (main opened it, the same frame preselected) and keeps the frame first for the rest", () => {
+    const keys = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k))));
+    const plan = (key: string) => importFramePlan(finalizeImportMatch(mapScryfallToFormPatch(P[key]), keys), keys);
+    for (const key of ["wc97-jk1", "wc97-js424", "wc04-jn86", "wc04-gn143"]) expect(plan(key).mode, key).toBe("none");
+    for (const [key, template] of [["wc02-bk11", "retro"], ["wc03-dh20", "modern"]] as const) {
+      const p = plan(key);
+      expect(p.mode, key).toBe("choose");
+      if (p.mode === "choose") expect(p.preselected, key).toEqual({ template });
+    }
   });
 });
 
