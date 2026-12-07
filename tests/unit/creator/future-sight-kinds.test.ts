@@ -5,6 +5,7 @@ import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
 import type { CardType } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -83,7 +84,8 @@ describe("a colourless card wears Future Sight on the lilac frame, an artifact o
   // then `c` is the pack's lilac colourless frame (FUT #115 Ghostfire) and a
   // colourless artifact paints `a`. The TEXTLESS body keeps the old rule:
   // its `c` is the artifact frame grown down (COLORLESS_ARTIFACT_FRAMES).
-  const C = new Set(["w", "u", "b", "r", "g", "c", "m"].flatMap((k) => ["m15", "m15artifact", "future", "futuretextless"].map((t) => frameComboKey(t, k))));
+  // (…with the lilac `c` a tick at layout v79 publishes, lib/cards/future-ticks.ts.)
+  const C = new Set([...["w", "u", "b", "r", "g", "c", "m"].flatMap((k) => ["m15", "m15artifact", "future", "futuretextless"].map((t) => frameComboKey(t, k))), FUTURE_LILAC_KEY]);
   const face = (over: Record<string, unknown> = {}) => ({ cardType: "creature" as CardType, title: "Probe", subtypes: ["Eldrazi"], ...over });
 
   it("the server's kind gate lets a colourless card of every printed kind onto the spell frame — and keeps the textless body to artifacts", () => {
@@ -113,6 +115,12 @@ describe("a colourless card wears Future Sight on the lilac frame, an artifact o
       });
     expect(ask("future", null, [])).toBe("future");
     expect(ask("future", "Artifact", [])).toBe("future");
+    // A `future/c` tick before v79 (no lilac key): the artifact only.
+    const old = new Set([...C].filter((k) => k !== FUTURE_LILAC_KEY));
+    const askOld = (supertype: string | null) =>
+      resolveGeneratedFrame({ cardType: "creature", requested: "future", colorIdentity: [] as never, verifiedKeys: old, face: { cardType: "creature", supertype, subtypes: [], title: "X", rulesText: "" }, random: () => 0, fallback: "none" });
+    expect(askOld(null)).not.toBe("future");
+    expect(askOld("Artifact")).toBe("future");
     expect(ask("future", null, ["red"])).toBe("future");
     // The textless body: asked for by name, only a card with no text to hide
     // (TODO 1.24) — and a colourless one only as an artifact.

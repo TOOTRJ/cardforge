@@ -492,7 +492,9 @@ describe("the admin frame preview (lib/creator/frame-preview.ts): a previewed mo
     expect(template?.pickableKeys).toContain(seeThroughColorlessKey("m15mdfcback"));
     const all = resolveFramePreviewMode({ isAdmin: true, param: "all", verifiedKeys: [] });
     const seeThrough = (all?.pickableKeys ?? []).filter((key) => key.endsWith(":see-through"));
-    expect(seeThrough.sort()).toEqual([seeThroughColorlessKey("m15mdfcback"), seeThroughColorlessKey("m15mdfcfront")].sort());
+    // (…and the Future Sight frame's lilac `c`, TODO 4.15b — the same rule,
+    // lib/cards/future-ticks.ts.)
+    expect(seeThrough.sort()).toEqual([seeThroughColorlessKey("m15mdfcback"), seeThroughColorlessKey("m15mdfcfront"), "future/c:see-through"].sort());
     expect(all?.unverifiedKeys.some((key) => key.endsWith(":see-through"))).toBe(false);
     // A previewed `w`, or a transform body's `c`, brings none.
     expect(resolveFramePreviewMode({ isAdmin: true, param: "m15mdfcfront/w,m15dfcfront/c", verifiedKeys: [] })?.pickableKeys.some((key) => key.endsWith(":see-through"))).toBe(false);
