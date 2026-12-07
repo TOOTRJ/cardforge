@@ -9,6 +9,7 @@ import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type DfcIconFamily, type Fra
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { isDfcBackBody } from "@/lib/cards/dfc";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
+import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 
 // ---------------------------------------------------------------------------
 // The visual-regression matrix (TODO 7.1 / 3.11): a FIXED list of cards baked
@@ -585,13 +586,16 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
     case "flip": {
       const front = kind === "adventure" || kind === "flip" ? "creature" : kind === "split" ? "instant" : "sorcery";
       const back = kind === "adventure" ? "sorcery" : front;
+      // The fuse dress's cards (TODO 4.7's fuse) end each half with the Fuse
+      // line, as Oracle does: the bar prints it once (lib/cards/fuse.ts).
+      const fuse = template !== undefined && getFrameProfile(template).fuseBar !== undefined ? `\n${FUSE_LINE_TEXT}` : "";
       return {
         title: long ? "Bonecrusher Giant of the Northern Reaches" : kind === "split" ? "Fire" : "Bonecrusher Giant",
         card_type: front,
         supertype: null,
         subtypes: front === "creature" ? ["Giant"] : [],
         cost: pips(colour, 2, 1),
-        rules_text: long ? "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\nTrample" : "Trample",
+        rules_text: (long ? "Whenever this becomes the target of a spell, it deals 2 damage to that spell's controller.\nTrample" : "Trample") + fuse,
         power: front === "creature" ? "4" : null,
         toughness: front === "creature" ? "3" : null,
         back_face: {
@@ -599,9 +603,10 @@ function contentFor(kind: CardKind, shape: VisualShape, colour: VisualColour, te
           cost: pips(colour, 1, 1),
           card_type: back,
           subtypes: kind === "adventure" ? ["Adventure"] : [],
-          rules_text: long
-            ? "Damage can't be prevented this turn. Stomp deals 2 damage to any target.\nAftermath (Cast this spell only from your graveyard. Then exile it.)"
-            : "Stomp deals 2 damage to any target.",
+          rules_text:
+            (long
+              ? "Damage can't be prevented this turn. Stomp deals 2 damage to any target.\nAftermath (Cast this spell only from your graveyard. Then exile it.)"
+              : "Stomp deals 2 damage to any target.") + fuse,
           ...(kind === "flip" ? { power: "5", toughness: "4", card_type: "creature" as const, subtypes: ["Giant", "Warrior"] } : {}),
           ...(kind === "aftermath" || kind === "split" ? { art_url: "ART2" } : {}),
         },
@@ -2181,6 +2186,19 @@ export function visualCases(): VisualCase[] {
   partCase("split", "split", "wu", "short", "@part-u", { colors: ["blue"], cost: "{2}{U}" }, { style: { firstPartColor: ["white"] } });
   partCase("split", "split", "r", "short", "@part-u-foil", { colors: ["blue"], cost: "{1}{U}" }, { finish: "foil" });
   partCase("split", "split", "r", "long", "@part-u-etched", { colors: ["blue"], cost: "{1}{U}" }, { finish: "etched" });
+  // The split frame's fuse dress (TODO 4.7's fuse): the same seam, and the
+  // fuse bar fading from one half's colour into the other's across it — CMR
+  // #456 Wear // Tear's red | white, GK1 #45 Turn // Burn's blue | red (a
+  // gold card, its first half from firstPartColor, M2) — at the default
+  // bake and HD, both finishes' masks over the fade; a gold second half;
+  // and a card whose halves hold no Fuse line (the bar drawn empty).
+  partCase("fuse", "split", "r", "short", "@part-w", { colors: ["white"], cost: "{W}" });
+  partCase("fuse", "split", "r", "long", "@part-w-hd", { colors: ["white"], cost: "{W}" }, { preset: "hd" });
+  partCase("fuse", "split", "wu", "short", "@part-r", { colors: ["red"], cost: "{1}{R}" }, { style: { firstPartColor: ["blue"] } });
+  partCase("fuse", "split", "r", "short", "@part-m", { colors: ["blue", "black"], cost: "{2}{U}{B}" });
+  partCase("fuse", "split", "r", "short", "@part-w-foil", { colors: ["white"], cost: "{W}" }, { finish: "foil" });
+  partCase("fuse", "split", "r", "long", "@part-w-etched", { colors: ["white"], cost: "{W}" }, { finish: "etched" });
+  add("fuse", "split", "r", "short", { suffix: "@nofuse", row: { rules_text: "Trample", back_face: { ...(rowFor("fuse", "split", "r", "short", "regular", caseId("fuse", "r", "split", "short", "@nofuse")).back_face as Record<string, unknown>), rules_text: "Stomp deals 2 damage to any target." } as CardRowForBake["back_face"] } });
   // The Room (TODO 4.27): each door in its own colour past the gutter's
   // seam — across the type bar's and the band's rims — as the import lands
   // DSK #235 (r | u) and #227 (w | u: the card both doors', M2), at the
@@ -2205,6 +2223,25 @@ export function visualCases(): VisualCase[] {
   // The sketch walker (MH2 #363 Dakkon, gold): the tall box's rows, the
   // inverted shield and its dark digits under the foil's mask.
   add("mh2sketchpw", "planeswalker", "wub", "long", { finish: "foil", suffix: "@foil" });
+  // …and its three white badges in one card — the naught "0" no other
+  // walker case draws (the #871 check), with the up and the down.
+  add("mh2sketchpw", "planeswalker", "b", "short", {
+    suffix: "@badges",
+    row: {
+      rules_text: "+1: Draw a card.\n0: Create a 2/2 black Zombie creature token.\n-3: Destroy target creature.",
+      face_content: {
+        v: 1,
+        loyalty: {
+          abilities: [
+            { cost: "+1", text: "Draw a card." },
+            { cost: "0", text: "Create a 2/2 black Zombie creature token." },
+            { cost: "-3", text: "Destroy target creature." },
+          ],
+        },
+      },
+      flavor_text: null,
+    },
+  });
   // The adventure's storybook page in its spell's colour (owner decision
   // 2026-10-22: pre-cut pieces, `adventure/page/<key>`): WOE #221's red page
   // beside a black frame, WOE #229's white page beside red, a green page at
@@ -3248,6 +3285,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // …and the borderless walkers' (owner Round 70: the window's arch, drawn
   // above the ability rows).
   "m15borderlesspw", "m15borderlesspwtall",
+  // …and the MH2 sketch walker's (a TODO 4.67 follow-up: its foot lifted
+  // along the walkers' arch).
+  "mh2sketchpw",
   // TODO 4.11: the Lord of the Rings scroll's triangle notch (the pack's own
   // piece per key).
   "lotrscroll",
@@ -3302,6 +3342,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.25 / 4.39: the Universes Beyond full-art basic's triangle (the
   // pack's one black notch under the type bar).
   "m15fullartlandub",
+  // TODO 4.5e PR 2: the Class and Case frames' (the black border risen into
+  // the frame's foot — one piece for every master).
+  "class", "case",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's
@@ -3339,9 +3382,13 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.67: the Modern Horizons 2 sketch pairs (the split strip lifted
   // with each pair master's foot; the hybrid and artifact pairs share it).
   "mh2sketch", "mh2sketchartifact",
+  // …and its walker's pairs (a 4.67 follow-up: each pair master's own foot).
+  "mh2sketchpw",
   // TODO 4.27b: the Prepare pairs (a piece per pair master, either dress)
   // and the extended-art dress's.
   "prepare", "extendedartprepare",
+  // TODO 4.5e PR 2: the Class pairs (the one piece over the gold foot).
+  "class",
 ];
 
 /** A rules text whose fitted last line enters the arch on m15 (found on the
@@ -3888,6 +3935,8 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // The old frames (TODO 4.6h): the 2003 gold card, the 2003 and the 1997
   // two-colour lands.
   "modern", "modernland", "retroland",
+  // …and the 1997 land frame's reprint look (TODO 4.10e): retroland's pairs.
+  "retrolandreprint",
   // The full-art tokens (TODO 4.48's central split): the six templates.
   "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
   // The Prepare frame (TODO 4.26): m15's pairs with the page, both dresses.
@@ -3927,6 +3976,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   // …and its walker (a 4.67 follow-up): the pack's hybrid drawing for both
   // dresses (MH2 #368 Grist prints it gold).
   "mh2sketchpw",
+  // The Class (TODO 4.5e PR 2): the gold-split dress (the paper and the
+  // pinline split).
+  "class",
 ];
 
 /** The collector line's fields on its cases (TODO 4.9b): a real printing's

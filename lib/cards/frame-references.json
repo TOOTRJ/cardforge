@@ -4811,6 +4811,72 @@
       ]
     }
   },
+  "fuse": {
+    "note": "The split frame's FUSE dress (TODO 4.7's fuse): the 2015-frame fuse printings — CMR #456 Wear // Tear (red // white), with DMC #174 and MOC #343 the same card, and GK1 #45 Turn // Burn (blue // red). Every one is two colours, each half in its own (TODO 4.26), so each references a HALF's colour: compare that half — its body, bars, window and box — and the fuse bar's end on its side; the bar's middle fades between the two colours (FUSE_BAR_FADE). No black, green, gold or colourless fuse card is printed on the 2015 frame (Magic Online's PIO renders aside): b, g, m and c (CC's artifact frame, a render stand-in as split's) are built, never referenced. The Universes Beyond printings (WHO #131 / #736, PIP #222 / #750) wear the triangle dress and TMC #35 the oval stamp, neither drawn here: not references. The bar's paper and the boxes' feet sit 3 px above print's on the pack (left as drawn); the pack's paper is Card Conjurer's split tone.",
+    "colors": {
+      "w": [
+        {
+          "name": "Wear // Tear",
+          "set": "cmr",
+          "scryfallId": "0f279560-7e9f-4a6d-9fd6-6c8c6bd94a1b",
+          "curated": true,
+          "note": "Compare the RIGHT half (Tear, white) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "dmc",
+          "scryfallId": "f8e1bd2d-ff66-4e68-9ad0-0be9c134e6f5",
+          "note": "Compare the RIGHT half (Tear, white) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "moc",
+          "scryfallId": "e01cc65a-0e38-4f41-b9ed-796ef0355d0b",
+          "note": "Compare the RIGHT half (Tear, white) only."
+        }
+      ],
+      "u": [
+        {
+          "name": "Turn // Burn",
+          "set": "gk1",
+          "scryfallId": "01ce2601-ae94-4ab5-bbd2-65f47281ca28",
+          "curated": true,
+          "note": "Compare the LEFT half (Turn, blue) only."
+        }
+      ],
+      "b": null,
+      "r": [
+        {
+          "name": "Wear // Tear",
+          "set": "cmr",
+          "scryfallId": "0f279560-7e9f-4a6d-9fd6-6c8c6bd94a1b",
+          "curated": true,
+          "note": "Compare the LEFT half (Wear, red) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "dmc",
+          "scryfallId": "f8e1bd2d-ff66-4e68-9ad0-0be9c134e6f5",
+          "note": "Compare the LEFT half (Wear, red) only."
+        },
+        {
+          "name": "Wear // Tear",
+          "set": "moc",
+          "scryfallId": "e01cc65a-0e38-4f41-b9ed-796ef0355d0b",
+          "note": "Compare the LEFT half (Wear, red) only."
+        },
+        {
+          "name": "Turn // Burn",
+          "set": "gk1",
+          "scryfallId": "01ce2601-ae94-4ab5-bbd2-65f47281ca28",
+          "note": "Compare the RIGHT half (Burn, red) only."
+        }
+      ],
+      "g": null,
+      "c": null,
+      "m": null
+    }
+  },
   "aftermath": {
     "colors": {
       "w": [
@@ -5737,6 +5803,264 @@
           "name": "Hinterland Harbor",
           "set": "dmr",
           "scryfallId": "0678705f-708e-44ab-9e85-76df13bea694"
+        }
+      ]
+    }
+  },
+  "retroreprint": {
+    "note": "The 1997 frame as its 2021+ REPRINTS print it (TODO 4.10e; owner 2026-12-05): the newest family defines it — Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad Remastered — whose prints share one design (default first); the Time Spiral Remastered printing last on each row is the 2021 drawing, 1.15 % taller (rows only), kept to look at. m: a gold card (the reprints print ONE gold frame, whatever its colours). c: the 2024 COLOURLESS (Eldrazi) frame — MH3 #388, INR #331 — and, on the same tick, the artifact frame a colourless ARTIFACT paints (artifactMasterKeys: RVR #390, INR #440). A coloured artifact prints its colour's frame (BRC #68, MH3 #401). The originals (1996–2003) are retro's.",
+    "colors": {
+      "w": [
+        {
+          "name": "Blazing Archon",
+          "set": "rvr",
+          "scryfallId": "c6c387a0-2abd-42bf-bfc5-b12c3bba998d"
+        },
+        {
+          "name": "Charitable Levy",
+          "set": "mh3",
+          "scryfallId": "94b1bd25-bab3-408d-bdc5-7fd4d2dd2e83"
+        },
+        {
+          "name": "Avacynian Priest",
+          "set": "inr",
+          "scryfallId": "92d8aba0-a327-4d78-94a3-0f79e27a3036"
+        },
+        {
+          "name": "Ajani's Pridemate",
+          "set": "tsr",
+          "scryfallId": "aab58d83-5930-4d28-a26c-225c7a872216"
+        }
+      ],
+      "u": [
+        {
+          "name": "Bruvac the Grandiloquent",
+          "set": "rvr",
+          "scryfallId": "ee38f0a0-efc2-4939-8e66-79c82d23ae7e"
+        },
+        {
+          "name": "Aether Spike",
+          "set": "mh3",
+          "scryfallId": "cb10f7af-8c6d-4228-8600-5b1de3e3abcb"
+        },
+        {
+          "name": "Essence Flux",
+          "set": "inr",
+          "scryfallId": "be9cb87e-d741-4f17-bbb7-f6d2292f820f"
+        },
+        {
+          "name": "Baral, Chief of Compliance",
+          "set": "tsr",
+          "scryfallId": "a103a725-4750-4d9e-8792-6fbbb81bba0e"
+        }
+      ],
+      "b": [
+        {
+          "name": "Dark Confidant",
+          "set": "rvr",
+          "scryfallId": "62895ba2-49d9-4c6e-8545-687cc6c8ef0a"
+        },
+        {
+          "name": "Accursed Marauder",
+          "set": "mh3",
+          "scryfallId": "44a63029-1fb2-4fdc-bca9-0a530c7b42d9"
+        },
+        {
+          "name": "Blood Artist",
+          "set": "inr",
+          "scryfallId": "7752646a-463d-4fdd-8754-e41ef8107108"
+        },
+        {
+          "name": "Dismember",
+          "set": "tsr",
+          "scryfallId": "08d405dc-180f-4edb-8c53-80a034ee622e"
+        }
+      ],
+      "r": [
+        {
+          "name": "Guttersnipe",
+          "set": "rvr",
+          "scryfallId": "937e6fd7-ff20-46cd-8107-1f5339267a6f"
+        },
+        {
+          "name": "Galvanic Discharge",
+          "set": "mh3",
+          "scryfallId": "f7d3315d-2472-4fb5-8aba-611037043cbf"
+        },
+        {
+          "name": "Alchemist's Greeting",
+          "set": "inr",
+          "scryfallId": "79ab381f-9392-4f39-8c63-a12eb60b00a5"
+        },
+        {
+          "name": "Anger of the Gods",
+          "set": "tsr",
+          "scryfallId": "89888597-e9bf-431a-8664-da66f22c7ea0"
+        }
+      ],
+      "g": [
+        {
+          "name": "Birds of Paradise",
+          "set": "rvr",
+          "scryfallId": "4910cd53-87dc-4365-9a42-80dd1f77881f"
+        },
+        {
+          "name": "Evolution Witness",
+          "set": "mh3",
+          "scryfallId": "4b4ecfa6-5e38-4c0a-91e2-f93cb492f374"
+        },
+        {
+          "name": "Abundant Growth",
+          "set": "inr",
+          "scryfallId": "c0c01b50-5b9b-4d53-ae74-ec1236a64b2b"
+        },
+        {
+          "name": "Ancient Stirrings",
+          "set": "tsr",
+          "scryfallId": "3e2a4717-3914-46bc-886e-1eddee94e098"
+        }
+      ],
+      "m": [
+        {
+          "name": "Aurelia, Exemplar of Justice",
+          "set": "rvr",
+          "scryfallId": "6fe3f3a0-46c4-4f91-b8ad-e72fa65558b2"
+        },
+        {
+          "name": "Kudo, King Among Bears",
+          "set": "mh3",
+          "scryfallId": "22d59081-ad4e-4b9a-bb25-2105a88268b3"
+        },
+        {
+          "name": "Bloodtithe Harvester",
+          "set": "inr",
+          "scryfallId": "5d0fb1bd-5020-45b7-8046-c586e3056058"
+        },
+        {
+          "name": "Abrupt Decay",
+          "set": "tsr",
+          "scryfallId": "57010ba9-52be-484d-9976-7576c4ce48d0"
+        }
+      ],
+      "c": [
+        {
+          "name": "Nulldrifter",
+          "set": "mh3",
+          "scryfallId": "915d5409-0375-4a77-8019-ddaade86e144"
+        },
+        {
+          "name": "It of the Horrid Swarm",
+          "set": "inr",
+          "scryfallId": "7058dadd-e2ca-4fef-9689-6cfa69e878c7"
+        },
+        {
+          "name": "Chromatic Lantern",
+          "set": "rvr",
+          "scryfallId": "84b66f8a-cd14-4a5e-9286-c6e88ae3766d"
+        },
+        {
+          "name": "Butcher's Cleaver",
+          "set": "inr",
+          "scryfallId": "46ec4f83-5d64-4500-993f-732bbfb7ddf7"
+        }
+      ]
+    }
+  },
+  "retrolandreprint": {
+    "note": "The 1997 land frame as its 2021+ reprints print it (TODO 4.10e): c the plain land's orange box (MH3 #437, RVR #464; TSR #404 the 2021 drawing, taller); w–g the basics' coloured boxes (Commander Masters #437–451, Innistrad Remastered #288–297). m: the PLAIN land, the same drawing as c (owner 2026-12-05) — the reprints' three-colour lands print its orange box (BRC #179 Crumbling Necropolis, the default, and #173 Arcane Sanctum, a paler scan; both Commander 2022, a shade darker and redder than the 2024 family the masters follow, as BRC's own plain lands are). The two-colour pairs ride the m tick (owner V-A, 2026-09-29): a two-colour land prints a BLEND of its two colours in the box and its ring (RVR #396–415: the pair masters, a card's own switch, each side as drawn) — Hallowed Fountain kept to look at, not to verify m against; with the switch off it draws the plain land.",
+    "colors": {
+      "w": [
+        {
+          "name": "Plains",
+          "set": "cmm",
+          "scryfallId": "614c9269-77c6-4cef-a987-8ef4c14fcebc"
+        },
+        {
+          "name": "Plains",
+          "set": "inr",
+          "scryfallId": "95347dba-09e9-47a3-a068-db78ba39714e"
+        }
+      ],
+      "u": [
+        {
+          "name": "Island",
+          "set": "cmm",
+          "scryfallId": "bdb63d4b-0bca-4b8e-bed0-0dc29ad0bac3"
+        },
+        {
+          "name": "Island",
+          "set": "inr",
+          "scryfallId": "b6189c28-8d64-4d54-b399-7cf2cb6e3cd5"
+        }
+      ],
+      "b": [
+        {
+          "name": "Swamp",
+          "set": "cmm",
+          "scryfallId": "490452a3-22fb-4c75-9bf2-5cd6d6719446"
+        },
+        {
+          "name": "Swamp",
+          "set": "inr",
+          "scryfallId": "806d26a2-2f2a-4a77-b5bc-a6c97ba5db42"
+        }
+      ],
+      "r": [
+        {
+          "name": "Mountain",
+          "set": "cmm",
+          "scryfallId": "f836071c-9ee3-4dc0-95b6-28d0c5de76f3"
+        },
+        {
+          "name": "Mountain",
+          "set": "inr",
+          "scryfallId": "f8739e90-a967-4e06-b966-1a15755a25bd"
+        }
+      ],
+      "g": [
+        {
+          "name": "Forest",
+          "set": "cmm",
+          "scryfallId": "7974535c-d99b-4d69-a21d-63359e40d385"
+        },
+        {
+          "name": "Forest",
+          "set": "inr",
+          "scryfallId": "a7cdabc9-39d6-4380-8e14-e7792d7463dd"
+        }
+      ],
+      "c": [
+        {
+          "name": "Nesting Grounds",
+          "set": "mh3",
+          "scryfallId": "fe15dc63-761f-4f24-8aa3-716552d45c64"
+        },
+        {
+          "name": "Karn's Bastion",
+          "set": "rvr",
+          "scryfallId": "aba65477-afd5-4f24-b24e-52b28ed196e8"
+        },
+        {
+          "name": "Arch of Orazca",
+          "set": "tsr",
+          "scryfallId": "f2216c70-91c2-43d5-9156-9b4f7828c821"
+        }
+      ],
+      "m": [
+        {
+          "name": "Crumbling Necropolis",
+          "set": "brc",
+          "scryfallId": "8eb526c9-706c-4845-b92a-880e6293f1ef"
+        },
+        {
+          "name": "Arcane Sanctum",
+          "set": "brc",
+          "scryfallId": "bdf3948c-2c20-46d8-a25d-650b989d0760"
+        },
+        {
+          "name": "Hallowed Fountain",
+          "set": "rvr",
+          "scryfallId": "438fb324-2c51-4763-a32a-6e315e9f769c"
         }
       ]
     }
@@ -9160,7 +9484,7 @@
     }
   },
   "class": {
-    "note": "The Class frame (TODO 4.5e): the black-bordered Class body (AFR 2021, CLB, BLB / BLC 2024) — the art in a tall column on the left, the text column on the right with print's reminder and the level headers. Each reference is a one-colour uncommon (no holofoil stamp: the frame's notch is TODO 4.5e PR 2), Bloomburrow's first (the best scans), Forgotten Realms' beside it. m and c: no Class is printed gold in one colour or colourless (every two-colour Class prints the gold-split pairs, PR 2), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "note": "The Class frame (TODO 4.5e): the black-bordered Class body (AFR 2021, CLB, BLB / BLC 2024) — the art in a tall column on the left, the text column on the right with print's reminder and the level headers. Each one-colour reference is an uncommon (no holofoil stamp), Bloomburrow's first (the best scans), Forgotten Realms' beside it. m: no Class is printed gold in one colour — every two-colour Class prints the gold-split pairs (TODO 4.5e PR 2), which ride the `m` tick (4.6b's V-A), so gold is referenced by two of them, BLC #36 Fisher's Talent (G|U) and AFR #217 Bard Class (R|G): the two-colour switch gives them their printed look. c: no Class is printed colourless, so it stays unverified; the master exists so no colour resolves to a missing master.",
     "colors": {
       "w": [
         {
@@ -9227,12 +9551,24 @@
           "scryfallId": "09278e95-eaae-4cd4-a0d8-a2d15b0abb58"
         }
       ],
-      "m": null,
+      "m": [
+        {
+          "name": "Fisher's Talent",
+          "set": "blc",
+          "scryfallId": "47f0e0b9-d137-46ac-a6e4-13a529e30bb5",
+          "curated": true
+        },
+        {
+          "name": "Bard Class",
+          "set": "afr",
+          "scryfallId": "37d6343a-c514-4ca6-a415-62d1a473ae20"
+        }
+      ],
       "c": null
     }
   },
   "case": {
-    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the frame's notch is TODO 4.5e PR 2). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the notch, TODO 4.5e PR 2, is the rares' switch). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
     "colors": {
       "w": [
         {

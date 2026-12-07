@@ -118,6 +118,31 @@ export type PartColourVerdict = {
 };
 
 /**
+ * The colour keys of a card's parts that `template` is NOT verified in (TODO
+ * 4.7's fuse: what the fuse dress still waits for, named in the import's
+ * "not yet verified in …"): the first part's (`firstPartColor`, else the
+ * card's) and the second part's (`backColors`; none = the first's), each
+ * once, in that order. Empty where both are verified.
+ */
+export function partColourKeysMissing(
+  template: FrameTemplate | string | null | undefined,
+  colors: readonly ColorIdentity[] | null | undefined,
+  firstPartColor: readonly ColorIdentity[] | null | undefined,
+  backColors: readonly ColorIdentity[] | null | undefined,
+  verifiedKeys: ReadonlySet<string>,
+): string[] {
+  const resolved = normalizeFrameTemplate(template ?? undefined);
+  const first = firstPartColor && firstPartColor.length > 0 ? firstPartColor : (colors ?? []);
+  const parts = [first, backColors && backColors.length > 0 ? backColors : first];
+  const missing: string[] = [];
+  for (const part of parts) {
+    const key = pickFrameColorKey([...part]);
+    if (!isFrameComboAvailable(resolved, key, verifiedKeys) && !missing.includes(key)) missing.push(key);
+  }
+  return missing;
+}
+
+/**
  * Whether a card (an import patch, a remix, an own card) may land on
  * `template` with each part in its own colour (TODO 4.26, M1): the first
  * part's colour (`firstPartColor`, else the card's) and the second part's

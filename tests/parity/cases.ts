@@ -297,6 +297,13 @@ const PICKS: readonly Pick[] = [
   { from: "m15mutate/g/creature-short", why: "mutate: the Mutate line in the band, the box's lines, one size, the art under the bars" },
   { from: "m15mutate/wub/creature-long", why: "mutate: a full band and box at one shared size, a long legendary name before the pips" },
   { from: "m15mutate/u/creature-short@stamp", why: "mutate: the oval stamp's notch under the box, the box's lines clear of the arch" },
+  // TODO 4.5e PR 2: the two-colour Class (the gold master, the pinline split
+  // 40→60 %W, the column's paper 55→89 %W) and the holofoil stamp's notch
+  // on both frames (the black border risen into the foot, the oval 6 px
+  // above M15's).
+  { from: "class/wu/enchantment-short@pair", why: "class pair: the gold master, the outline split left / right, the column's paper from the first colour to the second" },
+  { from: "class/wu/enchantment-short@stamp-pair-split", why: "class: the stamp's one black notch piece over the pair master's foot, the oval in it" },
+  { from: "case/u/enchantment-short@stamp", why: "case: the stamp's notch over the Case's foot, the oval 6 px above M15's" },
   // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
   // prototype's cost as the cost row's discs in its box (a bucket piece),
   // its P/T white on the band's plate; the plain rules box under the band.
@@ -353,6 +360,14 @@ const PICKS: readonly Pick[] = [
   { from: "omen/g/omen-short@part-b-stamp", why: "omen: a stamped card whose spell's black page sits on a green master — the notch keyed by both colours, the page's foot lifted in the page's colour" },
   { from: "split/r/split-long@part-u-hd", why: "part colour: split's right half in its own colour, a vertical seam (the long card: the short split's turned footer sits 3 px off at 750 on main already)" },
   { from: "aftermath/r/aftermath-short@part-b", why: "part colour: aftermath's lower part in its own colour, a horizontal seam" },
+  // The split frame's fuse dress (TODO 4.7's fuse): the halves' shorter boxes
+  // without their Fuse lines, the bar's one centred line (the keyword roman,
+  // the reminder italic) and the bar's fade pieces across the seam — CMR
+  // #456 Wear // Tear's red | white at HD; a card whose halves hold no Fuse
+  // line (the bar empty).
+  { from: "fuse/r/split-long@part-w-hd", why: "fuse: the bar's one centred line from the halves' Fuse lines, the shorter boxes, the bar fading red | white across the seam (CMR #456)" },
+  { from: "fuse/wu/split-short@part-r", why: "fuse: a gold card's first half from firstPartColor, blue | red, the fade pieces keyed by both masters (GK1 #45)" },
+  { from: "fuse/r/split-short@nofuse", why: "fuse: no Fuse line in either half — an empty bar, the boxes as typed" },
   // The Modern Horizons 2 sketch on the aftermath and saga layouts (TODO 4.67
   // follow-ups): the re-cut masters under the aftermath's slots (its top
   // half's name, type line and rules moved onto the sketch's bars and box)

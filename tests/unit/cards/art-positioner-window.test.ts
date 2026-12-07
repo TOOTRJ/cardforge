@@ -133,6 +133,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   flip: { front: [1273, 691] },
   // Landscape canvas; the right half has its own window.
   split: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
+  // The fuse dress (TODO 4.7's fuse): split's windows.
+  fuse: { front: [817, 559], second: { size: [816, 559], rotation: 0 } },
   // The bottom half is drawn in this box and turned a quarter turn.
   aftermath: { front: [1273, 471], second: { size: [741, 427], rotation: 90 } },
   // Landscape canvas (TODO 4.27): ONE picture across both doors — the
@@ -230,6 +232,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   nyx: { front: [1320, 1718] },
   retro: { front: [1154, 931] },
   retroland: { front: [1154, 931] },
+  retroreprint: { front: [1156, 928] },
+  retrolandreprint: { front: [1156, 928] },
   modern: { front: [1245, 917] },
   modernland: { front: [1245, 917] },
   // The futureshifted frame (TODO 4.15): the round window's box, which the
@@ -328,7 +332,11 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
 
   it("no template's window was 5:4, and 33 were more than a quarter off", () => {
     const off = FRAME_TEMPLATE_VALUES.map((t) => mismatch(front(t)));
-    expect(off.filter((m) => m < 0.005)).toHaveLength(0);
+    // The 1997 frame's reprint look (TODO 4.10e) is the first window within
+    // a hair of 5:4 (1156 × 928, 0.3 % off) — the claim is 3b.13's, about
+    // the templates of its day.
+    const nearFiveFour = FRAME_TEMPLATE_VALUES.filter((t) => mismatch(front(t)) < 0.005);
+    expect(nearFiveFour).toEqual(["retroreprint", "retrolandreprint"]);
     // (25 before the station frame, TODO 4.27a: its two templates' one
     // picture under the whole frame is far taller than 5:4; 27 before the
     // extended-art frame's see-through colourless master, layout v58; 28

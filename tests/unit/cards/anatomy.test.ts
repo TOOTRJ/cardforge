@@ -413,7 +413,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
    *  the old frames' (TODO 4.6h: the 2003 gold card, the 2003 and 1997
    *  lands — pairs and no crown; `retro` none, its gold cards print one
    *  gold). */
-  const OLD_FRAME_PAIRED = ["modern", "modernland", "retroland"];
+  const OLD_FRAME_PAIRED = ["modern", "modernland", "retroland", "retrolandreprint"];
   /** The full-art token's Nyx dress (TODO 4.51): the crown, no pairs (no
    *  two-colour Nyx token is printed). */
   const NYX_TOKENS: readonly string[] = ["m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"];
@@ -432,6 +432,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // The Modern Horizons 2 sketch walker (a 4.67 follow-up): its pairs
       // (the hybrid drawing), and no crown (no sketch walker prints one).
       t === "mh2sketchpw" ||
+      // The Class (TODO 4.5e PR 2): its gold-split pairs, and no crown (no
+      // legendary Class is printed).
+      t === "class" ||
       OLD_FRAME_PAIRED.includes(t) ||
       // The Strixhaven Mystical Archive (TODO 4.11 wave 2): its pair masters
       // and no crown (no legend prints on it).
@@ -470,6 +473,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       modern: ["split"],
       modernland: ["split"],
       retroland: ["split"],
+      // …and the 1997 frame's reprint look (TODO 4.10e): its land frame's
+      // pairs built as retroland's.
+      retrolandreprint: ["split"],
       m15: ["split", "hybrid"],
       m15land: ["split"],
       m15snowland: ["split"],
@@ -564,6 +570,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and its walker (a 4.67 follow-up): the split dress, drawn from the
       // pack's hybrid pair masters (#368 Grist, gold, prints that drawing).
       mh2sketchpw: ["split"],
+      // The Class (TODO 4.5e PR 2): the gold-split (the paper and the pinline
+      // split); no hybrid Class on paper, no two-colour Case.
+      class: ["split"],
     });
     // The borderless frames draw their crown from the crowned twins, not a
     // band (4.6f): no crown slot, crownMasters set. (Their one overlay is
@@ -682,7 +691,12 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "sourcematerial",
     // …and the Modern Horizons 2 sketch pair's (TODO 4.67): each master's own
     // foot lifted along print's arch.
-    "mh2sketch", "mh2sketchartifact"];
+    "mh2sketch", "mh2sketchartifact",
+    // …and its walker's (a 4.67 follow-up): its foot along the walkers' arch.
+    "mh2sketchpw",
+    // …and the Class and Case frames' (TODO 4.5e PR 2): the black border
+    // risen into the frame's foot.
+    "class", "case"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));
@@ -706,7 +720,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and each part in its own colour (TODO 4.26) on split, aftermath
       // and the Prepare frame (…and the Omen page and the Room's doors, TODO 4.27).
       // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)
-      const part = template === "split" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
+      const part = template === "split" || template === "fuse" || template === "aftermath" || template === "mh2sketchaftermath" || template === "prepare" || template === "extendedartprepare" || template === "adventure" || template === "omen" || template === "room" ? { partColor: true as const } : {};
       // …and the borderless nickname plate (TODO 6.3a) on the three
       // borderless entries that declare it.
       const plate = NICKNAME_PLATE_TEMPLATES.includes(template) ? { nicknamePlate: true as const } : {};
@@ -968,7 +982,7 @@ describe("a LAND wears the two-colour frame only on a land frame (owner round 17
       expect(twoColorFits(profile, "land"), template).toBe(templateSupportsKind(template, "land"));
       expect(twoColorFits(profile, "creature"), template).toBe(true);
     }
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).twoColorForLands === true)).toEqual(["m15land", "m15ubland", "m15snowland", "m15borderlessland", "mysticalarchive", "breakingnews", "doublefeatureland", "extendedartland", "extendedartubland", "retroland", "modernland"]);
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).twoColorForLands === true)).toEqual(["m15land", "m15ubland", "m15snowland", "m15borderlessland", "mysticalarchive", "breakingnews", "doublefeatureland", "extendedartland", "extendedartubland", "retroland", "retrolandreprint", "modernland"]);
     expect(parseFrameProfileOverride({ twoColorForLands: true })).toBeNull();
   });
 });

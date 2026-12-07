@@ -20,6 +20,7 @@ import { M15_HOLO_STAMP_OVAL, UB_STAMP_HOLE, roundTriangleDistance } from "../..
 import { GOLD_2003_NARROW_PAIRS, PAIR_RAMPS, TWO_COLOR_PAIRS, pairSides, rampName, rampShare } from "./pair-ramp.mjs";
 import { describeRegionTones, regionGain, stretchRange } from "./print-cut.mjs";
 import { SEVENTH_BOX_BY_COLOUR, SEVENTH_TONES, retroGoldCut, seventhCut } from "./seventh-1997.mjs";
+import { REPRINT_TONES, reprintCut } from "./seventh-reprint.mjs";
 import { EIGHTH_MASTER_OF, EIGHTH_PLATE_TONES, eighthPrintRecipe } from "./eighth-2003.mjs";
 import { FUTURE_MASTER_OF, flattenFutureRim, futurePrintRecipe } from "./future-2007.mjs";
 import { NYX_CC_TEXT_BOX_ROWS, NYX_CC_TYPE_BAR_ROWS, NYX_TEXT_BOX_ALPHA, NYX_TYPE_BAR_ALPHA, toneNyxMaster } from "./nyx-tone.mjs";
@@ -2754,6 +2755,7 @@ const NATIVE_1500 = "native 1500x2100, pixels copied 1:1 (no resample), corners 
 //     family's one-downscale rule (2010×2814 → 1500×2100, the same ratio).
 // ---------------------------------------------------------------------------
 const SPLIT = "img/frames/m15/split";
+const FUSE = "img/frames/m15/split/fuse";
 const BATTLE = "img/frames/m15/battle";
 /** A landscape master's size: the portrait one turned. */
 export const LANDSCAPE_OUT = Object.freeze({ width: OUT_H, height: OUT_W });
@@ -2798,6 +2800,16 @@ export function rotateCwRgba8(buf, width, height) {
  * block leaves the image, when two blocks would meet (a zone keeps ≥ 1
  * line; an empty one stays empty) or when the blocks are out of order.
  * Returns a new buffer.
+ *
+ * `spec.resampleZones` (the fuse dress, TODO 4.7's fuse) names zones — by
+ * index: 0 before the first block, i between block i − 1 and block i — that
+ * need not be flat: each LINE of such a zone (each row, for axis "x") is
+ * resampled to the zone's new length (Lanczos-3, premultiplied, the zone's
+ * own pixels only — edge-replicated, never a block's), so a line that is
+ * one colour across the zone comes out byte for byte the one line repeated,
+ * as a flat zone does. Card Conjurer's fuse pack joins the split halves'
+ * name and type bars and runs its fuse bar across the spine: those rows
+ * are stretched, every black row is what split's flat spine gives.
  */
 export function shiftBlocksRgba8(buf, width, height, spec) {
   if (buf.length !== width * height * 4) throw new Error(`shiftBlocksRgba8: ${buf.length} bytes is not ${width}×${height} RGBA`);
@@ -2820,11 +2832,23 @@ export function shiftBlocksRgba8(buf, width, height, spec) {
   const src = new Int32Array(lines).fill(-1);
   let sourceAt = 0;
   let targetAt = 0;
+  // The zones resampled line by line (spec.resampleZones), filled last.
+  const resampleZones = new Set(spec.resampleZones ?? []);
+  for (const z of resampleZones) if (!Number.isInteger(z) || z < 0 || z > blocks.length) throw bad(`no zone ${z} to resample`);
+  const resampled = [];
+  let zoneIndex = 0;
   const zone = (sourceEnd, targetEnd) => {
     const had = sourceEnd - sourceAt;
     const has = targetEnd - targetAt;
     if (had < 0 || has < 0) throw bad("blocks out of order or overlapping");
     if (had === 0 ? has !== 0 : has < 1) throw bad(`the zone at source ${sourceAt}–${sourceEnd} can't become ${has} lines`);
+    if (resampleZones.has(zoneIndex)) {
+      if (had < 1) throw bad(`the zone at source ${sourceAt}–${sourceEnd} has no lines to resample`);
+      resampled.push({ s0: sourceAt, s1: sourceEnd, t0: targetAt, t1: targetEnd });
+      zoneIndex += 1;
+      return;
+    }
+    zoneIndex += 1;
     for (let line = sourceAt + 1; line < sourceEnd; line += 1) {
       if (!sameLine(sourceAt, line)) throw bad(`the zone ${sourceAt}–${sourceEnd} is not flat: line ${line} differs from line ${sourceAt}`);
     }
@@ -2841,17 +2865,102 @@ export function shiftBlocksRgba8(buf, width, height, spec) {
   zone(lines, lines);
   const out = Buffer.alloc(buf.length);
   if (axis === "y") {
-    for (let t = 0; t < lines; t += 1) buf.copy(out, t * width * 4, src[t] * width * 4, (src[t] + 1) * width * 4);
+    for (let t = 0; t < lines; t += 1) if (src[t] >= 0) buf.copy(out, t * width * 4, src[t] * width * 4, (src[t] + 1) * width * 4);
   } else {
     for (let y = 0; y < height; y += 1) {
       const row = y * width;
       for (let t = 0; t < lines; t += 1) {
+        if (src[t] < 0) continue;
         const from = (row + src[t]) * 4;
         buf.copy(out, (row + t) * 4, from, from + 4);
       }
     }
   }
+  for (const z of resampled) resampleZoneLines(buf, out, width, height, axis, z);
   return out;
+}
+
+/** The Lanczos-3 kernel. */
+function lanczos3(x) {
+  if (x === 0) return 1;
+  if (x <= -3 || x >= 3) return 0;
+  const px = Math.PI * x;
+  return (3 * Math.sin(px) * Math.sin(px / 3)) / (px * px);
+}
+/**
+ * One resampled zone of shiftBlocksRgba8: every line across the zone (each
+ * row's columns s0…s1 − 1, for axis "x") resampled onto t0…t1 − 1 of `out`
+ * — Lanczos-3 on premultiplied RGBA, the taps edge-replicated inside the
+ * zone (a block's pixel never reaches it), each channel rounded and clamped.
+ * A line of one colour across the zone comes out that colour exactly.
+ */
+function resampleZoneLines(buf, out, width, height, axis, { s0, s1, t0, t1 }) {
+  const nS = s1 - s0;
+  const nT = t1 - t0;
+  const scale = nS / nT;
+  const support = scale > 1 ? 3 * scale : 3;
+  const kernelScale = scale > 1 ? 1 / scale : 1;
+  // Each target's taps and weights, once.
+  const taps = [];
+  for (let t = 0; t < nT; t += 1) {
+    const centre = (t + 0.5) * scale - 0.5;
+    const lo = Math.floor(centre - support) + 1;
+    const hi = Math.floor(centre + support);
+    const list = [];
+    let sum = 0;
+    for (let i = lo; i <= hi; i += 1) {
+      const w = lanczos3((centre - i) * kernelScale);
+      if (w === 0) continue;
+      list.push([Math.min(nS - 1, Math.max(0, i)), w]);
+      sum += w;
+    }
+    taps.push(list.map(([i, w]) => [i, w / sum]));
+  }
+  const across = axis === "x" ? height : width;
+  const at = (k, line) => (axis === "x" ? k * width + line : line * width + k) * 4;
+  for (let k = 0; k < across; k += 1) {
+    for (let t = 0; t < nT; t += 1) {
+      let a = 0;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      // One colour across the zone: that colour, exactly (no arithmetic).
+      const first = at(k, s0 + taps[t][0][0]);
+      let same = true;
+      for (const [i] of taps[t]) {
+        const p = at(k, s0 + i);
+        if (buf[p] !== buf[first] || buf[p + 1] !== buf[first + 1] || buf[p + 2] !== buf[first + 2] || buf[p + 3] !== buf[first + 3]) {
+          same = false;
+          break;
+        }
+      }
+      const o = at(k, t0 + t);
+      if (same) {
+        buf.copy(out, o, first, first + 4);
+        continue;
+      }
+      for (const [i, w] of taps[t]) {
+        const p = at(k, s0 + i);
+        const alpha = buf[p + 3];
+        a += w * alpha;
+        r += w * alpha * buf[p];
+        g += w * alpha * buf[p + 1];
+        b += w * alpha * buf[p + 2];
+      }
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      const alpha = clamp(a);
+      out[o + 3] = alpha;
+      if (a <= 0) {
+        out[o] = 0;
+        out[o + 1] = 0;
+        out[o + 2] = 0;
+      } else {
+        out[o] = clamp(r / a);
+        out[o + 1] = clamp(g / a);
+        out[o + 2] = clamp(b / a);
+      }
+    }
+  }
 }
 /** Where a line of the source lands after `spec`'s blocks moved (the `by`
  *  of the block that holds it), or null inside a zone — a zone's lines have
@@ -2867,18 +2976,22 @@ export function describeBlockShift(spec, width, height) {
   const zones = [];
   let at = 0;
   let landed = 0;
-  for (const b of spec.blocks) {
-    if (b.from > at) zones.push(`${unit} ${at}–${b.from - 1} (flat) → ${b.from + b.by - landed} px`);
+  const resampled = new Set(spec.resampleZones ?? []);
+  const kind = (i) => (resampled.has(i) ? "resampled line by line" : "flat");
+  spec.blocks.forEach((b, i) => {
+    if (b.from > at) zones.push(`${unit} ${at}–${b.from - 1} (${kind(i)}) → ${b.from + b.by - landed} px`);
     at = b.to;
     landed = b.to + b.by;
-  }
-  if (lines > at) zones.push(`${unit} ${at}–${lines - 1} (flat) → ${lines - landed} px`);
+  });
+  if (lines > at) zones.push(`${unit} ${at}–${lines - 1} (${kind(spec.blocks.length)}) → ${lines - landed} px`);
   return {
     axis: spec.axis,
     blocks: spec.blocks.map((b) => ({ ...b })),
     zones,
     why: spec.why,
-    lossless: "each block is copied byte for byte; each zone between them is one flat line repeated (checked: every line of a zone is identical) — no resample, no blend",
+    lossless: resampled.size
+      ? "each block is copied byte for byte; each flat zone is one flat line repeated (checked: every line of it is identical); each resampled zone's lines are Lanczos-3 resampled to its new length on premultiplied RGBA, the zone's own pixels only, edge-replicated — a line of one colour across it comes out byte for byte that colour"
+      : "each block is copied byte for byte; each zone between them is one flat line repeated (checked: every line of a zone is identical) — no resample, no blend",
   };
 }
 /**
@@ -2953,6 +3066,106 @@ export const SPLIT_HALF_MASKS = Object.freeze({
   packSeamX: 1100,
   seamX: 1093,
 });
+/**
+ * The fuse dress's halves, onto the prints (TODO 4.7's fuse; research
+ * 2026-12-04, design-backup/mutate/research). Card Conjurer's 'Fuse' pack
+ * (packFuse.js) is its split pack with three changes — each half's text box
+ * about 85 px shorter, a full-width bar along the bottom ("Fuse (You may
+ * cast one or both halves of this card from your hand.)") and the two
+ * halves' name and type bars JOINED across the spine — and its halves sit
+ * where the split pack's do: the prints' bar ends 11 px left of the pack's
+ * on the left (CMR #456 / GK1 #45 / DMC #174: the bar's paper from 182–187
+ * px, the pack's 192–203) and 3–7 px on the right (print 2000–2014, the
+ * pack 2006–2021), the halves as split's (SPLIT_HALF_RECUT). So the same two
+ * blocks move — but the pack's spine (columns 1082–1117) is NOT flat: the
+ * joined name bars (rows 133–190), the joined type bars (829–875) and the
+ * fuse bar (1336–1443) cross it. Those rows are RESAMPLED across the spine
+ * (36 → 44 px, Lanczos-3: resampleZones), every other row of it is black
+ * and comes out byte for byte the split recut's. The joints' tips then meet
+ * at x ≈ 1092.5 (the pack's 1099.5), where print's meet (CMR #456, GK1 #45:
+ * 1091–1095), and the bar's paper runs from the left half's end to the
+ * right half's, as print's does.
+ */
+export const FUSE_HALF_RECUT = Object.freeze({
+  axis: "x",
+  blocks: SPLIT_HALF_RECUT.blocks,
+  resampleZones: Object.freeze([1]),
+  why: "split's recut (SPLIT_HALF_RECUT: the left half 11 px left, the right half 3 px, onto MH2 #123 / #60 and TSR #161 / #186; the fuse prints' bar ends sit 11 px left and 3–7 px left of the pack's on CMR #456 / GK1 #45 / DMC #174) with the spine resampled line by line (36 → 44 px): the fuse pack's joined name bars (rows 133–190), joined type bars (829–875) and fuse bar (1336–1443) cross it; every other row of it is flat black",
+});
+/**
+ * The fuse bar's two colours (TODO 4.7's fuse; TODO 4.26's per-part colour):
+ * every fuse card printed on the 2015 frame is two colours, and print FADES
+ * the bar — its paper and both rims — from the left half's colour to the
+ * right half's across the seam, where the halves themselves meet hard in
+ * the black spine. Measured 2026-12-05 (Scryfall PNGs turned onto the
+ * 2100 × 1500 card, each column's median of the rows, smoothed 13 px; the
+ * 10 / 50 / 90 % crossings of the channel the two colours differ in): the
+ * paper (rows 1356–1363, 1421–1428 — clear of the text) GK1 #45 Turn //
+ * Burn 1059 / 1100 / 1147, TMC #35 1052 / 1095 / 1136; the bottom rim
+ * (1435–1439) GK1 1048 / 1087 / 1139, TMC 1048 / 1089 / 1144, CMR #456
+ * 1042 / 1080 / 1130, DMC #174 1053 / 1100 / 1139; the top rim (1340–1346)
+ * GK1 1048 / 1085 / 1137, TMC 1050 / 1088 / 1143, CMR 1048 / 1087 / 1138,
+ * DMC 1057 / 1099 / 1141 — means 1050.5 / 1091.0 / 1139.4: a linear ramp of
+ * about 111 px centred on the seam. (Card Conjurer's own half masks fade
+ * wider, x ≈ 1015 → 1220.) Ours: linear from x 1036 to 1148 (112 px,
+ * centred on the master's seam, 1092 — 10 / 50 / 90 % at 1047 / 1092 /
+ * 1137), over the bar's rows 1336–1443 (its top rim under the spine's foot
+ * to its bottom rim; the halves' bodies end at row 1335). Two pieces per
+ * key, each that key's master cut and its alpha ramped — `barfade/in/<key>`
+ * (columns 1036–1091, alpha rising 0 → ½: the SECOND part's colour, drawn
+ * over the first part's master) and `barfade/out/<key>` (1092–1147, alpha
+ * falling ½ → 0: the FIRST part's colour, drawn over the second's) — so the
+ * card reads the two masters lerped across the ramp, one hard seam
+ * nowhere. Every edge is even (whole px at the 1050 bake).
+ */
+export const FUSE_BAR_FADE = Object.freeze({ seamX: 1092, x0: 1036, x1: 1148, y0: 1336, y1: 1444 });
+/** A fuse bar piece's box on the master: `in` left of the seam, `out` right. */
+export function fuseBarFadeBox(fade, side) {
+  if (side !== "in" && side !== "out") throw new Error(`fuseBarFadeBox: side ${JSON.stringify(side)}`);
+  const x = side === "in" ? fade.x0 : fade.seamX;
+  return { x, y: fade.y0, width: (side === "in" ? fade.seamX : fade.x1) - x, height: fade.y1 - fade.y0 };
+}
+/** The ramp's share of the piece's colour at master column `x`: rising 0 → 1
+ *  across the ramp for `in`, falling for `out` (pixel centres). */
+export function fuseBarFadeShare(fade, side, x) {
+  const t = Math.min(1, Math.max(0, (x + 0.5 - fade.x0) / (fade.x1 - fade.x0)));
+  return side === "in" ? t : 1 - t;
+}
+/** A fuse bar piece: the master's pixels in the side's box, each alpha times
+ *  the ramp's share (rounded), colour as the master's. */
+export function cutFuseBarFade(master, width, height, fade, side) {
+  if (master.length !== width * height * 4) throw new Error(`cutFuseBarFade: ${master.length} bytes is not ${width}×${height} RGBA`);
+  const box = fuseBarFadeBox(fade, side);
+  if (box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height) throw new Error(`cutFuseBarFade: the box ${JSON.stringify(box)} leaves the ${width}×${height} master`);
+  const out = Buffer.alloc(box.width * box.height * 4);
+  for (let y = 0; y < box.height; y += 1) {
+    for (let x = 0; x < box.width; x += 1) {
+      const from = ((box.y + y) * width + box.x + x) * 4;
+      const to = (y * box.width + x) * 4;
+      master.copy(out, to, from, from + 3);
+      out[to + 3] = Math.round(master[from + 3] * fuseBarFadeShare(fade, side, box.x + x));
+    }
+  }
+  return { piece: out, box };
+}
+/** Every way a fuse master's bar is not what the fade pieces assume: a
+ *  pixel of the bar's box that isn't opaque (the pieces are lerps of two
+ *  opaque masters). */
+export function fuseBarFadeFindings(master, width, height, fade) {
+  const failures = [];
+  let clear = 0;
+  for (let y = fade.y0; y < fade.y1; y += 1) for (let x = fade.x0; x < fade.x1; x += 1) if (master[(y * width + x) * 4 + 3] !== 255) clear += 1;
+  if (clear) failures.push(`${clear} px of the bar's fade box (x ${fade.x0}–${fade.x1 - 1}, y ${fade.y0}–${fade.y1 - 1}) are not opaque`);
+  return failures;
+}
+/** How provenance records the fade pieces. */
+export function describeFuseBarFade(fade) {
+  return {
+    ...fade,
+    output: "barfade/in/<key>.png (columns x0 … seamX − 1) and barfade/out/<key>.png (seamX … x1 − 1), rows y0 … y1 − 1, + .webp: each key's published master cut, its alpha × a linear ramp (in: rising 0 → ½, out: falling ½ → 0, pixel centres) — drawn with the per-part colour on where the two parts' masters differ: the second part's `in` over the first master, the first part's `out` over the second (lib/cards/template-layout.ts FUSE_BAR_FADE_SLOTS)",
+    measured: "print fades the bar (paper and both rims) across the seam: 10 / 50 / 90 % at 1050.5 / 1091.0 / 1139.4 px, the mean of GK1 #45, TMC #35, CMR #456 and DMC #174 (FUSE_BAR_FADE in scripts/lib/cc-frames.mjs); ours 1047 / 1092 / 1137",
+  };
+}
 /** The flat zone between a two-block shift's blocks — the spine between the
  *  split's halves — before (`pack`) and after (`master`) the move: [x0, x1). */
 export function spineOf(shift) {
@@ -3453,6 +3666,8 @@ export function describeBattleRecut({ shield, right, icon }) {
 }
 const SPLIT_TRANSFORM =
   "native 1500x2100 (the pack draws the card portrait, its text at −90°), turned a quarter turn CLOCKWISE to 2100x1500 — a pixel permutation, no resample: source (x, y) → (2099 − y, x); then the two halves moved onto the prints through the flat black border and spine (shift: the left half 11 px left, the right half 3 px — whole blocks, byte for byte); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)";
+const FUSE_TRANSFORM =
+  "native 1500x2100 (the pack draws the card portrait, its text at −90°), turned a quarter turn CLOCKWISE to 2100x1500 — a pixel permutation, no resample: source (x, y) → (2099 − y, x); then the two halves moved onto the prints as split's (shift: the left half 11 px left, the right half 3 px — whole blocks, byte for byte), the spine between them resampled row by row from 36 to 44 px (Lanczos-3, premultiplied: its black rows come out byte for byte, the joined name and type bars and the fuse bar stretch across it); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)";
 const BATTLE_TRANSFORM =
   "native 2814x2010 (the pack's landscape canvas), downscaled ONCE with Lanczos to 2100x1500 (the M15 family's one-downscale rule: the same 1.34 ratio as 2010x2814 → 1500x2100); then two blocks moved onto the prints through the flat rows between them (shift: the name pill and icon 2 px up, the type bar, text box and shield 4 px down — whole rows, byte for byte); then the right side re-cut onto the prints (printRecut: the name pill's paper stretched 10 px right, the type bar's and text box's 8 px, the shield lifted through the pack's Defense mask and set 12 px right over the border, the icon's three rings redrawn at the prints' radii); corners rounded to the importer radius (64.5 px, 4.3 % of the 1500 px short side)";
 
@@ -3531,12 +3746,73 @@ const CLASS_COLORS = Object.freeze({
   ...perColor((k) => [layer(`${CLASS_DIR}/${k}.png`)], WUBRGM),
   c: [layer(`${CLASS_DIR}/a.png`)],
 });
+
+// ---------------------------------------------------------------------------
+// The Class's two-colour pair masters (TODO 4.5e PR 2; owner decision 10a,
+// 2026-12-04: an addition each card opts into, `frame_style.twoColor`):
+// `class/<pair>` (gold-split). Card Conjurer has no two-colour Class recipe
+// (packClass.js lists its masks — 'Text, Right Half' among them — for a user
+// to stack by hand), so this is 4.6b's recipe (twoColorRecipe) carried onto
+// the pack's OWN masks (CLASS_MASK_INPUTS): its Pinline and its Text, over
+// the same (toned) pack files as the one-colour masters.
+//
+// What print does (Scryfall 2026-12-05: `layout:class c=2`, the plain
+// black-bordered printings — AFR #217 Bard Class R|G, #222 Fighter Class
+// R|W, #228 Monk Class W|U, #230 Rogue Class U|B, #233 Sorcerer Class U|R,
+// their 15 promos, BLC #36 Fisher's Talent G|U; read at 1500 × 2100):
+//   • the frame body and both bars GOLD (m.png);
+//   • the pinline split across 4.6b's 40→60 %W: each title and type ring's
+//     own left-end and right-end colours as 0 and 1, the rows' median
+//     profile crosses 10 / 50 / 90 % at 41–42 / 49–50 / 57–58 %W on all 21
+//     (PAIR_RAMPS.pinline: 42 / 50 / 58); the column's outer lines are the
+//     first colour on the left (x 100–110) and the second on the right
+//     (1389–1399) — the art / text divider is the frame's black, not the
+//     pinline;
+//   • the text column's PAPER shading from the first colour's paper to the
+//     second's across the column: each column's median paper (the brightest
+//     40 % of the column's pixels, rows 260–1740) de-shaded between the
+//     print's own two ends, one untilted ramp fitted to the 11 prints whose
+//     two papers differ (the six cards and the five promo-pack promos; the
+//     embossed and datestamped promos' scans read washed) — 830 → 1335 px,
+//     55.3 → 89.0 %W (10 / 50 / 90 at 58.7 / 72.2 / 85.6 %W; the cards' own
+//     fits run 53–61 → 77–100 %W) — CLASS_PAIR_TEXT_RAMP, 55 → 89 %W. The
+//     pack's 'Text, Right Half' (a hard edge at 1063 px) stays an input.
+// No hybrid Class was printed on paper (YSOS #13 Advanced Floral
+// Invocations, B/G, is an Arena card), so the Class draws the gold-split
+// dress only. No two-colour CASE was printed (Scryfall `layout:case c=2`:
+// none), so the Case builds no pairs: its seven masters stay the Class's,
+// byte for byte. Verification: a pair rides the template's `m` tick
+// (4.6b's V-A), referenced to the two-colour Classes.
+// ---------------------------------------------------------------------------
+
+/** The text column paper's split, [from, to] in % of the card's width (see
+ *  above): 825 → 1335 px. */
+export const CLASS_PAIR_TEXT_RAMP = Object.freeze([55, 89]);
+
+/** The pack's masks the pair masters draw through. */
+export const CLASS_PAIR_MASK = Object.freeze({ pinline: CLASS_MASK_INPUTS.Pinline, text: CLASS_MASK_INPUTS.Text });
+
+/** The layers of one Class pair master (see above): `dress` "split" only. */
+export function classPairLayers(pair, dress) {
+  const [a, b] = pairSides(pair);
+  if (dress !== "split") throw new Error(`classPairLayers: no ${dress} dress (no hybrid Class was printed on paper)`);
+  const file = (k) => `${CLASS_DIR}/${k}.png`;
+  const split = (mask, ramp) => ({ src: file(a), right: file(b), ramp: [...ramp], mask });
+  return [layer(file("m")), split(CLASS_PAIR_MASK.text, CLASS_PAIR_TEXT_RAMP), split(CLASS_PAIR_MASK.pinline, PAIR_RAMPS.pinline)];
+}
+
+/** The Class's masters: the seven, then the ten gold-split pairs. */
+const CLASS_PAIR_COLORS = Object.freeze({ ...CLASS_COLORS, ...pairMasters("m15", ["split"], (pair, dress) => classPairLayers(pair, dress)) });
+
+const CLASS_PAIR_NOTE =
+  "two-colour pair masters on the Class (TODO 4.5e PR 2, owner decision 10a): Card Conjurer has no two-colour Class recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (classPairLayers) — gold-split <pair> = class/m.png whole (its paper toned as the monos'), the text column's paper split from the first colour's (toned) paper to the second's across 55→89 %W (CLASS_PAIR_TEXT_RAMP, measured on 11 AFR / BLC prints) and the pinline (pinline.svg) across 40→60 %W; no hybrid dress (none printed on paper); the Case builds no pairs (no two-colour Case was printed)";
+
 const CLASS_NOTES = [
   "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
   "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
   "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
   "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
-  "no crown (no legendary Class or Case is printed), no two-colour pairs and no stamp notch yet (TODO 4.5e PR 2: the gold-split pairs, the oval's notch in the frame foot)",
+  "no crown (no legendary Class or Case is printed); the holofoil stamp's notch is PipGlyph's own piece (classholostamp, scripts/build-class-stamp.mjs: the black border lifted into the frame foot along print's arch, TODO 4.5e PR 2)",
 ];
 /** The rail's bitmaps (versionSaga.js): published path under the template's
  *  folder → the pack's file. The SAGA profile's `chapters.badge.assetPath` /
@@ -4777,6 +5053,57 @@ export function seventhPrintRecipe(template, key, { cutOf = key } = {}) {
   };
 }
 
+// ---------------------------------------------------------------------------
+// TODO 4.10e: the 1997 frame's 2021+ REPRINT look — `retroreprint`,
+// `retrolandreprint` (owner 2026-12-05) — the same Seventh drawing re-cut
+// onto the 2024 reprints (Ravnica Remastered, MH3, Innistrad Remastered),
+// its colours AS DRAWN but for blue, black and gold, which are toned onto
+// the prints with 4.10a's recipe A. The numbers: scripts/lib/seventh-
+// reprint.mjs. Every key is Card Conjurer's (gold too: on the reprints the
+// pack's gold drawing is the printed one).
+// ---------------------------------------------------------------------------
+/** Which Seventh file (and box) builds a reprint template's colour key. */
+export const REPRINT_RECIPE_OF = Object.freeze({
+  retroreprint: Object.freeze({ w: "w", u: "u", b: "b", r: "r", g: "g", m: "m", a: "a", c: "c" }),
+  // The land frame's `m` is the plain land, as `c` (owner 2026-12-05): the
+  // reprints' three-colour lands print its orange box (BRC #173 / #179).
+  retrolandreprint: Object.freeze({ w: "wl", u: "ul", b: "bl", r: "rl", g: "gl", c: "l", m: "l" }),
+});
+
+/** A reprint master's print recipe: the re-cut onto the 2024 prints, and the
+ *  region tones where the key is toned (black's box cut by colour, as the
+ *  originals' black). `cutOf` (a two-colour land's side, 4.6h): the key's
+ *  own drawing on ANOTHER key's cut — the plain land's. */
+export function reprintPrintRecipe(template, key, { cutOf = key } = {}) {
+  const recipe = REPRINT_RECIPE_OF[template]?.[key];
+  if (recipe === undefined) throw new Error(`reprintPrintRecipe: ${template}/${key} is no reprint master`);
+  const cutRecipe = REPRINT_RECIPE_OF[template]?.[cutOf];
+  if (cutRecipe === undefined) throw new Error(`reprintPrintRecipe: ${template}/${key} can't take the cut of ${cutOf}`);
+  const tones = REPRINT_TONES[recipe];
+  return {
+    cut: reprintCut(cutRecipe),
+    ...(tones ? { tones, byColour: SEVENTH_BOX_BY_COLOUR.includes(recipe) } : {}),
+    // A land's regions are read, never toned: its two-colour pairs blend the
+    // box through them (4.6h), the rings their own region as on retroland.
+    ...(template === "retrolandreprint" ? { regionsOnly: true, rings: SEVENTH_RINGS_MASK } : {}),
+  };
+}
+
+/** A print recipe AS DRAWN — a pair's `untoned` side (TODO 4.10e): its cut
+ *  and what it reads (`regionsOnly`, `rings`), never its region tones. */
+export function untonedRecipe(recipe) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { tones, byColour, ...asDrawn } = recipe;
+  return asDrawn;
+}
+
+const REPRINT_TRANSFORM =
+  "native 1500x2100 (c.png 2010x2814, worked at 1500x2100); re-cut onto the 2024 reprints edge by edge (printRecipe.cut: one piecewise-linear map per axis through [source px, print px] anchors — outer frame, art window, text box, the columns centred on the originals' 749.7 px; Catmull-Rom, premultiplied, one resample); blue, black and gold then toned region by region (printRecipe.tones: (in − from) + to in the frame body and the text box — the drawing's texture kept — and × to ÷ from per bevel and trim side, black's near-black sides by an offset); corners rounded to the importer radius";
+const REPRINT_NOTES = [
+  "the 2021+ REPRINTS on the 1997 frame (owner 2026-12-05, TODO 4.10e), defined by the newest family — Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad Remastered, Commander Masters' basics: one identical design. The pack's drawing is theirs; as drawn it is their colour on w r g, the artifact, the colourless and the plain land (frame body / box ΔE ≤ 6.5 / 7.6), and blue, black, gold and the basic lands' boxes are toned onto them; every constant read off the per-pixel median of each key's prints once (scripts/lib/seventh-reprint.mjs) — no scan is read by the build",
+  "the originals (Mirage 1996 → Scourge 2003) are `retro` / `retroland`; Time Spiral's timeshifted 2006 redrawing is neither (it imports nearest)",
+];
+
 /** How provenance records a print recipe. */
 export function describePrintRecipe(recipe) {
   const range = (anchors) => {
@@ -4789,6 +5116,7 @@ export function describePrintRecipe(recipe) {
       localStretch: { y: range(recipe.cut.y), xUpper: range(recipe.cut.xUpper), xLower: range(recipe.cut.xLower) },
     },
     ...(recipe.tones ? { tones: describeRegionTones(recipe.tones) } : {}),
+    ...(recipe.regionsOnly ? { regions: "read from the drawing's own lines for the two-colour pairs (4.6h); not toned — the colours are the drawing's" } : {}),
     ...(recipe.squareCorners ? { corners: "the source's cut corners flattened onto black before the re-cut" } : {}),
     ...(recipe.windowHalo ? { windowHalo: `the last ${recipe.windowHalo} px of the art ring take the ring's colour ${recipe.windowHalo + 1} px out (the white window's fade on the JPEG source); alpha untouched` } : {}),
     ...(recipe.byColour ? { textBox: "cut by colour (no drawn outline), no trim ring" } : {}),
@@ -4918,6 +5246,13 @@ export function oldFramePairLayers(template, pair) {
       return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land2003], regions: ["text", "pin"] })];
     case "retroland":
       return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land1997], regions: [...SEVENTH_BOX_REGIONS], cutOf: "c" })];
+    // The reprints' two-colour lands (TODO 4.10e) print the same look: the
+    // plain land whole, the box and its ring blended in the two colours —
+    // each side the pack's coloured land AS DRAWN (`untoned`): the basics'
+    // box tone is the five basic masters' alone, and Ravnica Remastered's
+    // duals print their boxes lighter than the basics' (#870 check).
+    case "retrolandreprint":
+      return [builtLayer("c"), builtLayer(a, { right: b, ramp: [...PAIR_RAMPS.land1997], regions: [...SEVENTH_BOX_REGIONS], cutOf: "c", untoned: true })];
     default:
       throw new Error(`oldFramePairLayers: ${template} draws no old-frame pairs`);
   }
@@ -4933,6 +5268,8 @@ const OLD_PAIR_NOTE = {
     "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED, no Card Conjurer two-colour file exists for this frame — the finished plain land whole (its body and grey bars: the dual lands' bars read 202/190/182 against the plain land's 196/182/171 and the basics' 40 further off), with the pair's two finished coloured-land masters blended left to right across one straight ramp 42→59 %W inside the text box and the pinline (the pack's Rules and Pinline masks, moved with the cut). Measured on 36 two-colour lands, Eighth Edition 2003 → Theros 2013, all ten pairs: pinline 41.5→58.5, box 41.8→58.8",
   retroland:
     "two-colour pair masters <pair>.png (TODO 4.6h): SYNTHESISED — the pack's 'Dual Land' mask (nested rectangles) is not what the prints do. The finished plain land whole (its gold outer and art rings: the dual prints' rings read 174/131/56 against the plain land's 185/142/53 and a basic's 55/90/107), with the pair's two coloured lands — each the pack's drawing with its own tones, on the PLAIN land's cut — blended left to right across one straight ramp 40→60 %W inside the text box and its ring. Measured on 36 two-colour lands, Sixth Edition 1999 → Onslaught 2002: box 40.0→59.9, ring 39.9→59.5; the lands of 1997 and 1998 (Fifth Edition, Tempest, Anthologies: 11 of 11) print the plain land's orange box and are not this look",
+  retrolandreprint:
+    "two-colour pair masters <pair>.png (TODO 4.10e, as retroland's 4.6h pairs): SYNTHESISED from this template's own finished masters — the plain land whole, with the pair's two coloured lands (the pack's drawings as drawn, on the PLAIN land's cut) blended left to right across the same straight ramp 40→60 %W inside the text box and its ring: Ravnica Remastered's twenty two-colour lands (#396–415) print the box in the two colours on the plain land's frame. The sides are AS DRAWN, never the basics' box tone (the #870 check, 2026-12-05): their boxes read ΔE76 1.7–7.7 (mean 4.5) from the twenty duals' — the per-strip MEDIANS of the box's margins (x 250–430 and 1070–1250, y 1745–1830; by the strips' means 1.8–11.6) — where the basics' tone put them 6.0–16.8 (mean 12.9) off — the duals print their boxes lighter than the basics'",
 };
 
 // ---------------------------------------------------------------------------
@@ -10284,6 +10621,31 @@ export const CC_TEMPLATES = {
       "the pack hides the set symbol (setSymbolBounds off the card) and has no fuse dress here (split/fuse/ is its own pack): neither is built",
     ],
   },
+  // TODO 4.7's fuse — the split frame's FUSE dress (CMR #456 Wear // Tear,
+  // GK1 #45 Turn // Burn, DMC #174, MOC #343, TMC #35): the split halves
+  // with shorter text boxes over a full-width fuse bar, their name and type
+  // bars joined across the spine.
+  fuse: {
+    orientation: "landscape",
+    transform: "rotate-cw",
+    colors: {
+      ...perColor((k) => [layer(`${FUSE}/${k}.png`)], WUBRGM),
+      c: [layer(`${FUSE}/a.png`)],
+    },
+    shift: FUSE_HALF_RECUT,
+    barFade: FUSE_BAR_FADE,
+    pack: "packFuse.js 'Fuse'",
+    transforms: FUSE_TRANSFORM,
+    notes: [
+      "source: CC 'Fuse' (packFuse.js): its split pack's two half-cards with three changes — each half's text box about 85 px shorter, a full-width fuse bar along the bottom (CC prints 'Fuse {i}(You may cast one or both halves of this card from your hand.){/i}' there as a fixed reminder; PipGlyph draws the card's own Fuse line, lib/cards/fuse.ts) and the halves' name and type bars JOINED across the spine, as the 2015-frame fuse prints draw them",
+      "the pack draws the card PORTRAIT with its text turned −90°, as the split pack: turned a quarter turn clockwise (no resample), its 'Right' texts our right half",
+      "the halves moved onto the prints as split's (FUSE_HALF_RECUT = SPLIT_HALF_RECUT's two blocks: the left half 11 px left, the right half 3 px) — the prints' bar ends sit 11 px and 3–7 px left of the pack's (CMR #456, GK1 #45, DMC #174) as the split prints' halves do — but the pack's spine is not flat (the joined bars and the fuse bar cross it), so it is resampled row by row from 36 to 44 px (resampleZones): every black row of it byte for byte the split recut's, the joints' tips meeting at x ≈ 1092.5 as print's (1091–1095)",
+      "the bar's rows are the pack's (its paper 1351–1428, print's 1354–1431 on CMR #456 / DMC #174: 3 px high, like split's rows; no flat zone lies above the bar to move it through): the bar's text is placed on the master's own bar",
+      "colourless = CC's 'Artifact Frame' (split/fuse/a.png) as a RENDER STAND-IN only, as split's: no colourless fuse card was printed; never offered (no reference, never ticked). No b, g or gold fuse card is printed on the 2015 frame (Magic Online's PIO renders only): built, never referenced",
+      "the pack's 'Top Half' / 'Bottom Half' masks (split/fuse/top.png, bottom.png) are not read: they fade the halves into each other across x ≈ 1015–1220 on the bar's rows, wider than print (FUSE_BAR_FADE); the per-part colour is split's hard seam through the spine (x 1092) and the bar's fade pieces (barFade)",
+      "the fade pieces (barFade, FUSE_BAR_FADE): each key's finished master cut at the bar's rows 1336–1443, columns 1036–1091 (in) and 1092–1147 (out), alpha × a linear ramp — print's two-colour bar (GK1 #45 blue → red, CMR #456 red → white) fades 10 / 50 / 90 % at 1050.5 / 1091.0 / 1139.4 px",
+    ],
+  },
   // 4.21b — the March of the Machine battle (Siege) frame, front face (MOM
   // #149 Invasion of Tarkir and the 36 MOM battles): the black border with
   // the siege arc down its left, the battle icon at the name bar's left end,
@@ -10339,11 +10701,12 @@ export const CC_TEMPLATES = {
   // frames under two templates — `class` draws the level headers, `case`
   // the To solve / Solved dividers (both lib/cards/class-layout.ts).
   class: {
-    colors: CLASS_COLORS,
+    // …and the ten gold-split pairs (TODO 4.5e PR 2, classPairLayers).
+    colors: CLASS_PAIR_COLORS,
     maskInputs: CLASS_MASK_INPUTS,
     pack: "packClass.js 'Class' (versionClass.js draws the level headers; packCase.js loads the same eight frames)",
     transforms: NATIVE_1500,
-    notes: CLASS_NOTES,
+    notes: [...CLASS_NOTES, CLASS_PAIR_NOTE],
   },
   case: {
     colors: CLASS_COLORS,
@@ -10521,6 +10884,48 @@ export const CC_TEMPLATES = {
       "c = the plain land l.png (the orange box of Fifth Edition 1997 on); w–g = the pack's coloured land boxes (wl … gl: the land frame, the box and its rings in the colour), toned onto the seven black-bordered basics of each colour (MIR, TMP, USG, MMQ, INV, ODY, ONS); the rings (the pack's Pinline mask) are their own region",
       "m = a render STAND-IN, never ticked: the plain land with the pack's gold text box laid in through its Rules mask, the box toned onto the gold prints' box. No three-colour 1997 land was measured; two-colour lands print a blend (TODO 4.6h)",
       OLD_PAIR_NOTE.retroland,
+    ],
+  },
+  // --- TODO 4.10e: the 1997 frame's 2021+ reprint look (see reprintPrintRecipe).
+  retroreprint: {
+    colors: {
+      ...perColor((k) => [layer(`${SEVENTH}/${k}.png`)], ["w", "u", "b", "r", "g", "m"]),
+      // The 2024 COLOURLESS frame (MH3 #384–389, INR #329–332) and the
+      // artifact frame a colourless ARTIFACT paints (FrameProfile.
+      // artifactMasterKeys { c: "a" }).
+      c: [layer(`${SEVENTH}/c.png`)],
+      a: [layer(`${SEVENTH}/a.png`)],
+    },
+    // c.png is drawn at 2010 × 2814: every key is worked at the master's
+    // 1500 × 2100, where the re-cut's px are.
+    workSize: { width: 1500, height: 2100 },
+    printRecipe: (key) => reprintPrintRecipe("retroreprint", key),
+    pack: "packSeventh.js 'Seventh Edition' (w u b r g m, a, c)",
+    transforms: REPRINT_TRANSFORM,
+    notes: [
+      ...REPRINT_NOTES,
+      "c = the pack's c.png, the 2024 COLOURLESS (Eldrazi) frame, drawn at 2010 × 2814 and worked at 1500 × 2100 (Modern Horizons 3 #384–389, Innistrad Remastered #329–332: frame body / box ΔE 0.7 / 0.8, as drawn); a = the pack's ARTIFACT frame, the master a colourless artifact paints",
+      "m = the pack's GOLD drawing, toned (on the reprints the pack's gold is the printed drawing; the originals' retro/m keeps the MSE artwork)",
+    ],
+  },
+  retrolandreprint: {
+    colors: {
+      c: [layer(`${SEVENTH}/l.png`)],
+      ...perColor((k) => [layer(`${SEVENTH}/${k}l.png`)], ["w", "u", "b", "r", "g"]),
+      // The plain land, as `c` (owner 2026-12-05): no stand-in.
+      m: [layer(`${SEVENTH}/l.png`)],
+      ...oldFramePairs("retrolandreprint"),
+    },
+    printRecipe: (key) => reprintPrintRecipe("retrolandreprint", key),
+    // A pair's sides: the coloured land on the plain land's cut (4.6h).
+    builtSideRecipe: (key, cutOf) => reprintPrintRecipe("retrolandreprint", key, { cutOf }),
+    pack: "packSeventh.js 'Seventh Edition' lands (l, wl ul bl rl gl)",
+    transforms: REPRINT_TRANSFORM,
+    notes: [
+      ...REPRINT_NOTES,
+      "c = the plain land l.png (the orange box: Ravnica Remastered #464–466, MH3 #437), as drawn; w–g = the pack's coloured land boxes, the box moved by an offset onto Commander Masters' and Innistrad Remastered's basics (#437–451, #288–297; read on the box's margins, clear of the mana symbol), the land frame as drawn",
+      "m = the PLAIN land l.png, the same drawing as c (owner 2026-12-05): the reprints' three-colour lands print its orange box — BRC #179 Crumbling Necropolis reads ΔE2000 0.7–3.2 from its own set's plain lands (Ash Barrens #174, Buried Ruin #177, Myriad Landscape #190, Reliquary Tower #196; the box face's median, ink left out), BRC #173 Arcane Sanctum the same drawing on a paler, pinker scan (5.2–6.3); against this master 6.1 and 10.6 (ΔE76 12.8 / 24.3), where the gold-box stand-in it replaces read 19.7 and 15.7 (ΔE76 32.7 / 22.0) — BRC's own plain lands read 5.6–8.2 from the master (Commander 2022's printing; the 2024 family's, which the masters follow, 2.4). Ticked with the frame's other keys: the two-colour pairs ride the m tick (owner V-A), and a two-colour land with its switch off draws the plain land",
+      OLD_PAIR_NOTE.retrolandreprint,
     ],
   },
   // --- TODO 4.10b: the 2003 frame (see the section above CC_TEMPLATES).
@@ -11612,7 +12017,7 @@ export function toRgba8(acc) {
 export function describeLayer(l) {
   // One of the template's own finished masters (TODO 4.6h, builtLayer).
   if (typeof l.built === "string") {
-    const on = l.cutOf ? ` (each on the cut of ${l.cutOf})` : "";
+    const on = l.cutOf ? ` (each on the cut of ${l.cutOf}${l.untoned ? ", as drawn: no tones" : ""})` : l.untoned ? " (each as drawn: no tones)" : "";
     return l.right
       ? `(built:${l.built} | built:${l.right} across ${rampName(l.ramp)})${on} through the regions ${l.regions.join(" + ")}`
       : `built:${l.built}`;

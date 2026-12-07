@@ -143,6 +143,9 @@ describe("declared and published", () => {
       // …and the mutate frame since 4.7's mutate (m15's split under its
       // see-through bars).
       "m15mutate",
+      // …and the Class since TODO 4.5e PR 2 (the gold-split: the paper and
+      // the pinline split).
+      "class",
       // …and the Strixhaven Mystical Archive since 4.11 wave 2 (the gold frame with the two colours' lines).
       "mysticalarchive",
       // …and the MKM dossier since 4.11 wave 2 (the pack's colour frames lerped).
@@ -172,7 +175,10 @@ describe("declared and published", () => {
       // …and extended art's Nyx dress since 4.72 (the gold-split over the gold starfield).
       "extendedartnyx",
       // …and the old frames since 4.6h (the 2003 gold card, the 2003 and 1997 lands).
-      "retroland", "modern", "modernland",
+      "retroland",
+      // …and the 1997 land frame's reprint look since 4.10e (built as retroland's).
+      "retrolandreprint",
+      "modern", "modernland",
     ]);
   });
 

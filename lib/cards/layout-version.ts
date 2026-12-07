@@ -1830,6 +1830,22 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            the mark. Verification-neutral: no slot, master, plate or text
 //            box moves — the mark is PipGlyph's, not the frame's.
 //            LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION below — the ONE constant.
+//   v78 — the MH2 sketch walker's own loyalty-cost badges (TODO 4.5b b3 /
+//            4.67 follow-up, the owner's #866 answers, 2026-12-05): print's
+//            WHITE badges with black digits (`mh2sketchpw/loyalty{up,down,
+//            naught}`, loyaltyRows.badgeSet) where the frame drew the M15
+//            set's dark ones. Template-scoped to `mh2sketchpw`
+//            (V78_MH2_SKETCH_WALKER_TEMPLATES); every other walker bakes
+//            byte-identical (no badgeSet: the M15 set). "sweep", never a
+//            badge — and it re-bakes NOTHING: the frame's colours were never
+//            ticked before this version merged (the owner ticks it after),
+//            and an unticked frame saves no card (the save's verification
+//            gate), so no stored card is on it. The bump exists because the
+//            visual gate holds main's baseline: the 21 sketch-walker cases
+//            change hash. Its stamp notch (the same PR) is an addition,
+//            opt-in per card. Not verification-neutral: a tick on
+//            `mh2sketchpw` is judged at v78 (the badges are its look).
+//            MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2178,7 +2194,17 @@ export const LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION = 77;
  *  the mark). Frozen with v77. */
 export const V77_LANDSCAPE_TEMPLATES: readonly string[] = ["split", "battle"];
 
-export const CARD_LAYOUT_VERSION = LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION;
+/** The MH2 sketch walker's own white loyalty badges (TODO 4.5b b3 / 4.67
+ *  follow-up, owner 2026-12-05): ITS version lives here alone —
+ *  CARD_LAYOUT_VERSION, the template scope and the rollout below read this
+ *  constant — so a bump that merges first moves it in one place (this
+ *  constant and the test's `V` move together). Frozen once it ships. */
+export const MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION = 78;
+/** v78's template: every card on it — none at merge (the frame was never
+ *  ticked: an unticked frame saves no card). Frozen with v78. */
+export const V78_MH2_SKETCH_WALKER_TEMPLATES: readonly string[] = ["mh2sketchpw"];
+
+export const CARD_LAYOUT_VERSION = MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2436,6 +2462,9 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // card on split and battle (no card scope — every stored bake carries the
   // mark). Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS).
   [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: V77_LANDSCAPE_TEMPLATES,
+  // The MH2 sketch walker's own white loyalty badges: every card on
+  // `mh2sketchpw` — none at merge (never ticked before v78).
+  [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: V78_MH2_SKETCH_WALKER_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -3754,6 +3783,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the MH2 sketch walker's own white loyalty badges (print's, the M15 badges inverted; owner 2026-12-05) where it drew the M15 set's dark ones — template-scoped to mh2sketchpw, which no card is saved on at merge (never ticked before it: an unticked frame saves no card), so the sweep re-bakes nothing; never a badge
   [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: "sweep", // the pipglyph.com mark on split and battle down the left border in print's legal-line column, turned with the card (owner 2026-11-30), where it lay flat in the bottom border; a paid clean download's footer text there too — a correction of what both renderers drew against the prints (MH2 #123, MOM #149), template-scoped to the two (no public or unlisted card on either at merge), never a badge
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: "sweep", // the card owner's own mana symbols ({*CODE}: the symbol's picture, else a placeholder disc; owner 2026-11-09) — where both renderers drew nothing; card-scoped to texts that name a code (no public or unlisted card at merge), never a badge
   [WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the walker's loyalty badges on print (4.19's badge rail, owner 2026-10-28): the badge at the frame's edge at the print's size with the colon, the long minus, a static ability's text at the print's margin — a correction of what both renderers drew against every walker print, card-scoped to walkers that draw ability rows, never a badge; plus 3.37 (d), the long name at the 750 px live render, which re-bakes nothing (LIVE_RENDER_SCOPES)

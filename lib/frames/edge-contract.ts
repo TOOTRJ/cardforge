@@ -283,6 +283,11 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   alphaland: ALL_BORDER,
   retro: ALL_BORDER,
   retroland: ALL_BORDER,
+  // The 1997 frame's reprint look (TODO 4.10e, the same Seventh drawing on
+  // the 2024 reprints' shape): the black border all round, as every reprint
+  // prints it, cut at the one card corner by the importer.
+  retroreprint: ALL_BORDER,
+  retrolandreprint: ALL_BORDER,
   modern: ALL_BORDER,
   modernland: ALL_BORDER,
   future: ALL_BORDER,
@@ -371,6 +376,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // from 2814 × 2010 with its border kept (the MSE battle was a borderless
   // PNG whose ring baked the root's #101015, 7.7).
   split: ALL_BORDER,
+  // …and its fuse dress (TODO 4.7's fuse): the same pack's border, cut at
+  // the one corner by the importer.
+  fuse: ALL_BORDER,
   battle: ALL_BORDER,
   // The Room (TODO 4.27): the split masters' own black border, whole (its
   // build moves the halves inside it).

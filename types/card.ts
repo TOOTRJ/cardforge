@@ -603,6 +603,15 @@ export const FRAME_TEMPLATE_VALUES = [
   "prototype",
   "flip",
   "split",
+  // The split frame's FUSE dress (TODO 4.7's fuse; the 2015-frame fuse
+  // printings — CMR #456 Wear // Tear, GK1 #45 Turn // Burn, DMC #174, MOC
+  // #343, TMC #35): the split halves with shorter text boxes over a
+  // full-width fuse bar, their name and type bars joined across the spine.
+  // Card Conjurer's 'Fuse' pack moved onto the prints (scripts/lib/
+  // cc-frames.mjs, the CC importer; frames bucket). The Split kind's
+  // Variations skin (TEMPLATE_SKIN_VARIANTS.split). An addition: no stored
+  // card changes.
+  "fuse",
   "aftermath",
   // The Room (TODO 4.27, Duskmourn 2024): a LANDSCAPE enchantment with two
   // doors — each a name bar with its cost and a text box — under ONE
@@ -804,6 +813,13 @@ export const FRAME_TEMPLATE_VALUES = [
   // Border eras beyond Alpha/M15 (converted from the MSE old/new/future styles).
   "retro",
   "retroland",
+  // The 1997 frame as its 2021+ REPRINTS print it (TODO 4.10e; owner
+  // 2026-12-05): Card Conjurer's Seventh drawing in the reprints' colours on
+  // the newest reprints' shape (Ravnica Remastered, MH3, Innistrad
+  // Remastered), with the 2024 colourless (Eldrazi) frame. A skin of `retro`
+  // / `retroland` under Variations — a pick, never a new card's default.
+  "retroreprint",
+  "retrolandreprint",
   "modern",
   "modernland",
   // The Future Sight era (TODO 4.15): the futureshifted frame of Future Sight
@@ -927,6 +943,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   prototype: "Prototype",
   flip: "Flip",
   split: "Split",
+  fuse: "Fuse",
   aftermath: "Aftermath",
   room: "Room",
   class: "Class",
@@ -997,6 +1014,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   nyx: "Constellation",
   retro: "Standard",
   retroland: "Land",
+  retroreprint: "2021 Reprints",
+  retrolandreprint: "2021 Reprints Land",
   modern: "Standard",
   modernland: "Land",
   future: "Futureshifted",
@@ -1151,6 +1170,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   prototype: "m15",
   flip: "m15",
   split: "m15",
+  fuse: "m15",
   aftermath: "m15",
   room: "m15",
   class: "m15",
@@ -1203,6 +1223,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   alphaland: "alpha",
   retro: "retro",
   retroland: "retro",
+  retroreprint: "retro",
+  retrolandreprint: "retro",
   modern: "modern",
   modernland: "modern",
   future: "future",
@@ -1408,6 +1430,10 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // The land kind's own borderless dress (frames plan 4.34).
   // …and the station frame (TODO 4.27a), a Planet's.
   m15land: ["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"],
+  // The 1997 frame as its 2021+ reprints print it (TODO 4.10e): a Variation
+  // of the Retro (1997) standard and land frame, a pick only.
+  retro: ["retroreprint"],
+  retroland: ["retrolandreprint"],
   // The Prepare frame's extended-art dress (TODO 4.27b): the Prepare kind's
   // one variation (its frame is its layout template — lib/creator/
   // card-kinds.ts framesForKind lists a layout template's skins).
@@ -1421,6 +1447,9 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // The Modern Horizons 2 sketch aftermath (TODO 4.67 follow-up, MH2 #376):
   // the Aftermath kind's one variation, a pick.
   aftermath: ["mh2sketchaftermath"],
+  // The split frame's fuse dress (TODO 4.7's fuse): the Split kind's one
+  // variation.
+  split: ["fuse"],
   // The text-box variations (TODO 4.49 (b)); the artifact ones are dressed
   // by the Artifact type word (lib/creator/card-kinds.ts TYPE_WORD_DRESSES).
   // The full-art token design (TODO 4.48) and its heights, variations of the

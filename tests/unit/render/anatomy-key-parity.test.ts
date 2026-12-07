@@ -100,10 +100,12 @@ describe("bake path = preview path", () => {
     // …and the Ravnica City's 10 (TODO 4.61: its colour frames lerped under the gold parchment).
     // …and the Modern Horizons 2 sketch's 30 (TODO 4.67: the spell frame's two
     // dresses, the artifact dress's gold-bar split).
+    // …and its walker's 10 (a 4.67 follow-up: the hybrid drawing as the split).
     // …and the mutate frame's 10 (TODO 4.7's mutate: m15's gold-split under
     // its see-through bars).
-    // …and its walker's 10 (a 4.67 follow-up: the hybrid drawing as the split).
-    expect(pairKeys).toBe(630);
+    // …and the Class's 10 (TODO 4.5e PR 2: the gold-split, the paper and the pinline split).
+    // …and the 1997 land frame's reprint look's 10 (TODO 4.10e: retroland's).
+    expect(pairKeys).toBe(650);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -165,6 +167,9 @@ describe("bake path = preview path", () => {
                 `${template === "extendedartprepare" ? "prepare" : template}/page`
             : slot.anatomy === "mdfcStrip"
               ? `${template}/strip`
+            : slot.anatomy === "partBar"
+              ? // The fuse bar's fade pieces (TODO 4.7's fuse), each side its own folder.
+                `${template}/barfade/${slot.side}`
             : slot.anatomy === "holoStamp"
               ? // The Zendikar Rising hedron showcase (4.11): the notch split
                 // off its own masters, beside them.
@@ -250,6 +255,9 @@ describe("bake path = preview path", () => {
                                     : template === "mh2sketch" || template === "mh2sketchartifact"
                                       ? // …and the Modern Horizons 2 sketch's lifted foot (TODO 4.67).
                                         "mh2sketchholostamp"
+                                    : template === "mh2sketchpw"
+                                      ? // …and its walker's (a 4.67 follow-up: the walkers' arch).
+                                        "mh2sketchpwholostamp"
                                     : template === "prepare" || template === "extendedartprepare"
                                       ? // …and the Prepare frame's lifted foot, both looks (4.27b).
                                         "prepareholostamp"
@@ -259,6 +267,9 @@ describe("bake path = preview path", () => {
                                     : template === "m15fullartlandub"
                                       ? // …and the Universes Beyond full-art basic's black notch (4.25 / 4.39).
                                         "m15fullartlandubholostamp"
+                                    : template === "class" || template === "case"
+                                      ? // …and the Class and Case frames' risen border (4.5e PR 2).
+                                        "classholostamp"
                                       : "m15holostamp"
               : template === "fullart"
                 ? // The Zendikar Rising hedron showcase's crown band (4.11).
@@ -410,7 +421,11 @@ describe("bake path = preview path", () => {
     // twelve M15-family entries — and the mutate frame's (TODO 4.7's mutate),
     // M15's slot with its pairs, and the Prototype frame's (TODO 4.7): the
     // same slot, its keys the artifact's (keyMap), so fourteen.
-    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6));
+    // …and the Modern Horizons 2 sketch walker's (a 4.67 follow-up): 7 keys +
+    // 10 pairs.
+    // …and the Class and Case frames' (TODO 4.5e PR 2): ONE key each (`k`,
+    // the black border risen — the same piece over every master).
+    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 2);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

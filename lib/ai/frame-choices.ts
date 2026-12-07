@@ -42,6 +42,7 @@ import {
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isMutateFrame } from "@/lib/cards/mutate-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 
 /** The kinds PR 1 can generate, in the creator's chip order. Each is a
  *  standard kind: its card type is the kind itself. */
@@ -131,6 +132,9 @@ export function aiFrameOptions(
     // …nor the Prototype frame until its AI PR (TODO 4.7, owner decision 10):
     // the designer doesn't write the Prototype line yet.
     .filter((choice) => !isPrototypeFrame(choice.template))
+    // …nor the split frame's fuse dress until its AI PR (TODO 4.7's fuse):
+    // the designer doesn't write the fuse bar's one line yet.
+    .filter((choice) => !isFuseFrame(choice.template))
     .filter((choice) => choice.availableColorKeys.length > 0)
     .map((choice) => ({
       template: choice.template,

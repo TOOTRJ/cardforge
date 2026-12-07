@@ -1,4 +1,4 @@
-import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, OMEN_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
+import { BORDERLESS_STAMP_FOLDERS, MH2_SKETCH_STAMP_FOLDERS, MH2_SKETCH_WALKER_STAMP_FOLDERS, OMEN_STAMP_FOLDERS, PREPARE_STAMP_FOLDERS, SNC_DECO_STAMP_FOLDERS, WALKER_STAMP_FOLDERS } from "@/scripts/lib/borderless-stamp.mjs";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -193,6 +193,8 @@ describe("Card Conjurer recipe", () => {
       // The Zendikar Rising hedron showcase (TODO 4.11, layout v63; tests/unit/frames/zendikar-rising-frame.test.ts).
       "fullart",
       "fullartland",
+      // The split frame's fuse dress (TODO 4.7's fuse; tests/unit/frames/fuse-recipe.test.ts).
+      "fuse",
       // The Future Sight frame (TODO 4.15; tests/unit/frames/future-sight-importer.test.ts).
       "future",
       "futureland",
@@ -276,6 +278,9 @@ describe("Card Conjurer recipe", () => {
       // The 1997 frame (TODO 4.10a; tests/unit/frames/retro-1997-importer.test.ts).
       "retro",
       "retroland",
+      // …and its 2021+ reprint look (TODO 4.10e; tests/unit/frames/retro-reprint-importer.test.ts).
+      "retrolandreprint",
+      "retroreprint",
       // The saga (TODO 4.21c; its own describe below).
       "saga",
       "sagadfcfront",
@@ -2169,7 +2174,9 @@ describe("provenance and hygiene", () => {
     // (…and the Modern Horizons 2 sketch's, TODO 4.67: its masters' own foot
     // lifted, the same script; its own test: mh2-sketch-importer.test.ts.)
     // (…and the Omen frame's, TODO 4.27: the same script; omen-recipe.test.ts.)
-    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS), ...Object.keys(OMEN_STAMP_FOLDERS)]) {
+    // (…and the Modern Horizons 2 sketch walker's, a 4.67 follow-up: the
+    // same script; mh2-sketch-walker.test.ts.)
+    for (const folder of [...Object.keys(BORDERLESS_STAMP_FOLDERS), ...Object.keys(WALKER_STAMP_FOLDERS), ...Object.keys(SNC_DECO_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_STAMP_FOLDERS), ...Object.keys(MH2_SKETCH_WALKER_STAMP_FOLDERS), ...Object.keys(OMEN_STAMP_FOLDERS)]) {
       expect(provenance[folder].source, folder).toBe("pipglyph");
       expect(provenance[folder].converter, folder).toBe("scripts/build-borderless-stamp.mjs");
       expect(provenance[folder].commit, folder).toBeUndefined();
@@ -2269,14 +2276,25 @@ describe("provenance and hygiene", () => {
         // masters on the tall walker's shape; its own test:
         // tests/unit/frames/mh2-sketch-walker.test.ts.
         "mh2sketchpw",
+        // …and its stamp's notch (a 4.67 follow-up): the walker's foot
+        // lifted along the walkers' arch (scripts/build-borderless-stamp.mjs).
+        "mh2sketchpwholostamp",
         // …and the Prototype frame and its cost boxes (TODO 4.7): PipGlyph's
         // composite (scripts/build-prototype-frames.mjs) of the published
         // m15artifact/c master and Card Conjurer's prototype pack at the
         // pinned commit; its own test: tests/unit/frames/prototype-recipe.test.ts.
         "prototype",
         "prototypecost",
+        // …and the Class and Case frames' stamp notch (TODO 4.5e PR 2):
+        // PipGlyph's own piece from no source file (scripts/build-class-stamp
+        // .mjs: the black border risen along print's arch); its own test:
+        // tests/unit/frames/class-stamp.test.ts.
+        "classholostamp",
       ].sort(),
     );
+    expect(provenance.classholostamp.source).toBe("pipglyph");
+    expect(provenance.classholostamp.converter).toBe("scripts/build-class-stamp.mjs");
+    expect(provenance.classholostamp.commit).toBeUndefined();
     expect(provenance.mdfccolourless.source).toBe("pipglyph");
     expect(provenance.mdfccolourless.converter).toBe("scripts/build-mdfc-colourless-frames.mjs");
     expect(provenance.breakingnewsmasthead.source).toBe("pipglyph");

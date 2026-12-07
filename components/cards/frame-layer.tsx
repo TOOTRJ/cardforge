@@ -233,6 +233,22 @@ export function partColorSplitFor(
   };
 }
 
+/** The two masters a card's per-part colour seam paints (partColorSplitFor:
+ *  the first part's left of the seam, the second part's right of it), or
+ *  null where it paints one — the anatomy overlays' `partSeam` fact (the
+ *  fuse bar's fade, TODO 4.7's fuse), passed by both renderers and the
+ *  bake's preload from the same answer their frame split reads. */
+export function partSeamKeysFor(
+  profile: { partColorSeam?: PartColorSeam } & MasterDress,
+  colors: readonly ColorIdentity[] | null | undefined,
+  type: FrameTypeInfo | null | undefined,
+  style: FrameAnatomyStyle | null | undefined,
+  part: PartFrameFacts | null | undefined,
+): { leftKey: string; rightKey: string } | null {
+  const split = partColorSplitFor(profile, colors, type, style, part);
+  return split ? { leftKey: split.leftKey, rightKey: split.rightKey } : null;
+}
+
 /**
  * The crowned borderless master's cut under the nickname plate (TODO 6.3a),
  * or null: a card drawing the borderless plate (lib/cards/nickname.ts

@@ -216,18 +216,29 @@ describe("the frame follows the type", () => {
     ).toBe("m15tokenartifact");
   });
 
-  it("a kind change never falls back onto the artifact token frame", () => {
-    // m15token isn't verified in white; the artifact frame is. The fallback
-    // keeps the colour but never dresses a creature token as an artifact.
-    const resolution = resolvePublishedFrame({
-      kind: "token",
-      candidates: ["m15token"],
-      colorKey: "w",
-      verifiedKeys: keys(["m15tokenartifact", "w"], ["fullart", "w"]),
-      prefer: "frame",
-    });
-    expect(resolution.status).toBe("frame-switched");
-    expect(resolution.status !== "unavailable" && resolution.template).toBe("fullart");
+  it("a kind change never falls back onto the artifact token frame — nor onto a showcase frame (owner 2026-12-05)", () => {
+    // m15token isn't verified in white; the artifact frame and the ZNR
+    // full-art showcase are. The fallback keeps the colour but never dresses
+    // a creature token as an artifact, and no showcase frame is any kind's
+    // stand-in: nothing is left in white.
+    for (const prefer of ["frame", "colour"] as const) {
+      const resolution = resolvePublishedFrame({
+        kind: "token",
+        candidates: ["m15token"],
+        colorKey: "w",
+        verifiedKeys: keys(["m15tokenartifact", "w"], ["fullart", "w"]),
+        prefer,
+      });
+      expect(resolution, prefer).toEqual({ status: "unavailable" });
+    }
+    // A token frame that is neither still stands in, in the colour…
+    expect(
+      resolvePublishedFrame({ kind: "token", candidates: ["m15token"], colorKey: "w", verifiedKeys: keys(["m15tokenartifact", "w"], ["fullart", "w"], ["m20token", "w"]), prefer: "frame" }),
+    ).toEqual({ status: "frame-switched", template: "m20token", colorKey: "w", fromTemplate: "m15token" });
+    // …and the asked frame in another colour before a showcase in this one.
+    expect(
+      resolvePublishedFrame({ kind: "token", candidates: ["m15token"], colorKey: "w", verifiedKeys: keys(["m15tokenartifact", "w"], ["fullart", "w"], ["m15token", "u"]), prefer: "colour" }),
+    ).toEqual({ status: "colour-switched", template: "m15token", colorKey: "u", fromColorKey: "w" });
   });
 });
 

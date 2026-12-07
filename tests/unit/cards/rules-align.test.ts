@@ -210,7 +210,10 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // halves' boxes, as the aftermath's.)
     // (…and the Ixalan parchment land back, TODO 5.8: its page, as M15's box.)
     // (…and the futureshifted pair, TODO 4.15, as the 2003 frame.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(100);
+    // (…and the 1997 frame's reprint look, TODO 4.10e, as retro; and the
+    // split frame's fuse dress, TODO 4.7's fuse: both halves' boxes, as
+    // split's — the fuse bar is always centred.)
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(103);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

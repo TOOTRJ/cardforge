@@ -30,6 +30,7 @@ import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { eraGroupFrameLabel } from "@/lib/creator/frame-resolve";
 import { FRAME_TEMPLATE_LABELS, type FrameTemplate } from "@/types/card";
+import type { FrameMatch } from "@/lib/scryfall/frame-signatures";
 
 // ---------------------------------------------------------------------------
 // Sanity checks for a printing pinned as a (template, colour) reference in
@@ -79,18 +80,54 @@ export type ReferenceValidation = { errors: string[]; warnings: string[] };
 /** "a creature", "an emblem", "an artifact". */
 const withArticle = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
-/** The frames a two-part printing may verify in EITHER part's colour (TODO
- *  4.67 follow-up): the Modern Horizons 2 sketch aftermath alone, whose one
- *  printing (MH2 #376 Road // Ruin, green over red) references g and r.
- *  Every other frame that draws each part in its own colour keeps the whole
- *  card's colour (an owner question: tests/unit/cards/part-colour-references.test.ts). */
-export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchaftermath"]);
+/** The frames a two-part printing may verify in EITHER part's colour: the
+ *  frames that draw each part in its own colour (TODO 4.26) and so are
+ *  verified part by part — split, aftermath, the Room, the Modern Horizons
+ *  2 sketch aftermath (owner 2026-12-05, the #864 answers; MH2 #376 Road //
+ *  Ruin references g and r) and the split frame's fuse dress (TODO 4.7's
+ *  fuse: CMR #456 Wear // Tear r | w, GK1 #45 Turn // Burn u | r — exact on
+ *  it once verified) — from a printing of EXACTLY that
+ *  frame (`exactOnTemplate`): a Fuse split or the sketch Road // Ruin on the
+ *  plain aftermath frame is that frame's nearest, never its part's colour.
+ *  Pinned by tests/unit/cards/part-colour-references.test.ts. */
+export const PART_BY_PART_REFERENCE_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["split", "fuse", "aftermath", "room", "mh2sketchaftermath"]);
+
+/** What the registry's static match says of a printing ON `template`: the
+ *  match itself where it names the template, or what it becomes there once
+ *  verified (`onceVerified`: its `onceVerifiedMatch`, else the same status,
+ *  reason and gaps — a swap that keeps the match nearest). Null where the
+ *  match names neither (the printing is another frame). */
+function matchOnTemplate(match: FrameMatch, template: FrameTemplate): { status: FrameMatch["status"]; reason: string | null; gaps: readonly unknown[] } | null {
+  if (match.onceVerified === template) {
+    const after = match.onceVerifiedMatch;
+    return after ? { status: after.status, reason: after.reason, gaps: after.gaps ?? [] } : { status: match.status, reason: match.reason, gaps: match.gaps ?? [] };
+  }
+  if (match.template === template) return { status: match.status, reason: match.reason, gaps: match.gaps ?? [] };
+  return null;
+}
+
+/** The printing is EXACTLY `template` (the registry's static answer, or
+ *  that answer once the template is verified), with no gap. */
+function exactOnTemplate(match: FrameMatch, template: FrameTemplate): boolean {
+  const on = matchOnTemplate(match, template);
+  return on !== null && on.status === "exact" && on.gaps.length === 0;
+}
+
+/** The Scryfall layouts whose two faces are a part-by-part frame's two
+ *  PARTS: a split card — Scryfall files the aftermath cards and the DSK
+ *  Rooms under `split` too — or `aftermath`. A transform, modal,
+ *  adventure, flip or double-faced token printing has two faces but no
+ *  parts of these frames (the #872 check: it keeps main's "X is a red
+ *  card…" refusal). */
+const PART_LAYOUTS: ReadonlySet<string> = new Set(["split", "aftermath"]);
 
 /** The colour keys of a two-part printing's parts (its two faces' mana
- *  costs, each read alone), or none. */
+ *  costs, each read alone), or none — only for a printing of a two-part
+ *  layout (PART_LAYOUTS). */
 function partColourKeysOf(card: ScryfallCard): string[] {
   const faces = card.card_faces ?? [];
   if (faces.length !== 2) return [];
+  if (!PART_LAYOUTS.has(card.layout ?? "")) return [];
   return faces.map((face) => {
     const letters = [...new Set((face.mana_cost ?? "").match(/[WUBRG]/g) ?? [])];
     return letters.length === 0 ? "c" : letters.length > 1 ? "m" : letters[0]!.toLowerCase();
@@ -180,6 +217,15 @@ export function validateReferenceForCombo(
   // Showcase frames name their set ("Zendikar Rising — Hedron"), as the
   // admin checklist and the compare page title do.
   const label = FRAME_TEMPLATE_LABELS[template] ? eraGroupFrameLabel(template) : template;
+
+  // A digital printing (Magic Online, Arena: PIO's fuse cards in black and
+  // green) is a render, never a print: said on every row, never refused —
+  // a frame with no paper printing in a colour may have nothing else.
+  if (card.digital === true) {
+    warnings.push(
+      `${card.name}${card.set ? ` (${card.set.toUpperCase()}${card.collector_number ? ` #${card.collector_number}` : ""})` : ""} is a digital printing — a render from a digital game, never printed on paper; compare it with a paper printing of the frame where one exists.`,
+    );
+  }
 
   if (isDfcBackBody(template)) {
     const dropped = droppedFaceOf(card);
@@ -302,14 +348,28 @@ export function validateReferenceForCombo(
     );
   }
 
+  // A printing whose match names THIS frame as its nearest — or with a gap
+  // the frame doesn't draw — is a reference for what the frame shares with
+  // it, never for what it lacks: said, never refused (a Fuse split on the
+  // split frame; the sketch Road // Ruin on the plain aftermath frame).
+  const onTemplate = matchOnTemplate(signature, template);
+  if (onTemplate && !exactOnTemplate(signature, template)) {
+    warnings.push(
+      `The ${label} frame is only this printing's nearest frame${onTemplate.reason ? ` (${onTemplate.reason})` : ""} — it references what the two share.`,
+    );
+  }
+
   const cardColor = pickFrameColorKey(importColorsFromScryfall(card));
-  // The Modern Horizons 2 sketch aftermath, whose one printing is green
-  // over red, is verified part by part: a two-part printing references the
-  // colour of either part (its note names the part). Scoped to it
-  // (PART_BY_PART_REFERENCE_TEMPLATES) — split, aftermath and the Room keep
-  // the whole card's colour until the owner says otherwise.
+  // A frame drawn in each part's colour (split, aftermath, the Room, the
+  // MH2 sketch aftermath: PART_BY_PART_REFERENCE_TEMPLATES) is verified part
+  // by part: a two-part printing references the colour of either part (its
+  // note names the part) — when it is a printing of EXACTLY that frame.
   const partColours = PART_BY_PART_REFERENCE_TEMPLATES.has(template) ? partColourKeysOf(card) : [];
-  if (cardColor !== colorKey && !partColours.includes(colorKey)) {
+  if (cardColor !== colorKey && partColours.includes(colorKey) && !exactOnTemplate(signature, template)) {
+    errors.push(
+      `${card.name}'s ${COLOR_WORD[colorKey] ?? colorKey} part verifies the ${label} frame only on a printing of exactly that frame; this printing is the ${signature.exactLabel}${onTemplate?.reason ? ` (${onTemplate.reason})` : signature.reason ? ` (${signature.reason})` : ""}.`,
+    );
+  } else if (cardColor !== colorKey && !partColours.includes(colorKey)) {
     errors.push(
       `${card.name} is a ${COLOR_WORD[cardColor] ?? cardColor} card; this row verifies the ${COLOR_WORD[colorKey] ?? colorKey} ${label} frame.`,
     );

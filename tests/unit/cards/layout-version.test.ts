@@ -508,6 +508,10 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "futureland",
   // TODO 4.7's Prototype frame.
   "prototype",
+  // TODO 4.10e's reprint look of the 1997 frame.
+  "retroreprint", "retrolandreprint",
+  // TODO 4.7's fuse dress of the split frame.
+  "fuse",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -608,6 +612,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "m15mutate",
   // TODO 4.7's Prototype frame.
   "prototype",
+  // TODO 4.7's fuse dress of the split frame.
+  "fuse",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -2621,14 +2627,19 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // At the base of this bump (v48) a template drew M15's style — a shadow
     // under every text pip — unless it named a style of its own, and each
     // of those ("1997", "2003", "original") was flat already.
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => ["1997", "2003", "original"].includes(getFrameProfile(t).symbolStyle ?? "")).sort()).toEqual([...FLAT].sort());
+    // (…the 1997 frame's reprint look, TODO 4.10e, joined after with the
+    // 1997 style — NEW templates, no card baked on them before v49: named
+    // here, never a whole list, so a later template with an old style is
+    // still checked.)
+    const POST_V49_OLD_STYLED = ["retroreprint", "retrolandreprint"];
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => ["1997", "2003", "original"].includes(getFrameProfile(t).symbolStyle ?? "") && !POST_V49_OLD_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
     // (…the source-material frame, TODO 4.36, joined after with a style
     // of its own, "flat": M15's symbols, flat in the cost as well — a NEW
     // template, no card baked on it before v49.)
     // (…and the futureshifted pair, TODO 4.15, with "future": socketed cost
     // pips, its rules pips M15's flat ones — new templates, no card baked.)
     const POST_V49_STYLED = ["sourcematerial", "future", "futureland"];
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && !POST_V49_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && !POST_V49_STYLED.includes(t) && !POST_V49_OLD_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());
   });

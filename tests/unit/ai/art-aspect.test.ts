@@ -119,6 +119,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   prototype: ["1184x864", "4:3", 1.366],
   flip: ["1392x752", "16:9", 1.842],
   split: ["1232x848", "3:2", 1.462],
+  // The fuse dress (TODO 4.7's fuse): split's windows.
+  fuse: ["1232x848", "3:2", 1.462],
   aftermath: ["1680x624", "21:9", 2.701],
   // The Room (TODO 4.27): ONE picture across both doors, under the window
   // and the translucent type bar and band — 1818 × 830 px.
@@ -203,6 +205,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   nyx: ["896x1168", "3:4", 0.768],
   retro: ["1136x912", "4:3", 1.239],
   retroland: ["1136x912", "4:3", 1.239],
+  retroreprint: ["1136x912", "4:3", 1.246],
+  retrolandreprint: ["1136x912", "4:3", 1.246],
   modern: ["1184x880", "4:3", 1.358],
   modernland: ["1184x880", "4:3", 1.358],
   // The futureshifted frame (TODO 4.15): the round window's box, which the

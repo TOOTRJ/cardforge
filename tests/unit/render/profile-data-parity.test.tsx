@@ -560,7 +560,8 @@ describe("the symbol style is profile data (TODO 4.8.0)", () => {
     // the 1997 tap: tests/unit/render/retro-1997-bake.test.tsx).
     // …and the 2003 pair since TODO 4.10b (a cost shadow down and a little left,
     // flat inline pips: tests/unit/render/modern-2003-bake.test.tsx).
-    const RETRO_1997 = ["retro", "retroland"];
+    // (…and the 1997 frame's reprint look, TODO 4.10e: RETRO's slots.)
+    const RETRO_1997 = ["retro", "retroland", "retroreprint", "retrolandreprint"];
     const MODERN_2003 = ["modern", "modernland"];
     // …and the 1993 pair since TODO 4.10c (flat discs, the 1993 drawings,
     // the tilted-T tap: tests/unit/render/alpha-1993-bake.test.tsx).

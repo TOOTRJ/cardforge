@@ -26,7 +26,8 @@ import type { FrameProfile, Rect } from "@/lib/cards/template-layout";
 //           — three regions, so a disc or a digit is never judged under the
 //           text's allowance
 //   band    a frame's own words in a band of their own (the Room's unlock
-//           reminder, FrameProfile.reminderBand — TODO 4.27)
+//           reminder, FrameProfile.reminderBand — TODO 4.27), or the fuse
+//           bar's line (FrameProfile.fuseBar — TODO 4.7's fuse)
 //   second.* / page.*   an UNTURNED second face (split's right half) and the
 //           adventure page
 //
@@ -130,6 +131,9 @@ export function parityRegions(profile: FrameProfile): ParityRegion[] {
   // The Room's reminder band (TODO 4.27): the frame's own words, set by the
   // rules layout in both renderers.
   if (profile.reminderBand) out.push(of("band", profile.reminderBand.rules.rect));
+  // …and the fuse bar's line (TODO 4.7's fuse): the card's Fuse line, set by
+  // the rules layout in both renderers on the bar (FrameProfile.fuseBar).
+  if (profile.fuseBar) out.push(of("band", profile.fuseBar.rules.rect));
   if (profile.secondFace && profile.secondFace.rotation === 0) {
     out.push(of("second.title", profile.secondFace.title.rect));
     out.push(of("second.type", profile.secondFace.type.rect));

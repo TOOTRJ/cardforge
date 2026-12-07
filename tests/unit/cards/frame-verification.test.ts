@@ -73,6 +73,12 @@ describe("frame reference registry", () => {
       "split/b",
       "split/g",
       "split/c",
+      // …and its fuse dress (TODO 4.7's fuse) in red, white and blue halves
+      // (CMR #456 Wear // Tear, GK1 #45 Turn // Burn) only.
+      "fuse/b",
+      "fuse/g",
+      "fuse/c",
+      "fuse/m",
       "flip/c",
       "flip/m",
       "aftermath/c",
@@ -231,10 +237,11 @@ describe("frame reference registry", () => {
       "sagacreature/m",
       // The textured saga (TODO 4.5d): no colourless one with a black border.
       "saganyx/c",
-      // The Class and Case frames (TODO 4.5e): no Class or Case printed gold
-      // in one colour; the one colourless Case (MKM #1) prints the
-      // see-through frame (PR 3).
-      "class/m", "class/c", "case/m", "case/c",
+      // The Class and Case frames (TODO 4.5e): no Case printed gold; the one
+      // colourless Case (MKM #1) prints the see-through frame (PR 3); no
+      // Class printed colourless. (The Class's gold is referenced by its
+      // two-colour prints since PR 2: its pairs ride the `m` tick.)
+      "class/c", "case/m", "case/c",
       // …and its back (part B): no colourless or gold summon back.
       "sagacreaturedfcback/c",
       "sagacreaturedfcback/m",
@@ -297,7 +304,8 @@ describe("frame reference registry", () => {
     // + 4.7's mutate frame.
     // + 4.7's Prototype frame.
     // + 5.8's Ixalan parchment land back.
-    expect(m15Templates.length).toBe(91);
+    // + 4.7's fuse dress of the split frame.
+    expect(m15Templates.length).toBe(92);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

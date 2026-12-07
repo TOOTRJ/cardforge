@@ -1,7 +1,8 @@
 // ---------------------------------------------------------------------------
 // The frames whose two parts are ONE split card (CR 709.4: a split card's
-// mana value is the total of its halves' costs): split, aftermath — an
-// aftermath card is a split card — and the Room's two doors (TODO 4.27).
+// mana value is the total of its halves' costs): split and its fuse dress
+// (TODO 4.7's fuse), aftermath — an aftermath card is a split card — and the
+// Room's two doors (TODO 4.27).
 // Adventure, flip and Prepare are not: their mana value is the main part's.
 // ONE list: the card page's "Mana value", the deck views
 // (lib/decks/effective-entry.ts) and the play exports
@@ -11,7 +12,7 @@
 import { manaValueOfCost } from "@/lib/cards/mana-value";
 import type { SymbolMeanings } from "@/lib/symbols/symbol-token";
 
-export const SPLIT_MANA_VALUE_TEMPLATES: ReadonlySet<string> = new Set(["split", "aftermath", "room"]);
+export const SPLIT_MANA_VALUE_TEMPLATES: ReadonlySet<string> = new Set(["split", "fuse", "aftermath", "room"]);
 
 /** True when a card on `template` totals its two parts' costs. */
 export function sumsPartsManaValue(template: string | null | undefined): boolean {

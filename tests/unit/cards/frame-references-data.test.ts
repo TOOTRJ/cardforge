@@ -162,6 +162,11 @@ const DOCUMENTED_NULLS = new Set([
   // of each — #376 Road // Ruin, green over red (referenced part by part on
   // g and r), and #380 Urza's Saga, a colourless land (c).
   "mh2sketchaftermath/w", "mh2sketchaftermath/u", "mh2sketchaftermath/b", "mh2sketchaftermath/c", "mh2sketchaftermath/m",
+  // The split frame's fuse dress (TODO 4.7's fuse): the 2015-frame fuse
+  // printings are red // white (CMR #456, DMC #174, MOC #343 Wear // Tear)
+  // and blue // red (GK1 #45 Turn // Burn), referenced half by half; no
+  // black, green, gold or colourless one is printed on paper.
+  "fuse/b", "fuse/g", "fuse/c", "fuse/m",
   "mh2sketchsaga/w", "mh2sketchsaga/u", "mh2sketchsaga/b", "mh2sketchsaga/r", "mh2sketchsaga/g", "mh2sketchsaga/m",
   // …and its walker (a 4.67 follow-up): the run's three walkers are gold
   // (#363 / #367 on m; #368 Grist on its pair dress, riding the m tick).
@@ -205,11 +210,12 @@ const DOCUMENTED_NULLS = new Set([
   // frame, ROE 2010 — another design). The four masters are Card
   // Conjurer's drawing alone, judged by eye (owner decision 5a).
   "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
-  // The Class and Case frames (TODO 4.5e): no Class or Case is printed gold
-  // in one colour (every two-colour Class prints the gold-split pairs, PR 2)
-  // and the one colourless Case (MKM #1) the see-through frame (PR 3). The
-  // masters exist so no colour resolves to a missing master.
-  "class/m", "class/c",
+  // The Class and Case frames (TODO 4.5e): no Case is printed gold and the
+  // one colourless Case (MKM #1) prints the see-through frame (PR 3); no
+  // Class is printed colourless. The masters exist so no colour resolves to
+  // a missing master. (The Class's `m` is referenced by its two-colour
+  // prints since PR 2 — its gold-split pairs ride the `m` tick.)
+  "class/c",
   "case/m", "case/c",
   // The mutate frame (TODO 4.7's mutate): no colourless mutate card was
   // printed; the colourless key is the artifact frame (owner answer 8).
@@ -377,10 +383,21 @@ describe("frame-references.json", () => {
     // every other reference is the whole card.
     expect(frameReferenceOptions("mh2sketchaftermath", "g").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the upright TOP half (Road, green) only."]]);
     expect(frameReferenceOptions("mh2sketchaftermath", "r").map((ref) => [ref.name, ref.note])).toEqual([["Road // Ruin", "Compare the turned BOTTOM half (Ruin, red) only."]]);
+    // …and the fuse dress's (TODO 4.7's fuse): every fuse printing is two
+    // colours, each reference a half.
+    expect(frameReferenceOptions("fuse", "r").map((ref) => [`${ref.set} ${ref.name}`, ref.note])).toEqual([
+      ["cmr Wear // Tear", "Compare the LEFT half (Wear, red) only."],
+      ["dmc Wear // Tear", "Compare the LEFT half (Wear, red) only."],
+      ["moc Wear // Tear", "Compare the LEFT half (Wear, red) only."],
+      ["gk1 Turn // Burn", "Compare the RIGHT half (Burn, red) only."],
+    ]);
+    expect(frameReferenceOptions("fuse", "w").map((ref) => ref.note)).toEqual(Array(3).fill("Compare the RIGHT half (Tear, white) only."));
+    expect(frameReferenceOptions("fuse", "u").map((ref) => [`${ref.set} ${ref.name}`, ref.note])).toEqual([["gk1 Turn // Burn", "Compare the LEFT half (Turn, blue) only."]]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       for (const key of FRAME_COLOR_KEYS) {
         if (template === "split" && key === "m") continue;
         if (template === "mh2sketchaftermath" && (key === "g" || key === "r")) continue;
+        if (template === "fuse" && (key === "w" || key === "u" || key === "r")) continue;
         for (const ref of frameReferenceOptions(template, key)) expect(ref.note, `${template}/${key} ${ref.name}`).toBeUndefined();
       }
     }

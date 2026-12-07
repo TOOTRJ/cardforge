@@ -17,6 +17,7 @@ import { stationFillNote } from "@/lib/ai/station-design";
 import { levelerFillNote } from "@/lib/ai/leveler-design";
 import { isClassCaseFrame } from "@/lib/cards/class-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
+import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import type { FillSecondPart, LockedSecondPart } from "@/lib/ai/layout-design";
 
 export const CARD_FILL_FIELDS = [
@@ -62,14 +63,21 @@ export const CLASS_CASE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text
  *  field's fill stays. */
 export const PROTOTYPE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
 
+/** The field no fill writes on the split frame's fuse dress until its AI PR
+ *  (TODO 4.7's fuse): the designer doesn't write the Fuse line the bar
+ *  prints (lib/cards/fuse.ts), so a fill's free rules text would empty the
+ *  bar. Every other field's fill stays. */
+export const FUSE_UNFILLED_FIELDS: readonly CardFillField[] = ["rules_text"];
+
 /** The fields the fill dialog leaves out for a card of `kind` on
  *  `template`: an emblem's (EMBLEM_UNFILLED_FIELDS), a Class's or a Case's
- *  (CLASS_CASE_UNFILLED_FIELDS), a prototype's (PROTOTYPE_UNFILLED_FIELDS);
- *  none for any other card. */
+ *  (CLASS_CASE_UNFILLED_FIELDS), a prototype's (PROTOTYPE_UNFILLED_FIELDS),
+ *  a fuse card's (FUSE_UNFILLED_FIELDS); none for any other card. */
 export function fillHiddenFieldsFor(kind: string | null | undefined, template: string | null | undefined): readonly CardFillField[] | undefined {
   if (kind === "emblem") return EMBLEM_UNFILLED_FIELDS;
   if (isClassCaseFrame(template)) return CLASS_CASE_UNFILLED_FIELDS;
   if (isPrototypeFrame(template)) return PROTOTYPE_UNFILLED_FIELDS;
+  if (isFuseFrame(template)) return FUSE_UNFILLED_FIELDS;
   return undefined;
 }
 

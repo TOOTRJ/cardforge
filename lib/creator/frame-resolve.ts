@@ -12,10 +12,10 @@ import {
   type FrameTemplate,
 } from "@/types/card";
 import { isFrameComboAvailable, verifiedKeysForType } from "@/lib/cards/frame-availability";
-import { frameGateColors, partColourVerdict } from "@/lib/cards/part-color";
+import { drawsPartColor, frameGateColors, partColourKeysMissing, partColourVerdict } from "@/lib/cards/part-color";
 import { withRoomDoorTexts } from "@/lib/cards/room";
 import { IXALAN_LAND_BACK_BODY, IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_BODY, SAGA_CREATURE_BACK_SIGNATURE, dfcBodyOf } from "@/lib/cards/dfc";
-import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { FRAME_COLOR_KEYS, frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { hasRulesBoxText, printsPowerToughness } from "@/lib/cards/card-display";
 import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout";
 import { archTallStandIn, isArchTallTokenTemplate } from "@/lib/cards/token-height";
@@ -62,6 +62,7 @@ import {
 } from "@/lib/creator/card-kinds";
 import { withoutClassCaseFrames } from "@/lib/cards/class-frame";
 import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
+import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 
 // ---------------------------------------------------------------------------
 // One resolver for every programmatic frame write in the creator — kind
@@ -183,9 +184,13 @@ export function resolvePublishedFrame(input: ResolveFrameInput): FrameResolution
         // pair, TODO 4.15: its era sits before M15 in the gallery, and a
         // plain card must never land on Future Sight by itself).
         !isAskOnlyFrame(choice.template) &&
-        // …nor a frame that is a pick only (the MH2 sketch walker stood in
-        // for every walker whose own frames weren't verified in a colour,
-        // TODO 4.67 follow-up: PICK_ONLY_FRAMES).
+        // …nor a SHOWCASE frame (owner 2026-12-05, the #866 answers): one
+        // set's treatment is a pick, never another frame's stand-in — the
+        // MH2 sketch walker stood in for every walker whose own frames
+        // weren't verified in a colour, the ZNR full-art frame for a token.
+        choice.group !== "showcase" &&
+        // …nor a PICK-only frame (PICK_ONLY_FRAMES: the 1997 frame's reprint
+        // look, TODO 4.10e — never another frame's stand-in).
         !isPickOnlyFrame(choice.template) &&
         Boolean(dfcBodyOf(choice.template)?.land) === Boolean(dfcBodyOf(wanted)?.land) &&
         choice.availableColorKeys.includes(keyFor(choice.template)),
@@ -731,6 +736,61 @@ export function mutateMainPatch<P extends { frame_template?: FrameTemplate; fram
 }
 
 /**
+ * A fuse printing's match short of the fuse dress (TODO 4.7's fuse,
+ * finalizeImportMatch): the landing it always had, the match saying what it
+ * waits for — "not yet verified in <the halves' colours the dress lacks>"
+ * (the request log's "Not yet verified"), and, where the printing stays
+ * nearest on the dress too (the Universes Beyond four: their dress), that
+ * dress's reason and item after it (its gaps stay the landing's). The fuse
+ * bar is no longer what is missing: the dress draws it. A match that names
+ * the dress no more (a playtest card), keeps its words there (DGM's) or has
+ * no colour missing passes through.
+ */
+function fuseDressWaits(match: FrameMatch, skin: FrameTemplate, missing: readonly string[]): FrameMatch {
+  if (match.onceVerified !== skin || missing.length === 0) return match;
+  const words = missing.map((key) => colorWord(key)).join(" and ");
+  const after = match.onceVerifiedMatch;
+  const base: Partial<FrameMatch> = { ...match };
+  delete base.blockedBy;
+  if (after && after.status !== "exact") {
+    return {
+      ...base,
+      reason: `not yet verified in ${words}; ${after.reason ?? ""}`.replace(/; $/, ""),
+      ...(after.blockedBy ? { blockedBy: after.blockedBy } : {}),
+      unverified: true,
+    } as FrameMatch;
+  }
+  // (A match that keeps its words on the dress — a printing on an older
+  // frame, DGM's `fuse/older`: nearest there too — names what is missing
+  // there already.)
+  if (!after) return match;
+  return { ...base, reason: `not yet verified in ${words}`, unverified: true } as FrameMatch;
+}
+
+/**
+ * A fuse printing as the registry's static match left it (TODO 4.7's fuse):
+ * where finalizeImportMatch finalized a match naming the split frame's fuse
+ * dress — onto it or short of it — the static match it kept beside
+ * (`printed_fuse_main`) back, the per-part colour verdict it made dropped
+ * (finalizeImportMatch judges it again on the frame it lands on) and the
+ * record gone — the very same patch for anything else.
+ * finalizeImportMatch restarts from it — so a patch finalized again with
+ * the dress left out (remixFrameFor; scryfallRemixMechanics and the Bulk
+ * Customize / Re-art planner for a patch that carries the record) is main's
+ * import, the verdict judged again: until the dress's AI PR a remix lands
+ * where main's import did, whatever is verified (lib/cards/fuse-frame.ts).
+ */
+export function fuseMainPatch<P extends { frame_match?: FrameMatch; printed_fuse_main?: FrameMatch; printed_part_color?: false }>(patch: P): P {
+  const main = patch.printed_fuse_main;
+  if (!main) return patch;
+  const { printed_fuse_main: _main, printed_part_color: _verdict, frame_match: _match, ...rest } = patch;
+  void _main;
+  void _verdict;
+  void _match;
+  return { ...(rest as P), frame_match: main };
+}
+
+/**
  * A prototype printing as main's import wrote it (TODO 4.7): its kind,
  * frame, static match AND colour swapped for main's (`printed_prototype_main`:
  * the colourless creature on the artifact frame — the extended-art one for
@@ -830,6 +890,54 @@ function roomFrameLanding<P extends RoomPatchFields>(patch: P): P {
   return withRoomDoorTexts(rest as P);
 }
 
+/** What withVerification's last step says of an EXACT match that isn't
+ *  verified in the card's colour — one reason per colour key. */
+const NOT_YET_VERIFIED_REASONS: ReadonlySet<string> = new Set(FRAME_COLOR_KEYS.map((key) => `not yet verified in ${colorWord(key)}`));
+
+/**
+ * A patch a previous pass of finalizeImportMatch finalized, its verdicts
+ * taken off where they can be read back — so a second pass with another
+ * list decides them again (Bulk Customize and Re-art finalize the import,
+ * then the remix finalizes it again):
+ *   • the per-part colour verdict (`printed_part_color: false`, TODO 4.26 —
+ *     the mapper never writes it; only finalizeImportMatch does), dropped
+ *     where the match's landing draws the parts' colours (this pass judges
+ *     it there again): a split card finalized with its halves unverified,
+ *     then with them ticked, keeps the look ON as a first pass would;
+ *   • an EXACT match that pass marked "not yet verified in <colour>"
+ *     (withVerification's last step: the status, the reason and the mark
+ *     are all it changes, and a static exact match has no reason), exact
+ *     again — never a ticked frame still "not yet verified". A match whose
+ *     "not yet verified" replaced a reason of its own (one still naming the
+ *     frame it waits for, `onceVerified`; the prototype's or a double-faced
+ *     body's longer words) can't be read back and is left as it is.
+ * A patch the mapper wrote carries neither, so a first pass is unchanged.
+ * What a first pass consumed or rewrote beyond these — a frame named once
+ * verified taken, a fallback's kind or a Room's record — is not restored.
+ * Pure.
+ */
+function withoutPreviousVerdicts<P extends { frame_match: FrameMatch; printed_part_color?: false }>(patch: P): P {
+  const match = patch.frame_match;
+  // (Only where this pass judges it again — the frame the match lands on
+  // draws the parts' colours. A Prepare printing that fell back to the
+  // creature on M15 keeps the verdict its first pass made on the Prepare
+  // frame, as main does: nothing judges it on M15.)
+  const rejudged = drawsPartColor(match.landOn ?? match.template);
+  const { printed_part_color: _verdict, ...unjudged } = patch;
+  void _verdict;
+  const rest = rejudged ? unjudged : patch;
+  const marked =
+    match.unverified === true &&
+    match.status === "nearest" &&
+    match.onceVerified === undefined &&
+    match.reason !== null &&
+    NOT_YET_VERIFIED_REASONS.has(match.reason);
+  if (!marked) return rest as P;
+  const { unverified: _mark, ...exact } = match;
+  void _mark;
+  return { ...(rest as P), frame_match: { ...exact, status: "exact", reason: null } };
+}
+
 /**
  * An import patch with its frame match finalized (withVerification, in the
  * patch's own colour) — what /api/scryfall/named returns. `frame_template`
@@ -844,20 +952,28 @@ export function finalizeImportMatch<
     frame_template?: FrameTemplate;
     color_identity?: readonly ColorIdentity[];
   } & Partial<
-    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_mutate_main" | "printed_prototype_main">
+    Pick<ScryfallImportPatch, "kind" | "card_type" | "supertype" | "back_face" | "printed_dfc_icon" | "printed_first_part_color" | "printed_part_color" | "printed_plain_land_master" | "rules_text" | "color_pair" | "printed_two_color" | "printed_room_fallback" | "printed_leveler_main" | "printed_mutate_main" | "printed_prototype_main" | "printed_fuse_main">
   >,
->(given: P, allVerifiedKeys: ReadonlySet<string>): P {
-  if (!given.frame_match) return given;
+>(input: P, allVerifiedKeys: ReadonlySet<string>): P {
+  // A fuse printing already finalized (TODO 4.7's fuse: its record, below —
+  // onto the dress or short of it) restarts from the static match it came
+  // from — a second pass with another list lands it as a first pass would.
+  const restarted = fuseMainPatch(input);
+  if (!restarted.frame_match) return restarted;
   // A leveler printing that already landed short of the leveler frame (TODO
   // 4.5e: its record kept, the creature kind — the mapper writes the record
   // on the Leveler kind only) is final: a second pass — Bulk Customize and
   // Re-art finalize the import, then the remix finalizes it again — leaves
   // it as it is, whatever the list.
-  if (given.printed_leveler_main && given.kind !== "leveler") return given;
+  if (restarted.printed_leveler_main && restarted.kind !== "leveler") return restarted;
   // …and so is a prototype printing that already landed short of the
   // Prototype frame (TODO 4.7: its record kept, main's creature kind — the
   // mapper writes the record on the Prototype kind only).
-  if (given.printed_prototype_main && given.kind !== "prototype") return given;
+  if (restarted.printed_prototype_main && restarted.kind !== "prototype") return restarted;
+  // Any other patch a previous pass finalized is judged again: its part
+  // colour verdict dropped and a match it marked "not yet verified" exact
+  // again (withoutPreviousVerdicts) — a no-op on the mapper's patch.
+  const given = withoutPreviousVerdicts({ ...restarted, frame_match: restarted.frame_match });
   // An artifact reads a frame that dresses its colour as the artifact
   // master (Double Feature, TODO 5.9) as verified only once that master's
   // review (`c`) is ticked too — the save's gate (artifactMasterReviewKey).
@@ -900,7 +1016,41 @@ export function finalizeImportMatch<
   const once = given.frame_match.onceVerified;
   const skin = once && once !== given.frame_match.template && getFrameProfile(once).partColorSeam ? once : null;
   let match: FrameMatch;
-  if (skin) {
+  if (skin && isFuseFrame(skin)) {
+    // The fuse dress (TODO 4.7's fuse) is judged PART BY PART: the card
+    // lands on it only with BOTH halves' colours verified there (the look
+    // on, in the first half's colour), never in its whole colour with the
+    // look off. A 2015 fuse printing is two colours, each half in its own,
+    // so it never lands there on `fuse/m`; a 2003 gold // gold one (DGM
+    // #123 Beck // Call…: each half's colour IS gold) does, nearest, once
+    // `fuse/m` is ticked — the owner's "DGM lands nearest on the dress".
+    // Short of it, the landing it always had, the match saying which half's
+    // colour the dress still waits for. Either way the STATIC match is kept
+    // beside it (`printed_fuse_main`): a second pass with another list
+    // restarts from it (fuseMainPatch, above) and lands as a first pass
+    // would, the part colour decided again — never the first pass's verdict
+    // or its "not yet verified" carried onto the dress.
+    const { printed_part_color: _stale, ...fresh } = given;
+    void _stale;
+    const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+    if (onSkin.drawn && onSkin.ok) {
+      // (A match a first pass already rewrote — no record to restart from —
+      // drops its "not yet verified" before it is judged on the dress.)
+      const staticMatch: FrameMatch = { ...given.frame_match };
+      delete staticMatch.unverified;
+      match = withVerification(staticMatch, pickFrameColorKey([...onSkin.frameColors]), verifiedKeys);
+      patch = { ...(fresh as P), frame_match: given.frame_match, printed_fuse_main: given.frame_match };
+    } else {
+      const missing = partColourKeysMissing(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
+      match = fuseDressWaits(verify(new Set([...verifiedKeys].filter((key) => !key.startsWith(`${skin}/`)))), skin, missing);
+      patch = {
+        ...(fresh as P),
+        frame_match: given.frame_match,
+        ...(partVerdict.drawn && !partVerdict.ok ? { printed_part_color: false as const } : {}),
+        printed_fuse_main: given.frame_match,
+      };
+    }
+  } else if (skin) {
     const onSkin = partColourVerdict(skin, given.color_identity, given.printed_first_part_color, given.back_face?.color_identity, verifiedKeys);
     const lookOn = onSkin.drawn && onSkin.ok;
     const skinKey = pickFrameColorKey(lookOn ? [...onSkin.frameColors] : [...(given.color_identity ?? [])]);
@@ -1296,8 +1446,13 @@ export function remixFrameFor(
   // remix lands where main's did, M15.
   // …nor onto the mutate frame until its AI PR (TODO 4.7's mutate,
   // withoutMutateFrame; a mutate printing's remix lands as main's import,
-  // mutateMainPatch above) — nor onto the Prototype frames (TODO 4.7).
-  verifiedKeys = withoutMutateFrame(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }))));
+  // mutateMainPatch above) — nor onto the Prototype frames (TODO 4.7) —
+  // nor onto the fuse dress until its AI PR (TODO 4.7's fuse,
+  // lib/cards/fuse-frame.ts): a fuse printing's remix — the deck remix, Bulk
+  // Customize, Re-art — lands where main's did, the split frame, from the
+  // static match (fuseMainPatch).
+  patch = fuseMainPatch(patch);
+  verifiedKeys = withoutMutateFrame(withoutFuseFrames(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })))));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

@@ -141,7 +141,8 @@ describe("what a second part's frame never draws — both renderers, every frame
     // (…and the Room's right door since TODO 4.27.)
     // (…and the Modern Horizons 2 sketch aftermath since TODO 4.67's
     // follow-up: the aftermath's profile on its own masters.)
-    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
+    // (…and the split frame's fuse dress since TODO 4.7's fuse: split's.)
+    expect([...SECOND_PART_TEMPLATES].sort()).toEqual(["adventure", "aftermath", "extendedartprepare", "flip", "fuse", "mh2sketchaftermath", "omen", "prepare", "room", "split"]);
   });
 
   it("the table, per frame", () => {
@@ -160,6 +161,8 @@ describe("what a second part's frame never draws — both renderers, every frame
       mh2sketchaftermath: ["pt", "loyalty", "defense", "flavor", "artist"],
       flip: ["loyalty", "defense", "flavor", "artist", "art"],
       split: ["pt", "loyalty", "defense", "flavor", "artist"],
+      // …and its fuse dress (TODO 4.7's fuse): split's.
+      fuse: ["pt", "loyalty", "defense", "flavor", "artist"],
       // The Room's right door (TODO 4.27): no picture of its own either.
       room: ["pt", "loyalty", "defense", "flavor", "artist", "art"],
     });

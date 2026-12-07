@@ -32,7 +32,8 @@ import { printsPowerToughness } from "@/lib/cards/card-display";
 import { stationSaveFields } from "@/lib/ai/station-design";
 import { kindFromCard, type CardKind } from "@/lib/creator/card-kinds";
 import { eraForTemplate, isTreatmentBody } from "@/lib/creator/frame-picker";
-import { describeFrame } from "@/lib/creator/frame-resolve";
+import { describeFrame, finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import {
   ERA_TYPE_FRAME,
   FRAME_TEMPLATE_SET,
@@ -225,7 +226,14 @@ function watermarkKey(wm: CardWatermark | null): string {
  * One card of a batch: what it saves as, or why it is left out. Pure.
  */
 export function planCustomizedCard(input: BulkPlanInput): BulkPlannedCard {
-  const { patch, choices, verifiedKeys } = input;
+  const { choices, verifiedKeys } = input;
+  // A fuse printing the import finalized — onto the split frame's fuse dress
+  // or short of it (TODO 4.7's fuse: its record, printed_fuse_main, the
+  // static match) — is customized as main's
+  // import of it — finalized again with the dress left out, the per-part
+  // colour judged where it lands: the AI tools stay off the dress until its
+  // own PR (lib/cards/fuse-frame.ts).
+  const patch = input.patch.printed_fuse_main ? finalizeImportMatch(input.patch, withoutFuseFrames(verifiedKeys)) : input.patch;
   const fallbackTitle = patch.title ?? input.fallbackTitle;
   const resolved = scryfallRemixMechanics(patch, input.fallbackTitle, verifiedKeys);
   if (!resolved.ok) {

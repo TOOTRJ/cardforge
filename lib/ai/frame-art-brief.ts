@@ -27,7 +27,8 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
   },
   {
     brief: "Paint it as a late-1990s fantasy card painting: traditional oil or acrylic, rich color, a classic composition.",
-    templates: ["retro", "retroland"],
+    // …and the frame's 2021+ reprint look (TODO 4.10e): the same old border.
+    templates: ["retro", "retroland", "retroreprint", "retrolandreprint"],
   },
   {
     brief: "Paint it as a 2000s fantasy card painting: dramatic, detailed and painterly.",
@@ -149,7 +150,9 @@ const FAMILIES: readonly { brief: string; templates: readonly FrameTemplate[] }[
     brief: "ONE picture shown in BOTH halves' windows: a single scene that holds both halves' ideas together, its subject centred so each window reads on its own.",
     // (…and the aftermath's Modern Horizons 2 sketch look, TODO 4.67
     // follow-up: a layout's skins carry the layout's art direction.)
-    templates: ["split", "aftermath", "mh2sketchaftermath"],
+    // (…and the split frame's fuse dress, TODO 4.7's fuse: the same two
+    // windows.)
+    templates: ["split", "fuse", "aftermath", "mh2sketchaftermath"],
   },
   // The Room (TODO 4.27): ONE wide picture across both doors, the left
   // door's room on the left and the right door's on the right — a wall or

@@ -58,6 +58,7 @@ import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { classFrameFits, withoutClassCaseFrames } from "@/lib/cards/class-frame";
 import { withoutPrototypeFrames } from "@/lib/cards/prototype-frame";
+import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { parseStationText } from "@/lib/cards/station";
 import type { BasicLandFace } from "@/lib/cards/watermark";
 import { verifiedKeysForType } from "@/lib/cards/frame-availability";
@@ -181,8 +182,10 @@ export function resolveGeneratedFrame(input: {
   // …nor the mutate frame until its AI PR teaches the designer the Mutate
   // line (TODO 4.7's mutate, withoutMutateFrame: never drawn at random,
   // never landed on by name — the request falls back as for a frame that
-  // isn't published) — nor the Prototype frames (TODO 4.7).
-  const verifiedKeys = withoutMutateFrame(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }))));
+  // isn't published) — nor the Prototype frame or the fuse dress until
+  // their AI PRs (TODO 4.7; lib/cards/prototype-frame.ts,
+  // lib/cards/fuse-frame.ts).
+  const verifiedKeys = withoutMutateFrame(withoutFuseFrames(withoutPrototypeFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })))));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
   const requested: FrameTemplate | "random" =
