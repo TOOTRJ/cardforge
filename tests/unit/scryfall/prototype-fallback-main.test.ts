@@ -14,11 +14,12 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 import fixture from "./fixtures/prototype-printings.json";
 
 // ---------------------------------------------------------------------------
-// TODO 4.7 — a prototype printing REMIXES exactly as on origin/main, whatever
-// is verified: the AI doesn't write the Prototype line yet (the frame's AI
-// PR), so every remix path lands the card where main's import did — the
-// colourless creature on the artifact frame (the extended-art one for a
-// booster-fun printing). Every one of the 49 prototype printings
+// TODO 4.7 — a prototype printing REMIXES as on origin/main wherever the
+// Prototype frame is not verified in its band's colour — the colourless
+// creature on the artifact frame (the extended-art one for a booster-fun
+// printing) — and, since the frame's AI PR (the AI writes the Prototype
+// line), lands ON the Prototype frame where it is, as its import does, the
+// card in its band's colour. Every one of the 49 prototype printings
 // (fixtures/prototype-printings.json), on four lists of verified combos —
 // production's (supabase/seed.sql), none, production's with the Prototype
 // frame ticked in w u b r g, and every combo there is — through every path a
@@ -34,7 +35,7 @@ import fixture from "./fixtures/prototype-printings.json";
 //     in the printing's band colour (prototypeMainPatch, finalized as main
 //     finalized it).
 // …against fixtures/prototype-main-outcomes.json, recorded on origin/main
-// fb08877a0 by this file with PROTOTYPE_MAIN_CAPTURE set.
+// fb08877a0 by this file with PROTOTYPE_MAIN_CAPTURE set (#863).
 // ---------------------------------------------------------------------------
 
 const PRINTINGS = (fixture as { printings: Record<string, ScryfallCard> }).printings;
@@ -125,10 +126,11 @@ describe.skipIf(Boolean(capture))("a prototype printing remixes as on origin/mai
     );
   });
 
-  it("the deck remix, Bulk Customize and Re-art land every printing exactly as main, on every list", () => {
+  it("the deck remix, Bulk Customize and Re-art land every printing exactly as main wherever the Prototype frame isn't verified in its band's colour", () => {
     const changed: string[] = [];
     for (const [key, card] of Object.entries(PRINTINGS)) {
       for (const [state, verified] of Object.entries(STATES)) {
+        if (prototypeVerified(card, verified)) continue;
         const id = `${key}|${state}`;
         const { import: _import, ...recordedRemix } = main()[id]!;
         void _import;
@@ -144,16 +146,38 @@ describe.skipIf(Boolean(capture))("a prototype printing remixes as on origin/mai
     expect(changed).toEqual([]);
   });
 
-  it("…the extended-art printings on main's extended-art frame among them, once the Prototype frame is ticked too (BRO #319 Arcane Proxy)", () => {
-    const card = PRINTINGS["bro-319"]!;
-    type Planned = { payload?: { frame_style?: { template?: string }; color_identity?: string[] } };
-    for (const state of ["prod+prototype-wubrg", "all"]) {
-      const outcome = remixOutcomeOf(card, STATES[state]!) as { remix: { mechanics?: { frame_template?: string } }; bulk: Planned; reart: Planned };
-      expect(outcome.remix.mechanics?.frame_template, state).toBe("extendedart");
-      expect(outcome.bulk.payload?.frame_style?.template, state).toBe("extendedart");
-      expect(outcome.reart.payload?.frame_style?.template, state).toBe("extendedart");
-      expect(outcome.bulk.payload?.color_identity, state).toEqual(["colorless"]);
+  it("…and where it IS verified, every remix path lands on the Prototype frame, the card in its band's colour with Scryfall's text — the extended-art printings too (BRO #319 Arcane Proxy), as their import does", () => {
+    type Planned = { payload?: { frame_style?: { template?: string }; card_type?: string; rules_text?: string; color_identity?: string[] } };
+    let landed = 0;
+    for (const [key, card] of Object.entries(PRINTINGS)) {
+      const band = mapScryfallToFormPatch(card).color_identity;
+      for (const [state, verified] of Object.entries(STATES)) {
+        if (!prototypeVerified(card, verified)) continue;
+        const outcome = remixOutcomeOf(card, verified) as { remix: { mechanics?: { frame_template?: string; card_type?: string; color_identity?: string[] } }; bulk: Planned; reart: Planned };
+        const id = `${key}|${state}`;
+        expect(outcome.remix.mechanics?.frame_template, id).toBe("prototype");
+        expect(outcome.remix.mechanics?.card_type, id).toBe("creature");
+        expect(outcome.remix.mechanics?.color_identity, id).toEqual(band);
+        // (A plan Bulk Customize / Re-art refuses — nothing would change on
+        // a printing PipGlyph has no set symbol for — is refused as on main.)
+        for (const path of ["bulk", "reart"] as const) {
+          const planned = outcome[path];
+          if (planned.payload) {
+            expect(planned.payload.frame_style?.template, `${id} ${path}`).toBe("prototype");
+            expect(planned.payload.color_identity, `${id} ${path}`).toEqual(band);
+            expect(planned.payload.rules_text, `${id} ${path}`).toBe(card.oracle_text);
+          } else {
+            expect(planned, `${id} ${path}`).toEqual(main()[id]![path]);
+          }
+        }
+        landed += 1;
+      }
     }
+    // "prod+prototype-wubrg" and "all": every printing is mono-coloured.
+    expect(landed).toBe(49 * 2);
+    const arcane = remixOutcomeOf(PRINTINGS["bro-319"]!, STATES["prod+prototype-wubrg"]!) as { bulk: Planned; reart: Planned };
+    expect(arcane.bulk.payload?.frame_style?.template).toBe("prototype");
+    expect(arcane.reart.payload?.frame_style?.template).toBe("prototype");
   });
 
   it("the creator's import LANDS as main's wherever the Prototype frame isn't verified in the printing's band colour — the match naming the Prototype frame there (#863 round 2)", () => {

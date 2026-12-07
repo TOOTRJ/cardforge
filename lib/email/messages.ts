@@ -1,4 +1,5 @@
 import { getSiteBaseUrl } from "@/lib/site-url";
+import { updateAnchorId } from "@/lib/updates/shared";
 import { formatDateIn, formatUtcTime } from "@/lib/format/dates";
 import {
   emailLink,
@@ -703,6 +704,8 @@ export function activityDigestEmail(
 // --- Newsletter (newsletter list) ------------------------------------------------------
 
 export type NewsletterContent = {
+  /** The update's id: the button opens its entry on /news. */
+  id: string;
   kind: "update" | "upcoming";
   title: string;
   summary: string;
@@ -717,15 +720,21 @@ export function newsletterEmail(recipient: Recipient, content: NewsletterContent
     recipient,
     "You're receiving this because you subscribed to the PipGlyph newsletter.",
   );
-  const href = content.linkHref
+  // "See what's new" opens the post itself on /news (an upcoming one, the
+  // "Coming soon" column); the post's own link is its "Try it now" line —
+  // a post linking to /create sent this button to the creator.
+  const cta = {
+    label: content.kind === "upcoming" ? "See what's coming" : "See what's new",
+    url:
+      content.kind === "upcoming"
+        ? `${site}/news#upcoming-heading`
+        : `${site}/news#${updateAnchorId(content.id)}`,
+  };
+  const ownLink = content.linkHref
     ? content.linkHref.startsWith("/")
       ? `${site}${content.linkHref}`
       : content.linkHref
-    : `${site}/news`;
-  const cta = {
-    label: content.kind === "upcoming" ? "See what's coming" : "See what's new",
-    url: href,
-  };
+    : null;
   const bodyParagraphs = (content.body ?? "")
     .split(/\n{2,}/)
     .map((block) => block.trim())
@@ -741,6 +750,7 @@ export function newsletterEmail(recipient: Recipient, content: NewsletterContent
       paragraphs: [
         `<strong>${escapeHtml(content.summary)}</strong>`,
         ...bodyParagraphs.map((block) => escapeHtml(block).replace(/\n/g, "<br>")),
+        ...(ownLink ? [emailLink(escapeHtml(ownLink), "Try it now")] : []),
       ],
       cta,
       footerNote: f.footerNote,
@@ -750,7 +760,7 @@ export function newsletterEmail(recipient: Recipient, content: NewsletterContent
     }),
     text: renderEmailText({
       heading: content.title,
-      lines: [content.summary, "", ...bodyParagraphs],
+      lines: [content.summary, "", ...bodyParagraphs, ...(ownLink ? ["", `Try it now: ${ownLink}`] : [])],
       cta,
       footerNote: f.footerNote,
       unsubscribeUrl: f.unsubscribeUrl,
