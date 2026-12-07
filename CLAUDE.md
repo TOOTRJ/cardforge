@@ -1775,6 +1775,31 @@ Rules and gotchas:
   (`RETRO_ORIGINAL_SETS`) lands like the original — the two date gaps never
   read it; a List copy of a TSB card is the timeshifted gap's on any date
   from 2006 (never undated). `docs/FRAMES.md` "The 1997 frame".
+- The 1997 frame's REPRINT look (`retroreprint`, `retrolandreprint`; TODO
+  4.10e, owner 2026-12-05): the 2021+ reprints (TSR → RVR / MH3 / INR), the
+  newest family's design, as a Variation of Retro (1997) — a PICK only
+  (`PICK_ONLY_FRAMES`: never a new card's default or a kind's first frame,
+  never a random or AI pick, never another frame's stand-in, never the import
+  chooser's preselection unless the printing names it; by name it is
+  honoured). Masters: the frames bucket — Card Conjurer's Seventh drawing
+  (the reprints' own) re-cut onto the 2024 prints
+  (`scripts/lib/seventh-reprint.mjs`, `reprintPrintRecipe`; 4.10a's steps,
+  `regionsOnly` for the land frame's pairs), AS DRAWN on w r g, `a`, `c` and
+  the plain land, TONED (recipe A, the texture kept) on blue, black, gold and
+  the basics' boxes; `c` is the 2024 COLOURLESS (Eldrazi) frame and a
+  colourless artifact paints `a` (`artifactMasterKeys`); the land frame's
+  pairs as retroland's, each side AS DRAWN (the layer's `untoned`: the
+  basics' box tone is the five basic masters' alone), its `m` the PLAIN land
+  — the same drawing as `c`, never retroland's gold-box stand-in (the
+  reprints' three-colour lands print it: BRC #173 / #179) — ticked with the
+  other keys (the pairs ride it). Profile = RETRO's slots with its own art slot and three
+  measured nudges; no white border, one gold. Imports: `retro/reprint*`
+  (before `masterpiece`, `showcase` and the 1997 era rules) exact once
+  verified — a two-colour gold card too (`GOLD_PAIR_TEMPLATES`: one gold
+  frame on the prints; a hybrid stays nearest) — main's landing until then
+  (retro, or M15 for BRR, MAT's showcases and a coloured artifact); never
+  Secret Lair, The List, TSB, walkers, tokens or double-faced cards. An
+  addition: no bump, no sweep.
 - The 2003 frame (`modern`, `modernland`; TODO 4.10b, layout v47) is the
   frame's LATER drawing, CHK 2004 → JOU 2014 (8ED → 5DN draw the title bar
   6–8 px differently: no second master, no import gap). Masters: the frames

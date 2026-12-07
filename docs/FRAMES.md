@@ -195,7 +195,7 @@ Where every frame came from, and the rules that follow from it:
 ## Card Conjurer frames
 
 TODO 4.3. `scripts/import-cc-frames.mjs` builds the Card Conjurer templates
-into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
+into `.frames-build/` — 93 templates today (`CC_TEMPLATES` in
 `scripts/lib/cc-frames.mjs`):
 
 - the Theros constellation showcase (4.17f, a correction, layout v73): nyx —
@@ -459,7 +459,11 @@ into `.frames-build/` — 91 templates today (`CC_TEMPLATES` in
   `retroland` — the pack's drawing RE-CUT edge by edge and TONED region by
   region onto the original cards of 1996–2003, gold from the MSE artwork
   cut with the same edge map (see
-  [The 1997 frame](#the-1997-frame-410a-layout-v46));
+  [The 1997 frame](#the-1997-frame-410a-layout-v46)) — and its 2021+
+  reprint look (4.10e): `retroreprint` and `retrolandreprint`, the same
+  drawing re-cut onto the 2024 reprints, as drawn but for blue, black, gold
+  and the basics' boxes (see
+  [The 1997 frame's reprint look](#the-1997-frames-reprint-look-410e));
 - the 1993 frame's five colour symbols (4.10c, layout v48): `manaoriginal`
   — the creator's old mana-symbol set, one SVG per colour holding the whole
   pip, rasterised at 216 px (a `CC_RIDERS` set, like the transform icons;
@@ -2885,6 +2889,104 @@ Tests: `tests/unit/frames/print-cut.test.ts` (the two steps),
 bump, imports), `tests/unit/render/retro-1997-bake.test.tsx` (baselines,
 shadows, discs, the slot and the print path on real bakes) and its preview
 twin under `components/`.
+
+### The 1997 frame's reprint look (4.10e)
+
+The 1997 frame as its 2021+ REPRINTS print it — Time Spiral Remastered 2021
+→ today — as a Variation of the Retro (1997) frame: `retroreprint` and its
+land frame `retrolandreprint` (owner 2026-12-05, the research's ten answers
+as recommended; research in `design-backup/retro-reprint/research/`). An
+ADDITION: two new templates, no stored card, no bump, no sweep, no badge.
+
+**What the prints are.** 1,353 paper printings in the plain look (RVR 198,
+BRR 189, BRC 174, DMR 151, INR 130, TSR 122, MH2 62, MH3 53 …), 297 30th
+Anniversary retro cards and 40 foil-etched MH1 timeshifts. The originals'
+layout, lettering and ink — so every text slot is RETRO's — in lighter,
+brighter colours. The NEWEST family defines the look (owner answer 2):
+Ravnica Remastered, Modern Horizons 3 and its timeshifts, Innistrad
+Remastered — one design, their colour medians equal to the decimal, the
+originals' shape within 2 px but 2.5 px wider a side. The 2021 sets (TSR,
+MH2) are the same drawing reading 1.15 % taller (rows only; their scans'
+borders thinner top and bottom); DMR sits 5 px lower.
+
+**Masters** (the frames bucket; `scripts/lib/seventh-reprint.mjs`, built by
+`scripts/import-cc-frames.mjs` with 4.10a's steps). Card Conjurer's Seventh
+drawing IS the reprints' drawing; as drawn it is their colour on white, red,
+green, the artifact, the plain land and the colourless frame; its left side
+sits 6–8 px right of the prints' and its box ends 7 px short. So:
+
+- **Re-cut** onto the 2024 prints edge by edge (`reprintEdgesFor`: the
+  outer frame and art window shared, each key's own text box; the frame
+  centred on the originals' 749.7 px). Edge RMS against each key's print
+  median 0.4–1.7 px.
+- **As drawn**: w r g, `a` (the artifact frame), `c` (the pack's `c.png`, the
+  2024 COLOURLESS frame — MH3 #384–389, INR #329–332 — drawn at 2010 × 2814,
+  worked at 1500 × 2100) and the plain land: frame body / box ΔE 4.3 / 4.4,
+  3.1 / 6.7, 6.5 / 3.8, 2.7 / 7.6, 0.7 / 0.7, 5.5 / 4.0.
+- **Toned** (owner answer 3; 4.10a's recipe A, `REPRINT_TONES`): blue (the
+  2024 frame is a teal, 17 off as drawn), black and gold — the frame body and
+  box by an offset with the drawing's texture kept, a gain per bevel side
+  (black's near-black sides by an offset): 0.2–0.6. And, found in the build,
+  the five basic lands' coloured boxes (6–14 off as drawn, lighter and more
+  saturated): the box alone moved onto Commander Masters' and Innistrad
+  Remastered's basics, read on its margins clear of the mana symbol: 0.6–2.6.
+- **Keys**: `retroreprint` w u b r g m, `c` the colourless frame and `a` the
+  artifact frame a colourless ARTIFACT paints (`artifactMasterKeys`; one `c`
+  tick publishes both); `retrolandreprint` `c` the plain land, w–g the
+  basics, `m` the PLAIN land again — the same drawing as `c` (owner
+  2026-12-05): the reprints' three-colour lands print its orange box (BRC
+  #179 Crumbling Necropolis ΔE2000 0.7–3.2 from its own set's plain lands,
+  #173 Arcane Sanctum a paler scan of the same drawing), so they import exact
+  onto it, and a two-colour land with its switch off draws it; never
+  retroland's gold-box stand-in. It is ticked with the other keys: the pairs
+  ride its tick (V-A). And the ten pairs built as retroland's (4.6h:
+  the plain land whole, the box and its ring blended 40 → 60 %W — Ravnica
+  Remastered's twenty duals), each side the coloured land AS DRAWN (the
+  layer's `untoned`): the basics' box tone is the five basic masters' alone
+  — the duals print their boxes lighter than the basics', 1.7–7.7 from the
+  sides as drawn (mean 4.5) where the basics' tone read 6.0–16.8 (the #870
+  check; ΔE76 of the per-strip medians on the box's margins).
+
+**Profile** (`RETROREPRINT`, `RETROLANDREPRINT`): RETRO's slots with the
+art slot on the masters' window (174–1328 × 211–1136 px), the name 5 px
+lower, the type line 4 px and the P/T 6 px higher (white-ink rows on 46 prints
+of the 2024 family: name baseline 168, type line 1225, P/T 1956). No white
+border (no reprint prints one), one gold (as the originals).
+
+**In the creator.** `TEMPLATE_SKIN_VARIANTS.retro` / `.retroland`: a
+Variation beside the Retro standard and land frame, labelled "2021
+Reprints"; the frame gallery sits it with the Retro border. A PICK only
+(owner answer 10, `PICK_ONLY_FRAMES` / `isPickOnlyFrame`): never a new
+card's default or a kind chip's first frame (`firstAvailableFrame`), never a
+random or AI pick, never another frame's stand-in (`resolvePublishedFrame`'s
+fallback); asked for by name it is honoured. `TREATMENT_KINDS`: the
+spell frame for creatures, instants, sorceries, enchantments and artifacts,
+the land frame for lands — no token, walker or layout kind (4.10g).
+
+**Imports** (`retro/reprint`, four rules before `masterpiece`, `showcase`
+and the 1997 era rules): a black-bordered spell, creature, artifact,
+enchantment or land on the 1997 frame released from 2021 — not Secret Lair
+(mixed designs), The List (its copies are their sources' look) or a walker,
+token, layout or double-faced card — lands on the reprint frame once it is
+verified in the card's colour, `exact`, every other old-frame gap still
+naming its own item (the tombstone mark stays nearest). A two-colour GOLD
+card is exact there too: the reprints print one gold frame, as the originals
+do (`GOLD_PAIR_TEMPLATES`; 21 prints read, left against right within the
+gold master's own shading); a HYBRID card (RVR #363 Deathrite Shaman: the
+body split black | green over a parchment box) stays nearest on the
+`two-colour-hybrid` gap. A two-colour LAND lands on the land frame's pairs
+once its `m` is ticked — the pairs ride that tick, as retroland's (V-A) —
+and a three-colour land on the plain land, `m` (BRC #173 / #179).
+Until then it lands
+where it always did: retro / retroland nearest, or — for The Brothers' War
+Retro Artifacts (a masterpiece set), the Aftermath's six retro showcases and
+a coloured artifact (owner answer 6: it prints its colour's frame) — the M15
+frame. The 2024 Eldrazi land on the frame's own `c`. Time Spiral's
+timeshifted cards (2006) stay `nearest` (owner answer 7).
+
+Tests: `tests/unit/frames/retro-reprint-importer.test.ts`,
+`tests/unit/cards/retro-reprint-profile.test.ts`,
+`tests/unit/scryfall/retro-reprint-imports.test.ts`.
 
 ### The 2003 frame (4.10b, layout v47)
 

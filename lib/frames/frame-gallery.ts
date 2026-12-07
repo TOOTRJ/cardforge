@@ -163,8 +163,8 @@ function savableColorKeys(kind: CardKind, availableColorKeys: readonly FrameColo
 function sectionOf(choice: Pick<FrameChoice, "group" | "era">): FrameGallerySectionId {
   if (choice.group === "showcase" || choice.era === "showcase") return "showcase";
   if (choice.group === "layout") return "layouts";
-  // A variation of the 2015 frame; one of an older border would sit with
-  // its border (none exists today).
+  // A variation of the 2015 frame; one of an older border sits with its
+  // border (Retro's 2021 reprints, TODO 4.10e).
   if (choice.group === "skin" && choice.era === "m15") return "variations";
   return choice.era;
 }

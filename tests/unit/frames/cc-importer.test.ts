@@ -276,6 +276,9 @@ describe("Card Conjurer recipe", () => {
       // The 1997 frame (TODO 4.10a; tests/unit/frames/retro-1997-importer.test.ts).
       "retro",
       "retroland",
+      // …and its 2021+ reprint look (TODO 4.10e; tests/unit/frames/retro-reprint-importer.test.ts).
+      "retrolandreprint",
+      "retroreprint",
       // The saga (TODO 4.21c; its own describe below).
       "saga",
       "sagadfcfront",

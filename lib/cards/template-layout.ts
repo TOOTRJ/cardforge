@@ -3573,6 +3573,52 @@ const RETROLAND: FrameProfile = {
 };
 
 // ---------------------------------------------------------------------------
+// Retro, 2021 reprints (TODO 4.10e; owner 2026-12-05) — the 1997 frame as
+// its REPRINTS print it, Time Spiral Remastered 2021 → today, defined by the
+// newest family (Ravnica Remastered, Modern Horizons 3, Innistrad
+// Remastered): the originals' layout, lettering and ink — so every text
+// slot is RETRO's — in the reprints' colours, on their shape.
+//
+// MASTERS: the frames bucket. Card Conjurer's Seventh drawing (the
+// reprints' own) re-cut edge by edge onto the 2024 prints, as drawn but for
+// blue, black and gold, which are toned onto them (scripts/lib/
+// seventh-reprint.mjs; docs/FRAMES.md "The 1997 frame's reprint look").
+// `c` is the 2024 COLOURLESS (Eldrazi) frame; a colourless ARTIFACT paints
+// the artifact frame `a` (artifactMasterKeys).
+//
+// What differs from RETRO, measured on 46 prints of the 2024 family:
+//   - the art window: 173.3–1328.0 × 210.3–1136.5 px (the frame 2.5 px
+//     wider a side than the originals', the window's top 2 px lower);
+//   - the name sits 5 px lower, the type line 4 px and the P/T 6 px higher
+//     (white-ink rows: name baseline 168 against 163, type line 1225
+//     against 1229, P/T 1956 against 1962; the artist line within 1 px).
+// No white border (no reprint prints one), no two-colour gold (one gold
+// card, as the originals).
+// ---------------------------------------------------------------------------
+/** The reprint masters' art window (173.3–1328.0 × 210.3–1136.5 px on every
+ *  key of both templates), covered with ≥ 0.05 % of the card to spare. */
+const RETRO_REPRINT_ART_SLOT: Rect = { topPct: 9.9667, leftPct: 11.4933, widthPct: 77.1, heightPct: 44.1952 };
+const RETROREPRINT: FrameProfile = {
+  ...RETRO,
+  label: "Retro (2021 reprints)",
+  artSlot: RETRO_REPRINT_ART_SLOT,
+  artifactMasterKeys: { c: "a" },
+  title: { ...RETRO.title, dy: (3.4 + 5) / 1500 },
+  type: { ...RETRO.type, dy: (6.1 - 4) / 1500 },
+  pt: { ...RETRO.pt!, rect: { ...RETRO.pt!.rect, topPct: RETRO.pt!.rect.topPct - (6 / 2100) * 100 } },
+};
+// Retro land, 2021 reprints: the land frame of the same masters — `c` the
+// plain land's orange box, w–g the basics' coloured boxes, `m` a stand-in
+// never ticked; no mana cost.
+const RETROLANDREPRINT: FrameProfile = {
+  ...RETROREPRINT,
+  label: "Retro Land (2021 reprints)",
+  hideCost: true,
+  artifactMasterKeys: undefined,
+  copyrightSlot: { ...RETRO_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
+};
+
+// ---------------------------------------------------------------------------
 // Modern border (2003) — the frame of Eighth Edition 2003 → Journey into Nyx
 // 2014 as its LATER drawing printed it (Champions of Kamigawa 2004 on; TODO
 // 4.10b; owner 2026-10-07: the artwork swapped in the same sweep as the text
@@ -11094,6 +11140,11 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // its colours. No hybrid dress on any of them (a 2003 hybrid card splits
   // the frame body itself: not built).
   retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER },
+  // The 1997 frame's reprint look (TODO 4.10e): the land frame's two-colour
+  // pairs as retroland's (Ravnica Remastered's twenty duals), no white
+  // border (no reprint prints one).
+  retroreprint: RETROREPRINT,
+  retrolandreprint: { ...withPairInk(RETROLANDREPRINT, "c"), twoColorMasters: ["split"], twoColorForLands: true },
   modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER },
   modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER },
   future: FUTURE,
