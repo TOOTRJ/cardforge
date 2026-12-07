@@ -427,6 +427,39 @@ describe("Q1: the same card lands on the same frame whatever order it was typed 
     expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, verified));
   });
 
+  // The re-check's order matrix, through the form: every order of three
+  // edits on two tick lists ends where ONE evaluation of the saved card says
+  // (a colour the frame in view isn't verified in is not offered — the
+  // saved card is what the order made; the frame is its single answer).
+  const ORDERS = [
+    ["line", "costW", "white"],
+    ["line", "white", "costW"],
+    ["costW", "line", "white"],
+    ["costW", "white", "line"],
+    ["white", "line", "costW"],
+    ["white", "costW", "line"],
+  ];
+  it.each(
+    [
+      ["fuse/r", [...BASE, ...combos("fuse", ["r"])]],
+      ["fuse/r + fuse/w", [...BASE, ...combos("fuse", ["r", "w"])]],
+    ].flatMap(([name, verified]) => ORDERS.map((order) => [name as string, order.join(" > "), verified as string[]] as const)),
+  )("the order matrix — %s: %s", { timeout: 60_000 }, async (_name, order, verified) => {
+    await newSplit({ verifiedFrameKeys: verified });
+    for (const edit of order.split(" > ")) {
+      if (edit === "line") await typeRules("rules_text", WEAR);
+      else if (edit === "costW") await typeBackCost("{W}");
+      else {
+        await goTo("Card");
+        const radiogroup = screen.getByRole("radiogroup", { name: "Color identity" });
+        const white = within(radiogroup).getAllByRole("radio").find((c) => /^white/i.test(c.textContent ?? ""))!;
+        if (white.getAttribute("aria-disabled") !== "true") await click(white);
+      }
+    }
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe(singleEvaluation(payload as never, verified));
+  });
+
   it("the part-colour switch is an input too: off, the red card wears the dress with its {W} half in red; on again, back to split", async () => {
     await newSplit({ verifiedFrameKeys: FUSE_R_ONLY });
     await typeBackCost("{W}");
@@ -541,6 +574,78 @@ describe("Q1: the line typed key by key never flips the frame under the caret (L
       fireEvent.blur(rulesBox("rules_text")!);
     });
     expect(onDress()).toBe("fuse");
+  });
+
+  it("E1: \"Fuse\", a pause (onto the dress), then the reminder at a keystroke every 120 ms: no flip while typing — every key restarts the wait", async () => {
+    await newSplit();
+    await goTo("Text & stats");
+    await half("Left half");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const seen: string[] = [];
+    for (let i = 1; i <= FUSE_LINE_TEXT.length; i += 1) {
+      const prefix = FUSE_LINE_TEXT.slice(0, i);
+      const box = rulesBox("rules_text")!;
+      await act(async () => {
+        box.textContent = "Destroy target artifact.\n" + prefix;
+        fireEvent.input(box);
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(prefix === "Fuse" ? 500 : 120);
+      });
+      seen.push(onDress());
+    }
+    // "F", "Fu", "Fus" on split; the pause after "Fuse" settles onto the
+    // dress; nothing flips from there.
+    expect(seen.slice(0, 3)).toEqual(["split", "split", "split"]);
+    expect(new Set(seen.slice(3))).toEqual(new Set(["fuse"]));
+    await act(async () => {
+      vi.advanceTimersByTime(FUSE_FOLLOW_SETTLE_MS);
+    });
+    expect(onDress()).toBe("fuse");
+  });
+
+  it("E1c: on the dress with the keyword alone, the reminder appended a key at a time: no flip", async () => {
+    await newSplit();
+    await typeRules("rules_text", "Destroy target artifact.\nFuse");
+    expect(onDress()).toBe("fuse");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const seen: string[] = [];
+    const rest = FUSE_LINE_TEXT.slice("Fuse".length);
+    for (let i = 1; i <= rest.length; i += 1) {
+      const box = rulesBox("rules_text")!;
+      await act(async () => {
+        box.textContent = "Destroy target artifact.\nFuse" + rest.slice(0, i);
+        fireEvent.input(box);
+      });
+      await act(async () => {
+        vi.advanceTimersByTime(120);
+      });
+      seen.push(onDress());
+    }
+    expect(new Set(seen)).toEqual(new Set(["fuse"]));
+    await act(async () => {
+      vi.advanceTimersByTime(FUSE_FOLLOW_SETTLE_MS);
+    });
+    expect(onDress()).toBe("fuse");
+  });
+
+  it("a pause on a half-typed line is the maker's: \"Fuse (\" left alone for the wait goes back to split", async () => {
+    await newSplit();
+    await typeRules("rules_text", "Destroy target artifact.\nFuse");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const box = rulesBox("rules_text")!;
+    await act(async () => {
+      box.textContent = "Destroy target artifact.\nFuse (";
+      fireEvent.input(box);
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(FUSE_FOLLOW_SETTLE_MS - 1);
+    });
+    expect(onDress()).toBe("fuse");
+    await act(async () => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(onDress()).toBe("split");
   });
 
   it("unmounted while it waits: nothing runs after", async () => {
@@ -667,11 +772,32 @@ describe("Q1: the AI never lands a card on the dress", () => {
     expect(payload.frame_style?.template).toBe("split");
   });
 
-  it("…and the maker's own typing after it follows again", async () => {
+  it("E7: an idea's Fuse line on split stays there when the maker then changes the second half's cost (N1)", async () => {
+    await newSplit();
+    ai.idea = { rules_text: WEAR };
+    await click(screen.getByTestId("apply-idea"));
+    await typeBackCost("{R}");
+    expect(await templateSaved()).toBe("split");
+  });
+
+  it("…the idea's line taken off and typed again is a round trip: nothing moves (N1)", async () => {
     await newSplit();
     ai.idea = { rules_text: WEAR };
     await click(screen.getByTestId("apply-idea"));
     await typeRules("rules_text", "Destroy target artifact.");
+    await typeRules("rules_text", WEAR);
+    expect(await templateSaved()).toBe("split");
+  });
+
+  it("…and once the maker's own edits change the answer, the card follows again (the token text box's rule)", async () => {
+    await newSplit();
+    ai.idea = { rules_text: WEAR };
+    await click(screen.getByTestId("apply-idea"));
+    // The line off: the follow's answer is split, the frame it wears.
+    await typeRules("rules_text", "Destroy target artifact.");
+    await goTo("Card");
+    await chip("Color identity", /^white/i);
+    // A white card with a Fuse line: the dress, the maker's own answer.
     await typeRules("rules_text", WEAR);
     expect(await templateSaved()).toBe("fuse");
   });

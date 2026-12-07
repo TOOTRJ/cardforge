@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { FRAME_TEMPLATE_VALUES, type GameSystem } from "@/types/card";
 import { FRAME_COLOR_KEYS, frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
@@ -103,19 +103,33 @@ afterEach(() => {
 
 /** The import dialog's way in: a new card, the printing imported over it
  *  (the form stays dirty — no reset follows, as the deck pre-fill's does). */
-async function importInDialog(card: ScryfallCard, verified: readonly string[]) {
+async function importInDialog(
+  card: ScryfallCard,
+  verified: readonly string[],
+  /** An admin's frame preview: the published set (the import route's). */
+  preview?: { published: readonly string[] },
+) {
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false }), { status: 200 })));
   actions.recordFrameRequestAction.mockResolvedValue({ ok: true });
   actions.createCardAction.mockResolvedValue({ ok: true, cardId: "44444444-4444-4444-8444-444444444444", slug: "imported" });
   render(
-    <CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={[...verified]} />,
+    <CardCreatorForm
+      mode="create"
+      userId={USER}
+      ownerUsername="tester"
+      gameSystems={GAME_SYSTEMS}
+      aiConfigured
+      verifiedFrameKeys={[...verified]}
+      {...(preview ? { framePreview: { param: "fuse", publishedKeys: [...preview.published], walkthrough: null } as never } : {})}
+    />,
   );
   // The maker typed something first: the form is dirty before the import.
   await goTo("Identity");
   await act(async () => {
     fireEvent.change(document.querySelector("[name='title']")!, { target: { value: "Something" } });
   });
-  const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(verified));
+  // (The import route finalizes against the published set.)
+  const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(preview?.published ?? verified));
   importer.payload = { patch: JSON.parse(JSON.stringify(patch)), importedArtUrl: ART, source: { name: card.name, scryfallUri: null } };
   await act(async () => {
     fireEvent.click(screen.getByTestId("import-apply"));
@@ -291,5 +305,89 @@ describe("after the import, the follow starts from the import's frame", () => {
     const payload = await saveAsDraft();
     expect(payload.frame_style?.template).toBe("split");
     expect(payload.import_unchanged).toBe(false);
+  });
+});
+
+// The re-check of #877 (N1, L1).
+const withoutFuseLines = (text: string | null | undefined) =>
+  (text ?? "")
+    .split("\n")
+    .filter((line) => !/^\s*fuse\b/i.test(line))
+    .join("\n");
+/** The second part's Identity tab. */
+async function rightHalfIdentity() {
+  await goTo("Identity");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("tab", { name: /^Right half/ }));
+  });
+}
+
+describe("N1: a frame the import settled stands — an edit undone never moves it", () => {
+  // Fast // Furious (a playtest card: the import lands it on split whatever
+  // is ticked), red // red — the follow would put it on the dress in red.
+  it.each([
+    ["the dress in red alone", DRESS_RED],
+    ["everything ticked", EVERYTHING],
+  ] as const)("the part-colour switch off and on again: still split, still untouched — %s", { timeout: 60_000 }, async (_db, verified) => {
+    const card = printing("unk-20250218");
+    expect(landingOf(card, verified)).toBe("split");
+    await importInDialog(card, verified);
+    for (let i = 0; i < 2; i += 1) {
+      await rightHalfIdentity();
+      await act(async () => {
+        fireEvent.click(screen.getByRole("switch", { name: /each part in its own colour/i }));
+      });
+    }
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+    expect(payload.import_unchanged).toBe(true);
+  });
+
+  it("the part-colour switch off alone (the follow's answer unchanged): still split", { timeout: 60_000 }, async () => {
+    await importInDialog(printing("unk-20250218"), EVERYTHING);
+    await rightHalfIdentity();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("switch", { name: /each part in its own colour/i }));
+    });
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+  });
+});
+
+describe("L1 (the re-check): an admin's frame preview gates a save that is no preview on the published set, in the first part's own colour", () => {
+  // Everything published but the dress in blue, which the admin previews.
+  const PUBLISHED = EVERYTHING.filter((key) => key !== "fuse/u");
+
+  it.each(["dgm-134", "dgm-129"])("%s: the Fuse lines off, then the left one typed again — still split (a round trip)", { timeout: 60_000 }, async (key) => {
+    const card = printing(key);
+    await importInDialog(card, EVERYTHING, { published: PUBLISHED });
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(PUBLISHED)) as unknown as { rules_text?: string; back_face?: { rules_text?: string } };
+    await typeRules("rules_text", withoutFuseLines(patch.rules_text));
+    await typeRules("back_face.rules_text", withoutFuseLines(patch.back_face?.rules_text));
+    await typeRules("rules_text", patch.rules_text ?? "");
+    const payload = await saveAsDraft();
+    expect(payload.frame_style?.template).toBe("split");
+  });
+
+  it("dgm-134 Turn // Burn, its second colour changed on the way (no round trip): the dress refused in blue — still split", { timeout: 60_000 }, async () => {
+    const card = printing("dgm-134");
+    await importInDialog(card, EVERYTHING, { published: PUBLISHED });
+    const patch = finalizeImportMatch(mapScryfallToFormPatch(card), new Set(PUBLISHED)) as unknown as { rules_text?: string; back_face?: { rules_text?: string } };
+    await typeRules("rules_text", withoutFuseLines(patch.rules_text));
+    await typeRules("back_face.rules_text", withoutFuseLines(patch.back_face?.rules_text));
+    // Burn's colour row: red off, white on.
+    await rightHalfIdentity();
+    const row = screen.getByRole("group", { name: "Second part's colour" });
+    await act(async () => {
+      fireEvent.click(within(row).getByRole("button", { name: /^red/i }));
+    });
+    await act(async () => {
+      fireEvent.click(within(row).getByRole("button", { name: /^white/i }));
+    });
+    await typeRules("rules_text", patch.rules_text ?? "");
+    const payload = (await saveAsDraft()) as { frame_style?: { template?: string; firstPartColor?: string[] }; back_face?: { color_identity?: string[] } };
+    expect(payload.back_face?.color_identity).toEqual(["white"]);
+    expect(payload.frame_style?.firstPartColor).toEqual(["blue"]);
+    expect(payload.frame_style?.template).toBe("split");
   });
 });

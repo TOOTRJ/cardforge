@@ -6454,24 +6454,33 @@ portrait frame). Every 2015-frame fuse card is two colours.
   whose right half costs {W} stays on split until `fuse/w` is ticked beside
   `fuse/r`, whichever was typed first, and the dress never draws that half
   in the card's colour instead; back on split it reads the second part as
-  the colour follow leaves it there. In an admin's `?previewFrames=` session
-  the frame gate counts the previewed combos (a save on one is a flagged
-  frame preview, which createCardAction does not gate, as for every creator
-  follow), and the second part's colour is judged on the set the action
-  gates it with: the PUBLISHED one where the frame combo is published (no
-  preview: a previewed-only white half would be refused), the pickable one
-  where the save is itself a preview. A change of the
-  halves' text alone waits `FUSE_FOLLOW_SETTLE_MS` (400 ms) after the last
-  keystroke, or until a field loses focus, so typing the line never flips
-  the frame under the caret ("Fuse", "Fuse (", the whole line); any other
-  input acts at once; the wait is cancelled when the form goes. The maker's
-  typing alone: real edits. A Variations pick sticks (Standard or Fuse; a
-  Frame-section pick or another kind goes back to automatic, the token text
-  box's rule); an import, an AI fill or an idea SETTLES it — an import lands
-  where the import lands it and saves untouched, and the AI never lands a
-  card on the dress — and the follow starts again from that frame; an edit
-  and a remix never move (stored cards keep their frame); the admin's
-  walk-through pins its combo. An ADDITION: no bump, no sweep.
+  the colour follow leaves it there. Both gates are judged on the set the
+  action will gate with: in an admin's `?previewFrames=` session, a save the
+  creator FLAGS as a frame preview (the payload's `frame_preview`,
+  `isFramePreviewSave`, which the server trusts for an admin) is gated on
+  nothing, so the pickable set; every other save on the PUBLISHED set, in
+  `frameGateColors`' colour (the first part's own) — a Turn // Burn whose
+  gold `fuse/m` is published carries no flag, so the dress is judged in its
+  blue first half and refused while only `fuse/u` is previewed. The follow
+  moves the card one step at a time (`fuseFollowStep`, the token text box's
+  rule): only a frame it would itself have chosen for the inputs it last
+  judged. So for a card the maker typed the order never matters, while a
+  frame an import, an AI fill or an idea SETTLED on — an import lands where
+  the import lands it and saves untouched, the AI never lands a card on the
+  dress — stands until the maker's own edits change the follow's answer to
+  the frame it wears, and an edit undone (the inputs back to the settled
+  ones) never moves anything (the Fast // Furious playtest card stays on
+  split, untouched, when "Each part in its own colour" goes off and on). A
+  change of the halves' text waits `FUSE_FOLLOW_SETTLE_MS` (400 ms) after
+  the LAST keystroke — every keystroke restarts a pending wait — or until a
+  field loses focus, so the frame never flips while the maker is typing
+  ("Fuse", "Fuse (", the whole line); any other input acts at once; the
+  wait is cancelled when the form goes. Real edits only. A Variations pick
+  sticks (Standard or Fuse; another kind is automatic again, and a
+  Frame-section pick that disagrees with the halves stands as a settled
+  frame does); an edit and a remix never move (stored cards keep their
+  frame); the admin's walk-through pins its combo. An ADDITION: no bump, no
+  sweep.
 - **The note** (owner Q3, `components/creator/fuse-bar-note.tsx`): on the
   dress alone, the Text step says ONE note under each half's rules toolbar —
   "The bar prints your card's Fuse line." — with an **Add Fuse** button
@@ -6559,12 +6568,14 @@ portrait frame). Every 2015-frame fuse card is two colours.
   state and words),
   `tests/unit/components/creator-fuse-follow.test.tsx` (the follow, the
   same card on the same frame whatever the typing order, an admin's frame
-  preview, the line typed key by key under fake timers, a pick sticking, an
-  edit / remix / AI fill / idea never moving, the note and Add Fuse with the
-  focus, through the real form) and
-  `tests/unit/components/creator-fuse-follow-import.test.tsx` (an import
-  lands where the import lands it and saves untouched, on three tick lists,
-  both ways in); the visual matrix's `fuse/…` cases and the parity cases. Print-vs-bake
+  preview, the line typed key by key and a pause under fake timers, a pick
+  sticking, an edit / remix never moving, an AI fill / idea never landing
+  and its frame standing, the note and Add Fuse with the focus, through the
+  real form) and `tests/unit/components/creator-fuse-follow-import.test.tsx`
+  (an import lands where the import lands it and saves untouched, on three
+  tick lists, both ways in; a settled frame and an edit undone; Turn // Burn
+  and Give // Take in an admin's preview); the visual matrix's `fuse/…`
+  cases and the parity cases. Print-vs-bake
   sheets: `design-backup/fuse/sheets/`.
 
 ### The Universes Beyond frames (4.25)

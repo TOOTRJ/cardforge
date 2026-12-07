@@ -57,11 +57,13 @@ import {
   fuseBarNoteOf,
   fuseFollowFrameFor,
   fuseFollowSaveRefusal,
+  fuseFollowStep,
   fuseFollowTarget,
   halvesHoldFuseLine,
   intendedSecondPartColors,
   withFuseLineAdded,
   type FuseFollowCard,
+  type FuseFollowInputs,
   type FuseFollowState,
 } from "@/lib/creator/fuse-follow";
 import { FRAME_TEMPLATE_VALUES, TEMPLATE_SKIN_VARIANTS, type ColorIdentity, type FrameTemplate } from "@/types/card";
@@ -328,6 +330,32 @@ describe("fuseFollowTarget: one answer for the card as it stands (M1 of #877's c
     expect(fuseFollowTarget(wearTear({ cost: "{W}" }), { pickable, published })).toBe("split");
   });
 
+  it("…and a save that is no preview is gated on the published set in the FIRST part's own colour (the re-check's L1: Turn // Burn)", () => {
+    // Everything published but the dress in blue, which the admin previews.
+    const published = only(...SPLIT, "split/m", "fuse/r", "fuse/w", "fuse/m");
+    const pickable = only(...published, "fuse/u");
+    // The flag the payload carries reads the card's colour (gold: fuse/m is
+    // published → no preview); the action then gates in frameGateColors'
+    // colour — the first part's blue.
+    const previewSave = (template: FrameTemplate) => !published.has(`${template}/m`);
+    const turnBurn: FuseFollowState = {
+      ...wearTear({ colors: ["multicolor"], cost: "{1}{R}", backColors: ["red"], followsCost: false }),
+      card: { ...wearTear().card, colorIdentity: ["multicolor"], frameStyle: { partColor: true, firstPartColor: ["blue"] } },
+    };
+    expect(fuseFollowTarget(turnBurn, { pickable, published, previewSave })).toBe("split");
+    // The action agrees: its frame gate refuses the dress in blue.
+    expect(fuseFollowSaveRefusal("fuse", { ...turnBurn.card, backColors: ["red"] }, published)).toMatch(/blue/);
+    // Give // Take's green first half: the same.
+    const giveTake: FuseFollowState = {
+      ...turnBurn,
+      card: { ...turnBurn.card, frameStyle: { partColor: true, firstPartColor: ["green"] } },
+      secondPart: { colors: ["blue"], cost: "{2}{U}", followsCost: false },
+    };
+    expect(fuseFollowTarget(giveTake, { pickable, published, previewSave })).toBe("split");
+    // With fuse/u published too, Turn // Burn wears the dress.
+    expect(fuseFollowTarget(turnBurn, { pickable, published: only(...published, "fuse/u"), previewSave: () => false })).toBe("fuse");
+  });
+
   it("any other kind or frame as it is", () => {
     const keys = keysOf(only(...SPLIT, "fuse/r"));
     expect(fuseFollowTarget(wearTear({ kind: "aftermath", template: "split" }), keys)).toBe("split");
@@ -385,6 +413,95 @@ describe("fuseFollowTarget: one answer for the card as it stands (M1 of #877's c
       }
     }
     expect(compared).toBeGreaterThan(400);
+  });
+});
+
+describe("fuseFollowStep: the follow moves only a frame it would itself have chosen (N1 of the re-check)", () => {
+  const keys = { pickable: new Set(["split/r", "split/w", "fuse/r"]), published: new Set(["split/r", "split/w", "fuse/r"]) };
+  const inputs = (over: { holds?: boolean; cost?: string; partColor?: boolean; colors?: ColorIdentity[] } = {}): FuseFollowInputs => ({
+    kind: "split",
+    holdsFuseLine: over.holds ?? true,
+    card: {
+      cardType: "instant",
+      supertype: null,
+      subtypes: [],
+      title: "Fast",
+      rulesText: "x",
+      colorIdentity: over.colors ?? ["red"],
+      frameStyle: { partColor: over.partColor ?? true },
+    },
+    secondPart: { colors: [], cost: over.cost ?? "{2}{R}", followsCost: true },
+  });
+  const step = (template: FrameTemplate, previous: FuseFollowInputs, next: FuseFollowInputs, settledHere = false) =>
+    fuseFollowStep({ template, previous, next, settledHere }, keys);
+
+  it("a frame that agrees with the follow follows", () => {
+    expect(step("split", inputs({ holds: false }), inputs())).toBe("fuse");
+    expect(step("fuse", inputs(), inputs({ holds: false }))).toBe("split");
+    expect(step("fuse", inputs(), inputs({ cost: "{W}" }))).toBe("split");
+  });
+
+  it("a frame it would not have chosen stands (Fast // Furious settled on split, E7)", () => {
+    // Settled on split with a Fuse line the dress is verified for: the follow
+    // would say fuse — the import said split.
+    expect(step("split", inputs(), inputs({ partColor: false }))).toBe("split");
+    expect(step("split", inputs({ partColor: false }), inputs())).toBe("split");
+    expect(step("split", inputs(), inputs({ cost: "{3}{R}" }))).toBe("split");
+  });
+
+  it("…until the maker's edits make the answer the frame's own; then it follows", () => {
+    // The line off: the answer is split, the frame it wears — no move…
+    expect(step("split", inputs(), inputs({ holds: false }))).toBe("split");
+    // …and the next edit follows.
+    expect(step("split", inputs({ holds: false }), inputs({ cost: "{3}{R}" }))).toBe("fuse");
+  });
+
+  it("a round trip back to the settled inputs never moves", () => {
+    expect(step("split", inputs({ holds: false }), inputs(), true)).toBe("split");
+    expect(step("fuse", inputs({ holds: false }), inputs({ holds: false }), true)).toBe("fuse");
+  });
+
+  it("a card the maker typed: any order of the same edits ends where one evaluation of the final card says (M1)", () => {
+    type Edit = (state: FuseFollowInputs) => FuseFollowInputs;
+    const edits: Record<string, Edit> = {
+      line: (x) => ({ ...x, holdsFuseLine: true }),
+      costW: (x) => ({ ...x, secondPart: { ...x.secondPart!, cost: "{W}" } }),
+      white: (x) => ({ ...x, card: { ...x.card, colorIdentity: ["white"] } }),
+      pcOff: (x) => ({ ...x, card: { ...x.card, frameStyle: { partColor: false } } }),
+    };
+    const permutations = <T,>(items: T[]): T[][] =>
+      items.length <= 1 ? [items] : items.flatMap((item, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]));
+    const tickLists = [
+      ["split/r", "split/w", "fuse/r"],
+      ["split/r", "split/w", "fuse/r", "fuse/w"],
+      ["split/r", "fuse/r", "fuse/w"],
+      ["split/r", "split/w", "fuse/w"],
+    ];
+    // (Each edit sets a field of its own, so every order makes the same card.)
+    const sets = [["line", "costW", "white"], ["line", "costW", "pcOff"], ["line", "pcOff", "white"], ["line", "white", "pcOff", "costW"]];
+    let checked = 0;
+    for (const ticks of tickLists) {
+      const k = { pickable: new Set(ticks), published: new Set(ticks) };
+      for (const set of sets) {
+        const start: FuseFollowInputs = { ...inputs({ holds: false, cost: "" }) };
+        const final = set.reduce((x, name) => edits[name]!(x), start);
+        const fromSplit = fuseFollowTarget({ ...final, template: "split" }, k);
+        const fromFuse = fuseFollowTarget({ ...final, template: "fuse" }, k);
+        if (fromSplit !== fromFuse) continue; // a card neither frame saves
+        for (const order of permutations(set)) {
+          let template: FrameTemplate = "split";
+          let state = start;
+          for (const name of order) {
+            const next = edits[name]!(state);
+            template = fuseFollowStep({ template, previous: state, next, settledHere: false }, k);
+            state = next;
+          }
+          expect(template, JSON.stringify({ ticks, order })).toBe(fromSplit);
+          checked += 1;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
   });
 });
 

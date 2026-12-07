@@ -19,15 +19,20 @@
 //     would quietly draw that half in the card's colour instead (the look
 //     it has, kept: the protective reading of Q1) — and a card the gates
 //     keep off both frames stays where it is. The creator runs it on the
-//     maker's typing alone (components/creator/card-creator-form.tsx): a
-//     Variations pick sticks (the token text box's rule, followTokenTextBox),
-//     an import, an AI fill or an idea settles it where it lands (the AI
-//     never lands a card on the dress — lib/cards/fuse-frame.ts
-//     withoutFuseFrames — and an import lands where the import lands it),
-//     an edit or a remix never moves (stored cards keep their frame), and a
-//     line being typed is waited for (FUSE_FOLLOW_SETTLE_MS) so the frame
-//     never flips under the caret mid-word. An ADDITION: no bump, no sweep,
-//     no badge; nothing is stored but the frame the maker saves.
+//     maker's typing alone (components/creator/card-creator-form.tsx), one
+//     step at a time (fuseFollowStep, the token text box's rule,
+//     followTokenTextBox): it moves only a frame it would itself have chosen
+//     for the inputs before the edit, so a frame an import, an idea or an AI
+//     fill settled on (the AI never lands a card on the dress —
+//     lib/cards/fuse-frame.ts withoutFuseFrames — and an import lands where
+//     the import lands it) stands until the maker's own edits change the
+//     answer to it, and an edit undone (the inputs back to the settled ones)
+//     never moves anything. A Variations pick sticks; an edit or a remix
+//     never moves (stored cards keep their frame); and while the maker types
+//     in a box the follow waits (FUSE_FOLLOW_SETTLE_MS after the last
+//     keystroke, or the box's blur), so the frame never flips under the
+//     caret. An ADDITION: no bump, no sweep, no badge; nothing is stored but
+//     the frame the maker saves.
 //
 //   * The note (Q3). On the dress the Text step says what the bar prints
 //     (fuseBarNoteOf): ONE note, "The bar prints your card's Fuse line.", an
@@ -59,11 +64,12 @@ export const FUSE_DRESS = { base: "split", template: "fuse" } as const satisfies
 };
 
 /** How long the follow waits after the last change of the halves' text
- *  before it moves the card (L2 of #877's check): typing the line key by
- *  key passes through "Fuse" (a Fuse line), "Fuse (" (none) and the whole
- *  line (one again), and the frame must not flip under the caret on each.
- *  A field losing focus, or any other input of the follow changing, acts
- *  at once. */
+ *  before it moves the card (L2 of #877's check and re-check): typing the
+ *  line key by key passes through "Fuse" (a Fuse line), "Fuse (" (none) and
+ *  the whole line (one again), and the frame must never flip while the
+ *  maker is still typing — so EVERY keystroke restarts a wait that is
+ *  pending, a pause of this long ends it, and a field losing focus, or any
+ *  other input of the follow changing, acts at once. */
 export const FUSE_FOLLOW_SETTLE_MS = 400;
 
 /** True when either half's text holds a Fuse line: the bar would print one
@@ -204,14 +210,16 @@ export type FuseFollowKeys = {
   /** The creator's pickable set (in a frame preview, verified ∪ previewed):
    *  the frame gate's, and the one the colour follow fills from. */
   pickable: ReadonlySet<string>;
-  /** The set createCardAction accepts for the second part's colour (the
-   *  published one; the same set outside a frame preview). */
+  /** The set createCardAction gates a save that is no frame preview with
+   *  (the published one; the same set outside a frame preview). */
   published: ReadonlySet<string>;
-  /** Whether the card's save on `template` would be an admin's FRAME
-   *  PREVIEW (the creator's own answer, isFramePreviewSave — its frame combo
-   *  previewed, not published): createCardAction gates no verification on
-   *  one, so its second part is judged on the pickable set there. Absent:
-   *  never (every account but an admin's preview). */
+  /** Whether the card's save on `template` would carry the FRAME PREVIEW
+   *  flag (the creator's own answer, previewSaveFor / isFramePreviewSave —
+   *  the payload's `frame_preview`, which the server trusts for an admin):
+   *  createCardAction gates no verification on such a save, so both gates
+   *  read the pickable set there; every other save is gated on the
+   *  published set. Absent: never (every account but an admin's preview,
+   *  where the two sets are one). */
   previewSave?: (template: FrameTemplate) => boolean;
 };
 
@@ -234,14 +242,48 @@ export type FuseFollowKeys = {
 export function fuseFollowTarget(state: FuseFollowState, keys: FuseFollowKeys): FrameTemplate {
   const { kind, template } = state;
   if (kind !== "split" || (template !== FUSE_DRESS.base && template !== FUSE_DRESS.template)) return template;
-  // The second part's colour on the set the action will gate it with: the
-  // published one, unless the save would be a frame preview, which the
-  // action doesn't gate (L1 of #877's check).
-  const saves = (on: FrameTemplate, backColors: readonly ColorIdentity[] | null) =>
-    fuseFollowSaveRefusal(on, { ...state.card, backColors }, keys.pickable, keys.previewSave?.(on) ? keys.pickable : keys.published) === null;
+  // Both gates on the set the action will gate with (L1 of #877's check
+  // and its re-check): a save the creator flags as a frame preview is not
+  // gated at all — the pickable set, so the creator's own offer — and any
+  // other save is gated on the PUBLISHED set, in the colours the action
+  // reads (frameGateColors: the first part's own colour where the card
+  // names one).
+  const saves = (on: FrameTemplate, backColors: readonly ColorIdentity[] | null) => {
+    const gateKeys = keys.previewSave?.(on) ? keys.pickable : keys.published;
+    return fuseFollowSaveRefusal(on, { ...state.card, backColors }, gateKeys, gateKeys) === null;
+  };
   if (state.holdsFuseLine && saves(FUSE_DRESS.template, intendedSecondPartColors(state.secondPart))) return FUSE_DRESS.template;
   if (saves(FUSE_DRESS.base, secondPartColorsOn(FUSE_DRESS.base, state.secondPart, keys.pickable))) return FUSE_DRESS.base;
   return template;
+}
+
+/** The follow's view of a card without its frame — what fuseFollowStep
+ *  compares across an edit. */
+export type FuseFollowInputs = Omit<FuseFollowState, "template">;
+
+/**
+ * Where ONE change of the card's inputs moves it (the follow's step, N1 of
+ * #877's re-check — the token text box's rule, followTokenTextBox): the
+ * follow moves only a frame it would itself have chosen for the inputs the
+ * frame was last judged on (`previous`). A frame it did not choose — one an
+ * import, an idea or an AI fill settled on, or a Frame-section pick that
+ * disagrees with the halves — stands until the maker's own edits change the
+ * follow's answer to the frame it wears; from then on it follows. And a
+ * net-zero round trip never moves anything: while the inputs are back to the
+ * ones the card was settled with (`settledHere`), the frame stays.
+ *
+ * For a card the maker typed the frame always agrees (every step moves it
+ * where the follow says), so the answer is fuseFollowTarget's on the inputs
+ * as they stand: the order of the typing never matters (M1).
+ */
+export function fuseFollowStep(
+  input: { template: FrameTemplate; previous: FuseFollowInputs; next: FuseFollowInputs; settledHere: boolean },
+  keys: FuseFollowKeys,
+): FrameTemplate {
+  const { template } = input;
+  if (input.settledHere) return template;
+  if (fuseFollowTarget({ ...input.previous, template }, keys) !== template) return template;
+  return fuseFollowTarget({ ...input.next, template }, keys);
 }
 
 /** Every Fuse line of a text, trimmed, as typed (lib/cards/fuse.ts
