@@ -1846,6 +1846,23 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            opt-in per card. Not verification-neutral: a tick on
 //            `mh2sketchpw` is judged at v78 (the badges are its look).
 //            MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION below — the ONE constant.
+//   v79 — the see-through colourless Case (TODO 4.5e PR 3, owner decision
+//            12a and answer 7, 2026-12-06): `case/c` was the class pack's
+//            artifact frame standing in (opaque); it is now the SEE-THROUGH
+//            frame MKM #1 Case of the Shattered Pact prints
+//            (scripts/build-case-see-through.mjs: m15/w → m15/c's transform
+//            on class/w), drawn with ONE picture under the whole frame
+//            (underFrameArt for "c", artSlot = the rect). An ADDITION in all
+//            but name, as v57 was: `case/c` was never ticked (its reference
+//            a documented null until this version) and the save's gate
+//            refuses an unticked combo, so no stored card is on it; the
+//            visual gate records the master swap as a bump, so it is one,
+//            "sweep", never a badge, and it re-bakes NOTHING. Template-scoped
+//            to `case` (V79_CASE_SEE_THROUGH_TEMPLATES) and card-scoped
+//            (v79Changed): a card that paints the colourless master; every
+//            other Case colour bakes byte-identical. Verification-neutral:
+//            it changes only the one combo no tick holds.
+//            CASE_SEE_THROUGH_C_LAYOUT_VERSION below — the ONE constant.
 // ---------------------------------------------------------------------------
 
 /** The Lord of the Rings scroll showcase re-sourced from Card Conjurer
@@ -2204,7 +2221,17 @@ export const MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION = 78;
  *  ticked: an unticked frame saves no card). Frozen with v78. */
 export const V78_MH2_SKETCH_WALKER_TEMPLATES: readonly string[] = ["mh2sketchpw"];
 
-export const CARD_LAYOUT_VERSION = MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION;
+/** The see-through colourless Case (TODO 4.5e PR 3): `case` cards that
+ *  paint the colourless master — none at merge (never ticked before v79).
+ *  ITS version lives here alone — CARD_LAYOUT_VERSION, the scopes, the
+ *  verification list and the rollout below read this constant — so a bump
+ *  that merges first moves it in one place (this constant and the test's
+ *  `V` move together). Frozen once it ships. */
+export const CASE_SEE_THROUGH_C_LAYOUT_VERSION = 79;
+/** v79's template. Frozen with v79. */
+export const V79_CASE_SEE_THROUGH_TEMPLATES: readonly string[] = ["case"];
+
+export const CARD_LAYOUT_VERSION = CASE_SEE_THROUGH_C_LAYOUT_VERSION;
 
 /** The first layout whose stored bakes are ROUND (v31, TODO 3.26). An older
  *  stamp — or a null one, whose bake may predate it — is a square bake with
@@ -2465,6 +2492,10 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // The MH2 sketch walker's own white loyalty badges: every card on
   // `mh2sketchpw` — none at merge (never ticked before v78).
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: V78_MH2_SKETCH_WALKER_TEMPLATES,
+  // The see-through colourless Case: `case` — card-scoped below to a card
+  // that paints the colourless master (v79Changed); none at merge.
+  // Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS).
+  [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: V79_CASE_SEE_THROUGH_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2688,6 +2719,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   DISPLAY_KERNING_LAYOUT_VERSION,
   CUSTOM_SYMBOLS_LAYOUT_VERSION,
   LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION,
+  CASE_SEE_THROUGH_C_LAYOUT_VERSION,
 ];
 
 /** TEMPLATE_SCOPED_VERSIONS with VERIFICATION_TEMPLATE_SCOPES laid over it
@@ -2961,6 +2993,14 @@ function v35Changed(card: ScopeCard): boolean {
 function v57Changed(card: ScopeCard): boolean {
   if (card.color_identity === undefined) return true;
   return pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity)) === "c";
+}
+
+/** Whether layout v79 (the see-through colourless Case) changed a card's
+ *  bake, on `case` (the template scope): the card paints the colourless
+ *  master — v57's rule on its own frame. A row without its identities →
+ *  conservative. */
+function v79Changed(card: ScopeCard): boolean {
+  return v57Changed(card);
 }
 
 /**
@@ -3654,6 +3694,9 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // rules text, rows, back face, name or nickname names `{*CODE}` —
   // customSymbolsChanged.
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: customSymbolsChanged,
+  // v79 — the see-through colourless Case: on `case` (the template scope), a
+  // card that paints the colourless master — v79Changed.
+  [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: v79Changed,
 };
 
 /**
@@ -3783,6 +3826,7 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
+  [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: "sweep", // the see-through colourless Case MKM #1 prints (4.5e PR 3) where `case/c` was the artifact frame standing in — never ticked, so no stored card is on it: the visual gate records the master swap as a bump; re-bakes nothing
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the MH2 sketch walker's own white loyalty badges (print's, the M15 badges inverted; owner 2026-12-05) where it drew the M15 set's dark ones — template-scoped to mh2sketchpw, which no card is saved on at merge (never ticked before it: an unticked frame saves no card), so the sweep re-bakes nothing; never a badge
   [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: "sweep", // the pipglyph.com mark on split and battle down the left border in print's legal-line column, turned with the card (owner 2026-11-30), where it lay flat in the bottom border; a paid clean download's footer text there too — a correction of what both renderers drew against the prints (MH2 #123, MOM #149), template-scoped to the two (no public or unlisted card on either at merge), never a badge
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: "sweep", // the card owner's own mana symbols ({*CODE}: the symbol's picture, else a placeholder disc; owner 2026-11-09) — where both renderers drew nothing; card-scoped to texts that name a code (no public or unlisted card at merge), never a badge

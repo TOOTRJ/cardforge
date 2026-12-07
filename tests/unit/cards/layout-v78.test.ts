@@ -63,8 +63,9 @@ describe("v78 — the MH2 sketch walker's own white loyalty badges", () => {
       expect(rebakeVerdictFor(row(t) as never, { kind: "sweep" }), t).toBe("stamp");
     }
     expect(rebakeVerdictFor(row("mh2sketchpw") as never, { kind: "sweep" })).toBe("rebake");
-    // A bake stamped v78 owes nothing.
-    expect(classifyForSweep(row("mh2sketchpw", V))).toBe("current");
+    // A bake stamped at the current version owes nothing (a later bump —
+    // v79, the see-through Case — scopes the sketch walker out).
+    expect(classifyForSweep(row("mh2sketchpw", CARD_LAYOUT_VERSION))).toBe("current");
   });
 
   it("…and no card can be on the sketch walker before it is ticked: the save's gate refuses every colour of an unticked frame", () => {

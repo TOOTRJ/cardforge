@@ -5857,11 +5857,19 @@ is ONE picture under the whole frame (`artSlot` = the rect, as m15pw/c and
 the station frames: the column shows the picture's left part, the
 translucent column and bars the rest — MKM #1's look). The importer leaves
 `case/c` out (`CASE_SEE_THROUGH_EXCLUDED`); `class/c` stays the artifact
-frame standing in (no colourless Class is printed).
+frame standing in (no colourless Class is printed). The master swap comes
+with **layout v79** (`CASE_SEE_THROUGH_C_LAYOUT_VERSION`), as v57's
+see-through Universes Beyond frame did: the visual gate holds main's
+baseline and the two `case/c` cases change, so it is a bump — "sweep",
+never a badge, template-scoped to `case` and card-scoped to a card that
+paints the colourless master (`v79Changed`), verification-neutral — and it
+re-bakes NOTHING: `case/c` was never ticked, so no stored card is on it
+(`tests/unit/cards/layout-v79.test.ts`).
 
-ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on any
-of the four templates' new pieces (the textured looks are new templates,
-`case/c` was never verified), and the pairs and the stamp are new switches
+ADDITIONS: no badge and no stored card re-baked — no stored card sits on
+any of the four templates' new pieces (the textured looks are new
+templates, needing no bump; `case/c` was never verified, its bump, v79,
+re-bakes nothing), and the pairs and the stamp are new switches
 each card opts into (a new card starts with them on, an import follows its
 printing). The AI is taught none of them until PR 4 (the designer and its
 lint): `classnyx` / `casenyx` are Class / Case frames by their profile
