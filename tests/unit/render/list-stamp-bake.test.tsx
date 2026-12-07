@@ -2,7 +2,8 @@ import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import { backPreviewData } from "@/lib/cards/faces";
-import { M15_LIST_STAMP, MODERN_LIST_STAMP, RETRO_LIST_STAMP, listStampInkBox, type ListStampSlot } from "@/lib/cards/list-stamp";
+import { listStampInkBox, type ListStampSlot } from "@/lib/cards/list-stamp";
+import { M15_LIST_STAMP, MODERN_LIST_STAMP, RETRO_LIST_STAMP } from "@/lib/cards/template-layout";
 import { renderCardImage, type RenderPreset } from "@/lib/render/card-image";
 import { serveStandInFrames, type StandInFrames } from "@/tests/stubs/stand-in-frames";
 

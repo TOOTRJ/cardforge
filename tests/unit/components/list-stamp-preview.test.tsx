@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { FormProvider, useForm, useWatch } from "react-hook-form";
+import { useEffect } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { FormProvider, useForm, useWatch, type UseFormReturn } from "react-hook-form";
 
 vi.mock("sonner", () => ({ toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 
 import { CardPreview } from "@/components/cards/card-preview";
 import { ListStampSwitch } from "@/components/creator/panels/collector-panel";
-import { NEW_CARD_ANATOMY } from "@/lib/cards/anatomy";
+import { NEW_CARD_ANATOMY, newCardFrameStyle } from "@/lib/cards/anatomy";
 import { listStampDataUrl } from "@/lib/cards/list-stamp";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -83,21 +84,32 @@ describe("CardPreview — The List's stamp", () => {
   });
 });
 
+/** The harness's form, for a test that changes a field the way another
+ *  control would (the frame picker, the white-border switch). */
+const harnessForm: { current: UseFormReturn<FormValues> | null } = { current: null };
+
 function Harness({ template, stored, border }: { template: string; stored?: boolean; border?: "white" }) {
   const frameStyle = { template, ...NEW_CARD_ANATOMY, ...(stored ? { listStamp: true } : {}), ...(border ? { border } : {}) } as FrameStyle;
   const methods = useForm<FormValues>({
     defaultValues: { card_type: "creature", color_identity: ["red"], frame_style: frameStyle, title: "" } as Partial<FormValues> as FormValues,
   });
+  useEffect(() => {
+    harnessForm.current = methods;
+  }, [methods]);
   const style = useWatch({ control: methods.control, name: "frame_style" });
   return (
     <FormProvider {...methods}>
       <ListStampSwitch />
-      <output data-testid="style">{JSON.stringify(style)}</output>
+      {/* The live preview of the same form, as the creator draws it. */}
+      <CardPreview title="Listed Sentinel" cardType="creature" colorIdentity={["red"]} frameStyle={style as FrameStyle} brandMark />
     </FormProvider>
   );
 }
 const listSwitch = () => screen.queryByRole("switch", { name: "The List stamp" });
-const style = () => JSON.parse(screen.getByTestId("style").textContent ?? "{}") as Record<string, unknown>;
+/** The form's own frame style — not its JSON, which hides a key set to
+ *  undefined. */
+const formStyle = () => harnessForm.current!.getValues("frame_style") as Record<string, unknown>;
+const previewDrawsStamp = () => document.querySelector("[data-list-stamp]") !== null;
 
 describe("the creator's switch", () => {
   it.each(["m15", "m15artifact", "m20token", "emblem", "retro", "modern", "future"])("%s: shown, OFF on a new card, described by its help, no hint", (template) => {
@@ -106,17 +118,43 @@ describe("the creator's switch", () => {
     expect(sw).not.toBeNull();
     expect(sw!.getAttribute("aria-checked")).toBe("false");
     expect(document.getElementById(sw!.getAttribute("aria-describedby")!)?.textContent).toMatch(/planeswalker symbol The List prints/);
-    expect("listStamp" in style()).toBe(false);
+    expect(Object.hasOwn(formStyle(), "listStamp")).toBe(false);
     expect(screen.queryByTestId("anatomy-hint-listStamp")).toBeNull();
   });
 
-  it("on writes `true`, off takes the key away (a new card sends what it always did)", () => {
+  it("on writes `true`; off leaves the form no value — and the save stores no key (a new card sends what it always did)", () => {
     render(<Harness template="m15" />);
+    expect(Object.hasOwn(formStyle(), "listStamp")).toBe(false);
     fireEvent.click(listSwitch()!);
-    expect(style().listStamp).toBe(true);
+    expect(formStyle().listStamp).toBe(true);
+    expect(listSwitch()!.getAttribute("aria-checked")).toBe("true");
+    expect(previewDrawsStamp()).toBe(true);
+    fireEvent.click(listSwitch()!);
+    expect(formStyle().listStamp).toBeUndefined();
+    expect(previewDrawsStamp()).toBe(false);
+    expect(Object.hasOwn(newCardFrameStyle(formStyle() as FrameStyle, "creature"), "listStamp")).toBe(false);
+  });
+
+  it("a white border the frame does not draw hides nothing: Retro → white → M15 keeps the switch, and it turns the stamp off", () => {
+    render(<Harness template="retro" />);
+    fireEvent.click(listSwitch()!);
+    expect(previewDrawsStamp()).toBe(true);
+    // The white border on Retro: no stamp, no switch (The List printed none).
+    act(() => harnessForm.current!.setValue("frame_style.border", "white"));
+    expect(listSwitch()).toBeNull();
+    expect(previewDrawsStamp()).toBe(false);
+    // M15 picked: the form still holds "white", which M15 does not draw —
+    // the card is black-bordered, the stamp drawn, and its switch shown.
+    act(() => harnessForm.current!.setValue("frame_style.template", "m15"));
+    expect(formStyle()).toMatchObject({ template: "m15", border: "white", listStamp: true });
+    expect(previewDrawsStamp()).toBe(true);
     expect(listSwitch()!.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(listSwitch()!);
-    expect("listStamp" in style()).toBe(false);
+    expect(previewDrawsStamp()).toBe(false);
+    // Saved: neither the border (M15 has none) nor the stamp.
+    const saved = newCardFrameStyle(formStyle() as FrameStyle, "creature");
+    expect(Object.hasOwn(saved, "listStamp")).toBe(false);
+    expect(Object.hasOwn(saved, "border")).toBe(false);
   });
 
   it("a stored List card opens with it on", () => {
@@ -129,8 +167,11 @@ describe("the creator's switch", () => {
     expect(listSwitch()).toBeNull();
   });
 
-  it("not shown with the white border: The List printed none", () => {
-    render(<Harness template="retro" border="white" />);
-    expect(listSwitch()).toBeNull();
+  it("not shown with the white border where the frame draws it: The List printed none", () => {
+    for (const template of ["retro", "retroland", "modern", "modernland"]) {
+      render(<Harness template={template} border="white" />);
+      expect(listSwitch(), template).toBeNull();
+      cleanup();
+    }
   });
 });

@@ -138,7 +138,7 @@ import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
-import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, M15_LIST_STAMP, type ListStampSlot } from "@/lib/cards/list-stamp";
+import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, type ListStampSlot } from "@/lib/cards/list-stamp";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
 
@@ -11361,6 +11361,38 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   futureland: FUTURELAND,
 };
 
+/** The List's stamp (TODO 4.76; lib/cards/list-stamp.ts), as print draws it
+ *  — measured on Scryfall's PNGs at 1500 × 2100 (the mean of each look's
+ *  printings). The 2015 frame's stamp: the symbol alone, in the M15 family's white ink
+ *  (INK_LIGHT, the collector line's beside it). Fitted on the mean of 67
+ *  printings dated 2020-09-01 → 2026-10-19: scale 1.99 (1.989 fitted with a
+ *  free scale), ink 53.5–89.0 × 1966.7–2030.4 px. */
+export const M15_LIST_STAMP: ListStampSlot = {
+  glyph: { leftPx: 39.4, topPx: 1966.7, scale: 1.99 },
+  fillHex: INK_LIGHT,
+};
+
+/** The 2003 frame's (and the Future Sight frame's, whose List printings put
+ *  it on the same pixels): the tab and the symbol in the frame's footer
+ *  white (MODERN_FOOTER_WHITE). 33 + 5 printings: the tab's right edge
+ *  115.25, its top 1957, radius 38 (rms 0.21 px on 72 rows); the symbol at
+ *  scale 2.48, ink 56.2–100.4 × 1967.4–2046.8 px. */
+export const MODERN_LIST_STAMP: ListStampSlot = {
+  glyph: { leftPx: 38.6, topPx: 1967.4, scale: 2.48 },
+  fillHex: MODERN_FOOTER_WHITE,
+  tab: { rightPx: 115.25, topPx: 1957, radiusPx: 38 },
+};
+
+/** The 1997 frame's: the tab and the symbol in the frame's white
+ *  (RETRO_WHITE). 19 printings: the tab's right edge 118.5, its top 1943,
+ *  radius 42.5 (rms 0.56 px on 74 rows); the symbol at scale 2.48 (2.474
+ *  fitted), ink 59.3–103.5 × 1955.4–2034.8 px. */
+export const RETRO_LIST_STAMP: ListStampSlot = {
+  glyph: { leftPx: 41.7, topPx: 1955.4, scale: 2.48 },
+  fillHex: RETRO_WHITE,
+  tab: { rightPx: 118.5, topPx: 1943, radiusPx: 42.5 },
+};
+
 /**
  * The List's stamp (TODO 4.76), declared on the PROFILES entries its lists
  * name (lib/cards/list-stamp.ts): M15_LIST_STAMP on every portrait front of
@@ -11371,8 +11403,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
  * the module loads (nothing reads PROFILES before this).
  */
 for (const template of LIST_STAMP_M15_TEMPLATES) PROFILES[template] = { ...PROFILES[template], listStamp: M15_LIST_STAMP };
-for (const [template, slot] of Object.entries(LIST_STAMP_TAB_TEMPLATES) as [FrameTemplate, ListStampSlot][]) {
-  PROFILES[template] = { ...PROFILES[template], listStamp: slot };
+for (const [template, look] of Object.entries(LIST_STAMP_TAB_TEMPLATES) as [FrameTemplate, "1997" | "2003"][]) {
+  PROFILES[template] = { ...PROFILES[template], listStamp: look === "1997" ? RETRO_LIST_STAMP : MODERN_LIST_STAMP };
 }
 
 /** Resolve a frame profile, defaulting to M15 for unknown/legacy templates

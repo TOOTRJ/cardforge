@@ -168,11 +168,14 @@ Where every frame came from, and the rules that follow from it:
     the MSE pack's `mplantinit.ttf`. **No licence text accompanies it.**
   - With their licence beside them: `Montserrat-Medium.ttf` (the collector
     line; SIL OFL 1.1, `public/fonts/Montserrat-OFL.txt`),
-    `NotoSans-Fallback.ttf` (SIL OFL 1.1, `NotoSans-OFL.txt`), and the site
-    chrome's Geist and Cinzel under `app/fonts/*` (each folder's `OFL.txt`).
-    `mana.ttf` is mana-font's own file (same bytes; the package's README:
-    SIL OFL 1.1) and Keyrune is read from its package, which ships its own
-    licence file.
+    `NotoSans-Fallback.ttf` (SIL OFL 1.1, `NotoSans-OFL.txt`), `mana.ttf` /
+    `mana.woff2` (mana-font 1.18.0's own files, same bytes; the package's
+    README: SIL OFL 1.1, and the package ships no licence file, so the
+    notice and the OFL's text are `public/fonts/mana-OFL.txt` — which also
+    covers the planeswalker glyph's outline The List's stamp copies into
+    `lib/cards/list-stamp.ts`), and the site chrome's Geist and Cinzel under
+    `app/fonts/*` (each folder's `OFL.txt`). Keyrune is read from its
+    package, which ships its own licence file.
   - Where they go: the repo is public; the card faces are served to every
     browser from `/fonts/*`, traced into every render function
     (`next.config.ts`), and a subset of `mplantin.ttf` is embedded in an
@@ -13080,7 +13083,9 @@ badge.
   - the **front face only** — no back of a transform or modal List card
     prints it — and **beside** the holofoil oval, never instead of it (986
     List rares and mythics print both);
-  - the symbol prints in the same white as the collector line beside it.
+  - the symbol prints white: on the 2015 frame the same white as the
+    collector line beside it, on the old frames the frame's own white
+    text's.
 - **Where.** `LIST_STAMP_M15_TEMPLATES` (`lib/cards/list-stamp.ts`): the 90
   portrait FRONTS of the black-bordered 2015 frame — the M15 family, the
   tokens and the emblem, the layout frames (saga, adventure, class, case,
@@ -13102,16 +13107,21 @@ badge.
   another profile spreads.
 - **What is drawn** (`lib/cards/list-stamp.ts`): ONE inline SVG on the HD
   canvas — the tab (black, the masters' own border black) where the look
-  has one, then the glyph in the frame's white (`#f4eee2` on the 2015
-  frame, the collector line's ink; the 2003 frame's `#ffffff`; the 1997
-  frame's `#f0f3ef`) — stretched over the whole card: the same `data:` URL
-  in the browser preview (`[data-list-stamp]`) and the Satori bake, drawn
+  has one, then the glyph in the frame's own white — `INK_LIGHT`
+  (`#f4eee2`, the collector line's ink) on the 2015 frame,
+  `MODERN_FOOTER_WHITE` (`#ffffff`) on the 2003 and Future Sight frames,
+  `RETRO_WHITE` (`#f0f3ef`) on the 1997 frame: the slots `M15_LIST_STAMP`,
+  `MODERN_LIST_STAMP` and `RETRO_LIST_STAMP` in
+  `lib/cards/template-layout.ts` read those constants — stretched over the
+  whole card: the same `data:` URL in the browser preview
+  (`[data-list-stamp]`) and the Satori bake, drawn
   ABOVE both finish sheens with the holofoil oval (a real stamp is ink, and
   the tab is printed black over a foil frame) and under every text layer.
   No master, no bucket piece, nothing to promote.
 - **The glyph.** mana-font 1.18.0's `svg/planeswalker.svg` path, as
   published (`LIST_STAMP_GLYPH_PATH`; a test holds the two equal): the
-  font `public/fonts/mana.ttf` is that package's (SIL OFL 1.1). Card
+  font `public/fonts/mana.ttf` is that package's (SIL OFL 1.1; its notice
+  and the licence text in `public/fonts/mana-OFL.txt`). Card
   Conjurer's 'TheList' SVGs draw the same glyph at nearly the same places
   (its 2015 stamp 1 px left and 2 px higher; its "old" tab 114 / 1957 /
   35.5, the 2003 frame's); none of its files is read.

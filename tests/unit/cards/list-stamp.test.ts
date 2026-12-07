@@ -9,9 +9,6 @@ import {
   LIST_STAMP_M15_TEMPLATES,
   LIST_STAMP_TAB_TEMPLATES,
   LIST_STAMP_TAB_HEX,
-  M15_LIST_STAMP,
-  MODERN_LIST_STAMP,
-  RETRO_LIST_STAMP,
   listStampDataUrl,
   listStampInkBox,
   listStampSvg,
@@ -21,7 +18,7 @@ import {
   type ListStampSlot,
 } from "@/lib/cards/list-stamp";
 import { isDfcBackBody } from "@/lib/cards/dfc";
-import { getFrameProfile } from "@/lib/cards/template-layout";
+import { M15_LIST_STAMP, MODERN_LIST_STAMP, RETRO_LIST_STAMP, getFrameProfile } from "@/lib/cards/template-layout";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -37,6 +34,16 @@ describe("the glyph", () => {
     const svg = fs.readFileSync(path.join(ROOT, "node_modules/mana-font/svg/planeswalker.svg"), "utf8");
     const d = / d="([^"]+)"/.exec(svg)?.[1];
     expect(d).toBe(LIST_STAMP_GLYPH_PATH);
+  });
+
+  it("ships with its licence: the notice and the OFL's text beside the font, naming the glyph's copy", () => {
+    const notice = fs.readFileSync(path.join(ROOT, "public/fonts/mana-OFL.txt"), "utf8");
+    expect(notice).toContain("mana-font 1.18.0");
+    expect(notice).toContain("lib/cards/list-stamp.ts (LIST_STAMP_GLYPH_PATH)");
+    expect(notice).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "node_modules/mana-font/package.json"), "utf8")) as { version: string };
+    expect(pkg.version).toBe("1.18.0");
+    expect(fs.readFileSync(path.join(ROOT, "lib/cards/list-stamp.ts"), "utf8")).toContain("public/fonts/mana-OFL.txt");
   });
 
   it("its ink box is the path's own extremes, and each look puts it where print does", () => {
@@ -70,7 +77,7 @@ describe("where it is declared", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       const slot = getFrameProfile(template).listStamp;
       if ((LIST_STAMP_M15_TEMPLATES as readonly string[]).includes(template)) expect(slot, template).toBe(M15_LIST_STAMP);
-      else if (template in LIST_STAMP_TAB_TEMPLATES) expect(slot, template).toBe(LIST_STAMP_TAB_TEMPLATES[template]);
+      else if (template in LIST_STAMP_TAB_TEMPLATES) expect(slot, template).toBe(LIST_STAMP_TAB_TEMPLATES[template] === "1997" ? RETRO_LIST_STAMP : MODERN_LIST_STAMP);
       else expect(slot, template).toBeUndefined();
     }
     // The old frames' looks: 1997 (and its reprint look), 2003 and the
@@ -79,6 +86,13 @@ describe("where it is declared", () => {
     expect(getFrameProfile("retrolandreprint").listStamp).toBe(RETRO_LIST_STAMP);
     expect(getFrameProfile("modernland").listStamp).toBe(MODERN_LIST_STAMP);
     expect(getFrameProfile("future").listStamp).toBe(MODERN_LIST_STAMP);
+  });
+
+  it("the symbol is the frame's own white: the 2015 frame's collector / footer ink, the 2003 footer's white, the 1997 frame's white", () => {
+    expect(M15_LIST_STAMP.fillHex).toBe(getFrameProfile("m15").footer!.colorHex);
+    expect(MODERN_LIST_STAMP.fillHex).toBe(getFrameProfile("modernland").footer!.inkByColorKey!.c!.colorHex);
+    expect(RETRO_LIST_STAMP.fillHex).toBe(getFrameProfile("retro").title.colorHex);
+    expect([M15_LIST_STAMP.fillHex, MODERN_LIST_STAMP.fillHex, RETRO_LIST_STAMP.fillHex]).toEqual(["#f4eee2", "#ffffff", "#f0f3ef"]);
   });
 
   it("only portrait fronts of a bordered frame: no borderless frame, no landscape card, no back body", () => {

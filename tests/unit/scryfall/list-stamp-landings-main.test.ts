@@ -9,7 +9,8 @@ import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
-import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { FRAME_TEMPLATE_VALUES, type FrameStyle } from "@/types/card";
+import { frameAnatomyOf, newCardFrameStyle } from "@/lib/cards/anatomy";
 import { allFixturePrintings } from "./fixture-printings";
 import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 
@@ -26,9 +27,11 @@ import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 //   1. with every List-stamp key taken out (`printed_list_stamp`,
 //      `listStamp`), every printing's outcome is main's, hash for hash;
 //   2. a printing that is not on The List carries no such key at all;
-//   3. a `plst` printing carries `printed_list_stamp: true` on its import,
-//      and gains `listStamp: true` on a plan exactly where its landing frame
-//      draws the stamp.
+//   3. a `plst` printing carries `printed_list_stamp: true` on its import and
+//      `listStamp: true` on every plan (the remix's anatomy, the two plans'
+//      frame style — never a back face's), and the SAVE keeps it exactly
+//      where the frame it lands on draws the stamp (dropped on split / Room,
+//      not built).
 // fixtures/list-stamp-main-landings.json is recorded on origin/main by this
 // file with LIST_STAMP_MAIN_CAPTURE set to the base (re-record there, never
 // on a branch, if main moves a fixture printing's outcome).
@@ -102,6 +105,10 @@ type Recorded = {
 };
 
 const isList = (card: ScryfallCard) => (card.set ?? "").trim().toLowerCase() === "plst";
+/** Where a List printing's outcome may hold the keys (every list, `[i]`):
+ *  the import's `printed_list_stamp`, the remix's anatomy, the two plans'
+ *  frame style — never a back face's. */
+const LIST_KEY_PLACES = /^\[\d+\]\.(import\.printed_list_stamp|remix\.mechanics\.anatomy\.listStamp|(bulk|reart)\.payload\.frame_style\.listStamp)$/;
 
 describe.skipIf(!capture)("recording (on origin/main)", () => {
   it("writes every fixture printing's outcome", () => {
@@ -122,9 +129,11 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
 
     const moved: string[] = [];
     const strangers: string[] = [];
-    const listWithout: string[] = [];
+    const wrong: string[] = [];
     let list = 0;
-    let gained = 0;
+    let kept = 0;
+    const dropped: Record<string, number> = {};
+    const states = Object.keys(STATES);
     for (const [key, card] of printings) {
       const outcome = everyList(card);
       if (hash(withoutListStampKeys(outcome)) !== main.outcomes[key]) moved.push(key);
@@ -134,19 +143,46 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         continue;
       }
       list += 1;
-      // The import always names it; every value is `true`.
-      if (!outcome.every((o) => (o.import as { printed_list_stamp?: unknown }).printed_list_stamp === true)) listWithout.push(key);
-      if (Object.values(keys).some((v) => v !== true)) listWithout.push(`${key} (a value other than true)`);
-      if (Object.keys(keys).some((k) => k.endsWith(".listStamp"))) gained += 1;
+      // Exactly these places hold it, and only as `true` — never a back
+      // face's frame style, never `false`.
+      for (const [at, value] of Object.entries(keys)) {
+        if (!LIST_KEY_PLACES.test(at) || value !== true) wrong.push(`${key} ${at} = ${String(value)}`);
+      }
+      outcome.forEach((o, i) => {
+        const where = `${key}|${states[i]}`;
+        // The import names it on every List printing.
+        if ((o.import as { printed_list_stamp?: unknown }).printed_list_stamp !== true) wrong.push(`${where}: the import names no stamp`);
+        // Every path that plans a card carries it, and the SAVE keeps it
+        // exactly where the frame it lands on draws the stamp.
+        const remix = o.remix as { ok: boolean; mechanics?: { frame_template?: string | null; card_type?: string; anatomy?: Record<string, unknown> } };
+        const planned: [string, FrameStyle | null, string | null][] = [
+          ["remix", remix.ok ? ({ template: remix.mechanics!.frame_template ?? undefined, ...remix.mechanics!.anatomy } as FrameStyle) : null, remix.mechanics?.card_type ?? null],
+          ...(["bulk", "reart"] as const).map((name): [string, FrameStyle | null, string | null] => {
+            const plan = o[name] as { ok: boolean; payload?: { frame_style: FrameStyle; card_type: string } };
+            return [name, plan.ok ? plan.payload!.frame_style : null, plan.payload?.card_type ?? null];
+          }),
+        ];
+        for (const [name, style, cardType] of planned) {
+          if (!style) continue;
+          if (style.listStamp !== true) wrong.push(`${where} ${name}: planned without the stamp`);
+          const saved = newCardFrameStyle(style, cardType);
+          const draws = frameAnatomyOf(saved.template).listStamp === true;
+          if ((saved.listStamp === true) !== draws) wrong.push(`${where} ${name}: saved ${String(saved.listStamp)} on ${String(saved.template)}`);
+          if (draws) kept += 1;
+          else dropped[String(saved.template)] = (dropped[String(saved.template)] ?? 0) + 1;
+        }
+      });
     }
     expect(moved).toEqual([]);
     expect(strangers).toEqual([]);
-    expect(listWithout).toEqual([]);
-    // The fixtures' List printings (fixtures/list-stamp-printings.json and
-    // those in other files): each one, and most land where the stamp is
-    // drawn (a landscape split, a Room and a layout short of its frame are
-    // the exceptions — list-stamp-imports.test.ts names them).
-    expect(list).toBeGreaterThanOrEqual(59);
-    expect(gained).toBeGreaterThanOrEqual(50);
+    expect(wrong).toEqual([]);
+    // Every List printing the fixtures hold (fixtures/list-stamp-printings.json
+    // and those in other files). It is carried onto every landing and dropped
+    // by the save only on the landscape frames (split, Room: not built) —
+    // which are landed on only where they are verified.
+    expect(list).toBe(130);
+    // (130 printings × 3 lists × the remix and two plans, wherever each
+    // resolves: 498 saves keep it, 22 on the landscape frames drop it.)
+    expect({ kept, dropped }).toEqual({ kept: 498, dropped: { room: 6, split: 16 } });
   }, 600_000);
 });
