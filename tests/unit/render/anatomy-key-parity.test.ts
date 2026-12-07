@@ -265,8 +265,8 @@ describe("bake path = preview path", () => {
                                     : template === "m15fullartlandub"
                                       ? // …and the Universes Beyond full-art basic's black notch (4.25 / 4.39).
                                         "m15fullartlandubholostamp"
-                                    : template === "class" || template === "case"
-                                      ? // …and the Class and Case frames' risen border (4.5e PR 2).
+                                    : template === "class" || template === "case" || template === "classnyx" || template === "casenyx"
+                                      ? // …and the Class and Case frames' risen border (4.5e PR 2; their textured looks, PR 3).
                                         "classholostamp"
                                       : "m15holostamp"
               : template === "fullart"
@@ -421,8 +421,9 @@ describe("bake path = preview path", () => {
     // …and the Modern Horizons 2 sketch walker's (a 4.67 follow-up): 7 keys +
     // 10 pairs.
     // …and the Class and Case frames' (TODO 4.5e PR 2): ONE key each (`k`,
-    // the black border risen — the same piece over every master).
-    expect(notches).toBe((9 + 10) * 13 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 2);
+    // the black border risen — the same piece over every master) — and
+    // their textured looks' (PR 3): the same one key each.
+    expect(notches).toBe((9 + 10) * 13 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4);
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

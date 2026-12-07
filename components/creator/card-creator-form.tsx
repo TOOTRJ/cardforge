@@ -3037,9 +3037,9 @@ export function CardCreatorForm({
     // textured saga where it is verified in its colour (TODO 4.5d, the
     // saga's default switch — saga-frame-auto.ts); an import or an AI card
     // names its own frame. Leaving the saga kind ends the switch.
-    if (nextKind !== "saga") setSagaDefaultFrame(false);
     // Leaving the Enchantment kind ends the Class / Case switch (TODO 4.5e PR 3).
     if (nextKind !== "enchantment") setClassDefaultFrame(false);
+    if (nextKind !== "saga") setSagaDefaultFrame(false);
     else if (prevKind !== "saga") {
       const onSwitch = options.byUser === true && !isRevise && template === "saga";
       setSagaDefaultFrame(onSwitch);

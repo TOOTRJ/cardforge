@@ -11054,7 +11054,16 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // body, collector line and stamp notch, no pair masters (no two-colour
   // textured Class is printed) and no crown.
   class: { ...CLASS, collector: M15_COLLECTOR, twoColorMasters: ["split"], overlays: [CLASS_HOLO_STAMP] },
-  case: { ...CASE, collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP], underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT } },
+  // (The art-window check looks for the window in the column: the
+  // see-through `c`'s one picture centres on the divider between the column
+  // and the text, which is opaque.)
+  case: {
+    ...CASE,
+    collector: M15_COLLECTOR,
+    overlays: [CLASS_HOLO_STAMP],
+    underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
+    artWindowSeed: { leftPct: (431 / 1500) * 100, topPct: (997 / 2100) * 100 },
+  },
   classnyx: { ...CLASS, label: "Class (textured)", collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
   casenyx: { ...CASE, label: "Case (textured)", collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
