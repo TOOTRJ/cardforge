@@ -13046,6 +13046,99 @@ bump, no sweep, no badge.
   switch, the tile's backing), `white-border-import.test.ts`; 23 visual
   cases (`@white…`).
 
+### The List's stamp (4.76)
+
+TODO 4.76 (split from 4.15, owner 2026-12-05; built 2026-12-07). The List
+(Scryfall `set:plst`, 5,742 printings) marks every one of its reprints with
+a small WHITE PLANESWALKER SYMBOL in the bottom-left corner — **a card's own
+switch**. An addition (above): opt-in per card, no layout bump, no sweep, no
+badge.
+
+- **The switch.** `frame_style.listStamp`: `true` or absent (= no stamp,
+  the look every card had). An edit's patch also says `false`, which is
+  never stored. It is an anatomy key (`FRAME_ANATOMY_KEYS`), and with the
+  border and the text alignment one that **no default stamps**: a NEW card
+  starts OFF — a reprint marker is a printing's, never a default — an
+  import of a `plst` printing turns it on (`printed_list_stamp`,
+  `listStampOfPrinting`), a remix keeps its parent's. Every save runs
+  `normalizeAnatomy`: the key stays only as `true` and only on a template
+  that declares the stamp.
+- **What print shows** (Scryfall's PNGs at 1500 × 2100; the stamp sits on
+  the same pixels on every card of a frame, so each look was fitted on the
+  MEAN of its printings, with mana-font's `planeswalker` glyph at one
+  uniform scale):
+  - **the 2015 frame**: the symbol alone, on the black bottom border left of
+    the collector line — ink 53.5–89.0 × 1966.7–2030.4 px (67 printings
+    read, dated 2020-09-01 on);
+  - **the 2003 and Future Sight frames**: a BLACK TAB cut into the frame's
+    lower-left corner — from the card's edges to x 115.25 and up to y 1957,
+    its top-right corner a quarter circle of radius 38 — with the symbol on
+    it (ink 56.2–100.4 × 1967.4–2046.8; 33 + 5 read);
+  - **the 1997 frame**: the same tab 14 px higher and 3 px wider (to x
+    118.5, from y 1943, radius 42.5), the symbol on it (ink 59.3–103.5 ×
+    1955.4–2034.8; 19 read);
+  - the **front face only** — no back of a transform or modal List card
+    prints it — and **beside** the holofoil oval, never instead of it (986
+    List rares and mythics print both);
+  - the symbol prints in the same white as the collector line beside it.
+- **Where.** `LIST_STAMP_M15_TEMPLATES` (`lib/cards/list-stamp.ts`): the 90
+  portrait FRONTS of the black-bordered 2015 frame — the M15 family, the
+  tokens and the emblem, the layout frames (saga, adventure, class, case,
+  prepare, omen, leveler, mutate, prototype, flip, aftermath), the
+  double-faced fronts, the extended-art dresses, the full-art and textless
+  frames, the Expeditions and the showcases whose foot is the black border.
+  `LIST_STAMP_TAB_TEMPLATES`: `retro`, `retroland`, `retroreprint`,
+  `retrolandreprint` (the 1997 look; DMR #271's List copy sits on the
+  originals' pixels), `modern`, `modernland`, `future`, `futureland` (the
+  2003 look). Every other template is in `LIST_STAMP_LEFT_OUT` with its
+  reason — the borderless frames (The List prints none), the landscape
+  cards (split, fuse, Room, battle: print turns the stamp with the card —
+  not built), the back bodies, the frames whose foot is not black under the
+  stamp (Enchanting Tales, Breaking News, the Bloomburrow pair, the old
+  full-art land) and the 1993 frame (no List printing). A unit test holds
+  every template to exactly one list and every declaring 2015-frame master
+  black (#000) under the stamp. Declared on the `PROFILES` entries through
+  those lists (`withListStamps`), never on a base another profile spreads.
+- **What is drawn** (`lib/cards/list-stamp.ts`): ONE inline SVG on the HD
+  canvas — the tab (black, the masters' own border black) where the look
+  has one, then the glyph in the frame's white (`#f4eee2` on the 2015
+  frame, the collector line's ink; the 2003 frame's `#ffffff`; the 1997
+  frame's `#f0f3ef`) — stretched over the whole card: the same `data:` URL
+  in the browser preview (`[data-list-stamp]`) and the Satori bake, drawn
+  ABOVE both finish sheens with the holofoil oval (a real stamp is ink, and
+  the tab is printed black over a foil frame) and under every text layer.
+  No master, no bucket piece, nothing to promote.
+- **The glyph.** mana-font 1.18.0's `svg/planeswalker.svg` path, as
+  published (`LIST_STAMP_GLYPH_PATH`; a test holds the two equal): the
+  font `public/fonts/mana.ttf` is that package's (SIL OFL 1.1). Card
+  Conjurer's 'TheList' SVGs draw the same glyph at nearly the same places
+  (its 2015 stamp 1 px left and 2 px higher; its "old" tab 114 / 1957 /
+  35.5, the 2003 frame's); none of its files is read.
+- **Not drawn** with the white border (4.30): The List printed no
+  white-bordered card, and the tab is the black border's own black — the
+  key is kept, and the creator hides the switch while the border is white.
+- **Imports.** `listStampOfPrinting`: every `plst` printing names it; the
+  save keeps it where the landed frame declares the stamp. On production's
+  verified frames (seed.sql) all 5,742 List printings save with it; with
+  every combo verified, 5,728 — the 14 landscape split and Room printings
+  land on `split` / `room` without it. Nothing else moves: every fixture
+  printing's import, AI remix, Bulk Customize and Re-art outcome is
+  `origin/main`'s once the List-stamp keys are taken out
+  (`tests/unit/scryfall/list-stamp-landings-main.test.ts`).
+- **Not built** (owner questions): the Mystery Booster List's own look
+  (1,788 printings dated 2019-11-07 and 2020-03-13 print a symbol 20 %
+  larger and 17 px further left, and on the old frames a narrow tab of
+  radius 10–15) — they take the look above; the landscape cards.
+- **Verification.** Nothing new to tick: the stamp rides its template's
+  colour tick (the frame under it is the ticked one, pixel for pixel —
+  `tests/unit/render/list-stamp-bake.test.tsx`).
+- **Tests:** `list-stamp.test.ts` (the glyph, the lists, the slots, the
+  masters, the drawing), `list-stamp-anatomy.test.ts` (the switch, the
+  save, an edit, a remix, an import, the faces), `list-stamp-bake.test.tsx`
+  (real bakes), `list-stamp-preview.test.tsx` (the preview, the creator's
+  switch), `list-stamp-imports.test.ts`, `list-stamp-landings-main.test.ts`;
+  the `@list…` visual cases; three parity cases.
+
 ### Double-faced cards (TODO 5; the 5.0a plumbing)
 
 Design 2026-10-02 (`design-next/5/final.md`, the owner's seven decisions

@@ -362,6 +362,10 @@ const frameStyleBaseSchema = z
     // The borderless nickname plate (TODO 6.3a): on or off; the save keeps
     // it only on a frame that declares the floating plate (normalizeAnatomy).
     nicknamePlate: z.boolean().optional(),
+    // The List's stamp (TODO 4.76, FrameProfile.listStamp): on or off; the
+    // save stores `true` only, and only on a frame that declares the stamp
+    // (normalizeAnatomy).
+    listStamp: z.boolean().optional(),
   })
   .strict();
 
@@ -407,6 +411,9 @@ export const frameAnatomyPatchSchema = z
     partColor: z.boolean().optional(),
     // The borderless nickname plate (TODO 6.3a): on or off.
     nicknamePlate: z.boolean().optional(),
+    // The List's stamp (TODO 4.76): `true`, or `false` to take a stored one
+    // off.
+    listStamp: z.boolean().optional(),
     pair: z
       .tuple([pairColorSchema, pairColorSchema])
       .refine(([a, b]) => a !== b, "Pick two different colours.")

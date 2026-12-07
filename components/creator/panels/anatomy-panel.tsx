@@ -116,6 +116,10 @@ const ANATOMY_COPY: Record<SwitchKey, { label: string; help: string }> = {
     label: "Each part in its own colour",
     help: "As printed: the second part in its own colour — a split half, an aftermath half, a Prepare spell's page. Off draws the whole card in the card's colour.",
   },
+  listStamp: {
+    label: "The List stamp",
+    help: "The white planeswalker symbol The List prints in the bottom-left corner of its reprints — on the older frames, on a black tab cut into the frame's corner. Off for any other card.",
+  },
   nicknamePlate: {
     label: "Nickname plate",
     help: "As borderless Universes Beyond and Secret Lair cards print it: the nickname in the title bar and the card's name on a plate under it. Off shows the card's name.",

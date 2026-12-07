@@ -138,6 +138,7 @@ import { walkerAnatomy } from "@/lib/cards/kind-anatomy";
 import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
+import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, M15_LIST_STAMP, type ListStampSlot } from "@/lib/cards/list-stamp";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
 
@@ -1021,6 +1022,14 @@ export type FrameProfile = {
    *  tests/unit/cards/white-border.test.ts). Code-owned (the override
    *  schema refuses it). */
   whiteBorder?: WhiteBorderSlot;
+  /** The List's stamp a card switches on (TODO 4.76; FrameStyle.listStamp
+   *  `true`, opt-in per card: declaring it changes no stored card): the
+   *  white planeswalker symbol in the bottom-left corner, on the old frames
+   *  over a black tab cut into the frame's corner — drawn by both renderers
+   *  from lib/cards/list-stamp.ts. Declared through the lists there
+   *  (withListStamps below), never on a base another profile spreads.
+   *  Code-owned (the override schema refuses it). */
+  listStamp?: ListStampSlot;
   pt?: StatSlot;
   loyalty?: StatSlot;
   defense?: StatSlot;
@@ -10336,7 +10345,23 @@ const NICKNAME_BORDERLESS_SLOT: NicknameSlot = { floating: {} };
 const NICKNAME_BORDERLESS_ARTIFACT_SLOT: NicknameSlot = { keyMap: { c: "a" }, floating: {} };
 const NICKNAME_BORDERLESS_LAND_SLOT: NicknameSlot = { keyMap: { c: "l" }, floating: { ramp: [585, 915] } };
 
-const PROFILES: Record<FrameTemplate, FrameProfile> = {
+/**
+ * The List's stamp (TODO 4.76), declared on the PROFILES entries its lists
+ * name (lib/cards/list-stamp.ts): M15_LIST_STAMP on every portrait front of
+ * the black-bordered 2015 frame, the 1997 / 2003 / Future Sight looks on
+ * their own entries. An addition: no stored card names the switch, so the
+ * declaration draws nothing on any of them until a card switches it on.
+ */
+function withListStamps(profiles: Record<FrameTemplate, FrameProfile>): Record<FrameTemplate, FrameProfile> {
+  const out = { ...profiles };
+  for (const template of LIST_STAMP_M15_TEMPLATES) out[template] = { ...out[template], listStamp: M15_LIST_STAMP };
+  for (const [template, slot] of Object.entries(LIST_STAMP_TAB_TEMPLATES) as [FrameTemplate, ListStampSlot][]) {
+    out[template] = { ...out[template], listStamp: slot };
+  }
+  return out;
+}
+
+const PROFILES: Record<FrameTemplate, FrameProfile> = withListStamps({
   // Colourless M15 is CC's see-through "Eldrazi" frame: art under the frame
   // for "c" only (4.17). Set here, not on M15, so the many profiles that
   // spread M15 don't inherit it.
@@ -11350,7 +11375,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER },
   future: FUTURE,
   futureland: FUTURELAND,
-};
+});
 
 /** Resolve a frame profile, defaulting to M15 for unknown/legacy templates
  *  (e.g. the retired "regular" placeholder on older saved cards). */

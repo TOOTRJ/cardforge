@@ -342,6 +342,11 @@ export type ScryfallImportPatch = {
    *  keeps it only where the landed frame draws the white border (the 1997
    *  and 2003 frames). */
   printed_border?: "white";
+  /** `true` for a printing on The List (TODO 4.76; Scryfall's set `plst`,
+   *  listStampOfPrinting), else absent: the card's List-stamp switch
+   *  follows the printing. The save keeps it only where the landed frame
+   *  declares the stamp (lib/cards/list-stamp.ts). */
+  printed_list_stamp?: true;
   /** The FIRST part's own frame colour (TODO 4.26, M2;
    *  ImportedAnatomyFacts): a split or aftermath half's, from its cost,
    *  where it is not the card's whole colour. */
@@ -1523,6 +1528,17 @@ export function stampOfPrinting(card: Pick<ScryfallCard, "security_stamp">): Hol
   return "none";
 }
 
+/**
+ * The List's stamp a printing carries (ScryfallImportPatch.printed_list_stamp,
+ * TODO 4.76): `true` for every printing of The List (Scryfall's set `plst` —
+ * each of the 5,742 prints the white planeswalker symbol in its bottom-left
+ * corner, research 2026-12-06), else undefined. Scryfall names the stamp
+ * nowhere else (`security_stamp` is the holofoil one).
+ */
+export function listStampOfPrinting(card: Pick<ScryfallCard, "set">): true | undefined {
+  return (card.set ?? "").trim().toLowerCase() === "plst" ? true : undefined;
+}
+
 /** Set types whose printings print their PARENT set's code (TDOM #1 prints
  *  "DOM • EN", TFDN #24 "FDN • EN"). */
 const PARENT_CODE_SET_TYPES: ReadonlySet<string> = new Set(["token", "memorabilia", "promo"]);
@@ -2631,6 +2647,8 @@ export function mapScryfallToFormPatch(
     printed_stamp: stampOfPrinting(card),
     // …and its border (TODO 4.30): white, or no key at all.
     ...((card.border_color ?? "").trim().toLowerCase() === "white" ? { printed_border: "white" as const } : {}),
+    // …and The List's stamp (TODO 4.76): a `plst` printing's, or no key.
+    ...(listStampOfPrinting(card) ? { printed_list_stamp: true as const } : {}),
     // …and its first part's own colour (TODO 4.26, M2): a split or
     // aftermath half's, where it is not the card's whole colour.
     ...(() => {

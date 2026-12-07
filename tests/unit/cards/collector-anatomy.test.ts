@@ -38,7 +38,7 @@ describe("the keys and the defaults", () => {
     // with TODO 4.21e — tests/unit/cards/rules-align.test.ts; `border` with
     // TODO 4.30 — tests/unit/cards/white-border.test.ts; `partColor` with
     // TODO 4.26 — tests/unit/cards/part-color.test.ts.)
-    expect([...FRAME_ANATOMY_KEYS]).toEqual(["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate"]);
+    expect([...FRAME_ANATOMY_KEYS]).toEqual(["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate", "listStamp"]);
     expect(NEW_CARD_ANATOMY).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
     expect("star" in NEW_CARD_ANATOMY).toBe(false);
     for (const template of FRAME_TEMPLATE_VALUES) {

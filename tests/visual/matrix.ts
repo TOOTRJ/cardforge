@@ -10,6 +10,7 @@ import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { isDfcBackBody } from "@/lib/cards/dfc";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
+import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES } from "@/lib/cards/list-stamp";
 
 // ---------------------------------------------------------------------------
 // The visual-regression matrix (TODO 7.1 / 3.11): a FIXED list of cards baked
@@ -69,7 +70,12 @@ import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 //     follow-up — the pair's notch on a rare drawn as its pair master on
 //     every template with pairs and the notch ("@stamp-pair-split"), the
 //     hybrid dress, a crowned pair, the HD size and a foil pair. The cards
-//     WITHOUT the switch are the plain cases.
+//     WITHOUT the switch are the plain cases;
+//   * The List's stamp switched ON (TODO 4.76 "@list…"): on every template
+//     that declares it the short card; on m15 and the old frames (the tab)
+//     the HD size, both finishes, the squared print, and the cases where
+//     it is NOT drawn (the white border, a transform card's back). The
+//     cards WITHOUT the switch are the plain cases.
 //
 // A new template, kind or colour joins the matrix by itself; its new cases
 // fail the gate until the baseline is regenerated (no layout bump needed for
@@ -1844,6 +1850,9 @@ export function visualCases(): VisualCase[] {
       crown?: boolean;
       /** Fields over the stored row (a switch on frame_style, a cost). */
       row?: Partial<CardRowForBake>;
+      /** Switches laid over the row's OWN frame_style (after `row`) — the
+       *  case keeps its template, finish and every other key (TODO 4.76). */
+      style?: Record<string, unknown>;
       /** The back face of a double-faced row (TODO 5.1a): the case's
        *  `template` is the BACK body the row's back_face names; the row is
        *  built for the front template given here. */
@@ -1855,12 +1864,15 @@ export function visualCases(): VisualCase[] {
     const preset = extra.preset ?? "default";
     const corners = extra.corners ?? "round";
     const face: VisualFace = extra.back ? "back" : "front";
-    const row = {
+    const built = {
       ...rowFor(extra.back?.frontTemplate ?? template, kind, colour, shape, finish, id, extra.crown ?? false),
       ...(extra.noArt ? { art_url: null } : {}),
       ...(extra.noText ? { rules_text: null, flavor_text: null, face_content: null } : {}),
       ...extra.row,
     };
+    const row = extra.style
+      ? { ...built, frame_style: { ...((built.frame_style as object | undefined) ?? {}), ...extra.style } as CardRowForBake["frame_style"] }
+      : built;
     cases.push({
       id,
       input: caseInput({ row, preset, corners, face }),
@@ -3232,6 +3244,40 @@ export function visualCases(): VisualCase[] {
     add(land, "land", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
   }
   add("modern", "creature", "wu", "short", { suffix: "@white-pair", row: { ...whiteStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  // TODO 4.76: The List's stamp (frame_style.listStamp — an ADDITION, opt-in
+  // per card; no stored card has the key, so these are NEW cases and every
+  // case above stays byte-identical): on every template that declares it
+  // (lib/cards/list-stamp.ts) the short card in a colour of its own; on m15
+  // the stored bake's size, both finishes, the squared print, the collector
+  // line beside it and a rare's holofoil oval with it; on the old frames
+  // (the tab) the HD size, both finishes, the squared print, a land, a pair
+  // and the white border (the stamp is not drawn: the @white bake); a
+  // transform card's BACK (not drawn: the front's alone).
+  const LIST = { listStamp: true };
+  const listTemplates = [...LIST_STAMP_M15_TEMPLATES, ...(Object.keys(LIST_STAMP_TAB_TEMPLATES) as FrameTemplate[])];
+  listTemplates.forEach((template, i) => {
+    const primary = (hosted.get(template) ?? ["creature"])[0];
+    add(template, primary, VISUAL_COLOURS[i % VISUAL_COLOURS.length]!, "short", { suffix: "@list", style: LIST });
+  });
+  add("m15", "creature", "g", "long", { suffix: "@list-hd", preset: "hd", style: LIST });
+  add("m15", "creature", "r", "short", { suffix: "@list-foil", finish: "foil", style: LIST });
+  add("m15", "creature", "u", "long", { suffix: "@list-etched", finish: "etched", style: LIST });
+  add("m15", "creature", "b", "short", { suffix: "@list-square", corners: "square", style: LIST });
+  add("m15", "creature", "w", "long", { suffix: "@list-collector", row: collectorRow("m15", "2015"), style: LIST });
+  add("m15", "creature", "wub", "long", { suffix: "@list-stamp", row: { rarity: "rare" }, style: { ...LIST, stamp: "auto" } });
+  for (const template of ["retro", "modern", "future"] as const) {
+    add(template, "creature", "g", "long", { suffix: "@list-hd", preset: "hd", style: LIST });
+    add(template, "creature", "r", "short", { suffix: "@list-foil", finish: "foil", style: LIST });
+    add(template, "creature", "u", "short", { suffix: "@list-etched", finish: "etched", style: LIST });
+    add(template, "creature", "b", "short", { suffix: "@list-square", corners: "square", style: LIST });
+  }
+  for (const template of ["retro", "modern"] as const) add(template, "creature", "w", "short", { suffix: "@list-white", row: whiteStyle(template), style: LIST });
+  add("modern", "creature", "wu", "short", { suffix: "@list-pair", row: { color_identity: ["white", "blue"], cost: "{1}{W}{U}" }, style: { ...LIST, twoColor: true } });
+  for (const land of ["retroland", "modernland"] as const) {
+    add(land, "land", "g", "long", { suffix: "@list", style: LIST });
+    add(land, "land", "wu", "short", { suffix: "@list-pair", row: { color_identity: ["white", "blue"] }, style: { ...LIST, twoColor: true } });
+  }
+  add("m15dfcback", "transform", "g", "short", { suffix: "@list", back: { frontTemplate: "m15dfcfront" }, style: LIST });
   // TODO 5.5 (c): double-sided tokens — two tokens back to back (owner
   // Round 76). NEW cases (an addition: no stored token has a back with a
   // body, so every token case above stays byte-identical): the FRONT of a

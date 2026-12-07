@@ -137,16 +137,16 @@ describe("where the pieces are declared", () => {
     // transform icon family, 5.0a, on no entry yet.)
     // Since the TODO 4.7 follow-up (owner Round 63) extendedart draws the
     // gold-split and hybrid pairs too, its land dress the land's split.
-    expect(frameAnatomyOf("extendedart")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("extendedart")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false , listStamp: true });
     expect(anatomyDefaults("extendedart")).toEqual({ crown: true, twoColor: true });
     expect(frameAnatomyOf("extendedartland").twoColor).toEqual(["split"]);
     // The textless promo pair: the crown alone (a pair's crown split over
     // the gold rim, no pair masters), no rules-box switches.
-    expect(frameAnatomyOf("m15textless")).toEqual({ crown: true, twoColor: [], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false });
+    expect(frameAnatomyOf("m15textless")).toEqual({ crown: true, twoColor: [], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false , listStamp: true });
     expect(anatomyDefaults("m15textless")).toEqual({ crown: true });
     // The saga frame (TODO 4.6f): the crown band and the gold-split pairs (no
     // hybrid saga was printed); no stamp, no collector line.
-    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false });
+    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false , listStamp: true });
     expect(anatomyDefaults("saga")).toEqual({ crown: true, twoColor: true });
     expect(getFrameProfile("saga").overlays?.map((slot) => slot.anatomy)).toEqual(["crown"]);
     // The borderless land (TODO 4.56): the split pair — no crown — and,
@@ -155,12 +155,12 @@ describe("where the pieces are declared", () => {
     expect(anatomyDefaults("m15borderlessland")).toEqual({ twoColor: true, collector: "off", stamp: "auto", nicknamePlate: true });
     expect(getFrameProfile("m15borderlessland").overlays?.map((slot) => slot.anatomy)).toEqual(["holoStamp"]);
     expect(getFrameProfile("m15borderlessland").crownMasters).toBeUndefined();
-    expect(frameAnatomyOf("m15snow")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
-    expect(frameAnatomyOf("m15snowland")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
-    expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("m15snow")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false , listStamp: true });
+    expect(frameAnatomyOf("m15snowland")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false , listStamp: true });
+    expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false , listStamp: true });
     // The adventure frame (TODO 4.6f): the crown band and both dresses, beside
     // 4.26's page in the spell's colour; no stamp, no collector line.
-    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false, partColor: true });
+    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false, partColor: true , listStamp: true });
     expect(anatomyDefaults("adventure")).toEqual({ crown: true, twoColor: true, partColor: true });
     expect(getFrameProfile("adventure").overlays?.map((slot) => slot.anatomy)).toEqual(["crown", "partPage"]);
     // A legacy template draws the m15 frame, so it has m15's anatomy.

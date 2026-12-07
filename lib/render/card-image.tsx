@@ -228,6 +228,7 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { WHITE_BORDER_RECT, resolveWhiteBorder, whiteBorderDataUrl, whiteBorderRgb, type WhiteBorderMedium } from "@/lib/cards/white-border";
+import { listStampDataUrl, resolveListStamp } from "@/lib/cards/list-stamp";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, ColorIdentity, Rarity } from "@/types/card";
 import { clamp } from "@/lib/utils";
@@ -593,6 +594,12 @@ function CardImage({
   // (owner 2026-10-12; `whiteBorderMedium`, set by the print path alone).
   const whiteBorderHref = whiteBorder ? whiteBorderDataUrl(whiteBorder, layout.orientation === "landscape", whiteBorderMedium) : null;
   const borderMaskOverlays = whiteBorderHref ? [{ href: whiteBorderHref, rect: WHITE_BORDER_RECT }] : [];
+  // The List's stamp (TODO 4.76): one inline SVG — the symbol, over its
+  // black tab on the old frames — drawn with the holofoil oval, above both
+  // sheens; the preview's twin, the same bytes (lib/cards/list-stamp.ts).
+  // Null on every card whose switch is off or whose frame declares none.
+  const listStamp = resolveListStamp(layout, card.frameStyle);
+  const listStampHref = listStamp ? listStampDataUrl(listStamp) : null;
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays above;
   // the oval is our bitmap, drawn over the sheens (never inside the foil
   // mask) at the same rect the preview stretches it over, and its arch is a
@@ -1341,6 +1348,22 @@ function CardImage({
           width={Math.round((holoStamp.artRect.widthPct / 100) * width)}
           height={Math.round((holoStamp.artRect.heightPct / 100) * height)}
           style={{ ...slotBox(holoStamp.artRect), objectFit: "fill", zIndex: 7 }}
+        />
+      ) : null}
+
+      {/* The List's stamp (TODO 4.76): the white planeswalker symbol in the
+          bottom-left corner — on the old frames over a black tab cut into
+          the frame's corner — printed ink, so ABOVE both sheens with the
+          holofoil oval and under every text layer; the preview's twin.
+          Nothing on any other card. */}
+      {listStampHref ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={listStampHref}
+          alt=""
+          width={width}
+          height={height}
+          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "fill", zIndex: 7 }}
         />
       ) : null}
 

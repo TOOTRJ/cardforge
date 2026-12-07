@@ -222,3 +222,33 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
     </div>
   );
 }
+
+/**
+ * The List's stamp's switch (TODO 4.76; lib/cards/list-stamp.ts): shown
+ * wherever the frame draws the stamp (FrameProfile.listStamp — the 2015
+ * frame's black-bordered fronts and the 1997, 2003 and Future Sight frames)
+ * while the card's border is black: The List printed no white-bordered
+ * card, and the old frames' tab is the border's black. An ADDITION that
+ * starts OFF on every card — a new one included (a reprint marker is a
+ * printing's, never a default) — so it has no "New:" hint: its stored key
+ * is `true` or absent, and "never set" and "switched off" are the same
+ * card. An import of a `plst` printing turns it on.
+ */
+export function ListStampSwitch() {
+  const { control, setValue } = useFormContext<FormValues>();
+  const [template, listStamp, border] = useWatch({
+    control,
+    name: ["frame_style.template", "frame_style.listStamp", "frame_style.border"],
+  });
+  if (!frameAnatomyOf(template).listStamp || border === "white") return null;
+  return (
+    <SwitchRow
+      anatomy="listStamp"
+      on={listStamp === true}
+      hint={null}
+      // Off is no key at all: a new card that never turns it on sends what
+      // it always did.
+      onToggle={(next) => setValue("frame_style.listStamp", next ? true : undefined, { shouldDirty: true })}
+    />
+  );
+}

@@ -1622,6 +1622,17 @@ export type FrameStyle = {
    *  a flavour-name printing too; every save drops it on any other frame
    *  (normalizeAnatomy). The bordered frames' plate (6.3) has no switch. */
   nicknamePlate?: boolean;
+  /** The List's stamp (TODO 4.76): an ADDITION, opt-in per card. `true`
+   *  prints the white planeswalker symbol The List prints in the
+   *  bottom-left corner of its reprints (on the 1997, 2003 and Future Sight
+   *  frames over a black tab cut into the frame's corner; lib/cards/
+   *  list-stamp.ts) — on a frame whose PROFILES entry declares `listStamp`,
+   *  the front face only, never with the white border. Stored as `true` or
+   *  not at all (the creator's form and an edit's patch also say `false`):
+   *  a NEW card starts off, an import of a `plst` printing turns it on, a
+   *  remix keeps its parent's; every save drops it on a frame that declares
+   *  none (normalizeAnatomy). */
+  listStamp?: boolean;
 };
 
 // ---------------------------------------------------------------------------
