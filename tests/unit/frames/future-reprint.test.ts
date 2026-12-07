@@ -5,6 +5,7 @@ import manifestJson from "@/lib/frames/frame-manifest.json";
 import provenanceJson from "@/lib/cards/frame-sources.json";
 import rimData from "@/scripts/lib/future-2024-rim.json";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import type { FrameMasterKey } from "@/lib/cards/frame-reference-registry";
 import { plateKeyFor, resolveTwoColor } from "@/lib/cards/anatomy";
 import { colorlessIsArtifactFrame, isPickOnlyFrame } from "@/lib/creator/card-kinds";
 import { FRAME_TEMPLATE_LABELS, FRAME_TEMPLATE_SET, TEMPLATE_SKIN_VARIANTS } from "@/types/card";
@@ -187,12 +188,12 @@ describe("its two colours (TODO 4.15b's 2024 part)", () => {
     expect(luma(hexRgb(dark))).toBeLessThan(60);
     expect(luma(hexRgb(p.title.colorHex!))).toBeGreaterThan(200);
     for (const pair of PAIRS) {
-      expect(p.title.inkByColorKey?.[`${pair}-h` as never]?.colorHex, pair).toBe(dark);
-      expect(p.type.inkByColorKey?.[`${pair}-h` as never]?.colorHex, pair).toBe(dark);
+      expect(p.title.inkByColorKey?.[`${pair}-h` as FrameMasterKey]?.colorHex, pair).toBe(dark);
+      expect(p.type.inkByColorKey?.[`${pair}-h` as FrameMasterKey]?.colorHex, pair).toBe(dark);
       expect(p.title.inkByColorKey?.[pair as never], pair).toBeUndefined();
       // Hogaak's 8/8 prints BLACK on its grey-olive plate; a rim pair's
       // digits stay light on the gold face (MB2 #137, #250–#253).
-      expect(p.pt!.inkByColorKey?.[`${pair}-h` as never]?.colorHex, `${pair}-h`).toBe(dark);
+      expect(p.pt!.inkByColorKey?.[`${pair}-h` as FrameMasterKey]?.colorHex, `${pair}-h`).toBe(dark);
       expect(p.pt!.inkByColorKey?.[pair as never], pair).toBeUndefined();
     }
     expect(luma(hexRgb(p.pt!.colorHex!))).toBeGreaterThan(200);
