@@ -732,6 +732,14 @@ export type DfcProfile = {
    *  required, as on every transform front (the master paints the well),
    *  and it wears the card's icon family (NEO's fans, TLA's arrows). */
   saga?: true;
+  /** A WALKER body (TODO 5.13a): it dresses a PLANESWALKER face — the
+   *  ability rows and the loyalty shield — and nothing else, as a land body
+   *  dresses a land (lib/cards/dfc.ts dfcFaceKindOf / dfcBodyFaceKind): a
+   *  planeswalker face never draws on a spell or land body, and no other
+   *  face on a walker body (the gate refuses both, lib/cards/dfc-gate.ts).
+   *  No profile declares one yet — the transform walker bodies are 5.13b's,
+   *  the modal ones 5.13c's; until then a planeswalker face has no body. */
+  walker?: true;
 };
 
 /** The modal strip's two text slots (FrameProfile.flipside) and the painted
@@ -1143,6 +1151,13 @@ export type FrameProfile = {
     /** Alternating row backdrops (odd/even), translucent over the art. */
     stripeAHex: string;
     stripeBHex: string;
+    /** Where the ability rows END, card % from the top, when that is above
+     *  the rules slot's own bottom (TODO 5.13a, owner Q6): the modal walker
+     *  bodies' rows stop at the flipside strip's top, as every print's do
+     *  (5.13c declares it). Unset = the rules slot's bottom — every walker
+     *  frame today. Read by layoutProfileLoyaltyRows (lib/cards/loyalty-rows.ts
+     *  loyaltyRowsRect). */
+    rowsBottomPct?: number;
     /** The body's own loyalty-cost badges (TODO 4.5b b3): the three shapes'
      *  art, the M15 set's geometry (LOYALTY_BADGE_ART). Unset = MSE's M15
      *  set, every walker's but the MH2 sketch walker's (its print's white

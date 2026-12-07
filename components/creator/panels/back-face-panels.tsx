@@ -53,7 +53,7 @@ import { statVisibility } from "@/lib/creator/steps";
 import { PtNotDrawnNote, usePtNotDrawnNoteId } from "@/components/creator/pt-not-drawn-note";
 import { SECOND_FACE_NAME_HINT } from "@/lib/cards/second-face-name";
 import type { ArtWindow } from "@/lib/cards/art-positioner-window";
-import { DFC_FACE_TYPES, dfcLookOf, type DfcLayout } from "@/lib/cards/dfc";
+import { DFC_FACE_TYPES, dfcFaceTypeHasBody, dfcLookOf, type DfcLayout } from "@/lib/cards/dfc";
 import { dfcColorlessRefusal } from "@/lib/cards/dfc-gate";
 import {
   EMPTY_BACK_FACE,
@@ -128,15 +128,20 @@ export function BackFaceTypeSection({ layout, backBody }: { layout: DfcLayout; b
   const backType = useWatch({ control, name: "back_face.card_type" });
   const frontTemplate = useWatch({ control, name: "frame_style.template" });
   const typeLabel = BACK_TYPE_OPTIONS.find((option) => option.value === backType)?.label ?? "Creature";
+  // A face type with no back body for the layout on any look (the
+  // planeswalker until the walker bodies, TODO 5.13) isn't a chip at all.
+  const typeOptions = BACK_TYPE_OPTIONS.filter(
+    (option) => dfcFaceTypeHasBody(layout, "back", option.value) || option.value === backType,
+  );
   // A borderless card (TODO 5.7) has no borderless land back yet.
   const borderless = dfcLookOf(frontTemplate) === "borderless";
   const options = borderless
-    ? BACK_TYPE_OPTIONS.map((option) =>
+    ? typeOptions.map((option) =>
         option.value === "land" && backType !== "land"
           ? { ...option, disabled: true, description: "The borderless frame has no land face yet" }
           : option,
       )
-    : BACK_TYPE_OPTIONS;
+    : typeOptions;
   return (
     <SetupSection title="Back face" value={typeLabel} testId="dfc-back-type">
       <Controller

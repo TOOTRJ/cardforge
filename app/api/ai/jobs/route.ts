@@ -28,10 +28,10 @@ import {
 import { OWNER_JOB_COLUMNS } from "@/lib/ai/job-privacy";
 import {
   COLOR_IDENTITY_VALUES,
-  DFC_ICON_FAMILY_VALUES,
   FRAME_TEMPLATE_VALUES,
   RARITY_VALUES,
 } from "@/types/card";
+import { DFC_NON_WALKER_ICON_FAMILIES } from "@/lib/cards/dfc";
 import { CARD_FILL_FIELDS } from "@/lib/ai/card-fill-shared";
 import { AI_DESIGN_KINDS } from "@/lib/ai/frame-choices";
 import { AI_LAYOUT_KINDS, isAiLayoutKind, layoutSkinOf } from "@/lib/ai/layout-design";
@@ -224,8 +224,10 @@ const requestSchema = z.discriminatedUnion("kind", [
      *  dropped — the fill is then what it always was. */
     design_kind: z.enum([SURPRISE_PRESET_ID, ...AI_DESIGN_KINDS, ...AI_LAYOUT_KINDS, ...AI_DFC_KINDS]).optional().catch(undefined),
     /** A double-faced kind's icon family as the creator holds it (PR 3):
-     *  the back's body follows it. Anything else is dropped (the default). */
-    dfc_icon: z.enum(DFC_ICON_FAMILY_VALUES).optional().catch(undefined),
+     *  the back's body follows it. Anything else is dropped (the default) —
+     *  the spark too (TODO 5.13a): a walker back's family, and the AI designs
+     *  no walker face (owner Q10). */
+    dfc_icon: z.enum(DFC_NON_WALKER_ICON_FAMILIES).optional().catch(undefined),
     /** The dialog's theme / style presets and the maker's twists: when any
      *  is named they are what the designer and the painter read (the twist
      *  first), in place of `theme` / `style`. */

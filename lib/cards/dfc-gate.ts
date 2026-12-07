@@ -8,7 +8,9 @@
 //     BODY (a legacy back — the 8 imported DFCs, every inline layout's
 //     second panel — is untouched; lib/cards/dfc.ts backBodyError);
 //   • a card on a DFC front body NEEDS its back face, typed one of the
-//     wave-1 face types (DFC_FACE_TYPES; walker faces wait, owner Q2);
+//     face types that HAS a back body for the layout (DFC_FACE_TYPES with a
+//     body, dfcFaceTypeHasBody — wave 1's six; a planeswalker face once the
+//     walker bodies exist, TODO 5.13a: until then it is refused as before);
 //   • its body is `bodyFor(layout, "back", back type, family)` — on a
 //     create filled in when the payload names none and refused when it
 //     names another; the stored template is always the derived one;
@@ -34,6 +36,15 @@
 //     look change an edit may make. A back with no stored body — a legacy
 //     back, a half-moved row — and a create take the colour as sent;
 //   • a transform back saves with no mana cost (withTransformBackShape);
+//   • the SPARK icon family (TODO 5.13a, owner Q3) is a walker back's alone:
+//     a card wearing it whose back is not a planeswalker is refused
+//     (DFC_SPARK_NEEDS_WALKER_BACK) — no body exists for that back;
+//   • a walker back body with two heights (WALKER_ROW_TWINS, owner Q5)
+//     follows the back's PRINTED rows on every save: the regular box for
+//     three rows or fewer, the tall one from four — the one exception to "the
+//     stored body wins" (an edit that adds a fourth row moves a stored back
+//     onto its tall twin, and back), and only onto a twin published in the
+//     back's colour (else the body stays). No walker body has a twin yet.
 //   • a BATTLE front (TODO 5.5, DfcProfile.battle) is a transform front
 //     whose back is OPTIONAL: a battle with no back saves as one; a back
 //     that names NO body — and none is stored — is a LEGACY back, kept as
@@ -66,7 +77,11 @@ import {
   bodyFor,
   colorlessFaceAllowed,
   colorlessFaceFits,
+  dfcBodyFaceKind,
   dfcBodyOf,
+  dfcFaceKindOf,
+  dfcFaceTypeHasBody,
+  dfcFamilyFitsBack,
   dfcLookOf,
   isDfcBackBody,
   isDfcFaceType,
@@ -75,6 +90,7 @@ import {
   type DfcIconFamily,
   type DfcLayout,
 } from "@/lib/cards/dfc";
+import { walkerRowCount, walkerRowTwinBase, walkerRowsTwinFor } from "@/lib/cards/walker-row-twins";
 import { frameGateError, isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isTokenPairBack, isTokenPairFront, tokenDesignOf } from "@/lib/cards/token-faces";
 import { tokenBackBodyFor } from "@/lib/creator/token-back";
@@ -173,18 +189,27 @@ export const DFC_SAGA_FRONT_TYPE_REFUSED = "The double-faced saga frame dresses 
 export const TOKEN_BACK_TYPE_REFUSED = "A token's back face is a token too.";
 export const DFC_FRONT_BODY_MISMATCH =
   "This double-faced frame doesn't dress that card type — the land frame is for lands, the other for everything else.";
+/** A planeswalker face on a spell or land body, or another face on a walker
+ *  body (TODO 5.13a — reachable once a walker body exists). */
+export const DFC_FRONT_WALKER_MISMATCH =
+  "This double-faced frame doesn't dress that card type — a planeswalker face has a frame of its own.";
+/** The spark icon family over a back that is no planeswalker (owner Q3). */
+export const DFC_SPARK_NEEDS_WALKER_BACK =
+  "The spark icons are printed only on a card whose back face is a planeswalker — pick another icon pair.";
 
 /**
- * The FRONT face's type rule (TODO 5.2; owner Q2: walker faces wait): a card
- * on a DFC front body is one of the wave-1 face types (DFC_FACE_TYPES — the
- * Card step's face-type chips offer nothing else), and on the body its type
- * derives (the land front dresses lands only, the spell front everything
- * else: dfcFrontDressesKind's rule). The kind gate can't judge this: a card
- * on a front body IS the double-faced kind whatever its card_type says
- * (kindFromCard — the template wins), so a crafted planeswalker, saga, token
- * or battle front, or a creature on the land front, would pass it. Null when
- * the card may wear the body, else the `frame_style` field error. Any other
- * template: null.
+ * The FRONT face's type rule (TODO 5.2): a card on a DFC front body is one
+ * of the face types with a FRONT body for its layout (DFC_FACE_TYPES with a
+ * body, dfcFaceTypeHasBody — the Card step's face-type chips offer nothing
+ * else; a planeswalker only once a walker front exists, TODO 5.13a), and on
+ * the body its type derives (the land front dresses lands only, a walker
+ * front planeswalkers only, the spell front everything else:
+ * dfcFrontDressesKind's rule, dfcFaceKindOf). The kind gate can't judge
+ * this: a card on a front body IS the double-faced kind whatever its
+ * card_type says (kindFromCard — the template wins), so a crafted
+ * planeswalker, saga, token or battle front, or a creature on the land
+ * front, would pass it. Null when the card may wear the body, else the
+ * `frame_style` field error. Any other template: null.
  */
 export function dfcFrontTypeError(
   frontTemplate: FrameTemplate | string | null | undefined,
@@ -200,8 +225,14 @@ export function dfcFrontTypeError(
   // …and the double-faced saga front (TODO 5.5 (b)) a saga — the Saga
   // kind's card type (LAYOUT_KIND_CARD_TYPES.saga: an enchantment).
   if (body.saga) return cardType === "enchantment" ? null : DFC_SAGA_FRONT_TYPE_REFUSED;
-  if (!isDfcFaceType(cardType)) return DFC_FRONT_TYPE_REFUSED;
-  if (Boolean(body.land) !== (cardType === "land")) return DFC_FRONT_BODY_MISMATCH;
+  // (A face type with no front body for the layout — a planeswalker until
+  // the walker bodies, TODO 5.13a — is refused as a type, as it always was.)
+  if (!isDfcFaceType(cardType) || !dfcFaceTypeHasBody(body.layout, "front", cardType)) return DFC_FRONT_TYPE_REFUSED;
+  const faceKind = dfcFaceKindOf(cardType);
+  const bodyKind = dfcBodyFaceKind(front);
+  if (faceKind !== bodyKind) {
+    return faceKind === "walker" || bodyKind === "walker" ? DFC_FRONT_WALKER_MISMATCH : DFC_FRONT_BODY_MISMATCH;
+  }
   return null;
 }
 
@@ -304,13 +335,19 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   }
   if (!back) return { ok: false, field: "back_face.frame_style", message: DFC_NEEDS_BACK_FACE };
   const backType = back.card_type ?? null;
-  if (!isDfcFaceType(backType)) {
+  // (A face type with no back body for the layout — a planeswalker until
+  // the walker bodies, TODO 5.13a — is refused as a type, as it always was.)
+  if (!isDfcFaceType(backType) || !dfcFaceTypeHasBody(layout, "back", backType)) {
     return { ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED };
   }
 
   // A battle wears no family (every battle printed is the plain ▲ / ▼): its
   // back is the default's whatever the key says.
   const family = body?.battle ? DEFAULT_DFC_ICON : dfcFamilyOf(input.family);
+  // The spark family is a walker back's alone (TODO 5.13a, owner Q3).
+  if (layout === "transform" && !dfcFamilyFitsBack(family, backType)) {
+    return { ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK };
+  }
   // The back follows the front's look (TODO 5.7): a borderless front's back
   // is borderless — none yet for a land back or a 2016–22 family.
   const storedBody = input.stored?.back?.frame_style?.template;
@@ -369,7 +406,10 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     // back retyped as a Saga on the ▼ back — is not a move, whether or not
     // the saga back is published: the stored body stays, as the creator
     // draws it.)
-    if (typeChanged && derived !== storedBody && bodyFor(layout, "back", backType, family, dfcLookOf(front)) !== storedBody) {
+    // (A walker back's two heights are one body — owner Q5: its stored
+    // height is the rows', below.)
+    const sameBody = (a: FrameTemplate | null) => a !== null && walkerRowTwinBase(a) === walkerRowTwinBase(storedBody as FrameTemplate);
+    if (typeChanged && !sameBody(derived) && !sameBody(bodyFor(layout, "back", backType, family, dfcLookOf(front)))) {
       return { ok: false, field: "back_face.card_type", message: DFC_BACK_BODY_SET };
     }
     template = storedBody as FrameTemplate;
@@ -379,7 +419,9 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     // the stored back had no body) takes the derived body whatever the
     // patch resent — the server decides, as it does for the stored one.
     const sent = back.frame_style?.template;
-    if (!input.stored && sent && sent !== derived) {
+    // (Either height of a walker back with two is the derived body — owner
+    // Q5: the rows pick it below, whatever was sent.)
+    if (!input.stored && sent && walkerRowTwinBase(sent as FrameTemplate) !== walkerRowTwinBase(derived)) {
       return {
         ok: false,
         field: "back_face.frame_style",
@@ -387,6 +429,19 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
       };
     }
     template = derived;
+  }
+
+  // A walker back body with two heights follows the back's PRINTED rows on
+  // every save, the stored one included (owner Q5: the one exception to
+  // "the stored body wins") — onto a twin published in the colour the back
+  // wears (or any, under an admin's preview), else it stays where it is. No
+  // walker body has a twin yet (WALKER_ROW_TWINS): nothing moves.
+  const rowsTwin = walkerRowsTwinFor(template, walkerRowCount({ rulesText: (back.rules_text as string | null | undefined) ?? null }));
+  if (
+    rowsTwin !== template &&
+    (Boolean(input.skipVerification) || isFrameComboAvailable(rowsTwin, pickFrameColorKey(wornColour), input.verifiedKeys))
+  ) {
+    template = rowsTwin;
   }
 
   // The colour: on an UPDATE of a card whose back HAS a body the STORED one

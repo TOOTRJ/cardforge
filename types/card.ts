@@ -251,12 +251,21 @@ export type CardBackFace = {
  *  ▲ / ▼, every transform printed since 2022-11; the default, owner
  *  decision Q5), `sunmoon` (SOI–VOW's sun / moon), `moon` (EMN's full moon /
  *  Emrakul), `compass` (XLN / RIX / LCI's compass / land) and `fan` (NEO's
- *  closed / open fan). `spark` (ORI's walker backs) arrives with the walker
- *  bodies (5.13). The family is ONE card-level key (FrameStyle.dfcIcon)
- *  from which the back body is derived (`bodyFor`); the MDFC housing has no
- *  family. */
-export const DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan"] as const;
+ *  closed / open fan) and `spark` (TODO 5.13a: Magic Origins' walkers — the
+ *  spark on the front, the planeswalker glyph in the back's left well; owner
+ *  Q3: a walker back's alone, so no back face of another type wears it, and
+ *  nothing offers it until a walker back body is published). The family is
+ *  ONE card-level key (FrameStyle.dfcIcon) from which the back body is
+ *  derived (`bodyFor`); the MDFC housing has no family. */
+export const DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan", "spark"] as const;
 export type DfcIconFamily = (typeof DFC_ICON_FAMILY_VALUES)[number];
+/** The families a SAVE accepts (lib/validation/card.ts `dfcIcon`): every
+ *  family some transform back body exists for — all but the spark until the
+ *  walker backs (TODO 5.13b; owner Q3: the spark's back is a planeswalker's
+ *  alone). tests/unit/cards/dfc-walker-plumbing.test.ts holds the list to
+ *  lib/cards/dfc.ts bodyFor, so it fails the day a spark back exists until
+ *  the spark joins. */
+export const SAVABLE_DFC_ICON_FAMILY_VALUES = ["arrows", "sunmoon", "moon", "compass", "fan"] as const satisfies readonly DfcIconFamily[];
 
 // ---------------------------------------------------------------------------
 // Structured FRONT-face content (cards.face_content, migration 0050).

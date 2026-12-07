@@ -320,7 +320,32 @@ export type LoyaltyRowsInput = {
   stamp?: readonly Rect[] | null;
   /** The frame's symbol style (the inline pip's shadow); "modern" unset. */
   symbolStyle?: SymbolStyle;
+  /** Where the rows END, card % from the top, when that is above the rect's
+   *  own bottom (TODO 5.13a, owner Q6: the modal walker bodies' rows stop at
+   *  the flipside strip's top — FrameProfile.loyaltyRows.rowsBottomPct).
+   *  Absent / null: the rect's bottom, the rows exactly as before. */
+  rowsBottomPct?: number | null;
 };
+
+/**
+ * The box the ability rows fill: `rect` cut at `rowsBottomPct` where that is
+ * above its bottom (TODO 5.13a, owner Q6), else `rect` itself — the same
+ * object, so every frame without a rows bottom lays its rows out exactly as
+ * before. The ONE answer the layout and (from 5.13c) both renderers' row
+ * containers read.
+ */
+export function rowsRectAbove(rect: Rect, rowsBottomPct: number | null | undefined): Rect {
+  if (rowsBottomPct === null || rowsBottomPct === undefined) return rect;
+  const bottom = rect.topPct + rect.heightPct;
+  if (!(rowsBottomPct < bottom)) return rect;
+  return { ...rect, heightPct: Math.max(0, rowsBottomPct - rect.topPct) };
+}
+
+/** The box a frame profile's ability rows fill: its rules slot, ended at
+ *  its `loyaltyRows.rowsBottomPct` where it declares one (TODO 5.13a, Q6). */
+export function loyaltyRowsRect(layout: Pick<FrameProfile, "rules" | "loyaltyRows">): Rect {
+  return rowsRectAbove(layout.rules.rect, layout.loyaltyRows?.rowsBottomPct);
+}
 
 /** The box the frame's starting-loyalty shield is drawn in: its plate's
  *  (plateRect), else the value's own rect. null for a frame without one. */
@@ -508,14 +533,18 @@ export function loyaltyRowAnatomy(abilities: readonly LoyaltyAbility[]): RowAnat
  */
 export function layoutLoyaltyRows({
   abilities,
-  rect,
+  rect: slotRect,
   baseSizePct,
   lineHeight = RULES_TEXT.lineHeight,
   aspect,
   shield = null,
   stamp = null,
   symbolStyle,
+  rowsBottomPct = null,
 }: LoyaltyRowsInput): LoyaltyRowsLayout {
+  // The rows' own box: the slot, ended at the rows' bottom where one is
+  // declared (TODO 5.13a, owner Q6) — the slot itself everywhere else.
+  const rect = rowsRectAbove(slotRect, rowsBottomPct);
   const orientation = orientationFromAspect(aspect);
   const ladder = rulesLadderPx(baseSizePct, orientation);
   const count = abilities.length;
@@ -659,6 +688,9 @@ export function layoutProfileLoyaltyRows(
     shield: loyaltyShieldRect(layout),
     ...(stamp ? { stamp } : {}),
     ...(layout.symbolStyle ? { symbolStyle: layout.symbolStyle } : {}),
+    // (The modal walker bodies' rows end at the strip's top, TODO 5.13a /
+    // 5.13c, owner Q6; no frame declares a rows bottom yet.)
+    ...(layout.loyaltyRows?.rowsBottomPct !== undefined ? { rowsBottomPct: layout.loyaltyRows.rowsBottomPct } : {}),
   });
 }
 

@@ -39,8 +39,10 @@ describe("the two double-faced kinds", () => {
     expect(KIND_PICKER_KINDS).toContain("mdfc");
     expect(KIND_DEFS.mdfc).toMatchObject({ label: "Modal double-faced", cardType: "creature", layoutTemplates: ["m15mdfcfront", "m15mdfclandfront", "m15borderlessmdfcfront"], previewTemplate: "m15mdfcfront", inlineSecondFace: false });
     expect(KIND_REQUIRES.mdfc).toEqual(["dfcFront"]);
-    expect(LAYOUT_KIND_CARD_TYPES.mdfc).toEqual(DFC_FACE_TYPES);
-    expect(LAYOUT_KIND_CARD_TYPES.transform).toEqual(DFC_FACE_TYPES);
+    // (The planeswalker is a double-faced face type since TODO 5.13a; the
+    // kinds draw it once a walker front gives their templates a loyalty slot.)
+    expect(LAYOUT_KIND_CARD_TYPES.mdfc).toEqual(DFC_FACE_TYPES.filter((type) => type !== "planeswalker"));
+    expect(LAYOUT_KIND_CARD_TYPES.transform).toEqual(DFC_FACE_TYPES.filter((type) => type !== "planeswalker"));
     expect(dfcLayoutForKind("transform")).toBe("transform");
     expect(dfcLayoutForKind("mdfc")).toBe("modal");
     for (const kind of CARD_KIND_VALUES) {

@@ -57,7 +57,7 @@ import { frameBrief, frameFitOf, frameMoveNotice } from "@/lib/ai/frame-brief";
 import { supertypeHasWord } from "@/lib/cards/card-display";
 import {
   DEFAULT_DFC_ICON,
-  DFC_FACE_TYPES,
+  DFC_NON_WALKER_FACE_TYPES,
   bodyFor,
   colorlessFaceAllowed,
   colorlessFaceFits,
@@ -132,10 +132,12 @@ export function dfcLayoutOfKind(kind: AiDfcKind): DfcLayout | null {
   return "transform";
 }
 
-/** The card types the FRONT may be (what the AI designs). */
+/** The card types the FRONT may be (what the AI designs): wave 1's six —
+ *  never a planeswalker face (owner Q10, TODO 5.13: the AI designs no walker
+ *  face, whatever bodies are published). */
 export const DFC_FRONT_TYPES: Readonly<Record<AiDfcKind, readonly CardType[]>> = {
-  transform: DFC_FACE_TYPES,
-  mdfc: DFC_FACE_TYPES,
+  transform: DFC_NON_WALKER_FACE_TYPES,
+  mdfc: DFC_NON_WALKER_FACE_TYPES,
   dfc_saga: ["enchantment"],
   dfc_token: ["token"],
 };
@@ -143,9 +145,9 @@ export const DFC_FRONT_TYPES: Readonly<Record<AiDfcKind, readonly CardType[]>> =
 /** The card types the BACK may be: the wave-1 face types (no walker, saga or
  *  battle face), a token's back a token. */
 export const DFC_BACK_TYPES: Readonly<Record<AiDfcKind, readonly CardType[]>> = {
-  transform: DFC_FACE_TYPES,
-  mdfc: DFC_FACE_TYPES,
-  dfc_saga: DFC_FACE_TYPES,
+  transform: DFC_NON_WALKER_FACE_TYPES,
+  mdfc: DFC_NON_WALKER_FACE_TYPES,
+  dfc_saga: DFC_NON_WALKER_FACE_TYPES,
   dfc_token: ["token"],
 };
 

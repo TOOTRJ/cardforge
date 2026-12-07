@@ -53,17 +53,46 @@ export function dfcLookOf(template: FrameTemplate | string | null | undefined): 
   return dfcBodyOf(template)?.look === "borderless" ? "borderless" : "bordered";
 }
 
-/** The face types a double-faced card's EITHER face may be in wave 1
- *  (owner 2026-10-02, Q2: planeswalker faces wait — 5.13, ask first; sagas
- *  and battles are their own bodies, 5.5): what the Card step's face-type
- *  row and the back-face panel's type chips offer (TODO 5.2), the kinds'
- *  LAYOUT_KIND_CARD_TYPES rows, and what the server's back gate admits
- *  (lib/cards/dfc-gate.ts). */
-export const DFC_FACE_TYPES = ["creature", "artifact", "enchantment", "land", "instant", "sorcery"] as const satisfies readonly CardType[];
+/** The face types a double-faced card's EITHER face may be: wave 1's six
+ *  (TODO 5.2) and, since TODO 5.13a, the planeswalker — a face of its own
+ *  KIND, drawn only on a walker body (dfcFaceKindOf; DfcProfile.walker). Sagas
+ *  and battles are their own bodies (5.5). What the Card step's face-type row
+ *  and the back-face panel's type chips offer and what the server's gates
+ *  admit is the subset that HAS a body (dfcFaceTypeHasBody): no walker body
+ *  exists until 5.13b / 5.13c, so a planeswalker face is offered nowhere and
+ *  refused as before (and the kinds' LAYOUT_KIND_CARD_TYPES keep the six
+ *  until a walker front gives their templates a loyalty slot). */
+export const DFC_FACE_TYPES = ["creature", "artifact", "enchantment", "land", "instant", "sorcery", "planeswalker"] as const satisfies readonly CardType[];
 export type DfcFaceType = (typeof DFC_FACE_TYPES)[number];
+
+/** Wave 1's six face types — every face type but the planeswalker: what the
+ *  AI designs on either face (owner Q10, TODO 5.13: the AI designs no walker
+ *  face — lib/ai/dfc-design.ts) and what the Q3 move adopts (lib/cards/
+ *  dfc-adopt.ts). */
+export const DFC_NON_WALKER_FACE_TYPES = ["creature", "artifact", "enchantment", "land", "instant", "sorcery"] as const satisfies readonly DfcFaceType[];
 
 export function isDfcFaceType(value: unknown): value is DfcFaceType {
   return typeof value === "string" && (DFC_FACE_TYPES as readonly string[]).includes(value);
+}
+
+/** The KIND of face a body dresses, by the face's card type: a land face
+ *  wears the land bodies, a planeswalker face the walker bodies (TODO 5.13a),
+ *  every other face the spell bodies — the key of the body tables below. */
+export type DfcFaceKind = "land" | "spell" | "walker";
+
+/** The face kind a card type is (see DfcFaceKind). */
+export function dfcFaceKindOf(faceType: string | null | undefined): DfcFaceKind {
+  if (faceType === "land") return "land";
+  if (faceType === "planeswalker") return "walker";
+  return "spell";
+}
+
+/** The face kind a BODY dresses (`DfcProfile.land` / `.walker`), or null
+ *  when the template is no double-faced body. */
+export function dfcBodyFaceKind(template: FrameTemplate | string | null | undefined): DfcFaceKind | null {
+  const body = dfcBodyOf(template);
+  if (!body) return null;
+  return body.land ? "land" : body.walker ? "walker" : "spell";
 }
 
 /** The family a transform card wears when its `frame_style.dfcIcon` names
@@ -73,6 +102,25 @@ export const DEFAULT_DFC_ICON: DfcIconFamily = "arrows";
 
 export function isDfcIconFamily(value: unknown): value is DfcIconFamily {
   return typeof value === "string" && (DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
+}
+
+/** The family only a WALKER back wears (TODO 5.13a, owner Q3): Magic Origins'
+ *  spark / planeswalker pair is printed on no card whose back is not a
+ *  planeswalker (ORI's five, M19's Bolas). */
+export const WALKER_BACK_DFC_ICON: DfcIconFamily = "spark";
+
+/** Every family a card whose back is NOT a planeswalker may wear — all but
+ *  the spark (owner Q3). What the AI's jobs take (it designs no walker face,
+ *  owner Q10). */
+export const DFC_NON_WALKER_ICON_FAMILIES = ["arrows", "sunmoon", "moon", "compass", "fan"] as const satisfies readonly DfcIconFamily[];
+
+/** Whether a transform card may wear `family` with a back face of
+ *  `backFaceType` (owner Q3): the spark only over a planeswalker back; every
+ *  other family over any back. The server's gate refuses the rest
+ *  (lib/cards/dfc-gate.ts), the creator offers the spark only with a walker
+ *  back (DfcIconFamilySection). */
+export function dfcFamilyFitsBack(family: DfcIconFamily, backFaceType: string | null | undefined): boolean {
+  return family !== WALKER_BACK_DFC_ICON || dfcFaceKindOf(backFaceType) === "walker";
 }
 
 /** The `dfc` declaration of a template's CODE profile, or null — an unknown
@@ -186,17 +234,21 @@ export function frontBodyFor(
     const candidate = dfcBodyOf(template);
     return candidate?.layout === body.layout && candidate.role === "front" && !candidate.battle && !candidate.saga && dfcLookOf(template) === look;
   });
-  const landFront = frontFaceType === "land";
+  // (A walker front — TODO 5.13a, none declared yet — pairs only with a
+  // walker front face; any other face falls back to a non-walker front, as
+  // a planeswalker front did before the walker bodies: the spell front.)
+  const faceKind = dfcFaceKindOf(frontFaceType);
+  const landFront = faceKind === "land";
+  const notWalker = fronts.filter((template) => dfcBodyFaceKind(template) !== "walker");
   return (
     bodyFor(body.layout, "front", frontFaceType, family, look) ??
-    fronts.find((template) => Boolean(dfcBodyOf(template)?.land) === landFront) ??
+    fronts.find((template) => dfcBodyFaceKind(template) === faceKind) ??
+    notWalker.find((template) => Boolean(dfcBodyOf(template)?.land) === landFront) ??
+    notWalker[0] ??
     fronts[0] ??
     null
   );
 }
-
-/** The face type a body is keyed by: a land face wears the land pair. */
-type DfcFaceKind = "land" | "spell";
 
 type DfcBodyKey = `${DfcLayout}/${DfcRole}/${DfcFaceKind}`;
 
@@ -205,7 +257,12 @@ type DfcBodyKey = `${DfcLayout}/${DfcRole}/${DfcFaceKind}`;
  *  since 2022-11), the four left families → the 2016–22 back (the icon in
  *  the left well). The transform rows are 5.1a's, the modal rows 5.1b's: a
  *  modal face's body follows its face kind alone (the housing's ▲ / ▲▼ is
- *  in the masters; no family). */
+ *  in the masters; no family). The spark family (owner Q3) has no spell or
+ *  land back — it is a walker back's alone — so `bodyFor` answers null for
+ *  it there. The WALKER rows (`…/walker`: the transform walker bodies are
+ *  5.13b's, the modal ones 5.13c's) are none yet: a planeswalker face has no
+ *  body, never the spell body (it had one by accident before 5.13a — the
+ *  key read every type but a land as a spell). */
 const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcIconFamily, FrameTemplate>>>> = {
   "transform/front/spell": "m15dfcfront",
   "transform/front/land": "m15dfclandfront",
@@ -243,17 +300,34 @@ const DFC_BORDERLESS_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<
 
 /** The icon family a printing's `frame_effects` name (frames.md §4.6): the
  *  sun / moon (SOI, EMN, MID, VOW), moon / Emrakul (EMN), compass / land
- *  (XLN, RIX, LCI) and fan (NEO) families by their effect; `convertdfc`
- *  (BOT) and no effect at all (MOM, LCI, MH3, FIN, TLA, ECL, INR) are the
- *  plain ▲ / ▼. `originpwdfc` (ORI's walkers) has no body in wave 1 and
- *  reads as the default too. */
+ *  (XLN, RIX, LCI), fan (NEO) and spark (`originpwdfc`: ORI's walkers and
+ *  M19's Bolas — TODO 5.13a) families by their effect; `convertdfc` (BOT)
+ *  and no effect at all (MOM, LCI, MH3, FIN, TLA, ECL, INR) are the plain
+ *  ▲ / ▼. (Every `originpwdfc` printing has a planeswalker back: the import
+ *  still drops it — droppedFaceOf's walker face — until 5.13e, so the spark
+ *  lands on no card before then.) */
 export function dfcIconFamilyFromEffects(effects: readonly string[] | null | undefined): DfcIconFamily {
   const set = new Set((effects ?? []).map((e) => e.toLowerCase()));
   if (set.has("sunmoondfc")) return "sunmoon";
   if (set.has("mooneldrazidfc")) return "moon";
   if (set.has("compasslanddfc")) return "compass";
   if (set.has("fandfc")) return "fan";
+  if (set.has("originpwdfc")) return WALKER_BACK_DFC_ICON;
   return DEFAULT_DFC_ICON;
+}
+
+/** Whether a face type has a body on ANY look and family for this layout
+ *  and role — the gates' type question (TODO 5.13a): a face type with none
+ *  (the planeswalker, until 5.13b / 5.13c publish the walker bodies) is
+ *  refused as a TYPE, with the words it always had; a face type with a body
+ *  somewhere but not on this card's look or family is the body question
+ *  (`bodyFor` → null: "No back-face frame exists for this card yet"). */
+export function dfcFaceTypeHasBody(layout: DfcLayout, role: DfcRole, faceType: string | null | undefined): boolean {
+  if (!isDfcFaceType(faceType)) return false;
+  const key: DfcBodyKey = `${layout}/${role}/${dfcFaceKindOf(faceType)}`;
+  return [DFC_BODIES[key], DFC_BORDERLESS_BODIES[key]].some(
+    (entry) => entry !== undefined && (typeof entry === "string" || Object.keys(entry).length > 0),
+  );
 }
 
 /** The templates `bodyFor` can answer: the declared bodies. A template that
@@ -302,7 +376,9 @@ export function dfcIconFamilyForBackBody(template: FrameTemplate | string | null
   // The Ixalan parchment land back (TODO 5.8) is the compass family's alone.
   if (template === IXALAN_LAND_BACK_BODY) return "compass";
   const look = dfcLookOf(template);
-  return DFC_ICON_FAMILY_VALUES.find((family) => bodyFor("transform", "back", "creature", family, look) === template) ?? null;
+  // (A walker back — TODO 5.13b — is found by a planeswalker face's row.)
+  const faceType = dfcBodyFaceKind(template) === "walker" ? "planeswalker" : "creature";
+  return DFC_ICON_FAMILY_VALUES.find((family) => bodyFor("transform", "back", faceType, family, look) === template) ?? null;
 }
 
 /** A transform back saves with NO mana cost (TODO 5.2, design §2.2: the
@@ -322,11 +398,14 @@ export function withTransformBackShape<T extends { cost?: string | null }>(back:
  * the body a face draws on, from the card's layout, the face's role, its
  * card type (a land face wears the land pair, whatever the family — the
  * compass family's parchment land back is asked first by backBodyFor, TODO
- * 5.8) and, for a transform
+ * 5.8 — and a planeswalker face the walker bodies, TODO 5.13a:
+ * dfcFaceKindOf) and, for a transform
  * back, the card's icon family (D6: the icon side is the body, the glyph the
  * rider) and the LOOK (TODO 5.7: a borderless front's back is borderless —
  * dfcLookOf(the front's template)). null when no body exists for that face
- * yet — on the borderless look, a land face and the left-well families.
+ * yet — on the borderless look, a land face and the left-well families; a
+ * planeswalker face anywhere until the walker bodies (5.13b / 5.13c); a
+ * spell or land back of the spark family (owner Q3: a walker back's alone).
  */
 export function bodyFor(
   layout: DfcLayout,
@@ -336,8 +415,12 @@ export function bodyFor(
   look: DfcLook = DEFAULT_DFC_LOOK,
 ): FrameTemplate | null {
   const table = look === "borderless" ? DFC_BORDERLESS_BODIES : DFC_BODIES;
-  const entry = table[`${layout}/${role}/${faceType === "land" ? "land" : "spell"}`];
+  const kind = dfcFaceKindOf(faceType);
+  const entry = table[`${layout}/${role}/${kind}`];
   if (!entry) return null;
+  // (The spark family's back is a walker's alone, owner Q3 — never the land
+  // back, which every other family shares.)
+  if (role === "back" && layout === "transform" && !dfcFamilyFitsBack(family, faceType)) return null;
   if (typeof entry === "string") return entry;
   return entry[family] ?? null;
 }

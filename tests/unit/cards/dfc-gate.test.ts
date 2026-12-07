@@ -60,15 +60,18 @@ describe("resolveDfcBackFace — create", () => {
     expect(colour.ok && colour.back).toEqual({ ...BACK, color_identity: ["red"] });
   });
 
-  it("a transform front NEEDS its back face, typed one of the wave-1 face types", () => {
+  it("a transform front NEEDS its back face, typed one of the face types with a back body (wave 1's six; a planeswalker only once a walker body exists, TODO 5.13a)", () => {
     expect(resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: null, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED })).toEqual({ ok: false, field: "back_face.frame_style", message: DFC_NEEDS_BACK_FACE });
     for (const type of ["planeswalker", "battle", "token", "emblem", "spell", undefined, null]) {
       const result = resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: { ...BACK, card_type: type as string }, family: "arrows", frontColorIdentity: ["blue"], verifiedKeys: VERIFIED });
       expect(result, String(type)).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
     }
-    expect(DFC_FACE_TYPES).toEqual(["creature", "artifact", "enchantment", "land", "instant", "sorcery"]);
+    // The planeswalker is a face type since TODO 5.13a — of its own kind,
+    // on a walker body, none of which exists yet: refused above as a type,
+    // with the words it always had.
+    expect(DFC_FACE_TYPES).toEqual(["creature", "artifact", "enchantment", "land", "instant", "sorcery", "planeswalker"]);
     for (const type of DFC_FACE_TYPES) expect(isDfcFaceType(type)).toBe(true);
-    expect(isDfcFaceType("planeswalker")).toBe(false);
+    expect(isDfcFaceType("battle")).toBe(false);
   });
 
   it("fills in the derived body when the payload names none, stores the colour explicitly (the front's by default), strips a transform back's cost", () => {
@@ -90,7 +93,9 @@ describe("resolveDfcBackFace — create", () => {
     // The family absent reads as arrows (dfcFamilyOf).
     expect(dfcFamilyOf(undefined)).toBe("arrows");
     expect(dfcFamilyOf("fan")).toBe("fan");
-    expect(dfcFamilyOf("spark")).toBe("arrows");
+    // (The spark is a family since TODO 5.13a — a walker back's alone.)
+    expect(dfcFamilyOf("spark")).toBe("spark");
+    expect(dfcFamilyOf("comet")).toBe("arrows");
   });
 
   it("refuses a body that isn't the derived one (a crafted payload): another back body by name, a non-back template as such", () => {
