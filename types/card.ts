@@ -613,6 +613,8 @@ export const FRAME_TEMPLATE_VALUES = [
   // changes.
   "class",
   "case",
+  "classnyx",
+  "casenyx",
   // Showcase set families (popular recent sets).
   "lotr",
   "lotrscroll",
@@ -923,6 +925,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   room: "Room",
   class: "Class",
   case: "Case",
+  classnyx: "Class (textured)",
+  casenyx: "Case (textured)",
   lotr: "Ring",
   lotrscroll: "Scroll",
   // Set-relative: the picker prints "Strixhaven — Mystical Archive".
@@ -1146,6 +1150,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   room: "m15",
   class: "m15",
   case: "m15",
+  classnyx: "m15",
+  casenyx: "m15",
   lotr: "lotr",
   lotrscroll: "lotr",
   mysticalarchive: "strixhaven",

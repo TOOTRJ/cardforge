@@ -3469,6 +3469,11 @@ const CLASS_PAIR_COLORS = Object.freeze({ ...CLASS_COLORS, ...pairMasters("m15",
 const CLASS_PAIR_NOTE =
   "two-colour pair masters on the Class (TODO 4.5e PR 2, owner decision 10a): Card Conjurer has no two-colour Class recipe, so 4.6b's (twoColorRecipe) carried onto the pack's own masks (classPairLayers) — gold-split <pair> = class/m.png whole (its paper toned as the monos'), the text column's paper split from the first colour's (toned) paper to the second's across 55→89 %W (CLASS_PAIR_TEXT_RAMP, measured on 11 AFR / BLC prints) and the pinline (pinline.svg) across 40→60 %W; no hybrid dress (none printed on paper); the Case builds no pairs (no two-colour Case was printed)";
 
+/** The Case's coloured masters: the Class's (the same eight frames). Its
+ *  `c` is built elsewhere (CASE_SEE_THROUGH_EXCLUDED). */
+const CASE_COLORS = Object.freeze(Object.fromEntries(Object.entries(CLASS_COLORS).filter(([k]) => k !== "c")));
+const CASE_SEE_THROUGH_EXCLUDED =
+  "built by scripts/build-case-see-through.mjs (TODO 4.5e PR 3): the SEE-THROUGH colourless Case MKM #1 prints — the transform that turns m15/w into m15/c laid on class/w through this pack's masks (provenance key caseseethrough); the pack's artifact frame (class/a.png) stood in before";
 const CLASS_NOTES = [
   "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
   "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
@@ -3476,6 +3481,13 @@ const CLASS_NOTES = [
   "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
   "no crown (no legendary Class or Case is printed); the holofoil stamp's notch is PipGlyph's own piece (classholostamp, scripts/build-class-stamp.mjs: the black border lifted into the frame foot along print's arch, TODO 4.5e PR 2)",
 ];
+/** The Case's notes: the Class's, its colourless line the see-through
+ *  master's (TODO 4.5e PR 3). */
+const CASE_NOTES = CLASS_NOTES.map((note) =>
+  note.startsWith("colourless = ")
+    ? "colourless = NOT this pack's: the SEE-THROUGH colourless Case MKM #1 Case of the Shattered Pact prints (TODO 4.5e PR 3, scripts/build-case-see-through.mjs, provenance key caseseethrough); the pack's 'Artifact Frame' stood in before (never verified, never offered); no Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built"
+    : note,
+);
 /** The rail's bitmaps (versionSaga.js): published path under the template's
  *  folder → the pack's file. The SAGA profile's `chapters.badge.assetPath` /
  *  `chapters.divider.assetPath` name these objects (a unit test keeps them
@@ -10285,11 +10297,14 @@ export const CC_TEMPLATES = {
     notes: [...CLASS_NOTES, CLASS_PAIR_NOTE],
   },
   case: {
-    colors: CLASS_COLORS,
+    // `c` is the SEE-THROUGH colourless Case (TODO 4.5e PR 3, MKM #1):
+    // scripts/build-case-see-through.mjs, never this pack's artifact frame.
+    colors: CASE_COLORS,
+    excluded: { c: CASE_SEE_THROUGH_EXCLUDED },
     maskInputs: CLASS_MASK_INPUTS,
     pack: "packCase.js 'Case' (the same eight frames as packClass.js; its text is one box with two bars)",
     transforms: NATIVE_1500,
-    notes: CLASS_NOTES,
+    notes: CASE_NOTES,
   },
   // TODO 4.5d — the TEXTURED (Nyx) saga, the saga's print from Tarkir:
   // Dragonstorm (2025-04) on: Card Conjurer's 'Nyx Frames' saga pack

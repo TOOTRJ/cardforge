@@ -144,6 +144,10 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   // sizes — no bump.
   "class",
   "case",
+  // …and their textured looks (TODO 4.5e PR 3): new templates, no stored
+  // card — the same slots on the textured masters — no bump.
+  "classnyx",
+  "casenyx",
   // The battle (TODO 4.21b, CC's 'Battle' pack; layout v43): the family's
   // sizes on a landscape card — it joined WITH its bump (0 stored public or
   // unlisted cards).

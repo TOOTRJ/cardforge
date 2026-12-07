@@ -9124,8 +9124,65 @@
       "c": null
     }
   },
+  "classnyx": {
+    "note": "The textured Class (TODO 4.5e PR 3): every Class printed in 2026 — the plain Class with the frame field the printed starfield (Scryfall's `enchantment` frame effect on layout:class). One-colour prints only, every one a rare with the oval stamp: Teenage Mutant Ninja Turtles (TMT, Universes Beyond) and Secrets of Strixhaven Commander (SOC); SOC first where it has the colour. m and c: no gold or colourless textured Class is printed, so they stay unverified; the masters exist so no colour resolves to a missing master.",
+    "colors": {
+      "w": [
+        {
+          "name": "Leader's Talent",
+          "set": "tmt",
+          "scryfallId": "4cbcb622-1aff-460f-b8fa-4502d991e0ad",
+          "curated": true
+        }
+      ],
+      "u": [
+        {
+          "name": "Does Machines",
+          "set": "tmt",
+          "scryfallId": "989da63a-2cbd-41a9-9bbb-99f4ad1c6a25",
+          "curated": true
+        }
+      ],
+      "b": [
+        {
+          "name": "Intermediate Chirography",
+          "set": "soc",
+          "scryfallId": "d60c64aa-57a9-4082-82f4-af0d89c1a52d",
+          "curated": true
+        },
+        {
+          "name": "Ninja Teen",
+          "set": "tmt",
+          "scryfallId": "0825a28f-f60b-4f80-83e3-cad6f9b266ce"
+        }
+      ],
+      "r": [
+        {
+          "name": "Advanced Reconstruction",
+          "set": "soc",
+          "scryfallId": "cc912fec-827d-4deb-8430-79f5ea31ca9b",
+          "curated": true
+        },
+        {
+          "name": "Cool but Rude",
+          "set": "tmt",
+          "scryfallId": "a566ab2d-6ec8-4833-8ad6-210378b1a20e"
+        }
+      ],
+      "g": [
+        {
+          "name": "Party Dude",
+          "set": "tmt",
+          "scryfallId": "d27b6f2a-84df-4097-a66a-8e463db47f58",
+          "curated": true
+        }
+      ],
+      "m": null,
+      "c": null
+    }
+  },
   "case": {
-    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the notch, TODO 4.5e PR 2, is the rares' switch). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the notch, TODO 4.5e PR 2, is the rares' switch). m: no Case is printed gold, so it stays unverified; the master exists so no colour resolves to a missing master. c: the one colourless Case, MKM #1 Case of the Shattered Pact, prints the SEE-THROUGH colourless frame — `case/c` is that frame since TODO 4.5e PR 3 (scripts/build-case-see-through.mjs).",
     "colors": {
       "w": [
         {
@@ -9172,6 +9229,32 @@
           "curated": true
         }
       ],
+      "m": null,
+      "c": [
+        {
+          "name": "Case of the Shattered Pact",
+          "set": "mkm",
+          "scryfallId": "2a70f0ae-d49b-4cc8-9f76-895039c3dc39",
+          "curated": true
+        }
+      ]
+    }
+  },
+  "casenyx": {
+    "note": "The textured Case (TODO 4.5e PR 3): the one textured Case printed, MBC #62 Case of the Lost Witness (Mystery Booster Commander Edition: blue, foil only, the acorn stamp) — the plain Case with the frame field the printed starfield. Its scan is a foil's (title bar, box and type bar 11–24 levels darker than the nonfoil textured Classes'); the masters are the Class's. Only blue is printed, so the other colours stay unverified; the masters exist so no colour resolves to a missing master.",
+    "colors": {
+      "w": null,
+      "u": [
+        {
+          "name": "Case of the Lost Witness",
+          "set": "mbc",
+          "scryfallId": "4c2abf39-90f5-46c2-b52c-49f2f43fce22",
+          "curated": true
+        }
+      ],
+      "b": null,
+      "r": null,
+      "g": null,
       "m": null,
       "c": null
     }

@@ -138,7 +138,11 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   room: { front: [1818, 830] },
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: { front: [636, 1526] },
-  case: { front: [636, 1526] },
+  // TODO 4.5e PR 3: the see-through colourless Case is ONE picture under the
+  // whole frame (m15pw/c's rect).
+  case: { front: [636, 1526], masters: { c: [1389, 1959] } },
+  classnyx: { front: [636, 1526] },
+  casenyx: { front: [636, 1526] },
   // Card Conjurer's ring window (TODO 4.11, layout v65): the pack's artBounds.
   lotr: { front: [1202, 918] },
   // Card Conjurer's scroll window (TODO 4.11, layout v62).

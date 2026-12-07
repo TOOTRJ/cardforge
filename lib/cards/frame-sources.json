@@ -1064,12 +1064,15 @@
       "g": [
         "img/frames/class/g.png"
       ],
-      "c": [
-        "img/frames/class/a.png"
-      ],
       "m": [
         "img/frames/class/m.png"
+      ],
+      "c": [
+        "NOT IMPORTED — built by scripts/build-case-see-through.mjs (TODO 4.5e PR 3): the SEE-THROUGH colourless Case MKM #1 prints — the transform that turns m15/w into m15/c laid on class/w through this pack's masks (provenance key caseseethrough); the pack's artifact frame (class/a.png) stood in before"
       ]
+    },
+    "excluded": {
+      "c": "built by scripts/build-case-see-through.mjs (TODO 4.5e PR 3): the SEE-THROUGH colourless Case MKM #1 prints — the transform that turns m15/w into m15/c laid on class/w through this pack's masks (provenance key caseseethrough); the pack's artifact frame (class/a.png) stood in before"
     },
     "maskInputs": {
       "Pinline": "img/frames/class/pinline.svg",
@@ -1108,7 +1111,6 @@
       }
     },
     "sourceFiles": [
-      "img/frames/class/a.png",
       "img/frames/class/b.png",
       "img/frames/class/border.svg",
       "img/frames/class/frame.svg",
@@ -1126,9 +1128,178 @@
     "notes": [
       "source: CC 'Class' / 'Case' packs (packClass.js, packCase.js): the SAME eight frames (class/<k>.png) — the M15 title bar, the art in a tall column on the left (115–747 × 237–1758 on every colour), the text in a column on the right (752–1385), the saga body's type bar (its Type mask is sagaMaskType) and foot; measured on 62 plain Class printings (AFR, CLB, BLB, BLC) and 24 plain Case printings (MKM, MKC): every edge within 2–3 px",
       "w u b r g m = the pack's frames whole; the text column's paper toned to OUR m15 masters' box paper (CLASS_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones; the prints read within 1–4 levels of m15's paper, the pack's 1–20 lighter) — the frame, bars, pinline and border as Card Conjurer drew them",
-      "colourless = the pack's 'Artifact Frame' (class/a.png) STANDING IN — never verified, never offered (owner decision 12, 2026-12-04): the one printed colourless Case (MKM #1 Case of the Shattered Pact) wears the SEE-THROUGH colourless frame, a later build (TODO 4.5e PR 3); no Class or Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
+      "colourless = NOT this pack's: the SEE-THROUGH colourless Case MKM #1 Case of the Shattered Pact prints (TODO 4.5e PR 3, scripts/build-case-see-through.mjs, provenance key caseseethrough); the pack's 'Artifact Frame' stood in before (never verified, never offered); no Case was printed as an artifact or a land, so the pack's 'Land Frame' (class/l.png) is not built",
       "the pack's level header (class/header.png) is not published: both renderers draw our own header (lib/cards/class-art.ts, measured from print — owner decision 8); its masks (Pinline, Title, Type, Frame, Text, 'Text, Right Half', Border) are importer inputs, recorded as maskInputs and never published",
       "no crown (no legendary Class or Case is printed); the holofoil stamp's notch is PipGlyph's own piece (classholostamp, scripts/build-class-stamp.mjs: the black border lifted into the frame foot along print's arch, TODO 4.5e PR 2)"
+    ]
+  },
+  "casenyx": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-class-nyx-frames.mjs",
+    "derivedFrom": "the published class/<k> masters (Card Conjurer's class pack through the importer, TODO 4.5e: see \"class\") with the frame field (the class pack's frame.svg) filled by Card Conjurer's textless token Nyx masters (img/frames/token/m15/textless/nyx/<k>.png — the starfield the prints lay at the same place), then the published m15nyx/<k> and saganyx/<k> where the token's own frame field doesn't cover (scripts/lib/class-nyx.mjs)",
+    "output": "1500x2100 at 1:1, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "masks": {
+        "classFrame": "cc:img/frames/class/frame.svg@2d34e0a9a036",
+        "tokenFrame": "cc:img/frames/token/m15/textless/frame.svg@1007cfff4406",
+        "m15Frame": "cc:img/frames/m15/regular/m15MaskFrame.png@a6045b64fce0"
+      },
+      "weights": "a source at full weight 6 px clear of a frame-field pixel its own frame field lacks, faded in over a 6 px box blur; the token first, then m15nyx, then saganyx (its right margin mirrored left of x 140)",
+      "layer": "per pixel, class/<k> × (1 − frame.svg coverage) + the starfield × the coverage",
+      "shadow": "under the type bar's ring (rows 1907–1917, where class/w@2392b8476ed2 draws its dark line: luma < 180) the starfield × 0.32 0.35 0.4 0.47 0.56 0.68 0.8 0.88 0.93 0.95 0.96 a row — print's soft shadow (the textured Classes' median)"
+    },
+    "colors": {
+      "w": [
+        "class/w.png@2392b8476ed2 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/w.png@2c20160a2ca6 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/w.png@9e06bf121513 (where the token's doesn't: 5972 px)",
+        "saganyx/w.png@a35def0c4ea4 (where neither does: 126 px)"
+      ],
+      "u": [
+        "class/u.png@109760e7e855 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/u.png@4e79bfe015f4 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/u.png@846cf6f5f2cf (where the token's doesn't: 5972 px)",
+        "saganyx/u.png@ba1ca631fdca (where neither does: 126 px)"
+      ],
+      "b": [
+        "class/b.png@0941a8ccc352 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/b.png@217fd0764330 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/b.png@aaaf35b7d9eb (where the token's doesn't: 5972 px)",
+        "saganyx/b.png@2911bfa3ac74 (where neither does: 126 px)"
+      ],
+      "r": [
+        "class/r.png@a23f102a129c (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/r.png@43bca54a2abe (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/r.png@e206ae7448cb (where the token's doesn't: 5972 px)",
+        "saganyx/r.png@c3c45db622b8 (where neither does: 126 px)"
+      ],
+      "g": [
+        "class/g.png@d1b37ba66fbf (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/g.png@efade332ff2e (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/g.png@74ba28f2f529 (where the token's doesn't: 5972 px)",
+        "saganyx/g.png@ef480d359c48 (where neither does: 126 px)"
+      ],
+      "m": [
+        "class/m.png@43a298ccab32 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/m.png@a2d7be0dd760 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/m.png@d366c7b36ad2 (where the token's doesn't: 5972 px)",
+        "saganyx/m.png@bee4c54a1deb (where neither does: 126 px)"
+      ],
+      "c": [
+        "class/c.png@661d91a11d36 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/a.png@a6a9adebc638 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/c.png@0a4a43d2a2e9 (where the token's doesn't: 5972 px)",
+        "saganyx/c.png@a10efd69b8a9 (where neither does: 126 px)"
+      ]
+    },
+    "sourceFiles": [
+      "cc:img/frames/class/frame.svg",
+      "cc:img/frames/m15/regular/m15MaskFrame.png",
+      "cc:img/frames/token/m15/textless/frame.svg",
+      "cc:img/frames/token/m15/textless/nyx/a.png",
+      "cc:img/frames/token/m15/textless/nyx/b.png",
+      "cc:img/frames/token/m15/textless/nyx/g.png",
+      "cc:img/frames/token/m15/textless/nyx/m.png",
+      "cc:img/frames/token/m15/textless/nyx/r.png",
+      "cc:img/frames/token/m15/textless/nyx/u.png",
+      "cc:img/frames/token/m15/textless/nyx/w.png",
+      "class/b.png",
+      "class/c.png",
+      "class/g.png",
+      "class/m.png",
+      "class/r.png",
+      "class/u.png",
+      "class/w.png",
+      "m15nyx/b.png",
+      "m15nyx/c.png",
+      "m15nyx/g.png",
+      "m15nyx/m.png",
+      "m15nyx/r.png",
+      "m15nyx/u.png",
+      "m15nyx/w.png",
+      "saganyx/b.png",
+      "saganyx/c.png",
+      "saganyx/g.png",
+      "saganyx/m.png",
+      "saganyx/r.png",
+      "saganyx/u.png",
+      "saganyx/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own composite (TODO 4.5e PR 3, owner decision 11a): the textured Class and Case — the 8 textured printings of layout:class / layout:case (Scryfall `enchantment` frame effect, black border): TMT #13 #34 #67 #89 #128, SOC #26 #30 (Classes), MBC #62 (a Case). No Card Conjurer pack draws it.",
+      "the prints are the plain Class (class/<k>: title bar, type bar, text column, pinline and border within 1–8 levels a region) with the frame field a starfield; through a high-pass filter the prints' margins correlate 0.70–0.96 at zero offset with Card Conjurer's textless token Nyx masters, 0.35–0.79 with m15nyx's and −0.02–0.13 with saganyx's — the token's starfield is the one printed, at the same place",
+      "the frame field's median against print, a colour (master laid over the print; 2026-12-05): w TMT #13 137,137,124 / ours 141,142,124; u TMT #34 50,113,151 / ours 61,114,152; b TMT #67 69,63,99 / ours 74,65,99; r TMT #89 195,84,59 / ours 198,83,52; g TMT #128 85,123,87 / ours 91,128,86 — no tone pass",
+      "the Case's masters are the Class's byte for byte (case/<k> = class/<k>): one textured Case is printed (MBC #62, blue)",
+      "m and c: no gold or colourless textured Class or Case is printed — the gold master and the artifact frame (`a`: class/c, the token's a.png, m15nyx/c, saganyx/c) standing in so no colour resolves to a missing master; never referenced",
+      "no two-colour pair masters (no two-colour textured Class or Case is printed) and no crown; the holofoil stamp is the Class's notch (classholostamp/k: the profiles' CLASS_HOLO_STAMP)"
+    ]
+  },
+  "caseseethrough": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-case-see-through.mjs",
+    "derivedFrom": "the published m15/w → m15/c pair (the accurate pack's white and see-through colourless frames, TODO 4.17: see \"m15\"), read region by region as a table, laid on the published class/w (Card Conjurer's class pack through the importer, its paper toned to M15's: see \"class\") through the class pack's masks (scripts/lib/case-see-through.mjs)",
+    "output": "case/c: 1500x2100 at 1:1, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "masks": {
+        "m15": {
+          "frame": "cc:img/frames/m15/regular/m15MaskFrame.png@a6045b64fce0",
+          "title": "cc:img/frames/m15/regular/m15MaskTitle.png@07af36a054fb",
+          "type": "cc:img/frames/m15/regular/m15MaskType.png@40600c4681c7",
+          "text": "cc:img/frames/m15/regular/m15MaskRules.png@bdb5f8788628",
+          "pinline": "cc:img/frames/m15/regular/m15MaskPinline.png@d99fffbc1364",
+          "border": "cc:img/frames/m15/regular/m15MaskBorder.png@df9b9ef71a49"
+        },
+        "class": {
+          "frame": "cc:img/frames/class/frame.svg@2d34e0a9a036",
+          "title": "cc:img/frames/m15/regular/m15MaskTitle.png@07af36a054fb",
+          "type": "cc:img/frames/saga/sagaMaskType.png@3e55a05502c1",
+          "text": "cc:img/frames/class/text.svg@f9bb247f487c",
+          "pinline": "cc:img/frames/class/pinline.svg@672b3d6ccdfa",
+          "border": "cc:img/frames/class/border.svg@ccf02f8379ac"
+        }
+      },
+      "tables": "per region the mean m15/c RGBA by m15/w's luma (64 bins); the frame field by luma (16 bins) and the distance from its inner edge and from the border (each to 20 px); the lines no mask holds a region of their own; a pixel between regions their coverage-weighted blend (premultiplied); the alpha times class/w's own (the window)",
+      "fit": "the tables read back over m15/w through M15's masks give m15/c within 0.88 levels over a mid grey (alpha 1.04); the frame field alone 1.86 (alpha 3.40)",
+      "reads": {
+        "frame": "255,255,255,27",
+        "title": "208,204,202,214",
+        "type": "206,203,201,214",
+        "text": "243,242,240,180",
+        "pinline": "239,240,240,255",
+        "border": "0,0,0,255",
+        "lines": "0,0,0,255"
+      }
+    },
+    "colors": {
+      "c": [
+        "m15/w.png@3818b6c0d274 → m15/c.png@d166326b77a2 (the transform)",
+        "class/w.png@2392b8476ed2 (laid on)"
+      ]
+    },
+    "sourceFiles": [
+      "cc:img/frames/class/border.svg",
+      "cc:img/frames/class/frame.svg",
+      "cc:img/frames/class/pinline.svg",
+      "cc:img/frames/class/text.svg",
+      "cc:img/frames/m15/regular/m15MaskBorder.png",
+      "cc:img/frames/m15/regular/m15MaskFrame.png",
+      "cc:img/frames/m15/regular/m15MaskPinline.png",
+      "cc:img/frames/m15/regular/m15MaskRules.png",
+      "cc:img/frames/m15/regular/m15MaskTitle.png",
+      "cc:img/frames/m15/regular/m15MaskType.png",
+      "cc:img/frames/saga/sagaMaskType.png",
+      "class/w.png",
+      "m15/c.png",
+      "m15/w.png"
+    ],
+    "notes": [
+      "TODO 4.5e PR 3 (owner decision 12a): MKM #1 Case of the Shattered Pact — the one colourless Case printed — prints the SEE-THROUGH colourless frame: the art under the title bar, the text column and the type bar, the frame field a faint veil. No Card Conjurer pack draws it; `case/c` was the pack's artifact frame standing in (never verified, never offered — no stored card wears it)",
+      "the picture is ONE picture under the whole frame (the profile's underFrameArt with artSlot = the rect, as m15pw/c and the station frames): MKM #1 shows the art's left part in the column and the rest through the translucent column and bars",
+      "only `case/c` changes: `class/c` stays the artifact frame standing in (no colourless Class is printed), and the Case's coloured masters are the importer's"
     ]
   },
   "class": {
@@ -1286,18 +1457,32 @@
       "k": [
         "class/w.png (published, sha256 2392b8476ed2): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "case/w.png (published, sha256 2392b8476ed2): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/w.png (published, sha256 ff46a212024d): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/w.png (published, sha256 ff46a212024d): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/u.png (published, sha256 109760e7e855): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "case/u.png (published, sha256 109760e7e855): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/u.png (published, sha256 be88b5d41a73): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/u.png (published, sha256 be88b5d41a73): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/b.png (published, sha256 0941a8ccc352): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "case/b.png (published, sha256 0941a8ccc352): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/b.png (published, sha256 a0cd4eef42a5): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/b.png (published, sha256 a0cd4eef42a5): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/r.png (published, sha256 a23f102a129c): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "case/r.png (published, sha256 a23f102a129c): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/r.png (published, sha256 cc0b44cdd886): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/r.png (published, sha256 cc0b44cdd886): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/g.png (published, sha256 d1b37ba66fbf): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "case/g.png (published, sha256 d1b37ba66fbf): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/g.png (published, sha256 03711688309d): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/g.png (published, sha256 03711688309d): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/m.png (published, sha256 43a298ccab32): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "case/m.png (published, sha256 43a298ccab32): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/m.png (published, sha256 bb3d4e0602df): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/m.png (published, sha256 bb3d4e0602df): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/c.png (published, sha256 661d91a11d36): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
-        "case/c.png (published, sha256 661d91a11d36): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "case/c.png (published, sha256 8359b8c659a3): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "classnyx/c.png (published, sha256 c2b092ca461d): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
+        "casenyx/c.png (published, sha256 c2b092ca461d): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/wu.png (published, sha256 cb2bcec8c6e5): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/wb.png (published, sha256 6064d661df30): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
         "class/ub.png (published, sha256 d88b766f67c5): its foot ends on row 1932 and the black border starts on 1933 in every column of the piece",
@@ -1318,6 +1503,13 @@
       "case/r.png",
       "case/u.png",
       "case/w.png",
+      "casenyx/b.png",
+      "casenyx/c.png",
+      "casenyx/g.png",
+      "casenyx/m.png",
+      "casenyx/r.png",
+      "casenyx/u.png",
+      "casenyx/w.png",
       "class/b.png",
       "class/bg.png",
       "class/br.png",
@@ -1334,12 +1526,122 @@
       "class/ur.png",
       "class/w.png",
       "class/wb.png",
-      "class/wu.png"
+      "class/wu.png",
+      "classnyx/b.png",
+      "classnyx/c.png",
+      "classnyx/g.png",
+      "classnyx/m.png",
+      "classnyx/r.png",
+      "classnyx/u.png",
+      "classnyx/w.png"
     ],
     "notes": [
       "PipGlyph's own derivation (TODO 4.5e PR 2, owner decision 10a): the holofoil stamp's notch on the Class and Case frames — the black border risen into the frame's foot over the oval, as every stamped Class and Case print draws it (48 of the 62 plain Classes, 16 of the 24 plain Cases: the rares). Card Conjurer's class pack has no stamp piece; no CC file and no scan is read by the build.",
       "The arch is scripts/lib/class-stamp.mjs CLASS_STAMP.lift: 21 stamped plain prints measured 2026-12-05 (the foot's lower edge risen from |x − 750| = 66 to the strip's whole height by ≈ 24; one ellipse within 0.6 px). The type bar's ring stays straight, as on print. Our strip is 15 px tall where print's is 17, and the rise keeps print's 17 px: at the arch's crown (|x − 750| < 24) the piece also covers the dark line's two last rows (1916–1917, the light end of its bevel into the strip — not black on our masters) and paints them solid black; on print the arch stops at the dark line.",
-      "ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — the same pixels over any master's foot (the strip, and the dark line's two last rows at the crown); the build checks every Class and Case master (the seven, the Class's ten pairs) ends its foot on row 1932 with the border from 1933 across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's."
+      "ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — the same pixels over any master's foot (the strip, and the dark line's two last rows at the crown); the build checks every Class and Case master (the seven, the Class's ten pairs, the textured looks' seven each) ends its foot on row 1932 with the border from 1933 across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's."
+    ]
+  },
+  "classnyx": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-class-nyx-frames.mjs",
+    "derivedFrom": "the published class/<k> masters (Card Conjurer's class pack through the importer, TODO 4.5e: see \"class\") with the frame field (the class pack's frame.svg) filled by Card Conjurer's textless token Nyx masters (img/frames/token/m15/textless/nyx/<k>.png — the starfield the prints lay at the same place), then the published m15nyx/<k> and saganyx/<k> where the token's own frame field doesn't cover (scripts/lib/class-nyx.mjs)",
+    "output": "1500x2100 at 1:1, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "masks": {
+        "classFrame": "cc:img/frames/class/frame.svg@2d34e0a9a036",
+        "tokenFrame": "cc:img/frames/token/m15/textless/frame.svg@1007cfff4406",
+        "m15Frame": "cc:img/frames/m15/regular/m15MaskFrame.png@a6045b64fce0"
+      },
+      "weights": "a source at full weight 6 px clear of a frame-field pixel its own frame field lacks, faded in over a 6 px box blur; the token first, then m15nyx, then saganyx (its right margin mirrored left of x 140)",
+      "layer": "per pixel, class/<k> × (1 − frame.svg coverage) + the starfield × the coverage",
+      "shadow": "under the type bar's ring (rows 1907–1917, where class/w@2392b8476ed2 draws its dark line: luma < 180) the starfield × 0.32 0.35 0.4 0.47 0.56 0.68 0.8 0.88 0.93 0.95 0.96 a row — print's soft shadow (the textured Classes' median)"
+    },
+    "colors": {
+      "w": [
+        "class/w.png@2392b8476ed2 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/w.png@2c20160a2ca6 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/w.png@9e06bf121513 (where the token's doesn't: 5972 px)",
+        "saganyx/w.png@a35def0c4ea4 (where neither does: 126 px)"
+      ],
+      "u": [
+        "class/u.png@109760e7e855 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/u.png@4e79bfe015f4 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/u.png@846cf6f5f2cf (where the token's doesn't: 5972 px)",
+        "saganyx/u.png@ba1ca631fdca (where neither does: 126 px)"
+      ],
+      "b": [
+        "class/b.png@0941a8ccc352 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/b.png@217fd0764330 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/b.png@aaaf35b7d9eb (where the token's doesn't: 5972 px)",
+        "saganyx/b.png@2911bfa3ac74 (where neither does: 126 px)"
+      ],
+      "r": [
+        "class/r.png@a23f102a129c (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/r.png@43bca54a2abe (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/r.png@e206ae7448cb (where the token's doesn't: 5972 px)",
+        "saganyx/r.png@c3c45db622b8 (where neither does: 126 px)"
+      ],
+      "g": [
+        "class/g.png@d1b37ba66fbf (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/g.png@efade332ff2e (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/g.png@74ba28f2f529 (where the token's doesn't: 5972 px)",
+        "saganyx/g.png@ef480d359c48 (where neither does: 126 px)"
+      ],
+      "m": [
+        "class/m.png@43a298ccab32 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/m.png@a2d7be0dd760 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/m.png@d366c7b36ad2 (where the token's doesn't: 5972 px)",
+        "saganyx/m.png@bee4c54a1deb (where neither does: 126 px)"
+      ],
+      "c": [
+        "class/c.png@661d91a11d36 (everything but the frame field)",
+        "cc:img/frames/token/m15/textless/nyx/a.png@a6a9adebc638 (the frame field, where the token's own covers it: 195996 px)",
+        "m15nyx/c.png@0a4a43d2a2e9 (where the token's doesn't: 5972 px)",
+        "saganyx/c.png@a10efd69b8a9 (where neither does: 126 px)"
+      ]
+    },
+    "sourceFiles": [
+      "cc:img/frames/class/frame.svg",
+      "cc:img/frames/m15/regular/m15MaskFrame.png",
+      "cc:img/frames/token/m15/textless/frame.svg",
+      "cc:img/frames/token/m15/textless/nyx/a.png",
+      "cc:img/frames/token/m15/textless/nyx/b.png",
+      "cc:img/frames/token/m15/textless/nyx/g.png",
+      "cc:img/frames/token/m15/textless/nyx/m.png",
+      "cc:img/frames/token/m15/textless/nyx/r.png",
+      "cc:img/frames/token/m15/textless/nyx/u.png",
+      "cc:img/frames/token/m15/textless/nyx/w.png",
+      "class/b.png",
+      "class/c.png",
+      "class/g.png",
+      "class/m.png",
+      "class/r.png",
+      "class/u.png",
+      "class/w.png",
+      "m15nyx/b.png",
+      "m15nyx/c.png",
+      "m15nyx/g.png",
+      "m15nyx/m.png",
+      "m15nyx/r.png",
+      "m15nyx/u.png",
+      "m15nyx/w.png",
+      "saganyx/b.png",
+      "saganyx/c.png",
+      "saganyx/g.png",
+      "saganyx/m.png",
+      "saganyx/r.png",
+      "saganyx/u.png",
+      "saganyx/w.png"
+    ],
+    "notes": [
+      "PipGlyph's own composite (TODO 4.5e PR 3, owner decision 11a): the textured Class and Case — the 8 textured printings of layout:class / layout:case (Scryfall `enchantment` frame effect, black border): TMT #13 #34 #67 #89 #128, SOC #26 #30 (Classes), MBC #62 (a Case). No Card Conjurer pack draws it.",
+      "the prints are the plain Class (class/<k>: title bar, type bar, text column, pinline and border within 1–8 levels a region) with the frame field a starfield; through a high-pass filter the prints' margins correlate 0.70–0.96 at zero offset with Card Conjurer's textless token Nyx masters, 0.35–0.79 with m15nyx's and −0.02–0.13 with saganyx's — the token's starfield is the one printed, at the same place",
+      "the frame field's median against print, a colour (master laid over the print; 2026-12-05): w TMT #13 137,137,124 / ours 141,142,124; u TMT #34 50,113,151 / ours 61,114,152; b TMT #67 69,63,99 / ours 74,65,99; r TMT #89 195,84,59 / ours 198,83,52; g TMT #128 85,123,87 / ours 91,128,86 — no tone pass",
+      "the Class's masters (casenyx/<k> are the same bytes)",
+      "m and c: no gold or colourless textured Class or Case is printed — the gold master and the artifact frame (`a`: class/c, the token's a.png, m15nyx/c, saganyx/c) standing in so no colour resolves to a missing master; never referenced",
+      "no two-colour pair masters (no two-colour textured Class or Case is printed) and no crown; the holofoil stamp is the Class's notch (classholostamp/k: the profiles' CLASS_HOLO_STAMP)"
     ]
   },
   "dfcicon": {

@@ -25,6 +25,7 @@ import { artReachesCardEdge, getFrameProfile } from "@/lib/cards/template-layout
 import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
 import { IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
+import { isTexturedClassLook, plainClassLookOf } from "@/lib/cards/class-frame";
 
 // ---------------------------------------------------------------------------
 // The frame signature registry (TODO 1.4, with 1.17's borderless families and
@@ -4470,31 +4471,58 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // M15 frame is the nearest — where the import always landed, main's
   // landing (TODO 4.27's rule); once it is, this rule names it
   // (`onceVerified`) and is exact. What the frame doesn't draw yet stays a
-  // gap there: the two-colour gold-split pairs (21 AFR / BLC printings; TODO
-  // 4.5e PR 2), the textured starfield (PR 3). The borderless printings are
-  // `borderless/layout`'s (4.38) and stay.
+  // gap there. The borderless printings are `borderless/layout`'s (4.38)
+  // and stay.
   //
-  // A COLOURLESS Case (MKM #1 Case of the Shattered Pact: no colour, no
-  // Artifact word) prints the SEE-THROUGH frame, and `case/c` is the
-  // artifact frame standing in (owner decision 12: never verified) — so it
-  // is never exact there, whatever is ticked (the #858 check: `case/2015`
-  // named it exact once `case/c` was). It LANDS on main's landing (`landOn`,
-  // as `dfc/colourless-face` does), the match naming the frame it waits
-  // for: the see-through Case, 4.5e PR 3. (A colourless Class was never
-  // printed; one would fall to `class/2015` and wait for a `c` that is
-  // never ticked.)
-  {
-    key: "case/colourless",
-    exactLabel: "Colourless Case frame",
-    match: { frames: ["2015"], borders: ["black"], layouts: ["case"], colorCount: { max: 0 }, noneOf: [{ typeWordsAny: ["artifact"] }] },
-    outcome: {
-      status: "nearest",
-      template: "case",
-      landOn: { family: "m15" },
-      reason: "a colourless Case prints the see-through frame, which PipGlyph doesn't draw yet",
-      blockedBy: "4.5e",
+  // The TEXTURED printings (TODO 4.5e PR 3; owner decision 11a): the
+  // textured looks (`classnyx`, `casenyx`) once verified in the colour,
+  // exact; until then the plain Class / Case where THAT is verified,
+  // nearest, the starfield its gap (FrameMatch.onceVerifiedFallback, the
+  // token Nyx dress's stand-in); else main's M15.
+  //
+  // The COLOURLESS Case (MKM #1 Case of the Shattered Pact: no colour, no
+  // Artifact word) prints the SEE-THROUGH frame — `case/c` since PR 3
+  // (scripts/build-case-see-through.mjs), so `case/2015` names it exact
+  // once `case/c` is verified (the artifact frame stood in there before, and
+  // `case/colourless` kept it off). A colourless Class was never printed.
+  ...withGaps(
+    {
+      key: "class/nyx/2015",
+      exactLabel: "Class (textured) frame",
+      match: { frames: ["2015"], borders: ["black"], layouts: ["class"], effectsAny: ["enchantment"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "classnyx",
+        exactOnceVerified: true,
+        reason: "PipGlyph's textured Class frame isn't verified yet",
+        blockedBy: "4.5e",
+      },
+      // The plain Class's stand-in names the starfield as 4.5e's.
+      gapBlockedBy: { nyx: "4.5e" },
     },
-  },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+  ),
+  ...withGaps(
+    {
+      key: "case/nyx/2015",
+      exactLabel: "Case (textured) frame",
+      match: { frames: ["2015"], borders: ["black"], layouts: ["case"], effectsAny: ["enchantment"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "casenyx",
+        exactOnceVerified: true,
+        reason: "PipGlyph's textured Case frame isn't verified yet",
+        blockedBy: "4.5e",
+      },
+      // The plain Case's stand-in names the starfield as 4.5e's.
+      gapBlockedBy: { nyx: "4.5e" },
+    },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+  ),
   ...withGaps(
     {
       key: "class/2015",
@@ -4509,8 +4537,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         blockedBy: "4.5e",
       },
     },
-    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "nyx"],
-    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e" },
   ),
   ...withGaps(
     {
@@ -4526,8 +4554,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         blockedBy: "4.5e",
       },
     },
-    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "nyx"],
-    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e" },
   ),
 
   // --- 1.4: layout kinds ---------------------------------------------------
@@ -5212,10 +5240,13 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // full-art template once verified; until the dress is, the plain template
   // — nearest, with whatever of the rule's gaps it doesn't draw (the
   // starfield first) — where that one is verified, as before the dress.
+  // …and the textured Class / Case (TODO 4.5e PR 3): the plain Class / Case
+  // stands in, the starfield its first gap.
   let onceVerifiedFallback: FrameMatch["onceVerifiedFallback"];
-  if (onceVerified && rule.outcome.exactOnceVerified && isM20NyxTokenTemplate(onceVerified)) {
-    const plain = m20TokenTwinWithoutNyx(onceVerified);
-    const plainGaps = holding(rule.gapsOnceVerified, plain);
+  const texturedClass = onceVerified ? plainClassLookOf(onceVerified) : null;
+  if (onceVerified && rule.outcome.exactOnceVerified && (isM20NyxTokenTemplate(onceVerified) || texturedClass)) {
+    const plain = texturedClass ?? m20TokenTwinWithoutNyx(onceVerified);
+    const plainGaps = holding(texturedClass ? ["nyx", ...(rule.gapsOnceVerified ?? [])] : rule.gapsOnceVerified, plain);
     if (plainGaps.length > 0) {
       const first = GAPS[plainGaps[0]!];
       onceVerifiedFallback = {
@@ -5326,7 +5357,7 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
       return subtypeDressOf(template) === "Vehicle";
     // The Nyx starfield (TODO 4.7): the Nyx frame draws it.
     case "nyx":
-      return isEnchantmentDress(template) && !isM20NyxTokenTemplate(template);
+      return (isEnchantmentDress(template) && !isM20NyxTokenTemplate(template)) || isTexturedClassLook(template);
     // The token's Nyx dress (TODO 4.51): the starfield pill templates.
     case "nyx-dress":
       return isM20NyxTokenTemplate(template);

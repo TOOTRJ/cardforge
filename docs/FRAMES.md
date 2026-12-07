@@ -5511,9 +5511,10 @@ only, never git): every edge within 2–3 px of the prints, the frame and
 bars within 3–14 levels; its text column's paper 1–20 levels lighter than
 print — toned to OUR m15 masters' box paper (`CLASS_PRINT_TONES` through
 `CC_SOURCE_TONES`, owner decision 7: the prints read within 1–4 of M15's),
-as the file loads. `c` is the pack's artifact frame STANDING IN — never
-verified, never offered (owner decision 12): a colourless Class or Case
-keeps M15's see-through frame, and the see-through Case is a later build.
+as the file loads. The Class's `c` is the pack's artifact frame STANDING
+IN — never verified, never offered (owner decision 12: no colourless Class
+is printed); the Case's `c` is the see-through frame MKM #1 prints since PR
+3 (below).
 The pack's level header (`class/header.png`) is not published.
 
 **The text is the card's rules text** (owner decision 1: no
@@ -5608,15 +5609,18 @@ blank lines), converted whole.
 until its frame is verified in the card's colour, then EXACT on it, the
 two-colour Classes on their gold-split pairs (PR 2: the `m` tick, the
 switch on as printed) and the stamp as printed. Still nearest there: the
-textured 2026 printings (the starfield look, PR 3) and the Arena hybrid
-Class (YSOS #13: no hybrid dress, none printed on paper) — which, with the
-`m` tick, lands there with the switch on and its pair as its colour and
-DRAWS the gold-split `bg` pair (`resolveTwoColor` falls back from the
-hybrid dress to the split one, as on every split-only frame), where main
-drew plain gold. The
-colourless Case (MKM #1) prints the see-through frame: `case/colourless`
-lands it on M15 whatever is ticked, naming the Case frame and 4.5e (PR 3) —
-never exact on `case/c`, the artifact frame standing in. The borderless
+Arena hybrid Class (YSOS #13: no hybrid dress, none printed on paper) —
+which, with the `m` tick, lands there with the switch on and its pair as
+its colour and DRAWS the gold-split `bg` pair (`resolveTwoColor` falls back
+from the hybrid dress to the split one, as on every split-only frame),
+where main drew plain gold. The textured 2026 printings are
+`class/nyx/2015` / `case/nyx/2015`'s (PR 3): EXACT on the textured look
+once it is verified in the colour; until then the plain Class / Case where
+THAT is verified — nearest, the starfield its gap
+(`FrameMatch.onceVerifiedFallback`, the token Nyx dress's stand-in) — else
+main's M15. The colourless Case (MKM #1) prints the see-through frame,
+which `case/c` is since PR 3: `case/2015` names it exact once `case/c` is
+verified (the `case/colourless` hold of PR 1 is gone). The borderless
 one-offs stay `borderless/layout` (4.38).
 
 **The AI** is taught neither frame until PR 4 (owner decision 6 as ruled
@@ -5684,12 +5688,72 @@ their text is `cardClassCase`'s, which takes no keep-outs, and the column
 ends at 1758 px; `CLASS_ARCH_LIFT_PX` is a record no renderer reads (a test
 holds it equal to the build's table).
 
-ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on
-either template, and the pairs and the stamp are new switches each card
-opts into (a new card starts with them on, an import follows its
-printing). Later (owner decisions 10–11): PR 3 the starfield dress (a new
-Class / Case following onto it where verified) and the see-through
-colourless Case; PR 4 the AI designer and its lint.
+**The textured Class and Case** (PR 3, owner decision 11a and its answers
+of 2026-12-06): `classnyx`, `casenyx` — STORED templates of their own,
+Variations picks of the Enchantment kind beside the plain Class / Case, the
+same profile (body, collector line, the stamp's notch `CLASS_HOLO_STAMP`;
+no pair masters — no two-colour textured Class is printed — and no crown).
+The eight 2026 printings (TMT #13 #34 #67 #89 #128, SOC #26 #30: the seven
+Classes, every one a rare with the oval stamp; MBC #62: the one Case, blue)
+are the plain body with the FRAME FIELD a starfield. No Card Conjurer pack
+draws it: the masters are PipGlyph's composite (`scripts/build-class-nyx-
+frames.mjs`, numbers in `scripts/lib/class-nyx.mjs`) — `class/<k>` with the
+class pack's Frame mask filled by the starfield the prints lay at the same
+place. Read through a high-pass filter the prints' margins correlate
+0.70–0.96 at zero offset with Card Conjurer's TEXTLESS TOKEN Nyx masters
+(full-height margins), 0.35–0.79 with our m15nyx's and −0.02–0.13 with
+saganyx's — so the token's starfield fills the field where its own frame
+field covers, m15nyx's where it doesn't (the token's type bar sits in the
+margins at rows ≈ 1700–1840), saganyx's last (≈ 126 px; its right margin
+mirrored), each source only 6 px clear of a pixel its own field lacks and
+feathered over 6. Under the type bar's ring the plain master draws a dark
+line the prints show as a SHADOW over the starfield: the starfield takes
+print's row gains there (`CLASS_NYX.footShadow`, the seven Classes'
+median), where class/w draws its dark line. Measured against the prints the
+frame field reads within 0–11 levels a colour, the bars and the paper 1–8
+(MBC #62's foil scan reads its bars and box 11–24 darker); no tone pass.
+`casenyx/<k>` = `classnyx/<k>` byte for byte; `m` and `c` stand in (no
+gold or colourless textured Class / Case is printed — never referenced).
+
+A NEW Class / Case starts on the textured look where it is verified in the
+card's colour (`lib/creator/class-frame-auto.ts`: the subtype follow lands
+a card on the plain frame, the switch takes it to its textured look;
+`classLookAvailable` lets the follow through where only the textured look
+is verified), never a gold, two-colour or colourless one (a two-colour Class
+keeps its gold-split pair on the plain Class); while it wears the switch's
+pick a colour chosen afterwards moves it on or off (`defaultClassFrameIn`).
+A frame the maker picks ends the switch — the plain Class / Case in
+Variations is the way back, and sticks — as does a frame an import or an
+AI fill names, Start over and leaving the Enchantment kind. Stored cards
+never move.
+
+**The see-through Case** (PR 3, owner decision 12a): `case/c` is the
+SEE-THROUGH colourless frame MKM #1 Case of the Shattered Pact prints (the
+artifact frame stood in before: never verified, never offered — no stored
+card wore it). No Card Conjurer pack draws it: `scripts/build-case-see-
+through.mjs` (numbers in `scripts/lib/case-see-through.mjs`) reads the
+transform that turns our published m15/w into our published m15/c — per
+region a table from the white master's luma to m15/c's RGBA (the title bar,
+the type bar, the box, the pinline, the border), the frame field's keyed by
+luma AND the distance from its inner edge and from the border (its veil,
+the bars' shadows and the rim); the black outlines no mask holds kept as
+drawn — and lays it on `class/w` through the class pack's masks. Read back
+over m15/w the tables give m15/c within 0.88 levels over a mid grey (alpha
+1.04; the frame field 1.86 / 3.40). The profile's `underFrameArt` for `c`
+is ONE picture under the whole frame (`artSlot` = the rect, as m15pw/c and
+the station frames: the column shows the picture's left part, the
+translucent column and bars the rest — MKM #1's look). The importer leaves
+`case/c` out (`CASE_SEE_THROUGH_EXCLUDED`); `class/c` stays the artifact
+frame standing in (no colourless Class is printed).
+
+ADDITIONS: no layout bump, no sweep, no badge — no stored card sits on any
+of the four templates' new pieces (the textured looks are new templates,
+`case/c` was never verified), and the pairs and the stamp are new switches
+each card opts into (a new card starts with them on, an import follows its
+printing). The AI is taught none of them until PR 4 (the designer and its
+lint): `classnyx` / `casenyx` are Class / Case frames by their profile
+(`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
+per-field fill leave them out as they do the plain ones.
 
 ### The Prototype frame (4.7)
 

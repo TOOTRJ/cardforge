@@ -376,6 +376,7 @@ import {
   tokenFrameText,
 } from "@/lib/creator/token-frame-auto";
 import { defaultSagaFrameIn, isSagaLookToReturnTo, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
+import { classLookAvailable, classLookBase, defaultClassFrameIn, newClassFrame } from "@/lib/creator/class-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
 import { archTallStandIn, m20TokenHeightOf, m20TokenTwinWithoutNyx, tokenHeightOf, tokenTemplate } from "@/lib/cards/token-height";
 import {
@@ -1930,6 +1931,22 @@ export function CardCreatorForm({
   // first say Planet — where the frame is verified in the card's colour
   // (until its tick: an admin's `?previewFrames=` only). "Standard" in
   // Variations is the way back, and it sticks until the word comes or goes.
+  // The Class / Case default switch (TODO 4.5e PR 3, lib/creator/class-
+  // frame-auto.ts): a NEW Class or Case the follow puts on the Class / Case
+  // starts on its TEXTURED look where that is verified in its colour (never
+  // gold, two-colour or colourless), and while it wears the switch's pick a
+  // colour chosen afterwards moves it on or off that look
+  // (handleColorIdentityChange). A frame the maker picks ends it — the plain
+  // Class / Case is the way back, and it sticks — as does a frame an import
+  // or an AI fill names (settleTokenTextFollow), Start over and leaving the
+  // Enchantment kind.
+  // (A ref alone: the follow effect sets it, and the colour tiles read it
+  // when they ask colorFrameFor — the frame the follow just wrote renders
+  // them again.)
+  const classDefaultFrameRef = useRef(false);
+  const setClassDefaultFrame = (on: boolean) => {
+    classDefaultFrameRef.current = on;
+  };
   const dressSubtypes = parseSubtypes(watched.subtypes_text);
   const saysVehicle = SUBTYPE_DRESS_WORDS.filter((word) => subtypesSay(dressSubtypes, word)).join("+");
   const lastVehicleRef = useRef(`${kind}|${saysVehicle}`);
@@ -1951,12 +1968,20 @@ export function CardCreatorForm({
     // an instant and a sorcery share — and never a card whose words say
     // Creature (classCaseFrameFits: they print no P/T).
     const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+    // (A plain Class / Case counts as available where its textured look is
+    // — the switch below takes the card there: TODO 4.5e PR 3.)
     const next = subtypeFrameFor(current, parseSubtypes(getValues("subtypes_text")), (dress) =>
-      isFrameComboAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind) && classCaseFrameFits(dress, words),
+      classLookAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind) && classCaseFrameFits(dress, words),
     );
     if (next === current) return;
-    if (!isFrameComboAvailable(next, colorKey, published)) return;
-    setValue("frame_style.template", next, { shouldDirty: true });
+    // Onto a Class / Case look from elsewhere: the switch's answer — the
+    // textured look where it is verified in the colour (newClassFrame).
+    const onClassLook = classLookBase(next) !== null && classLookBase(current) === null;
+    const target = onClassLook ? newClassFrame(next, colorKey, published) : next;
+    if (!isFrameComboAvailable(target, colorKey, published)) return;
+    setValue("frame_style.template", target, { shouldDirty: true });
+    if (onClassLook) setClassDefaultFrame(true);
+    else if (classLookBase(target) === null) setClassDefaultFrame(false);
   }, [kind, saysVehicle, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // A NEW enchantment starts on the Nyx frame (TODO 4.7, owner decision A4
   // and — for a plain enchantment and an Aura — decision 1 of Round 56,
@@ -2464,6 +2489,8 @@ export function CardCreatorForm({
     walkerRowsPinnedRef.current = manual;
     setTokenDefaultFrame(false);
     setSagaDefaultFrame(false);
+    // …nor the Class / Case switch's (TODO 4.5e PR 3).
+    setClassDefaultFrame(false);
     // …and its saga look is its own frame (TODO 4.5d).
     resetSagaLook(getValues("frame_style.template"));
     // …and its type words are its own: nothing a borrowed frame wrote on
@@ -3009,6 +3036,8 @@ export function CardCreatorForm({
     // saga's default switch — saga-frame-auto.ts); an import or an AI card
     // names its own frame. Leaving the saga kind ends the switch.
     if (nextKind !== "saga") setSagaDefaultFrame(false);
+    // Leaving the Enchantment kind ends the Class / Case switch (TODO 4.5e PR 3).
+    if (nextKind !== "enchantment") setClassDefaultFrame(false);
     else if (prevKind !== "saga") {
       const onSwitch = options.byUser === true && !isRevise && template === "saga";
       setSagaDefaultFrame(onSwitch);
@@ -3230,6 +3259,16 @@ export function CardCreatorForm({
   }, [tokenColorKey, kind, isRevise, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameSet]);
 
   const handleColorIdentityChange = (next: ColorIdentity[]) => {
+    // A new Class / Case still on the switch's pick follows the colour (TODO
+    // 4.5e PR 3): onto its textured look where that is verified in the
+    // colour, back to the plain frame where it isn't (or the colour is gold,
+    // two-colour or colourless).
+    if (classDefaultFrameRef.current && kind === "enchantment") {
+      const current = normalizeFrameTemplate(getValues("frame_style.template"));
+      const colorKey = pickFrameColorKey(next);
+      const target = defaultClassFrameIn(current, colorKey, verifiedFrameSet);
+      if (target && target !== current && isFrameComboAvailable(target, colorKey, verifiedFrameSet)) setValue("frame_style.template", target, { shouldDirty: true });
+    }
     // A new saga still on the default switch's pick follows the colour (TODO
     // 4.5d): onto the textured saga where it is verified in that colour,
     // back to the saga frame where it isn't.
@@ -4665,6 +4704,8 @@ export function CardCreatorForm({
     reset(defaults);
     // The saga's switch and look memory start again (TODO 4.5d).
     setSagaDefaultFrame(false);
+    // …and the Class / Case switch (TODO 4.5e PR 3).
+    setClassDefaultFrame(false);
     resetSagaLook(defaults.frame_style?.template);
     autoTags.restart();
     remixNicknameClearedRef.current = false;
@@ -5932,6 +5973,9 @@ export function CardCreatorForm({
                   // …nor the saga's (TODO 4.5d): the saga frame picked in
                   // Variations is the textured look's way back, and sticks.
                   setSagaDefaultFrame(false);
+                  // …nor the Class / Case switch's (TODO 4.5e PR 3): the
+                  // plain Class / Case picked by hand is the way back.
+                  setClassDefaultFrame(false);
                   // …nor off the Nyx dress a two-colour maker picks (TODO
                   // 4.51, owner Round 74: it wears gold there).
                   tokenNyxFollowedRef.current = false;
@@ -5949,7 +5993,17 @@ export function CardCreatorForm({
                         defaultTokenFrameIn(tokenText, normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet)
                     : sagaDefaultFrame && kind === "saga"
                       ? (colorKey) => defaultSagaFrameIn(normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet, sagaWordsNow())
-                      : undefined
+                      : kind === "enchantment" && !isRevise && classLookBase(currentTemplate) !== null
+                        ? (colorKey) => {
+                            // The switch's frame in each colour while it holds
+                            // (TODO 4.5e PR 3), else the card's own; null where
+                            // that isn't verified.
+                            const frame = classDefaultFrameRef.current
+                              ? defaultClassFrameIn(currentTemplate, colorKey, verifiedFrameSet)
+                              : normalizeFrameTemplate(currentTemplate);
+                            return frame && isFrameComboAvailable(frame, colorKey, verifiedFrameSet) ? frame : null;
+                          }
+                        : undefined
                 }
                 landMode={
                   watched.card_type === "land"

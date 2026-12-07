@@ -827,6 +827,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // subtypes must say Class / Case.
   class: ["enchantment"],
   case: ["enchantment"],
+  // …and their textured (starfield) looks (TODO 4.5e PR 3), the same.
+  classnyx: ["enchantment"],
+  casenyx: ["enchantment"],
   // The leveler frame (TODO 4.5e) is new — no stored card sits on it — and
   // the Leveler kind's alone, as the Leveler kind wears it alone
   // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
@@ -1049,6 +1052,12 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // back, and the Nyx follow takes a card that leaves them onward.
   class: { subtype: "Class", plural: "Classes", base: "m15", look: "the picture in a tall column, the levels beside it" },
   case: { subtype: "Case", plural: "Cases", base: "m15", look: "the picture in a tall column, To solve and Solved beside it" },
+  // …and their textured (starfield) looks (TODO 4.5e PR 3, owner decision
+  // 11a: every Class and Case printed in 2026): the same gate, a PICK for
+  // now (`follow: false`) — the new card's follow onto them waits for the
+  // owner's answers on its details.
+  classnyx: { subtype: "Class", plural: "Classes", base: "m15", look: "the starfield frame, the picture in a tall column, the levels beside it", follow: false },
+  casenyx: { subtype: "Case", plural: "Cases", base: "m15", look: "the starfield frame, the picture in a tall column, To solve and Solved beside it", follow: false },
 };
 
 /** Frames a subtype dress's base stands for besides itself: a NEW
@@ -1633,7 +1642,8 @@ const KIND_SKIN_VARIANTS: Partial<
   // …and the Class and Case frames (TODO 4.5e): subtype dresses of the
   // Enchantment kind (SUBTYPE_DRESSES), offered to a card whose subtypes say
   // Class / Case.
-  enchantment: { m15: ["m15nyx", "class", "case"] },
+  // …and their textured looks (TODO 4.5e PR 3), each beside its plain one.
+  enchantment: { m15: ["m15nyx", "class", "classnyx", "case", "casenyx"] },
 };
 
 // Showcase frames a kind borrows the same way (owner decision A3,

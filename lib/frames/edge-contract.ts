@@ -376,6 +376,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // black border, whole (the importer only rounds its corners).
   class: ALL_BORDER,
   case: ALL_BORDER,
+  // …and their textured looks (TODO 4.5e PR 3): the plain masters' border.
+  classnyx: ALL_BORDER,
+  casenyx: ALL_BORDER,
   // The showcase families, declared as the treatment prints; each master's
   // transparent outer ring is 4.35's / 4.11's to fix.
   // The Bloomburrow anime (BLB #343–355), since TODO 4.11 / 4.35 (layout

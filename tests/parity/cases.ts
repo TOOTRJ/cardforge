@@ -298,6 +298,12 @@ const PICKS: readonly Pick[] = [
   { from: "class/wu/enchantment-short@pair", why: "class pair: the gold master, the outline split left / right, the column's paper from the first colour to the second" },
   { from: "class/wu/enchantment-short@stamp-pair-split", why: "class: the stamp's one black notch piece over the pair master's foot, the oval in it" },
   { from: "case/u/enchantment-short@stamp", why: "case: the stamp's notch over the Case's foot, the oval 6 px above M15's" },
+  // TODO 4.5e PR 3: the textured looks (the plain body with the frame field
+  // the printed starfield) and the see-through colourless Case (ONE picture
+  // under the whole frame).
+  { from: "classnyx/u/enchantment-short@stamp", why: "textured Class: the starfield frame field and its ring shadow, the stamp's notch over the starfield foot" },
+  { from: "casenyx/u/enchantment-short", why: "textured Case: the starfield frame field round the Case's sections" },
+  { from: "case/c/enchantment-short", why: "see-through Case: the picture under the whole frame (artSlot = the rect), the translucent column, bars and frame field" },
   // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
   // prototype's cost as the cost row's discs in its box (a bucket piece),
   // its P/T white on the band's plate; the plain rules box under the band.

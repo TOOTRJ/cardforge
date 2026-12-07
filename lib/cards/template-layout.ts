@@ -10853,8 +10853,20 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // on the Class alone, the gold-split pair masters (`frame_style.twoColor`:
   // AFR #217 / #222 / #228 / #230 / #233, BLC #36 — no two-colour Case and
   // no paper hybrid Class was printed).
+  // PR 3 (owner decisions 11a and 12a): the Case's colourless `c` is the
+  // SEE-THROUGH frame MKM #1 prints (scripts/build-case-see-through.mjs) —
+  // ONE picture under the whole frame (`artSlot` = the rect: the column
+  // shows the picture's left part, the translucent text column and bars the
+  // rest, as print does); and the TEXTURED (starfield) look of both, every
+  // Class and Case printed in 2026 (TMT, SOC, MBC #62): stored templates of
+  // their own (`classnyx`, `casenyx`; scripts/build-class-nyx-frames.mjs —
+  // the plain masters with the frame field the printed starfield), the same
+  // body, collector line and stamp notch, no pair masters (no two-colour
+  // textured Class is printed) and no crown.
   class: { ...CLASS, collector: M15_COLLECTOR, twoColorMasters: ["split"], overlays: [CLASS_HOLO_STAMP] },
-  case: { ...CASE, collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
+  case: { ...CASE, collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP], underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT } },
+  classnyx: { ...CLASS, label: "Class (textured)", collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
+  casenyx: { ...CASE, label: "Case (textured)", collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the

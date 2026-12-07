@@ -12,7 +12,8 @@
 //   node scripts/build-class-stamp.mjs --out <dir> [--masters <dir>] [--dry-run]
 //   npm run frames:publish -- --source .frames-build --only classholostamp --write
 //
-// Every published Class and Case master (the seven, the Class's ten pairs)
+// Every published Class and Case master (the seven, the Class's ten pairs,
+// the textured looks' seven each — TODO 4.5e PR 3)
 // is read at the manifest's sha256 (--masters, FRAMES_BUILD_DIR,
 // .frames-cache, .frames-build) and checked: its foot ends on the row before
 // the black border in every column of the piece (the arch stands on that
@@ -45,7 +46,7 @@ const FOLDER = "classholostamp";
 const PIECE_WEBP = { ...WEBP, alphaQuality: 100 };
 /** The masters the one piece is drawn over. */
 const MASTERS = [
-  ...["w", "u", "b", "r", "g", "m", "c"].flatMap((k) => [`class/${k}`, `case/${k}`]),
+  ...["w", "u", "b", "r", "g", "m", "c"].flatMap((k) => [`class/${k}`, `case/${k}`, `classnyx/${k}`, `casenyx/${k}`]),
   ...TWO_COLOR_PAIRS.map((pair) => `class/${pair}`),
 ];
 
@@ -87,6 +88,11 @@ const sources = [];
 for (const rel of MASTERS) {
   const src = published(rel);
   const m = await raw(src.file);
+  // The border starts on barTop in every column; the row above it is the
+  // foot — opaque on the plain masters, the veil on the see-through Case
+  // (alpha < 255), and on the textured masters a starfield whose darkest
+  // stars may read as black, so at most a few columns there.
+  let blackFoot = 0;
   for (let x = box.x; x < box.x + box.width; x += 1) {
     const at = (y) => {
       const o = (y * W + x) * 4;
@@ -95,8 +101,10 @@ for (const rel of MASTERS) {
     const border = at(barTop);
     const foot = at(barTop - 1);
     if (border[3] !== 255 || Math.max(border[0], border[1], border[2]) > 8) throw new Error(`${rel}: row ${barTop} at x ${x} is not the black border (${border})`);
-    if (foot[3] !== 255 || Math.max(foot[0], foot[1], foot[2]) <= 8) throw new Error(`${rel}: row ${barTop - 1} at x ${x} is not the foot (${foot}) — the piece would not stand on it`);
+    if (foot[3] === 0) throw new Error(`${rel}: row ${barTop - 1} at x ${x} is clear — the foot must reach the border`);
+    if (foot[3] === 255 && Math.max(foot[0], foot[1], foot[2]) <= 8) blackFoot += 1;
   }
+  if (blackFoot > box.width / 10) throw new Error(`${rel}: row ${barTop - 1} reads as the black border in ${blackFoot} of ${box.width} columns — the border starts higher than row ${barTop}`);
   sources.push(`${rel}.png (published, sha256 ${src.sha.slice(0, 12)}): its foot ends on row ${barTop - 1} and the black border starts on ${barTop} in every column of the piece`);
 }
 
@@ -131,7 +139,7 @@ provenance[FOLDER] = {
   notes: [
     "PipGlyph's own derivation (TODO 4.5e PR 2, owner decision 10a): the holofoil stamp's notch on the Class and Case frames — the black border risen into the frame's foot over the oval, as every stamped Class and Case print draws it (48 of the 62 plain Classes, 16 of the 24 plain Cases: the rares). Card Conjurer's class pack has no stamp piece; no CC file and no scan is read by the build.",
     `The arch is scripts/lib/class-stamp.mjs CLASS_STAMP.lift: 21 stamped plain prints measured ${CLASS_STAMP.measuredOn} (the foot's lower edge risen from |x − 750| = 66 to the strip's whole height by ≈ 24; one ellipse within 0.6 px). The type bar's ring stays straight, as on print. Our strip is 15 px tall where print's is 17, and the rise keeps print's 17 px: at the arch's crown (|x − 750| < 24) the piece also covers the dark line's two last rows (1916–1917, the light end of its bevel into the strip — not black on our masters) and paints them solid black; on print the arch stops at the dark line.`,
-    `ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — the same pixels over any master's foot (the strip, and the dark line's two last rows at the crown); the build checks every Class and Case master (the seven, the Class's ten pairs) ends its foot on row ${barTop - 1} with the border from ${barTop} across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's.`,
+    `ONE piece for every master (keyed k): black, its alpha each pixel's share of the risen border — the same pixels over any master's foot (the strip, and the dark line's two last rows at the crown); the build checks every Class and Case master (the seven, the Class's ten pairs, the textured looks' seven each) ends its foot on row ${barTop - 1} with the border from ${barTop} across the piece. The oval (our own art, lib/cards/holo-stamp-art.ts) is drawn by both renderers over the black at CLASS_HOLO_STAMP_OVAL, 6 px above M15's.`,
   ],
 };
 if (!dryRun) {

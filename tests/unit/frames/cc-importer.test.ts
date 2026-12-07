@@ -2276,6 +2276,14 @@ describe("provenance and hygiene", () => {
         // .mjs: the black border risen along print's arch); its own test:
         // tests/unit/frames/class-stamp.test.ts.
         "classholostamp",
+        // …and the textured Class and Case and the see-through Case (TODO
+        // 4.5e PR 3): PipGlyph's composites (scripts/build-class-nyx-
+        // frames.mjs, scripts/build-case-see-through.mjs) of published
+        // masters and Card Conjurer's token Nyx at the pinned commit; their
+        // own test: tests/unit/frames/class-nyx-and-see-through.test.ts.
+        "classnyx",
+        "casenyx",
+        "caseseethrough",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

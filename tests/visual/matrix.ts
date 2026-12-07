@@ -3276,6 +3276,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   // TODO 4.5e PR 2: the Class and Case frames' (the black border risen into
   // the frame's foot — one piece for every master).
   "class", "case",
+  // TODO 4.5e PR 3: their textured looks (the same piece over the starfield
+  // foot).
+  "classnyx", "casenyx",
 ];
 
 /** The templates with BOTH the notch and pair masters — the pair notch's
