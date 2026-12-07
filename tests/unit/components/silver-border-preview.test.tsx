@@ -130,7 +130,7 @@ describe("a gallery tile of a silver-bordered card", () => {
     expect(tile({ template: "m15", border: "silver" })).toContain(`bg-[linear-gradient(${SILVER_BORDER_HEX}_50%,#101015_50%)]`);
     expect(tile({ template: "m15borderless", border: "silver" })).toContain("bg-[#101015]");
     vi.unstubAllEnvs();
-    const source = readFileSync(join(process.cwd(), "components/cards/baked-card-thumbnail.tsx"), "utf8");
+    const source = readFileSync(join(process.cwd(), "lib/cards/card-border.ts"), "utf8");
     expect(source).toContain(`"bg-[${SILVER_BORDER_HEX}]"`);
     expect(source).toContain(`"bg-[linear-gradient(${SILVER_BORDER_HEX}_50%,#101015_50%)]"`);
   });

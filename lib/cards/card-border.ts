@@ -14,13 +14,12 @@
 // hands back its slot, cardBorderDataUrl its data: URL): nothing a stored
 // white-bordered card draws changes here.
 //
-// Client-safe: it imports only the two drawing modules (no imports of their
-// own).
+// Client-safe: it imports only the three drawing modules (and silver's
+// generated path data — no other imports).
 // ---------------------------------------------------------------------------
 
-import { GOLD_BORDER_HEX, GOLD_BORDER_RGB, goldBorderDataUrl, resolveGoldBorder, type GoldBorderSlot } from "@/lib/cards/gold-border";
+import { GOLD_BORDER_RGB, goldBorderDataUrl, resolveGoldBorder, type GoldBorderSlot } from "@/lib/cards/gold-border";
 import {
-  SILVER_BORDER_HEX,
   SILVER_BORDER_RGB,
   resolveSilverBorder,
   silverBorderCorners,
@@ -28,7 +27,6 @@ import {
   type SilverBorderSlot,
 } from "@/lib/cards/silver-border";
 import {
-  WHITE_BORDER_HEX,
   WHITE_BORDER_RECT,
   resolveWhiteBorder,
   whiteBorderDataUrl,
@@ -104,11 +102,17 @@ export function cardBorderCorners(border: DrawnCardBorder): readonly [boolean, b
   return border.color === "silver" ? silverBorderCorners(border.slot) : [true, true, true, true];
 }
 
-/** The display colour behind a baked picture of this card (a gallery
- *  tile's backing): the border's own, so the soft corner edge of the bake
- *  never shows a dark arc round a coloured border. */
-export function cardBorderBackdropHex(border: DrawnCardBorder): string {
-  return border.color === "white" ? WHITE_BORDER_HEX : border.color === "gold" ? GOLD_BORDER_HEX : SILVER_BORDER_HEX;
+/** The Tailwind class behind a baked picture of this card (a gallery tile's
+ *  backing): the border's own colour, so the soft corner edge of the bake
+ *  never shows a dark arc round a coloured border — and on the 2015 frame's
+ *  silver, whose bottom corners keep the black of its foot (TODO 4.78),
+ *  silver over the top half and the card black below. Written out as
+ *  literals (Tailwind reads the class from the source); a test holds each
+ *  to its hex (WHITE_BORDER_HEX, GOLD_BORDER_HEX, SILVER_BORDER_HEX). */
+export function cardBorderBackdropClass(border: DrawnCardBorder): string {
+  if (border.color === "white") return "bg-[#ececea]";
+  if (border.color === "gold") return "bg-[#a7884b]";
+  return border.slot.shape === "m15" ? "bg-[linear-gradient(#a2adb6_50%,#101015_50%)]" : "bg-[#a2adb6]";
 }
 
 /** The full-card rect the border image is stretched over. */

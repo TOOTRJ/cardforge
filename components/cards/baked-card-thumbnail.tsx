@@ -8,7 +8,7 @@ import { WINDOW_GRID_SIZES } from "@/components/cards/card-grid";
 import { isLandscapeFrame } from "@/lib/cards/card-orientation";
 import { isStoredRenderUrl, toRenderCdnUrl } from "@/lib/cards/render-cdn";
 import { getFrameProfile } from "@/lib/cards/template-layout";
-import { resolveCardBorder } from "@/lib/cards/card-border";
+import { cardBorderBackdropClass, resolveCardBorder } from "@/lib/cards/card-border";
 import { tileBackThumbOf } from "@/lib/cards/tile-faces";
 
 // ---------------------------------------------------------------------------
@@ -192,22 +192,11 @@ export function BakedCardThumbnail({
 
   const label = alt ?? (title?.trim() || "Card");
   // The backdrop behind the bake: the card's own border colour — #101015, or
-  // the printed white / gold of a coloured border (the header says why; the
-  // literals are lib/cards/card-border.ts cardBorderBackdropHex's, held
-  // together by a unit test — Tailwind needs them written out).
+  // the printed white / gold / silver of a coloured border (the header says
+  // why; lib/cards/card-border.ts cardBorderBackdropClass: a 2015-frame
+  // silver keeps its black foot at the bottom corners).
   const border = resolveCardBorder(getFrameProfile(previewData.frameStyle?.template), previewData.frameStyle);
-  // A silver card on the 2015 frame keeps its black foot at the bottom
-  // corners (TODO 4.78): silver over the top half, the card black below.
-  const backdrop =
-    border?.color === "white"
-      ? "bg-[#ececea]"
-      : border?.color === "gold"
-        ? "bg-[#a7884b]"
-        : border?.color === "silver"
-          ? border.slot.shape === "m15"
-            ? "bg-[linear-gradient(#a2adb6_50%,#101015_50%)]"
-            : "bg-[#a2adb6]"
-          : "bg-[#101015]";
+  const backdrop = border ? cardBorderBackdropClass(border) : "bg-[#101015]";
   // The #101015 backdrop sits directly behind the image (see the header): it
   // only ever shows through a rounded bake's transparent corner sliver.
   const flips = Boolean(backThumbUrl && thumbUrl && backFaceButton);

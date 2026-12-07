@@ -67,6 +67,8 @@ describe("what doesn't change", () => {
     const m = frameMatchFromScryfall(P["h17-4"]);
     expect(m.gaps ?? []).toContain("border");
     expect(m.reason).toMatch(/silver border on this frame yet/);
+    // The gap names silver's own item, never the white border's 4.30.
+    expect(m.blockedBy).toBe("4.78");
     expect(savedBorder(P["h17-4"], m.template!)).toBeUndefined();
   });
 

@@ -107,7 +107,7 @@ describe("what doesn't change", () => {
 
   it("the 1993 frame (the Pro Tour Collector Set): nearest on its border gap, and the save drops the border", () => {
     const m = frameMatchFromScryfall(P["ptc-bl1sb"]);
-    expect(m).toMatchObject({ status: "nearest", template: "agclassic" });
+    expect(m).toMatchObject({ status: "nearest", template: "agclassic", blockedBy: "4.69" });
     expect(m.gaps).toContain("border");
     expect(mapScryfallToFormPatch(P["ptc-bl1sb"]).printed_border).toBe("gold");
     expect(savedBorder(P["ptc-bl1sb"], "agclassic")).toBeUndefined();

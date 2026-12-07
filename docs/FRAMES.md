@@ -13072,9 +13072,11 @@ no sweep, no badge.
   (`printed_border: "gold"`, `printedBorderOf`), a remix keeps its
   parent's.
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
-  declare `whiteBorder`. Not the 1993 pair (Collectors' / International
-  Edition and the Pro Tour Collector Set print gold on it — 4.30b's
-  ask-first holds the 1993 frame's coloured borders) and not the reprint
+  declare `whiteBorder`. Not the 1993 pair (the 1996 Pro Tour Collector
+  Set prints gold on it — Collectors' and International Edition are
+  black-bordered on Scryfall; 4.30b's ask-first holds the 1993 frame's
+  coloured borders, and the border gap names gold's own item there, 4.69)
+  and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).
 - **What is drawn** (`lib/cards/gold-border.ts`): ONE inline SVG of ONE flat
@@ -13218,8 +13220,11 @@ layout bump, no sweep, no badge, no migration.
   `nearest` to `exact` on the same template (83 `retro`, 170 `modern`, 2
   `modernland`, 247 `m15`, 73 `m15artifact`, 9 `m15land`); 51 keep another
   gap (host / augment layouts, the tombstone, a reprint's colours) and
-  import silver; the rest land as before. Three printings already in the
-  suite's other fixtures change, all silver ones.
+  import silver; the rest land as before, and where a silver printing
+  stays nearest on its border (a token, a walker, another 2015 skin) the
+  gap names silver's own item, 4.78 (`gapItemFor`), never the white
+  border's 4.30. Three printings already in the suite's other fixtures
+  change, all silver ones.
 - **Tests:** `silver-border.test.ts` (the rules; the generated shape against
   the masters), `silver-border-save.test.ts`, `silver-border-bake.test.tsx`,
   `silver-border-preview.test.tsx`, `silver-border-import.test.ts` (with
