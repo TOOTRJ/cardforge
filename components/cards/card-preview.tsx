@@ -4159,9 +4159,9 @@ function LoyaltyRows({
               for −, flat for 0. WebP in the browser, PNG fallback (the bake
               reads the PNG master directly). */}
           <picture>
-            <source srcSet={frameUrl(webpVariant(loyaltyBadgeAssetFor(abilities[b.row].cost ?? "")))} type="image/webp" />
+            <source srcSet={frameUrl(webpVariant(loyaltyBadgeAssetFor(abilities[b.row].cost ?? "", rows.badgeSet)))} type="image/webp" />
             <img
-              src={frameUrl(loyaltyBadgeAssetFor(abilities[b.row].cost ?? ""))}
+              src={frameUrl(loyaltyBadgeAssetFor(abilities[b.row].cost ?? "", rows.badgeSet))}
               alt=""
               style={{
                 position: "absolute",

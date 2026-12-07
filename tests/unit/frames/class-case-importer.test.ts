@@ -3,7 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { CC_SOURCE_TONES, CC_TEMPLATES, CLASS_DIR, CLASS_MASK_INPUTS, CLASS_PRINT_TONES, sourceTonesOf } from "@/scripts/lib/cc-frames.mjs";
+import { CC_SOURCE_TONES, CC_TEMPLATES, CLASS_DIR, CLASS_MASK_INPUTS, CLASS_PAIR_MASK, CLASS_PAIR_TEXT_RAMP, CLASS_PRINT_TONES, classPairLayers, sourceTonesOf } from "@/scripts/lib/cc-frames.mjs";
+import { PAIR_RAMPS, TWO_COLOR_PAIRS } from "@/scripts/lib/pair-ramp.mjs";
 import { EDGE_CONTRACTS } from "@/lib/frames/edge-contract";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import sourcesJson from "@/lib/cards/frame-sources.json";
@@ -38,13 +39,32 @@ describe("the recipe", () => {
   it("builds both templates from the same eight frames — c the artifact frame standing in", () => {
     for (const template of ["class", "case"]) {
       const def = templates[template]!;
-      expect(Object.keys(def.colors).sort(), template).toEqual([...KEYS].sort());
       for (const key of ["w", "u", "b", "r", "g", "m"]) expect(def.colors[key], `${template} ${key}`).toEqual([{ src: `${CLASS_DIR}/${key}.png` }]);
       expect(def.colors.c).toEqual([{ src: `${CLASS_DIR}/a.png` }]);
       expect(def.maskInputs).toBe(CLASS_MASK_INPUTS);
       expect(def.notes.join(" ")).toMatch(/STANDING IN/);
     }
-    expect(templates.class!.colors).toBe(templates.case!.colors);
+    // The seven are the same recipe on both; the Class alone builds the ten
+    // gold-split pairs (TODO 4.5e PR 2: no two-colour Case was printed).
+    expect(Object.keys(templates.case!.colors).sort()).toEqual([...KEYS].sort());
+    expect(Object.keys(templates.class!.colors)).toEqual(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS]);
+    for (const key of KEYS) expect(templates.class!.colors[key], key).toBe(templates.case!.colors[key]);
+  });
+
+  it("builds each Class pair as 4.6b's gold-split over the pack's own masks — the gold master, the paper split across 55→89 %W, the pinline across 40→60 %W", () => {
+    expect([...CLASS_PAIR_TEXT_RAMP]).toEqual([55, 89]);
+    expect(CLASS_PAIR_MASK).toEqual({ pinline: CLASS_MASK_INPUTS.Pinline, text: CLASS_MASK_INPUTS.Text });
+    for (const pair of TWO_COLOR_PAIRS) {
+      const [a, b] = pair.split("");
+      expect(templates.class!.colors[pair], pair).toEqual([
+        { src: `${CLASS_DIR}/m.png` },
+        { src: `${CLASS_DIR}/${a}.png`, right: `${CLASS_DIR}/${b}.png`, ramp: [55, 89], mask: CLASS_MASK_INPUTS.Text },
+        { src: `${CLASS_DIR}/${a}.png`, right: `${CLASS_DIR}/${b}.png`, ramp: [...PAIR_RAMPS.pinline], mask: CLASS_MASK_INPUTS.Pinline },
+      ]);
+      expect(templates.class!.colors[pair]).toEqual(classPairLayers(pair, "split"));
+    }
+    expect(() => classPairLayers("wu", "hybrid")).toThrow(/no hybrid dress/);
+    expect(templates.class!.notes.join(" ")).toMatch(/two-colour pair masters on the Class/);
   });
 
   it("tones the six frames' text column to M15's paper through the pack's Text mask, and nothing else of the pack", () => {
@@ -103,6 +123,22 @@ describe.skipIf(!published("class/w.png"))("the published masters", () => {
 
   it("are one body: case's masters are class's, byte for byte", () => {
     for (const key of KEYS) expect(MANIFEST[`case/${key}.png`]!.sha256, key).toBe(MANIFEST[`class/${key}.png`]!.sha256);
+  });
+
+  it.skipIf(!published("class/rg.png"))("paint a pair as print does: the gold master but for the paper and the pinline, the paper from the first colour's to the second's, the pinline left and right", async () => {
+    const pixels = async (rel: string) => (await sharp(published(rel)!).raw().toBuffer({ resolveWithObject: true })).data;
+    const [rg, r, g, m] = await Promise.all(["class/rg.png", "class/r.png", "class/g.png", "class/m.png"].map(pixels));
+    const at = (img: Buffer, x: number, y: number) => [0, 1, 2].map((c) => img[(y * 1500 + x) * 4 + c]!);
+    const near = (p: number[], q: number[], tol: number) => p.every((v, i) => Math.abs(v - q[i]!) <= tol);
+    // The gold body and bars: the gold master's own pixels (the frame
+    // beside the art, the title bar's paper, the type bar's).
+    for (const [x, y] of [[60, 1000], [1450, 1000], [400, 160], [400, 1830]] as const) expect(near(at(rg, x, y), at(m, x, y), 0), `${x},${y}`).toBe(true);
+    // The paper: the first colour's left of the ramp, the second's right of it.
+    expect(near(at(rg, 780, 1000), at(r, 780, 1000), 1)).toBe(true);
+    expect(near(at(rg, 1370, 1000), at(g, 1370, 1000), 1)).toBe(true);
+    // The pinline: the first colour's on the left line, the second's on the right.
+    expect(near(at(rg, 105, 1000), at(r, 105, 1000), 1)).toBe(true);
+    expect(near(at(rg, 1394, 1000), at(g, 1394, 1000), 1)).toBe(true);
   });
 
   it("cut the art column clear and keep the text column opaque", async () => {

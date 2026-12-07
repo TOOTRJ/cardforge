@@ -291,6 +291,13 @@ const PICKS: readonly Pick[] = [
     why: "class: the reminder taken off — no band, no bar; level 1 from the column's top",
     row: (row) => ({ rules_text: (row.rules_text ?? "").split("\n").slice(1).join("\n") }),
   },
+  // TODO 4.5e PR 2: the two-colour Class (the gold master, the pinline split
+  // 40→60 %W, the column's paper 55→89 %W) and the holofoil stamp's notch
+  // on both frames (the black border risen into the foot, the oval 6 px
+  // above M15's).
+  { from: "class/wu/enchantment-short@pair", why: "class pair: the gold master, the outline split left / right, the column's paper from the first colour to the second" },
+  { from: "class/wu/enchantment-short@stamp-pair-split", why: "class: the stamp's one black notch piece over the pair master's foot, the oval in it" },
+  { from: "case/u/enchantment-short@stamp", why: "case: the stamp's notch over the Case's foot, the oval 6 px above M15's" },
   // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
   // prototype's cost as the cost row's discs in its box (a bucket piece),
   // its P/T white on the band's plate; the plain rules box under the band.

@@ -135,7 +135,10 @@ describe("framesForKind", () => {
     // A creature also borrows the M15 artifact frame (TODO 1.7), its
     // borderless dress (4.32) and its Universes Beyond dress (4.25). Each
     // standard's Universes Beyond frame (4.25) is the last of its skins.
+    // (The eras come in order, each standard with its own skins: the 1997
+    // frame's reprint look, TODO 4.10e, is Retro (1997)'s, before M15's.)
     expect(skinsFor("creature")).toEqual([
+      "retroreprint",
       "m15snow",
       "m15devoid",
       "m15borderless",
@@ -164,12 +167,13 @@ describe("framesForKind", () => {
       "sourcematerial",
     ]);
     for (const kind of ["instant", "sorcery"] as CardKind[]) {
-      expect(skinsFor(kind)).toEqual(["m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "extendedart", "extendedartub", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial"]);
+      expect(skinsFor(kind)).toEqual(["retroreprint", "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "extendedart", "extendedartub", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial"]);
     }
     // The Nyx dress is the Enchantment kind's own skin of m15 — never an
     // instant's or a sorcery's, whose standard is m15 too.
     // (…after m15's own skins, the Universes Beyond frame among them.)
     expect(skinsFor("enchantment")).toEqual([
+      "retroreprint",
       "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx",
       // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses.
       "class", "case",
@@ -183,6 +187,7 @@ describe("framesForKind", () => {
     // 2), after the station frame (the extended-art one a treatment, in
     // template order).
     expect(skinsFor("artifact")).toEqual([
+      "retroreprint",
       "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // The land's borderless dress (4.34) — and the station frame (TODO
@@ -190,6 +195,8 @@ describe("framesForKind", () => {
     // …and the land's M15 treatments: the full-art basics and the textless
     // land join extended art and the textless frame.
     expect(skinsFor("land")).toEqual([
+      // (…the 1997 land frame's reprint look, TODO 4.10e, first: Retro's era.)
+      "retrolandreprint",
       "m15snowland", "m15borderlessland", "m15stationland", "m15ubland",
       // …and extended art's Universes Beyond land dress (TODO 4.25).
       "extendedartland", "extendedartubland", "m15fullartland", "fullartland",
@@ -834,8 +841,10 @@ describe("the borderless land (4.34)", () => {
     // (…beside the station frame, TODO 4.27a: a Planet's subtype dress, and
     // the Universes Beyond land frame, 4.25 — and, after them, the land's
     // M15 treatments, 2026-10-13.)
-    expect(land.slice(0, 4)).toEqual(["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"]);
-    expect(land.slice(4)).toEqual([
+    // (…after Retro (1997)'s own, the land frame's reprint look, TODO 4.10e.)
+    expect(land[0]).toBe("retrolandreprint");
+    expect(land.slice(1, 5)).toEqual(["m15snowland", "m15borderlessland", "m15stationland", "m15ubland"]);
+    expect(land.slice(5)).toEqual([
       "extendedartland", "extendedartubland", "m15fullartland", "fullartland",
       "m15fullartlandzen", "m15fullartlandsnc", "m15fullartlandthb", "m15fullartlandub",
       "m15textless", "m15textlessland",

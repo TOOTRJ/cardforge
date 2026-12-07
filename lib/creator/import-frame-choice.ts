@@ -20,6 +20,7 @@ import {
   subtypeFrameFits,
   framesForKind,
   isAskOnlyFrame,
+  isPickOnlyFrame,
   isSingleBasicLand,
   kindFromCard,
   templateIsBasicOnly,
@@ -320,10 +321,18 @@ export function importFramePlan(
     },
     verifiedKeys,
   });
+  // A frame a card wears only when it is asked for by name
+  // (PICK_ONLY_FRAMES: the MH2 sketch walker, TODO 4.67; the 1997 frame's
+  // reprint look, 4.10e) is offered first, or preselected, only where the
+  // printing names it — its match's frame or landing (the #870 re-check:
+  // with nothing else published it was preselected for any printing).
+  const namedByPrinting = (template: FrameTemplate) => template === match.template || template === match.landOn;
+  const offeredFirst = (template: FrameTemplate) => !isPickOnlyFrame(template) || namedByPrinting(template);
   const nearest =
     (resolution.status === "exact" || resolution.status === "frame-switched") &&
     resolution.colorKey === keyOn(resolution.template) &&
-    fits(resolution.template)
+    fits(resolution.template) &&
+    offeredFirst(resolution.template)
       ? resolution.template
       : null;
 
@@ -344,7 +353,7 @@ export function importFramePlan(
   const first = Array.from(
     new Set(
       [nearest, match.template, importStandardFrame(kind), ...familyOf(match.template, gallery, patch)].filter(
-        (t): t is FrameTemplate => t !== null && fits(t),
+        (t): t is FrameTemplate => t !== null && fits(t) && offeredFirst(t),
       ),
     ),
   );
@@ -358,11 +367,13 @@ export function importFramePlan(
   });
   // With none of the first published, the rest are shown — but never a
   // frame a card wears only when it is asked for (the futureshifted pair,
-  // isAskOnlyFrame, TODO 4.15): a printing that doesn't name it finds it
-  // behind "Show all frames" only, never offered first or preselected.
-  const shown = first.length > 0 ? first : rest.filter((template) => !isAskOnlyFrame(template));
+  // isAskOnlyFrame, TODO 4.15; a pick-only frame, isPickOnlyFrame): a
+  // printing that doesn't name it finds it behind "Show all frames" only,
+  // never offered first or preselected.
+  const behindShowAll = (template: FrameTemplate) => isAskOnlyFrame(template) || isPickOnlyFrame(template);
+  const shown = first.length > 0 ? first : rest.filter((template) => !behindShowAll(template));
   const options = shown.map(option);
-  const moreOptions = (first.length > 0 ? rest : rest.filter(isAskOnlyFrame)).map(option);
+  const moreOptions = (first.length > 0 ? rest : rest.filter(behindShowAll)).map(option);
 
   const current = currentTemplate ? normalizeFrameTemplate(currentTemplate) : null;
   const keepAvailable = current !== null && fits(current);

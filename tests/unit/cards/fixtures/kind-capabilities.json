@@ -132,6 +132,8 @@
   { "template": "futureland", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.15: a NEW template — the futureshifted LAND (Zoetic Cavern, the plain land; the coloured lands are TODO 4.15b): `future`'s body on the land master with its P/T plate (pt, as every land frame: a land creature prints one). An addition: no stored card sits on it." },
   { "template": "prototype", "change": "new-template", "capabilities": ["pt", "prototype"], "reason": "TODO 4.7 (owner decisions 1–13, 2026-12-04): a NEW template — the PROTOTYPE frame (The Brothers' War's prototype creatures, BRO 2022 / MH3 2024), the published m15artifact/c master under Card Conjurer's prototype band and plate (frames bucket only): its own P/T on the artifact plate (pt) and the band holding the prototype's cost and P/T (prototype, a NEW capability: FrameProfile.prototype — the Prototype kind's). The Prototype kind's alone (TREATMENT_KINDS + EXCLUSIVE_KINDS). An addition: no stored card sits on it." },
   { "template": "ixalanlandback", "change": "new-template", "capabilities": [], "reason": "TODO 5.8 (owner decisions 2026-12-05): a NEW template — the Ixalan parchment LAND back (Card Conjurer's 'Ixalan Maps', frames bucket only): the land back Ixalan and Rivals of Ixalan print behind every compass-family card — the plain land back's anatomy (no P/T, no indicator, no cost) with its own slots (the name centred in small caps, the set symbol centred under it, the type line centred on the banner). Never a card's own template (templateRefusesKind refuses every kind on a back body). An addition: no stored card sits on it." },
+  { "template": "retroreprint", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.10e (owner 2026-12-05): a NEW template — the 1997 frame as its 2021+ reprints print it (Ravnica Remastered, MH3, Innistrad Remastered), Card Conjurer's Seventh drawing re-cut onto the 2024 prints (frames bucket only): RETRO's anatomy and slots — P/T only, no walker, saga or layout body. Creatures, instants, sorceries, enchantments and artifacts (TREATMENT_KINDS). An addition: no stored card sits on it." },
+  { "template": "retrolandreprint", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.10e: a NEW template — the reprint look's land frame (the plain land, the basics' boxes and the ten two-colour pairs, as retroland's): RETROLAND's anatomy, which keeps RETRO's P/T slot as retroland does. Lands only (TREATMENT_KINDS). An addition: no stored card sits on it." },
   { "template": "fuse", "change": "new-template", "capabilities": ["landscape", "secondFace"], "reason": "TODO 4.7's fuse (owner decisions 2026-12-04/05, \"as recommended\"): a NEW template — the split frame's FUSE dress (Card Conjurer's 'Fuse' pack moved onto the prints as split's, frames bucket only; CMR #456 Wear // Tear, GK1 #45 Turn // Burn): split's profile with shorter boxes and the full-width fuse bar (FrameProfile.fuseBar) — the split's capabilities. The Split kind's alone (TREATMENT_KINDS), a Variations skin of the split frame. An addition: no stored card sits on it." }
  ],
  "capabilities": {
@@ -258,6 +260,8 @@
   "nyx": ["pt"],
   "retro": ["pt"],
   "retroland": ["pt"],
+  "retroreprint": ["pt"],
+  "retrolandreprint": ["pt"],
   "modern": ["pt"],
   "modernland": ["pt"],
   "future": ["pt"],

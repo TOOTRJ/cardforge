@@ -40,6 +40,9 @@ describe("Card Conjurer frame profiles", () => {
     // The 1997 frame (TODO 4.10a): the title band is centred on the prints'
     // own disc row (137 px), so the cost needs no lift.
     retro: undefined,
+    // …and its reprint look (TODO 4.10e): the 2024 reprints set their discs
+    // on the same row (the name alone moved, `TextSlot.dy`, text only).
+    retroreprint: undefined,
   };
 
   it("sets the inline mana cost where CURRENT print does on every CC frame that shows one (layout v61)", () => {

@@ -1456,8 +1456,11 @@ Rules and gotchas:
   An ADDITION: a new Enchantment follows its Class / Case subtype onto the
   frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
   follow leaves them alone), a stored card keeps its frame; imports
-  `class/2015` / `case/2015` exact once verified (two-colour and the
-  textured 2026 printings nearest on it), main's M15 until then; the
+  `class/2015` / `case/2015` exact once verified (the two-colour Classes on
+  their pairs, the switch and the stamp as printed; the textured 2026
+  printings and the Arena hybrid YSOS #13 nearest on it — the hybrid drawn
+  on its gold-split pair, `resolveTwoColor`'s split fallback), main's M15
+  until then; the
   colourless Case (MKM #1) is `case/colourless` — M15 whatever is ticked,
   never exact on `case/c` (the see-through Case is PR 3). The AI is taught
   NEITHER frame until PR 4 and no AI path LANDS a card on one: never
@@ -1470,9 +1473,24 @@ Rules and gotchas:
   OWN Class / Case keeps it only through the save's gates and the grammar
   (`ownCardRemixFrame`), and a Card Idea with free text moves a new card to
   the base frame — never free text as level 1. The guard `classFrameFits`
-  stays for PR 4. No bump, no sweep, no badge. Two-colour pairs and the
-  stamp notch are PR 2, the starfield dress and the see-through colourless
-  Case PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
+  stays for PR 4. No bump, no sweep, no badge. PR 2 (additions each card
+  opts into, decision 10a): the Class's ten gold-split pairs
+  (`class/<pair>`, `twoColorMasters: ["split"]` on the class entry alone;
+  `classPairLayers` in `scripts/lib/cc-frames.mjs`: the gold master, the
+  pinline 40→60 %W, the column's paper 55→89 %W, measured on the 21
+  printings) riding the `m` tick, referenced to BLC #36 / AFR #217 — no
+  hybrid dress (a hybrid cost draws its split pair, as on every split-only
+  frame) and no Case pair (`case/m` a documented null: none printed); and
+  the holofoil stamp on both (`CLASS_HOLO_STAMP`, `frame_style.stamp`):
+  print raises the BLACK BORDER into the frame's foot and never arches the
+  pinline — ONE black piece, `classholostamp/k`, for every key and pair
+  (`scripts/build-class-stamp.mjs`, print's arch in
+  `scripts/lib/class-stamp.mjs`; it keeps print's 17 px rise over our 15 px
+  strip, so its crown paints the dark line's bevel rows 1916–1917 black),
+  the oval 6 px above M15's; its keep-out is inert (the text column is
+  `cardClassCase`'s, which takes none) and `CLASS_ARCH_LIFT_PX` is a record
+  no renderer reads. The starfield dress and the see-through colourless Case
+  are PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
   2026-12-05): the transform LAND back Ixalan and Rivals of Ixalan print
@@ -1696,11 +1714,20 @@ Rules and gotchas:
   - the shield is the `m15pw` piece's luma inverted, published as
     `mh2sketchpw/loyalty/<k>`, with dark digits and no outline (drop the
     `shadowCss` key, never `undefined`).
-  The loyalty-cost badges stay every walker's until 4.5b b3's `badgeSet`;
-  print's are white — they and the oval stamp's notch are the follow-up
-  (owner 2026-12-05), and the frame is not ticked until it lands, so no
-  card is saved on it before (no bump). Print's pencil row divider is not
-  drawn. `showcase/mh2/sketch/walker` is exact once verified, nearest on
+  Its loyalty-cost badges are its OWN white set (`walkerAnatomy({ badges })`
+  → `LoyaltyRowsSlot.badgeSet`, read through `loyaltyBadgeAssetFor(cost,
+  set)` in both renderers and the bake preload; no set = MSE's M15 badges,
+  so every other walker is unchanged): m15pw's badges by rule D (owner
+  2026-12-05: the face inverted, the ring at 0.6 of m15pw's, a 2 px black
+  line on both its sides — `sketchBadge`, `scripts/lib/mh2-sketch-walker.mjs`),
+  and the oval stamp's notch (`mh2sketchpwholostamp/<7 keys + 10 pairs>`,
+  the walker master's own foot along the walkers' arch, `WALKER_ARCH`;
+  opt-in, "auto" = rare or mythic). Both came with layout v78
+  (`MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION`, a sweep scoped to
+  `mh2sketchpw`: it re-bakes nothing — the frame was unticked, so no card
+  was on it; the cron only re-stamps the other published cards); tick
+  `mh2sketchpw` only once v78 is deployed. Print's pencil row divider is
+  not drawn. `showcase/mh2/sketch/walker` is exact once verified, nearest on
   `m15pw` until then. `docs/FRAMES.md` "The Modern Horizons 2 sketch walker".
 - The older full-art basics (`m15fullartlandzen`, `m15fullartlandsnc`,
   `m15fullartlandthb`; TODO 4.40 / 4.41): STORED templates of their own in
@@ -1757,6 +1784,31 @@ Rules and gotchas:
   (`RETRO_ORIGINAL_SETS`) lands like the original — the two date gaps never
   read it; a List copy of a TSB card is the timeshifted gap's on any date
   from 2006 (never undated). `docs/FRAMES.md` "The 1997 frame".
+- The 1997 frame's REPRINT look (`retroreprint`, `retrolandreprint`; TODO
+  4.10e, owner 2026-12-05): the 2021+ reprints (TSR → RVR / MH3 / INR), the
+  newest family's design, as a Variation of Retro (1997) — a PICK only
+  (`PICK_ONLY_FRAMES`: never a new card's default or a kind's first frame,
+  never a random or AI pick, never another frame's stand-in, never the import
+  chooser's preselection unless the printing names it; by name it is
+  honoured). Masters: the frames bucket — Card Conjurer's Seventh drawing
+  (the reprints' own) re-cut onto the 2024 prints
+  (`scripts/lib/seventh-reprint.mjs`, `reprintPrintRecipe`; 4.10a's steps,
+  `regionsOnly` for the land frame's pairs), AS DRAWN on w r g, `a`, `c` and
+  the plain land, TONED (recipe A, the texture kept) on blue, black, gold and
+  the basics' boxes; `c` is the 2024 COLOURLESS (Eldrazi) frame and a
+  colourless artifact paints `a` (`artifactMasterKeys`); the land frame's
+  pairs as retroland's, each side AS DRAWN (the layer's `untoned`: the
+  basics' box tone is the five basic masters' alone), its `m` the PLAIN land
+  — the same drawing as `c`, never retroland's gold-box stand-in (the
+  reprints' three-colour lands print it: BRC #173 / #179) — ticked with the
+  other keys (the pairs ride it). Profile = RETRO's slots with its own art slot and three
+  measured nudges; no white border, one gold. Imports: `retro/reprint*`
+  (before `masterpiece`, `showcase` and the 1997 era rules) exact once
+  verified — a two-colour gold card too (`GOLD_PAIR_TEMPLATES`: one gold
+  frame on the prints; a hybrid stays nearest) — main's landing until then
+  (retro, or M15 for BRR, MAT's showcases and a coloured artifact); never
+  Secret Lair, The List, TSB, walkers, tokens or double-faced cards. An
+  addition: no bump, no sweep.
 - The 2003 frame (`modern`, `modernland`; TODO 4.10b, layout v47) is the
   frame's LATER drawing, CHK 2004 → JOU 2014 (8ED → 5DN draw the title bar
   6–8 px differently: no second master, no import gap). Masters: the frames
