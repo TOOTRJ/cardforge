@@ -106,7 +106,7 @@ describe("the creator's Border row", () => {
     expect(within(row()!).getAllByRole("radio").map((r) => r.textContent)).toEqual(chips);
     expect(within(row()!).getByRole("radio", { name: "Black" }).getAttribute("aria-checked")).toBe("true");
     const help = document.getElementById(row()!.getAttribute("aria-describedby") ?? "");
-    expect(help?.textContent).toMatch(/Un-sets/);
+    expect(help?.textContent).toMatch(/Un-sets printed it \(Unglued, Unhinged, Unstable, Unsanctioned\)/);
     fireEvent.click(within(row()!).getByRole("radio", { name: "Silver" }));
     expect(JSON.parse(screen.getByTestId("style").textContent ?? "{}").border).toBe("silver");
   });

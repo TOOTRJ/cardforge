@@ -182,8 +182,9 @@ export function isPartColorList(value: unknown): value is ColorIdentity[] {
  *  the transform icon family (a transform FRONT body, FrameProfile.dfc —
  *  the back body follows the family) — and whether it offers the text
  *  alignment choice (profileOffersRulesAlign, 4.21e) and a coloured border
- *  (FrameProfile.whiteBorder, 4.30; FrameProfile.goldBorder, 4.69 — which
- *  colours: lib/cards/card-border.ts profileBorderColors). */
+ *  (FrameProfile.whiteBorder, 4.30; FrameProfile.goldBorder, 4.69;
+ *  FrameProfile.silverBorder, 4.78 — which colours: lib/cards/card-border.ts
+ *  profileBorderColors). */
 export type FrameAnatomy = {
   crown: boolean;
   twoColor: readonly TwoColorDress[];
@@ -217,6 +218,7 @@ type AnatomyProfile = Pick<
   | "loyaltyRows"
   | "whiteBorder"
   | "goldBorder"
+  | "silverBorder"
   | "partColorSeam"
   | "artifactMasterKeys"
   | "nickname"
@@ -285,8 +287,8 @@ export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {
     // The text alignment choice (4.21e): every frame with plain rules
     // boxes, unless it opts out (profileOffersRulesAlign).
     rulesAlign: profileOffersRulesAlign(profile),
-    // A coloured border (4.30 white, 4.69 gold): a profile that declares
-    // one.
+    // A coloured border (4.30 white, 4.69 gold, 4.78 silver): a profile
+    // that declares one.
     border: profileBorderColors(profile).length > 0,
     // Each part in its own colour (4.26): a seam, or the page's overlay.
     ...(profile.partColorSeam !== undefined || (profile.overlays ?? []).some((slot) => slot.anatomy === "partPage")
@@ -305,8 +307,9 @@ export function frameAnatomyOf(template: FrameTemplate | string | null | undefin
   return frameAnatomyOfProfile(getFrameProfile(template ?? undefined));
 }
 
-/** The coloured borders `template` offers (TODO 4.30 white, 4.69 gold), in
- *  the creator's order — from its CODE profile, like frameAnatomyOf; empty
+/** The coloured borders `template` offers (TODO 4.30 white, 4.69 gold,
+ *  4.78 silver), in the creator's order — from its CODE profile, like
+ *  frameAnatomyOf; empty
  *  where the frame draws none (`anatomy.border` false). */
 export function frameBorderColorsOf(template: FrameTemplate | string | null | undefined): CardBorderColor[] {
   return profileBorderColors(getFrameProfile(template ?? undefined));
@@ -395,7 +398,7 @@ export function anatomyOn(
  *  template that draws none drops the key at the save (normalizeAnatomy).
  *  NEVER the text alignment (4.21e, owner 2026-10-07: "New cards start
  *  left. Imports stay left.") — absent is left, so nothing is stamped —
- *  and NEVER a coloured border (4.30, 4.69): a new card starts black, and
+ *  and NEVER a coloured border (4.30, 4.69, 4.78): a new card starts black, and
  *  absent is black. */
 export function anatomyDefaults(
   template: FrameTemplate | string | null | undefined,
@@ -426,7 +429,7 @@ export function anatomyDefaults(
  * draws is kept either way — `false` is its owner's explicit "off".
  * The text alignment (4.21e) is stored as "center" or not at all: the
  * form's "left" — and anything else — is dropped on every template, so a
- * stored frame_style never names the default. The border (4.30, 4.69) the
+ * stored frame_style never names the default. The border (4.30, 4.69, 4.78) the
  * same way: "white", "gold" or "silver" on a template that draws that
  * colour, or not at all.
  * Everything else is kept as it is. Returns the input itself when nothing is
@@ -1312,7 +1315,8 @@ export type ImportedAnatomyFacts = {
    *  dfcImportOf); the save drops the key on any other frame. */
   printed_dfc_icon?: DfcIconFamily;
   /** `"white"` for a white-bordered printing (TODO 4.30), `"gold"` for a
-   *  gold-bordered one (TODO 4.69; Scryfall's `border_color`), else absent —
+   *  gold-bordered one (TODO 4.69), `"silver"` for a silver-bordered one
+   *  (TODO 4.78; Scryfall's `border_color`), else absent —
    *  never "black". The save drops it on a frame that draws no such
    *  border. */
   printed_border?: "white" | "gold" | "silver";
@@ -1376,7 +1380,7 @@ export function importedAnatomy(
   // …and the transform icon family (5.4): the printing's, on a double-faced
   // body; dropped at the save anywhere else.
   if (patch.printed_dfc_icon !== undefined) style.dfcIcon = patch.printed_dfc_icon;
-  // …and the border (4.30, 4.69): white or gold as printed; dropped at the
+  // …and the border (4.30, 4.69, 4.78): white, gold or silver as printed; dropped at the
   // save on a frame that draws none.
   if (isCardBorderColor(patch.printed_border)) style.border = patch.printed_border;
   // …and each part in its own colour (4.26): the first part's own colour
@@ -1406,8 +1410,8 @@ export function importedAnatomy(
  * gets the default stamped (tests/unit/cards/anatomy-import-default.test.ts).
  * No text alignment: an import stays left (owner 2026-10-07), so the form's
  * key is cleared with the rest (the creator sets every FRAME_ANATOMY_KEYS
- * key from this). The border is the printing's (4.30, 4.69): white or gold
- * as printed, cleared — black — for any other.
+ * key from this). The border is the printing's (4.30, 4.69, 4.78): white,
+ * gold or silver as printed, cleared — black — for any other.
  */
 export function importedFormAnatomy(
   style: FrameAnatomyStyle,

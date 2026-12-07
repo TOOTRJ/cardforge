@@ -141,7 +141,12 @@ describe("planCustomizedCard — the look", () => {
     if (!result.ok) return;
     expect(result.payload.frame_style.border).toBe("silver");
     expect(result.changes).toContain("border");
-    expect(plan("Shock", "m21", { look: "borderless", border: "silver" }).ok && plan("Shock", "m21", { look: "borderless", border: "silver" })).not.toMatchObject({ payload: { frame_style: { border: "silver" } } });
+    // The borderless look draws no border: the plan stands, without silver.
+    const borderless = plan("Shock", "m21", { look: "borderless", border: "silver" });
+    expect(borderless.ok).toBe(true);
+    if (!borderless.ok) return;
+    expect(borderless.payload.frame_style.template).toBe("m15borderless");
+    expect(borderless.payload.frame_style.border).toBeUndefined();
   });
 
   it("keeps the printing's frame with a note when the look's frame isn't verified", () => {

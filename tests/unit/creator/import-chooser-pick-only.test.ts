@@ -90,11 +90,12 @@ const preselectionOf = (plan: ImportFramePlan): string =>
  *  frame (its finalized match's frame or landing), and the rows whose
  *  printing names a frame made after the recording (the fuse dress, TODO
  *  4.7's fuse: main had no such frame to preselect). */
-function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string>; coloured: Set<string> } {
+function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string>; coloured: Map<string, string> } {
   const rows: Record<string, string> = {};
   const named = new Set<string>();
   const newFrame = new Set<string>();
-  const coloured = new Set<string>();
+  // A gold- or silver-bordered printing's row → the frame it lands on.
+  const coloured = new Map<string, string>();
   const cards = printings();
   for (const [policy, ticks] of Object.entries(POLICIES)) {
     const keys = ticks();
@@ -105,7 +106,7 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
       if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
-      if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.add(key);
+      if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.set(key, patch.frame_template ?? "");
     }
   }
   return { rows, named, newFrame, coloured };
@@ -228,6 +229,7 @@ describe("the import chooser never preselects a frame that is a pick only", () =
     expect(Object.keys(head).sort()).toEqual(Object.keys(main).sort());
     let pickOnlyOnMain = 0;
     let same = 0;
+    let borderNowExact = 0;
     for (const [key, before] of Object.entries(main)) {
       const after = head[key]!;
       // A printing that NAMES a pick-only frame (the MH2 sketch walkers, the
@@ -238,12 +240,19 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       // A printing that names a frame made after the recording (the fuse
       // dress) is that frame's own tests' too.
       if (newFrame.has(key)) continue;
-      // A gold-bordered (TODO 4.69) or silver-bordered (4.78) printing imports
-      // EXACT on its frame now that its border is drawn, so no chooser opens
-      // for it (main opened it with the same frame preselected): their own
-      // tests pin the plan (tests/unit/scryfall/gold-border-import.test.ts,
+      // A gold-bordered (TODO 4.69) or silver-bordered (4.78) printing that
+      // imports EXACT on its frame now that its border is drawn opens no
+      // chooser (main opened it with the same frame preselected) — the ONE
+      // change allowed, and only on those rows; every other coloured row is
+      // held to main below. Their own tests pin the plans
+      // (tests/unit/scryfall/gold-border-import.test.ts,
       // silver-border-import.test.ts).
-      if (coloured.has(key)) continue;
+      if (coloured.has(key) && after !== before) {
+        expect(after, key).toBe("none");
+        expect(before, key).toBe(coloured.get(key));
+        borderNowExact += 1;
+        continue;
+      }
       // …and no other printing is preselected onto one.
       expect(REPRINT.has(after), key).toBe(false);
       if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
@@ -257,6 +266,7 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       same += 1;
     }
     expect(same).toBeGreaterThan(9000);
+    expect(borderNowExact).toBeGreaterThan(0);
     // (Recorded on main: how many rows main preselected a pick-only frame.)
     expect(pickOnlyOnMain).toBeGreaterThanOrEqual(0);
   }, 300_000);
