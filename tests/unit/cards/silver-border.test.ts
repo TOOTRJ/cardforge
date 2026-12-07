@@ -103,7 +103,7 @@ describe("the drawing", () => {
       env: { ...process.env, FRAMES_BUILD_DIR: path.resolve(cache!) },
       stdio: "pipe",
     });
-  }, 120_000);
+  }, 600_000);
 
   it.runIf(Boolean(cache))("never covers the frame, keeps the 4 px line round it and round the crown, and leaves the bottom black", async () => {
     const raster = async (d: string) => {

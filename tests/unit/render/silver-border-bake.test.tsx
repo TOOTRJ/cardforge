@@ -122,6 +122,36 @@ describe.each(["m15", "m15land"])("%s with the silver border: the traced shape",
   }, 180_000);
 });
 
+describe("the 2015 shape reaches the card's edge (#883's check, H1)", () => {
+  // The traced outline used to start at (1, 0) and its simplification cut
+  // the left edge to a slant from (1, 0) to (0, 1586): column 0 was a dark
+  // sliver (the HD bake's x = 0 read the master's black, the 600 ppi and MPC
+  // left bleeds were dark down to the foot) while the right edge was silver.
+  // The generator now pins the outline's corners on the canvas edge.
+  const rows = Array.from({ length: 76 }, (_, k) => 70 + k * 20); // 70 … 1570: above the foot
+  it.each([false, true])("the HD bake's first and last three columns are silver above the foot (crowned: %s)", async (crowned) => {
+    const over = crowned ? { supertype: "Legendary", frameStyle: { template: "m15", finish: "regular", crown: true, border: "silver" } } : {};
+    for (const corners of ["round", "square"] as const) {
+      const r = await bake(card("m15", "silver", over), "hd", corners);
+      for (const y of rows)
+        for (const x of [0, 1, 2, 1497, 1498, 1499]) expect(rgb(r, x, y), `${corners} ${x},${y}`).toEqual(SILVER);
+    }
+  }, 240_000);
+
+  it.each(["bleed", "mpc"] as const)("the %s file's left and right bleed are silver above the foot, as the trim edge is", async (kind) => {
+    const c = card("m15", "silver");
+    const file = await decode(await renderCardPrint(c, { ppi: 600, bleed: kind === "mpc" ? "mpc" : true, brandMark: true, watermarkText: null }));
+    // The trim box sits centred in the file; its 1500 × 2100 card at 600 ppi.
+    const left = Math.round((file.w - 1500) / 2);
+    const top = Math.round((file.h - 2100) / 2);
+    expect(left, "a bleed on each side").toBeGreaterThan(0);
+    for (const y of rows) {
+      for (const x of [0, Math.floor(left / 2), left - 1, left, left + 2]) expect(rgb(file, x, top + y), `left ${x},${top + y}`).toEqual(SILVER);
+      for (const x of [file.w - 1, file.w - 1 - Math.floor(left / 2), left + 1499]) expect(rgb(file, x, top + y), `right ${x},${top + y}`).toEqual(SILVER);
+    }
+  }, 240_000);
+});
+
 describe("a crowned 2015 card", () => {
   it("keeps the crown's apex clear: the silver follows the crowned outline", async () => {
     const legendary = { supertype: "Legendary", frameStyle: { template: "m15", finish: "regular", crown: true, border: "silver" } };
