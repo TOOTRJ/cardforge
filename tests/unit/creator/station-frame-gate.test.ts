@@ -125,6 +125,9 @@ describe("where the subtype sends a card (subtypeFrameFor)", () => {
     // their own family, held in tests/unit/creator/class-case-frame.test.ts
     // — a card on one whose subtypes say neither goes back to M15.)
     families.push("class", "case");
+    // (…and the Universes Beyond Vehicle, a 4.25 follow-up: a dress of the
+    // Universes Beyond artifact frame — tests/unit/creator/ub-vehicle-frame.test.ts.)
+    families.push("m15ubvehicle");
     for (const t of FRAME_TEMPLATE_VALUES) {
       if (families.includes(t)) continue;
       for (const subtypes of [["Spacecraft"], ["Planet"], ["Vehicle"], []]) {

@@ -61,7 +61,9 @@ describe("the gate: a Spacecraft only", () => {
   });
 
   it("the bordered pair stays the only dresses a card FOLLOWS onto", () => {
-    expect(FRAME_TEMPLATE_VALUES.filter(isPickOnlyDress)).toEqual(["m15borderlessstation", "extendedartstation"]);
+    // (…beside the Universes Beyond Vehicle, TODO 4.25 follow-up: a pick-only
+    // Vehicle dress — tests/unit/creator/ub-vehicle-frame.test.ts.)
+    expect(FRAME_TEMPLATE_VALUES.filter(isPickOnlyDress)).toEqual(["m15ubvehicle", "m15borderlessstation", "extendedartstation"]);
     expect(isPickOnlyDress("m15station")).toBe(false);
     expect(isPickOnlyDress("m15vehicle")).toBe(false);
   });

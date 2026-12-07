@@ -254,6 +254,8 @@ describe("Card Conjurer recipe", () => {
       "m15ub",
       "m15ubartifact",
       "m15ubland",
+      // …and its Vehicle (TODO 4.25 follow-up; tests/unit/creator/ub-vehicle-frame.test.ts).
+      "m15ubvehicle",
       // The Vehicle frame (TODO 4.5c; tests/unit/frames/vehicle-importer.test.ts).
       "m15vehicle",
       "m20token",

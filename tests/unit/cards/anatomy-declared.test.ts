@@ -44,7 +44,7 @@ describe("where the pieces are declared", () => {
     // body but the ▼ land back, and the modal spell pair; the modal land
     // pair and the ▼ land back draw none (no print).
     const DRAWN = [
-      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15borderless", "m15borderlessartifact", "m15snow", "extendedart", "extendedartland",
+      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15snow", "extendedart", "extendedartland",
       // The textless promo pair (TODO 4.35 follow-up, owner Round 63): the standard band.
       "m15textless", "m15textlessland",
       // The station frame (TODO 4.27a): the parents' crown band on its two entries.

@@ -53,6 +53,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15stationland: ["848x1200", "3:4", 0.710],
   m15ub: ["1184x864", "4:3", 1.366],
   m15ubartifact: ["1184x864", "4:3", 1.366],
+  m15ubvehicle: ["1184x864", "4:3", 1.366],
   m15ubland: ["1184x864", "4:3", 1.366],
   m15snow: ["1184x864", "4:3", 1.366],
   m15snowland: ["1184x864", "4:3", 1.366],

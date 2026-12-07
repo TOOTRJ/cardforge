@@ -38,6 +38,8 @@ const DECLARED = [
   "m15ub",
   "m15ubartifact",
   "m15ubland",
+  // …and the Universes Beyond Vehicle (TODO 4.25 follow-up): M15's window.
+  "m15ubvehicle",
   "m15vehicle",
   // The mutate frame (TODO 4.7's mutate): M15's window, its top at 238 px.
   "m15mutate",
