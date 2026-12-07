@@ -383,6 +383,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "omen",
       // The leveler frame (TODO 4.5e): M15's crown band, no pairs.
       "m15leveler",
+      // The mutate frame (TODO 4.7's mutate): M15's crown band (IKO #190
+      // Illuna) and m15's pairs (IKO #194 Lore Drakkis).
+      "m15mutate",
       // The Prototype frame (TODO 4.7): M15's artifact crown band, no pairs.
       "prototype",
       // …and the Universes Beyond extended-art frames (TODO 4.25): the
@@ -481,6 +484,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       m15vehicle: ["split"],
       // The Nyx dress (4.7): m15's two dresses over the starfield masters.
       m15nyx: ["split", "hybrid"],
+      // The mutate frame (4.7's mutate): m15's split under its see-through
+      // bars (no hybrid mutate card is printed).
+      m15mutate: ["split"],
       // The Universes Beyond frames (4.25): their M15 twins' dresses.
       m15ub: ["split", "hybrid"],
       m15ubartifact: ["split"],
@@ -648,6 +654,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "omen",
     // …and the leveler frame (4.5e): M15's notch over its M15 bottom bar.
     "m15leveler",
+    // …and the mutate frame (4.7's mutate): the same.
+    "m15mutate",
     // …and the Prototype frame (4.7): the artifact's notch under every band.
     "prototype",
     // …and the D&D Sourcebook (4.11 wave 2): the pack's own oval piece.

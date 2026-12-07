@@ -8,6 +8,7 @@
 // (template, color) combos are ever chosen, using the color key the
 // generated card will actually render with.
 
+import { withoutMutateFrame } from "@/lib/cards/mutate-frame";
 import { ERA_TYPE_FRAME, type CardType, type ColorIdentity, type FrameTemplate } from "@/types/card";
 import {
   artifactCreatureFrameFor,
@@ -178,11 +179,14 @@ export function resolveGeneratedFrame(input: {
   // …and never the Class or Case frames until TODO 4.5e PR 4 teaches the
   // designer their shape (withoutClassCaseFrames: no AI path lands a card on
   // either; a design that says Class stays on the frame main gave it).
-  // …nor the fuse dress until its AI PR (TODO 4.7's fuse,
+  // …nor the mutate frame until its AI PR teaches the designer the Mutate
+  // line (TODO 4.7's mutate, withoutMutateFrame: never drawn at random,
+  // never landed on by name — the request falls back as for a frame that
+  // isn't published) — nor the fuse dress until its AI PR (TODO 4.7's fuse,
   // lib/cards/fuse-frame.ts). (The Prototype frame is the Prototype kind's
   // alone — no other kind's design lands on it — and lands one only with a
   // text in its shape, prototypeFrameFits below: the frame's AI PR.)
-  const verifiedKeys = withoutFuseFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
+  const verifiedKeys = withoutMutateFrame(withoutFuseFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }))));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
   const requested: FrameTemplate | "random" =

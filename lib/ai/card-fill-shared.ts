@@ -154,6 +154,14 @@ export type CardFillLocked = {
    *  byte for byte (or, with none yet, a whole prototype's text is written —
    *  lib/ai/prototype-design.ts prototypeFillText). */
   prototype_text?: string;
+  /** The card's CURRENT rules text when the rules text is being generated
+   *  for a card on the mutate frame with its kind kept whose text opens with
+   *  a Mutate line (TODO 4.7's mutate) — never set otherwise. The fill keeps
+   *  that line character for character and writes the box under it
+   *  (lib/cards/mutate.ts mergeMutateFill), so the receipt of the fill is
+   *  the text the creator receives (AI provenance). The designer is told
+   *  nothing of it: PR 1 keeps the AI off the frame. */
+  mutate_text?: string;
   /** A two-part card's SECOND part as the maker keeps it (the AI dialog,
    *  PR 2): sent only while the open card is already of the kind asked for,
    *  with the fields the fill is NOT writing. Absent on every other fill. */

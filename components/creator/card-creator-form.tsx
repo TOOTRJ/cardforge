@@ -1,5 +1,8 @@
 "use client";
 
+import { isMutateFrame } from "@/lib/cards/mutate-frame";
+import { MUTATE_DRESS, mutatePartsTypeset, stepMutateFollow } from "@/lib/creator/mutate-follow";
+import { mapMutateBox, saysMutateKeyword, splitMutateText } from "@/lib/cards/mutate";
 import { OwnSymbolsProvider, type OwnSymbolChoice } from "@/components/cards/own-symbols";
 import { aiFieldClaims, fillWrittenParts, recordAiOrigins, type AiFieldOrigins } from "@/lib/cards/ai-provenance";
 import {
@@ -1960,6 +1963,61 @@ export function CardCreatorForm({
     if (!isFrameComboAvailable(next, colorKey, published)) return;
     setValue("frame_style.template", next, { shouldDirty: true });
   }, [kind, saysVehicle, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+  // A NEW creature whose text opens with the Mutate keyword takes the
+  // mutate frame (TODO 4.7's mutate, owner answer 2: an addition, the frame
+  // every such card prints, M15 one click away in Variations) — where it is
+  // verified in the card's colour — and goes back to M15 when the keyword
+  // goes, but only off the frame the FOLLOW chose (mutateFollowedRef: the
+  // snow and token follows' rule); a frame picked by hand — Mutate or
+  // Standard — ends the follow for the card (mutateFollowEndedRef, the
+  // Variations pick sticks), and an import, a restored guest draft or an AI
+  // fill that names its frame brings its own frame (settleMutateFollow); an
+  // AI fill of the rules text alone moves nothing, and a Card Idea follows
+  // as the maker's own typing does. The KEYWORD, not the
+  // whole line (saysMutateKeyword): a cost or a reminder half typed never
+  // flickers the frame. Real edits only (a stored card keeps its frame),
+  // never an admin's saved frame preview — the Vehicle's rule.
+  const saysMutate = saysMutateKeyword(watched.rules_text);
+  const mutateKey = `${kind}|${saysMutate}`;
+  const lastMutateRef = useRef(mutateKey);
+  const mutateFollowedRef = useRef(false);
+  const mutateFollowEndedRef = useRef(false);
+  const mutateTemplateNow = normalizeFrameTemplate(watched.frame_style?.template);
+  useEffect(() => {
+    // The frame changed under the follow (a pick, a kind change, an import):
+    // the dress it wears is no longer the follow's to take off.
+    if (mutateFollowedRef.current && normalizeFrameTemplate(getValues("frame_style.template")) !== MUTATE_DRESS) {
+      mutateFollowedRef.current = false;
+    }
+  }, [mutateTemplateNow, getValues]);
+  useEffect(() => {
+    // Another card (an edit's refresh, a remix): a follow of its own.
+    mutateFollowedRef.current = false;
+    mutateFollowEndedRef.current = false;
+  }, [resetKey]);
+  useEffect(() => {
+    if (lastMutateRef.current === mutateKey) return;
+    lastMutateRef.current = mutateKey;
+    if (isRevise || !isDirty || vehicleFramePinned || mutateFollowEndedRef.current) return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    const colorKey = pickFrameColorKey(getValues("color_identity"));
+    const published = new Set(verifiedFrameKeys);
+    const available = (template: FrameTemplate) => isFrameComboAvailable(template, colorKey, published);
+    const step = stepMutateFollow({
+      kind,
+      template: current,
+      rulesText: getValues("rules_text"),
+      followed: mutateFollowedRef.current,
+      ended: mutateFollowEndedRef.current,
+      available,
+    });
+    if (step.template === current || !available(step.template)) {
+      mutateFollowedRef.current = step.template === current ? step.followed : false;
+      return;
+    }
+    mutateFollowedRef.current = step.followed;
+    setValue("frame_style.template", step.template, { shouldDirty: true });
+  }, [kind, mutateKey, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // A NEW enchantment starts on the Nyx frame (TODO 4.7, owner decision A4
   // and — for a plain enchantment and an Aura — decision 1 of Round 56,
   // 2026-10-13: an addition, the dress every enchantment prints since
@@ -2434,6 +2492,15 @@ export function CardCreatorForm({
    *  that frame stands — the follow starts again from here, automatic (or,
    *  for the admin walk-through's combo under test, `manual`). The same for
    *  the borderless planeswalker's rows (4.33): `manual` pins the combo. */
+  /** The mutate follow (TODO 4.7's mutate) starts again from the card as it
+   *  now is: the frame it came with stands, and it is no follow's to take
+   *  off. Run where the card's text arrived with a frame of its own — an
+   *  import, a restored guest draft, an AI fill that names its frame
+   *  (settleTokenTextFollow). */
+  const settleMutateFollow = () => {
+    lastMutateRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${saysMutateKeyword(getValues("rules_text"))}`;
+    mutateFollowedRef.current = false;
+  };
   const settleTokenTextFollow = ({ manual = false }: { manual?: boolean } = {}) => {
     lastTokenTextRef.current = {
       kind: kindFromCard(getValues("card_type"), getValues("frame_style.template")),
@@ -2451,6 +2518,10 @@ export function CardCreatorForm({
     lastVehicleRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${subtypesSay(parseSubtypes(getValues("subtypes_text")), "Vehicle")}`;
     lastNyxRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${nyxWordsOf(getValues("card_type"), getValues("supertype"), getValues("subtypes_text"))}`;
     lastSnowRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${snowWordsOf(getValues("card_type"), getValues("supertype"), getValues("subtypes_text"))}`;
+    // …and the mutate follow (TODO 4.7's mutate): the frame the card came
+    // with stands — main's landing of an import, the chooser's pick, a
+    // restored draft's, a fill's.
+    settleMutateFollow();
     // …and a snow dress that came with the card is its own: no word takes
     // it off.
     snowFollowedRef.current = null;
@@ -3592,6 +3663,11 @@ export function CardCreatorForm({
       verifiedKeys,
     });
     let resolutionMessage: string | null = null;
+    // The chooser's frame is the maker's own pick: it ends the mutate
+    // follow for the card (TODO 4.7's mutate, owner answer 2); without one
+    // the import's landing stands until the Mutate keyword itself comes or
+    // goes (settleMutateFollow, below).
+    mutateFollowEndedRef.current = Boolean(chosenTemplate);
     if (chosenTemplate) {
       if (getValues("frame_style.template") !== chosenTemplate) {
         setValue("frame_style.template", chosenTemplate, { shouldDirty: true });
@@ -4106,6 +4182,11 @@ export function CardCreatorForm({
   // An instant has no stat line — the dialog doesn't offer one and the Text
   // step's button doesn't promise one.
   const hasStats = statVis.pt || statVis.loyalty || statVis.defense;
+  /** A fill of the rules text sends the card's current text as
+   *  `mutate_text` (TODO 4.7's mutate): a card on the mutate frame keeping
+   *  its kind whose text opens with a Mutate line. */
+  const mutateFillSends = (values: FormValues, has: (f: CardFillField) => boolean) =>
+    has("rules_text") && !has("card_type") && isMutateFrame(values.frame_style?.template) && splitMutateText(values.rules_text).band !== null;
   const lockedFieldsFor = (
     values: FormValues,
     want: readonly CardFillField[],
@@ -4166,6 +4247,14 @@ export function CardCreatorForm({
       // (lib/ai/prototype-design.ts). Absent on every other card.
       ...(has("rules_text") && !has("card_type") && isPrototypeFrame(values.frame_style?.template)
         ? { prototype_text: values.rules_text }
+        : {}),
+      // A card on the mutate frame keeping its kind whose text opens with a
+      // Mutate line (TODO 4.7's mutate): the server keeps that line and
+      // writes the box under it (mergeMutateFill, lib/ai/card-fill.ts), so
+      // the fill's receipt is the text the form receives. Absent on every
+      // other card — the request is what it always was.
+      ...(mutateFillSends(values, has)
+        ? { mutate_text: values.rules_text }
         : {}),
       flavor_text: has("flavor_text") ? undefined : str(values.flavor_text),
       power: has("stats") || !statVis.pt ? undefined : str(values.power),
@@ -4311,7 +4400,18 @@ export function CardCreatorForm({
     if (fill.cost !== undefined) setValue("cost", fill.cost, { shouldDirty: true });
     if (fill.rarity !== undefined) setValue("rarity", fill.rarity, { shouldDirty: true });
     if (fill.rules_text !== undefined) {
-      const filledRules = printTypography(fill.rules_text, "rules");
+      // The server merged it when the fill opens with the card's own Mutate
+      // line (it was sent as `mutate_text`).
+      const ownBand = isMutateFrame(getValues("frame_style.template")) ? splitMutateText(getValues("rules_text")).band : null;
+      const mutateTextSent = ownBand !== null && splitMutateText(fill.rules_text).band === ownBand;
+      // On the mutate frame (TODO 4.7's mutate) the SERVER kept the card's
+      // own Mutate line and wrote the box under it (`locked.mutate_text`,
+      // lib/ai/card-fill.ts) — the receipt is that text, so the claim holds.
+      // Print typography converts the box alone: the line is the maker's,
+      // as they left it.
+      const filledRules = mutateTextSent
+        ? mapMutateBox(fill.rules_text, (box) => printTypography(box, "rules"))
+        : printTypography(fill.rules_text, "rules");
       // The maker's "power / toughness on this tier" follows its tier by
       // number into the filled text (TODO 4.27a, PR 3: a fill used to reset
       // it); a fill that also changed the card's type starts afresh.
@@ -4401,6 +4501,14 @@ export function CardCreatorForm({
       setValue("frame_style.firstPartColor", fill.first_part_color, { shouldDirty: true });
     }
     if (filledFrame) settleTokenTextFollow();
+    // A fill that wrote the rules text never moves the card onto or off the
+    // mutate frame by itself (TODO 4.7's mutate, PR 1: the AI is kept off
+    // it): the follow's key is taken as the fill left it — and nothing else
+    // (#862 round 3): a card the follow put on the frame stays the follow's,
+    // so a Mutate line the maker deletes later still takes it back to M15.
+    else if (fill.rules_text !== undefined) {
+      lastMutateRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${saysMutateKeyword(getValues("rules_text"))}`;
+    }
     // A NEW saga the fill made — from another kind, or one still on the
     // default switch — takes the switch's answer (TODO 4.5d, the #838 check):
     // the server's layout fit names the saga frame (or keeps the textured
@@ -4694,6 +4802,10 @@ export function CardCreatorForm({
     stashedSecondPartRef.current = {};
     secondPartFields.forget();
     forgetBorrowedWords();
+    // …and the mutate follow (TODO 4.7's mutate): a new card, a follow of
+    // its own.
+    mutateFollowedRef.current = false;
+    mutateFollowEndedRef.current = false;
     // …and the Prototype row's draft and colour follow (TODO 4.7, #863
     // round 3): another card — the follow on again, no half-typed row.
     prototypeDraftStore.set(null);
@@ -5958,6 +6070,11 @@ export function CardCreatorForm({
                   // …nor off the Nyx dress a two-colour maker picks (TODO
                   // 4.51, owner Round 74: it wears gold there).
                   tokenNyxFollowedRef.current = false;
+                  // …and a frame picked by hand ends the mutate follow for
+                  // the card (TODO 4.7's mutate, owner answer 2: Mutate or
+                  // Standard, the pick sticks).
+                  mutateFollowEndedRef.current = true;
+                  mutateFollowedRef.current = false;
                 }}
                 onKindSelect={handleKindSelect}
                 onColorIdentityChange={handleColorIdentityChange}
@@ -6855,7 +6972,14 @@ export function CardCreatorForm({
       const stored = name.split(".").reduce<unknown>((at, key) => (at && typeof at === "object" ? (at as Record<string, unknown>)[key] : undefined), defaults);
       if (typeof stored === "string" && sameStoredText(value, stored)) return;
     }
-    const next = printTypography(value, field);
+    // The mutate frame's rules text is two parts (TODO 4.7's mutate): the
+    // Mutate line and the box below it — an edit converts the part it
+    // changed against the text the card OPENED with, never the other one.
+    const opened = isEdit && field === "rules" && name === "rules_text" ? defaults.rules_text : null;
+    const next =
+      typeof opened === "string" && isMutateFrame(getValues("frame_style.template"))
+        ? mutatePartsTypeset(value, opened)
+        : printTypography(value, field);
     if (next !== value) setValue(path, next as never, { shouldDirty: true });
   };
 

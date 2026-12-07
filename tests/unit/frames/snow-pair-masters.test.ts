@@ -140,6 +140,9 @@ describe("declared and published", () => {
       "adventure",
       // …and the Prepare frame since 4.26 (m15's two dresses with the page).
       "prepare",
+      // …and the mutate frame since 4.7's mutate (m15's split under its
+      // see-through bars).
+      "m15mutate",
       // …and the Class since TODO 4.5e PR 2 (the gold-split: the paper and
       // the pinline split).
       "class",

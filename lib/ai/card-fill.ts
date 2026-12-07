@@ -21,6 +21,7 @@ import {
 } from "@/lib/ai/station-design";
 import { LevelerTextUnfitError, levelerFillRefusal, levelerFillText } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, prototypeFillColors, prototypeFillText } from "@/lib/ai/prototype-design";
+import { mergeMutateFill } from "@/lib/cards/mutate";
 import type { DesignVariety } from "@/lib/ai/design-variety";
 import { fillSecondPartOf, secondPartPinNote, type AiLayoutKind, type SecondPartDesign } from "@/lib/ai/layout-design";
 import { isAiDfcKind, type AiDfcKind, type BackFaceDesign, type DfcDesignFrame } from "@/lib/ai/dfc-design";
@@ -165,6 +166,10 @@ export async function designCardFill(
       fields.rules_text = text;
       if (fields.color_identity !== undefined) fields.color_identity = prototypeFillColors(text, fields.color_identity);
     }
+    // A card on the mutate frame (TODO 4.7's mutate): its own Mutate line
+    // kept character for character, the fill written as the box under it —
+    // HERE, so the fill's receipt is the text the creator receives.
+    if (input.locked.mutate_text !== undefined) fields.rules_text = mergeMutateFill(input.locked.mutate_text, fields.rules_text);
   }
   if (input.layout && isAiDfcKind(input.layout)) {
     // A double-faced card's back (PR 3): the plan judges it and writes the
