@@ -5197,16 +5197,27 @@ Omen spell on its page — an instant or sorcery whose subtypes are
 ["Omen"], its own cost, no P/T, one short effect ending with print's
 reminder "(Then shuffle this card into its owner's library.)" (or "(Also
 shuffle this card.)" when the effect already shuffles). The lint holds the
-spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE of print's
-two reminders, ending the text — `omenReminderProblem`), on top of every
+spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE shuffle
+reminder in print's wording, ending the text, and no other parenthetical or
+sentence about shuffling this card — `omenReminderProblem`), on top of every
 two-part rule (its own name and cost, no P/T, the whole card's colours
 covering both parts — M2); the autofix sets "Omen" as its subtype (an
-"Adventure" taken off) and gives the text exactly one reminder at its end
-(`withOmenReminder`: one already there is kept as written and moved to the
-end, a stray full stop after it and a second one dropped; with none, "(Also
-shuffle this card.)" where the effect already shuffles, else print's
-"(Then shuffle…)") — never two reminders, never an effect's word rewritten
-(the #878 check). The judge reads the shared
+"Adventure" taken off) and repairs the reminder (`withOmenReminder`). Every
+parenthetical that is a shuffle reminder — print's, or a near miss about
+this card / the Omen / the spell, or "it" into its owner's library,
+misspellings and a parenthesis inside included — and the reminder written
+out as the LAST sentence are taken out (a stray full stop after one with
+it), and ONE goes at the end: the first in print's wording as written, else
+print's own for the first found ("Also" where it said "also"). With none,
+"(Also shuffle this card.)" where the effect already shuffles, else
+print's "(Then shuffle…)". Where a reminder can't be told from an effect —
+a parenthetical about shuffling something else ("(Then shuffle your
+library.)"), or a sentence about shuffling this card that isn't the last —
+the text comes back as it is and the lint's error stands, so the judge is
+asked again and the plan refuses a design still out of shape. It never
+writes two reminders and never changes an effect's word (the #878 checks:
+every probed near miss and a 6,000-text fuzz in
+`tests/unit/ai/layout-design.test.ts`). The judge reads the shared
 two-part rule, so every other kind's prompts are main's. The plan's fit is
 the Prepare page's (`layoutFitOf`: the kind gate, the page in its own colour
 where both are verified, else off, the frame gated in the card's colour),

@@ -37,6 +37,7 @@ import { KIND_DEFS } from "@/lib/creator/card-kinds";
 import { sagaEditorRows } from "@/lib/cards/face-content";
 import { FRAME_TEMPLATE_VALUES, TEMPLATE_SKIN_VARIANTS, type FrameTemplate } from "@/types/card";
 import { LAYOUT_DESIGNS, SAGA, SPLIT } from "./fixtures/layout-designs";
+import omenFixture from "../scryfall/fixtures/omen-printings.json";
 
 // ---------------------------------------------------------------------------
 // Sagas and the two-part cards in the AI engine (the AI dialog, PR 2) — the
@@ -355,25 +356,51 @@ describe("the fit — every gate the save runs, at plan time", () => {
   });
 });
 
-// The #878 check (L4): the Omen autofix added a SECOND reminder to a text
-// whose own one had something after it.
+// The #878 checks (L4, and the re-check): the Omen autofix added a SECOND
+// reminder — after a reminder with something after it, then after a NEAR
+// MISS of one the strict reading didn't see.
 describe("the Omen spell's reminder — ONE, at the end, never an effect rewritten", () => {
   const THEN = OMEN_REMINDER;
   const ALSO = OMEN_ALSO_REMINDER;
+  // Every variant the two checks probed (r878/probe.json omenVariants), and
+  // what it becomes.
   const VARIANTS: [string, string][] = [
     // A stray full stop after the reminder: dropped, never a second reminder.
     [`Destroy target creature. ${THEN}.`, `Destroy target creature. ${THEN}`],
+    [`Destroy target creature. ${THEN} .`, `Destroy target creature. ${THEN}`],
     // A reminder with something after it: moved to the end, the effect's words as they were.
     [`Destroy target creature (${THEN.slice(1, -1)}) Draw a card.`, `Destroy target creature Draw a card. ${THEN}`],
-    // Two reminders: one, the first, kept as written.
+    [`Draw two cards. ${THEN} Each opponent loses 2 life.`, `Draw two cards. Each opponent loses 2 life. ${THEN}`],
+    [`${THEN}\nTarget creature gets +2/+2 until end of turn.`, `Target creature gets +2/+2 until end of turn. ${THEN}`],
+    [`Gain 3 life. ${THEN}\n\nScry 1.`, `Gain 3 life.\n\nScry 1. ${THEN}`],
+    // Two reminders: one, the first of print's wording, kept as written.
     [`Destroy target creature. ${THEN} ${ALSO}`, `Destroy target creature. ${THEN}`],
+    [`Draw a card. ${THEN} ${THEN}`, `Draw a card. ${THEN}`],
+    [`Search your library for a basic land card, put it into your hand, then shuffle. ${THEN} ${ALSO}`, `Search your library for a basic land card, put it into your hand, then shuffle. ${THEN}`],
+    [`Draw a card. ${ALSO}\n${THEN}`, `Draw a card. ${ALSO}`],
+    // NEAR MISSES (the re-check): normalised to print's wording, as the one
+    // reminder — never a second one after it.
+    ["Destroy target creature. (Then shufle this card into its owner's library.)", `Destroy target creature. ${THEN}`],
+    ["Destroy target creature. (Then shuffle this Omen into its owner's library.)", `Destroy target creature. ${THEN}`],
+    ["Destroy target creature. (Then shuffle it into its owner's library.)", `Destroy target creature. ${THEN}`],
+    ["Destroy target creature. (Shuffle this card into its owner's library.)", `Destroy target creature. ${THEN}`],
+    ["Destroy target creature. (Then shuffle this card (and its counters) into its owner's library.)", `Destroy target creature. ${THEN}`],
+    ["Exile target card from a graveyard (Then shuffle this card into its owner's library (not yours).)", `Exile target card from a graveyard ${THEN}`],
+    ["Destroy target creature. (Also shufle this card.)", `Destroy target creature. ${ALSO}`],
+    // …and the reminder written out as the last sentence.
+    ["Destroy target creature. Then shuffle this card into its owner's library.", `Destroy target creature. ${THEN}`],
     // None, and the effect shuffles: print's "Also" reminder.
     ["Search your library for a land, put it onto the battlefield, then shuffle.", `Search your library for a land, put it onto the battlefield, then shuffle. ${ALSO}`],
-    // None, and it doesn't: print's own.
+    // None, and it doesn't (a "shuffles" of another library included): print's own.
     ["Destroy target creature.", `Destroy target creature. ${THEN}`],
+    ["Destroy target creature (it can't be regenerated).", `Destroy target creature (it can't be regenerated). ${THEN}`],
+    ["Target opponent shuffles their hand into their library, then draws that many cards.", `Target opponent shuffles their hand into their library, then draws that many cards. ${THEN}`],
+    ["Each player shuffles their graveyard into their library.", `Each player shuffles their graveyard into their library. ${THEN}`],
+    ["", THEN],
+    ["   ", THEN],
   ];
 
-  it.each(VARIANTS)("%s", (text, fixed) => {
+  it.each(VARIANTS)("%j", (text, fixed) => {
     expect(omenReminderProblem(text)).not.toBeNull();
     expect(withOmenReminder(text)).toBe(fixed);
     expect(omenReminderProblem(fixed)).toBeNull();
@@ -385,33 +412,96 @@ describe("the Omen spell's reminder — ONE, at the end, never an effect rewritt
       `Destroy target creature. ${THEN}`,
       `Search your library for a land, then shuffle. ${ALSO}`,
       "Destroy target creature. (Then shuffle this card into its owner's library)",
+      "Destroy target creature. (then shuffle this card into its owners library)",
       "Destroy target creature.\n(Then shuffle this card into its owner’s library.)",
+      `Destroy target creature.\r\n${THEN}\r\n`,
     ]) {
       expect(omenReminderProblem(text), text).toBeNull();
       expect(withOmenReminder(text), text).toBe(text);
     }
   });
 
-  it("over many texts: always exactly one reminder, at the end; idempotent; the effect's words kept in order", () => {
-    const pieces = ["Destroy target creature.", "Draw a card", "then shuffle.", THEN, ALSO, `${THEN}.`, "(Then shuffle this card)", "Scry 2.", "\n"];
+  it("where a reminder can't be told from an effect, the text is left AS IT IS and the lint's error stands (the judge retries; the plan refuses it)", () => {
+    for (const text of [
+      // A parenthetical about shuffling something else.
+      "Destroy target creature. (Then shuffle your library.)",
+      `Draw a card. (Then shuffle your library.) ${THEN}`,
+      // A sentence about shuffling this card that isn't the last.
+      `Then shuffle this card into its owner's library. Draw a card.`,
+      `Then shuffle this card into its owner's library. Draw a card. ${THEN}`,
+    ]) {
+      expect(omenReminderProblem(text), text).not.toBeNull();
+      expect(withOmenReminder(text), text).toBe(text);
+    }
+  });
+
+  it("every paper Omen printing's spell passes as it is", () => {
+    const printings = Object.values((omenFixture as unknown as { printings: Record<string, { set: string; layout: string; card_faces?: { oracle_text?: string; type_line?: string }[] }> }).printings);
+    const spells = printings
+      .filter((card) => card.layout === "adventure" && !card.set.startsWith("y"))
+      .map((card) => card.card_faces?.[1]?.oracle_text ?? "");
+    expect(spells.length).toBeGreaterThan(20);
+    for (const text of spells) {
+      expect(omenReminderProblem(text), text).toBeNull();
+      expect(withOmenReminder(text), text).toBe(text);
+    }
+  });
+
+  it("over many texts, near misses and look-alikes included: never two reminders; changed only into ONE at the end; idempotent; the effect's words kept in order", () => {
+    const pieces = [
+      "Destroy target creature.",
+      "Draw a card",
+      "then shuffle.",
+      "Return it to its owner's hand.",
+      "Each player shuffles their graveyard into their library.",
+      "(it can't be regenerated)",
+      "Scry 2.",
+      "\n",
+      THEN,
+      ALSO,
+      `${THEN}.`,
+      "(Then shuffle this card)",
+      "(Then shufle this card into its owner's library.)",
+      "(Then shuffle this Omen into its owner's library.)",
+      "(Then shuffle it into its owner's library.)",
+      "(Shuffle this card into its owner's library.)",
+      "(Then shuffle this card (and its counters) into its owner's library.)",
+      "(Also shufle this card.)",
+      "Then shuffle this card into its owner's library.",
+      "(Then shuffle your library.)",
+    ];
     let seed = 0x0e3e;
     const rand = () => {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
       return seed / 0x7fffffff;
     };
-    const reminders = (text: string) => (text.match(/\((?:then|also) shuffle this card\b[^()]*\)/gi) ?? []).length;
-    const words = (text: string) => text.replace(/\((?:then|also) shuffle this card\b[^()]*\)/gi, " ").match(/[a-z0-9]+/gi) ?? [];
+    const PAREN = /\((?:[^()]|\([^()]*\))*\)/g;
+    const SHUFFLE = /sh[uo]f+[a-z]*/i;
+    // Every parenthetical about shuffling, as a person reads one.
+    const shuffleParens = (text: string) => (text.match(PAREN) ?? []).filter((p) => SHUFFLE.test(p)).length;
+    // The effect: the text with every parenthetical about shuffling and the
+    // reminder written out ("…shuffle this card into its owner's library.")
+    // taken out.
+    const effectWords = (text: string) =>
+      text
+        .replace(PAREN, (p) => (SHUFFLE.test(p) ? " " : p))
+        .replace(/(?:then\s+|also\s+)?sh[uo]f+[a-z]*\s+this\s+(?:card|omen|spell)\b[^.!?\n]*[.!?]?/gi, " ")
+        .match(/[a-z0-9]+/gi) ?? [];
     const failures: string[] = [];
-    for (let i = 0; i < 4000; i += 1) {
+    let changed = 0;
+    for (let i = 0; i < 6000; i += 1) {
       const text = Array.from({ length: 1 + Math.floor(rand() * 5) }, () => pieces[Math.floor(rand() * pieces.length)]).join(" ");
-      if (!text.trim()) continue;
       const fixed = withOmenReminder(text);
-      if (reminders(fixed) !== 1) failures.push(`reminders: ${JSON.stringify(text)} → ${JSON.stringify(fixed)}`);
-      if (omenReminderProblem(fixed) !== null) failures.push(`not at the end: ${JSON.stringify(fixed)}`);
-      if (withOmenReminder(fixed) !== fixed) failures.push(`not idempotent: ${JSON.stringify(text)}`);
-      if (words(fixed).join(" ") !== words(text).join(" ")) failures.push(`words changed: ${JSON.stringify(text)} → ${JSON.stringify(fixed)}`);
+      const at = JSON.stringify(text);
+      if (withOmenReminder(fixed) !== fixed) failures.push(`not idempotent: ${at}`);
+      if (fixed === text) continue;
+      changed += 1;
+      if (shuffleParens(fixed) !== 1) failures.push(`reminders: ${at} → ${JSON.stringify(fixed)}`);
+      if (omenReminderProblem(fixed) !== null) failures.push(`not ONE at the end: ${JSON.stringify(fixed)}`);
+      if (effectWords(fixed).join(" ") !== effectWords(text).join(" ")) failures.push(`words changed: ${at} → ${JSON.stringify(fixed)}`);
     }
     expect(failures.slice(0, 5)).toEqual([]);
+    expect(changed).toBeGreaterThan(2000);
   });
 
   it("the autofix and the lint read the same rule", () => {

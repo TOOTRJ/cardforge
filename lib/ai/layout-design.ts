@@ -266,42 +266,126 @@ export const OMEN_REMINDER = "(Then shuffle this card into its owner's library.)
 /** …and the one print uses where the spell's effect already shuffles the
  *  library (TDM #136 Claim Territory, #157 Roost Seek). */
 export const OMEN_ALSO_REMINDER = "(Also shuffle this card.)";
-/** One of print's two reminders, wherever it sits (its wording read
- *  loosely: a missing full stop, a curly apostrophe). */
-const OMEN_REMINDER_ANY = /\((?:then|also) shuffle this card\b[^()]*\)/gi;
+/** A parenthetical — one level of parentheses inside it allowed ("(Then
+ *  shuffle this card (and its counters) into …)"). */
+const OMEN_PARENTHETICAL = /\((?:[^()]|\([^()]*\))*\)/g;
+/** A word about shuffling, misspelt or not (shuffle, shufle, shuffel…). */
+const OMEN_SHUFFLE_WORD = /\bsh[uo]f+[a-z]*\b/i;
+/** …about THIS card: the card, the Omen, the spell. */
+const OMEN_THIS_CARD = /\bthis\s+(?:card|omen|spell)\b/i;
+/** One of print's two reminders, a whole parenthetical (its wording read
+ *  loosely: a missing full stop, a curly apostrophe, "owners"). */
+const OMEN_STRICT_REMINDER = /^\((?:then|also) shuffle this card\b[^()]*\)$/i;
+/** The reminder written OUT of brackets, as a sentence: shuffling this card
+ *  / the Omen / the spell (never "it" — out of brackets an "it" may be an
+ *  effect's target). */
+const OMEN_WRITTEN_SHUFFLE = /\bsh[uo]f+[a-z]*[ \t]+this[ \t]+(?:card|omen|spell)\b/i;
+/** …as the LAST sentence of a text: "Then shuffle this card into its
+ *  owner's library." — group 1 what ends the sentence before it, group 2
+ *  the sentence. */
+const OMEN_FINAL_WRITTEN =
+  /(^|[.!?]["”’)]?[ \t]+|\r\n|\r|\n)((?:then[ \t]+|also[ \t]+)?sh[uo]f+[a-z]*[ \t]+this[ \t]+(?:card|omen|spell)\b[^.!?\r\n]*[.!?]?)[ \t]*$/i;
 
-/** What is wrong with an Omen spell's reminder against print: none, two or
- *  more, or one that something follows (print ends the text with it). Null
- *  when the text ends with exactly one. */
+/** The text's parentheticals about shuffling, with where each sits. */
+function shuffleParentheticals(text: string): { at: number; text: string }[] {
+  return [...text.matchAll(OMEN_PARENTHETICAL)].filter((m) => OMEN_SHUFFLE_WORD.test(m[0])).map((m) => ({ at: m.index!, text: m[0] }));
+}
+
+/** A parenthetical about shuffling that is a shuffle REMINDER — about this
+ *  card / the Omen / the spell, or "it" into its owner's library: print's
+ *  two, and their near misses ("(Then shufle this card …)", "(Then shuffle
+ *  this Omen …)", "(Then shuffle it into its owner's library.)", "(Shuffle
+ *  this card …)"). One about shuffling something else ("(Then shuffle your
+ *  library.)") is not — it could be an effect's. */
+function isOmenReminderLike(parenthetical: string): boolean {
+  if (!OMEN_SHUFFLE_WORD.test(parenthetical)) return false;
+  return OMEN_THIS_CARD.test(parenthetical) || (/\bit\b/i.test(parenthetical) && /\blibrary\b/i.test(parenthetical));
+}
+
+/** The text with its parentheticals blanked out: what is written out of
+ *  brackets. */
+const outOfBrackets = (text: string) => text.replace(OMEN_PARENTHETICAL, " ");
+
+/** What is wrong with an Omen spell's reminder against print: none in
+ *  print's wording; two or more (a second parenthetical about shuffling, or
+ *  one written out as a sentence); one that something follows (print ends
+ *  the text with it). Null when the text ends with exactly ONE — print's —
+ *  and holds no other. */
 export function omenReminderProblem(rulesText: string | null | undefined): string | null {
   const text = (rulesText ?? "").trim();
-  const found = text.match(OMEN_REMINDER_ANY) ?? [];
-  if (found.length === 0) {
+  const parens = shuffleParentheticals(text);
+  const strict = parens.filter((p) => OMEN_STRICT_REMINDER.test(p.text));
+  if (parens.length > 1) return "The Omen spell has ONE shuffle reminder.";
+  if (strict.length === 0) {
     return `The Omen spell's rules end with print's reminder "${OMEN_REMINDER}" — or "${OMEN_ALSO_REMINDER}" when its effect already shuffles the library.`;
   }
-  if (found.length > 1) return "The Omen spell has ONE shuffle reminder.";
-  if (!text.endsWith(found[0]!)) return "The Omen spell's shuffle reminder ends its rules text: nothing comes after it.";
+  if (!text.endsWith(strict[0]!.text)) return "The Omen spell's shuffle reminder ends its rules text: nothing comes after it.";
+  if (OMEN_WRITTEN_SHUFFLE.test(outOfBrackets(text))) return "The Omen spell has ONE shuffle reminder.";
   return null;
 }
 
+/** Spaces a removal left: two in a row, at a line's end or start, at the
+ *  text's ends. Never a word. */
+const tidyOmenText = (text: string) =>
+  text
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+(\r\n|\r|\n)/g, "$1")
+    .replace(/(\r\n|\r|\n)[ \t]+/g, "$1")
+    .trim();
+
 /**
- * An Omen spell's text with print's ONE reminder at its end — the autofix's
- * (never two, never an effect's word rewritten): a reminder already there is
- * kept as written and moved to the end (a stray full stop after it and any
- * second one dropped); with none, print's is added — "(Also shuffle this
- * card.)" where the effect already shuffles the library, else
- * OMEN_REMINDER. A text already in shape comes back as it is.
+ * An Omen spell's text with ONE reminder at its end, in print's wording —
+ * the autofix's: never two reminders, never an effect's word rewritten.
+ *   • Every parenthetical that is a shuffle reminder — print's, or a near
+ *     miss ("(Then shufle …)", "(… this Omen …)", "(Then shuffle it …)", one
+ *     with a parenthesis inside) — and the reminder written out as the LAST
+ *     sentence ("Then shuffle this card into its owner's library.") are
+ *     taken out, a stray full stop after one with it, and ONE reminder goes
+ *     at the end: the first of print's wording as written, else print's own
+ *     for the first one found ("Also" where it said "also", else
+ *     OMEN_REMINDER).
+ *   • With none, print's is added: "(Also shuffle this card.)" where the
+ *     effect already shuffles the library, else OMEN_REMINDER.
+ *   • Where a reminder can't be told from an effect — a parenthetical about
+ *     shuffling something else, or a sentence about shuffling this card
+ *     that isn't the last — the text comes back AS IT IS, and the lint's
+ *     error stands (the judge is asked again; the plan refuses it).
+ * A text already in shape comes back as it is.
  */
 export function withOmenReminder(rulesText: string): string {
   if (omenReminderProblem(rulesText) === null) return rulesText;
   const text = rulesText.trim();
-  const kept = (text.match(OMEN_REMINDER_ANY) ?? [])[0];
-  const effect = text
-    .replace(/\((?:then|also) shuffle this card\b[^()]*\)(?:[ \t]*\.(?=\s|$))?/gi, " ")
-    .replace(/[ \t]{2,}/g, " ")
-    .replace(/[ \t]+(\r\n|\r|\n)/g, "$1")
-    .trim();
-  const reminder = kept ?? (/\bshuffle\b/i.test(effect) ? OMEN_ALSO_REMINDER : OMEN_REMINDER);
+  const parens = shuffleParentheticals(text);
+  if (parens.some((p) => !isOmenReminderLike(p.text))) return rulesText;
+  // Every bracketed reminder out (last first), a stray full stop after it
+  // with it.
+  let effect = text;
+  for (const p of [...parens].reverse()) {
+    const end = p.at + p.text.length;
+    const stray = /^[ \t]*\.(?=\s|$)/.exec(effect.slice(end));
+    effect = `${effect.slice(0, p.at)} ${effect.slice(end + (stray ? stray[0].length : 0))}`;
+  }
+  effect = tidyOmenText(effect);
+  // …and the reminder written out as the last sentence — only the last: one
+  // anywhere else can't be told from an effect.
+  let written: string | null = null;
+  const final = OMEN_FINAL_WRITTEN.exec(effect);
+  if (final) {
+    written = final[2]!;
+    effect = tidyOmenText(effect.slice(0, final.index + final[1]!.length));
+  }
+  if (OMEN_WRITTEN_SHUFFLE.test(effect)) return rulesText;
+  const first = parens[0]?.text ?? written;
+  const asPrinted = parens.find((p) => OMEN_STRICT_REMINDER.test(p.text))?.text;
+  const reminder =
+    asPrinted ??
+    (first !== null
+      ? /\balso\b/i.test(first)
+        ? OMEN_ALSO_REMINDER
+        : OMEN_REMINDER
+      : /\bshuffle\b/i.test(effect)
+        ? OMEN_ALSO_REMINDER
+        : OMEN_REMINDER);
   return effect ? `${effect} ${reminder}` : reminder;
 }
 
