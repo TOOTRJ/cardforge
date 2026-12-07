@@ -31,7 +31,7 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 import { WHITE_BORDER_HEX, WHITE_BORDER_RECT, whiteBorderDataUrl } from "@/lib/cards/white-border";
 import { frameAnatomyPatchFor } from "@/lib/creator/revise";
 import { frameAnatomyPatchSchema, frameStyleSchema } from "@/lib/validation/card";
-import { CARD_BORDER_VALUES, FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { CARD_BORDER_VALUES, FRAME_TEMPLATE_VALUES, type ColorIdentity } from "@/types/card";
 
 // ---------------------------------------------------------------------------
 // TODO 4.69 — the gold border, the pure rules. An ADDITION, opt-in per card:
@@ -222,8 +222,8 @@ describe("the choice", () => {
     expect(applyFrameAnatomyPatch({ ...stored, frameStyle: { template: "m15" } }, { border: "gold" })).toMatchObject({ ok: true, frameStyle: { template: "m15" } });
     // The editor sends the key only when the form and the stored card differ.
     const values = (border?: string) => ({ frame_style: { template: "retro", ...(border ? { border } : {}) }, color_identity: ["red"] }) as never;
-    const black = { frame_style: { template: "retro" }, color_identity: ["red"] };
-    const goldCard = { frame_style: { template: "retro", border: "gold" }, color_identity: ["red"] };
+    const black = { frame_style: { template: "retro" }, color_identity: ["red"] as ColorIdentity[] };
+    const goldCard = { frame_style: { template: "retro", border: "gold" }, color_identity: ["red"] as ColorIdentity[] };
     expect(frameAnatomyPatchFor(black, values("gold"))).toEqual({ border: "gold" });
     expect(frameAnatomyPatchFor(goldCard, values("gold"))).toBeUndefined();
     expect(frameAnatomyPatchFor(goldCard, values("black"))).toEqual({ border: "black" });
