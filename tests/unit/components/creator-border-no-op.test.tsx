@@ -9,6 +9,9 @@ import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import importPrintings from "../scryfall/fixtures/import-printings.json";
+import signaturePrintings from "../scryfall/fixtures/signature-printings.json";
+import whitePrintings from "../scryfall/fixtures/white-border-printings.json";
+import goldPrintings from "../scryfall/fixtures/gold-border-printings.json";
 
 // ---------------------------------------------------------------------------
 // A chip that re-picks the card's own choice is NO change (#883's check, H2).
@@ -18,8 +21,10 @@ import importPrintings from "../scryfall/fixtures/import-printings.json";
 // clicked Black (or Silver, then Black again) saved `import_unchanged:
 // false`: no exact-copy refusal, no fingerprint, a public copy of the real
 // card. The rows now write the form's OPENING value back for such a pick
-// (anatomyPickValue) and the import baseline reads the frame style without
-// those values (withoutImplicitAnatomy). Through the real CardCreatorForm:
+// (frameStyleWithPick), the chip SHOWN as picked writes nothing at all, and
+// the import baseline reads the frame style's border and alignment as the
+// save stores them (withoutImplicitAnatomy: "black", "left" and a colour
+// the frame doesn't draw are the absent key). Through the real CardCreatorForm:
 // Llanowar Elves DOM #168 on m15 (the Border row is new there with the
 // silver border) and Bitterblossom MOR #58 on the 2003 frame (main's own
 // Black | White | Gold row), Black alone and Silver → Black, each refused as
@@ -220,6 +225,21 @@ async function importThenPick(card: ScryfallCard, step: string, row: string, chi
 }
 
 const bitterblossom = () => printing("mor-58");
+const fromFixture = (json: unknown, key: string): ScryfallCard => scryfallCardSchema.parse(structuredClone((json as Record<string, unknown>)[key]));
+/** Enduring Curiosity DSK #398: a WHITE-bordered printing that lands on the
+ *  2015 frame — the form keeps `border: "white"`, drawn nowhere there. */
+const curiosity = () => fromFixture(signaturePrintings, "dsk-398");
+/** Eternal Witness WC04 #jn86: GOLD-bordered, on the 2003 frame — where
+ *  that frame isn't verified (the wave-1 database) it lands on the 2015
+ *  frame, the form keeping `border: "gold"`. (Scryfall's only gold printings
+ *  ON the 2015 frame are Unknown Event planes, which no kind imports.) */
+const goldWitness = () => fromFixture(goldPrintings, "wc04-jn86");
+/** The wave-1 frames only: the 1997 and 2003 frames unverified. */
+const NARROW = ["m15", "m15artifact", "m15land", "m15pw", "m15token", "saga", "battle", "split", "aftermath", "adventure", "flip"].flatMap(
+  (t) => FRAME_COLOR_KEYS.map((k) => frameComboKey(t, k)),
+);
+/** Hill Giant 5ED #239: white-bordered, on the 1997 frame (which draws it). */
+const hillGiant = () => fromFixture(whitePrintings, "5ed-239");
 
 describe.each([
   ["Llanowar Elves (DOM #168) on m15", elves, "m15", ["Black", "Silver"]],
@@ -258,6 +278,80 @@ describe.each([
     const payload = await saveAsDraft();
     expect(payload.import_unchanged).toBe(false);
     expect((payload.frame_style as { border?: string }).border).toBe("silver");
+  });
+});
+
+describe.each([
+  ["Enduring Curiosity (DSK #398, white), everything verified", curiosity, EVERYTHING],
+  ["Eternal Witness (WC04 #jn86, gold), the 2003 frame unverified", goldWitness, NARROW],
+] as const)("%s: a border colour the 2015 frame doesn't draw (#883's re-check, residual)", (_name, card, verified) => {
+  async function landedOnTheCardStep() {
+    prefill(card(), verified);
+    await landed();
+    await settle(700);
+    await goTo("Card");
+  }
+
+  it("lands on the 2015 frame, the printing's colour held in the form and drawn nowhere — the row shows Black", { timeout: 60_000 }, async () => {
+    expect(["white", "gold"]).toContain((patchOf(card(), verified) as { printed_border?: string }).printed_border);
+    await landedOnTheCardStep();
+    const radios = within(screen.getByRole("radiogroup", { name: "Border" })).getAllByRole("radio");
+    expect(radios.map((r) => `${r.textContent}:${r.getAttribute("aria-checked")}`)).toEqual(["Black:true", "Silver:false"]);
+    const payload = await saveAsDraft();
+    expect((payload.frame_style as { template?: string }).template ?? "m15").toBe("m15");
+    expect(["white", "gold"]).toContain((payload.frame_style as { border?: string }).border);
+    expect(payload.import_unchanged).toBe(true);
+  });
+
+  it.each([[["Black"]], [["Silver", "Black"]]])("%j: still the real card — the deck proxy's Save refused, its draft import_unchanged: true", { timeout: 60_000 }, async (chips) => {
+    await landedOnTheCardStep();
+    await pick("Border", ...chips);
+    await toLastStep();
+    expect(save().disabled).toBe(true);
+    expect(save().title).toBe("Change something to make it your own custom proxy — an exact copy can't be saved.");
+    const payload = await saveAsDraft();
+    expect(payload.import_unchanged).toBe(true);
+  });
+
+  it.each([[["Black"]], [["Silver", "Black"]]])("%j: through the import dialog — Save refused as an exact copy", { timeout: 60_000 }, async (chips) => {
+    const c = card();
+    stubFetch(c, verified);
+    render(
+      <CardCreatorForm mode="create" userId={USER} ownerUsername="tester" gameSystems={GAME_SYSTEMS} aiConfigured verifiedFrameKeys={[...verified]} />,
+    );
+    await act(async () => {
+      notices.onImport!({ patch: patchOf(c, verified), importedArtUrl: ART, source: { name: c.name, scryfallUri: null } });
+    });
+    await settle(700);
+    await goTo("Card");
+    await pick("Border", ...chips);
+    await toLastStep();
+    expect(save().disabled).toBe(true);
+    expect(save().title).toBe(EXACT_COPY_SAVE_REASON);
+  });
+});
+
+describe("a card the form OPENED with a coloured border, then an import over it (pins withoutImplicitAnatomy)", () => {
+  // A deck proxy of white-bordered Hill Giant (5ED #239: the 1997 frame draws
+  // white) opens the form with `border: "white"`; Bitterblossom imported over
+  // it through the dialog brings no border. Silver then Black writes "black"
+  // there — the form OPENED with a colour, so the key isn't taken out
+  // (frameStyleWithPick) — and only the baseline's reading of "black" as no
+  // key keeps the import the real card.
+  it.each([[["Black"]], [["Silver", "Black"]]])("%j: still the import — the refusal holds", { timeout: 60_000 }, async (chips) => {
+    prefill(hillGiant(), EVERYTHING);
+    await landed();
+    await settle(700);
+    const card = bitterblossom();
+    await act(async () => {
+      notices.onImport!({ patch: patchOf(card, EVERYTHING), importedArtUrl: ART, source: { name: card.name, scryfallUri: null } });
+    });
+    await settle(700);
+    await goTo("Card");
+    await pick("Border", ...chips);
+    const payload = await saveAsDraft();
+    expect(payload.source_scryfall_id).toBe(card.id);
+    expect(payload.import_unchanged).toBe(true);
   });
 });
 

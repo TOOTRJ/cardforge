@@ -124,6 +124,29 @@ describe("the creator's border row", () => {
     expect(whiteChip().getAttribute("aria-checked")).toBe("false");
   });
 
+  it("a card that OPENED white, picked back to Black, holds \"black\" — the key that takes a stored white off (frameStyleWithPick keeps it)", () => {
+    render(<Harness template="retro" stored border="white" />);
+    fireEvent.click(blackChip());
+    expect(style().border).toBe("black");
+    expect(blackChip().getAttribute("aria-checked")).toBe("true");
+    // …and the White chip, shown as picked again, is no write: "black" is
+    // replaced only by a real pick.
+    fireEvent.click(whiteChip());
+    expect(style().border).toBe("white");
+    fireEvent.click(whiteChip());
+    expect(style().border).toBe("white");
+  });
+
+  it("the chip shown as picked writes nothing (#883's re-check: ChipGroup fires onChange for it too)", () => {
+    // A colour the frame doesn't draw (a white printing landed on the 2015
+    // frame keeps `border: "white"`): the row shows Black, and Black is no
+    // write — the form keeps exactly what it held.
+    render(<Harness template="m15" stored border="white" />);
+    expect(blackChip().getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(blackChip());
+    expect(style().border).toBe("white");
+  });
+
   it("a stored white-bordered card opens on White; a stored black one on Black, with no \"New:\" hint", () => {
     render(<Harness template="retro" stored border="white" />);
     expect(whiteChip().getAttribute("aria-checked")).toBe("true");

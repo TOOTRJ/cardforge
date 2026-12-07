@@ -205,16 +205,17 @@ export function RulesAlignChoice() {
             layout="wrap"
             size="sm"
             value={rulesAlign === "center" ? "center" : "left"}
-            // Left on a card the form opened without the key takes the key
-            // back out: re-picking the card's own alignment is no change
-            // (frameStyleWithPick).
-            onChange={(next) =>
+            // The chip shown as picked is no change (ChipGroup fires
+            // onChange for it too); Left on a card the form opened without
+            // the key takes the key back out (frameStyleWithPick).
+            onChange={(next) => {
+              if (next === (rulesAlign === "center" ? "center" : "left")) return;
               setValue(
                 "frame_style",
                 frameStyleWithPick(getValues("frame_style"), "rulesAlign", next, formState.defaultValues?.frame_style?.rulesAlign),
                 { shouldDirty: true },
-              )
-            }
+              );
+            }}
             options={RULES_ALIGN_OPTIONS}
           />
           <p id="rules-align-help" className="text-xs leading-5 text-muted">{RULES_ALIGN_HELP}</p>

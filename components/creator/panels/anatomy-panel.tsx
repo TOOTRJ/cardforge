@@ -553,7 +553,7 @@ const BORDER_CHOICES: Record<"black" | CardBorderColor, { label: string; help?: 
  * as ONE single-select chip row named for the field — no switch (three
  * values) and no role on the wrapper (FieldGroup's `control` shape: the
  * radiogroup is named "Border" and described by the help). The form holds
- * "black" for the black border; the save never stores it.
+ * "black" (or no key) for the black border; the save never stores it.
  */
 export function BorderRow({
   colors,
@@ -585,7 +585,14 @@ export function BorderRow({
         layout="wrap"
         size="sm"
         value={picked}
-        onChange={onChange}
+        // The chip SHOWN as picked is no change: ChipGroup fires onChange
+        // for it too, and the form may hold a colour this frame doesn't
+        // draw (a white printing landed on the 2015 frame shows Black) —
+        // writing anything there would mark an untouched import Edited
+        // (#883's check, H2 residual).
+        onChange={(next) => {
+          if (next !== picked) onChange(next);
+        }}
         options={options}
       />
     </div>

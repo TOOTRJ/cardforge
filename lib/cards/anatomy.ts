@@ -127,22 +127,27 @@ export type FrameAnatomyKey = (typeof FRAME_ANATOMY_KEYS)[number];
 const IMPLICIT_ANATOMY = { border: "black", rulesAlign: "left" } as const;
 type ImplicitAnatomyKey = keyof typeof IMPLICIT_ANATOMY;
 
-/** A frame_style read for COMPARISON: `border: "black"` and `rulesAlign:
- *  "left"` dropped, so a form whose chip re-picked the card's own choice (a
- *  Black chip on an import with no border key — ChipGroup fires onChange
- *  for the picked chip) equals the card. The import baseline reads the
- *  form through it (lib/creator/import-baseline.ts); never a writer's
- *  input. */
+/** A frame_style read for COMPARISON, its border and text alignment as
+ *  the SAVE stores them (normalizeAnatomy's rule for the two keys): the
+ *  border only where it is a colour the style's template DRAWS — "black",
+ *  and a colour the frame doesn't offer (a white or gold printing landed on
+ *  the 2015 frame keeps `border: "white"` / "gold" in the form, drawn
+ *  nowhere), are the black border, no key — and the alignment only as a
+ *  "center" the template offers. So a form whose chip re-picked the card's
+ *  own look equals the card (#883's checks, H2 and its residual). The
+ *  import baseline reads the form through it
+ *  (lib/creator/import-baseline.ts); never a writer's input. */
 export function withoutImplicitAnatomy<T>(style: T): T {
   if (!style || typeof style !== "object") return style;
-  let out: Record<string, unknown> | null = null;
-  for (const key of Object.keys(IMPLICIT_ANATOMY) as ImplicitAnatomyKey[]) {
-    if ((style as Record<string, unknown>)[key] === IMPLICIT_ANATOMY[key]) {
-      out ??= { ...(style as Record<string, unknown>) };
-      delete out[key];
-    }
-  }
-  return (out ?? style) as T;
+  const record = style as Record<string, unknown>;
+  const profile = getFrameProfile(typeof record.template === "string" ? record.template : undefined);
+  const keepBorder = profileDrawsBorder(profile, record.border);
+  const keepAlign = record.rulesAlign === "center" && frameAnatomyOfProfile(profile).rulesAlign;
+  if ((keepBorder || !("border" in record)) && (keepAlign || !("rulesAlign" in record))) return style;
+  const out: Record<string, unknown> = { ...record };
+  if (!keepBorder) delete out.border;
+  if (!keepAlign) delete out.rulesAlign;
+  return out as T;
 }
 
 /** The frame style the creator's chip row for `key` writes: the picked

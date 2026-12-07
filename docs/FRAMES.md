@@ -13262,11 +13262,17 @@ layout bump, no sweep, no badge, no migration.
   `m15`, as the renderers do); on the old frames Black | White | Gold |
   Silver. Not the tokens, the walkers, the borderless or the two-part
   frames (their silver printings land as before and the save drops the
-  key). A chip that re-picks the card's own border (Black on a card with
-  no border key) takes the key back out (`frameStyleWithPick`), and the
-  import baseline reads `"black"` as no key (`withoutImplicitAnatomy`): a
-  click on the row never makes an untouched import "Edited" (#883's check,
-  H2 — the alignment row the same).
+  key). A re-picked chip is no edit (#883's check, H2, and its re-check):
+  the chip SHOWN as picked writes nothing — the form may hold a colour the
+  frame doesn't draw (a white- or gold-bordered printing landed on the 2015
+  frame keeps `border: "white"` / `"gold"`, shown as Black) — Black on a
+  card the form opened without a border key takes the key back out
+  (`frameStyleWithPick`; on a card that opened with a colour it writes
+  `"black"`, the value that takes the colour off), and the import baseline
+  reads the border and the alignment as the SAVE stores them
+  (`withoutImplicitAnatomy`: `"black"`, `"left"` and a colour the template
+  doesn't draw are no key). So no click on the row turns an untouched
+  import into an "Edited" card that saves; the alignment row the same.
 - **What is drawn** (`lib/cards/silver-border.ts`), one inline SVG per card,
   the same `data:` URL in the preview (`[data-silver-border]`), the bake and
   both finish masks, two shapes:
