@@ -76,17 +76,23 @@ export const MUTATE_RECIPE = {
    *  mode): each channel moved by to − from, fading to nothing toward white
    *  — with its SHADING KEPT (`keepShade`, #862's checks; cc-frames.mjs
    *  SHADE_KEPT): only the flat fill takes the shift — its own measured
-   *  luminance band (`keepShade.fill`, `fillBand`) inside the bar's edge
-   *  bevels (`inner`), never a hue test (the fill's whole texture tones as
-   *  one); the rim, the top highlight's edge, the foot's strip, the end
-   *  bevels light and dark and a pair's own colour keep their hue (their
-   *  channels scaled together to the fill's luminance curve); a channel the
-   *  shift would carry past a pixel's lead is held under it where the tone
-   *  keeps that order itself — the plain shift had flipped the darker ones
-   *  (u's strip mauve, r's slate, gold's blue-grey) and turned the lighter
-   *  ones cool white, where no print read says so. The build FITS the shift
-   *  so each source's toned fill lands on `to` (the fade toward white and
-   *  the holds fall short of it otherwise; provenance names the aim).
+   *  luminance band (`keepShade.fill`, `fillBand`; the share falling to
+   *  nothing at black below it), never a hue test (the fill's whole
+   *  texture tones as one), held back where the bar's own shading lies by
+   *  its place (`zone`: the rim row, the foot's strip, over pixels darker
+   *  than the fill); what the band leaves or the zone holds keeps its hue
+   *  (its channels scaled together to the fill's luminance curve, anchored
+   *  on the fill's own mean luminance before and after: `keepShade.anchor`);
+   *  a channel the shift would carry past a pixel's lead is held under it
+   *  where print's own read keeps that order (`keepShade.order`), the
+   *  colour scaled back to its luminance — the plain shift had flipped the
+   *  darker ones (u's strip mauve, r's slate, gold's blue-grey) and turned
+   *  the lighter ones cool white, where no print read says so. A pair's
+   *  pixel that is m15/m's takes m15/m's coverage: toned as m's, byte for
+   *  byte. The build FITS the shift so each source's toned fill lands on
+   *  `to` READ AS PRINT WAS (per column the mean, then the median; ±0.5, a
+   *  channel at the 255 ceiling within 2, else it throws — provenance names
+   *  the aim and the read).
    *  `from` is the source bar read where print's was (`read`: the bar's inner
    *  rows, the text-free columns' span; the build checks it within 3
    *  levels); `to` is print's bar, read per card (MUTATE_MEASURED.typeBars). */
@@ -100,14 +106,20 @@ export const MUTATE_RECIPE = {
      *  these rows and the fill's whole run (to its right end), rounded to
      *  3 places — the build measures it again and refuses a difference. */
     fillBand: { rows: [1200, 1285], x: [140, 1360], quantiles: [0.0001, 0.9999] },
-    /** …and the flat fill's PLACE: how far inside the bar's edge bevels a
-     *  pixel lies (keepShade's `inner`) — none of the shift at `inner[0]` px
-     *  from the bar's edge or nearer, all of it from `inner[1]` px in. The
-     *  rim (the bar's first row), the top highlight (~9 rows), the foot's
-     *  strip (~11) and the end bevels (~6–8 px) keep their hue wherever
-     *  their luminance falls (#862's check: the gold fill's own dark texture
-     *  reaches 0.69 × its luminance, below the rim's 0.72). */
-    inner: [1, 6],
+    /** …and where the bar's own shading lies by its PLACE (keepShade's
+     *  `zone`, by rows): the `rim` row under the outline held (the gold
+     *  fill's own dark texture reaches 0.69 × its luminance, below the
+     *  rim's 0.72: no band tells them apart), and a smoothstep hand-over
+     *  from `strip[0]` to the whole hold at `strip[1]` onto the foot's strip
+     *  (its top rows are fill-bright; #862's check: they took the whole
+     *  shift, a cool line on the strip's top) — over pixels DARKER than the
+     *  fill alone, by how much darker (in full at `rimDepth` / `stripDepth`
+     *  × luma(from) under it), so the fill's own texture in those rows tones
+     *  as the fill. The bar's ends are judged by luminance alone: m15 draws
+     *  its light right end in the fill's own colour up to the outline
+     *  (#862's check: a distance ramp kept that colour, a tinted line inside
+     *  the outline). */
+    zone: { rim: 1185, rimDepth: 0.25, strip: [1264, 1296], stripDepth: 0.55 },
     /** The foot's shadow strip is darker texture than the bar's flood fill
      *  (luma > `typeBar.inkLuma`) always reaches — on the gold bar ~900 of
      *  its pixels read 45–70 — so the tone's region grows from the bar,

@@ -56,25 +56,34 @@ describe("a shifted tone that keeps its shading (keepShade, #862's checks)", () 
     // Any pixel in the band takes the whole shift, whatever its hue: m15/r's
     // orange mottling (239, 179, 153 beside 242, 175, 149) tones as the fill.
     for (const p of [[239, 179, 153], [242, 175, 149], [240, 176, 143], [241, 193, 168]]) expect(shadeShiftShare(p, tone), p.join(",")).toBe(1);
-    // …and crosses over linearly beyond it (SHADE_KEPT.crossover × luma(from)).
-    expect(SHADE_KEPT).toEqual({ crossover: { dark: 0.2, light: 0.2 } });
+    // …and crosses over linearly beyond it: to nothing at BLACK below it
+    // (the widest crossover there is), by SHADE_KEPT.crossover.light ×
+    // luma(from) above it.
+    expect(SHADE_KEPT).toEqual({ crossover: { light: 0.2 } });
     const fromLuma = luma(243, 201, 180);
     const at = (ratio: number) => shadeShiftShare([ratio * fromLuma, ratio * fromLuma, ratio * fromLuma], tone);
-    expect(at(0.772 - 0.1)).toBeCloseTo(0.5, 5);
-    expect(at(0.772 - 0.2)).toBeCloseTo(0, 5);
+    expect(at(0.772 / 2)).toBeCloseTo(0.5, 5);
+    expect(at(0)).toBeCloseTo(0, 5);
     expect(at(1.09 + 0.1)).toBeCloseTo(0.5, 5);
-    // …times how far inside the region's edge bevels the pixel lies.
+    // …times the caller's zone (where the bar's own shading lies).
     expect(shadeShiftShare([243, 201, 180], tone, 0.25)).toBeCloseTo(0.25, 5);
   });
 
-  it("gives a shadow the fill's change in LUMINANCE alone: its own hue, its darkness against the fill", () => {
+  it("gives a shadow the zone holds the fill's change in LUMINANCE alone: its own hue, its darkness against the fill", () => {
     const plain = toneSourceRegions(Buffer.from(px), 4, 1, region, { r: plainTone });
-    const kept = toneSourceRegions(Buffer.from(px), 4, 1, region, { r: tone });
     // The plain shift flips the shadow's hue (brown → slate)…
     expect([...plain.subarray(4, 7)]).toEqual([104, 107, 115]);
+    // …where the zone holds it (the strip, the rim), keepShade keeps its
+    // channels' ratios and scales them by the fill's luminance change.
+    const zone = { r: new Uint8Array([255, 0, 255, 255]) };
+    const kept = toneSourceRegions(Buffer.from(px), 4, 1, region, { r: tone }, { zone });
     const gain = luma(233, 214, 211) / luma(243, 201, 180);
     expect([...kept.subarray(4, 7)]).toEqual([114, 94, 84].map((v) => Math.round(v * gain)));
     expect(kept[4]! > kept[5]! && kept[5]! > kept[6]!).toBe(true);
+    // …and without a zone it takes part of the shift (a smooth fall to black
+    // below the band), its lead held.
+    const free = toneSourceRegions(Buffer.from(px), 4, 1, region, { r: tone });
+    expect(free[4]! > free[5]! && free[4]! > free[6]!).toBe(true);
   });
 
   it("…and an edge-bevel HIGHLIGHT its own hue too, its distance to white scaled as the fill's (the shift's own luminance change there)", () => {
@@ -105,8 +114,20 @@ describe("a shifted tone that keeps its shading (keepShade, #862's checks)", () 
     expect(lead(plain)).toBe(1);
     expect(lead(kept)).toBe(0);
     expect(kept[0]! - kept[1]!).toBeGreaterThanOrEqual(1);
-    // Only the overtaking channel is held: red and blue take the whole shift.
-    expect([kept[0], kept[2]]).toEqual([plain[0], plain[2]]);
+    // Only the overtaking channel is held, the whole colour then scaled back
+    // to the mix's luminance (a held pixel no darker than its neighbour).
+    expect(Math.abs(luma(kept[0]!, kept[1]!, kept[2]!) - luma(plain[0]!, plain[1]!, plain[2]!))).toBeLessThan(1);
+  });
+
+  it("judges the hold against the ORDER given — print's read — not a fitted `to` (#862's check: w's fitted blue past green turned green-lead pixels blue)", () => {
+    // w's tone with its fitted aim (blue carried past green) and print's own
+    // read (green = blue) as the order: a green-lead pixel stays green-lead.
+    const white = { from: [242, 240, 232], to: [249, 250.1, 252.5], shift: true, keepShade: { fill: [0.893, 1.063] as [number, number], order: [249, 250, 250] } };
+    const out = keepShadeTarget([236, 237, 234], white, 1);
+    expect(lead(out)).toBe(1);
+    // …without the order, judged against the fitted aim, it would turn.
+    const loose = keepShadeTarget([236, 237, 234], { ...white, keepShade: { fill: white.keepShade.fill } }, 1);
+    expect(lead(loose)).toBe(2);
   });
 
   it("leaves a pair the tone turns round itself to print (w's near-grey bar: red ahead on m15, blue on print)", () => {
@@ -192,41 +213,41 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
 
   it("publishes exactly these objects (any re-derivation that moves one says so here)", () => {
     const pinned: Record<string, string> = {
-      "w.png": "5335f5c565a6",
-      "w.webp": "abfbd8a429ea",
-      "u.png": "eb156dfd0703",
-      "u.webp": "768e49b25397",
-      "b.png": "bba50d5d5307",
-      "b.webp": "6048fffc7973",
-      "r.png": "29689b326b76",
-      "r.webp": "66be32efe0cc",
-      "g.png": "0330f6a53674",
-      "g.webp": "06eb0f878ede",
-      "m.png": "6b1cf4c0d5f6",
-      "m.webp": "7325fea60f4d",
+      "w.png": "b4de806d5f67",
+      "w.webp": "33f8fca2832c",
+      "u.png": "e34ac9dcc5e3",
+      "u.webp": "2b89745bec92",
+      "b.png": "ca84e78ceb5a",
+      "b.webp": "9909343313bf",
+      "r.png": "344cb41aebee",
+      "r.webp": "4bc918872aaa",
+      "g.png": "b155030c8539",
+      "g.webp": "90c3e9d52e60",
+      "m.png": "880fcfb2f569",
+      "m.webp": "0b1eafab5a4e",
       // c: the artifact frame standing in, untoned — the object of the first build.
       "c.png": "980b79391806",
       "c.webp": "43d339bc09c3",
-      "wu.png": "e74e4a016303",
-      "wu.webp": "4ec52c8faece",
-      "ub.png": "c3a87e902624",
-      "ub.webp": "abc60c2d9408",
-      "br.png": "55c61af6cab6",
-      "br.webp": "c07b66947935",
-      "rg.png": "d1e992b227d5",
-      "rg.webp": "ede1b2a19330",
-      "gw.png": "f4153eff57cf",
-      "gw.webp": "bdb7e28f0aad",
-      "wb.png": "3ce265d55a0f",
-      "wb.webp": "d1ba40e80ed7",
-      "ur.png": "2a5510dc74a5",
-      "ur.webp": "3957407c43b3",
-      "bg.png": "21db26c26aab",
-      "bg.webp": "f9d81083b90a",
-      "rw.png": "6ae52f88e579",
-      "rw.webp": "7400c6f2d78a",
-      "gu.png": "c36144595ea8",
-      "gu.webp": "5f5e9e58532f",
+      "wu.png": "64374fb24ae2",
+      "wu.webp": "2c914c7e140c",
+      "ub.png": "929b1d1bf069",
+      "ub.webp": "127a012dd7bc",
+      "br.png": "bfa5bccb7b49",
+      "br.webp": "93dfc7b18600",
+      "rg.png": "413ed1de30a8",
+      "rg.webp": "a03f2d10c56a",
+      "gw.png": "258957982bd3",
+      "gw.webp": "9ee5c386fc11",
+      "wb.png": "75d2c1953973",
+      "wb.webp": "213e794434ec",
+      "ur.png": "59f6858384d1",
+      "ur.webp": "d854aad790d6",
+      "bg.png": "1b66a1f93543",
+      "bg.webp": "ce131eaa9468",
+      "rw.png": "0fae3f869854",
+      "rw.webp": "5f16e8b7a68f",
+      "gu.png": "60c843110f5b",
+      "gu.webp": "dbe63712953b",
     };
     const published = Object.keys(FILES).filter((key) => key.startsWith("m15mutate/"));
     expect(published.map((key) => key.replace("m15mutate/", "")).sort()).toEqual(Object.keys(pinned).sort());
@@ -238,24 +259,31 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
   it.skipIf(!have)("draws each bar at print's colour, and the pairs' bar as the m master's (set FRAMES_BUILD_DIR if skipped)", async () => {
     const W = 1500;
     const read = async (key: string) => (await sharp(bucketMaster(key)!).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
-    const barMean = (data: Buffer) => {
-      const sum = [0, 0, 0];
-      let n = 0;
-      for (let y = TONES.read.rows[0]; y <= TONES.read.rows[1]; y++) {
-        for (let x = TONES.read.x[0]; x <= TONES.read.x[1]; x++) {
-          const o = (y * W + x) * 4;
-          for (let c = 0; c < 3; c++) sum[c] += data[o + c]!;
-          n++;
+    /** Print's statistic (MUTATE_MEASURED.typeBars: how print was read):
+     *  per column of the read rect the mean over its rows, then the median
+     *  of those per channel. */
+    const printRead = (data: Buffer) =>
+      [0, 1, 2].map((c) => {
+        const cols: number[] = [];
+        for (let x = TONES.read.x[0]!; x <= TONES.read.x[1]!; x++) {
+          let sum = 0;
+          let n = 0;
+          for (let y = TONES.read.rows[0]!; y <= TONES.read.rows[1]!; y++) {
+            sum += data[(y * W + x) * 4 + c]!;
+            n++;
+          }
+          cols.push(sum / n);
         }
-      }
-      return sum.map((v) => v / n);
-    };
-    for (const k of ["m", ...SINGLE]) {
-      const bar = barMean(await read(`m15mutate/${k}.png`));
-      const to = TONES.sources[`m15/${k}`]!.tone.to;
-      // ON print's read (#862's check: the shift fitted so the fill lands
-      // there; u's blue stops at 255).
-      bar.forEach((v, c) => expect(Math.abs(v - to[c]!), `${k} channel ${c}: ${bar.map((x) => x.toFixed(1)).join(",")}`).toBeLessThanOrEqual(2.5));
+        cols.sort((a, b) => a - b);
+        const n = cols.length;
+        return n % 2 ? cols[(n - 1) / 2]! : (cols[n / 2 - 1]! + cols[n / 2]!) / 2;
+      });
+    for (const k of ["m", ...SINGLE, ...PAIRS]) {
+      const read2 = printRead(await read(`m15mutate/${k}.png`));
+      const to = TONES.sources[k.length === 2 ? "m15/m" : `m15/${k}`]!.tone.to;
+      // ON print's read, read the way print was (#862's check: a mean fit
+      // left the gold fill 5 levels over its median; u's blue stops at 255).
+      read2.forEach((v, c) => expect(Math.abs(v - to[c]!), `${k} channel ${c}: ${read2.map((x) => x.toFixed(1)).join(",")}`).toBeLessThanOrEqual(1));
     }
     const m = await read("m15mutate/m.png");
     for (const pair of PAIRS) {
@@ -355,19 +383,21 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
     }
   });
 
-  // #862's check of 07614a38b: a hue test (chroma ≤ 0.02 = the fill) left
-  // 9.5 % of m15/r's own orange mottling untoned beside toned neighbours —
-  // hard-edged orange flecks, its texture STRONGER than m15's.
-  const FILL_ZONE = { rows: [1195, 1288], x: [140, 1360] } as const;
-  it.skipIf(!haveSources)("tones each fill's own texture CONTINUOUSLY: no two neighbours within 4 levels on every channel on m15 end up more than 8 apart on any channel (set FRAMES_BUILD_DIR if skipped)", async () => {
+  // #862's checks: a hue test (chroma ≤ 0.02 = the fill) left 9.5 % of
+  // m15/r's own orange mottling untoned beside toned neighbours — hard
+  // flecks (07614a38b); then a 6-px distance ramp drew a tinted line inside
+  // the outline, following its 1-px stairs (5db1ed306). The WHOLE bar: its
+  // edges, the strip boundary and the outline round it.
+  it.skipIf(!haveSources)("tones the WHOLE bar CONTINUOUSLY: no two neighbours within 4 levels on every channel on m15 end up more than 8 apart on any channel (set FRAMES_BUILD_DIR if skipped)", async () => {
     for (const key of KEYS) {
       const src = await readRaw(`m15/${key}.png`);
       const out = await readRaw(`m15mutate/${key}.png`);
       const jumps: string[] = [];
-      for (let y = FILL_ZONE.rows[0]; y <= FILL_ZONE.rows[1]; y++) {
-        for (let x = FILL_ZONE.x[0]; x < FILL_ZONE.x[1]; x++) {
+      for (let y = 1183; y <= 1302; y++) {
+        for (let x = 1; x < W - 1; x++) {
           const o = (y * W + x) * 4;
           for (const q of [o + 4, o + W * 4]) {
+            if (src[o + 3] === 0 || src[q + 3] === 0) continue;
             if ([0, 1, 2].some((c) => Math.abs(src[o + c]! - src[q + c]!) > 4)) continue;
             const d = Math.max(...[0, 1, 2].map((c) => Math.abs(out[o + c]! - out[q + c]!)));
             if (d > 8 && jumps.length < 5) jumps.push(`${x},${y} → ${q === o + 4 ? "right" : "below"}: ${src[o]},${src[o + 1]},${src[o + 2]} / ${src[q]},${src[q + 1]},${src[q + 2]} → ${out[o]},${out[o + 1]},${out[o + 2]} / ${out[q]},${out[q + 1]},${out[q + 2]}`);
@@ -375,6 +405,72 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
         }
       }
       expect(jumps, key).toEqual([]);
+    }
+  });
+
+  it.skipIf(!haveSources)("draws no tinted line inside the outline: at the bar's right end its last 4 px keep m15's hue step to the 8 px inside them, within 0.02 (set FRAMES_BUILD_DIR if skipped)", async () => {
+    /** (R − B) ÷ luma over the bar's last 4 px before the outline and the 8
+     *  px inside them, rows 1200–1280 (the edge found on m15, scanning right
+     *  to the outline's luma under 40). */
+    const step = (d: Buffer, src: Buffer) => {
+      const acc = [0, 0, 0, 0];
+      for (let y = 1200; y <= 1280; y++) {
+        let edge = -1;
+        for (let x = 1360; x < 1430; x++) {
+          if (luma(src, (y * W + x) * 4) < 40) {
+            edge = x - 1;
+            break;
+          }
+        }
+        if (edge < 0) continue;
+        for (let x = edge - 11; x <= edge; x++) {
+          const o = (y * W + x) * 4;
+          const l = luma(d, o);
+          if (l <= 0) continue;
+          const k = x > edge - 4 ? 0 : 2;
+          acc[k] += (d[o]! - d[o + 2]!) / l;
+          acc[k + 1]++;
+        }
+      }
+      return acc[0]! / acc[1]! - acc[2]! / acc[3]!;
+    };
+    for (const key of KEYS) {
+      const src = await readRaw(`m15/${key}.png`);
+      const out = await readRaw(`m15mutate/${key}.png`);
+      expect(Math.abs(step(out, src)), `${key}: m15 ${step(src, src).toFixed(3)} → ${step(out, src).toFixed(3)}`).toBeLessThanOrEqual(Math.abs(step(src, src)) + 0.02);
+    }
+  });
+
+  it.skipIf(!haveSources)("turns no green-lead pixel of w blue-lead: print reads w's green and blue level (#862's check: judged against the fitted aim, 911 did) (set FRAMES_BUILD_DIR if skipped)", async () => {
+    const src = await readRaw("m15/w.png");
+    const out = await readRaw("m15mutate/w.png");
+    const turned: string[] = [];
+    for (let y = 1185; y <= 1299; y++) {
+      for (let x = 91; x <= 1410; x++) {
+        const o = (y * W + x) * 4;
+        if (!(src[o + 1]! > src[o]! && src[o + 1]! > src[o + 2]!)) continue;
+        if (out[o + 2]! > out[o + 1]! && out[o + 2]! >= out[o]! && turned.length < 5) turned.push(`${x},${y}: ${src[o]},${src[o + 1]},${src[o + 2]} → ${out[o]},${out[o + 1]},${out[o + 2]}`);
+      }
+    }
+    expect(turned).toEqual([]);
+  });
+
+  it.skipIf(!haveSources)("tones a pair as `m` on every pixel its parent shares with m15/m, exactly (set FRAMES_BUILD_DIR if skipped)", async () => {
+    const mSrc = await readRaw("m15/m.png");
+    const mOut = await readRaw("m15mutate/m.png");
+    for (const pair of PAIRS) {
+      const src = await readRaw(`m15/${pair}.png`);
+      const out = await readRaw(`m15mutate/${pair}.png`);
+      let shared = 0;
+      const off: string[] = [];
+      for (let i = 0; i < W * 2100; i++) {
+        const o = i * 4;
+        if (src[o] !== mSrc[o] || src[o + 1] !== mSrc[o + 1] || src[o + 2] !== mSrc[o + 2] || src[o + 3] !== mSrc[o + 3]) continue;
+        shared++;
+        if ((out[o] !== mOut[o] || out[o + 1] !== mOut[o + 1] || out[o + 2] !== mOut[o + 2]) && off.length < 5) off.push(`${i % W},${Math.floor(i / W)}: ${out[o]},${out[o + 1]},${out[o + 2]} against m's ${mOut[o]},${mOut[o + 1]},${mOut[o + 2]}`);
+      }
+      expect(off, pair).toEqual([]);
+      expect(shared, pair).toBeGreaterThan(140000);
     }
   });
 
@@ -447,9 +543,10 @@ describe("each colour's type bar, toned onto print on its source (owner 2026-12-
         }
       }
       expect(untoned, key).toBe(0);
-      // …and its darkness against the fill, as m15's (±0.01).
+      // …and its darkness against the fill, as m15's (±0.006: the shading
+      // follows the fill's own toned luminance, keepShade.anchor).
       const ratio = (d: Buffer) => meanLuma(d, STRIP) / meanLuma(d, FILL);
-      expect(Math.abs(ratio(out) - ratio(src)), `${key}: ${ratio(src).toFixed(3)} → ${ratio(out).toFixed(3)}`).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(ratio(out) - ratio(src)), `${key}: ${ratio(src).toFixed(4)} → ${ratio(out).toFixed(4)}`).toBeLessThanOrEqual(0.006);
     }
   });
 });
