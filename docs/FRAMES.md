@@ -7045,8 +7045,10 @@ badge.
 - A Universes Beyond printing on another body keeps its frame as the
   `nearest`, with the `universes-beyond` gap: a saga, an adventure or a
   split (`layout/2015`), a Vehicle (`vehicle/2015` — the bronze frame is
-  the closer one), a double-faced card, extended art. The foil-etched and
-  "inverted" runs are dresses of their own and never take the rule.
+  the closer one; since 2026-12-07 the plain ones have a frame of their
+  own, `ub/vehicle` — below), a double-faced card, extended art. The
+  foil-etched and "inverted" runs are dresses of their own and never take
+  the rule.
 
 Measured on 19,807 printings (every Universes Beyond printing and 8,312
 others, Scryfall 2026-10-13) through the import path with production's
@@ -7057,9 +7059,8 @@ with the three templates verified in every colour 3,234 printings move,
 all Universes Beyond, onto their own frame (2,001 spells, 614 artifacts,
 619 lands).
 
-**Not built** (follow-ups, in 4.25): the Universes Beyond Vehicle frame
-(the pack's `v.png`), full art, the saga and spree dresses, borderless.
-Extended art is built since (below).
+**Not built** (follow-ups, in 4.25): full art, the saga and spree
+dresses, borderless. Extended art and the Vehicle are built since (below).
 
 #### The Universes Beyond extended-art frames (4.25, 2026-11-25)
 
@@ -7263,6 +7264,138 @@ artifact frame's silver field with the colour's bars and box, ~80
 printings — an `extendedartubartifact` like `m15ubartifact`), the
 see-through colourless frame (3 printings), the Vehicle frame (the pack's
 `v.png`, 14 printings), the Nyx starfield (13 FIC printings).
+
+#### The Universes Beyond Vehicle (4.25, 2026-12-07)
+
+Owner approval 2026-12-07 (the TODO line: "the pack's `v.png` +
+`m15/ub/pt/v.png`, `m15vehicle`'s recipe over the UB files"). `m15ubvehicle`
+is the Vehicle frame in the Universes Beyond dress: the pack's bronze,
+riveted 'Vehicle Frame' where `m15ubartifact` has its silver one, under the
+colour's streaked bars, box and pinline, and the pack's brown plate with
+WHITE digits.
+
+**What the prints show** (Scryfall 2026-12-06: `t:vehicle stamp:triangle`,
+98 printings; `t:vehicle is:universesbeyond`, 141 — the 98 and 43 later
+Universes Beyond Vehicles on the M15 frame, SPM 2025-09 on). 44 of them are
+plain black-bordered Vehicles in the dress, layout `normal`, 2022-10 →
+2025-06: 40K #156, #158, #160–163, #167 and their surge foils (★), LTR #89,
+PF23 #4, WHO #93, #171, #177, #179, #187 and their surge foils (#698, #776,
+#782, #784, #792), PIP #22, #128, #141 and #550, #656, #669, ACR #58 and
+#68, FIN #24, #47, #60, #64, #110, #252, #267, FIC #45, PFIN #60s and
+#267s. Read at 1500 × 2100 (the 44 scans: `design-backup/ub-vehicle/`):
+
+- **Every one** wears the bronze riveted frame (its side rims and the
+  frame field), the colour's streaked bars and box — the artifact silver
+  for a colourless Vehicle, as `m15ubartifact`'s `c` — and the brown plate
+  with white digits; the triangle stamp on every rarity (FIN #252, a
+  common, its matte triangle); the standard Universes Beyond crown on a
+  legend (WHO #171 colourless, FIN #60 blue, LTR #89 black, WHO #93 red,
+  PIP #22 white); ACR #58 Jackdaw, u|r, the split box and pinline over gold
+  bars with the split crown. Colours printed: colourless 31, white 3, blue
+  4, black 3, red 2, the u|r pair 1 — no green and no gold; 15 legends.
+- **Masters against the prints** (median |ΔRGB| over the master's opaque,
+  non-black pixels, the plate drawn, best offset within ±3 px): 5.3–17 on
+  the digital printings and 10–26 on 40K's scans, against `m15vehicle`'s
+  13.3–40 — the frame they land on today — closer on 40 of 44 (the other
+  four are scans: 40K #158★ / #162★, PF23 #4, PFIN #60s). On the bronze
+  rims alone: 4.3–10.7 against `m15vehicle`'s 22.7–26 on the digital
+  printings (`m15vehicle`'s field is the M15 pack's wood-grain bronze).
+- **The crown** (the standard Universes Beyond band over our master, the
+  median |ΔRGB| over the crown's lit pixels, best of ±3 px): 1.3–15.0 on
+  the 8 crowned prints read (WHO #171, FIN #267, ACR #68 colourless; FIN
+  #60, LTR #89, WHO #93, PIP #22, ACR #58 u|r) against `m15vehicle`'s M15
+  crown at 7.3–26.3 — closer on all 8.
+- **The plate.** The pack's `m15/ub/pt/v.png` (282 × 154, the smooth
+  brown plate, drawn 1:1 at M15's plate box) reads 73 / 43 / 21 on its face
+  where the prints' median is 92 / 58 / 37 (27 digital printings, the box
+  x 1165–1185, y 1915–1955 the Vehicle frame's tone was read in; each
+  84–98, 52–64, 31–43). Toned before the first tick as the Vehicle plate
+  was (`UB_VEHICLE_PLATE_TONE`, `VEHICLE_PLATE_TONE`'s method: each pixel's
+  colour pulled toward its own luminance, the whole lifted — × 1.333 on the
+  luminance, × 0.794 on the colour; hue kept, alpha untouched): 90 / 59 / 35
+  after. The digits print white (the brightest 3 % of the digit box at
+  253–255 on the 12 prints read), as on every Vehicle.
+
+**The masters** (`CC_TEMPLATES.m15ubvehicle`, `scripts/lib/cc-frames.mjs`):
+`m15vehicle`'s recipe over the Universes Beyond files — the pack's
+`v.png` through the accurate M15 Border and Frame masks, then the colour's
+file (colourless: the pack's artifact frame `a.png`) through the Rules,
+Title, Type and Pinline masks — and the ten split pairs (`m15ubartifact`'s
+pair recipe with `v.png` for `a.png`: gold bars, the split box and pinline;
+no hybrid dress, as on both parents). The pack's green and gold are toned
+as every Universes Beyond master is (`UB_PRINT_TONES`, through
+`CC_SOURCE_TONES`: the FILE is toned). 17 masters, each `m15ubartifact`'s
+of the same key but for the bronze (≈184,000 pixels differ: the frame field
+and border, ≈4,000 of them where the interior masks' soft edges let the
+frame through); 7 plates (one image). Nothing is synthesised.
+
+**The profile** is `m15ubartifact`'s with the plate and white digits —
+the same slots, crown (`UB_CROWN`, keyMap c → a: a colourless Vehicle wears
+the artifact silver crown, as on `m15vehicle`), triangle notch
+(`M15UB_HOLO_STAMP`, keyMap c → a — the master is `m15ubartifact`'s byte for
+byte under the notch, x 630–870 × y 1880–2000, on all 17 keys), collector
+line and nickname plate; `twoColorMasters: ["split"]`. Its plate's ink row
+is in `lib/cards/plate-ink.ts`.
+
+**A pick, never followed** (as every Universes Beyond frame: no new card
+starts on one). `m15ubvehicle` is a subtype dress (`SUBTYPE_DRESSES`,
+`subtypeFrameFits`): the Vehicle's gate — the chip disabled with its reason
+on a card whose subtypes don't say Vehicle, the server's kind gate, the
+import chooser, a reference pinned to it — with `follow: false`
+(`isPickOnlyDress`): no new Vehicle follows its subtype onto it (a new
+Vehicle still follows onto `m15vehicle`), and no random, stand-in or AI
+draw lands on it; asked for by name it is taken. Its base is the frame it
+re-dresses, `m15ubartifact`: a card whose subtypes stop saying Vehicle goes
+back there. It is the last of the artifact standard's Variations
+(`TEMPLATE_SKIN_VARIANTS.m15artifact`), beside the Universes Beyond
+artifact frame.
+
+**Imports** (`ub/vehicle`, `UB_VEHICLE_DRAWS`, before `vehicle/2015`): a
+brown-plate Vehicle on the plain black-bordered 2015 frame in the
+Universes Beyond dress, layout `normal`, no etched or inverted dress — the
+44. Once `m15ubvehicle` is verified in the card's colour it names it and is
+EXACT (the crown, the split and the stamp are drawn there;
+`gapsOnceVerified`). Until then it lands where it did before the frame
+existed — `vehicle/2015+universes-beyond`'s landing: the Vehicle frame
+where THAT is verified in the colour, `nearest`, the dress its gap (the
+rule's `onceVerifiedFallback`, a field the M20+ Nyx token's derived
+fallback already had — now one a rule may name), else the artifact frame,
+"not yet verified". Every other Universes Beyond Vehicle keeps its rule
+and landing: the 14 extended-art ones (`extendedart+…`, the bordered
+Vehicle frame their stand-in), the borderless and showcase ones, ACR's
+etched run, the double-faced cards whose back is a Vehicle (BOT, FIN #73 /
+#272). The AI deck remix, Bulk Customize and Re-art follow (they finalize
+the same match).
+
+Measured against `origin/main` (d62e96ab9) on 5,661 entries — the 5,422
+printings the unit fixtures held and the two Scryfall searches' 239 — through
+the import, the deck remix, Bulk Customize and Re-art, on six lists: no
+landing moves while `m15ubvehicle` is unverified (production's list, none,
+every other template ticked); with it ticked the 44 — 91 entries, the same
+printings in several files — and nothing else move from `m15vehicle` (or the
+artifact frame) onto it. Their ANSWER moves on every list (the `ub/vehicle`
+signature).
+
+*Reference printings* (`lib/cards/frame-references.json`): w FIN #24, PIP
+#22; u FIN #47, #60, #64; b FIN #110, LTR #89, FIC #45; r WHO #93; c WHO
+#177, PIP #141, FIN #252; m ACR #58 (u|r: the pair masters ride the gold
+tick, as on `m15vehicle`); no green Universes Beyond Vehicle was printed.
+`CROWN_REFERENCES.m15ubvehicle` names a crowned print per colour and the
+u|r split crown.
+
+*Rollout*: an ADDITION — no stored card sits on a new template: no bump, no
+sweep, no badge. The visual matrix gains the template's cases (its crown,
+pairs, stamp, plate) and no other case moves.
+
+*Tests*: `tests/unit/creator/ub-vehicle-frame.test.ts` (the profile, the
+pick-only dress, the gate, the AI, references, the recipe and the plate
+tone), `tests/unit/scryfall/ub-vehicle-imports.test.ts` (the 44, their
+landings on each list, and — with the rule taken out of the registry —
+every fixture printing's landing unchanged but theirs).
+
+*Not built* (follow-ups, in 4.25): the extended-art Universes Beyond
+Vehicles (14) on a frame of their own — today `m15vehicle` stands in once
+verified, as for every extended-art Vehicle.
 
 ### The borderless light box (4.37)
 
