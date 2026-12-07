@@ -6230,7 +6230,7 @@
       "oneColour": "w u b r g: the spell master of the colour, the plain land's stone and text box laid in",
       "box": "the plain land's text box, its see-through top included: the row runs between its outlines from x 700, 250, 1200, united (FUTURE_LAND_RECIPE.boxSeeds)",
       "pairs": "wu wb ub ur br bg rg rw gw gu: the two spell masters blended left to right (240 → 1380 → smooth px, premultiplied), the plain land's stone, title bar face and type bar face (FUTURE_LAND_RECIPE.typeBar) laid in, the plain land's text box toned into the two colours across the same ramp (a gain to ÷ from, from 210.2/201.8/203.4)",
-      "plates": "pt/<w u b r g>: future/pt/<key> as published"
+      "plates": "pt/<w u b r g>: future/pt/<key> as published, its PNG and WebP copied byte for byte"
     },
     "colors": {
       "w": [
@@ -6305,11 +6305,11 @@
       ]
     },
     "plates": {
-      "w": "future/pt/w.png (published, sha256 2a131780ce5c), as it is",
-      "u": "future/pt/u.png (published, sha256 b34fbba8e413), as it is",
-      "b": "future/pt/b.png (published, sha256 8de46c7be784), as it is",
-      "r": "future/pt/r.png (published, sha256 deee16bc8611), as it is",
-      "g": "future/pt/g.png (published, sha256 f76f1b2455dd), as it is"
+      "w": "future/pt/w.png (published, sha256 2a131780ce5c) and its .webp, copied byte for byte",
+      "u": "future/pt/u.png (published, sha256 b34fbba8e413) and its .webp, copied byte for byte",
+      "b": "future/pt/b.png (published, sha256 8de46c7be784) and its .webp, copied byte for byte",
+      "r": "future/pt/r.png (published, sha256 deee16bc8611) and its .webp, copied byte for byte",
+      "g": "future/pt/g.png (published, sha256 f76f1b2455dd) and its .webp, copied byte for byte"
     },
     "sourceFiles": [
       "future/a.png",
