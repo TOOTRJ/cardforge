@@ -17,16 +17,13 @@ import {
   dfcIconFamilyFromEffects,
   frontBodyFor,
   isDeclaredDfcBody,
+  isDfcIconFamily,
   transformBackBodyFor,
 } from "@/lib/cards/dfc";
 import { DFC_ICON_GLYPHS, dfcIconGlyph } from "@/lib/cards/dfc-icons";
-import {
-  DFC_BACK_TYPE_REFUSED,
-  DFC_FRONT_TYPE_REFUSED,
-  DFC_SPARK_NEEDS_WALKER_BACK,
-  dfcFrontTypeError,
-  resolveDfcBackFace,
-} from "@/lib/cards/dfc-gate";
+import { DFC_BACK_TYPE_REFUSED, DFC_FRONT_TYPE_REFUSED, dfcFamilyOf, dfcFrontTypeError, resolveDfcBackFace } from "@/lib/cards/dfc-gate";
+import { anatomyOn } from "@/lib/cards/anatomy";
+import { dfcIconOf } from "@/lib/cards/faces";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { layoutLoyaltyRows, layoutProfileLoyaltyRows, loyaltyRowsRect, rowsRectAbove } from "@/lib/cards/loyalty-rows";
 import { DFC_ICON_RIDER, getFrameProfile } from "@/lib/cards/template-layout";
@@ -134,6 +131,12 @@ describe("the spark family (owner Q3: a walker back's alone)", () => {
     expect(DFC_ICON_GLYPHS.spark).toEqual({ front: "spark", back: "planeswalker" });
     for (const role of ["front", "back"] as const) expect(DFC_ICON_RIDER.keys).toContain(dfcIconGlyph("spark", role));
     expect([...DFC_NON_WALKER_ICON_FAMILIES]).toEqual(DFC_ICON_FAMILY_VALUES.filter((family) => family !== "spark"));
+    // …but a stored or sent "spark" reads as none until a spark back body
+    // exists: draws, edits and remixes as before 5.13a (as arrows).
+    expect(isDfcIconFamily("spark")).toBe(false);
+    expect(dfcFamilyOf("spark")).toBe(DEFAULT_DFC_ICON);
+    expect(dfcIconOf({ frameStyle: { template: "m15dfcfront", dfcIcon: "spark" } })).toBe(DEFAULT_DFC_ICON);
+    expect(anatomyOn({ dfcIcon: "spark" }, "dfcIcon")).toBe(false);
   });
 
   it("is read from ORI's `originpwdfc` (the import's walker-face drop still keeps it off every card until 5.13e)", () => {
@@ -181,29 +184,62 @@ describe("the gates (no walker body: every walker face refused as before)", () =
     }
   });
 
-  it("a planeswalker back under every front body: the type refused, in the words it always had", () => {
+  it("a planeswalker back under every front body — with a body named, with none (a battle's legacy back too): the type refused, in the words it always had", () => {
     for (const front of FRONTS)
-      for (const family of DFC_NON_WALKER_ICON_FAMILIES) {
-        // (A battle's back with no body is its legacy back, kept as it came;
-        // one naming a body is a back of its own, judged like any.)
-        const back = dfcBodyOf(front)!.battle ? { ...BACK, frame_style: { template: "m15dfcback" } } : BACK;
-        const result = resolveDfcBackFace({ frontTemplate: front, back, family, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, skipVerification: true });
-        expect(result, `${front}/${family}`).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
-      }
+      for (const family of DFC_NON_WALKER_ICON_FAMILIES)
+        for (const back of [BACK, { ...BACK, frame_style: { template: "m15dfcback" } }] as (typeof BACK & { frame_style?: { template: string } })[]) {
+          for (const skipVerification of [false, true]) {
+            const result = resolveDfcBackFace({ frontTemplate: front, back, family, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, skipVerification });
+            expect(result, `${front}/${family}/${back.frame_style?.template ?? "none"}`).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
+          }
+        }
   });
 
-  it("the spark family over a back that is no planeswalker is refused (Q3); a battle wears no family at all", () => {
+  it("a battle that already HOLDS a legacy planeswalker back keeps it — on an edit (its stored back) and in a remix (its parent's) — as before 5.13a", () => {
+    const legacy = { ...BACK };
+    const kept = resolveDfcBackFace({
+      frontTemplate: "battle",
+      back: legacy,
+      family: null,
+      frontColorIdentity: ["white"],
+      verifiedKeys: VERIFIED,
+      stored: { back: legacy, familyChanged: false },
+    });
+    expect(kept).toEqual({ ok: true, back: legacy, layout: null });
+    expect(resolveDfcBackFace({ frontTemplate: "battle", back: legacy, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, parentBack: legacy })).toEqual({
+      ok: true,
+      back: legacy,
+      layout: null,
+    });
+    // Not when the stored / parent back is another type, or has a body, or
+    // the back names a body.
+    const creatureBack = { title: "Some Phyrexian", card_type: "creature" };
+    for (const input of [
+      { stored: { back: creatureBack, familyChanged: false } },
+      { parentBack: creatureBack },
+      { parentBack: { ...legacy, frame_style: { template: "m15dfcback" } } },
+      { parentBack: null },
+    ]) {
+      expect(resolveDfcBackFace({ frontTemplate: "battle", back: legacy, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, ...input }), JSON.stringify(input)).toEqual({
+        ok: false,
+        field: "back_face.card_type",
+        message: DFC_BACK_TYPE_REFUSED,
+      });
+    }
+    // A battle's legacy back of any other type is kept as it always was.
+    expect(resolveDfcBackFace({ frontTemplate: "battle", back: creatureBack, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED }).ok).toBe(true);
+  });
+
+  it("a stored or sent \"spark\" family reads as arrows on every transform front, as before 5.13a — the Q3 refusal waits for a spark back body", () => {
     const creature = { title: "Werewolf", card_type: "creature", power: "3", toughness: "3" };
     for (const front of FRONTS) {
-      const body = dfcBodyOf(front)!;
-      if (body.layout !== "transform") continue;
-      const result = resolveDfcBackFace({ frontTemplate: front, back: creature, family: "spark", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
-      if (body.battle) expect(result.ok, front).toBe(true);
-      else expect(result, front).toEqual({ ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK });
+      if (dfcBodyOf(front)!.layout !== "transform") continue;
+      for (const back of [creature, { ...creature, card_type: "land" }]) {
+        const spark = resolveDfcBackFace({ frontTemplate: front, back, family: "spark", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
+        const arrows = resolveDfcBackFace({ frontTemplate: front, back, family: "arrows", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
+        expect(spark, `${front}/${back.card_type}`).toEqual(arrows);
+      }
     }
-    // A modal card has no family: the key never moves its back.
-    const modal = resolveDfcBackFace({ frontTemplate: "m15mdfcfront", back: creature, family: "spark", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
-    expect(modal.ok && modal.back?.frame_style).toEqual({ template: "m15mdfcback" });
   });
 });
 

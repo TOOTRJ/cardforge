@@ -51,7 +51,11 @@
 //     sent (its content drawn on the battle frame, as every battle import
 //     before 5.5 stored it); a back that names a body (or whose stored back
 //     has one) is a back of its own and meets every rule above, on the
-//     ▼ back (the battle wears no family: always the default);
+//     ▼ back (the battle wears no family: always the default). A
+//     PLANESWALKER back is refused there too while no walker body exists
+//     (TODO 5.13a) — named body or none — but where the battle already holds
+//     one as a legacy back (its stored back on an edit, its parent's in a
+//     remix: an import from before the walker-face drop), which it keeps;
 //   • the double-faced SAGA front (TODO 5.5 (b), DfcProfile.saga) is a
 //     transform front like any other — its back required, on the body the
 //     card's family derives — that dresses a saga (an enchantment) only;
@@ -155,6 +159,11 @@ export type DfcBackGateInput = {
     back: DfcBackFacePayload | null | undefined;
     familyChanged: boolean;
   };
+  /** A CREATE that remixes a card (its `parent_card_id`): the parent's
+   *  back as stored. A battle remix keeps its parent's LEGACY walker back as
+   *  the parent keeps it (a planeswalker back with no body, imported before
+   *  the walker-face drop — TODO 5.13a, below); nothing else reads it. */
+  parentBack?: DfcBackFacePayload | null;
 };
 
 export const DFC_FRONT_HAS_NO_BACK = "This frame has no back face of its own.";
@@ -328,6 +337,16 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     if (!back) return { ok: true, back: null, layout };
     const storedBattleBody = input.stored?.back?.frame_style?.template;
     if (!back.frame_style?.template && !(storedBattleBody && isDfcBackBody(storedBattleBody))) {
+      // A PLANESWALKER back with no walker body to wear (TODO 5.13a) is
+      // refused here as on every other path, with the words it always had —
+      // before 5.13a the creator named the ▼ back for it (the spell body,
+      // bodyFor's old key) and this gate refused that; with no body named it
+      // would have slipped through as a legacy back. A battle that already
+      // HAS such a back (imported before the walker-face drop) keeps it on
+      // an edit and in a remix, as it always did.
+      if (walkerFaceWithoutBody(back.card_type) && !keepsLegacyWalkerBack(input)) {
+        return { ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED };
+      }
       // (Its colour is never drawn — a legacy back draws on the battle's
       // frame and colour — and never stored: as every battle before 5.5.)
       return { ok: true, back: stripBackBody(back) as DfcBackFacePayload, layout: null };
@@ -517,6 +536,20 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
       layout,
     ),
   };
+}
+
+/** A face typed as a planeswalker while no walker back body exists
+ *  (TODO 5.13a: none until 5.13b / 5.13c) — refused on every back. */
+function walkerFaceWithoutBody(cardType: unknown): boolean {
+  return typeof cardType === "string" && dfcFaceKindOf(cardType) === "walker" && !dfcFaceTypeHasBody("transform", "back", cardType);
+}
+
+/** The battle's stored back (an edit) or its remixed parent's back (a
+ *  create) is itself a body-less planeswalker back: the card keeps the
+ *  legacy back it was saved with, as before TODO 5.13a. */
+function keepsLegacyWalkerBack(input: DfcBackGateInput): boolean {
+  const kept = input.stored ? input.stored.back : input.parentBack;
+  return Boolean(kept && !kept.frame_style?.template && typeof kept.card_type === "string" && dfcFaceKindOf(kept.card_type) === "walker");
 }
 
 /** A double-sided token's back (TODO 5.5 (c)): see the header. */

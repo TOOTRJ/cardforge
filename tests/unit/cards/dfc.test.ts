@@ -33,12 +33,12 @@ import { FRAME_TEMPLATE_VALUES, SAVABLE_DFC_ICON_FAMILY_VALUES } from "@/types/c
 // ---------------------------------------------------------------------------
 
 describe("the vocabulary", () => {
-  it("six families, arrows the default (owner decision Q5); the spark (TODO 5.13a) is a family, which the save refuses until a walker back exists", () => {
+  it("five families a value reads as, arrows the default (owner decision Q5); the spark is in the vocabulary (TODO 5.13a) but reads as none until a walker back exists", () => {
     expect([...DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
-    expect(DEFAULT_DFC_ICON).toBe("arrows");
-    for (const family of DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
-    for (const bad of ["comet", "Arrows", "", null, undefined, 1, true, {}, ["arrows"]]) expect(isDfcIconFamily(bad), String(bad)).toBe(false);
     expect([...SAVABLE_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan"]);
+    expect(DEFAULT_DFC_ICON).toBe("arrows");
+    for (const family of SAVABLE_DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
+    for (const bad of ["spark", "Arrows", "", null, undefined, 1, true, {}, ["arrows"]]) expect(isDfcIconFamily(bad), String(bad)).toBe(false);
   });
 });
 

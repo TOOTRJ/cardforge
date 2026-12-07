@@ -76,7 +76,7 @@ import {
   type FrameAnatomyStyle,
 } from "@/lib/cards/anatomy";
 import { cardPageName, withEmblemShape, withEmblemUpdateShape } from "@/lib/cards/emblem";
-import { templateTakesBackBody } from "@/lib/cards/dfc";
+import { dfcFaceKindOf, isBattleFront, templateTakesBackBody } from "@/lib/cards/dfc";
 
 import {
   dfcBackArtMissing,
@@ -504,9 +504,23 @@ async function createCard(
     if (frontColourError) {
       return { ok: false, fieldErrors: { color_identity: frontColourError } };
     }
+    const sentBack = data.back_face as DfcBackFacePayload | null | undefined;
+    // A battle REMIX that keeps its parent's legacy planeswalker back (TODO
+    // 5.13a: a planeswalker back is refused while no walker body exists, but
+    // a card that already holds one keeps it) — the parent's back, read only
+    // for that shape.
+    const parentBack =
+      data.parent_card_id &&
+      isBattleFront(storedFrameStyle.template) &&
+      sentBack &&
+      !sentBack.frame_style?.template &&
+      typeof sentBack.card_type === "string" &&
+      dfcFaceKindOf(sentBack.card_type) === "walker"
+        ? (((await getCardById(data.parent_card_id))?.back_face ?? null) as DfcBackFacePayload | null)
+        : undefined;
     const gate = resolveDfcBackFace({
       frontTemplate: storedFrameStyle.template,
-      back: data.back_face as DfcBackFacePayload | null | undefined,
+      back: sentBack,
       family: storedFrameStyle.dfcIcon,
       frontColorIdentity: data.color_identity,
       verifiedKeys:
@@ -514,6 +528,7 @@ async function createCard(
           ? await verifiedKeysOf()
           : new Set<string>(),
       skipVerification: framePreview,
+      ...(parentBack !== undefined ? { parentBack } : {}),
     });
     if (!gate.ok) {
       return { ok: false, fieldErrors: { [gate.field]: gate.message } };

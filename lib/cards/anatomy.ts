@@ -86,7 +86,7 @@ import {
   type TwoColorDress,
 } from "@/lib/cards/template-layout";
 import {
-  DFC_ICON_FAMILY_VALUES,
+  SAVABLE_DFC_ICON_FAMILY_VALUES,
   RULES_ALIGN_VALUES,
   type ColorIdentity,
   type DfcIconFamily,
@@ -211,8 +211,11 @@ export function isRulesAlign(value: unknown): value is RulesAlign {
   return typeof value === "string" && (RULES_ALIGN_VALUES as readonly string[]).includes(value);
 }
 
+/** lib/cards/dfc.ts isDfcIconFamily (this module sits below it): a family
+ *  the save takes — a stored "spark" reads as none until a spark back body
+ *  exists (TODO 5.13a). */
 function isDfcIconFamily(value: unknown): value is DfcIconFamily {
-  return typeof value === "string" && (DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
+  return typeof value === "string" && (SAVABLE_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
 }
 
 export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {

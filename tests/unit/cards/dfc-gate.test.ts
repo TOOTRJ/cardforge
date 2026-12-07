@@ -93,9 +93,9 @@ describe("resolveDfcBackFace — create", () => {
     // The family absent reads as arrows (dfcFamilyOf).
     expect(dfcFamilyOf(undefined)).toBe("arrows");
     expect(dfcFamilyOf("fan")).toBe("fan");
-    // (The spark is a family since TODO 5.13a — a walker back's alone.)
-    expect(dfcFamilyOf("spark")).toBe("spark");
-    expect(dfcFamilyOf("comet")).toBe("arrows");
+    // (The spark is in the vocabulary since TODO 5.13a, but a stored or sent
+    // "spark" reads as arrows until a spark back body exists.)
+    expect(dfcFamilyOf("spark")).toBe("arrows");
   });
 
   it("refuses a body that isn't the derived one (a crafted payload): another back body by name, a non-back template as such", () => {

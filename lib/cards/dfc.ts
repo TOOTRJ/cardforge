@@ -32,6 +32,7 @@ import { landManaColorIdentity } from "@/lib/cards/land-mana-colour";
 import {
   DFC_ICON_FAMILY_VALUES,
   FRAME_TEMPLATE_VALUES,
+  SAVABLE_DFC_ICON_FAMILY_VALUES,
   type CardType,
   type ColorIdentity,
   type DfcIconFamily,
@@ -100,8 +101,15 @@ export function dfcBodyFaceKind(template: FrameTemplate | string | null | undefi
  *  since 2022-11 (owner decision Q5, 2026-10-02). */
 export const DEFAULT_DFC_ICON: DfcIconFamily = "arrows";
 
+/** Whether a stored or sent `frame_style.dfcIcon` READS as a family — one
+ *  the save takes (SAVABLE_DFC_ICON_FAMILY_VALUES: a family some back body
+ *  exists for). The spark is in the vocabulary (DFC_ICON_FAMILY_VALUES,
+ *  TODO 5.13a) but reads as the default until a spark back body exists: a
+ *  row a direct write gave "spark" draws, edits and remixes as it did before
+ *  5.13a (as `arrows`). Every reader of the key asks this (the gate's
+ *  dfcFamilyOf, faces.ts dfcIconOf, anatomy's normalizer, the creator). */
 export function isDfcIconFamily(value: unknown): value is DfcIconFamily {
-  return typeof value === "string" && (DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
+  return typeof value === "string" && (SAVABLE_DFC_ICON_FAMILY_VALUES as readonly string[]).includes(value);
 }
 
 /** The family only a WALKER back wears (TODO 5.13a, owner Q3): Magic Origins'

@@ -37,6 +37,7 @@ import {
   WALKER_BACK_DFC_ICON,
   dfcFaceTypeHasBody,
   dfcFamilyFitsBack,
+  isDfcIconFamily,
   type DfcIconFamily,
   type DfcLook,
 } from "@/lib/cards/dfc";
@@ -80,11 +81,13 @@ export function DfcFaceTypeSection({
   const current = (cardType || KIND_DEFS[kind].cardType) as CardType;
   const layout = dfcLayoutForKind(kind);
   // A face type with no front body for the layout on any look (the
-  // planeswalker until the walker bodies, TODO 5.13) isn't a chip at all.
+  // planeswalker until the walker bodies, TODO 5.13) isn't a chip at all —
+  // no body, no chip.
   const options: ChipOption<CardType>[] = CARD_TYPE_OPTIONS.filter(
     (option) =>
       (DFC_FACE_TYPES as readonly string[]).includes(option.value) &&
-      (layout === null || dfcFaceTypeHasBody(layout, "front", option.value) || option.value === current),
+      layout !== null &&
+      dfcFaceTypeHasBody(layout, "front", option.value),
   ).map((option) => {
     const body = dfcFrontBodyFor(kind, option.value, look);
     // A type whose front body isn't verified in ANY colour is dark; one
@@ -151,15 +154,17 @@ export function DfcIconFamilySection({
    *  arrows only, so the other pairs are off there. */
   look?: DfcLook;
   /** The back face's type: the spark / planeswalker pair is a walker back's
-   *  alone (TODO 5.13a, owner Q3) — no chip without one (no back can be a
-   *  planeswalker until the walker bodies; 5.13d passes it). */
+   *  alone (TODO 5.13a, owner Q3) — no chip without one, and none at all
+   *  until the save takes the spark (SAVABLE_DFC_ICON_FAMILY_VALUES: once a
+   *  spark back body exists; 5.13d passes the type). */
   backFaceType?: string | null;
 }) {
-  const current: DfcIconFamily = (DFC_ICON_FAMILY_VALUES as readonly string[]).includes(family ?? "")
-    ? (family as DfcIconFamily)
-    : "arrows";
+  // (A family the save takes — a stored "spark" reads as arrows until a
+  // spark back body exists, TODO 5.13a.)
+  const current: DfcIconFamily = isDfcIconFamily(family) ? family : "arrows";
+  // The spark: only once the save takes it AND over a planeswalker back.
   const offered = DFC_ICON_FAMILY_VALUES.filter(
-    (value) => value !== WALKER_BACK_DFC_ICON || value === current || dfcFamilyFitsBack(value, backFaceType),
+    (value) => value !== WALKER_BACK_DFC_ICON || (isDfcIconFamily(value) && dfcFamilyFitsBack(value, backFaceType)),
   );
   const options: ChipOption<DfcIconFamily>[] = offered.map((value) => {
     const off = look === "borderless" && value !== DEFAULT_DFC_ICON && value !== current;

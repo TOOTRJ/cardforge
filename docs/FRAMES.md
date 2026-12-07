@@ -14841,13 +14841,24 @@ list, the seed list and everything ticked).
   gates admit and the creator offers is the subset with a body
   (`dfcFaceTypeHasBody`, any look or family), so a planeswalker face is
   refused as a TYPE in the words it always had (`DFC_BACK_TYPE_REFUSED`,
-  `DFC_FRONT_TYPE_REFUSED`) and has no chip. The Transform / Modal kinds'
+  `DFC_FRONT_TYPE_REFUSED`) and has no chip — not even while a back HOLDS the
+  type (a split's right half carried onto Battle / Transform: no chip picked,
+  the row reads "Creature", as before). The Transform / Modal kinds'
   `LAYOUT_KIND_CARD_TYPES` keep the six until a walker FRONT body gives
   their templates a loyalty slot (5.13b / 5.13d; a layout kind lists a type
   only where its template has the stat slot). `dfcFrontTypeError` matches the body's face kind (a
   walker face on a spell or land body, or another face on a walker body:
   `DFC_FRONT_WALKER_MISMATCH`). The AI designs no walker face (owner Q10:
   `DFC_NON_WALKER_FACE_TYPES` on both faces), and the Q3 move adopts none.
+- **A battle's planeswalker back** (#876's independent check): the creator
+  named the ▼ back for it before 5.13a (`bodyFor`'s old key) and the gate
+  refused that; with no body named it would have been kept as a legacy back.
+  The gate refuses a planeswalker back on a battle too — body named or none
+  — and the form says so on a NEW battle (`back_face.card_type`), except
+  where the battle already HOLDS one as a legacy back (an import from before
+  the walker-face drop): its stored back on an edit, its parent's in a remix
+  (`DfcBackGateInput.parentBack`, read by `createCardAction` for that shape
+  only), which it keeps as before.
 - **The spark family** (`spark`: ORI's walkers and M19's Bolas — the
   `spark` glyph on the front, `planeswalker` in the back's left well) is a
   walker back's alone (owner Q3, `dfcFamilyFitsBack`): `bodyFor` names no
@@ -14856,7 +14867,12 @@ list, the seed list and everything ticked).
   with a planeswalker back (`DfcIconFamilySection backFaceType`), the save
   takes only `SAVABLE_DFC_ICON_FAMILY_VALUES` (the families a back body
   exists for — a test holds the list to `bodyFor`) and the AI's jobs none
-  (`DFC_NON_WALKER_ICON_FAMILIES`). `dfcIconFamilyFromEffects` reads it from
+  (`DFC_NON_WALKER_ICON_FAMILIES`). Until a spark back body exists a STORED
+  or sent "spark" reads as before 5.13a — as `arrows` (`isDfcIconFamily`
+  asks the savable list: the gate's `dfcFamilyOf`, `dfcIconOf`, anatomy's
+  normalizer and the creator), so a row a direct write gave it draws, edits
+  and remixes exactly as on `main` (`dfc-walker-stored-main.test.ts`); the
+  Q3 refusal and the chip wait for that day. `dfcIconFamilyFromEffects` reads it from
   `originpwdfc`; the import's walker-face drop keeps it off every card until
   5.13e, and the admin reference preview draws it only where the printing's
   back has its body (none yet: ORI's fronts keep the ▲ there).
