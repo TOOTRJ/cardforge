@@ -123,10 +123,13 @@ export type FrameMasterKey = (typeof FRAME_MASTER_KEYS)[number];
  *  `c` plate is the hybrid dress's), or a colourless ARTIFACT on a profile
  *  whose plate follows its type-dressed master (FrameProfile.
  *  artifactPlateKeys, TODO 4.61: the Ravnica City). A two-colour card's plate is one of the
- *  colour keys (plateKeyFor: gold-split "m", hybrid "c"), never a pair; a
- *  new plate dress (4.6d's Vehicle "v") joins here, so the bake's plate path
- *  never falls back to another file than the preview's. */
-export const FRAME_PLATE_KEYS = [...FRAME_COLOR_KEYS, "a"] as const;
+ *  colour keys (plateKeyFor: gold-split "m", hybrid "c") — or, on a profile
+ *  whose pairs paint their OWN plates (FrameProfile.pairPlates, TODO 4.15d:
+ *  the 2024 futureshifted frame), the pair's master key `<pair>` /
+ *  `<pair>-h` (TWO_COLOR_MASTER_KEYS); a new plate dress (4.6d's Vehicle
+ *  "v") joins here, so the bake's plate path never falls back to another
+ *  file than the preview's. */
+export const FRAME_PLATE_KEYS = [...FRAME_COLOR_KEYS, "a", ...TWO_COLOR_MASTER_KEYS] as const;
 
 type ReferenceRow = Record<FrameColorKey, FrameReference | null>;
 

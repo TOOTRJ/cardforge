@@ -3710,7 +3710,8 @@ land's tan bars.
   centre — and its RIM, the rest. `<pair>`: the gold plate's face inside
   the SECOND colour's rim (Hostage Taker's black, Xantcha's red, Gerrard's
   and Mirri's white), its digits light. `<pair>-h`: Hogaak's own plate — a
-  pale grey-olive face (149/155/130 where the other tones were read; the
+  pale grey-olive face (157/161/136 beside the digits — the plate's own
+  face set a few levels lighter for its 92 % opacity over the dark tube; the
   mono-green prints' plate is the dark green one, so the hybrid's is its
   own: `FUTURE_REPRINT_HYBRID_PLATE_TONE`, the gold face toned by the
   gain) inside the same rim, its digits DARK on every hybrid key.

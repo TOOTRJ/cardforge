@@ -206,13 +206,15 @@ export const FUTURE_PLATE_TONES_2024 = Object.freeze({
 });
 
 /** The HYBRID plate's face (TODO 4.15d, MB2 #136 Hogaak — the one print):
- *  the gold plate's face toned by the gain onto Hogaak's plate face, read
- *  where the other tones were (the printed box's rows 1868–1889 and
- *  1975–1994, columns 1170–1379: median 149/155/130 — a pale grey-olive, its
- *  digits printed BLACK; the mono-green prints' plate is the dark green one,
- *  so the hybrid's is its own). `from` is FUTURE_PLATE_TONES_2024.M's `to`,
- *  the toned gold plate's face. */
-export const FUTURE_REPRINT_HYBRID_PLATE_TONE = Object.freeze({ from: [195.5, 164.0, 103.5], to: [149.0, 155.0, 130.0] });
+ *  the gold plate's face toned by the gain onto Hogaak's plate face — a
+ *  pale grey-olive, its digits printed BLACK (the mono-green prints' plate is
+ *  the dark green one, so the hybrid's is its own). Read beside the digits
+ *  (the printed box's rows 1885–1984, columns 1160–1184 and 1345–1371):
+ *  median 157/161/136. The face is 92 % opaque over the dark tube, so the
+ *  plate's own face is set 7 / 3 / 3 levels lighter (164/164/139: a bake of
+ *  Hogaak reads 157/161/136 there). `from` is FUTURE_PLATE_TONES_2024.M's
+ *  `to`, the toned gold plate's face. */
+export const FUTURE_REPRINT_HYBRID_PLATE_TONE = Object.freeze({ from: [195.5, 164.0, 103.5], to: [164.0, 164.0, 139.0] });
 
 /** One channel of a tone ({ from, to, k? }): the offset with `k`, else the gain. */
 export function tonedChannel(tone, c, v) {

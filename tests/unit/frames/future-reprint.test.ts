@@ -262,10 +262,12 @@ describe.runIf(published)("the published 2024 masters", { timeout: 240_000 }, ()
       expect(at(pair, 64, 76)).toEqual(at(second, 64, 76));
     }
     // Hogaak's plate: the green rim, the face toned onto the print's
-    // grey-olive (MB2 #136: 149/155/130 where the other tones were read).
+    // grey-olive (MB2 #136: 157/161/136 beside the digits; the plate's own
+    // face 164/164/139, a little lighter than the card reads through its
+    // 92 % opacity).
     expect(at(bgh, 124, 40)).toEqual(at(g, 124, 40));
     const face = at(bgh, 64, 40);
-    expect(face.slice(0, 3).map((v, c) => Math.abs(v - [149, 155, 130][c]!)).every((d) => d <= 3), String(face)).toBe(true);
+    expect(face.slice(0, 3).map((v, c) => Math.abs(v - [164, 164, 139][c]!)).every((d) => d <= 3), String(face)).toBe(true);
     expect(face[3]).toBe(at(m, 64, 40)[3]);
   });
 
