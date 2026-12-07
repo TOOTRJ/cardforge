@@ -401,7 +401,10 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
   // frame colour key it lands on. The textless arch: GS1 #T1 Mowu (green,
   // the front of a double-sided token) and TWAR #17 Voja, Friend to Elves for
   // the gold key (G|W: print splits that frame green | white, the arch draws
-  // gold — the `two-colour` gap; the crown is gold either way). The text
+  // gold — the `two-colour` gap; the crown is gold either way, and only the
+  // crown is judged against it: the compare page shows the frame's colours
+  // apart, said in m15token's note in frame-references.json — no gold or
+  // three-colour legendary arch token was printed). The text
   // box: TDOM #10 Karox Bladewing (red), TMH1 #6 Marit Lage (black). The
   // artifact text box: TCM2 #15 Tuktuk the Returned (colourless; its type
   // line has no "Legendary" — the import writes it, legendaryTokenSupertype).

@@ -41,7 +41,7 @@ const outDir = path.resolve(flag("--out") ?? ".frames-build");
 const PROVENANCE = "lib/cards/frame-sources.json";
 const MANIFEST = JSON.parse(fs.readFileSync("lib/frames/frame-manifest.json", "utf8")).files;
 const { width: W, rows: H, folder, from, fromKey, tone } = RECIPE;
-const BAND_WEBP = { ...WEBP, alphaQuality: 100 };
+const BAND_WEBP = RECIPE.webp;
 
 const sourceDirs = [
   ...(flag("--masters") ? [path.resolve(flag("--masters"))] : []),

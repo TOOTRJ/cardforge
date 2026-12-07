@@ -130,11 +130,26 @@ describe("the published band (frames bucket)", () => {
     for (let c = 0; c < 3; c++) expect(Math.abs(toned[c] - tone.to[c]), `channel ${c}`).toBeLessThanOrEqual(2);
   });
 
+  // The WebP sibling (what the browser preview draws) must carry the bake's
+  // PNG alpha exactly. CI's frame fetch brings the PNGs only, so this
+  // encodes the published PNG with the build's own settings
+  // (ARCH_TOKEN_CROWN_RECIPE.webp: lossless alpha) and decodes it — and,
+  // where the published WebP is on disk too, holds that one to the PNG and
+  // to the re-encode, byte for byte.
   it.skipIf(!band)("its WebP sibling carries the PNG's alpha exactly", async () => {
-    const webp = real("m15tokencrown/m.webp");
-    if (!webp) return;
-    const [a, b] = [await raw(band!), await raw(webp)];
-    for (let i = 0; i < W * H; i++) if (a[i * 4 + 3] !== b[i * 4 + 3]) throw new Error(`alpha differs at ${i % W},${Math.floor(i / W)}`);
+    expect(ARCH_TOKEN_CROWN_RECIPE.webp).toMatchObject({ alphaQuality: 100 });
+    const png = await raw(band!);
+    const encoded = await sharp(band!).webp({ ...ARCH_TOKEN_CROWN_RECIPE.webp }).toBuffer();
+    const decoded = await raw(encoded);
+    let differs = 0;
+    for (let i = 0; i < W * H; i++) if (decoded[i * 4 + 3] !== png[i * 4 + 3]) differs += 1;
+    expect(differs, "the re-encoded WebP's alpha against the PNG's").toBe(0);
+    const published = real("m15tokencrown/m.webp");
+    if (published) {
+      const fromBucket = await raw(published);
+      for (let i = 0; i < W * H; i++) if (fromBucket[i * 4 + 3] !== png[i * 4 + 3]) differs += 1;
+      expect(differs, "the published WebP's alpha against the PNG's").toBe(0);
+    }
   });
 
   it.skipIf(!band)("never draws over an arch master's window — on every height, dress and colour", async () => {

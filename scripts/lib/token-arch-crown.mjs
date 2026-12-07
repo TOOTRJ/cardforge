@@ -56,7 +56,7 @@
 // colour, never the token's own colour.
 // ---------------------------------------------------------------------------
 
-import { toneSourceRegions } from "./cc-frames.mjs";
+import { WEBP, toneSourceRegions } from "./cc-frames.mjs";
 
 export const ARCH_TOKEN_CROWN_RECIPE = Object.freeze({
   /** The folder the band is published under (`m15tokencrown/<key>.png`). */
@@ -78,6 +78,11 @@ export const ARCH_TOKEN_CROWN_RECIPE = Object.freeze({
   /** The name pill's interior the band must leave clear (its hole —
    *  the full-art token's M20_TOKEN_PILL_HOLE, the arch's pill alike). */
   hole: Object.freeze({ x0: 120, x1: 1380, y0: 106, y1: 216 }),
+  /** The WebP sibling's encode: the masters' (scripts/generate-frame-webp.mjs)
+   *  with LOSSLESS alpha, so the browser preview's band has the bake's PNG's
+   *  alpha exactly — the build refuses a difference, and a unit test encodes
+   *  the published PNG with these settings and checks the same. */
+  webp: Object.freeze({ ...WEBP, alphaQuality: 100 }),
 });
 
 /** Rec. 709 luminance (toneSourceRegions'). */

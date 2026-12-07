@@ -17124,7 +17124,25 @@ bump, no sweep, no badge.
   new-card default before; nothing else of any token printing moves (3,222
   token printings through the registry, before and after). The request
   log's `era/2015+crown` rows on the arch (GS1 #T1, TGK1 #11) read as
-  answered (`signatureDrawnOn`).
+  answered (`signatureDrawnOn`). The switch follows the PRINTING wherever
+  it lands: one of those six moved onto the full-art design (a Variations
+  pick, the import chooser) keeps its crown off there too, where main drew
+  4.48's crown on the new-card default.
+- **The word the line doesn't print.** TCM2 #15 (and T2XM #28 on the
+  full-art design, owner Round 69) imports "Legendary" in `supertype` with
+  its line as printed in `printed_types` ("Artifact Creature"). The
+  creator's Types-field sync re-read the supertype from that line when the
+  import turned the form's card type into a token, and the card saved
+  crownless (`import_unchanged: true` all the same) — main's bug on the
+  full-art design too. The type line an import writes now stands
+  (`useTypesFieldSync`'s `held`, set by `handleScryfallImport`: only that
+  state is skipped; the next change, the maker's own card-type change
+  included, syncs as before) — `creator-import-legendary-token.test.tsx`,
+  through the deck pre-fill and the import dialog.
+- **Remixes.** A remix of a stored legendary arch token (no crown key) takes
+  the new-card default, the crown ON — as every crowned frame's remix does
+  (`storedAnatomyOf` keeps only an explicit switch); so does the paused AI
+  deck remix of an own card.
 - **References** (`CROWN_REFERENCES`): `m15token` g GS1 #T1, m TWAR #17;
   `m15tokentext` r TDOM #10, b TMH1 #6; `m15tokenartifacttext` c TCM2 #15.
   No legendary arch token was printed white, blue, colourless outside the
