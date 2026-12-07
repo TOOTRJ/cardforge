@@ -409,8 +409,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
    *  the borderless land's, which draws pairs and no crown (TODO 4.56), and
    *  the old frames' (TODO 4.6h: the 2003 gold card, the 2003 and 1997
    *  lands — pairs and no crown; `retro` none, its gold cards print one
-   *  gold). */
-  const OLD_FRAME_PAIRED = ["modern", "modernland", "retroland", "retrolandreprint"];
+   *  gold) — and the futureshifted land's (TODO 4.15b: the five duals'
+   *  split, no crown). */
+  const OLD_FRAME_PAIRED = ["modern", "modernland", "retroland", "retrolandreprint", "futureland"];
   /** The full-art token's Nyx dress (TODO 4.51): the crown, no pairs (no
    *  two-colour Nyx token is printed). */
   const NYX_TOKENS: readonly string[] = ["m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"];
@@ -469,6 +470,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // the frame body itself, which is not drawn.
       modern: ["split"],
       modernland: ["split"],
+      // …and the futureshifted land (TODO 4.15b): the five duals' split.
+      futureland: ["split"],
       retroland: ["split"],
       // …and the 1997 frame's reprint look (TODO 4.10e): its land frame's
       // pairs built as retroland's.
@@ -974,7 +977,7 @@ describe("a LAND wears the two-colour frame only on a land frame (owner round 17
       expect(twoColorFits(profile, "land"), template).toBe(templateSupportsKind(template, "land"));
       expect(twoColorFits(profile, "creature"), template).toBe(true);
     }
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).twoColorForLands === true)).toEqual(["m15land", "m15ubland", "m15snowland", "m15borderlessland", "mysticalarchive", "breakingnews", "doublefeatureland", "extendedartland", "extendedartubland", "retroland", "retrolandreprint", "modernland"]);
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).twoColorForLands === true)).toEqual(["m15land", "m15ubland", "m15snowland", "m15borderlessland", "mysticalarchive", "breakingnews", "doublefeatureland", "extendedartland", "extendedartubland", "retroland", "retrolandreprint", "modernland", "futureland"]);
     expect(parseFrameProfileOverride({ twoColorForLands: true })).toBeNull();
   });
 });

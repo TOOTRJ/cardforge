@@ -100,6 +100,10 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
       if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
+      // …and the futureshifted printings whose look PipGlyph draws since
+      // the recording (TODO 4.15b: the lilac Ghostfire, Dryad Arbor and the
+      // five duals, exact once verified): tests/unit/scryfall/future-sight-imports.test.ts.
+      if (match && FUTURE_FOLLOW_UP_LOOKS.has(`${card.set}-${card.collector_number}`)) newFrame.add(key);
     }
   }
   return { rows, named, newFrame };
@@ -131,6 +135,9 @@ const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
  *  their own tests pin those rows (the fuse dress:
  *  tests/unit/scryfall/fuse-dress-imports.test.ts). */
 const NEW_FRAMES = new Set<string>(["fuse"]);
+/** The futureshifted printings TODO 4.15b drew after the recording (Ghostfire,
+ *  Dryad Arbor and the duals, FUT and The List). */
+const FUTURE_FOLLOW_UP_LOOKS = new Set<string>(["fut-115", "fut-174", "fut-175", "fut-176", "fut-177", "fut-178", "fut-179", "plst-FUT-174"]);
 
 const printing = (over: Partial<ScryfallCard>) =>
   scryfallCardSchema.parse({

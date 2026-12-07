@@ -2286,6 +2286,12 @@ describe("provenance and hygiene", () => {
         // .mjs: the black border risen along print's arch); its own test:
         // tests/unit/frames/class-stamp.test.ts.
         "classholostamp",
+        // …and the futureshifted land's colours and the textless body (TODO
+        // 4.15b / 4.15c): PipGlyph's own derivation
+        // (scripts/build-future-frames.mjs) of the published future and
+        // futureland masters; its own test: tests/unit/frames/future-followups.test.ts.
+        "futurelandcolours",
+        "futuretextless",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

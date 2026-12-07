@@ -292,6 +292,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   modernland: ALL_BORDER,
   future: ALL_BORDER,
   futureland: ALL_BORDER,
+  // The futureshifted textless body (TODO 4.15c): the spell masters grown
+  // down — their border, whole.
+  futuretextless: ALL_BORDER,
   saga: ALL_BORDER,
   // The textured saga (TODO 4.5d): the textured pack's border, whole.
   saganyx: ALL_BORDER,

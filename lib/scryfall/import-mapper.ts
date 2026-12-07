@@ -308,6 +308,14 @@ export type ScryfallImportPatch = {
    *  2026-09-30: printing-only), so a card given a pair later starts with
    *  the switch on like any new card. */
   printed_two_color?: true;
+  /** The frames a `printed_two_color: true` is the look of (TODO 4.15b): a
+   *  futureshifted dual land prints its two colours in its OWN land frame's
+   *  rim and box (twoColourFramesOf), so the switch and the pair are set
+   *  only when the card lands on that frame — on main's landing short of it
+   *  (the M15 land, which draws pairs of its own) the import is main's,
+   *  gold. Absent: the two-colour frame follows the printing wherever it
+   *  lands. */
+  printed_two_color_frames?: readonly FrameTemplate[];
   /** The collector line THIS printing prints (TODO 4.9b, owner 2026-09-29:
    *  imports follow the printing): "2015" or "2023" for a 2015-frame
    *  printing (collectorStyleOfPrinting), "off" for an older frame, which
@@ -2310,12 +2318,25 @@ export const TWO_COLOUR_1997_LAND_FROM = "1999-01-01";
  *     the frame body: another look, not drawn);
  *   • the 1997 frame — a land only (the frame's gold cards print one
  *     gold), and only one landFrameColors dresses as a pair (it taps for
- *     both colours and was printed from 1999 on). */
+ *     both colours and was printed from 1999 on);
+ *   • the futureshifted frame (TODO 4.15b) — a land only: FUT #175–179
+ *     print their rim and box in their two colours (the 2007 drawing has no
+ *     two-colour spell; the 2024 redrawing's are TODO 4.15d's). */
+/** The frames a two-colour printing's look is its own frame's (TODO 4.15b;
+ *  ScryfallImportPatch.printed_two_color_frames): the futureshifted land's
+ *  for a futureshifted printing — its duals' rim and box — else null (the
+ *  look follows the printing onto any frame that draws pairs). */
+export function twoColourFramesOf(card: ScryfallCard): readonly FrameTemplate[] | null {
+  return (card.frame ?? "").trim() === "future" ? FUTURE_TWO_COLOUR_FRAMES : null;
+}
+const FUTURE_TWO_COLOUR_FRAMES: readonly FrameTemplate[] = Object.freeze(["futureland"]);
+
 export function printsTwoColorFrame(card: ScryfallCard, pair: TwoColorPair | null = frontFacePairFromScryfall(card)): boolean {
   if (pair === null) return false;
   const frame = (card.frame ?? "").trim();
   if (frame === "2015") return true;
   const land = typeLineWords(frontTypeLine(card)).words.some((w) => w.cardType === "land");
+  if (frame === "future") return land;
   if (frame === "1997") return land;
   if (frame !== "2003") return false;
   if (land) return true;
@@ -2576,6 +2597,7 @@ export function mapScryfallToFormPatch(
     }),
     ...(ownCrownFramesOf(frameMatch.signature) ? { printed_crown_frames: ownCrownFramesOf(frameMatch.signature) } : {}),
     printed_two_color: printsTwoColorFrame(card) ? true : undefined,
+    ...((frames) => (frames ? { printed_two_color_frames: frames } : {}))(twoColourFramesOf(card)),
     // A Room (TODO 4.27): the colour fields main's import gave it (its
     // first door's), for the landing short of the Room frame.
     ...(kind === "room" ? { printed_room_fallback: roomImportFallbackOf(card) } : {}),

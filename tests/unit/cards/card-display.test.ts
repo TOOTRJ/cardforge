@@ -274,7 +274,7 @@ describe("footerArtistLine — the artist line both renderers print (TODO 4.8.0)
       // 1997 frame's reprint look's (TODO 4.10e: the reprints print it too).
       const illus = ["retro", "retroland", "retroreprint", "retrolandreprint", "agclassic", "alphaland"].includes(template);
       // …and the futureshifted pair's, the bare credit after its brush (TODO 4.15).
-      const bare = ["modern", "modernland", "future", "futureland"].includes(template);
+      const bare = ["modern", "modernland", "future", "futureland", "futuretextless"].includes(template);
       expect(footerArtistLine(footer, "Ada"), template).toBe(illus ? "Illus. Ada" : bare ? "Ada" : "Art: Ada");
     }
   });

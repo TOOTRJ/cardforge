@@ -178,11 +178,15 @@ describe("requestedFrameStatus — the registry and the verified combos, never a
     }
     // (`future` was Requested until PipGlyph drew the Future Sight frame,
     // TODO 4.15: it names that frame once verified, exact there — Being
-    // checked until it is; its redrawing and coloured lands stay Requested.)
+    // checked until it is; its redrawing stays Requested. Its lilac
+    // colourless card and its coloured lands are no gap since TODO 4.15b,
+    // and its textless printings name the textless body, TODO 4.15c.)
     expect(exactFramesOfSignature("future")).toEqual(expect.arrayContaining(["future", "futureland"]));
     expect(requestedFrameStatus("future", NONE)).toBe("checking");
     expect(requestedFrameStatus("future", ALL_VERIFIED)).toBe("built");
-    for (const signature of ["future+future-redrawn", "future+future-land-colour", "future+future-colourless"]) {
+    expect(exactFramesOfSignature("textless/future")).toEqual(expect.arrayContaining(["futuretextless"]));
+    expect(requestedFrameStatus("textless/future", ALL_VERIFIED)).toBe("built");
+    for (const signature of ["future+future-redrawn", "textless/future+future-redrawn"]) {
       expect(exactFramesOfSignature(signature), signature).toEqual([]);
       expect(requestedFrameStatus(signature, ALL_VERIFIED), signature).toBe("requested");
     }

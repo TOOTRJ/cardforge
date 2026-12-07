@@ -136,9 +136,11 @@ describe("framesForKind", () => {
     // borderless dress (4.32) and its Universes Beyond dress (4.25). Each
     // standard's Universes Beyond frame (4.25) is the last of its skins.
     // (The eras come in order, each standard with its own skins: the 1997
-    // frame's reprint look, TODO 4.10e, is Retro (1997)'s, before M15's.)
+    // frame's reprint look, TODO 4.10e, is Retro (1997)'s, before M15's —
+    // and the futureshifted textless body, TODO 4.15c, Future Sight's.)
     expect(skinsFor("creature")).toEqual([
       "retroreprint",
+      "futuretextless",
       "m15snow",
       "m15devoid",
       "m15borderless",
@@ -167,13 +169,13 @@ describe("framesForKind", () => {
       "sourcematerial",
     ]);
     for (const kind of ["instant", "sorcery"] as CardKind[]) {
-      expect(skinsFor(kind)).toEqual(["retroreprint", "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "extendedart", "extendedartub", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial"]);
+      expect(skinsFor(kind)).toEqual(["retroreprint", "futuretextless", "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "extendedart", "extendedartub", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial"]);
     }
     // The Nyx dress is the Enchantment kind's own skin of m15 — never an
     // instant's or a sorcery's, whose standard is m15 too.
     // (…after m15's own skins, the Universes Beyond frame among them.)
     expect(skinsFor("enchantment")).toEqual([
-      "retroreprint",
+      "retroreprint", "futuretextless",
       "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx",
       // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses.
       "class", "case",
@@ -187,7 +189,7 @@ describe("framesForKind", () => {
     // 2), after the station frame (the extended-art one a treatment, in
     // template order).
     expect(skinsFor("artifact")).toEqual([
-      "retroreprint",
+      "retroreprint", "futuretextless",
       "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // The land's borderless dress (4.34) — and the station frame (TODO

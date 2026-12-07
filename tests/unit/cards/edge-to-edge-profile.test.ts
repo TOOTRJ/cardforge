@@ -38,7 +38,9 @@ describe("opt-in profile fields", () => {
   // (TODO 4.48), which keeps its type line (`textlessTypeLine`).
   // …and the borderless textless frame (TODO 4.37), which keeps its type
   // line on the moved bar.
-  const TEXTLESS_TOKENS = ["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15borderlesstextless"];
+  // …and the futureshifted textless body (TODO 4.15c), its type line in the
+  // moved bar.
+  const TEXTLESS_TOKENS = ["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15borderlesstextless", "futuretextless"];
   // …and, since layout v58, the black-bordered textless promos (TODO 4.35 /
   // 4.42), which print no type line.
   const TEXTLESS_PROMOS = ["m15textless", "m15textlessland"];

@@ -573,7 +573,7 @@ describe("the symbol style is profile data (TODO 4.8.0)", () => {
     // …and the futureshifted pair since TODO 4.15 (socketed cost pips on the
     // art window's arc, M15's flat rules pips —
     // tests/unit/render/future-sight-bake.test.tsx).
-    const FUTURE_2007 = ["future", "futureland"];
+    const FUTURE_2007 = ["future", "futureland", "futuretextless"];
     for (const template of FRAME_TEMPLATE_VALUES) {
       const own = RETRO_1997.includes(template) ? "1997" : MODERN_2003.includes(template) ? "2003" : ALPHA_1993.includes(template) ? "original" : FLAT.includes(template) ? "flat" : FUTURE_2007.includes(template) ? "future" : undefined;
       expect(getFrameProfile(template).symbolStyle, template).toBe(own);

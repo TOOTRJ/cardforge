@@ -86,6 +86,9 @@ describe("the declared pair masters", () => {
       // …and the 1997 land frame's reprint look's ten (TODO 4.10e: built as
       // retroland's, Ravnica Remastered's duals).
       retrolandreprint: 10,
+      // …and the futureshifted land's ten (TODO 4.15b: PipGlyph's own
+      // derivation, scripts/build-future-frames.mjs --only lands).
+      futureland: 10,
       // …and the Vehicle frame's ten (TODO 4.5c, owner 2026-10-12).
       m15vehicle: 10,
       // The Nyx dress (TODO 4.7): m15's two dresses over the starfield.

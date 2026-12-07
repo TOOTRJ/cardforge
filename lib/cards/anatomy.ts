@@ -1240,6 +1240,11 @@ export type ImportedAnatomyFacts = {
   printed_crown_frames?: readonly string[];
   /** `true` for a two-colour printing, else absent — never `false`. */
   printed_two_color?: true;
+  /** The frames whose own look that two-colour printing is (TODO 4.15b, a
+   *  futureshifted dual land: its land frame's rim and box): the switch and
+   *  the pair only when the card lands on one of them. Absent: wherever it
+   *  lands. */
+  printed_two_color_frames?: readonly string[];
   /** The collector line as THIS printing prints it (TODO 4.9b): its style
    *  for a 2015-frame printing (by release date, lib/scryfall/import-mapper
    *  .ts collectorStyleOfPrinting), "off" for an older frame — the line
@@ -1309,7 +1314,8 @@ export function importedAnatomy(
   // elsewhere: off on the m15 landing, on when the card lands on — or is
   // switched to — that frame.
   if (patch.printed_crown === true && patch.printed_crown_frames && !patch.printed_crown_frames.includes(String(landedTemplate))) style.crown = false;
-  const twoColourPrinting = patch.printed_two_color === true;
+  const twoColourPrinting =
+    patch.printed_two_color === true && (!patch.printed_two_color_frames || patch.printed_two_color_frames.includes(String(landedTemplate)));
   if (twoColourPrinting) style.twoColor = true;
   // The collector line follows the printing too (owner 2026-09-29): its
   // style, or "off" for a pre-2015 frame; the ★ of a foil-only printing.

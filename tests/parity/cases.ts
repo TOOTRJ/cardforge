@@ -624,6 +624,16 @@ const PICKS: readonly Pick[] = [
     row: () => ({ cost: "{X}{X}{2}{G}{U}{U}{B/G}{W}" }),
   },
   { from: "futureland/c/land-short", why: "Future Sight's plain land: the land icon, no cost, the light footer" },
+  // …and its follow-ups (TODO 4.15b / 4.15c)
+  { from: "future/c/creature-short", why: "Future Sight's lilac colourless frame (4.15b): see-through, ONE picture under the whole frame; the dark ink" },
+  { from: "futureland/g/land-short", why: "Future Sight's green land (4.15b, Dryad Arbor): the green bars over the rock, the light glyph and name" },
+  {
+    from: "futureland/wu/land-short@pair",
+    as: "@pair-ub",
+    why: "Future Sight's two-colour land (4.15b): the rim and box blended left to right, the rules WHITE on the dark box (rulesInkHex)",
+    row: (row) => ({ color_identity: ["blue", "black"], frame_style: { ...(row.frame_style as Record<string, unknown>), twoColor: true } as never }),
+  },
+  { from: "futuretextless/w/creature-short", why: "Future Sight's textless body (4.15c): no box, the type line 546 px lower, the footer 33 px lower, the P/T where it was" },
   {
     from: "future/r/creature-short",
     as: "@cost-1",

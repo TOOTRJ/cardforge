@@ -9501,7 +9501,7 @@
     }
   },
   "future": {
-    "note": "The futureshifted frame of Future Sight 2007 (TODO 4.15): the references are the 2007 printings — the 2024 Mystery Booster 2 redrawing (brighter colours, the name and type line set lower) is TODO 4.15d. Compare the frame (bars, rim, sockets, text box), not the cost pips' tints. The colourless key is the ARTIFACT frame (Darksteel Garrison, Whetwheel). Future Sight printed no gold card: the gold references are the 2024 redrawing's (MB2 #138 O-Kagachi, PF25 #3 The First Sliver) — compare the shapes and the gold's hue, not its brightness.",
+    "note": "The futureshifted frame of Future Sight 2007 (TODO 4.15): the references are the 2007 printings — the 2024 Mystery Booster 2 redrawing (brighter colours, the name and type line set lower) is TODO 4.15d. Compare the frame (bars, rim, sockets, text box), not the cost pips' tints. The colourless key `c` is the LILAC colourless frame since TODO 4.15b (Ghostfire, FUT #115, the one colourless non-artifact printing): see-through, the art under the whole frame — compare its title bar, box and rim, not the field's colour, which is the art's. A colourless ARTIFACT paints the artifact frame `a` (Darksteel Garrison, Whetwheel), which the same tick publishes: the `c` tick is the look at both. Future Sight printed no gold card: the gold references are the 2024 redrawing's (MB2 #138 O-Kagachi, PF25 #3 The First Sliver) — compare the shapes and the gold's hue, not its brightness.",
     "colors": {
       "w": [
         {
@@ -9577,6 +9577,11 @@
       ],
       "c": [
         {
+          "name": "Ghostfire",
+          "set": "fut",
+          "scryfallId": "a60475e5-0d37-4af0-b717-da4c8dea45ac"
+        },
+        {
           "name": "Darksteel Garrison",
           "set": "fut",
           "scryfallId": "e77eaaa0-40f9-40e4-b0ba-5a8addd764d3"
@@ -9590,19 +9595,99 @@
     }
   },
   "futureland": {
-    "note": "The futureshifted land of Future Sight 2007 (TODO 4.15): only the plain land is built — Zoetic Cavern. Every other key is the same plain land, a render stand-in never ticked: the coloured land bodies are TODO 4.15b.",
+    "note": "The futureshifted land of Future Sight 2007 (TODO 4.15; its colours TODO 4.15b, PipGlyph's own derivation of the published masters). c: the plain land, Zoetic Cavern. g: the one-colour land, Dryad Arbor — the green spell frame's bars, rim and disc over the land's rock, the land's light box; w u b r are the same build in their colours, printed nowhere: stand-ins judged by eye (no reference). m: the stand-in for a land of three colours or more (the plain land); its tick also publishes the ten two-colour pairs (4.6h's rule), so its references are the five duals — compare the rim and the box blended left to right through the two colours (the first colour of the pair on the left) and the white or dark rules ink, not each card's hand-painted blend.",
     "colors": {
       "w": null,
       "u": null,
       "b": null,
       "r": null,
-      "g": null,
-      "m": null,
+      "g": [
+        {
+          "name": "Dryad Arbor",
+          "set": "fut",
+          "scryfallId": "8cee476d-42e1-4997-87af-73e18f542167"
+        }
+      ],
+      "m": [
+        {
+          "name": "Grove of the Burnwillows",
+          "set": "fut",
+          "scryfallId": "e0b4d4b1-6e25-4c4b-a21a-1b7b1c1d6452"
+        },
+        {
+          "name": "River of Tears",
+          "set": "fut",
+          "scryfallId": "8d5b2058-99fc-4d9b-9e3d-056fa3fd1244"
+        },
+        {
+          "name": "Graven Cairns",
+          "set": "fut",
+          "scryfallId": "81e7d329-ef6a-45f3-82b6-37a3606c00bc"
+        },
+        {
+          "name": "Horizon Canopy",
+          "set": "fut",
+          "scryfallId": "d5dfc25d-a17b-4ead-9484-e8a18b8fa176"
+        },
+        {
+          "name": "Nimbus Maze",
+          "set": "fut",
+          "scryfallId": "80d1f953-9403-4e0a-b8e1-3f7d928a2834"
+        }
+      ],
       "c": [
         {
           "name": "Zoetic Cavern",
           "set": "fut",
           "scryfallId": "c1db30e1-31df-44b9-930a-02428bd5ce47"
+        }
+      ]
+    }
+  },
+  "futuretextless": {
+    "note": "The futureshifted frame's full-art textless body (TODO 4.15c; PipGlyph's own derivation of the published `future` masters): the 2007 printings. Compare the grown window, the socket column running straight down its left side, the type bar and the P/T plate under it — not the art. c is the ARTIFACT frame grown down (no colourless textless card was printed in 2007; MB2 #228 Memnite, the 2024 redrawing's, is kept to look at, not to verify against); m (no print) is the pack's gold grown down, a stand-in judged by eye.",
+    "colors": {
+      "w": [
+        {
+          "name": "Blade of the Sixth Pride",
+          "set": "fut",
+          "scryfallId": "f6ccfe28-ec08-4751-b65c-c40b2bafa955"
+        }
+      ],
+      "u": [
+        {
+          "name": "Blind Phantasm",
+          "set": "fut",
+          "scryfallId": "6b26ee7b-de1a-4a39-9580-89941c3d0f21"
+        }
+      ],
+      "b": [
+        {
+          "name": "Mass of Ghouls",
+          "set": "fut",
+          "scryfallId": "20c3f515-de7d-41eb-8ba0-532f4c13ac39"
+        }
+      ],
+      "r": [
+        {
+          "name": "Fomori Nomad",
+          "set": "fut",
+          "scryfallId": "8216b3f3-b9b6-4d90-a624-c1b9b7bdf953"
+        }
+      ],
+      "g": [
+        {
+          "name": "Nessian Courser",
+          "set": "fut",
+          "scryfallId": "88b18b70-f656-4426-a3e5-69cf61fdaad1"
+        }
+      ],
+      "m": null,
+      "c": [
+        {
+          "name": "Memnite",
+          "set": "mb2",
+          "scryfallId": "70de6937-acd0-4496-94c3-2e9a80caddb0"
         }
       ]
     }

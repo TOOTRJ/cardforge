@@ -210,6 +210,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // see-through title bar, type bar and box top show too.
   future: ["1056x976", "1:1", 1.079],
   futureland: ["1040x1008", "1:1", 1.029],
+  // …and its textless body (TODO 4.15c): the window grown down.
+  futuretextless: ["896x1136", "3:4", 0.793],
 };
 
 const red = (template: string) => ({ template, colorIdentity: ["red"] as const, cardType: "creature" });

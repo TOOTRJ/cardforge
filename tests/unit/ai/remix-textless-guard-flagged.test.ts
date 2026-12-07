@@ -50,7 +50,9 @@ import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type FrameTemplate } from "@
 const every = (templates: readonly string[]) =>
   templates.flatMap((t) => FRAME_COLOR_KEYS.map((c) => frameComboKey(t as FrameTemplate, c)));
 const ALL = new Set(every(FRAME_TEMPLATE_VALUES));
-const FAMILY = ["m15textless", "m15textlessland"];
+// (…and the futureshifted textless body the `textless/future` rule names
+// once verified, TODO 4.15c: a `textless` profile of its own.)
+const FAMILY = ["m15textless", "m15textlessland", "futuretextless"];
 const UNTICKED = new Set([...ALL].filter((key) => !FAMILY.some((t) => key.startsWith(`${t}/`))));
 
 function productionVerifiedKeys(): Set<string> {
@@ -81,7 +83,8 @@ const RULES = [
   { signature: "textless/2015/one-off", raw: textlessPrintings["sld-758"], oracle: null, landing: "m15textlessland", standIn: "m15land" },
   { signature: "textless/old-frame", raw: signaturePrintings["p07-1"], oracle: "Destroy all creatures. They can't be regenerated.", landing: "m15textless", standIn: "modern" },
   { signature: "textless/old-frame", raw: signaturePrintings["p10-1"], oracle: "Lightning Bolt deals 3 damage to any target.", landing: "m15textless", standIn: "modern" },
-  { signature: "textless/future", raw: signaturePrintings["fut-19"], oracle: "Rampage 1", landing: "m15textless", standIn: "m15" },
+  // (…its textless body since TODO 4.15c, the frame the rule names once verified.)
+  { signature: "textless/future", raw: signaturePrintings["fut-19"], oracle: "Rampage 1", landing: "futuretextless", standIn: "m15" },
   { signature: "borderless/textless", raw: signaturePrintings["msh-385"], oracle: "{T}: Add {C}.", landing: "m15textless", standIn: "m15artifact" },
   // (borderless/basic/textless left the family on 2026-11-30: the borderless
   // textless basics land on the land frame, as the borderless basics do.)

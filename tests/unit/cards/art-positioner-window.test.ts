@@ -235,8 +235,13 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   modernland: { front: [1245, 917] },
   // The futureshifted frame (TODO 4.15): the round window's box, which the
   // see-through title bar, type bar and box top show too.
-  future: { front: [1360, 1260] },
+  // …its lilac colourless frame (TODO 4.15b) is see-through: ONE picture
+  // under the whole frame (the black border's inner edge).
+  future: { front: [1360, 1260], masters: { c: [1363, 1965] } },
   futureland: { front: [1360, 1322] },
+  // …and its textless body (TODO 4.15c): the window grown down to the type
+  // bar's foot.
+  futuretextless: { front: [1360, 1716] },
 };
 
 const COLOURS: ColorIdentity[][] = [[], ["white"], ["blue"], ["black"], ["red"], ["green"], ["white", "blue"]];
@@ -361,7 +366,10 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // follow-ups — the aftermath's and the saga's windows.)
     // (+1: the Modern Horizons 2 sketch walker, a 4.67 follow-up — the tall
     // walker's window and box, m15pw's slot, 1296 × 1716.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(61);
+    // (+2: the futureshifted frame's lilac colourless master, TODO 4.15b —
+    // one picture under the whole frame, 1363 × 1965 — and its textless
+    // body, TODO 4.15c: the window grown down, 1360 × 1716.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(63);
   });
 });
 

@@ -103,7 +103,8 @@ describe("bake path = preview path", () => {
     // …and its walker's 10 (a 4.67 follow-up: the hybrid drawing as the split).
     // …and the Class's 10 (TODO 4.5e PR 2: the gold-split, the paper and the pinline split).
     // …and the 1997 land frame's reprint look's 10 (TODO 4.10e: retroland's).
-    expect(pairKeys).toBe(640);
+    // …and the futureshifted land's 10 (TODO 4.15b: the rim and box blended).
+    expect(pairKeys).toBe(650);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's

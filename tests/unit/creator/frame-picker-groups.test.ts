@@ -342,6 +342,11 @@ const STATION_DRESSES: readonly string[] = [
   // tests/unit/render/future-sight-bake.test.tsx.
   "future",
   "futureland",
+  // …and its textless body (TODO 4.15c): a new pick-only Variation of
+  // Future Sight — every row naming it dropped; pinned in
+  // tests/unit/scryfall/future-sight-imports.test.ts (the textless
+  // printings land there once verified) and tests/unit/frames/future-followups.test.ts.
+  "futuretextless",
   // …and the Prototype frame AND kind (TODO 4.7): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // leveler's; pinned in tests/unit/cards/prototype.test.ts and
@@ -902,11 +907,19 @@ describe("the frame picker's groups: a classification change only", () => {
       // PipGlyph drew the frame: the match's status moved, the landing,
       // chooser and remix didn't (below).
       "all|fut-18",
+      // FUT #19 Blade of the Sixth Pride, a futureshifted TEXTLESS printing
+      // (TODO 4.15c): exact on the textless body once it is verified ("all"
+      // alone: the dump keeps the template's name in a row's landing);
+      // production's landing is main's.
+      "all|fut-19",
       "all|iko-275",
       "all|ltc-361",
       "all|ltc-366",
       "all|ltr-306",
       "all|ltr-482",
+      // MB2 #194 Kobolds of Kher Keep, the same (the fixture holds no
+      // release date, so the 2024 redrawing's gap doesn't read it).
+      "all|mb2-194",
       // MSH #385 The Mind Stone, a borderless textless headliner: NAMES the
       // borderless textless frame once it is verified (TODO 4.37, "all"
       // alone) — nearest, landing on the textless promo frame as on main.
@@ -947,6 +960,8 @@ describe("the frame picker's groups: a classification change only", () => {
       "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
     ]);
     expect(raw.imports["all|fut-18"]).toMatchObject({ frame_template: "future", match: ["exact", null] });
+    expect(raw.imports["all|fut-19"]).toMatchObject({ frame_template: "futuretextless", match: ["exact", null], landing: "exact|futuretextless|w", remix: "futuretextless|creature" });
+    expect(raw.imports["all|mb2-194"]).toMatchObject({ frame_template: "futuretextless", match: ["exact", null], landing: "exact|futuretextless|r" });
     for (const policy of ["prodPlusMoved", "prod"]) {
       expect(raw.imports[`${policy}|fut-18`], policy).toMatchObject({ frame_template: "m15", match: ["nearest", "m15", null] });
       expect((raw.imports[`${policy}|fut-18`] as { landing: string }).landing, policy).toMatch(/^exact\|m15\|w$/);

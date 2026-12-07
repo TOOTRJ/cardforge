@@ -882,6 +882,11 @@ export function isExclusiveKind(kind: CardKind): boolean {
 const NEW_ERA_FRAME_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   future: ["creature", "instant", "sorcery", "artifact", "enchantment"],
   futureland: ["land"],
+  // …and its full-art textless body (TODO 4.15c): the spell frame's kinds
+  // (the eight printings are creatures; the body is the spell frame grown
+  // down, so the kinds it dresses are `future`'s), never a land — no
+  // futureshifted land prints without its box.
+  futuretextless: ["creature", "instant", "sorcery", "artifact", "enchantment"],
 };
 
 /** True for a frame a card wears only when it is ASKED for (the
@@ -1477,8 +1482,9 @@ const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEX
  *  onto four rows' room). The 1997 frame's reprint look (TODO 4.10e, owner
  *  2026-12-05): two Variations of Retro (1997), not showcases — the #870
  *  check: with only `retroreprint/u` ticked, a blue creature wanting M15
- *  came back on it. */
-export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint"]);
+ *  came back on it. The futureshifted frame's textless body (TODO 4.15c):
+ *  a Variation of Future Sight (2007). */
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless"]);
 export function isPickOnlyFrame(template: FrameTemplate): boolean {
   return PICK_ONLY_FRAMES.has(template);
 }
@@ -1546,15 +1552,18 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // case: its `c` is the pack's Artifact Frame (the pack draws no colourless
 // frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
 // artifact), so a colourless Eldrazi creature never wears it. So is the
-// futureshifted frame (TODO 4.15, owner decision 6): its `c` is the
-// ARTIFACT frame (Darksteel Garrison, Whetwheel); the pack's lilac
-// colourless frame — Ghostfire, the one colourless non-artifact printing —
-// is not built (the `future-colourless` gap). Its land is no such case: the
-// plain land IS the colourless land.
+// futureshifted frame (TODO 4.15, owner decision 6) WAS: its `c` was the
+// ARTIFACT frame (Darksteel Garrison, Whetwheel) until TODO 4.15b built the
+// pack's lilac colourless frame for Ghostfire (FUT #115, the one colourless
+// non-artifact printing): since then `future/c` is the lilac frame and an
+// artifact paints `a` (artifactMasterKeys), so the spell frame dresses any
+// colourless card. Its full-art TEXTLESS body (TODO 4.15c) keeps the rule:
+// its `c` is the artifact frame grown down (no colourless textless card was
+// printed). Its land is no such case: the plain land IS the colourless land.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "future"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "futuretextless"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {

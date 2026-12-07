@@ -803,7 +803,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "futuretextless" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -1124,6 +1124,10 @@ const UB_SPELL_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "
  *  a battle, a token or a layout kind (4.10g). */
 const RETRO_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "enchantment", "artifact", "land"];
 
+/** The kinds the futureshifted textless body dresses (TODO 4.15c; the
+ *  spell frame's, lib/creator/card-kinds.ts NEW_ERA_FRAME_KINDS). */
+const FUTURE_TEXTLESS_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "artifact", "enchantment"];
+
 const FAMILIES: Record<
   Family,
   { produces: readonly FrameTemplate[]; pick: (ctx: Ctx) => FrameTemplate }
@@ -1246,6 +1250,15 @@ const FAMILIES: Record<
   future: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "futureland", "m15token", "m15pw", "battle", "future"],
     pick: ({ facts }) => eraPick(facts, "future", "futureland"),
+  },
+  // Its full-art textless body (TODO 4.15c): the five spell kinds the frame
+  // dresses (the printings are creatures); a land or any other kind keeps
+  // the textless promo frames (no futureshifted land prints without its
+  // box).
+  futuretextless: {
+    produces: ["m15textlessland", "m15textless", "futuretextless"],
+    pick: ({ facts }) =>
+      facts.kind === "land" ? "m15textlessland" : facts.kind && FUTURE_TEXTLESS_KINDS.includes(facts.kind) ? "futuretextless" : "m15textless",
   },
   retro: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
@@ -1465,8 +1478,6 @@ type GapKey =
   | "part-colour"
   | "grey-rim"
   | "future-redrawn"
-  | "future-colourless"
-  | "future-land-colour"
   | "source-material-name"
   | "source-material-triangle"
   | "source-material-insert"
@@ -1601,23 +1612,6 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: { frames: ["future"], releasedFrom: FUTURE_REDRAWN_FROM },
     reason: "PipGlyph's Future Sight frame is the 2007 printing; this reprint is the 2024 redrawing (brighter colours, the name and type line set lower)",
     blockedBy: "4.15d",
-  },
-  // …a colourless card that is no artifact prints the pack's LILAC
-  // colourless frame (FUT #115 Ghostfire, the one printing) and the frame's
-  // `c` is the artifacts' grey (owner 2026-12-05: Ghostfire stays nearest).
-  "future-colourless": {
-    match: { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
-    reason: "this colourless card prints the lilac colourless frame, and PipGlyph's colourless futureshifted frame is the artifacts' grey",
-    blockedBy: "4.15b",
-  },
-  // …and a land of a colour prints the land body in its colour — the rim,
-  // and a box split between its two colours (FUT #175–179's duals; Dryad
-  // Arbor's one green): PipGlyph's futureshifted land is the plain one
-  // (FUT #180 Zoetic Cavern) until 4.15b.
-  "future-land-colour": {
-    match: { typeWordsAny: ["land"], colorCount: { min: 1 } },
-    reason: "this land prints the futureshifted land frame in its colours, and PipGlyph's futureshifted land is the plain one",
-    blockedBy: "4.15b",
   },
   // The textless promos' colourless rim (TODO 4.42): a colourless card that
   // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
@@ -3644,17 +3638,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.43",
     },
   },
-  {
-    key: "textless/future",
-    exactLabel: "Future Sight textless frame",
-    match: { frames: ["future"], textless: true, notKinds: ["token"] },
-    outcome: {
-      status: "nearest",
-      template: { family: "textless" },
-      reason: "PipGlyph doesn't have this old-frame textless design yet",
-      blockedBy: "4.43",
+  // The futureshifted frame's full-art textless body (TODO 4.15c): FUT's
+  // five land on it once it is verified in the card's colour, exact; the
+  // 2024 redrawing's three (MB2 #194 #206 #228) nearest there with its
+  // reason (4.15d); until then on the textless promo frame, where they
+  // always landed.
+  ...withGaps(
+    {
+      key: "textless/future",
+      exactLabel: "Future Sight textless frame",
+      match: { frames: ["future"], textless: true, notKinds: ["token"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "textless" },
+        onceVerified: { family: "futuretextless" },
+        exactOnceVerified: true,
+        reason: "PipGlyph's Future Sight textless frame isn't verified in this colour yet",
+        blockedBy: "4.15c",
+      },
     },
-  },
+    ["future-redrawn"],
+  ),
   {
     key: "fullart/one-off",
     exactLabel: "Full-art one-off",
@@ -4176,14 +4180,15 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // The futureshifted frame (TODO 4.15, owner 2026-12-05): the 2007
   // printings land on PipGlyph's Future Sight frame once it is verified in
   // the card's colour (`onceVerified`, exact there: FUT's plain spells,
-  // creatures, artifacts and Zoetic Cavern — 84 of the 93 with a text box, and
-  // Magic Online's three renders);
-  // until then on the M15 frame, where they always landed, as its nearest.
-  // The 2024 redrawing, the lilac colourless card, the coloured lands and
-  // the two-colour cards keep that landing with their own reason (the gaps
-  // below, first match wins); the textless printings are `textless/future`'s
-  // (above). Its key stays `future`, so the request log keeps counting the
-  // ask.
+  // creatures, artifacts and Zoetic Cavern, and — since TODO 4.15b — the
+  // lilac colourless Ghostfire on `future/c`, Dryad Arbor on the green land
+  // and the five duals on the land's pairs, the two-colour switch on
+  // (printsTwoColorFrame): all 93 with a text box, and Magic Online's three
+  // renders); until then on the M15 frame, where they always landed, as its
+  // nearest. The 2024 redrawing and a two-colour SPELL (the redrawing's
+  // alone) keep that landing with their own reason (the gaps below, first
+  // match wins); the textless printings are `textless/future`'s (above).
+  // Its key stays `future`, so the request log keeps counting the ask.
   ...withGaps(
     {
       key: "future",
@@ -4198,7 +4203,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         blockedBy: "4.15",
       },
     },
-    ["future-redrawn", "future-colourless", "future-land-colour", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
+    ["future-redrawn", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
   ),
   // A Universes Beyond extended-art printing (TODO 4.25; UB_EXTENDED_DRAWS:
   // the plain spells, colourless artifacts and lands of WHO, PIP, FIN, FIC,

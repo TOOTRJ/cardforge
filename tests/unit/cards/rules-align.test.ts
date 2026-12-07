@@ -173,6 +173,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "mh2sketchpw",
       // The Prototype frame (TODO 4.7, owner decision 9): no centred text.
       "prototype",
+      // The futureshifted textless body (TODO 4.15c): no rules box.
+      "futuretextless",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)

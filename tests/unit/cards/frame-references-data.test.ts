@@ -273,10 +273,14 @@ const DOCUMENTED_NULLS = new Set([
   // sets the light borderless look (Scryfall 2026-11-30: the light fronts
   // are white, blue, black and green, the one-faced run w u b r g).
   "m15borderlesslight/m", "m15borderlesslight/c",
-  // The futureshifted land (TODO 4.15): Future Sight printed one plain land
-  // (Zoetic Cavern, the `c` key); the others are its render stand-ins, never
-  // ticked — the coloured land bodies are TODO 4.15b.
-  "futureland/w", "futureland/u", "futureland/b", "futureland/r", "futureland/g", "futureland/m",
+  // The futureshifted land (TODO 4.15 / 4.15b): Future Sight printed a plain
+  // land (Zoetic Cavern, `c`), one green land (Dryad Arbor, `g`) and the five
+  // two-colour duals (`m`); no white, blue, black or red one-colour land —
+  // those keys are render stand-ins, never ticked.
+  "futureland/w", "futureland/u", "futureland/b", "futureland/r",
+  // The futureshifted textless body (TODO 4.15c): FUT's five textless spells
+  // are w u b r g and MB2's a colourless artifact — no gold textless print.
+  "futuretextless/m",
 ]);
 
 describe("frame-references.json", () => {

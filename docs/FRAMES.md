@@ -309,8 +309,10 @@ into `.frames-build/` — 94 templates today (`CC_TEMPLATES` in
   'Future Shifted' pack (744 px) upscaled once to 1500 × 2100 (`workSize`),
   its round corners and soft outer rim flattened onto black, RE-CUT and
   TONED region by region onto Future Sight 2007's prints
-  (`scripts/lib/future-2007.mjs`: `c` the artifact frame, the land the
-  pack's one land frame on every key), its plates as drawn
+  (`scripts/lib/future-2007.mjs`: `c` the lilac colourless frame and `a`
+  the artifact frame since 4.15b, the land the pack's plain land on `c` and
+  `m`; its colours and the textless body are PipGlyph's own derivations,
+  `scripts/build-future-frames.mjs`), its plates as drawn
   ([The Future Sight frame](#the-future-sight-frame-415));
 
 - the extended-art frame and the textless promo pair (4.7 / 4.35 / 4.42,
@@ -3413,13 +3415,14 @@ TONED per region — the title bar, the text box, the rest of the opaque frame
 regions read off the re-cut master's own outlines, `futureRegions`: the pack
 ships no masks); its soft outer rim is flattened onto black by the master
 pass (`flattenFutureRim`). All of it is `scripts/lib/future-2007.mjs`. `c`
-is the ARTIFACT frame (the pack's lilac colourless frame — Ghostfire, one
-printing — is not built: the `future-colourless` gap), so a colourless card
-wears it only when its words say Artifact (`COLORLESS_ARTIFACT_FRAMES`, as
-the MH2 sketch frame: the kind gate, the AI's asks, the remixes); `m` is the pack's
+is the pack's LILAC colourless frame since TODO 4.15b (see [The lilac
+colourless frame](#the-lilac-colourless-frame-415b)) and `a` the ARTIFACT
+frame a colourless artifact paints (until 4.15b `c` was the artifact frame,
+and a colourless card wore it only when its words said Artifact); `m` is the pack's
 gold, kept as drawn (Future Sight printed no gold card). `futureland/c` is
-the plain land (Zoetic Cavern); its other keys are the same land, stand-ins
-never ticked until TODO 4.15b draws the land in its colours. The P/T plates
+the plain land (Zoetic Cavern) and `m` its stand-in for three colours or
+more; `w u b r g` and the ten pairs are the land in its colours (TODO 4.15b,
+[below](#the-futureshifted-land-in-its-colours-415b)). The P/T plates
 are the pack's (129 × 81), drawn at the printed box through `plateRect`.
 
 **The cost** (`FrameProfile.costArc`, `lib/cards/future-frame.ts`): six
@@ -3471,13 +3474,117 @@ lines, P/T and the artist in Matrix Bold: Beleren Bold stands in, as on the
 **Import** (`lib/scryfall/frame-signatures.ts`, the `future` rule): a
 printing on the frame lands where main landed it — the M15 frame — until
 its template is verified in the card's colour, then on `future` /
-`futureland`, exact: the 2007 drawing's plain cards (84 of its 93 with a
-text box, and Magic Online's three renders). Nearest, each with its reason: the 2024 redrawing
-(`future-redrawn`, 4.15d), the lilac colourless card (`future-colourless`)
-and the lands in their colours (`future-land-colour`, both 4.15b), the
-two-colour cards; the textless printings keep `textless/future`'s landing
-(4.15c). The key stays `future`, so the request log keeps counting the ask.
-Every remix path lands where the import lands.
+`futureland`, exact: every 2007 printing with a text box (93 — the lilac
+Ghostfire on `future/c`, Dryad Arbor on the green land and the five duals
+on the land's pairs since TODO 4.15b — and Magic Online's three renders).
+Nearest, each with its reason: the 2024 redrawing (`future-redrawn`,
+4.15d) and a two-colour spell (the redrawing's alone); the textless
+printings are `textless/future`'s ([the textless
+body](#the-futureshifted-textless-body-415c)). The key stays `future`, so
+the request log keeps counting the ask. Every remix path lands where the
+import lands.
+
+### The lilac colourless frame (4.15b)
+
+FUT #115 Ghostfire — the one colourless card of the frame that is no
+artifact — prints the pack's LILAC colourless frame, and it is
+SEE-THROUGH: the art runs under the whole frame inside the black border
+(the field α 0.6, the bars and box 0.9–0.95). An ADDITION on the existing
+template, no bump and no sweep:
+
+- `future/c` is Card Conjurer's `futureFrameC.png` on the same cut, its
+  title bar and box toned onto Ghostfire's (the 5–10 % of art under them
+  read in as the print's lavender — one print, so no median), its field
+  kept as drawn (an identity tone; its colour on print is the art's). The
+  pack draws the veil out into the card's corners, past its own border: the
+  master pass sets the border's band black there (`futureMasterPass`,
+  `FUTURE_BORDER_BAND`).
+- `future/a` is the ARTIFACT frame, the very bytes `future/c` held: the
+  profile's `artifactMasterKeys { c: "a" }` and `artifactPlateKeys { c: "a" }`
+  (Ravnica City's pair), so a colourless artifact — the only colourless card
+  the kind gate let onto the frame — draws byte for byte as before.
+- The art is ONE picture under the whole frame (`underFrameArt` for `c`
+  with `artSlot` the rect: 69–1432 × 68–2033 px, the art-window check's
+  0.05 % to spare).
+- `future` leaves `COLORLESS_ARTIFACT_FRAMES`: a colourless creature,
+  instant, sorcery or enchantment may wear it, on the lilac frame.
+  **The `c` tick is the look at both masters** (its references: Ghostfire,
+  and the artifacts on `a`). A tick of `future/c` made before this shipped
+  looked at the artifact frame alone: re-tick it (owner question on the PR).
+- Import: Ghostfire is exact on `future/c` once `c` is verified (the
+  `future-colourless` gap is gone).
+
+### The futureshifted land in its colours (4.15b)
+
+The 2007 drawing prints the land body in its colours on six cards (Card
+Conjurer draws one plain land; MSE's coloured land boxes are 375 px), so the
+masters are PipGlyph's OWN derivation of the published masters
+(`scripts/build-future-frames.mjs --only lands`, the numbers in
+`scripts/lib/future-2007.mjs` `FUTURE_LAND_RECIPE`; no scan is read):
+
+- **One colour** (`w u b r g`; FUT #174 Dryad Arbor is the one print, green):
+  the colour's SPELL master — its rim, socket column, disc, title bar and
+  type bar — with the plain land's ROCK and its light text box laid in
+  (Arbor's box reads within 3 levels of Zoetic Cavern's). Its plate is the
+  colour's (`futureland/pt/<key>` = `future/pt/<key>`: Arbor's green 1/1).
+- **Two colours** (the ten pairs; FUT #175–179 print the allied five): the
+  PLAIN land — its rock, its tan title bar and type bar — with the rim drawn
+  from the two colours' spell masters and the box toned into them, both
+  blended LEFT TO RIGHT across one smoothstep from 240 to 1380 px (the
+  least-squares fit of the five printed boxes; the first colour of the pair
+  on the left, as printed). A box colour is a GAIN of the land's paper, each
+  read on two prints (the left half of one, the right half of another).
+- **The rock** is read off the masters themselves: the regions of the plain
+  land enclosed by the lines EVERY published master shares (the minimum of
+  their luma gradients — the rock's own crevices are the land's alone),
+  flooded from three seeds (the bottom with the strips beside the box, the
+  top-left corner round the disc, the top-right corner above the arc).
+- **Ink** (`FUTURELAND`): the name and type line dark on the tan bars and
+  white's, light on the four darker colours'; the rules WHITE on the pairs
+  whose box is dark (FUT #175 Graven Cairns, #176 Grove, #179 River of
+  Tears) and dark on the ones with a light side (#177 Horizon Canopy, #178
+  Nimbus Maze) — `rules.inkByColorKey`, a new profile field both renderers
+  read through `rulesInkHex` (absent on every other profile: no bake moves).
+- **Switch**: `twoColorMasters: ["split"]`, `twoColorForLands` (4.6h's): a
+  two-colour land with `frame_style.twoColor` on paints its pair; the import
+  turns it on for a futureshifted land (`printsTwoColorFrame`). The pairs
+  ride the `m` tick (its references are the five duals); `m` itself stays
+  the plain land, the stand-in of three colours or more.
+- `w u b r` print nowhere: stand-ins judged by eye (no reference). The
+  `future-land-colour` gap is gone: Arbor is exact on `futureland/g`, the
+  duals on their pairs, once verified.
+
+### The futureshifted textless body (4.15c)
+
+`futuretextless`: FUT #19 #49 #88 #114 #148 (and MB2 #194 #206 #228, the
+2024 redrawing's) — the round window grown down into a tall one, the socket
+column running straight down its left side, the type bar 546 px lower, no
+text box. A Variation of Future Sight (2007), a pick only
+(`TEMPLATE_SKIN_VARIANTS.future`, `PICK_ONLY_FRAMES`), ask-only like the
+frame (`NEW_ERA_FRAME_KINDS`: creature, instant, sorcery, artifact,
+enchantment). Its masters are PipGlyph's own derivation
+(`scripts/build-future-frames.mjs --only textless`,
+`FUTURE_TEXTLESS_RECIPE`): each key's published spell master in three
+blocks — its rows to 782 as they are; the column grown by three copies of
+one socket period (rows 628–781) stretched to 182 rows each and
+straightened onto the window circle's own curvature (the prints' sockets
+169–174 px apart down the grown column); its rows 782–1319 moved down 546
+px (the prints' type bar 544–549 px lower), and under the type bar the
+master's own body below the text box, stretched. `c` is the ARTIFACT frame
+grown down (`COLORLESS_ARTIFACT_FRAMES`: no colourless textless card was
+printed in 2007; its plate `a` through `artifactPlateKeys`).
+
+Profile (`FUTURETEXTLESS`): `textless` + `textlessTypeLine` (the borderless
+textless frame's pair: the card keeps its text and prints it on any other
+frame); the art to the type bar's foot (1866 px); nine sockets (the regular
+four, two down the grown column, the lower arc's three moved down); the type
+line 546 px down and 4 px lower in its bar (print's baseline 1809); the
+footer and © 33 px lower (FUT #19 #49 against #31 #61); the name, type icon
+and P/T plate where the regular frame's are (measured within 3 px).
+
+Import (`textless/future`): FUT's five exact on it once verified in the
+colour; MB2's three nearest there with the `future-redrawn` reason (4.15d);
+until then the textless promo frame, where they always landed.
 
 ### Two colours on the old frames (4.6h)
 
