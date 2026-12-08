@@ -2106,6 +2106,27 @@ Rules and gotchas:
   black. The player's signature on a World Championship card's art is the
   picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
   white border", "The gold border (4.69)" and "The silver border (4.78)".
+- The List's stamp (TODO 4.76): `frame_style.listStamp` (`true` or absent; an
+  edit's patch also says `false`) — the white planeswalker symbol The List
+  (`set:plst`) prints in the bottom-left corner of its reprints, on the 1997 /
+  2003 / Future Sight frames over a black tab cut into the frame's corner. An
+  ADDITION: a new card starts OFF (never a default), an import of a `plst`
+  printing turns it on (`printed_list_stamp`, `listStampOfPrinting`), a remix
+  keeps its parent's; every save keeps it only on a template that declares it.
+  ONE module, `lib/cards/list-stamp.ts`: the glyph is mana-font's
+  `planeswalker` path (never a Card Conjurer file), ONE inline SVG the preview
+  and the bake draw from the same `data:` URL ABOVE both sheens (with the
+  holofoil oval), the FRONT face only (`withoutListStamp` for a back:
+  `backPreviewData`, the preview's back props), never with a coloured border —
+  white, gold or silver, `resolveCardBorder` (`resolveListStamp`). Declared
+  through its lists (set right after the PROFILES literal in
+  template-layout.ts): `LIST_STAMP_M15_TEMPLATES` (every portrait front of the
+  black-bordered 2015 frame — a test holds each master #000 under the stamp),
+  `LIST_STAMP_TAB_TEMPLATES` (the old frames' looks) — every other template in
+  `LIST_STAMP_LEFT_OUT` with its reason: a NEW template is a decision (the
+  test fails on one in no list). The Mystery Booster List's own look
+  (2019-11-07 / 2020-03-13 printings) and the landscape cards are not built.
+  `docs/FRAMES.md` "The List's stamp (4.76)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never
   stored) — a card's own choice on EVERY frame with plain rules boxes
