@@ -321,7 +321,8 @@ describe("the arch's tall box: logged `era/2015+tall-box` rows (TODO 4.55)", () 
 
   it("answers nothing else: another signature, a set with no pin", () => {
     const all = keys("m15tokentall/w", "m15tokentall/b", "m15tokentall/r", "m15tokenartifacttall/c");
-    expect(mapFrameRequestRows([{ ...row("tdom"), signature: "era/2015+crown" }], all)[0].drawnNow).toBe(false);
+    // (Not the crown: the arch draws it since TODO 4.53b.)
+    expect(mapFrameRequestRows([{ ...row("tdom"), signature: "era/2015+two-colour" }], all)[0].drawnNow).toBe(false);
     expect(mapFrameRequestRows([row("tgrn")], all)[0].drawnNow).toBe(false);
     expect(mapFrameRequestRows([row("tdom")], all)[0].drawnNow).toBe(true);
   });

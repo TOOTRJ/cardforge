@@ -228,7 +228,8 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import type { WhiteBorderMedium } from "@/lib/cards/white-border";
-import { CARD_BORDER_RECT, cardBorderDataUrl, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
+import { CARD_BORDER_RECT, cardBorderCorners, cardBorderDataUrl, cardBorderRgb, resolveCardBorder } from "@/lib/cards/card-border";
+import { listStampDataUrl, resolveListStamp } from "@/lib/cards/list-stamp";
 import type { CardPreviewData } from "@/components/cards/card-preview";
 import type { CardBackFace, ColorIdentity, Rarity } from "@/types/card";
 import { clamp } from "@/lib/utils";
@@ -595,8 +596,17 @@ function CardImage({
   // A print file draws the white pure white, a display surface the
   // off-white (owner 2026-10-12; `whiteBorderMedium`, set by the print path
   // alone); the gold is one gold in both.
-  const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", whiteBorderMedium) : null;
+  // (The 2015 frame's silver follows a legendary crown's outline, TODO 4.78.)
+  const crownDrawn = allOverlays.some((overlay) => overlay.anatomy === "crown");
+  const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", whiteBorderMedium, crownDrawn) : null;
   const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
+  // The List's stamp (TODO 4.76): one inline SVG — the symbol, over its
+  // black tab on the old frames — drawn with the holofoil oval, above both
+  // sheens; the preview's twin, the same bytes (lib/cards/list-stamp.ts).
+  // Null on every card whose switch is off, whose frame declares none, or
+  // that is drawn with a coloured border.
+  const listStamp = resolveListStamp(layout, card.frameStyle);
+  const listStampHref = listStamp ? listStampDataUrl(listStamp) : null;
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays above;
   // the oval is our bitmap, drawn over the sheens (never inside the foil
   // mask) at the same rect the preview stretches it over, and its arch is a
@@ -1346,6 +1356,22 @@ function CardImage({
           width={Math.round((holoStamp.artRect.widthPct / 100) * width)}
           height={Math.round((holoStamp.artRect.heightPct / 100) * height)}
           style={{ ...slotBox(holoStamp.artRect), objectFit: "fill", zIndex: 7 }}
+        />
+      ) : null}
+
+      {/* The List's stamp (TODO 4.76): the white planeswalker symbol in the
+          bottom-left corner — on the old frames over a black tab cut into
+          the frame's corner — printed ink, so ABOVE both sheens with the
+          holofoil oval and under every text layer; the preview's twin.
+          Nothing on any other card. */}
+      {listStampHref ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={listStampHref}
+          alt=""
+          width={width}
+          height={height}
+          style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "fill", zIndex: 7 }}
         />
       ) : null}
 
@@ -4886,10 +4912,13 @@ export function squareCornerFillsOf(card: CardPreviewData, medium: WhiteBorderMe
   // live one and the free one, a stored round bake squared), pure white in
   // a print file (`medium`, passed by lib/render/card-print.ts alone). A
   // gold-bordered one (TODO 4.69) in its gold, one value in both.
+  // A silver-bordered one (TODO 4.78) in its silver — on the 2015 frame the
+  // top corners only: its bottom corners are the black foot's.
   const border = resolveCardBorder(layout, card.frameStyle);
   if (!border) return fills;
   const fill = [...cardBorderRgb(border, medium)] as [number, number, number];
-  return fills.map((corner) => (corner === null ? null : fill)) as unknown as CardCornerFills;
+  const reaches = cardBorderCorners(border);
+  return fills.map((corner, i) => (corner === null || !reaches[i] ? corner : fill)) as unknown as CardCornerFills;
 }
 
 /** True for frames (Battle) whose canvas is 7:5 instead of 5:7. */

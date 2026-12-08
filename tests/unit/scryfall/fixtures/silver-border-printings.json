@@ -1,0 +1,435 @@
+{
+  "ugl-1": {
+    "id": "93b690ef-9fcb-42be-bbee-6aad516534a5",
+    "name": "Charm School",
+    "layout": "normal",
+    "lang": "en",
+    "set": "ugl",
+    "set_name": "Unglued",
+    "set_type": "funny",
+    "collector_number": "1",
+    "rarity": "uncommon",
+    "released_at": "1998-08-11",
+    "frame": "1997",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Enchantment",
+    "mana_cost": "{2}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "As this enchantment enters, choose a color and balance this enchantment on your head.\nPrevent all damage that would be dealt to you by sources of the chosen color.\nWhen this enchantment falls off your head, sacrifice this enchantment.",
+    "artist": "Kaja Foglio"
+  },
+  "ugl-70": {
+    "id": "4c85d097-e87b-41ee-93c6-0e54ec41b174",
+    "name": "Blacker Lotus",
+    "layout": "normal",
+    "lang": "en",
+    "set": "ugl",
+    "set_name": "Unglued",
+    "set_type": "funny",
+    "collector_number": "70",
+    "rarity": "rare",
+    "released_at": "1998-08-11",
+    "frame": "1997",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Artifact",
+    "mana_cost": "{0}",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "{T}: Tear this artifact into pieces. Add four mana of any one color. Remove the pieces from the game.",
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "artist": "Christopher Rush"
+  },
+  "unh-24": {
+    "id": "6f834c86-cd38-40bf-9aad-b4098895de86",
+    "name": "Ambiguity",
+    "layout": "normal",
+    "lang": "en",
+    "set": "unh",
+    "set_name": "Unhinged",
+    "set_type": "funny",
+    "collector_number": "24",
+    "rarity": "rare",
+    "released_at": "2004-11-19",
+    "frame": "2003",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "keywords": [],
+    "type_line": "Enchantment",
+    "mana_cost": "{2}{U}{U}",
+    "colors": [
+      "U"
+    ],
+    "color_identity": [
+      "U"
+    ],
+    "oracle_text": "Whenever a player plays a spell that counters a spell that has been played or a player plays a spell that comes into play with counters, that player may counter the next spell played or put an additional counter on a permanent that has already been played, but not countered.",
+    "artist": "Stephen Daniele"
+  },
+  "unh-121": {
+    "id": "77fe1662-7927-4909-8d25-6924e6fc27eb",
+    "name": "Gleemax",
+    "layout": "normal",
+    "lang": "en",
+    "set": "unh",
+    "set_name": "Unhinged",
+    "set_type": "funny",
+    "collector_number": "121",
+    "rarity": "rare",
+    "released_at": "2004-11-19",
+    "frame": "2003",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Legendary Artifact",
+    "mana_cost": "{1000000}",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "You choose all targets for all spells and abilities.",
+    "flavor_text": "Help us . . . R&D under mental domination of alien brain in jar . . . only chance . . . Gleemax's blatant disregard for flavor text . . . send help!",
+    "artist": "Richard Thomas"
+  },
+  "unh-134": {
+    "id": "726fe2e7-bd1b-4c11-a098-6c8abfbdf06e",
+    "name": "City of Ass",
+    "layout": "normal",
+    "lang": "en",
+    "set": "unh",
+    "set_name": "Unhinged",
+    "set_type": "funny",
+    "collector_number": "134",
+    "rarity": "rare",
+    "released_at": "2004-11-19",
+    "frame": "2003",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "This land enters tapped.\n{T}: Add one and one-half mana of any one color.",
+    "flavor_text": "\"But . . .\"",
+    "produced_mana": [
+      "B",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "artist": "John Avon"
+  },
+  "unh-106": {
+    "id": "e6ce51c4-16ea-48e8-a976-402b15450b88",
+    "name": "Old Fogey",
+    "layout": "normal",
+    "lang": "en",
+    "set": "unh",
+    "set_name": "Unhinged",
+    "set_type": "funny",
+    "collector_number": "106",
+    "rarity": "rare",
+    "released_at": "2004-11-19",
+    "frame": "1997",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [
+      "Landwalk",
+      "Flanking",
+      "Fading",
+      "Protection",
+      "Banding",
+      "Plainswalk",
+      "Rampage",
+      "Phasing",
+      "Echo",
+      "Cumulative upkeep"
+    ],
+    "type_line": "Summon — Dinosaur",
+    "mana_cost": "{G}{G}",
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "oracle_text": "Phasing, cumulative upkeep {1}, echo {G}{G}, fading 3, bands with other Dinosaurs, protection from Homarids, snow-covered plainswalk, flanking, rampage 2",
+    "flavor_text": "\"These kids today with their collector numbers and their newfangled tap symbol. Twenty Black Lotuses and twenty Plague Rats. Now that's *real* Magic.\"",
+    "power": "7",
+    "toughness": "7",
+    "artist": "Douglas Shuler"
+  },
+  "ust-102": {
+    "id": "d17892f5-5c4a-4149-8d5e-ba9df013866e",
+    "name": "As Luck Would Have It",
+    "layout": "normal",
+    "lang": "en",
+    "set": "ust",
+    "set_name": "Unstable",
+    "set_type": "funny",
+    "collector_number": "102",
+    "rarity": "rare",
+    "released_at": "2017-12-08",
+    "frame": "2015",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "security_stamp": "oval",
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "keywords": [
+      "Hexproof"
+    ],
+    "type_line": "Enchantment",
+    "mana_cost": "{G}",
+    "colors": [
+      "G"
+    ],
+    "color_identity": [
+      "G"
+    ],
+    "oracle_text": "Hexproof\nWhenever you roll a die, put a number of luck counters on this enchantment equal to the result. Then if there are 100 or more luck counters on this enchantment, you win the game. (Count both rolls if you reroll a die.)",
+    "artist": "Milivoj Ćeran"
+  },
+  "ust-140": {
+    "id": "480e3b96-f7fa-4dcc-a956-6b48d55097c9",
+    "name": "Border Guardian",
+    "layout": "normal",
+    "lang": "en",
+    "set": "ust",
+    "set_name": "Unstable",
+    "set_type": "funny",
+    "collector_number": "140",
+    "rarity": "uncommon",
+    "released_at": "2017-12-08",
+    "frame": "2015",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "keywords": [],
+    "type_line": "Artifact Creature — Knight",
+    "mana_cost": "{4}",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "Whenever you cast a silver-bordered spell, put a +1/+1 counter on this creature.\nWhenever you cast a black-bordered spell, this creature can't be blocked this turn.\nWhenever you cast a white-bordered spell, this creature gains double strike until end of turn.",
+    "power": "1",
+    "toughness": "1",
+    "artist": "Chris Seaman"
+  },
+  "ust-165a": {
+    "id": "9a4306c2-1b92-4ccc-8d92-9f27f1505113",
+    "name": "Secret Base",
+    "layout": "normal",
+    "lang": "en",
+    "set": "ust",
+    "set_name": "Unstable",
+    "set_type": "funny",
+    "collector_number": "165a",
+    "rarity": "common",
+    "released_at": "2017-12-08",
+    "frame": "2015",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "keywords": [],
+    "type_line": "Land",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a spell that shares a watermark with this land.",
+    "flavor_text": "The Order of the Widget doesn't believe in traveling light.",
+    "produced_mana": [
+      "B",
+      "C",
+      "G",
+      "R",
+      "U",
+      "W"
+    ],
+    "artist": "John Thacker"
+  },
+  "und-5": {
+    "id": "440c3e8b-d9c6-46cd-9f39-86db077fb89d",
+    "name": "Frankie Peanuts",
+    "layout": "normal",
+    "lang": "en",
+    "set": "und",
+    "set_name": "Unsanctioned",
+    "set_type": "funny",
+    "collector_number": "5",
+    "rarity": "rare",
+    "released_at": "2020-02-29",
+    "frame": "2015",
+    "frame_effects": [
+      "legendary"
+    ],
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "security_stamp": "oval",
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Legendary Creature — Elephant Rogue",
+    "mana_cost": "{2}{W}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "At the beginning of your upkeep, you may ask target player a yes-or-no question. If you do, that player answers the question truthfully and abides by that answer if able until end of turn.",
+    "flavor_text": "Don't cross him or you'll end up sleeping with the merfolk.",
+    "power": "2",
+    "toughness": "3",
+    "artist": "Thomas M. Baxa"
+  },
+  "und-2": {
+    "id": "a3da3387-454c-4c09-b78f-6fcc36c426ce",
+    "name": "AWOL",
+    "layout": "normal",
+    "lang": "en",
+    "set": "und",
+    "set_name": "Unsanctioned",
+    "set_type": "funny",
+    "collector_number": "2",
+    "rarity": "common",
+    "released_at": "2020-02-29",
+    "frame": "2015",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil"
+    ],
+    "keywords": [],
+    "type_line": "Instant",
+    "mana_cost": "{2}{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "Exile target attacking creature. Then remove it from the game. Then put it into the absolutely-removed-from-the-freaking-game-forever zone.",
+    "artist": "Stephen Tappin"
+  },
+  "ust-1": {
+    "id": "2729cce6-f380-4c94-ac64-3a2487da6130",
+    "name": "Adorable Kitten",
+    "layout": "host",
+    "lang": "en",
+    "set": "ust",
+    "set_name": "Unstable",
+    "set_type": "funny",
+    "collector_number": "1",
+    "rarity": "common",
+    "released_at": "2017-12-08",
+    "frame": "2015",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "finishes": [
+      "nonfoil",
+      "foil"
+    ],
+    "keywords": [],
+    "type_line": "Host Creature — Cat",
+    "mana_cost": "{W}",
+    "colors": [
+      "W"
+    ],
+    "color_identity": [
+      "W"
+    ],
+    "oracle_text": "When this creature enters, roll a six-sided die. You gain life equal to the result.",
+    "power": "1",
+    "toughness": "1",
+    "artist": "Andrea Radeck"
+  },
+  "h17-4": {
+    "id": "8ee8b915-afd3-4fad-8aef-7e9cbbbbc2e4",
+    "name": "Dragon",
+    "layout": "token",
+    "lang": "en",
+    "set": "h17",
+    "set_name": "HasCon 2017",
+    "set_type": "funny",
+    "collector_number": "4",
+    "rarity": "mythic",
+    "released_at": "2017-09-20",
+    "frame": "2015",
+    "border_color": "silver",
+    "full_art": false,
+    "textless": false,
+    "security_stamp": "oval",
+    "promo_types": [
+      "convention"
+    ],
+    "finishes": [
+      "foil"
+    ],
+    "keywords": [
+      "Flying"
+    ],
+    "type_line": "Token Creature — Dragon",
+    "mana_cost": "",
+    "colors": [],
+    "color_identity": [],
+    "oracle_text": "Flying",
+    "power": "4",
+    "toughness": "4",
+    "artist": "Autumn Rain Turkel"
+  }
+}

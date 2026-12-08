@@ -128,12 +128,15 @@ describe("the slot the full-art token profiles draw (M20_TOKEN_CROWN)", () => {
       expect(getFrameProfile(t).twoColorMasters, t).toBeUndefined();
       expect(getFrameProfile(t).twoColorPlate, t).toBeUndefined();
     }
+    // (The 2014–19 arch's own token crown, TODO 4.53b, is the only other
+    // `tokens` crown: tests/unit/frames/arch-token-crown.test.ts.)
+    const ARCH = ["m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall"];
     for (const t of FRAME_TEMPLATE_VALUES) {
       if ((TEMPLATES as readonly string[]).includes(t) || NYX.includes(t)) continue;
       const profile = getFrameProfile(t);
       for (const slot of profile.overlays ?? []) {
         expect(slot.assetPathTemplate, t).not.toContain("m20tokencrown");
-        if (slot.anatomy === "crown") expect(slot.tokens, t).toBeUndefined();
+        if (slot.anatomy === "crown" && !ARCH.includes(t)) expect(slot.tokens, t).toBeUndefined();
       }
       expect(profile.twoColorPlate, t).toBeUndefined();
     }

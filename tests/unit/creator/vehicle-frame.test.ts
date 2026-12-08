@@ -52,8 +52,12 @@ describe("the profile", () => {
 
   it("is the artifact frame's slots with its own brown plate and white digits", () => {
     const { pt: vehiclePt, label: vehicleLabel, ...restVehicle } = vehicle;
-    const { pt: artifactPt, label: artifactLabel, ...restArtifact } = artifact;
+    // (The artifact frame's silver border, TODO 4.78, is its own: no silver
+    // printing lands on the Vehicle frame.)
+    const { pt: artifactPt, label: artifactLabel, silverBorder, ...restArtifact } = artifact;
     expect(restVehicle).toEqual(restArtifact);
+    expect(silverBorder).toBeDefined();
+    expect(vehicle.silverBorder).toBeUndefined();
     expect(vehicleLabel).toBe("M15 Vehicle");
     expect(artifactLabel).toBe("M15 Artifact");
     expect(vehiclePt).toEqual({ ...artifactPt, plateAssetPathTemplate: "/frames/m15vehicle/pt/{color}.png", colorHex: "#ffffff" });
@@ -67,7 +71,7 @@ describe("the profile", () => {
       { ...M15_CROWN, keyMap: { c: "a" } },
       { ...M15_HOLO_STAMP, keyMap: { c: "a" } },
     ]);
-    expect(frameAnatomyOf("m15vehicle")).toEqual(frameAnatomyOf("m15artifact"));
+    expect(frameAnatomyOf("m15vehicle")).toEqual({ ...frameAnatomyOf("m15artifact"), border: false });
     expect(vehicle.twoColorMasters).toEqual(["split"]);
   });
 

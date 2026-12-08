@@ -304,6 +304,9 @@ describe("bake path = preview path", () => {
                     : template.startsWith("m20token")
                       ? // The full-art token's floating crown band (4.48).
                         "m20tokencrown"
+                    : template.startsWith("m15token")
+                      ? // …and the 2014–19 arch's gold one (4.53b).
+                        "m15tokencrown"
                       : template === "lotrscroll"
                         ? // The Lord of the Rings scroll's own crown band (4.11).
                           "lotrscrollcrown"

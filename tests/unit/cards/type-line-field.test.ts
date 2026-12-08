@@ -19,6 +19,7 @@ import {
   typesFieldText,
   withPrintedTypes,
   withPrintedTypesUpdate,
+  wordsLineLeavesOut,
 } from "@/lib/cards/type-line-field";
 import { qualifiesForCrown } from "@/lib/cards/anatomy";
 import { typeWordOf } from "@/lib/cards/faces";
@@ -392,5 +393,22 @@ describe("capitals (owner's answer 3): each word capitalised as prints do", () =
     expect(
       withPrintTypographyUpdate({ back_face: { title: "b", supertype: "arcane", printed_types: "sorcery" } }, withBack).back_face,
     ).toMatchObject({ printed_types: "Sorcery" });
+  });
+});
+
+// TODO 4.53b's re-check: the words a typed line leaves out ON PURPOSE — an
+// import's (T2XM #28 / TCM2 #15 Tuktuk's "Legendary", its crown's) — which
+// the creator's Types-field sync keeps out of the line and on the card.
+describe("wordsLineLeavesOut", () => {
+  it("names the supertype's words the typed line doesn't print", () => {
+    expect(wordsLineLeavesOut({ cardType: "token", supertype: "Legendary Artifact Creature", printedTypes: "Artifact Creature" })).toEqual(["Legendary"]);
+    expect(wordsLineLeavesOut({ cardType: "creature", supertype: "Legendary Artifact", printedTypes: "Artifact Creature" })).toEqual(["Legendary"]);
+  });
+
+  it("nothing where the line prints every word, in any order or case, or nobody typed one", () => {
+    expect(wordsLineLeavesOut({ cardType: "token", supertype: "Legendary Artifact Creature", printedTypes: "creature artifact legendary" })).toEqual([]);
+    expect(wordsLineLeavesOut({ cardType: "creature", supertype: "Legendary", printedTypes: "Legendary Creature" })).toEqual([]);
+    expect(wordsLineLeavesOut({ cardType: "token", supertype: "Legendary Artifact Creature", printedTypes: null })).toEqual([]);
+    expect(wordsLineLeavesOut({ cardType: "token", supertype: "", printedTypes: "Artifact" })).toEqual([]);
   });
 });

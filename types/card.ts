@@ -1499,9 +1499,9 @@ export const RULES_ALIGN_VALUES = ["left", "center"] as const;
 export type RulesAlign = (typeof RULES_ALIGN_VALUES)[number];
 
 /** A card's border colour as the creator's form holds it (TODO 4.30 white,
- *  4.69 gold); a stored frame_style names "white" or "gold" only — absent
- *  is the black border. */
-export const CARD_BORDER_VALUES = ["black", "white", "gold"] as const;
+ *  4.69 gold, 4.78 silver); a stored frame_style names "white", "gold" or
+ *  "silver" only — absent is the black border. */
+export const CARD_BORDER_VALUES = ["black", "white", "gold", "silver"] as const;
 export type CardBorder = (typeof CARD_BORDER_VALUES)[number];
 
 export type FrameStyle = {
@@ -1576,14 +1576,16 @@ export type FrameStyle = {
    *  Ninth Edition — the white over the frame's black border and the black
    *  keyline round the frame box (lib/cards/white-border.ts); "gold" the
    *  World Championship decks' gold border, the gold over the frame's black
-   *  border and no keyline (lib/cards/gold-border.ts); absent = black,
-   *  today's look (the stored key is "white", "gold" or absent — the
+   *  border and no keyline (lib/cards/gold-border.ts); "silver" the
+   *  Un-sets' silver border (lib/cards/silver-border.ts — on the 2015 frame
+   *  the bottom border stays black); absent = black,
+   *  today's look (the stored key is "white", "gold", "silver" or absent — the
    *  owner's "Black" removes it). A NEW card starts black: a coloured
    *  border is a printing choice, not a default; an import follows its
    *  printing's `border_color`. Drawn only on a template whose PROFILES
    *  entry declares that colour (`whiteBorder` / `goldBorder`: the 1997 and
-   *  2003 frames); the save drops it anywhere else (lib/cards/anatomy.ts
-   *  normalizeAnatomy). */
+   *  2003 frames; `silverBorder`: those and m15 / m15artifact / m15land); the
+   *  save drops it anywhere else (lib/cards/anatomy.ts normalizeAnatomy). */
   border?: CardBorder;
   /** CARDNAME / `~` (TODO 6.2, lib/cards/self-name.ts): absent = they draw
    *  as the card's name (every new card). "literal" = a card stored before
@@ -1636,6 +1638,17 @@ export type FrameStyle = {
    *  a flavour-name printing too; every save drops it on any other frame
    *  (normalizeAnatomy). The bordered frames' plate (6.3) has no switch. */
   nicknamePlate?: boolean;
+  /** The List's stamp (TODO 4.76): an ADDITION, opt-in per card. `true`
+   *  prints the white planeswalker symbol The List prints in the
+   *  bottom-left corner of its reprints (on the 1997, 2003 and Future Sight
+   *  frames over a black tab cut into the frame's corner; lib/cards/
+   *  list-stamp.ts) — on a frame whose PROFILES entry declares `listStamp`,
+   *  the front face only, never with the white border. Stored as `true` or
+   *  not at all (the creator's form and an edit's patch also say `false`):
+   *  a NEW card starts off, an import of a `plst` printing turns it on, a
+   *  remix keeps its parent's; every save drops it on a frame that declares
+   *  none (normalizeAnatomy). */
+  listStamp?: boolean;
 };
 
 // ---------------------------------------------------------------------------

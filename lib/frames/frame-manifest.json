@@ -25328,6 +25328,20 @@
       "width": 1500,
       "height": 2100
     },
+    "m15tokencrown/m.png": {
+      "hash": "09435f9e9f96",
+      "sha256": "09435f9e9f963d859a48e2e0139bded0e7875753bf5a8795d890ed69712db5e4",
+      "bytes": 146097,
+      "width": 1500,
+      "height": 260
+    },
+    "m15tokencrown/m.webp": {
+      "hash": "3304153c7694",
+      "sha256": "3304153c76940d829defcafcce81eb782117b0dc8bee834fa7434ce6eee24398",
+      "bytes": 26798,
+      "width": 1500,
+      "height": 260
+    },
     "m15tokentall/b.png": {
       "hash": "1ebccfec48c1",
       "sha256": "1ebccfec48c118a5a0df53db53a8233f91264e408f6ec57d65923b2394c917ef",

@@ -144,7 +144,7 @@ describe("no other card changes", () => {
   it("absent, \"black\" and any other value bake today's card, byte for byte", async () => {
     for (const template of ["retro", "modern"]) {
       const base = await bake(card(template), "hd");
-      for (const border of ["black", "silver", "White"]) {
+      for (const border of ["black", "yellow", "White"]) {
         const other = await bake(card(template, border), "hd");
         expect(other.png.equals(base.png), `${template} ${border}`).toBe(true);
       }
