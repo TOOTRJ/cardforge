@@ -141,11 +141,16 @@ export function signOffStatus(input: {
         ],
       };
     }
+    // (The colour too: a score of a `c` taken on a master that was since
+    // replaced — the see-through Case at v79, the modal bodies' see-through
+    // `c` of 5.11a — is stale like its tick, or Publish would re-tick the
+    // new master on the old one's score.)
     const state = verificationState(
       {
         verified: true,
         verifiedLayoutVersion: colour.score.layoutVersion,
         verifiedOverrideHash: colour.score.overrideHash,
+        colorKey: colour.colorKey,
       },
       input.template,
       input.currentOverrideHash,

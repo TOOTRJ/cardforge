@@ -106,7 +106,8 @@ describe("the creator's border row", () => {
     render(<Harness template={template} />);
     const row = borderRow();
     expect(row).not.toBeNull();
-    expect(within(row!).getAllByRole("radio").map((r) => r.textContent)).toEqual(["Black", "White", "Gold"]);
+    // (…and Silver since TODO 4.78.)
+    expect(within(row!).getAllByRole("radio").map((r) => r.textContent).slice(0, 3)).toEqual(["Black", "White", "Gold"]);
     expect(chip("Black").getAttribute("aria-checked")).toBe("true");
     expect(chip("Gold").getAttribute("aria-checked")).toBe("false");
     expect("border" in style()).toBe(false);
@@ -134,8 +135,11 @@ describe("the creator's border row", () => {
     expect(chip("Gold").getAttribute("aria-checked")).toBe("true");
     fireEvent.click(chip("White"));
     expect(style().border).toBe("white");
+    // Black on a new card (no border key) takes the key back out: re-picking
+    // the card's own border is no change (#883's check, H2).
     fireEvent.click(chip("Black"));
-    expect(style().border).toBe("black");
+    expect("border" in style()).toBe(false);
+    expect(chip("Black").getAttribute("aria-checked")).toBe("true");
   });
 
   it("a stored gold-bordered card opens on Gold; a stored white one on White; a black one on Black, with no \"New:\" hint", () => {
@@ -150,7 +154,7 @@ describe("the creator's border row", () => {
     expect(screen.queryByTestId("anatomy-hint-border")).toBeNull();
   });
 
-  it.each(["m15", "agclassic", "alphaland", "retroreprint", "m15borderless", "split"])("%s: not shown — the frame draws no coloured border", (template) => {
+  it.each(["agclassic", "alphaland", "retroreprint", "m15borderless", "split"])("%s: not shown — the frame draws no coloured border", (template) => {
     render(<Harness template={template} />);
     expect(borderRow()).toBeNull();
   });

@@ -44,7 +44,7 @@ import type { ScryfallImportPatch } from "@/lib/scryfall/import-mapper";
 import { cn } from "@/lib/utils";
 import type { FrameStyle, Rarity } from "@/types/card";
 import type { FormValues } from "@/lib/creator/form-types";
-import { CollectorSwitches } from "@/components/creator/panels/collector-panel";
+import { CollectorSwitches, ListStampSwitch } from "@/components/creator/panels/collector-panel";
 import { useGuestGate } from "@/components/creator/guest-pictures";
 import { StudioSetIconPicker } from "@/components/tools/set-symbol-studio/studio-symbol-picker";
 import { isRarityFollowingSetIcon } from "@/lib/tools/set-symbol/naming";
@@ -249,6 +249,11 @@ export function SetIconPanel({
           style, the foil-printing ★ — opt-in per card, with the one-line
           hint on a stored card from before the line. */}
       <CollectorSwitches stored={stored} />
+
+      {/* The List's stamp (TODO 4.76): the planeswalker symbol in the
+          bottom-left corner — on wherever the frame draws it, off by
+          default; an import of a List printing turns it on. */}
+      <ListStampSwitch />
     </div>
   );
 }

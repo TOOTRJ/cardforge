@@ -59,6 +59,16 @@ export type FrameReference = {
   note?: string;
 };
 
+/** The Class and Case templates and what their text column holds (the
+ *  profiles' `classText` sections; tests/unit/frames/class-nyx-and-see-
+ *  through.test.ts holds the two together). */
+export const CLASS_SAMPLE_TEMPLATES: Readonly<Partial<Record<string, "levels" | "solve">>> = {
+  class: "levels",
+  classnyx: "levels",
+  case: "solve",
+  casenyx: "solve",
+};
+
 /** The face a registry entry stands for. */
 export function referenceFace(ref: FrameReference | { face?: 1 }): CardFace {
   return ref.face === 1 ? "back" : "front";
@@ -418,21 +428,25 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
       frameStyle: sampleFrameStyle(template),
     };
   }
-  // A Class sample is a Class and a Case sample a Case (TODO 4.5e): the
-  // reminder, three levels with their costs, or the Case's text, To solve
-  // and Solved — the pieces each frame is verified for; no P/T, no flavour.
-  if (template === "class" || template === "case") {
+  // A Class sample is a Class and a Case sample a Case (TODO 4.5e; their
+  // textured looks too, PR 3): the reminder, three levels with their costs,
+  // or the Case's text, To solve and Solved — the pieces each frame is
+  // verified for; no P/T, no flavour. (By name: this module never reads the
+  // profiles — a test's mocked profile module imports it.)
+  const classSample = CLASS_SAMPLE_TEMPLATES[template];
+  if (classSample) {
+    const isClass = classSample === "levels";
     const symbol = SAMPLE_COST[colorKey].match(/\{[WUBRG]\}/)?.[0] ?? "{1}";
     return {
-      title: template === "class" ? "Sample Class" : "Case of the Sample",
+      title: isClass ? "Sample Class" : "Case of the Sample",
       cost: SAMPLE_COST[colorKey],
       cardType: "enchantment",
       supertype: null,
-      subtypes: [template === "class" ? "Class" : "Case"],
+      subtypes: [isClass ? "Class" : "Case"],
       rarity: "uncommon",
       colorIdentity: SAMPLE_COLOR_IDENTITY[colorKey],
       rulesText:
-        template === "class"
+        isClass
           ? `${CLASS_REMINDER}\nSample text for level 1.\n{2}${symbol}: Level 2\nSample text for level 2, long enough to take two lines.\n{4}${symbol}: Level 3\nSample text for level 3.`
           : `When this Case enters, sample text.\nTo solve — A sample condition. ${CASE_SOLVE_REMINDER}\nSolved — Sample text for the solved Case.`,
       flavorText: null,

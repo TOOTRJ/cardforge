@@ -102,6 +102,9 @@ describe("the declared pair masters", () => {
       // …and the Universes Beyond frames' forty (TODO 4.25): their M15
       // twins' dresses.
       m15ub: 20, m15ubartifact: 10, m15ubland: 10,
+      // …and the Universes Beyond Vehicle's ten (a 4.25 follow-up: m15ubartifact's
+      // split over the bronze frame).
+      m15ubvehicle: 10,
       // …and the full-art tokens' sixty (TODO 4.48's central split).
       m20token: 10, m20tokentext: 10, m20tokentall: 10, m20tokenartifact: 10, m20tokenartifacttext: 10, m20tokenartifacttall: 10,
       // …and the extended-art frame's thirty (TODO 4.7 follow-up, owner

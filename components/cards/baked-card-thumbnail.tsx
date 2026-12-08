@@ -192,8 +192,9 @@ export function BakedCardThumbnail({
 
   const label = alt ?? (title?.trim() || "Card");
   // The backdrop behind the bake: the card's own border colour — #101015, or
-  // the printed white / gold of a coloured border (the header says why;
-  // lib/cards/card-border.ts cardBorderBackdropClass).
+  // the printed white / gold / silver of a coloured border (the header says
+  // why; lib/cards/card-border.ts cardBorderBackdropClass: a 2015-frame
+  // silver keeps its black foot at the bottom corners).
   const border = resolveCardBorder(getFrameProfile(previewData.frameStyle?.template), previewData.frameStyle);
   const backdrop = border ? cardBorderBackdropClass(border) : "bg-[#101015]";
   // The #101015 backdrop sits directly behind the image (see the header): it

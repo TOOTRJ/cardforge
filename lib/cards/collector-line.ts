@@ -115,6 +115,9 @@ export const COLLECTOR_TEMPLATES = [
   "m15ub",
   "m15ubartifact",
   "m15ubland",
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up): its bottom border
+  // is m15ubartifact's, pixel for pixel, as m15vehicle's is m15artifact's.
+  "m15ubvehicle",
   // The Zendikar Rising hedron showcase (TODO 4.11, wave 1): ZNR #290–313
   // print the 2015 line where M15 does.
   "fullart",
@@ -155,6 +158,9 @@ export const COLLECTOR_TEMPLATES = [
   // from x 97–99) — the body's black foot is M15's.
   "class",
   "case",
+  // …and their textured looks (TODO 4.5e PR 3): the plain masters' foot.
+  "classnyx",
+  "casenyx",
   // The Lord of the Rings scroll (TODO 4.11, Card Conjurer's 'Scroll'): its
   // black bottom border is the M15 pack's, and LTR / LTC set both lines
   // there within 1–2 px of M15's slot (LTR #470, #712, LTC #422).

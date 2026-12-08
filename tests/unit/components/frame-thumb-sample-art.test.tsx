@@ -247,7 +247,11 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   opaque master grown down round its tall window, no sample).
     // + the futureshifted pair's 2024 redrawing (TODO 4.15d: the 2007 masters
     //   toned, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(133);
+    // + the textured Class and Case (TODO 4.5e PR 3: opaque bodies round
+    //   their tall column, no sample).
+    // + the Universes Beyond Vehicle (a 4.25 follow-up: m15ubartifact's opaque
+    //   window with the bronze frame, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(136);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

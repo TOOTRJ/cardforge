@@ -1,82 +1,115 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CARD_LAYOUT_VERSION,
-  FUTURE_FOLLOWUPS_LAYOUT_VERSION,
-  V79_FUTURE_TEMPLATES,
+  CASE_SEE_THROUGH_C_LAYOUT_VERSION,
+  V79_CASE_SEE_THROUGH_TEMPLATES,
   VERIFICATION_NEUTRAL_VERSIONS,
-  VERIFICATION_SCOPED_VERSIONS,
   VERSION_ROLLOUT,
   classifyForSweep,
   isRenderStale,
   latestSweepVersion,
 } from "@/lib/cards/layout-version";
+import { rebakeVerdictFor } from "@/lib/cards/rebake-batch";
+import { frameGateError } from "@/lib/cards/frame-availability";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import {
+  REPLACED_COLORLESS_MASTER_SINCE,
+  tickPredatesColorlessMaster,
+  verificationState,
+} from "@/lib/cards/frame-verification-state";
+import { verifiedKeysOfRows } from "@/lib/cards/frame-reviews";
+
+vi.mock("server-only", () => ({}));
 
 // ---------------------------------------------------------------------------
-// Layout v79 (#882's check, 2026-12-07): the Future Sight frame's follow-ups
-// change the masters of two looks production had TICKED on their stand-ins
-// (every colour of `future` and `futureland`, by eye, at v78) — a correction
-// of a ticked look, so a bump, "sweep" (the owner signs off the before /
-// after), card-scoped: a land painting one colour on `futureland`, a
-// colourless card that is no artifact on `future` (the lilac frame). Every
-// other card on the two bakes byte-identical — the colourless artifact
-// paints `a`, the bytes `c` held. Verification-neutral: the stale ticks are
-// lib/cards/future-ticks.ts's (tests/unit/cards/future-ticks.test.ts).
-// Renumbered with FUTURE_FOLLOWUPS_LAYOUT_VERSION if another bump merges
+// Layout v79 (TODO 4.5e PR 3, owner decision 12a and answer 7, 2026-12-06):
+// `case/c` becomes the SEE-THROUGH colourless Case MKM #1 prints, where the
+// class pack's artifact frame stood in. A sweep template-scoped to `case`
+// and card-scoped to a card that paints the colourless master (v57's rule):
+// only a colourless Case is re-baked. The visual gate holds main's baseline,
+// so the master swap is a bump. Production ticked `case/c` on 2026-12-07 at
+// v78 — on the stand-in — so the tick is judged AT v79 (the way 5.11a judged
+// the modal bodies' see-through `c`): stale, and it publishes nothing until
+// the row is ticked again; every other Case colour's tick stays fresh.
+// Renumbered with CASE_SEE_THROUGH_C_LAYOUT_VERSION if another bump merges
 // first.
 // ---------------------------------------------------------------------------
 
-const V = FUTURE_FOLLOWUPS_LAYOUT_VERSION;
-const card = (template: string, colors: string[], cardType = "creature", supertype: string | null = null) => ({
+const V = CASE_SEE_THROUGH_C_LAYOUT_VERSION;
+const row = (template: string, colors: string[], version = V - 1) => ({
+  layout_version: version,
+  rendered_image_url: "https://x/y.png",
   frame_style: { template },
+  card_type: "enchantment",
   color_identity: colors,
-  card_type: cardType,
-  supertype,
+  rules_text: "When this Case enters, draw a card.\nTo solve — You control three artifacts.\nSolved — Scry 1.",
 });
 
-describe("v79 — the Future Sight frame's follow-ups", () => {
-  it("is shipped, a sweep (never a badge), the latest sweep, and verification-neutral (its ticks go stale by their own rule)", () => {
-    // Above the ticks it corrects (production's, made at v78) — never a
-    // literal: a renumber (another PR's bump merged first) is one line.
-    expect(V).toBeGreaterThan(78);
+describe(`v${V} — the see-through colourless Case`, () => {
+  it("is shipped, a sweep (never a badge), the latest sweep, and verification-neutral but for `case/c` (below)", () => {
+    expect(V).toBe(79);
     expect(CARD_LAYOUT_VERSION).toBeGreaterThanOrEqual(V);
     expect(VERSION_ROLLOUT[V]).toBe("sweep");
     expect(latestSweepVersion(undefined, V)).toBe(V);
     expect(VERIFICATION_NEUTRAL_VERSIONS).toContain(V);
-    expect(VERIFICATION_SCOPED_VERSIONS[V]).toEqual([]);
-    expect([...V79_FUTURE_TEMPLATES]).toEqual(["future", "futureland"]);
   });
 
-  it("is card-scoped: a land painting one colour on `futureland`, a colourless non-artifact on `future` — nothing else", () => {
-    const stale = (c: ReturnType<typeof card>) => isRenderStale(V - 1, c.frame_style.template, undefined, V, c as never);
-    for (const colour of ["white", "blue", "black", "red", "green"]) expect(stale(card("futureland", [colour], "land")), colour).toBe(true);
-    // The plain land (`c`) and its stand-in `m` keep their master.
-    expect(stale(card("futureland", ["colorless"], "land"))).toBe(false);
-    expect(stale(card("futureland", ["white", "blue"], "land"))).toBe(false);
-    expect(stale(card("futureland", ["white", "blue", "black"], "land"))).toBe(false);
-    // The lilac frame: a colourless card that is no artifact…
-    expect(stale(card("future", ["colorless"], "instant"))).toBe(true);
-    expect(stale(card("future", ["colorless"], "creature"))).toBe(true);
-    // …never a colourless artifact (`a`, the bytes `c` held), by card type or supertype word.
-    expect(stale(card("future", ["colorless"], "artifact"))).toBe(false);
-    expect(stale(card("future", ["colorless"], "creature", "Artifact"))).toBe(false);
-    // The 2007 spell colours keep their masters.
-    for (const colour of ["white", "blue", "black", "red", "green"]) expect(stale(card("future", [colour])), colour).toBe(false);
-    expect(stale(card("future", ["white", "blue"]))).toBe(false);
-    // A row that doesn't carry what the scope reads is affected.
-    expect(isRenderStale(V - 1, "futureland", undefined, V, { frame_style: { template: "futureland" } } as never)).toBe(true);
-    // No other template moves.
-    for (const t of FRAME_TEMPLATE_VALUES.filter((t) => t !== "future" && t !== "futureland")) {
-      expect(isRenderStale(V - 1, t, undefined, V, card(t, ["colorless"], "instant") as never), t).toBe(false);
+  it("is scoped to `case`, and on it to a card that paints the colourless master", () => {
+    expect([...V79_CASE_SEE_THROUGH_TEMPLATES]).toEqual(["case"]);
+    for (const t of FRAME_TEMPLATE_VALUES) {
+      expect(isRenderStale(V - 1, t, undefined, V, { frame_style: { template: t }, color_identity: ["colorless"] } as never), t).toBe(t === "case");
     }
+    expect(isRenderStale(V - 1, "case", undefined, V, { frame_style: { template: "case" }, color_identity: ["blue"] } as never)).toBe(false);
+    expect(isRenderStale(V - 1, "case", undefined, V, { frame_style: { template: "case" }, color_identity: ["white", "blue"] } as never)).toBe(false);
   });
 
-  it("the auto-rebake's read: a stored green land on `futureland` re-bakes, the plain land and the 2007 spells are stamped", () => {
-    const row = (c: ReturnType<typeof card>) => ({ ...c, layout_version: V - 1, rendered_image_url: "https://x/y.png" });
-    expect(classifyForSweep(row(card("futureland", ["green"], "land")))).toBe("rebake");
-    expect(classifyForSweep(row(card("future", ["colorless"], "instant")))).toBe("rebake");
-    expect(classifyForSweep(row(card("futureland", ["colorless"], "land")))).toBe("stamp");
-    expect(classifyForSweep(row(card("future", ["red"])))).toBe("stamp");
-    expect(classifyForSweep(row(card("future", ["colorless"], "artifact")))).toBe("stamp");
+  it(`the auto-rebake's read: every other card stamped under v${V} is STAMPED, never re-baked — only a colourless Case would be`, () => {
+    for (const [t, colors] of [["case", ["blue"]], ["class", ["colorless"]], ["casenyx", ["blue"]], ["m15", ["colorless"]]] as const) {
+      expect(classifyForSweep(row(t, [...colors])), `${t} ${colors}`).toBe("stamp");
+      expect(rebakeVerdictFor(row(t, [...colors]) as never, { kind: "sweep" }), `${t} ${colors}`).toBe("stamp");
+    }
+    expect(rebakeVerdictFor(row("case", ["colorless"]) as never, { kind: "sweep" })).toBe("rebake");
+    // (Judged with v79 the current version: a later bump that doesn't touch
+    // the frame — v80, the Future Sight follow-ups — stamps it.)
+    expect(classifyForSweep(row("case", ["colorless"], V), undefined, { current: V })).toBe("current");
+  });
+
+  it("…and a card goes onto `case/c` only where it is ticked: the save's gate refuses it otherwise", () => {
+    const keys = ["w", "u", "b", "r", "g", "c", "m"];
+    const everyOther = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => keys.map((k) => frameComboKey(t, k))).filter((k) => k !== "case/c"));
+    expect(frameGateError("case", ["colorless"], everyOther, { cardType: "enchantment" })).not.toBeNull();
+    expect(frameGateError("case", ["colorless"], new Set([...everyOther, "case/c"]), { cardType: "enchantment" })).toBeNull();
+  });
+
+  it(`judges a \`case/c\` tick AT v${V}: one from before verified the stand-in — stale, and it publishes nothing`, () => {
+    expect(REPLACED_COLORLESS_MASTER_SINCE).toEqual({ case: V });
+    const tick = (colorKey: string, version: number | null) =>
+      verificationState({ verified: true, verifiedLayoutVersion: version, verifiedOverrideHash: version === null ? null : "none", colorKey }, "case", "none", V);
+    // Production's tick: 2026-12-07, at v78, on the stand-in.
+    const old = tick("c", V - 1);
+    expect(old.verified).toBe(true);
+    expect(old.stale).toBe(true);
+    expect(old.reasons.join(" ")).toContain(`colourless master was replaced at layout v${V}`);
+    expect(tick("c", null).stale).toBe(true); // a pre-0115 tick too
+    expect(tick("c", V).stale).toBe(false);
+    // Every other Case colour, and every other template's `c`, stays fresh.
+    for (const k of ["w", "u", "b", "r", "g", "m"]) expect(tick(k, V - 1).stale, k).toBe(false);
+    expect(tickPredatesColorlessMaster("class", "c", V - 1)).toBe(false);
+    expect(tickPredatesColorlessMaster("casenyx", "c", V - 1)).toBe(false);
+    expect(tickPredatesColorlessMaster("case", "u", V - 1)).toBe(false);
+    expect(tickPredatesColorlessMaster("case", "c", V - 1)).toBe(true);
+    expect(tickPredatesColorlessMaster("case", "c", V)).toBe(false);
+  });
+
+  it("…and the verified keys (the creator, every save gate, the import's landing, the AI) leave the old `case/c` tick out", () => {
+    const rows = [
+      { template: "case", color_key: "c", verified_layout_version: V - 1 },
+      { template: "case", color_key: "u", verified_layout_version: V - 1 },
+      { template: "class", color_key: "c", verified_layout_version: V - 1 },
+    ];
+    expect(verifiedKeysOfRows(rows)).toEqual(["case/u", "class/c"]);
+    expect(verifiedKeysOfRows([{ template: "case", color_key: "c", verified_layout_version: null }])).toEqual([]);
+    expect(verifiedKeysOfRows([{ template: "case", color_key: "c", verified_layout_version: V }])).toEqual(["case/c"]);
   });
 });

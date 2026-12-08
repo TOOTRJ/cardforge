@@ -40,6 +40,7 @@ import {
   type HoloStampSwitch,
 } from "@/lib/cards/holo-stamp";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { resolveListStamp } from "@/lib/cards/list-stamp";
 import type { FormValues } from "@/lib/creator/form-types";
 import type { FrameStyle } from "@/types/card";
 
@@ -220,5 +221,42 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
         </SwitchRow>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * The List's stamp's switch (TODO 4.76; lib/cards/list-stamp.ts): shown
+ * wherever the frame draws the stamp (FrameProfile.listStamp — the 2015
+ * frame's black-bordered fronts and the 1997, 2003 and Future Sight frames)
+ * unless the card is DRAWN with a coloured border, white, gold or silver — the
+ * renderers' own rule, resolveListStamp, read here as if the switch were
+ * on: The List printed no white-, gold- or silver-bordered card, and the old frames'
+ * tab is the border's black. A colour the form still holds on a frame that
+ * draws no such border (Retro → M15 in the creator) draws the black border
+ * — and the stamp — so the switch stays. An ADDITION that
+ * starts OFF on every card — a new one included (a reprint marker is a
+ * printing's, never a default) — so it has no "New:" hint: its stored key
+ * is `true` or absent, and "never set" and "switched off" are the same
+ * card. An import of a `plst` printing turns it on.
+ */
+export function ListStampSwitch() {
+  const { control, setValue } = useFormContext<FormValues>();
+  const [template, listStamp, border] = useWatch({
+    control,
+    name: ["frame_style.template", "frame_style.listStamp", "frame_style.border"],
+  });
+  // The renderers' own rule, asked as if the switch were on: the frame
+  // declares the stamp and does not draw this card with a coloured border
+  // (white or gold: The List printed neither).
+  if (!resolveListStamp(getFrameProfile(template), { listStamp: true, border })) return null;
+  return (
+    <SwitchRow
+      anatomy="listStamp"
+      on={listStamp === true}
+      hint={null}
+      // Off is no key at all: a new card that never turns it on sends what
+      // it always did.
+      onToggle={(next) => setValue("frame_style.listStamp", next ? true : undefined, { shouldDirty: true })}
+    />
   );
 }

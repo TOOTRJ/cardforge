@@ -2,24 +2,24 @@ import { FUTURE_FOLLOWUPS_LAYOUT_VERSION } from "@/lib/cards/layout-version";
 
 // ---------------------------------------------------------------------------
 // The Future Sight frame's ticks across its follow-ups (TODO 4.15b / 4.15c,
-// layout v79 — #882's check, owner 2026-12-07): production ticked every
+// layout v80 — #882's check, owner 2026-12-07): production ticked every
 // colour of `future` and `futureland` at v78, by eye, on looks this change
 // replaces. A tick made before FUTURE_FOLLOWUPS_LAYOUT_VERSION judged the
 // OLD look, so it publishes nothing of what changed — the 5.11a way
 // (lib/cards/dfc.ts seeThroughTickKeys):
 //
-//   • `future/c` was the ARTIFACT frame. Since v79 a colourless ARTIFACT
+//   • `future/c` was the ARTIFACT frame. Since v80 a colourless ARTIFACT
 //     still paints it (`a`, the very bytes), but any other colourless card
 //     paints the LILAC see-through frame (FUT #115 Ghostfire). A `c` tick
-//     before v79 keeps publishing the artifact (the `future/c` key), and the
-//     lilac is published only by a `c` tick at v79 or later — the derived key
+//     before v80 keeps publishing the artifact (the `future/c` key), and the
+//     lilac is published only by a `c` tick at v80 or later — the derived key
 //     FUTURE_LILAC_KEY, which the gates ask of a colourless card that is no
 //     artifact (lib/cards/frame-availability.ts lilacReviewKey).
 //   • `futureland/<w u b r g>` drew the PLAIN land (render stand-ins ticked
-//     by eye); since v79 they are the land in one colour (Dryad Arbor's
+//     by eye); since v80 they are the land in one colour (Dryad Arbor's
 //     build). `futureland/m` keeps its master, but its tick now publishes
 //     the ten two-colour lands (a pair rides its template's `m` tick). A
-//     tick of any of the six before v79 publishes nothing: they are left out
+//     tick of any of the six before v80 publishes nothing: they are left out
 //     of the verified set until ticked again (futureStaleTickKeys).
 //
 // And the 2024 redrawing's land (TODO 4.15d): `futurelandreprint/<w u b r
@@ -40,7 +40,7 @@ export const FUTURE_FOLLOWUPS_TICK_SINCE = FUTURE_FOLLOWUPS_LAYOUT_VERSION;
  *  (lib/cards/dfc.ts seeThroughColorlessKey). */
 export const FUTURE_LILAC_KEY = "future/c:see-through";
 
-/** The `futureland` keys whose tick before v79 judged a stand-in that is
+/** The `futureland` keys whose tick before v80 judged a stand-in that is
  *  gone (w u b r g) or now publishes the new pairs (m). */
 export const FUTURE_LAND_RETICK_KEYS: readonly string[] = ["w", "u", "b", "r", "g", "m"];
 
@@ -49,7 +49,7 @@ export const FUTURE_LAND_RETICK_KEYS: readonly string[] = ["w", "u", "b", "r", "
  *  printed no land in one or two colours, and they have no reference. A
  *  tick of them, whenever made, publishes nothing: a coloured build would
  *  otherwise be a correction of a look ticked by eye, as 4.15b's 2007 land
- *  became at v79. (`c` and `m` are printed: the plain land.) */
+ *  became at v80. (`c` and `m` are printed: the plain land.) */
 export const FUTURE_LAND_REPRINT_STAND_IN_KEYS: readonly string[] = ["w", "u", "b", "r", "g"];
 
 type TickRow = { template: string; color_key: string; verified?: boolean | null; verified_layout_version?: number | null };
@@ -57,7 +57,7 @@ type TickRow = { template: string; color_key: string; verified?: boolean | null;
 const before = (row: Pick<TickRow, "verified_layout_version">) => (row.verified_layout_version ?? -1) < FUTURE_FOLLOWUPS_TICK_SINCE;
 
 /** The combo keys ("template/color") of rows whose tick publishes nothing:
- *  `futureland/<w u b r g m>` ticked before v79 (too old to publish what the
+ *  `futureland/<w u b r g m>` ticked before v80 (too old to publish what the
  *  combo draws now) and `futurelandreprint/<w u b r g>` whenever ticked (a
  *  stand-in with no print). The verified-key readers leave them out
  *  (lib/cards/frame-reviews.ts verifiedKeysOfRows). */
@@ -71,7 +71,7 @@ export function futureStaleTickKeys(rows: readonly TickRow[]): Set<string> {
 }
 
 /** The derived keys a set of rows publishes: FUTURE_LILAC_KEY for a
- *  verified `future/c` row ticked at v79 or later. */
+ *  verified `future/c` row ticked at v80 or later. */
 export function futureTickKeys(rows: readonly TickRow[]): string[] {
   const out: string[] = [];
   for (const row of rows) {

@@ -311,7 +311,9 @@ describe("pairMasterLayers — the pair masters, over the verified masters' file
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs, ...pairs.map((pair) => `${pair}-h`)]);
         continue;
       }
-      if (template === "m15ubartifact" || template === "m15ubland") {
+      // (…and the Universes Beyond Vehicle, a 4.25 follow-up: m15ubartifact's
+      // split over the pack's bronze frame.)
+      if (template === "m15ubartifact" || template === "m15ubland" || template === "m15ubvehicle") {
         expect(builtColors(def as Parameters<typeof builtColors>[0]), template).toEqual(["w", "u", "b", "r", "g", "c", "m", ...pairs]);
         continue;
       }

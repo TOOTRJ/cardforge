@@ -1,5 +1,5 @@
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
-import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { caseTextFits, classTextFits } from "@/lib/cards/class-case";
 
@@ -84,3 +84,26 @@ function classCaseTemplates(): ReadonlySet<string> {
 /** withoutClassCaseFrames' answer per list (a list is not changed in place:
  *  the verified keys are built once and read). */
 const WITHOUT_CLASS_CASE = new WeakMap<ReadonlySet<string>, ReadonlySet<string>>();
+
+/** The TEXTURED (starfield) look of each plain Class / Case frame (TODO
+ *  4.5e PR 3, owner decision 11a): stored templates of their own, the plain
+ *  body with the frame field the printed starfield. */
+const TEXTURED_CLASS_LOOKS: Readonly<Record<string, FrameTemplate>> = { class: "classnyx", case: "casenyx" };
+
+/** The textured look of a plain Class / Case frame (`class` → `classnyx`),
+ *  or null for any other template. */
+export function texturedClassLookOf(template: string | null | undefined): FrameTemplate | null {
+  return template ? (TEXTURED_CLASS_LOOKS[template] ?? null) : null;
+}
+
+/** The plain frame of a textured Class / Case look (`classnyx` → `class`),
+ *  or null for any other template. */
+export function plainClassLookOf(template: string | null | undefined): FrameTemplate | null {
+  const found = Object.entries(TEXTURED_CLASS_LOOKS).find(([, textured]) => textured === template);
+  return found ? (found[0] as FrameTemplate) : null;
+}
+
+/** True on a textured Class / Case look (it draws the Nyx starfield). */
+export function isTexturedClassLook(template: string | null | undefined): boolean {
+  return plainClassLookOf(template) !== null;
+}

@@ -70,9 +70,10 @@ export const BULK_LOOK_HINTS: Record<BulkLook, string> = {
 };
 
 /** The border, on the frames that draw a coloured one (the 1997 and 2003
- *  frames — lib/cards/card-border.ts: white, TODO 4.30; gold, TODO 4.69).
+ *  frames — lib/cards/card-border.ts: white, TODO 4.30; gold, TODO 4.69;
+ *  silver, TODO 4.78, which the 2015 frame draws too).
  *  "keep" = the printing's. */
-export const BULK_BORDER_VALUES = ["keep", "black", "white", "gold"] as const;
+export const BULK_BORDER_VALUES = ["keep", "black", "white", "gold", "silver"] as const;
 export type BulkBorder = (typeof BULK_BORDER_VALUES)[number];
 
 export const BULK_BORDER_LABELS: Record<BulkBorder, string> = {
@@ -80,6 +81,7 @@ export const BULK_BORDER_LABELS: Record<BulkBorder, string> = {
   black: "Black",
   white: "White",
   gold: "Gold",
+  silver: "Silver",
 };
 
 /** The set symbol. An import draws none (the collector line keeps the

@@ -117,7 +117,8 @@ describe("bake path = preview path", () => {
     // …and the futureshifted land's 10 (TODO 4.15b: the rim and box blended).
     // …and the futureshifted 2024 redrawing's 20 (TODO 4.15d: the rim split
     // and the hybrid split).
-    expect(pairKeys).toBe(680);
+    // …and the Universes Beyond Vehicle's 10 (a 4.25 follow-up: m15ubartifact's split).
+    expect(pairKeys).toBe(690);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -167,7 +168,8 @@ describe("bake path = preview path", () => {
         // The Universes Beyond frames (4.25): their own crown band and
         // triangle notch.
         // …and the saga creature's triangle (4.5d): the same notch pieces.
-        const ub = template === "m15ub" || template === "m15ubartifact" || template === "m15ubland" || (template === "sagacreature" && slot.anatomy === "holoStamp");
+        // (…and the Universes Beyond Vehicle, a 4.25 follow-up: the same two.)
+        const ub = template === "m15ub" || template === "m15ubartifact" || template === "m15ubland" || template === "m15ubvehicle" || (template === "sagacreature" && slot.anatomy === "holoStamp");
         // The modal strip riders (5.1c): each modal template's own strip
         // folder, <template>/strip/<key>.
         const folder =
@@ -279,8 +281,8 @@ describe("bake path = preview path", () => {
                                     : template === "m15fullartlandub"
                                       ? // …and the Universes Beyond full-art basic's black notch (4.25 / 4.39).
                                         "m15fullartlandubholostamp"
-                                    : template === "class" || template === "case"
-                                      ? // …and the Class and Case frames' risen border (4.5e PR 2).
+                                    : template === "class" || template === "case" || template === "classnyx" || template === "casenyx"
+                                      ? // …and the Class and Case frames' risen border (4.5e PR 2; their textured looks, PR 3).
                                         "classholostamp"
                                       : "m15holostamp"
               : template === "fullart"
@@ -314,6 +316,9 @@ describe("bake path = preview path", () => {
                     : template.startsWith("m20token")
                       ? // The full-art token's floating crown band (4.48).
                         "m20tokencrown"
+                    : template.startsWith("m15token")
+                      ? // …and the 2014–19 arch's gold one (4.53b).
+                        "m15tokencrown"
                       : template === "lotrscroll"
                         ? // The Lord of the Rings scroll's own crown band (4.11).
                           "lotrscrollcrown"
@@ -436,8 +441,11 @@ describe("bake path = preview path", () => {
     // …and the Modern Horizons 2 sketch walker's (a 4.67 follow-up): 7 keys +
     // 10 pairs.
     // …and the Class and Case frames' (TODO 4.5e PR 2): ONE key each (`k`,
-    // the black border risen — the same piece over every master).
-    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 2);
+    // the black border risen — the same piece over every master) — and
+    // their textured looks' (PR 3): the same one key each.
+    // …and the Universes Beyond Vehicle's (a 4.25 follow-up): the Universes
+    // Beyond slot whole, its 9 bar keys + 10 pairs.
+    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

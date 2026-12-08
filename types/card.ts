@@ -407,6 +407,12 @@ export const FRAME_TEMPLATE_VALUES = [
   "m15ub",
   "m15ubartifact",
   "m15ubland",
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up, owner approval
+  // 2026-12-07): the pack's bronze 'Vehicle Frame' and brown plate in the
+  // streaked dress — the Vehicle frame's Universes Beyond look, for a card
+  // whose subtype says Vehicle. A pick or an import only, never a new
+  // card's frame (lib/creator/card-kinds.ts SUBTYPE_DRESSES `follow: false`).
+  "m15ubvehicle",
   "m15snow",
   "m15snowland",
   "m15devoid",
@@ -629,6 +635,8 @@ export const FRAME_TEMPLATE_VALUES = [
   // changes.
   "class",
   "case",
+  "classnyx",
+  "casenyx",
   // Showcase set families (popular recent sets).
   "lotr",
   "lotrscroll",
@@ -886,6 +894,7 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   m15ub: "Universes Beyond",
   m15ubartifact: "Universes Beyond Artifact",
   m15ubland: "Universes Beyond Land",
+  m15ubvehicle: "Universes Beyond Vehicle",
   m15snow: "Snow",
   m15snowland: "Snow Land",
   m15devoid: "Devoid",
@@ -959,6 +968,8 @@ export const FRAME_TEMPLATE_LABELS: Record<FrameTemplate, string> = {
   room: "Room",
   class: "Class",
   case: "Case",
+  classnyx: "Class (textured)",
+  casenyx: "Case (textured)",
   lotr: "Ring",
   lotrscroll: "Scroll",
   // Set-relative: the picker prints "Strixhaven — Mystical Archive".
@@ -1127,6 +1138,7 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   m15ub: "m15",
   m15ubartifact: "m15",
   m15ubland: "m15",
+  m15ubvehicle: "m15",
   m15snow: "m15",
   m15snowland: "m15",
   m15devoid: "m15",
@@ -1189,6 +1201,8 @@ export const FRAME_TEMPLATE_SET: Record<FrameTemplate, FrameSet> = {
   room: "m15",
   class: "m15",
   case: "m15",
+  classnyx: "m15",
+  casenyx: "m15",
   lotr: "lotr",
   lotrscroll: "lotr",
   mysticalarchive: "strixhaven",
@@ -1440,7 +1454,9 @@ export const TEMPLATE_SKIN_VARIANTS: Partial<
   // …and the station frame (TODO 4.27a), a Spacecraft's, with its
   // borderless dress (step 2; the extended-art one is an M15 treatment,
   // offered through its set).
-  m15artifact: ["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact"],
+  // …and the Universes Beyond Vehicle (TODO 4.25 follow-up), last: a pick
+  // for a Vehicle, never followed.
+  m15artifact: ["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle"],
   // The planeswalker kind's borderless dresses (frames plan 4.33): the tall
   // one follows the ability rows (walkerRowsFrameFor).
   m15pw: ["m15borderlesspw", "m15borderlesspwtall"],
@@ -1511,9 +1527,9 @@ export const RULES_ALIGN_VALUES = ["left", "center"] as const;
 export type RulesAlign = (typeof RULES_ALIGN_VALUES)[number];
 
 /** A card's border colour as the creator's form holds it (TODO 4.30 white,
- *  4.69 gold); a stored frame_style names "white" or "gold" only — absent
- *  is the black border. */
-export const CARD_BORDER_VALUES = ["black", "white", "gold"] as const;
+ *  4.69 gold, 4.78 silver); a stored frame_style names "white", "gold" or
+ *  "silver" only — absent is the black border. */
+export const CARD_BORDER_VALUES = ["black", "white", "gold", "silver"] as const;
 export type CardBorder = (typeof CARD_BORDER_VALUES)[number];
 
 export type FrameStyle = {
@@ -1588,14 +1604,16 @@ export type FrameStyle = {
    *  Ninth Edition — the white over the frame's black border and the black
    *  keyline round the frame box (lib/cards/white-border.ts); "gold" the
    *  World Championship decks' gold border, the gold over the frame's black
-   *  border and no keyline (lib/cards/gold-border.ts); absent = black,
-   *  today's look (the stored key is "white", "gold" or absent — the
+   *  border and no keyline (lib/cards/gold-border.ts); "silver" the
+   *  Un-sets' silver border (lib/cards/silver-border.ts — on the 2015 frame
+   *  the bottom border stays black); absent = black,
+   *  today's look (the stored key is "white", "gold", "silver" or absent — the
    *  owner's "Black" removes it). A NEW card starts black: a coloured
    *  border is a printing choice, not a default; an import follows its
    *  printing's `border_color`. Drawn only on a template whose PROFILES
    *  entry declares that colour (`whiteBorder` / `goldBorder`: the 1997 and
-   *  2003 frames); the save drops it anywhere else (lib/cards/anatomy.ts
-   *  normalizeAnatomy). */
+   *  2003 frames; `silverBorder`: those and m15 / m15artifact / m15land); the
+   *  save drops it anywhere else (lib/cards/anatomy.ts normalizeAnatomy). */
   border?: CardBorder;
   /** CARDNAME / `~` (TODO 6.2, lib/cards/self-name.ts): absent = they draw
    *  as the card's name (every new card). "literal" = a card stored before
@@ -1648,6 +1666,17 @@ export type FrameStyle = {
    *  a flavour-name printing too; every save drops it on any other frame
    *  (normalizeAnatomy). The bordered frames' plate (6.3) has no switch. */
   nicknamePlate?: boolean;
+  /** The List's stamp (TODO 4.76): an ADDITION, opt-in per card. `true`
+   *  prints the white planeswalker symbol The List prints in the
+   *  bottom-left corner of its reprints (on the 1997, 2003 and Future Sight
+   *  frames over a black tab cut into the frame's corner; lib/cards/
+   *  list-stamp.ts) — on a frame whose PROFILES entry declares `listStamp`,
+   *  the front face only, never with the white border. Stored as `true` or
+   *  not at all (the creator's form and an edit's patch also say `false`):
+   *  a NEW card starts off, an import of a `plst` printing turns it on, a
+   *  remix keeps its parent's; every save drops it on a frame that declares
+   *  none (normalizeAnatomy). */
+  listStamp?: boolean;
 };
 
 // ---------------------------------------------------------------------------

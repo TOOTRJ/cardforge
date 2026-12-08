@@ -185,7 +185,7 @@ describe("createCardAction — a new card starts black, and stores \"white\" onl
     }
   });
 
-  it.each([["\"silver\"", "silver"], ["\"White\"", "White"], ["true", true], ["a colour", "#ffffff"]])("refuses border %s and writes nothing", async (_name, bad) => {
+  it.each([["\"yellow\"", "yellow"], ["\"White\"", "White"], ["true", true], ["a colour", "#ffffff"]])("refuses border %s and writes nothing", async (_name, bad) => {
     const stub = db();
     const result = await createCardAction(payload({ frame_style: { template: "modern", border: bad } }));
     expect(result.ok).toBe(false);
@@ -225,7 +225,7 @@ describe("updateCardAction — the border flips through frame_anatomy alone", ()
     expect("border" in (styleOf(stub, "update") ?? {})).toBe(false);
   });
 
-  it.each([["\"silver\"", { border: "silver" }], ["true", { border: true }], ["null", { border: null }]])("refuses a crafted frame_anatomy with border %s and writes nothing", async (_name, bad) => {
+  it.each([["\"yellow\"", { border: "yellow" }], ["true", { border: true }], ["null", { border: null }]])("refuses a crafted frame_anatomy with border %s and writes nothing", async (_name, bad) => {
     state.existing = stored({ frame_style: { template: "modern" } });
     const stub = db();
     const result = await updateCardAction(CARD, { frame_anatomy: bad });

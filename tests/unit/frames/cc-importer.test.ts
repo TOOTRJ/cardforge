@@ -256,6 +256,8 @@ describe("Card Conjurer recipe", () => {
       "m15ub",
       "m15ubartifact",
       "m15ubland",
+      // …and its Vehicle (TODO 4.25 follow-up; tests/unit/creator/ub-vehicle-frame.test.ts).
+      "m15ubvehicle",
       // The Vehicle frame (TODO 4.5c; tests/unit/frames/vehicle-importer.test.ts).
       "m15vehicle",
       "m20token",
@@ -2127,7 +2129,10 @@ describe("provenance and hygiene", () => {
     // …and the adventure frame's (TODO 4.6f): the same cut of the published
     // m15crown bands (scripts/build-adventure-crown.mjs; its own test:
     // tests/unit/frames/adventure-crown-pairs.test.ts).
-    const PIPGLYPH_DERIVED_BANDS: Record<string, string> = { nyxcrown: "m15nyxcrown", adventurecrown: "m15crown" };
+    // …and the arch token's gold crown (TODO 4.53b): PipGlyph's own tone of
+    // the published m20tokencrown band (scripts/build-token-arch-crown.mjs;
+    // its own test: tests/unit/frames/arch-token-crown.test.ts).
+    const PIPGLYPH_DERIVED_BANDS: Record<string, string> = { nyxcrown: "m15nyxcrown", adventurecrown: "m15crown", m15tokencrown: "m20tokencrown" };
     // …and the arch token's tall box (TODO 4.55): PipGlyph's own cut of the
     // published text-box masters (scripts/build-token-tall-frames.mjs; the
     // cut's own test: tests/unit/frames/token-tall-recut.test.ts).
@@ -2306,6 +2311,14 @@ describe("provenance and hygiene", () => {
         // …and its plates (--only reprint-plates: the published future/pt
         // plates toned onto the 2024 prints'; no master of its own).
         "futurereprintplates",
+        // …and the textured Class and Case and the see-through Case (TODO
+        // 4.5e PR 3): PipGlyph's composites (scripts/build-class-nyx-
+        // frames.mjs, scripts/build-case-see-through.mjs) of published
+        // masters and Card Conjurer's token Nyx at the pinned commit; their
+        // own test: tests/unit/frames/class-nyx-and-see-through.test.ts.
+        "classnyx",
+        "casenyx",
+        "caseseethrough",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

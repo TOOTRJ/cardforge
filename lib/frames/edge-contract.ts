@@ -242,6 +242,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15ub: ALL_BORDER,
   m15ubartifact: ALL_BORDER,
   m15ubland: ALL_BORDER,
+  // …and its Vehicle (TODO 4.25 follow-up: the pack's 'Vehicle Frame'
+  // through the M15 Border and Frame masks): black on every edge.
+  m15ubvehicle: ALL_BORDER,
   // The Innistrad: Double Feature frame and its land dress (TODO 5.9, Card
   // Conjurer's 'Double Feature (DBL)' pack, frames bucket): the regular M15
   // frame's black border all round, as every DBL printing draws it.
@@ -393,6 +396,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // black border, whole (the importer only rounds its corners).
   class: ALL_BORDER,
   case: ALL_BORDER,
+  // …and their textured looks (TODO 4.5e PR 3): the plain masters' border.
+  classnyx: ALL_BORDER,
+  casenyx: ALL_BORDER,
   // The showcase families, declared as the treatment prints; each master's
   // transparent outer ring is 4.35's / 4.11's to fix.
   // The Bloomburrow anime (BLB #343–355), since TODO 4.11 / 4.35 (layout
