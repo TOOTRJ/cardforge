@@ -2134,9 +2134,9 @@ Rules and gotchas:
   (`tests/parity/regions.ts`). Imports: the `future` rule — main's M15
   landing (nearest) until verified in the colour, then exact on the 2007
   drawing's plain cards — Ghostfire on the lilac `c`, Dryad Arbor on the
-  green land, the five duals on their pairs (4.15b); nearest with their
-  reasons: `future-redrawn` (the 2024 redrawing, 4.15d) and a two-colour
-  spell (the redrawing's alone). Its full-art TEXTLESS body (TODO 4.15c):
+  green land, the five duals on their pairs (4.15b); a printing released
+  on or after `FUTURE_REDRAWN_FROM` (2024-08-02) is the 2024 redrawing's
+  (below). Its full-art TEXTLESS body (TODO 4.15c):
   `futuretextless`, a pick-only Variation of Future Sight (2007)
   (`TEMPLATE_SKIN_VARIANTS.future`, `PICK_ONLY_FRAMES`, ask-only with the
   frame's five spell kinds) — the published spell masters grown down 546 px
@@ -2159,9 +2159,61 @@ Rules and gotchas:
   `isFrameComboAvailable` and `verifiedKeysForType`); `futureland/<w u b r g
   m>` before v80 are left out of the verified set (`futureStaleTickKeys` in
   `verifiedKeysOfRows`); the admin checklist marks them stale
-  (`futureTickStaleReason`). `docs/FRAMES.md` "The Future Sight frame
-  (4.15)", "The lilac colourless frame (4.15b)", "The futureshifted land in
-  its colours (4.15b)", "The futureshifted textless body (4.15c)".
+  (`futureTickStaleReason`). Its 2024 REDRAWING (TODO 4.15d, owner
+  2026-12-06: its own frame): `futurereprint` / `futurelandreprint`, a
+  pick-only Variation of Future Sight (2007)
+  (`TEMPLATE_SKIN_VARIANTS.future` / `.futureland`, `PICK_ONLY_FRAMES`,
+  ask-only with the 2007 kinds) — Card Conjurer's pack on 4.15's cut toned
+  onto the per-pixel median of the 2024 prints (`scripts/lib/future-2024.mjs`
+  `FUTURE_TONES_2024`; the translucent type bar takes the title bar's tone,
+  `futureReprintRegions`), its plates toned the same way
+  (`FUTURE_PLATE_TONES_2024`, `--only reprint-plates`), `c` the blue-silver
+  ARTIFACT frame (`COLORLESS_ARTIFACT_FRAMES`: every colourless 2024
+  printing is an artifact — no lilac). `futurelandreprint` is the plain land
+  under every key: `c` and `m` are printed (a land tapping for every colour
+  imports as `m` and prints plain), `w u b r g` are stand-ins with no print
+  and no reference — a tick of them, whenever made, publishes nothing
+  (`FUTURE_LAND_REPRINT_STAND_IN_KEYS` in `lib/cards/future-ticks.ts`; a
+  coloured build would otherwise be a correction of a look ticked by eye,
+  as 4.15b's 2007 land became at v80). The
+  name 82 px, type line 68 px, artist 56 px set lower (`FUTURE_REPRINT_*`),
+  the P/T lower, the © at a WHOLE px (a half-px baseline is placed apart by
+  the two renderers); the set symbol's box stays 2007's
+  (`FUTURE_REPRINT_SET_SYMBOL_BOX_PCT` as `symbolSizePct`: `setSymbolBoxPct`
+  follows the type size, and the larger type line grew the mark into its
+  ring). Its two colours (4.15b's 2024 part, PipGlyph's own
+  derivation, `--only reprint-pairs`; the pairs ride `m`'s tick): `<pair>`
+  the gold card with its RIM in the two colours — the rim is DATA read off
+  MB2 #137 #250–253 once (`scripts/lib/future-2024-rim.json`, never a scan at
+  build time), EVERY pixel of it closed by 6 px and widened only outside the
+  field (the field's flood reaches the box's right tube, which print colours
+  whole), the cost's FIRST colour on the left arc and the second elsewhere by
+  the angle round the window's centre (`futureRimFirstWeight`) — and
+  `<pair>-h` the HYBRID split (MB2 #136 Hogaak: the two colours left to
+  right, 640 → 860 px, the land's TAN bars). Each pair paints its OWN plate
+  (`FrameProfile.pairPlates` → `plateKeyFor` gives `<pair>` / `<pair>-h`; the
+  pair keys are FRAME_PLATE_KEYS, or the bake falls back to `c`): the gold
+  face inside the SECOND colour's rim, and Hogaak's pale grey-olive face
+  (`FUTURE_REPRINT_HYBRID_PLATE_TONE`) inside it with DARK digits on every
+  hybrid key. Imports: the
+  `future/reprint` rule (before `future`) names the 2024 frame once
+  verified, exact there (all 149 with a text box, the two-colour switch on
+  through `printed_two_color_frames`); until then the landing main gave
+  them — the 2007 frame where THAT is verified, nearest with the
+  `future-redrawn` reason (`Outcome.fallbackOnceVerified` →
+  `FrameMatch.onceVerifiedFallback`), else M15 (MB2's three textless
+  printings stay `textless/future`'s); a colourless card that is no
+  artifact never lands or remixes there (the registry's kind misfit asks
+  `colorlessFrameFits`, as the save's gate does). The request log: the old
+  `future+future-redrawn` rows are TAKEN OVER (answered once the 2024 frame
+  for the row's kind is verified, `lib/frames/frame-requests.ts`), and a gap
+  row logged on the 2007 fallback is answered as its M15 row is
+  (`signatureAnsweredOnceVerified` reads `fallbackOnceVerified`). An
+  ADDITION: no bump, no sweep (no card is stored on it; its first ticks are
+  v80's). `docs/FRAMES.md` "The
+  Future Sight frame (4.15)", "The lilac colourless frame (4.15b)", "The
+  futureshifted land in its colours (4.15b)", "The futureshifted textless
+  body (4.15c)", "The futureshifted frame's 2024 redrawing (4.15d)".
 - The coloured borders (TODO 4.30 white, 4.69 gold, 4.78 silver):
   `frame_style.border` (`"white"`, `"gold"`, `"silver"` or absent = black;
   the form and an edit's patch also say `"black"`, never stored) — a card's

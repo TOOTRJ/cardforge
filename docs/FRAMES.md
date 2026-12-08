@@ -3664,7 +3664,7 @@ land under every key (`c` printed — MB2 #239, #241, #242 — and `m` printed
 too: a land that taps for every colour, MB2 #240, #256, #257, MBC #79, #80,
 imports as `m` and prints plain; w u b r g are stand-ins with no print and
 no reference, never to be ticked — a tick by eye would make a later coloured
-build a correction, as 4.15b's 2007 land became at v79). Plates: the pack's,
+build a correction, as 4.15b's 2007 land became at v80). Plates: the pack's,
 toned whole onto the 2024 prints' plate faces (`FUTURE_PLATE_TONES_2024`,
 `scripts/build-future-frames.mjs --only reprint-plates`: they follow the
 bars — blue's cyan, red's red, the artifact's blue-silver); the land's as
