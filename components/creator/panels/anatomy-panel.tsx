@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 import {
   frameAnatomyOf,
   frameBorderColorsOf,
+  frameStyleWithPick,
   pairColorIdentity,
   offersTwoColor,
   twoColorDressOf,
@@ -548,6 +549,7 @@ const BORDER_CHOICES: Record<"black" | CardBorderColor, { label: string; help?: 
   black: { label: "Black" },
   white: { label: "White", help: "White: as core sets printed until 2007, with a thin black line round the frame." },
   gold: { label: "Gold", help: "Gold: as the World Championship decks printed it, 1997–2004." },
+  silver: { label: "Silver", help: "Silver: as the Un-sets printed it (Unglued, Unhinged, Unstable, Unsanctioned)." },
 };
 
 /**
@@ -555,7 +557,7 @@ const BORDER_CHOICES: Record<"black" | CardBorderColor, { label: string; help?: 
  * as ONE single-select chip row named for the field — no switch (three
  * values) and no role on the wrapper (FieldGroup's `control` shape: the
  * radiogroup is named "Border" and described by the help). The form holds
- * "black" for the black border; the save never stores it.
+ * "black" (or no key) for the black border; the save never stores it.
  */
 export function BorderRow({
   colors,
@@ -587,7 +589,14 @@ export function BorderRow({
         layout="wrap"
         size="sm"
         value={picked}
-        onChange={onChange}
+        // The chip SHOWN as picked is no change: ChipGroup fires onChange
+        // for it too, and the form may hold a colour this frame doesn't
+        // draw (a white printing landed on the 2015 frame shows Black) —
+        // writing anything there would mark an untouched import Edited
+        // (#883's check, H2 residual).
+        onChange={(next) => {
+          if (next !== picked) onChange(next);
+        }}
         options={options}
       />
     </div>
@@ -631,7 +640,7 @@ export function AnatomyPanel({
    *  passes false. */
   pairRow?: boolean;
 }) {
-  const { control, setValue, formState, clearErrors } = useFormContext<FormValues>();
+  const { control, setValue, getValues, formState, clearErrors } = useFormContext<FormValues>();
   const [template, crown, twoColor, cardType, cost, colorIdentity, border, partColor, backCost, backColors] = useWatch({
     control,
     name: [
@@ -784,7 +793,20 @@ export function AnatomyPanel({
           </SwitchRow>
         ) : null}
         {showBorder ? (
-          <BorderRow colors={borderColors} value={border} onChange={(next) => setValue("frame_style.border", next, { shouldDirty: true })} />
+          <BorderRow
+            colors={borderColors}
+            value={border}
+            // Black on a card the form opened without a border key takes
+            // the key back out: re-picking the card's own border is no
+            // change (frameStyleWithPick).
+            onChange={(next) =>
+              setValue(
+                "frame_style",
+                frameStyleWithPick(getValues("frame_style"), "border", next, formState.defaultValues?.frame_style?.border),
+                { shouldDirty: true },
+              )
+            }
+          />
         ) : null}
       </div>
     </div>

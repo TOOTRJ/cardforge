@@ -341,7 +341,7 @@ export type ScryfallImportPatch = {
    *  gold-bordered one (TODO 4.69; `border_color`), else absent: the card's
    *  border follows the printing. The save keeps it only where the landed
    *  frame draws that border (the 1997 and 2003 frames). */
-  printed_border?: "white" | "gold";
+  printed_border?: "white" | "gold" | "silver";
   /** `true` for a printing on The List (TODO 4.76; Scryfall's set `plst`,
    *  listStampOfPrinting), else absent: the card's List-stamp switch
    *  follows the printing. The save keeps it only where the landed frame
@@ -1514,12 +1514,12 @@ export function starOfPrinting(card: Pick<ScryfallCard, "finishes">): true | und
 }
 
 /** The border a printing prints, as the import names it (TODO 4.30 white,
- *  4.69 gold): the key only for those two colours — black, borderless,
- *  silver and yellow name none (the black border is absent; the rest are
+ *  4.69 gold, 4.78 silver): the key only for those three colours — black,
+ *  borderless and yellow name none (the black border is absent; yellow is
  *  drawn nowhere yet, the registry's `border` gap). */
-export function printedBorderOf(card: Pick<ScryfallCard, "border_color">): { printed_border?: "white" | "gold" } {
+export function printedBorderOf(card: Pick<ScryfallCard, "border_color">): { printed_border?: "white" | "gold" | "silver" } {
   const border = (card.border_color ?? "").trim().toLowerCase();
-  return border === "white" || border === "gold" ? { printed_border: border } : {};
+  return border === "white" || border === "gold" || border === "silver" ? { printed_border: border } : {};
 }
 
 /**
@@ -2400,9 +2400,14 @@ export function printsTwoColorFrame(card: ScryfallCard, pair: TwoColorPair | nul
  *   • `true` for a printing with the standard crown (printsStandardCrown);
  *   • `false` for a Legendary card printed without one (owner 2026-09-29:
  *     "OFF for M15–RIX legendaries"; the List reprints too — kept as built,
- *     owner 2026-09-30, pick (a));
+ *     owner 2026-09-30, pick (a)) — a Legendary TOKEN too (TODO 4.53b: both
+ *     token designs draw a crown, the 2014–19 arch since 4.53b and the
+ *     full-art design since 4.48, so a token printed without one — TAER #2
+ *     Ragavan, TORI #7 Ashaya and its List reprint, V16 #16 and PCSP #1
+ *     Marit Lage, TA25 #14 Stangg Twin: every one older than Dominaria's
+ *     crown — keeps it off wherever it lands; `crownTokens` below);
  *   • nothing for any other printing — a card the crown doesn't print on
- *     (qualifiesForCrown: not Legendary, or a planeswalker, token, battle or
+ *     (qualifiesForCrown: not Legendary, or a planeswalker, battle or
  *     emblem), whose switch is left to the new-card default.
  */
 export function crownSwitchFromPrinting(
@@ -2411,17 +2416,20 @@ export function crownSwitchFromPrinting(
   face: { cardType?: string | null; supertype?: string | null },
 ): boolean | undefined {
   const effects = (card.frame_effects ?? []).map((e) => e.toLowerCase());
+  // Every token frame draws a token design's own crown (the arch's, 4.53b;
+  // the full-art token's, 4.48), so a Legendary token qualifies here.
+  const crownTokens = true;
   // A showcase that prints a crown (the THB constellation frame, the ZNR
   // hedron frame) follows its printing like any crowned card.
   if (CROWNED_SHOWCASE_SIGNATURES.has(match.signature)) {
     if (printsStandardCrown(card, match)) return true;
-    return qualifiesForCrown(face) ? false : undefined;
+    return qualifiesForCrown(face, crownTokens) ? false : undefined;
   }
   if (effects.includes("showcase") || isShowcaseSignature(match.signature)) {
     return supertypeHasWord(face.supertype, "Legendary") ? false : undefined;
   }
   if (printsStandardCrown(card, match)) return true;
-  return qualifiesForCrown(face) ? false : undefined;
+  return qualifiesForCrown(face, crownTokens) ? false : undefined;
 }
 
 /**
@@ -2655,7 +2663,8 @@ export function mapScryfallToFormPatch(
     printed_star: starOfPrinting(card),
     // …and the holofoil stamp it carries (TODO 4.9c).
     printed_stamp: stampOfPrinting(card),
-    // …and its border (TODO 4.30, 4.69): white or gold, or no key at all.
+    // …and its border (TODO 4.30, 4.69, 4.78): white, gold or silver, or no
+    // key at all.
     ...printedBorderOf(card),
     // …and The List's stamp (TODO 4.76): a `plst` printing's, or no key.
     ...(listStampOfPrinting(card) ? { printed_list_stamp: true as const } : {}),

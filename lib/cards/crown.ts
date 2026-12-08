@@ -395,6 +395,32 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
   m15borderlessstation: {
     m: ref("Hearthhull, the Worldseed", "eoc", "1", "6b913e79-a9f6-44d4-bb37-c4f6f66b8151"),
   },
+  // The 2014–19 arch token's crown (TODO 4.53b): ONE gold band whatever the
+  // token's colour — every legendary arch printing with Scryfall's
+  // `legendary` effect (seven: Scryfall 2026-12-06), by the template and
+  // frame colour key it lands on. The textless arch: GS1 #T1 Mowu (green,
+  // the front of a double-sided token) and TWAR #17 Voja, Friend to Elves for
+  // the gold key (G|W: print splits that frame green | white, the arch draws
+  // gold — the `two-colour` gap; the crown is gold either way, and only the
+  // crown is judged against it: the compare page shows the frame's colours
+  // apart, said in m15token's note in frame-references.json — no gold or
+  // three-colour legendary arch token was printed). The text
+  // box: TDOM #10 Karox Bladewing (red), TMH1 #6 Marit Lage (black). The
+  // artifact text box: TCM2 #15 Tuktuk the Returned (colourless; its type
+  // line has no "Legendary" — the import writes it, legendaryTokenSupertype).
+  // No legendary arch token was printed white, blue, colourless outside the
+  // artifact dress, or with the tall box; those keys have none.
+  m15token: {
+    g: ref("Mowu", "gs1", "T1", "b10441dd-9029-4f95-9566-d3771ebd36bd"),
+    m: ref("Voja, Friend to Elves", "twar", "17", "39475e91-1e71-4546-ae4a-47ea66e47536"),
+  },
+  m15tokentext: {
+    r: ref("Karox Bladewing", "tdom", "10", "7c0cdb0d-f720-4ed2-af08-ced9b54f6702"),
+    b: ref("Marit Lage", "tmh1", "6", "7b993828-e139-4cb6-a329-487accc1c515"),
+  },
+  m15tokenartifacttext: {
+    c: ref("Tuktuk the Returned", "tcm2", "15", "0b1686c8-5ce1-49bd-aae3-dce89578094a"),
+  },
 };
 
 /** The crowned print for a template × frame colour key, or null. */

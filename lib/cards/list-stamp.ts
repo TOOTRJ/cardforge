@@ -35,7 +35,7 @@
 // 2020-03-13: a symbol 20 % larger and 17 px further left; on the old frames
 // a narrow tab, radius 10–15) — they take the look above; the landscape
 // cards (split, Room: the stamp turns with the card); a coloured border —
-// white or gold (The List printed neither — not drawn there).
+// white, gold or silver (The List printed none of them — not drawn there).
 //
 // DRAWN, not an asset: ONE inline SVG on the HD canvas (the tab, when the
 // look has one, then the glyph), stretched over the whole card — the same
@@ -250,7 +250,7 @@ export function wantsListStamp(style: { listStamp?: unknown } | null | undefined
 /**
  * The stamp a card draws on a profile, or null: the profile declares it,
  * the card's switch is on, and the card is not drawn with a coloured border
- * (The List printed no white- or gold-bordered card, and the tab is the
+ * (The List printed no white-, gold- or silver-bordered card, and the tab is the
  * border's black) — a border the card names but its frame does not draw
  * leaves it black, so the stamp stays (lib/cards/card-border.ts, the
  * renderers' rule). Both renderers and the creator read this.

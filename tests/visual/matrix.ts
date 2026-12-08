@@ -2012,6 +2012,25 @@ export function visualCases(): VisualCase[] {
   add("m20tokenartifacttext", "token", "u", "short", { suffix: "@crown", row: legendaryToken("m20tokenartifacttext", {}, true) });
   add("m20tokentext", "token", "wu", "short", { suffix: "@pair-crown", row: legendaryToken("m20tokentext", { twoColor: true }, true) });
   add("m20tokentext", "token", "wu", "short", { suffix: "@pair-crown-hd", preset: "hd", row: legendaryToken("m20tokentext", { twoColor: true }, true) });
+  // TODO 4.53b: the 2014–19 arch token's crown — ONE gold band
+  // (m15tokencrown/m) whatever the token's colour, opt-in per card — NEW
+  // cases, no stored arch token names the switch. Print's colours on each
+  // height and dress: green textless (GS1 #T1 Mowu), a pair drawn gold
+  // (TWAR #17 Voja), the see-through colourless; red and black on the text
+  // box (TDOM #10 Karox Bladewing, TMH1 #6 Marit Lage); the tall box; the
+  // artifact dress's silver (TCM2 #15 Tuktuk) and a coloured artifact — at
+  // the stored bake's size and on foil.
+  add("m15token", "token", "g", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15token", "token", "wu", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15token", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15tokentext", "token", "r", "short", { suffix: "@crown", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "b", "short", { suffix: "@crown", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "r", "short", { suffix: "@crown-hd", preset: "hd", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "g", "short", { suffix: "@crown-foil", finish: "foil", row: legendaryToken("m15tokentext", { finish: "foil" }, true) });
+  add("m15tokentall", "token", "w", "short", { suffix: "@crown", row: legendaryToken("m15tokentall", {}, true) });
+  add("m15tokenartifact", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifact") });
+  add("m15tokenartifacttext", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifacttext", {}, true) });
+  add("m15tokenartifacttall", "token", "u", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifacttall", {}, true) });
   // TODO 4.51: the full-art token's Nyx dress — new templates, no stored
   // card. A Legendary Enchantment token's crown over the starry pill on each
   // of the six, at the stored bake's size and on foil (the generic cases
@@ -3274,8 +3293,8 @@ export function visualCases(): VisualCase[] {
   // and on the old frames (the tab) the HD size, both finishes and the
   // squared print; on m15 the collector line beside it and a rare's
   // holofoil oval with it; the lands' long card; and a transform card's
-  // BACK (not drawn: the front's alone). (A coloured border — white or
-  // gold — draws none: the bake test holds it byte-identical.)
+  // BACK (not drawn: the front's alone). (A coloured border — white, gold
+  // or silver — draws none: the bake test holds it byte-identical.)
   const LIST = { listStamp: true };
   const listTemplates = [...LIST_STAMP_M15_TEMPLATES, ...(Object.keys(LIST_STAMP_TAB_TEMPLATES) as FrameTemplate[])];
   const listColour = (template: FrameTemplate) => VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
@@ -3294,6 +3313,32 @@ export function visualCases(): VisualCase[] {
   add("m15", "creature", "wub", "long", { suffix: "@list-stamp", row: { rarity: "rare" }, style: { ...LIST, stamp: "auto" } });
   for (const land of ["retroland", "modernland"] as const) add(land, "land", "g", "long", { suffix: "@list", style: LIST });
   add("m15dfcback", "transform", "g", "short", { suffix: "@list", back: { frontTemplate: "m15dfcfront" }, style: LIST });
+  // TODO 4.78: the silver border (frame_style.border "silver" — an
+  // ADDITION, opt-in per card; no stored card has the value, so these are NEW
+  // cases): the Un-sets' silver on the old frames (the white border's ring
+  // and keyline) and on the 2015 frame (the traced shape, the bottom foot
+  // black) — the light, the dark, the gold and the see-through / artifact
+  // master, the lands, a two-colour pair, the stored bake's size, both
+  // finishes, the squared print, the 2015 artifact frame and a crowned 2015
+  // card (the silver round the crown).
+  const silverStyle = (template: FrameTemplate, finish: VisualCase["finish"] = "regular", more: Record<string, unknown> = {}) => ({
+    frame_style: { template, finish, border: "silver", ...more } as CardRowForBake["frame_style"],
+  });
+  for (const template of ["retro", "modern", "m15"] as const) {
+    for (const colour of ["w", "b", "wub", "c"] as const) add(template, "creature", colour, "short", { suffix: "@silver", row: silverStyle(template) });
+    add(template, "creature", "r", "long", { suffix: "@silver-hd", preset: "hd", row: silverStyle(template) });
+    add(template, "creature", "g", "short", { suffix: "@silver-foil", finish: "foil", row: silverStyle(template, "foil") });
+    add(template, "creature", "u", "short", { suffix: "@silver-etched", finish: "etched", row: silverStyle(template, "etched") });
+    add(template, "creature", "c", "short", { suffix: "@silver-square", corners: "square", row: silverStyle(template) });
+  }
+  for (const land of ["retroland", "modernland", "m15land"] as const) {
+    add(land, "land", "c", "short", { suffix: "@silver", row: silverStyle(land) });
+    add(land, "land", "g", "long", { suffix: "@silver-hd", preset: "hd", row: silverStyle(land) });
+    add(land, "land", "wu", "short", { suffix: "@silver-pair", row: { ...silverStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
+  }
+  add("modern", "creature", "wu", "short", { suffix: "@silver-pair", row: { ...silverStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  add("m15artifact", "artifact", "c", "short", { suffix: "@silver", row: silverStyle("m15artifact") });
+  add("m15", "creature", "g", "long", { crown: true, suffix: "@crown-silver", row: silverStyle("m15", "regular", { crown: true }) });
   // TODO 5.5 (c): double-sided tokens — two tokens back to back (owner
   // Round 76). NEW cases (an addition: no stored token has a back with a
   // body, so every token case above stays byte-identical): the FRONT of a

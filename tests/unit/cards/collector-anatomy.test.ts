@@ -82,7 +82,8 @@ describe("every save (normalizeAnatomy / newCardFrameStyle)", () => {
     // (…and the stamp on "auto" where the frame has the notch, 4.9c — the
     // walker, never a token frame.)
     expect(newCardFrameStyle({ template: "m15pw" }, "planeswalker")).toEqual({ template: "m15pw", collector: "off", stamp: "auto" });
-    expect(newCardFrameStyle({ template: "m15token", finish: "regular" }, "token")).toEqual({ template: "m15token", finish: "regular", collector: "off" });
+    // (…and the arch token's own gold crown on, TODO 4.53b.)
+    expect(newCardFrameStyle({ template: "m15token", finish: "regular" }, "token")).toEqual({ template: "m15token", finish: "regular", crown: true, collector: "off" });
     expect(newCardFrameStyle({ template: "m15", collector: "2015", star: true }, "creature")).toMatchObject({ collector: "2015", star: true });
     expect(newCardFrameStyle({ template: "m15", collector: "off" }, "creature")).toMatchObject({ collector: "off" });
     // No slot on extendedart: no collector key (it starts with the crown

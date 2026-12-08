@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CARD_LAYOUT_VERSION } from "@/lib/cards/layout-version";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
-import { frameAnatomyOf } from "@/lib/cards/anatomy";
+import { frameAnatomyOf, frameBorderColorsOf } from "@/lib/cards/anatomy";
 import { PAIR_TEMPLATES, STAMP_ARCH_RULES, STAMP_PAIR_TEMPLATES, STAMP_TEMPLATES, VISUAL_COLOURS, caseInput, frameKeyOf, shardCases, visualCases } from "@/tests/visual/matrix";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { resolveSagaChapters } from "@/lib/cards/face-content";
@@ -65,7 +65,7 @@ describe("visual-regression matrix", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(
-        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|gold(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?))?$/,
+        /^[a-z0-9]+\/(w|u|b|r|g|c|wu|wub)\/[a-z]+-(short|long|edge)(@(hd|foil|etched|square|noart|notext|nofuse|creature|land|artifact|vehicle|wide|star|spacecraft|nopt|nodefense|dense|longpage|stack3(-hd)?|prodshape|six(-hd)?|stack5(-tight)?|stack6|combined|badges|longintro|grownintro|pastfloor|introonly|legacy8|emptytab|legacyback|legacyland|sunmoon|moon|compass|fan(-(hd|nopt|wide-pt))?|saga(-creature)?|ixalan|stripequipment|stripgod|stripenchantment|striptibalt|strip-(u|w|a|m|l|g|c)(-hd)?|crown(-(hd|foil|etched|square|battle|artifact|silver))?|back(-(hd|nopt))?|battle(-(nopt|hd))?|pair(-(hybrid|foil|etched|hd|square|br|gw|ub))?(-crown(-hd)?)?|centred(-(hd|back))?|white(-(hd|foil|etched|square|pair))?|gold(-(hd|foil|etched|square|pair))?|silver(-(hd|foil|etched|square|pair))?|collector(-2015)?(-(noplate|star|foil|etched|lang|empty|artist|hd|square))?|stamp(-(c|m|always|arch|hd|foil|etched|square|token|crown|triangle|collector-(hd|2015)|auto-common|auto-uncommon|matte-hd|pair-(split|hybrid|crown|hd|foil)))?|tiers-(one|three|none|wide|star)|large-pips-hd|flavor-upright(-hd)?|phyrexian-cost-(3|5)(-hd)?|nyx-(wide|artifact|silver)|token-nyx(-(hd|aura|artifact))?|two-sided(-(front|hd))?|nickname(-(pair|long|hd|foil|etched))?|nickname-plate(-(pair|long|foil|off|crown(-(pair|hd|foil|off))?))?|selfname(-(nickname|literal))?|part-(u|b|m|r|w|g|wb|ub|gw-h)(-stamp)?(-(foil|etched|hd))?|pair-part-(hybrid|r|w|wu)|pair-hybrid-part|plain-land(-watermark)?|long-artist(-hd)?|masthead-(chevron|shift(-(foil|etched))?|past-print)|list(-(hd|foil|etched|square|collector|stamp))?))?$/,
       );
     }
     expect(ids).toEqual([...ids].sort());
@@ -378,7 +378,13 @@ describe("visual-regression matrix", () => {
         expect(keys, c.id).toEqual(["border", "finish", "template"]);
         continue;
       }
-      // …and the gold border's (TODO 4.69) "gold" — the ONLY cases that do.
+      // …and the gold border's (TODO 4.69) "gold", the silver border's (4.78)
+      // "silver" — the ONLY cases that do.
+      if (c.id.includes("@silver")) {
+        expect((c.row.frame_style as { border?: string }).border, c.id).toBe("silver");
+        expect(keys, c.id).toEqual(["border", "finish", "template"]);
+        continue;
+      }
       if (c.id.includes("@gold")) {
         expect((c.row.frame_style as { border?: string }).border, c.id).toBe("gold");
         expect(keys, c.id).toEqual(["border", "finish", "template"]);
@@ -432,15 +438,16 @@ describe("visual-regression matrix", () => {
     // stored card's case.
     // …and the gold border (TODO 4.69) the same way, on the same four.
     const bordered = cases.filter((c) => "border" in (c.row.frame_style as object));
-    for (const colour of ["white", "gold"] as const) {
+    // …and the silver (4.78) on its seven, the 2015 frame's three among them.
+    for (const colour of ["white", "gold", "silver"] as const) {
       const these = bordered.filter((c) => (c.row.frame_style as { border?: string }).border === colour);
-      expect(these.every((c) => c.id.includes(`@${colour}`)), colour).toBe(true);
-      expect([...new Set(these.map((c) => c.template))].sort(), colour).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).border).sort());
+      expect(these.every((c) => c.id.includes(colour)), colour).toBe(true);
+      expect([...new Set(these.map((c) => c.template))].sort(), colour).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => frameBorderColorsOf(t).includes(colour)).sort());
       expect(new Set(these.map((c) => `${c.preset}/${c.finish}/${c.corners}`)), colour).toEqual(
         new Set(["default/regular/round", "hd/regular/round", "default/foil/round", "default/etched/round", "default/regular/square"]),
       );
     }
-    expect(bordered.every((c) => ["white", "gold"].includes((c.row.frame_style as { border?: string }).border ?? ""))).toBe(true);
+    expect(bordered.every((c) => ["white", "gold", "silver"].includes((c.row.frame_style as { border?: string }).border ?? ""))).toBe(true);
     // The split crown: both switches on, on every template that draws both
     // (the borderless land draws its pairs and no crown, 4.56: none there).
     const both = crowned.filter((c) => paired.includes(c));

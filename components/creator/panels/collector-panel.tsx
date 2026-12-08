@@ -228,9 +228,9 @@ export function CollectorSwitches({ stored = null }: { stored?: FrameStyle | nul
  * The List's stamp's switch (TODO 4.76; lib/cards/list-stamp.ts): shown
  * wherever the frame draws the stamp (FrameProfile.listStamp — the 2015
  * frame's black-bordered fronts and the 1997, 2003 and Future Sight frames)
- * unless the card is DRAWN with a coloured border, white or gold — the
+ * unless the card is DRAWN with a coloured border, white, gold or silver — the
  * renderers' own rule, resolveListStamp, read here as if the switch were
- * on: The List printed no white- or gold-bordered card, and the old frames'
+ * on: The List printed no white-, gold- or silver-bordered card, and the old frames'
  * tab is the border's black. A colour the form still holds on a frame that
  * draws no such border (Retro → M15 in the creator) draws the black border
  * — and the stamp — so the switch stays. An ADDITION that

@@ -1,3 +1,4 @@
+import { withoutImplicitAnatomy } from "@/lib/cards/anatomy";
 import type { BackFaceFormValues, FormValues } from "@/lib/creator/form-types";
 
 // ---------------------------------------------------------------------------
@@ -160,7 +161,11 @@ function settled(value: unknown, keepBlank = false): unknown {
 function valuesKeyOf(values: Partial<FormValues>): string {
   const back = values.has_back_face && values.back_face ? values.back_face : null;
   return JSON.stringify([
-    IMPORT_BASELINE_KEYS.filter((key) => key !== "back_face").map((key) => settled(values[key], BLANK_IS_A_VALUE.has(key))),
+    IMPORT_BASELINE_KEYS.filter((key) => key !== "back_face").map((key) =>
+      // The frame style as a card reads it: a Black / Left chip re-picked is
+      // the absent key, never an edit (withoutImplicitAnatomy).
+      settled(key === "frame_style" ? withoutImplicitAnatomy(values.frame_style) : values[key], BLANK_IS_A_VALUE.has(key)),
+    ),
     back ? IMPORT_BASELINE_BACK_KEYS.map((key) => settled(back[key], BLANK_IS_A_VALUE.has(key))) : null,
   ]);
 }

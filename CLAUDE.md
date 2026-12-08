@@ -847,9 +847,20 @@ Rules and gotchas:
   (`lib/creator/token-frame-auto.ts`, wired into the form's round-11 effect;
   `docs/FRAMES.md` "Full-art tokens"). Its crown and two-colour split are
   ADDITIONS (4.48's last pieces): CC's floating crown band
-  (`M20_TOKEN_CROWN`, `tokens: true` — the ONE crown a Legendary token
-  qualifies for, `qualifiesForCrown(facts, tokens)`) and `<pair>` masters
-  whose P/T is the grey `c` plate (`FrameProfile.twoColorPlate`). The Nyx
+  (`M20_TOKEN_CROWN`, `tokens: true` — a crown a Legendary token qualifies
+  for, `qualifiesForCrown(facts, tokens)`) and `<pair>` masters whose P/T is
+  the grey `c` plate (`FrameProfile.twoColorPlate`). The 2014–19 arch's crown
+  (4.53b, an ADDITION) is ONE gold band on all six arch entries
+  (`ARCH_TOKEN_CROWN`, `m15tokencrown/m`, `tokens: true`, every colour key
+  mapped to `m` — print's arch crown is gold whatever the colour; never a band
+  per colour, never a pair): PipGlyph's own TONE of the published
+  `m20tokencrown/m` onto print's deeper gold
+  (`scripts/build-token-arch-crown.mjs`, the numbers in
+  `scripts/lib/token-arch-crown.mjs`; bucket only), its place the band's as
+  drawn. A legendary token printed WITHOUT a crown (every one before
+  Dominaria) imports with the switch OFF (`crownSwitchFromPrinting` judges
+  tokens as crowned: both token designs draw one) — never the new-card
+  default. `docs/FRAMES.md` "The arch token's crown (4.53b)". The Nyx
   dress (4.51, an ADDITION): six more STORED templates `m20tokennyx…` /
   `m20tokenartifactnyx…` — the starfield in the NAME PILL only, PipGlyph's
   composite over the published masters (`scripts/build-token-nyx.mjs`;
@@ -896,7 +907,17 @@ Rules and gotchas:
   typed in the field moves the words after it to Subtypes on blur
   (`splitTypedDash`; the card draws the dash itself — not on an edit, whose
   subtypes are locked), and a card-type change swaps the old type's word in
-  a typed line for the new one (`typesAfterCardTypeChange`). The bake's
+  a typed line for the new one (`typesAfterCardTypeChange`). The type line an
+  IMPORT writes stands as written (4.53b's check): `handleScryfallImport`
+  holds it per face (`useWrittenTypesHold`) and the Types-field sync skips
+  exactly that state, once — a printing whose `supertype` holds a word its
+  line doesn't print (T2XM #28 / TCM2 #15's "Legendary",
+  `legendaryTokenSupertype`) lost it to the re-read and saved crownless. The
+  words such a line leaves out on purpose (`wordsLineLeavesOut`, remembered
+  from the hold) stay out of the line and on the card through every later sync
+  (a type word on / off, the Legendary chip, a Types-field edit, a card-type
+  change); they stop being left out when typed into the line and are forgotten
+  with the text. A card with no such word syncs exactly as before. The bake's
   reads go through `selectBakeColumns` (`lib/cards/bake-select.ts`: the same
   read without `printed_types` on a database 0137 has not reached — remove
   it once 0137 is on production and dev).
@@ -2013,14 +2034,16 @@ Rules and gotchas:
   `future-land-colour` (4.15b), the two-colour cards; the textless printings
   keep `textless/future` (4.15c / 4.43). An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Future Sight frame (4.15)".
-- The coloured borders (TODO 4.30 white, 4.69 gold): `frame_style.border`
-  (`"white"`, `"gold"` or absent = black; the form and an edit's patch also
-  say `"black"`, never stored) — a card's own choice on the four frames
-  whose `PROFILES` entry declares the colour (`whiteBorder` / `goldBorder`:
-  `retro`, `retroland`, `modern`, `modernland`; never the 1993 pair — other
-  drawings on another box, 4.30b's ask-first — nor the reprint look). ONE
-  door, `lib/cards/card-border.ts` (`resolveCardBorder`,
-  `cardBorderDataUrl`, `cardBorderRgb`, `profileDrawsBorder`,
+- The coloured borders (TODO 4.30 white, 4.69 gold, 4.78 silver):
+  `frame_style.border` (`"white"`, `"gold"`, `"silver"` or absent = black;
+  the form and an edit's patch also say `"black"`, never stored) — a card's
+  own choice on the frames whose `PROFILES` entry declares the colour
+  (`whiteBorder` / `goldBorder`: `retro`, `retroland`, `modern`,
+  `modernland`; `silverBorder`: those four and `m15`, `m15artifact`,
+  `m15land`; never the 1993 pair — other drawings on another box, 4.30b's
+  ask-first — nor the reprint look). ONE door, `lib/cards/card-border.ts`
+  (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,
+  `cardBorderCorners`, `cardBorderBackdropClass`, `profileDrawsBorder`,
   `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
   fills, the tile's backing, `normalizeAnatomy` and the creator read it — a
   new colour is added there, never as another `=== "white"`. A NEW card
@@ -2032,25 +2055,57 @@ Rules and gotchas:
   drawn INSIDE the frame box; the gold (`lib/cards/gold-border.ts`, the
   World Championship decks') ONE ring over the black border AND its
   anti-aliased edge pixel (82 / 74 / 81 / 74 px on 1997, 72 on 2003) with
-  NO keyline — the decks print none. Square corners fill the border's
-  colour (`squareCornerFillsOf`), a bleed copies it out, and a tile backs
-  the picture with it (`bg-[#ececea]` / `bg-[#a7884b]`, held to the hexes
-  by a test). TWO whites (owner 2026-10-12): `#ececea` on every DISPLAY
+  NO keyline — the decks print none; the silver
+  (`lib/cards/silver-border.ts`, the Un-sets') the white's ring and keyline
+  in silver on the old frames, and on the 2015 frame a traced shape — the
+  black border eroded by 4 px, the bottom border left black on a curved
+  foot, a crowned variant when the card draws its crown (both renderers
+  pass `crowned`) — GENERATED by `scripts/build-silver-border-path.mjs`
+  into `lib/cards/silver-border-m15.ts` (never hand-edited; re-run it when
+  the m15 master or the crown band is re-sourced: the unit suite's
+  `--check` fails until then). The generator pins the outline's corners on
+  the canvas edge (unpinned, the left edge was a dark sliver) and judges
+  the rasterised paths over all 61 masters of m15 / m15artifact / m15land,
+  plain and under each one's crown key: no frame pixel touched, the 4 px
+  line kept, the border silver to the card's edge, the foot black — it
+  refuses to write otherwise. Square corners fill the border's colour
+  where it reaches (`squareCornerFillsOf`, `cardBorderCorners`: every
+  corner but the 2015 silver's bottom two), a bleed copies it out, and a
+  tile backs the picture with it (`cardBorderBackdropClass`:
+  `bg-[#ececea]` / `bg-[#a7884b]` / `bg-[#a2adb6]`, the 2015 silver over
+  the card black; held to the hexes by tests). TWO whites (owner
+  2026-10-12): `#ececea` on every DISPLAY
   surface (stored bake, thumb, OG, preview, the plain PNG round or square —
   the free Square too) and pure `#ffffff` in a PRINT file, i.e. everything
   `lib/render/card-print.ts` makes (ring, squared corners, bleed) — the
   `"print"` medium is passed by that path alone (`renderCardImage`'s
   `printLayer`, `squareCornerFillsOf(card, "print")`); never read a white
-  as a literal. ONE gold, `#a7884b`, on screen and in print (Scryfall's one
-  gold template's mean; the gold is ink, not bare stock: a print file is
-  the display Square pixel for pixel). The keyline is the same black in
-  both whites. The creator offers them as ONE Black | White | Gold chip row
-  ("Border", only the colours the frame draws, `frameBorderColorsOf`). No
-  ink sits on these frames' borders: a profile may declare a colour only
-  beside a © slot inside the frame (a test holds it). The player's
-  signature on a World Championship card's art is the picture's, never
-  drawn. Never a sweep or a bump; `docs/FRAMES.md` "The white border" and
-  "The gold border (4.69)".
+  as a literal. ONE gold, `#a7884b`, and ONE silver, `#a2adb6`, on screen
+  and in print (Scryfall's templates' means; ink, not bare stock: a print
+  file is the display Square pixel for pixel). The keyline is the same
+  black in both whites and the silver ring. The creator offers them as ONE
+  chip row ("Border", only the colours the frame draws,
+  `frameBorderColorsOf`: Black | White | Gold | Silver on the old frames,
+  Black | Silver on the 2015 frame). A re-picked chip is no edit: the
+  chip SHOWN as picked writes nothing (the form may hold a colour the
+  frame doesn't draw — a white or gold printing landed on the 2015 frame,
+  shown as Black), Black (or the alignment row's Left) on a card that
+  opened with no such key takes the key back OUT (`frameStyleWithPick`),
+  and the import baseline reads the border and the alignment as the SAVE
+  stores them (`withoutImplicitAnatomy`: "black", "left" and a colour the
+  template doesn't draw are no key) — a click on the row never marks an
+  untouched import Edited (an exact copy that saves).
+  A printing whose frame draws no such colour keeps its landing, its
+  border gap naming the colour's own item (`gapItemFor`: white 4.30, gold
+  4.69, silver 4.78); the AI paths that save a real printing (Re-art's
+  `border: "keep"`, the deck remix's mechanics) follow it as the import
+  does. No ink sits on the old frames' borders: a profile may declare
+  white or gold only beside a © slot inside the frame (a test holds it;
+  their silver is the white's own ring); on the 2015 frame the mark and
+  the collector line sit in the bottom border, which the silver leaves
+  black. The player's signature on a World Championship card's art is the
+  picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
+  white border", "The gold border (4.69)" and "The silver border (4.78)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never
   stored) — a card's own choice on EVERY frame with plain rules boxes

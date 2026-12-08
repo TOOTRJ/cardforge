@@ -19,12 +19,12 @@
 // borrowed frame's Artifact word, an import, an AI fill) are followed by
 // useTypesFieldSync, mounted once per face by the creator form.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFormContext, useWatch, type UseFormReturn } from "react-hook-form";
 import { RotateCcw } from "lucide-react";
 import { useProvidedBorrowedWordSeeds } from "@/components/creator/borrowed-words";
 import { FieldGroup, inputClass, joinIds } from "@/components/creator/field-group";
-import { supertypeWords, withSupertypeWord } from "@/lib/cards/card-display";
+import { supertypeHasWord, supertypeWords, withSupertypeWord } from "@/lib/cards/card-display";
 import {
   PRINTED_TYPES_MAX,
   baseTypeWord,
@@ -34,6 +34,7 @@ import {
   typesAfterCardTypeChange,
   typesAfterSupertypeChange,
   typesFieldText,
+  wordsLineLeavesOut,
 } from "@/lib/cards/type-line-field";
 import { printTypography } from "@/lib/validation/print-typography";
 import type { FormValues } from "@/lib/creator/form-types";
@@ -61,6 +62,49 @@ function sameWords(a: string | null | undefined, b: string | null | undefined): 
   return key(a) === key(b);
 }
 
+/** A face's type line exactly as an IMPORT wrote it (card type, supertype
+ *  and Types text at once): the printing's own, which the sync below never
+ *  re-reads (TODO 4.53b). */
+export type WrittenTypes = { cardType: string; supertype: string; printed: string | null };
+/** Per face, the type line an import just wrote — held by the creator form's
+ *  import handler after its writes, taken (once) by the next sync of that
+ *  face. */
+export type WrittenTypesHold = {
+  hold: (face: Face, types: WrittenTypes | null) => void;
+  take: (face: Face) => WrittenTypes | null;
+};
+
+/** One form's hold (stable for the form's life). */
+export function useWrittenTypesHold(): WrittenTypesHold {
+  const held = useRef<Record<Face, WrittenTypes | null>>({ front: null, back: null });
+  return useMemo(
+    () => ({
+      hold: (face, types) => {
+        held.current[face] = types;
+      },
+      take: (face) => {
+        const types = held.current[face];
+        held.current[face] = null;
+        return types;
+      },
+    }),
+    [],
+  );
+}
+
+/** What the form holds for one face's type line now (the hold's shape). */
+export function writtenTypesOf(
+  face: Face,
+  getValues: UseFormReturn<FormValues>["getValues"],
+): WrittenTypes {
+  const paths = PATHS[face];
+  return {
+    cardType: String(getValues(paths.cardType) ?? ""),
+    supertype: String(getValues(paths.supertype) ?? ""),
+    printed: (getValues(paths.printed) as string | null | undefined) ?? null,
+  };
+}
+
 /**
  * Keeps a face's typed Types text and its `supertype` in step when something
  * OTHER than the field changes the card (mounted once per face by the form;
@@ -75,11 +119,34 @@ function sameWords(a: string | null | undefined, b: string | null | undefined): 
  *     from the text, every other word left where the maker typed it.
  * A face whose field was never edited (`printed_types` null) needs nothing:
  * its line is built from the supertype.
+ * An IMPORT writes all three together, as the printing reads (`held`, set
+ * by the form's import handler): that state is the printing's and is left
+ * as it is. A printing whose words say more than its line prints — T2XM
+ * #28 / TCM2 #15 Tuktuk the Returned, whose crown makes it legendary, its
+ * line "Artifact Creature" (lib/scryfall/import-mapper.ts
+ * legendaryTokenSupertype) — kept "Legendary" in the patch's `supertype`
+ * and lost it here: the card type changed with the import (creature →
+ * token) and the supertype was re-read from the Types text, so the card
+ * saved crownless (TODO 4.53b's independent check; main's bug on the
+ * full-art design too). Only the state the import wrote is skipped: the
+ * next change of any kind — the maker's own card-type change included —
+ * syncs as before.
+ * …and the words such an import's line LEAVES OUT on purpose
+ * (wordsLineLeavesOut: Tuktuk's "Legendary") stay left out of the line and
+ * keep their place in the supertype through every later sync (the re-check
+ * of 4.53b): a token type word on or off moves only its own word in the line
+ * and never writes "Legendary" into it; the Legendary chip off and on moves
+ * only the supertype; a Types-field edit or a card-type change keeps the
+ * word the card had. They stop being left out when the line prints them
+ * (typed in) and are forgotten with the text (Reset, Start over, another
+ * import). No other card has any: a card the maker or another writer made
+ * syncs exactly as before.
  */
 export function useTypesFieldSync(
   face: Face,
   enabled: boolean,
   { control, getValues, setValue }: Pick<UseFormReturn<FormValues>, "control" | "getValues" | "setValue">,
+  held?: WrittenTypesHold,
 ) {
   const paths = PATHS[face];
   const [cardType, supertype, printed] = useWatch({
@@ -87,29 +154,59 @@ export function useTypesFieldSync(
     name: [paths.cardType, paths.supertype, paths.printed],
   }) as [CardType | "", string, string | null];
   const lastCardType = useRef(cardType);
+  const lastSupertype = useRef(supertype);
+  const lastPrinted = useRef(printed);
+  // The words the line leaves out on purpose (an import's: wordsLineLeavesOut).
+  const leftOut = useRef<string[]>([]);
   useEffect(() => {
     const previousCardType = lastCardType.current;
+    const previousSupertype = lastSupertype.current;
+    const previousPrinted = lastPrinted.current;
     const typeChanged = previousCardType !== cardType;
     lastCardType.current = cardType;
+    lastSupertype.current = supertype;
+    lastPrinted.current = printed;
+    // The type line an import just wrote, as it wrote it: the printing's own
+    // — skipped once, and the words its line leaves out remembered.
+    const imported = held?.take(face) ?? null;
+    if (imported) {
+      leftOut.current = wordsLineLeavesOut({ cardType: imported.cardType as CardType | "", supertype: imported.supertype, printedTypes: imported.printed });
+      if (imported.cardType === (cardType ?? "") && imported.supertype === (supertype ?? "") && imported.printed === (printed ?? null)) return;
+    }
+    if (typeof printed !== "string") leftOut.current = [];
     if (!enabled || typeof printed !== "string") return;
     if (cardType === "emblem") {
       setValue(paths.printed, null, { shouldDirty: true });
       return;
     }
+    // A word the line prints now (typed in) is no longer left out.
+    leftOut.current = leftOut.current.filter((word) => !supertypeHasWord(supertypeFromTypes(printed, cardType), word));
+    // …the left-out words the card had before this change, and has now.
+    const had = leftOut.current.filter((word) => supertypeHasWord(previousSupertype, word));
+    const has = leftOut.current.filter((word) => supertypeHasWord(supertype, word));
+    const withWords = (text: string, words: readonly string[]) => words.reduce((acc, word) => withSupertypeWord(acc, word), text);
     if (typeChanged) {
       const text = typesAfterCardTypeChange(printed, previousCardType, cardType);
       if (text !== supertypeWords(printed).join(" ")) setValue(paths.printed, text, { shouldDirty: true });
-      const next = supertypeFromTypes(text, cardType);
+      const next = withWords(supertypeFromTypes(text, cardType), had);
       if (!sameWords(next, supertype)) setValue(paths.supertype, next, { shouldDirty: true });
       return;
     }
     const implied = supertypeFromTypes(printed, cardType);
-    if (sameWords(implied, supertype)) return;
-    const next = typesAfterSupertypeChange(printed, implied, supertype, withSupertypeWord);
+    // In step: the line's words, and left-out words only where the card has them.
+    if (sameWords(withWords(implied, has), supertype)) {
+      // A Types-field edit re-reads the supertype from the line, dropping the
+      // left-out words it can't see: the card keeps those it had.
+      if (printed !== previousPrinted && had.some((word) => !has.includes(word))) {
+        setValue(paths.supertype, withWords(implied, had), { shouldDirty: true });
+      }
+      return;
+    }
+    const next = typesAfterSupertypeChange(printed, withWords(implied, has), supertype, withSupertypeWord);
     if (next !== supertypeWords(getValues(paths.printed)).join(" ")) {
       setValue(paths.printed, next, { shouldDirty: true });
     }
-  }, [enabled, cardType, supertype, printed, paths, getValues, setValue]);
+  }, [enabled, cardType, supertype, printed, paths, getValues, setValue, held, face]);
 }
 
 type TypesFieldProps = {

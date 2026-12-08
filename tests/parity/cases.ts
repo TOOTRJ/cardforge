@@ -479,6 +479,10 @@ const PICKS: readonly Pick[] = [
   { from: "m20token/u/token-short@crown", why: "4.48: the full-art token's floating crown round the name pill (a Legendary token)" },
   { from: "m20tokentext/wu/token-short@pair-crown", why: "4.48: a crowned two-colour token — the pair master, the pair's crown, the grey plate" },
   { from: "m20tokenartifact/c/token-short@crown", why: "4.48: the artifact template's colourless crown, CC's silver A (keyMap c → a)" },
+  // TODO 4.53b: the 2014–19 arch token's gold crown band round its name pill
+  // (every colour key mapped to the one gold band), over the gold small-caps
+  // name — TDOM #10 Karox Bladewing's look.
+  { from: "m15tokentext/r/token-short@crown", why: "4.53b: the arch token's gold crown round the name pill (keyMap → m), over the gold small-caps name" },
   { from: "m20tokennyx/w/token-short@token-nyx", why: "4.51: the Nyx dress — the starfield in a white name pill, dark name ink (TDSK #4 Glimmer)" },
   { from: "m20tokennyxtext/w/token-short@token-nyx-aura", why: "4.51: the Nyx dress at the regular box, an Aura with no P/T (TSOC #3 Contract)" },
   { from: "m20tokenartifactnyx/c/token-short@token-nyx-artifact", why: "4.51: the artifact Nyx dress — the starry slate pill (TEOC #13 Golem)" },
@@ -627,6 +631,9 @@ const PICKS: readonly Pick[] = [
   // --- the gold border (TODO 4.69): one inline SVG ring in both renderers
   { from: "retro/w/creature-short@gold", why: "1997 gold border: the gold ring over the black border and its edge pixel, no keyline, the frame's bevel right inside it" },
   { from: "modern/c/creature-short@gold", why: "2003 gold border: the gold ring to 72 px, straight into the frame" },
+  // --- the silver border (TODO 4.78): the white border's ring in silver; the 2015 frame's traced shape
+  { from: "retro/b/creature-short@silver", why: "1997 silver border: the white border's ring and keyline in silver" },
+  { from: "m15/g/creature-long@crown-silver", why: "2015 silver border: the traced shape round a legendary crown, the bottom foot left black" },
   // --- the futureshifted frame (TODO 4.15): its four pieces in both renderers
   { from: "future/g/creature-long", why: "Future Sight: the cost on its sockets down the art's arc (ringed pips), the type icon, the right-aligned artist with the brush riding it, the P/T plate" },
   { from: "future/w/creature-short", why: "Future Sight's dark ink on the white frame: the type icon, the name, the footer and the pips' cream rings" },

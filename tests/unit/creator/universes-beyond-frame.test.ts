@@ -127,8 +127,12 @@ describe("the profiles", () => {
   it("are their M15 twins' slots, sizes and pieces with the Universes Beyond masters, plates, crown band and triangle notch", () => {
     for (const t of UB) {
       const { label, pt, overlays, underFrameArt, ...rest } = getFrameProfile(t);
-      const { label: twinLabel, pt: twinPt, overlays: twinOverlays, underFrameArt: twinUnder, ...twinRest } = getFrameProfile(TWIN[t]);
+      // (The twins' silver border, TODO 4.78, is theirs alone: no silver
+      // printing lands on a Universes Beyond frame.)
+      const { label: twinLabel, pt: twinPt, overlays: twinOverlays, underFrameArt: twinUnder, silverBorder: twinSilver, ...twinRest } = getFrameProfile(TWIN[t]);
       expect(rest, t).toEqual(twinRest);
+      expect(twinSilver, t).toBeDefined();
+      expect(getFrameProfile(t).silverBorder, t).toBeUndefined();
       expect(label).not.toBe(twinLabel);
       // The plates are the UB pack's own, at the twin's box and ink.
       expect(pt, t).toEqual({ ...twinPt, plateAssetPathTemplate: t === "m15ubartifact" ? "/frames/m15ubartifact/pt/{color}.png" : "/frames/m15ub/pt/{color}.png" });
@@ -143,7 +147,7 @@ describe("the profiles", () => {
       expect(underFrameArt, t).toEqual(twinUnder);
       expect(underFrameArt === undefined).toBe(t !== "m15ub");
       expect(getFrameProfile(t).collector).toEqual(M15_COLLECTOR);
-      expect(frameAnatomyOf(t)).toEqual(frameAnatomyOf(TWIN[t]));
+      expect(frameAnatomyOf(t)).toEqual({ ...frameAnatomyOf(TWIN[t]), border: false });
       expect(anatomyDefaults(t)).toEqual(anatomyDefaults(TWIN[t]));
       expect(PLATE_INK[pt!.plateAssetPathTemplate!], t).toBeDefined();
     }

@@ -378,10 +378,25 @@ describe("one state with the anatomy panel's switch", () => {
   });
 });
 
+// TODO 4.53b: the 2014–19 arch draws a Legendary token's gold crown — the
+// entry is offered on a new token there.
+describe("the 2014–19 arch token (TODO 4.53b)", () => {
+  it("offers the entry: picking it on a new token puts Legendary first in its type words and draws the gold crown", () => {
+    render(<Harness template="m15token" cardType="token" kind="token" supertype="Creature" cost="" verified={["m15token/w", "m15token/c"]} />);
+    expect(chipOff(chip())).toBe(false);
+    expect(pressed()).toBe("false");
+    fireEvent.click(chip());
+    expect(supertype()).toBe("Legendary Creature");
+    expect(toast.info).toHaveBeenCalledWith(LEGENDARY_WORD_ADDED);
+    expect(pressed()).toBe("true");
+    expect(style()).toMatchObject({ template: "m15token", crown: true });
+    expect(crownSwitch()?.getAttribute("aria-checked")).toBe("true");
+  });
+});
+
 describe("a frame with no printed crown", () => {
   it.each([
     ["m15pw", "planeswalker", "planeswalker"],
-    ["m15token", "token", "token"],
     ["retro", "creature", "creature"],
   ] as const)("%s: the section shows for its frame chips — the entry disabled, with the reason, and a click writes nothing", (template, cardType, kind) => {
     render(<Harness template={template} cardType={cardType} kind={kind} supertype="" verified={[`${template}/w`, `${template}/c`]} />);

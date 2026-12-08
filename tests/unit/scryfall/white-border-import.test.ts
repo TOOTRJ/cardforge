@@ -93,7 +93,8 @@ describe("what stays a gap", () => {
     expect(m.gaps).toContain("border");
   });
 
-  it.each(["silver", "yellow"])("a %s border on the 1997 / 2003 frames: nearest, in its own words", (border_color) => {
+  // (Silver is drawn there since TODO 4.78: silver-border-import.test.ts.)
+  it.each(["yellow"])("a %s border on the 1997 / 2003 frames: nearest, in its own words", (border_color) => {
     for (const frame of ["1997", "2003"]) {
       const m = frameMatchFromScryfall(probe({ frame, border_color }));
       expect(m, frame).toMatchObject({ status: "nearest", gaps: ["border"], reason: `PipGlyph doesn't print a ${border_color} border yet` });

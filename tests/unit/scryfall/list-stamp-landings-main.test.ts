@@ -177,12 +177,13 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json
-    // and those in other files). It is carried onto every landing and dropped
-    // by the save only on the landscape frames (split, Room: not built) —
-    // which are landed on only where they are verified.
-    expect(list).toBe(130);
-    // (130 printings × 3 lists × the remix and two plans, wherever each
-    // resolves: 498 saves keep it, 22 on the landscape frames drop it.)
-    expect({ kept, dropped }).toEqual({ kept: 498, dropped: { room: 6, split: 16 } });
+    // and those in other files — arch-token-crown-printings.json's plst
+    // TORI-7 among them). It is carried onto every landing and dropped by the
+    // save only on the landscape frames (split, Room: not built) — which are
+    // landed on only where they are verified.
+    expect(list).toBe(131);
+    // (131 printings × 3 lists × the remix and two plans, wherever each
+    // resolves: 502 saves keep it, 22 on the landscape frames drop it.)
+    expect({ kept, dropped }).toEqual({ kept: 502, dropped: { room: 6, split: 16 } });
   }, 600_000);
 });

@@ -51,7 +51,9 @@ const SCOPE = ["retro", "retroland", "modern", "modernland"];
 
 describe("where the white border is declared", () => {
   it("on exactly the 1997 and 2003 frames' four PROFILES entries", () => {
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).border)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => SCOPE.includes(t)));
+    // (A border row shows on the 2015 frame's three since the silver
+    // border, TODO 4.78 — silver-border.test.ts; white is these four's.)
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).border && SCOPE.includes(t))).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => SCOPE.includes(t)));
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => SCOPE.includes(t)));
     // The 1993 pair is not in this step (its white-bordered prints are other
     // drawings on another box — era-e8 proof).
@@ -164,7 +166,7 @@ describe("the switch", () => {
       expect(normalizeAnatomy({ border: "white" }, t, "creature"), t).toEqual({});
     }
     expect(storedAnatomyOf({ border: "white" })).toEqual({ border: "white" });
-    for (const bad of ["black", true, "silver", null]) expect(storedAnatomyOf({ border: bad })).toEqual({});
+    for (const bad of ["black", true, "yellow", null]) expect(storedAnatomyOf({ border: bad })).toEqual({});
   });
 
   it("an edit flips it through frame_anatomy alone: \"white\" sets the key, \"black\" removes it", () => {
@@ -190,7 +192,7 @@ describe("the switch", () => {
       expect(frameStyleSchema.safeParse({ template: "modern", border: ok }).success, ok).toBe(true);
       expect(frameAnatomyPatchSchema.safeParse({ border: ok }).success, ok).toBe(true);
     }
-    for (const bad of ["silver", "White", true, null, 1, "#ffffff"]) {
+    for (const bad of ["yellow", "White", true, null, 1, "#ffffff"]) {
       expect(frameStyleSchema.safeParse({ template: "modern", border: bad }).success, String(bad)).toBe(false);
       expect(frameAnatomyPatchSchema.safeParse({ border: bad }).success, String(bad)).toBe(false);
     }
