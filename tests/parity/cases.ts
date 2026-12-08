@@ -651,8 +651,8 @@ const PICKS: readonly Pick[] = [
   },
   { from: "futureland/c/land-short", why: "Future Sight's plain land: the land icon, no cost, the light footer" },
   // …and its follow-ups (TODO 4.15b / 4.15c)
-  { from: "future/c/creature-short", why: "Future Sight's lilac colourless frame for a colourless creature (4.15b, layout v79): see-through, ONE picture under the whole frame; the dark ink" },
-  { from: "futureland/g/land-short", why: "Future Sight's green land (4.15b, Dryad Arbor's build, layout v79): the green bars over the rock, the light glyph and name" },
+  { from: "future/c/creature-short", why: "Future Sight's lilac colourless frame for a colourless creature (4.15b, layout v80): see-through, ONE picture under the whole frame; the dark ink" },
+  { from: "futureland/g/land-short", why: "Future Sight's green land (4.15b, Dryad Arbor's build, layout v80): the green bars over the rock, the light glyph and name" },
   {
     from: "futureland/wu/land-short@pair",
     as: "@pair-ub",
