@@ -271,6 +271,10 @@ const DOCUMENTED_NULLS = new Set([
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.
   "extendedartubland/r", "extendedartubland/g",
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up): its 44 printings
+  // (Scryfall 2026-12-06) are colourless, white, blue, black, red or u|r —
+  // no green Universes Beyond Vehicle was printed.
+  "m15ubvehicle/g",
   // The borderless textless frame (TODO 4.37): no borderless textless print
   // wears a black, silver or gold rim on this look (Scryfall 2026-12-01: the
   // Infinity Stones' rims are gold whatever their colour, the Avatar run's

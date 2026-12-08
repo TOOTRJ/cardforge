@@ -10,6 +10,7 @@ import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
 import { isDfcBackBody } from "@/lib/cards/dfc";
 import { MUTATE_REMINDER } from "@/lib/cards/mutate";
 import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
+import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES } from "@/lib/cards/list-stamp";
 
 // ---------------------------------------------------------------------------
 // The visual-regression matrix (TODO 7.1 / 3.11): a FIXED list of cards baked
@@ -69,7 +70,12 @@ import { FUSE_LINE_TEXT } from "@/lib/cards/fuse";
 //     follow-up — the pair's notch on a rare drawn as its pair master on
 //     every template with pairs and the notch ("@stamp-pair-split"), the
 //     hybrid dress, a crowned pair, the HD size and a foil pair. The cards
-//     WITHOUT the switch are the plain cases.
+//     WITHOUT the switch are the plain cases;
+//   * The List's stamp switched ON (TODO 4.76 "@list…"): on every template
+//     that declares it the short card; on m15 and the old frames (the tab)
+//     the HD size, both finishes, the squared print, and the cases where
+//     it is NOT drawn (the white border, a transform card's back). The
+//     cards WITHOUT the switch are the plain cases.
 //
 // A new template, kind or colour joins the matrix by itself; its new cases
 // fail the gate until the baseline is regenerated (no layout bump needed for
@@ -1006,6 +1012,10 @@ const CROWN_CASES: readonly [FrameTemplate, readonly VisualColour[]][] = [
   ["mh2sketch", ["w", "u", "b", "r", "g", "c", "wub"]],
   ["mh2sketchartifact", ["c", "u"]],
   ["m15ubartifact", ["c", "u"]],
+  // TODO 4.25 follow-up: the Universes Beyond Vehicle's crown — the artifact
+  // silver on a colourless Vehicle (WHO #171 Bessie), its colour on a
+  // coloured one (FIN #60), gold on three colours.
+  ["m15ubvehicle", ["c", "u", "wub"]],
   ["m15ubland", ["g", "c"]],
   ["m15land", ["g", "c", "wub"]],
   // TODO 4.6f (wave 2a): the borderless FLOATING crown, baked into the
@@ -1643,6 +1653,9 @@ const KIND_ANATOMY_CASES: readonly [FrameTemplate, CardKind, VisualColour, strin
   // oddest — two digits a side (the stat fit) and a star.
   ["m15vehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
   ["m15vehicle", "artifact", "r", "@star", { power: "*", toughness: "5" }],
+  // TODO 4.25 follow-up: the Universes Beyond Vehicle's toned plate, its
+  // white digits at their widest.
+  ["m15ubvehicle", "artifact", "c", "@wide", { power: "12", toughness: "12" }],
   // TODO 4.7: the Nyx dress as the cards that wear it — an Enchantment
   // Creature with its plate at its widest, a legendary Enchantment Artifact
   // (the colour's starfield, never an artifact frame: LCC #146) and a
@@ -1844,6 +1857,9 @@ export function visualCases(): VisualCase[] {
       crown?: boolean;
       /** Fields over the stored row (a switch on frame_style, a cost). */
       row?: Partial<CardRowForBake>;
+      /** Switches laid over the row's OWN frame_style (after `row`) — the
+       *  case keeps its template, finish and every other key (TODO 4.76). */
+      style?: Record<string, unknown>;
       /** The back face of a double-faced row (TODO 5.1a): the case's
        *  `template` is the BACK body the row's back_face names; the row is
        *  built for the front template given here. */
@@ -1855,12 +1871,15 @@ export function visualCases(): VisualCase[] {
     const preset = extra.preset ?? "default";
     const corners = extra.corners ?? "round";
     const face: VisualFace = extra.back ? "back" : "front";
-    const row = {
+    const built = {
       ...rowFor(extra.back?.frontTemplate ?? template, kind, colour, shape, finish, id, extra.crown ?? false),
       ...(extra.noArt ? { art_url: null } : {}),
       ...(extra.noText ? { rules_text: null, flavor_text: null, face_content: null } : {}),
       ...extra.row,
     };
+    const row = extra.style
+      ? { ...built, frame_style: { ...((built.frame_style as object | undefined) ?? {}), ...extra.style } as CardRowForBake["frame_style"] }
+      : built;
     cases.push({
       id,
       input: caseInput({ row, preset, corners, face }),
@@ -2000,6 +2019,25 @@ export function visualCases(): VisualCase[] {
   add("m20tokenartifacttext", "token", "u", "short", { suffix: "@crown", row: legendaryToken("m20tokenartifacttext", {}, true) });
   add("m20tokentext", "token", "wu", "short", { suffix: "@pair-crown", row: legendaryToken("m20tokentext", { twoColor: true }, true) });
   add("m20tokentext", "token", "wu", "short", { suffix: "@pair-crown-hd", preset: "hd", row: legendaryToken("m20tokentext", { twoColor: true }, true) });
+  // TODO 4.53b: the 2014–19 arch token's crown — ONE gold band
+  // (m15tokencrown/m) whatever the token's colour, opt-in per card — NEW
+  // cases, no stored arch token names the switch. Print's colours on each
+  // height and dress: green textless (GS1 #T1 Mowu), a pair drawn gold
+  // (TWAR #17 Voja), the see-through colourless; red and black on the text
+  // box (TDOM #10 Karox Bladewing, TMH1 #6 Marit Lage); the tall box; the
+  // artifact dress's silver (TCM2 #15 Tuktuk) and a coloured artifact — at
+  // the stored bake's size and on foil.
+  add("m15token", "token", "g", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15token", "token", "wu", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15token", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15token") });
+  add("m15tokentext", "token", "r", "short", { suffix: "@crown", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "b", "short", { suffix: "@crown", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "r", "short", { suffix: "@crown-hd", preset: "hd", row: legendaryToken("m15tokentext", {}, true) });
+  add("m15tokentext", "token", "g", "short", { suffix: "@crown-foil", finish: "foil", row: legendaryToken("m15tokentext", { finish: "foil" }, true) });
+  add("m15tokentall", "token", "w", "short", { suffix: "@crown", row: legendaryToken("m15tokentall", {}, true) });
+  add("m15tokenartifact", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifact") });
+  add("m15tokenartifacttext", "token", "c", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifacttext", {}, true) });
+  add("m15tokenartifacttall", "token", "u", "short", { suffix: "@crown", row: legendaryToken("m15tokenartifacttall", {}, true) });
   // TODO 4.51: the full-art token's Nyx dress — new templates, no stored
   // card. A Legendary Enchantment token's crown over the starry pill on each
   // of the six, at the stored bake's size and on foil (the generic cases
@@ -2612,6 +2650,9 @@ export function visualCases(): VisualCase[] {
   // (new cases), at the 750 bake and at the stored bake's size.
   add("m15ub", "creature", "u", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   add("m15ubartifact", "artifact", "c", "short", { suffix: "@stamp-auto-uncommon", row: stampRow("m15ubartifact", "auto", { rarity: "uncommon" }) });
+  // …and the Universes Beyond Vehicle's (TODO 4.25 follow-up): a common's
+  // matte triangle in its notch (FIN #252 Adventurer's Airship).
+  add("m15ubvehicle", "artifact", "c", "short", { suffix: "@stamp-auto-common", row: stampRow("m15ubvehicle", "auto", { rarity: "common" }) });
   add("m15ub", "creature", "r", "long", { suffix: "@stamp-matte-hd", preset: "hd", row: stampRow("m15ub", "auto", { rarity: "common" }) });
   // TODO 4.25 / 4.39: the Universes Beyond full-art basic (a new template,
   // no stored card: new cases, no bump) — a basic's common on "auto" (the
@@ -3255,6 +3296,59 @@ export function visualCases(): VisualCase[] {
     add(land, "land", "wu", "short", { suffix: "@gold-pair", row: { ...goldStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
   }
   add("modern", "creature", "wu", "short", { suffix: "@gold-pair", row: { ...goldStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  // TODO 4.76: The List's stamp (frame_style.listStamp — an ADDITION, opt-in
+  // per card; no stored card has the key, so these are NEW cases and every
+  // case above stays byte-identical): on every template that declares it
+  // (lib/cards/list-stamp.ts) the short card in a colour of its own; on m15
+  // and on the old frames (the tab) the HD size, both finishes and the
+  // squared print; on m15 the collector line beside it and a rare's
+  // holofoil oval with it; the lands' long card; and a transform card's
+  // BACK (not drawn: the front's alone). (A coloured border — white, gold
+  // or silver — draws none: the bake test holds it byte-identical.)
+  const LIST = { listStamp: true };
+  const listTemplates = [...LIST_STAMP_M15_TEMPLATES, ...(Object.keys(LIST_STAMP_TAB_TEMPLATES) as FrameTemplate[])];
+  const listColour = (template: FrameTemplate) => VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
+  for (const template of listTemplates) {
+    const primary = (hosted.get(template) ?? ["creature"])[0];
+    add(template, primary, listColour(template), "short", { suffix: "@list", style: LIST });
+  }
+  for (const template of ["m15", "retro", "modern", "future"] as const) {
+    add(template, "creature", "g", "long", { suffix: "@list-hd", preset: "hd", style: LIST });
+    add(template, "creature", "r", "short", { suffix: "@list-foil", finish: "foil", style: LIST });
+    add(template, "creature", "u", "long", { suffix: "@list-etched", finish: "etched", style: LIST });
+    // The squared print of the template's own @list case (its round sibling).
+    add(template, "creature", listColour(template), "short", { suffix: "@list-square", corners: "square", style: LIST });
+  }
+  add("m15", "creature", "w", "long", { suffix: "@list-collector", row: collectorRow("m15", "2015"), style: LIST });
+  add("m15", "creature", "wub", "long", { suffix: "@list-stamp", row: { rarity: "rare" }, style: { ...LIST, stamp: "auto" } });
+  for (const land of ["retroland", "modernland"] as const) add(land, "land", "g", "long", { suffix: "@list", style: LIST });
+  add("m15dfcback", "transform", "g", "short", { suffix: "@list", back: { frontTemplate: "m15dfcfront" }, style: LIST });
+  // TODO 4.78: the silver border (frame_style.border "silver" — an
+  // ADDITION, opt-in per card; no stored card has the value, so these are NEW
+  // cases): the Un-sets' silver on the old frames (the white border's ring
+  // and keyline) and on the 2015 frame (the traced shape, the bottom foot
+  // black) — the light, the dark, the gold and the see-through / artifact
+  // master, the lands, a two-colour pair, the stored bake's size, both
+  // finishes, the squared print, the 2015 artifact frame and a crowned 2015
+  // card (the silver round the crown).
+  const silverStyle = (template: FrameTemplate, finish: VisualCase["finish"] = "regular", more: Record<string, unknown> = {}) => ({
+    frame_style: { template, finish, border: "silver", ...more } as CardRowForBake["frame_style"],
+  });
+  for (const template of ["retro", "modern", "m15"] as const) {
+    for (const colour of ["w", "b", "wub", "c"] as const) add(template, "creature", colour, "short", { suffix: "@silver", row: silverStyle(template) });
+    add(template, "creature", "r", "long", { suffix: "@silver-hd", preset: "hd", row: silverStyle(template) });
+    add(template, "creature", "g", "short", { suffix: "@silver-foil", finish: "foil", row: silverStyle(template, "foil") });
+    add(template, "creature", "u", "short", { suffix: "@silver-etched", finish: "etched", row: silverStyle(template, "etched") });
+    add(template, "creature", "c", "short", { suffix: "@silver-square", corners: "square", row: silverStyle(template) });
+  }
+  for (const land of ["retroland", "modernland", "m15land"] as const) {
+    add(land, "land", "c", "short", { suffix: "@silver", row: silverStyle(land) });
+    add(land, "land", "g", "long", { suffix: "@silver-hd", preset: "hd", row: silverStyle(land) });
+    add(land, "land", "wu", "short", { suffix: "@silver-pair", row: { ...silverStyle(land, "regular", { twoColor: true }), color_identity: ["white", "blue"] } });
+  }
+  add("modern", "creature", "wu", "short", { suffix: "@silver-pair", row: { ...silverStyle("modern", "regular", { twoColor: true }), color_identity: ["white", "blue"], cost: "{1}{W}{U}" } });
+  add("m15artifact", "artifact", "c", "short", { suffix: "@silver", row: silverStyle("m15artifact") });
+  add("m15", "creature", "g", "long", { crown: true, suffix: "@crown-silver", row: silverStyle("m15", "regular", { crown: true }) });
   // TODO 5.5 (c): double-sided tokens — two tokens back to back (owner
   // Round 76). NEW cases (an addition: no stored token has a back with a
   // body, so every token case above stays byte-identical): the FRONT of a
@@ -3291,8 +3385,9 @@ export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15mutate",
   // TODO 4.7: the Prototype frame (the artifact's notch under every band).
   "prototype",
-  // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp.
-  "m15ub", "m15ubartifact", "m15ubland",
+  // TODO 4.25: the Universes Beyond frames' TRIANGLE stamp (and the
+  // Vehicle's, its follow-up: m15ubartifact's notch over the bronze frame).
+  "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // …and their extended-art dress's (the pack's own piece).
   "extendedartub", "extendedartubland",
   // TODO 4.9d: the borderless frames' arch (our own lifted pinline).
@@ -3380,7 +3475,7 @@ export const STAMP_PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15artifact", "m15vehicle", "m15nyx", "m15land", "m15snow", "m15snowland",
   // TODO 4.7's mutate: M15's pair notch over the mutate frame's pair masters.
   "m15mutate",
-  "m15ub", "m15ubartifact", "m15ubland",
+  "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // TODO 4.25: the Universes Beyond extended-art pairs (one piece per pair,
   // the same bar on the spell, hybrid and land pair masters).
   "extendedartub", "extendedartubland",
@@ -3942,8 +4037,9 @@ export const PAIR_TEMPLATES: readonly FrameTemplate[] = [
   "m15mutate",
   // The adventure frame (TODO 4.6f): each storybook page split, both dresses.
   "adventure",
-  // The Universes Beyond frames (TODO 4.25): their M15 twins' dresses.
-  "m15ub", "m15ubartifact", "m15ubland",
+  // The Universes Beyond frames (TODO 4.25): their M15 twins' dresses (the
+  // Vehicle, its follow-up: m15ubartifact's split over the bronze frame).
+  "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle",
   // The extended-art frame and its land dress (TODO 4.7 follow-up, owner
   // Round 63): m15's two dresses over the extended pack, the land's split.
   "extendedart", "extendedartland",

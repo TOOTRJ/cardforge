@@ -124,10 +124,17 @@ export type FrameMatch = {
    *  Nyx dress of its full-art template; until that dress is verified in
    *  the card's colour the plain full-art template stands in where IT is —
    *  nearest, the starfield its gap — as it did before the dress existed.
-   *  withVerification applies it only when `onceVerified` isn't verified. */
+   *  withVerification applies it only when `onceVerified` isn't verified.
+   *  `waits`: the frame named once verified is BUILT and only waits for its
+   *  tick (the Universes Beyond Vehicle's fallback, TODO 4.25 follow-up — a
+   *  rule's own `Outcome.onceVerifiedFallback`): the stand-in's answer says
+   *  that frame isn't verified in the colour yet and is marked `unverified`
+   *  (the request log's "Not yet verified", never "Missing frames"). The
+   *  Nyx token's derived fallback has no `waits`: its answer is the gap's. */
   onceVerifiedFallback?: {
     template: FrameTemplate;
     match: NonNullable<FrameMatch["onceVerifiedMatch"]>;
+    waits?: true;
   };
   /** Set by withVerification only: the registry answered `exact`, but that
    *  frame isn't verified in the card's colour yet, so the match was
@@ -827,11 +834,14 @@ type Text = string | ((ctx: Ctx) => string);
  *  row's template (lib/frames/frame-requests.ts signatureBlockedBy). */
 export type BlockedBy = string | ((template: FrameTemplate | null) => string);
 
-/** A gap's TODO item for this printing: the gap's own, but a GOLD border's
- *  gap names gold's own item (TODO 4.69 — what is left of it: the 1993
- *  frame, after 4.30b's ask-first), never the white border's 4.30. */
+/** A gap's TODO item for this printing: the gap's own, but a GOLD or SILVER
+ *  border's gap names that colour's own item, never the white border's 4.30
+ *  — gold's TODO 4.69 (what is left of it: the 1993 frame, after 4.30b's
+ *  ask-first), silver's 4.78 (the frames it isn't drawn on yet: tokens,
+ *  walkers, the other 2015 skins). */
 function gapItemFor(gap: GapKey | null | undefined, item: BlockedBy | undefined, border: string): BlockedBy | undefined {
-  return gap === "border" && border === "gold" ? "4.69" : item;
+  if (gap !== "border") return item;
+  return border === "gold" ? "4.69" : border === "silver" ? "4.78" : item;
 }
 
 /** `blockedBy` for the frame a match landed on. */
@@ -863,6 +873,14 @@ type Outcome = {
    *  promo frame (4.37's), and only their own design on the borderless
    *  textless frame (4.11's). */
   nearestOnceVerified?: { reason: Text; blockedBy?: BlockedBy };
+  /** FrameMatch.onceVerifiedFallback, named by the rule: the frame that
+   *  stands in for `onceVerified` while that one isn't verified in the
+   *  card's colour and this one is — judged by the rule's
+   *  `gapsOnceVerified` there (the first that holds says why it is
+   *  `nearest`). The Universes Beyond Vehicle (TODO 4.25 follow-up): the
+   *  Vehicle frame, where the import landed before the dress existed. (The
+   *  M20+ Nyx token's plain twin is derived, TODO 4.51.) */
+  onceVerifiedFallback?: FrameTemplate;
   /** FrameMatch.landOnOnceVerified: the frame the import lands on once it is
    *  verified, for the printings `match` holds on — `template` stays the
    *  printing's own frame and the status its own. A match whose reason is
@@ -1658,12 +1676,14 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // triangle-stamped plain prints read wear it; from Marvel's Spider-Man,
   // 2025-09, Universes Beyond prints the M15 frame with the oval or no
   // stamp). PipGlyph draws it on the plain spell, artifact and land frames
-  // (`ub/2015`) and on extended art's spell and land frames
+  // (`ub/2015`), on extended art's spell and land frames
   // (`ub/extendedart`, 4.25 — never a coloured artifact, a see-through
-  // colourless card, a Vehicle or the Nyx field); on any other body — a
-  // saga, an adventure, a Vehicle, a double-faced card, those extended-art
-  // printings — the printing keeps its frame as the nearest. (The words
-  // below still say "plain … frames only": unchanged by 4.25.)
+  // colourless card, a Vehicle or the Nyx field) and on its Vehicle frame
+  // (`ub/vehicle`, a 4.25 follow-up: the plain Vehicles); on any other body —
+  // a saga, an adventure, an extended-art or borderless Vehicle, a
+  // double-faced card, those extended-art printings — the printing keeps
+  // its frame as the nearest. (The words below still say "plain … frames
+  // only": unchanged by 4.25 and its follow-ups.)
   "universes-beyond": {
     match: UB_DRESS,
     reason: "this printing wears the Universes Beyond dress, which PipGlyph draws on its plain spell, artifact and land frames only",
@@ -1799,13 +1819,13 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     blockedBy: "4.28",
   },
   // The border (TODO 4.30): white — and since TODO 4.69 gold — is drawn on
-  // the 1997 and 2003 frames — no gap there (gapDrawnBy) — and nowhere else
-  // yet (the 1993 frame's white and gold wait on 4.30b's ask-first); silver
-  // and yellow are 4.78's / 4.15's.
+  // the 1997 and 2003 frames, silver (4.78) on those and m15 / m15artifact /
+  // m15land — no gap there (gapDrawnBy) — and nowhere else yet (the 1993
+  // frame's white and gold wait on 4.30b's ask-first); yellow is 4.15's.
   border: {
     match: { borders: Object.keys(BORDER_WORD) },
     reason: ({ border }) =>
-      border === "white" || border === "gold"
+      border === "white" || border === "gold" || border === "silver"
         ? `PipGlyph doesn't print a ${border} border on this frame yet`
         : `PipGlyph doesn't print a ${BORDER_WORD[border] ?? border} border yet`,
     blockedBy: "4.30",
@@ -2218,6 +2238,28 @@ const BROWN_PLATE_VEHICLE: Match = {
   kinds: ["artifact"],
   subtypesAny: ["Vehicle"],
   notCollectorIds: SILVER_PLATE_VEHICLE_PINS,
+};
+
+/**
+ * The Universes Beyond Vehicles the Universes Beyond Vehicle frame draws
+ * (TODO 4.25 follow-up, owner approval 2026-12-07; Scryfall 2026-12-06: 44
+ * printings — 40K #156–167's seven and their surge foils, LTR #89, PF23 #4,
+ * WHO #93 / #171 / #177 / #179 / #187 and their surge foils, PIP #22 / #128
+ * / #141 and #550 / #656 / #669, ACR #58 / #68, FIN #24 / #47 / #60 / #64 /
+ * #110 / #252 / #267, FIC #45, PFIN #60s / #267s): a brown-plate Vehicle on
+ * the plain black-bordered 2015 frame in the Universes Beyond dress, layout
+ * `normal` — never a foil-etched or inverted dress (ACR #239 / #252), a
+ * double-faced card (FIN #73 / #272's Vehicle backs) or a printing an
+ * earlier rule takes (extended art, borderless, the showcases). Every one
+ * prints the pack's bronze 'Vehicle Frame' with the colour's streaked bars
+ * and box and the brown plate with white digits.
+ */
+const UB_VEHICLE_DRAWS: Match = {
+  ...BROWN_PLATE_VEHICLE,
+  borders: ["black"],
+  layouts: ["normal"],
+  effectsNone: ["etched", "inverted"],
+  allOf: [UB_DRESS],
 };
 
 /** The gap rule of the Nyx starfield, naming the Nyx frame once it is
@@ -4869,6 +4911,34 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // silver-plated print (SILVER_PLATE_VEHICLE_PINS) keep the `vehicle` gap —
   // the extended-art and borderless ones LANDING on the Vehicle frame once
   // it is verified (their rules' `landOnOnceVerified`), still `nearest`.
+  // A Universes Beyond Vehicle on the plain 2015 frame (TODO 4.25
+  // follow-up, owner approval 2026-12-07; UB_VEHICLE_DRAWS: 44 printings,
+  // 40K 2022 → FIN 2025) prints the Vehicle frame in the Universes Beyond
+  // dress — the pack's bronze 'Vehicle Frame', the streaked bars and box,
+  // the brown plate with white digits. Once `m15ubvehicle` is verified in
+  // the card's colour this rule names it (`onceVerified`) and is exact
+  // (`exactOnceVerified`: the crown, the two-colour split and the triangle
+  // stamp are drawn there). Until then the import lands where it did before
+  // the frame existed (the `vehicle/2015` rule's `universes-beyond` gap):
+  // the Vehicle frame where IT is verified in the colour
+  // (`onceVerifiedFallback`), nearest, the dress its gap; else the artifact
+  // frame. Every other Universes Beyond Vehicle (extended art, borderless,
+  // the etched run, a Vehicle back) keeps its rule and gap.
+  {
+    key: "ub/vehicle",
+    exactLabel: "Universes Beyond Vehicle frame (2022–25)",
+    match: UB_VEHICLE_DRAWS,
+    outcome: {
+      status: "nearest",
+      template: { family: "m15" },
+      onceVerified: "m15ubvehicle",
+      exactOnceVerified: true,
+      onceVerifiedFallback: "m15vehicle",
+      reason: "PipGlyph's Universes Beyond Vehicle frame isn't verified yet",
+      blockedBy: "4.25",
+    },
+    gapsOnceVerified: M15_ERA_GAPS.filter((gap) => gap !== "vehicle"),
+  },
   ...withGaps(
     {
       key: "vehicle/2015",
@@ -5421,11 +5491,24 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // — nearest, with whatever of the rule's gaps it doesn't draw (the
   // starfield first) — where that one is verified, as before the dress.
   // …and the textured Class / Case (TODO 4.5e PR 3): the plain Class / Case
-  // stands in, the starfield its first gap.
+  // stands in, the starfield its first gap. The rule may also name such a
+  // stand-in itself (the Universes Beyond Vehicle's: the Vehicle frame,
+  // TODO 4.25 follow-up) — only one that dresses this card as it stands.
   let onceVerifiedFallback: FrameMatch["onceVerifiedFallback"];
+  const namedFallback = rule.outcome.onceVerifiedFallback;
   const texturedClass = onceVerified ? plainClassLookOf(onceVerified) : null;
-  if (onceVerified && rule.outcome.exactOnceVerified && (isM20NyxTokenTemplate(onceVerified) || texturedClass)) {
-    const plain = texturedClass ?? m20TokenTwinWithoutNyx(onceVerified);
+  const plainFrame =
+    onceVerified && rule.outcome.exactOnceVerified
+      ? isM20NyxTokenTemplate(onceVerified)
+        ? m20TokenTwinWithoutNyx(onceVerified)
+        : texturedClass
+          ? texturedClass
+          : namedFallback && !(kind && kindMisfit(namedFallback, kind, ctx))
+            ? namedFallback
+            : undefined
+      : undefined;
+  if (plainFrame) {
+    const plain = plainFrame;
     const plainGaps = holding(texturedClass ? ["nyx", ...(rule.gapsOnceVerified ?? [])] : rule.gapsOnceVerified, plain);
     if (plainGaps.length > 0) {
       const first = GAPS[plainGaps[0]!];
@@ -5437,6 +5520,9 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
           blockedBy: blockedByOn(gapItemFor(plainGaps[0], rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, ctx.border), plain),
           gaps: plainGaps,
         },
+        // A fallback the RULE names stands in for a frame that is built and
+        // only waits for its tick (FrameMatch.onceVerifiedFallback.waits).
+        ...(plain === namedFallback ? { waits: true as const } : {}),
       };
     }
   }
@@ -5505,7 +5591,7 @@ const GOLD_PAIR_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([
  *  crown, 4.6a, and the pairs, 4.6b; the borderless, extended-art and snow
  *  frames theirs, 4.6f) — or, for the gold-split gap, where the frame's
  *  two-colour printings are its plain gold master (GOLD_PAIR_TEMPLATES). */
-const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "extendedartub", "extendedartubland"]);
+const UB_TEMPLATES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "extendedartub", "extendedartubland"]);
 
 function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): boolean {
   switch (gap) {
@@ -5555,8 +5641,8 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
     // The token's Nyx dress (TODO 4.51): the starfield pill templates.
     case "nyx-dress":
       return isM20NyxTokenTemplate(template);
-    // The Universes Beyond dress (TODO 4.25): its three frames draw it, and
-    // its two extended-art frames.
+    // The Universes Beyond dress (TODO 4.25): its three frames draw it, its
+    // two extended-art frames and its Vehicle (a 4.25 follow-up).
     case "universes-beyond":
       return UB_TEMPLATES.has(template);
     // The arch token's tall box (TODO 4.55): its two templates draw it.

@@ -52,8 +52,12 @@ describe("the profile", () => {
 
   it("is the artifact frame's slots with its own brown plate and white digits", () => {
     const { pt: vehiclePt, label: vehicleLabel, ...restVehicle } = vehicle;
-    const { pt: artifactPt, label: artifactLabel, ...restArtifact } = artifact;
+    // (The artifact frame's silver border, TODO 4.78, is its own: no silver
+    // printing lands on the Vehicle frame.)
+    const { pt: artifactPt, label: artifactLabel, silverBorder, ...restArtifact } = artifact;
     expect(restVehicle).toEqual(restArtifact);
+    expect(silverBorder).toBeDefined();
+    expect(vehicle.silverBorder).toBeUndefined();
     expect(vehicleLabel).toBe("M15 Vehicle");
     expect(artifactLabel).toBe("M15 Artifact");
     expect(vehiclePt).toEqual({ ...artifactPt, plateAssetPathTemplate: "/frames/m15vehicle/pt/{color}.png", colorHex: "#ffffff" });
@@ -67,7 +71,7 @@ describe("the profile", () => {
       { ...M15_CROWN, keyMap: { c: "a" } },
       { ...M15_HOLO_STAMP, keyMap: { c: "a" } },
     ]);
-    expect(frameAnatomyOf("m15vehicle")).toEqual(frameAnatomyOf("m15artifact"));
+    expect(frameAnatomyOf("m15vehicle")).toEqual({ ...frameAnatomyOf("m15artifact"), border: false });
     expect(vehicle.twoColorMasters).toEqual(["split"]);
   });
 
@@ -86,15 +90,16 @@ describe("the subtype dress", () => {
     // Planet's dress — tests/unit/creator/station-frame-gate.test.ts.)
     // (…and the Spacecraft's two dresses, 4.27a step 2.)
     // (…and the Class and Case frames, TODO 4.5e: the Enchantment kind's.)
-    // (…and their textured looks, PR 3.)
+    // (…and their textured looks, PR 3 — and the Universes Beyond Vehicle,
+    // TODO 4.25 follow-up: a pick.)
     expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(
-      ["m15vehicle", "m15station", "m15stationland", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation"].sort(
+      ["m15vehicle", "m15station", "m15stationland", "m15ubvehicle", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation"].sort(
         (a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never),
       ),
     );
     expect(subtypeDressOf("m15vehicle")).toBe("Vehicle");
     expect(subtypeDressOf("m15artifact")).toBeNull();
-    expect(TEMPLATE_SKIN_VARIANTS.m15artifact).toEqual(["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact"]);
+    expect(TEMPLATE_SKIN_VARIANTS.m15artifact).toEqual(["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle"]);
     expect(subtypeDressReason("m15vehicle")).toBe("The Vehicle frame is for Vehicles");
     expect(subtypeDressReason("m15")).toBeNull();
   });

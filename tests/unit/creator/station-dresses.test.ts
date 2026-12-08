@@ -63,9 +63,11 @@ describe("the gate: a Spacecraft only", () => {
   it("the bordered pair stays the only dresses a card FOLLOWS onto", () => {
     // (…and the textured Class and Case, TODO 4.5e PR 3: picks of the
     // subtype follow — a new card reaches them through the Class / Case
-    // switch, lib/creator/class-frame-auto.ts.)
+    // switch, lib/creator/class-frame-auto.ts — beside the Universes Beyond
+    // Vehicle, TODO 4.25 follow-up: a pick-only Vehicle dress —
+    // tests/unit/creator/ub-vehicle-frame.test.ts.)
     expect(FRAME_TEMPLATE_VALUES.filter(isPickOnlyDress)).toEqual(
-      ["m15borderlessstation", "classnyx", "casenyx", "extendedartstation"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)),
+      ["m15ubvehicle", "m15borderlessstation", "classnyx", "casenyx", "extendedartstation"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)),
     );
     expect(isPickOnlyDress("m15station")).toBe(false);
     expect(isPickOnlyDress("m15vehicle")).toBe(false);

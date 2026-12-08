@@ -242,6 +242,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   m15ub: ALL_BORDER,
   m15ubartifact: ALL_BORDER,
   m15ubland: ALL_BORDER,
+  // …and its Vehicle (TODO 4.25 follow-up: the pack's 'Vehicle Frame'
+  // through the M15 Border and Frame masks): black on every edge.
+  m15ubvehicle: ALL_BORDER,
   // The Innistrad: Double Feature frame and its land dress (TODO 5.9, Card
   // Conjurer's 'Double Feature (DBL)' pack, frames bucket): the regular M15
   // frame's black border all round, as every DBL printing draws it.

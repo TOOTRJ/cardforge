@@ -245,7 +245,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   round their windows, no sample).
     // + the textured Class and Case (TODO 4.5e PR 3: opaque bodies round
     //   their tall column, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(132);
+    // + the Universes Beyond Vehicle (a 4.25 follow-up: m15ubartifact's opaque
+    //   window with the bronze frame, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(133);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

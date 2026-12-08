@@ -562,6 +562,31 @@ const UB_ARTIFACT_PT = { ...UB_PT, c: `${UB_PT_DIR}/a.png` };
  *  master is the artifact frame. */
 const UB_EXTENDED_PT = { ...UB_PT, a: `${UB_PT_DIR}/a.png` };
 const ubPairLayers = (pair, dress, kind) => pairMasterLayers(pair, dress, kind, ubFrameFile);
+/** The Universes Beyond Vehicle (TODO 4.25 follow-up, owner approval
+ *  2026-12-07): the pack's bronze 'Vehicle Frame' (`new/ub/v.png`) where
+ *  the artifact recipe names the artifact frame (`a`), the pack's file for
+ *  every other letter — m15vehicle's vehicleFrameFile over the UB pack. */
+export const UB_VEHICLE_FRAME_FILE = `${UB}/v.png`;
+const ubVehicleFrameFile = (letter) => (letter === "a" ? UB_VEHICLE_FRAME_FILE : ubFrameFile(letter));
+/** Its plate: the pack's one 'Vehicle Power/Toughness' (`m15/ub/pt/v.png`,
+ *  282 × 154 — the smooth brown plate) under every colour key, as
+ *  m15vehicle draws m15PTV under every key. */
+export const UB_VEHICLE_PT_FILE = `${UB_PT_DIR}/v.png`;
+const UB_VEHICLE_PT = Object.fromEntries(COLORS.map((k) => [k, UB_VEHICLE_PT_FILE]));
+/**
+ * That plate toned onto the prints before the first tick (VEHICLE_PLATE_TONE's
+ * method — each pixel's colour pulled toward its own luminance and the whole
+ * lifted, hue kept, alpha untouched; owner Round 57's rule for the Universes
+ * Beyond frames). Read 2026-12-06 at 1500 × 2100 in the box the Vehicle
+ * frame's tone was read in (x 1165–1185, y 1915–1955 — the face left of the
+ * digits), the 10th–90th luma percentile's per-channel median: Card
+ * Conjurer's face 73 / 43 / 21 where the prints' median is 92 / 58 / 37
+ * (27 digital printings — WHO, PIP, ACR, FIN, FIC, LTR; each 84–98, 52–64,
+ * 31–43; 40K's scans, PF23 #4 and the PFIN promos set aside for their cast).
+ * The least-squares fit: × 1.333 on the luminance, × 0.794 on the colour —
+ * 90 / 59 / 35 after, within 2 of the median on every channel.
+ */
+export const UB_VEHICLE_PLATE_TONE = Object.freeze({ luma: 1.333, saturation: 0.794 });
 const UB_PACK = "packUBNew.js 'Universes Beyond' (groupAccurate.js): the accurate M15 pack's masks and text layout over the m15/new/ub files";
 const UB_TONE_NOTE =
   "toned onto the prints before the first tick (owner Round 57, 2026-10-14; UB_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones): the pack's green bars (g.png, lg.png), its gold bars and gold text box (m.png, lm.png) and its land-grey bars and text box (l.png) are multiplied by a per-channel gain through the pack's Title, Type and Rules masks as the FILE is loaded, so every master drawn from one of them — the gold-split and artifact pairs' gold bars, the hybrids' and the two-colour lands' grey bars — carries the same pixels; the frame field, the pinline, the border, the plates, the crowns and every other colour as Card Conjurer drew them";
@@ -9974,6 +9999,29 @@ export const CC_TEMPLATES = {
       "plates = the pack's plates; c = its silver 'Artifact' plate (m15/ub/pt/a.png)",
       UB_TONE_NOTE,
       `${UB_PAIR_NOTE}. <pair> = the artifact frame + border, GOLD title and type bars (m.png), the split text box and pinline, drawn with the gold plate pt/m (40K #106 / #110, WHO #119, PIP #211); no hybrid dress`,
+    ],
+  },
+  // TODO 4.25 follow-up (owner approval 2026-12-07): the Universes Beyond
+  // Vehicle — m15vehicle's recipe (Card Conjurer's own for a type line that
+  // says Vehicle: frame 'V' through the Frame and Border masks, the
+  // colour's — or the artifact's — pinline, title bar, type bar and text
+  // box on top, pt 'V') over the UB pack's files. A NEW template: no stored
+  // card sits on it.
+  m15ubvehicle: {
+    colors: {
+      ...perColor((k) => colouredArtifact(UB_VEHICLE_FRAME_FILE, `${UB}/${k === "c" ? "a" : k}.png`, M15_BASE_MASKS, M15_INTERIOR_MASKS)),
+      ...pairMasters("artifact", ["split"], (pair, dress, kind) => pairMasterLayers(pair, dress, kind, ubVehicleFrameFile)),
+    },
+    plates: UB_VEHICLE_PT,
+    plateTone: UB_VEHICLE_PLATE_TONE,
+    pack: `${UB_PACK}; its 'Vehicle Frame' + 'Vehicle Power/Toughness' (creator-23.js cardFrameProperties draws a Vehicle this way)`,
+    notes: [
+      "every key = the pack's bronze 'Vehicle Frame' (new/ub/v.png) through CC's Border and Frame masks, then the colour's pinline, title bar, type bar and text box through CC's accurate-M15 masks (colourless: the pack's artifact frame, new/ub/a.png; gold for two colours or more, new/ub/m.png) — m15vehicle's recipe over the UB files, m15ubartifact's with v.png for a.png",
+      "plates = the pack's one brown Vehicle plate (m15/ub/pt/v.png, 282x154) under every colour key (pt/<k>.png, seven names, one image), as m15vehicle draws m15PTV under every key; the profile draws WHITE digits on it",
+      `the plate is TONED onto the prints (plateTone: luma x ${UB_VEHICLE_PLATE_TONE.luma}, saturation x ${UB_VEHICLE_PLATE_TONE.saturation} about each pixel's own luminance — hue kept, alpha untouched): CC's face reads 73/43/21, the prints' median 92/58/37 over 27 digital printings (WHO, PIP, ACR, FIN, FIC, LTR); 90/59/35 after`,
+      "measured 2026-12-06 against the 44 plain printings (median |ΔRGB| over the master's opaque, non-black pixels, the plate drawn, best offset within ±3 px): 5.3–17 on the digital printings and 10–26 on 40K's scans, against m15vehicle's 13.3–40 — closer on 40 of 44 (the other four are scans: 40K #158★ / #162★, PF23 #4, PFIN #60s); the bronze rims 4.3–10.7 against m15vehicle's 22.7–26 on the digital printings",
+      UB_TONE_NOTE,
+      `${UB_PAIR_NOTE}. <pair> = the bronze Vehicle frame + border, GOLD title and type bars (m.png), the split text box and pinline — m15ubartifact's pair recipe with v.png for a.png — drawn with the same brown plate (ACR #58 Jackdaw); no hybrid dress`,
     ],
   },
   m15ubland: {

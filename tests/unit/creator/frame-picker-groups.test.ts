@@ -368,6 +368,13 @@ const STATION_DRESSES: readonly string[] = [
   // (every fuse printing's landing once verified, main's until then) and
   // tests/unit/frames/fuse-recipe.test.ts.
   "fuse",
+  // …and the Universes Beyond Vehicle (TODO 4.25 follow-up): a new
+  // pick-only Vehicle dress under the artifact standard's Variations —
+  // pinned in tests/unit/creator/ub-vehicle-frame.test.ts (the kinds, the
+  // pick, the gate, the AI kept off) and tests/unit/scryfall/ub-vehicle
+  // -imports.test.ts (its 44 printings land there once verified; main's
+  // landing until then, and nothing else moves).
+  "m15ubvehicle",
 ];
 /** New templates whose name an import row keeps in its match and its
  *  chooser's FIRST frames (`options`): only "Show all frames"

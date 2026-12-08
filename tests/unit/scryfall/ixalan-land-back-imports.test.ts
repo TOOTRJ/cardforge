@@ -7,6 +7,7 @@ import { frameRequestFromImport, signatureBlockedBy } from "@/lib/frames/frame-r
 import { dfcImportOf, mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import printingsData from "./fixtures/ixalan-land-back-printings.json";
+import { withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
 // TODO 5.8 — the Ixalan parchment land back (owner 2026-12-05). Every
@@ -56,7 +57,8 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
   const { frame_match: frameMatch, ...patch } = finalized;
   const remix = remixFrameFor(mapScryfallToFormPatch(card, { artPreviewUrl: null }) as never, verified);
   return {
-    patch: JSON.parse(JSON.stringify(patch)) as Record<string, unknown>,
+    // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's.)
+    patch: withoutListStampKeys(JSON.parse(JSON.stringify(patch)) as Record<string, unknown>),
     match: frameMatch as {
       status: string;
       template: string;
@@ -68,7 +70,7 @@ function landingOf(card: ScryfallCard, verified: ReadonlySet<string>) {
       blockedBy?: string;
     },
     finalized,
-    remix: JSON.parse(JSON.stringify(remix)) as unknown,
+    remix: withoutListStampKeys(JSON.parse(JSON.stringify(remix)) as unknown),
   };
 }
 

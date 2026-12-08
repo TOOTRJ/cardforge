@@ -114,7 +114,9 @@ describe("three templates of their own", () => {
     // …the last of the standard's OWN skins: the dress another type lends
     // (the Nyx dress an Enchantment Artifact borrows, the Enchantment kind's
     // own — TODO 4.7) is listed after them.
-    expect(skins("artifact", EVERY).slice(-2)).toEqual(["m15ubartifact", "m15nyx"]);
+    // (…the Universes Beyond artifact frame's Vehicle dress after it, TODO
+    // 4.25 follow-up.)
+    expect(skins("artifact", EVERY).slice(-3)).toEqual(["m15ubartifact", "m15ubvehicle", "m15nyx"]);
     // (…and the Class and Case frames, TODO 4.5e: the Enchantment kind's
     // subtype dresses, after its Nyx dress.)
     // (…each beside its textured look, PR 3.)
@@ -128,8 +130,12 @@ describe("the profiles", () => {
   it("are their M15 twins' slots, sizes and pieces with the Universes Beyond masters, plates, crown band and triangle notch", () => {
     for (const t of UB) {
       const { label, pt, overlays, underFrameArt, ...rest } = getFrameProfile(t);
-      const { label: twinLabel, pt: twinPt, overlays: twinOverlays, underFrameArt: twinUnder, ...twinRest } = getFrameProfile(TWIN[t]);
+      // (The twins' silver border, TODO 4.78, is theirs alone: no silver
+      // printing lands on a Universes Beyond frame.)
+      const { label: twinLabel, pt: twinPt, overlays: twinOverlays, underFrameArt: twinUnder, silverBorder: twinSilver, ...twinRest } = getFrameProfile(TWIN[t]);
       expect(rest, t).toEqual(twinRest);
+      expect(twinSilver, t).toBeDefined();
+      expect(getFrameProfile(t).silverBorder, t).toBeUndefined();
       expect(label).not.toBe(twinLabel);
       // The plates are the UB pack's own, at the twin's box and ink.
       expect(pt, t).toEqual({ ...twinPt, plateAssetPathTemplate: t === "m15ubartifact" ? "/frames/m15ubartifact/pt/{color}.png" : "/frames/m15ub/pt/{color}.png" });
@@ -144,7 +150,7 @@ describe("the profiles", () => {
       expect(underFrameArt, t).toEqual(twinUnder);
       expect(underFrameArt === undefined).toBe(t !== "m15ub");
       expect(getFrameProfile(t).collector).toEqual(M15_COLLECTOR);
-      expect(frameAnatomyOf(t)).toEqual(frameAnatomyOf(TWIN[t]));
+      expect(frameAnatomyOf(t)).toEqual({ ...frameAnatomyOf(TWIN[t]), border: false });
       expect(anatomyDefaults(t)).toEqual(anatomyDefaults(TWIN[t]));
       expect(PLATE_INK[pt!.plateAssetPathTemplate!], t).toBeDefined();
     }
@@ -566,10 +572,22 @@ describe("imports follow the printing (the registry's ub/2015 rule)", () => {
     const gap = "this printing wears the Universes Beyond dress, which PipGlyph draws on its plain spell, artifact and land frames only";
     expect(frameMatchFromScryfall(printing("40k-69"))).toMatchObject({ signature: "layout/2015+universes-beyond", status: "nearest", template: "saga", reason: gap });
     expect(frameMatchFromScryfall(printing("fic-264"))).toMatchObject({ signature: "layout/2015+universes-beyond", status: "nearest", template: "adventure" });
-    // A Vehicle keeps the Vehicle rule (the bronze frame is the closer one).
+    // A plain Vehicle has a frame of its own since the Universes Beyond
+    // Vehicle (TODO 4.25 follow-up, `ub/vehicle`: tests/unit/scryfall/
+    // ub-vehicle-imports.test.ts) — exact there once verified; until then the
+    // Vehicle frame stands in, the dress its gap, as before, the answer
+    // saying the frame waits for its tick.
     const ark = frameMatchFromScryfall(printing("40k-156"));
-    expect(ark).toMatchObject({ signature: "vehicle/2015+universes-beyond", template: "m15artifact", onceVerified: "m15vehicle" });
-    expect(withVerification(ark, "c", EVERY)).toMatchObject({ status: "nearest", template: "m15vehicle", reason: gap });
+    expect(ark).toMatchObject({ signature: "ub/vehicle", template: "m15artifact", onceVerified: "m15ubvehicle", onceVerifiedFallback: { template: "m15vehicle" } });
+    expect(withVerification(ark, "c", EVERY)).toMatchObject({ status: "exact", template: "m15ubvehicle" });
+    const noUbVehicle = new Set([...EVERY].filter((key) => !key.startsWith("m15ubvehicle/")));
+    expect(withVerification(ark, "c", noUbVehicle)).toMatchObject({
+      status: "nearest",
+      template: "m15vehicle",
+      reason: "PipGlyph's Universes Beyond Vehicle frame isn't verified in colorless yet",
+      unverified: true,
+      gaps: ["universes-beyond"],
+    });
     // An extended-art one lands on the extended-art frame until its own
     // Universes Beyond dress is verified (TODO 4.25, `ub/extendedart`:
     // tests/unit/creator/ub-extended-art-frame.test.ts).

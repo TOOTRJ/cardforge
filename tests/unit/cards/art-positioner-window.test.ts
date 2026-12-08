@@ -63,6 +63,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15borderlessstation: { front: BORDERLESS },
   m15ub: { front: M15_WINDOW },
   m15ubartifact: { front: M15_WINDOW },
+  m15ubvehicle: { front: M15_WINDOW },
   m15ubland: { front: M15_WINDOW },
   m15snow: { front: M15_WINDOW },
   m15snowland: { front: M15_WINDOW },

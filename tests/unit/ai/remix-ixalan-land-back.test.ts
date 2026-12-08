@@ -10,6 +10,7 @@ import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { pickFrameColorKey } from "@/lib/cards/frame-color-key";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
+import { withoutListStampKeys } from "../scryfall/list-stamp-keys";
 
 // ---------------------------------------------------------------------------
 // TODO 5.8 — the AI remix of an Ixalan / Rivals PRINTING (the deck remix's
@@ -77,8 +78,9 @@ function recordOf(card: ScryfallCard, keys: ReadonlySet<string>): Recorded {
   const resolved = remixOf(card, keys);
   if (!resolved.ok) return { error: resolved.error };
   const m = resolved.mechanics;
-  return JSON.parse(
-    JSON.stringify({ frame_template: m.frame_template, anatomy: m.anatomy, color_identity: m.color_identity, back_face: m.back_face ?? null }),
+  // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's.)
+  return withoutListStampKeys(
+    JSON.parse(JSON.stringify({ frame_template: m.frame_template, anatomy: m.anatomy, color_identity: m.color_identity, back_face: m.back_face ?? null })),
   ) as Recorded;
 }
 
@@ -154,7 +156,8 @@ describe.skipIf(Boolean(capture))("the AI remix of a compass printing saves (TOD
         void _b;
         void _c;
         void _d;
-        expect(JSON.parse(JSON.stringify(content)), key).toEqual(mainContent);
+        // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's.)
+        expect(withoutListStampKeys(JSON.parse(JSON.stringify(content))), key).toEqual(mainContent);
       } else {
         expect(recordOf(card, keys), key).toEqual(recorded);
       }

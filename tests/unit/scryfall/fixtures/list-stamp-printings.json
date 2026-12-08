@@ -1,0 +1,3915 @@
+{
+ "source": "Scryfall /cards/search?q=set:plst&unique=prints, 2026-12-06 — The List printings across its frame families and both stamp looks (TODO 4.76)",
+ "printings": {
+  "plst-GRN-1": {
+   "object": "card",
+   "id": "42c5ba17-7f11-44b5-a573-a43e15ca4f52",
+   "oracle_id": "77cff683-013c-4568-8ae0-f86ef0590fe1",
+   "name": "Blade Instructor",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/4/2/42c5ba17-7f11-44b5-a573-a43e15ca4f52.png?1783932457"
+   },
+   "mana_cost": "{2}{W}",
+   "cmc": 3,
+   "type_line": "Creature — Human Soldier",
+   "oracle_text": "Mentor (Whenever this creature attacks, put a +1/+1 counter on target attacking creature with lesser power.)",
+   "power": "3",
+   "toughness": "1",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Mentor"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "GRN-1",
+   "digital": false,
+   "rarity": "common",
+   "watermark": "boros",
+   "flavor_text": "\"Watch carefully. The gap between death and victory is thinner than your blade.\"",
+   "artist": "Zoltan Boros",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DOM-12": {
+   "object": "card",
+   "id": "013dd6fe-228e-4e98-bcb9-2dbd10695e99",
+   "oracle_id": "4b6377da-83e7-4519-9582-16a9c16b8faa",
+   "name": "Danitha Capashen, Paragon",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/0/1/013dd6fe-228e-4e98-bcb9-2dbd10695e99.png?1783932420"
+   },
+   "mana_cost": "{2}{W}",
+   "cmc": 3,
+   "type_line": "Legendary Creature — Human Knight",
+   "oracle_text": "First strike, vigilance, lifelink\nAura and Equipment spells you cast cost {1} less to cast.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Lifelink",
+    "Vigilance",
+    "First strike"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DOM-12",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "\"I will protect the less fortunate. I will love bravely. I will face despair and fight on. As a Capashen, I can do no less.\"",
+   "artist": "Chris Rallis",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-HOU-150": {
+   "object": "card",
+   "id": "d6bf44f3-3d3d-444b-a2ec-fa223d745b7b",
+   "oracle_id": "16da9e4b-c6ee-4e70-8653-31ca147f3b01",
+   "name": "Claim // Fame",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "split",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/d/6/d6bf44f3-3d3d-444b-a2ec-fa223d745b7b.png?1783932054"
+   },
+   "mana_cost": "{B} // {1}{R}",
+   "cmc": 3,
+   "type_line": "Sorcery // Sorcery",
+   "colors": [
+    "B",
+    "R"
+   ],
+   "color_identity": [
+    "B",
+    "R"
+   ],
+   "keywords": [
+    "Aftermath"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Claim",
+     "mana_cost": "{B}",
+     "type_line": "Sorcery",
+     "oracle_text": "Return target creature card with mana value 2 or less from your graveyard to the battlefield.",
+     "artist": "Jason Rainville"
+    },
+    {
+     "object": "card_face",
+     "name": "Fame",
+     "mana_cost": "{1}{R}",
+     "type_line": "Sorcery",
+     "oracle_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nTarget creature gets +2/+0 and gains haste until end of turn.",
+     "artist": "Jason Rainville"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "HOU-150",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Jason Rainville",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DOM-57": {
+   "object": "card",
+   "id": "18ee3a98-0254-4fe9-ba6b-94eb9266ac70",
+   "oracle_id": "56528234-46c0-4fba-972a-0c8011996f8d",
+   "name": "The Mirari Conjecture",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "saga",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/1/8/18ee3a98-0254-4fe9-ba6b-94eb9266ac70.png?1783932286"
+   },
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "type_line": "Enchantment — Saga",
+   "oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI — Return target instant card from your graveyard to your hand.\nII — Return target sorcery card from your graveyard to your hand.\nIII — Until end of turn, whenever you cast an instant or sorcery spell, copy it. You may choose new targets for the copy.",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DOM-57",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "James Arnold",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-ELD-21": {
+   "object": "card",
+   "id": "68fe8de1-8c3b-4e05-9d4a-67d979184980",
+   "oracle_id": "c8f6cc1f-b7e4-470d-8d48-ef848d7c1116",
+   "name": "Lonesome Unicorn // Rider in Need",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "adventure",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/6/8/68fe8de1-8c3b-4e05-9d4a-67d979184980.png?1783932382"
+   },
+   "mana_cost": "{4}{W} // {2}{W}",
+   "cmc": 5,
+   "type_line": "Creature — Unicorn // Sorcery — Adventure",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Vigilance"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Lonesome Unicorn",
+     "mana_cost": "{4}{W}",
+     "type_line": "Creature — Unicorn",
+     "oracle_text": "Vigilance",
+     "power": "3",
+     "toughness": "3",
+     "artist": "Winona Nelson"
+    },
+    {
+     "object": "card_face",
+     "name": "Rider in Need",
+     "mana_cost": "{2}{W}",
+     "type_line": "Sorcery — Adventure",
+     "oracle_text": "Create a 2/2 white Knight creature token with vigilance. (Then exile this card. You may cast the creature later from exile.)",
+     "artist": "Winona Nelson"
+    }
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "f4035134-a162-4651-86c5-ae006b6e0e20",
+     "component": "token",
+     "name": "Knight",
+     "type_line": "Token Creature — Knight",
+     "uri": "https://api.scryfall.com/cards/f4035134-a162-4651-86c5-ae006b6e0e20"
+    },
+    {
+     "object": "related_card",
+     "id": "5e289bb3-f6de-450d-9f7e-77e2e70cb7cc",
+     "component": "combo_piece",
+     "name": "On an Adventure",
+     "type_line": "Card",
+     "uri": "https://api.scryfall.com/cards/5e289bb3-f6de-450d-9f7e-77e2e70cb7cc"
+    },
+    {
+     "object": "related_card",
+     "id": "68fe8de1-8c3b-4e05-9d4a-67d979184980",
+     "component": "combo_piece",
+     "name": "Lonesome Unicorn // Rider in Need",
+     "type_line": "Creature — Unicorn // Sorcery — Adventure",
+     "uri": "https://api.scryfall.com/cards/68fe8de1-8c3b-4e05-9d4a-67d979184980"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ELD-21",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Winona Nelson",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-AKH-3": {
+   "object": "card",
+   "id": "46f810c2-310e-42f5-ab1f-d56396cf5124",
+   "oracle_id": "4e0b9273-6614-41a8-9738-959349c0717b",
+   "name": "Anointer Priest",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/4/6/46f810c2-310e-42f5-ab1f-d56396cf5124.png?1783929744"
+   },
+   "mana_cost": "{1}{W}",
+   "cmc": 2,
+   "type_line": "Creature — Human Cleric",
+   "oracle_text": "Whenever a creature token you control enters, you gain 1 life.\nEmbalm {3}{W} ({3}{W}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a white Zombie Human Cleric with no mana cost. Embalm only as a sorcery.)",
+   "power": "1",
+   "toughness": "3",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Embalm"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "46f810c2-310e-42f5-ab1f-d56396cf5124",
+     "component": "combo_piece",
+     "name": "Anointer Priest",
+     "type_line": "Creature — Human Cleric",
+     "uri": "https://api.scryfall.com/cards/46f810c2-310e-42f5-ab1f-d56396cf5124"
+    },
+    {
+     "object": "related_card",
+     "id": "98956e73-04e4-4d7f-bda5-cfa78eb71350",
+     "component": "token",
+     "name": "Anointer Priest",
+     "type_line": "Token Creature — Zombie Human Cleric",
+     "uri": "https://api.scryfall.com/cards/98956e73-04e4-4d7f-bda5-cfa78eb71350"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "AKH-3",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Lake Hurwitz",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-KHM-266": {
+   "object": "card",
+   "id": "55db3506-8aca-4feb-960d-011d735963d1",
+   "oracle_id": "983739cd-0b36-40d9-9a03-7b6aa7ffd0df",
+   "name": "Rimewood Falls",
+   "lang": "en",
+   "released_at": "2023-05-08",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/5/5/55db3506-8aca-4feb-960d-011d735963d1.png?1783916544"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Snow Land — Forest Island",
+   "oracle_text": "({T}: Add {G} or {U}.)\nThis land enters tapped.",
+   "colors": [],
+   "color_identity": [
+    "G",
+    "U"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "G",
+    "U"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "KHM-266",
+   "digital": false,
+   "rarity": "common",
+   "flavor_text": "\"For a fortnight, our warband lay still beneath the icy waters, breathing through reeds as we waited for the great bear to appear.\"\n—Iskene, Kannah storyteller",
+   "artist": "Piotr Dura",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "snow"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-AFR-248": {
+   "object": "card",
+   "id": "b4a498d1-b260-4a85-b3de-5d6907af9a11",
+   "oracle_id": "7a6ce270-c261-422f-845f-11c22602a274",
+   "name": "Leather Armor",
+   "lang": "en",
+   "released_at": "2022-06-10",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/b/4/b4a498d1-b260-4a85-b3de-5d6907af9a11.png?1783922332"
+   },
+   "mana_cost": "{1}",
+   "cmc": 1,
+   "type_line": "Artifact — Equipment",
+   "oracle_text": "Equipped creature gets +0/+1 and has ward {1}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)\nEquip {0}. Activate only once each turn.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [
+    "Equip"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "AFR-248",
+   "digital": false,
+   "rarity": "common",
+   "flavor_text": "Lightweight, flexible, and protective.",
+   "artist": "Martina Pilcerova",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-MH1-220": {
+   "object": "card",
+   "id": "8dcaa85c-c4f1-4a3a-8328-6fcf865299e0",
+   "oracle_id": "ec463bde-dadf-4044-8e41-71338fd4d62f",
+   "name": "Arcum's Astrolabe",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/8/d/8dcaa85c-c4f1-4a3a-8328-6fcf865299e0.png?1783929608"
+   },
+   "mana_cost": "{S}",
+   "cmc": 1,
+   "type_line": "Snow Artifact",
+   "oracle_text": "({S} can be paid with one mana from a snow source.)\nWhen this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "produced_mana": [
+    "B",
+    "G",
+    "R",
+    "U",
+    "W"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "MH1-220",
+   "digital": false,
+   "rarity": "common",
+   "flavor_text": "Though the Time of Ice has ended, its relics still slumber in New Argive.",
+   "artist": "Igor Kieryluk",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-THB-264": {
+   "object": "card",
+   "id": "d47c49b9-bba2-4c1d-af2c-b0b79e0ae14d",
+   "oracle_id": "e23cd06d-1360-4e5d-aecc-adf902bede69",
+   "name": "Anax, Hardened in the Forge",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/d/4/d47c49b9-bba2-4c1d-af2c-b0b79e0ae14d.png?1783929616"
+   },
+   "mana_cost": "{1}{R}{R}",
+   "cmc": 3,
+   "type_line": "Legendary Enchantment Creature — Demigod",
+   "oracle_text": "Anax's power is equal to your devotion to red. (Each {R} in the mana costs of permanents you control counts toward your devotion to red.)\nWhenever Anax or another nontoken creature you control dies, create a 1/1 red Satyr creature token with \"This token can't block.\" If the creature had power 4 or greater, create two of those tokens instead.",
+   "power": "*",
+   "toughness": "3",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "ea5ddcd1-ca5a-4d96-8d96-db2e144ed93b",
+     "component": "combo_piece",
+     "name": "Anax, Hardened in the Forge",
+     "type_line": "Legendary Enchantment Creature — Demigod",
+     "uri": "https://api.scryfall.com/cards/ea5ddcd1-ca5a-4d96-8d96-db2e144ed93b"
+    },
+    {
+     "object": "related_card",
+     "id": "49bdae00-bcbd-4238-87d6-7e12ff7ffd83",
+     "component": "token",
+     "name": "Satyr",
+     "type_line": "Token Creature — Satyr",
+     "uri": "https://api.scryfall.com/cards/49bdae00-bcbd-4238-87d6-7e12ff7ffd83"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "THB-264",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Jason A. Engle",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment",
+    "showcase",
+    "legendary",
+    "inverted"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-AFR-343": {
+   "object": "card",
+   "id": "d9893565-b169-43fe-8828-a8fc7a45f087",
+   "oracle_id": "77212081-0b49-4d92-9c5a-1f21e6907fce",
+   "name": "Krydle of Baldur's Gate",
+   "lang": "en",
+   "released_at": "2022-06-10",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/d/9/d9893565-b169-43fe-8828-a8fc7a45f087.png?1783922329"
+   },
+   "mana_cost": "{U}{B}",
+   "cmc": 2,
+   "type_line": "Legendary Creature — Human Elf Rogue",
+   "oracle_text": "Whenever Krydle deals combat damage to a player, that player loses 1 life and mills a card, then you gain 1 life and scry 1.\nWhenever you attack, you may pay {2}. If you do, target creature can't be blocked this turn.",
+   "power": "1",
+   "toughness": "3",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "keywords": [
+    "Mill",
+    "Scry"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "AFR-343",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Jeff Dee",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "showcase",
+    "legendary"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-ZNR-16": {
+   "object": "card",
+   "id": "58fe41c4-7c8a-4e96-8ec1-549d64375607",
+   "oracle_id": "16629f59-bae8-4c19-bf50-443eb0ed6856",
+   "name": "Felidar Retreat",
+   "lang": "en",
+   "released_at": "2024-01-25",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/5/8/58fe41c4-7c8a-4e96-8ec1-549d64375607.png?1783913122"
+   },
+   "mana_cost": "{3}{W}",
+   "cmc": 4,
+   "type_line": "Enchantment",
+   "oracle_text": "Landfall — Whenever a land you control enters, choose one —\n• Create a 2/2 white Cat Beast creature token.\n• Put a +1/+1 counter on each creature you control. Those creatures gain vigilance until end of turn.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Landfall"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "58fe41c4-7c8a-4e96-8ec1-549d64375607",
+     "component": "combo_piece",
+     "name": "Felidar Retreat",
+     "type_line": "Enchantment",
+     "uri": "https://api.scryfall.com/cards/58fe41c4-7c8a-4e96-8ec1-549d64375607"
+    },
+    {
+     "object": "related_card",
+     "id": "d3d10700-07d4-4592-be21-3af7e80c9667",
+     "component": "token",
+     "name": "Cat Beast",
+     "type_line": "Token Creature — Cat Beast",
+     "uri": "https://api.scryfall.com/cards/d3d10700-07d4-4592-be21-3af7e80c9667"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ZNR-16",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Ralph Horsley",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-CMR-290": {
+   "object": "card",
+   "id": "c3c02c8b-93f9-4db5-9524-23704a27178a",
+   "oracle_id": "d1fc2549-40d5-41c8-b3ab-07ea13e9381d",
+   "name": "Reyav, Master Smith",
+   "lang": "en",
+   "released_at": "2022-02-18",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/3/c3c02c8b-93f9-4db5-9524-23704a27178a.png?1783924022"
+   },
+   "mana_cost": "{R}{W}",
+   "cmc": 2,
+   "type_line": "Legendary Creature — Dwarf Artificer",
+   "oracle_text": "Whenever a creature you control that's enchanted or equipped attacks, that creature gains double strike until end of turn.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "R",
+    "W"
+   ],
+   "color_identity": [
+    "R",
+    "W"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "CMR-290",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "\"There's always room for improvement.\"",
+   "artist": "Scott Murphy",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-AFR-81": {
+   "object": "card",
+   "id": "715cf105-edf8-4d75-9279-c83431c087c6",
+   "oracle_id": "36f68aa3-9955-46f1-bc87-497f16ef5222",
+   "name": "Wizard Class",
+   "lang": "en",
+   "released_at": "2022-06-10",
+   "layout": "class",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/7/1/715cf105-edf8-4d75-9279-c83431c087c6.png?1783922344"
+   },
+   "mana_cost": "{U}",
+   "cmc": 1,
+   "type_line": "Enchantment — Class",
+   "oracle_text": "(Gain the next level as a sorcery to add its ability.)\nYou have no maximum hand size.\n{2}{U}: Level 2\nWhen this Class becomes level 2, draw two cards.\n{4}{U}: Level 3\nWhenever you draw a card, put a +1/+1 counter on target creature you control.",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "AFR-81",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Marta Nael",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-IKO-47": {
+   "object": "card",
+   "id": "39be4040-d32a-42ef-91cf-8d86ecbb4979",
+   "oracle_id": "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3",
+   "name": "Dreamtail Heron",
+   "lang": "en",
+   "released_at": "2024-08-02",
+   "layout": "mutate",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/3/9/39be4040-d32a-42ef-91cf-8d86ecbb4979.png?1783910359"
+   },
+   "mana_cost": "{4}{U}",
+   "cmc": 5,
+   "type_line": "Creature — Elemental Bird",
+   "oracle_text": "Mutate {3}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nFlying\nWhenever this creature mutates, draw a card.",
+   "power": "3",
+   "toughness": "4",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Flying",
+    "Mutate"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "IKO-47",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Caio Monteiro",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-BRO-79": {
+   "object": "card",
+   "id": "7e45ff7b-9e1b-41d0-8247-05a503ed2fa0",
+   "oracle_id": "b2b09dc3-8239-4f3b-91d2-e7cbbdc062f7",
+   "name": "Hulking Metamorph",
+   "lang": "en",
+   "released_at": "2026-10-19",
+   "layout": "prototype",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/7/e/7e45ff7b-9e1b-41d0-8247-05a503ed2fa0.png?1787677567"
+   },
+   "mana_cost": "{9}",
+   "cmc": 9,
+   "type_line": "Artifact Creature — Shapeshifter",
+   "oracle_text": "Prototype {2}{U}{U} — 3/3 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nYou may have this creature enter as a copy of an artifact or creature you control, except it's an artifact creature in addition to its other types, and its power and toughness are equal to this creature's power and toughness.",
+   "power": "7",
+   "toughness": "7",
+   "colors": [],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Prototype"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "BRO-79",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Diego Gisbert",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-SOS-88": {
+   "object": "card",
+   "id": "d14edee1-cc44-4200-996a-1213430da897",
+   "oracle_id": "84bb960c-c34e-4979-8c0f-893c85cee27d",
+   "name": "Leech Collector // Bloodletting",
+   "lang": "en",
+   "released_at": "2026-10-19",
+   "layout": "prepare",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/d/1/d14edee1-cc44-4200-996a-1213430da897.png?1787701037"
+   },
+   "mana_cost": "{1}{B} // {B}",
+   "cmc": 2,
+   "type_line": "Creature — Human Warlock // Sorcery",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Prepared"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Leech Collector",
+     "mana_cost": "{1}{B}",
+     "type_line": "Creature — Human Warlock",
+     "oracle_text": "Whenever you gain life for the first time each turn, this creature becomes prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)",
+     "power": "2",
+     "toughness": "2",
+     "artist": "Chris Rallis"
+    },
+    {
+     "object": "card_face",
+     "name": "Bloodletting",
+     "mana_cost": "{B}",
+     "type_line": "Sorcery",
+     "oracle_text": "Each opponent loses 2 life.",
+     "artist": "Chris Rallis"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "SOS-88",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Chris Rallis",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-XLN-22": {
+   "object": "card",
+   "id": "14a41e7e-9f68-4449-9e2c-4c862036bce5",
+   "oracle_id": "f7d8b91b-6541-4d3e-af51-7e000eac69c1",
+   "name": "Legion's Landing // Adanto, the First Fort",
+   "lang": "en",
+   "released_at": "2023-05-08",
+   "layout": "transform",
+   "cmc": 1,
+   "type_line": "Legendary Enchantment // Legendary Land",
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Transform"
+   ],
+   "produced_mana": [
+    "W"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Legion's Landing",
+     "mana_cost": "{W}",
+     "type_line": "Legendary Enchantment",
+     "oracle_text": "When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink.\nWhen you attack with three or more creatures, transform Legion's Landing.",
+     "colors": [
+      "W"
+     ],
+     "flavor_text": "\"I claim this land in the name of the queen.\"\n—Adrian Adanto of Lujio",
+     "artist": "Svetlin Velinov",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/front/1/4/14a41e7e-9f68-4449-9e2c-4c862036bce5.png?1783916595"
+     }
+    },
+    {
+     "object": "card_face",
+     "name": "Adanto, the First Fort",
+     "mana_cost": "",
+     "type_line": "Legendary Land",
+     "oracle_text": "(Transforms from Legion's Landing.)\n{T}: Add {W}.\n{2}{W}, {T}: Create a 1/1 white Vampire creature token with lifelink.",
+     "colors": [],
+     "artist": "Svetlin Velinov",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/back/1/4/14a41e7e-9f68-4449-9e2c-4c862036bce5.png?1783916595"
+     }
+    }
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "4a8b3030-5495-404b-938c-8c4a387a1341",
+     "component": "combo_piece",
+     "name": "Ixalan Checklist",
+     "type_line": "Card",
+     "uri": "https://api.scryfall.com/cards/4a8b3030-5495-404b-938c-8c4a387a1341"
+    },
+    {
+     "object": "related_card",
+     "id": "1c9ace77-f1e7-4abf-beb3-369febda9394",
+     "component": "token",
+     "name": "Vampire",
+     "type_line": "Token Creature — Vampire",
+     "uri": "https://api.scryfall.com/cards/1c9ace77-f1e7-4abf-beb3-369febda9394"
+    },
+    {
+     "object": "related_card",
+     "id": "14a41e7e-9f68-4449-9e2c-4c862036bce5",
+     "component": "combo_piece",
+     "name": "Legion's Landing // Adanto, the First Fort",
+     "type_line": "Legendary Enchantment // Legendary Land",
+     "uri": "https://api.scryfall.com/cards/14a41e7e-9f68-4449-9e2c-4c862036bce5"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "XLN-22",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Svetlin Velinov",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "compasslanddfc",
+    "legendary"
+   ],
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-ZNR-30": {
+   "object": "card",
+   "id": "2e0eb80a-f8c9-4cdf-9e35-b81e533a36a0",
+   "oracle_id": "15fc4e74-300e-4c2d-8ed7-004553b2f7c2",
+   "name": "Ondu Inversion // Ondu Skyruins",
+   "lang": "en",
+   "released_at": "2023-05-08",
+   "layout": "modal_dfc",
+   "cmc": 8,
+   "type_line": "Sorcery // Land",
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "W"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Ondu Inversion",
+     "mana_cost": "{6}{W}{W}",
+     "type_line": "Sorcery",
+     "oracle_text": "Destroy all nonland permanents.",
+     "colors": [
+      "W"
+     ],
+     "flavor_text": "\"At first rumble you'd best hold on tight and pray to any gods you still hold dear.\"\n—Nys Dal, Sea Gate trapfinder",
+     "artist": "James Paick",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/front/2/e/2e0eb80a-f8c9-4cdf-9e35-b81e533a36a0.png?1783916593"
+     }
+    },
+    {
+     "object": "card_face",
+     "name": "Ondu Skyruins",
+     "mana_cost": "",
+     "type_line": "Land",
+     "oracle_text": "This land enters tapped.\n{T}: Add {W}.",
+     "colors": [],
+     "flavor_text": "\"It always seems so quiet in the aftermath of wrenching violence.\"\n—Nys Dal, Sea Gate trapfinder",
+     "artist": "James Paick",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/back/2/e/2e0eb80a-f8c9-4cdf-9e35-b81e533a36a0.png?1783916593"
+     }
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ZNR-30",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "James Paick",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-KHM-50": {
+   "object": "card",
+   "id": "cd53b61b-3bed-4ca3-baf1-ff1c2f03a88d",
+   "oracle_id": "648100cd-d44a-48f8-87e4-a1d5467f348c",
+   "name": "Cosima, God of the Voyage // The Omenkeel",
+   "lang": "en",
+   "released_at": "2023-05-08",
+   "layout": "modal_dfc",
+   "cmc": 3,
+   "type_line": "Legendary Creature — God // Legendary Artifact — Vehicle",
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Crew"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Cosima, God of the Voyage",
+     "mana_cost": "{2}{U}",
+     "type_line": "Legendary Creature — God",
+     "oracle_text": "At the beginning of your upkeep, you may exile Cosima. If you do, it gains \"Whenever a land you control enters, if Cosima is exiled, you may put a voyage counter on it. If you don't, return Cosima to the battlefield with X +1/+1 counters on it and draw X cards, where X is the number of voyage counters on it.\"",
+     "colors": [
+      "U"
+     ],
+     "power": "2",
+     "toughness": "4",
+     "artist": "Micah Epstein",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/front/c/d/cd53b61b-3bed-4ca3-baf1-ff1c2f03a88d.png?1783916592"
+     }
+    },
+    {
+     "object": "card_face",
+     "name": "The Omenkeel",
+     "mana_cost": "{1}{U}",
+     "type_line": "Legendary Artifact — Vehicle",
+     "oracle_text": "Whenever a Vehicle you control deals combat damage to a player, that player exiles that many cards from the top of their library. You may play lands from among those cards for as long as they remain exiled.\nCrew 1",
+     "colors": [
+      "U"
+     ],
+     "power": "3",
+     "toughness": "3",
+     "artist": "Micah Epstein",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/back/c/d/cd53b61b-3bed-4ca3-baf1-ff1c2f03a88d.png?1783916592"
+     }
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "KHM-50",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Micah Epstein",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary"
+   ],
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-ORI-23": {
+   "object": "card",
+   "id": "15396cc4-d302-4076-9367-c8312f6a2e61",
+   "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456",
+   "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
+   "lang": "en",
+   "released_at": "2023-05-08",
+   "layout": "transform",
+   "cmc": 1,
+   "type_line": "Legendary Creature — Human Soldier // Legendary Planeswalker — Gideon",
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Transform"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Kytheon, Hero of Akros",
+     "mana_cost": "{W}",
+     "type_line": "Legendary Creature — Human Soldier",
+     "oracle_text": "At end of combat, if Kytheon and at least two other creatures attacked this combat, exile Kytheon, then return him to the battlefield transformed under his owner's control.\n{2}{W}: Kytheon gains indestructible until end of turn.",
+     "colors": [
+      "W"
+     ],
+     "power": "2",
+     "toughness": "1",
+     "artist": "Willian Murai",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/front/1/5/15396cc4-d302-4076-9367-c8312f6a2e61.png?1788503489"
+     }
+    },
+    {
+     "object": "card_face",
+     "name": "Gideon, Battle-Forged",
+     "mana_cost": "",
+     "type_line": "Legendary Planeswalker — Gideon",
+     "oracle_text": "+2: Up to one target creature an opponent controls attacks Gideon during its controller's next turn if able.\n+1: Until your next turn, target creature gains indestructible. Untap that creature.\n0: Until end of turn, Gideon becomes a 4/4 Human Soldier creature with indestructible that's still a planeswalker. Prevent all damage that would be dealt to him this turn.",
+     "colors": [
+      "W"
+     ],
+     "color_indicator": [
+      "W"
+     ],
+     "loyalty": "3",
+     "artist": "Willian Murai",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/back/1/5/15396cc4-d302-4076-9367-c8312f6a2e61.png?1788503489"
+     }
+    }
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "f3dcc7b5-c911-44c9-be5a-087298ddb492",
+     "component": "combo_piece",
+     "name": "Magic Origins Checklist",
+     "type_line": "Card",
+     "uri": "https://api.scryfall.com/cards/f3dcc7b5-c911-44c9-be5a-087298ddb492"
+    },
+    {
+     "object": "related_card",
+     "id": "15396cc4-d302-4076-9367-c8312f6a2e61",
+     "component": "combo_piece",
+     "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
+     "type_line": "Legendary Creature — Human Soldier // Legendary Planeswalker — Gideon",
+     "uri": "https://api.scryfall.com/cards/15396cc4-d302-4076-9367-c8312f6a2e61"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ORI-23",
+   "digital": false,
+   "rarity": "mythic",
+   "artist": "Willian Murai",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "originpwdfc"
+   ],
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TAFR-1": {
+   "object": "card",
+   "id": "651d5db8-9f34-4b5c-bc9b-f5935eb41cc6",
+   "oracle_id": "263fd9ed-d3dc-4a96-b731-dd8f4bb0f95a",
+   "name": "Angel",
+   "lang": "en",
+   "released_at": "2024-01-25",
+   "layout": "token",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/6/5/651d5db8-9f34-4b5c-bc9b-f5935eb41cc6.png?1783913143"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Token Creature — Angel",
+   "oracle_text": "Flying",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Flying"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "cb0829bd-3108-4ef3-b754-1642c28992ae",
+     "component": "combo_piece",
+     "name": "The Book of Exalted Deeds",
+     "type_line": "Legendary Artifact — Book",
+     "uri": "https://api.scryfall.com/cards/cb0829bd-3108-4ef3-b754-1642c28992ae"
+    },
+    {
+     "object": "related_card",
+     "id": "0ada6c25-adda-431e-afc0-b6196b643905",
+     "component": "combo_piece",
+     "name": "Elspeth Resplendent",
+     "type_line": "Legendary Planeswalker — Elspeth",
+     "uri": "https://api.scryfall.com/cards/0ada6c25-adda-431e-afc0-b6196b643905"
+    },
+    {
+     "object": "related_card",
+     "id": "651d5db8-9f34-4b5c-bc9b-f5935eb41cc6",
+     "component": "token",
+     "name": "Angel",
+     "type_line": "Token Creature — Angel",
+     "uri": "https://api.scryfall.com/cards/651d5db8-9f34-4b5c-bc9b-f5935eb41cc6"
+    },
+    {
+     "object": "related_card",
+     "id": "49646a85-a7f8-4540-98cb-e1cbbac1424a",
+     "component": "combo_piece",
+     "name": "Seraphic Steed",
+     "type_line": "Creature — Unicorn Mount",
+     "uri": "https://api.scryfall.com/cards/49646a85-a7f8-4540-98cb-e1cbbac1424a"
+    },
+    {
+     "object": "related_card",
+     "id": "b2777bed-a41e-4704-adf6-48cdf126bc9f",
+     "component": "combo_piece",
+     "name": "Linvala, the Preserver",
+     "type_line": "Legendary Creature — Angel",
+     "uri": "https://api.scryfall.com/cards/b2777bed-a41e-4704-adf6-48cdf126bc9f"
+    },
+    {
+     "object": "related_card",
+     "id": "fd571dc7-b0b0-49a2-938a-d4336efe5e76",
+     "component": "combo_piece",
+     "name": "The Pit",
+     "type_line": "Plane — The Abyss",
+     "uri": "https://api.scryfall.com/cards/fd571dc7-b0b0-49a2-938a-d4336efe5e76"
+    },
+    {
+     "object": "related_card",
+     "id": "4b9294f6-6160-4c83-8f62-3e27ebbb020f",
+     "component": "combo_piece",
+     "name": "Soul of Emancipation",
+     "type_line": "Creature — Avatar",
+     "uri": "https://api.scryfall.com/cards/4b9294f6-6160-4c83-8f62-3e27ebbb020f"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TAFR-1",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Irina Nordsol",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TBLB-7": {
+   "object": "card",
+   "id": "c5a8b2c9-c933-4b91-afc0-b211145a348e",
+   "oracle_id": "bdb03306-355c-41e5-96bc-f60483e59b2a",
+   "name": "Fish",
+   "lang": "en",
+   "released_at": "2026-05-18",
+   "layout": "token",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/5/c5a8b2c9-c933-4b91-afc0-b211145a348e.png?1783903469"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Token Creature — Fish",
+   "oracle_text": "",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "86c65c7f-c440-482d-964d-175c75ca4458",
+     "component": "combo_piece",
+     "name": "Beza, the Bounding Spring",
+     "type_line": "Legendary Creature — Elemental Elk",
+     "uri": "https://api.scryfall.com/cards/86c65c7f-c440-482d-964d-175c75ca4458"
+    },
+    {
+     "object": "related_card",
+     "id": "7e24fe6a-607b-49b8-9fca-cecb1e40de7f",
+     "component": "combo_piece",
+     "name": "Mind Spiral",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/7e24fe6a-607b-49b8-9fca-cecb1e40de7f"
+    },
+    {
+     "object": "related_card",
+     "id": "c95ab836-3277-4223-9aaa-ef2c77256b65",
+     "component": "combo_piece",
+     "name": "Fishing Pole",
+     "type_line": "Artifact — Equipment",
+     "uri": "https://api.scryfall.com/cards/c95ab836-3277-4223-9aaa-ef2c77256b65"
+    },
+    {
+     "object": "related_card",
+     "id": "c23d8e96-b972-4c6c-b0c4-b6627621f048",
+     "component": "combo_piece",
+     "name": "Starforged Sword",
+     "type_line": "Artifact — Equipment",
+     "uri": "https://api.scryfall.com/cards/c23d8e96-b972-4c6c-b0c4-b6627621f048"
+    },
+    {
+     "object": "related_card",
+     "id": "1086e826-94b8-4398-8a38-d8eacca56a43",
+     "component": "combo_piece",
+     "name": "Parting Gust",
+     "type_line": "Instant",
+     "uri": "https://api.scryfall.com/cards/1086e826-94b8-4398-8a38-d8eacca56a43"
+    },
+    {
+     "object": "related_card",
+     "id": "47f0e0b9-d137-46ac-a6e4-13a529e30bb5",
+     "component": "combo_piece",
+     "name": "Fisher's Talent",
+     "type_line": "Enchantment — Class",
+     "uri": "https://api.scryfall.com/cards/47f0e0b9-d137-46ac-a6e4-13a529e30bb5"
+    },
+    {
+     "object": "related_card",
+     "id": "2136c09b-f27d-40f1-b3fd-44a399d1d021",
+     "component": "combo_piece",
+     "name": "Frost Fair Lure Fish",
+     "type_line": "Creature — Fish",
+     "uri": "https://api.scryfall.com/cards/2136c09b-f27d-40f1-b3fd-44a399d1d021"
+    },
+    {
+     "object": "related_card",
+     "id": "b2a1b5b3-8d7a-4614-b7f9-d13db5654d03",
+     "component": "combo_piece",
+     "name": "Fishing Gear",
+     "type_line": "Artifact — Equipment",
+     "uri": "https://api.scryfall.com/cards/b2a1b5b3-8d7a-4614-b7f9-d13db5654d03"
+    },
+    {
+     "object": "related_card",
+     "id": "e412870c-62bc-4ab7-a3e3-755b6228fa0a",
+     "component": "combo_piece",
+     "name": "Into the Flood Maw",
+     "type_line": "Instant",
+     "uri": "https://api.scryfall.com/cards/e412870c-62bc-4ab7-a3e3-755b6228fa0a"
+    },
+    {
+     "object": "related_card",
+     "id": "c2ff06c7-6731-45db-acf5-704634de825f",
+     "component": "combo_piece",
+     "name": "Fountainport",
+     "type_line": "Land",
+     "uri": "https://api.scryfall.com/cards/c2ff06c7-6731-45db-acf5-704634de825f"
+    },
+    {
+     "object": "related_card",
+     "id": "67c4be9a-5c29-4e5f-bfab-030bbc1686f4",
+     "component": "combo_piece",
+     "name": "Sazacap's Brew",
+     "type_line": "Instant",
+     "uri": "https://api.scryfall.com/cards/67c4be9a-5c29-4e5f-bfab-030bbc1686f4"
+    },
+    {
+     "object": "related_card",
+     "id": "c7ef748c-b5e5-4e7d-bf2e-d3e6c08edb42",
+     "component": "combo_piece",
+     "name": "Longstalk Brawl",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/c7ef748c-b5e5-4e7d-bf2e-d3e6c08edb42"
+    },
+    {
+     "object": "related_card",
+     "id": "c5a8b2c9-c933-4b91-afc0-b211145a348e",
+     "component": "token",
+     "name": "Fish",
+     "type_line": "Token Creature — Fish",
+     "uri": "https://api.scryfall.com/cards/c5a8b2c9-c933-4b91-afc0-b211145a348e"
+    },
+    {
+     "object": "related_card",
+     "id": "c7fb7f4f-2153-4527-8f11-adbf508d3533",
+     "component": "combo_piece",
+     "name": "Knightfisher",
+     "type_line": "Creature — Bird Knight",
+     "uri": "https://api.scryfall.com/cards/c7fb7f4f-2153-4527-8f11-adbf508d3533"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TBLB-7",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Rhonda Libbey",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TNPH-1": {
+   "object": "card",
+   "id": "38785165-d996-48bc-bafa-b25af6401a98",
+   "oracle_id": "6bb61f34-5d57-4eaa-a02c-f5d08c1ee920",
+   "name": "Beast",
+   "lang": "en",
+   "released_at": "2024-01-25",
+   "layout": "token",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/3/8/38785165-d996-48bc-bafa-b25af6401a98.png?1783913141"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Token Creature — Beast",
+   "oracle_text": "",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "keywords": [],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "19ca91ea-dffd-44a9-a54a-c664d83c357b",
+     "component": "combo_piece",
+     "name": "Druid of Horns",
+     "type_line": "Creature — Human Druid",
+     "uri": "https://api.scryfall.com/cards/19ca91ea-dffd-44a9-a54a-c664d83c357b"
+    },
+    {
+     "object": "related_card",
+     "id": "beda7acd-e970-4222-9577-5133765d6052",
+     "component": "combo_piece",
+     "name": "Thragtusk",
+     "type_line": "Creature — Beast",
+     "uri": "https://api.scryfall.com/cards/beda7acd-e970-4222-9577-5133765d6052"
+    },
+    {
+     "object": "related_card",
+     "id": "6b12a208-0ecf-4403-b988-d8c5ccc2906d",
+     "component": "combo_piece",
+     "name": "Garruk Wildspeaker",
+     "type_line": "Legendary Planeswalker — Garruk",
+     "uri": "https://api.scryfall.com/cards/6b12a208-0ecf-4403-b988-d8c5ccc2906d"
+    },
+    {
+     "object": "related_card",
+     "id": "88cf1c67-9edc-42dd-ba7f-96baab25813a",
+     "component": "combo_piece",
+     "name": "Pulse of the Tangle",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/88cf1c67-9edc-42dd-ba7f-96baab25813a"
+    },
+    {
+     "object": "related_card",
+     "id": "79cfc0d7-fccb-47fb-87b6-08dd32528be6",
+     "component": "combo_piece",
+     "name": "Garruk, Primal Hunter",
+     "type_line": "Legendary Planeswalker — Garruk",
+     "uri": "https://api.scryfall.com/cards/79cfc0d7-fccb-47fb-87b6-08dd32528be6"
+    },
+    {
+     "object": "related_card",
+     "id": "5ab07f63-f52f-47b8-8dd1-a1d6414b6ba2",
+     "component": "combo_piece",
+     "name": "Wild Endeavor",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/5ab07f63-f52f-47b8-8dd1-a1d6414b6ba2"
+    },
+    {
+     "object": "related_card",
+     "id": "d8c0c7e7-81f5-4e75-8120-95488fd6ff60",
+     "component": "combo_piece",
+     "name": "Feral Incarnation",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/d8c0c7e7-81f5-4e75-8120-95488fd6ff60"
+    },
+    {
+     "object": "related_card",
+     "id": "5c7ce150-5a57-47d4-a076-7249c36a2d78",
+     "component": "combo_piece",
+     "name": "Garruk, Unleashed",
+     "type_line": "Legendary Planeswalker — Garruk",
+     "uri": "https://api.scryfall.com/cards/5c7ce150-5a57-47d4-a076-7249c36a2d78"
+    },
+    {
+     "object": "related_card",
+     "id": "be0d51ff-9a01-41bd-8e80-ee1e7117d695",
+     "component": "combo_piece",
+     "name": "Elder Gargaroth",
+     "type_line": "Creature — Beast",
+     "uri": "https://api.scryfall.com/cards/be0d51ff-9a01-41bd-8e80-ee1e7117d695"
+    },
+    {
+     "object": "related_card",
+     "id": "78bbdc81-d47f-4f0a-b359-c146cc07931d",
+     "component": "combo_piece",
+     "name": "Fresh Meat",
+     "type_line": "Instant",
+     "uri": "https://api.scryfall.com/cards/78bbdc81-d47f-4f0a-b359-c146cc07931d"
+    },
+    {
+     "object": "related_card",
+     "id": "265b59b4-e32f-4c73-b896-8fb1e88d8d52",
+     "component": "combo_piece",
+     "name": "Savage Conception",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/265b59b4-e32f-4c73-b896-8fb1e88d8d52"
+    },
+    {
+     "object": "related_card",
+     "id": "c7ea6b4f-36bb-4c84-a3cb-f962ece41b2b",
+     "component": "combo_piece",
+     "name": "Radagast, Wizard of Wilds",
+     "type_line": "Legendary Creature — Avatar Wizard",
+     "uri": "https://api.scryfall.com/cards/c7ea6b4f-36bb-4c84-a3cb-f962ece41b2b"
+    },
+    {
+     "object": "related_card",
+     "id": "025af6f3-1c8b-4126-a60d-d716fe12d014",
+     "component": "token",
+     "name": "Beast",
+     "type_line": "Token Creature — Beast",
+     "uri": "https://api.scryfall.com/cards/025af6f3-1c8b-4126-a60d-d716fe12d014"
+    },
+    {
+     "object": "related_card",
+     "id": "433e853d-bdd6-4151-ae17-97b0c05083f9",
+     "component": "combo_piece",
+     "name": "Vivien, Monsters' Advocate",
+     "type_line": "Legendary Planeswalker — Vivien",
+     "uri": "https://api.scryfall.com/cards/433e853d-bdd6-4151-ae17-97b0c05083f9"
+    },
+    {
+     "object": "related_card",
+     "id": "3ca5c492-e7e8-48c3-ba98-db1ff50759bc",
+     "component": "combo_piece",
+     "name": "Trumpeting Gnarr",
+     "type_line": "Creature — Beast",
+     "uri": "https://api.scryfall.com/cards/3ca5c492-e7e8-48c3-ba98-db1ff50759bc"
+    },
+    {
+     "object": "related_card",
+     "id": "a92582ef-3305-45f9-ba8d-e22ce5381fe8",
+     "component": "combo_piece",
+     "name": "Beast Within",
+     "type_line": "Instant",
+     "uri": "https://api.scryfall.com/cards/a92582ef-3305-45f9-ba8d-e22ce5381fe8"
+    },
+    {
+     "object": "related_card",
+     "id": "a34a1550-183a-4f7d-ba28-f3249e13a9d6",
+     "component": "combo_piece",
+     "name": "Sawtusk Demolisher",
+     "type_line": "Creature — Beast",
+     "uri": "https://api.scryfall.com/cards/a34a1550-183a-4f7d-ba28-f3249e13a9d6"
+    },
+    {
+     "object": "related_card",
+     "id": "e3563033-b1a9-402b-b289-4845efb17bfe",
+     "component": "combo_piece",
+     "name": "Soul of Zendikar",
+     "type_line": "Creature — Avatar",
+     "uri": "https://api.scryfall.com/cards/e3563033-b1a9-402b-b289-4845efb17bfe"
+    },
+    {
+     "object": "related_card",
+     "id": "f2c2f50e-ccfd-494e-ac52-fc4846f1f4ea",
+     "component": "combo_piece",
+     "name": "The Huntsman's Redemption",
+     "type_line": "Enchantment — Saga",
+     "uri": "https://api.scryfall.com/cards/f2c2f50e-ccfd-494e-ac52-fc4846f1f4ea"
+    },
+    {
+     "object": "related_card",
+     "id": "b40a7f65-10fe-4ce5-ad1c-be53a635d7a9",
+     "component": "combo_piece",
+     "name": "Midsummer Revel",
+     "type_line": "Enchantment",
+     "uri": "https://api.scryfall.com/cards/b40a7f65-10fe-4ce5-ad1c-be53a635d7a9"
+    },
+    {
+     "object": "related_card",
+     "id": "167eac91-56a8-4bfe-ac95-bb460e0206fa",
+     "component": "combo_piece",
+     "name": "Somberwald Beastmaster",
+     "type_line": "Creature — Human Ranger",
+     "uri": "https://api.scryfall.com/cards/167eac91-56a8-4bfe-ac95-bb460e0206fa"
+    },
+    {
+     "object": "related_card",
+     "id": "4ab96b42-4240-4a24-bf58-c035ca8ec66b",
+     "component": "combo_piece",
+     "name": "Herd Migration",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/4ab96b42-4240-4a24-bf58-c035ca8ec66b"
+    },
+    {
+     "object": "related_card",
+     "id": "5a20acbc-6ca8-4b0c-ab7e-4bb8d429336b",
+     "component": "combo_piece",
+     "name": "Curious Herd",
+     "type_line": "Instant",
+     "uri": "https://api.scryfall.com/cards/5a20acbc-6ca8-4b0c-ab7e-4bb8d429336b"
+    },
+    {
+     "object": "related_card",
+     "id": "3041bd1d-86cd-4c7c-b6d7-a33a7ae202fb",
+     "component": "combo_piece",
+     "name": "Bringer of the Green Dawn",
+     "type_line": "Creature — Bringer",
+     "uri": "https://api.scryfall.com/cards/3041bd1d-86cd-4c7c-b6d7-a33a7ae202fb"
+    },
+    {
+     "object": "related_card",
+     "id": "ac3e802b-e90a-4815-8941-f353c027e9bb",
+     "component": "combo_piece",
+     "name": "Primeval Bounty",
+     "type_line": "Enchantment",
+     "uri": "https://api.scryfall.com/cards/ac3e802b-e90a-4815-8941-f353c027e9bb"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TNPH-1",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Dave Allsop",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TGRN-1": {
+   "object": "card",
+   "id": "2e974146-736c-430c-860a-2230f52c8a4e",
+   "oracle_id": "29ff8699-53d8-413b-8a3c-0e3ea1e13ff0",
+   "name": "Angel",
+   "lang": "en",
+   "released_at": "2024-01-25",
+   "layout": "token",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/2/e/2e974146-736c-430c-860a-2230f52c8a4e.png?1783913142"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Token Creature — Angel",
+   "oracle_text": "Flying, vigilance",
+   "power": "4",
+   "toughness": "4",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Flying",
+    "Vigilance"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "e976523b-55cf-4cc0-b537-bb7c629004b4",
+     "component": "combo_piece",
+     "name": "Valkyrie Harbinger",
+     "type_line": "Creature — Angel Cleric",
+     "uri": "https://api.scryfall.com/cards/e976523b-55cf-4cc0-b537-bb7c629004b4"
+    },
+    {
+     "object": "related_card",
+     "id": "6a03d849-67ef-47a8-babb-8a71c1f19d17",
+     "component": "combo_piece",
+     "name": "Parhelion II // Parhelion II",
+     "type_line": "Legendary Artifact — Vehicle // Legendary Artifact — Vehicle",
+     "uri": "https://api.scryfall.com/cards/6a03d849-67ef-47a8-babb-8a71c1f19d17"
+    },
+    {
+     "object": "related_card",
+     "id": "2e974146-736c-430c-860a-2230f52c8a4e",
+     "component": "token",
+     "name": "Angel",
+     "type_line": "Token Creature — Angel",
+     "uri": "https://api.scryfall.com/cards/2e974146-736c-430c-860a-2230f52c8a4e"
+    },
+    {
+     "object": "related_card",
+     "id": "1740ef90-42a6-454d-bb85-b495bb149ca6",
+     "component": "combo_piece",
+     "name": "Resplendent Angel",
+     "type_line": "Creature — Angel",
+     "uri": "https://api.scryfall.com/cards/1740ef90-42a6-454d-bb85-b495bb149ca6"
+    },
+    {
+     "object": "related_card",
+     "id": "1e928b7c-ca30-4e2d-adf7-965f111c8bf1",
+     "component": "combo_piece",
+     "name": "Rampage of the Valkyries",
+     "type_line": "Enchantment",
+     "uri": "https://api.scryfall.com/cards/1e928b7c-ca30-4e2d-adf7-965f111c8bf1"
+    },
+    {
+     "object": "related_card",
+     "id": "aff6a7f9-9258-4247-9d17-09c9c2cf0c2e",
+     "component": "combo_piece",
+     "name": "Divine Visitation",
+     "type_line": "Enchantment",
+     "uri": "https://api.scryfall.com/cards/aff6a7f9-9258-4247-9d17-09c9c2cf0c2e"
+    },
+    {
+     "object": "related_card",
+     "id": "1e71b0fb-2d36-4b81-bd5b-c3fd083e3e97",
+     "component": "combo_piece",
+     "name": "Finale of Glory",
+     "type_line": "Sorcery",
+     "uri": "https://api.scryfall.com/cards/1e71b0fb-2d36-4b81-bd5b-c3fd083e3e97"
+    },
+    {
+     "object": "related_card",
+     "id": "82f47335-2bf7-46c3-941b-00357e5653da",
+     "component": "combo_piece",
+     "name": "Jenson Carthalion, Druid Exile",
+     "type_line": "Legendary Creature — Human Druid",
+     "uri": "https://api.scryfall.com/cards/82f47335-2bf7-46c3-941b-00357e5653da"
+    },
+    {
+     "object": "related_card",
+     "id": "5b0bb45b-1235-4b7a-8be7-f27cfda30838",
+     "component": "combo_piece",
+     "name": "Serra the Benevolent",
+     "type_line": "Legendary Planeswalker — Serra",
+     "uri": "https://api.scryfall.com/cards/5b0bb45b-1235-4b7a-8be7-f27cfda30838"
+    },
+    {
+     "object": "related_card",
+     "id": "258218d2-87a1-4d50-ad87-1b1b086e37be",
+     "component": "combo_piece",
+     "name": "Historian's Boon",
+     "type_line": "Enchantment",
+     "uri": "https://api.scryfall.com/cards/258218d2-87a1-4d50-ad87-1b1b086e37be"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TGRN-1",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Grzegorz Rutkowski",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TSTX-8": {
+   "object": "card",
+   "id": "28427ccd-d106-4388-835b-aee29288fc40",
+   "oracle_id": "bd39cc2e-6b82-4aa5-80f3-1e7a9ce04205",
+   "name": "Lukka, Wayward Bonder Emblem",
+   "lang": "en",
+   "released_at": "2024-01-25",
+   "layout": "emblem",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/2/8/28427ccd-d106-4388-835b-aee29288fc40.png?1783913137"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Emblem",
+   "oracle_text": "Whenever a creature enters the battlefield under your control, it deals damage equal to its power to any target.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "28427ccd-d106-4388-835b-aee29288fc40",
+     "component": "combo_piece",
+     "name": "Lukka, Wayward Bonder Emblem",
+     "type_line": "Emblem",
+     "uri": "https://api.scryfall.com/cards/28427ccd-d106-4388-835b-aee29288fc40"
+    },
+    {
+     "object": "related_card",
+     "id": "1845d858-07d0-4c74-a475-7950ad1c0d64",
+     "component": "combo_piece",
+     "name": "Mila, Crafty Companion // Lukka, Wayward Bonder",
+     "type_line": "Legendary Creature — Fox // Legendary Planeswalker — Lukka",
+     "uri": "https://api.scryfall.com/cards/1845d858-07d0-4c74-a475-7950ad1c0d64"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TSTX-8",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Kieran Yanner",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-AKH-97": {
+   "object": "card",
+   "id": "bdcaf0f0-3681-463c-b132-58056156bc6a",
+   "oracle_id": "7fca595e-1902-40fd-a359-622caa612b6a",
+   "name": "Liliana, Death's Majesty",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/b/d/bdcaf0f0-3681-463c-b132-58056156bc6a.png?1783932194"
+   },
+   "mana_cost": "{3}{B}{B}",
+   "cmc": 5,
+   "type_line": "Legendary Planeswalker — Liliana",
+   "oracle_text": "+1: Create a 2/2 black Zombie creature token. Mill two cards.\n−3: Return target creature card from your graveyard to the battlefield. That creature is a black Zombie in addition to its other colors and types.\n−7: Destroy all non-Zombie creatures.",
+   "loyalty": "5",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Mill"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "bdcaf0f0-3681-463c-b132-58056156bc6a",
+     "component": "combo_piece",
+     "name": "Liliana, Death's Majesty",
+     "type_line": "Legendary Planeswalker — Liliana",
+     "uri": "https://api.scryfall.com/cards/bdcaf0f0-3681-463c-b132-58056156bc6a"
+    },
+    {
+     "object": "related_card",
+     "id": "d5edee6d-ab70-48e3-9c9f-b671728448d6",
+     "component": "token",
+     "name": "Zombie",
+     "type_line": "Token Creature — Zombie",
+     "uri": "https://api.scryfall.com/cards/d5edee6d-ab70-48e3-9c9f-b671728448d6"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "AKH-97",
+   "digital": false,
+   "rarity": "mythic",
+   "artist": "Chris Rallis",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-AER-146": {
+   "object": "card",
+   "id": "ca9df3da-8b66-4726-a133-6047ed9fc3d1",
+   "oracle_id": "bc822c9a-633f-4830-9cb3-9af6a80622e4",
+   "name": "Consulate Dreadnought",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/a/ca9df3da-8b66-4726-a133-6047ed9fc3d1.png?1783932065"
+   },
+   "mana_cost": "{1}",
+   "cmc": 1,
+   "type_line": "Artifact — Vehicle",
+   "oracle_text": "Crew 6 (Tap any number of creatures you control with total power 6 or more: This Vehicle becomes an artifact creature until end of turn.)",
+   "power": "7",
+   "toughness": "11",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [
+    "Crew"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "AER-146",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "\"It's like they planted another Bastion right in the middle of the harbor.\"\n—Bes Tavani, Bomat merchant",
+   "artist": "Cliff Childs",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-BFZ-55": {
+   "object": "card",
+   "id": "b6072316-a837-4794-9ad8-d009f351360f",
+   "oracle_id": "b2977807-5f46-424a-a6e9-14262f8a723a",
+   "name": "Benthic Infiltrator",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/b/6/b6072316-a837-4794-9ad8-d009f351360f.png?1783932293"
+   },
+   "mana_cost": "{2}{U}",
+   "cmc": 3,
+   "type_line": "Creature — Eldrazi Drone",
+   "oracle_text": "Devoid (This card has no color.)\nIngest (Whenever this creature deals combat damage to a player, that player exiles the top card of their library.)\nThis creature can't be blocked.",
+   "power": "1",
+   "toughness": "4",
+   "colors": [],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Devoid",
+    "Ingest"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "BFZ-55",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Mathias Kollros",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "devoid"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-KHM-224": {
+   "object": "card",
+   "id": "067a9015-0c40-4c06-b358-645bd80a4923",
+   "oracle_id": "18beb8eb-6f67-482f-9a7d-282f1e7ecbc1",
+   "name": "Narfi, Betrayer King",
+   "lang": "en",
+   "released_at": "2023-08-04",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/0/6/067a9015-0c40-4c06-b358-645bd80a4923.png?1783915339"
+   },
+   "mana_cost": "{3}{U}{B}",
+   "cmc": 5,
+   "type_line": "Legendary Snow Creature — Zombie Wizard",
+   "oracle_text": "Other snow and Zombie creatures you control get +1/+1.\n{S}{S}{S}: Return this card from your graveyard to the battlefield tapped. ({S} can be paid with one mana from a snow source.)",
+   "power": "4",
+   "toughness": "3",
+   "colors": [
+    "B",
+    "U"
+   ],
+   "color_identity": [
+    "B",
+    "U"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "KHM-224",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "To serve the god of death, Narfi forfeited the warmth of life.",
+   "artist": "Daarken",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "legendary",
+    "snow"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-C15-70": {
+   "object": "card",
+   "id": "fa9701d9-da46-4af6-8b84-09546a718afe",
+   "oracle_id": "78a1f291-22ed-41f1-87fd-0bdc97f9c065",
+   "name": "Ghostblade Eidolon",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/f/a/fa9701d9-da46-4af6-8b84-09546a718afe.png?1783931875"
+   },
+   "mana_cost": "{2}{W}",
+   "cmc": 3,
+   "type_line": "Enchantment Creature — Spirit",
+   "oracle_text": "Bestow {5}{W} (If you cast this card for its bestow cost, it's an Aura spell with enchant creature. It becomes a creature again if it's not attached.)\nDouble strike (This creature deals both first-strike and regular combat damage.)\nEnchanted creature gets +1/+1 and has double strike.",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Bestow",
+    "Double strike"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "C15-70",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Ryan Yee",
+   "border_color": "black",
+   "frame": "2015",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-BFZ-230": {
+   "object": "card",
+   "id": "48c0e762-761f-49a6-9004-308ca26d2af1",
+   "oracle_id": "b8f3da11-7c8f-4846-98a6-204bfd8d572b",
+   "name": "Blighted Fen",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/4/8/48c0e762-761f-49a6-9004-308ca26d2af1.png?1783931937"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Land",
+   "oracle_text": "{T}: Add {C}.\n{4}{B}, {T}, Sacrifice this land: Target opponent sacrifices a creature of their choice.",
+   "colors": [],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "C"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "BFZ-230",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "\"We came to a place where the skin of Zendikar was peeled back and its bones lay bare to the sky.\"\n—Greenweaver Mina",
+   "artist": "Jonas De Ro",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-EOE-101": {
+   "object": "card",
+   "id": "ce474e94-d3b2-4652-b778-5a7b9816b758",
+   "oracle_id": "1a82be68-3b74-4dfc-9068-3abea61db709",
+   "name": "Fell Gravship",
+   "lang": "en",
+   "released_at": "2026-10-19",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/e/ce474e94-d3b2-4652-b778-5a7b9816b758.png?1787680431"
+   },
+   "mana_cost": "{2}{B}",
+   "cmc": 3,
+   "type_line": "Artifact — Spacecraft",
+   "oracle_text": "When this Spacecraft enters, mill three cards, then return a creature or Spacecraft card from your graveyard to your hand.\nStation (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It's an artifact creature at 8+.)\n8+ | Flying, lifelink",
+   "power": "3",
+   "toughness": "2",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Station",
+    "Mill"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "EOE-101",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "David Álvarez",
+   "border_color": "black",
+   "frame": "2015",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DDD-2": {
+   "object": "card",
+   "id": "f2adb043-e9e6-403f-888b-cf693d35f411",
+   "oracle_id": "b2ec080f-ad5d-4274-91e3-bc6ac89fc3e4",
+   "name": "Basking Rootwalla",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/f/2/f2adb043-e9e6-403f-888b-cf693d35f411.png?1783932454"
+   },
+   "mana_cost": "{G}",
+   "cmc": 1,
+   "type_line": "Creature — Lizard",
+   "oracle_text": "{1}{G}: This creature gets +2/+2 until end of turn. Activate only once each turn.\nMadness {0} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "keywords": [
+    "Madness"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DDD-2",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Heather Hudson",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-SOK-3": {
+   "object": "card",
+   "id": "258a999e-8680-46bc-bde7-ccbe238b10f2",
+   "oracle_id": "a5f7967e-d357-4ab6-96ac-77262864f280",
+   "name": "Celestial Kirin",
+   "lang": "en",
+   "released_at": "2020-03-13",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/2/5/258a999e-8680-46bc-bde7-ccbe238b10f2.png?1783931287"
+   },
+   "mana_cost": "{2}{W}{W}",
+   "cmc": 4,
+   "type_line": "Legendary Creature — Kirin Spirit",
+   "oracle_text": "Flying\nWhenever you cast a Spirit or Arcane spell, destroy all permanents with that spell's mana value.",
+   "power": "3",
+   "toughness": "3",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Flying"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": true,
+   "nonfoil": false,
+   "finishes": [
+    "foil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "SOK-3",
+   "digital": false,
+   "rarity": "rare",
+   "flavor_text": "All bow at its visitation—some in awe, some in honor, some in fear.",
+   "artist": "Adam Rex",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-EVE-108": {
+   "object": "card",
+   "id": "4e599ae8-2ae5-42de-bd5d-885f197119c5",
+   "oracle_id": "16069935-4aeb-481f-98f2-46387775540f",
+   "name": "Noggle Hedge-Mage",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/4/e/4e599ae8-2ae5-42de-bd5d-885f197119c5.png?1783929683"
+   },
+   "mana_cost": "{2}{U/R}",
+   "cmc": 3,
+   "type_line": "Creature — Noggle Wizard",
+   "oracle_text": "When this creature enters, if you control two or more Islands, you may tap two target permanents.\nWhen this creature enters, if you control two or more Mountains, you may have this creature deal 2 damage to target player or planeswalker.",
+   "power": "2",
+   "toughness": "2",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "EVE-108",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Larry MacDougall",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-CMD-102": {
+   "object": "card",
+   "id": "e3913376-8101-4beb-80c8-31b4b6be3028",
+   "oracle_id": "bc3d5911-3580-4132-9daf-2826495b5739",
+   "name": "Stitch Together",
+   "lang": "en",
+   "released_at": "2026-10-19",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/e/3/e3913376-8101-4beb-80c8-31b4b6be3028.png?1793457091"
+   },
+   "mana_cost": "{B}{B}",
+   "cmc": 2,
+   "type_line": "Sorcery",
+   "oracle_text": "Return target creature card from your graveyard to your hand.\nThreshold — Return that card from your graveyard to the battlefield instead if there are seven or more cards in your graveyard.",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Threshold"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "CMD-102",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Arnie Swekel",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-CHK-202": {
+   "object": "card",
+   "id": "e7fcfcba-6547-4617-a301-47e1d7523dae",
+   "oracle_id": "cb952c81-c7bb-4670-938d-296d35551986",
+   "name": "Budoka Gardener // Dokai, Weaver of Life",
+   "lang": "en",
+   "released_at": "2023-06-23",
+   "layout": "flip",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/e/7/e7fcfcba-6547-4617-a301-47e1d7523dae.png?1783916117"
+   },
+   "mana_cost": "{1}{G}",
+   "cmc": 2,
+   "type_line": "Creature — Human Monk // Legendary Creature — Human Monk",
+   "power": "2",
+   "toughness": "1",
+   "colors": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "keywords": [],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Budoka Gardener",
+     "mana_cost": "{1}{G}",
+     "type_line": "Creature — Human Monk",
+     "oracle_text": "{T}: You may put a land card from your hand onto the battlefield. If you control ten or more lands, flip this creature.",
+     "power": "2",
+     "toughness": "1",
+     "artist": "Kev Walker"
+    },
+    {
+     "object": "card_face",
+     "name": "Dokai, Weaver of Life",
+     "mana_cost": "",
+     "type_line": "Legendary Creature — Human Monk",
+     "oracle_text": "{4}{G}{G}, {T}: Create an X/X green Elemental creature token, where X is the number of lands you control.",
+     "power": "3",
+     "toughness": "3",
+     "artist": "Kev Walker"
+    }
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "008695e6-6d6f-4c16-bf05-377e8cc5f5ff",
+     "component": "token",
+     "name": "Elemental",
+     "type_line": "Token Creature — Elemental",
+     "uri": "https://api.scryfall.com/cards/008695e6-6d6f-4c16-bf05-377e8cc5f5ff"
+    },
+    {
+     "object": "related_card",
+     "id": "e7fcfcba-6547-4617-a301-47e1d7523dae",
+     "component": "combo_piece",
+     "name": "Budoka Gardener // Dokai, Weaver of Life",
+     "type_line": "Creature — Human Monk // Legendary Creature — Human Monk",
+     "uri": "https://api.scryfall.com/cards/e7fcfcba-6547-4617-a301-47e1d7523dae"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "CHK-202",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Kev Walker",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-ROE-72": {
+   "object": "card",
+   "id": "64733788-f936-4195-96e7-f0755a856ac9",
+   "oracle_id": "44f01491-cce4-442e-a8d9-345a074805bd",
+   "name": "Halimar Wavewatch",
+   "lang": "en",
+   "released_at": "2024-08-02",
+   "layout": "leveler",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/6/4/64733788-f936-4195-96e7-f0755a856ac9.png?1783910303"
+   },
+   "mana_cost": "{1}{U}",
+   "cmc": 2,
+   "type_line": "Creature — Merfolk Soldier",
+   "oracle_text": "Level up {2} ({2}: Put a level counter on this. Level up only as a sorcery.)\nLEVEL 1-4\n0/6\nLEVEL 5+\n6/6\nIslandwalk (This creature can't be blocked as long as defending player controls an Island.)",
+   "power": "0",
+   "toughness": "3",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [
+    "Landwalk",
+    "Level Up",
+    "Islandwalk"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "ROE-72",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Matt Stewart",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DKA-147": {
+   "object": "card",
+   "id": "5d32989c-197d-49c8-8435-d9fbafdf3a8a",
+   "oracle_id": "da5881ca-b86e-4582-ae0e-1570c59773ae",
+   "name": "Elbrus, the Binding Blade // Withengar Unbound",
+   "lang": "en",
+   "released_at": "2023-05-08",
+   "layout": "transform",
+   "cmc": 7,
+   "type_line": "Legendary Artifact — Equipment // Legendary Creature — Demon",
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [
+    "Flying",
+    "Transform",
+    "Trample",
+    "Equip",
+    "Intimidate"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Elbrus, the Binding Blade",
+     "mana_cost": "{7}",
+     "type_line": "Legendary Artifact — Equipment",
+     "oracle_text": "Equipped creature gets +1/+0.\nWhen equipped creature deals combat damage to a player, unattach Elbrus, then transform it.\nEquip {1}",
+     "colors": [],
+     "flavor_text": "Those who grasp its hilt soon hear the demon's call.",
+     "artist": "Eric Deschamps",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/front/5/d/5d32989c-197d-49c8-8435-d9fbafdf3a8a.png?1783916579"
+     }
+    },
+    {
+     "object": "card_face",
+     "name": "Withengar Unbound",
+     "mana_cost": "",
+     "type_line": "Legendary Creature — Demon",
+     "oracle_text": "Flying, intimidate, trample (A creature with intimidate can't be blocked except by artifact creatures and/or creatures that share a color with it.)\nWhenever a player loses the game, put thirteen +1/+1 counters on Withengar Unbound.",
+     "colors": [
+      "B"
+     ],
+     "color_indicator": [
+      "B"
+     ],
+     "power": "13",
+     "toughness": "13",
+     "flavor_text": "There are not enough lives on Innistrad to satisfy his thirst for retribution.",
+     "artist": "Eric Deschamps",
+     "image_uris": {
+      "png": "https://cards.scryfall.io/png/back/5/d/5d32989c-197d-49c8-8435-d9fbafdf3a8a.png?1783916579"
+     }
+    }
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "825c61e7-bf33-45ea-af78-97ab3bc96753",
+     "component": "combo_piece",
+     "name": "Dark Ascension Checklist",
+     "type_line": "Card",
+     "uri": "https://api.scryfall.com/cards/825c61e7-bf33-45ea-af78-97ab3bc96753"
+    },
+    {
+     "object": "related_card",
+     "id": "5d32989c-197d-49c8-8435-d9fbafdf3a8a",
+     "component": "combo_piece",
+     "name": "Elbrus, the Binding Blade // Withengar Unbound",
+     "type_line": "Legendary Artifact — Equipment // Legendary Creature — Demon",
+     "uri": "https://api.scryfall.com/cards/5d32989c-197d-49c8-8435-d9fbafdf3a8a"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DKA-147",
+   "digital": false,
+   "rarity": "mythic",
+   "artist": "Eric Deschamps",
+   "border_color": "black",
+   "frame": "2003",
+   "frame_effects": [
+    "sunmoondfc"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-P07-6": {
+   "object": "card",
+   "id": "f698acf5-07fb-456b-9edb-35a34a15d560",
+   "oracle_id": "a7e97fa9-4b72-4548-b854-5be5f18a6f1a",
+   "name": "Disenchant",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/f/6/f698acf5-07fb-456b-9edb-35a34a15d560.png?1783929701"
+   },
+   "mana_cost": "{1}{W}",
+   "cmc": 2,
+   "type_line": "Instant",
+   "oracle_text": "Destroy target artifact or enchantment.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "P07-6",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Heather Hudson",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": true,
+   "textless": true
+  },
+  "plst-UNH-139": {
+   "object": "card",
+   "id": "080ba201-2e5d-4580-8921-397f91dcadc6",
+   "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+   "name": "Mountain",
+   "lang": "en",
+   "released_at": "2021-06-19",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/0/8/080ba201-2e5d-4580-8921-397f91dcadc6.png?1783926574"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Basic Land — Mountain",
+   "oracle_text": "({T}: Add {R}.)",
+   "colors": [],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "R"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "UNH-139",
+   "digital": false,
+   "rarity": "common",
+   "artist": "John Avon",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": true,
+   "textless": false
+  },
+  "plst-DGM-122": {
+   "object": "card",
+   "id": "933d8167-061b-4e4f-a8f4-82658a3a7b08",
+   "oracle_id": "a0593a5b-6f76-4eb3-a1b1-9794d2d36c92",
+   "name": "Armed // Dangerous",
+   "lang": "en",
+   "released_at": "2026-10-19",
+   "layout": "split",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/9/3/933d8167-061b-4e4f-a8f4-82658a3a7b08.png?1787679630"
+   },
+   "mana_cost": "{1}{R} // {3}{G}",
+   "cmc": 6,
+   "type_line": "Sorcery // Sorcery",
+   "colors": [
+    "G",
+    "R"
+   ],
+   "color_identity": [
+    "G",
+    "R"
+   ],
+   "keywords": [
+    "Fuse"
+   ],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Armed",
+     "mana_cost": "{1}{R}",
+     "type_line": "Sorcery",
+     "oracle_text": "Target creature gets +1/+1 and gains double strike until end of turn.\nFuse (You may cast one or both halves of this card from your hand.)",
+     "watermark": "gruul",
+     "artist": "David Palumbo"
+    },
+    {
+     "object": "card_face",
+     "name": "Dangerous",
+     "mana_cost": "{3}{G}",
+     "type_line": "Sorcery",
+     "oracle_text": "All creatures able to block target creature this turn do so.\nFuse (You may cast one or both halves of this card from your hand.)",
+     "artist": "David Palumbo"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DGM-122",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "David Palumbo",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DD1-26": {
+   "object": "card",
+   "id": "cf3f4954-ab60-44a9-b2d6-a4be598e8ce6",
+   "oracle_id": "1275653f-de4e-4fe9-aad8-88555fa11680",
+   "name": "Wirewood Lodge",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/f/cf3f4954-ab60-44a9-b2d6-a4be598e8ce6.png?1783932125"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Land",
+   "oracle_text": "{T}: Add {C}.\n{G}, {T}: Untap target Elf.",
+   "colors": [],
+   "color_identity": [
+    "G"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "C"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DD1-26",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Anthony S. Waters",
+   "border_color": "black",
+   "frame": "2003",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-THS-135": {
+   "object": "card",
+   "id": "2c89261c-fff8-4145-9448-247a1f924409",
+   "oracle_id": "4fdbbec2-e921-4b63-958d-f9ba1e417197",
+   "name": "Purphoros, God of the Forge",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/2/c/2c89261c-fff8-4145-9448-247a1f924409.png?1783932099"
+   },
+   "mana_cost": "{3}{R}",
+   "cmc": 4,
+   "type_line": "Legendary Enchantment Creature — God",
+   "oracle_text": "Indestructible\nAs long as your devotion to red is less than five, Purphoros isn't a creature.\nWhenever another creature you control enters, Purphoros deals 2 damage to each opponent.\n{2}{R}: Creatures you control get +1/+0 until end of turn.",
+   "power": "6",
+   "toughness": "5",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [
+    "Indestructible"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "THS-135",
+   "digital": false,
+   "rarity": "mythic",
+   "artist": "Eric Deschamps",
+   "border_color": "black",
+   "frame": "2003",
+   "frame_effects": [
+    "enchantment"
+   ],
+   "full_art": false,
+   "textless": false
+  },
+  "plst-PLS-9": {
+   "object": "card",
+   "id": "29189f1b-8a60-46ca-8168-6da407c94e05",
+   "oracle_id": "7e529372-cec7-40d7-a1ac-1dce1764f8b2",
+   "name": "Lashknife Barrier",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/2/9/29189f1b-8a60-46ca-8168-6da407c94e05.png?1783932432"
+   },
+   "mana_cost": "{2}{W}",
+   "cmc": 3,
+   "type_line": "Enchantment",
+   "oracle_text": "When this enchantment enters, draw a card.\nIf a source would deal damage to a creature you control, it deals that much damage minus 1 to that creature instead.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "PLS-9",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Paolo Parente",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TSB-3": {
+   "object": "card",
+   "id": "c1836bce-b19c-4a3b-a52e-9bf4012497b0",
+   "oracle_id": "b4d27fad-9a94-4760-80a6-6a2948109864",
+   "name": "Celestial Dawn",
+   "lang": "en",
+   "released_at": "2020-03-13",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/1/c1836bce-b19c-4a3b-a52e-9bf4012497b0.png?1783931287"
+   },
+   "mana_cost": "{1}{W}{W}",
+   "cmc": 3,
+   "type_line": "Enchantment",
+   "oracle_text": "Lands you control are Plains.\nNonland permanents you control are white. The same is true for spells you control and nonland cards you own that aren't on the battlefield.\nYou may spend white mana as though it were mana of any color. You may spend other mana only as though it were colorless mana.",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": true,
+   "nonfoil": false,
+   "finishes": [
+    "foil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TSB-3",
+   "digital": false,
+   "rarity": "rare",
+   "watermark": "wotc",
+   "artist": "Liz Danforth",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-APC-24": {
+   "object": "card",
+   "id": "aca0d69a-4358-493b-b389-5f7bcf7c0959",
+   "oracle_id": "c532ecd2-feeb-41f5-bda0-b05e86f86a45",
+   "name": "Ice Cave",
+   "lang": "en",
+   "released_at": "2021-02-05",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/a/c/aca0d69a-4358-493b-b389-5f7bcf7c0959.png?1783928105"
+   },
+   "mana_cost": "{3}{U}{U}",
+   "cmc": 5,
+   "type_line": "Enchantment",
+   "oracle_text": "Whenever a player casts a spell, any other player may pay that spell's mana cost. If a player does, counter the spell. (Mana cost includes color.)",
+   "colors": [
+    "U"
+   ],
+   "color_identity": [
+    "U"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "APC-24",
+   "digital": false,
+   "rarity": "rare",
+   "flavor_text": "Even the oppressive cold of the cave could not temper Eladamri's ire.",
+   "artist": "Jerry Tiritilli",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-LGN-61": {
+   "object": "card",
+   "id": "d33fc6e8-fc86-4b46-bcab-b2d7d255e1e2",
+   "oracle_id": "695ce90b-a5a2-4d8c-ac05-07f04010603e",
+   "name": "Blood Celebrant",
+   "lang": "en",
+   "released_at": "2026-10-19",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/d/3/d33fc6e8-fc86-4b46-bcab-b2d7d255e1e2.png?1787681558"
+   },
+   "mana_cost": "{B}",
+   "cmc": 1,
+   "type_line": "Creature — Human Cleric",
+   "oracle_text": "{B}, Pay 1 life: Add one mana of any color.",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "B"
+   ],
+   "color_identity": [
+    "B"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "B",
+    "G",
+    "R",
+    "U",
+    "W"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "LGN-61",
+   "digital": false,
+   "rarity": "common",
+   "flavor_text": "\"Their blood is the nectar that nourishes the Cabal.\"\n—Phage the Untouchable",
+   "artist": "Ben Thompson",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DMR-271": {
+   "object": "card",
+   "id": "da497cf0-942e-48a5-943e-16183a4567fd",
+   "oracle_id": "4b7ac066-e5c7-43e6-9e7e-2739b24a905d",
+   "name": "Serra Angel",
+   "lang": "en",
+   "released_at": "2025-04-11",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/d/a/da497cf0-942e-48a5-943e-16183a4567fd.png?1786005961"
+   },
+   "mana_cost": "{3}{W}{W}",
+   "cmc": 5,
+   "type_line": "Creature — Angel",
+   "oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+   "power": "4",
+   "toughness": "4",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Flying",
+    "Vigilance"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "da497cf0-942e-48a5-943e-16183a4567fd",
+     "component": "combo_piece",
+     "name": "Serra Angel",
+     "type_line": "Creature — Angel",
+     "uri": "https://api.scryfall.com/cards/da497cf0-942e-48a5-943e-16183a4567fd"
+    },
+    {
+     "object": "related_card",
+     "id": "ad2bbfa1-81e0-4683-b1dc-a3aaa9837690",
+     "component": "combo_piece",
+     "name": "Treizeci, Sun of Serra",
+     "type_line": "Legendary Creature — Human Knight",
+     "uri": "https://api.scryfall.com/cards/ad2bbfa1-81e0-4683-b1dc-a3aaa9837690"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DMR-271",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "The angel remembers her past lives like dreams. Her song held up meadows. Her blade drove back darkness. Her wings carried her across the ages.",
+   "artist": "Donato Giancola",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-UGL-84": {
+   "object": "card",
+   "id": "7f65a77d-6fa9-4f26-a9bd-8b34a9b1bed4",
+   "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+   "name": "Plains",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/7/f/7f65a77d-6fa9-4f26-a9bd-8b34a9b1bed4.png?1783929697"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Basic Land — Plains",
+   "oracle_text": "({T}: Add {W}.)",
+   "colors": [],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "W"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "UGL-84",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Christopher Rush",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": true,
+   "textless": false
+  },
+  "plst-APC-131": {
+   "object": "card",
+   "id": "0b642120-9d56-448d-b969-588ebb735ea2",
+   "oracle_id": "cb32ab3e-ef76-4afb-959f-f8cc2d18416e",
+   "name": "Night // Day",
+   "lang": "en",
+   "released_at": "2021-09-25",
+   "layout": "split",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/0/b/0b642120-9d56-448d-b969-588ebb735ea2.png?1783925204"
+   },
+   "mana_cost": "{B} // {2}{W}",
+   "cmc": 4,
+   "type_line": "Instant // Instant",
+   "colors": [
+    "B",
+    "W"
+   ],
+   "color_identity": [
+    "B",
+    "W"
+   ],
+   "keywords": [],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Night",
+     "mana_cost": "{B}",
+     "type_line": "Instant",
+     "oracle_text": "Target creature gets -1/-1 until end of turn.",
+     "artist": "Christopher Moeller"
+    },
+    {
+     "object": "card_face",
+     "name": "Day",
+     "mana_cost": "{2}{W}",
+     "type_line": "Instant",
+     "oracle_text": "Creatures target player controls get +1/+1 until end of turn.",
+     "artist": "Christopher Moeller"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "APC-131",
+   "digital": false,
+   "rarity": "uncommon",
+   "artist": "Christopher Moeller",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-TSB-119": {
+   "object": "card",
+   "id": "7c973731-6579-44ee-ab27-265bc312e7fc",
+   "oracle_id": "0c828f10-4775-492f-9224-1e2814ad2cad",
+   "name": "Gemstone Mine",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/7/c/7c973731-6579-44ee-ab27-265bc312e7fc.png?1783929673"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Land",
+   "oracle_text": "This land enters with three mining counters on it.\n{T}, Remove a mining counter from this land: Add one mana of any color. If there are no mining counters on this land, sacrifice it.",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [],
+   "produced_mana": [
+    "B",
+    "G",
+    "R",
+    "U",
+    "W"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "TSB-119",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Brom",
+   "border_color": "black",
+   "frame": "1997",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-FUT-167": {
+   "object": "card",
+   "id": "84648c7d-fc6a-40cb-96c8-f3a061ebc355",
+   "oracle_id": "48bf020e-45b9-4c27-82e0-80d942656a67",
+   "name": "Darksteel Garrison",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/8/4/84648c7d-fc6a-40cb-96c8-f3a061ebc355.png?1783932018"
+   },
+   "mana_cost": "{2}",
+   "cmc": 2,
+   "type_line": "Artifact — Fortification",
+   "oracle_text": "Fortified land has indestructible.\nWhenever fortified land becomes tapped, target creature gets +1/+1 until end of turn.\nFortify {3} ({3}: Attach to target land you control. Fortify only as a sorcery. This card enters unattached and stays on the battlefield if the land leaves.)",
+   "colors": [],
+   "color_identity": [],
+   "keywords": [
+    "Fortify"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "FUT-167",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "David Martin",
+   "border_color": "black",
+   "frame": "future",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-FUT-114": {
+   "object": "card",
+   "id": "cfd3eadb-74bb-423b-923f-a6fc2259e0d7",
+   "oracle_id": "bfcaa0a4-2fc5-4e27-8b79-802e365c71f2",
+   "name": "Fomori Nomad",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/c/f/cfd3eadb-74bb-423b-923f-a6fc2259e0d7.png?1783929680"
+   },
+   "mana_cost": "{4}{R}",
+   "cmc": 5,
+   "type_line": "Creature — Nomad Giant",
+   "oracle_text": "",
+   "power": "4",
+   "toughness": "4",
+   "colors": [
+    "R"
+   ],
+   "color_identity": [
+    "R"
+   ],
+   "keywords": [],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "FUT-114",
+   "digital": false,
+   "rarity": "common",
+   "artist": "Raymond Swanland",
+   "border_color": "black",
+   "frame": "future",
+   "full_art": true,
+   "textless": false
+  },
+  "plst-FUT-174": {
+   "object": "card",
+   "id": "42852efb-6ab1-42cf-8678-8154f29039bd",
+   "oracle_id": "e996cd67-739c-40f4-b276-0042acf26c71",
+   "name": "Dryad Arbor",
+   "lang": "en",
+   "released_at": "2020-09-01",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/4/2/42852efb-6ab1-42cf-8678-8154f29039bd.png?1783929642"
+   },
+   "mana_cost": "",
+   "cmc": 0,
+   "type_line": "Land Creature — Forest Dryad",
+   "oracle_text": "(This land isn't a spell, it's affected by summoning sickness, and it has \"{T}: Add {G}.\")",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "G"
+   ],
+   "color_indicator": [
+    "G"
+   ],
+   "color_identity": [
+    "G"
+   ],
+   "keywords": [],
+   "produced_mana": [
+    "G"
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "FUT-174",
+   "digital": false,
+   "rarity": "uncommon",
+   "flavor_text": "\"Touch no tree, break no branch, and speak only the question you wish answered.\"\n—Von Yomm, elder druid, to her initiates",
+   "artist": "Eric Fortune",
+   "border_color": "black",
+   "frame": "future",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-GRN-224": {
+   "object": "card",
+   "id": "42cacf46-6f84-4198-877b-1544cff2f837",
+   "oracle_id": "af6f771f-5154-4fb3-8ed4-768d71eea568",
+   "name": "Expansion // Explosion",
+   "lang": "en",
+   "released_at": "2024-08-02",
+   "layout": "split",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/4/2/42cacf46-6f84-4198-877b-1544cff2f837.png?1783910048"
+   },
+   "mana_cost": "{U/R}{U/R} // {X}{U}{U}{R}{R}",
+   "cmc": 6,
+   "type_line": "Instant // Instant",
+   "colors": [
+    "R",
+    "U"
+   ],
+   "color_identity": [
+    "R",
+    "U"
+   ],
+   "keywords": [],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Expansion",
+     "mana_cost": "{U/R}{U/R}",
+     "type_line": "Instant",
+     "oracle_text": "Copy target instant or sorcery spell with mana value 4 or less. You may choose new targets for the copy.",
+     "watermark": "izzet",
+     "artist": "Deruchenko Alexander"
+    },
+    {
+     "object": "card_face",
+     "name": "Explosion",
+     "mana_cost": "{X}{U}{U}{R}{R}",
+     "type_line": "Instant",
+     "oracle_text": "Explosion deals X damage to any target. Target player draws X cards.",
+     "artist": "Deruchenko Alexander"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "GRN-224",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Deruchenko Alexander",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-DSK-3": {
+   "object": "card",
+   "id": "1b8e0e7a-a37b-4b20-a843-413a6da740f0",
+   "oracle_id": "c46a02db-13d6-477f-9da0-822599470168",
+   "name": "Dazzling Theater // Prop Room",
+   "lang": "en",
+   "released_at": "2026-08-10",
+   "layout": "split",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/1/b/1b8e0e7a-a37b-4b20-a843-413a6da740f0.png?1793497687"
+   },
+   "mana_cost": "{3}{W} // {2}{W}",
+   "cmc": 7,
+   "type_line": "Enchantment — Room // Enchantment — Room",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [],
+   "card_faces": [
+    {
+     "object": "card_face",
+     "name": "Dazzling Theater",
+     "mana_cost": "{3}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Creature spells you cast have convoke. (Your creatures can help cast those spells. Each creature you tap while casting a creature spell pays for {1} or one mana of that creature's color.)\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    },
+    {
+     "object": "card_face",
+     "name": "Prop Room",
+     "mana_cost": "{2}{W}",
+     "type_line": "Enchantment — Room",
+     "oracle_text": "Untap each creature you control during each other player's untap step.\n(You may cast either half. That door unlocks on the battlefield. As a sorcery, you may pay the mana cost of a locked door to unlock it.)",
+     "artist": "Henry Peters"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "DSK-3",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Henry Peters",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  },
+  "plst-HOU-2": {
+   "object": "card",
+   "id": "90cbdcc2-b8a5-4098-98bd-38af59fcfea7",
+   "oracle_id": "80b8ee3d-4174-4f47-a533-a3db1e703382",
+   "name": "Adorned Pouncer",
+   "lang": "en",
+   "released_at": "2019-11-07",
+   "layout": "normal",
+   "image_uris": {
+    "png": "https://cards.scryfall.io/png/front/9/0/90cbdcc2-b8a5-4098-98bd-38af59fcfea7.png?1783932455"
+   },
+   "mana_cost": "{1}{W}",
+   "cmc": 2,
+   "type_line": "Creature — Cat",
+   "oracle_text": "Double strike\nEternalize {3}{W}{W} ({3}{W}{W}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a 4/4 black Zombie Cat with no mana cost. Eternalize only as a sorcery.)",
+   "power": "1",
+   "toughness": "1",
+   "colors": [
+    "W"
+   ],
+   "color_identity": [
+    "W"
+   ],
+   "keywords": [
+    "Double strike",
+    "Eternalize"
+   ],
+   "all_parts": [
+    {
+     "object": "related_card",
+     "id": "71dc8556-a658-40e1-8a93-6a62af208a28",
+     "component": "token",
+     "name": "Adorned Pouncer",
+     "type_line": "Token Creature — Zombie Cat",
+     "uri": "https://api.scryfall.com/cards/71dc8556-a658-40e1-8a93-6a62af208a28"
+    },
+    {
+     "object": "related_card",
+     "id": "90cbdcc2-b8a5-4098-98bd-38af59fcfea7",
+     "component": "combo_piece",
+     "name": "Adorned Pouncer",
+     "type_line": "Creature — Cat",
+     "uri": "https://api.scryfall.com/cards/90cbdcc2-b8a5-4098-98bd-38af59fcfea7"
+    }
+   ],
+   "games": [
+    "paper"
+   ],
+   "foil": false,
+   "nonfoil": true,
+   "finishes": [
+    "nonfoil"
+   ],
+   "oversized": false,
+   "promo": false,
+   "reprint": true,
+   "variation": false,
+   "set": "plst",
+   "set_name": "The List",
+   "set_type": "masters",
+   "collector_number": "HOU-2",
+   "digital": false,
+   "rarity": "rare",
+   "artist": "Slawomir Maniak",
+   "border_color": "black",
+   "frame": "2015",
+   "security_stamp": "oval",
+   "full_art": false,
+   "textless": false
+  }
+ }
+}

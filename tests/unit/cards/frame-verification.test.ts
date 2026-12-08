@@ -253,6 +253,9 @@ describe("frame reference registry", () => {
       // makes red or green mana alone printed it.
       "extendedartubland/r",
       "extendedartubland/g",
+      // The Universes Beyond Vehicle (a 4.25 follow-up): no green Universes
+      // Beyond Vehicle printed.
+      "m15ubvehicle/g",
       // The borderless textless frame (TODO 4.37): no print in a black,
       // silver or gold rim.
       "m15borderlesstextless/b",
@@ -310,7 +313,9 @@ describe("frame reference registry", () => {
     // + 5.8's Ixalan parchment land back.
     // + 4.7's fuse dress of the split frame.
     // + 4.5e PR 3's textured Class and Case.
-    expect(m15Templates.length).toBe(94);
+    // + 4.25's Universes Beyond Vehicle (a follow-up; no green print — the
+    //   documented null).
+    expect(m15Templates.length).toBe(95);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

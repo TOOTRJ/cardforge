@@ -345,7 +345,7 @@ export function BulkCustomizeDialog({ open, onOpenChange, sources, surface, onFi
                     />
                   )}
                 </FieldGroup>
-                <FieldGroup kind="control" label="Border" helper="Only the 1997 and 2003 frames draw a white or gold border.">
+                <FieldGroup kind="control" label="Border" helper="Only the 1997 and 2003 frames draw a white or gold border; silver is drawn on those and on today's frame.">
                   {(aria) => (
                     <ChipGroup
                       ariaLabel="Border"

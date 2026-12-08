@@ -115,6 +115,9 @@ export const COLLECTOR_TEMPLATES = [
   "m15ub",
   "m15ubartifact",
   "m15ubland",
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up): its bottom border
+  // is m15ubartifact's, pixel for pixel, as m15vehicle's is m15artifact's.
+  "m15ubvehicle",
   // The Zendikar Rising hedron showcase (TODO 4.11, wave 1): ZNR #290–313
   // print the 2015 line where M15 does.
   "fullart",

@@ -1,0 +1,192 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { frameComboKey } from "@/lib/cards/frame-reference-registry";
+import { scryfallRemixMechanics } from "@/lib/ai/remix-mechanics";
+import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
+import type { ScryfallCard } from "@/lib/scryfall/client";
+import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
+import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
+import { FRAME_TEMPLATE_VALUES, type FrameStyle } from "@/types/card";
+import { frameAnatomyOf, newCardFrameStyle } from "@/lib/cards/anatomy";
+import { allFixturePrintings } from "./fixture-printings";
+import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
+
+// ---------------------------------------------------------------------------
+// The List's stamp (TODO 4.76) is an import ADDITION: a `plst` printing names
+// it (`printed_list_stamp`) and lands with `frame_style.listStamp` where its
+// frame draws the stamp. Nothing else may move. This file holds every
+// printing the unit fixtures hold (fixture-printings.ts, some 4,700 — The
+// List's own fixture, fixtures/list-stamp-printings.json, among them) to its
+// outcome on origin/main on three lists of verified combos — the creator's
+// import (finalizeImportMatch's patch and the frame it lands on), the AI deck
+// remix (scryfallRemixMechanics on Oracle's rules), Bulk Customize and Re-art
+// (planCustomizedCard):
+//   1. with every List-stamp key taken out (`printed_list_stamp`,
+//      `listStamp`), every printing's outcome is main's, hash for hash;
+//   2. a printing that is not on The List carries no such key at all;
+//   3. a `plst` printing carries `printed_list_stamp: true` on its import and
+//      `listStamp: true` on every plan (the remix's anatomy, the two plans'
+//      frame style — never a back face's), and the SAVE keeps it exactly
+//      where the frame it lands on draws the stamp (dropped on split / Room,
+//      not built).
+// fixtures/list-stamp-main-landings.json is recorded on origin/main by this
+// file with LIST_STAMP_MAIN_CAPTURE set to the base (re-record there, never
+// on a branch, if main moves a fixture printing's outcome). A PR stacked on
+// this one records it on the stack WITHOUT The List's stamp (the base the
+// stamp's PR was merged onto, with the stacked PR merged in — its fixture
+// files included) and names the commits in `base`.
+// ---------------------------------------------------------------------------
+
+const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
+
+/** Production's verified combos (supabase/seed.sql's frame_reviews block). */
+function productionKeys(): Set<string> {
+  const sql = fs.readFileSync(path.join(process.cwd(), "supabase/seed.sql"), "utf8");
+  const block = /-- frame_reviews:begin\n([\s\S]*?)-- frame_reviews:end/.exec(sql)?.[1].replace(/--.*$/gm, "") ?? "";
+  const everyColour = /unnest\(array\[([^\]]*)\]\)\s+as t/.exec(block)?.[1] ?? "";
+  const out = new Set<string>();
+  for (const [, template] of everyColour.matchAll(/'([^']+)'/g)) for (const k of KEYS) out.add(frameComboKey(template as never, k));
+  for (const [, template, colour] of block.matchAll(/\('([^']+)',\s*'([wubrgcm])',\s*true/g)) out.add(frameComboKey(template as never, colour));
+  return out;
+}
+const STATES: Record<string, ReadonlySet<string>> = {
+  prod: productionKeys(),
+  none: new Set(),
+  all: new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => KEYS.map((k) => frameComboKey(t, k)))),
+};
+
+/** JSON with its keys sorted: the same outcome however its object was built. */
+function canonical(value: unknown): string {
+  return (
+    JSON.stringify(value, (_key, v: unknown) =>
+      v && typeof v === "object" && !Array.isArray(v)
+        ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+        : v,
+    ) ?? "null"
+  );
+}
+const hash = (value: unknown) => createHash("sha256").update(canonical(value)).digest("hex").slice(0, 16);
+
+/** Every List-stamp value an outcome holds, by its path. */
+function listKeysIn(value: unknown, at = "", out: Record<string, unknown> = {}): Record<string, unknown> {
+  if (Array.isArray(value)) value.forEach((v, i) => listKeysIn(v, `${at}[${i}]`, out));
+  else if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (LIST_STAMP_KEYS.has(k)) out[`${at}.${k}`] = v;
+      else listKeysIn(v, `${at}.${k}`, out);
+    }
+  }
+  return out;
+}
+
+/** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
+const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
+
+function outcomeOf(card: ScryfallCard, verified: ReadonlySet<string>) {
+  const finalized = finalizeImportMatch(mapScryfallToFormPatch(card), verified);
+  const bulkInput = { patch: finalized, fallbackTitle: card.name, scryfallSet: card.set, verifiedKeys: verified };
+  return {
+    import: finalized,
+    remix: scryfallRemixMechanics(mapScryfallToFormPatch(card, { oracleRules: true }), card.name, verified),
+    bulk: planCustomizedCard({ ...bulkInput, choices: { ...DEFAULT_BULK_CHOICES, setSymbol: "printing" }, removeWatermark: true }),
+    reart: planCustomizedCard({ ...bulkInput, choices: REART_CHOICES, removeWatermark: false }),
+  };
+}
+const everyList = (card: ScryfallCard) => Object.values(STATES).map((verified) => outcomeOf(card, verified));
+
+const FIXTURE = path.join(process.cwd(), "tests/unit/scryfall/fixtures/list-stamp-main-landings.json");
+const capture = process.env.LIST_STAMP_MAIN_CAPTURE;
+
+type Recorded = {
+  base: string;
+  states: string[];
+  /** Printing → hash of its outcome on every list, in `states` order. */
+  outcomes: Record<string, string>;
+};
+
+const isList = (card: ScryfallCard) => (card.set ?? "").trim().toLowerCase() === "plst";
+/** Where a List printing's outcome may hold the keys (every list, `[i]`):
+ *  the import's `printed_list_stamp`, the remix's anatomy, the two plans'
+ *  frame style — never a back face's. */
+const LIST_KEY_PLACES = /^\[\d+\]\.(import\.printed_list_stamp|remix\.mechanics\.anatomy\.listStamp|(bulk|reart)\.payload\.frame_style\.listStamp)$/;
+
+describe.skipIf(!capture)("recording (on origin/main)", () => {
+  it("writes every fixture printing's outcome", () => {
+    const out: Recorded = { base: capture!, states: Object.keys(STATES), outcomes: {} };
+    for (const [key, card] of allFixturePrintings()) out.outcomes[key] = hash(everyList(card));
+    fs.writeFileSync(FIXTURE, JSON.stringify(out, null, 0) + "\n");
+  }, 600_000);
+});
+
+describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' stamp and nothing else (TODO 4.76)", () => {
+  const main = JSON.parse(fs.existsSync(FIXTURE) ? fs.readFileSync(FIXTURE, "utf8") : "null") as Recorded;
+
+  it("every fixture printing's outcome is main's but for the List-stamp keys; only a plst printing has them", () => {
+    expect(main.states).toEqual(Object.keys(STATES));
+    const printings = allFixturePrintings();
+    expect(printings.size).toBeGreaterThan(4000);
+    expect(Object.keys(main.outcomes).sort()).toEqual([...printings.keys()].sort());
+
+    const moved: string[] = [];
+    const strangers: string[] = [];
+    const wrong: string[] = [];
+    let list = 0;
+    let kept = 0;
+    const dropped: Record<string, number> = {};
+    const states = Object.keys(STATES);
+    for (const [key, card] of printings) {
+      const outcome = everyList(card);
+      if (hash(withoutListStampKeys(outcome)) !== main.outcomes[key]) moved.push(key);
+      const keys = listKeysIn(outcome);
+      if (!isList(card)) {
+        if (Object.keys(keys).length > 0) strangers.push(key);
+        continue;
+      }
+      list += 1;
+      // Exactly these places hold it, and only as `true` — never a back
+      // face's frame style, never `false`.
+      for (const [at, value] of Object.entries(keys)) {
+        if (!LIST_KEY_PLACES.test(at) || value !== true) wrong.push(`${key} ${at} = ${String(value)}`);
+      }
+      outcome.forEach((o, i) => {
+        const where = `${key}|${states[i]}`;
+        // The import names it on every List printing.
+        if ((o.import as { printed_list_stamp?: unknown }).printed_list_stamp !== true) wrong.push(`${where}: the import names no stamp`);
+        // Every path that plans a card carries it, and the SAVE keeps it
+        // exactly where the frame it lands on draws the stamp.
+        const remix = o.remix as { ok: boolean; mechanics?: { frame_template?: string | null; card_type?: string; anatomy?: Record<string, unknown> } };
+        const planned: [string, FrameStyle | null, string | null][] = [
+          ["remix", remix.ok ? ({ template: remix.mechanics!.frame_template ?? undefined, ...remix.mechanics!.anatomy } as FrameStyle) : null, remix.mechanics?.card_type ?? null],
+          ...(["bulk", "reart"] as const).map((name): [string, FrameStyle | null, string | null] => {
+            const plan = o[name] as { ok: boolean; payload?: { frame_style: FrameStyle; card_type: string } };
+            return [name, plan.ok ? plan.payload!.frame_style : null, plan.payload?.card_type ?? null];
+          }),
+        ];
+        for (const [name, style, cardType] of planned) {
+          if (!style) continue;
+          if (style.listStamp !== true) wrong.push(`${where} ${name}: planned without the stamp`);
+          const saved = newCardFrameStyle(style, cardType);
+          const draws = frameAnatomyOf(saved.template).listStamp === true;
+          if ((saved.listStamp === true) !== draws) wrong.push(`${where} ${name}: saved ${String(saved.listStamp)} on ${String(saved.template)}`);
+          if (draws) kept += 1;
+          else dropped[String(saved.template)] = (dropped[String(saved.template)] ?? 0) + 1;
+        }
+      });
+    }
+    expect(moved).toEqual([]);
+    expect(strangers).toEqual([]);
+    expect(wrong).toEqual([]);
+    // Every List printing the fixtures hold (fixtures/list-stamp-printings.json
+    // and those in other files — arch-token-crown-printings.json's plst
+    // TORI-7 among them). It is carried onto every landing and dropped by the
+    // save only on the landscape frames (split, Room: not built) — which are
+    // landed on only where they are verified.
+    expect(list).toBe(131);
+    // (131 printings × 3 lists × the remix and two plans, wherever each
+    // resolves: 502 saves keep it, 22 on the landscape frames drop it.)
+    expect({ kept, dropped }).toEqual({ kept: 502, dropped: { room: 6, split: 16 } });
+  }, 600_000);
+});

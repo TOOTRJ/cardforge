@@ -287,11 +287,12 @@ describe("updateCardAction — a stored row on the retired frame", () => {
     const named = db();
     expect((await updateCardAction(CARD, patch)).ok).toBe(true);
     expect(written(retired, "update")?.frame_style).toEqual(written(named, "update")?.frame_style);
-    // The token frame has no crown and no stamp notch (the creature frame,
-    // which the unknown value used to read as, has both).
+    // The token frame has no stamp notch (the creature frame, which the
+    // unknown value used to read as, has one) — and its crown is the arch
+    // token's own gold band since TODO 4.53b, so the switch stays.
     const style = written(retired, "update")?.frame_style as Record<string, unknown>;
     expect(style.template).toBe("m15token");
-    expect("crown" in style).toBe(false);
+    expect(style.crown).toBe(true);
     expect("stamp" in style).toBe(false);
   });
 

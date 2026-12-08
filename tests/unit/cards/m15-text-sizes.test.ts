@@ -130,7 +130,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 5.8's Ixalan parchment land back (a new template: no bump).
     // …and TODO 4.67's sketch walker (a new template: no bump).
     // …and TODO 4.5e PR 3's textured Class and Case (new templates: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(119);
+    // …and TODO 4.25's Universes Beyond Vehicle (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(120);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -282,6 +283,9 @@ describe("one M15-era display size (layout v32)", () => {
         // …and the Universes Beyond extended-art frames (TODO 4.25), new
         // templates on extended art's (CC M15) row.
         t === "extendedartub" ||
+        // …and the Universes Beyond Vehicle (TODO 4.25 follow-up), a new
+        // template on m15ubartifact's (CC M15) row.
+        t === "m15ubvehicle" ||
         t === "extendedartubland" ||
         // …and the borderless light box (TODO 4.37), a new template on the
         // dark borderless frame's (CC M15) row.
@@ -413,6 +417,8 @@ describe("baselines (TextSlot.dy)", () => {
     ["m15ub", base.title, cc],
     ["m15ubartifact", base.title, cc],
     ["m15ubland", base.title, cc],
+    // …and the Universes Beyond Vehicle (TODO 4.25 follow-up): m15ubartifact's.
+    ["m15ubvehicle", base.title, cc],
     ["m15snow", base.title, cc],
     ["m15devoid", base.title, cc],
     ["m15borderless", base.title, cc],
@@ -776,7 +782,7 @@ describe("baselines (TextSlot.dy)", () => {
     // wave 1 re-sourced it: nyx keeps M15's.)
     const kept15 = getFrameProfile("nyx").type.dy!;
     for (const t of [
-      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15snow", "m15devoid", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15pw",
+      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15snow", "m15devoid", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15pw",
       // The borderless light box (TODO 4.37): the dark frame's type slot.
       "m15borderlesslight",
       // The station frame (TODO 4.27a): cut from the published m15artifact /

@@ -423,6 +423,8 @@ const POST_V29_TEMPLATES: readonly string[] = [
   // The station frame (TODO 4.27a).
   "m15station", "m15stationland",
   "m15ub", "m15ubartifact", "m15ubland",
+  // …and the Universes Beyond Vehicle (TODO 4.25 follow-up): new, no bump.
+  "m15ubvehicle",
   // Extended art's land dress (TODO 4.7, owner Round 63; with v58).
   "extendedartland",
   // The Spacecraft's extended-art and borderless dresses (TODO 4.27a step 2).
@@ -532,6 +534,8 @@ const POST_V36_TEMPLATES: readonly string[] = [
   // The station frame (TODO 4.27a).
   "m15station", "m15stationland",
   "m15ub", "m15ubartifact", "m15ubland",
+  // …and the Universes Beyond Vehicle (TODO 4.25 follow-up): new, no bump.
+  "m15ubvehicle",
   // Extended art's land dress (TODO 4.7, owner Round 63; with v58).
   "extendedartland",
   // The Spacecraft's extended-art and borderless dresses (TODO 4.27a step 2).
@@ -976,6 +980,8 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       // …and the station frame (TODO 4.27a).
       "m15station", "m15stationland",
       "m15ub", "m15ubartifact", "m15ubland",
+      // …and the Universes Beyond Vehicle (TODO 4.25 follow-up): new, no bump.
+      "m15ubvehicle",
       // Extended art's land dress (TODO 4.7, owner Round 63; with v58).
       "extendedartland",
       // The Spacecraft's extended-art and borderless dresses (TODO 4.27a
@@ -3229,7 +3235,7 @@ describe("v56 — the Universes Beyond triangle as printed (TODO 4.25 follow-up,
     // new template, no stored card, no bump — and so was the saga creature
     // (TODO 4.5d), and the Universes Beyond extended-art frames (TODO 4.25),
     // and the Universes Beyond full-art basic (TODO 4.25 / 4.39).
-    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland", "m15fullartlandub"];
+    const later = ["lotrscroll", "lotr", "tardis", "sagacreature", "extendedartub", "extendedartubland", "m15fullartlandub", "m15ubvehicle"];
     expect(
       FRAME_TEMPLATE_VALUES.filter((t) => !later.includes(t) && (getFrameProfile(t).overlays ?? []).some((o) => o.anatomy === "holoStamp" && o.stamp.shape === "triangle")).sort(),
     ).toEqual([...lv.UB_STAMP_TONES_TEMPLATES].sort());
@@ -3485,7 +3491,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype"];
+    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle"];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on
