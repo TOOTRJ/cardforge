@@ -1543,15 +1543,18 @@ Rules and gotchas:
   keeps its frame; imports `saga/creature/2015`, exact once verified, the
   borderless printings nearest as before. The ▼-back variant and the
   colourless see-through are part B. `docs/FRAMES.md` "The saga creature".
-- The Class and Case frames (`class`, `case`; TODO 4.5e, owner decisions
+- The Class and Case frames (`class`, `case`, their textured looks `classnyx`,
+  `casenyx`; TODO 4.5e, owner decisions
   2026-12-04): STORED templates, looks of the Enchantment kind
   (`TREATMENT_KINDS`, `KIND_SKIN_VARIANTS` after `m15nyx`) — the art in a
   tall column on the left, the text in a column on the right. ONE body:
   Card Conjurer's class pack through the importer (`CC_TEMPLATES.class` /
   `.case`, the same masters byte for byte; bucket only), the text
   column's paper toned to M15's through the pack's Text mask
-  (`CLASS_PRINT_TONES`), `c` the pack's artifact frame STANDING IN — never
-  verified (no colourless, artifact or land Class/Case: decision 12). M15's
+  (`CLASS_PRINT_TONES`), the Class's `c` the pack's artifact frame STANDING IN
+  — never verified (no colourless, artifact or land Class: decision 12); the
+  Case's `c` the SEE-THROUGH frame MKM #1 prints (PR 3, below; the importer
+  leaves it out, `CASE_SEE_THROUGH_EXCLUDED`). M15's
   name bar and cost, the saga's type bar and symbol, M15's collector line;
   no crown, no centred-text switch, no P/T — never a card whose words say
   Creature (`classCaseFrameFits`: the kind gate, chips, import chooser,
@@ -1593,12 +1596,14 @@ Rules and gotchas:
   frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
   follow leaves them alone), a stored card keeps its frame; imports
   `class/2015` / `case/2015` exact once verified (the two-colour Classes on
-  their pairs, the switch and the stamp as printed; the textured 2026
-  printings and the Arena hybrid YSOS #13 nearest on it — the hybrid drawn
-  on its gold-split pair, `resolveTwoColor`'s split fallback), main's M15
-  until then; the
-  colourless Case (MKM #1) is `case/colourless` — M15 whatever is ticked,
-  never exact on `case/c` (the see-through Case is PR 3). The AI is taught
+  their pairs, the switch and the stamp as printed; the Arena hybrid YSOS #13
+  nearest on it — the hybrid drawn on its gold-split pair, `resolveTwoColor`'s
+  split fallback), main's M15 until then; the textured 2026 printings
+  `class/nyx/2015` / `case/nyx/2015` — exact on the textured look once
+  verified, the plain Class / Case meanwhile where THAT is (nearest, the
+  starfield its gap: `FrameMatch.onceVerifiedFallback`), else main's M15; the
+  colourless Case (MKM #1) exact on the see-through `case/c` once verified
+  (`case/2015`). The AI is taught
   NEITHER frame until PR 4 and no AI path LANDS a card on one: never
   offered (`aiFrameOptions`), never named in another frame's brief
   (`CLASS_CASE_WORDS` out of `frameBrief`: every brief is main's), no
@@ -1625,8 +1630,62 @@ Rules and gotchas:
   strip, so its crown paints the dark line's bevel rows 1916–1917 black),
   the oval 6 px above M15's; its keep-out is inert (the text column is
   `cardClassCase`'s, which takes none) and `CLASS_ARCH_LIFT_PX` is a record
-  no renderer reads. The starfield dress and the see-through colourless Case
-  are PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
+  no renderer reads. PR 3 (owner answers N1–N8, 2026-12-06, as recommended):
+  The textured looks `classnyx` / `casenyx` are STORED templates. They are
+  Variations picks of the Enchantment kind beside the plain ones
+  (`KIND_SKIN_VARIANTS`), and subtype dresses with `follow: false`
+  (`SUBTYPE_DRESSES`). Profile: the Class / Case profile with the stamp notch,
+  the collector line, no pairs and no crown. Masters: PipGlyph's composite
+  (`scripts/build-class-nyx-frames.mjs`, numbers in
+  `scripts/lib/class-nyx.mjs`). It is the plain `class/<k>` with the class
+  pack's Frame mask filled by the starfield the prints lay at the same place:
+  Card Conjurer's TEXTLESS TOKEN Nyx texture where its own frame field covers,
+  then m15nyx's, then saganyx's. The ring's shadow is laid at print's row
+  gains (`CLASS_NYX.footShadow`). There is no tone pass. `casenyx/<k>` =
+  `classnyx/<k>` byte for byte, and `m` / `c` are unreferenced stand-ins. A
+  NEW Class / Case starts on its textured look where that is verified in its
+  colour, never gold, two-colour or colourless
+  (`lib/creator/class-frame-auto.ts`): the subtype follow lands it, and
+  `classLookAvailable` lets it through where only the textured look is
+  verified; a colour picked afterwards moves it while the switch holds
+  (`defaultClassFrameIn`). The follow is an EFFECT on `color_identity`,
+  whoever writes it — never the colour chips' handler alone: the cost prompt's
+  "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
+  switches still follow the chips alone (TODO 3b.39). A Class retyped as a
+  Case (and back) keeps its look (`classLookFor`): the textured look while the
+  switch holds or the card wore it, the plain look where the maker picked
+  that, and never a look the save refuses. A hand pick (the plain frame in
+  Variations), an import, an AI fill that names its frame, Start over, and
+  leaving the Enchantment kind end the switch. Coming back to the Enchantment
+  kind re-arms it (the follow lands the card again). Stored cards never move.
+  The subtype follow's key is ONE shape, `subtypeDressKeyOf` (the kind + the
+  dress words), written by the follow and by `settleTokenTextFollow` alike.
+  Main's settle wrote `subtypesSay(…, "Vehicle")` alone, so every import or
+  fill whose subtypes said a dress word was followed again, off its landing.
+  The see-through Case `case/c` (`scripts/build-case-see-through.mjs`, numbers
+  in `scripts/lib/case-see-through.mjs`) applies the transform that turns
+  m15/w into m15/c, read region by region, laid on `class/w` through the class
+  pack's masks. Each region has a luma table; the frame field's is keyed by
+  luma and the distance from its edges. The black outlines are kept as drawn.
+  It is ONE picture under the whole frame (`underFrameArt.artSlot` = the rect,
+  as m15pw/c). The swap is layout v79 (`CASE_SEE_THROUGH_C_LAYOUT_VERSION`:
+  the visual gate refuses a changed case hash without a bump). It is a
+  "sweep", never a badge, as v57 / v78 were: template-scoped to `case`,
+  card-scoped by `v79Changed`, so only a colourless Case is re-baked.
+  Production ticked `case/c` at v78, on the artifact stand-in. A `c` tick made
+  before its template's colourless master was REPLACED is judged at the
+  replacing version (`REPLACED_COLORLESS_MASTER_SINCE` in
+  `lib/cards/frame-verification-state.ts`: `case` → v79), the way 5.11a judged
+  the modal bodies' see-through `c`. It is stale on the admin pages and
+  publishes NOTHING: `verifiedKeysOfRows` leaves it out, so no creator, save
+  gate, import landing or AI reads `case/c` until it is ticked again. The
+  template sign-off judges a SCORE the same way (`signOffStatus` passes the
+  colour), so Publish never re-ticks a replaced master on the old one's score.
+  v79 is verification-neutral for every other Case colour. The AI is taught
+  none of the three new looks until PR 4. They are Class / Case frames by
+  profile (`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
+  fill guard cover them. The AI designer and lint are PR 4. `docs/FRAMES.md`
+  "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
   2026-12-05): the transform LAND back Ixalan and Rivals of Ixalan print
