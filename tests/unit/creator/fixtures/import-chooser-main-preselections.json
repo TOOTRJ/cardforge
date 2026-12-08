@@ -43,6 +43,21 @@
     "mul-66": "m15",
     "dsk-75": "none"
    },
+   "arch-token-crown-printings.json": {
+    "tdom-10": "m15tokentext",
+    "tcm2-15": "m15tokenartifacttext",
+    "tuma-6": "m15tokentext",
+    "tmh1-6": "m15tokentext",
+    "twar-17": "m15token",
+    "tgk1-11": "m15token",
+    "gs1-T1": "m15token",
+    "taer-2": "none",
+    "tori-7": "none",
+    "plst-TORI-7": "none",
+    "v16-16": "none",
+    "pcsp-1": "m15tokentext",
+    "ta25-14": "m15token"
+   },
    "battle-printings.json": {
     "mom-230": "-",
     "pmom-230s": "-",
@@ -4119,6 +4134,21 @@
     "mul-66": "m15",
     "dsk-75": "none"
    },
+   "arch-token-crown-printings.json": {
+    "tdom-10": "m15tokentext",
+    "tcm2-15": "m15tokenartifacttext",
+    "tuma-6": "m15tokentext",
+    "tmh1-6": "m15tokentext",
+    "twar-17": "m15token",
+    "tgk1-11": "m15token",
+    "gs1-T1": "m15token",
+    "taer-2": "none",
+    "tori-7": "none",
+    "plst-TORI-7": "none",
+    "v16-16": "none",
+    "pcsp-1": "m15tokentext",
+    "ta25-14": "m15token"
+   },
    "battle-printings.json": {
     "mom-230": "none",
     "pmom-230s": "none",
@@ -8194,6 +8224,21 @@
     "neo-74": "none",
     "mul-66": "m15",
     "dsk-75": "none"
+   },
+   "arch-token-crown-printings.json": {
+    "tdom-10": "m15tokentext",
+    "tcm2-15": "m15tokenartifacttext",
+    "tuma-6": "m15tokentext",
+    "tmh1-6": "m15tokentext",
+    "twar-17": "m15token",
+    "tgk1-11": "m15token",
+    "gs1-T1": "m15token",
+    "taer-2": "none",
+    "tori-7": "none",
+    "plst-TORI-7": "none",
+    "v16-16": "none",
+    "pcsp-1": "m15tokentext",
+    "ta25-14": "m15token"
    },
    "battle-printings.json": {
     "mom-230": "-",

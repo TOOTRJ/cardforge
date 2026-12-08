@@ -25,8 +25,9 @@ import { frameAssetPathsFor, renderCardImage, type RenderPreset } from "@/lib/re
 //   • the pair: a two-colour token with its switch on paints `<pair>.png`
 //     and the grey colourless plate (`m15/pt/c`), never the gold `m`;
 //   • every card stored before them (no `crown` / `twoColor` key) bakes
-//     byte-identical to today: absent = off, a non-legendary token and the
-//     2014–19 arch never draw the crown.
+//     byte-identical to today: absent = off, a non-legendary token never
+//     draws the crown, and the 2014–19 arch never draws this one (its own
+//     gold band is TODO 4.53b's).
 // The live preview's twin: tests/unit/components/m20-token-anatomy-preview.test.tsx.
 // ---------------------------------------------------------------------------
 
@@ -243,7 +244,7 @@ describe.skipIf(!available)("the full-art token's crown and pairs in the bake �
     }
   }, 150_000);
 
-  it("every stored card bakes as today: absent = off, a non-legendary token and the 2014–19 arch never draw the crown", async () => {
+  it("every stored card bakes as today: absent = off, a non-legendary token never draws the crown, the 2014–19 arch never this one", async () => {
     const plain = await bake(token({ frameStyle: { template: "m20token", finish: "regular" } }), "default");
     expect(differingRows(await bake(off(token()), "default"), plain)).toEqual([]);
     const notLegendary = { supertype: "Creature" };
@@ -253,10 +254,10 @@ describe.skipIf(!available)("the full-art token's crown and pairs in the bake �
         await bake(token({ ...notLegendary, frameStyle: { template: "m20token", finish: "regular" } }), "default"),
       ),
     ).toEqual([]);
-    const arch = (crown?: boolean) =>
-      token({ colorIdentity: ["white"], frameStyle: { template: "m15token", finish: "regular", ...(crown === undefined ? {} : { crown }) } });
-    expect(differingRows(await bake(arch(true), "default"), await bake(arch(), "default"))).toEqual([]);
-    expect(frameAssetPathsFor(arch(true)).some((p) => p.includes("m20tokencrown/"))).toBe(false);
+    // (The 2014–19 arch draws its OWN gold crown since TODO 4.53b —
+    // tests/unit/render/arch-token-crown-bake.test.tsx — never this band.)
+    const arch = token({ colorIdentity: ["white"], frameStyle: { template: "m15token", finish: "regular", crown: true } });
+    expect(frameAssetPathsFor(arch).some((p) => p.includes("m20tokencrown/"))).toBe(false);
     // A pair with no switch (every stored two-colour token): the gold master.
     const storedPair = token({ colorIdentity: ["red", "green"], supertype: "Creature", frameStyle: { template: "m20token", finish: "regular" } });
     resetFrameAssetCacheForTests();
