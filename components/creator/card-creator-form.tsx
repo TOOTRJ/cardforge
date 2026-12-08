@@ -269,6 +269,7 @@ import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame 
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { fuseLineOf } from "@/lib/cards/fuse";
+import { FUSE_FOLLOW_SETTLE_MS, fuseFollowStep, halvesHoldFuseLine, intendedSecondPartColors, type FuseFollowInputs } from "@/lib/creator/fuse-follow";
 import { classCaseBlocked } from "@/lib/creator/class-rows";
 import { parseStationText } from "@/lib/cards/station";
 import { stationPtChoiceAfterFill } from "@/lib/ai/station-design";
@@ -2320,6 +2321,204 @@ export function CardCreatorForm({
     setValue("saga_chapters", rows.saga_chapters, { shouldDirty: true });
     setValue("saga_creature_text", rows.saga_creature_text, { shouldDirty: true });
   }, [onSagaCreatureFrame, isEdit, card, kind, defaults, getValues, setValue]);
+  // A NEW split card follows its Fuse line onto the split frame's fuse dress
+  // (TODO 4.7's fuse, owner Q1 of #873 "as recommended";
+  // lib/creator/fuse-follow.ts): while either half's text holds a Fuse line
+  // — the line the bar would print — the card wears the dress, and the
+  // split frame while no half does, each only where its save passes the
+  // save's own gates in the colours the card has (fuseFollowSaveRefusal:
+  // the first part's colour, and the second part's — the colour its cost
+  // asks for — while each part is in its own colour), on the set the action
+  // will gate with (the published one, the pickable one for a save flagged
+  // as a frame preview); else it stays where it is — silently, as the Nyx
+  // follow: until the owner ticks the dress nothing changes. ONE answer for
+  // the card as it stands (fuseFollowTarget), asked again whenever one of its
+  // inputs changes — the halves' Fuse line, the kind, the card's colour, the
+  // first part's own colour, the part-colour switch, the second part's cost
+  // or colour (fuseFollowInputs) — and taken one step at a time
+  // (fuseFollowStep, the token text box's rule): the follow moves only a
+  // frame it would itself have chosen for the inputs it last judged, so the
+  // order a maker typed things in never matters (M1 of #877's check) while a
+  // frame an import, an idea or an AI fill settled on stands until the
+  // maker's own edits change the answer to it — and an edit undone (the
+  // inputs back to the settled ones) never moves anything (N1 of the
+  // re-check). While the halves' text changes the follow waits
+  // FUSE_FOLLOW_SETTLE_MS after the LAST keystroke (or a blur), so the frame
+  // never flips while the maker types (L2). Real edits only, never on an
+  // edit or a remix (stored cards keep their frame); a Variations pick
+  // sticks.
+  /** The follow's inputs as the card stands — the second part's colour as
+   *  the card asks for it (its cost's while the colour follows the cost:
+   *  never the colour follow's per-frame fill, which a move changes). */
+  const fuseFollowInputs = () => {
+    const values = getValues();
+    const back = values.has_back_face ? values.back_face : null;
+    const secondPart = back
+      ? { colors: back.color_identity, cost: back.cost, followsCost: partColorFollow.followsCost(back.color_identity) }
+      : null;
+    const kindNow = kindFromCard(values.card_type, values.frame_style?.template);
+    const holds = halvesHoldFuseLine(values.rules_text, back?.rules_text);
+    const colours = JSON.stringify([
+      [...(values.color_identity ?? [])].sort(),
+      values.frame_style?.firstPartColor ?? null,
+      values.frame_style?.partColor ?? true,
+      secondPart ? [...(intendedSecondPartColors(secondPart) ?? [])].sort() : null,
+    ]);
+    // A snapshot (fuseJudgedRef keeps it across edits): the form's values
+    // are live objects a later setValue changes in place.
+    const inputs: FuseFollowInputs = structuredClone({
+      kind: kindNow,
+      holdsFuseLine: holds,
+      card: {
+        cardType: values.card_type,
+        supertype: values.supertype,
+        subtypes: parseSubtypes(values.subtypes_text),
+        title: values.title,
+        rulesText: values.rules_text,
+        colorIdentity: values.color_identity,
+        frameStyle: values.frame_style,
+      },
+      secondPart,
+    });
+    return {
+      values,
+      inputs,
+      kind: kindNow,
+      holds,
+      colours,
+      // Every input the follow reads, as one value (a round trip's test).
+      key: `${kindNow}|${holds}|${colours}`,
+      // The halves' text itself: a keystroke restarts a pending wait.
+      text: `${values.rules_text ?? ""}\u0000${back?.rules_text ?? ""}`,
+    };
+  };
+  type FuseSeen = { kind: CardKind; holds: boolean; colours: string; text: string };
+  // The inputs last seen (for the effect), and the evaluation waiting for
+  // the text to settle.
+  const fuseSeenRef = useRef<FuseSeen | null>(null);
+  const fuseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The inputs the frame was last judged on (fuseFollowStep's `previous`),
+  // and the inputs (their key) and FRAME an import, an idea or an AI fill
+  // settled the card with: while the card still wears that frame and its
+  // inputs are back to those, nothing moves (N1) — a kind changed and
+  // changed back included — while a card the follow, a pick or a kind change
+  // has since moved off that frame is no round trip (the second re-check's
+  // NK / FPICK).
+  const fuseJudgedRef = useRef<FuseFollowInputs | null>(null);
+  const fuseSettledRef = useRef<{ key: string; frame: FrameTemplate } | null>(null);
+  // A frame picked under Variations: it sticks while the card stays a split
+  // card (fusePinnedRef — onFramePick, the walk-through's combo under test).
+  const fusePinnedRef = useRef(false);
+  const cancelFuseFollow = () => {
+    if (fuseTimerRef.current !== null) clearTimeout(fuseTimerRef.current);
+    fuseTimerRef.current = null;
+  };
+  /** Take the follow's step, now. */
+  const runFuseFollow = () => {
+    cancelFuseFollow();
+    const now = fuseFollowInputs();
+    const previous = fuseJudgedRef.current ?? now.inputs;
+    fuseJudgedRef.current = now.inputs;
+    if (isRevise || !isDirty || fusePinnedRef.current) return;
+    const { values } = now;
+    const current = normalizeFrameTemplate(values.frame_style?.template);
+    const settled = fuseSettledRef.current;
+    const next = fuseFollowStep(
+      { template: current, previous, next: now.inputs, settledHere: settled !== null && settled.key === now.key && settled.frame === current },
+      // The gates on the set the action will gate with: the pickable one —
+      // the one the colour follow fills from — where the save carries the
+      // frame-preview flag (an admin's previewed combo: the server gates
+      // none of it), else the published one (L1). The flag is the JUDGED
+      // card's — its own colour — for the inputs before the edit as for
+      // the card now (the second re-check's PREV).
+      {
+        pickable: partColorVerifiedKeys,
+        published: new Set(publishedFrameKeys),
+        previewSave: (template, judged) =>
+          previewSaveFor({
+            color_identity: [...(judged.colorIdentity ?? [])],
+            frame_style: { ...values.frame_style, ...(judged.frameStyle ?? {}), template } as FormValues["frame_style"],
+          }),
+      },
+    );
+    if (next === current) return;
+    // (The settled frame is gone: the follow carries the card from here.)
+    fuseSettledRef.current = null;
+    setValue("frame_style.template", next, { shouldDirty: true });
+  };
+  // The timer and the blur call the latest render's (its isDirty).
+  const runFuseFollowRef = useRef(runFuseFollow);
+  useEffect(() => {
+    runFuseFollowRef.current = runFuseFollow;
+  });
+  // (No evaluation outlives the form.)
+  useEffect(() => () => {
+    if (fuseTimerRef.current !== null) clearTimeout(fuseTimerRef.current);
+  }, []);
+  /** A field lost focus: a follow waiting for the text to settle runs now. */
+  const flushFuseFollow = () => {
+    if (fuseTimerRef.current !== null) runFuseFollowRef.current();
+  };
+  useEffect(() => {
+    const now = fuseFollowInputs();
+    const seen = fuseSeenRef.current;
+    if (seen && seen.kind === now.kind && seen.holds === now.holds && seen.colours === now.colours && seen.text === now.text) return;
+    fuseSeenRef.current = { kind: now.kind, holds: now.holds, colours: now.colours, text: now.text };
+    if (!seen) {
+      fuseJudgedRef.current = now.inputs;
+      return;
+    }
+    // Another kind's pick is no split card's (the token's rule). (The
+    // settled frame is NOT forgotten here: a kind changed and changed back
+    // is a round trip like any other — the guard reads the frame the card
+    // wears, so a card a kind change took off its settled frame follows
+    // again, and one still on it stays; the third re-check's FFKRT.)
+    if (seen.kind !== now.kind) fusePinnedRef.current = false;
+    if (seen.kind === now.kind && seen.colours === now.colours) {
+      // The halves' text alone (L2): a changed answer starts the wait, and
+      // every keystroke while it waits starts it again — the frame never
+      // flips while the maker is still typing.
+      if (seen.holds !== now.holds || fuseTimerRef.current !== null) {
+        cancelFuseFollow();
+        fuseTimerRef.current = setTimeout(() => runFuseFollowRef.current(), FUSE_FOLLOW_SETTLE_MS);
+      }
+      return;
+    }
+    runFuseFollowRef.current();
+    // (fuseFollowInputs reads the form itself; these are the inputs that
+    // change it.)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    watched.card_type,
+    watched.frame_style?.template,
+    watched.frame_style?.partColor,
+    watched.frame_style?.firstPartColor,
+    watched.color_identity,
+    watched.rules_text,
+    watched.has_back_face,
+    watched.back_face?.rules_text,
+    watched.back_face?.cost,
+    watched.back_face?.color_identity,
+  ]);
+  /** An import, an AI fill or an idea wrote the card (or the admin's walk
+   *  through its combo under test): the frame the card wears now stands for
+   *  the card it is now — the follow's step judges the next edit against
+   *  these inputs, a frame the follow would not have chosen stays until the
+   *  maker's own edits change its answer to it, and the inputs back to these
+   *  never move it — and a follow still waiting is dropped. `pinned` sets
+   *  the pick (an import's frame: automatic again; the walk-through's combo:
+   *  pinned); absent, a pick the maker made stays (an AI fill or an idea
+   *  that names no frame) — while the card stays of its kind. */
+  const settleFuseFollow = (pinned?: boolean) => {
+    cancelFuseFollow();
+    const before = fuseSeenRef.current;
+    const now = fuseFollowInputs();
+    fuseSeenRef.current = { kind: now.kind, holds: now.holds, colours: now.colours, text: now.text };
+    fuseJudgedRef.current = now.inputs;
+    fuseSettledRef.current = { key: now.key, frame: normalizeFrameTemplate(now.values.frame_style?.template) };
+    if (pinned !== undefined) fusePinnedRef.current = pinned;
+    else if (before && before.kind !== now.kind) fusePinnedRef.current = false;
+  };
   // The token's frame follows its text (TODO 4.49 (b) and 4.48, owner
   // decisions 2026-09-29). On the 2014–19 arch the text box comes and goes
   // with the rules or flavour text; on the full-art design the height (no
@@ -2535,6 +2734,9 @@ export function CardCreatorForm({
       walkerRowCount({ editorRows: getValues("loyalty_abilities"), rulesText: getValues("rules_text") }) >=
       TALL_WALKER_MIN_ROWS;
     walkerRowsPinnedRef.current = manual;
+    // …and the fuse dress's follow (TODO 4.7's fuse): the card's frame
+    // stands for the halves it came with.
+    settleFuseFollow(manual);
     setTokenDefaultFrame(false);
     setSagaDefaultFrame(false);
     // …and its saga look is its own frame (TODO 4.5d).
@@ -3570,6 +3772,10 @@ export function CardCreatorForm({
       fillWrittenParts(written, { revise: isRevise }),
       { ...written, subtypes: written.subtypes_text !== undefined ? parseSubtypes(written.subtypes_text) : undefined },
     );
+    // The AI never moves a card onto the fuse dress (TODO 4.7's fuse — the
+    // dress's AI is its own PR): an idea's Fuse line is the card's from
+    // here, the maker's pick untouched.
+    settleFuseFollow();
   };
 
   // Apply a Scryfall import payload. Fields not present in the patch are
@@ -4525,6 +4731,9 @@ export function CardCreatorForm({
     }
     // The fill's parts, as the AI wrote them (TODO CP1).
     recordAiOrigins(aiOrigins.parts, fillWrittenParts(fill, { revise: isRevise }), fill);
+    // …and never a move onto the fuse dress (TODO 4.7's fuse): the fill's
+    // halves are the card's from here, the maker's pick untouched.
+    settleFuseFollow();
   };
 
   const handleAiFill = async (options: AiFillOptions): Promise<void> => {
@@ -4794,6 +5003,9 @@ export function CardCreatorForm({
   // and return to step 1.
   const handleStartOver = () => {
     reset(defaults);
+    // (Another card: nothing an import settled stands for it — TODO 4.7's
+    // fuse.)
+    fuseSettledRef.current = null;
     // The saga's switch and look memory start again (TODO 4.5d).
     setSagaDefaultFrame(false);
     resetSagaLook(defaults.frame_style?.template);
@@ -6061,6 +6273,10 @@ export function CardCreatorForm({
                   // A variation picked by hand sticks (owner decision 5); a
                   // frame picked in the Frame section follows the text again.
                   manualTokenFrameRef.current = variation;
+                  // …and so does the fuse dress's or the split frame's
+                  // (TODO 4.7's fuse, Q1): the halves' Fuse line no longer
+                  // moves it.
+                  fusePinnedRef.current = variation;
                   // Either is the user's frame, no longer the default
                   // switch's: a colour picked after it never moves it.
                   setTokenDefaultFrame(false);
@@ -6955,6 +7171,9 @@ export function CardCreatorForm({
   const onFormBlur = (event: React.FocusEvent<HTMLFormElement>) => {
     tidyTypographyOnBlur(event);
     clearRemixNicknameOnRename(event);
+    // The maker left a field: the fuse dress's follow waits no longer (L2
+    // of #877's check — the text has settled).
+    flushFuseFollow();
   };
 
   const tidyTypographyOnBlur = (event: React.FocusEvent<HTMLFormElement>) => {

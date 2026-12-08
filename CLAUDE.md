@@ -2199,8 +2199,9 @@ Rules and gotchas:
   the full-width fuse bar (`FrameProfile.fuseBar`, 56 px, centred). The
   bar's words are the CARD's, read at RENDER time and never stored
   (`lib/cards/fuse.ts`: `cardFuseBarText` — the first half's Fuse line,
-  else the second's, as typed; a second half's DIFFERENT line is dropped
-  unsaid — and `withFuseBarHalves` beside `withSelfNames` in both
+  else the second's, as typed; every other Fuse line is dropped, the
+  creator's note says which — and `withFuseBarHalves` beside
+  `withSelfNames` in both
   renderers: each box drawn without its Fuse lines); the bar is ONE line
   (`fuseBarLayout`: the ladder to the floor, then one "…", "…)" inside a
   reminder — never past the rim); every other frame draws the text as
@@ -2227,8 +2228,46 @@ Rules and gotchas:
   Re-art planner finalize it again with the dress left out (`fuseMainPatch`,
   `withoutFuseFrames`) — the part colour judged again. References part by
   part (`PART_BY_PART_REFERENCE_TEMPLATES`); a `digital` printing (Magic
-  Online / Arena) warns on every row, never refused. `docs/FRAMES.md` "The
-  fuse dress".
+  Online / Arena) warns on every row, never refused. A NEW split card
+  FOLLOWS its Fuse line (owner Q1, `lib/creator/fuse-follow.ts`): while
+  either half holds one (`fuseBarText`, the bar's own reading) it wears the
+  dress, else split — each only where its save passes the save's own gates
+  (`fuseFollowSaveRefusal`: createCardAction's frame gate in
+  `frameGateColors`' colour, its second-part colour gate while each part
+  is in its own colour, its kind gate — held to the action case for case),
+  else it stays. ONE answer for the card as it stands (`fuseFollowTarget`),
+  asked again on every input change — the Fuse line, the kind, the card's
+  colour, the first part's own colour, the part-colour switch, the second
+  part's cost or colour — and taken one step at a time (`fuseFollowStep`,
+  the token text box's rule): it moves only a frame it would itself have
+  chosen for the inputs it last judged, so typing order never matters for
+  a card the maker typed, a frame an import, an idea or an AI fill settled
+  on stands until the maker's own edits change the answer to it, and an
+  edit undone (inputs back to the settled ones, the card still on the
+  settled frame — a kind round trip too) never moves, while a card moved
+  off that frame (a pick, a kind round trip) follows; on the dress the
+  second part is judged in the colour it ASKS for
+  (`intendedSecondPartColors`: the cost's while it follows the cost — a
+  red // {W} card waits for `fuse/w` beside `fuse/r`, never a dress that
+  draws that half red). Both gates read the set the action gates with: the
+  published one in `frameGateColors`' colour, the pickable one only for a
+  save the creator flags as a frame preview (`frame_preview`, ungated —
+  the flag asked of the card being judged, before an edit as after). The
+  text waits `FUSE_FOLLOW_SETTLE_MS` (400 ms) after the LAST keystroke
+  (each one restarts it) or a blur — never a flip while typing; the wait
+  dies with the form. A Variations pick sticks (`fusePinnedRef`; another
+  kind is automatic again); an import, an AI fill or an idea SETTLES it
+  (`settleFuseFollow`: an import lands where the import lands it and saves
+  untouched, the AI never lands a card there); an edit or a remix never
+  moves; the walk-through pins its combo. On the
+  dress alone the Text step shows ONE note under each half's rules toolbar
+  (`components/creator/fuse-bar-note.tsx`, never a live region): "The bar
+  prints your card's Fuse line.", Add Fuse while no half holds one
+  (`withFuseLineAdded`: the canonical line on the FIRST half's text, an
+  ordinary edit; the button hands the focus to the half's rules box), and
+  one sentence naming every Fuse line the bar never draws
+  (`fuseBarNoteOf` / `undrawnSentence`); every other frame renders nothing
+  of it. `docs/FRAMES.md` "The fuse dress".
 - The art's automatic fit (TODO 3b.18): a picture that lands on a card
   (upload, a real card's art, an import, an AI picture) takes
   `fitArtToWindow()` (`lib/cards/art-fit.ts`: fill the window, show the

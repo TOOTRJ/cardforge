@@ -6716,8 +6716,8 @@ portrait frame). Every 2015-frame fuse card is two colours.
   line draws an EMPTY bar. The bar prints ONE line for the card: where the
   two halves hold DIFFERENT Fuse lines (front "Fuse", back "Fuse (Cast
   both.)"), the first half's is drawn and the second's is dropped from its
-  box all the same — never drawn twice, never said (by design; owner
-  questions Q2 / Q3 ask what the creator should say). An import keeps Oracle's text (Fuse in both halves); moving a card
+  box all the same — never drawn twice (by design, owner Q2; the creator's
+  note says so, below). An import keeps Oracle's text (Fuse in both halves); moving a card
   between split and its fuse dress changes nothing in its record; an edit
   saves only what the maker typed (the Room's import, by contrast, drops its
   reminder from the doors' texts: `lib/cards/room.ts`).
@@ -6740,14 +6740,77 @@ portrait frame). Every 2015-frame fuse card is two colours.
   the split both renderers draw): together the two masters read lerped
   across the ramp, in the preview, the bake and both finish masks alike. A
   card with the look off, or both halves one master, draws none.
-- **Kind gate and creator**: the Split kind's Variations pick (owner
-  questions Q1–Q3 open: whether a NEW split card whose halves say Fuse
-  FOLLOWS onto the dress, and what the creator says on an empty bar). The
-  part colour follows as on split (`useSecondPartColorFollow`, read from the
+- **Kind gate and creator**: the Split kind's Variations pick. The part
+  colour follows as on split (`useSecondPartColorFollow`, read from the
   profile's seam). A Card Ideas pick on the dress whose rules text holds no
   Fuse line KEEPS the card's own (appended as its last paragraph, the
   Prototype's way: the frame stays, the bar keeps its words); an idea that
   brings its own Fuse line is taken as it is.
+- **A NEW split card FOLLOWS its Fuse line onto the dress** (owner Q1 "as
+  recommended", 2026-12-06; `lib/creator/fuse-follow.ts`, wired in
+  `components/creator/card-creator-form.tsx`): while either half's text
+  holds a Fuse line — the bar's own reading, `fuseBarText` — the card wears
+  the dress, and the split frame while no half does, each only where its
+  SAVE passes the save's own gates (`fuseFollowSaveRefusal`:
+  createCardAction's frame gate in the colour `frameGateColors` names — the
+  first part's own colour where the card names one — its second-part colour
+  gate while each part is in its own colour, and its kind gate;
+  `fuse-follow.test.ts` holds it to the real action case for case), else
+  the card stays where it is. ONE answer for the card as it stands
+  (`fuseFollowTarget`), asked again whenever an input changes — the halves'
+  Fuse line, the kind, the card's colour, the first part's own colour, the
+  part-colour switch, the second part's cost or colour — so the order things
+  were typed in never matters. On the dress the second part is judged in
+  the colour it ASKS for (`intendedSecondPartColors`: its cost's while the
+  colour follows the cost) — the protective reading of Q1: a Wear // Tear
+  whose right half costs {W} stays on split until `fuse/w` is ticked beside
+  `fuse/r`, whichever was typed first, and the dress never draws that half
+  in the card's colour instead; back on split it reads the second part as
+  the colour follow leaves it there. Both gates are judged on the set the
+  action will gate with: in an admin's `?previewFrames=` session, a save the
+  creator FLAGS as a frame preview (the payload's `frame_preview`,
+  `isFramePreviewSave`, which the server trusts for an admin — asked of the
+  card being judged, its own colour, for the inputs before an edit as for
+  the card now) is gated on nothing, so the pickable set; every other save
+  on the PUBLISHED set, in
+  `frameGateColors`' colour (the first part's own) — a Turn // Burn whose
+  gold `fuse/m` is published carries no flag, so the dress is judged in its
+  blue first half and refused while only `fuse/u` is previewed. The follow
+  moves the card one step at a time (`fuseFollowStep`, the token text box's
+  rule): only a frame it would itself have chosen for the inputs it last
+  judged. So for a card the maker typed the order never matters, while a
+  frame an import, an AI fill or an idea SETTLED on — an import lands where
+  the import lands it and saves untouched, the AI never lands a card on the
+  dress — stands until the maker's own edits change the follow's answer to
+  the frame it wears, and an edit undone (the inputs back to the settled
+  ones, the card still on the frame it was settled on) never moves anything
+  (the Fast // Furious playtest card stays on split, untouched, when "Each
+  part in its own colour" goes off and on, or its kind goes to Instant and
+  back); a card that has left that frame — a Frame-section pick, a kind
+  round trip that brought a dress import back on split — follows as a typed
+  card does. A
+  change of the halves' text waits `FUSE_FOLLOW_SETTLE_MS` (400 ms) after
+  the LAST keystroke — every keystroke restarts a pending wait — or until a
+  field loses focus, so the frame never flips while the maker is typing
+  ("Fuse", "Fuse (", the whole line); any other input acts at once; the
+  wait is cancelled when the form goes. Real edits only. A Variations pick
+  sticks (Standard or Fuse; another kind is automatic again, and a
+  Frame-section pick that disagrees with the halves stands as a settled
+  frame does); an edit and a remix never move (stored cards keep their
+  frame); the admin's walk-through pins its combo. An ADDITION: no bump, no
+  sweep.
+- **The note** (owner Q3, `components/creator/fuse-bar-note.tsx`): on the
+  dress alone, the Text step says ONE note under each half's rules toolbar —
+  "The bar prints your card's Fuse line." — with an **Add Fuse** button
+  while no half holds a Fuse line (`withFuseLineAdded`: the canonical line
+  appended to the FIRST half's text, an ordinary edit; described as such),
+  and one more sentence naming every Fuse line the bar never draws — the
+  bar prints ONE, the first half's first, else the second half's first: the
+  second half's different line, a second different line in either half
+  ("The right half's different Fuse line isn't drawn: the bar prints the
+  left half's.", `fuseBarNoteOf`, `undrawnSentence`). Not a live region; the button removes itself and hands
+  the focus to the next control, the half's rules box (SelfNameLiteralNote's
+  rule). Every other frame renders nothing of it.
 - **Imports** (`lib/scryfall/frame-signatures.ts`): the 2015-frame printings'
   `fuse/2015+fuse` rule names the dress once verified in the printing's
   colour (`fuseOnceVerified`: `onceVerified: "fuse"`, exact there — the bar
@@ -6818,7 +6881,19 @@ portrait frame). Every 2015-frame fuse card is two colours.
   the bar's line where print sets it, the halves without their Fuse lines,
   the fade, an empty bar), `tests/unit/scryfall/fuse-dress-imports.test.ts`
   (every fuse printing's landing on five tick lists, the remixes at main's);
-  the visual matrix's `fuse/…` cases and the parity cases. Print-vs-bake
+  `tests/unit/creator/fuse-follow.test.ts` (the follow's rule, its gate held
+  to createCardAction, the answer the same from either frame, the note's
+  state and words),
+  `tests/unit/components/creator-fuse-follow.test.tsx` (the follow, the
+  same card on the same frame whatever the typing order, an admin's frame
+  preview, the line typed key by key and a pause under fake timers, a pick
+  sticking, an edit / remix never moving, an AI fill / idea never landing
+  and its frame standing, the note and Add Fuse with the focus, through the
+  real form) and `tests/unit/components/creator-fuse-follow-import.test.tsx`
+  (an import lands where the import lands it and saves untouched, on three
+  tick lists, both ways in; a settled frame and an edit undone; Turn // Burn
+  and Give // Take in an admin's preview); the visual matrix's `fuse/…`
+  cases and the parity cases. Print-vs-bake
   sheets: `design-backup/fuse/sheets/`.
 
 ### The Universes Beyond frames (4.25)

@@ -22,8 +22,10 @@ import { hasSelfNameToken } from "@/lib/cards/self-name";
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])';
 
-/** The first focusable element after `el` in document order (not inside it). */
-function nextFocusable(el: HTMLElement | null): HTMLElement | null {
+/** The first focusable element after `el` in document order (not inside it)
+ *  — where a control that removes itself hands the focus (the fuse dress's
+ *  Add Fuse too, components/creator/fuse-bar-note.tsx). */
+export function nextFocusable(el: HTMLElement | null): HTMLElement | null {
   if (!el) return null;
   for (const candidate of Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE))) {
     if (el.contains(candidate)) continue;
