@@ -116,7 +116,7 @@ import {
   FORM_SCROLL_TARGET_ID,
 } from "@/components/creator/start-with-hero";
 import { IdentityPanel } from "@/components/creator/panels/identity-panel";
-import { useTypesFieldSync } from "@/components/creator/types-field";
+import { useTypesFieldSync, useWrittenTypesHold, writtenTypesOf } from "@/components/creator/types-field";
 import { BorrowedWordSeedsProvider, useBorrowedWordSeedsOwner } from "@/components/creator/borrowed-words";
 import { sharedTypeLineOf } from "@/lib/creator/shared-type-line";
 import { BackIsOwnFaceContext, DerivedBackBodyContext, LegendaryFrameContext } from "@/components/creator/panels/legendary-variation";
@@ -265,7 +265,7 @@ import {
 } from "@/lib/creator/structured-rules";
 import { isStationFrame } from "@/lib/cards/station-frame";
 import { isLevelerFrame } from "@/lib/cards/leveler-frame";
-import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame } from "@/lib/cards/class-frame";
+import { classFrameFits, classFrameOption, classFrameSections, isClassCaseFrame, isTexturedClassLook } from "@/lib/cards/class-frame";
 import { isPrototypeFrame } from "@/lib/cards/prototype-frame";
 import { isFuseFrame } from "@/lib/cards/fuse-frame";
 import { fuseLineOf } from "@/lib/cards/fuse";
@@ -381,6 +381,7 @@ import {
   tokenFrameText,
 } from "@/lib/creator/token-frame-auto";
 import { defaultSagaFrameIn, isSagaLookToReturnTo, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
+import { classLookAvailable, classLookBase, classLookFor, defaultClassFrameIn } from "@/lib/creator/class-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
 import { archTallStandIn, m20TokenHeightOf, m20TokenTwinWithoutNyx, tokenHeightOf, tokenTemplate } from "@/lib/cards/token-height";
 import {
@@ -824,6 +825,17 @@ function firstErrorMessage(errors: unknown): string | null {
  *  kind switch) on `template` — the editors' six-row cap applied (the
  *  server refuses more) — and what a frame move re-reads them with
  *  (TODO 4.5d: lib/creator/card-fields.ts sagaRowsFromText). */
+/** The subtype follow's key (the Vehicle frame, TODO 4.5c; the station
+ *  frames, 4.27a; the Class and Case, 4.5e): the kind and the dress words
+ *  the subtypes say. The follow (its effect) and settleTokenTextFollow write
+ *  the SAME shape. Main's settle wrote `subtypesSay(…, "Vehicle")` alone, so
+ *  the key never matched and every import, restored draft or AI fill whose
+ *  subtypes said a dress word was followed AGAIN, off the frame it came
+ *  with (TODO 4.5e PR 3's check: an imported Class re-moved onto `class`). */
+function subtypeDressKeyOf(kind: string, subtypes: readonly string[]): string {
+  return `${kind}|${SUBTYPE_DRESS_WORDS.filter((word) => subtypesSay(subtypes, word)).join("+")}`;
+}
+
 function sagaSeedFor(
   rulesText: string | null | undefined,
   template: string | null | undefined,
@@ -1881,8 +1893,12 @@ export function CardCreatorForm({
   // controls that write a face's type words — a token's toggles, a borrowed
   // frame's Artifact word, a kind change — and never while revising the
   // front (its type words are locked; the field edits the printed line).
-  useTypesFieldSync("front", !isRevise, { control, getValues, setValue });
-  useTypesFieldSync("back", true, { control, getValues, setValue });
+  // …but never the type line an IMPORT just wrote (TODO 4.53b's independent
+  // check): the printing's own words stand, "Legendary" kept where its line
+  // doesn't print it (T2XM #28 / TCM2 #15) — handleScryfallImport holds it.
+  const importedTypes = useWrittenTypesHold();
+  useTypesFieldSync("front", !isRevise, { control, getValues, setValue }, importedTypes);
+  useTypesFieldSync("back", true, { control, getValues, setValue }, importedTypes);
 
   // The token kind (TODO 3b.15). Both follow real edits only (isDirty, a
   // change this session) — a loaded card keeps its stored frame and name —
@@ -1935,12 +1951,27 @@ export function CardCreatorForm({
   // first say Planet — where the frame is verified in the card's colour
   // (until its tick: an admin's `?previewFrames=` only). "Standard" in
   // Variations is the way back, and it sticks until the word comes or goes.
-  const dressSubtypes = parseSubtypes(watched.subtypes_text);
-  const saysVehicle = SUBTYPE_DRESS_WORDS.filter((word) => subtypesSay(dressSubtypes, word)).join("+");
-  const lastVehicleRef = useRef(`${kind}|${saysVehicle}`);
+  // The Class / Case default switch (TODO 4.5e PR 3, lib/creator/class-
+  // frame-auto.ts): a NEW Class or Case the follow puts on the Class / Case
+  // starts on its TEXTURED look where that is verified in its colour (never
+  // gold, two-colour or colourless), and while it wears the switch's pick a
+  // colour chosen afterwards moves it on or off that look
+  // (handleColorIdentityChange). A frame the maker picks ends it — the plain
+  // Class / Case is the way back, and it sticks — as does a frame an import
+  // or an AI fill names (settleTokenTextFollow), Start over and leaving the
+  // Enchantment kind.
+  // (A ref alone: the follow effect sets it, and the colour tiles read it
+  // when they ask colorFrameFor — the frame the follow just wrote renders
+  // them again.)
+  const classDefaultFrameRef = useRef(false);
+  const setClassDefaultFrame = (on: boolean) => {
+    classDefaultFrameRef.current = on;
+  };
+  const subtypeDressKey = subtypeDressKeyOf(kind, parseSubtypes(watched.subtypes_text));
+  const lastVehicleRef = useRef(subtypeDressKey);
   const vehicleFramePinned = isEdit && card?.frame_preview === true;
   useEffect(() => {
-    const key = `${kind}|${saysVehicle}`;
+    const key = subtypeDressKey;
     if (lastVehicleRef.current === key) return;
     lastVehicleRef.current = key;
     if (isRevise || !isDirty || vehicleFramePinned) return;
@@ -1956,13 +1987,30 @@ export function CardCreatorForm({
     // an instant and a sorcery share — and never a card whose words say
     // Creature (classCaseFrameFits: they print no P/T).
     const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+    // (A plain Class / Case counts as available where its textured look is
+    // — the switch below takes the card there: TODO 4.5e PR 3.)
     const next = subtypeFrameFor(current, parseSubtypes(getValues("subtypes_text")), (dress) =>
-      isFrameComboAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind) && classCaseFrameFits(dress, words),
+      classLookAvailable(dress, colorKey, published) && !templateRefusesKind(dress, kind) && classCaseFrameFits(dress, words),
     );
     if (next === current) return;
-    if (!isFrameComboAvailable(next, colorKey, published)) return;
-    setValue("frame_style.template", next, { shouldDirty: true });
-  }, [kind, saysVehicle, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
+    // Onto a Class / Case look (lib/creator/class-frame-auto.ts classLookFor):
+    // from elsewhere, the switch's answer — the textured look where it is
+    // verified in the colour; a Class retyped as a Case (and back), the same
+    // look where it can — textured while the switch holds or the card wore
+    // it, plain where the maker picked that — and never a look the save
+    // refuses (the plain one unverified in the colour, the textured one
+    // verified: the follow went there on the textured look's tick).
+    const nextPlain = classLookBase(next);
+    const onClassLook = nextPlain !== null && classLookBase(current) === null;
+    const target =
+      nextPlain === null
+        ? next
+        : (classLookFor(nextPlain, colorKey, published, onClassLook || classDefaultFrameRef.current || isTexturedClassLook(current)) ?? next);
+    if (!isFrameComboAvailable(target, colorKey, published)) return;
+    setValue("frame_style.template", target, { shouldDirty: true });
+    if (onClassLook) setClassDefaultFrame(true);
+    else if (nextPlain === null) setClassDefaultFrame(false);
+  }, [subtypeDressKey, kind, isRevise, isDirty, vehicleFramePinned, getValues, setValue, verifiedFrameKeys]);
   // A NEW creature whose text opens with the Mutate keyword takes the
   // mutate frame (TODO 4.7's mutate, owner answer 2: an addition, the frame
   // every such card prints, M15 one click away in Variations) — where it is
@@ -2515,7 +2563,12 @@ export function CardCreatorForm({
       }),
     };
     manualTokenFrameRef.current = manual;
-    lastVehicleRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${subtypesSay(parseSubtypes(getValues("subtypes_text")), "Vehicle")}`;
+    // (The follow's own key shape, subtypeDressKeyOf: the frame the card
+    // came with stands — an imported Class stays on the import's landing.)
+    lastVehicleRef.current = subtypeDressKeyOf(
+      kindFromCard(getValues("card_type"), getValues("frame_style.template")),
+      parseSubtypes(getValues("subtypes_text")),
+    );
     lastNyxRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${nyxWordsOf(getValues("card_type"), getValues("supertype"), getValues("subtypes_text"))}`;
     lastSnowRef.current = `${kindFromCard(getValues("card_type"), getValues("frame_style.template"))}|${snowWordsOf(getValues("card_type"), getValues("supertype"), getValues("subtypes_text"))}`;
     // …and the mutate follow (TODO 4.7's mutate): the frame the card came
@@ -2537,6 +2590,8 @@ export function CardCreatorForm({
     walkerRowsPinnedRef.current = manual;
     setTokenDefaultFrame(false);
     setSagaDefaultFrame(false);
+    // …nor the Class / Case switch's (TODO 4.5e PR 3).
+    setClassDefaultFrame(false);
     // …and its saga look is its own frame (TODO 4.5d).
     resetSagaLook(getValues("frame_style.template"));
     // …and its type words are its own: nothing a borrowed frame wrote on
@@ -3081,6 +3136,12 @@ export function CardCreatorForm({
     // textured saga where it is verified in its colour (TODO 4.5d, the
     // saga's default switch — saga-frame-auto.ts); an import or an AI card
     // names its own frame. Leaving the saga kind ends the switch.
+    // Leaving the Enchantment kind ends the Class / Case switch (TODO 4.5e PR 3).
+    // Coming BACK re-arms it on purpose: a card whose subtypes still say
+    // Class / Case is then a new Class the subtype follow lands again (main
+    // lands it on the plain Class again), and the switch is that landing's
+    // answer — no frame was picked by hand on the way.
+    if (nextKind !== "enchantment") setClassDefaultFrame(false);
     if (nextKind !== "saga") setSagaDefaultFrame(false);
     else if (prevKind !== "saga") {
       const onSwitch = options.byUser === true && !isRevise && template === "saga";
@@ -3301,6 +3362,28 @@ export function CardCreatorForm({
     if (target === current || !isFrameComboAvailable(target, tokenColorKey, verifiedFrameSet)) return;
     setValue("frame_style.template", target, { shouldDirty: true });
   }, [tokenColorKey, kind, isRevise, isDirty, tokenFramePinned, getValues, setValue, verifiedFrameSet]);
+
+  // A new Class / Case still on the switch's pick follows the colour (TODO
+  // 4.5e PR 3): onto its textured look where that is verified in the
+  // colour, back to the plain frame where it isn't (or the colour is gold,
+  // two-colour or colourless). The COLOUR, whoever writes it — a colour
+  // chip, the cost prompt's "Switch" (pips-panel.tsx writes color_identity
+  // itself) — never one handler: the check of #875 found the prompt
+  // recolouring a white Class on the textured look to red, a combo the save
+  // refuses. (The saga and token switches still follow the chips alone:
+  // TODO.md, 4.5e PR 3's follow-up.)
+  const classColorKey = pickFrameColorKey(watched.color_identity);
+  const lastClassColorKeyRef = useRef(classColorKey);
+  useEffect(() => {
+    if (lastClassColorKeyRef.current === classColorKey) return;
+    lastClassColorKeyRef.current = classColorKey;
+    if (!classDefaultFrameRef.current || kind !== "enchantment") return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    const target = defaultClassFrameIn(current, classColorKey, verifiedFrameSet);
+    if (target && target !== current && isFrameComboAvailable(target, classColorKey, verifiedFrameSet)) {
+      setValue("frame_style.template", target, { shouldDirty: true });
+    }
+  }, [classColorKey, kind, getValues, setValue, verifiedFrameSet]);
 
   const handleColorIdentityChange = (next: ColorIdentity[]) => {
     // A new saga still on the default switch's pick follows the colour (TODO
@@ -3994,6 +4077,10 @@ export function CardCreatorForm({
       { art: Boolean(importedArtUrl), collector: Boolean(patch.collector) },
     );
     openImportBaseline(importBaselineOf(landed, leftOver.length > 0));
+    // The type line each face now holds is the printing's (TODO 4.53b): the
+    // Types-field sync leaves it as written (useTypesFieldSync's `held`).
+    importedTypes.hold("front", writtenTypesOf("front", getValues));
+    importedTypes.hold("back", patch.back_face ? writtenTypesOf("back", getValues) : null);
     return notice;
   };
 
@@ -4796,6 +4883,8 @@ export function CardCreatorForm({
     reset(defaults);
     // The saga's switch and look memory start again (TODO 4.5d).
     setSagaDefaultFrame(false);
+    // …and the Class / Case switch (TODO 4.5e PR 3).
+    setClassDefaultFrame(false);
     resetSagaLook(defaults.frame_style?.template);
     autoTags.restart();
     remixNicknameClearedRef.current = false;
@@ -6067,6 +6156,9 @@ export function CardCreatorForm({
                   // …nor the saga's (TODO 4.5d): the saga frame picked in
                   // Variations is the textured look's way back, and sticks.
                   setSagaDefaultFrame(false);
+                  // …nor the Class / Case switch's (TODO 4.5e PR 3): the
+                  // plain Class / Case picked by hand is the way back.
+                  setClassDefaultFrame(false);
                   // …nor off the Nyx dress a two-colour maker picks (TODO
                   // 4.51, owner Round 74: it wears gold there).
                   tokenNyxFollowedRef.current = false;
@@ -6089,7 +6181,17 @@ export function CardCreatorForm({
                         defaultTokenFrameIn(tokenText, normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet)
                     : sagaDefaultFrame && kind === "saga"
                       ? (colorKey) => defaultSagaFrameIn(normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet, sagaWordsNow())
-                      : undefined
+                      : kind === "enchantment" && !isRevise && classLookBase(currentTemplate) !== null
+                        ? (colorKey) => {
+                            // The switch's frame in each colour while it holds
+                            // (TODO 4.5e PR 3), else the card's own; null where
+                            // that isn't verified.
+                            const frame = classDefaultFrameRef.current
+                              ? defaultClassFrameIn(currentTemplate, colorKey, verifiedFrameSet)
+                              : normalizeFrameTemplate(currentTemplate);
+                            return frame && isFrameComboAvailable(frame, colorKey, verifiedFrameSet) ? frame : null;
+                          }
+                        : undefined
                 }
                 landMode={
                   watched.card_type === "land"

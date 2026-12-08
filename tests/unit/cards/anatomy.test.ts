@@ -24,7 +24,7 @@ import {
 } from "@/lib/cards/anatomy";
 import { templateSupportsKind } from "@/lib/creator/card-kinds";
 import { COLLECTOR_TEMPLATES } from "@/lib/cards/collector-line";
-import { ADVENTURE_CROWN, M15_CROWN, SAGA_CROWN, getFrameProfile, profileOffersRulesAlign, type FrameOverlaySlot, type FrameProfile } from "@/lib/cards/template-layout";
+import { ADVENTURE_CROWN, ARCH_TOKEN_CROWN, M15_CROWN, SAGA_CROWN, getFrameProfile, profileOffersRulesAlign, type FrameOverlaySlot, type FrameProfile } from "@/lib/cards/template-layout";
 import { parseFrameProfileOverride } from "@/lib/cards/profile-override";
 import { FRAME_TEMPLATE_VALUES, type ColorIdentity, type FrameStyle } from "@/types/card";
 
@@ -314,7 +314,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
    *  (every transform body but the ▼ land back; the modal spell pair). */
   const CROWNED = FRAME_TEMPLATE_VALUES.filter((t) =>
     [
-      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15borderless", "m15borderlessartifact", "m15snow", "extendedart", "extendedartland",
+      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15snow", "extendedart", "extendedartland",
       // The textless promo pair (TODO 4.35 follow-up, owner Round 63): the standard band.
       "m15textless", "m15textlessland",
       // The station frame (TODO 4.27a): the parents' crown band on its two entries.
@@ -402,6 +402,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
       // …and their Nyx dress (TODO 4.51): the same band, no pairs.
       "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall",
+      // The 2014–19 arch tokens (TODO 4.53b): one gold band on every height
+      // and dress (a Legendary TOKEN draws it there), no pairs.
+      "m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall",
       // The battle (TODO 5.5): the switch is the card's and its ▼ back draws
       // it — the battle front itself draws none.
       "battle",
@@ -418,6 +421,9 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
   /** The full-art token's Nyx dress (TODO 4.51): the crown, no pairs (no
    *  two-colour Nyx token is printed). */
   const NYX_TOKENS: readonly string[] = ["m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall"];
+  /** The 2014–19 arch tokens (TODO 4.53b): the gold crown, no pairs (no arch
+   *  pair master: a two-colour arch token wears gold). */
+  const ARCH_TOKENS: readonly string[] = ["m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall"];
   const PAIRED = FRAME_TEMPLATE_VALUES.filter(
     (t): boolean =>
       t === "m15borderlessland" ||
@@ -456,7 +462,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // leveler frame, TODO 4.5e: no gold leveler is printed; nor the
       // Prototype frame, TODO 4.7: its frame is the artifact frame under a
       // band, and no two-colour prototype is printed.)
-      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && t !== "prototype" && !NYX_TOKENS.includes(t)),
+      (CROWNED.includes(t) && t !== "extendedartsnow" && t !== "m15textless" && t !== "m15textlessland" && t !== "m15dfclandfront" && t !== "m15station" && t !== "m15stationland" && t !== "extendedartstation" && t !== "m15borderlessstation" && t !== "nyx" && t !== "lotrscroll" && t !== "fullart" && t !== "lotr" && t !== "tarkirdragon" && t !== "bloomburrow" && t !== "bloomanime" && t !== "sncartdeco" && t !== "battle" && t !== "sagadfcfront" && t !== "sagacreaturedfcback" && t !== "doublefeature" && t !== "omen" && t !== "m15leveler" && t !== "prototype" && !NYX_TOKENS.includes(t) && !ARCH_TOKENS.includes(t)),
   );
 
   it("the crown and the pair masters on exactly the m15, m15artifact, m15land, borderless, extended-art and snow PROFILES entries — never a profile that spreads them", () => {
@@ -464,7 +470,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     expect(crowned).toEqual(CROWNED);
     // The extended-art frame draws its floating crown as a band (wave 2b)
     // and, since the TODO 4.7 follow-up (owner Round 63), both pair dresses.
-    expect(frameAnatomyOf("extendedart")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("extendedart")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
     const paired = Object.fromEntries(
       FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).twoColor.length > 0).map((t) => [t, frameAnatomyOf(t).twoColor]),
     );
@@ -494,6 +500,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       m15ub: ["split", "hybrid"],
       m15ubartifact: ["split"],
       m15ubland: ["split"],
+      m15ubvehicle: ["split"],
       m15borderless: ["split", "hybrid"],
       m15borderlessartifact: ["split"],
       // The borderless land (4.56): the split of its pinline AND box over
@@ -609,22 +616,27 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // checked above.)
     // (…and the holofoil stamp's notch, 4.9c, on the devoid entry too:
     // STAMP_TEMPLATES below.)
-    expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
     // The adventure (4.6f, owner 2026-11-22) draws its own crown band and
     // both pair dresses, beside the spell's page in its own colour (TODO
     // 4.26: the `partPage` slot); the saga (4.6f, owner 2026-11-25) its own
     // crown band and the gold-split pairs.
-    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile("adventure")), border: false, partColor: true });
+    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile("adventure")), border: false, partColor: true, listStamp: true });
     expect(getFrameProfile("adventure").overlays?.filter((slot) => slot.anatomy === "crown")).toEqual([ADVENTURE_CROWN]);
-    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile("saga")), border: false });
+    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: profileOffersRulesAlign(getFrameProfile("saga")), border: false, listStamp: true });
     expect(getFrameProfile("saga").overlays?.filter((slot) => slot.anatomy === "crown")).toEqual([SAGA_CROWN]);
-    // The Expeditions (TODO 4.11 wave 1) print the collector line, nothing
-    // else a card switches on.
+    // The Expeditions (TODO 4.11 wave 1) print the collector line — and,
+    // since TODO 4.76, The List's stamp in their black border — nothing else
+    // a card switches on.
     for (const t of ["expeditionland", "expeditionlandbfz"]) {
-      expect(frameAnatomyOf(t), t).toEqual({ crown: false, twoColor: [], collector: true, stamp: false, dfcIcon: false, rulesAlign: true, border: false });
+      expect(frameAnatomyOf(t), t).toEqual({ crown: false, twoColor: [], collector: true, stamp: false, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
     }
-    for (const t of ["m15pw", "m15token"] as const) {
-      expect(frameAnatomyOf(t).crown, t).toBe(false);
+    expect(frameAnatomyOf("m15pw").crown).toBe(false);
+    // The arch tokens (TODO 4.53b) draw their own gold crown band and no pairs.
+    for (const t of ARCH_TOKENS) {
+      expect(frameAnatomyOf(t).crown, t).toBe(true);
+      expect(frameAnatomyOf(t).twoColor, t).toEqual([]);
+      expect(getFrameProfile(t).overlays, t).toEqual([ARCH_TOKEN_CROWN]);
     }
     // A legacy template draws the m15 frame, so it draws m15's crown and pairs.
     expect(frameAnatomyOf("regular")).toEqual(frameAnatomyOf("m15"));
@@ -634,7 +646,7 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
   // …and the station frame's two entries (TODO 4.27a): the parents' notch; the Universes Beyond three (4.25): the triangle's.
   // …and the borderless family (4.9d): its own lifted arch, its walkers too (owner Round 70).
   // …and the Lord of the Rings scroll (4.11): the pack's own triangle piece.
-  const STAMP_TEMPLATES = ["m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "lotrscroll",
+  const STAMP_TEMPLATES = ["m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "extendedartstation", "m15borderlessstation", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15borderlessland", "m15borderlesspw", "m15borderlesspwtall", "m15snow", "m15devoid", "m15pw", "lotrscroll",
     // …and the Zendikar Rising hedron showcase (TODO 4.11): the notch split off its own masters.
     "fullart",
     // …and the saga creature (TODO 4.5d): the Universes Beyond triangle's piece.
@@ -698,8 +710,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     // …and its walker's (a 4.67 follow-up): its foot along the walkers' arch.
     "mh2sketchpw",
     // …and the Class and Case frames' (TODO 4.5e PR 2): the black border
-    // risen into the frame's foot.
-    "class", "case"];
+    // risen into the frame's foot (and their textured looks', PR 3).
+    "class", "case", "classnyx", "casenyx"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));

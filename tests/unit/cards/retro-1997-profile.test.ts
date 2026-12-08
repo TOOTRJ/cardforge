@@ -358,7 +358,7 @@ describe("imports — the 1997 frame is the ORIGINAL printing (era design D14)",
     expect(frameMatchFromScryfall(printing({ released_at: "2020-12-31" })).gaps).toEqual(["timeshifted-frame"]);
     expect(frameMatchFromScryfall(printing({})).status).toBe("exact");
     // Another gap names itself first; the reprint gap rides along.
-    expect(frameMatchFromScryfall(printing({ released_at: "2023-01-13", border_color: "silver" }))).toMatchObject({
+    expect(frameMatchFromScryfall(printing({ released_at: "2023-01-13", border_color: "yellow" }))).toMatchObject({
       status: "nearest",
       blockedBy: "4.30",
       gaps: ["border", "reprint-colours"],

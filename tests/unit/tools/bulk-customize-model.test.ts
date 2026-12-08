@@ -41,6 +41,7 @@ describe("choicesChangeSomething", () => {
     expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, look: "borderless" })).toBe(true);
     expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, border: "white" })).toBe(true);
     expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, border: "gold" })).toBe(true);
+    expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, border: "silver" })).toBe(true);
     expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, setSymbol: "printing" })).toBe(true);
     expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, watermark: "none" })).toBe(true);
     expect(choicesChangeSomething({ ...DEFAULT_BULK_CHOICES, art: "ai" })).toBe(true);

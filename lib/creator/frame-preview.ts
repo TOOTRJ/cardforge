@@ -143,7 +143,7 @@ function seeThroughPreviewKeys(keys: readonly string[], published: ReadonlySet<s
     const [template, colour] = key.split("/");
     if (colour !== "c" || !template) continue;
     // …and the Future Sight frame's lilac `c` (TODO 4.15b): the same, from
-    // a tick at layout v79 or later (lib/cards/future-ticks.ts).
+    // a tick at layout v80 or later (lib/cards/future-ticks.ts).
     const seeThrough = hasSeeThroughColorless(template) ? seeThroughColorlessKey(template) : template === "future" ? FUTURE_LILAC_KEY : null;
     if (seeThrough && !published.has(seeThrough)) out.push(seeThrough);
   }

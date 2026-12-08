@@ -37,7 +37,7 @@ import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
 // And one profile whose `c` is TWO looks by type (the Future Sight frame,
 // TODO 4.15b): a colourless artifact paints the artifact frame its `c` tick
 // always judged, any other colourless card the lilac see-through frame —
-// published only by a `c` tick at layout v79 or later (lilacReviewKey,
+// published only by a `c` tick at layout v80 or later (lilacReviewKey,
 // lib/cards/future-ticks.ts FUTURE_LILAC_KEY).
 //
 // Pure + client-safe: the picker runs it client-side against the verified
@@ -68,7 +68,7 @@ const LILAC_COLORLESS: Readonly<Partial<Record<string, string>>> = { future: FUT
 /**
  * The derived key a colourless card that is NO artifact needs on
  * `template`, or null: on the Future Sight frame (TODO 4.15b) its `c` is the
- * lilac see-through frame, which only a `c` tick at layout v79 or later
+ * lilac see-through frame, which only a `c` tick at layout v80 or later
  * judged (lib/cards/future-ticks.ts). An artifact (the artifact frame the
  * `c` tick always judged), a coloured card and every other template need
  * nothing more. `type` absent = the caller doesn't know the card: the colour

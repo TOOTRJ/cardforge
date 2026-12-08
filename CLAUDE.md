@@ -847,9 +847,20 @@ Rules and gotchas:
   (`lib/creator/token-frame-auto.ts`, wired into the form's round-11 effect;
   `docs/FRAMES.md` "Full-art tokens"). Its crown and two-colour split are
   ADDITIONS (4.48's last pieces): CC's floating crown band
-  (`M20_TOKEN_CROWN`, `tokens: true` — the ONE crown a Legendary token
-  qualifies for, `qualifiesForCrown(facts, tokens)`) and `<pair>` masters
-  whose P/T is the grey `c` plate (`FrameProfile.twoColorPlate`). The Nyx
+  (`M20_TOKEN_CROWN`, `tokens: true` — a crown a Legendary token qualifies
+  for, `qualifiesForCrown(facts, tokens)`) and `<pair>` masters whose P/T is
+  the grey `c` plate (`FrameProfile.twoColorPlate`). The 2014–19 arch's crown
+  (4.53b, an ADDITION) is ONE gold band on all six arch entries
+  (`ARCH_TOKEN_CROWN`, `m15tokencrown/m`, `tokens: true`, every colour key
+  mapped to `m` — print's arch crown is gold whatever the colour; never a band
+  per colour, never a pair): PipGlyph's own TONE of the published
+  `m20tokencrown/m` onto print's deeper gold
+  (`scripts/build-token-arch-crown.mjs`, the numbers in
+  `scripts/lib/token-arch-crown.mjs`; bucket only), its place the band's as
+  drawn. A legendary token printed WITHOUT a crown (every one before
+  Dominaria) imports with the switch OFF (`crownSwitchFromPrinting` judges
+  tokens as crowned: both token designs draw one) — never the new-card
+  default. `docs/FRAMES.md` "The arch token's crown (4.53b)". The Nyx
   dress (4.51, an ADDITION): six more STORED templates `m20tokennyx…` /
   `m20tokenartifactnyx…` — the starfield in the NAME PILL only, PipGlyph's
   composite over the published masters (`scripts/build-token-nyx.mjs`;
@@ -896,7 +907,17 @@ Rules and gotchas:
   typed in the field moves the words after it to Subtypes on blur
   (`splitTypedDash`; the card draws the dash itself — not on an edit, whose
   subtypes are locked), and a card-type change swaps the old type's word in
-  a typed line for the new one (`typesAfterCardTypeChange`). The bake's
+  a typed line for the new one (`typesAfterCardTypeChange`). The type line an
+  IMPORT writes stands as written (4.53b's check): `handleScryfallImport`
+  holds it per face (`useWrittenTypesHold`) and the Types-field sync skips
+  exactly that state, once — a printing whose `supertype` holds a word its
+  line doesn't print (T2XM #28 / TCM2 #15's "Legendary",
+  `legendaryTokenSupertype`) lost it to the re-read and saved crownless. The
+  words such a line leaves out on purpose (`wordsLineLeavesOut`, remembered
+  from the hold) stay out of the line and on the card through every later sync
+  (a type word on / off, the Legendary chip, a Types-field edit, a card-type
+  change); they stop being left out when typed into the line and are forgotten
+  with the text. A card with no such word syncs exactly as before. The bake's
   reads go through `selectBakeColumns` (`lib/cards/bake-select.ts`: the same
   read without `printed_types` on a database 0137 has not reached — remove
   it once 0137 is on production and dev).
@@ -1003,7 +1024,9 @@ Rules and gotchas:
   An ADDITION: a new Vehicle follows its subtype onto it where it is
   verified (`subtypeFrameFor`: the creator's effect, `resolveGeneratedFrame`),
   a stored Vehicle keeps its frame, an import names it once verified
-  (`vehicle/2015`, `onceVerified`) — no bump, no sweep, no badge. The saga
+  (`vehicle/2015`, `onceVerified`) — a plain Universes Beyond Vehicle names
+  `m15ubvehicle` instead (`ub/vehicle`, the rule before it; the Universes
+  Beyond bullet) — no bump, no sweep, no badge. The saga
   body still draws no P/T: the printed saga creature (FIN 2025) is another
   body, 4.5d's. `docs/FRAMES.md` "The Vehicle frame".
 - The Nyx dress (`m15nyx`; TODO 4.7): the printed ENCHANTMENT frame — the
@@ -1520,15 +1543,18 @@ Rules and gotchas:
   keeps its frame; imports `saga/creature/2015`, exact once verified, the
   borderless printings nearest as before. The ▼-back variant and the
   colourless see-through are part B. `docs/FRAMES.md` "The saga creature".
-- The Class and Case frames (`class`, `case`; TODO 4.5e, owner decisions
+- The Class and Case frames (`class`, `case`, their textured looks `classnyx`,
+  `casenyx`; TODO 4.5e, owner decisions
   2026-12-04): STORED templates, looks of the Enchantment kind
   (`TREATMENT_KINDS`, `KIND_SKIN_VARIANTS` after `m15nyx`) — the art in a
   tall column on the left, the text in a column on the right. ONE body:
   Card Conjurer's class pack through the importer (`CC_TEMPLATES.class` /
   `.case`, the same masters byte for byte; bucket only), the text
   column's paper toned to M15's through the pack's Text mask
-  (`CLASS_PRINT_TONES`), `c` the pack's artifact frame STANDING IN — never
-  verified (no colourless, artifact or land Class/Case: decision 12). M15's
+  (`CLASS_PRINT_TONES`), the Class's `c` the pack's artifact frame STANDING IN
+  — never verified (no colourless, artifact or land Class: decision 12); the
+  Case's `c` the SEE-THROUGH frame MKM #1 prints (PR 3, below; the importer
+  leaves it out, `CASE_SEE_THROUGH_EXCLUDED`). M15's
   name bar and cost, the saga's type bar and symbol, M15's collector line;
   no crown, no centred-text switch, no P/T — never a card whose words say
   Creature (`classCaseFrameFits`: the kind gate, chips, import chooser,
@@ -1570,12 +1596,14 @@ Rules and gotchas:
   frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
   follow leaves them alone), a stored card keeps its frame; imports
   `class/2015` / `case/2015` exact once verified (the two-colour Classes on
-  their pairs, the switch and the stamp as printed; the textured 2026
-  printings and the Arena hybrid YSOS #13 nearest on it — the hybrid drawn
-  on its gold-split pair, `resolveTwoColor`'s split fallback), main's M15
-  until then; the
-  colourless Case (MKM #1) is `case/colourless` — M15 whatever is ticked,
-  never exact on `case/c` (the see-through Case is PR 3). The AI is taught
+  their pairs, the switch and the stamp as printed; the Arena hybrid YSOS #13
+  nearest on it — the hybrid drawn on its gold-split pair, `resolveTwoColor`'s
+  split fallback), main's M15 until then; the textured 2026 printings
+  `class/nyx/2015` / `case/nyx/2015` — exact on the textured look once
+  verified, the plain Class / Case meanwhile where THAT is (nearest, the
+  starfield its gap: `FrameMatch.onceVerifiedFallback`), else main's M15; the
+  colourless Case (MKM #1) exact on the see-through `case/c` once verified
+  (`case/2015`). The AI is taught
   NEITHER frame until PR 4 and no AI path LANDS a card on one: never
   offered (`aiFrameOptions`), never named in another frame's brief
   (`CLASS_CASE_WORDS` out of `frameBrief`: every brief is main's), no
@@ -1602,8 +1630,62 @@ Rules and gotchas:
   strip, so its crown paints the dark line's bevel rows 1916–1917 black),
   the oval 6 px above M15's; its keep-out is inert (the text column is
   `cardClassCase`'s, which takes none) and `CLASS_ARCH_LIFT_PX` is a record
-  no renderer reads. The starfield dress and the see-through colourless Case
-  are PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
+  no renderer reads. PR 3 (owner answers N1–N8, 2026-12-06, as recommended):
+  The textured looks `classnyx` / `casenyx` are STORED templates. They are
+  Variations picks of the Enchantment kind beside the plain ones
+  (`KIND_SKIN_VARIANTS`), and subtype dresses with `follow: false`
+  (`SUBTYPE_DRESSES`). Profile: the Class / Case profile with the stamp notch,
+  the collector line, no pairs and no crown. Masters: PipGlyph's composite
+  (`scripts/build-class-nyx-frames.mjs`, numbers in
+  `scripts/lib/class-nyx.mjs`). It is the plain `class/<k>` with the class
+  pack's Frame mask filled by the starfield the prints lay at the same place:
+  Card Conjurer's TEXTLESS TOKEN Nyx texture where its own frame field covers,
+  then m15nyx's, then saganyx's. The ring's shadow is laid at print's row
+  gains (`CLASS_NYX.footShadow`). There is no tone pass. `casenyx/<k>` =
+  `classnyx/<k>` byte for byte, and `m` / `c` are unreferenced stand-ins. A
+  NEW Class / Case starts on its textured look where that is verified in its
+  colour, never gold, two-colour or colourless
+  (`lib/creator/class-frame-auto.ts`): the subtype follow lands it, and
+  `classLookAvailable` lets it through where only the textured look is
+  verified; a colour picked afterwards moves it while the switch holds
+  (`defaultClassFrameIn`). The follow is an EFFECT on `color_identity`,
+  whoever writes it — never the colour chips' handler alone: the cost prompt's
+  "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
+  switches still follow the chips alone (TODO 3b.39). A Class retyped as a
+  Case (and back) keeps its look (`classLookFor`): the textured look while the
+  switch holds or the card wore it, the plain look where the maker picked
+  that, and never a look the save refuses. A hand pick (the plain frame in
+  Variations), an import, an AI fill that names its frame, Start over, and
+  leaving the Enchantment kind end the switch. Coming back to the Enchantment
+  kind re-arms it (the follow lands the card again). Stored cards never move.
+  The subtype follow's key is ONE shape, `subtypeDressKeyOf` (the kind + the
+  dress words), written by the follow and by `settleTokenTextFollow` alike.
+  Main's settle wrote `subtypesSay(…, "Vehicle")` alone, so every import or
+  fill whose subtypes said a dress word was followed again, off its landing.
+  The see-through Case `case/c` (`scripts/build-case-see-through.mjs`, numbers
+  in `scripts/lib/case-see-through.mjs`) applies the transform that turns
+  m15/w into m15/c, read region by region, laid on `class/w` through the class
+  pack's masks. Each region has a luma table; the frame field's is keyed by
+  luma and the distance from its edges. The black outlines are kept as drawn.
+  It is ONE picture under the whole frame (`underFrameArt.artSlot` = the rect,
+  as m15pw/c). The swap is layout v79 (`CASE_SEE_THROUGH_C_LAYOUT_VERSION`:
+  the visual gate refuses a changed case hash without a bump). It is a
+  "sweep", never a badge, as v57 / v78 were: template-scoped to `case`,
+  card-scoped by `v79Changed`, so only a colourless Case is re-baked.
+  Production ticked `case/c` at v78, on the artifact stand-in. A `c` tick made
+  before its template's colourless master was REPLACED is judged at the
+  replacing version (`REPLACED_COLORLESS_MASTER_SINCE` in
+  `lib/cards/frame-verification-state.ts`: `case` → v79), the way 5.11a judged
+  the modal bodies' see-through `c`. It is stale on the admin pages and
+  publishes NOTHING: `verifiedKeysOfRows` leaves it out, so no creator, save
+  gate, import landing or AI reads `case/c` until it is ticked again. The
+  template sign-off judges a SCORE the same way (`signOffStatus` passes the
+  colour), so Publish never re-ticks a replaced master on the old one's score.
+  v79 is verification-neutral for every other Case colour. The AI is taught
+  none of the three new looks until PR 4. They are Class / Case frames by
+  profile (`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
+  fill guard cover them. The AI designer and lint are PR 4. `docs/FRAMES.md`
+  "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
   2026-12-05): the transform LAND back Ixalan and Rivals of Ixalan print
@@ -1673,8 +1755,9 @@ Rules and gotchas:
   fill's new sagas too; stored sagas keep theirs; imports `saga/nyx/2015`
   (nearest on `saga` until verified, then exact). `docs/FRAMES.md` "The
   textured saga (4.5d)".
-- The Universes Beyond frames (`m15ub`, `m15ubartifact`, `m15ubland`; TODO
-  4.25): STORED templates of their own (owner 2026-10-13), skins of m15 /
+- The Universes Beyond frames (`m15ub`, `m15ubartifact`, `m15ubland` and
+  the Vehicle's `m15ubvehicle`; TODO 4.25): STORED templates of their own
+  (owner 2026-10-13), skins of m15 /
   m15artifact / m15land under Variations — never a render-time pick, never
   a new card's default, never an era standard. Card Conjurer's accurate
   'Universes Beyond' pack (the M15 pack's geometry and masks, smooth
@@ -1708,9 +1791,10 @@ Rules and gotchas:
   the frame's own shape. An ADDITION: no bump, no sweep, no badge; an
   import names one only once verified in the colour (`ub/2015`:
   `security_stamp: triangle`, released 2021-11-01 or later, a plain
-  black-bordered spell, artifact or land — never a Vehicle, a layout, a
-  colourless non-artifact spell or the etched run, which keep their frame
-  with the `universes-beyond` gap). `docs/FRAMES.md` "The Universes Beyond
+  black-bordered spell, artifact or land — never a layout or the etched
+  run, which keep their frame with the `universes-beyond` gap; a colourless
+  non-artifact spell takes it on the see-through `m15ub/c`; a Vehicle has a
+  frame of its own, below). `docs/FRAMES.md` "The Universes Beyond
   frames". Their EXTENDED-ART dress (`extendedartub`, `extendedartubland`;
   4.25, 2026-11-25) is extendedart / extendedartland's slots over Card
   Conjurer's 1500-native UB extended pack (the REGULAR M15 masks,
@@ -1729,7 +1813,31 @@ Rules and gotchas:
   coloured artifact, a colourless non-artifact non-land, a Vehicle, a
   Station card, the Nyx field, an etched or inverted printing, a layout or
   a double-faced card); `docs/FRAMES.md` "The Universes Beyond extended-art
-  frames".
+  frames". Their VEHICLE (`m15ubvehicle`, a 4.25 follow-up, owner
+  2026-12-07) is `m15vehicle`'s recipe over the pack (its bronze `v.png`
+  under the colour's bars, box and pinline; the ten split pairs) with the
+  pack's ONE brown plate (`m15/ub/pt/v.png`) under every key, TONED onto
+  print before the first tick (`UB_VEHICLE_PLATE_TONE`, the Vehicle plate's
+  hue-keeping method) and white digits, on `m15ubartifact`'s profile (the
+  UB crown and triangle notch, c → a). A subtype dress that is a PICK
+  (`SUBTYPE_DRESSES` `follow: false`, base `m15ubartifact`): no new Vehicle
+  follows onto it, no random or AI draw lands there. Its import is
+  `ub/vehicle` (`UB_VEHICLE_DRAWS`: the 44 plain triangle-stamped
+  Vehicles, the rule before `vehicle/2015`), exact on it once verified in
+  the colour; until then MAIN'S landing — the Vehicle frame where that is
+  verified — through the rule's own `Outcome.onceVerifiedFallback`. A rule
+  may now name the frame that stands in for its `onceVerified` one; the
+  M20+ Nyx token's fallback stays derived. A named fallback `waits`: the
+  frame is built and only waits for its tick, so the answer says "isn't
+  verified in <colour> yet" and is `unverified` (the request log's "Not yet
+  verified") — never the plain "not yet verified in …", which a second
+  finalize pass reads as an exact match downgraded. The rows the 44 logged
+  before (`vehicle/2015+universes-beyond`) are answered once the frame is
+  verified in every printed colour (`TAKEN_OVER`,
+  `lib/frames/frame-requests.ts`). The extended-art, borderless, etched and
+  double-faced UB Vehicles keep their rules (the extended-art ones
+  `m15vehicle` as their stand-in); `docs/FRAMES.md` "The Universes Beyond
+  Vehicle".
 - The source-material frame (`sourcematerial`; TODO 4.36 part A): every
   `promo_types: sourcematerial` printing's look (MAR, TLE, FCA, PZA) — the
   name, cost, type line, rules and P/T on edge-to-edge art in white with a
@@ -2013,14 +2121,16 @@ Rules and gotchas:
   `future-land-colour` (4.15b), the two-colour cards; the textless printings
   keep `textless/future` (4.15c / 4.43). An ADDITION: no bump, no sweep.
   `docs/FRAMES.md` "The Future Sight frame (4.15)".
-- The coloured borders (TODO 4.30 white, 4.69 gold): `frame_style.border`
-  (`"white"`, `"gold"` or absent = black; the form and an edit's patch also
-  say `"black"`, never stored) — a card's own choice on the four frames
-  whose `PROFILES` entry declares the colour (`whiteBorder` / `goldBorder`:
-  `retro`, `retroland`, `modern`, `modernland`; never the 1993 pair — other
-  drawings on another box, 4.30b's ask-first — nor the reprint look). ONE
-  door, `lib/cards/card-border.ts` (`resolveCardBorder`,
-  `cardBorderDataUrl`, `cardBorderRgb`, `profileDrawsBorder`,
+- The coloured borders (TODO 4.30 white, 4.69 gold, 4.78 silver):
+  `frame_style.border` (`"white"`, `"gold"`, `"silver"` or absent = black;
+  the form and an edit's patch also say `"black"`, never stored) — a card's
+  own choice on the frames whose `PROFILES` entry declares the colour
+  (`whiteBorder` / `goldBorder`: `retro`, `retroland`, `modern`,
+  `modernland`; `silverBorder`: those four and `m15`, `m15artifact`,
+  `m15land`; never the 1993 pair — other drawings on another box, 4.30b's
+  ask-first — nor the reprint look). ONE door, `lib/cards/card-border.ts`
+  (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,
+  `cardBorderCorners`, `cardBorderBackdropClass`, `profileDrawsBorder`,
   `CARD_BORDER_COLORS`): both renderers, both finish masks, the corner
   fills, the tile's backing, `normalizeAnatomy` and the creator read it — a
   new colour is added there, never as another `=== "white"`. A NEW card
@@ -2032,25 +2142,78 @@ Rules and gotchas:
   drawn INSIDE the frame box; the gold (`lib/cards/gold-border.ts`, the
   World Championship decks') ONE ring over the black border AND its
   anti-aliased edge pixel (82 / 74 / 81 / 74 px on 1997, 72 on 2003) with
-  NO keyline — the decks print none. Square corners fill the border's
-  colour (`squareCornerFillsOf`), a bleed copies it out, and a tile backs
-  the picture with it (`bg-[#ececea]` / `bg-[#a7884b]`, held to the hexes
-  by a test). TWO whites (owner 2026-10-12): `#ececea` on every DISPLAY
+  NO keyline — the decks print none; the silver
+  (`lib/cards/silver-border.ts`, the Un-sets') the white's ring and keyline
+  in silver on the old frames, and on the 2015 frame a traced shape — the
+  black border eroded by 4 px, the bottom border left black on a curved
+  foot, a crowned variant when the card draws its crown (both renderers
+  pass `crowned`) — GENERATED by `scripts/build-silver-border-path.mjs`
+  into `lib/cards/silver-border-m15.ts` (never hand-edited; re-run it when
+  the m15 master or the crown band is re-sourced: the unit suite's
+  `--check` fails until then). The generator pins the outline's corners on
+  the canvas edge (unpinned, the left edge was a dark sliver) and judges
+  the rasterised paths over all 61 masters of m15 / m15artifact / m15land,
+  plain and under each one's crown key: no frame pixel touched, the 4 px
+  line kept, the border silver to the card's edge, the foot black — it
+  refuses to write otherwise. Square corners fill the border's colour
+  where it reaches (`squareCornerFillsOf`, `cardBorderCorners`: every
+  corner but the 2015 silver's bottom two), a bleed copies it out, and a
+  tile backs the picture with it (`cardBorderBackdropClass`:
+  `bg-[#ececea]` / `bg-[#a7884b]` / `bg-[#a2adb6]`, the 2015 silver over
+  the card black; held to the hexes by tests). TWO whites (owner
+  2026-10-12): `#ececea` on every DISPLAY
   surface (stored bake, thumb, OG, preview, the plain PNG round or square —
   the free Square too) and pure `#ffffff` in a PRINT file, i.e. everything
   `lib/render/card-print.ts` makes (ring, squared corners, bleed) — the
   `"print"` medium is passed by that path alone (`renderCardImage`'s
   `printLayer`, `squareCornerFillsOf(card, "print")`); never read a white
-  as a literal. ONE gold, `#a7884b`, on screen and in print (Scryfall's one
-  gold template's mean; the gold is ink, not bare stock: a print file is
-  the display Square pixel for pixel). The keyline is the same black in
-  both whites. The creator offers them as ONE Black | White | Gold chip row
-  ("Border", only the colours the frame draws, `frameBorderColorsOf`). No
-  ink sits on these frames' borders: a profile may declare a colour only
-  beside a © slot inside the frame (a test holds it). The player's
-  signature on a World Championship card's art is the picture's, never
-  drawn. Never a sweep or a bump; `docs/FRAMES.md` "The white border" and
-  "The gold border (4.69)".
+  as a literal. ONE gold, `#a7884b`, and ONE silver, `#a2adb6`, on screen
+  and in print (Scryfall's templates' means; ink, not bare stock: a print
+  file is the display Square pixel for pixel). The keyline is the same
+  black in both whites and the silver ring. The creator offers them as ONE
+  chip row ("Border", only the colours the frame draws,
+  `frameBorderColorsOf`: Black | White | Gold | Silver on the old frames,
+  Black | Silver on the 2015 frame). A re-picked chip is no edit: the
+  chip SHOWN as picked writes nothing (the form may hold a colour the
+  frame doesn't draw — a white or gold printing landed on the 2015 frame,
+  shown as Black), Black (or the alignment row's Left) on a card that
+  opened with no such key takes the key back OUT (`frameStyleWithPick`),
+  and the import baseline reads the border and the alignment as the SAVE
+  stores them (`withoutImplicitAnatomy`: "black", "left" and a colour the
+  template doesn't draw are no key) — a click on the row never marks an
+  untouched import Edited (an exact copy that saves).
+  A printing whose frame draws no such colour keeps its landing, its
+  border gap naming the colour's own item (`gapItemFor`: white 4.30, gold
+  4.69, silver 4.78); the AI paths that save a real printing (Re-art's
+  `border: "keep"`, the deck remix's mechanics) follow it as the import
+  does. No ink sits on the old frames' borders: a profile may declare
+  white or gold only beside a © slot inside the frame (a test holds it;
+  their silver is the white's own ring); on the 2015 frame the mark and
+  the collector line sit in the bottom border, which the silver leaves
+  black. The player's signature on a World Championship card's art is the
+  picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
+  white border", "The gold border (4.69)" and "The silver border (4.78)".
+- The List's stamp (TODO 4.76): `frame_style.listStamp` (`true` or absent; an
+  edit's patch also says `false`) — the white planeswalker symbol The List
+  (`set:plst`) prints in the bottom-left corner of its reprints, on the 1997 /
+  2003 / Future Sight frames over a black tab cut into the frame's corner. An
+  ADDITION: a new card starts OFF (never a default), an import of a `plst`
+  printing turns it on (`printed_list_stamp`, `listStampOfPrinting`), a remix
+  keeps its parent's; every save keeps it only on a template that declares it.
+  ONE module, `lib/cards/list-stamp.ts`: the glyph is mana-font's
+  `planeswalker` path (never a Card Conjurer file), ONE inline SVG the preview
+  and the bake draw from the same `data:` URL ABOVE both sheens (with the
+  holofoil oval), the FRONT face only (`withoutListStamp` for a back:
+  `backPreviewData`, the preview's back props), never with a coloured border —
+  white, gold or silver, `resolveCardBorder` (`resolveListStamp`). Declared
+  through its lists (set right after the PROFILES literal in
+  template-layout.ts): `LIST_STAMP_M15_TEMPLATES` (every portrait front of the
+  black-bordered 2015 frame — a test holds each master #000 under the stamp),
+  `LIST_STAMP_TAB_TEMPLATES` (the old frames' looks) — every other template in
+  `LIST_STAMP_LEFT_OUT` with its reason: a NEW template is a decision (the
+  test fails on one in no list). The Mystery Booster List's own look
+  (2019-11-07 / 2020-03-13 printings) and the landscape cards are not built.
+  `docs/FRAMES.md` "The List's stamp (4.76)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never
   stored) — a card's own choice on EVERY frame with plain rules boxes

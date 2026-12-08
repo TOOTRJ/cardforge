@@ -180,8 +180,9 @@ describe("framesForKind", () => {
     expect(skinsFor("enchantment")).toEqual([
       "retroreprint", "futuretextless",
       "m15snow", "m15devoid", "m15borderless", "m15borderlesslight", "m15ub", "m15nyx",
-      // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses.
-      "class", "case",
+      // …and the Class and Case frames (TODO 4.5e), the kind's subtype dresses,
+      // each beside its textured look (PR 3).
+      "class", "classnyx", "case", "casenyx",
       "extendedart", "extendedartub", "extendedartnyx", "extendedartsnow", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // …and the Vehicle frame (TODO 4.5c), a subtype dress of the artifact frame.
@@ -190,10 +191,11 @@ describe("framesForKind", () => {
     // borrows the Nyx dress.
     // …and the Spacecraft's borderless and extended-art dresses (4.27a step
     // 2), after the station frame (the extended-art one a treatment, in
-    // template order).
+    // template order). …and the Universes Beyond Vehicle (4.25 follow-up),
+    // after the Universes Beyond artifact frame.
     expect(skinsFor("artifact")).toEqual([
       "retroreprint", "futuretextless",
-      "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
+      "m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle", "m15nyx", "extendedart", "extendedartstation", "extendedartub", "extendedartnyx", "m15textless", "m15borderlesstextless", "sourcematerial",
     ]);
     // The land's borderless dress (4.34) — and the station frame (TODO
     // 4.27a), a Planet's — and the Universes Beyond land frame (4.25).

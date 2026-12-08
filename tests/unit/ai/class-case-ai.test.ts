@@ -40,7 +40,8 @@ const STATES: [string, Parameters<typeof frameBrief>[3]][] = [
 describe("the AI is taught neither frame until PR 4", () => {
   it("holds the words to the frames' own subtype dresses", () => {
     expect([...CLASS_CASE_WORDS].sort()).toEqual([subtypeDressOf("class"), subtypeDressOf("case")].sort());
-    expect(FRAME_TEMPLATE_VALUES.filter(isClassCaseFrame).sort()).toEqual(["case", "class"]);
+    // (…and their textured looks, PR 3: Class / Case frames by profile.)
+    expect(FRAME_TEMPLATE_VALUES.filter(isClassCaseFrame).sort()).toEqual(["case", "casenyx", "class", "classnyx"]);
   });
 
   it("names Class or Case in no other frame's brief — any card type, any verification state", () => {

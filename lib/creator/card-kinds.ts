@@ -805,6 +805,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15ub: ["creature", "instant", "sorcery", "enchantment"],
   m15ubartifact: ["artifact", "creature"],
   m15ubland: ["land"],
+  // …and its Vehicle (TODO 4.25 follow-up), new too: an artifact whose
+  // subtype says Vehicle (SUBTYPE_DRESSES), as the Vehicle frame it dresses.
+  m15ubvehicle: ["artifact"],
   // The 1997 frame's reprint look (TODO 4.10e) is new — no stored card sits
   // on it — and a skin of the Retro standard and land frame: the kinds the
   // 1997 standard dresses (an artifact on the spell frame, its `a` master),
@@ -843,6 +846,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // subtypes must say Class / Case.
   class: ["enchantment"],
   case: ["enchantment"],
+  // …and their textured (starfield) looks (TODO 4.5e PR 3), the same.
+  classnyx: ["enchantment"],
+  casenyx: ["enchantment"],
   // The leveler frame (TODO 4.5e) is new — no stored card sits on it — and
   // the Leveler kind's alone, as the Leveler kind wears it alone
   // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
@@ -1066,6 +1072,13 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // frame), never the M15 artifact frame.
   extendedartstation: { subtype: "Spacecraft", plural: "Spacecraft", base: "extendedart", look: "extended art, tiers in the text box", follow: false },
   m15borderlessstation: { subtype: "Spacecraft", plural: "Spacecraft", base: "m15borderlessartifact", look: "borderless, tiers in the text box", follow: false },
+  // The Vehicle frame's Universes Beyond dress (TODO 4.25 follow-up, owner
+  // approval 2026-12-07): the same gate, a PICK, never followed — the
+  // Universes Beyond frames are no new card's frame (a stored skin, reached
+  // by a pick or an import). Its base is the frame it re-dresses, the
+  // Universes Beyond artifact frame: a card whose subtypes stop saying
+  // Vehicle goes back there, never to the M15 artifact frame.
+  m15ubvehicle: { subtype: "Vehicle", plural: "Vehicles", base: "m15ubartifact", look: "Universes Beyond's streaked bars over bronze, with white numbers on a brown plate", follow: false },
   // The Class and Case frames (TODO 4.5e; owner decision 2, 2026-12-04):
   // looks of the Enchantment kind — a NEW enchantment whose subtypes say
   // Class (or Case) follows onto its frame where it is verified in the
@@ -1074,6 +1087,14 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // back, and the Nyx follow takes a card that leaves them onward.
   class: { subtype: "Class", plural: "Classes", base: "m15", look: "the picture in a tall column, the levels beside it" },
   case: { subtype: "Case", plural: "Cases", base: "m15", look: "the picture in a tall column, To solve and Solved beside it" },
+  // …and their textured (starfield) looks (TODO 4.5e PR 3, owner decision
+  // 11a: every Class and Case printed in 2026): the same gate, and never a
+  // follow's destination themselves (`follow: false`) — the follow lands a
+  // NEW card on the plain Class / Case and the creator's default switch
+  // takes it on to the textured look where that is verified in its colour
+  // (owner answers N1–N3, lib/creator/class-frame-auto.ts).
+  classnyx: { subtype: "Class", plural: "Classes", base: "m15", look: "the starfield frame, the picture in a tall column, the levels beside it", follow: false },
+  casenyx: { subtype: "Case", plural: "Cases", base: "m15", look: "the starfield frame, the picture in a tall column, To solve and Solved beside it", follow: false },
 };
 
 /** Frames a subtype dress's base stands for besides itself: a NEW
@@ -1665,7 +1686,8 @@ const KIND_SKIN_VARIANTS: Partial<
   // …and the Class and Case frames (TODO 4.5e): subtype dresses of the
   // Enchantment kind (SUBTYPE_DRESSES), offered to a card whose subtypes say
   // Class / Case.
-  enchantment: { m15: ["m15nyx", "class", "case"] },
+  // …and their textured looks (TODO 4.5e PR 3), each beside its plain one.
+  enchantment: { m15: ["m15nyx", "class", "classnyx", "case", "casenyx"] },
   // The mutate frame (TODO 4.7's mutate, owner answer 1): the Creature
   // kind's own dress of m15 — never offered to an instant or a sorcery,
   // whose standard is m15 too.

@@ -1846,12 +1846,36 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            opt-in per card. Not verification-neutral: a tick on
 //            `mh2sketchpw` is judged at v78 (the badges are its look).
 //            MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION below — the ONE constant.
-//   v79 — the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882):
+//   v79 — the see-through colourless Case (TODO 4.5e PR 3, owner decision
+//            12a and answer 7, 2026-12-06): `case/c` was the class pack's
+//            artifact frame standing in (opaque); it is now the SEE-THROUGH
+//            frame MKM #1 Case of the Shattered Pact prints
+//            (scripts/build-case-see-through.mjs: m15/w → m15/c's transform
+//            on class/w), drawn with ONE picture under the whole frame
+//            (underFrameArt for "c", artSlot = the rect). An ADDITION in all
+//            but name, as v57 was: `case/c` was the stand-in (its reference
+//            a documented null until this version). Production ticked it on
+//            2026-12-07 at v78 — on the stand-in, with every other Class /
+//            Case colour — and holds no public or unlisted Class / Case card
+//            at merge (private ones: the owner's to say). The visual gate
+//            records the master swap as a bump, so it is one: "sweep", never
+//            a badge, template-scoped to `case`
+//            (V79_CASE_SEE_THROUGH_TEMPLATES) and card-scoped (v79Changed):
+//            a card that paints the colourless master is re-baked onto the
+//            see-through frame; every other Case colour bakes
+//            byte-identical. Verification: neutral for every other Case
+//            colour; `case/c` is judged AT v79 — a tick from before verified
+//            the stand-in, so it is stale and publishes nothing until the
+//            row is ticked again (lib/cards/frame-verification-state.ts
+//            REPLACED_COLORLESS_MASTER_SINCE, the way 5.11a judged the modal
+//            bodies' see-through `c`).
+//            CASE_SEE_THROUGH_C_LAYOUT_VERSION below — the ONE constant.
+//   v80 — the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882):
 //            the masters of two looks that production had TICKED by eye on
 //            their stand-ins (2026-12-07, at v78) change — a CORRECTION of a
 //            ticked look, so a bump, "sweep" (the owner signs off the
 //            before / after: the PR's sheets), never a badge. Card-scoped
-//            (v79Changed) on the two templates (V79_FUTURE_TEMPLATES):
+//            (v80Changed) on the two templates (V80_FUTURE_TEMPLATES):
 //            (a) a card on `futureland` painting `w` `u` `b` `r` or `g` —
 //            the land in ONE colour (FUT #174 Dryad Arbor: the colour's
 //            spell master over the land's rock and box) where those keys
@@ -1867,7 +1891,7 @@ export const WALKER_COST_ROW_TEMPLATES: readonly string[] = ["m15pw", "m15border
 //            stored card is on them). VERIFICATION-NEUTRAL here: the ticks
 //            that judged the old looks (`futureland/<w u b r g m>` — `m`
 //            publishes the new pairs — and `future/c`'s lilac) go stale by
-//            their own rule, lib/cards/future-ticks.ts (a tick before v79
+//            their own rule, lib/cards/future-ticks.ts (a tick before v80
 //            publishes nothing of what changed; the 5.11a way), and the
 //            other colours' ticks stay fresh.
 //            FUTURE_FOLLOWUPS_LAYOUT_VERSION below — the ONE constant.
@@ -2229,15 +2253,27 @@ export const MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION = 78;
  *  ticked: an unticked frame saves no card). Frozen with v78. */
 export const V78_MH2_SKETCH_WALKER_TEMPLATES: readonly string[] = ["mh2sketchpw"];
 
+/** The see-through colourless Case (TODO 4.5e PR 3): `case` cards that
+ *  paint the colourless master — none public or unlisted on production at
+ *  merge (`case/c` was ticked at v78, on the stand-in: that tick publishes
+ *  nothing at v79, frame-verification-state.ts).
+ *  ITS version lives here alone — CARD_LAYOUT_VERSION, the scopes, the
+ *  verification list and the rollout below read this constant — so a bump
+ *  that merges first moves it in one place (this constant and the test's
+ *  `V` move together). Frozen once it ships. */
+export const CASE_SEE_THROUGH_C_LAYOUT_VERSION = 79;
+/** v79's template. Frozen with v79. */
+export const V79_CASE_SEE_THROUGH_TEMPLATES: readonly string[] = ["case"];
+
 /** The Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): ITS
  *  version lives here alone — CARD_LAYOUT_VERSION, the template and card
  *  scopes, the rollout, the verification list and the tick rules
  *  (lib/cards/future-ticks.ts) read this constant — so a bump that merges
  *  first moves it in one place (this constant and the test's `V` move
  *  together). Frozen once it ships. */
-export const FUTURE_FOLLOWUPS_LAYOUT_VERSION = 79;
-/** v79's templates, card-scoped by v79Changed. Frozen with v79. */
-export const V79_FUTURE_TEMPLATES: readonly string[] = ["future", "futureland"];
+export const FUTURE_FOLLOWUPS_LAYOUT_VERSION = 80;
+/** v80's templates, card-scoped by v80Changed. Frozen with v80. */
+export const V80_FUTURE_TEMPLATES: readonly string[] = ["future", "futureland"];
 
 export const CARD_LAYOUT_VERSION = FUTURE_FOLLOWUPS_LAYOUT_VERSION;
 
@@ -2500,10 +2536,15 @@ const TEMPLATE_SCOPED_VERSIONS: Readonly<Record<number, readonly string[]>> = {
   // The MH2 sketch walker's own white loyalty badges: every card on
   // `mh2sketchpw` — none at merge (never ticked before v78).
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: V78_MH2_SKETCH_WALKER_TEMPLATES,
+  // The see-through colourless Case: `case` — card-scoped below to a card
+  // that paints the colourless master (v79Changed); none public or unlisted
+  // at merge. Verification-neutral (VERIFICATION_NEUTRAL_VERSIONS) but for
+  // `case/c`, judged at v79 (REPLACED_COLORLESS_MASTER_SINCE).
+  [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: V79_CASE_SEE_THROUGH_TEMPLATES,
   // The Future Sight frame's follow-ups: `future` and `futureland` —
-  // card-scoped below (v79Changed). Verification-neutral
+  // card-scoped below (v80Changed). Verification-neutral
   // (VERIFICATION_NEUTRAL_VERSIONS): its ticks go stale by their own rule.
-  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: V79_FUTURE_TEMPLATES,
+  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: V80_FUTURE_TEMPLATES,
 };
 
 // v34 — the token frames 4.49 re-measured: EVERY card on them re-bakes (the
@@ -2712,6 +2753,12 @@ const VERIFICATION_TEMPLATE_SCOPES: Readonly<Record<number, readonly string[]>> 
  * frame's — moves, from the bottom border to the left border, on the two
  * landscape templates; no slot, master, plate or text box moves. The owner
  * signs it off on the before / after sheet; every tick stays fresh.
+ * v79 is (the see-through colourless Case, TODO 4.5e PR 3) for every Case
+ * colour but `c`: only the colourless master changes — no other master,
+ * slot, plate or text box moves. The `c` tick is judged AT v79 instead
+ * (lib/cards/frame-verification-state.ts REPLACED_COLORLESS_MASTER_SINCE):
+ * it verified the stand-in, so it is stale and publishes nothing until the
+ * row is ticked again. The owner signs the `case/c` before / after off.
  * Stored bakes still owe these bumps: this list is read by frame
  * verification only, never by the stale / sweep / download rules.
  */
@@ -2727,6 +2774,7 @@ export const VERIFICATION_NEUTRAL_VERSIONS: readonly number[] = [
   DISPLAY_KERNING_LAYOUT_VERSION,
   CUSTOM_SYMBOLS_LAYOUT_VERSION,
   LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION,
+  CASE_SEE_THROUGH_C_LAYOUT_VERSION,
   FUTURE_FOLLOWUPS_LAYOUT_VERSION,
 ];
 
@@ -3001,6 +3049,14 @@ function v35Changed(card: ScopeCard): boolean {
 function v57Changed(card: ScopeCard): boolean {
   if (card.color_identity === undefined) return true;
   return pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity)) === "c";
+}
+
+/** Whether layout v79 (the see-through colourless Case) changed a card's
+ *  bake, on `case` (the template scope): the card paints the colourless
+ *  master — v57's rule on its own frame. A row without its identities →
+ *  conservative. */
+function v79Changed(card: ScopeCard): boolean {
+  return v57Changed(card);
 }
 
 /**
@@ -3611,7 +3667,7 @@ export const V33_SCOPE_TEMPLATES = {
 } as const;
 
 /**
- * Whether layout v79 (the Future Sight frame's follow-ups) changed a card's
+ * Whether layout v80 (the Future Sight frame's follow-ups) changed a card's
  * bake, on a template the template scope lets through (`future`,
  * `futureland`): a card on `futureland` painting `w` `u` `b` `r` or `g`
  * (the land in one colour, its plate the colour's), or a COLOURLESS card on
@@ -3620,7 +3676,7 @@ export const V33_SCOPE_TEMPLATES = {
  * key either master as before. A row that doesn't carry what this reads →
  * affected.
  */
-function v79Changed(card: ScopeCard): boolean {
+function v80Changed(card: ScopeCard): boolean {
   if (card.frame_style === undefined || card.color_identity === undefined) return true;
   const template = normalizeFrameTemplate(templateOfFrameStyle(card.frame_style), card);
   const key = pickFrameColorKey((card.color_identity ?? []).filter(isColorIdentity));
@@ -3716,10 +3772,13 @@ export const VERSION_SCOPES: Readonly<Record<number, (card: ScopeCard) => boolea
   // rules text, rows, back face, name or nickname names `{*CODE}` —
   // customSymbolsChanged.
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: customSymbolsChanged,
-  // v79 — the Future Sight frame's follow-ups: on `future` and `futureland`
+  // v79 — the see-through colourless Case: on `case` (the template scope), a
+  // card that paints the colourless master — v79Changed.
+  [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: v79Changed,
+  // v80 — the Future Sight frame's follow-ups: on `future` and `futureland`
   // (the template scope), a land painting one colour, or a colourless card
-  // that is no artifact on the spell frame — v79Changed.
-  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: v79Changed,
+  // that is no artifact on the spell frame — v80Changed.
+  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: v80Changed,
 };
 
 /**
@@ -3849,7 +3908,8 @@ function pendingVersions(
 export type RolloutPolicy = "sweep" | "opt-in";
 
 export const VERSION_ROLLOUT: Readonly<Record<number, RolloutPolicy>> = {
-  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v79Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge
+  [CASE_SEE_THROUGH_C_LAYOUT_VERSION]: "sweep", // the see-through colourless Case MKM #1 prints (4.5e PR 3) where `case/c` was the artifact frame standing in — ticked on production at v78 on the stand-in (that tick publishes nothing now), no public or unlisted Class / Case card at merge: the visual gate records the master swap as a bump; re-bakes a colourless Case only
+  [FUTURE_FOLLOWUPS_LAYOUT_VERSION]: "sweep", // the Future Sight frame's follow-ups (TODO 4.15b / 4.15c, #882): the land in one colour (Dryad Arbor's build) where futureland w u b r g drew the plain land, and the lilac see-through frame for a colourless non-artifact on future where c drew the artifact frame — a correction of looks production had ticked by eye on their stand-ins (2026-12-07, v78), card-scoped (v80Changed); no public or unlisted card on either at merge; the owner signs off the before / after (the PR's sheets) — never a badge
   [MH2_SKETCH_WALKER_BADGES_LAYOUT_VERSION]: "sweep", // the MH2 sketch walker's own white loyalty badges (print's, the M15 badges inverted; owner 2026-12-05) where it drew the M15 set's dark ones — template-scoped to mh2sketchpw, which no card is saved on at merge (never ticked before it: an unticked frame saves no card), so the sweep re-bakes nothing; never a badge
   [LANDSCAPE_LEGAL_LINE_LAYOUT_VERSION]: "sweep", // the pipglyph.com mark on split and battle down the left border in print's legal-line column, turned with the card (owner 2026-11-30), where it lay flat in the bottom border; a paid clean download's footer text there too — a correction of what both renderers drew against the prints (MH2 #123, MOM #149), template-scoped to the two (no public or unlisted card on either at merge), never a badge
   [CUSTOM_SYMBOLS_LAYOUT_VERSION]: "sweep", // the card owner's own mana symbols ({*CODE}: the symbol's picture, else a placeholder disc; owner 2026-11-09) — where both renderers drew nothing; card-scoped to texts that name a code (no public or unlisted card at merge), never a badge

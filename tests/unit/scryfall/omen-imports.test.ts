@@ -11,6 +11,7 @@ import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve"
 import { importFramePlan } from "@/lib/creator/import-frame-choice";
 import type { ScryfallCard } from "@/lib/scryfall/client";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
 // TODO 4.27 (the layout family's first step) — every Omen printing on
@@ -183,9 +184,10 @@ describe("the Omen printings, imported", () => {
             kind: patch.kind,
             frame_template: patch.frame_template ?? null,
             printed_part_color: patch.printed_part_color ?? null,
-            style: anatomy.style,
+            // (The List's stamp's keys, TODO 4.76, are list-stamp-landings-main.test.ts's.)
+            style: withoutListStampKeys(anatomy.style),
             colorIdentity: anatomy.colorIdentity ?? null,
-            patch: createHash("sha256").update(canonical(patch)).digest("hex").slice(0, 16),
+            patch: createHash("sha256").update(canonical(withoutListStampKeys(patch))).digest("hex").slice(0, 16),
           },
           `${name} ${key}`,
         ).toEqual(want);

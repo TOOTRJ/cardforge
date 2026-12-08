@@ -190,6 +190,20 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
     m: ref("Anikthea, Hand of Erebos", "cmm", "773", "a71221a0-c474-4da1-9970-bb5adaad4f4d"),
     gw: ref("Calix, Guided by Fate", "mat", "165", "581e61d0-95b2-433b-b835-86f00bfb840b"),
   },
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up): the standard
+  // Universes Beyond crown over the bronze frame — a crowned print per
+  // colour from Fallout, Final Fantasy, The Lord of the Rings and Doctor
+  // Who, Bessie for `c` (the artifact silver A crown, as the Vehicle
+  // frame's) and Assassin's Creed's Jackdaw for the u|r split crown. No
+  // green or three-colour Universes Beyond Vehicle was printed.
+  m15ubvehicle: {
+    w: ref("The Prydwen, Steel Flagship", "pip", "22", "9c0a8eda-bfeb-4fd9-9e41-12fce02883d8"),
+    u: ref("The Lunar Whale", "fin", "60", "ae875471-346c-4a76-b26f-b7205dad5b80"),
+    b: ref("Grond, the Gatebreaker", "ltr", "89", "4bc61b28-afdd-4de9-829b-ffe5ca7c7f19"),
+    r: ref("RMS Titanic", "who", "93", "3f5bcf60-f956-4e0d-beb7-a7f5c1c83692"),
+    c: ref("Bessie, the Doctor's Roadster", "who", "171", "e5bb585d-2b49-44a0-93d0-98dc8e0727c2"),
+    ur: ref("Jackdaw", "acr", "58", "63056bb9-e825-418a-a8ff-692980aa65fe"),
+  },
   extendedartubland: {
     u: ref("Trenzalore Clocktower", "who", "1054", "7f517d29-aa30-4890-ba4e-b572ac873bb4"),
     b: ref("The Black Gate", "ltc", "160", "d6f6dca3-c618-4916-b93c-17c83ac3af0b"),
@@ -394,6 +408,32 @@ export const CROWN_REFERENCES: Partial<Record<FrameTemplate, Partial<Record<stri
   // commanders, gold.
   m15borderlessstation: {
     m: ref("Hearthhull, the Worldseed", "eoc", "1", "6b913e79-a9f6-44d4-bb37-c4f6f66b8151"),
+  },
+  // The 2014–19 arch token's crown (TODO 4.53b): ONE gold band whatever the
+  // token's colour — every legendary arch printing with Scryfall's
+  // `legendary` effect (seven: Scryfall 2026-12-06), by the template and
+  // frame colour key it lands on. The textless arch: GS1 #T1 Mowu (green,
+  // the front of a double-sided token) and TWAR #17 Voja, Friend to Elves for
+  // the gold key (G|W: print splits that frame green | white, the arch draws
+  // gold — the `two-colour` gap; the crown is gold either way, and only the
+  // crown is judged against it: the compare page shows the frame's colours
+  // apart, said in m15token's note in frame-references.json — no gold or
+  // three-colour legendary arch token was printed). The text
+  // box: TDOM #10 Karox Bladewing (red), TMH1 #6 Marit Lage (black). The
+  // artifact text box: TCM2 #15 Tuktuk the Returned (colourless; its type
+  // line has no "Legendary" — the import writes it, legendaryTokenSupertype).
+  // No legendary arch token was printed white, blue, colourless outside the
+  // artifact dress, or with the tall box; those keys have none.
+  m15token: {
+    g: ref("Mowu", "gs1", "T1", "b10441dd-9029-4f95-9566-d3771ebd36bd"),
+    m: ref("Voja, Friend to Elves", "twar", "17", "39475e91-1e71-4546-ae4a-47ea66e47536"),
+  },
+  m15tokentext: {
+    r: ref("Karox Bladewing", "tdom", "10", "7c0cdb0d-f720-4ed2-af08-ced9b54f6702"),
+    b: ref("Marit Lage", "tmh1", "6", "7b993828-e139-4cb6-a329-487accc1c515"),
+  },
+  m15tokenartifacttext: {
+    c: ref("Tuktuk the Returned", "tcm2", "15", "0b1686c8-5ce1-49bd-aae3-dce89578094a"),
   },
 };
 

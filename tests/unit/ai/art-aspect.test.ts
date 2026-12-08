@@ -53,6 +53,7 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15stationland: ["848x1200", "3:4", 0.710],
   m15ub: ["1184x864", "4:3", 1.366],
   m15ubartifact: ["1184x864", "4:3", 1.366],
+  m15ubvehicle: ["1184x864", "4:3", 1.366],
   m15ubland: ["1184x864", "4:3", 1.366],
   m15snow: ["1184x864", "4:3", 1.366],
   m15snowland: ["1184x864", "4:3", 1.366],
@@ -128,6 +129,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: ["656x1584", "9:21", 0.417],
   case: ["656x1584", "9:21", 0.417],
+  classnyx: ["656x1584", "9:21", 0.417],
+  casenyx: ["656x1584", "9:21", 0.417],
   // The Card Conjurer ring window (TODO 4.11, v65): the pack's artBounds, 1202 × 918.
   lotr: ["1168x896", "4:3", 1.309],
   // The Card Conjurer scroll window (TODO 4.11, v62): 1280 × 941.

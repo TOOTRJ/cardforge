@@ -210,13 +210,17 @@ const DOCUMENTED_NULLS = new Set([
   // frame, ROE 2010 — another design). The four masters are Card
   // Conjurer's drawing alone, judged by eye (owner decision 5a).
   "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
-  // The Class and Case frames (TODO 4.5e): no Case is printed gold and the
-  // one colourless Case (MKM #1) prints the see-through frame (PR 3); no
+  // The Class and Case frames (TODO 4.5e): no Case is printed gold; no
   // Class is printed colourless. The masters exist so no colour resolves to
   // a missing master. (The Class's `m` is referenced by its two-colour
-  // prints since PR 2 — its gold-split pairs ride the `m` tick.)
+  // prints since PR 2 — its gold-split pairs ride the `m` tick; the Case's
+  // `c` by MKM #1 since PR 3 — the see-through frame it prints.)
   "class/c",
-  "case/m", "case/c",
+  "case/m",
+  // …and their textured looks (PR 3): only one-colour textured Classes are
+  // printed (no gold, no colourless), and one textured Case, blue.
+  "classnyx/m", "classnyx/c",
+  "casenyx/w", "casenyx/b", "casenyx/r", "casenyx/g", "casenyx/m", "casenyx/c",
   // The mutate frame (TODO 4.7's mutate): no colourless mutate card was
   // printed; the colourless key is the artifact frame (owner answer 8).
   "m15mutate/c",
@@ -267,6 +271,10 @@ const DOCUMENTED_NULLS = new Set([
   // (Scryfall 2026-11-25) are two-colour, colourless or a white, blue or
   // black land — no land that makes red or green mana alone.
   "extendedartubland/r", "extendedartubland/g",
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up): its 44 printings
+  // (Scryfall 2026-12-06) are colourless, white, blue, black, red or u|r —
+  // no green Universes Beyond Vehicle was printed.
+  "m15ubvehicle/g",
   // The borderless textless frame (TODO 4.37): no borderless textless print
   // wears a black, silver or gold rim on this look (Scryfall 2026-12-01: the
   // Infinity Stones' rims are gold whatever their colour, the Avatar run's

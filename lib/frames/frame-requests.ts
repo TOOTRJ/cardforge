@@ -253,9 +253,8 @@ export function scryfallPrintingUrl(
  *  in every non-foil printing — TODO 4.30's own (Fifth to Ninth Edition,
  *  Anthologies, Deckmasters: tests/unit/scryfall/fixtures/
  *  white-border-printings.json); their black-bordered foils log no
- *  "+border" row. A set not listed keeps its "+border" rows open — Unglued
- *  / Unhinged (silver) — so the list can be short of a white set, never
- *  wrong about one. */
+ *  "+border" row. A set not listed keeps its "+border" rows open, so the
+ *  list can be short of a white set, never wrong about one. */
 const WHITE_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["5ed", "6ed", "7ed", "ath", "dkm", "8ed", "9ed"]);
 
 /** …and the gold-bordered ones (TODO 4.69): the World Championship decks of
@@ -265,11 +264,17 @@ const WHITE_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["5ed", "6ed", "7ed",
  *  row stays open there whatever the set says. */
 const GOLD_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["wc97", "wc98", "wc99", "wc00", "wc01", "wc02", "wc03", "wc04"]);
 
+/** …and the Un-sets whose printings are silver-bordered (TODO 4.78) but for
+ *  a few black-bordered foils, tokens and the borderless basics: those log no
+ *  "+border" row (a black printing has no border gap; Scryfall, 2026-12-06:
+ *  UGL 5, UNH 5, UND 10, UST 1 black and UST's 50 borderless). */
+const SILVER_BORDER_ROW_SETS: ReadonlySet<string> = new Set(["ugl", "unh", "ust", "und"]);
+
 /** The printed border a request row's set says, where it says one. */
-export function printedBorderOfRowSet(setCode: string | null | undefined): "white" | "gold" | undefined {
+export function printedBorderOfRowSet(setCode: string | null | undefined): "white" | "gold" | "silver" | undefined {
   const set = setCode?.trim().toLowerCase();
   if (!set) return undefined;
-  return WHITE_BORDER_ROW_SETS.has(set) ? "white" : GOLD_BORDER_ROW_SETS.has(set) ? "gold" : undefined;
+  return WHITE_BORDER_ROW_SETS.has(set) ? "white" : GOLD_BORDER_ROW_SETS.has(set) ? "gold" : SILVER_BORDER_ROW_SETS.has(set) ? "silver" : undefined;
 }
 
 /** Whether a frame is verified in every colour a real printing exists in
@@ -293,6 +298,22 @@ const kindsOf = (template: FrameTemplate): ReadonlySet<CardKind> => {
 
 const isTemplate = (value: string | null | undefined): value is FrameTemplate =>
   value != null && Object.prototype.hasOwnProperty.call(FRAME_TEMPLATE_SET, value);
+
+/**
+ * Gap signatures whose printings a LATER rule took over, with the frame that
+ * rule lands them on, exact, once verified. `vehicle/2015+universes-beyond`:
+ * every plain Universes Beyond Vehicle logged it — on the artifact frame, or
+ * on the Vehicle frame once that was ticked — until `ub/vehicle` (TODO 4.25
+ * follow-up) took them: the 44 printings, and no printing reaches the old
+ * signature since. Its rows carry no colour, so they are answered once the
+ * Universes Beyond Vehicle is verified in every colour a printing exists in
+ * (verifiedInEveryPrintedColour) — as a "+nyx" row is by the Nyx frame.
+ * (The old rule's own frames never draw the dress: the Vehicle frame's
+ * rows would otherwise stay open for good.)
+ */
+const TAKEN_OVER: Readonly<Record<string, FrameTemplate>> = {
+  "vehicle/2015+universes-beyond": "m15ubvehicle",
+};
 
 /**
  * Whether a gap row logged on a STAND-IN is answered now that the frame it
@@ -328,6 +349,12 @@ export function signatureAnsweredOnceVerified(
 ): boolean {
   const rule = RULE_BY_KEY.get(signature);
   if (!rule || !signature.includes("+") || !isTemplate(template)) return false;
+  // A gap signature whose printings a later rule took over (TAKEN_OVER):
+  // answered once that rule's frame is verified in every printed colour.
+  const takenOver = TAKEN_OVER[signature];
+  if (takenOver !== undefined) {
+    return verifiedInEveryPrintedColour(takenOver, verifiedKeys);
+  }
   const { outcome } = rule;
   const later: FrameTemplate[] = [];
   if (outcome.onceVerified !== undefined && outcome.exactOnceVerified === true) {

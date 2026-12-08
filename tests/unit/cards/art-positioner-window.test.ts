@@ -63,6 +63,7 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15borderlessstation: { front: BORDERLESS },
   m15ub: { front: M15_WINDOW },
   m15ubartifact: { front: M15_WINDOW },
+  m15ubvehicle: { front: M15_WINDOW },
   m15ubland: { front: M15_WINDOW },
   m15snow: { front: M15_WINDOW },
   m15snowland: { front: M15_WINDOW },
@@ -143,7 +144,11 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   room: { front: [1818, 830] },
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: { front: [636, 1526] },
-  case: { front: [636, 1526] },
+  // TODO 4.5e PR 3: the see-through colourless Case is ONE picture under the
+  // whole frame (m15pw/c's rect).
+  case: { front: [636, 1526], masters: { c: [1389, 1959] } },
+  classnyx: { front: [636, 1526] },
+  casenyx: { front: [636, 1526] },
   // Card Conjurer's ring window (TODO 4.11, layout v65): the pack's artBounds.
   lotr: { front: [1202, 918] },
   // Card Conjurer's scroll window (TODO 4.11, layout v62).
@@ -372,7 +377,8 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // (+2: the futureshifted frame's lilac colourless master, TODO 4.15b —
     // one picture under the whole frame, 1363 × 1965 — and its textless
     // body, TODO 4.15c: the window grown down, 1360 × 1716.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(63);
+    // (+2: the textured Class and Case, TODO 4.5e PR 3 — the same column.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(65);
   });
 });
 

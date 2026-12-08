@@ -51,6 +51,9 @@ const NO_PT_SLOT: FrameTemplate[] = [
   // The Class and Case frames (TODO 4.5e): enchantments — no slot.
   "class",
   "case",
+  // …and their textured looks (TODO 4.5e PR 3).
+  "classnyx",
+  "casenyx",
   // The Modern Horizons 2 sketch aftermath and saga (TODO 4.67 follow-ups):
   // their layouts' profiles — no slot.
   "mh2sketchaftermath",

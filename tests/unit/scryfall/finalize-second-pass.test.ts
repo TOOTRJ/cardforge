@@ -156,7 +156,9 @@ describe("any printing whose first pass only marked its match and part colour", 
     expect(moved).toEqual([]);
     // (Thousands of pairs — never a vacuous sweep.)
     expect(judged).toBeGreaterThan(20_000);
-  });
+    // Every fixture printing × every ordered pair of lists: seconds on a busy
+    // CI runner, and the fixtures only grow — never vitest's 5 s default.
+  }, 120_000);
 
   it("a mapped patch carries neither mark: a single pass is unchanged by the read-back", () => {
     const marked: string[] = [];
@@ -165,5 +167,5 @@ describe("any printing whose first pass only marked its match and part colour", 
       if (mapped.printed_part_color !== undefined || mapped.frame_match?.unverified !== undefined) marked.push(key);
     }
     expect(marked).toEqual([]);
-  });
+  }, 120_000);
 });

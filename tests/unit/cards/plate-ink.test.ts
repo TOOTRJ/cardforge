@@ -38,6 +38,7 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/m15vehicle/pt/{color}.png": { w: "f92bc5fc9c08", u: "f92bc5fc9c08", b: "f92bc5fc9c08", r: "f92bc5fc9c08", g: "f92bc5fc9c08", c: "f92bc5fc9c08", m: "f92bc5fc9c08" },
   "/frames/m15ub/pt/{color}.png": { w: "78c5d5cb3939", u: "e82be2a68f8c", b: "093300d0bf21", r: "d3cbb4f4a010", g: "76a7b4606b2a", c: "a06cbcb9e765", m: "d1500afdb191" },
   "/frames/m15ubartifact/pt/{color}.png": { w: "78c5d5cb3939", u: "e82be2a68f8c", b: "093300d0bf21", r: "d3cbb4f4a010", g: "76a7b4606b2a", c: "42ece74d0edd", m: "d1500afdb191" },
+  "/frames/m15ubvehicle/pt/{color}.png": { w: "e8eb95b5dc92", u: "e8eb95b5dc92", b: "e8eb95b5dc92", r: "e8eb95b5dc92", g: "e8eb95b5dc92", c: "e8eb95b5dc92", m: "e8eb95b5dc92" },
   // TODO 4.25: the Universes Beyond extended-art spell frame's set — m15ub's
   // seven and m15ubartifact's silver `c` under `a`.
   "/frames/extendedartub/pt/{color}.png": { w: "78c5d5cb3939", u: "e82be2a68f8c", b: "093300d0bf21", r: "d3cbb4f4a010", g: "76a7b4606b2a", c: "a06cbcb9e765", m: "d1500afdb191", a: "42ece74d0edd" },

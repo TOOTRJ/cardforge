@@ -88,6 +88,8 @@ describe("the switch values", () => {
       "m15ub",
       "m15ubartifact",
       "m15ubland",
+      // …and the Universes Beyond Vehicle (TODO 4.25 follow-up).
+      "m15ubvehicle",
       // The Zendikar Rising hedron showcase (TODO 4.11).
       "fullart",
       "m15snow",
@@ -120,6 +122,9 @@ describe("the switch values", () => {
       // bar under the saga's type bar.
       "class",
       "case",
+      // …and their textured looks (TODO 4.5e PR 3): the same foot.
+      "classnyx",
+      "casenyx",
       // The Lord of the Rings scroll (TODO 4.11): M15's slot on its border.
       "lotrscroll",
       // …and the Strixhaven Mystical Archive (TODO 4.11 wave 2): M15's slot

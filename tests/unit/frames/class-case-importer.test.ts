@@ -36,19 +36,24 @@ const templates = CC_TEMPLATES as unknown as Record<string, { colors: Record<str
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
 
 describe("the recipe", () => {
-  it("builds both templates from the same eight frames — c the artifact frame standing in", () => {
+  it("builds both templates from the same eight frames — the Class's c the artifact frame standing in, the Case's c built elsewhere (the see-through frame, PR 3)", () => {
     for (const template of ["class", "case"]) {
       const def = templates[template]!;
       for (const key of ["w", "u", "b", "r", "g", "m"]) expect(def.colors[key], `${template} ${key}`).toEqual([{ src: `${CLASS_DIR}/${key}.png` }]);
-      expect(def.colors.c).toEqual([{ src: `${CLASS_DIR}/a.png` }]);
       expect(def.maskInputs).toBe(CLASS_MASK_INPUTS);
-      expect(def.notes.join(" ")).toMatch(/STANDING IN/);
     }
-    // The seven are the same recipe on both; the Class alone builds the ten
+    expect(templates.class!.colors.c).toEqual([{ src: `${CLASS_DIR}/a.png` }]);
+    expect(templates.class!.notes.join(" ")).toMatch(/STANDING IN/);
+    // The Case's `c` is the see-through Case (TODO 4.5e PR 3:
+    // scripts/build-case-see-through.mjs) — never this pack's file.
+    expect(templates.case!.colors.c).toBeUndefined();
+    expect((templates.case as { excluded?: Record<string, string> }).excluded?.c).toMatch(/build-case-see-through\.mjs/);
+    expect(templates.case!.notes.join(" ")).toMatch(/SEE-THROUGH/);
+    // The six are the same recipe on both; the Class alone builds the ten
     // gold-split pairs (TODO 4.5e PR 2: no two-colour Case was printed).
-    expect(Object.keys(templates.case!.colors).sort()).toEqual([...KEYS].sort());
+    expect(Object.keys(templates.case!.colors).sort()).toEqual(KEYS.filter((k) => k !== "c").sort());
     expect(Object.keys(templates.class!.colors)).toEqual(["w", "u", "b", "r", "g", "m", "c", ...TWO_COLOR_PAIRS]);
-    for (const key of KEYS) expect(templates.class!.colors[key], key).toBe(templates.case!.colors[key]);
+    for (const key of KEYS.filter((k) => k !== "c")) expect(templates.class!.colors[key], key).toBe(templates.case!.colors[key]);
   });
 
   it("builds each Class pair as 4.6b's gold-split over the pack's own masks — the gold master, the paper split across 55→89 %W, the pinline across 40→60 %W", () => {
@@ -121,8 +126,9 @@ describe.skipIf(!published("class/w.png"))("the published masters", () => {
     }
   });
 
-  it("are one body: case's masters are class's, byte for byte", () => {
-    for (const key of KEYS) expect(MANIFEST[`case/${key}.png`]!.sha256, key).toBe(MANIFEST[`class/${key}.png`]!.sha256);
+  it("are one body: case's masters are class's, byte for byte — but its see-through c (PR 3)", () => {
+    for (const key of KEYS.filter((k) => k !== "c")) expect(MANIFEST[`case/${key}.png`]!.sha256, key).toBe(MANIFEST[`class/${key}.png`]!.sha256);
+    expect(MANIFEST["case/c.png"]!.sha256).not.toBe(MANIFEST["class/c.png"]!.sha256);
   });
 
   it.skipIf(!published("class/rg.png"))("paint a pair as print does: the gold master but for the paper and the pinline, the paper from the first colour's to the second's, the pinline left and right", async () => {

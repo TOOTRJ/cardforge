@@ -44,7 +44,7 @@ describe("where the pieces are declared", () => {
     // body but the ▼ land back, and the modal spell pair; the modal land
     // pair and the ▼ land back draw none (no print).
     const DRAWN = [
-      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15borderless", "m15borderlessartifact", "m15snow", "extendedart", "extendedartland",
+      "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15ub", "m15ubartifact", "m15ubland", "m15ubvehicle", "m15borderless", "m15borderlessartifact", "m15snow", "extendedart", "extendedartland",
       // The textless promo pair (TODO 4.35 follow-up, owner Round 63): the standard band.
       "m15textless", "m15textlessland",
       // The station frame (TODO 4.27a): the parents' crown band on its two entries.
@@ -126,8 +126,15 @@ describe("where the pieces are declared", () => {
       "m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall",
       // …and their Nyx dress (TODO 4.51): the same band, no pairs.
       "m20tokennyx", "m20tokennyxtext", "m20tokennyxtall", "m20tokenartifactnyx", "m20tokenartifactnyxtext", "m20tokenartifactnyxtall",
+      // The 2014–19 arch tokens (TODO 4.53b): their one gold crown band, no
+      // pairs, on all six entries.
+      "m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall",
     ];
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).crown)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => DRAWN.includes(t)));
+    for (const t of ["m15token", "m15tokentext", "m15tokentall", "m15tokenartifact", "m15tokenartifacttext", "m15tokenartifacttall"] as const) {
+      expect(frameAnatomyOf(t), t).toMatchObject({ crown: true, twoColor: [], collector: true, stamp: false, dfcIcon: false, border: false });
+      expect(anatomyDefaults(t), t).toEqual({ crown: true, collector: "off" });
+    }
     for (const t of ["m20token", "m20tokentext", "m20tokentall", "m20tokenartifact", "m20tokenartifacttext", "m20tokenartifacttall"] as const) {
       expect(frameAnatomyOf(t), t).toMatchObject({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, border: false });
       expect(anatomyDefaults(t), t).toEqual({ crown: true, twoColor: true });
@@ -137,16 +144,16 @@ describe("where the pieces are declared", () => {
     // transform icon family, 5.0a, on no entry yet.)
     // Since the TODO 4.7 follow-up (owner Round 63) extendedart draws the
     // gold-split and hybrid pairs too, its land dress the land's split.
-    expect(frameAnatomyOf("extendedart")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("extendedart")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
     expect(anatomyDefaults("extendedart")).toEqual({ crown: true, twoColor: true });
     expect(frameAnatomyOf("extendedartland").twoColor).toEqual(["split"]);
     // The textless promo pair: the crown alone (a pair's crown split over
     // the gold rim, no pair masters), no rules-box switches.
-    expect(frameAnatomyOf("m15textless")).toEqual({ crown: true, twoColor: [], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false });
+    expect(frameAnatomyOf("m15textless")).toEqual({ crown: true, twoColor: [], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false, listStamp: true });
     expect(anatomyDefaults("m15textless")).toEqual({ crown: true });
     // The saga frame (TODO 4.6f): the crown band and the gold-split pairs (no
     // hybrid saga was printed); no stamp, no collector line.
-    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false });
+    expect(frameAnatomyOf("saga")).toEqual({ crown: true, twoColor: ["split"], collector: false, stamp: false, dfcIcon: false, rulesAlign: false, border: false, listStamp: true });
     expect(anatomyDefaults("saga")).toEqual({ crown: true, twoColor: true });
     expect(getFrameProfile("saga").overlays?.map((slot) => slot.anatomy)).toEqual(["crown"]);
     // The borderless land (TODO 4.56): the split pair — no crown — and,
@@ -155,12 +162,12 @@ describe("where the pieces are declared", () => {
     expect(anatomyDefaults("m15borderlessland")).toEqual({ twoColor: true, collector: "off", stamp: "auto", nicknamePlate: true });
     expect(getFrameProfile("m15borderlessland").overlays?.map((slot) => slot.anatomy)).toEqual(["holoStamp"]);
     expect(getFrameProfile("m15borderlessland").crownMasters).toBeUndefined();
-    expect(frameAnatomyOf("m15snow")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
-    expect(frameAnatomyOf("m15snowland")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
-    expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false });
+    expect(frameAnatomyOf("m15snow")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
+    expect(frameAnatomyOf("m15snowland")).toEqual({ crown: true, twoColor: ["split"], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
+    expect(frameAnatomyOf("m15devoid")).toEqual({ crown: false, twoColor: [], collector: true, stamp: true, dfcIcon: false, rulesAlign: true, border: false, listStamp: true });
     // The adventure frame (TODO 4.6f): the crown band and both dresses, beside
     // 4.26's page in the spell's colour; no stamp, no collector line.
-    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false, partColor: true });
+    expect(frameAnatomyOf("adventure")).toEqual({ crown: true, twoColor: ["split", "hybrid"], collector: false, stamp: false, dfcIcon: false, rulesAlign: true, border: false, partColor: true, listStamp: true });
     expect(anatomyDefaults("adventure")).toEqual({ crown: true, twoColor: true, partColor: true });
     expect(getFrameProfile("adventure").overlays?.map((slot) => slot.anatomy)).toEqual(["crown", "partPage"]);
     // A legacy template draws the m15 frame, so it has m15's anatomy.
@@ -176,7 +183,8 @@ describe("a new card (createCardAction, the creator's initial state)", () => {
     expect(anatomyDefaults("m15")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
     expect(anatomyDefaults("m15land")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
     expect(anatomyDefaults("m15pw")).toEqual({ collector: "off", stamp: "auto" });
-    expect(anatomyDefaults("m15token")).toEqual({ collector: "off" });
+    // (The arch token's gold crown, TODO 4.53b: on, as every crown.)
+    expect(anatomyDefaults("m15token")).toEqual({ crown: true, collector: "off" });
     expect(newCardFrameStyle({ template: "m15" }, "creature")).toEqual({ template: "m15", crown: true, twoColor: true, collector: "off", stamp: "auto" });
     // The AI jobs send no frame_style at all: the default template's pieces.
     expect(newCardFrameStyle({}, "creature")).toEqual({ crown: true, twoColor: true, collector: "off", stamp: "auto" });
@@ -255,9 +263,11 @@ describe("a new card (createCardAction, the creator's initial state)", () => {
     expect(newCardFrameStyle({ template: "m15borderlessland", twoColor: false }, "land")).toEqual({ template: "m15borderlessland", twoColor: false, collector: "off", stamp: "auto", nicknamePlate: true });
     // A token frame has the collector slot but no notch: the stamp's key
     // is dropped (4.9c — tokens print no stamp).
+    // (Its crown since TODO 4.53b: the arch's own gold band.)
     expect(newCardFrameStyle({ template: "m15token", finish: "regular", ...NEW_CARD_ANATOMY }, "token")).toEqual({
       template: "m15token",
       finish: "regular",
+      crown: true,
       collector: "off",
     });
   });

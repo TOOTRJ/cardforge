@@ -607,7 +607,21 @@ export function withVerification<
       !verifiedKeys.has(frameComboKey(input.onceVerified, colorKey)) &&
       verifiedKeys.has(frameComboKey(fallback.template, colorKey))
     ) {
-      match = { ...match, onceVerified: fallback.template, onceVerifiedMatch: fallback.match } as T;
+      // …and where the frame named once verified is built and only waits for
+      // its tick (`waits`: the Universes Beyond Vehicle, TODO 4.25 follow-up),
+      // the stand-in's answer says so — that frame isn't verified in the
+      // colour yet — and is marked `unverified` (the request log's "Not yet
+      // verified"), its gaps the stand-in's. (Never one of the
+      // NOT_YET_VERIFIED_REASONS: a second pass must not read it as an exact
+      // match downgraded — withoutPreviousVerdicts.)
+      const after: NonNullable<FrameMatch["onceVerifiedMatch"]> = fallback.waits
+        ? {
+            status: "nearest",
+            reason: `PipGlyph's ${FRAME_TEMPLATE_LABELS[input.onceVerified]} frame isn't verified in ${colorWord(colorKey)} yet`,
+            ...(fallback.match.gaps ? { gaps: fallback.match.gaps } : {}),
+          }
+        : fallback.match;
+      match = { ...match, onceVerified: fallback.template, onceVerifiedMatch: after, ...(fallback.waits ? { unverified: true as const } : {}) } as T;
     }
   }
   const landing = match.landOnOnceVerified;
