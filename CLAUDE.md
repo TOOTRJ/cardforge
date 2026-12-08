@@ -847,9 +847,20 @@ Rules and gotchas:
   (`lib/creator/token-frame-auto.ts`, wired into the form's round-11 effect;
   `docs/FRAMES.md` "Full-art tokens"). Its crown and two-colour split are
   ADDITIONS (4.48's last pieces): CC's floating crown band
-  (`M20_TOKEN_CROWN`, `tokens: true` — the ONE crown a Legendary token
-  qualifies for, `qualifiesForCrown(facts, tokens)`) and `<pair>` masters
-  whose P/T is the grey `c` plate (`FrameProfile.twoColorPlate`). The Nyx
+  (`M20_TOKEN_CROWN`, `tokens: true` — a crown a Legendary token qualifies
+  for, `qualifiesForCrown(facts, tokens)`) and `<pair>` masters whose P/T is
+  the grey `c` plate (`FrameProfile.twoColorPlate`). The 2014–19 arch's crown
+  (4.53b, an ADDITION) is ONE gold band on all six arch entries
+  (`ARCH_TOKEN_CROWN`, `m15tokencrown/m`, `tokens: true`, every colour key
+  mapped to `m` — print's arch crown is gold whatever the colour; never a band
+  per colour, never a pair): PipGlyph's own TONE of the published
+  `m20tokencrown/m` onto print's deeper gold
+  (`scripts/build-token-arch-crown.mjs`, the numbers in
+  `scripts/lib/token-arch-crown.mjs`; bucket only), its place the band's as
+  drawn. A legendary token printed WITHOUT a crown (every one before
+  Dominaria) imports with the switch OFF (`crownSwitchFromPrinting` judges
+  tokens as crowned: both token designs draw one) — never the new-card
+  default. `docs/FRAMES.md` "The arch token's crown (4.53b)". The Nyx
   dress (4.51, an ADDITION): six more STORED templates `m20tokennyx…` /
   `m20tokenartifactnyx…` — the starfield in the NAME PILL only, PipGlyph's
   composite over the published masters (`scripts/build-token-nyx.mjs`;
@@ -896,7 +907,17 @@ Rules and gotchas:
   typed in the field moves the words after it to Subtypes on blur
   (`splitTypedDash`; the card draws the dash itself — not on an edit, whose
   subtypes are locked), and a card-type change swaps the old type's word in
-  a typed line for the new one (`typesAfterCardTypeChange`). The bake's
+  a typed line for the new one (`typesAfterCardTypeChange`). The type line an
+  IMPORT writes stands as written (4.53b's check): `handleScryfallImport`
+  holds it per face (`useWrittenTypesHold`) and the Types-field sync skips
+  exactly that state, once — a printing whose `supertype` holds a word its
+  line doesn't print (T2XM #28 / TCM2 #15's "Legendary",
+  `legendaryTokenSupertype`) lost it to the re-read and saved crownless. The
+  words such a line leaves out on purpose (`wordsLineLeavesOut`, remembered
+  from the hold) stay out of the line and on the card through every later sync
+  (a type word on / off, the Legendary chip, a Types-field edit, a card-type
+  change); they stop being left out when typed into the line and are forgotten
+  with the text. A card with no such word syncs exactly as before. The bake's
   reads go through `selectBakeColumns` (`lib/cards/bake-select.ts`: the same
   read without `printed_types` on a database 0137 has not reached — remove
   it once 0137 is on production and dev).
