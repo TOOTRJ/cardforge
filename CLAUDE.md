@@ -311,6 +311,42 @@ Rules and gotchas:
   `lib/cards/faces.ts` is the one source of a double-faced card's cross-face
   data (`frontPreviewData` / `backPreviewData`; derived at render, never
   stored — a body-less `back_face` draws on the front's frame as today).
+  A double-faced face is one of THREE kinds (TODO 5.13a, owner round
+  2026-12-05): land, spell or WALKER (`dfcFaceKindOf`; a body says which it
+  dresses — `DfcProfile.land` / `.walker`, `dfcBodyFaceKind`), and `bodyFor`
+  keys its tables by the kind — never read every non-land type as a spell
+  (a planeswalker face derived the spell body by accident before 5.13a).
+  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits and a chip
+  offers is the subset with a body (`dfcFaceTypeHasBody`, any look or
+  family) — so until a walker body exists (5.13b transform, 5.13c modal) a
+  planeswalker face is refused as a TYPE in the old words and has no chip
+  (not even while a back holds the type), and a walker body dresses a
+  planeswalker face only (`dfcFrontTypeError`, `resolveDfcBackFace`) — a
+  BATTLE's planeswalker back too, body named or none, but where the battle
+  already holds one as a legacy back (its stored back on an edit; in a remix
+  the parent's, when the parent IS a battle and the sent back is that very
+  back, its words folded: `DfcBackGateInput.parent`), which it keeps. The AI never designs a walker face and the Q3 move
+  never adopts one (`DFC_NON_WALKER_FACE_TYPES`, owner Q10). The `spark`
+  family (ORI's `originpwdfc`, `dfcIconFamilyFromEffects`) is a walker
+  back's ALONE (owner Q3, `dfcFamilyFitsBack`): no spell or land back for it
+  in `bodyFor`, the gate refuses it over another back
+  (`DFC_SPARK_NEEDS_WALKER_BACK`), the creator's icon row offers it only with
+  a planeswalker back, the save takes only `SAVABLE_DFC_ICON_FAMILY_VALUES`
+  (the families a back body exists for — a test holds it to `bodyFor`) and
+  the AI jobs never (`DFC_NON_WALKER_ICON_FAMILIES`); until a spark back body
+  exists a STORED "spark" reads as arrows (`isDfcIconFamily` asks the
+  savable list — every reader of the key goes through it). A walker box's two
+  heights are TWINS keyed by TEMPLATE (`lib/cards/walker-row-twins.ts`
+  `WALKER_ROW_TWINS`, owner Q5; the creator's kind-keyed `ROW_DRESSES` is
+  derived from it): the back gate moves a STORED back body onto the height
+  its printed rows pick (`walkerRowCount` of the back's rules text, 4+ =
+  tall) on every save — the ONE exception to "the stored body wins" — and
+  only onto a twin published in the back's colour. A walker frame's rows may
+  END above the rules slot (`loyaltyRows.rowsBottomPct`, owner Q6: the modal
+  walker bodies stop at the flipside strip) — read through
+  `loyaltyRowsRect` / `LoyaltyRowsInput.rowsBottomPct`; declare it only
+  with BOTH renderers' row boxes reading `loyaltyRowsRect` (a test refuses a
+  declaration until then).
   The transform bodies (5.1a: `m15dfcfront`, `m15dfcback`, `m15dfcbackleft`
   and the land pair) draw their icon rider, reverse P/T and colour dot from
   that `dfc` block — never from the `dfcIcon` switch (off for an absent
