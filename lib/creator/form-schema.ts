@@ -45,7 +45,17 @@ import {
   loyaltyCostSchema,
 } from "@/lib/validation/card";
 import { dfcFrontBodyFor, dfcLayoutForCard, kindFromCard } from "@/lib/creator/card-kinds";
-import { colorlessFaceAllowed, colorlessFaceFits, dfcLookOf, isDfcFaceType, isSagaFront, type DfcIconFamily } from "@/lib/cards/dfc";
+import {
+  colorlessFaceAllowed,
+  colorlessFaceFits,
+  dfcFaceKindOf,
+  dfcFaceTypeHasBody,
+  dfcLookOf,
+  isBattleFront,
+  isDfcFaceType,
+  isSagaFront,
+  type DfcIconFamily,
+} from "@/lib/cards/dfc";
 import { creatorBackBodyFor } from "@/lib/creator/saga-back";
 import { SAGA_TWO_FACES_COLOURLESS } from "@/lib/creator/saga-faces";
 import { dfcFamilyOf, dfcFrontColorError, dfcFrontTypeError, DFC_BACK_TYPE_REFUSED, DFC_COLORLESS_NEEDS_ARTIFACT, DFC_SEE_THROUGH_UNVERIFIED } from "@/lib/cards/dfc-gate";
@@ -337,8 +347,23 @@ export function cardFormSchemaFor(
       // transform front: dfcLayoutForCard.)
       const dfcLayout = dfcLayoutForCard(dfcKind, values.frame_style?.template);
       const dfcLook = dfcLookOf(values.frame_style?.template);
+      // A NEW battle's back typed Planeswalker (a split's right half carried
+      // onto the Battle kind): no walker body exists yet (TODO 5.13a), so
+      // the server gate refuses it — said here, in its words. Never on an
+      // edit or a remix: a battle that holds such a back as a legacy back
+      // keeps it there, as the gate does.
+      if (
+        backBody.mode === "create" &&
+        isBattleFront(values.frame_style?.template) &&
+        dfcFaceKindOf(back.card_type) === "walker" &&
+        !dfcFaceTypeHasBody("transform", "back", back.card_type)
+      ) {
+        ctx.addIssue({ code: "custom", path: ["back_face", "card_type"], message: DFC_BACK_TYPE_REFUSED });
+      }
       if (dfcLayout && (isSagaFront(values.frame_style?.template) || dfcFrontBodyFor(dfcKind, values.card_type, dfcLook))) {
-        if (!isDfcFaceType(back.card_type)) {
+        // (The server gate's type rule: a face type with a back body for the
+        // layout — no planeswalker until the walker bodies, TODO 5.13a.)
+        if (!isDfcFaceType(back.card_type) || !dfcFaceTypeHasBody(dfcLayout, "back", back.card_type)) {
           ctx.addIssue({ code: "custom", path: ["back_face", "card_type"], message: DFC_BACK_TYPE_REFUSED });
         } else {
           // The body the save stores — the server gate's answer

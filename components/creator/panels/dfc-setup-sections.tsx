@@ -3,8 +3,10 @@
 // The Card step's double-faced rows (TODO 5.2; design 2026-10-02 §4):
 //
 //   • DfcFaceTypeSection — the FRONT face's type, one chip row under the
-//     kind chips (as the token's types sit there): the six wave-1 face
-//     types (DFC_FACE_TYPES; walker faces wait, owner Q2). The body follows
+//     kind chips (as the token's types sit there): the face types with a
+//     front body for the kind's layout (DFC_FACE_TYPES, dfcFaceTypeHasBody —
+//     wave 1's six; the planeswalker shows once a walker body exists, TODO
+//     5.13). The body follows
 //     the type — the land front for a land, the spell front for the rest
 //     (dfcFrontBodyFor) — so a hand-made modal card can be ZNR's spell //
 //     land. The orchestrator writes both and keeps the colour verified.
@@ -13,7 +15,9 @@
 //     2022-11), the sun / moon, the full moon / Emrakul, the compass / land
 //     and the fans, each one chip away. The family picks the BACK body too
 //     (lib/cards/dfc.ts bodyFor): the four left families move the back's
-//     icon to the left well. A modal card's housing has no family.
+//     icon to the left well. The spark / planeswalker pair (TODO 5.13a) is
+//     offered only with a planeswalker back (owner Q3). A modal card's
+//     housing has no family.
 //
 // Both are chip rows in existing sections of the stepper; nothing moves
 // (6.29 stays last). The family chips are rendered again on the Identity
@@ -26,11 +30,22 @@ import { FrameThumb, SoonBadge } from "@/components/creator/frame-pickers";
 import { SetupSection } from "@/components/creator/panels/setup-section";
 import { CARD_TYPE_OPTIONS } from "@/components/creator/field-group";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
-import { DEFAULT_DFC_ICON, DEFAULT_DFC_LOOK, DFC_ICON_FAMILY_VALUES, type DfcIconFamily, type DfcLook } from "@/lib/cards/dfc";
+import {
+  DEFAULT_DFC_ICON,
+  DEFAULT_DFC_LOOK,
+  DFC_ICON_FAMILY_VALUES,
+  WALKER_BACK_DFC_ICON,
+  dfcFaceTypeHasBody,
+  dfcFamilyFitsBack,
+  isDfcIconFamily,
+  type DfcIconFamily,
+  type DfcLook,
+} from "@/lib/cards/dfc";
 import {
   DFC_FACE_TYPES,
   KIND_DEFS,
   dfcFrontBodyFor,
+  dfcLayoutForKind,
   type CardKind,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
@@ -43,6 +58,7 @@ export const DFC_ICON_FAMILY_COPY: Record<DfcIconFamily, { label: string; descri
   moon: { label: "Moon / Emrakul", description: "Eldritch Moon's meld and Eldrazi backs: the full moon, then Emrakul" },
   compass: { label: "Compass / land", description: "Ixalan's explorers: the compass on the front, the land on the back" },
   fan: { label: "Fans", description: "Kamigawa: Neon Dynasty's sagas: a closed fan, then an open one" },
+  spark: { label: "Spark / planeswalker", description: "Magic Origins' planeswalkers: the spark on the front, the planeswalker icon at the left of the back" },
 };
 
 export function DfcFaceTypeSection({
@@ -63,8 +79,15 @@ export function DfcFaceTypeSection({
   look?: DfcLook;
 }) {
   const current = (cardType || KIND_DEFS[kind].cardType) as CardType;
-  const options: ChipOption<CardType>[] = CARD_TYPE_OPTIONS.filter((option) =>
-    (DFC_FACE_TYPES as readonly string[]).includes(option.value),
+  const layout = dfcLayoutForKind(kind);
+  // A face type with no front body for the layout on any look (the
+  // planeswalker until the walker bodies, TODO 5.13) isn't a chip at all —
+  // no body, no chip.
+  const options: ChipOption<CardType>[] = CARD_TYPE_OPTIONS.filter(
+    (option) =>
+      (DFC_FACE_TYPES as readonly string[]).includes(option.value) &&
+      layout !== null &&
+      dfcFaceTypeHasBody(layout, "front", option.value),
   ).map((option) => {
     const body = dfcFrontBodyFor(kind, option.value, look);
     // A type whose front body isn't verified in ANY colour is dark; one
@@ -120,6 +143,7 @@ export function DfcIconFamilySection({
   title = "Transform icons",
   testId = "dfc-icon-family",
   look = DEFAULT_DFC_LOOK,
+  backFaceType = null,
 }: {
   /** The card's family (frame_style.dfcIcon); absent reads as `arrows`. */
   family: DfcIconFamily | string | null | undefined;
@@ -129,11 +153,20 @@ export function DfcIconFamilySection({
   /** The card's look (TODO 5.7): the borderless back exists for the
    *  arrows only, so the other pairs are off there. */
   look?: DfcLook;
+  /** The back face's type: the spark / planeswalker pair is a walker back's
+   *  alone (TODO 5.13a, owner Q3) — no chip without one, and none at all
+   *  until the save takes the spark (SAVABLE_DFC_ICON_FAMILY_VALUES: once a
+   *  spark back body exists; 5.13d passes the type). */
+  backFaceType?: string | null;
 }) {
-  const current: DfcIconFamily = (DFC_ICON_FAMILY_VALUES as readonly string[]).includes(family ?? "")
-    ? (family as DfcIconFamily)
-    : "arrows";
-  const options: ChipOption<DfcIconFamily>[] = DFC_ICON_FAMILY_VALUES.map((value) => {
+  // (A family the save takes — a stored "spark" reads as arrows until a
+  // spark back body exists, TODO 5.13a.)
+  const current: DfcIconFamily = isDfcIconFamily(family) ? family : "arrows";
+  // The spark: only once the save takes it AND over a planeswalker back.
+  const offered = DFC_ICON_FAMILY_VALUES.filter(
+    (value) => value !== WALKER_BACK_DFC_ICON || (isDfcIconFamily(value) && dfcFamilyFitsBack(value, backFaceType)),
+  );
+  const options: ChipOption<DfcIconFamily>[] = offered.map((value) => {
     const off = look === "borderless" && value !== DEFAULT_DFC_ICON && value !== current;
     return {
       value,

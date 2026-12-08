@@ -26,12 +26,23 @@ import {
   FRAME_TEMPLATE_SET,
   FRAME_TEMPLATE_VALUES,
   type CardType,
-  type FaceContent,
   type FrameEra,
   type FrameTemplate,
 } from "@/types/card";
-import { resolveLoyaltyRows } from "@/lib/cards/face-content";
-import { DEFAULT_DFC_ICON, DEFAULT_DFC_LOOK, DFC_FACE_TYPES, bodyFor, dfcBodyOf, isSagaFront, type DfcLayout, type DfcLook } from "@/lib/cards/dfc";
+import { TALL_WALKER_MIN_ROWS, WALKER_ROW_TWINS, walkerRowCount } from "@/lib/cards/walker-row-twins";
+import {
+  DEFAULT_DFC_ICON,
+  DEFAULT_DFC_LOOK,
+  DFC_FACE_TYPES,
+  DFC_NON_WALKER_FACE_TYPES,
+  bodyFor,
+  dfcBodyFaceKind,
+  dfcBodyOf,
+  dfcFaceKindOf,
+  isSagaFront,
+  type DfcLayout,
+  type DfcLook,
+} from "@/lib/cards/dfc";
 import {
   TOKEN_TYPE_WORDS,
   hasRulesBoxText,
@@ -381,12 +392,15 @@ export const LAYOUT_KIND_CARD_TYPES: Readonly<Record<LayoutKind, readonly CardTy
   // The transform front (TODO 5.1a; design §4): every permanent and spell
   // type a 2015-frame transform printed — creatures, artifacts (LCI #60),
   // enchantments (XLN #22, the VOW auras), lands (INR #287 on the land
-  // front), instants and sorceries; walkers wait (5.13, ask first), sagas
-  // and battles are their own bodies (5.5).
-  transform: DFC_FACE_TYPES,
+  // front), instants and sorceries. A planeswalker face (Garruk Relentless,
+  // Arlinn Kord) is a double-faced face type since TODO 5.13a but wears only
+  // a walker body, and the kind's templates have no loyalty slot until one
+  // exists: it joins here with the walker FRONT bodies (5.13b / 5.13d).
+  // Sagas and battles are their own bodies (5.5).
+  transform: DFC_NON_WALKER_FACE_TYPES,
   // The modal front (5.2 names it, 5.1b draws it): the same six — ZNR's
   // spell // land, KHM's and STX's creatures and artifacts.
-  mdfc: DFC_FACE_TYPES,
+  mdfc: DFC_NON_WALKER_FACE_TYPES,
 };
 
 /**
@@ -2162,54 +2176,56 @@ export function followTokenTextBox(input: {
 // (lib/creator/frame-random.ts) take the same rule. An unverified tall
 // frame never replaces a verified one: the card keeps its frame and the
 // creator says so, as the token text box does.
-export const TALL_WALKER_MIN_ROWS = 4;
-const ROW_DRESSES: Partial<Record<CardKind, Partial<Record<FrameTemplate, FrameTemplate>>>> = {
-  planeswalker: { m15borderlesspw: "m15borderlesspwtall" },
-};
+//
+// The twins themselves are keyed by TEMPLATE (TODO 5.13a,
+// lib/cards/walker-row-twins.ts WALKER_ROW_TWINS: the double-faced walker
+// bodies have twins too, and a BACK body has no kind); a card follows its
+// rows here only on the template of its OWN kind — the planeswalker kind's
+// regular frame; a walker FRONT body's (5.13b+) the double-faced kind's
+// (dfcKindFor) — so a card of another kind on one of these frames is left
+// alone, as before.
+export { TALL_WALKER_MIN_ROWS, walkerRowCount };
 
-/** The ability rows a planeswalker PRINTS: one per loyalty ability, and one
- *  for each run of static abilities (the prints set consecutive statics in
- *  one row). The abilities are the renderers' own (resolveLoyaltyRows: the
- *  structured rows when there are any, else a line of the rules text each);
- *  `editorRows` are the creator's row editor (liveFaceContent: the rows with
- *  text, when there are any). */
-export function walkerRowCount(input: {
-  faceContent?: FaceContent | null;
-  rulesText?: string | null;
-  editorRows?: readonly { cost?: string | null; text: string }[] | null;
-}): number {
-  const edited = (input.editorRows ?? []).filter((row) => row.text.trim());
-  const abilities =
-    edited.length > 0
-      ? edited.map((row) => ({ cost: row.cost?.trim() ? row.cost : null }))
-      : resolveLoyaltyRows(input.faceContent, input.rulesText);
-  let rows = 0;
-  let inStatics = false;
-  for (const ability of abilities) {
-    const isStatic = !ability.cost;
-    if (!isStatic || !inStatics) rows += 1;
-    inStatics = isStatic;
+/** The kind whose cards wear a twin's regular template as their own: a
+ *  double-faced FRONT body's kind, no kind for a back body (no card's
+ *  template), else the planeswalker kind. */
+function rowTwinKind(template: FrameTemplate): CardKind | null {
+  const body = dfcBodyOf(template);
+  if (body) return body.role === "front" ? dfcKindFor(template) : null;
+  return "planeswalker";
+}
+
+/** The kind's row dresses, regular → tall (read lazily: dfcKindFor's
+ *  tables are declared further down this module). */
+let rowDresses: Partial<Record<CardKind, Partial<Record<FrameTemplate, FrameTemplate>>>> | null = null;
+function rowDressesOf(kind: CardKind): Partial<Record<FrameTemplate, FrameTemplate>> {
+  if (!rowDresses) {
+    rowDresses = {};
+    for (const [regular, tall] of Object.entries(WALKER_ROW_TWINS) as [FrameTemplate, FrameTemplate][]) {
+      const owner = rowTwinKind(regular);
+      if (owner) rowDresses[owner] = { ...rowDresses[owner], [regular]: tall };
+    }
   }
-  return rows;
+  return rowDresses[kind] ?? {};
 }
 
 /** True when the template is a frame the kind wears by its row count (the
  *  tall borderless planeswalker): the pickers don't offer it. */
 export function isRowDress(kind: CardKind, template: FrameTemplate): boolean {
-  return Object.values(ROW_DRESSES[kind] ?? {}).includes(template);
+  return Object.values(rowDressesOf(kind)).includes(template);
 }
 
 /** True when the template has a row dress (the regular borderless
  *  planeswalker): the Variations section says the box follows the rows. */
 export function hasRowDress(kind: CardKind, template: FrameTemplate): boolean {
-  return ROW_DRESSES[kind]?.[template] !== undefined;
+  return rowDressesOf(kind)[template] !== undefined;
 }
 
 /** The frame a row dress re-dresses (m15borderlesspwtall →
  *  m15borderlesspw); any other template as it is — what the Variations
  *  chips compare against. */
 export function rowDressBaseFor(kind: CardKind, template: FrameTemplate): FrameTemplate {
-  for (const [base, tall] of Object.entries(ROW_DRESSES[kind] ?? {}) as [FrameTemplate, FrameTemplate][]) {
+  for (const [base, tall] of Object.entries(rowDressesOf(kind)) as [FrameTemplate, FrameTemplate][]) {
     if (template === tall) return base;
   }
   return template;
@@ -2223,7 +2239,7 @@ export function rowDressBaseFor(kind: CardKind, template: FrameTemplate): FrameT
  * is.
  */
 export function walkerRowsFrameFor(kind: CardKind, template: FrameTemplate, rows: number): FrameTemplate {
-  for (const [base, tall] of Object.entries(ROW_DRESSES[kind] ?? {}) as [FrameTemplate, FrameTemplate][]) {
+  for (const [base, tall] of Object.entries(rowDressesOf(kind)) as [FrameTemplate, FrameTemplate][]) {
     if (template !== base && template !== tall) continue;
     return rows >= TALL_WALKER_MIN_ROWS ? tall : base;
   }
@@ -2503,7 +2519,9 @@ export function dfcFrontDressesKind(template: FrameTemplate, kind: CardKind): bo
   const cardType = KIND_DEFS[kind].cardType;
   if (KIND_DEFS[kind].layoutTemplates) return false;
   if (!(LAYOUT_KIND_CARD_TYPES[dfcKind as LayoutKind] ?? []).includes(cardType)) return false;
-  return body.land ? cardType === "land" : cardType !== "land";
+  // The land front a land, a walker front (TODO 5.13a) a planeswalker, the
+  // spell front everything else.
+  return dfcBodyFaceKind(template) === dfcFaceKindOf(cardType);
 }
 
 /** The double-faced kind a BODY belongs to — a front body's own kind, or

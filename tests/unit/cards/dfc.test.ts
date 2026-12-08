@@ -4,6 +4,7 @@ import {
   dfcIconFamilyForBackBody,
   DEFAULT_DFC_ICON,
   DFC_ICON_FAMILY_VALUES,
+  DFC_NON_WALKER_ICON_FAMILIES,
   backBodyError,
   bodyFor,
   colorlessFaceAllowed,
@@ -20,7 +21,7 @@ import {
 import { CARD_FACE_VALUES, isCardFace, parseCardFace, scryfallFaceIndex } from "@/lib/cards/card-face";
 import { frameProfileOverrideSchema } from "@/lib/cards/profile-override";
 import { DFC_ICON_RIDER, getFrameProfile } from "@/lib/cards/template-layout";
-import { FRAME_TEMPLATE_VALUES } from "@/types/card";
+import { FRAME_TEMPLATE_VALUES, SAVABLE_DFC_ICON_FAMILY_VALUES } from "@/types/card";
 
 // ---------------------------------------------------------------------------
 // TODO 5.0a / 5.1a — lib/cards/dfc.ts on the REAL profiles: the five
@@ -32,10 +33,11 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 // ---------------------------------------------------------------------------
 
 describe("the vocabulary", () => {
-  it("five families, arrows the default (owner decision Q5); spark waits for the walker bodies (5.13)", () => {
-    expect([...DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan"]);
+  it("five families a value reads as, arrows the default (owner decision Q5); the spark is in the vocabulary (TODO 5.13a) but reads as none until a walker back exists", () => {
+    expect([...DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan", "spark"]);
+    expect([...SAVABLE_DFC_ICON_FAMILY_VALUES]).toEqual(["arrows", "sunmoon", "moon", "compass", "fan"]);
     expect(DEFAULT_DFC_ICON).toBe("arrows");
-    for (const family of DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
+    for (const family of SAVABLE_DFC_ICON_FAMILY_VALUES) expect(isDfcIconFamily(family), family).toBe(true);
     for (const bad of ["spark", "Arrows", "", null, undefined, 1, true, {}, ["arrows"]]) expect(isDfcIconFamily(bad), String(bad)).toBe(false);
   });
 });
@@ -111,7 +113,12 @@ describe("the transform bodies (5.1a), the modal bodies (5.1b) and every other t
       }
     }
     expect(bodyFor("transform", "front", "land")).toBe("m15dfclandfront");
-    for (const family of DFC_ICON_FAMILY_VALUES) expect(bodyFor("transform", "back", "land", family), family).toBe("m15dfclandback");
+    for (const family of DFC_NON_WALKER_ICON_FAMILIES) expect(bodyFor("transform", "back", "land", family), family).toBe("m15dfclandback");
+    // The spark (TODO 5.13a, owner Q3) is a walker back's alone: no spell or
+    // land back wears it — and its front is the spell front, as ORI prints.
+    expect(bodyFor("transform", "back", "land", "spark")).toBeNull();
+    expect(bodyFor("transform", "back", "creature", "spark")).toBeNull();
+    expect(bodyFor("transform", "front", "creature", "spark")).toBe("m15dfcfront");
     expect(transformBackBodyFor("sunmoon", "creature")).toBe("m15dfcbackleft");
     expect(transformBackBodyFor("arrows", "land")).toBe("m15dfclandback");
     // The modal rows (5.1b): the spell pair for every non-land face, the

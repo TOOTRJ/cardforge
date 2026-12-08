@@ -17,7 +17,7 @@ import {
   CARD_FINISH_VALUES,
   CARD_TYPE_VALUES,
   COLOR_IDENTITY_VALUES,
-  DFC_ICON_FAMILY_VALUES,
+  SAVABLE_DFC_ICON_FAMILY_VALUES,
   RULES_ALIGN_VALUES,
   CARD_BORDER_VALUES,
   FRAME_TEMPLATE_VALUES,
@@ -335,10 +335,11 @@ const frameStyleBaseSchema = z
     // absent (a card from before the stamp).
     stamp: z.enum(HOLO_STAMP_SWITCH_VALUES).optional(),
     // The transform icon family (TODO 5.0a, lib/cards/dfc.ts): one of the
-    // five families or absent. The save drops it on any template that is
-    // not a transform front body (normalizeAnatomy) — none exists until
-    // 5.1a, so no stored card can carry it yet.
-    dfcIcon: z.enum(DFC_ICON_FAMILY_VALUES).optional(),
+    // families a back body exists for (SAVABLE_DFC_ICON_FAMILY_VALUES — the
+    // five; the spark waits for the walker backs, TODO 5.13a) or absent. The
+    // save drops it on any template that is not a transform front body
+    // (normalizeAnatomy).
+    dfcIcon: z.enum(SAVABLE_DFC_ICON_FAMILY_VALUES).optional(),
     // The rules text's alignment (TODO 4.21e, FrameProfile.rulesAlignSwitch):
     // the form's "left" or "center". The save stores "center" only, and only
     // on a template that offers the choice (normalizeAnatomy).
@@ -392,8 +393,9 @@ export const frameAnatomyPatchSchema = z
     stamp: z.enum(HOLO_STAMP_SWITCH_VALUES).optional(),
     // The transform icon family (TODO 5.0a): a family only — there is no
     // "off" (a transform card always wears one); the save drops it off any
-    // template that is not a transform front body.
-    dfcIcon: z.enum(DFC_ICON_FAMILY_VALUES).optional(),
+    // template that is not a transform front body. The savable ones, as the
+    // create's (the spark waits for the walker backs, TODO 5.13a).
+    dfcIcon: z.enum(SAVABLE_DFC_ICON_FAMILY_VALUES).optional(),
     // The rules text's alignment (TODO 4.21e): "center", or "left" to take
     // a stored "center" off.
     rulesAlign: z.enum(RULES_ALIGN_VALUES).optional(),

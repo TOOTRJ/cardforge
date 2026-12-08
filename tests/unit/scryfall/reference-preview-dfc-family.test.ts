@@ -96,6 +96,8 @@ const GLYPH: Record<DfcIconFamily, { front: string; back: string }> = {
   moon: { front: "fullmoon", back: "emrakul" },
   compass: { front: "compass", back: "land" },
   fan: { front: "fanclosed", back: "fanopen" },
+  // (ORI's walkers and M19's Bolas, TODO 5.13a: a walker back's family.)
+  spark: { front: "spark", back: "planeswalker" },
 };
 
 /** The bodies whose well the rider fills: the two left-well faces and the

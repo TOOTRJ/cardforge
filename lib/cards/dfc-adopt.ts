@@ -40,8 +40,8 @@
 // double-faced twin of its own — m15 (or no template, drawn as m15),
 // m15devoid, m15snow, m15artifact (DFC_ADOPTABLE_FRONTS; the devoid or snow
 // dress is lost on the move and the hint says so) — with a legacy back
-// whose faces are both wave-1 face types (DFC_FACE_TYPES) and whose back is
-// no walker (no loyalty). The two on `m15borderless` wait for the
+// whose faces are both wave-1 face types (DFC_NON_WALKER_FACE_TYPES: no
+// planeswalker face) and whose back is no walker (no loyalty). The two on `m15borderless` wait for the
 // borderless DFC bodies (5.7), a walker back for the walker bodies (5.13,
 // ask first); a row on an inline layout — the adventure on m15's storybook
 // page is a second PANEL, not a face — is on another template and never
@@ -57,6 +57,7 @@ import {
   IXALAN_LAND_BACK_BODY,
   bodyFor,
   dfcBodyOf,
+  dfcFaceKindOf,
   isDfcFaceType,
   withTransformBackShape,
   type DfcLayout,
@@ -155,8 +156,9 @@ function candidateOf(
   const template = normalizeFrameTemplate((card.frame_style as { template?: string } | null | undefined)?.template);
   if (!DFC_ADOPTABLE_FRONTS.includes(template)) return null;
   if (!isDfcFaceType(card.card_type) || !isDfcFaceType(back.card_type)) return null;
-  // A walker back (Chrollo's Tibalt) waits for the walker bodies.
-  if (back.loyalty) return null;
+  // A walker face — the front's or the back's (Chrollo's Tibalt) — waits for
+  // the walker bodies (TODO 5.13): the move is wave 1's six face types.
+  if (dfcFaceKindOf(card.card_type) === "walker" || dfcFaceKindOf(back.card_type) === "walker" || back.loyalty) return null;
   // An ADVENTURE stored as a back face (production's ninth row: a creature
   // on m15 whose "back" is a costed instant or sorcery — the storybook
   // page, not a face) is never offered: the Adventure kind is a remix away.

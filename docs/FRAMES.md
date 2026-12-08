@@ -15317,6 +15317,85 @@ which also print the nickname line), the Marvel strip form (MSH / SPM's
 'Extended Art (Front / Back)' and the modal extended pack: 60 transform +
 24 modal printings — a follow-up), the walker faces (5.13, ask first).
 
+### Double-faced walker faces: the plumbing (5.13a)
+
+TODO 5.13a, 2026-12-06 (`feat/dfc-walker-plumbing`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"). The vocabulary for planeswalker faces on the double-faced
+cards — with NO walker body declared, so nothing is offered and nothing
+moves (0 px; the PR's replay: every fixture printing's import, remix,
+estimate and Bulk Customize / Re-art plan byte-identical to `main`'s on no
+list, the seed list and everything ticked).
+
+- **The walker face kind.** `DfcFaceKind` is `land | spell | walker`
+  (`dfcFaceKindOf`: a planeswalker face is a walker face); a body declares
+  `DfcProfile.walker` (none does yet — 5.13b's transform bodies, 5.13c's
+  modal ones) and dresses a planeswalker face only, as a land body a land
+  (`dfcBodyFaceKind`). `bodyFor` keys its tables by the face kind, so a
+  planeswalker face has NO body until a `…/walker` row exists — before
+  5.13a the key read every type but a land as a spell, and a planeswalker
+  face silently derived the SPELL body (unreachable from a stored card or an
+  import: the gates refused the type first, the import drops a walker face).
+- **The face types.** `DFC_FACE_TYPES` gains `planeswalker`; what the
+  gates admit and the creator offers is the subset with a body
+  (`dfcFaceTypeHasBody`, any look or family), so a planeswalker face is
+  refused as a TYPE in the words it always had (`DFC_BACK_TYPE_REFUSED`,
+  `DFC_FRONT_TYPE_REFUSED`) and has no chip — not even while a back HOLDS the
+  type (a split's right half carried onto Battle / Transform: no chip picked,
+  the row reads "Creature", as before). The Transform / Modal kinds'
+  `LAYOUT_KIND_CARD_TYPES` keep the six until a walker FRONT body gives
+  their templates a loyalty slot (5.13b / 5.13d; a layout kind lists a type
+  only where its template has the stat slot). `dfcFrontTypeError` matches the body's face kind (a
+  walker face on a spell or land body, or another face on a walker body:
+  `DFC_FRONT_WALKER_MISMATCH`). The AI designs no walker face (owner Q10:
+  `DFC_NON_WALKER_FACE_TYPES` on both faces), and the Q3 move adopts none.
+- **A battle's planeswalker back** (#876's independent check): the creator
+  named the ▼ back for it before 5.13a (`bodyFor`'s old key) and the gate
+  refused that; with no body named it would have been kept as a legacy back.
+  The gate refuses a planeswalker back on a battle too — body named or none
+  — and the form says so on a NEW battle (`back_face.card_type`), except
+  where the battle already HOLDS one as a legacy back (an import from before
+  the walker-face drop): its stored back on an edit; in a remix, the parent's
+  when the parent IS a battle and the sent back is that very back — its card
+  type and words, folded (`DfcBackGateInput.parent`, read once by
+  `createCardAction` for that shape only; a parent it can't read fails as
+  every such remix does, "The card to remix could not be found."). Crafted
+  edits main kept are refused (a battle's legacy creature or land back
+  retyped Planeswalker, a back-less battle given a walker back); the creator
+  can't send them.
+- **The spark family** (`spark`: ORI's walkers and M19's Bolas — the
+  `spark` glyph on the front, `planeswalker` in the back's left well) is a
+  walker back's alone (owner Q3, `dfcFamilyFitsBack`): `bodyFor` names no
+  spell or land back for it, the gate refuses it over any other back
+  (`DFC_SPARK_NEEDS_WALKER_BACK`), the Transform icons row offers it only
+  with a planeswalker back (`DfcIconFamilySection backFaceType`), the save
+  takes only `SAVABLE_DFC_ICON_FAMILY_VALUES` (the families a back body
+  exists for — a test holds the list to `bodyFor`) and the AI's jobs none
+  (`DFC_NON_WALKER_ICON_FAMILIES`). Until a spark back body exists a STORED
+  or sent "spark" reads as before 5.13a — as `arrows` (`isDfcIconFamily`
+  asks the savable list: the gate's `dfcFamilyOf`, `dfcIconOf`, anatomy's
+  normalizer and the creator), so a row a direct write gave it draws, edits
+  and remixes exactly as on `main` (`dfc-walker-stored-main.test.ts`); the
+  Q3 refusal and the chip wait for that day. `dfcIconFamilyFromEffects` reads it from
+  `originpwdfc`; the import's walker-face drop keeps it off every card until
+  5.13e, and the admin reference preview draws it only where the printing's
+  back has its body (none yet: ORI's fronts keep the ▲ there).
+- **The walker box's two heights are keyed by TEMPLATE**
+  (`lib/cards/walker-row-twins.ts` `WALKER_ROW_TWINS`, owner Q5): today the
+  borderless walker's pair alone, which the creator's kind-keyed rule
+  (`ROW_DRESSES`, now derived from it) reads for the planeswalker kind as
+  before. Every walker double-faced body will have a tall twin, and the back
+  gate moves a STORED back body onto the height its printed rows pick
+  (`walkerRowCount` of the back's rules text, `TALL_WALKER_MIN_ROWS`) on
+  every save — the one exception to "the stored body wins" — onto a twin
+  published in the back's colour only. Nothing to act on until 5.13f.
+- **The rows' bottom** (owner Q6): `FrameProfile.loyaltyRows.rowsBottomPct`
+  ends the ability rows above the rules slot's bottom
+  (`LoyaltyRowsInput.rowsBottomPct`, `loyaltyRowsRect`) — the modal walker
+  bodies' rows stop at the flipside strip's top. No frame declares it: 5.13c
+  declares it with both renderers' row boxes reading `loyaltyRowsRect` (a
+  test fails on a declaration until then).
+
 ### The editor (5.2)
 
 TODO 5.2, 2026-10-02 (`feat/dfc-editor`, stacked on 5.1a). The Transform
