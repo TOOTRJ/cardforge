@@ -160,7 +160,7 @@ describe("the futureshifted imports", () => {
     const ticked = new Set([...M15_ERA, ...every("future"), FUTURE_LILAC_KEY, ...every("futureland")]);
     const land = (key: string, verified: ReadonlySet<string> = ticked) => finalizeImportMatch(mapScryfallToFormPatch(card(key)), verified);
     // Ghostfire: colourless, no artifact — the lilac frame `c`, once a `c`
-    // tick at v79 publishes it (FUTURE_LILAC_KEY); a `c` tick alone (v78:
+    // tick at v80 publishes it (FUTURE_LILAC_KEY); a `c` tick alone (v78:
     // the artifact frame) leaves it where main landed it.
     const ghostfire = land("fut-115");
     expect([ghostfire.frame_template, ghostfire.frame_match?.status]).toEqual(["future", "exact"]);
@@ -267,7 +267,7 @@ describe("the futureshifted imports", () => {
   });
 
   it("is never the AI's random pick — only a request by name lands there", () => {
-    // (The lilac `c` a tick at layout v79 publishes — lib/cards/future-ticks.ts.)
+    // (The lilac `c` a tick at layout v80 publishes — lib/cards/future-ticks.ts.)
     const verified = new Set([...every("m15"), ...every("m15artifact"), ...every("future"), FUTURE_LILAC_KEY]);
     const pool = new Set<string | null>();
     for (let i = 0; i < 400; i += 1) {
