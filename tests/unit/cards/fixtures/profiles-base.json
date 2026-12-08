@@ -2294,6 +2294,14 @@
     "uppercase": true
    },
    "label": "M15 Universes Beyond Vehicle",
+   "listStamp": {
+    "fillHex": "#f4eee2",
+    "glyph": {
+     "leftPx": 39.4,
+     "scale": 1.99,
+     "topPx": 1966.7
+    }
+   },
    "nickname": {},
    "overlays": [
     {
