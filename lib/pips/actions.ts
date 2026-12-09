@@ -13,6 +13,7 @@ import {
 } from "@/lib/media/upload-rate-limit";
 import { deleteCustomPipRow, finishPipChange, removeCustomPipObject } from "@/lib/pips/remove-pip";
 import { writeCustomPip } from "@/lib/pips/write-pip";
+import { pipFileProblem } from "@/lib/pips/pip-upload-limits";
 import {
   isCustomPipSymbol,
   type CustomPipSymbol,
@@ -22,9 +23,11 @@ import {
 // Custom pip writes — upload/replace and remove a per-user pip icon.
 //
 // Upload hardening mirrors lib/cards/upload-art-server.ts: auth gate, size
-// cap, Sharp byte-sniff (rejects SVG and non-images), then the bytes are
-// NORMALIZED to a 256×256 PNG (cover crop, transparency preserved) so every
-// stored pip is a uniform square the renderers can trust.
+// cap (lib/pips/pip-upload-limits.ts — 4 MB fits a Vercel Function's request
+// body, so the file rides this action), Sharp byte-sniff (rejects SVG and
+// non-images), then the bytes are NORMALIZED to a 256×256 PNG (cover crop,
+// transparency preserved) so every stored pip is a uniform square the
+// renderers can trust.
 //
 // The write itself — staging, the scan, the canonical object, the row and the
 // re-bake — is THE custom-pip write, lib/pips/write-pip.ts (Pip Forge's
@@ -34,14 +37,7 @@ import {
 // only inside the signed-in user's folder (lib/media/user-storage.ts).
 // ---------------------------------------------------------------------------
 
-const MAX_BYTES = 4 * 1024 * 1024;
 const PIP_SIZE = 256;
-
-const ALLOWED_DECLARED_MIME_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-]);
 
 export type CustomPipActionResult =
   | { ok: true; symbol: CustomPipSymbol; imageUrl: string | null }
@@ -61,7 +57,7 @@ export async function saveCustomPipAction(
   if (!user) {
     return { ok: false, error: "Sign in to customize pips." };
   }
-  // 30 a minute / 300 a day per user (lib/media/upload-rate-limit.ts) — one
+  // The per-user upload limit (lib/media/upload-rate-limit.ts) — one
   // pip is one upload, however many objects it stages.
   const limit = await checkUploadRateLimit(user.id);
   if (!limit.ok) return uploadRateLimitFailure(limit);
@@ -76,14 +72,11 @@ export async function saveCustomPipAction(
   if (!(file instanceof File)) {
     return { ok: false, error: "No file uploaded." };
   }
-  if (file.type && !ALLOWED_DECLARED_MIME_TYPES.has(file.type)) {
-    return { ok: false, error: "Only PNG, JPEG, and WebP images are allowed." };
-  }
-  if (file.size === 0) {
-    return { ok: false, error: "Empty file." };
-  }
-  if (file.size > MAX_BYTES) {
-    return { ok: false, error: "Image must be 4 MB or smaller." };
+  // The declared type and the size — the rule the manager checks first
+  // (lib/pips/pip-upload-limits.ts).
+  const problem = pipFileProblem(file);
+  if (problem) {
+    return { ok: false, error: problem };
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

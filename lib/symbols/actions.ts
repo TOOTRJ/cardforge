@@ -30,6 +30,11 @@ import {
 import { SYMBOL_COLUMNS, symbolFromRow, type SymbolRow } from "@/lib/symbols/queries";
 import { rebakeCardsNamingSymbol } from "@/lib/symbols/rebake";
 import {
+  SYMBOL_PICTURE_MAX_BYTES,
+  SYMBOL_PICTURE_TYPE_MESSAGE,
+  symbolPictureProblem,
+} from "@/lib/symbols/picture-upload-limits";
+import {
   CUSTOM_SYMBOLS_SLUG,
   LIVE_SYMBOL_CAP,
   SYMBOL_ROW_CAP,
@@ -90,10 +95,9 @@ import {
 
 const NO_ACCESS = "New mana symbols isn't open to your account right now.";
 const UNAVAILABLE = "Saving symbols isn't available right now.";
-const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_BYTES = SYMBOL_PICTURE_MAX_BYTES;
 const UPLOAD_SCAN_TIMEOUT_MS = 20_000;
 const ALLOWED_FORMATS = new Set(["png", "jpeg", "webp"]);
-const ALLOWED_DECLARED_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 export type SymbolResult =
   | { ok: true; symbol: CustomSymbol }
@@ -243,11 +247,10 @@ async function pictureFromUpload(
   file: FormDataEntryValue | null,
 ): Promise<{ png: Buffer } | { error: string; reason: PictureRefusal }> {
   if (!(file instanceof File)) return { error: "Choose a picture for the symbol.", reason: "no_file" };
-  if (file.size === 0) return { error: "That file is empty.", reason: "empty_file" };
-  if (file.size > MAX_BYTES) return { error: "Pictures can be up to 4 MB.", reason: "too_large" };
-  if (file.type && !ALLOWED_DECLARED_TYPES.has(file.type)) {
-    return { error: "Use a PNG, JPEG or WebP picture.", reason: "bad_type" };
-  }
+  // The size and the declared type — the rule the manager checks first
+  // (lib/symbols/picture-upload-limits.ts).
+  const problem = symbolPictureProblem(file);
+  if (problem) return problem;
 
   const buffer = Buffer.from(await file.arrayBuffer());
   let metadata: sharp.Metadata;
@@ -257,7 +260,7 @@ async function pictureFromUpload(
     return { error: "That doesn't look like a valid image.", reason: "not_an_image" };
   }
   if (!metadata.format || !ALLOWED_FORMATS.has(metadata.format)) {
-    return { error: "Use a PNG, JPEG or WebP picture.", reason: "bad_type" };
+    return { error: SYMBOL_PICTURE_TYPE_MESSAGE, reason: "bad_type" };
   }
 
   let stored: Buffer;
