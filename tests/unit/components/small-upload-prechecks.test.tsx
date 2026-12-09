@@ -95,6 +95,18 @@ describe("custom pips", () => {
     expect(icon()).toBeNull();
     expect(screen.getAllByText("Standard").length).toBeGreaterThan(0);
   });
+
+  it("a thrown reset is a message too — never the error boundary", async () => {
+    m.deletePip.mockRejectedValue(new Error("fetch failed"));
+    render(<CustomPipsManager overrides={{ G: "https://storage.test/custom-pips/g.png" }} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Remove custom green mana pip" }));
+    });
+    await waitFor(() =>
+      expect(m.toastError).toHaveBeenCalledWith("The pip couldn't be reset — check your connection and try again."),
+    );
+    expect(m.deletePip).toHaveBeenCalledTimes(1);
+  });
 });
 
 function FormHarness({ children, watermark }: { children: ReactNode; watermark?: Record<string, unknown> }) {
@@ -126,6 +138,15 @@ describe.each([
     pick(input(), file(1000, "image/jpeg"));
     expect(m.toastError).toHaveBeenLastCalledWith("Watermarks must be PNG or WebP (transparency required).");
     expect(m.uploadWatermark).not.toHaveBeenCalled();
+  });
+
+  it("a file the browser gives no type goes on to the action, whose byte check decides (as before)", async () => {
+    m.uploadWatermark.mockResolvedValue({ ok: false, error: "That doesn't look like a valid image." });
+    render(<FormHarness>{ui()}</FormHarness>);
+    await act(async () => {
+      pick(input(), file(1000, ""));
+    });
+    await waitFor(() => expect(m.uploadWatermark).toHaveBeenCalledTimes(1));
   });
 
   it("a thrown action is a message, never an unhandled rejection", async () => {

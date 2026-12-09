@@ -121,7 +121,12 @@ function PipSlot({
 
   const onRemove = () => {
     startTransition(async () => {
-      const result = await deleteCustomPipAction(symbol);
+      // A thrown action (a dropped connection) is a message, never the
+      // error boundary.
+      const result = await deleteCustomPipAction(symbol).catch(() => ({
+        ok: false as const,
+        error: "The pip couldn't be reset — check your connection and try again.",
+      }));
       if (result.ok) {
         setOptimistic(null);
         toast.success(`${label} pip reset to standard.`);

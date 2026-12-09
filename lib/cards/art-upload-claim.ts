@@ -30,12 +30,12 @@ export async function claimStagedCardArt(userId: string, stagedName: string): Pr
       p_staged_name: stagedName,
     });
     if (error) {
-      console.error(`[card-art] claim_card_art_upload failed for ${userId}:`, error.message);
+      console.error(`[staged-upload] claim_card_art_upload failed for ${userId}:`, error.message);
       return false;
     }
     return data === true;
   } catch (error) {
-    console.error(`[card-art] claim_card_art_upload threw for ${userId}:`, error);
+    console.error(`[staged-upload] claim_card_art_upload threw for ${userId}:`, error);
     return false;
   }
 }
