@@ -637,6 +637,9 @@ const PICKS: readonly Pick[] = [
   // --- the gold border (TODO 4.69): one inline SVG ring in both renderers
   { from: "retro/w/creature-short@gold", why: "1997 gold border: the gold ring over the black border and its edge pixel, no keyline, the frame's bevel right inside it" },
   { from: "modern/c/creature-short@gold", why: "2003 gold border: the gold ring to 72 px, straight into the frame" },
+  // --- the white border on the 1993 frame (TODO 4.30b): one ring, and the face moved 6 px down under it
+  { from: "agclassic/r/creature-short@white", why: "1993 white border (Unlimited): the white to 7 px short of the frame, the grey line, and the frame with the art and every line of text 6 px lower in both renderers (the preview's translate, the bake's wrapper); the mark in the dark ink on the white" },
+  { from: "alphaland/g/land-short@white", why: "1993 white border on the land frame: the same ring over its coloured line, the land's lines 6 px lower" },
   // --- the silver border (TODO 4.78): the white border's ring in silver; the 2015 frame's traced shape
   { from: "retro/b/creature-short@silver", why: "1997 silver border: the white border's ring and keyline in silver" },
   { from: "m15/g/creature-long@crown-silver", why: "2015 silver border: the traced shape round a legendary crown, the bottom foot left black" },

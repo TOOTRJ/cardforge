@@ -82,6 +82,39 @@ function listKeysIn(value: unknown, at = "", out: Record<string, unknown> = {}):
   return out;
 }
 
+/** TODO 4.30b (the 1993 frame's white border is Unlimited's) moved the
+ *  LATER white-bordered printings on that frame — Revised on; in these
+ *  fixtures the ITP, SUM and 4ED references — by their NAMES only: the
+ *  match's gap is `later-white-1993` (main's was the border gap, which the
+ *  1993 frame now draws), and the import no longer names the white border
+ *  (main named it and the save dropped it: the frame drew none). Landing,
+ *  status and every saved field are main's. Put the names back, and the
+ *  outcome is main's hash for hash. Nothing else is touched. */
+function asBefore430b(card: ScryfallCard, outcome: ReturnType<typeof everyList>): ReturnType<typeof everyList> {
+  const laterWhite = card.frame === "1993" && (card.border_color ?? "").toLowerCase() === "white" && (card.set ?? "").toLowerCase() !== "2ed";
+  if (!laterWhite) return outcome;
+  return outcome.map((o) => {
+    const imported = o.import as Record<string, unknown> & { frame_match?: Record<string, unknown> };
+    const match = imported.frame_match;
+    const renamed =
+      match && match.signature === "era/1993+later-white-1993"
+        ? {
+            ...match,
+            signature: "era/1993+border",
+            reason: "PipGlyph doesn't print a white border on this frame yet",
+            blockedBy: "4.30",
+            gaps: (match.gaps as string[] | undefined)?.map((gap) => (gap === "later-white-1993" ? "border" : gap)),
+          }
+        : match;
+    const remix = o.remix as { ok: boolean; mechanics?: { anatomy?: Record<string, unknown> } };
+    return {
+      ...o,
+      import: { ...imported, frame_match: renamed, printed_border: "white" },
+      remix: remix.ok && remix.mechanics?.anatomy ? { ...remix, mechanics: { ...remix.mechanics, anatomy: { ...remix.mechanics.anatomy, border: "white" } } } : o.remix,
+    } as (typeof outcome)[number];
+  });
+}
+
 /** Re-art's choices (lib/tools/re-art/server.ts reartBulkChoices). */
 const REART_CHOICES: typeof DEFAULT_BULK_CHOICES = { ...DEFAULT_BULK_CHOICES, art: "ai", visibility: "private" };
 
@@ -139,7 +172,7 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
     const states = Object.keys(STATES);
     for (const [key, card] of printings) {
       const outcome = everyList(card);
-      if (hash(withoutListStampKeys(outcome)) !== main.outcomes[key]) moved.push(key);
+      if (hash(withoutListStampKeys(asBefore430b(card, outcome))) !== main.outcomes[key]) moved.push(key);
       const keys = listKeysIn(outcome);
       if (!isList(card)) {
         if (Object.keys(keys).length > 0) strangers.push(key);

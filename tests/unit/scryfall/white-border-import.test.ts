@@ -11,10 +11,11 @@ import printings from "./fixtures/white-border-printings.json";
 // Anthologies, Deckmasters; Eighth and Ninth Edition) is EXACT on its frame
 // and imports with the switch on; its own black-bordered foil printing
 // (7ED ★, 8ED ★) is exact too and names none. Everything else keeps the
-// `border` gap: a white border on the 1993 frame (Unlimited, Revised, Fourth
-// Edition: other drawings on another box — its own step) or on the 2015
-// frame, and every silver or yellow border (gold on these two frames is
-// drawn since TODO 4.69: gold-border-import.test.ts).
+// `border` gap: a white border on the 2015 frame and every yellow border
+// (gold on these two frames is drawn since TODO 4.69:
+// gold-border-import.test.ts; silver since 4.78). The 1993 frame draws
+// Unlimited's white since TODO 4.30b — its later drawings keep a gap of their
+// own: white-border-1993-import.test.ts.
 // Fixtures: real Scryfall printings, trimmed.
 // ---------------------------------------------------------------------------
 
@@ -73,17 +74,16 @@ describe("white-bordered printings on the frames that draw the border", () => {
 });
 
 describe("what stays a gap", () => {
-  it("a white border on the 1993 frame (Unlimited, Revised, Fourth Edition): nearest, and the save drops the switch", () => {
-    const unlimited = probe({ frame: "1993", released_at: "1993-12-01" });
-    expect(frameMatchFromScryfall(unlimited)).toMatchObject({
+  it("a white border on the 1993 frame after Unlimited (Revised, Fourth Edition): nearest by its own gap, and imported black (TODO 4.30b)", () => {
+    const revised = probe({ frame: "1993", set: "3ed", released_at: "1994-04-11" });
+    expect(frameMatchFromScryfall(revised)).toMatchObject({
       status: "nearest",
       template: "agclassic",
-      blockedBy: "4.30",
-      reason: "PipGlyph doesn't print a white border on this frame yet",
-      gaps: ["border"],
+      blockedBy: "4.30c",
+      gaps: ["later-white-1993"],
     });
-    const patch = mapScryfallToFormPatch(unlimited);
-    expect(patch.printed_border).toBe("white");
+    const patch = mapScryfallToFormPatch(revised);
+    expect("printed_border" in patch).toBe(false);
     expect("border" in newCardFrameStyle({ template: "agclassic", ...importedAnatomy(patch, "agclassic").style }, "creature")).toBe(false);
   });
 
