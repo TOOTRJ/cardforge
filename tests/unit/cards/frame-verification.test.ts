@@ -315,7 +315,8 @@ describe("frame reference registry", () => {
     // + 4.5e PR 3's textured Class and Case.
     // + 4.25's Universes Beyond Vehicle (a follow-up; no green print — the
     //   documented null).
-    expect(m15Templates.length).toBe(95);
+    // + 4.7's bordered tall walker.
+    expect(m15Templates.length).toBe(96);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

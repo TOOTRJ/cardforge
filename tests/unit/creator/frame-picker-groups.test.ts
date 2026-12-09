@@ -317,6 +317,13 @@ const STATION_DRESSES: readonly string[] = [
   // set — pinned in tests/unit/scryfall/mh2-sketch-layouts-imports.test.ts
   // and tests/unit/frames/mh2-sketch-walker.test.ts.
   "mh2sketchpw",
+  // …and the bordered tall walker (TODO 4.7's tall walker): a new template,
+  // m15pw's row-dressed twin — pinned in
+  // tests/unit/scryfall/walker-tall-imports.test.ts (the tall printings and
+  // the row-box pins), tests/unit/creator/walker-rows-follow.test.ts (the
+  // creator, the pickers, the AI and the chooser) and
+  // tests/unit/frames/cc-importer.test.ts.
+  "m15pwtall",
   // …and the Room frame AND kind (TODO 4.27): a new template and a new
   // kind, each the other's alone — every row naming either dropped, as the
   // Prepare's; pinned in tests/unit/creator/room-kind.test.ts and
@@ -916,13 +923,23 @@ describe("the frame picker's groups: a classification change only", () => {
       plan: { options: ["m15*", "sourcematerial"] },
     });
     expect(changed("imports")).toEqual([
+      // The borderless walkers with FOUR printed rows (TODO 4.7's tall
+      // walker: AFR #284, CMR #512, DMU #375, FDN #359, M21 #281, NEO #303,
+      // PS19 #207, WOE #297) land on m15pw as on main (1.18), and where the
+      // bordered tall box is verified ("all" alone) the chooser takes it
+      // instead of m15pw (the rows pick it; the dump drops its name) —
+      // tests/unit/scryfall/walker-tall-imports.test.ts holds those plans.
+      "all|afr-284",
       "all|blb-295",
       "all|blb-316",
       "all|blb-343",
+      "all|cmr-512",
+      "all|dmu-375",
       // DSK #334 Dazzling Theater // Prop Room, a borderless Room (TODO
       // 4.27): the Room kind on the Room frame where it is verified ("all"
       // alone; below).
       "all|dsk-334",
+      "all|fdn-359",
       // FUT #18 Aven Mindcensor, a futureshifted printing (TODO 4.15): exact
       // on the Future Sight frame once it is verified ("all"); where it isn't
       // (production) nearest on main's M15 landing — unsupported before
@@ -939,6 +956,7 @@ describe("the frame picker's groups: a classification change only", () => {
       "all|ltc-366",
       "all|ltr-306",
       "all|ltr-482",
+      "all|m21-281",
       // MB2 #194 Kobolds of Kher Keep, the same (the fixture holds no
       // release date, so the 2024 redrawing's gap doesn't read it).
       "all|mb2-194",
@@ -952,7 +970,9 @@ describe("the frame picker's groups: a classification change only", () => {
       // tests/unit/scryfall/stained-glass-imports.test.ts.
       "all|mul-5",
       "all|mul-60",
+      "all|neo-303",
       "all|pf19-1",
+      "all|ps19-207",
       "all|sch-3",
       "all|sta-1",
       "all|takh-1",
@@ -977,6 +997,7 @@ describe("the frame picker's groups: a classification change only", () => {
       // save's gate (TODO 4.27's re-check: importFrameColorKey; it read the
       // gold "m", which every policy but "all" leaves unticked).
       "all|unh-120",
+      "all|woe-297",
       "all|zne-1",
       "prodPlusMoved|blb-343", "prodPlusMoved|fut-18", "prodPlusMoved|iko-275", "prodPlusMoved|ltc-361", "prodPlusMoved|ltc-366", "prodPlusMoved|mul-5", "prodPlusMoved|pf19-1", "prodPlusMoved|sch-3", "prodPlusMoved|sta-1", "prodPlusMoved|tmkm-10", "prodPlusMoved|tmkm-13", "prodPlusMoved|tmom-16", "prodPlusMoved|unf-235",
       "prod|blb-343", "prod|fut-18", "prod|iko-275", "prod|ltc-361", "prod|ltc-366", "prod|mul-5", "prod|pf19-1", "prod|sch-3", "prod|sta-1", "prod|tmkm-10", "prod|tmkm-13", "prod|tmom-16", "prod|unf-235",
@@ -1073,7 +1094,12 @@ describe("the frame picker's groups: a classification change only", () => {
     // Only where the pair is verified (production verifies neither), and only
     // the kinds the pair dresses.
     const kinds = ["artifact", "creature", "enchantment", "instant", "land", "sorcery", "spell", "token"];
-    expect(changed("pools")).toEqual(["all", "prodPlusMoved"].flatMap((policy) => kinds.map((kind) => `${policy}|${kind}`)));
+    // …and the planeswalker's where the bordered tall box is verified ("all"
+    // alone, TODO 4.7's tall walker): a four-row face's pool holds m15pwtall
+    // in m15pw's place (the dump drops its name) — walker-rows-follow.test.ts.
+    expect(changed("pools")).toEqual(
+      ["all", "prodPlusMoved"].flatMap((policy) => [...kinds, ...(policy === "all" ? ["planeswalker"] : [])].sort().map((kind) => `${policy}|${kind}`)),
+    );
     for (const [key, pool] of Object.entries(raw.pools) as [string, string[]][]) {
       const face = key.split("|")[3];
       if (face === "textless" || face === "none" || face === "basic") continue;
@@ -1090,7 +1116,12 @@ describe("the frame picker's groups: a classification change only", () => {
   // (plain, artifactWord, enchantmentWord, vehicle), each now off the pair.
   it("requested — an AI card asked for a frame by name: the same, but the textless pair never given to a card with text (v58)", () => {
     const kinds = ["artifact", "creature", "enchantment", "instant", "land", "sorcery", "spell", "token"];
-    expect(changed("requested")).toEqual(["all", "prodPlusMoved"].flatMap((policy) => kinds.map((kind) => `${policy}|${kind}`)));
+    // …and the planeswalker's where the bordered tall box is verified ("all"
+    // alone, TODO 4.7's tall walker): a four-row face asked for m15pw lands
+    // on m15pwtall — walker-rows-follow.test.ts.
+    expect(changed("requested")).toEqual(
+      ["all", "prodPlusMoved"].flatMap((policy) => [...kinds, ...(policy === "all" ? ["planeswalker"] : [])].sort().map((kind) => `${policy}|${kind}`)),
+    );
     for (const [key, frame] of Object.entries(raw.requested) as [string, string | null][]) {
       const parts = key.split("|");
       const face = parts[3];

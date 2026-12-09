@@ -12,6 +12,7 @@ import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { FRAME_TEMPLATE_VALUES, type FrameStyle } from "@/types/card";
 import { frameAnatomyOf, newCardFrameStyle } from "@/lib/cards/anatomy";
 import { allFixturePrintings } from "./fixture-printings";
+import { TALL_WALKER_MIN_ROWS, walkerRowCount } from "@/lib/cards/walker-row-twins";
 import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
@@ -37,7 +38,10 @@ import { LIST_STAMP_KEYS, withoutListStampKeys } from "./list-stamp-keys";
 // on a branch, if main moves a fixture printing's outcome). A PR stacked on
 // this one records it on the stack WITHOUT The List's stamp (the base the
 // stamp's PR was merged onto, with the stacked PR merged in — its fixture
-// files included) and names the commits in `base`.
+// files included) and names the commits in `base`. A PR that only edits a
+// fixture printing (TODO 4.7's tall walker: the walker references gained
+// their oracle text) re-hashes those printings on main's code (without the
+// stamp's keys — none is a plst printing) and says so in `base`.
 // ---------------------------------------------------------------------------
 
 const KEYS = ["w", "u", "b", "r", "g", "c", "m"];
@@ -176,7 +180,22 @@ describe.skipIf(Boolean(capture))("The List's stamp moves the plst printings' st
         }
       });
     }
-    expect(moved).toEqual([]);
+    // The ONE other change allowed (TODO 4.7's tall walker): a planeswalker
+    // on the plain 2015 frame with four printed rows or more — the
+    // registry's `planeswalker/tall/2015` — names the bordered tall box once
+    // it is verified and is nearest on m15pw until then (main: exact on
+    // m15pw). tests/unit/scryfall/walker-tall-imports.test.ts pins them.
+    const tall = moved.filter((key) => {
+      const card = printings.get(key)!;
+      const face = card.card_faces?.[0];
+      return (
+        card.frame === "2015" &&
+        /\bPlaneswalker\b/.test(face?.type_line ?? card.type_line ?? "") &&
+        walkerRowCount({ rulesText: face?.oracle_text ?? card.oracle_text ?? "" }) >= TALL_WALKER_MIN_ROWS
+      );
+    });
+    expect(tall.length).toBe(20);
+    expect(moved.filter((key) => !tall.includes(key))).toEqual([]);
     expect(strangers).toEqual([]);
     expect(wrong).toEqual([]);
     // Every List printing the fixtures hold (fixtures/list-stamp-printings.json

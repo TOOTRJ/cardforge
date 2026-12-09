@@ -9,10 +9,12 @@ import {
   templateRefusesKind,
   walkerRowCount,
   walkerRowsFrameFits,
+  walkerRowsFrameFitsWhere,
   walkerRowsFrameFor,
 } from "@/lib/creator/card-kinds";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
+import { frameFitsImport, type ImportChooserPatch } from "@/lib/creator/import-frame-choice";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { CARD_KIND_VALUES } from "@/lib/creator/card-kinds";
 import type { FrameTemplate } from "@/types/card";
@@ -59,46 +61,61 @@ describe("the printed rows (walkerRowCount)", () => {
 });
 
 describe("the rows pick the box", () => {
-  it("regular for three rows or fewer, tall for four or more — between the two borderless walkers only", () => {
+  it("regular for three rows or fewer, tall for four or more — within each walker pair only (the borderless walkers; the bordered ones since TODO 4.7's tall walker)", () => {
     expect(TALL_WALKER_MIN_ROWS).toBe(4);
     for (const start of ["m15borderlesspw", "m15borderlesspwtall"] as FrameTemplate[]) {
       expect(walkerRowsFrameFor("planeswalker", start, 3)).toBe("m15borderlesspw");
       expect(walkerRowsFrameFor("planeswalker", start, 4)).toBe("m15borderlesspwtall");
       expect(walkerRowsFrameFor("planeswalker", start, 6)).toBe("m15borderlesspwtall");
     }
-    for (const other of ["m15pw", "m15", "fullart", "m15borderless"] as FrameTemplate[]) {
+    for (const start of ["m15pw", "m15pwtall"] as FrameTemplate[]) {
+      expect(walkerRowsFrameFor("planeswalker", start, 3)).toBe("m15pw");
+      expect(walkerRowsFrameFor("planeswalker", start, 4)).toBe("m15pwtall");
+    }
+    for (const other of ["mh2sketchpw", "m15", "fullart", "m15borderless"] as FrameTemplate[]) {
       expect(walkerRowsFrameFor("planeswalker", other, 5)).toBe(other);
     }
     expect(walkerRowsFrameFor("creature", "m15borderlesspw", 5)).toBe("m15borderlesspw");
     expect(walkerRowsFrameFits("planeswalker", "m15borderlesspwtall", 3)).toBe(false);
     expect(walkerRowsFrameFits("planeswalker", "m15borderlesspw", 3)).toBe(true);
-    expect(walkerRowsFrameFits("planeswalker", "m15pw", 9)).toBe(true);
+    expect(walkerRowsFrameFits("planeswalker", "m15pw", 9)).toBe(false);
+    expect(walkerRowsFrameFits("planeswalker", "m15pwtall", 9)).toBe(true);
+    expect(walkerRowsFrameFits("planeswalker", "mh2sketchpw", 9)).toBe(true);
   });
 
   it("the tall box is a row dress: no chip of its own, the Borderless Planeswalker chip stands for it", () => {
     expect(isRowDress("planeswalker", "m15borderlesspwtall")).toBe(true);
     expect(isRowDress("planeswalker", "m15borderlesspw")).toBe(false);
     expect(hasRowDress("planeswalker", "m15borderlesspw")).toBe(true);
-    expect(hasRowDress("planeswalker", "m15pw")).toBe(false);
     expect(rowDressBaseFor("planeswalker", "m15borderlesspwtall")).toBe("m15borderlesspw");
+    // …and the bordered walker's (TODO 4.7's tall walker): the Planeswalker
+    // standard chip stands for both.
+    expect(isRowDress("planeswalker", "m15pwtall")).toBe(true);
+    expect(isRowDress("planeswalker", "m15pw")).toBe(false);
+    expect(hasRowDress("planeswalker", "m15pw")).toBe(true);
+    expect(rowDressBaseFor("planeswalker", "m15pwtall")).toBe("m15pw");
     expect(rowDressBaseFor("planeswalker", "m15pw")).toBe("m15pw");
+    expect(hasRowDress("planeswalker", "mh2sketchpw")).toBe(false);
   });
 
   it("the creator follows the rows both ways, and leaves every other frame alone", () => {
     expect(followWalkerRows({ kind: "planeswalker", template: "m15borderlesspw", rows: 4 })).toBe("m15borderlesspwtall");
     expect(followWalkerRows({ kind: "planeswalker", template: "m15borderlesspwtall", rows: 3 })).toBe("m15borderlesspw");
     expect(followWalkerRows({ kind: "planeswalker", template: "m15borderlesspwtall", rows: 5 })).toBeNull();
-    expect(followWalkerRows({ kind: "planeswalker", template: "m15pw", rows: 5 })).toBeNull();
+    expect(followWalkerRows({ kind: "planeswalker", template: "m15pw", rows: 5 })).toBe("m15pwtall");
+    expect(followWalkerRows({ kind: "planeswalker", template: "m15pwtall", rows: 2 })).toBe("m15pw");
+    expect(followWalkerRows({ kind: "planeswalker", template: "m15pw", rows: 3 })).toBeNull();
+    expect(followWalkerRows({ kind: "planeswalker", template: "mh2sketchpw", rows: 2 })).toBeNull();
   });
 
   it("dresses planeswalkers only: the server refuses the borderless walkers on every other kind", () => {
     for (const kind of CARD_KIND_VALUES) {
-      for (const template of ["m15borderlesspw", "m15borderlesspwtall"] as FrameTemplate[]) {
+      for (const template of ["m15pwtall", "m15borderlesspw", "m15borderlesspwtall"] as FrameTemplate[]) {
         expect(templateRefusesKind(template, kind), `${template} ${kind}`).toBe(kind !== "planeswalker");
       }
     }
     const offered = framesForKind("planeswalker", allOf("m15pw", "m15borderlesspw", "m15borderlesspwtall"));
-    expect(offered.filter((c) => c.group === "skin").map((c) => c.template)).toEqual(["m15borderlesspw", "m15borderlesspwtall"]);
+    expect(offered.filter((c) => c.group === "skin").map((c) => c.template)).toEqual(["m15pwtall", "m15borderlesspw", "m15borderlesspwtall"]);
     expect(framesForKind("creature", allOf("m15borderlesspw")).some((c) => c.template.startsWith("m15borderlesspw"))).toBe(false);
   });
 
@@ -142,5 +159,68 @@ describe("the AI's frame pick takes the same rule", () => {
       });
       expect(pick).not.toBe("m15borderlesspwtall");
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TODO 4.7's tall walker: the BORDERED walker's tall box (m15pwtall) is
+// m15pw's twin. m15pw is every walker's standard and the import's landing,
+// so until m15pwtall is verified in a colour the regular box still dresses
+// four rows there (walkerRowsFrameFitsWhere) — in the AI's pick and in the
+// import chooser — and the tall box never stands in for anything.
+// ---------------------------------------------------------------------------
+
+describe("the bordered tall walker: m15pw stands in until m15pwtall is verified (TODO 4.7's tall walker)", () => {
+  it("walkerRowsFrameFitsWhere: the regular box fits four rows only while its tall twin isn't available", () => {
+    const none = () => false;
+    const all = () => true;
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15pw", 4, none)).toBe(true);
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15pw", 4, all)).toBe(false);
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15pw", 3, all)).toBe(true);
+    // The tall box never stands in for the regular one.
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15pwtall", 3, none)).toBe(false);
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15pwtall", 4, none)).toBe(true);
+    // …the borderless pair the same way.
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15borderlesspw", 4, none)).toBe(true);
+    expect(walkerRowsFrameFitsWhere("planeswalker", "m15borderlesspw", 4, all)).toBe(false);
+    // Any other frame as walkerRowsFrameFits says.
+    expect(walkerRowsFrameFitsWhere("planeswalker", "mh2sketchpw", 2, none)).toBe(true);
+  });
+
+  it("the AI keeps a four-row walker on m15pw where the tall box isn't published, and takes the tall box where it is", () => {
+    const before = allOf("m15pw");
+    for (const requested of ["m15pw", "m15pwtall"] as FrameTemplate[]) {
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested, colorIdentity: ["white"], verifiedKeys: before, face: { cardType: "planeswalker", rulesText: TEFERI } }), requested).toBe("m15pw");
+    }
+    for (let i = 0; i < 12; i += 1) {
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested: "random", colorIdentity: ["white"], verifiedKeys: before, face: { cardType: "planeswalker", rulesText: TEFERI }, random: () => i / 12 })).toBe("m15pw");
+    }
+    const after = allOf("m15pw", "m15pwtall");
+    for (const requested of ["m15pw", "m15pwtall"] as FrameTemplate[]) {
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested, colorIdentity: ["white"], verifiedKeys: after, face: { cardType: "planeswalker", rulesText: TEFERI } }), requested).toBe("m15pwtall");
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested, colorIdentity: ["white"], verifiedKeys: after, face: { cardType: "planeswalker", rulesText: BASRI } }), requested).toBe("m15pw");
+    }
+    for (let i = 0; i < 12; i += 1) {
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested: "random", colorIdentity: ["white"], verifiedKeys: after, face: { cardType: "planeswalker", rulesText: BASRI }, random: () => i / 12 })).not.toBe("m15pwtall");
+      expect(resolveGeneratedFrame({ cardType: "planeswalker", requested: "random", colorIdentity: ["white"], verifiedKeys: after, face: { cardType: "planeswalker", rulesText: TEFERI }, random: () => i / 12 })).not.toBe("m15pw");
+    }
+  });
+
+  it("the import chooser offers m15pw for a four-row walker until m15pwtall is verified in its colour", () => {
+    const patch = { kind: "planeswalker", card_type: "planeswalker", supertype: "Legendary", subtypes_text: "Teferi", title: "Teferi, Master of Time", rules_text: TEFERI, color_identity: ["blue"] } as unknown as ImportChooserPatch;
+    const before = allOf("m15pw");
+    expect(frameFitsImport("m15pw", { kind: "planeswalker", verifiedKeys: before, patch })).toBe(true);
+    expect(frameFitsImport("m15pwtall", { kind: "planeswalker", verifiedKeys: before, patch })).toBe(false);
+    const after = allOf("m15pw", "m15pwtall");
+    expect(frameFitsImport("m15pw", { kind: "planeswalker", verifiedKeys: after, patch })).toBe(false);
+    expect(frameFitsImport("m15pwtall", { kind: "planeswalker", verifiedKeys: after, patch })).toBe(true);
+    const three = { ...patch, rules_text: BASRI } as ImportChooserPatch;
+    expect(frameFitsImport("m15pw", { kind: "planeswalker", verifiedKeys: after, patch: three })).toBe(true);
+    expect(frameFitsImport("m15pwtall", { kind: "planeswalker", verifiedKeys: after, patch: three })).toBe(false);
+  });
+
+  it("an unpublished tall box never stands in for another frame", () => {
+    const res = resolvePublishedFrame({ kind: "planeswalker", candidates: ["m15pw"], colorKey: "w", verifiedKeys: allOf("m15pwtall"), prefer: "frame" });
+    expect(res.status === "frame-switched" ? res.template : null).not.toBe("m15pwtall");
   });
 });

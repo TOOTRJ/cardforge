@@ -180,6 +180,7 @@ describe("visual-regression matrix", () => {
       "m15/w",
       "m15devoid/b",
       "m15pw/c",
+      "m15pwtall/c",
       "m15token/c",
       "m15tokentext/c",
       "nyx/w",

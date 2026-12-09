@@ -141,7 +141,8 @@
   { "template": "fuse", "change": "new-template", "capabilities": ["landscape", "secondFace"], "reason": "TODO 4.7's fuse (owner decisions 2026-12-04/05, \"as recommended\"): a NEW template — the split frame's FUSE dress (Card Conjurer's 'Fuse' pack moved onto the prints as split's, frames bucket only; CMR #456 Wear // Tear, GK1 #45 Turn // Burn): split's profile with shorter boxes and the full-width fuse bar (FrameProfile.fuseBar) — the split's capabilities. The Split kind's alone (TREATMENT_KINDS), a Variations skin of the split frame. An addition: no stored card sits on it." },
   { "template": "classnyx", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e PR 3 (owner decision 11a, answers of 2026-12-06): a NEW template — the TEXTURED Class (PipGlyph's composite: the plain class masters with the frame field the printed starfield, frames bucket only): the Class body and its text column (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone (TREATMENT_KINDS), a subtype dress of the Class subtype (SUBTYPE_DRESSES, a pick; a NEW one-colour Class starts on it where verified). An addition: no stored card sits on it." },
   { "template": "casenyx", "change": "new-template", "capabilities": [], "reason": "TODO 4.5e PR 3: a NEW template — the TEXTURED Case (the textured Class's masters under a second template): the Case body (FrameProfile.classText) — no P/T, loyalty, chapters or defense. The Enchantment kind's alone, a subtype dress of the Case subtype (a pick; a NEW blue Case starts on it where verified — MBC #62 is the one printed). An addition: no stored card sits on it." },
-  { "template": "m15ubvehicle", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 follow-up (owner approval 2026-12-07): a NEW template — the Universes Beyond Vehicle (Card Conjurer's Universes Beyond 'Vehicle Frame' under m15ubartifact's bars, the pack's brown P/T plate with white digits): m15ubartifact's slots, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import." }
+  { "template": "m15ubvehicle", "change": "new-template", "capabilities": ["pt"], "reason": "TODO 4.25 follow-up (owner approval 2026-12-07): a NEW template — the Universes Beyond Vehicle (Card Conjurer's Universes Beyond 'Vehicle Frame' under m15ubartifact's bars, the pack's brown P/T plate with white digits): m15ubartifact's slots, so it draws a P/T. An addition: no stored card sits on it; a card wears it only by its maker's pick or an import." },
+  { "template": "m15pwtall", "change": "new-template", "capabilities": ["loyalty", "loyaltyRows"], "reason": "TODO 4.7's tall walker (4.7-tall of the double-faced walker plan, owner 2026-12-09): a NEW template — the bordered planeswalker's TALL box (Card Conjurer 'Tall', frames bucket only): m15pw's profile with the type bar and the box's top 138 px higher — the walker's capabilities. The Planeswalker kind's alone; m15pw's row twin (WALKER_ROW_TWINS: the rows pick it, never a pick of its own). An addition: no stored card sits on it." }
  ],
  "capabilities": {
   "m15": ["pt"],
@@ -166,6 +167,7 @@
   "m15snowland": ["pt"],
   "m15devoid": ["pt"],
   "m15pw": ["loyalty", "loyaltyRows"],
+  "m15pwtall": ["loyalty", "loyaltyRows"],
   "m15tokenartifact": ["pt"],
   "m15tokentext": ["pt"],
   "m15tokentall": ["pt"],

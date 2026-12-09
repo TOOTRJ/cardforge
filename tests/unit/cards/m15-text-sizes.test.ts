@@ -131,7 +131,8 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.67's sketch walker (a new template: no bump).
     // …and TODO 4.5e PR 3's textured Class and Case (new templates: no bump).
     // …and TODO 4.25's Universes Beyond Vehicle (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(120);
+    // …and TODO 4.7's tall walker (a new template: no bump).
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(121);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -262,6 +263,8 @@ describe("one M15-era display size (layout v32)", () => {
         t === "mh2sketchsaga" ||
         // …and its walker (a 4.67 follow-up): the walker's 70 px disc.
         t === "mh2sketchpw" ||
+        // …and the tall walker (TODO 4.7's): m15pw's 70 px disc.
+        t === "m15pwtall" ||
         // …and the Class and Case frames (TODO 4.5e), new templates on the
         // saga body's bars: the saga's row.
         t === "class" ||
@@ -317,6 +320,8 @@ describe("one M15-era display size (layout v32)", () => {
     // 0.041 H), so every family frame outside the thin-bar pair is 86 px.
     const box: Partial<Record<FrameTemplate, number | undefined>> = {
       m15pw: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and its tall twin (TODO 4.7's tall walker), on the tall type bar.
+      m15pwtall: SET_SYMBOL_BOX_PCT_THIN_BAR,
       // 4.33's borderless planeswalkers keep m15pw's symbol box.
       m15borderlesspw: SET_SYMBOL_BOX_PCT_THIN_BAR,
       m15borderlesspwtall: SET_SYMBOL_BOX_PCT_THIN_BAR,
@@ -438,6 +443,9 @@ describe("baselines (TextSlot.dy)", () => {
     // the pips), then 4 HD px up onto the prints' rows with the pips (layout
     // v60); its type line in M15's slot, on the prints' baseline.
     ["m15pw", -4 / 1500, cc],
+    // …and its tall twin (TODO 4.7's tall walker): m15pw's slots, the type
+    // band 138 px higher.
+    ["m15pwtall", -4 / 1500, cc],
     // 4.33's borderless planeswalkers: m15pw's slots (the tall one's type
     // band 138 px higher, its text on the same baseline in the band).
     ["m15borderlesspw", -4 / 1500, cc],
@@ -797,6 +805,8 @@ describe("baselines (TextSlot.dy)", () => {
       "m15borderlesspw", "m15borderlesspwtall",
       // …and the MH2 sketch walker (a 4.67 follow-up): m15pw's slot.
       "mh2sketchpw",
+      // …and the tall walker (TODO 4.7's tall walker): m15pw's slot.
+      "m15pwtall",
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",
       // The borderless double-faced bodies (TODO 5.7).

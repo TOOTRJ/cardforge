@@ -25,7 +25,7 @@ export const TITLE_ROOM_BAKE_PARTS = 4;
 
 /** Every template that draws its cost in a box of its own (…and the MH2
  *  sketch walker since a 4.67 follow-up: m15pw's box on the tall walker). */
-export const TITLE_ROOM_TEMPLATES = ["modern", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"] as const;
+export const TITLE_ROOM_TEMPLATES = ["modern", "m15pw", "m15pwtall", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"] as const;
 const HD_W = 1500;
 /** Long enough to be cut at the floor before any cost. */
 const LONG = "Elesh Norn, Grand Cenobite of the Machine Orthodoxy and Its Praetors";

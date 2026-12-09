@@ -70,6 +70,8 @@ const WINDOWS: Record<FrameTemplate, Row> = {
   m15devoid: { front: M15_WINDOW },
   // The colourless walker is ONE picture under the whole frame (v35).
   m15pw: { front: [1296, 1716], masters: { c: [1389, 1959] } },
+  // (TODO 4.7's tall walker: m15pw's slot and its see-through c.)
+  m15pwtall: { front: [1296, 1716], masters: { c: [1389, 1959] } },
   m15tokenartifact: { front: [1280, 1454] },
   m15tokentext: { front: [1272, 1146], masters: { c: [1280, 1154] } },
   m15tokenartifacttext: { front: [1280, 1154] },
@@ -381,7 +383,8 @@ describe("what the fixed 5:4 surface got wrong (before 3b.13)", () => {
     // one picture under the whole frame, 1363 × 1965 — and its textless
     // body, TODO 4.15c: the window grown down, 1360 × 1716.)
     // (+2: the textured Class and Case, TODO 4.5e PR 3 — the same column.)
-    expect(off.filter((m) => m > 0.25)).toHaveLength(65);
+    // (+1: the bordered tall walker, TODO 4.7's — m15pw's slot, 1296 × 1716.)
+    expect(off.filter((m) => m > 0.25)).toHaveLength(66);
   });
 });
 

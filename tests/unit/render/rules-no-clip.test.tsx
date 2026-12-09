@@ -345,6 +345,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "m15borderlesspw/main", "m15borderlesspw/walker", "m15borderlesspwtall/main", "m15borderlesspwtall/walker",
       // The MH2 sketch walker (a 4.67 follow-up): the tall box again.
       "mh2sketchpw/main", "mh2sketchpw/walker",
+      // …and the bordered tall walker (TODO 4.7's tall walker): the same box.
+      "m15pwtall/main", "m15pwtall/walker",
       "nyx/main", "retro/main", "retroland/main", "tarkirdraconic/main", "tarkirdragon/main", "tarkirghostfire/main",
       // 4.10e's 1997 reprint look: retro's box.
       "retroreprint/main", "retrolandreprint/main",

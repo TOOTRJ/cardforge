@@ -404,7 +404,9 @@ describe("published to the frames bucket", () => {
     // Sourcebook's one 'Holo Stamp' (TODO 4.11 wave 2), whose capture is cut
     // (dnd-sourcebook-importer.test.ts).
     const all = Object.values(provenance).flatMap((p) => p.sourceFiles ?? []);
-    expect(all.filter((f) => /holo/i.test(f) && f !== "img/frames/dndSourcebook/holo.png").sort()).toEqual([M15.shape.src, PW.shape.src]);
+    // (The tall walker's notch, TODO 4.7's tall walker, reads the walker's
+    // same U piece: it is listed under both folders.)
+    expect(all.filter((f) => /holo/i.test(f) && f !== "img/frames/dndSourcebook/holo.png").sort()).toEqual([M15.shape.src, PW.shape.src, PW.shape.src]);
   });
 
   const published = Object.entries(TINTED_NOTCHES).flatMap(([folder, def]) => def.keys.map((key) => [folder, key, onDisk(`${folder}/${key}.png`)] as const));

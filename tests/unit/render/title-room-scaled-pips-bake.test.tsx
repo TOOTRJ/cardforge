@@ -91,7 +91,7 @@ describe("the real bakes' parts are, together, every detached-cost template at b
   const parts = Array.from({ length: TITLE_ROOM_BAKE_PARTS }, (_, i) => i + 1);
   const sorted = (list: readonly string[]) => [...list].sort();
 
-  it("every template is in exactly one part, no part is empty, and the parts' tests are the single file's ten", () => {
+  it("every template is in exactly one part, no part is empty, and the parts' tests are the single file's twelve", () => {
     const perPart = parts.map((part) => titleRoomTemplatesOfPart(part));
     for (const [i, templates] of perPart.entries()) expect(templates.length, `part ${i + 1}`).toBeGreaterThan(0);
     const all = perPart.flat();
@@ -100,7 +100,8 @@ describe("the real bakes' parts are, together, every detached-cost template at b
     // What the one block registered: each template at "hd" and "default".
     const whole = TEMPLATES.flatMap((template) => (["hd", "default"] as const).map((preset) => `${template} @ ${preset}`));
     const split = perPart.flatMap((templates) => titleRoomBakePlan(templates).map((t) => `${t.template} @ ${t.preset}`));
-    expect(whole).toHaveLength(10);
+    // (Twelve since the bordered tall walker, TODO 4.7's tall walker.)
+    expect(whole).toHaveLength(12);
     expect(split).toHaveLength(whole.length);
     expect(sorted(split)).toEqual(sorted(whole));
     for (const t of titleRoomBakePlan(TEMPLATES)) expect(t.title.startsWith(`${t.template} @ ${t.preset}: `), t.title).toBe(true);

@@ -24,6 +24,8 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 /** Templates whose own face (a front, or a back on that body) draws NO P/T. */
 const NO_PT_SLOT: FrameTemplate[] = [
   "m15pw",
+  // …and its tall twin (TODO 4.7's tall walker).
+  "m15pwtall",
   "emblem",
   "m15borderlesspw",
   "m15borderlesspwtall",

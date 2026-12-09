@@ -59,6 +59,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   m15snowland: ["1184x864", "4:3", 1.366],
   m15devoid: ["1184x864", "4:3", 1.366],
   m15pw: ["880x1168", "3:4", 0.755],
+  // (TODO 4.7's tall walker: m15pw's slot.)
+  m15pwtall: ["880x1168", "3:4", 0.755],
   m15tokenartifact: ["960x1088", "1:1", 0.880],
   m15tokentext: ["1072x960", "1:1", 1.110],
   m15tokenartifacttext: ["1072x976", "1:1", 1.109],

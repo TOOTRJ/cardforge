@@ -191,6 +191,9 @@ describe("bake path = preview path", () => {
                 ? "fullart/holostamp"
                 : template === "m15pw"
                 ? "m15pwholostamp"
+                : template === "m15pwtall"
+                ? // …and its tall twin's (TODO 4.7's tall walker).
+                  "m15pwtallholostamp"
                 : template === "extendedartub" || template === "extendedartubland"
                 ? // The Universes Beyond extended-art dress's own piece (4.25).
                   "extendedartubholostamp"
@@ -445,7 +448,9 @@ describe("bake path = preview path", () => {
     // their textured looks' (PR 3): the same one key each.
     // …and the Universes Beyond Vehicle's (a 4.25 follow-up): the Universes
     // Beyond slot whole, its 9 bar keys + 10 pairs.
-    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
+    // …and the bordered tall walker's (TODO 4.7's tall walker): the
+    // walker's 7 keys, its own pieces.
+    expect(notches).toBe(7 + (9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

@@ -1089,6 +1089,8 @@ const NO_ART_CASES: readonly [FrameTemplate, VisualColour][] = [
   ["m15token", "c"],
   ["m15tokentext", "c"],
   ["m15pw", "c"],
+  // (…and its tall twin's see-through c, TODO 4.7's tall walker.)
+  ["m15pwtall", "c"],
   ["nyx", "w"],
   ["fullart", "g"],
   // The see-through flip/c (layout v38, TODO 4.21a): no under-frame layer
@@ -3386,6 +3388,8 @@ export function visualCases(): VisualCase[] {
 // …and the station frame (TODO 4.27a): the parents' notch over the cut masters.
 export const STAMP_TEMPLATES: readonly FrameTemplate[] = [
   "m15", "m15land", "m15snowland", "m15artifact", "m15vehicle", "m15nyx", "m15station", "m15stationland", "m15snow", "m15devoid", "m15pw",
+  // TODO 4.7's tall walker: m15pw's notch over the tall masters' bars.
+  "m15pwtall",
   // TODO 4.27a step 2: the Spacecraft's extended-art dress (M15's bottom border).
   "extendedartstation",
   // TODO 4.5e: the leveler frame (M15's notch over its last band).

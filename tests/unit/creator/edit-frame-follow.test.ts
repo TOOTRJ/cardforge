@@ -159,7 +159,43 @@ describe("the borderless walker's tall box follows its rows", () => {
   });
 
   it("every other walker frame stays put", () => {
-    expect(follow("m15pw", walker({}), walker({ face_content: FOUR_ROWS }), WALKERS, { colour: ["blue"] }).moved).toBeNull();
+    expect(follow("mh2sketchpw", walker({}), walker({ face_content: FOUR_ROWS }), verified("mh2sketchpw"), { colour: ["blue"] }).moved).toBeNull();
+  });
+});
+
+// TODO 4.7's tall walker: the BORDERED walker's tall box (m15pwtall) is
+// m15pw's twin — the same rule, an addition: a stored walker keeps its
+// frame unless an edit moves its rows across four on the box its stored
+// rows picked, and only onto a box verified in its colour.
+describe("the bordered walker's tall box follows its rows on an edit (TODO 4.7's tall walker)", () => {
+  const walker = (over: Partial<EditFollowFace>): EditFollowFace => ({
+    card_type: "planeswalker",
+    supertype: "Legendary",
+    subtypes: ["Teferi"],
+    rules_text: "+1: Draw a card.\n−3: Tap target creature.\n−10: Take two extra turns.",
+    face_content: null,
+    ...over,
+  });
+  const FOUR = "Static ability.\n+1: Draw a card.\n−3: Tap target creature.\n−10: Take two extra turns.";
+  const BOTH = verified("m15pw", "m15pwtall");
+
+  it("a STORED four-row walker on m15pw (every one saved before the tall box) keeps it, whatever the edit", () => {
+    expect(follow("m15pw", walker({ rules_text: FOUR }), walker({ rules_text: `${FOUR} Edited.` }), BOTH, { colour: ["blue"] })).toEqual({ template: "m15pw", moved: null });
+    expect(follow("m15pw", walker({ rules_text: FOUR }), walker({ rules_text: `${FOUR}\n−12: More.` }), BOTH, { colour: ["blue"] }).moved).toBeNull();
+  });
+
+  it("an edit that gives a three-row walker a fourth row moves it onto the tall box where it is verified", () => {
+    expect(follow("m15pw", walker({}), walker({ rules_text: FOUR }), BOTH, { colour: ["blue"] })).toEqual({ template: "m15pwtall", moved: "m15pwtall" });
+    // …and back with three.
+    expect(follow("m15pwtall", walker({ rules_text: FOUR }), walker({}), BOTH, { colour: ["blue"] })).toEqual({ template: "m15pw", moved: "m15pw" });
+  });
+
+  it("unverified in the colour: the walker keeps m15pw and the creator is told which frame waits", () => {
+    expect(follow("m15pw", walker({}), walker({ rules_text: FOUR }), verified("m15pw"), { colour: ["blue"] })).toEqual({
+      template: "m15pw",
+      moved: null,
+      unverified: "m15pwtall",
+    });
   });
 });
 
