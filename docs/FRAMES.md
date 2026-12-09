@@ -15754,8 +15754,10 @@ frame.
   legendary textured saga is printed; the saga frame draws the crown) or a
   colourless one (the textured `c` is the artifact frame standing in — a
   maker may still pick it). While it wears the switch's pick, a colour
-  picked after the type, or the Legendary word coming or going, moves it
-  between the looks (`defaultSagaFrameIn`; the word puts it on the saga
+  picked after the type — a chip, the cost prompt's "Switch", an idea or an
+  AI fill that names no frame (TODO 3b.39: an effect on the colour) — or the
+  Legendary word coming or going, moves it between the looks
+  (`defaultSagaFrameIn`; the word puts it on the saga
   frame with its crown on, as the Legendary chip would — an owner decision
   that may change at sign-off; the chip itself is judged on the saga frame
   there and does what typing the word does — `LegendaryFrameContext` —
@@ -18395,7 +18397,8 @@ frames bucket — never git:
   changes until the owner verifies them. The Card step asks type, frame,
   colour in that order and a new card starts colourless, so while the token
   wears the switch's pick a colour picked AFTER the type moves it the same
-  way (`defaultTokenFrameIn`, the form's `handleColorIdentityChange`): onto
+  way (`defaultTokenFrameIn`; since TODO 3b.39 an effect on the colour,
+  whoever writes it — a chip, an idea, an AI fill that names no frame): onto
   the full-art design where it is verified in that colour, back to the arch
   (with a toast) where it isn't, and its colour tiles offer every colour
   one of them is verified in. Before this, a token started colourless
