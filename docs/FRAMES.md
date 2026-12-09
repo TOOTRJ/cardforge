@@ -13815,7 +13815,7 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   (real bakes on the git masters: the rings, the face moved pixel for pixel
   at HD and 750, the mark and the footer text, black cards byte for byte,
   print, bleed, the print art's box, foil), `white-border-1993-preview
-  .test.tsx`, `white-border-1993-import.test.ts`; 13 visual cases
+  .test.tsx`, `white-border-1993-import.test.ts`; 12 visual cases
   (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
   (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
