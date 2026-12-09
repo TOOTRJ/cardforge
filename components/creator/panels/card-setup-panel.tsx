@@ -506,8 +506,10 @@ export function CardSetupPanel({
           // the full-art design, its height too (TODO 4.48): say so beside
           // the chips, and that picking one keeps it.
           const textBoxFollows = variationChoices.some((c) => isTextBoxDress(kind, c.template));
-          // …and the borderless walker's tall box follows the rows (4.33).
-          const rowsFollow = variationChoices.some((c) => hasRowDress(kind, c.template));
+          // …and the walker's tall box follows the rows (4.33: the
+          // borderless walker; TODO 4.7's tall walker: the bordered one,
+          // whose Standard chip is the base itself).
+          const rowsFollow = hasRowDress(kind, base) || variationChoices.some((c) => hasRowDress(kind, c.template));
           const heightFollows = variationChoices.some((c) => isTokenHeightDress(kind, c.template));
 
           const frameSummary =
@@ -858,8 +860,8 @@ export function CardSetupPanel({
                         ) : null}
                         {rowsFollow ? (
                           <p className="text-[11px] leading-4 text-subtle">
-                            The borderless planeswalker takes its tall box at four abilities or
-                            more, as the printed ones do.
+                            A planeswalker takes its tall box at four abilities or more, as the
+                            printed ones do.
                           </p>
                         ) : null}
                       </div>

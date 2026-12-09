@@ -19,6 +19,7 @@ import {
   templateSupportsKind,
   walkerRowCount,
   walkerRowsFrameFor,
+  TALL_WALKER_MIN_ROWS,
   type CardKind,
 } from "@/lib/creator/card-kinds";
 import { standardFrameFor } from "@/lib/creator/frame-picker";
@@ -601,8 +602,20 @@ export const DARK_BAR_WALKER_PINS: Readonly<Record<string, readonly string[]>> =
  *  `nearest`, never a pinned box. */
 export const WALKER_ROW_BOX_PINS: Readonly<Record<string, readonly string[]>> = {
   med: ["WS2"],
-  unf: ["275", "526"],
+  // (…and #166 / #452, bordered: below.)
+  unf: ["275", "526", "166", "452"],
   ps19: ["207"],
+  // …and on the plain BORDERED 2015 frame (TODO 4.7's tall walker: the
+  // type bar of all 999 black-bordered one-faced 2015-frame walker
+  // printings read on Scryfall's scans, 2026-12-09 — every plain one prints
+  // the box its rows pick but these): Gideon Blackblade sets its two
+  // statics in two rows on the TALL box (WAR #13 and its Japanese-art
+  // twin, the promos, SLD #503, RVR #20) — as its borderless MED #WS2
+  // does — and Comet, Stellar Pup its die-roll table (UNF #166 / #452).
+  war: ["13", "13★"],
+  pwar: ["13p", "13s", "13s★"],
+  sld: ["503"],
+  rvr: ["20"],
 };
 
 /** Borderless planeswalkers that letter the card's name across the art in
@@ -786,6 +799,10 @@ type Match = {
   colorIndicator?: true;
   omen?: true;
   colorCount?: { min?: number; max?: number };
+  /** The front face's PRINTED ability rows (walkerRowCount: a loyalty
+   *  ability is a row, a run of statics shares one) are at least `min` —
+   *  the walker's tall box (TODO 4.7's tall walker). */
+  walkerRows?: { min: number };
   /** The front face's cost is print's HYBRID dress (twoColorDressOf, TODO
    *  4.6.0): every coloured pip a two-colour hybrid, or a nonland with no
    *  coloured pip — `false` for any other (the gold-split dress). */
@@ -1086,6 +1103,7 @@ function matches(match: Match, ctx: Ctx): boolean {
   if (match.dfcKinds && (!facts.dfc?.kind || !match.dfcKinds.includes(facts.dfc.kind))) return false;
   if (match.notDfcBackBodies && facts.dfc?.kind && facts.dfc.backBody && match.notDfcBackBodies.includes(facts.dfc.backBody)) return false;
   if (match.dfcBackBodies && (!facts.dfc?.kind || !facts.dfc.backBody || !match.dfcBackBodies.includes(facts.dfc.backBody))) return false;
+  if (match.walkerRows && walkerRowCount({ rulesText: frontOracleText(card) }) < match.walkerRows.min) return false;
   if (match.colorCount) {
     const n = facts.colors.length;
     if (match.colorCount.min !== undefined && n < match.colorCount.min) return false;
@@ -5108,6 +5126,45 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
     },
     M15_ERA_GAPS.filter((gap) => gap !== "layout" && gap !== "vehicle" && gap !== "tall-box"),
   ),
+  // --- 4.7's tall walker: the bordered planeswalker's tall box -----------
+  // A planeswalker on the plain 2015 frame with four printed ability rows or
+  // more (walkerRowCount — a loyalty ability is a row, a run of statics
+  // shares one; Teferi, Master of Time M21 #75, Liliana, Dreadhorde General
+  // WAR #97, The Wandering Emperor NEO #33) prints the TALL box: the type
+  // bar and the box's top 138 px higher. The type bar of all 999
+  // black-bordered one-faced 2015-frame walker printings was read on
+  // Scryfall's scans (2026-12-09): every plain one prints the box its rows
+  // pick but Gideon Blackblade and Comet, Stellar Pup (WALKER_ROW_BOX_PINS:
+  // tall on fewer rows — the era rule's `row-box` gap). Until `m15pwtall` is
+  // verified in the card's colour m15pw is the nearest — where the import
+  // always landed, its rows set shorter; once it is, this rule names it
+  // (`onceVerified`) and is exact (`exactOnceVerified`), every other M15-era
+  // gap still naming its item (two colours: the tall box's pair masters are
+  // a later step). A playtest printing (Mystery Booster's, Unknown Event's:
+  // their own frame, 4.15) keeps main's landing; the showcases, the
+  // extended-art, borderless, Double Feature and Signature Spellbook ones
+  // are named by earlier rules.
+  ...withGaps(
+    {
+      key: "planeswalker/tall/2015",
+      exactLabel: "Planeswalker, tall box (2015)",
+      match: {
+        frames: ["2015"],
+        kinds: ["planeswalker"],
+        walkerRows: { min: TALL_WALKER_MIN_ROWS },
+        noneOf: [{ promosAny: ["playtest"] }],
+      },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "m15pwtall",
+        exactOnceVerified: true,
+        reason: "PipGlyph's tall planeswalker frame isn't verified yet",
+        blockedBy: "4.7",
+      },
+    },
+    M15_ERA_GAPS,
+  ),
   ...nyxOnceVerified(
     withGaps(
       {
@@ -5118,8 +5175,10 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       },
       // (…and a leveler the leveler frame doesn't draw, TODO 4.5e: MB2
       // #620, the one non-creature leveler, prints on the 2015 frame.)
-      ["leveler", ...M15_ERA_GAPS],
-      { crown: ERA_CROWN_ITEM },
+      // (…and a walker that prints the other ability box than its rows
+      // pick, TODO 4.7's tall walker: WALKER_ROW_BOX_PINS' bordered ones.)
+      ["leveler", "row-box", ...M15_ERA_GAPS],
+      { crown: ERA_CROWN_ITEM, "row-box": "4.7" },
     ),
   ),
   {

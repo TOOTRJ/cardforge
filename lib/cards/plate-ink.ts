@@ -71,6 +71,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   "/frames/flip/pt/{color}-bottom.png": { left: 0.0987, top: 0.0625, right: 0.9836, bottom: 0.85 },
   // The planeswalker's starting-loyalty shield (cut out of each master).
   "/frames/m15pw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
+  // …and its tall twin's (TODO 4.7's tall walker): CC's same shield, through
+  // the same mask.
+  "/frames/m15pwtall/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   // …and the borderless planeswalkers' (4.33): CC's same shield, through
   // the same mask.
   "/frames/m15borderlesspw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },

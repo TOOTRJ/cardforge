@@ -143,7 +143,18 @@ const TEMPLATES = {
     note: "Devoid cards are colourless by rule; the frame colour follows the identity.",
     q: (k) => (k === "m" ? `frame:devoid -t:land id>=2` : `frame:devoid -t:land ${identityColor(k)}`),
   },
+  // The bordered walker's two boxes (TODO 4.7's tall walker): split the
+  // candidates by PRINTED rows (walkerRowCount: a run of statics is one
+  // row) — three or fewer on m15pw, four or more on m15pwtall — and check
+  // each scan's type bar (Gideon Blackblade WAR #13 prints its two statics
+  // in two rows on the tall box: WALKER_ROW_BOX_PINS). m = three colours
+  // (two-colour walkers split the frame, 4.6's walker pairs).
   m15pw: {
+    confirm: "Keep printings with three printed rows or fewer, the type bar at the regular height.",
+    q: (k) => `t:planeswalker frame:2015 (st:expansion or st:core) is:booster -is:showcase -is:borderless -is:extended -is:dfc ${spellColor(k)}`,
+  },
+  m15pwtall: {
+    confirm: "Keep printings with four printed rows or more, the type bar 138 px higher than m15pw's.",
     q: (k) => `t:planeswalker frame:2015 (st:expansion or st:core) is:booster -is:showcase -is:borderless -is:extended -is:dfc ${spellColor(k)}`,
   },
   // The 2019+ borderless frame (4.32). No crown until 4.6. m = three

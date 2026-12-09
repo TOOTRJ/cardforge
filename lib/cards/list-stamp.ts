@@ -110,6 +110,9 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   "m15snow",
   "m15devoid",
   "m15pw",
+  // …and its tall twin (TODO 4.7's tall walker): m15pw's foot, black under
+  // the stamp (the pack's bottom rows are the regular pack's).
+  "m15pwtall",
   "m15token",
   "m15tokenartifact",
   "m15tokentext",

@@ -41,8 +41,9 @@ import {
   typeWordFrameFits,
   typeWordFrameFor,
   walkerRowCount,
-  walkerRowsFrameFits,
+  walkerRowsFrameFitsWhere,
   walkerRowsFrameFor,
+  rowDressBaseFor,
   isPickOnlyFrame,
   type FrameChoice,
   type TokenFrameFace,
@@ -270,8 +271,13 @@ export function resolveGeneratedFrame(input: {
       // card that isn't an artifact — asked for by name or at random.
       colorlessFrameFits(choice.template, colorKey, type) &&
       // The borderless planeswalker's tall box is for four rows or more,
-      // the regular one for fewer (4.33): a gate, like the type words.
-      walkerRowsFrameFits(kind, choice.template, rows),
+      // the regular one for fewer (4.33): a gate, like the type words. The
+      // regular box still dresses four rows while its tall twin isn't
+      // published in the card's colour (TODO 4.7's tall walker: m15pw,
+      // until m15pwtall is ticked — what every walker wore before it).
+      walkerRowsFrameFitsWhere(kind, choice.template, rows, (template) =>
+        choices.some((c) => c.template === template && c.availableColorKeys.includes(colorKey as never)),
+      ),
   );
   const has = (template: FrameTemplate) => typed.some((choice) => choice.template === template);
   // A token's RANDOM frame — a random request, or the fallback of a request
@@ -377,9 +383,13 @@ export function resolveGeneratedFrame(input: {
     // would hide it (the textless height) or leave an empty box — the pool
     // below picks a published frame the text fits.
     const standIn = archTallStandIn(wanted);
+    // …and a walker's tall box not published in the colour: its regular
+    // twin stands in (walkerRowsFrameFitsWhere, TODO 4.7's tall walker).
+    const walkerStandIn = rowDressBaseFor(kind, wanted);
     const match =
       typed.find((choice) => choice.template === wanted) ??
       (standIn ? typed.find((choice) => choice.template === standIn) : undefined) ??
+      (walkerStandIn !== wanted ? typed.find((choice) => choice.template === walkerStandIn) : undefined) ??
       (isM20TokenTemplate(asked) ? undefined : typed.find((choice) => choice.template === asked));
     // A frame that prints no text (a `textless` profile — the textless promo
     // pair since layout v58) is asked for by name only while the designed

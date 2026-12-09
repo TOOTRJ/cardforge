@@ -751,6 +751,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   m15borderlessland: ["land"],
   m15borderlesspw: ["planeswalker"],
   m15borderlesspwtall: ["planeswalker"],
+  // The bordered walker's tall box (TODO 4.7's tall walker) is new — no
+  // stored card sits on it — and the planeswalker kind's alone, as m15pw.
+  m15pwtall: ["planeswalker"],
   nyx: ["enchantment", "creature"],
   // The Wilds of Eldraine Enchanting Tales showcase (TODO 4.11 wave 2) is
   // enchantment dress like the constellation frame: WOT #1–63 are all
@@ -2287,6 +2290,27 @@ export function walkerRowsFrameFor(kind: CardKind, template: FrameTemplate, rows
 /** True when the template is the one the rows pick (walkerRowsFrameFor). */
 export function walkerRowsFrameFits(kind: CardKind, template: FrameTemplate, rows: number): boolean {
   return walkerRowsFrameFor(kind, template, rows) === template;
+}
+
+/**
+ * walkerRowsFrameFits where the tall box may not be published: the REGULAR
+ * twin also fits four rows or more while its tall twin isn't `available`
+ * (published / verified in the card's colour) — the box the card wore before
+ * the tall one existed, its rows set shorter, as the creator keeps it ("an
+ * unverified tall frame never replaces a verified one"; TODO 4.7's tall
+ * walker: m15pw is every walker's standard and the import's landing, so it
+ * may never become unreachable for a four-row walker while m15pwtall waits
+ * for its ticks). Never the other way: a tall box stands in for nothing.
+ */
+export function walkerRowsFrameFitsWhere(
+  kind: CardKind,
+  template: FrameTemplate,
+  rows: number,
+  available: (template: FrameTemplate) => boolean,
+): boolean {
+  const picked = walkerRowsFrameFor(kind, template, rows);
+  if (picked === template) return true;
+  return rowDressBaseFor(kind, picked) === template && !available(picked);
 }
 
 /**

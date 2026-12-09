@@ -124,6 +124,9 @@ export const COLLECTOR_TEMPLATES = [
   "m15snow",
   "m15devoid",
   "m15pw",
+  // …and its tall twin (TODO 4.7's tall walker): the same foot and bottom
+  // bar, the © slot on line 2 beside the shield (M15PW_COLLECTOR).
+  "m15pwtall",
   "m15token",
   "m15tokenartifact",
   "m15tokentext",
