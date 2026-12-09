@@ -77,6 +77,9 @@ export const PLATE_INK: Readonly<Record<string, InkBox>> = {
   "/frames/m15borderlesspwtall/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   // The MH2 sketch walker (a 4.67 follow-up): the m15pw shield, inverted.
   "/frames/mh2sketchpw/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
+  // The transform planeswalker front (TODO 5.13b): m15pw's shield cut out of
+  // its own masters (the rim notch's black beside it; its backs draw m15pw's).
+  "/frames/m15pwdfcfront/loyalty/{color}.png": { left: 0.025, top: 0.0389, right: 0.975, bottom: 0.9611 },
   // The 2003 frame's plates (TODO 4.10b): Card Conjurer's 8th pt/<K>.png
   // (322 × 176), drawn at MODERN.pt.plateRect — the body with its outline,
   // none of the soft shadow under and beside it.

@@ -252,7 +252,7 @@ for (const template of templates) {
   record.transforms = [
     "native 1500x2100, no resample: the published m15pw master whole",
     def.well || def.notch
-      ? `where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside ${[def.well && "the well rect (40–250 × 40–264)", def.notch && "the notch rect (1370–1472 × 1636–1884)"].filter(Boolean).join(" and ")}, dilated 3 px, the front's pixels (never over m15pw's corner cut)${def.notch ? "; where the front's window cuts into the notch (less opaque than m15pw), M15PW's first ability stripe rgba(244, 238, 226, 0.78) composited under it — print's box runs into the point" : ""}`
+      ? `where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside ${[def.well && "the well rect (40–250 × 40–264)", def.notch && "the notch rect (1370–1472 × 1636–1884)"].filter(Boolean).join(" and ")}, dilated 3 px, the front's pixels (never over m15pw's corner cut)${def.notch ? "; on the rows where the front's window cuts into the notch (less opaque than m15pw), every pixel from x 1380 (where the rows' stripes end) that is not opaque takes M15PW's first ability stripe rgba(244, 238, 226, 0.78), composited under it — print's box runs into the point" : ""}`
       : null,
     def.vWell
       ? "the front's left well MIRRORED onto the bar's right end (the walker frame is mirror-symmetric) by the same difference rule, its frame-body pixels (the front's frameFront.svg, mirrored) the base's own texture times the mirrored front's shading (luma ratio, clamped 0–1.3)"

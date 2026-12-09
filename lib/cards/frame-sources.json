@@ -18240,42 +18240,42 @@
       "w": {
         "well": 22618,
         "notch": 6945,
-        "notchWash": 1806,
+        "notchWash": 2136,
         "wellSeams": 0,
         "notchSeams": 0
       },
       "u": {
         "well": 22685,
         "notch": 6974,
-        "notchWash": 1806,
+        "notchWash": 2136,
         "wellSeams": 0,
         "notchSeams": 0
       },
       "b": {
         "well": 22512,
         "notch": 6956,
-        "notchWash": 1806,
+        "notchWash": 2136,
         "wellSeams": 0,
         "notchSeams": 0
       },
       "r": {
         "well": 22609,
         "notch": 6969,
-        "notchWash": 1806,
+        "notchWash": 2136,
         "wellSeams": 0,
         "notchSeams": 0
       },
       "g": {
         "well": 22563,
         "notch": 6970,
-        "notchWash": 1806,
+        "notchWash": 2136,
         "wellSeams": 0,
         "notchSeams": 0
       },
       "m": {
         "well": 22932,
         "notch": 6974,
-        "notchWash": 1806,
+        "notchWash": 2136,
         "wellSeams": 0,
         "notchSeams": 0
       }
@@ -18300,7 +18300,7 @@
       "m15pw/u.png",
       "m15pw/w.png"
     ],
-    "transforms": "native 1500x2100, no resample: the published m15pw master whole; where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside the well rect (40–250 × 40–264) and the notch rect (1370–1472 × 1636–1884), dilated 3 px, the front's pixels (never over m15pw's corner cut); where the front's window cuts into the notch (less opaque than m15pw), M15PW's first ability stripe rgba(244, 238, 226, 0.78) composited under it — print's box runs into the point",
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; where Card Conjurer's walker FRONT differs from its regular walker frame by more than 6 levels inside the well rect (40–250 × 40–264) and the notch rect (1370–1472 × 1636–1884), dilated 3 px, the front's pixels (never over m15pw's corner cut); on the rows where the front's window cuts into the notch (less opaque than m15pw), every pixel from x 1380 (where the rows' stripes end) that is not opaque takes M15PW's first ability stripe rgba(244, 238, 226, 0.78), composited under it — print's box runs into the point",
     "notes": [
       "Transform walker front (TODO 5.13b): research 2026-12-05 (design-backup/dfc-walkers), the owner's answers Q1–Q11 as recommended",
       "keys w u b r g m only: no colourless or artifact walker double-faced card was printed; two-colour pairs are 5.13g, the tall twins 5.13f",

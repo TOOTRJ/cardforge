@@ -291,16 +291,29 @@ export function applyMap(out, src, map) {
   return n;
 }
 
-/** Wash the notch's interior: inside `rect`, wherever `out` is less opaque
- *  than `base` (the front's window cut into the notch), the wash composited
- *  UNDER what `out` paints there (its anti-aliased edge keeps its colour).
- *  Returns the pixels touched. */
-export function washNotch(out, base, rect = NOTCH_RECT, wash = NOTCH_WASH) {
+/** Where the rows' stripes end: the rules slot's right edge (M15PW 8.5 %
+ *  + 83.5 %W = 1380 px). Between it and the box's outline (1384) m15pw shows
+ *  the art bare, as everywhere down the box; on the rows the notch's point
+ *  opens, the wash starts here so the point reads as one box with the row. */
+export const STRIPES_END_X = 1380;
+
+/** Wash the notch's interior: on every row of `rect` where `out` is less
+ *  opaque than `base` somewhere (the front's window cut into the point),
+ *  every pixel from STRIPES_END_X that is not opaque takes the wash,
+ *  composited UNDER what `out` paints there (its anti-aliased edge keeps its
+ *  colour). Returns the pixels touched. */
+export function washNotch(out, base, rect = NOTCH_RECT, wash = NOTCH_WASH, fromX = STRIPES_END_X) {
   let n = 0;
   for (let y = rect.y0; y < rect.y1; y += 1) {
-    for (let x = rect.x0; x < rect.x1; x += 1) {
+    let cut = false;
+    for (let x = rect.x0; x < rect.x1 && !cut; x += 1) {
       const o = (y * W + x) * 4;
-      if (out[o + 3] >= base[o + 3]) continue;
+      if (out[o + 3] < base[o + 3]) cut = true;
+    }
+    if (!cut) continue;
+    for (let x = Math.max(rect.x0, fromX); x < rect.x1; x += 1) {
+      const o = (y * W + x) * 4;
+      if (out[o + 3] >= 255) continue;
       const a = out[o + 3] / 255;
       const w = wash.alpha * (1 - a);
       const na = a + w;

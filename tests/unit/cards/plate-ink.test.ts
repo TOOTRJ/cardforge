@@ -64,6 +64,7 @@ const MEASURED_ON: Readonly<Record<string, Readonly<Record<string, string>>>> = 
   "/frames/flip/pt/{color}-bottom.png": { w: "1774f78970a8", u: "9ae9a1185ad1", b: "463d9961e020", r: "d050c1c55882", g: "7b56a8950185", c: "253677e53a9b", m: "cae2827446a0" },
   "/frames/flip/pt/{color}-top.png": { w: "76ac787ef466", u: "4f99d8cbb7a2", b: "b5e9f2081d99", r: "eb90c5a3bb5f", g: "fd89b29e7229", c: "74c0d4223b14", m: "9ecd8cae94aa" },
   "/frames/m15pw/loyalty/{color}.png": { w: "d69d28d0134d", u: "60a78b2232c6", b: "ca6ad18941f8", r: "ba92609978fb", g: "20f3cac491c6", c: "117ad7df3f73", m: "3437adf23b51" },
+  "/frames/m15pwdfcfront/loyalty/{color}.png": { w: "61bbc3c975ec", u: "4364b7f778cd", b: "a9abdcb0686d", r: "d62c703de0a7", g: "d53fe7014a2c", m: "0657110c41b2" },
   "/frames/m15snow/pt/{color}.png": { w: "f6527bf8c103", u: "c4d44c844b2c", b: "910d573e16d2", r: "a96b70906276", g: "9baafb7090e6", c: "82954026d022", m: "21f2e51b2eac" },
   "/frames/lotrscroll/pt/{color}.png": { w: "4d2d3edcab52", u: "236d2520a799", b: "54a0df4bc069", r: "91ba752c750a", g: "c23988767a3f", c: "80697d8f4c64", m: "b3d74100eb8a" },
   "/frames/stainedglass/pt/{color}.png": { w: "8cb4a468afbb", u: "82034454a454", b: "c7dfe2c2c874", r: "4c06c8ad2598", g: "85806da14a6a", c: "608d3342e323", m: "608d3342e323" },
