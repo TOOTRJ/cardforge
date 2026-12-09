@@ -120,6 +120,10 @@ import {
   FUTURE_PT_SIZE_PCT,
   FUTURE_TITLE_SIZE_PCT,
   FUTURE_TYPE_SIZE_PCT,
+  FUTURE_REPRINT_ARTIST_SIZE_PCT,
+  FUTURE_REPRINT_TITLE_SIZE_PCT,
+  FUTURE_REPRINT_TYPE_SIZE_PCT,
+  FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
   RETRO_ARTIST_SIZE_PCT,
   RETRO_COPYRIGHT_SIZE_PCT,
   RETRO_COST_DISC_PCT,
@@ -431,6 +435,16 @@ export function slotInk(
   return entry
     ? { colorHex: entry.colorHex, shadowCss: entry.shadowCss }
     : { colorHex: slot.colorHex, shadowCss: slot.shadowCss };
+}
+
+/** The rules box's ink on master `masterKey` (TODO 4.15b): the rules slot's
+ *  own colour, or its inkByColorKey entry for that master — the
+ *  futureshifted dual lands print their rules WHITE on a box toned dark in
+ *  their colours (FUT #175, #176, #179) and dark on the pairs with a light
+ *  side (#177, #178). Rules, reminder and flavour alike; no shadow. A
+ *  profile without an entry draws its colorHex, as every profile did. */
+export function rulesInkHex(rules: Pick<TextSlot, "colorHex" | "inkByColorKey">, masterKey: string): string {
+  return rules.inkByColorKey?.[baseMasterKey(masterKey) as FrameMasterKey]?.colorHex ?? rules.colorHex;
 }
 
 /** The footer's ink on master `masterKey`. Like slotInk, except that the
@@ -804,6 +818,13 @@ export type FrameProfile = {
    *  Absent: the split dress keeps the card's colour key (gold "m"), the
    *  hybrid dress the grey "c". Code-owned; set only on PROFILES entries. */
   twoColorPlate?: string;
+  /** A pair paints its OWN plate, `pt/<masterKey>` — `<pair>` or
+   *  `<pair>-h` (TODO 4.15d: the futureshifted 2024 redrawing's two-colour
+   *  cards print the gold face inside the SECOND colour's rim, MB2 #137
+   *  #250–#253; its hybrid a pale grey-olive face inside it, MB2 #136
+   *  Hogaak) — where `twoColorPlate` names none. Code-owned; set only on
+   *  PROFILES entries. */
+  pairPlates?: true;
   /** The stat plate a COLOURLESS card paints when no two-colour look names
    *  one (lib/cards/anatomy.ts plateKeyFor): TODO 4.25's Universes Beyond
    *  extended-art frame, whose `c` master is the pack's ARTIFACT frame —
@@ -3991,8 +4012,17 @@ const MODERNLAND: FrameProfile = {
 // Matrix Bold is not in the repo, owner 2026-10-07).
 // ---------------------------------------------------------------------------
 const FUTURE_LIGHT = "#f3f1ea";
-/** The light ink's dark twin on the white and artifact frames. */
-const FUTURE_DARK_KEYS: InkByColorKey = { w: { colorHex: INK_DARK }, c: { colorHex: INK_DARK } };
+/** The light ink's dark twin on the white frame, the lilac colourless frame
+ *  (`c`, TODO 4.15b: FUT #115) and the artifact frame (`a`, the master a
+ *  colourless artifact paints — `c` until 4.15b). */
+const FUTURE_DARK_KEYS: InkByColorKey = { w: { colorHex: INK_DARK }, c: { colorHex: INK_DARK }, a: { colorHex: INK_DARK } };
+/** The lilac colourless frame's picture (TODO 4.15b): Ghostfire's frame is
+ *  SEE-THROUGH everywhere inside the black border (the field α 0.6, the
+ *  bars and box 0.9–0.95), so its art is ONE picture under the whole frame
+ *  — the border's inner edge (70.8–1429.0 × 71.4–2028.6 px on print; the
+ *  master's translucent pixels reach 70–1431 × 70–2031) with the art-window
+ *  check's 0.05 % to spare: 69–1432 × 68–2033. */
+const FUTURE_UNDER_RECT: Rect = { topPct: (68 / 2100) * 100, leftPct: (69 / 1500) * 100, widthPct: (1363 / 1500) * 100, heightPct: (1965 / 2100) * 100 };
 /** The sockets of the 2007 prints' cost: circles fitted to 16 prints'
  *  pips (FUT #25 #29 #31 #52 #61 #83 #91 #122 #124 #153 #167, MB2 #137
  *  #138 #175 #191, PF25 #15 for the fourth to sixth — the 2024 redrawing's
@@ -4014,7 +4044,7 @@ const FUTURE_TYPE_ICON: TypeIconSlot = {
   rect: { topPct: (100 / 2100) * 100, leftPct: (95 / 1500) * 100, widthPct: (80 / 1500) * 100, heightPct: (80 / 2100) * 100 },
   sizePct: 64 / 1500,
   colorHex: FUTURE_LIGHT,
-  inkByColorKey: { w: INK_DARK, c: INK_DARK },
+  inkByColorKey: { w: INK_DARK, c: INK_DARK, a: INK_DARK },
 };
 /** The © slot: right-aligned at 1108 px, baseline 1979 px, in the footer's
  *  ink; a clean download's footer text runs no further left than 408 px. */
@@ -4026,7 +4056,7 @@ const FUTURE_COPYRIGHT: CopyrightSlot = {
   font: "body",
   colorHex: FUTURE_LIGHT,
   inkByColorKey: FUTURE_DARK_KEYS,
-  darkMarkKeys: ["w", "c"],
+  darkMarkKeys: ["w", "c", "a"],
   maxWidthPct: 700 / 1500,
 };
 const FUTURE: FrameProfile = {
@@ -4036,6 +4066,15 @@ const FUTURE: FrameProfile = {
   costSizePct: FUTURE_COST_DISC_PCT,
   costArc: FUTURE_COST_ARC,
   typeIcon: FUTURE_TYPE_ICON,
+  // The colourless key (TODO 4.15b): `c` is the pack's lilac colourless
+  // frame (FUT #115 Ghostfire), SEE-THROUGH — one picture under the whole
+  // frame; a colourless ARTIFACT paints the artifact frame `a` (FUT #167 /
+  // #168, the bytes `c` held until 4.15b) and its plate, so every stored
+  // colourless card — an artifact: the kind gate refused any other — draws
+  // exactly as before.
+  artifactMasterKeys: { c: "a" },
+  artifactPlateKeys: { c: "a" },
+  underFrameArt: { rect: FUTURE_UNDER_RECT, colors: ["c"], artSlot: FUTURE_UNDER_RECT },
   // The set symbol in the ring at the type bar's right end (1306–1414 ×
   // 1196–1304 px; its face 1318–1402).
   symbolRect: { topPct: (1212 / 2100) * 100, leftPct: (1322 / 1500) * 100, widthPct: (76 / 1500) * 100, heightPct: (76 / 2100) * 100 },
@@ -4110,20 +4149,197 @@ const FUTURE: FrameProfile = {
 // The futureshifted land (TODO 4.15): the same geometry on the pack's land
 // frame — its see-through region runs to row 1470 (the text box's top is
 // clearer than the spells') and its tan bars carry dark names. `c` is the
-// plain land (Zoetic Cavern, FUT #180); the coloured land bodies are a
-// follow-up (the other keys draw the same plain land: stand-ins).
+// plain land (Zoetic Cavern, FUT #180), `m` its stand-in for three colours
+// or more. The land body IN ITS COLOURS (TODO 4.15b, PipGlyph's own
+// derivation, scripts/build-future-frames.mjs): w u b r g the one-colour
+// land (FUT #174 Dryad Arbor: the spell frame of the colour — its bars, rim
+// and disc — over the land's rock, the land's light box), and the ten pairs
+// (FUT #175–179 print the allied five): the plain land with its rim and box
+// blended left to right through the two colours.
+//
+// INK (FUT #174–#180): the name and type line dark on the plain land's tan
+// bars (c, m and every pair) and on white's light bars, light on the four
+// darker colours' bars; the type icon's glyph dark on a light disc (c, m,
+// w, and a pair whose left colour — its disc's — is white), light on the
+// rest; the RULES dark on the light boxes (c, m, w–g, and the pairs with a
+// white side but white-and-black — FUT #177 Horizon Canopy, #178 Nimbus
+// Maze), WHITE on the pairs whose box is dark (FUT #175 Graven Cairns, #176
+// Grove of the Burnwillows, #179 River of Tears; wb's black half wins); the
+// footer, © and P/T light on the rock as before.
+const FUTURELAND_LIGHT_BARS: InkByColorKey = Object.fromEntries((["u", "b", "r", "g"] as const).map((k) => [k, { colorHex: FUTURE_LIGHT }]));
+const FUTURELAND_LIGHT_RULES: InkByColorKey = Object.fromEntries((["wb", "ub", "ur", "br", "bg", "rg", "gu"] as const).map((k) => [k, { colorHex: FUTURE_LIGHT }]));
 const FUTURELAND: FrameProfile = {
   ...FUTURE,
   label: "Futureshifted Land (2007)",
   hideCost: true,
+  // The land has no lilac or artifact dress: its `c` is the plain land.
+  artifactMasterKeys: undefined,
+  artifactPlateKeys: undefined,
+  underFrameArt: undefined,
   artSlot: { ...FUTURE.artSlot, heightPct: (1322 / 2100) * 100 },
-  title: { ...FUTURE.title, colorHex: INK_DARK, inkByColorKey: undefined },
-  type: { ...FUTURE.type, colorHex: INK_DARK, inkByColorKey: undefined },
+  title: { ...FUTURE.title, colorHex: INK_DARK, inkByColorKey: FUTURELAND_LIGHT_BARS },
+  type: { ...FUTURE.type, colorHex: INK_DARK, inkByColorKey: FUTURELAND_LIGHT_BARS },
+  rules: { ...FUTURE.rules, inkByColorKey: FUTURELAND_LIGHT_RULES },
   footer: { ...FUTURE.footer!, inkByColorKey: undefined },
-  // The land's disc is light on every key: its glyph prints dark (FUT #180).
-  typeIcon: { ...FUTURE_TYPE_ICON, colorHex: INK_DARK, inkByColorKey: undefined },
+  // The plain land's disc is light: its glyph prints dark (FUT #180); a
+  // coloured land's disc is its (left) colour's.
+  typeIcon: {
+    ...FUTURE_TYPE_ICON,
+    colorHex: INK_DARK,
+    inkByColorKey: Object.fromEntries(["u", "b", "r", "g", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].map((k) => [k, FUTURE_LIGHT])),
+  },
   copyrightSlot: { ...FUTURE_COPYRIGHT, inkByColorKey: undefined, darkMarkKeys: undefined },
   pt: { ...FUTURE.pt!, inkByColorKey: undefined, plateAssetPathTemplate: "/frames/futureland/pt/{color}.png" },
+};
+
+/** How far the textless body moves the type bar down (TODO 4.15c): 546 px,
+ *  3 × 182 (scripts/lib/future-2007.mjs FUTURE_TEXTLESS_GROWTH_PX — a unit
+ *  test holds them together). */
+export const FUTURE_TEXTLESS_GROWTH_PX = 546;
+/** The textless prints' type line sits 4 px lower in its bar than the
+ *  regular frame's (its baseline 1809 against 1258 + 546). */
+const FUTURE_TEXTLESS_TYPE_DY_PX = 4;
+/** …and their footer 33 px lower (the artist 1936–1969 px against 1903–1937,
+ *  the © 1987–2012 against 1954–1982; FUT #19 #49 against #31 #61). */
+const FUTURE_TEXTLESS_FOOTER_DY_PX = 33;
+
+// The futureshifted frame's full-art TEXTLESS body (TODO 4.15c): FUT #19
+// #49 #88 #114 #148 — the round window grown down into a tall one, the
+// socket column running straight down its left side, the type bar 546 px
+// lower and no text box (`textless` + `textlessTypeLine`, as the borderless
+// textless frame: the card keeps its text and prints it on any other
+// frame). PipGlyph's own derivation of the published `future` masters
+// (scripts/build-future-frames.mjs); `c` is the artifact frame grown down
+// (artifactPlateKeys sends its plate to `a`), as `future` was before 4.15b.
+// The name, the type icon, the P/T plate and its value stand where the
+// regular frame's do (measured: the plate's box within 3 px); the cost
+// fills nine sockets down the grown column; the footer sits 33 px lower.
+const FUTURETEXTLESS_DY = (FUTURE_TEXTLESS_GROWTH_PX / 2100) * 100;
+/** A rect moved down `dyPct` (movedRect is declared further down). */
+const futureLower = (rect: Rect, dyPct: number): Rect => ({ ...rect, topPct: rect.topPct + dyPct });
+const FUTURETEXTLESS: FrameProfile = {
+  ...FUTURE,
+  label: "Futureshifted Textless (2007)",
+  artifactMasterKeys: undefined,
+  artifactPlateKeys: { c: "a" },
+  underFrameArt: undefined,
+  // The window and the see-through type bar: rows 150–1866 (the bar's foot,
+  // 1320 + 546).
+  artSlot: { ...FUTURE.artSlot, heightPct: ((1320 + FUTURE_TEXTLESS_GROWTH_PX - 150) / 2100) * 100 },
+  costArc: {
+    ...FUTURE_COST_ARC,
+    // The regular frame's first four sockets, two more down the grown
+    // column (182 px apart, its socket period), and the lower arc's three
+    // moved down with it.
+    sockets: [
+      [239, 348],
+      [183, 480],
+      [161, 628],
+      [159, 782],
+      [163, 964],
+      [163, 1146],
+      [159, 782 + FUTURE_TEXTLESS_GROWTH_PX],
+      [188, 942 + FUTURE_TEXTLESS_GROWTH_PX],
+      [280, 1092 + FUTURE_TEXTLESS_GROWTH_PX],
+    ].map(([x, y]) => ({ xPct: (x / 1500) * 100, yPct: (y / 2100) * 100 })),
+  },
+  symbolRect: futureLower(FUTURE.symbolRect!, FUTURETEXTLESS_DY),
+  type: { ...FUTURE.type, rect: futureLower(FUTURE.type.rect, FUTURETEXTLESS_DY), dy: FUTURE.type.dy! + FUTURE_TEXTLESS_TYPE_DY_PX / 1500 },
+  footer: { ...FUTURE.footer!, rect: futureLower(FUTURE.footer!.rect, (FUTURE_TEXTLESS_FOOTER_DY_PX / 2100) * 100) },
+  copyrightSlot: { ...FUTURE_COPYRIGHT, baselinePct: FUTURE_COPYRIGHT.baselinePct + (FUTURE_TEXTLESS_FOOTER_DY_PX / 2100) * 100 },
+  textless: true,
+  textlessTypeLine: true,
+};
+
+// The futureshifted frame's 2024 REDRAWING (TODO 4.15d; owner 2026-12-06: its
+// own frame, a pick-only Variation of Future Sight): Mystery Booster 2 and
+// every futureshifted printing since. The same geometry — the masters are
+// 4.15's cut toned onto the 2024 prints (scripts/lib/future-2024.mjs) — and
+// the same cost sockets, type icon, rules column and P/T plate; the name
+// 12.5 px and the type line 9 px lower and larger, the artist larger and
+// 6 px lower, the © line 8 px lower, the P/T 5–7 px lower (its digits as
+// tall as 2007's) (FUTURE_REPRINT_* in lib/cards/typography.ts, 10 MB2
+// prints; each slot's offset set on a bake of eight MB2 printings against
+// their scans: the name's and type line's baselines within 1 px). `c` is the
+// ARTIFACT frame (the 2024 prints' blue-silver; every colourless 2024
+// printing is an artifact), so there is no lilac frame and nothing under
+// the frame. Ink as 2007: dark on the white and artifact frames.
+const FUTURE_REPRINT_TITLE_DY_PX = 11.5;
+const FUTURE_REPRINT_TYPE_DY_PX = 7.5;
+const FUTURE_REPRINT_ARTIST_DY_PX = 6;
+const FUTURE_REPRINT_COPYRIGHT_BASELINE_PX = 1987;
+const FUTURE_REPRINT_PT_DY_PX = 8;
+// TWO COLOURS on the 2024 drawing (TODO 4.15b's 2024 part): the gold card
+// with its RIM in the pair's two colours (MB2 #137, #250–#253: the left
+// arc the cost's first colour, the rest of the rim its second — the
+// `split` dress) and the HYBRID split (MB2 #136 Hogaak: the frame, rim and
+// box split left to right, the bars the plain land's tan — `hybrid`). Each
+// pair paints its own plate (`pairPlates`: the gold face, or the hybrid's
+// pale grey-olive one with dark digits, inside the second colour's rim). PipGlyph's own
+// derivation of the published masters (scripts/build-future-frames.mjs
+// --only reprint-pairs). The name and type line print dark on the hybrid's
+// tan bars, light on the gold.
+const FUTURE_REPRINT_HYBRID_KEYS = OLD_FRAME_PAIR_KEYS.map((pair) => `${pair}-h` as const);
+const FUTURE_REPRINT_BAR_INK: InkByColorKey = {
+  ...FUTURE_DARK_KEYS,
+  ...Object.fromEntries(FUTURE_REPRINT_HYBRID_KEYS.map((k) => [k, { colorHex: INK_DARK }])),
+};
+const FUTUREREPRINT: FrameProfile = {
+  ...FUTURE,
+  label: "Futureshifted (2024 reprints)",
+  artifactMasterKeys: undefined,
+  artifactPlateKeys: undefined,
+  underFrameArt: undefined,
+  twoColorMasters: ["split", "hybrid"],
+  pairPlates: true,
+  // The set symbol's box stays the 2007 frame's (the same ring): without it
+  // the box follows the larger type line (setSymbolBoxPct: type × 1.1,
+  // 74.8 px against 68.2) and the mark crowds its ring.
+  symbolSizePct: FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
+  // The hybrid's type icon sits on its FIRST colour's disc (dark on white);
+  // its P/T prints dark on its own pale grey-olive plate (every hybrid key).
+  typeIcon: { ...FUTURE_TYPE_ICON, inkByColorKey: { ...FUTURE_TYPE_ICON.inkByColorKey, "wu-h": INK_DARK, "wb-h": INK_DARK } },
+  title: {
+    ...FUTURE.title,
+    sizePct: FUTURE_REPRINT_TITLE_SIZE_PCT,
+    rect: futureLower(FUTURE.title.rect, (FUTURE_REPRINT_TITLE_DY_PX / 2100) * 100),
+    inkByColorKey: FUTURE_REPRINT_BAR_INK,
+  },
+  type: {
+    ...FUTURE.type,
+    sizePct: FUTURE_REPRINT_TYPE_SIZE_PCT,
+    rect: futureLower(FUTURE.type.rect, (FUTURE_REPRINT_TYPE_DY_PX / 2100) * 100),
+    inkByColorKey: FUTURE_REPRINT_BAR_INK,
+  },
+  footer: { ...FUTURE.footer!, sizePct: FUTURE_REPRINT_ARTIST_SIZE_PCT, rect: futureLower(FUTURE.footer!.rect, (FUTURE_REPRINT_ARTIST_DY_PX / 2100) * 100) },
+  copyrightSlot: { ...FUTURE_COPYRIGHT, baselinePct: (FUTURE_REPRINT_COPYRIGHT_BASELINE_PX / 2100) * 100 },
+  pt: {
+    ...FUTURE.pt!,
+    rect: futureLower(FUTURE.pt!.rect, (FUTURE_REPRINT_PT_DY_PX / 2100) * 100),
+    inkByColorKey: { ...FUTURE.pt!.inkByColorKey, ...Object.fromEntries(FUTURE_REPRINT_HYBRID_KEYS.map((k) => [k, { colorHex: INK_DARK }])) },
+    plateAssetPathTemplate: "/frames/futurereprint/pt/{color}.png",
+  },
+};
+// …and its land (MB2 #239–#242, #256, #257, MBC #79, #80): the plain land
+// under every key — `c` and `m` are printed (a land tapping for every colour
+// imports as `m` and prints plain), and the 2024 drawing printed no land in
+// one or two colours, so w u b r g are its render stand-ins, never ticked —
+// dark names on its tan bars, the glyph dark on its light disc, the footer
+// light on the rock.
+const FUTURELANDREPRINT: FrameProfile = {
+  ...FUTURELAND,
+  label: "Futureshifted Land (2024 reprints)",
+  twoColorMasters: undefined,
+  twoColorForLands: undefined,
+  // The 2007 land's set-symbol box (the same ring), as the spell frame's.
+  symbolSizePct: FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
+  title: { ...FUTURELAND.title, sizePct: FUTURE_REPRINT_TITLE_SIZE_PCT, rect: FUTUREREPRINT.title.rect, inkByColorKey: undefined },
+  type: { ...FUTURELAND.type, sizePct: FUTURE_REPRINT_TYPE_SIZE_PCT, rect: FUTUREREPRINT.type.rect, inkByColorKey: undefined },
+  rules: { ...FUTURELAND.rules, inkByColorKey: undefined },
+  typeIcon: { ...FUTURELAND.typeIcon!, inkByColorKey: undefined },
+  footer: { ...FUTURELAND.footer!, sizePct: FUTURE_REPRINT_ARTIST_SIZE_PCT, rect: FUTUREREPRINT.footer!.rect },
+  copyrightSlot: { ...FUTURELAND.copyrightSlot!, baselinePct: FUTUREREPRINT.copyrightSlot!.baselinePct },
+  pt: { ...FUTURELAND.pt!, rect: FUTUREREPRINT.pt!.rect, plateAssetPathTemplate: "/frames/futurelandreprint/pt/{color}.png" },
 };
 
 // ---------------------------------------------------------------------------
@@ -11230,8 +11446,29 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // on the Class alone, the gold-split pair masters (`frame_style.twoColor`:
   // AFR #217 / #222 / #228 / #230 / #233, BLC #36 — no two-colour Case and
   // no paper hybrid Class was printed).
+  // PR 3 (owner decisions 11a and 12a): the Case's colourless `c` is the
+  // SEE-THROUGH frame MKM #1 prints (scripts/build-case-see-through.mjs) —
+  // ONE picture under the whole frame (`artSlot` = the rect: the column
+  // shows the picture's left part, the translucent text column and bars the
+  // rest, as print does); and the TEXTURED (starfield) look of both, every
+  // Class and Case printed in 2026 (TMT, SOC, MBC #62): stored templates of
+  // their own (`classnyx`, `casenyx`; scripts/build-class-nyx-frames.mjs —
+  // the plain masters with the frame field the printed starfield), the same
+  // body, collector line and stamp notch, no pair masters (no two-colour
+  // textured Class is printed) and no crown.
   class: { ...CLASS, collector: M15_COLLECTOR, twoColorMasters: ["split"], overlays: [CLASS_HOLO_STAMP] },
-  case: { ...CASE, collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
+  // (The art-window check looks for the window in the column: the
+  // see-through `c`'s one picture centres on the divider between the column
+  // and the text, which is opaque.)
+  case: {
+    ...CASE,
+    collector: M15_COLLECTOR,
+    overlays: [CLASS_HOLO_STAMP],
+    underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
+    artWindowSeed: { leftPct: (431 / 1500) * 100, topPct: (997 / 2100) * 100 },
+  },
+  classnyx: { ...CLASS, label: "Class (textured)", collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
+  casenyx: { ...CASE, label: "Case (textured)", collector: M15_COLLECTOR, overlays: [CLASS_HOLO_STAMP] },
   // The Avatar and the woodland (TODO 4.11, layout v69): the collector line
   // on their footers (both runs set it on M15's rows: 1988 / 2027, the ©
   // line ending at 1396 — their sets' regular printings the same), the
@@ -11482,7 +11719,10 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER, silverBorder: MODERN_SILVER_BORDER },
   modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER, silverBorder: MODERN_SILVER_BORDER },
   future: FUTURE,
-  futureland: FUTURELAND,
+  futureland: { ...FUTURELAND, twoColorMasters: ["split"], twoColorForLands: true },
+  futuretextless: FUTURETEXTLESS,
+  futurereprint: FUTUREREPRINT,
+  futurelandreprint: FUTURELANDREPRINT,
 };
 
 /** The List's stamp (TODO 4.76; lib/cards/list-stamp.ts), as print draws it

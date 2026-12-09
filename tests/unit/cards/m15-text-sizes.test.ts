@@ -129,8 +129,9 @@ describe("one M15-era display size (layout v32)", () => {
     // …and TODO 4.7's Prototype frame (a new template: no bump).
     // …and TODO 5.8's Ixalan parchment land back (a new template: no bump).
     // …and TODO 4.67's sketch walker (a new template: no bump).
+    // …and TODO 4.5e PR 3's textured Class and Case (new templates: no bump).
     // …and TODO 4.25's Universes Beyond Vehicle (a new template: no bump).
-    expect(M15_FAMILY_TEMPLATES).toHaveLength(118);
+    expect(M15_FAMILY_TEMPLATES).toHaveLength(120);
     for (const t of M15_FAMILY_TEMPLATES) {
       const p = getFrameProfile(t);
       // The 2014–19 arch token's name is its prints' small capitals (TODO
@@ -265,6 +266,9 @@ describe("one M15-era display size (layout v32)", () => {
         // saga body's bars: the saga's row.
         t === "class" ||
         t === "case" ||
+        // …and their textured looks (TODO 4.5e PR 3): the same row.
+        t === "classnyx" ||
+        t === "casenyx" ||
         // …and the Prepare frame's extended-art dress (TODO 4.27b), a new
         // template on the Prepare frame's (CC M15) row.
         t === "extendedartprepare" ||
@@ -335,6 +339,9 @@ describe("one M15-era display size (layout v32)", () => {
       // same type bar.
       class: SET_SYMBOL_BOX_PCT_THIN_BAR,
       case: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      // …and their textured looks (TODO 4.5e PR 3).
+      classnyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
+      casenyx: SET_SYMBOL_BOX_PCT_THIN_BAR,
     };
     expect(SET_SYMBOL_BOX_PCT_THIN_BAR).toBe(0.0533);
     for (const t of M15_FAMILY_TEMPLATES) {
@@ -672,6 +679,9 @@ describe("baselines (TextSlot.dy)", () => {
     // …and the Class and Case frames (TODO 4.5e): the saga's bars.
     ["class", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     ["case", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    // …and their textured looks (TODO 4.5e PR 3): the same bars.
+    ["classnyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
+    ["casenyx", mse.title, (mse.type ?? 0) + 9.3 / 1500],
     // Flip (layout v38, TODO 4.21a): packFlip.js's bars, the name and type
     // line set onto C18 #134 / CM2 #71's baselines from CC's box centres
     // (−9.2 px and −4.9 px at HD).
@@ -866,7 +876,7 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
   const MODERN_2003 = new Set<string>(["modern", "modernland"]);
   // The futureshifted pair (TODO 4.15): measured name and type line, each
   // raised onto its 2007 baseline (195 / 1258 px).
-  const FUTURE_2007 = new Set<string>(["future", "futureland"]);
+  const FUTURE_2007 = new Set<string>(["future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"]);
   const ALPHA_1993 = new Set<string>(["agclassic", "alphaland"]);
   it("sets TextSlot.dy only on family frames, and the measured fit on them, on split's two halves and on the 1997 and 2003 pairs' name and type line", () => {
     for (const t of FRAME_TEMPLATE_VALUES) {
@@ -977,7 +987,7 @@ describe("the full-art basics (4.39) and the frames outside the family", () => {
     // (The Room, TODO 4.27, is NEW outside the family: no v31 self — and so
     // is the futureshifted pair, TODO 4.15, the 1997 frame's reprint
     // look, TODO 4.10e, and the split frame's fuse dress, TODO 4.7's fuse.)
-    const REBUILT = new Set<string>(["split", "fuse", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland", "retroreprint", "retrolandreprint"]);
+    const REBUILT = new Set<string>(["split", "fuse", "retro", "retroland", "modern", "modernland", "agclassic", "alphaland", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint", "retroreprint", "retrolandreprint"]);
     const outside = FRAME_TEMPLATE_VALUES.filter((t) => !FAMILY.has(t) && !REBUILT.has(t));
     expect([...outside].sort()).toEqual(Object.keys(V31_DIGESTS).sort());
     for (const t of outside) {

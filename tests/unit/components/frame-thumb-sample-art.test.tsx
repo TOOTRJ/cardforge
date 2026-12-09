@@ -243,9 +243,15 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   no sample).
     // + the split frame's fuse dress (TODO 4.7's fuse: split's opaque bodies
     //   round their windows, no sample).
+    // + the futureshifted textless body (TODO 4.15c: the spell frame's
+    //   opaque master grown down round its tall window, no sample).
+    // + the futureshifted pair's 2024 redrawing (TODO 4.15d: the 2007 masters
+    //   toned, no sample).
+    // + the textured Class and Case (TODO 4.5e PR 3: opaque bodies round
+    //   their tall column, no sample).
     // + the Universes Beyond Vehicle (a 4.25 follow-up: m15ubartifact's opaque
     //   window with the bronze frame, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(131);
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(136);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

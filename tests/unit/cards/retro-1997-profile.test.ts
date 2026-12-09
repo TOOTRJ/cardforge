@@ -232,7 +232,7 @@ describe("the 1997 footer — the centred two lines of Exodus 1998 on", () => {
       // the futureshifted pair's, right-aligned against its P/T, TODO 4.15;
       // the 1997 frame's reprint look's, TODO 4.10e: the same centred footer;
       // and the split frame's fuse dress, as split.)
-      const has = ["retro", "retroland", "retroreprint", "retrolandreprint", "modern", "modernland", "agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland"].includes(template);
+      const has = ["retro", "retroland", "retroreprint", "retrolandreprint", "modern", "modernland", "agclassic", "alphaland", "split", "fuse", "battle", "room", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"].includes(template);
       expect(Boolean(getFrameProfile(template).copyrightSlot), template).toBe(has);
       if (!has) expect(copyrightSlotLayout(getFrameProfile(template), "w", { kind: "display" }), template).toBeNull();
     }

@@ -67,8 +67,8 @@ describe("the arch and the slot", () => {
     expect(slot.stamp.shape).toBe("oval");
   });
 
-  it("is declared on both frames, every colour and the Class's pairs drawing the one piece", () => {
-    for (const template of ["class", "case"] as const) {
+  it("is declared on both frames (and their textured looks, PR 3), every colour and the Class's pairs drawing the one piece", () => {
+    for (const template of ["class", "case", "classnyx", "casenyx"] as const) {
       expect(getFrameProfile(template).overlays).toEqual([CLASS_HOLO_STAMP]);
       for (const key of KEYS) {
         const drawn = resolveFrameOverlays(getFrameProfile(template), { stamp: "oval" }, { colorKey: key, rarity: "common" } as never);
@@ -111,7 +111,9 @@ describe("the piece", () => {
     const p = (sourcesJson as unknown as Record<string, { source: string; converter: string; sourceFiles: string[] }>).classholostamp;
     expect(p.source).toBe("pipglyph");
     expect(p.converter).toBe("scripts/build-class-stamp.mjs");
-    expect(p.sourceFiles).toEqual([...[...KEYS.flatMap((k) => [`class/${k}.png`, `case/${k}.png`]), ...PAIRS.map((pair) => `class/${pair}.png`)].sort()]);
+    // …the textured looks' masters too (TODO 4.5e PR 3: the same piece over
+    // the starfield foot, the see-through Case's veil).
+    expect(p.sourceFiles).toEqual([...[...KEYS.flatMap((k) => [`class/${k}.png`, `case/${k}.png`, `classnyx/${k}.png`, `casenyx/${k}.png`]), ...PAIRS.map((pair) => `class/${pair}.png`)].sort()]);
   });
 
   it.skipIf(!published("class/w.png") || !published("class/rg.png"))("over a master, is that master's black border risen and nothing else", async () => {

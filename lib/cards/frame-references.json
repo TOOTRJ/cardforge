@@ -9650,8 +9650,65 @@
       "c": null
     }
   },
+  "classnyx": {
+    "note": "The textured Class (TODO 4.5e PR 3): every Class printed in 2026 — the plain Class with the frame field the printed starfield (Scryfall's `enchantment` frame effect on layout:class). One-colour prints only, every one a rare with the oval stamp: Teenage Mutant Ninja Turtles (TMT, Universes Beyond) and Secrets of Strixhaven Commander (SOC); SOC first where it has the colour. m and c: no gold or colourless textured Class is printed, so they stay unverified; the masters exist so no colour resolves to a missing master.",
+    "colors": {
+      "w": [
+        {
+          "name": "Leader's Talent",
+          "set": "tmt",
+          "scryfallId": "4cbcb622-1aff-460f-b8fa-4502d991e0ad",
+          "curated": true
+        }
+      ],
+      "u": [
+        {
+          "name": "Does Machines",
+          "set": "tmt",
+          "scryfallId": "989da63a-2cbd-41a9-9bbb-99f4ad1c6a25",
+          "curated": true
+        }
+      ],
+      "b": [
+        {
+          "name": "Intermediate Chirography",
+          "set": "soc",
+          "scryfallId": "d60c64aa-57a9-4082-82f4-af0d89c1a52d",
+          "curated": true
+        },
+        {
+          "name": "Ninja Teen",
+          "set": "tmt",
+          "scryfallId": "0825a28f-f60b-4f80-83e3-cad6f9b266ce"
+        }
+      ],
+      "r": [
+        {
+          "name": "Advanced Reconstruction",
+          "set": "soc",
+          "scryfallId": "cc912fec-827d-4deb-8430-79f5ea31ca9b",
+          "curated": true
+        },
+        {
+          "name": "Cool but Rude",
+          "set": "tmt",
+          "scryfallId": "a566ab2d-6ec8-4833-8ad6-210378b1a20e"
+        }
+      ],
+      "g": [
+        {
+          "name": "Party Dude",
+          "set": "tmt",
+          "scryfallId": "d27b6f2a-84df-4097-a66a-8e463db47f58",
+          "curated": true
+        }
+      ],
+      "m": null,
+      "c": null
+    }
+  },
   "case": {
-    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the notch, TODO 4.5e PR 2, is the rares' switch). m and c: no Case is printed gold; the one colourless Case (MKM #1) prints the SEE-THROUGH colourless frame (TODO 4.5e PR 3), so both stay unverified; the two masters exist so no colour resolves to a missing master.",
+    "note": "The Case frame (TODO 4.5e): Murders at Karlov Manor's (2024) black-bordered Cases — the Class body with the Case's text, To solve and Solved divided by bars. Each reference is a one-colour uncommon (no holofoil stamp: the notch, TODO 4.5e PR 2, is the rares' switch). m: no Case is printed gold, so it stays unverified; the master exists so no colour resolves to a missing master. c: the one colourless Case, MKM #1 Case of the Shattered Pact, prints the SEE-THROUGH colourless frame — `case/c` is that frame since TODO 4.5e PR 3 (scripts/build-case-see-through.mjs).",
     "colors": {
       "w": [
         {
@@ -9699,11 +9756,37 @@
         }
       ],
       "m": null,
+      "c": [
+        {
+          "name": "Case of the Shattered Pact",
+          "set": "mkm",
+          "scryfallId": "2a70f0ae-d49b-4cc8-9f76-895039c3dc39",
+          "curated": true
+        }
+      ]
+    }
+  },
+  "casenyx": {
+    "note": "The textured Case (TODO 4.5e PR 3): the one textured Case printed, MBC #62 Case of the Lost Witness (Mystery Booster Commander Edition: blue, foil only, the acorn stamp) — the plain Case with the frame field the printed starfield. Its scan is a foil's (title bar, box and type bar 11–24 levels darker than the nonfoil textured Classes'); the masters are the Class's. Only blue is printed, so the other colours stay unverified; the masters exist so no colour resolves to a missing master.",
+    "colors": {
+      "w": null,
+      "u": [
+        {
+          "name": "Case of the Lost Witness",
+          "set": "mbc",
+          "scryfallId": "4c2abf39-90f5-46c2-b52c-49f2f43fce22",
+          "curated": true
+        }
+      ],
+      "b": null,
+      "r": null,
+      "g": null,
+      "m": null,
       "c": null
     }
   },
   "future": {
-    "note": "The futureshifted frame of Future Sight 2007 (TODO 4.15): the references are the 2007 printings — the 2024 Mystery Booster 2 redrawing (brighter colours, the name and type line set lower) is TODO 4.15d. Compare the frame (bars, rim, sockets, text box), not the cost pips' tints. The colourless key is the ARTIFACT frame (Darksteel Garrison, Whetwheel). Future Sight printed no gold card: the gold references are the 2024 redrawing's (MB2 #138 O-Kagachi, PF25 #3 The First Sliver) — compare the shapes and the gold's hue, not its brightness.",
+    "note": "The futureshifted frame of Future Sight 2007 (TODO 4.15): the references are the 2007 printings — the 2024 Mystery Booster 2 redrawing (brighter colours, the name and type line set lower) is TODO 4.15d. Compare the frame (bars, rim, sockets, text box), not the cost pips' tints. The colourless key `c` is the LILAC colourless frame since TODO 4.15b (Ghostfire, FUT #115, the one colourless non-artifact printing): see-through, the art under the whole frame — compare its title bar, box and rim, not the field's colour, which is the art's. A colourless ARTIFACT paints the artifact frame `a` (Darksteel Garrison, Whetwheel), which the same tick publishes: the `c` tick is the look at both — and a `c` tick before layout v79 verified the artifact frame alone, so the lilac is published only by a tick at v79 or later (lib/cards/future-ticks.ts). Future Sight printed no gold card: the gold references are the 2024 redrawing's (MB2 #138 O-Kagachi, PF25 #3 The First Sliver) — compare the shapes and the gold's hue, not its brightness.",
     "colors": {
       "w": [
         {
@@ -9779,6 +9862,11 @@
       ],
       "c": [
         {
+          "name": "Ghostfire",
+          "set": "fut",
+          "scryfallId": "a60475e5-0d37-4af0-b717-da4c8dea45ac"
+        },
+        {
           "name": "Darksteel Garrison",
           "set": "fut",
           "scryfallId": "e77eaaa0-40f9-40e4-b0ba-5a8addd764d3"
@@ -9792,19 +9880,262 @@
     }
   },
   "futureland": {
-    "note": "The futureshifted land of Future Sight 2007 (TODO 4.15): only the plain land is built — Zoetic Cavern. Every other key is the same plain land, a render stand-in never ticked: the coloured land bodies are TODO 4.15b.",
+    "note": "The futureshifted land of Future Sight 2007 (TODO 4.15; its colours TODO 4.15b, PipGlyph's own derivation of the published masters). c: the plain land, Zoetic Cavern. g: the one-colour land, Dryad Arbor — the green spell frame's bars, rim and disc over the land's rock, the land's light box; w u b r are the same build in their colours, printed nowhere: stand-ins judged by eye (no reference). m: the stand-in for a land of three colours or more (the plain land); its tick also publishes the ten two-colour pairs (4.6h's rule; a tick of m — or of w u b r g — before layout v79 judged the plain land standing in and publishes nothing until made again, lib/cards/future-ticks.ts), so its references are the five duals — compare the rim and the box blended left to right through the two colours (the first colour of the pair on the left) and the white or dark rules ink, not each card's hand-painted blend.",
+    "colors": {
+      "w": null,
+      "u": null,
+      "b": null,
+      "r": null,
+      "g": [
+        {
+          "name": "Dryad Arbor",
+          "set": "fut",
+          "scryfallId": "8cee476d-42e1-4997-87af-73e18f542167"
+        }
+      ],
+      "m": [
+        {
+          "name": "Grove of the Burnwillows",
+          "set": "fut",
+          "scryfallId": "e0b4d4b1-6e25-4c4b-a21a-1b7b1c1d6452"
+        },
+        {
+          "name": "River of Tears",
+          "set": "fut",
+          "scryfallId": "8d5b2058-99fc-4d9b-9e3d-056fa3fd1244"
+        },
+        {
+          "name": "Graven Cairns",
+          "set": "fut",
+          "scryfallId": "81e7d329-ef6a-45f3-82b6-37a3606c00bc"
+        },
+        {
+          "name": "Horizon Canopy",
+          "set": "fut",
+          "scryfallId": "d5dfc25d-a17b-4ead-9484-e8a18b8fa176"
+        },
+        {
+          "name": "Nimbus Maze",
+          "set": "fut",
+          "scryfallId": "80d1f953-9403-4e0a-b8e1-3f7d928a2834"
+        }
+      ],
+      "c": [
+        {
+          "name": "Zoetic Cavern",
+          "set": "fut",
+          "scryfallId": "c1db30e1-31df-44b9-930a-02428bd5ce47"
+        }
+      ]
+    }
+  },
+  "futuretextless": {
+    "note": "The futureshifted frame's full-art textless body (TODO 4.15c; PipGlyph's own derivation of the published `future` masters): the 2007 printings. Compare the grown window, the socket column running straight down its left side, the type bar and the P/T plate under it — not the art. c is the ARTIFACT frame grown down (no colourless textless card was printed in 2007; MB2 #228 Memnite, the 2024 redrawing's, is kept to look at, not to verify against); m (no print) is the pack's gold grown down, a stand-in judged by eye.",
+    "colors": {
+      "w": [
+        {
+          "name": "Blade of the Sixth Pride",
+          "set": "fut",
+          "scryfallId": "f6ccfe28-ec08-4751-b65c-c40b2bafa955"
+        }
+      ],
+      "u": [
+        {
+          "name": "Blind Phantasm",
+          "set": "fut",
+          "scryfallId": "6b26ee7b-de1a-4a39-9580-89941c3d0f21"
+        }
+      ],
+      "b": [
+        {
+          "name": "Mass of Ghouls",
+          "set": "fut",
+          "scryfallId": "20c3f515-de7d-41eb-8ba0-532f4c13ac39"
+        }
+      ],
+      "r": [
+        {
+          "name": "Fomori Nomad",
+          "set": "fut",
+          "scryfallId": "8216b3f3-b9b6-4d90-a624-c1b9b7bdf953"
+        }
+      ],
+      "g": [
+        {
+          "name": "Nessian Courser",
+          "set": "fut",
+          "scryfallId": "88b18b70-f656-4426-a3e5-69cf61fdaad1"
+        }
+      ],
+      "m": null,
+      "c": [
+        {
+          "name": "Memnite",
+          "set": "mb2",
+          "scryfallId": "70de6937-acd0-4496-94c3-2e9a80caddb0"
+        }
+      ]
+    }
+  },
+  "futurereprint": {
+    "note": "The futureshifted frame's 2024 REDRAWING (TODO 4.15d; 4.15's masters toned onto the 2024 prints): Mystery Booster 2 and every futureshifted printing since. Compare the bars', field's and box's colours and the name and type line set lower and larger — not the art. c is the ARTIFACT frame, the 2024 blue-silver (every colourless 2024 printing is an artifact). m: the gold card (MB2 #138 O-Kagachi, PF25 #3 The First Sliver); its tick also publishes the twenty pairs (4.6h's rule), so its references are the two-colour prints too — the gold card with its rim in the two colours (MB2 #137 U/B, #250 G/W, #251 R/W, #252 G/W, #253 B/R: the left arc the cost's first colour, the rest of the rim its second) and the hybrid split (MB2 #136 Hogaak B/G: frame, rim and box split left to right, the bars the land's tan). Compare the plates too: each pair paints its own — the gold face inside the second colour's rim (Xantcha's red, Hostage Taker's black), Hogaak's pale grey-olive face with dark digits inside the green rim — and the box's right tube, which is the second colour whole.",
+    "colors": {
+      "w": [
+        {
+          "name": "Giver of Runes",
+          "set": "mb2",
+          "scryfallId": "5adb3391-06cc-4fd2-9e72-a3500940b450"
+        },
+        {
+          "name": "Swords to Plowshares",
+          "set": "mb2",
+          "scryfallId": "b635680a-12ae-49f8-a3d7-7254cb0962ec"
+        }
+      ],
+      "u": [
+        {
+          "name": "Hullbreacher",
+          "set": "mb2",
+          "scryfallId": "c2a0530f-7b72-4a33-8eec-bcd75d9c3045"
+        },
+        {
+          "name": "Brainstorm",
+          "set": "mb2",
+          "scryfallId": "2890c2ee-e989-43e5-ac4b-683c52bd6527"
+        }
+      ],
+      "b": [
+        {
+          "name": "Dakmor Sorceress",
+          "set": "mb2",
+          "scryfallId": "776faedb-9709-48f7-a669-cc47321f25f3"
+        },
+        {
+          "name": "Death's Shadow",
+          "set": "mb2",
+          "scryfallId": "15c706a3-d100-489b-a069-b0b152afa994"
+        }
+      ],
+      "r": [
+        {
+          "name": "Ball Lightning",
+          "set": "mb2",
+          "scryfallId": "0aab429c-0ac5-4829-a1e5-aad379851e20"
+        },
+        {
+          "name": "Goblin King",
+          "set": "mb2",
+          "scryfallId": "6524a705-d6b0-405d-a10c-d3e46224e8fb"
+        }
+      ],
+      "g": [
+        {
+          "name": "Erhnam Djinn",
+          "set": "mb2",
+          "scryfallId": "d8aa6020-3a1f-43c6-a8ca-d8caf09fa0c4"
+        },
+        {
+          "name": "Elvish Reclaimer",
+          "set": "mb2",
+          "scryfallId": "3826a901-7219-46d1-acae-07a981877149"
+        }
+      ],
+      "c": [
+        {
+          "name": "Walking Ballista",
+          "set": "mb2",
+          "scryfallId": "0db963e2-38df-4036-a312-35854dc3521c"
+        },
+        {
+          "name": "Black Vise",
+          "set": "mb2",
+          "scryfallId": "43b2cd83-e7e9-4c02-82ef-74ba23f25d4e"
+        }
+      ],
+      "m": [
+        {
+          "name": "O-Kagachi, Vengeful Kami",
+          "set": "mb2",
+          "scryfallId": "bc6ac0e9-7419-4a77-a144-d2983fc6aa6d"
+        },
+        {
+          "name": "The First Sliver",
+          "set": "pf25",
+          "scryfallId": "24b23aef-6aca-4316-b904-76d4d1070e95"
+        },
+        {
+          "name": "Hostage Taker",
+          "set": "mb2",
+          "scryfallId": "468f63f2-d783-43e4-9e33-3d9d81dd8642"
+        },
+        {
+          "name": "Captain Sisay",
+          "set": "mb2",
+          "scryfallId": "bdf479f3-807c-4a2d-978f-89ee7bbab8aa"
+        },
+        {
+          "name": "Gerrard, Weatherlight Hero",
+          "set": "mb2",
+          "scryfallId": "0137f066-68ec-44d1-877e-009256127ede"
+        },
+        {
+          "name": "Mirri, Weatherlight Duelist",
+          "set": "mb2",
+          "scryfallId": "e5436ba2-1b89-4d1a-ab5a-6f64ded34078"
+        },
+        {
+          "name": "Xantcha, Sleeper Agent",
+          "set": "mb2",
+          "scryfallId": "d0276898-a1ef-4ae3-bcfa-75dd54d554ee"
+        },
+        {
+          "name": "Hogaak, Arisen Necropolis",
+          "set": "mb2",
+          "scryfallId": "3f0c93e1-1057-42b9-8503-10ab757df2e8"
+        }
+      ]
+    }
+  },
+  "futurelandreprint": {
+    "note": "The futureshifted land's 2024 redrawing (TODO 4.15d): the plain land toned onto the 2024 prints. c: MB2 #239 Arena, #241 Rishadan Port, #242 Tower of the Magistrate. m: the SAME plain land, as printed — a land that taps for every colour (MB2 #240 City of Brass, #256 Command Tower, #257 Reflecting Pool; MBC #79 Exotic Orchard, #80 Path of Ancestry) is read as multicolour by the import and lands on m, so m is printed and referenced. The 2024 drawing printed no land in one or two colours: w u b r g are the plain land, render stand-ins with no reference — never tick them (a tick by eye would make a later coloured build a correction under a layout bump, as 4.15b's 2007 land became at v79).",
     "colors": {
       "w": null,
       "u": null,
       "b": null,
       "r": null,
       "g": null,
-      "m": null,
+      "m": [
+        {
+          "name": "City of Brass",
+          "set": "mb2",
+          "scryfallId": "10eb8117-c009-4d50-b3fb-4879081f38be"
+        },
+        {
+          "name": "Command Tower",
+          "set": "mb2",
+          "scryfallId": "99eed556-06b8-4063-8d72-24f010dd372e"
+        },
+        {
+          "name": "Reflecting Pool",
+          "set": "mb2",
+          "scryfallId": "b423480c-2fe5-4b15-a8cb-6c6581bad8cf"
+        }
+      ],
       "c": [
         {
-          "name": "Zoetic Cavern",
-          "set": "fut",
-          "scryfallId": "c1db30e1-31df-44b9-930a-02428bd5ce47"
+          "name": "Arena",
+          "set": "mb2",
+          "scryfallId": "2a972559-249a-4a35-92e6-71e7e0474c9d"
+        },
+        {
+          "name": "Rishadan Port",
+          "set": "mb2",
+          "scryfallId": "125de79a-2b28-45ac-a066-92a9b73c3cb8"
+        },
+        {
+          "name": "Tower of the Magistrate",
+          "set": "mb2",
+          "scryfallId": "0743db09-bf73-4d56-8c0c-7834cb535055"
         }
       ]
     }

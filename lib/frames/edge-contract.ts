@@ -295,6 +295,12 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   modernland: ALL_BORDER,
   future: ALL_BORDER,
   futureland: ALL_BORDER,
+  // The futureshifted textless body (TODO 4.15c): the spell masters grown
+  // down — their border, whole.
+  futuretextless: ALL_BORDER,
+  // …and its 2024 redrawing (TODO 4.15d): 4.15's cut, toned.
+  futurereprint: ALL_BORDER,
+  futurelandreprint: ALL_BORDER,
   saga: ALL_BORDER,
   // The textured saga (TODO 4.5d): the textured pack's border, whole.
   saganyx: ALL_BORDER,
@@ -390,6 +396,9 @@ export const EDGE_CONTRACTS: Readonly<Record<string, EdgeContract>> = {
   // black border, whole (the importer only rounds its corners).
   class: ALL_BORDER,
   case: ALL_BORDER,
+  // …and their textured looks (TODO 4.5e PR 3): the plain masters' border.
+  classnyx: ALL_BORDER,
+  casenyx: ALL_BORDER,
   // The showcase families, declared as the treatment prints; each master's
   // transparent outer ring is 4.35's / 4.11's to fix.
   // The Bloomburrow anime (BLB #343–355), since TODO 4.11 / 4.35 (layout

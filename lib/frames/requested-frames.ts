@@ -161,8 +161,6 @@ const GAP_PHRASES: Readonly<Record<string, string>> = {
   "znr-type-line": "Zendikar Rising's type line",
   "grey-rim": "The grey colourless rim",
   "future-redrawn": "The 2024 redrawing",
-  "future-colourless": "The lilac colourless frame",
-  "future-land-colour": "The land frame in its colours",
   "source-material-insert": "The media-insert layout (text from the foot up)",
   "source-material-name": "The real name under the nickname",
   "source-material-triangle": "The Universes Beyond triangle stamp",

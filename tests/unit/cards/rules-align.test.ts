@@ -128,7 +128,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // …and the mutate frame (TODO 4.7's mutate): its band and box at one size.
     // …and the Prototype frame (TODO 4.7, owner decision 9): its band and
     // the box under it keep print's left alignment.
-    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation", "m15leveler", "m15mutate", "prototype"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
+    // (…and their textured looks, TODO 4.5e PR 3: the same columns.)
+    expect(optedOut).toEqual(["m15station", "m15stationland", "m15borderlessstation", "class", "case", "classnyx", "casenyx", "extendedartstation", "m15leveler", "m15mutate", "prototype"].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     for (const t of optedOut) expect(getFrameProfile(t).tiers ?? getFrameProfile(t).levels ?? getFrameProfile(t).classText ?? getFrameProfile(t).mutate ?? getFrameProfile(t).prototype, t).toBeDefined();
     expect(profileOffersRulesAlign({ ...getFrameProfile("m15"), rulesAlignSwitch: false })).toBe(false);
     for (const t of FRAME_TEMPLATE_VALUES) expect(frameAnatomyOf(t).rulesAlign, t).toBe(profileOffersRulesAlign(getFrameProfile(t)));
@@ -167,8 +168,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       // The leveler frame (TODO 4.5e): its three fixed bands beside the
       // LEVEL arrows and plates — `rulesAlignSwitch: false`.
       "m15leveler",
-      // The Class and Case frames (TODO 4.5e): their columns opt out.
-      "class", "case",
+      // The Class and Case frames (TODO 4.5e): their columns opt out (and
+      // their textured looks, PR 3).
+      "class", "case", "classnyx", "casenyx",
       // The mutate frame (TODO 4.7's mutate): the band's Mutate line and the
       // box at one size — `rulesAlignSwitch: false`.
       "m15mutate",
@@ -178,6 +180,8 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
       "mh2sketchpw",
       // The Prototype frame (TODO 4.7, owner decision 9): no centred text.
       "prototype",
+      // The futureshifted textless body (TODO 4.15c): no rules box.
+      "futuretextless",
     ].sort((a, b) => FRAME_TEMPLATE_VALUES.indexOf(a as never) - FRAME_TEMPLATE_VALUES.indexOf(b as never)));
     // (…and 4.40 / 4.41's three older full-art basics offer it: a basic
     // prints no rules, but the switch is harmless on a frame that draws none.)
@@ -213,8 +217,9 @@ describe("which frames offer the choice (profileOffersRulesAlign)", () => {
     // (…and the 1997 frame's reprint look, TODO 4.10e, as retro; and the
     // split frame's fuse dress, TODO 4.7's fuse: both halves' boxes, as
     // split's — the fuse bar is always centred.)
+    // (…and the futureshifted pair's 2024 redrawing, TODO 4.15d, as 2007's.)
     // (…and the Universes Beyond Vehicle, a 4.25 follow-up, as m15ubartifact.)
-    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(104);
+    expect(FRAME_TEMPLATE_VALUES.length - without.length).toBe(106);
   });
 
   it("rulesAlignOf is \"center\" only for the card's \"center\" on a frame that offers it", () => {

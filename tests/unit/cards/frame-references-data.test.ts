@@ -210,13 +210,17 @@ const DOCUMENTED_NULLS = new Set([
   // frame, ROE 2010 — another design). The four masters are Card
   // Conjurer's drawing alone, judged by eye (owner decision 5a).
   "m15leveler/b", "m15leveler/r", "m15leveler/m", "m15leveler/c",
-  // The Class and Case frames (TODO 4.5e): no Case is printed gold and the
-  // one colourless Case (MKM #1) prints the see-through frame (PR 3); no
+  // The Class and Case frames (TODO 4.5e): no Case is printed gold; no
   // Class is printed colourless. The masters exist so no colour resolves to
   // a missing master. (The Class's `m` is referenced by its two-colour
-  // prints since PR 2 — its gold-split pairs ride the `m` tick.)
+  // prints since PR 2 — its gold-split pairs ride the `m` tick; the Case's
+  // `c` by MKM #1 since PR 3 — the see-through frame it prints.)
   "class/c",
-  "case/m", "case/c",
+  "case/m",
+  // …and their textured looks (PR 3): only one-colour textured Classes are
+  // printed (no gold, no colourless), and one textured Case, blue.
+  "classnyx/m", "classnyx/c",
+  "casenyx/w", "casenyx/b", "casenyx/r", "casenyx/g", "casenyx/m", "casenyx/c",
   // The mutate frame (TODO 4.7's mutate): no colourless mutate card was
   // printed; the colourless key is the artifact frame (owner answer 8).
   "m15mutate/c",
@@ -280,10 +284,19 @@ const DOCUMENTED_NULLS = new Set([
   // sets the light borderless look (Scryfall 2026-11-30: the light fronts
   // are white, blue, black and green, the one-faced run w u b r g).
   "m15borderlesslight/m", "m15borderlesslight/c",
-  // The futureshifted land (TODO 4.15): Future Sight printed one plain land
-  // (Zoetic Cavern, the `c` key); the others are its render stand-ins, never
-  // ticked — the coloured land bodies are TODO 4.15b.
-  "futureland/w", "futureland/u", "futureland/b", "futureland/r", "futureland/g", "futureland/m",
+  // The futureshifted land (TODO 4.15 / 4.15b): Future Sight printed a plain
+  // land (Zoetic Cavern, `c`), one green land (Dryad Arbor, `g`) and the five
+  // two-colour duals (`m`); no white, blue, black or red one-colour land —
+  // those keys are render stand-ins, never ticked.
+  "futureland/w", "futureland/u", "futureland/b", "futureland/r",
+  // The futureshifted textless body (TODO 4.15c): FUT's five textless spells
+  // are w u b r g and MB2's a colourless artifact — no gold textless print.
+  "futuretextless/m",
+  // The futureshifted land's 2024 redrawing (TODO 4.15d): the 2024 drawing
+  // printed only plain lands — `c` (MB2 #239, #241, #242) and `m` (a land
+  // tapping for every colour: MB2 #240, #256, #257, MBC #79, #80) — so w u b
+  // r g are the plain land, stand-ins never ticked.
+  "futurelandreprint/w", "futurelandreprint/u", "futurelandreprint/b", "futurelandreprint/r", "futurelandreprint/g",
 ]);
 
 describe("frame-references.json", () => {

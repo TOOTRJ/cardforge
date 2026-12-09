@@ -161,6 +161,7 @@ import {
   BRAND_MARK_PILL,
   bakeShadowCss,
   bandTextStyle,
+  rulesInkHex,
   shadowDrawsAsCopies,
   brandMarkLayout,
   footerInk,
@@ -1655,7 +1656,7 @@ function CardImage({
             ? RulesBoxBake({
                 layout: rulesLayout,
                 target: rulesTarget,
-                colorHex: layout.rules.colorHex,
+                colorHex: rulesInkHex(layout.rules, masterKey),
                 overrides: card.pipOverrides,
                 symbols,
                 // The on-art stroke (TODO 4.36): the box's outline layer.

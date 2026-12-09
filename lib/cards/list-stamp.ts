@@ -189,6 +189,10 @@ export const LIST_STAMP_M15_TEMPLATES: readonly FrameTemplate[] = [
   // The Universes Beyond Vehicle (a 4.25 follow-up), the UB skins' kin —
   // last, so the visual matrix's @list colours of the frames above stay.
   "m15ubvehicle",
+  // The textured Class and Case (TODO 4.5e PR 3), the plain pair's looks —
+  // last for the same reason.
+  "classnyx",
+  "casenyx",
 ];
 
 /** The older frames' looks (the tab), declared on these PROFILES entries:
@@ -242,6 +246,9 @@ export const LIST_STAMP_LEFT_OUT: Readonly<Partial<Record<FrameTemplate, string>
   bloomanime: "no black under the stamp (the footer its masters paint)",
   agclassic: "the 1993 frame: The List prints none",
   alphaland: "the 1993 frame: The List prints none",
+  futuretextless: "the futureshifted textless body: The List prints none (its foot under the tab not measured)",
+  futurereprint: "the futureshifted frame's 2024 redrawing: The List prints none (its List copies are the 2007 printings)",
+  futurelandreprint: "the futureshifted frame's 2024 redrawing: The List prints none",
 };
 
 /** True when a frame style asks for the stamp (the ONE render rule:

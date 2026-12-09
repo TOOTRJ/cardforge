@@ -5,6 +5,7 @@ import { frameKindGateError } from "@/lib/cards/frame-kind-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { resolvePublishedFrame } from "@/lib/creator/frame-resolve";
 import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
 import type { CardType } from "@/types/card";
 
 // ---------------------------------------------------------------------------
@@ -77,38 +78,55 @@ describe("the futureshifted pair is never a stand-in", () => {
   });
 });
 
-describe("a colourless card wears Future Sight only as an artifact (owner decision 6)", () => {
-  // `future/c` is the ARTIFACT frame; the pack's lilac colourless frame
-  // (Ghostfire) is not built — so a colourless creature, instant, sorcery
-  // or enchantment never wears it, verified or not (COLORLESS_ARTIFACT_FRAMES).
-  const C = new Set(["w", "u", "b", "r", "g", "c", "m"].flatMap((k) => ["m15", "m15artifact", "future"].map((t) => frameComboKey(t, k))));
+describe("a colourless card wears Future Sight on the lilac frame, an artifact on the artifact frame (TODO 4.15b)", () => {
+  // Until 4.15b `future/c` was the ARTIFACT frame and a colourless creature,
+  // instant, sorcery or enchantment never wore it (owner decision 6); since
+  // then `c` is the pack's lilac colourless frame (FUT #115 Ghostfire) and a
+  // colourless artifact paints `a`. The TEXTLESS body keeps the old rule:
+  // its `c` is the artifact frame grown down (COLORLESS_ARTIFACT_FRAMES).
+  // (…with the lilac `c` a tick at layout v79 publishes, lib/cards/future-ticks.ts.)
+  const C = new Set([...["w", "u", "b", "r", "g", "c", "m"].flatMap((k) => ["m15", "m15artifact", "future", "futuretextless"].map((t) => frameComboKey(t, k))), FUTURE_LILAC_KEY]);
   const face = (over: Record<string, unknown> = {}) => ({ cardType: "creature" as CardType, title: "Probe", subtypes: ["Eldrazi"], ...over });
 
-  it("the server's kind gate refuses a colourless non-artifact there and lets an artifact and a coloured card through", () => {
+  it("the server's kind gate lets a colourless card of every printed kind onto the spell frame — and keeps the textless body to artifacts", () => {
     for (const cardType of ["creature", "instant", "sorcery", "enchantment"] as CardType[]) {
-      expect(frameKindGateError("future", face({ cardType, colorIdentity: [] })), cardType).toMatch(/only as an artifact/);
-      expect(frameKindGateError("future", face({ cardType, colorIdentity: ["colorless"] })), cardType).toMatch(/only as an artifact/);
+      expect(frameKindGateError("future", face({ cardType, colorIdentity: [] })), cardType).toBeNull();
+      expect(frameKindGateError("future", face({ cardType, colorIdentity: ["colorless"] })), cardType).toBeNull();
+      expect(frameKindGateError("futuretextless", face({ cardType, colorIdentity: ["colorless"] })), cardType).toMatch(/only as an artifact/);
     }
     expect(frameKindGateError("future", face({ colorIdentity: [], supertype: "Artifact" }))).toBeNull();
     expect(frameKindGateError("future", face({ cardType: "artifact", colorIdentity: [] }))).toBeNull();
+    expect(frameKindGateError("futuretextless", face({ cardType: "artifact", colorIdentity: [] }))).toBeNull();
     expect(frameKindGateError("future", face({ colorIdentity: ["red"] }))).toBeNull();
     // The plain land IS the colourless land.
     expect(frameKindGateError("futureland", { cardType: "land", title: "Probe", colorIdentity: [] })).toBeNull();
   });
 
-  it("an AI ask by name never lands a colourless non-artifact there, with `future/c` verified", () => {
-    const ask = (supertype: string | null, colorIdentity: string[]) =>
+  it("an AI ask by name lands a colourless card there with `future/c` verified — never on the textless body with its text", () => {
+    const ask = (requested: "future" | "futuretextless", supertype: string | null, colorIdentity: string[], rulesText = "") =>
       resolveGeneratedFrame({
         cardType: "creature",
-        requested: "future",
+        requested,
         colorIdentity: colorIdentity as never,
         verifiedKeys: C,
-        face: { cardType: "creature", supertype, subtypes: [], title: "X", rulesText: "" },
+        face: { cardType: "creature", supertype, subtypes: [], title: "X", rulesText },
         random: () => 0,
         fallback: "none",
       });
-    expect(ask(null, [])).not.toBe("future");
-    expect(ask("Artifact", [])).toBe("future");
-    expect(ask(null, ["red"])).toBe("future");
+    expect(ask("future", null, [])).toBe("future");
+    expect(ask("future", "Artifact", [])).toBe("future");
+    // A `future/c` tick before v79 (no lilac key): the artifact only.
+    const old = new Set([...C].filter((k) => k !== FUTURE_LILAC_KEY));
+    const askOld = (supertype: string | null) =>
+      resolveGeneratedFrame({ cardType: "creature", requested: "future", colorIdentity: [] as never, verifiedKeys: old, face: { cardType: "creature", supertype, subtypes: [], title: "X", rulesText: "" }, random: () => 0, fallback: "none" });
+    expect(askOld(null)).not.toBe("future");
+    expect(askOld("Artifact")).toBe("future");
+    expect(ask("future", null, ["red"])).toBe("future");
+    // The textless body: asked for by name, only a card with no text to hide
+    // (TODO 1.24) — and a colourless one only as an artifact.
+    expect(ask("futuretextless", null, ["red"])).toBe("futuretextless");
+    expect(ask("futuretextless", null, ["red"], "Flying")).not.toBe("futuretextless");
+    expect(ask("futuretextless", null, [])).not.toBe("futuretextless");
+    expect(ask("futuretextless", "Artifact", [])).toBe("futuretextless");
   });
 });

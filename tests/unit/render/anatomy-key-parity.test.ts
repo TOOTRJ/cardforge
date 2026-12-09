@@ -28,7 +28,7 @@ import {
 } from "@/lib/render/card-frames";
 import { FRAME_COLOR_KEYS, LEGENDARY_MASTER_KEYS, TWO_COLOR_MASTER_KEYS, legendaryMasterKey } from "@/lib/cards/frame-reference-registry";
 import { getFrameProfile, resolveColorAsset } from "@/lib/cards/template-layout";
-import { plateKeyFor, type TwoColorLook } from "@/lib/cards/anatomy";
+import { plateKeyFor, resolveTwoColor } from "@/lib/cards/anatomy";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
 function masterKeysOf(template: string): string[] {
@@ -53,9 +53,18 @@ function plateKeysOf(template: string): string[] {
     // An artifact's plate where the profile dresses it by type
     // (artifactPlateKeys, TODO 4.61).
     keys.add(plateKeyFor(colorKey, null, profile, { cardType: "artifact" }));
-    for (const dress of profile.twoColorMasters ?? []) {
-      keys.add(plateKeyFor(colorKey, { pair: "wu", dress, masterKey: "wu" } as TwoColorLook, profile));
-    }
+  }
+  // A two-colour card's plate, read off the REAL look resolveTwoColor
+  // produces (its `plateKey` included: a profile's twoColorPlate, or the
+  // pair's own plate where FrameProfile.pairPlates says so — TODO 4.15d,
+  // #886's re-check: a hand-built look without `plateKey` never asked for
+  // `pt/wu` and let the bake read `pt/c`), for a gold-split and a hybrid
+  // cost on each dress the profile declares.
+  const on = { template, finish: "regular", twoColor: true } as never;
+  const cardType = profile.twoColorForLands ? "land" : "creature";
+  for (const cost of ["{1}{W}{U}", "{W/U}{W/U}"]) {
+    const look = resolveTwoColor(profile, on, { colors: ["white", "blue"], cost, cardType });
+    if (look) keys.add(plateKeyFor("m", look, profile));
   }
   return [...keys];
 }
@@ -105,8 +114,11 @@ describe("bake path = preview path", () => {
     // its see-through bars).
     // …and the Class's 10 (TODO 4.5e PR 2: the gold-split, the paper and the pinline split).
     // …and the 1997 land frame's reprint look's 10 (TODO 4.10e: retroland's).
+    // …and the futureshifted land's 10 (TODO 4.15b: the rim and box blended).
+    // …and the futureshifted 2024 redrawing's 20 (TODO 4.15d: the rim split
+    // and the hybrid split).
     // …and the Universes Beyond Vehicle's 10 (a 4.25 follow-up: m15ubartifact's split).
-    expect(pairKeys).toBe(660);
+    expect(pairKeys).toBe(690);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -269,8 +281,8 @@ describe("bake path = preview path", () => {
                                     : template === "m15fullartlandub"
                                       ? // …and the Universes Beyond full-art basic's black notch (4.25 / 4.39).
                                         "m15fullartlandubholostamp"
-                                    : template === "class" || template === "case"
-                                      ? // …and the Class and Case frames' risen border (4.5e PR 2).
+                                    : template === "class" || template === "case" || template === "classnyx" || template === "casenyx"
+                                      ? // …and the Class and Case frames' risen border (4.5e PR 2; their textured looks, PR 3).
                                         "classholostamp"
                                       : "m15holostamp"
               : template === "fullart"
@@ -429,10 +441,11 @@ describe("bake path = preview path", () => {
     // …and the Modern Horizons 2 sketch walker's (a 4.67 follow-up): 7 keys +
     // 10 pairs.
     // …and the Class and Case frames' (TODO 4.5e PR 2): ONE key each (`k`,
-    // the black border risen — the same piece over every master).
+    // the black border risen — the same piece over every master) — and
+    // their textured looks' (PR 3): the same one key each.
     // …and the Universes Beyond Vehicle's (a 4.25 follow-up): the Universes
     // Beyond slot whole, its 9 bar keys + 10 pairs.
-    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 2 + (9 + 10));
+    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

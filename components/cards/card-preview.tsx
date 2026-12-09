@@ -151,6 +151,7 @@ import { resolveSagaCreature } from "@/lib/cards/saga-creature";
 import {
   BRAND_MARK_PILL,
   bandTextStyle,
+  rulesInkHex,
   shadowDrawsAsCopies,
   brandMarkLayout,
   footerInk,
@@ -2043,7 +2044,7 @@ function CardFace({
       ) : hasRulesLines(rulesLayout) ? (
         <RulesBox
           layout={rulesLayout}
-          colorHex={layout.rules.colorHex}
+          colorHex={rulesInkHex(layout.rules, masterKey)}
           overrides={pipOverrides}
           opacity={rulesPlaceholder ? 0.5 : undefined}
           outline={layout.rules.outline}

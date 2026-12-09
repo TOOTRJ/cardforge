@@ -237,11 +237,15 @@ describe("frame reference registry", () => {
       "sagacreature/m",
       // The textured saga (TODO 4.5d): no colourless one with a black border.
       "saganyx/c",
-      // The Class and Case frames (TODO 4.5e): no Case printed gold; the one
-      // colourless Case (MKM #1) prints the see-through frame (PR 3); no
+      // The Class and Case frames (TODO 4.5e): no Case printed gold; no
       // Class printed colourless. (The Class's gold is referenced by its
-      // two-colour prints since PR 2: its pairs ride the `m` tick.)
-      "class/c", "case/m", "case/c",
+      // two-colour prints since PR 2: its pairs ride the `m` tick; the
+      // Case's colourless by MKM #1 since PR 3: the see-through frame.)
+      "class/c", "case/m",
+      // …and their textured looks (PR 3): one-colour Classes and one blue
+      // Case printed.
+      "classnyx/m", "classnyx/c",
+      "casenyx/w", "casenyx/b", "casenyx/r", "casenyx/g", "casenyx/m", "casenyx/c",
       // …and its back (part B): no colourless or gold summon back.
       "sagacreaturedfcback/c",
       "sagacreaturedfcback/m",
@@ -308,9 +312,10 @@ describe("frame reference registry", () => {
     // + 4.7's Prototype frame.
     // + 5.8's Ixalan parchment land back.
     // + 4.7's fuse dress of the split frame.
+    // + 4.5e PR 3's textured Class and Case.
     // + 4.25's Universes Beyond Vehicle (a follow-up; no green print — the
     //   documented null).
-    expect(m15Templates.length).toBe(93);
+    expect(m15Templates.length).toBe(95);
     expect(m15Templates).toContain("m15borderlessland");
     for (const template of m15Templates) {
       for (const colorKey of FRAME_COLOR_KEYS) {

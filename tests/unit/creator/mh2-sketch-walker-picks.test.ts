@@ -47,7 +47,9 @@ describe("the MH2 sketch walker is never a random frame", () => {
   it("is a frame that is a pick only (PICK_ONLY_FRAMES)", () => {
     // (…beside the 1997 frame's reprint look, TODO 4.10e:
     // tests/unit/cards/retro-reprint-profile.test.ts.)
-    expect([...PICK_ONLY_FRAMES]).toEqual(["mh2sketchpw", "retroreprint", "retrolandreprint"]);
+    // (…and the futureshifted textless body, TODO 4.15c:
+    // tests/unit/frames/future-followups.test.ts.)
+    expect([...PICK_ONLY_FRAMES]).toEqual(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless", "futurereprint", "futurelandreprint"]);
   });
 
   it("a random planeswalker never lands on it — every draw, every colour, three rows or four", () => {
@@ -92,7 +94,10 @@ describe("the MH2 sketch walker's art slot", () => {
     const seedY = (sketch.artWindowSeed!.topPct / 100) * 2100;
     expect(seedY).toBeGreaterThan(212);
     expect(seedY).toBeLessThan(1021);
-    // No other profile names a seed.
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artWindowSeed)).toEqual(["mh2sketchpw"]);
+    // No other profile names a seed but the Case (TODO 4.5e PR 3: its
+    // see-through `c` is one picture centred on the opaque divider, so the
+    // check is told the window is the column —
+    // tests/unit/frames/class-nyx-and-see-through.test.ts).
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artWindowSeed).sort()).toEqual(["case", "mh2sketchpw"]);
   });
 });

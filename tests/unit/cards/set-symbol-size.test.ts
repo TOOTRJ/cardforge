@@ -23,6 +23,7 @@ import {
 import { getFrameProfile, SET_SYMBOL_KEYLINE } from "@/lib/cards/template-layout";
 import {
   ALPHA_SET_SYMBOL_BOX_PCT,
+  FUTURE_REPRINT_SET_SYMBOL_BOX_PCT,
   KEYRUNE_EM_PER_BOX,
   SET_SYMBOL_BOX_PCT,
   SET_SYMBOL_BOX_PCT_THIN_BAR,
@@ -36,6 +37,8 @@ import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
 /** The 1993 pair: outside the family, with a pinned box (TODO 4.10c). */
 const ALPHA_1993: readonly string[] = ["agclassic", "alphaland"];
+/** The 2024 futureshifted pair (TODO 4.15d): the 2007 frame's box, pinned. */
+const FUTURE_2024: readonly string[] = ["futurereprint", "futurelandreprint"];
 
 // ---------------------------------------------------------------------------
 // The set-symbol size rule (TODO 4.20, layout v32; owner decision 2026-09-28),
@@ -98,7 +101,7 @@ describe("the family's set-symbol boxes", () => {
     // (…and the textured saga, TODO 4.5d: the saga's box.)
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: the saga's box.)
     // (…and its walker, a 4.67 follow-up: the walker's box.)
-    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case"]);
+    const thin = new Set(["m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "saga", "sagadfcfront", "sagadfcback", "sagacreature", "sagacreaturedfcback", "saganyx", "mh2sketchsaga", "class", "case", "classnyx", "casenyx"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const p = getFrameProfile(template);
       if (!M15_FAMILY_TEMPLATES.includes(template)) {
@@ -107,7 +110,9 @@ describe("the family's set-symbol boxes", () => {
         // …and the 1993 pair (TODO 4.10c, owner round 44): pinned at the
         // 49.5 px it drew at before its type line grew to 70 px.
         // …and the Room (TODO 4.27): DSK's 39 px symbol on its bar.
-        const own = template === "split" || template === "fuse" ? SPLIT_SET_SYMBOL_BOX_PCT : template === "room" ? ROOM_SET_SYMBOL_BOX_PCT : ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : undefined;
+        // …and the 2024 futureshifted pair (TODO 4.15d): pinned at the 2007
+        // frame's box, the same ring under a larger type line.
+        const own = template === "split" || template === "fuse" ? SPLIT_SET_SYMBOL_BOX_PCT : template === "room" ? ROOM_SET_SYMBOL_BOX_PCT : ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : FUTURE_2024.includes(template) ? FUTURE_REPRINT_SET_SYMBOL_BOX_PCT : undefined;
         expect(p.symbolSizePct, template).toBe(own);
         continue;
       }
@@ -396,8 +401,10 @@ describe("setSymbolSize off the family (byte-identical fallback)", () => {
       // The 1993 pair's box is pinned (49.5 px, what 45 px × 1.1 gave it
       // before v48): same rule — the box is every source's size — off the
       // type line.
-      const box = ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : p.type.sizePct * 1.1;
+      // …and the 2024 futureshifted pair's at the 2007 frame's (TODO 4.15d).
+      const box = ALPHA_1993.includes(template) ? ALPHA_SET_SYMBOL_BOX_PCT : FUTURE_2024.includes(template) ? FUTURE_REPRINT_SET_SYMBOL_BOX_PCT : p.type.sizePct * 1.1;
       if (ALPHA_1993.includes(template)) expect(box * 1500).toBeCloseTo(49.5, 9);
+      if (FUTURE_2024.includes(template)) expect(box).toBe(getFrameProfile("future").type.sizePct * 1.1);
       expect(setSymbolBoxPct(p), template).toBe(box);
       for (const source of [ICON, MARK, ...ALL_GLYPHS]) {
         expect(setSymbolSize(p, source).sizePct, template).toBe(box);

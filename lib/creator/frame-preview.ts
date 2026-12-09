@@ -19,6 +19,7 @@ import {
 } from "@/lib/cards/frame-reference-registry";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { hasSeeThroughColorless, seeThroughColorlessKey } from "@/lib/cards/dfc";
+import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
 import { FACE_PARAM, type CardFace } from "@/lib/cards/card-face";
 import { pickFrameColorKey } from "@/components/cards/frame-layer";
 import type { ColorIdentity } from "@/types/card";
@@ -140,9 +141,11 @@ function seeThroughPreviewKeys(keys: readonly string[], published: ReadonlySet<s
   const out: string[] = [];
   for (const key of keys) {
     const [template, colour] = key.split("/");
-    if (colour !== "c" || !template || !hasSeeThroughColorless(template)) continue;
-    const seeThrough = seeThroughColorlessKey(template);
-    if (!published.has(seeThrough)) out.push(seeThrough);
+    if (colour !== "c" || !template) continue;
+    // …and the Future Sight frame's lilac `c` (TODO 4.15b): the same, from
+    // a tick at layout v80 or later (lib/cards/future-ticks.ts).
+    const seeThrough = hasSeeThroughColorless(template) ? seeThroughColorlessKey(template) : template === "future" ? FUTURE_LILAC_KEY : null;
+    if (seeThrough && !published.has(seeThrough)) out.push(seeThrough);
   }
   return out;
 }

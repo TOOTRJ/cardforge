@@ -116,6 +116,14 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
       if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
+      // …and the futureshifted printings whose look PipGlyph draws since
+      // the recording (TODO 4.15b: the lilac Ghostfire, Dryad Arbor and the
+      // five duals, exact once verified): tests/unit/scryfall/future-sight-imports.test.ts.
+      if (match && FUTURE_FOLLOW_UP_LOOKS.has(`${card.set}-${card.collector_number}`)) newFrame.add(key);
+      // …and the see-through Case (TODO 4.5e PR 3): `case/c` became the frame
+      // MKM #1 prints after the recording — the colourless Case's rows are
+      // tests/unit/scryfall/class-case-imports.test.ts's.
+      if (match?.signature === "case/2015" && card.layout === "case" && (card.colors ?? []).length === 0) newFrame.add(key);
       if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.set(key, patch.frame_template ?? "");
       if (patch.card_type === "token" && (card.frame_effects ?? []).includes("legendary") && String(patch.frame_template ?? "").startsWith("m15token")) archCrown.add(key);
     }
@@ -150,11 +158,15 @@ const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
  *  tests/unit/scryfall/fuse-dress-imports.test.ts; the mutate frame, TODO
  *  4.7's mutate — a mutate printing lands on it once it is verified in the
  *  card's colour, where main had no such frame and preselected M15:
- *  tests/unit/scryfall/mutate-imports.test.ts; the Universes Beyond
- *  Vehicle, a 4.25 follow-up — its 44 printings land on it once it is
- *  verified, main's Vehicle frame until then:
+ *  tests/unit/scryfall/mutate-imports.test.ts; the textured Class and
+ *  Case, TODO 4.5e PR 3: tests/unit/scryfall/class-case-imports.test.ts; the
+ *  Universes Beyond Vehicle, a 4.25 follow-up — its 44 printings land on it
+ *  once it is verified, main's Vehicle frame until then:
  *  tests/unit/scryfall/ub-vehicle-imports.test.ts). */
-const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "m15ubvehicle"]);
+const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "classnyx", "casenyx", "m15ubvehicle"]);
+/** The futureshifted printings TODO 4.15b drew after the recording (Ghostfire,
+ *  Dryad Arbor and the duals, FUT and The List). */
+const FUTURE_FOLLOW_UP_LOOKS = new Set<string>(["fut-115", "fut-174", "fut-175", "fut-176", "fut-177", "fut-178", "fut-179", "plst-FUT-174"]);
 
 const printing = (over: Partial<ScryfallCard>) =>
   scryfallCardSchema.parse({

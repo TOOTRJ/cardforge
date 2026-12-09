@@ -42,27 +42,30 @@ const defs = CC_TEMPLATES as unknown as Record<string, Def>;
 const PACK = "img/frames/future/regular";
 
 describe("the futureshifted recipes", { timeout: 30_000 }, () => {
-  it("builds seven keys per template from the pack's masters: `c` = the artifact frame, the land the pack's one land frame on every key", () => {
-    expect(FUTURE_MASTER_OF.future).toEqual({ w: "W", u: "U", b: "B", r: "R", g: "G", c: "A", m: "M" });
+  it("builds the spell frame's keys from the pack's masters — `c` the lilac colourless frame, `a` the artifact frame — and the land's `c` and `m` from its land frame", () => {
+    expect(FUTURE_MASTER_OF.future).toEqual({ w: "W", u: "U", b: "B", r: "R", g: "G", c: "C", m: "M", a: "A" });
     expect(Object.values(FUTURE_MASTER_OF.futureland)).toEqual(KEYS.map(() => "L"));
+    // The coloured lands (TODO 4.15b) are scripts/build-future-frames.mjs's.
+    const built = { future: [...KEYS, "a"], futureland: ["c", "m"] };
     for (const template of ["future", "futureland"] as const) {
       const def = defs[template];
-      expect(builtColors(def as never).sort(), template).toEqual([...KEYS].sort());
+      expect(builtColors(def as never).sort(), template).toEqual([...built[template]].sort());
       expect(def.workSize, template).toEqual({ width: W, height: H });
       expect(typeof def.masterPass, template).toBe("function");
-      for (const key of KEYS) {
-        const master = FUTURE_MASTER_OF[template][key];
+      for (const key of built[template]) {
+        const master = FUTURE_MASTER_OF[template][key as "w"];
         expect(def.colors[key].map((l) => l.src), `${template}/${key}`).toEqual([`${PACK}/futureFrame${master}.png`]);
-        expect(def.printRecipe(key), `${template}/${key}`).toEqual(futurePrintRecipe(template, key));
+        expect(JSON.stringify(def.printRecipe(key)), `${template}/${key}`).toEqual(JSON.stringify(futurePrintRecipe(template, key)));
       }
     }
-    // The P/T plates are the pack's, kept as drawn (the land's on every key).
-    for (const key of KEYS) {
-      expect(defs.future.plates?.[key], key).toBe(`${PACK}/futurePT${FUTURE_MASTER_OF.future[key]}.png`);
-      expect(defs.futureland.plates?.[key], key).toBe(`${PACK}/futurePTL.png`);
+    // The P/T plates are the pack's, kept as drawn (the land's on c and m;
+    // the artifact plate under `a`, the lilac one under `c`).
+    for (const key of [...KEYS, "a"]) {
+      expect(defs.future.plates?.[key], key).toBe(`${PACK}/futurePT${FUTURE_MASTER_OF.future[key as "w"]}.png`);
     }
-    // The pack's lilac colourless frame (Ghostfire's) is not built.
-    expect(JSON.stringify(defs.future.colors)).not.toContain("futureFrameC.png");
+    for (const key of KEYS) expect(defs.futureland.plates?.[key], key).toBe(`${PACK}/futurePTL.png`);
+    expect(defs.future.plates?.c).toBe(`${PACK}/futurePTC.png`);
+    expect(defs.future.plates?.a).toBe(`${PACK}/futurePTA.png`);
   });
 
   it("re-cuts with ONE cut for every key: the frame box 8 px thinner a side, the bars and the text box each onto their printed edges", () => {
@@ -98,7 +101,7 @@ describe("the futureshifted recipes", { timeout: 30_000 }, () => {
   });
 
   it("tones every 2007 master region by region — the gold (no 2007 print) left as drawn", () => {
-    expect(Object.keys(FUTURE_TONES).sort()).toEqual(["A", "B", "G", "L", "R", "U", "W"]);
+    expect(Object.keys(FUTURE_TONES).sort()).toEqual(["A", "B", "C", "G", "L", "R", "U", "W"]);
     for (const [master, regions] of Object.entries(FUTURE_TONES as Record<string, Record<string, { from: number[]; to: number[]; k?: number }>>)) {
       expect(Object.keys(regions).sort(), master).toEqual(["body", "text", "title"]);
       for (const [region, tone] of Object.entries(regions)) {
@@ -114,7 +117,10 @@ describe("the futureshifted recipes", { timeout: 30_000 }, () => {
     expect(gold.regions).toBeUndefined();
     const white = futurePrintRecipe("future", "w") as Record<string, unknown>;
     expect(white).toMatchObject({ squareCorners: true, tones: FUTURE_TONES.W });
-    expect(white.regions).toBe(futureRegions);
+    expect(typeof white.regions).toBe("function");
+    // The lilac frame (TODO 4.15b) reads its see-through box as paper.
+    expect(futurePrintRecipe("future", "c")).toMatchObject({ tones: FUTURE_TONES.C });
+    expect(futurePrintRecipe("future", "a")).toMatchObject({ tones: FUTURE_TONES.A });
     expect((futurePrintRecipe("futureland", "u") as { tones: unknown }).tones).toBe(FUTURE_TONES.L);
   });
 
@@ -161,7 +167,7 @@ describe("the futureshifted recipes", { timeout: 30_000 }, () => {
   });
 });
 
-const PUBLISHED = KEYS.flatMap((k) => [`future/${k}.png`, `futureland/${k}.png`]);
+const PUBLISHED = KEYS.flatMap((k) => [`future/${k}.png`, `futureland/${k}.png`]).concat("future/a.png");
 const published = haveBucketMasters(PUBLISHED);
 
 describe.runIf(published)("the published futureshifted masters", { timeout: 120_000 }, () => {

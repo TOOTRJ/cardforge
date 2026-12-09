@@ -909,8 +909,10 @@ for (const [template, def] of Object.entries(CC_TEMPLATES)) {
   const plates = def.plates ? { ...def.plates } : undefined;
   if (plates && !dryRun) {
     // The colour keys, and the artifact plate `a` where the recipe names
-    // one (TODO 4.25's Universes Beyond extended art: FRAME_PLATE_KEYS).
-    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null, def.plateRims?.[key] ?? null);
+    // one (TODO 4.25's Universes Beyond extended art: FRAME_PLATE_KEYS) —
+    // but an `excluded` key's, which another build owns with its master
+    // (TODO 4.15b: the futureshifted land's coloured plates).
+    for (const key of [...COLORS, ...(plates.a ? ["a"] : [])]) if (!def.excluded?.[key]) await writePlate(plates[key], path.join(outDir, template, "pt", `${key}.png`), def.plateGains?.[key] ?? null, def.plateTone ?? null, def.plateGems?.[key] ?? null, def.plateRims?.[key] ?? null);
     console.log(`wrote ${template} plates`);
   }
   const symbols = def.symbols ? { ...def.symbols } : undefined;

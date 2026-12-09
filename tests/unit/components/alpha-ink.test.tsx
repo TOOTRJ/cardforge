@@ -157,11 +157,50 @@ describe("slotInk / footerInk", () => {
       // border, dark on the white and the artifact frame — the name, the
       // type line, the P/T and the artist line alike; its land prints a dark
       // name and type line on the tan bars with no map.
-      if (t === "future") {
+      // …and dark on the artifact frame `a` a colourless artifact paints
+      // since TODO 4.15b (the lilac `c` keeps its dark ink); its textless
+      // body (TODO 4.15c) is the same ink.
+      if (t === "future" || t === "futuretextless") {
         for (const slot of [p.title, p.type, p.pt!, p.footer!]) {
-          expect(Object.keys(slot.inkByColorKey ?? {}).sort(), t).toEqual(["c", "w"]);
+          expect(Object.keys(slot.inkByColorKey ?? {}).sort(), t).toEqual(["a", "c", "w"]);
           for (const k of keys) expect(slotInk(slot, k).colorHex, `${t} ${k}`).toBe(k === "w" || k === "c" ? "#17120c" : slot.colorHex);
+          expect(slotInk(slot, "a").colorHex, `${t} a`).toBe("#17120c");
         }
+        continue;
+      }
+      // Its 2024 redrawing (TODO 4.15d): the same ink, and dark on the hybrid
+      // dress's tan bars (the name and type line), on its white disc (the
+      // type icon, wu-h wb-h) and on its own pale plate (the P/T, every
+      // hybrid key: MB2 #136 Hogaak's 8/8 prints black — #886's check).
+      if (t === "futurereprint") {
+        const hybrid = ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"].map((pair) => `${pair}-h`);
+        for (const slot of [p.title, p.type]) {
+          expect(Object.keys(slot.inkByColorKey ?? {}).sort(), t).toEqual(["a", "c", "w", ...hybrid].sort());
+          for (const k of [...keys, ...hybrid]) expect(slotInk(slot, k as never).colorHex, `${t} ${k}`).toBe(k === "w" || k === "c" || k.endsWith("-h") ? "#17120c" : slot.colorHex);
+        }
+        expect(Object.keys(p.pt!.inkByColorKey ?? {}).sort(), t).toEqual(["a", "c", "w", ...hybrid].sort());
+        for (const k of hybrid) expect(slotInk(p.pt!, k as never).colorHex, `${t} pt ${k}`).toBe("#17120c");
+        expect(Object.keys(p.footer!.inkByColorKey ?? {}).sort(), t).toEqual(["a", "c", "w"]);
+        continue;
+      }
+      if (t === "futurelandreprint") {
+        for (const slot of [p.title, p.type]) expect(slot.inkByColorKey, t).toBeUndefined();
+        for (const k of keys) expect(slotInk(p.title, k).colorHex, `${t} ${k}`).toBe("#17120c");
+        expect(p.pt!.inkByColorKey, t).toBeUndefined();
+        expect(p.footer!.inkByColorKey, t).toBeUndefined();
+        continue;
+      }
+      // The futureshifted land in its colours (TODO 4.15b): its name and type
+      // line light on the four darker one-colour lands' bars, dark elsewhere
+      // (the plain land's tan bars, white's, every pair's) — its footer and
+      // P/T light on the rock, no map.
+      if (t === "futureland") {
+        for (const slot of [p.title, p.type]) {
+          expect(Object.keys(slot.inkByColorKey ?? {}).sort(), t).toEqual(["b", "g", "r", "u"]);
+          for (const k of keys) expect(slotInk(slot, k).colorHex, `${t} ${k}`).toBe(["u", "b", "r", "g"].includes(k) ? "#f3f1ea" : "#17120c");
+        }
+        expect(p.pt!.inkByColorKey, t).toBeUndefined();
+        expect(p.footer!.inkByColorKey, t).toBeUndefined();
         continue;
       }
       const inked = Boolean(

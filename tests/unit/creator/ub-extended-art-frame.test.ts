@@ -322,9 +322,12 @@ describe("a colourless card wears the spell frame only as an artifact (its `c` i
   it("the rule: colourless + no Artifact word is refused on extendedartub (and the MH2 sketch spell frame) — never on a coloured card, the land frame or extended art", () => {
     // (…and the MH2 sketch spell frame, TODO 4.67, whose `c` is the pack's artifact
     // frame too: tests/unit/scryfall/mh2-sketch-imports.test.ts.)
-    // (…and the futureshifted frame, TODO 4.15, whose `c` is its artifact
-    // frame: tests/unit/creator/future-sight-kinds.test.ts.)
-    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["mh2sketch", "extendedartub", "future"]);
+    // (…and the futureshifted frame's textless body, TODO 4.15c, whose `c`
+    // is the artifact frame grown down — the spell frame's `c` is the lilac
+    // colourless frame since TODO 4.15b: tests/unit/creator/future-sight-kinds.test.ts —
+    // and its 2024 redrawing, TODO 4.15d, whose `c` is the blue-silver
+    // artifact frame: every colourless 2024 printing is an artifact.)
+    expect(FRAME_TEMPLATE_VALUES.filter(colorlessIsArtifactFrame)).toEqual(["mh2sketch", "extendedartub", "futuretextless", "futurereprint"]);
     for (const key of ["w", "u", "b", "r", "g", "m"]) expect(colorlessFrameFits("extendedartub", key, { cardType: "creature" }), key).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "artifact" })).toBe(true);
     expect(colorlessFrameFits("extendedartub", "c", { cardType: "creature", supertype: "Artifact" })).toBe(true);

@@ -308,6 +308,12 @@ const PICKS: readonly Pick[] = [
   { from: "class/wu/enchantment-short@pair", why: "class pair: the gold master, the outline split left / right, the column's paper from the first colour to the second" },
   { from: "class/wu/enchantment-short@stamp-pair-split", why: "class: the stamp's one black notch piece over the pair master's foot, the oval in it" },
   { from: "case/u/enchantment-short@stamp", why: "case: the stamp's notch over the Case's foot, the oval 6 px above M15's" },
+  // TODO 4.5e PR 3: the textured looks (the plain body with the frame field
+  // the printed starfield) and the see-through colourless Case (ONE picture
+  // under the whole frame).
+  { from: "classnyx/u/enchantment-short@stamp", why: "textured Class: the starfield frame field and its ring shadow, the stamp's notch over the starfield foot" },
+  { from: "casenyx/u/enchantment-short", why: "textured Case: the starfield frame field round the Case's sections" },
+  { from: "case/c/enchantment-short", why: "see-through Case: the picture under the whole frame (artSlot = the rect), the translucent column, bars and frame field" },
   // The Prototype frame (TODO 4.7): the band's text on its fixed rect, the
   // prototype's cost as the cost row's discs in its box (a bucket piece),
   // its P/T white on the band's plate; the plain rules box under the band.
@@ -644,6 +650,21 @@ const PICKS: readonly Pick[] = [
     row: () => ({ cost: "{X}{X}{2}{G}{U}{U}{B/G}{W}" }),
   },
   { from: "futureland/c/land-short", why: "Future Sight's plain land: the land icon, no cost, the light footer" },
+  // …and its follow-ups (TODO 4.15b / 4.15c)
+  { from: "future/c/creature-short", why: "Future Sight's lilac colourless frame for a colourless creature (4.15b, layout v80): see-through, ONE picture under the whole frame; the dark ink" },
+  { from: "futureland/g/land-short", why: "Future Sight's green land (4.15b, Dryad Arbor's build, layout v80): the green bars over the rock, the light glyph and name" },
+  {
+    from: "futureland/wu/land-short@pair",
+    as: "@pair-ub",
+    why: "Future Sight's two-colour land (4.15b): the rim and box blended left to right, the rules WHITE on the dark box (rulesInkHex)",
+    row: (row) => ({ color_identity: ["blue", "black"], frame_style: { ...(row.frame_style as Record<string, unknown>), twoColor: true } as never }),
+  },
+  { from: "futuretextless/w/creature-short", why: "Future Sight's textless body (4.15c): no box, the type line 546 px lower, the footer 33 px lower, the P/T where it was" },
+  // …and its 2024 redrawing (TODO 4.15d)
+  { from: "futurereprint/r/creature-short", why: "Future Sight 2024: the name, type line, artist, © and P/T at the 2024 prints' sizes and rows" },
+  { from: "futurereprint/wu/creature-short@pair", why: "Future Sight 2024's two-colour card: the gold card, its rim in the two colours, its own plate (the gold face inside the second colour's rim)" },
+  { from: "futurereprint/wu/creature-short@pair-hybrid", why: "Future Sight 2024's hybrid split: the dark name and type line on the land's tan bars, its own pale plate with dark digits" },
+  { from: "futurelandreprint/c/land-short", why: "Future Sight 2024's plain land: the dark name and glyph on its tan bars, the light footer" },
   {
     from: "future/r/creature-short",
     as: "@cost-1",

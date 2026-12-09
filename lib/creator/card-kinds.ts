@@ -860,6 +860,9 @@ const TREATMENT_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   // subtypes must say Class / Case.
   class: ["enchantment"],
   case: ["enchantment"],
+  // …and their textured (starfield) looks (TODO 4.5e PR 3), the same.
+  classnyx: ["enchantment"],
+  casenyx: ["enchantment"],
   // The leveler frame (TODO 4.5e) is new — no stored card sits on it — and
   // the Leveler kind's alone, as the Leveler kind wears it alone
   // (EXCLUSIVE_KINDS): no creature borrows its bands, no leveler another
@@ -905,6 +908,14 @@ export function isExclusiveKind(kind: CardKind): boolean {
 const NEW_ERA_FRAME_KINDS: Partial<Record<FrameTemplate, readonly CardKind[]>> = {
   future: ["creature", "instant", "sorcery", "artifact", "enchantment"],
   futureland: ["land"],
+  // …and its full-art textless body (TODO 4.15c): the spell frame's kinds
+  // (the eight printings are creatures; the body is the spell frame grown
+  // down, so the kinds it dresses are `future`'s), never a land — no
+  // futureshifted land prints without its box.
+  futuretextless: ["creature", "instant", "sorcery", "artifact", "enchantment"],
+  // …and its 2024 redrawing (TODO 4.15d): the same kinds, spell and land.
+  futurereprint: ["creature", "instant", "sorcery", "artifact", "enchantment"],
+  futurelandreprint: ["land"],
 };
 
 /** True for a frame a card wears only when it is ASKED for (the
@@ -1093,6 +1104,14 @@ const SUBTYPE_DRESSES: Partial<Record<FrameTemplate, { subtype: string; plural: 
   // back, and the Nyx follow takes a card that leaves them onward.
   class: { subtype: "Class", plural: "Classes", base: "m15", look: "the picture in a tall column, the levels beside it" },
   case: { subtype: "Case", plural: "Cases", base: "m15", look: "the picture in a tall column, To solve and Solved beside it" },
+  // …and their textured (starfield) looks (TODO 4.5e PR 3, owner decision
+  // 11a: every Class and Case printed in 2026): the same gate, and never a
+  // follow's destination themselves (`follow: false`) — the follow lands a
+  // NEW card on the plain Class / Case and the creator's default switch
+  // takes it on to the textured look where that is verified in its colour
+  // (owner answers N1–N3, lib/creator/class-frame-auto.ts).
+  classnyx: { subtype: "Class", plural: "Classes", base: "m15", look: "the starfield frame, the picture in a tall column, the levels beside it", follow: false },
+  casenyx: { subtype: "Case", plural: "Cases", base: "m15", look: "the starfield frame, the picture in a tall column, To solve and Solved beside it", follow: false },
 };
 
 /** Frames a subtype dress's base stands for besides itself: a NEW
@@ -1507,8 +1526,10 @@ const PLAIN_SAGA_LOOKS: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>([TEX
  *  onto four rows' room). The 1997 frame's reprint look (TODO 4.10e, owner
  *  2026-12-05): two Variations of Retro (1997), not showcases — the #870
  *  check: with only `retroreprint/u` ticked, a blue creature wanting M15
- *  came back on it. */
-export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint"]);
+ *  came back on it. The futureshifted frame's textless body (TODO 4.15c)
+ *  and its 2024 redrawing (TODO 4.15d, owner 2026-12-06): Variations of
+ *  Future Sight (2007). */
+export const PICK_ONLY_FRAMES: ReadonlySet<FrameTemplate> = new Set<FrameTemplate>(["mh2sketchpw", "retroreprint", "retrolandreprint", "futuretextless", "futurereprint", "futurelandreprint"]);
 export function isPickOnlyFrame(template: FrameTemplate): boolean {
   return PICK_ONLY_FRAMES.has(template);
 }
@@ -1576,15 +1597,21 @@ export function classCaseFrameReason(template: FrameTemplate): string | null {
 // case: its `c` is the pack's Artifact Frame (the pack draws no colourless
 // frame, and the run's one colourless printing, #379 Kaldra Compleat, is an
 // artifact), so a colourless Eldrazi creature never wears it. So is the
-// futureshifted frame (TODO 4.15, owner decision 6): its `c` is the
-// ARTIFACT frame (Darksteel Garrison, Whetwheel); the pack's lilac
-// colourless frame — Ghostfire, the one colourless non-artifact printing —
-// is not built (the `future-colourless` gap). Its land is no such case: the
-// plain land IS the colourless land.
+// futureshifted frame (TODO 4.15, owner decision 6) WAS: its `c` was the
+// ARTIFACT frame (Darksteel Garrison, Whetwheel) until TODO 4.15b built the
+// pack's lilac colourless frame for Ghostfire (FUT #115, the one colourless
+// non-artifact printing): since then `future/c` is the lilac frame and an
+// artifact paints `a` (artifactMasterKeys), so the spell frame dresses any
+// colourless card. Its full-art TEXTLESS body (TODO 4.15c) keeps the rule:
+// its `c` is the artifact frame grown down (no colourless textless card was
+// printed). Its land is no such case: the plain land IS the colourless land.
+// Its 2024 REDRAWING (TODO 4.15d) is one: its `c` is the 2024 artifact frame
+// (blue-silver), no lilac frame — every colourless 2024 printing is an
+// artifact.
 // ---------------------------------------------------------------------------
 
 /** The templates whose colourless `c` is an artifact frame only. */
-const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "future"];
+const COLORLESS_ARTIFACT_FRAMES: readonly FrameTemplate[] = ["extendedartub", "mh2sketch", "futuretextless", "futurereprint"];
 
 /** True when the template's colourless `c` dresses artifacts only. */
 export function colorlessIsArtifactFrame(template: FrameTemplate): boolean {
@@ -1680,7 +1707,8 @@ const KIND_SKIN_VARIANTS: Partial<
   // …and the Class and Case frames (TODO 4.5e): subtype dresses of the
   // Enchantment kind (SUBTYPE_DRESSES), offered to a card whose subtypes say
   // Class / Case.
-  enchantment: { m15: ["m15nyx", "class", "case"] },
+  // …and their textured looks (TODO 4.5e PR 3), each beside its plain one.
+  enchantment: { m15: ["m15nyx", "class", "classnyx", "case", "casenyx"] },
   // The mutate frame (TODO 4.7's mutate, owner answer 1): the Creature
   // kind's own dress of m15 — never offered to an instant or a sorcery,
   // whose standard is m15 too.

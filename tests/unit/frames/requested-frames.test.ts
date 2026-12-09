@@ -178,11 +178,15 @@ describe("requestedFrameStatus — the registry and the verified combos, never a
     }
     // (`future` was Requested until PipGlyph drew the Future Sight frame,
     // TODO 4.15: it names that frame once verified, exact there — Being
-    // checked until it is; its redrawing and coloured lands stay Requested.)
+    // checked until it is; its redrawing stays Requested. Its lilac
+    // colourless card and its coloured lands are no gap since TODO 4.15b,
+    // and its textless printings name the textless body, TODO 4.15c.)
     expect(exactFramesOfSignature("future")).toEqual(expect.arrayContaining(["future", "futureland"]));
     expect(requestedFrameStatus("future", NONE)).toBe("checking");
     expect(requestedFrameStatus("future", ALL_VERIFIED)).toBe("built");
-    for (const signature of ["future+future-redrawn", "future+future-land-colour", "future+future-colourless"]) {
+    expect(exactFramesOfSignature("textless/future")).toEqual(expect.arrayContaining(["futuretextless"]));
+    expect(requestedFrameStatus("textless/future", ALL_VERIFIED)).toBe("built");
+    for (const signature of ["future+future-redrawn", "textless/future+future-redrawn"]) {
       expect(exactFramesOfSignature(signature), signature).toEqual([]);
       expect(requestedFrameStatus(signature, ALL_VERIFIED), signature).toBe("requested");
     }
@@ -448,6 +452,32 @@ describe("a gap row logged on a stand-in, answered once the frame it stood in fo
     const printed = FRAME_COLOR_KEYS.find((c) => frameReferenceOptions("m15nyx", c).length > 0)!;
     const short = new Set([...nyx].filter((key) => key !== frameComboKey("m15nyx", printed)));
     expect(signatureAnsweredOnceVerified("era/2015+nyx", "m15", short)).toBe(false);
+  });
+
+  it("the 2024 futureshifted printings (TODO 4.15d, #886's check): the old `future+future-redrawn` rows once the 2024 frame for their kind is ticked, and the rows logged on the 2007 fallback", () => {
+    const spell = everyColourOf("futurereprint");
+    const land = everyColourOf("futurelandreprint");
+    // The old signature (main's, before `future/reprint` took its
+    // printings): its rows on the M15 frames and the 2007 frame.
+    for (const template of ["m15", "m15artifact", "future"]) {
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, NONE), template).toBe(false);
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, spell), template).toBe(true);
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, land), template).toBe(false);
+    }
+    for (const template of ["m15land", "futureland"]) {
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, spell), template).toBe(false);
+      expect(signatureAnsweredOnceVerified("future+future-redrawn", template, land), template).toBe(true);
+    }
+    // One printed colour short: still open.
+    expect(signatureAnsweredOnceVerified("future+future-redrawn", "m15", new Set([...spell].filter((k) => k !== frameComboKey("futurereprint", "m"))))).toBe(false);
+    // A two-colour row logged on the 2007 frame meanwhile (fallbackOnceVerified):
+    // answered once the 2024 frame is ticked, as its M15 row is.
+    for (const signature of ["future/reprint+two-colour", "future/reprint+two-colour-hybrid"]) {
+      for (const template of ["future", "m15"]) {
+        expect(signatureAnsweredOnceVerified(signature, template, NONE), `${signature}|${template}`).toBe(false);
+        expect(signatureAnsweredOnceVerified(signature, template, spell), `${signature}|${template}`).toBe(true);
+      }
+    }
   });
 
   it("never where the Nyx frame doesn't dress the logged frame's kinds: a land, a battle", () => {

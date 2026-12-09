@@ -85,7 +85,9 @@ describe("frameMasterKey — the one master rule", () => {
     // frame, a colourless ARTIFACT paints the pack's artifact frame `a`.
     // …and the 1997 frame's reprint look (TODO 4.10e): its `c` the 2024
     // colourless (Eldrazi) frame, a colourless ARTIFACT paints `a`.
-    const DRESSED = new Set(["agclassic", "extendedart", "lotrscroll", "lotr", "mysticalarchive", "breakingnews", "ravnicacity", "retroreprint", "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"]);
+    // …and the futureshifted frame (TODO 4.15b): its `c` the pack's lilac
+    // colourless frame, a colourless ARTIFACT paints the artifact frame `a`.
+    const DRESSED = new Set(["agclassic", "extendedart", "lotrscroll", "lotr", "mysticalarchive", "breakingnews", "ravnicacity", "retroreprint", "future", "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15mdfcfront", "m15mdfcback", "m15borderlessdfcfront", "m15borderlessdfcback", "m15borderlessmdfcfront", "m15borderlessmdfcback"]);
     // …and Innistrad: Double Feature (TODO 5.9): EVERY artifact of the run
     // prints the pack's one artifact frame, whatever its colour — the one
     // profile that dresses a COLOURED key by type (a coloured artifact is
@@ -134,7 +136,7 @@ describe("frameMasterKey — the one master rule", () => {
           // artifact frames.
           // (…and the modal spell bodies', TODO 5.11a: their `c` is the
           // see-through frame, their `a` the pack's artifact frame.)
-          if (t !== "extendedart" && t !== "lotrscroll" && t !== "lotr" && t !== "mysticalarchive" && t !== "breakingnews" && t !== "ravnicacity" && t !== "retroreprint" && t !== "m15mdfcfront" && t !== "m15mdfcback") expect(manifest.files[`${t}/${master}.png`].sha256).toBe(manifest.files[`${t}/c.png`].sha256);
+          if (t !== "extendedart" && t !== "lotrscroll" && t !== "lotr" && t !== "mysticalarchive" && t !== "breakingnews" && t !== "ravnicacity" && t !== "retroreprint" && t !== "future" && t !== "m15mdfcfront" && t !== "m15mdfcback") expect(manifest.files[`${t}/${master}.png`].sha256).toBe(manifest.files[`${t}/c.png`].sha256);
           continue;
         }
         expect(existsSync(`public/frames/${t}/${master}.png`), `${t}/${master}.png`).toBe(true);
@@ -158,7 +160,9 @@ describe("frameMasterKey — the one master rule", () => {
         // (…and the modal spell bodies, TODO 5.11a: their `a` is the pack's
         // OPAQUE artifact frame — a colourless artifact face draws no art
         // under it, as before — their `c` the see-through frame.)
-        if (t === "extendedart" || t === "m15mdfcfront" || t === "m15mdfcback") {
+        // (…and the futureshifted frame, TODO 4.15b: its `a` the opaque
+        // artifact frame, its `c` the see-through lilac frame.)
+        if (t === "extendedart" || t === "m15mdfcfront" || t === "m15mdfcback" || t === "future") {
           expect([colorKey, master, colors]).toEqual(["c", "a", ["c"]]);
           continue;
         }

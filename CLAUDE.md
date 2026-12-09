@@ -1579,15 +1579,18 @@ Rules and gotchas:
   keeps its frame; imports `saga/creature/2015`, exact once verified, the
   borderless printings nearest as before. The ▼-back variant and the
   colourless see-through are part B. `docs/FRAMES.md` "The saga creature".
-- The Class and Case frames (`class`, `case`; TODO 4.5e, owner decisions
+- The Class and Case frames (`class`, `case`, their textured looks `classnyx`,
+  `casenyx`; TODO 4.5e, owner decisions
   2026-12-04): STORED templates, looks of the Enchantment kind
   (`TREATMENT_KINDS`, `KIND_SKIN_VARIANTS` after `m15nyx`) — the art in a
   tall column on the left, the text in a column on the right. ONE body:
   Card Conjurer's class pack through the importer (`CC_TEMPLATES.class` /
   `.case`, the same masters byte for byte; bucket only), the text
   column's paper toned to M15's through the pack's Text mask
-  (`CLASS_PRINT_TONES`), `c` the pack's artifact frame STANDING IN — never
-  verified (no colourless, artifact or land Class/Case: decision 12). M15's
+  (`CLASS_PRINT_TONES`), the Class's `c` the pack's artifact frame STANDING IN
+  — never verified (no colourless, artifact or land Class: decision 12); the
+  Case's `c` the SEE-THROUGH frame MKM #1 prints (PR 3, below; the importer
+  leaves it out, `CASE_SEE_THROUGH_EXCLUDED`). M15's
   name bar and cost, the saga's type bar and symbol, M15's collector line;
   no crown, no centred-text switch, no P/T — never a card whose words say
   Creature (`classCaseFrameFits`: the kind gate, chips, import chooser,
@@ -1629,12 +1632,14 @@ Rules and gotchas:
   frame where verified (`SUBTYPE_DRESSES`, "Standard" the way back; the Nyx
   follow leaves them alone), a stored card keeps its frame; imports
   `class/2015` / `case/2015` exact once verified (the two-colour Classes on
-  their pairs, the switch and the stamp as printed; the textured 2026
-  printings and the Arena hybrid YSOS #13 nearest on it — the hybrid drawn
-  on its gold-split pair, `resolveTwoColor`'s split fallback), main's M15
-  until then; the
-  colourless Case (MKM #1) is `case/colourless` — M15 whatever is ticked,
-  never exact on `case/c` (the see-through Case is PR 3). The AI is taught
+  their pairs, the switch and the stamp as printed; the Arena hybrid YSOS #13
+  nearest on it — the hybrid drawn on its gold-split pair, `resolveTwoColor`'s
+  split fallback), main's M15 until then; the textured 2026 printings
+  `class/nyx/2015` / `case/nyx/2015` — exact on the textured look once
+  verified, the plain Class / Case meanwhile where THAT is (nearest, the
+  starfield its gap: `FrameMatch.onceVerifiedFallback`), else main's M15; the
+  colourless Case (MKM #1) exact on the see-through `case/c` once verified
+  (`case/2015`). The AI is taught
   NEITHER frame until PR 4 and no AI path LANDS a card on one: never
   offered (`aiFrameOptions`), never named in another frame's brief
   (`CLASS_CASE_WORDS` out of `frameBrief`: every brief is main's), no
@@ -1661,8 +1666,62 @@ Rules and gotchas:
   strip, so its crown paints the dark line's bevel rows 1916–1917 black),
   the oval 6 px above M15's; its keep-out is inert (the text column is
   `cardClassCase`'s, which takes none) and `CLASS_ARCH_LIFT_PX` is a record
-  no renderer reads. The starfield dress and the see-through colourless Case
-  are PR 3, the AI designer and lint PR 4. `docs/FRAMES.md` "The Class and
+  no renderer reads. PR 3 (owner answers N1–N8, 2026-12-06, as recommended):
+  The textured looks `classnyx` / `casenyx` are STORED templates. They are
+  Variations picks of the Enchantment kind beside the plain ones
+  (`KIND_SKIN_VARIANTS`), and subtype dresses with `follow: false`
+  (`SUBTYPE_DRESSES`). Profile: the Class / Case profile with the stamp notch,
+  the collector line, no pairs and no crown. Masters: PipGlyph's composite
+  (`scripts/build-class-nyx-frames.mjs`, numbers in
+  `scripts/lib/class-nyx.mjs`). It is the plain `class/<k>` with the class
+  pack's Frame mask filled by the starfield the prints lay at the same place:
+  Card Conjurer's TEXTLESS TOKEN Nyx texture where its own frame field covers,
+  then m15nyx's, then saganyx's. The ring's shadow is laid at print's row
+  gains (`CLASS_NYX.footShadow`). There is no tone pass. `casenyx/<k>` =
+  `classnyx/<k>` byte for byte, and `m` / `c` are unreferenced stand-ins. A
+  NEW Class / Case starts on its textured look where that is verified in its
+  colour, never gold, two-colour or colourless
+  (`lib/creator/class-frame-auto.ts`): the subtype follow lands it, and
+  `classLookAvailable` lets it through where only the textured look is
+  verified; a colour picked afterwards moves it while the switch holds
+  (`defaultClassFrameIn`). The follow is an EFFECT on `color_identity`,
+  whoever writes it — never the colour chips' handler alone: the cost prompt's
+  "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
+  switches still follow the chips alone (TODO 3b.39). A Class retyped as a
+  Case (and back) keeps its look (`classLookFor`): the textured look while the
+  switch holds or the card wore it, the plain look where the maker picked
+  that, and never a look the save refuses. A hand pick (the plain frame in
+  Variations), an import, an AI fill that names its frame, Start over, and
+  leaving the Enchantment kind end the switch. Coming back to the Enchantment
+  kind re-arms it (the follow lands the card again). Stored cards never move.
+  The subtype follow's key is ONE shape, `subtypeDressKeyOf` (the kind + the
+  dress words), written by the follow and by `settleTokenTextFollow` alike.
+  Main's settle wrote `subtypesSay(…, "Vehicle")` alone, so every import or
+  fill whose subtypes said a dress word was followed again, off its landing.
+  The see-through Case `case/c` (`scripts/build-case-see-through.mjs`, numbers
+  in `scripts/lib/case-see-through.mjs`) applies the transform that turns
+  m15/w into m15/c, read region by region, laid on `class/w` through the class
+  pack's masks. Each region has a luma table; the frame field's is keyed by
+  luma and the distance from its edges. The black outlines are kept as drawn.
+  It is ONE picture under the whole frame (`underFrameArt.artSlot` = the rect,
+  as m15pw/c). The swap is layout v79 (`CASE_SEE_THROUGH_C_LAYOUT_VERSION`:
+  the visual gate refuses a changed case hash without a bump). It is a
+  "sweep", never a badge, as v57 / v78 were: template-scoped to `case`,
+  card-scoped by `v79Changed`, so only a colourless Case is re-baked.
+  Production ticked `case/c` at v78, on the artifact stand-in. A `c` tick made
+  before its template's colourless master was REPLACED is judged at the
+  replacing version (`REPLACED_COLORLESS_MASTER_SINCE` in
+  `lib/cards/frame-verification-state.ts`: `case` → v79), the way 5.11a judged
+  the modal bodies' see-through `c`. It is stale on the admin pages and
+  publishes NOTHING: `verifiedKeysOfRows` leaves it out, so no creator, save
+  gate, import landing or AI reads `case/c` until it is ticked again. The
+  template sign-off judges a SCORE the same way (`signOffStatus` passes the
+  colour), so Publish never re-ticks a replaced master on the old one's score.
+  v79 is verification-neutral for every other Case colour. The AI is taught
+  none of the three new looks until PR 4. They are Class / Case frames by
+  profile (`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
+  fill guard cover them. The AI designer and lint are PR 4. `docs/FRAMES.md`
+  "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner
   2026-12-05): the transform LAND back Ixalan and Rivals of Ixalan print
@@ -2071,10 +2130,27 @@ Rules and gotchas:
   TONED region by region onto the 2007 prints as DATA
   (`scripts/lib/future-2007.mjs`: `FUTURE_CUT`, `FUTURE_TONES`, the regions
   read off the master itself; no scan is read by a build), bucket only;
-  `c` the artifact frame (a colourless card only as an artifact,
-  `COLORLESS_ARTIFACT_FRAMES`), `m` the pack's gold as drawn (unticked until
-  4.15d), `futureland` the plain land on every key (only `c` printed — the
-  others are stand-ins never ticked, 4.15b). Four pieces, both renderers:
+  `c` the pack's LILAC colourless frame (TODO 4.15b, FUT #115 Ghostfire):
+  SEE-THROUGH, one picture under the whole frame (`underFrameArt` with
+  `artSlot` the rect), its title bar and box toned onto the one print; a
+  colourless ARTIFACT paints `a`, the artifact frame — the very bytes `c`
+  held before 4.15b (`artifactMasterKeys` / `artifactPlateKeys`
+  `{ c: "a" }`), so a stored artifact bakes as before. `m` the pack's gold
+  as drawn. `futureland`: `c` the plain land, `m` its stand-in for three
+  colours or more (its tick also publishes the pairs, 4.6h's rule), `w u b
+  r g` the land in ONE colour (FUT #174 Dryad Arbor: the colour's spell
+  master — bars, rim, disc — over the plain land's rock and box, its plate
+  the colour's spell plate, the same bytes) and the ten pairs (FUT
+  #175–179: the plain land with the rim and box blended left to right
+  through the two colours, one smoothstep 240 → 1380 px): PipGlyph's OWN
+  derivation of the published masters, never the importer's
+  (`scripts/build-future-frames.mjs`, `FUTURE_LAND_RECIPE`; the rock read
+  off the lines every master shares). A pair's rules print WHITE on a dark
+  box (`rules.inkByColorKey`, read by both renderers through `rulesInkHex`
+  — absent on every other profile). The import turns `twoColor` on for a
+  futureshifted land (`printsTwoColorFrame`) only where the card LANDS on
+  `futureland` (`printed_two_color_frames`): a dual short of the tick keeps
+  main's gold M15 land. Four pieces, both renderers:
   the cost on SOCKETS down the art window's arc (`FrameProfile.costArc`,
   ONE placement — `costArcPlacements`, `lib/cards/future-frame.ts`: more
   than six spread along the arc and shrunk, never in the title bar —
@@ -2093,11 +2169,87 @@ Rules and gotchas:
   icon and the round window's inside in regions of their own
   (`tests/parity/regions.ts`). Imports: the `future` rule — main's M15
   landing (nearest) until verified in the colour, then exact on the 2007
-  drawing's plain cards; nearest with their reasons: `future-redrawn` (the
-  2024 redrawing, 4.15d), `future-colourless` (Ghostfire) and
-  `future-land-colour` (4.15b), the two-colour cards; the textless printings
-  keep `textless/future` (4.15c / 4.43). An ADDITION: no bump, no sweep.
-  `docs/FRAMES.md` "The Future Sight frame (4.15)".
+  drawing's plain cards — Ghostfire on the lilac `c`, Dryad Arbor on the
+  green land, the five duals on their pairs (4.15b); a printing released
+  on or after `FUTURE_REDRAWN_FROM` (2024-08-02) is the 2024 redrawing's
+  (below). Its full-art TEXTLESS body (TODO 4.15c):
+  `futuretextless`, a pick-only Variation of Future Sight (2007)
+  (`TEMPLATE_SKIN_VARIANTS.future`, `PICK_ONLY_FRAMES`, ask-only with the
+  frame's five spell kinds) — the published spell masters grown down 546 px
+  (`FUTURE_TEXTLESS_RECIPE`: one socket period tiled and straightened onto
+  the window's circle), `textless` + `textlessTypeLine`, nine sockets, the
+  footer 33 px lower; its `c` the artifact frame grown down
+  (`COLORLESS_ARTIFACT_FRAMES`). Imports: `textless/future` names it once
+  verified — FUT's five exact, MB2's three nearest (`future-redrawn`); the
+  textless promo frame until then. The base frame is an ADDITION (no bump);
+  its 4.15b follow-ups are a CORRECTION under layout v80
+  (`FUTURE_FOLLOWUPS_LAYOUT_VERSION`, "sweep", card-scoped by `v80Changed`:
+  a card on `futureland` painting `w u b r g`, a colourless non-artifact on
+  `future`) because production had ticked every colour of both by eye at
+  v78 (2026-12-07) on the stand-ins — never redefine visual rows to dodge
+  such a gate. Those ticks publish nothing of what changed until made again
+  at v80 (`lib/cards/future-ticks.ts`, the 5.11a way): a `future/c` tick
+  before v80 publishes the artifact frame alone — the lilac needs the
+  derived `future/c:see-through` (`FUTURE_LILAC_KEY`), which every gate asks
+  of a colourless card that is no artifact (`lilacReviewKey` in
+  `isFrameComboAvailable` and `verifiedKeysForType`); `futureland/<w u b r g
+  m>` before v80 are left out of the verified set (`futureStaleTickKeys` in
+  `verifiedKeysOfRows`); the admin checklist marks them stale
+  (`futureTickStaleReason`). Its 2024 REDRAWING (TODO 4.15d, owner
+  2026-12-06: its own frame): `futurereprint` / `futurelandreprint`, a
+  pick-only Variation of Future Sight (2007)
+  (`TEMPLATE_SKIN_VARIANTS.future` / `.futureland`, `PICK_ONLY_FRAMES`,
+  ask-only with the 2007 kinds) — Card Conjurer's pack on 4.15's cut toned
+  onto the per-pixel median of the 2024 prints (`scripts/lib/future-2024.mjs`
+  `FUTURE_TONES_2024`; the translucent type bar takes the title bar's tone,
+  `futureReprintRegions`), its plates toned the same way
+  (`FUTURE_PLATE_TONES_2024`, `--only reprint-plates`), `c` the blue-silver
+  ARTIFACT frame (`COLORLESS_ARTIFACT_FRAMES`: every colourless 2024
+  printing is an artifact — no lilac). `futurelandreprint` is the plain land
+  under every key: `c` and `m` are printed (a land tapping for every colour
+  imports as `m` and prints plain), `w u b r g` are stand-ins with no print
+  and no reference — a tick of them, whenever made, publishes nothing
+  (`FUTURE_LAND_REPRINT_STAND_IN_KEYS` in `lib/cards/future-ticks.ts`; a
+  coloured build would otherwise be a correction of a look ticked by eye,
+  as 4.15b's 2007 land became at v80). The
+  name 82 px, type line 68 px, artist 56 px set lower (`FUTURE_REPRINT_*`),
+  the P/T lower, the © at a WHOLE px (a half-px baseline is placed apart by
+  the two renderers); the set symbol's box stays 2007's
+  (`FUTURE_REPRINT_SET_SYMBOL_BOX_PCT` as `symbolSizePct`: `setSymbolBoxPct`
+  follows the type size, and the larger type line grew the mark into its
+  ring). Its two colours (4.15b's 2024 part, PipGlyph's own
+  derivation, `--only reprint-pairs`; the pairs ride `m`'s tick): `<pair>`
+  the gold card with its RIM in the two colours — the rim is DATA read off
+  MB2 #137 #250–253 once (`scripts/lib/future-2024-rim.json`, never a scan at
+  build time), EVERY pixel of it closed by 6 px and widened only outside the
+  field (the field's flood reaches the box's right tube, which print colours
+  whole), the cost's FIRST colour on the left arc and the second elsewhere by
+  the angle round the window's centre (`futureRimFirstWeight`) — and
+  `<pair>-h` the HYBRID split (MB2 #136 Hogaak: the two colours left to
+  right, 640 → 860 px, the land's TAN bars). Each pair paints its OWN plate
+  (`FrameProfile.pairPlates` → `plateKeyFor` gives `<pair>` / `<pair>-h`; the
+  pair keys are FRAME_PLATE_KEYS, or the bake falls back to `c`): the gold
+  face inside the SECOND colour's rim, and Hogaak's pale grey-olive face
+  (`FUTURE_REPRINT_HYBRID_PLATE_TONE`) inside it with DARK digits on every
+  hybrid key. Imports: the
+  `future/reprint` rule (before `future`) names the 2024 frame once
+  verified, exact there (all 149 with a text box, the two-colour switch on
+  through `printed_two_color_frames`); until then the landing main gave
+  them — the 2007 frame where THAT is verified, nearest with the
+  `future-redrawn` reason (`Outcome.fallbackOnceVerified` →
+  `FrameMatch.onceVerifiedFallback`), else M15 (MB2's three textless
+  printings stay `textless/future`'s); a colourless card that is no
+  artifact never lands or remixes there (the registry's kind misfit asks
+  `colorlessFrameFits`, as the save's gate does). The request log: the old
+  `future+future-redrawn` rows are TAKEN OVER (answered once the 2024 frame
+  for the row's kind is verified, `lib/frames/frame-requests.ts`), and a gap
+  row logged on the 2007 fallback is answered as its M15 row is
+  (`signatureAnsweredOnceVerified` reads `fallbackOnceVerified`). An
+  ADDITION: no bump, no sweep (no card is stored on it; its first ticks are
+  v80's). `docs/FRAMES.md` "The
+  Future Sight frame (4.15)", "The lilac colourless frame (4.15b)", "The
+  futureshifted land in its colours (4.15b)", "The futureshifted textless
+  body (4.15c)", "The futureshifted frame's 2024 redrawing (4.15d)".
 - The coloured borders (TODO 4.30 white, 4.69 gold, 4.78 silver):
   `frame_style.border` (`"white"`, `"gold"`, `"silver"` or absent = black;
   the form and an edit's patch also say `"black"`, never stored) — a card's

@@ -198,6 +198,8 @@ describe("Card Conjurer recipe", () => {
       // The Future Sight frame (TODO 4.15; tests/unit/frames/future-sight-importer.test.ts).
       "future",
       "futureland",
+      "futurelandreprint",
+      "futurereprint",
       // The Ixalan parchment land back (TODO 5.8; tests/unit/frames/ixalan-land-back-recipe.test.ts).
       "ixalanlandback",
       // The Lord of the Rings ring (TODO 4.11, layout v65; tests/unit/frames/lotr-ring-importer.test.ts).
@@ -2295,6 +2297,28 @@ describe("provenance and hygiene", () => {
         // .mjs: the black border risen along print's arch); its own test:
         // tests/unit/frames/class-stamp.test.ts.
         "classholostamp",
+        // …and the futureshifted land's colours and the textless body (TODO
+        // 4.15b / 4.15c): PipGlyph's own derivation
+        // (scripts/build-future-frames.mjs) of the published future and
+        // futureland masters; its own test: tests/unit/frames/future-followups.test.ts.
+        "futurelandcolours",
+        "futuretextless",
+        // …and the 2024 redrawing's two colours (TODO 4.15d): PipGlyph's own
+        // derivation (scripts/build-future-frames.mjs --only reprint-pairs)
+        // of the published futurereprint masters; its own test:
+        // tests/unit/frames/future-reprint.test.ts.
+        "futurereprintpairs",
+        // …and its plates (--only reprint-plates: the published future/pt
+        // plates toned onto the 2024 prints'; no master of its own).
+        "futurereprintplates",
+        // …and the textured Class and Case and the see-through Case (TODO
+        // 4.5e PR 3): PipGlyph's composites (scripts/build-class-nyx-
+        // frames.mjs, scripts/build-case-see-through.mjs) of published
+        // masters and Card Conjurer's token Nyx at the pinned commit; their
+        // own test: tests/unit/frames/class-nyx-and-see-through.test.ts.
+        "classnyx",
+        "casenyx",
+        "caseseethrough",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

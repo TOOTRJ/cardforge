@@ -47,6 +47,13 @@ const printings = printingsData as Record<string, unknown>;
 // frame once verified. Its two printings are still the look it is verified
 // against.
 const ALLOWLIST: Record<string, string> = {
+  // Future Sight printed no gold card, so the 2007 frame's gold references
+  // are the 2024 redrawing's (TODO 4.15): since 4.15d they resolve to that
+  // drawing's own frame (`future/reprint`), whose `m` they reference too.
+  "future/m#0":
+    "Future Sight printed no gold card: MB2 #138 O-Kagachi is the 2024 redrawing's gold, the shapes and hue the 2007 gold is judged by; it resolves to futurereprint (4.15d), whose m it references too",
+  "future/m#1":
+    "Future Sight printed no gold card: PF25 #3 The First Sliver is the 2024 redrawing's gold, the shapes and hue the 2007 gold is judged by; it resolves to futurereprint (4.15d), whose m it references too",
   "m15borderlessstation/m#0":
     "an edge-to-edge frame (borderless): EOC #1 resolves to the borderless artifact frame and lands on the bordered station frame; it is the printing the dress is verified against",
   "m15borderlessstation/m#1":

@@ -13,6 +13,8 @@ import {
   isEnchantmentDress,
   subtypeDressOf,
   subtypeFrameFits,
+  colorlessFrameFits,
+  colorlessFrameReason,
   templateIsBasicOnly,
   templateSupportsKind,
   walkerRowCount,
@@ -26,6 +28,7 @@ import { frameAnatomyOf, twoColorDressOf } from "@/lib/cards/anatomy";
 import { profileDrawsBorder } from "@/lib/cards/card-border";
 import { IXALAN_LAND_BACK_SIGNATURE, SAGA_CREATURE_BACK_SIGNATURE, templateHasBackFace } from "@/lib/cards/dfc";
 import { ARCH_TOKEN_TEMPLATES, isArchTallTokenTemplate, isM20NyxTokenTemplate, m20TokenTemplate, m20TokenTwinWithoutNyx, tokenHeightForText } from "@/lib/cards/token-height";
+import { isTexturedClassLook, plainClassLookOf } from "@/lib/cards/class-frame";
 
 // ---------------------------------------------------------------------------
 // The frame signature registry (TODO 1.4, with 1.17's borderless families and
@@ -820,7 +823,7 @@ type Match = {
 };
 
 /** A family of templates picked by kind (and dress). */
-type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
+type Family = "m15" | "ub" | "borderless" | "modern" | "retro" | "retroreprint" | "alpha" | "future" | "futuretextless" | "futurereprint" | "textless" | "borderlesstextless" | "extended" | "ubextended" | "m20" | "dfc" | "station" | "tokentall" | "doublefeature";
 
 type TemplateSpec = FrameTemplate | { family: Family };
 
@@ -872,6 +875,13 @@ type Outcome = {
    *  promo frame (4.37's), and only their own design on the borderless
    *  textless frame (4.11's). */
   nearestOnceVerified?: { reason: Text; blockedBy?: BlockedBy };
+  /** FrameMatch.onceVerifiedFallback, named by the rule: while `onceVerified`
+   *  isn't verified in the card's colour, the frame `family` picks stands in
+   *  where IT is — nearest, with the first of `gaps` that holds there (the
+   *  futureshifted frame's 2024 redrawing, TODO 4.15d: until
+   *  `futurereprint` is verified a 2024 printing lands where main landed it,
+   *  the 2007 `future`, nearest with the `future-redrawn` reason). */
+  fallbackOnceVerified?: { family: Family; gaps: readonly GapKey[] };
   /** FrameMatch.onceVerifiedFallback, named by the rule: the frame that
    *  stands in for `onceVerified` while that one isn't verified in the
    *  card's colour and this one is — judged by the rule's
@@ -1160,6 +1170,14 @@ const UB_SPELL_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "
  *  a battle, a token or a layout kind (4.10g). */
 const RETRO_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "enchantment", "artifact", "land"];
 
+/** The kinds the futureshifted textless body dresses (TODO 4.15c; the
+ *  spell frame's, lib/creator/card-kinds.ts NEW_ERA_FRAME_KINDS). */
+const FUTURE_TEXTLESS_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "artifact", "enchantment"];
+
+/** The kinds the futureshifted frame's 2024 redrawing dresses (TODO 4.15d:
+ *  `futurereprint`'s five spell kinds and `futurelandreprint`'s land). */
+const FUTURE_REPRINT_KINDS: readonly CardKind[] = ["creature", "instant", "sorcery", "artifact", "enchantment", "land"];
+
 const FAMILIES: Record<
   Family,
   { produces: readonly FrameTemplate[]; pick: (ctx: Ctx) => FrameTemplate }
@@ -1282,6 +1300,28 @@ const FAMILIES: Record<
   future: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "split", "aftermath", "room", "flip", "futureland", "m15token", "m15pw", "battle", "future"],
     pick: ({ facts }) => eraPick(facts, "future", "futureland"),
+  },
+  // Its full-art textless body (TODO 4.15c): the five spell kinds the frame
+  // dresses (the printings are creatures); a land or any other kind keeps
+  // the textless promo frames (no futureshifted land prints without its
+  // box).
+  futuretextless: {
+    produces: ["m15textlessland", "m15textless", "futuretextless"],
+    pick: ({ facts }) =>
+      facts.kind === "land" ? "m15textlessland" : facts.kind && FUTURE_TEXTLESS_KINDS.includes(facts.kind) ? "futuretextless" : "m15textless",
+  },
+  // Its 2024 redrawing (TODO 4.15d): the land frame for a land, the spell
+  // frame for every other kind it dresses; a layout, token, walker or
+  // battle takes the 2007 family's pick (the M15 frames), as before.
+  futurereprint: {
+    produces: ["futurelandreprint", "futurereprint"],
+    pick: (ctx) => {
+      const { facts } = ctx;
+      if (layoutTemplateOf(facts)) return FAMILIES.future.pick(ctx);
+      if (facts.kind === "land") return "futurelandreprint";
+      if (facts.kind && FUTURE_REPRINT_KINDS.includes(facts.kind)) return "futurereprint";
+      return FAMILIES.future.pick(ctx);
+    },
   },
   retro: {
     produces: ["saga", "adventure", "prepare", "omen", "m15leveler", "prototype", "split", "aftermath", "room", "flip", "retroland", "m15token", "m15pw", "battle", "retro"],
@@ -1501,8 +1541,6 @@ type GapKey =
   | "part-colour"
   | "grey-rim"
   | "future-redrawn"
-  | "future-colourless"
-  | "future-land-colour"
   | "source-material-name"
   | "source-material-triangle"
   | "source-material-insert"
@@ -1637,23 +1675,6 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     match: { frames: ["future"], releasedFrom: FUTURE_REDRAWN_FROM },
     reason: "PipGlyph's Future Sight frame is the 2007 printing; this reprint is the 2024 redrawing (brighter colours, the name and type line set lower)",
     blockedBy: "4.15d",
-  },
-  // …a colourless card that is no artifact prints the pack's LILAC
-  // colourless frame (FUT #115 Ghostfire, the one printing) and the frame's
-  // `c` is the artifacts' grey (owner 2026-12-05: Ghostfire stays nearest).
-  "future-colourless": {
-    match: { colorCount: { max: 0 }, notKinds: ["land"], noneOf: [{ typeWordsAny: ["artifact"] }] },
-    reason: "this colourless card prints the lilac colourless frame, and PipGlyph's colourless futureshifted frame is the artifacts' grey",
-    blockedBy: "4.15b",
-  },
-  // …and a land of a colour prints the land body in its colour — the rim,
-  // and a box split between its two colours (FUT #175–179's duals; Dryad
-  // Arbor's one green): PipGlyph's futureshifted land is the plain one
-  // (FUT #180 Zoetic Cavern) until 4.15b.
-  "future-land-colour": {
-    match: { typeWordsAny: ["land"], colorCount: { min: 1 } },
-    reason: "this land prints the futureshifted land frame in its colours, and PipGlyph's futureshifted land is the plain one",
-    blockedBy: "4.15b",
   },
   // The textless promos' colourless rim (TODO 4.42): a colourless card that
   // is neither an artifact nor a land prints a GREY rim (SCH #32, SLP #52),
@@ -3705,17 +3726,27 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
       blockedBy: "4.43",
     },
   },
-  {
-    key: "textless/future",
-    exactLabel: "Future Sight textless frame",
-    match: { frames: ["future"], textless: true, notKinds: ["token"] },
-    outcome: {
-      status: "nearest",
-      template: { family: "textless" },
-      reason: "PipGlyph doesn't have this old-frame textless design yet",
-      blockedBy: "4.43",
+  // The futureshifted frame's full-art textless body (TODO 4.15c): FUT's
+  // five land on it once it is verified in the card's colour, exact; the
+  // 2024 redrawing's three (MB2 #194 #206 #228) nearest there with its
+  // reason (4.15d); until then on the textless promo frame, where they
+  // always landed.
+  ...withGaps(
+    {
+      key: "textless/future",
+      exactLabel: "Future Sight textless frame",
+      match: { frames: ["future"], textless: true, notKinds: ["token"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "textless" },
+        onceVerified: { family: "futuretextless" },
+        exactOnceVerified: true,
+        reason: "PipGlyph's Future Sight textless frame isn't verified in this colour yet",
+        blockedBy: "4.15c",
+      },
     },
-  },
+    ["future-redrawn"],
+  ),
   {
     key: "fullart/one-off",
     exactLabel: "Full-art one-off",
@@ -4237,14 +4268,41 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // The futureshifted frame (TODO 4.15, owner 2026-12-05): the 2007
   // printings land on PipGlyph's Future Sight frame once it is verified in
   // the card's colour (`onceVerified`, exact there: FUT's plain spells,
-  // creatures, artifacts and Zoetic Cavern — 84 of the 93 with a text box, and
-  // Magic Online's three renders);
-  // until then on the M15 frame, where they always landed, as its nearest.
-  // The 2024 redrawing, the lilac colourless card, the coloured lands and
-  // the two-colour cards keep that landing with their own reason (the gaps
-  // below, first match wins); the textless printings are `textless/future`'s
-  // (above). Its key stays `future`, so the request log keeps counting the
-  // ask.
+  // creatures, artifacts and Zoetic Cavern, and — since TODO 4.15b — the
+  // lilac colourless Ghostfire on `future/c`, Dryad Arbor on the green land
+  // and the five duals on the land's pairs, the two-colour switch on
+  // (printsTwoColorFrame): all 93 with a text box, and Magic Online's three
+  // renders); until then on the M15 frame, where they always landed, as its
+  // nearest. The 2024 redrawing and a two-colour SPELL (the redrawing's
+  // alone) keep that landing with their own reason (the gaps below, first
+  // match wins); the textless printings are `textless/future`'s (above).
+  // Its key stays `future`, so the request log keeps counting the ask.
+  //
+  // The 2024 REDRAWING (TODO 4.15d, owner 2026-12-06: its own frame, a
+  // pick-only Variation of Future Sight): a printing released on or after
+  // FUTURE_REDRAWN_FROM names `futurereprint` (or its land) once that is
+  // verified in the card's colour — exact there, the two-colour rim and the
+  // hybrid split drawn (its pairs, the `m` tick); until then it lands where
+  // main landed it: on the 2007 frame where THAT is verified, nearest with
+  // the `future-redrawn` reason (`fallbackOnceVerified`), else on M15. A
+  // layout, a double-faced or an etched printing keeps its gap, as on 2007.
+  ...withGaps(
+    {
+      key: "future/reprint",
+      exactLabel: "Future Sight frame, 2024 reprints",
+      match: { frames: ["future"], releasedFrom: FUTURE_REDRAWN_FROM },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: { family: "futurereprint" },
+        exactOnceVerified: true,
+        fallbackOnceVerified: { family: "future", gaps: ["future-redrawn", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"] },
+        reason: "PipGlyph's Future Sight (2024 reprints) frame isn't verified in this colour yet",
+        blockedBy: "4.15d",
+      },
+    },
+    ["layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
+  ),
   ...withGaps(
     {
       key: "future",
@@ -4259,7 +4317,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         blockedBy: "4.15",
       },
     },
-    ["future-redrawn", "future-colourless", "future-land-colour", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
+    ["future-redrawn", "layout", "dfc", "etched", "two-colour", "two-colour-hybrid"],
   ),
   // A Universes Beyond extended-art printing (TODO 4.25; UB_EXTENDED_DRAWS:
   // the plain spells, colourless artifacts and lands of WHO, PIP, FIN, FIC,
@@ -4626,31 +4684,58 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // M15 frame is the nearest — where the import always landed, main's
   // landing (TODO 4.27's rule); once it is, this rule names it
   // (`onceVerified`) and is exact. What the frame doesn't draw yet stays a
-  // gap there: the two-colour gold-split pairs (21 AFR / BLC printings; TODO
-  // 4.5e PR 2), the textured starfield (PR 3). The borderless printings are
-  // `borderless/layout`'s (4.38) and stay.
+  // gap there. The borderless printings are `borderless/layout`'s (4.38)
+  // and stay.
   //
-  // A COLOURLESS Case (MKM #1 Case of the Shattered Pact: no colour, no
-  // Artifact word) prints the SEE-THROUGH frame, and `case/c` is the
-  // artifact frame standing in (owner decision 12: never verified) — so it
-  // is never exact there, whatever is ticked (the #858 check: `case/2015`
-  // named it exact once `case/c` was). It LANDS on main's landing (`landOn`,
-  // as `dfc/colourless-face` does), the match naming the frame it waits
-  // for: the see-through Case, 4.5e PR 3. (A colourless Class was never
-  // printed; one would fall to `class/2015` and wait for a `c` that is
-  // never ticked.)
-  {
-    key: "case/colourless",
-    exactLabel: "Colourless Case frame",
-    match: { frames: ["2015"], borders: ["black"], layouts: ["case"], colorCount: { max: 0 }, noneOf: [{ typeWordsAny: ["artifact"] }] },
-    outcome: {
-      status: "nearest",
-      template: "case",
-      landOn: { family: "m15" },
-      reason: "a colourless Case prints the see-through frame, which PipGlyph doesn't draw yet",
-      blockedBy: "4.5e",
+  // The TEXTURED printings (TODO 4.5e PR 3; owner decision 11a): the
+  // textured looks (`classnyx`, `casenyx`) once verified in the colour,
+  // exact; until then the plain Class / Case where THAT is verified,
+  // nearest, the starfield its gap (FrameMatch.onceVerifiedFallback, the
+  // token Nyx dress's stand-in); else main's M15.
+  //
+  // The COLOURLESS Case (MKM #1 Case of the Shattered Pact: no colour, no
+  // Artifact word) prints the SEE-THROUGH frame — `case/c` since PR 3
+  // (scripts/build-case-see-through.mjs), so `case/2015` names it exact
+  // once `case/c` is verified (the artifact frame stood in there before, and
+  // `case/colourless` kept it off). A colourless Class was never printed.
+  ...withGaps(
+    {
+      key: "class/nyx/2015",
+      exactLabel: "Class (textured) frame",
+      match: { frames: ["2015"], borders: ["black"], layouts: ["class"], effectsAny: ["enchantment"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "classnyx",
+        exactOnceVerified: true,
+        reason: "PipGlyph's textured Class frame isn't verified yet",
+        blockedBy: "4.5e",
+      },
+      // The plain Class's stand-in names the starfield as 4.5e's.
+      gapBlockedBy: { nyx: "4.5e" },
     },
-  },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+  ),
+  ...withGaps(
+    {
+      key: "case/nyx/2015",
+      exactLabel: "Case (textured) frame",
+      match: { frames: ["2015"], borders: ["black"], layouts: ["case"], effectsAny: ["enchantment"] },
+      outcome: {
+        status: "nearest",
+        template: { family: "m15" },
+        onceVerified: "casenyx",
+        exactOnceVerified: true,
+        reason: "PipGlyph's textured Case frame isn't verified yet",
+        blockedBy: "4.5e",
+      },
+      // The plain Case's stand-in names the starfield as 4.5e's.
+      gapBlockedBy: { nyx: "4.5e" },
+    },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+  ),
   ...withGaps(
     {
       key: "class/2015",
@@ -4665,8 +4750,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         blockedBy: "4.5e",
       },
     },
-    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "nyx"],
-    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e" },
   ),
   ...withGaps(
     {
@@ -4682,8 +4767,8 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
         blockedBy: "4.5e",
       },
     },
-    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid", "nyx"],
-    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e", nyx: "4.5e" },
+    ["omen", "dfc", "etched", "border", "universes-beyond", "crown", "two-colour", "two-colour-hybrid"],
+    { "two-colour": "4.5e", "two-colour-hybrid": "4.5e" },
   ),
 
   // --- 1.4: layout kinds ---------------------------------------------------
@@ -5462,22 +5547,26 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
   // full-art template once verified; until the dress is, the plain template
   // — nearest, with whatever of the rule's gaps it doesn't draw (the
   // starfield first) — where that one is verified, as before the dress.
-  // The rule may name such a stand-in itself (the Universes Beyond
-  // Vehicle's: the Vehicle frame, TODO 4.25 follow-up) — only one that
-  // dresses this card as it stands.
+  // …and the textured Class / Case (TODO 4.5e PR 3): the plain Class / Case
+  // stands in, the starfield its first gap. The rule may also name such a
+  // stand-in itself (the Universes Beyond Vehicle's: the Vehicle frame,
+  // TODO 4.25 follow-up) — only one that dresses this card as it stands.
   let onceVerifiedFallback: FrameMatch["onceVerifiedFallback"];
   const namedFallback = rule.outcome.onceVerifiedFallback;
+  const texturedClass = onceVerified ? plainClassLookOf(onceVerified) : null;
   const plainFrame =
     onceVerified && rule.outcome.exactOnceVerified
       ? isM20NyxTokenTemplate(onceVerified)
         ? m20TokenTwinWithoutNyx(onceVerified)
-        : namedFallback && !(kind && kindMisfit(namedFallback, kind, ctx))
-          ? namedFallback
-          : undefined
+        : texturedClass
+          ? texturedClass
+          : namedFallback && !(kind && kindMisfit(namedFallback, kind, ctx))
+            ? namedFallback
+            : undefined
       : undefined;
   if (plainFrame) {
     const plain = plainFrame;
-    const plainGaps = holding(rule.gapsOnceVerified, plain);
+    const plainGaps = holding(texturedClass ? ["nyx", ...(rule.gapsOnceVerified ?? [])] : rule.gapsOnceVerified, plain);
     if (plainGaps.length > 0) {
       const first = GAPS[plainGaps[0]!];
       onceVerifiedFallback = {
@@ -5492,6 +5581,29 @@ export function resolveFrameSignature(card: ScryfallCard, facts: PrintingFacts):
         // only waits for its tick (FrameMatch.onceVerifiedFallback.waits).
         ...(plain === namedFallback ? { waits: true as const } : {}),
       };
+    }
+  }
+
+  // …and a rule's own stand-in for its once-verified frame (TODO 4.15d: the
+  // 2007 futureshifted frame for the 2024 redrawing), where the frame it
+  // picks differs — nearest there, with the first of its gaps that holds.
+  const fallbackSpec = rule.outcome.fallbackOnceVerified;
+  if (!onceVerifiedFallback && onceVerified && rule.outcome.exactOnceVerified && fallbackSpec) {
+    const plain = FAMILIES[fallbackSpec.family].pick(ctx);
+    if (plain !== onceVerified && plain !== template && !(kind && kindMisfit(plain, kind, ctx))) {
+      const plainGaps = holding(fallbackSpec.gaps, plain);
+      if (plainGaps.length > 0) {
+        const first = GAPS[plainGaps[0]!];
+        onceVerifiedFallback = {
+          template: plain,
+          match: {
+            status: "nearest",
+            reason: textOf(first.reason, ctx),
+            blockedBy: blockedByOn(rule.gapBlockedBy?.[plainGaps[0]!] ?? first.blockedBy, plain),
+            gaps: plainGaps,
+          },
+        };
+      }
     }
   }
 
@@ -5605,7 +5717,7 @@ function gapDrawnBy(gap: GapKey, template: FrameTemplate, border?: string): bool
       return subtypeDressOf(template) === "Vehicle";
     // The Nyx starfield (TODO 4.7): the Nyx frame draws it.
     case "nyx":
-      return isEnchantmentDress(template) && !isM20NyxTokenTemplate(template);
+      return (isEnchantmentDress(template) && !isM20NyxTokenTemplate(template)) || isTexturedClassLook(template);
     // The token's Nyx dress (TODO 4.51): the starfield pill templates.
     case "nyx-dress":
       return isM20NyxTokenTemplate(template);
@@ -5646,6 +5758,14 @@ function kindMisfit(template: FrameTemplate, kind: CardKind, ctx: Ctx): string |
   // A subtype dress (the Vehicle frame, TODO 4.5c) for its subtype only.
   if (!subtypeFrameFits(template, facts.subtypes)) {
     return `PipGlyph's ${describeFrame(template)} frame dresses ${subtypeDressOf(template)}s only`;
+  }
+  // A frame whose colourless `c` is the artifact frame (COLORLESS_ARTIFACT_
+  // FRAMES — the 2024 futureshifted frame, TODO 4.15d) dresses a colourless
+  // card only as an artifact, as the save's kind gate does
+  // (colorlessFrameFits): never an import or a remix landing the save
+  // refuses after its art (#886's check).
+  if (!colorlessFrameFits(template, colorKeyOf(facts), { cardType: facts.cardTypes.has("artifact") ? "artifact" : null, supertype: null })) {
+    return colorlessFrameReason(template)!;
   }
   const word = borrowedTypeWord(kind, template);
   if (word && !facts.cardTypes.has(word.toLowerCase() as CardType)) {

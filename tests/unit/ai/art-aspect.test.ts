@@ -129,6 +129,8 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // The Class and Case frames (TODO 4.5e): the saga's window mirrored.
   class: ["656x1584", "9:21", 0.417],
   case: ["656x1584", "9:21", 0.417],
+  classnyx: ["656x1584", "9:21", 0.417],
+  casenyx: ["656x1584", "9:21", 0.417],
   // The Card Conjurer ring window (TODO 4.11, v65): the pack's artBounds, 1202 × 918.
   lotr: ["1168x896", "4:3", 1.309],
   // The Card Conjurer scroll window (TODO 4.11, v62): 1280 × 941.
@@ -214,6 +216,11 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   // see-through title bar, type bar and box top show too.
   future: ["1056x976", "1:1", 1.079],
   futureland: ["1040x1008", "1:1", 1.029],
+  // …and its textless body (TODO 4.15c): the window grown down.
+  futuretextless: ["896x1136", "3:4", 0.793],
+  // …and its 2024 redrawing (TODO 4.15d): the same windows.
+  futurereprint: ["1056x976", "1:1", 1.079],
+  futurelandreprint: ["1040x1008", "1:1", 1.029],
 };
 
 const red = (template: string) => ({ template, colorIdentity: ["red"] as const, cardType: "creature" });

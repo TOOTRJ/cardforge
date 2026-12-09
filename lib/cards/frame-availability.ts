@@ -4,6 +4,7 @@ import { colorWord, pickFrameColorKey } from "@/components/cards/frame-layer";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { isArtifactFrameType, type FrameTypeInfo } from "@/lib/cards/anatomy";
 import { getFrameProfile } from "@/lib/cards/template-layout";
+import { FUTURE_LILAC_KEY } from "@/lib/cards/future-ticks";
 
 // ---------------------------------------------------------------------------
 // Frame availability — which (template, color) combinations the creator
@@ -33,6 +34,12 @@ import { getFrameProfile } from "@/lib/cards/template-layout";
 // (frameGateError's and isFrameComboAvailable's `type`) or read the verified
 // set through verifiedKeysForType.
 //
+// And one profile whose `c` is TWO looks by type (the Future Sight frame,
+// TODO 4.15b): a colourless artifact paints the artifact frame its `c` tick
+// always judged, any other colourless card the lilac see-through frame —
+// published only by a `c` tick at layout v80 or later (lilacReviewKey,
+// lib/cards/future-ticks.ts FUTURE_LILAC_KEY).
+//
 // Pure + client-safe: the picker runs it client-side against the verified
 // keys the page fetched server-side.
 // ---------------------------------------------------------------------------
@@ -47,8 +54,33 @@ export function isFrameComboAvailable(
   type?: FrameTypeInfo | null,
 ): boolean {
   if (!verifiedKeys.has(frameComboKey(template, colorKey))) return false;
+  const lilac = lilacReviewKey(template, colorKey, type);
+  if (lilac !== null && !verifiedKeys.has(lilac)) return false;
   const review = artifactMasterReviewKey(template, colorKey, type);
   return review === null || verifiedKeys.has(frameComboKey(template, review));
+}
+
+/** The templates whose colourless `c` is the LILAC see-through frame for a
+ *  card that is no artifact, the artifact frame for one that is (TODO
+ *  4.15b: `future`), with the derived key that publishes the lilac. */
+const LILAC_COLORLESS: Readonly<Partial<Record<string, string>>> = { future: FUTURE_LILAC_KEY };
+
+/**
+ * The derived key a colourless card that is NO artifact needs on
+ * `template`, or null: on the Future Sight frame (TODO 4.15b) its `c` is the
+ * lilac see-through frame, which only a `c` tick at layout v80 or later
+ * judged (lib/cards/future-ticks.ts). An artifact (the artifact frame the
+ * `c` tick always judged), a coloured card and every other template need
+ * nothing more. `type` absent = the caller doesn't know the card: the colour
+ * alone, as before.
+ */
+export function lilacReviewKey(
+  template: FrameTemplate | string | null | undefined,
+  colorKey: string,
+  type: FrameTypeInfo | null | undefined,
+): string | null {
+  if (colorKey !== "c" || type === undefined || isArtifactFrameType(type)) return null;
+  return LILAC_COLORLESS[normalizeFrameTemplate(template)] ?? null;
 }
 
 /** The colour key whose references show a profile's type-dressed artifact
@@ -104,7 +136,18 @@ export function verifiedKeysForType(
   verifiedKeys: ReadonlySet<string>,
   type: FrameTypeInfo | null | undefined,
 ): ReadonlySet<string> {
-  if (!isArtifactFrameType(type)) return verifiedKeys;
+  if (!isArtifactFrameType(type)) {
+    // A card that is no artifact: a lilac `c` (lilacReviewKey) reads as
+    // unverified until its own tick publishes it.
+    let kept: Set<string> | null = null;
+    for (const [template, key] of Object.entries(LILAC_COLORLESS)) {
+      const combo = frameComboKey(template as FrameTemplate, "c");
+      if (!key || !verifiedKeys.has(combo) || verifiedKeys.has(key)) continue;
+      kept ??= new Set(verifiedKeys);
+      kept.delete(combo);
+    }
+    return kept ?? verifiedKeys;
+  }
   let kept: Set<string> | null = null;
   for (const { template, keys } of coloredArtifactDresses()) {
     if (verifiedKeys.has(frameComboKey(template, ARTIFACT_MASTER_REVIEW_KEY))) continue;
@@ -151,7 +194,13 @@ export function frameGateError(
   const resolved = normalizeFrameTemplate(template);
   const colorKey = pickFrameColorKey(colorIdentity ? [...colorIdentity] : undefined);
   if (isFrameComboAvailable(resolved, colorKey, verifiedKeys, type)) return null;
-  if (isFrameComboAvailable(resolved, colorKey, verifiedKeys)) return ARTIFACT_MASTER_UNVERIFIED;
+  if (isFrameComboAvailable(resolved, colorKey, verifiedKeys)) {
+    // The colour is published; the look the TYPE asks for isn't: the lilac
+    // see-through frame of a colourless card that is no artifact, or the
+    // artifact master of an artifact.
+    const lilac = lilacReviewKey(resolved, colorKey, type);
+    return lilac !== null && !verifiedKeys.has(lilac) ? LILAC_UNVERIFIED : ARTIFACT_MASTER_UNVERIFIED;
+  }
   return `That frame isn't available in ${colorWord(colorKey)} yet — pick another frame or colour.`;
 }
 
@@ -160,3 +209,9 @@ export function frameGateError(
  *  (artifactMasterReviewKey). */
 export const ARTIFACT_MASTER_UNVERIFIED =
   "That frame's artifact version isn't available yet — pick another frame, or a type that isn't an artifact.";
+
+/** frameGateError's words when a colourless card that is no artifact asks
+ *  for the frame's lilac see-through look and only its artifact look is
+ *  published (lilacReviewKey: the Future Sight frame, TODO 4.15b). */
+export const LILAC_UNVERIFIED =
+  "That frame's colourless look for a card that isn't an artifact isn't available yet — pick another frame or colour, or make the card an artifact.";

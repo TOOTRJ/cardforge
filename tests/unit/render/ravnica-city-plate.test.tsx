@@ -108,10 +108,14 @@ describe("the Ravnica City's plate follows the master drawn", () => {
     });
   }
 
-  it("no other profile's plate moves: only ravnicacity dresses a plate by type, and extendedartub keeps its colorlessPlateKey", () => {
-    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artifactPlateKeys !== undefined)).toEqual(["ravnicacity"]);
+  it("no other profile's plate moves: only ravnicacity and the futureshifted spell frames dress a plate by type, and extendedartub keeps its colorlessPlateKey", () => {
+    // (The futureshifted frame and its textless body, TODO 4.15b: a
+    // colourless artifact's plate is the artifact frame's `a`, its master's.)
+    const DRESSED = ["ravnicacity", "future", "futuretextless"];
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).artifactPlateKeys !== undefined).sort()).toEqual([...DRESSED].sort());
+    for (const t of ["future", "futuretextless"]) expect(getFrameProfile(t).artifactPlateKeys, t).toEqual({ c: "a" });
     for (const template of FRAME_TEMPLATE_VALUES) {
-      if (template === "ravnicacity") continue;
+      if (DRESSED.includes(template)) continue;
       const p = getFrameProfile(template);
       for (const key of FRAME_COLOR_KEYS) {
         for (const type of [{ cardType: "artifact" }, { cardType: "creature", supertype: "Artifact" }, { cardType: "creature" }]) {

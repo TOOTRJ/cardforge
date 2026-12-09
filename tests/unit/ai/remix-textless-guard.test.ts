@@ -60,8 +60,10 @@ const PROD = asBeforeSeedRefresh(productionVerifiedKeys());
 const ALL = new Set(every(FRAME_TEMPLATE_VALUES));
 const minus = (keys: ReadonlySet<string>, ...templates: string[]) =>
   new Set([...keys].filter((key) => !templates.some((t) => key.startsWith(`${t}/`))));
-/** The textless promo pair (textless profiles since layout v58). */
-const FAMILY: readonly string[] = ["m15textless", "m15textlessland"];
+/** The textless promo pair (textless profiles since layout v58) — and the
+ *  futureshifted textless body the `textless/future` rule names once
+ *  verified (TODO 4.15c). */
+const FAMILY: readonly string[] = ["m15textless", "m15textlessland", "futuretextless"];
 const HEIGHTS = ["m20tokentext", "m20tokentall", "m20tokenartifacttext", "m20tokenartifacttall"];
 const ARCH_BOXES = ["m15tokentext", "m15tokenartifacttext"];
 
@@ -69,7 +71,8 @@ describe("which frames hide a card's text", () => {
   it("the profiles flagged `textless` are the full-art token's two textless heights and, since layout v58, the textless promo pair", () => {
     // A new `textless` profile is covered by the guard with no other change;
     // it belongs in docs/FRAMES.md's landings table (TODO 1.24) too.
-    expect(TEXTLESS).toEqual(["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15textless", "m15textlessland", "m15borderlesstextless"]);
+    // (…and the futureshifted frame's textless body, TODO 4.15c.)
+    expect(TEXTLESS).toEqual(["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15textless", "m15textlessland", "m15borderlesstextless", "futuretextless"]);
   });
 
   it("the test is the renderers': the flag AND rules-box text (rules or flavour, not blank)", () => {
@@ -126,6 +129,9 @@ describe("which frames hide a card's text", () => {
       "textless/2015+two-colour-hybrid",
       "textless/2015",
       "textless/old-frame",
+      // TODO 4.15c: the futureshifted textless printings, on the textless
+      // promo frame until the textless body is verified (`onceVerified`).
+      "textless/future+future-redrawn",
       "textless/future",
     ]);
   });

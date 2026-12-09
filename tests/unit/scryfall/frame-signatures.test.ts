@@ -573,11 +573,10 @@ describe("full-art and textless families (TODO 1.19)", () => {
       blockedBy: "4.43",
     });
     expect(frameMatchFromScryfall(printing("p10-1")).onceVerified).toBe("m15textless");
-    // Future Sight has no border-era frame of its own: the textless frame
-    // stays its nearest, and nothing to swap.
+    // Future Sight's textless printings land on the textless frame until
+    // the futureshifted textless body is verified, then there (TODO 4.15c).
     const future = frameMatchFromScryfall(printing("fut-19"));
-    expect(future).toMatchObject({ signature: "textless/future", template: "m15textless" });
-    expect(future.onceVerified).toBeUndefined();
+    expect(future).toMatchObject({ signature: "textless/future", template: "m15textless", onceVerified: "futuretextless", blockedBy: "4.15c" });
     // A later frame that can't dress the kind is never named: the textless
     // frame has no loyalty slot, so a (synthetic) 2003-frame textless
     // planeswalker keeps its walker frame and nothing to swap.
@@ -642,6 +641,11 @@ describe("full-art and textless families (TODO 1.19)", () => {
       // once verified (TODO 4.15; tests/unit/scryfall/future-sight-imports.test.ts).
       if (match.signature === "future") {
         expect(match.onceVerified, key).toMatch(/^future(land)?$/);
+        continue;
+      }
+      // …and their textless printings, the textless body (TODO 4.15c).
+      if (match.signature.startsWith("textless/future")) {
+        expect(match.onceVerified, key).toBe("futuretextless");
         continue;
       }
       expect(match.signature, key).toBe("textless/old-frame");

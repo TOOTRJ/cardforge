@@ -69,7 +69,7 @@ describe("where it is declared", () => {
     }
     for (const t of [...m15, ...tab, ...out]) expect(FRAME_TEMPLATE_VALUES as readonly string[]).toContain(t);
     for (const reason of Object.values(LIST_STAMP_LEFT_OUT)) expect(reason?.length).toBeGreaterThan(5);
-    expect(m15.size).toBe(91);
+    expect(m15.size).toBe(93);
     expect(tab.size).toBe(8);
   });
 

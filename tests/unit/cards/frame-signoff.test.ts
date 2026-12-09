@@ -6,7 +6,8 @@ import {
   recordedOverall,
   signOffStatus,
 } from "@/lib/cards/frame-signoff";
-import { CARD_LAYOUT_VERSION } from "@/lib/cards/layout-version";
+import { CARD_LAYOUT_VERSION, CASE_SEE_THROUGH_C_LAYOUT_VERSION } from "@/lib/cards/layout-version";
+import { SEE_THROUGH_COLORLESS_SINCE_LAYOUT_VERSION } from "@/lib/cards/dfc";
 import type { FrameColorKey } from "@/lib/cards/frame-reference-registry";
 
 // ---------------------------------------------------------------------------
@@ -130,6 +131,38 @@ describe("signOffStatus", () => {
     expect(status.colours[1].reasons.join(" ")).toMatch(/no reference printing/);
     expect(status.blocking).toEqual(["w", "u"]);
     expect(status.ready).toBe(false);
+  });
+
+  it("a `c` score taken on a master since REPLACED is stale like its tick — the see-through Case (v79) and the modal bodies' see-through `c` (5.11a)", () => {
+    // #875's re-check: without the colour, a `case/c` score taken at v78 on
+    // the artifact stand-in counted, and Publish would re-tick the
+    // see-through master on it.
+    const caseStatus = signOffStatus({
+      template: "case",
+      currentOverrideHash: HASH,
+      currentVersion: CASE_SEE_THROUGH_C_LAYOUT_VERSION,
+      colours: (["c", "w"] as const).map((k) => colour(k, { score: score({ layoutVersion: CASE_SEE_THROUGH_C_LAYOUT_VERSION - 1 }) })),
+    });
+    expect(caseStatus.colours.map((c) => [c.colorKey, c.state])).toEqual([["c", "stale"], ["w", "scored"]]);
+    expect(caseStatus.colours[0]!.reasons.join(" ")).toContain(`replaced at layout v${CASE_SEE_THROUGH_C_LAYOUT_VERSION}`);
+    expect(caseStatus.publishable).toEqual(["w"]);
+    expect(caseStatus.blocking).toEqual(["c"]);
+    // …scored again at the version itself, it counts.
+    const fresh = signOffStatus({
+      template: "case",
+      currentOverrideHash: HASH,
+      currentVersion: CASE_SEE_THROUGH_C_LAYOUT_VERSION,
+      colours: [colour("c", { score: score({ layoutVersion: CASE_SEE_THROUGH_C_LAYOUT_VERSION }) })],
+    });
+    expect(fresh.colours[0]!.state).toBe("scored");
+    const modal = signOffStatus({
+      template: "m15mdfcfront",
+      currentOverrideHash: HASH,
+      currentVersion: SEE_THROUGH_COLORLESS_SINCE_LAYOUT_VERSION,
+      colours: (["c", "w"] as const).map((k) => colour(k, { score: score({ layoutVersion: SEE_THROUGH_COLORLESS_SINCE_LAYOUT_VERSION - 1 }) })),
+    });
+    expect(modal.colours.map((c) => [c.colorKey, c.state])).toEqual([["c", "stale"], ["w", "scored"]]);
+    expect(modal.colours[0]!.reasons.join(" ")).toContain("see-through frame (TODO 5.11a");
   });
 
   it("a later renderer bump that touches the template stales an older score", () => {

@@ -500,9 +500,11 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "room",
   // TODO 4.5e's leveler frame.
   "m15leveler",
-  // TODO 4.5e's Class and Case frames.
+  // TODO 4.5e's Class and Case frames (and PR 3's textured looks).
   "class",
   "case",
+  "classnyx",
+  "casenyx",
   // TODO 4.7's mutate frame.
   "m15mutate",
   // TODO 4.15's futureshifted pair.
@@ -514,6 +516,10 @@ const POST_V29_TEMPLATES: readonly string[] = [
   "retroreprint", "retrolandreprint",
   // TODO 4.7's fuse dress of the split frame.
   "fuse",
+  // TODO 4.15c's futureshifted textless body.
+  "futuretextless",
+  // TODO 4.15d's 2024 redrawing of the futureshifted pair.
+  "futurereprint", "futurelandreprint",
 ];
 /** The modal bodies added after v53 (TODO 5.7's borderless pair): the v49
  *  and v53 frozen lists never name them. */
@@ -609,15 +615,21 @@ const POST_V36_TEMPLATES: readonly string[] = [
   "room",
   // TODO 4.5e's leveler frame.
   "m15leveler",
-  // TODO 4.5e's Class and Case frames.
+  // TODO 4.5e's Class and Case frames (and PR 3's textured looks).
   "class",
   "case",
+  "classnyx",
+  "casenyx",
   // TODO 4.7's mutate frame.
   "m15mutate",
   // TODO 4.7's Prototype frame.
   "prototype",
   // TODO 4.7's fuse dress of the split frame.
   "fuse",
+  // TODO 4.15c's futureshifted textless body.
+  "futuretextless",
+  // TODO 4.15d's 2024 redrawing of the futureshifted pair.
+  "futurereprint", "futurelandreprint",
 ];
 
 describe("v29 — the round-5 leftovers, one sweep (2026-09-25)", () => {
@@ -1052,9 +1064,12 @@ describe("v32 — one M15-era title / type size (TODO 4.20)", () => {
       "sourcematerial",
       // …and TODO 4.5e's leveler frame: the same, no bump.
       "m15leveler",
-      // …and TODO 4.5e's Class and Case frames: the same, no bump.
+      // …and TODO 4.5e's Class and Case frames: the same, no bump (PR 3's
+      // textured looks too).
       "class",
       "case",
+      "classnyx",
+      "casenyx",
       // …and TODO 4.7's mutate frame: the same, no bump.
       "m15mutate",
       // …and TODO 4.7's Prototype frame: the same, no bump.
@@ -1305,7 +1320,8 @@ describe("v33 — rules text laid out by its real lines (TODO 3.29)", () => {
     // full-art token's textless height (and its artifact template). The
     // textless promo pair became textless at v58, with its own bump.
     // (…and 4.37's borderless textless frame, a NEW textless template: none.)
-    const newTextless = ["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15textless", "m15textlessland", "m15borderlesstextless"];
+    // (…and 4.15c's futureshifted textless body, a NEW textless template: none.)
+    const newTextless = ["m20token", "m20tokenartifact", "m20tokennyx", "m20tokenartifactnyx", "m15textless", "m15textlessland", "m15borderlesstextless", "futuretextless"];
     expect([...V33_SCOPE_TEMPLATES.textless, ...newTextless].sort()).toEqual(all.filter((t) => getFrameProfile(t).textless).sort());
     for (const t of newTextless) expect(V33_SCOPE_TEMPLATES.textless, t).not.toContain(t);
     // A NEW chapter-rail template no card was ever baked on needs none
@@ -1507,7 +1523,9 @@ describe("v35 — the art-area corrections: CC M15 art slot, under-frame art, ny
     // (…nor the modal spell bodies' see-through `c`, TODO 5.11a: STX #6
     // Wandering Archaic's frame, an addition on a key no save could store —
     // the gate refused a colourless non-artifact face there.)
-    const SEE_THROUGH_SINCE_V35 = ["flip", "m15ub", "m15tokentall", "m15mdfcfront", "m15mdfcback"];
+    // (…nor the see-through Case, TODO 4.5e PR 3: MKM #1's frame on a key no
+    // save could store — `case/c` was never verified.)
+    const SEE_THROUGH_SINCE_V35 = ["flip", "m15ub", "m15tokentall", "m15mdfcfront", "m15mdfcback", "case"];
     for (const t of ALL) {
       const u = getFrameProfile(t).underFrameArt;
       if (u && (sameRect(u.rect, UNDER) || (u.artSlot && sameRect(u.artSlot, UNDER)))) {
@@ -2644,7 +2662,8 @@ describe("v49 — the symbols as printed: five redrawn symbols and flat rules-te
     // template, no card baked on it before v49.)
     // (…and the futureshifted pair, TODO 4.15, with "future": socketed cost
     // pips, its rules pips M15's flat ones — new templates, no card baked.)
-    const POST_V49_STYLED = ["sourcematerial", "future", "futureland"];
+    // (…and its textless body, TODO 4.15c.)
+    const POST_V49_STYLED = ["sourcematerial", "future", "futureland", "futuretextless", "futurereprint", "futurelandreprint"];
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).symbolStyle !== undefined && !POST_V49_STYLED.includes(t) && !POST_V49_OLD_STYLED.includes(t)).sort()).toEqual([...FLAT].sort());
     // (…the borderless modal pair, TODO 5.7, joined after: no card on it.)
     expect(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).flipside && !POST_V53_FLIPSIDE.includes(t)).sort()).toEqual([...MODAL].sort());
@@ -3482,7 +3501,7 @@ describe("v61 — the cost row as current print draws it (the 2023 pip move + TO
     // Innistrad: Double Feature, TODO 5.9: a new template BORN on the CC M15
     // row — no bump; and the Modern Horizons 2 sketch pair, TODO 4.67: new
     // templates BORN on the CC M15 row — no bump.)
-    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "prototype", "m15ubvehicle"];
+    const later = ["mh2sketchpw", "lotrscroll", "fullart", "lotr", "nyx", "tarkirdragon", "tarkirdraconic", "tarkirghostfire", "avatar", "bloomburrow", "bloomanime", "sncartdeco", "dndsourcebook", "dossier", "enchantingtales", "stainedglass", "mysticalarchive", "tardis", "breakingnews", "sagacreature", "sagacreaturedfcback", "ixalanlandback", "extendedartprepare", "extendedartub", "extendedartubland", "doublefeature", "saganyx", "extendedartnyx", "extendedartsnow", "m15borderlesstextless", "m15borderlesslight", "ravnicacity", "sourcematerial", "mh2sketch", "mh2sketchartifact", "mh2sketchsaga", "omen", "m15leveler", "m15mutate", "class", "case", "classnyx", "casenyx", "prototype", "m15ubvehicle"];
     // (…and the Modern Horizons 2 sketch saga, TODO 4.67 follow-up: a new
     // template BORN on the saga's row — no bump.)
     // (…and the borderless textless frame, TODO 4.37: a new template BORN on

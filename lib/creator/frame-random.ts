@@ -68,12 +68,16 @@ export type FrameRequest = FrameTemplate | "random" | undefined;
 /** Frames that can dress this card type at all (any color published) — for
  *  an artifact, a frame that dresses its colour as the artifact master
  *  (Double Feature, TODO 5.9) only in the colours whose artifact master is
- *  reviewed too (verifiedKeysForType). */
+ *  reviewed too, and for any other card the Future Sight frame's lilac `c`
+ *  only where its own tick publishes it (verifiedKeysForType: TODO 4.15b).
+ *  `supertype` — where the caller knows it — makes an Artifact Creature an
+ *  artifact. */
 export function frameChoicesForType(
   cardType: CardType,
   verifiedKeys: ReadonlySet<string>,
+  supertype?: string | null,
 ): FrameChoice[] {
-  return framesForKind(kindFromCard(cardType, undefined), verifiedKeysForType(verifiedKeys, { cardType }));
+  return framesForKind(kindFromCard(cardType, undefined), verifiedKeysForType(verifiedKeys, { cardType, supertype }));
 }
 
 /** The card types a FREE AI design may land on — those the AI may pick by
@@ -193,7 +197,7 @@ export function resolveGeneratedFrame(input: {
     input.requested === "random" ? "random" : extendedArtDressFor(kindFromCard(cardType, undefined), input.requested);
 
   const colorKey = pickFrameColorKey(colorIdentity);
-  const choices = frameChoicesForType(cardType, verifiedKeys);
+  const choices = frameChoicesForType(cardType, verifiedKeys, face?.supertype);
   const basicLand = face !== undefined && isSingleBasicLand(face);
   // A frame never dresses a card as a type it isn't: the artifact frame a
   // creature borrows (TODO 1.7) is for an Artifact Creature only, the Nyx

@@ -36,9 +36,12 @@ const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, "public", "frames");
 const BUILD = process.env.FRAMES_BUILD_DIR ?? path.join(ROOT, ".frames-build");
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, "lib", "frames", "frame-manifest.json"), "utf8"));
-// The plate keys (FRAME_PLATE_KEYS): the colours, and the artifact plate
-// `a` where a set has one (TODO 4.25: extendedartub).
-const COLOR_KEYS = ["w", "u", "b", "r", "g", "c", "m", "a"];
+// The plate keys (FRAME_PLATE_KEYS): the colours, the artifact plate `a`
+// where a set has one (TODO 4.25: extendedartub), and the two-colour pairs'
+// own plates where a set has them (FrameProfile.pairPlates, TODO 4.15d: the
+// 2024 futureshifted frame) — TWO_COLOR_MASTER_KEYS.
+const TWO_COLOR_PAIRS = ["wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"];
+const COLOR_KEYS = ["w", "u", "b", "r", "g", "c", "m", "a", ...TWO_COLOR_PAIRS, ...TWO_COLOR_PAIRS.map((pair) => `${pair}-h`)];
 /** A pixel at least this opaque is the plate's ink. */
 const ALPHA_INK = 128;
 
@@ -147,7 +150,7 @@ if (process.argv.includes("--json")) {
   console.log("// tests/unit/cards/plate-ink.test.ts MEASURED_ON — the bucket plates' manifest hashes");
   for (const r of rows) {
     if (Object.keys(r.hashes).length === 0) continue;
-    const colours = Object.entries(r.hashes).map(([k, h]) => `${k}: "${h}"`);
+    const colours = Object.entries(r.hashes).map(([k, h]) => `${/^[a-z]+$/.test(k) ? k : JSON.stringify(k)}: "${h}"`);
     console.log(`  "${r.asset}": { ${colours.join(", ")} },`);
   }
   for (const s of skipped) console.error(`skipped ${s}`);

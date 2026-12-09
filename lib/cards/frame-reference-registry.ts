@@ -59,6 +59,16 @@ export type FrameReference = {
   note?: string;
 };
 
+/** The Class and Case templates and what their text column holds (the
+ *  profiles' `classText` sections; tests/unit/frames/class-nyx-and-see-
+ *  through.test.ts holds the two together). */
+export const CLASS_SAMPLE_TEMPLATES: Readonly<Partial<Record<string, "levels" | "solve">>> = {
+  class: "levels",
+  classnyx: "levels",
+  case: "solve",
+  casenyx: "solve",
+};
+
 /** The face a registry entry stands for. */
 export function referenceFace(ref: FrameReference | { face?: 1 }): CardFace {
   return ref.face === 1 ? "back" : "front";
@@ -123,10 +133,13 @@ export type FrameMasterKey = (typeof FRAME_MASTER_KEYS)[number];
  *  `c` plate is the hybrid dress's), or a colourless ARTIFACT on a profile
  *  whose plate follows its type-dressed master (FrameProfile.
  *  artifactPlateKeys, TODO 4.61: the Ravnica City). A two-colour card's plate is one of the
- *  colour keys (plateKeyFor: gold-split "m", hybrid "c"), never a pair; a
- *  new plate dress (4.6d's Vehicle "v") joins here, so the bake's plate path
- *  never falls back to another file than the preview's. */
-export const FRAME_PLATE_KEYS = [...FRAME_COLOR_KEYS, "a"] as const;
+ *  colour keys (plateKeyFor: gold-split "m", hybrid "c") — or, on a profile
+ *  whose pairs paint their OWN plates (FrameProfile.pairPlates, TODO 4.15d:
+ *  the 2024 futureshifted frame), the pair's master key `<pair>` /
+ *  `<pair>-h` (TWO_COLOR_MASTER_KEYS); a new plate dress (4.6d's Vehicle
+ *  "v") joins here, so the bake's plate path never falls back to another
+ *  file than the preview's. */
+export const FRAME_PLATE_KEYS = [...FRAME_COLOR_KEYS, "a", ...TWO_COLOR_MASTER_KEYS] as const;
 
 type ReferenceRow = Record<FrameColorKey, FrameReference | null>;
 
@@ -415,21 +428,25 @@ export function sampleFramePreview(template: FrameTemplate, colorKey: FrameColor
       frameStyle: sampleFrameStyle(template),
     };
   }
-  // A Class sample is a Class and a Case sample a Case (TODO 4.5e): the
-  // reminder, three levels with their costs, or the Case's text, To solve
-  // and Solved — the pieces each frame is verified for; no P/T, no flavour.
-  if (template === "class" || template === "case") {
+  // A Class sample is a Class and a Case sample a Case (TODO 4.5e; their
+  // textured looks too, PR 3): the reminder, three levels with their costs,
+  // or the Case's text, To solve and Solved — the pieces each frame is
+  // verified for; no P/T, no flavour. (By name: this module never reads the
+  // profiles — a test's mocked profile module imports it.)
+  const classSample = CLASS_SAMPLE_TEMPLATES[template];
+  if (classSample) {
+    const isClass = classSample === "levels";
     const symbol = SAMPLE_COST[colorKey].match(/\{[WUBRG]\}/)?.[0] ?? "{1}";
     return {
-      title: template === "class" ? "Sample Class" : "Case of the Sample",
+      title: isClass ? "Sample Class" : "Case of the Sample",
       cost: SAMPLE_COST[colorKey],
       cardType: "enchantment",
       supertype: null,
-      subtypes: [template === "class" ? "Class" : "Case"],
+      subtypes: [isClass ? "Class" : "Case"],
       rarity: "uncommon",
       colorIdentity: SAMPLE_COLOR_IDENTITY[colorKey],
       rulesText:
-        template === "class"
+        isClass
           ? `${CLASS_REMINDER}\nSample text for level 1.\n{2}${symbol}: Level 2\nSample text for level 2, long enough to take two lines.\n{4}${symbol}: Level 3\nSample text for level 3.`
           : `When this Case enters, sample text.\nTo solve — A sample condition. ${CASE_SOLVE_REMINDER}\nSolved — Sample text for the solved Case.`,
       flavorText: null,
