@@ -362,7 +362,7 @@ import {
 } from "@/lib/cards/dfc";
 import { dfcIconOf } from "@/lib/cards/faces";
 import { BATTLE_ONE_FACE_NOTE, battleBackBodyFor, battleBackUnavailableNote } from "@/lib/creator/battle-back";
-import { sagaTwoFacesColourMove } from "@/lib/creator/saga-faces";
+import { SAGA_TWO_FACES_COLOURLESS, sagaTwoFacesColourMove } from "@/lib/creator/saga-faces";
 import { creatorBackBodyFor } from "@/lib/creator/saga-back";
 import { dfcAdoptionOffer } from "@/lib/cards/dfc-adopt";
 // The emblem kind (TODO 6.23): its entry values and the hidden rarity chips.
@@ -383,7 +383,7 @@ import {
 } from "@/lib/creator/token-frame-auto";
 import { defaultSagaFrameIn, isSagaLookFrame, isSagaLookToReturnTo, newSagaFrame, sagaLookToReturnTo } from "@/lib/creator/saga-frame-auto";
 import { colorChoiceOf } from "@/lib/creator/color-choice";
-import { classLookAvailable, classLookBase, classLookFor, defaultClassFrameIn } from "@/lib/creator/class-frame-auto";
+import { classLookAvailable, classLookBase, classLookFor, defaultClassFrameIn, newClassFrame } from "@/lib/creator/class-frame-auto";
 import { editFrameFollow } from "@/lib/creator/edit-frame-follow";
 import { archTallStandIn, m20TokenHeightOf, m20TokenTwinWithoutNyx, tokenHeightOf, tokenTemplate } from "@/lib/cards/token-height";
 import {
@@ -2634,6 +2634,45 @@ export function CardCreatorForm({
     setTokenDefaultFrameState(on);
   };
   const verifiedFrameSet = useMemo(() => new Set(verifiedFrameKeys), [verifiedFrameKeys]);
+  // The saga's and the token's default switches follow the COLOUR, whoever
+  // writes it (TODO 3b.39; the Class / Case switch's rule): a colour chip,
+  // the cost prompt's "Switch" (pips-panel.tsx writes color_identity
+  // itself), an idea, an AI fill that names no frame. A NEW saga still on
+  // the switch's pick goes onto the textured saga where it is verified in
+  // the colour and back to the saga frame where it isn't (TODO 4.5d;
+  // defaultSagaFrameIn: a saga that left the two looks — the saga creature
+  // body, Two faces — stays where it is); a NEW token onto the full-art
+  // design where it is verified and back to the arch where it isn't (owner
+  // decision 1), and says so. A frame the maker, an import or an AI fill
+  // picks has ended the switch by then, and so has Start over. Declared
+  // BEFORE the token's text follow (below), on purpose: one write that
+  // changes the colour and the text together (an idea, a fill) is judged
+  // here once, for both (defaultTokenFrameIn reads the new text), and the
+  // text follow then finds the frame its text asks for — one toast, never
+  // its "…isn't verified in blue — keeping" before this one's "using …"
+  // (#890's check, R2). Against the token's Nyx colour follow the order
+  // doesn't matter: both orders end on the same frame.
+  const switchColorKey = pickFrameColorKey(watched.color_identity);
+  const lastSwitchColorKeyRef = useRef(switchColorKey);
+  useEffect(() => {
+    if (lastSwitchColorKeyRef.current === switchColorKey) return;
+    lastSwitchColorKeyRef.current = switchColorKey;
+    // (A guard only: neither switch is ever armed on an edit or a remix.)
+    if (isRevise) return;
+    const current = normalizeFrameTemplate(getValues("frame_style.template"));
+    if (sagaDefaultFrameRef.current && kind === "saga") {
+      const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
+      const target = defaultSagaFrameIn(current, switchColorKey, verifiedFrameSet, words);
+      if (target && target !== current) setValue("frame_style.template", target, { shouldDirty: true });
+    } else if (tokenDefaultFrameRef.current && kind === "token") {
+      const target = defaultTokenFrameIn(tokenText, current, switchColorKey, verifiedFrameSet);
+      if (!target || target === current) return;
+      setValue("frame_style.template", target, { shouldDirty: true });
+      if (m20TokenHeightOf(current) && !m20TokenHeightOf(target)) {
+        toast.info(`${describeFrame(current)} isn't verified in ${colorWord(switchColorKey)} yet — using ${describeFrame(target)}.`);
+      }
+    }
+  }, [switchColorKey, kind, isRevise, tokenText, getValues, setValue, verifiedFrameSet]);
   useEffect(() => {
     const prev = lastTokenTextRef.current;
     if (prev.kind === kind && sameTokenFrameText(prev.text, tokenText)) return;
@@ -3544,40 +3583,6 @@ export function CardCreatorForm({
    *  color (Forest → Mountain when green flips to red; multicolor has no
    *  basic, so the seed clears for the user to name their dual). Inert the
    *  moment the user renames the card. */
-  // The saga's and the token's default switches follow the COLOUR, whoever
-  // writes it (TODO 3b.39; the Class / Case switch's rule below): a colour
-  // chip, the cost prompt's "Switch" (pips-panel.tsx writes color_identity
-  // itself), an idea, an AI fill that names no frame. A NEW saga still on
-  // the switch's pick goes onto the textured saga where it is verified in
-  // the colour and back to the saga frame where it isn't (TODO 4.5d;
-  // defaultSagaFrameIn: a saga that left the two looks — the saga creature
-  // body, Two faces — stays where it is); a NEW token onto the full-art
-  // design where it is verified and back to the arch where it isn't (owner
-  // decision 1), and says so. A frame the maker, an import or an AI fill
-  // picks has ended the switch by then, and so has Start over; never on an
-  // edit or a remix. (Before the token's Nyx follow below: the switch's
-  // answer first, as when the chips alone moved it.)
-  const switchColorKey = pickFrameColorKey(watched.color_identity);
-  const lastSwitchColorKeyRef = useRef(switchColorKey);
-  useEffect(() => {
-    if (lastSwitchColorKeyRef.current === switchColorKey) return;
-    lastSwitchColorKeyRef.current = switchColorKey;
-    if (isRevise) return;
-    const current = normalizeFrameTemplate(getValues("frame_style.template"));
-    if (sagaDefaultFrameRef.current && kind === "saga") {
-      const words = { cardType: getValues("card_type"), supertype: getValues("supertype") };
-      const target = defaultSagaFrameIn(current, switchColorKey, verifiedFrameSet, words);
-      if (target && target !== current) setValue("frame_style.template", target, { shouldDirty: true });
-    } else if (tokenDefaultFrameRef.current && kind === "token") {
-      const target = defaultTokenFrameIn(tokenText, current, switchColorKey, verifiedFrameSet);
-      if (!target || target === current) return;
-      setValue("frame_style.template", target, { shouldDirty: true });
-      if (m20TokenHeightOf(current) && !m20TokenHeightOf(target)) {
-        toast.info(`${describeFrame(current)} isn't verified in ${colorWord(switchColorKey)} yet — using ${describeFrame(target)}.`);
-      }
-    }
-  }, [switchColorKey, kind, isRevise, tokenText, getValues, setValue, verifiedFrameSet]);
-
   // A full-art token whose words say Enchantment follows the Nyx dress's
   // ONE-colour rule as its colour changes (TODO 4.51, owner Round 74): two
   // colours — the Multicolor choice or a pair, however it was picked —
@@ -3641,11 +3646,11 @@ export function CardCreatorForm({
   };
   /** The frame a pick of each colour lands the card on while a default
    *  switch holds it (the colour chips' tiles, CardSetupPanelProps
-   *  .colorFrameFor — and the cost prompt's "Switch", below); undefined:
-   *  the card's own frame. A saga on the switch that left its two looks
-   *  (the saga creature body, Two faces) is judged on the frame it wears:
-   *  the switch moves it nowhere there (TODO 3b.39 — every other colour
-   *  was off). */
+   *  .colorFrameFor — and the cost prompt's "Switch", below); null = none
+   *  verified there; undefined: the card's own frame. A saga on the switch
+   *  that left its two looks (the saga creature body, Two faces) is judged
+   *  on the frame it wears: the switch moves it nowhere there (TODO 3b.39 —
+   *  every other colour was off). */
   const colorPickFrameFor: ((colorKey: string) => FrameTemplate | null) | undefined =
     tokenDefaultFrame && kind === "token"
       ? (colorKey) => defaultTokenFrameIn(tokenText, normalizeFrameTemplate(currentTemplate), colorKey, verifiedFrameSet)
@@ -3665,23 +3670,72 @@ export function CardCreatorForm({
               return frame && isFrameComboAvailable(frame, colorKey, verifiedFrameSet) ? frame : null;
             }
           : undefined;
+  /** Where colorPickFrameFor has none in a colour, the frame that colour
+   *  would need — the one the switch lands on once it is verified there —
+   *  for the words that say why (#890's check, R4): never the frame the
+   *  card wears. */
+  const colorPickNeededFor = (colorKey: string): FrameTemplate => {
+    const current = normalizeFrameTemplate(currentTemplate);
+    if (tokenDefaultFrame && kind === "token") return newTokenFrame(tokenText, colorKey, verifiedFrameSet);
+    if (sagaDefaultFrame && kind === "saga") return newSagaFrame(colorKey, verifiedFrameSet, sagaWordsNow());
+    const plain = classLookBase(current);
+    if (plain) return classDefaultFrameRef.current ? newClassFrame(plain, colorKey, verifiedFrameSet) : current;
+    return current;
+  };
+  /** A two-faced saga's back with no colour of its own wears the front's
+   *  (TODO 5.5 (b); the back's save gate, resolveDfcBackFace): the body it
+   *  would wear in `colors` — a colour that body isn't verified in is off
+   *  on the chips and the "Switch" (the sagaTwoFacesColour rule, #890's
+   *  check R1), whether or not the switch holds. Null: no such back. (Every
+   *  other double-faced front leaves its back to the save, as before.) */
+  const sagaBackTakesColour =
+    !isRevise && sagaTwoFaced && dfcLayout !== null && watched.has_back_face && (watched.back_face.color_identity ?? []).length === 0;
+  const colorOtherFaceFor = sagaBackTakesColour
+    ? (colors: readonly ColorIdentity[]): FrameTemplate | null =>
+        creatorBackBodyFor({
+          mode,
+          layout: dfcLayout!,
+          backType: watched.back_face.card_type,
+          backSubtypes: watched.back_face.subtypes_text,
+          backSupertype: watched.back_face.supertype,
+          family: dfcFamily,
+          look: dfcLookOf(watched.frame_style?.template),
+          backColorIdentity: [],
+          frontColorIdentity: colors,
+          backRulesText: watched.back_face.rules_text ?? null,
+          verifiedKeys: battleVerifiedKeys,
+          storedBackTemplate,
+          storedFamily: storedDfcFamily,
+        })
+    : undefined;
+  // …and Colorless: a colourless back needs its Artifact word (the form's
+  // own refusal, in a saga's words).
+  const colorlessBackBody = colorOtherFaceFor?.(["colorless"]) ?? null;
+  const sagaColorlessRefusal =
+    colorlessBackBody !== null &&
+    !colorlessFaceAllowed(colorlessBackBody, { cardType: watched.back_face.card_type, supertype: watched.back_face.supertype }, verifiedFrameSet)
+      ? SAGA_TWO_FACES_COLOURLESS
+      : null;
   /** Why the cost prompt's "Switch" can't recolour the card to `target`
    *  (TODO 3b.39, the #875 re-check C4): the colour chips' rule
    *  (colorChoiceOf) — a colour the frame it wears, or the switch's frame
-   *  there, isn't published in is off, never a recolour the save refuses;
-   *  a frame the maker picked stays theirs. Null: open. */
+   *  there, or a two-faced saga's back isn't published in is off, never a
+   *  recolour the save refuses; a frame the maker picked stays theirs. Its
+   *  words name the frame that colour needs and the key it is checked in.
+   *  Null: open. */
   const costSwitchRefusal = (target: readonly ColorIdentity[]): string | null => {
-    const template = normalizeFrameTemplate(currentTemplate);
     const choice = colorChoiceOf({
-      template,
+      template: normalizeFrameTemplate(currentTemplate),
       selection: watched.color_identity,
       colors: target,
       frameFor: colorPickFrameFor,
+      neededFor: colorPickNeededFor,
+      otherFaceFor: colorOtherFaceFor,
       verifiedKeys: verifiedKeysForType(verifiedFrameSet, { cardType: watched.card_type, supertype: watched.supertype }),
       plainLandMaster: watched.frame_style?.plainLandMaster === true ? true : undefined,
     });
-    if (choice.reachable) return null;
-    return `${describeFrame(choice.frame ?? template)} isn't verified in ${colorWord(pickFrameColorKey(target))} yet — pick another frame on the Card step to switch.`;
+    if (!choice.refusedOn) return null;
+    return `${describeFrame(choice.refusedOn.frame)} isn't verified in ${colorWord(choice.refusedOn.key)} yet — pick another frame on the Card step to switch.`;
   };
 
   /** Programmatic kind application (import/AI): never blocks on a dialog —
@@ -5154,7 +5208,8 @@ export function CardCreatorForm({
     // card's kind arms it again (TODO 3b.39).
     setSagaDefaultFrame(false);
     // …and the token's and the Class / Case switches (owner decision 1,
-    // TODO 4.5e PR 3).
+    // TODO 4.5e PR 3). (The token's: a guard only — the next card's kind
+    // pick judges the switch again whatever it held.)
     setTokenDefaultFrame(false);
     setClassDefaultFrame(false);
     resetSagaLook(defaults.frame_style?.template);
@@ -6452,6 +6507,8 @@ export function CardCreatorForm({
                 // cost (TODO 4.7, owner decision 4).
                 onColorPicked={prototypeFollow.markPicked}
                 colorFrameFor={colorPickFrameFor}
+                colorOtherFaceFor={colorOtherFaceFor}
+                colorlessRefusal={sagaColorlessRefusal}
                 landMode={
                   watched.card_type === "land"
                     ? landBasicKey

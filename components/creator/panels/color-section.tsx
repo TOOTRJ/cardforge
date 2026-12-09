@@ -48,6 +48,7 @@ export function ColorSection({
   verifiedKeys,
   frameType,
   frameFor,
+  otherFaceFor,
   colorlessDisabledReason = null,
   plainLandMaster,
   autoClose = true,
@@ -72,6 +73,10 @@ export function ColorSection({
    *  default switch's pick, CardSetupPanelProps.colorFrameFor); null = no
    *  frame of it is verified there. Absent: the card's own frame. */
   frameFor?: (colorKey: string) => FrameTemplate | null;
+  /** Another face that wears the picked colour too (a two-faced saga's
+   *  back with no colour of its own): the body it would wear in it — a
+   *  colour that body isn't verified in is off (colorChoiceOf). */
+  otherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
   /** Why the Colorless chip is disabled on this face (a double-faced back
    *  whose `c` is the artifact stand-in — design D2), else null. */
   colorlessDisabledReason?: string | null;
@@ -117,7 +122,7 @@ export function ColorSection({
       // changes nothing); another colour, the frame a pick lands on — the
       // cost prompt's "Switch" reads the same rule (colorChoiceOf, TODO
       // 3b.39).
-      const choice = colorChoiceOf({ template, selection, colors: [color], frameFor, verifiedKeys, plainLandMaster });
+      const choice = colorChoiceOf({ template, selection, colors: [color], frameFor, otherFaceFor, verifiedKeys, plainLandMaster });
       const there = choice.frame;
       const refused = color === "colorless" && colorlessDisabledReason !== null;
       const drawn = choice.drawnKey;

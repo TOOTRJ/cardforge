@@ -6,7 +6,8 @@ import type { Card, GameSystem } from "@/types/card";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
-import { finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { describeFrame, finalizeImportMatch } from "@/lib/creator/frame-resolve";
+import { SAGA_TWO_FACES_COLOURLESS } from "@/lib/creator/saga-faces";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import sagaPrintings from "@/tests/unit/scryfall/fixtures/saga-textured-printings.json";
 
@@ -403,6 +404,88 @@ describe("the cost prompt's Switch follows the colour chips' rule (the #875 re-c
     // …and One face brings it back to the switch's answer in that colour.
     await chip("Saga faces", /^One face/);
     expect(template()).toBe("saganyx");
+  });
+});
+
+// The independent check of #890.
+describe("a two-faced saga is judged on BOTH faces — its back wears the front's colour (the #890 check, R1)", () => {
+  // Everything verified but the transform back in blue: the save refuses a
+  // blue two-faced saga ("That frame isn't available in blue yet…").
+  const NO_BLUE_BACK = without(frameComboKey("m15dfcback", "u"));
+  const offChip = (label: RegExp) => chipIn("Color identity", label)?.getAttribute("aria-disabled") === "true";
+
+  it("on the switch: the blue chip is off, and so is the cost prompt's Switch, naming the back", async () => {
+    await newSaga(NO_BLUE_BACK);
+    await chip("Saga faces", /^Two faces/);
+    expect(template()).toBe("sagadfcfront");
+    expect(offChip(/^blue/i)).toBe(true);
+    expect(offChip(/^red/i)).toBe(false);
+    await addPip("Blue");
+    const button = switchButton()!;
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toBe(
+      `${describeFrame("m15dfcback")} isn't verified in blue yet — pick another frame on the Card step to switch.`,
+    );
+    await click(button);
+    expect(colours()).toEqual(["white"]);
+  });
+
+  it("off the switch (Standard picked, then Two faces): the same", async () => {
+    // main: the blue chip was open and the save refused the card.
+    await newSaga(NO_BLUE_BACK);
+    await chip("Frame variations", /^Standard/);
+    await chip("Saga faces", /^Two faces/);
+    expect(template()).toBe("sagadfcfront");
+    expect(offChip(/^blue/i)).toBe(true);
+    await addPip("Blue");
+    expect(switchButton()!.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("colourless is off while the back takes the front's colour — the save's own words as the reason", async () => {
+    // main: the Colorless chip was open off the switch; the save refused.
+    await newSaga(EVERY);
+    await chip("Frame variations", /^Standard/);
+    await chip("Saga faces", /^Two faces/);
+    const colourless = chipIn("Color identity", /^colorless/i)!;
+    expect(colourless.getAttribute("aria-disabled")).toBe("true");
+    expect(colourless.textContent).toContain(SAGA_TWO_FACES_COLOURLESS);
+  });
+
+  it("One face: the back no longer counts", async () => {
+    await newSaga(NO_BLUE_BACK);
+    await chip("Saga faces", /^Two faces/);
+    await chip("Saga faces", /^One face/);
+    expect(offChip(/^blue/i)).toBe(false);
+  });
+});
+
+describe("the refusal names the frame the colour would need, and the key it is checked in (R4)", () => {
+  it("a saga on the switch where neither saga look is verified in red: the saga frame, not the textured look it wears", async () => {
+    await newSaga(without(frameComboKey("saganyx", "r"), frameComboKey("saga", "r")));
+    expect(template()).toBe("saganyx");
+    await addPip("Red");
+    const button = switchButton()!;
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toBe(
+      "M15 (2015) Saga isn't verified in red yet — pick another frame on the Card step to switch.",
+    );
+  });
+});
+
+describe("one write that changes a new token's text and colour says it once (R2)", () => {
+  const LONG =
+    "When this creature enters, look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.";
+  it("an idea with a colour the full-art design isn't verified in and a long text: one toast, the frame it lands on", async () => {
+    // Before: "…text box isn't verified in blue yet — keeping M15 (2015)
+    // Token." then "…— using M15 (2015) Token (2014–2019), …".
+    await newToken();
+    toast.info.mockClear();
+    await applyIdea({ color_identity: ["blue"], rules_text: LONG });
+    const landed = template()!;
+    expect(landed.startsWith("m15token")).toBe(true);
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    expect(String(toast.info.mock.calls[0]![0])).toBe(
+      `M15 (2015) Token isn't verified in blue yet — using ${describeFrame(landed as never)}.`,
+    );
   });
 });
 

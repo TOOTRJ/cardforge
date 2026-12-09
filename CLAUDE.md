@@ -1691,9 +1691,10 @@ Rules and gotchas:
   "Switch" (`pips-panel.tsx`) writes the colour itself. The saga and token
   switches follow it the same way (TODO 3b.39), and that "Switch" reads the
   chips' rule (`colorChoiceOf`, `lib/creator/color-choice.ts`): a colour the
-  frame the card wears (or the switch's frame there) isn't published in is
-  aria-disabled with its reason — a picked frame stays the maker's, never a
-  recolour the save refuses. A Class retyped as a
+  frame the card wears (or the switch's frame there, or a two-faced saga's
+  back that takes the front's colour) isn't published in is aria-disabled
+  with its reason, naming the frame that colour needs — a picked frame stays
+  the maker's, never a recolour the save refuses. A Class retyped as a
   Case (and back) keeps its look (`classLookFor`): the textured look while the
   switch holds or the card wore it, the plain look where the maker picked
   that, and never a look the save refuses. A hand pick (the plain frame in
