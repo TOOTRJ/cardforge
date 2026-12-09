@@ -13,7 +13,15 @@ import {
 } from "@/tests/stubs/metadata-fixtures";
 import { looksUpright, storedAs } from "@/tests/stubs/exif-fixtures";
 import { noisePng } from "@/tests/stubs/noise-png";
-import { claimRpc, forgetStaged, resetStaging, stagingBucketApi, uploadCardArtViaStaging } from "@/tests/stubs/card-art-staging";
+import {
+  claimRpc,
+  forgetStaged,
+  resetStaging,
+  stagingBucketApi,
+  uploadCardArtViaStaging,
+  uploadCoverViaStaging,
+  uploadProfileMediaViaStaging,
+} from "@/tests/stubs/card-art-staging";
 
 // ---------------------------------------------------------------------------
 // TODO 3.14a — every server path that stores a user's file stores it WITHOUT
@@ -22,8 +30,9 @@ import { claimRpc, forgetStaged, resetStaging, stagingBucketApi, uploadCardArtVi
 //   card art — both faces (ArtUploader → start / staged PUT /
 //     finishCardArtUploadAction, TODO 6.10)
 //   design watermark + land icon (uploadWatermarkServerAction)
-//   deck cover + card set icon (upload-cover → uploadCoverServerAction)
-//   avatar + banner (uploadProfileMediaServerAction)
+//   deck cover + card set icon (upload-cover → start / staged PUT /
+//     finishCoverUploadAction)
+//   avatar + banner (start / staged PUT / finishProfileMediaUploadAction)
 //   custom pip (saveCustomPipAction — a sharp re-encode, pinned here)
 //   the AI remix source handed to the model (restyleImage)
 //
@@ -96,8 +105,6 @@ vi.mock("ai", () => ({
 }));
 
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";
-import { uploadCoverServerAction } from "@/lib/media/upload-cover-server";
-import { uploadProfileMediaServerAction } from "@/lib/profile/upload-server";
 import { saveCustomPipAction } from "@/lib/pips/actions";
 import { restyleImage } from "@/lib/ai/image-gen";
 import { prepareUploadBytes } from "@/lib/media/upload-bytes";
@@ -217,7 +224,7 @@ describe("every upload path stores the file without camera metadata", () => {
 
   it("deck cover / card set icon (WebP with GPS)", async () => {
     const webp = await cameraPhoto("webp");
-    expect((await uploadCoverServerAction(form(webp, "webp"))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(webp, MIME.webp)).ok).toBe(true);
     const up = lastUpload("set-covers");
     await expectNoCameraMetadata(up.body);
     await expectLossless(webp, up.body);
@@ -226,7 +233,7 @@ describe("every upload path stores the file without camera metadata", () => {
   it("a DECK cover is stored as the cover standard — 1600×900 WebP, still with no camera metadata (TODO DK6.5)", async () => {
     // A portrait phone photo, tagged sideways: upright first, then cropped.
     const jpeg = await cameraPhoto("jpeg", { orientation: 6 });
-    expect((await uploadCoverServerAction(form(jpeg, "jpeg", { purpose: "deck-cover" }))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(jpeg, MIME.jpeg, "deck-cover")).ok).toBe(true);
     const up = lastUpload("set-covers");
     expect(up.path).toMatch(/\.webp$/);
     expect(up.contentType).toBe("image/webp");
@@ -242,7 +249,7 @@ describe("every upload path stores the file without camera metadata", () => {
       .withMetadata({ orientation: 6 })
       .jpeg()
       .toBuffer();
-    expect((await uploadCoverServerAction(form(big, "jpeg", { purpose: "reart-reference" }))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(big, MIME.jpeg, "reart-reference")).ok).toBe(true);
     const up = lastUpload("set-covers");
     expect(up.path).toMatch(/\.webp$/);
     expect(up.contentType).toBe("image/webp");
@@ -255,14 +262,14 @@ describe("every upload path stores the file without camera metadata", () => {
     // A small picture is never enlarged.
     const small = await cameraPhoto("jpeg");
     const before = await sharp(small).metadata();
-    expect((await uploadCoverServerAction(form(small, "jpeg", { purpose: "reart-reference" }))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(small, MIME.jpeg, "reart-reference")).ok).toBe(true);
     const stored = await sharp(lastUpload("set-covers").body).metadata();
     expect(Math.max(stored.width ?? 0, stored.height ?? 0)).toBe(Math.max(before.width ?? 0, before.height ?? 0));
   });
 
   it("a set icon (no purpose) keeps its own shape and format", async () => {
     const png = await cleanPhoto("png");
-    expect((await uploadCoverServerAction(form(png, "png"))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(png, MIME.png)).ok).toBe(true);
     const up = lastUpload("set-covers");
     expect(up.path).toMatch(/\.png$/);
     expect(up.body.equals(png)).toBe(true);
@@ -270,13 +277,13 @@ describe("every upload path stores the file without camera metadata", () => {
 
   it("avatar (JPEG with GPS) and banner (PNG with a GPS eXIf)", async () => {
     const jpeg = await cameraPhoto("jpeg");
-    expect((await uploadProfileMediaServerAction("avatar", form(jpeg, "jpeg"))).ok).toBe(true);
+    expect((await uploadProfileMediaViaStaging("avatar", jpeg, MIME.jpeg)).ok).toBe(true);
     const avatar = lastUpload("profile-media");
     await expectNoCameraMetadata(avatar.body);
     await expectLossless(jpeg, avatar.body);
 
     const png = withPngChunks(await cleanPhoto("png"), pngChunk("eXIf", await gpsTiff()));
-    expect((await uploadProfileMediaServerAction("banner", form(png, "png"))).ok).toBe(true);
+    expect((await uploadProfileMediaViaStaging("banner", png, MIME.png)).ok).toBe(true);
     const banner = lastUpload("profile-media");
     expect(banner.path).toMatch(/\/banner-/);
     await expectNoCameraMetadata(banner.body);
@@ -293,7 +300,7 @@ describe("every upload path stores the file without camera metadata", () => {
 
   it("a clean upload is still stored byte-for-byte", async () => {
     const clean = await cleanPhoto("webp");
-    expect((await uploadCoverServerAction(form(clean, "webp"))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(clean, MIME.webp)).ok).toBe(true);
     expect(lastUpload("set-covers").body.equals(clean)).toBe(true);
   });
 });

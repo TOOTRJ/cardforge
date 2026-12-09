@@ -5,10 +5,8 @@ import Image from "next/image";
 import { Check, Shuffle, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import {
-  chooseDefaultProfileMediaAction,
-  uploadProfileMediaServerAction,
-} from "@/lib/profile/upload-server";
+import { chooseDefaultProfileMediaAction } from "@/lib/profile/upload-server";
+import { uploadProfileMediaFile } from "@/lib/profile/media-upload-client";
 import {
   isDefaultProfileMedia,
   listDefaultMedia,
@@ -19,11 +17,15 @@ import {
 // ---------------------------------------------------------------------------
 // ProfileMediaField — avatar or banner chooser shared by onboarding and
 // settings. Three ways to set it, each saved immediately:
-//   * upload your own (validated + moderated in lib/profile/upload-server.ts)
+//   * upload your own (checked here first, then start → PUT → finish:
+//     lib/profile/media-upload-client.ts; validated + moderated in
+//     lib/profile/upload-server.ts)
 //   * shuffle — another random built-in image
 //   * pick from the gallery of built-in images (public/defaults)
 // A profile always has an image: there is no "remove", only "use a built-in".
 // ---------------------------------------------------------------------------
+
+const SAVE_FAILED_MESSAGE = "That didn't go through — check your connection and try again.";
 
 type ProfileMediaFieldProps = {
   kind: ProfileMediaKind;
@@ -58,18 +60,17 @@ export function ProfileMediaField({
       const result = await work();
       if (result.ok) setUrl(result.publicUrl);
       else setError(result.error);
+    } catch {
+      // A dropped connection on the built-in pick (the upload never throws):
+      // said, never an error boundary.
+      setError(SAVE_FAILED_MESSAGE);
     } finally {
       setPending(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
-  const upload = (file: File) =>
-    run(() => {
-      const formData = new FormData();
-      formData.append("file", file);
-      return uploadProfileMediaServerAction(kind, formData);
-    });
+  const upload = (file: File) => run(() => uploadProfileMediaFile(kind, file));
 
   const choose = (path: string) => run(() => chooseDefaultProfileMediaAction(kind, path));
 

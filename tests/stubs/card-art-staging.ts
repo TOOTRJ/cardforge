@@ -1,15 +1,17 @@
 // ---------------------------------------------------------------------------
-// A fake of the PRIVATE card-art staging bucket (`card-art-incoming`,
-// migration 0131) for tests whose admin-client mock serves storage: spread
+// A fake of the PRIVATE staging bucket (`card-art-incoming`, migration 0131)
+// for tests whose admin-client mock serves storage: spread
 // `stagingBucketApi(bucket)` into the object `storage.from(bucket)` returns,
-// and run a card-art upload with `uploadCardArtViaStaging()` — start, the
+// and run an upload with `uploadCardArtViaStaging()`,
+// `uploadProfileMediaViaStaging()` or `uploadCoverViaStaging()` — start, the
 // browser's PUT (the bytes land in `staged`), finish — the way
-// lib/cards/art-upload-client.ts does in the browser.
+// lib/media/staged-upload-client.ts does in the browser.
 // ---------------------------------------------------------------------------
 
 export const STAGING_BUCKET = "card-art-incoming";
 
-/** Staged objects by key (`{userId}/{uuid}.upload`) — what the browser PUT. */
+/** Staged objects by key (`{userId}/{uuid}.upload`, `….profile.upload`,
+ *  `….cover.upload`) — what the browser PUT. */
 export const staged = new Map<string, Uint8Array>();
 
 /** Keys the start action minted a signed upload URL for, in order. */
@@ -77,4 +79,27 @@ export async function uploadCardArtViaStaging(bytes: Uint8Array, type: string) {
   if (!started.ok) return started;
   staged.set(started.path, bytes);
   return finishCardArtUploadAction(started.name);
+}
+
+/** start → PUT → finish, as the browser runs an avatar / banner upload. */
+export async function uploadProfileMediaViaStaging(kind: "avatar" | "banner", bytes: Uint8Array, type: string) {
+  const { finishProfileMediaUploadAction, startProfileMediaUploadAction } = await import("@/lib/profile/upload-server");
+  const started = await startProfileMediaUploadAction({ kind, size: bytes.byteLength, type });
+  if (!started.ok) return started;
+  staged.set(started.path, bytes);
+  return finishProfileMediaUploadAction(kind, started.name);
+}
+
+/** start → PUT → finish, as the browser runs a cover / set icon / article
+ *  image / Re-art reference upload. */
+export async function uploadCoverViaStaging(
+  bytes: Uint8Array,
+  type: string,
+  purpose: "deck-cover" | "article-image" | "reart-reference" | null = null,
+) {
+  const { finishCoverUploadAction, startCoverUploadAction } = await import("@/lib/media/upload-cover-server");
+  const started = await startCoverUploadAction({ size: bytes.byteLength, type });
+  if (!started.ok) return started;
+  staged.set(started.path, bytes);
+  return finishCoverUploadAction(started.name, purpose);
 }
