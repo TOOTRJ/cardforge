@@ -80,7 +80,16 @@ describe("the arch crown's recipe (scripts/lib/token-arch-crown.mjs)", () => {
     const { out, changed, body } = toneArchTokenCrown(band);
     expect(body).toEqual([...tone.from]);
     expect(changed).toBeGreaterThan(0);
-    for (let p = 0; p < W * H; p++) expect(out[p * 4 + 3]).toBe(band[p * 4 + 3]);
+    // ONE expect for the alpha plane, never one per pixel: 390,000 expect
+    // calls took over 5 s on a busy CI runner and timed the test out.
+    let firstAlphaMoved = -1;
+    for (let p = 0; p < W * H; p++) {
+      if (out[p * 4 + 3] !== band[p * 4 + 3]) {
+        firstAlphaMoved = p;
+        break;
+      }
+    }
+    expect(firstAlphaMoved, "the first pixel whose alpha moved").toBe(-1);
     const toned = archCrownBodyTone(out).rgb;
     for (let c = 0; c < 3; c++) expect(Math.abs(toned[c] - tone.to[c]), `channel ${c}`).toBeLessThanOrEqual(1);
     // A clear pixel stays clear and black: nothing is painted.
