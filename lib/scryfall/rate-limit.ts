@@ -13,9 +13,10 @@ import { hasPaidPlan } from "@/lib/billing/paid-plan";
 //   - art import is bounded by the user's storage quota anyway
 //
 // `import_art` has a tighter cap than `search`/`named` because it pulls a
-// few hundred KB across the wire each time — on a free plan. A PAID plan
-// imports 100 a minute and 600 a day (owner 2026-12-09: a Bulk Customize of
-// a 100-card deck spent a free day's 100 at once; SCRYFALL_PAID_LIMITS,
+// few hundred KB across the wire each time — 10 a minute and 150 a day on a
+// free plan (100 a day until 2026-12-09). A PAID plan imports 100 a minute
+// and 600 a day (owner 2026-12-09: a Bulk Customize of a 100-card deck spent
+// a free day's 100 at once; SCRYFALL_PAID_LIMITS,
 // lib/billing/paid-plan.ts — a profile that can't be read counts as free).
 // ---------------------------------------------------------------------------
 
@@ -28,7 +29,7 @@ const DAY_MS = 24 * 60 * 60_000;
 export const SCRYFALL_LIMITS = {
   search: { perMinute: 60, perDay: 2000 },
   named: { perMinute: 30, perDay: 500 },
-  import_art: { perMinute: 10, perDay: 100 },
+  import_art: { perMinute: 10, perDay: 150 },
   // One row per decklist-import RUN (a run itself makes ≤ a handful of
   // collection calls), so these numbers are runs, not API calls.
   deck_import: { perMinute: 10, perDay: 50 },
@@ -56,7 +57,7 @@ export const SCRYFALL_LIMITS = {
   // One row per real card's ART a model repaints (Re-art deck's restyle,
   // migration 0213; lib/scryfall/art-crop.ts): the art crop is read from
   // Scryfall's image CDN and never stored. Its own action — NOT import_art,
-  // whose 100 a day (free) is sized for pictures a maker keeps: a
+  // whose 150 a day (free) is sized for pictures a maker keeps: a
   // run restyles up to 150 cards (two pictures for a two-faced one), and
   // counted there it stopped near the hundredth card and spent the
   // creator's own art import for the day. Each of these is one credit, so

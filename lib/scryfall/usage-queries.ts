@@ -14,7 +14,7 @@ import { hasPaidPlan } from "@/lib/billing/paid-plan";
 // specific action is closest to its cap. The chunk doc scopes
 // "per-action breakdown beyond high-level split" out, but we keep the
 // quota labels because each action's cap is meaningfully different
-// (search = 2000/day, named = 500/day, import_art = 100/day — 600 on a
+// (search = 2000/day, named = 500/day, import_art = 150/day — 600 on a
 // paid plan) and a single combined limit would be misleading.
 //
 // Limits come straight from lib/scryfall/rate-limit.ts (single source of

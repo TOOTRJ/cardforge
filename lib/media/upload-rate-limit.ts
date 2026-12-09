@@ -6,8 +6,8 @@ import type { RateLimitDenied } from "@/lib/api/responses";
 
 // ---------------------------------------------------------------------------
 // The per-user UPLOAD rate limit (owner decision 2026-09-29, TODO 3.14b):
-// 30 uploads a minute and 300 a rolling day per user; admins exempt. A PAID
-// plan gets 60 and 600 (owner 2026-12-09; lib/billing/paid-plan.ts — a
+// 30 uploads a minute and 350 a rolling day per user (300 until
+// 2026-12-09); admins exempt. A PAID plan gets 60 and 600 (owner 2026-12-09; lib/billing/paid-plan.ts — a
 // profile that can't be read counts as free).
 //
 // Every action that writes a user's file into their storage folder
@@ -42,7 +42,7 @@ import type { RateLimitDenied } from "@/lib/api/responses";
 
 /** Uploads a minute and a rolling day, by plan (`hasPaidPlan`). */
 export const UPLOAD_RATE_LIMITS = {
-  free: { perMinute: 30, perDay: 300 },
+  free: { perMinute: 30, perDay: 350 },
   paid: { perMinute: 60, perDay: 600 },
 } as const;
 

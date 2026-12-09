@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
 // The Scryfall art import by plan (owner 2026-12-09): a free plan keeps 10 a
-// minute and 100 a day; a PAID plan (lib/billing/paid-plan.ts) imports 100 a
+// minute and 150 a day; a PAID plan (lib/billing/paid-plan.ts) imports 100 a
 // minute and 600 a day. Every other action is the same for everyone, and
 // reads no plan.
 // ---------------------------------------------------------------------------
@@ -62,7 +62,7 @@ beforeEach(() => {
 
 describe("the limits by plan", () => {
   it("a paid plan differs on the art import alone: 100 a minute, 600 a day", () => {
-    expect(SCRYFALL_LIMITS.import_art).toEqual({ perMinute: 10, perDay: 100 });
+    expect(SCRYFALL_LIMITS.import_art).toEqual({ perMinute: 10, perDay: 150 });
     expect(SCRYFALL_PAID_LIMITS).toEqual({ import_art: { perMinute: 100, perDay: 600 } });
     expect(scryfallLimitsFor(false)).toEqual(SCRYFALL_LIMITS);
     expect(scryfallLimitsFor(true)).toEqual({ ...SCRYFALL_LIMITS, import_art: { perMinute: 100, perDay: 600 } });
@@ -70,13 +70,13 @@ describe("the limits by plan", () => {
 });
 
 describe("checkScryfallRateLimit's art import", () => {
-  it("a free plan: the 11th a minute and the 101st a day are refused", async () => {
+  it("a free plan: the 11th a minute and the 151st a day are refused", async () => {
     state.minute = 10;
     expect(await checkScryfallRateLimit(USER, "import_art")).toMatchObject({ ok: false, reason: "per_minute" });
     state.minute = 0;
-    state.day = 100;
+    state.day = 150;
     expect(await checkScryfallRateLimit(USER, "import_art")).toMatchObject({ ok: false, reason: "per_day" });
-    state.day = 99;
+    state.day = 149;
     expect(await checkScryfallRateLimit(USER, "import_art")).toEqual({ ok: true });
   });
 
@@ -112,7 +112,7 @@ describe("checkScryfallRateLimit's art import", () => {
 
 describe("the Settings usage panel's limits", () => {
   it("are the viewer's own plan's", async () => {
-    expect((await getScryfallUsageSnapshot()).limits.import_art).toEqual({ perMinute: 10, perDay: 100 });
+    expect((await getScryfallUsageSnapshot()).limits.import_art).toEqual({ perMinute: 10, perDay: 150 });
     state.paid = true;
     expect((await getScryfallUsageSnapshot()).limits.import_art).toEqual({ perMinute: 100, perDay: 600 });
     expect((await getScryfallUsageSnapshot()).limits.search).toEqual(SCRYFALL_LIMITS.search);

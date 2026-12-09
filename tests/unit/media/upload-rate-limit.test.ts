@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
 // lib/media/upload-rate-limit.ts — the per-user upload limit (owner decision
-// 2026-09-29): 30 a minute, 300 a rolling day, admins exempt — 60 and 600 on
+// 2026-09-29): 30 a minute, 350 a rolling day, admins exempt — 60 and 600 on
 // a paid plan (owner 2026-12-09, lib/billing/paid-plan.ts). The counting
 // itself is migration 0127's hit_upload_limit() (its SQL behaviour — the
 // 31st refused and not counted, the day cap, the admin exemption — is pinned
@@ -62,14 +62,14 @@ afterEach(() => {
 });
 
 describe("checkUploadRateLimit", () => {
-  it("asks the database for 30 a minute and 300 a day on a free plan, for the authenticated user", async () => {
+  it("asks the database for 30 a minute and 350 a day on a free plan, for the authenticated user", async () => {
     expect(UPLOAD_RATE_LIMITS).toEqual({
-      free: { perMinute: 30, perDay: 300 },
+      free: { perMinute: 30, perDay: 350 },
       paid: { perMinute: 60, perDay: 600 },
     });
     expect(await checkUploadRateLimit(USER)).toEqual({ ok: true });
     expect(state.calls).toEqual([
-      { fn: "hit_upload_limit", args: { p_user_id: USER, p_per_minute: 30, p_per_day: 300 } },
+      { fn: "hit_upload_limit", args: { p_user_id: USER, p_per_minute: 30, p_per_day: 350 } },
     ]);
   });
 

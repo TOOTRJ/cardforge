@@ -113,7 +113,7 @@ describe("a printing's art", () => {
     const art = await fetchScryfallArtCrop("u1", card(), "front");
     expect(art).toEqual({ ok: true, bytes: new Uint8Array([5, 5]), contentType: "image/jpeg" });
     expect(m.fetchImage).toHaveBeenCalledWith(CROP);
-    // Its own action — never import_art (100 a day, for art a maker keeps).
+    // Its own action — never import_art (150 a day free, for art a maker keeps).
     expect(m.log.mock.calls).toEqual([["u1", "restyle_art"]]);
     expect(m.fetchImage.mock.invocationCallOrder[0]).toBeLessThan(m.log.mock.invocationCallOrder[0]);
     // Never stored: the module holds no storage writer at all.
