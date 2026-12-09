@@ -14,6 +14,20 @@ import {
   userFolder,
 } from "@/lib/media/user-storage";
 import {
+  startStagedUpload,
+  takeStagedUpload,
+  type StagedUploadTicket,
+} from "@/lib/media/staged-upload";
+import {
+  CARD_ART_EMPTY_MESSAGE,
+  CARD_ART_TYPE_MESSAGE,
+} from "@/lib/cards/art-upload-limits";
+import {
+  PROFILE_MEDIA_MAX_BYTES,
+  PROFILE_MEDIA_TOO_LARGE_MESSAGE,
+  profileMediaFileProblem,
+} from "@/lib/profile/media-upload-limits";
+import {
   checkUploadRateLimit,
   uploadRateLimitFailure,
   type UploadLimitFields,
@@ -26,30 +40,38 @@ import { revalidateProfileMedia, revalidateProfilePage } from "@/lib/profile/use
 import { randomId } from "@/lib/ids";
 
 // ---------------------------------------------------------------------------
-// Profile-media upload (avatar / banner). Mirrors lib/cards/upload-art-
-// server.ts: validates bytes via Sharp, uploads to the `profile-media`
-// bucket under `{owner_id}/{kind}.{ext}`, and writes the public URL onto
-// the corresponding profiles column (avatar_url or banner_url).
+// Profile-media upload (avatar / banner): validates bytes via Sharp, uploads
+// to the `profile-media` bucket under `{owner_id}/{kind}-{uuid}.{ext}`, and
+// writes the public URL onto the corresponding profiles column (avatar_url
+// or banner_url).
+//
+// The bytes don't ride an action: the cap (8 MB,
+// lib/profile/media-upload-limits.ts) is more than a Vercel Function's
+// 4.5 MB request body, so an upload is three calls, like card art's
+// (lib/media/staged-upload.ts; the browser half is
+// lib/profile/media-upload-client.ts):
+//
+//   1. startProfileMediaUploadAction({ kind, size, type }) — auth, the kind,
+//      the upload rate limit (counted HERE, once), the declared size and
+//      type, then a signed URL for ONE `{uuid}.profile.upload` object in the
+//      caller's folder of the PRIVATE staging bucket;
+//   2. the browser PUTs the file there;
+//   3. finishProfileMediaUploadAction(kind, name) — auth, the kind, then the
+//      staged bytes (a profile name only, claimed once, consumed) through
+//      what the FormData action ran: the real size, the Sharp sniff, the
+//      format whitelist, prepareUploadBytes, the store, the NSFW scan, the
+//      row update and the previous object's removal.
 //
 // Objects are written and removed with the service role, only ever inside
 // the signed-in user's own folder (lib/media/user-storage.ts — users hold no
 // storage write policy since migration 0126).
 //
-// Two kinds share one bucket so we can pin a single 8 MB cap. Per-kind size hints (banner is much wider) are a
-// UI/UX detail enforced on the client; the server's job is "no bigger than
-// MAX_BYTES, no non-image formats."
+// Two kinds share one bucket so we can pin a single 8 MB cap. Per-kind size
+// hints (banner is much wider) are a UI/UX detail enforced on the client;
+// the server's job is "no bigger than the cap, no non-image formats."
 // ---------------------------------------------------------------------------
 
-const MAX_BYTES = 8 * 1024 * 1024;
-
 const ALLOWED_FORMATS = new Set(["png", "jpeg", "webp", "gif"]);
-
-const ALLOWED_DECLARED_MIME_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-]);
 
 const EXTENSION_BY_FORMAT: Record<string, string> = {
   png: "png",
@@ -87,50 +109,88 @@ export type UploadProfileMediaResult =
   | { ok: true; publicUrl: string }
   | ({ ok: false; error: string } & UploadLimitFields);
 
-export async function uploadProfileMediaServerAction(
-  kind: ProfileMediaKind,
-  formData: FormData,
-): Promise<UploadProfileMediaResult> {
+export type StartProfileMediaUploadResult =
+  | ({ ok: true } & StagedUploadTicket)
+  | ({ ok: false; error: string } & UploadLimitFields);
+
+type Ready = { ok: true; userId: string } | { ok: false; error: string };
+
+/** Configured, signed in, and `kind` one of the two known kinds (it arrives
+ *  from the browser and names the stored file). */
+async function uploader(kind: unknown): Promise<Ready> {
   if (!isSupabaseConfigured()) {
     return { ok: false, error: "Supabase is not configured." };
   }
   if (!isUserStorageConfigured()) {
     return { ok: false, error: "Uploads aren't available right now." };
   }
-
   const user = await getCurrentUser();
   if (!user) {
     return { ok: false, error: "Sign in to upload media." };
   }
-  // `kind` arrives from the browser and names the stored file: only the two
-  // known kinds get that far.
   if (kind !== "avatar" && kind !== "banner") {
     return { ok: false, error: "Unknown image kind." };
   }
-  // 30 a minute / 300 a day per user (lib/media/upload-rate-limit.ts).
-  const limit = await checkUploadRateLimit(user.id);
+  return { ok: true, userId: user.id };
+}
+
+/**
+ * Step 1 of an avatar / banner upload: a signed URL to put the file into the
+ * caller's staging folder. Counts the upload against the rate limit.
+ */
+export async function startProfileMediaUploadAction(input: {
+  kind: ProfileMediaKind;
+  size: number;
+  type: string;
+}): Promise<StartProfileMediaUploadResult> {
+  const ready = await uploader(input?.kind);
+  if (!ready.ok) return ready;
+
+  // The per-user upload limit (lib/media/upload-rate-limit.ts),
+  // before any work — this is the one call per upload that counts.
+  const limit = await checkUploadRateLimit(ready.userId);
   if (!limit.ok) return uploadRateLimitFailure(limit);
 
-  const file = formData.get("file");
-  if (!(file instanceof File)) {
-    return { ok: false, error: "No file uploaded." };
-  }
+  // The declared size and type are hints (the finish checks the bytes), but
+  // an obviously wrong file is refused before any storage call.
+  const problem = profileMediaFileProblem({
+    size: typeof input?.size === "number" && Number.isFinite(input.size) ? input.size : 0,
+    type: typeof input?.type === "string" ? input.type : "",
+  });
+  if (problem) return { ok: false, error: problem };
 
-  if (file.type && !ALLOWED_DECLARED_MIME_TYPES.has(file.type)) {
-    return {
-      ok: false,
-      error: "Only PNG, JPEG, WebP, and GIF images are allowed.",
-    };
-  }
-  if (file.size === 0) {
-    return { ok: false, error: "Empty file." };
-  }
-  if (file.size > MAX_BYTES) {
-    return { ok: false, error: "Image must be 8 MB or smaller." };
-  }
+  return startStagedUpload(ready.userId, "profile");
+}
 
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+/**
+ * Step 3 of an avatar / banner upload: take the staged file, check, store,
+ * scan it and point the profile at it. Once read, the staged object is
+ * consumed (a tombstone).
+ */
+export async function finishProfileMediaUploadAction(
+  kind: ProfileMediaKind,
+  stagedName: string,
+): Promise<UploadProfileMediaResult> {
+  const ready = await uploader(kind);
+  if (!ready.ok) return ready;
+  const staged = await takeStagedUpload(ready.userId, "profile", stagedName);
+  if (!staged.ok) return staged;
+  return storeProfileMedia(ready.userId, kind, staged.bytes);
+}
+
+/** The checks every avatar / banner passes before it is stored, the store,
+ *  the scan and the row — what the FormData action ran on its file. */
+async function storeProfileMedia(
+  userId: string,
+  kind: ProfileMediaKind,
+  buffer: Buffer,
+): Promise<UploadProfileMediaResult> {
+  if (buffer.byteLength === 0) {
+    return { ok: false, error: CARD_ART_EMPTY_MESSAGE };
+  }
+  if (buffer.byteLength > PROFILE_MEDIA_MAX_BYTES) {
+    return { ok: false, error: PROFILE_MEDIA_TOO_LARGE_MESSAGE };
+  }
 
   let metadata: sharp.Metadata;
   try {
@@ -141,10 +201,7 @@ export async function uploadProfileMediaServerAction(
 
   const format = metadata.format;
   if (!format || !ALLOWED_FORMATS.has(format)) {
-    return {
-      ok: false,
-      error: "Only PNG, JPEG, WebP, and GIF images are allowed.",
-    };
+    return { ok: false, error: CARD_ART_TYPE_MESSAGE };
   }
 
   // Upright pixels, no EXIF orientation tag (lib/media/orientation.ts): the
@@ -153,7 +210,7 @@ export async function uploadProfileMediaServerAction(
   // metadata — a selfie's GPS is where someone lives (TODO 3.14a).
   let stored: Buffer;
   try {
-    stored = await prepareUploadBytes(buffer, metadata, { maxBytes: MAX_BYTES });
+    stored = await prepareUploadBytes(buffer, metadata, { maxBytes: PROFILE_MEDIA_MAX_BYTES });
   } catch {
     return { ok: false, error: "That doesn't look like a valid image." };
   }
@@ -163,7 +220,7 @@ export async function uploadProfileMediaServerAction(
   // image can answer for it). The previous object (if any) is deleted just
   // below so the bucket doesn't accumulate dead files per user.
   const name = `${kind}-${randomId()}.${ext}`;
-  const media = userFolder("profile-media", user.id);
+  const media = userFolder("profile-media", userId);
   const supabase = await createClient();
 
   // Remember the previous object for this kind; it is deleted only AFTER
@@ -173,13 +230,13 @@ export async function uploadProfileMediaServerAction(
   const { data: existingProfile } = await supabase
     .from("profiles")
     .select(kind === "avatar" ? "avatar_url" : "banner_url")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
   const previousUrl =
     (existingProfile as Record<string, string | null> | null)?.[
       kind === "avatar" ? "avatar_url" : "banner_url"
     ] ?? null;
-  const previousName = ownMediaName(user.id, previousUrl);
+  const previousName = ownMediaName(userId, previousUrl);
 
   const { error: uploadErr } = await media.upload(name, stored, {
     cacheControl: "3600",
@@ -213,7 +270,7 @@ export async function uploadProfileMediaServerAction(
   const { error: updateErr } = await supabase
     .from("profiles")
     .update(update)
-    .eq("id", user.id);
+    .eq("id", userId);
 
   if (updateErr) {
     // The new object is orphaned but the profile still shows the OLD image —
@@ -231,7 +288,7 @@ export async function uploadProfileMediaServerAction(
   // Bust both the settings page (so the form re-renders the new URL) and
   // any profile view of this user.
   revalidatePath("/settings");
-  await revalidateProfilePage(supabase, user.id);
+  await revalidateProfilePage(supabase, userId);
 
   return { ok: true, publicUrl };
 }

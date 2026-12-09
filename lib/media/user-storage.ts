@@ -39,15 +39,16 @@ import { CARD_ART_INCOMING_BUCKET } from "@/lib/cards/art-upload-limits";
 //
 // Reads stay public URLs; userFolder() never lists or downloads.
 //
-// The one exception to "the server writes every byte" is the card-art
-// STAGING bucket (migration 0131, userUploadStaging() below): card art is too
-// big for a Vercel Function's 4.5 MB request body, so the browser PUTs it to
-// a signed URL this module mints for ONE server-made name in the caller's
-// folder of a PRIVATE bucket. Nothing there is public or referenceable; the
-// finish action (lib/cards/upload-art-server.ts) downloads it here, sniffs,
-// strips and scans it like any upload, writes the real object through
-// userFolder("card-art") and replaces the staged one with a tombstone (so
-// the signed URL can't be used again).
+// The one exception to "the server writes every byte" is the STAGING bucket
+// `card-art-incoming` (migration 0131, userUploadStaging() below): an upload
+// whose cap a Vercel Function's 4.5 MB request body can't carry — card art,
+// profile pictures, covers (lib/media/staged-upload.ts) — is PUT by the
+// browser to a signed URL this module mints for ONE server-made,
+// purpose-bound name in the caller's folder of that PRIVATE bucket. Nothing
+// there is public or referenceable; the path's finish action downloads it
+// here, sniffs, strips and scans it like any upload, writes the real object
+// through userFolder(<its bucket>) and replaces the staged one with a
+// tombstone (so the signed URL can't be used again).
 // ---------------------------------------------------------------------------
 
 export type UserStorageBucket =
@@ -166,11 +167,12 @@ export type StagedUploadUrl = { path: string; token: string };
 export const STAGED_TOMBSTONE: Uint8Array = new TextEncoder().encode("consumed");
 
 /**
- * The caller's folder in the PRIVATE card-art staging bucket
+ * The caller's folder in the PRIVATE staging bucket
  * (CARD_ART_INCOMING_BUCKET, migration 0131). Same rules as userFolder():
  * the service role, bare server-made names, keys forced into `{userId}/`.
- * It holds a card-art file only between the browser's upload and the finish
- * action; nothing here is public, and no picture column accepts it.
+ * It holds a file — card art, a profile picture, a cover
+ * (lib/media/staged-upload.ts) — only between the browser's upload and the
+ * finish action; nothing here is public, and no picture column accepts it.
  */
 export function userUploadStaging(userId: string) {
   let api: BucketApi | null = null;

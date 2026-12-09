@@ -14,6 +14,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 // claim_card_art_upload(user, name) returns true to exactly one caller per
 // (user, name), and the finish reads nothing unless it got that true.
 //
+// The claim is generic per (user, staged name): the profile-picture and
+// cover finishes (lib/media/staged-upload.ts) claim their own purpose-bound
+// names through it too — no migration, the names never collide.
+//
 // Service role only (0132: the table and function are revoked from every API
 // role). Fail-CLOSED: an error, a throw or any answer but `true` is "not
 // yours" — the upload is simply started again.

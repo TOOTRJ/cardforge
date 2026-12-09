@@ -2,7 +2,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cameraPhoto } from "@/tests/stubs/metadata-fixtures";
-import { claimRpc, forgetStaged, resetStaging, stagingBucketApi, uploadCardArtViaStaging } from "@/tests/stubs/card-art-staging";
+import {
+  claimRpc,
+  forgetStaged,
+  resetStaging,
+  staged,
+  stagingBucketApi,
+  uploadCardArtViaStaging,
+  uploadCoverViaStaging,
+  uploadProfileMediaViaStaging,
+} from "@/tests/stubs/card-art-staging";
 
 // ---------------------------------------------------------------------------
 // Every upload is rate-limited per user (owner decision 2026-09-29, TODO
@@ -10,9 +19,11 @@ import { claimRpc, forgetStaged, resetStaging, stagingBucketApi, uploadCardArtVi
 // right after its auth check — before the bytes are sniffed, stripped,
 // scanned or written — and a refusal comes back as the action's usual
 // `{ ok: false, error }` plus `code: "UPLOAD_RATE_LIMITED"` and the wait
-// (the route: a 429 with Retry-After). This runs each one with the limiter
-// saying no, and keeps the list of storage writers closed at the source
-// level: a new upload path must count too.
+// (the route: a 429 with Retry-After). A staged upload (card art, profile
+// pictures, covers: start → PUT → finish, lib/media/staged-upload.ts) is
+// counted by its START, once; its finish is not counted again. This runs
+// each one with the limiter saying no, and keeps the list of storage writers
+// closed at the source level: a new upload path must count too.
 // ---------------------------------------------------------------------------
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -23,6 +34,9 @@ const state = vi.hoisted(() => ({
   storageOps: 0,
   sniffs: 0,
   scans: 0,
+  /** A finish after a counted start: its row work is expected whatever the
+   *  limiter says now. */
+  finishing: false,
 }));
 
 vi.mock("@/lib/media/upload-rate-limit", async (importOriginal) => {
@@ -46,7 +60,7 @@ vi.mock("@/lib/media/upload-rate-limit", async (importOriginal) => {
 vi.mock("@/lib/supabase/server", async () => {
   const { chainClient } = await import("@/tests/stubs/supabase-chain");
   const db = chainClient(() => {
-    if (state.limited) throw new Error("no row work expected while rate-limited");
+    if (state.limited && !state.finishing) throw new Error("no row work expected while rate-limited");
     return { data: null, error: null };
   });
   return {
@@ -121,8 +135,9 @@ vi.mock("@/lib/profile/username", () => ({ revalidateProfilePage: vi.fn() }));
 vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() }));
 
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";
-import { uploadCoverServerAction } from "@/lib/media/upload-cover-server";
-import { uploadProfileMediaServerAction } from "@/lib/profile/upload-server";
+import { finishCoverUploadAction, startCoverUploadAction } from "@/lib/media/upload-cover-server";
+import { finishProfileMediaUploadAction, startProfileMediaUploadAction } from "@/lib/profile/upload-server";
+import { finishCardArtUploadAction, startCardArtUploadAction } from "@/lib/cards/upload-art-server";
 import { saveCustomPipAction } from "@/lib/pips/actions";
 import { POST as importArt } from "@/app/api/scryfall/import-art/route";
 
@@ -138,9 +153,10 @@ const ACTIONS: { label: string; run: () => Promise<unknown> }[] = [
   // start (counted, refused here when over the limit) → PUT → finish
   { label: "card art", run: async () => uploadCardArtViaStaging(await cameraPhoto("png", { alpha: true }), "image/png") },
   { label: "design watermark / land icon", run: async () => uploadWatermarkServerAction(await form()) },
-  { label: "deck cover / set icon", run: async () => uploadCoverServerAction(await form()) },
-  { label: "avatar", run: async () => uploadProfileMediaServerAction("avatar", await form()) },
-  { label: "banner", run: async () => uploadProfileMediaServerAction("banner", await form()) },
+  { label: "deck cover / set icon", run: async () => uploadCoverViaStaging(await cameraPhoto("png", { alpha: true }), "image/png") },
+  { label: "deck cover (purpose)", run: async () => uploadCoverViaStaging(await cameraPhoto("png", { alpha: true }), "image/png", "deck-cover") },
+  { label: "avatar", run: async () => uploadProfileMediaViaStaging("avatar", await cameraPhoto("png", { alpha: true }), "image/png") },
+  { label: "banner", run: async () => uploadProfileMediaViaStaging("banner", await cameraPhoto("png", { alpha: true }), "image/png") },
   { label: "custom pip", run: async () => saveCustomPipAction(await form("image/png", { symbol: "G" })) },
 ];
 
@@ -151,6 +167,7 @@ beforeEach(() => {
   state.storageOps = 0;
   state.sniffs = 0;
   state.scans = 0;
+  state.finishing = false;
 });
 
 describe.each(ACTIONS)("$label upload over the limit", ({ run }) => {
@@ -196,6 +213,41 @@ describe("under the limit", () => {
       expect(state.checks, label).toEqual([USER]);
       expect(state.storageOps, label).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("a staged upload is counted by its start, once", () => {
+  const STAGED = [
+    {
+      label: "card art",
+      start: () => startCardArtUploadAction({ size: 1000, type: "image/png" }),
+      finish: (name: string) => finishCardArtUploadAction(name),
+    },
+    {
+      label: "avatar",
+      start: () => startProfileMediaUploadAction({ kind: "avatar", size: 1000, type: "image/png" }),
+      finish: (name: string) => finishProfileMediaUploadAction("avatar", name),
+    },
+    {
+      label: "cover",
+      start: () => startCoverUploadAction({ size: 1000, type: "image/png" }),
+      finish: (name: string) => finishCoverUploadAction(name, "deck-cover"),
+    },
+  ];
+
+  it.each(STAGED)("$label: the finish makes no check of its own — even once the limit says no", async ({ start, finish }) => {
+    state.limited = false;
+    const started = await start();
+    if (!started.ok) throw new Error("start refused");
+    expect(state.checks).toEqual([USER]);
+    staged.set(started.path, await cameraPhoto("png", { alpha: true }));
+    // The limit filling up between start and finish doesn't strand the
+    // upload the start already counted.
+    state.limited = true;
+    state.finishing = true;
+    state.checks.length = 0;
+    expect(await finish(started.name)).toMatchObject({ ok: true });
+    expect(state.checks).toEqual([]);
   });
 });
 

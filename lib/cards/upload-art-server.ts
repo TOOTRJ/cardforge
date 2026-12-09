@@ -7,12 +7,8 @@ import { getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { scanImageUrl } from "@/lib/moderation/image-scan";
 import { prepareUploadBytes } from "@/lib/media/upload-bytes";
-import {
-  STAGED_TOMBSTONE,
-  isUserStorageConfigured,
-  userFolder,
-  userUploadStaging,
-} from "@/lib/media/user-storage";
+import { isUserStorageConfigured, userFolder } from "@/lib/media/user-storage";
+import { startStagedUpload, takeStagedUpload } from "@/lib/media/staged-upload";
 import {
   checkUploadRateLimit,
   uploadRateLimitFailure,
@@ -21,13 +17,11 @@ import {
 import {
   CARD_ART_EMPTY_MESSAGE,
   CARD_ART_MAX_BYTES,
-  CARD_ART_STAGED_MAX_AGE_MS,
   CARD_ART_TOO_LARGE_MESSAGE,
   CARD_ART_TYPE_MESSAGE,
   isCardArtMimeType,
 } from "@/lib/cards/art-upload-limits";
-import { isUuid, randomId } from "@/lib/ids";
-import { claimStagedCardArt } from "@/lib/cards/art-upload-claim";
+import { randomId } from "@/lib/ids";
 
 // ---------------------------------------------------------------------------
 // Server-side card-art upload (Phase 11 chunk 14 — M1 hardening; TODO 6.10:
@@ -39,17 +33,19 @@ import { claimStagedCardArt } from "@/lib/cards/art-upload-claim";
 //
 //   1. startCardArtUploadAction({ size, type }) — auth, the per-user upload
 //      rate limit (the upload is counted HERE, once), the declared size and
-//      type, then a signed upload URL for ONE server-made name in the
-//      caller's folder of the PRIVATE staging bucket `card-art-incoming`
-//      (migration 0131: same 20 MiB + MIME limits as card-art, no policies,
-//      never public, and no picture column accepts it — 0127).
+//      type, then a signed upload URL for ONE server-made `{uuid}.upload`
+//      name in the caller's folder of the PRIVATE staging bucket
+//      `card-art-incoming` (migration 0131: same 20 MiB + MIME limits as
+//      card-art, no policies, never public, and no picture column accepts
+//      it — 0127). The storage half is lib/media/staged-upload.ts, shared
+//      with profile pictures and covers.
 //   2. The browser PUTs the file to that URL (Supabase Storage enforces the
 //      bucket's size and MIME limits).
 //   3. finishCardArtUploadAction(name) — CLAIMS the upload first
 //      (lib/cards/art-upload-claim.ts: migration 0132's primary key answers
 //      true to exactly one of any number of finishes racing on one name),
-//      then reads the staged object back with the service role and runs
-//      what this action always ran on the bytes:
+//      then reads the staged object back with the service role
+//      (takeStagedUpload) and runs what this action always ran on the bytes:
 //        * size check against the actual bytes, not the declared length;
 //        * Sharp decodes the header — throws on non-images;
 //        * format whitelist: png / jpeg / webp / gif (not svg, avif, heif,
@@ -88,11 +84,6 @@ const CONTENT_TYPE_BY_FORMAT: Record<string, string> = {
   webp: "image/webp",
   gif: "image/gif",
 };
-
-/** A staged object's name: `{uuid}.upload`, made by the start action. */
-const STAGED_SUFFIX = ".upload";
-
-const UPLOAD_NOT_FOUND = "That upload wasn't found — try again.";
 
 export type UploadArtServerResult =
   | { ok: true; publicUrl: string; path: string }
@@ -137,7 +128,7 @@ export async function startCardArtUploadAction(input: {
   const ready = await uploader();
   if (!ready.ok) return ready;
 
-  // 30 a minute / 300 a day per user (lib/media/upload-rate-limit.ts),
+  // The per-user upload limit (lib/media/upload-rate-limit.ts),
   // before any work — this is the one call per upload that counts.
   const limit = await checkUploadRateLimit(ready.userId);
   if (!limit.ok) return uploadRateLimitFailure(limit);
@@ -156,31 +147,9 @@ export async function startCardArtUploadAction(input: {
     return { ok: false, error: CARD_ART_TOO_LARGE_MESSAGE };
   }
 
-  const staging = userUploadStaging(ready.userId);
-  // Clear this user's uploads whose finish never came (best-effort — a
-  // failure here must not stop the upload).
-  try {
-    await staging.removeOlderThan(CARD_ART_STAGED_MAX_AGE_MS);
-  } catch {
-    // ignore
-  }
-
-  const name = `${randomId()}${STAGED_SUFFIX}`;
-  const { data, error } = await staging.createUploadUrl(name);
-  if (error || !data) {
-    return { ok: false, error: "Uploads aren't available right now." };
-  }
-  return { ok: true, name, path: data.path, token: data.token };
-}
-
-/** True for a name the start action makes — `{uuid}.upload` — so no other
- *  string reaches storage. */
-function isStagedName(name: unknown): name is string {
-  return (
-    typeof name === "string" &&
-    name.endsWith(STAGED_SUFFIX) &&
-    isUuid(name.slice(0, -STAGED_SUFFIX.length))
-  );
+  // Clears this user's uploads whose finish never came, then signs a fresh
+  // `{uuid}.upload` name in their staging folder.
+  return startStagedUpload(ready.userId, "card-art");
 }
 
 /**
@@ -193,36 +162,11 @@ export async function finishCardArtUploadAction(
 ): Promise<UploadArtServerResult> {
   const ready = await uploader();
   if (!ready.ok) return ready;
-  if (!isStagedName(stagedName)) {
-    return { ok: false, error: UPLOAD_NOT_FOUND };
-  }
-
-  // ONE finish per staged upload, even when several arrive at once: only
-  // the call that wins the claim goes on. A lost or failed claim reads and
-  // stores nothing — the upload is started again.
-  if (!(await claimStagedCardArt(ready.userId, stagedName))) {
-    return { ok: false, error: UPLOAD_NOT_FOUND };
-  }
-  const staging = userUploadStaging(ready.userId);
-  const staged = await staging.download(stagedName);
-  if (!staged.bytes || isTombstone(staged.bytes)) {
-    return { ok: false, error: UPLOAD_NOT_FOUND };
-  }
-  // The staged file has served its purpose once read: its bytes never
-  // outlive this call. It is REPLACED by a tombstone rather than deleted —
-  // the signed URL (valid 2 hours) only refuses to overwrite, so a deleted
-  // key could be put again and finished again on this one counted upload.
-  // The tombstone goes with the user's next start once the URL has expired.
-  const consumed = await staging.markConsumed(stagedName).catch(() => ({ error: { message: "tombstone failed" } }));
-  if (consumed.error) {
-    await staging.remove([stagedName]).catch(() => undefined);
-  }
+  // A `{uuid}.upload` name only, claimed once (0132), read back and
+  // consumed (a tombstone) — anything else is "not found" and stores nothing.
+  const staged = await takeStagedUpload(ready.userId, "card-art", stagedName);
+  if (!staged.ok) return staged;
   return storeCardArt(ready.userId, staged.bytes);
-}
-
-/** A staged object a finish already consumed (user-storage markConsumed). */
-function isTombstone(bytes: Buffer): boolean {
-  return bytes.byteLength === STAGED_TOMBSTONE.byteLength && bytes.equals(Buffer.from(STAGED_TOMBSTONE));
 }
 
 /** The checks every card-art file passes before it is stored — the same

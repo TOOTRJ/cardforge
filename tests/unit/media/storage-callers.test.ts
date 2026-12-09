@@ -11,11 +11,12 @@ import { describe, expect, it } from "vitest";
 //
 //   * no browser module ("use client", or anything using the browser client
 //     in lib/supabase/client.ts) touches `.storage` — no direct upload,
-//     remove, signed upload URL… — except ONE (TODO 6.10): card art is too
-//     big for a Vercel Function's 4.5 MB request body, so
-//     lib/cards/art-upload-client.ts PUTs the file to a signed URL the start
-//     action minted for one object in the PRIVATE staging bucket, and does
-//     nothing else with storage (held below, with the bucket's privacy);
+//     remove, signed upload URL… — except ONE (TODO 6.10): card art, profile
+//     pictures and covers are too big for a Vercel Function's 4.5 MB request
+//     body, so lib/media/staged-upload-client.ts PUTs the file to a signed
+//     URL a start action minted for one object in the PRIVATE staging
+//     bucket, and does nothing else with storage (held below, with the
+//     bucket's privacy);
 //   * Storage is called from a short list of server-only modules, each on
 //     the service-role client — a new caller has to be added here on purpose
 //     (a user-folder write belongs in lib/media/user-storage.ts).
@@ -36,8 +37,8 @@ const STORAGE_CALLERS: Record<string, string> = {
 /** Browser modules allowed to call `.storage` — only `uploadToSignedUrl` on
  *  the private staging bucket (checked below). */
 const BROWSER_STORAGE_CALLERS: Record<string, string> = {
-  "lib/cards/art-upload-client.ts":
-    "card art (≤ 20 MiB, TODO 6.10): the browser PUTs the file to a signed URL startCardArtUploadAction minted for ONE `{userId}/{uuid}.upload` object in the PRIVATE card-art-incoming bucket (0131); finishCardArtUploadAction sniffs, strips, scans and writes card-art with the service role",
+  "lib/media/staged-upload-client.ts":
+    "card art (≤ 20 MiB, TODO 6.10), profile pictures (8 MB) and covers (5 MB): the browser PUTs the file to a signed URL a start action minted for ONE purpose-bound `{userId}/{uuid}[.profile|.cover].upload` object in the PRIVATE card-art-incoming bucket (0131); that path's finish action sniffs, strips, scans and writes the real object with the service role (lib/media/staged-upload.ts)",
 };
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -114,7 +115,7 @@ describe("Supabase Storage callers", () => {
   });
 
   it("the one browser caller only PUTs to a signed URL in the private staging bucket", () => {
-    const { src } = files.find((f) => f.rel === "lib/cards/art-upload-client.ts")!;
+    const { src } = files.find((f) => f.rel === "lib/media/staged-upload-client.ts")!;
     // Every reach for storage is exactly `.storage.from(CARD_ART_INCOMING_BUCKET).uploadToSignedUrl(`.
     const reaches = src.match(/\.storage\b[\s\S]{0,120}?\(/g) ?? [];
     expect(reaches.length).toBe(1);

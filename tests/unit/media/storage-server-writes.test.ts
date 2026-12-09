@@ -13,6 +13,8 @@ import {
   stageWrite,
   staged,
   stagingBucketApi,
+  uploadCoverViaStaging,
+  uploadProfileMediaViaStaging,
 } from "@/tests/stubs/card-art-staging";
 
 // ---------------------------------------------------------------------------
@@ -34,12 +36,13 @@ import {
 // delete the caller's own objects — a profile URL pointing into ANOTHER
 // user's folder is left alone by the service role.
 //
-// Card art is the one upload whose bytes don't ride the action (TODO 6.10:
-// too big for a Vercel Function's 4.5 MB body): the start action signs ONE
-// object in the caller's folder of the PRIVATE staging bucket, the browser
-// PUTs it there, and the finish action reads it back and runs the same
-// sniff / strip / write / scan. Its block below holds that flow to the same
-// rules.
+// Card art, profile pictures and covers are the uploads whose bytes don't
+// ride the action (TODO 6.10: too big for a Vercel Function's 4.5 MB body):
+// the start action signs ONE purpose-bound object in the caller's folder of
+// the PRIVATE staging bucket, the browser PUTs it there, and the finish
+// action reads it back and runs the same sniff / strip / write / scan
+// (lib/media/staged-upload.ts). Their blocks below hold that flow to the
+// same rules.
 // ---------------------------------------------------------------------------
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -178,10 +181,11 @@ vi.mock("@/lib/cards/bake-render", () => ({ bakeAndPersistCardRender: vi.fn() })
 
 import { finishCardArtUploadAction, startCardArtUploadAction } from "@/lib/cards/upload-art-server";
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";
-import { uploadCoverServerAction } from "@/lib/media/upload-cover-server";
+import { finishCoverUploadAction, startCoverUploadAction } from "@/lib/media/upload-cover-server";
 import {
   chooseDefaultProfileMediaAction,
-  uploadProfileMediaServerAction,
+  finishProfileMediaUploadAction,
+  startProfileMediaUploadAction,
 } from "@/lib/profile/upload-server";
 import { deleteCustomPipAction, saveCustomPipAction } from "@/lib/pips/actions";
 import { discardGeneratedArt, persistGeneratedArt } from "@/lib/ai/random-art";
@@ -202,8 +206,20 @@ function hostileForm(bytes: Buffer, type: string, extra: Record<string, string> 
   return fd;
 }
 
+/** The file of a (hostile) form, run start → staged PUT → finish the way
+ *  the browser runs a profile picture or cover upload — none of the form's
+ *  other fields reach anything. */
+const staged$ =
+  (upload: (bytes: Uint8Array, type: string) => Promise<{ ok: boolean }>) =>
+  async (fd: FormData): Promise<{ ok: boolean }> => {
+    const file = fd.get("file") as File;
+    return upload(new Uint8Array(await file.arrayBuffer()), file.type);
+  };
+
 type Case = {
   label: string;
+  /** Goes through the staging bucket (start → PUT → finish). */
+  staged?: boolean;
   bucket: string;
   /** The stored object's name inside the caller's folder. */
   name: RegExp;
@@ -221,9 +237,9 @@ const png = async () => ({ bytes: await cameraPhoto("png", { alpha: true }), typ
 
 const CASES: Case[] = [
   { label: "design watermark / land icon", bucket: "card-art", name: new RegExp(`^wm-${UUID}\\.png$`), stripped: true, file: png, run: uploadWatermarkServerAction },
-  { label: "deck cover / card set icon", bucket: "set-covers", name: new RegExp(`^${UUID}\\.jpg$`), stripped: true, file: jpeg, run: uploadCoverServerAction },
-  { label: "avatar", bucket: "profile-media", name: new RegExp(`^avatar-${UUID}\\.jpg$`), stripped: true, file: jpeg, run: (fd) => uploadProfileMediaServerAction("avatar", fd) },
-  { label: "banner", bucket: "profile-media", name: new RegExp(`^banner-${UUID}\\.jpg$`), stripped: true, file: jpeg, run: (fd) => uploadProfileMediaServerAction("banner", fd) },
+  { label: "deck cover / card set icon", staged: true, bucket: "set-covers", name: new RegExp(`^${UUID}\\.jpg$`), stripped: true, file: jpeg, run: staged$((b, t) => uploadCoverViaStaging(b, t)) },
+  { label: "avatar", staged: true, bucket: "profile-media", name: new RegExp(`^avatar-${UUID}\\.jpg$`), stripped: true, file: jpeg, run: staged$((b, t) => uploadProfileMediaViaStaging("avatar", b, t)) },
+  { label: "banner", staged: true, bucket: "profile-media", name: new RegExp(`^banner-${UUID}\\.jpg$`), stripped: true, file: jpeg, run: staged$((b, t) => uploadProfileMediaViaStaging("banner", b, t)) },
   {
     label: "custom pip",
     bucket: "custom-pips",
@@ -276,7 +292,9 @@ describe.each(CASES)("$label upload", (c) => {
     // Every key the action touched is in the caller's folder, under a name
     // the server chose — the file name, `path`, `userId`, `owner_id` fields
     // of the request never reach it.
-    const keys = state.ops.flatMap((o) => o.keys);
+    // (A staged upload's stale-object list names the caller's folder itself.)
+    expect(state.ops.filter((o) => o.op === "list").flatMap((o) => o.keys).every((k) => k === USER)).toBe(true);
+    const keys = state.ops.filter((o) => o.op !== "list").flatMap((o) => o.keys);
     expect(keys.length).toBeGreaterThan(0);
     for (const key of keys) {
       expect(key.startsWith(`${USER}/`), key).toBe(true);
@@ -286,7 +304,7 @@ describe.each(CASES)("$label upload", (c) => {
     }
     const stored = uploads(c.bucket).at(-1)!;
     expect(stored.keys[0].slice(USER.length + 1)).toMatch(c.name);
-    expect(state.ops.every((o) => o.bucket === c.bucket)).toBe(true);
+    expect(state.ops.every((o) => o.bucket === c.bucket || (c.staged && o.bucket === STAGING_BUCKET))).toBe(true);
 
     // Stripped before the write…
     if (c.stripped) expect(prepareUploadBytes).toHaveBeenCalledTimes(1);
@@ -334,13 +352,15 @@ describe("a pip's staged copy never outlives the upload", () => {
 
 describe("profile media: only the caller's own old object is ever deleted", () => {
   const own = (name: string) => publicUrl("profile-media", `${USER}/${name}`);
+  /** The steps past the staging bucket and its claim. */
+  const outsideStaging = () => state.seq.filter((step) => !step.includes(STAGING_BUCKET) && !step.startsWith("claim:"));
 
   it("a replaced avatar is removed from the caller's folder — after the profile points at the new one", async () => {
     state.profileRow = { avatar_url: own("avatar-old.png") };
     const { bytes, type } = await jpeg();
-    expect(await uploadProfileMediaServerAction("avatar", hostileForm(bytes, type))).toMatchObject({ ok: true });
+    expect(await uploadProfileMediaViaStaging("avatar", bytes, type)).toMatchObject({ ok: true });
     const newKey = uploads("profile-media")[0].keys[0];
-    expect(state.seq).toEqual([
+    expect(outsideStaging()).toEqual([
       `upload:profile-media:${newKey}`,
       "db:profiles:update",
       `remove:profile-media:${USER}/avatar-old.png`,
@@ -350,7 +370,7 @@ describe("profile media: only the caller's own old object is ever deleted", () =
   it("an avatar_url pointing into ANOTHER user's folder is never deleted", async () => {
     state.profileRow = { avatar_url: publicUrl("profile-media", `${OTHER}/avatar-theirs.png`) };
     const { bytes, type } = await jpeg();
-    expect(await uploadProfileMediaServerAction("avatar", hostileForm(bytes, type))).toMatchObject({ ok: true });
+    expect(await uploadProfileMediaViaStaging("avatar", bytes, type)).toMatchObject({ ok: true });
     expect(removes()).toEqual([]);
   });
 
@@ -358,16 +378,16 @@ describe("profile media: only the caller's own old object is ever deleted", () =
     state.profileRow = { avatar_url: own("avatar-old.png") };
     state.profileUpdateError = { message: "nope" };
     const { bytes, type } = await jpeg();
-    expect((await uploadProfileMediaServerAction("avatar", hostileForm(bytes, type))).ok).toBe(false);
+    expect((await uploadProfileMediaViaStaging("avatar", bytes, type)).ok).toBe(false);
     const newKey = uploads("profile-media")[0].keys[0];
     expect(removes()).toEqual([{ bucket: "profile-media", op: "remove", keys: [newKey] }]);
   });
 
-  it("an unknown kind never names a stored file", async () => {
-    const { bytes, type } = await jpeg();
-    const result = await uploadProfileMediaServerAction("../x" as "avatar", hostileForm(bytes, type));
-    expect(result.ok).toBe(false);
+  it("an unknown kind never names a stored file — at the start or at the finish", async () => {
+    expect((await startProfileMediaUploadAction({ kind: "../x" as "avatar", size: 1000, type: "image/jpeg" })).ok).toBe(false);
+    expect((await finishProfileMediaUploadAction("../x" as "avatar", `${"1".repeat(8)}-1111-4111-8111-111111111111.profile.upload`)).ok).toBe(false);
     expect(state.ops).toEqual([]);
+    expect(state.seq).toEqual([]);
   });
 
   it("choosing a built-in image deletes the uploaded one only once the row has moved off it", async () => {
@@ -682,5 +702,185 @@ describe("card art: start → staged PUT → finish (TODO 6.10)", () => {
     expect((await finishCardArtUploadAction(`${USER}.upload`)).ok).toBe(false);
     expect(state.ops).toEqual([]);
     expect(state.adminClients).toBe(0);
+  });
+});
+
+describe("profile pictures and covers: start → staged PUT → finish", () => {
+  const PROFILE_MAX = 8 * 1024 * 1024;
+  const COVER_MAX = 5 * 1024 * 1024;
+
+  const FLOWS = [
+    {
+      label: "avatar",
+      bucket: "profile-media",
+      suffix: ".profile.upload",
+      max: PROFILE_MAX,
+      tooLarge: "Image must be 8 MB or smaller.",
+      start: (size: number, type: string) => startProfileMediaUploadAction({ kind: "avatar", size, type }),
+      finish: (name: string) => finishProfileMediaUploadAction("avatar", name),
+    },
+    {
+      label: "cover",
+      bucket: "set-covers",
+      suffix: ".cover.upload",
+      max: COVER_MAX,
+      tooLarge: "Cover image must be 5 MB or smaller.",
+      start: (size: number, type: string) => startCoverUploadAction({ size, type }),
+      finish: (name: string) => finishCoverUploadAction(name, "deck-cover"),
+    },
+  ];
+
+  const NOT_FOUND = { ok: false, error: "That upload wasn't found — try again." };
+
+  describe.each(FLOWS)("$label", (f) => {
+    it("start signs ONE purpose-bound name in the caller's staging folder", async () => {
+      const started = await f.start(1000, "image/jpeg");
+      expect(started).toMatchObject({ ok: true, token: expect.any(String) });
+      expect(signedKeys).toEqual([started.ok ? started.path : ""]);
+      expect(signedKeys[0]).toMatch(new RegExp(`^${USER}/${UUID}${f.suffix.replace(/\./g, "\\.")}$`));
+      expect(state.ops.map((o) => [o.bucket, o.op])).toEqual([
+        [STAGING_BUCKET, "list"],
+        [STAGING_BUCKET, "sign"],
+      ]);
+    });
+
+    it.each([
+      ["an SVG", 1000, "image/svg+xml", "Only PNG, JPEG, WebP, and GIF images are allowed."],
+      ["no declared type", 1000, "", "Only PNG, JPEG, WebP, and GIF images are allowed."],
+      ["an empty file", 0, "image/png", "Empty file."],
+    ])("start refuses %s before any storage call", async (_label, size, type, error) => {
+      expect(await f.start(size, type)).toEqual({ ok: false, error });
+      expect(state.ops).toEqual([]);
+    });
+
+    it("start refuses a file over the path's own cap — and takes one at it", async () => {
+      expect(await f.start(f.max + 1, "image/png")).toEqual({ ok: false, error: f.tooLarge });
+      expect(state.ops).toEqual([]);
+      expect(await f.start(f.max, "image/png")).toMatchObject({ ok: true });
+    });
+
+    it("finish stores the staged file once: claimed, read, consumed (a tombstone), then stored and scanned", async () => {
+      const { bytes } = await jpeg();
+      const started = await f.start(bytes.byteLength, "image/jpeg");
+      if (!started.ok) throw new Error("start refused");
+      staged.set(started.path, bytes);
+      expect(await f.finish(started.name)).toMatchObject({ ok: true });
+      expect([...claims]).toEqual([started.path]);
+      expect(state.seq.indexOf(`claim:${started.path}`)).toBeLessThan(state.seq.indexOf(`download:${STAGING_BUCKET}:${started.path}`));
+      expect([...staged.entries()]).toEqual([[started.path, TOMBSTONE]]);
+      expect(uploads(f.bucket)).toHaveLength(1);
+      expect(state.scans).toEqual([publicUrl(f.bucket, uploads(f.bucket)[0].keys[0])]);
+      // …and only once: the same name again stores nothing.
+      expect(await f.finish(started.name)).toEqual(NOT_FOUND);
+      expect(uploads(f.bucket)).toHaveLength(1);
+    });
+
+    it("finish needs the claim: a claim that can't be made reads and stores nothing", async () => {
+      const { bytes } = await jpeg();
+      const started = await f.start(bytes.byteLength, "image/jpeg");
+      if (!started.ok) throw new Error("start refused");
+      staged.set(started.path, bytes);
+      state.failClaims = true;
+      expect(await f.finish(started.name)).toEqual(NOT_FOUND);
+      expect(state.ops.filter((o) => o.op === "download")).toEqual([]);
+      expect(uploads(f.bucket)).toEqual([]);
+      expect(state.scans).toEqual([]);
+    });
+
+    it("finish refuses a name of ANOTHER purpose (or none) without claiming or touching storage", async () => {
+      const id = "22222222-2222-4222-8222-222222222222";
+      const others = [".upload", ".profile.upload", ".cover.upload"].filter((sfx) => sfx !== f.suffix).map((sfx) => `${id}${sfx}`);
+      for (const name of [...others, `${id}${f.suffix}x`, `../${OTHER}/${id}${f.suffix}`, `${OTHER}/${id}${f.suffix}`, f.suffix, "a.png", ""]) {
+        expect(await f.finish(name), name).toEqual(NOT_FOUND);
+      }
+      expect(state.ops).toEqual([]);
+      expect(state.seq).toEqual([]);
+    });
+
+    it("a staged CARD-ART upload can't be finished as this path: its bytes stay staged, nothing is stored", async () => {
+      const { bytes } = await jpeg();
+      const art = await startCardArtUploadAction({ size: bytes.byteLength, type: "image/jpeg" });
+      if (!art.ok) throw new Error("start refused");
+      staged.set(art.path, bytes);
+      expect(await f.finish(art.name)).toEqual(NOT_FOUND);
+      expect(claims.size).toBe(0);
+      expect(staged.get(art.path)).toBe(bytes);
+      expect(uploads(f.bucket)).toEqual([]);
+    });
+
+    it("finish refuses staged bytes over the path's cap on their REAL size, whatever the start was told", async () => {
+      const started = await f.start(1000, "image/png");
+      if (!started.ok) throw new Error("start refused");
+      staged.set(started.path, new Uint8Array(f.max + 1));
+      expect(await f.finish(started.name)).toEqual({ ok: false, error: f.tooLarge });
+      expect(uploads(f.bucket)).toEqual([]);
+      expect([...staged.values()]).toEqual([TOMBSTONE]);
+    });
+
+    it("finish refuses staged bytes that aren't an image — the staged copy is still consumed", async () => {
+      const started = await f.start(1000, "image/png");
+      if (!started.ok) throw new Error("start refused");
+      staged.set(started.path, new TextEncoder().encode("<svg onload=alert(1)></svg>"));
+      expect((await f.finish(started.name)).ok).toBe(false);
+      expect(uploads(f.bucket)).toEqual([]);
+      expect([...staged.values()]).toEqual([TOMBSTONE]);
+    });
+
+    it("a finish with nothing staged (the PUT never landed) answers plainly and writes nothing", async () => {
+      const started = await f.start(1000, "image/png");
+      if (!started.ok) throw new Error("start refused");
+      expect(await f.finish(started.name)).toEqual(NOT_FOUND);
+      expect(uploads(f.bucket)).toEqual([]);
+    });
+
+    it("refuses a signed-out caller at the start and at the finish, before any storage call", async () => {
+      state.user = null;
+      expect((await f.start(1000, "image/png")).ok).toBe(false);
+      expect((await f.finish(`22222222-2222-4222-8222-222222222222${f.suffix}`)).ok).toBe(false);
+      expect(state.ops).toEqual([]);
+      expect(state.adminClients).toBe(0);
+    });
+  });
+
+  it("an avatar: the profile row points at the new object, then the previous one is removed", async () => {
+    state.profileRow = { avatar_url: publicUrl("profile-media", `${USER}/avatar-old.png`) };
+    const { bytes } = await jpeg();
+    const result = await uploadProfileMediaViaStaging("avatar", bytes, "image/jpeg");
+    const [stored] = uploads("profile-media");
+    expect(result).toEqual({ ok: true, publicUrl: publicUrl("profile-media", stored.keys[0]) });
+    expect(state.seq.indexOf("db:profiles:update")).toBeLessThan(state.seq.indexOf(`remove:profile-media:${USER}/avatar-old.png`));
+  });
+
+  it("a flagged avatar is removed, the profile row is never pointed at it, and the old one is kept", async () => {
+    state.flagged = true;
+    state.profileRow = { avatar_url: publicUrl("profile-media", `${USER}/avatar-old.png`) };
+    const { bytes } = await jpeg();
+    expect(await uploadProfileMediaViaStaging("avatar", bytes, "image/jpeg")).toEqual({
+      ok: false,
+      error: "That image was flagged by our content filter and can't be used.",
+    });
+    const [stored] = uploads("profile-media");
+    expect(removes()).toEqual([{ bucket: "profile-media", op: "remove", keys: stored.keys }]);
+    expect(state.seq).not.toContain("db:profiles:update");
+  });
+
+  it("a flagged cover is removed and refused", async () => {
+    state.flagged = true;
+    const { bytes } = await jpeg();
+    expect(await uploadCoverViaStaging(bytes, "image/jpeg", "deck-cover")).toEqual({
+      ok: false,
+      error: "That image was flagged by our content filter and can't be uploaded.",
+    });
+    const [stored] = uploads("set-covers");
+    expect(removes()).toEqual([{ bucket: "set-covers", op: "remove", keys: stored.keys }]);
+  });
+
+  it("a cover's purpose decides how it is stored — an unknown one is a set icon, stored as uploaded", async () => {
+    const { bytes } = await jpeg();
+    expect(await uploadCoverViaStaging(bytes, "image/jpeg", "deck-cover")).toMatchObject({ ok: true, width: 1600, height: 900 });
+    expect(uploads("set-covers").at(-1)!.keys[0]).toMatch(/\.webp$/);
+    const result = await uploadCoverViaStaging(bytes, "image/jpeg", "../evil" as "deck-cover");
+    expect(result).toMatchObject({ ok: true, width: expect.any(Number) });
+    expect(uploads("set-covers").at(-1)!.keys[0]).toMatch(new RegExp(`^${USER}/${UUID}\\.jpg$`));
   });
 });

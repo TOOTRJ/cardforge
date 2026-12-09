@@ -219,7 +219,10 @@ Rules and gotchas:
   migration, every other database's own registered by the app
   (`lib/media/storage-origin.ts`; never list another host or a wildcard) —
   draw one only through `isAllowedMediaUrl()` / `profileMediaSrc()`
-  (`lib/media/media-urls.ts`).
+  (`lib/media/media-urls.ts`). A cap a Function's 4.5 MB body can't carry
+  goes through the staging bucket (`lib/media/staged-upload.ts`: start →
+  PUT → finish, purpose-bound names; counted at the start); a FormData
+  upload action only for a cap ≤ 4 MB, the same check on the client first.
 - Viewer-independent server reads use `createPublicClient()` (cookie-free,
   keeps routes ISR-eligible); cookie-bound reads via `createClient()` make
   a route dynamic. The CARD PAGE (`/card/<user>/<slug>`, TODO CP2a) is
