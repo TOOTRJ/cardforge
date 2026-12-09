@@ -342,8 +342,9 @@ export function importFramePlan(
     const twin = walkerRowsFrameFor(kind, template, rows);
     return twin !== template && !fits(template) && fits(twin) ? twin : template;
   };
-  const resolved = byRows(resolution.template);
+  const resolved = resolution.status === "exact" || resolution.status === "frame-switched" ? byRows(resolution.template) : null;
   const nearest =
+    resolved !== null &&
     (resolution.status === "exact" || resolution.status === "frame-switched") &&
     resolution.colorKey === keyOn(resolved) &&
     fits(resolved) &&
