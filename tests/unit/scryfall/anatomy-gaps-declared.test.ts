@@ -56,4 +56,11 @@ describe("gaps the landing frame draws drop out", () => {
     expect(match("khm-201")).toMatchObject({ status: "exact", template: "saga", signature: "layout/2015" });
     expect(match("dsk-75")).toMatchObject({ status: "exact", template: "saga", signature: "layout/2015" });
   });
+
+  it("the 2015 planeswalker draws both pair dresses (the walker pairs): a gold and a hybrid two-colour walker are exact", () => {
+    expect(match("war-211")).toMatchObject({ status: "exact", template: "m15pw" });
+    expect(match("war-211").gaps).toBeUndefined();
+    expect(match("war-231")).toMatchObject({ status: "exact", template: "m15pw" });
+    expect(match("war-231").gaps).toBeUndefined();
+  });
 });
