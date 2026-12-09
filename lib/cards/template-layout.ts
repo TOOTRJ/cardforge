@@ -755,8 +755,10 @@ export type DfcProfile = {
    *  dresses a land (lib/cards/dfc.ts dfcFaceKindOf / dfcBodyFaceKind): a
    *  planeswalker face never draws on a spell or land body, and no other
    *  face on a walker body (the gate refuses both, lib/cards/dfc-gate.ts).
-   *  No profile declares one yet — the transform walker bodies are 5.13b's,
-   *  the modal ones 5.13c's; until then a planeswalker face has no body. */
+   *  The modal walker bodies (5.13c: m15pwmdfcfront / m15pwmdfcback)
+   *  declare it — with no row of lib/cards/dfc.ts's body tables until the
+   *  editor's walker faces (5.13d), so a planeswalker face still has no
+   *  body; the transform walker bodies are 5.13b's. */
   walker?: true;
 };
 
@@ -1211,9 +1213,11 @@ export type FrameProfile = {
     /** Where the ability rows END, card % from the top, when that is above
      *  the rules slot's own bottom (TODO 5.13a, owner Q6): the modal walker
      *  bodies' rows stop at the flipside strip's top, as every print's do
-     *  (5.13c declares it). Unset = the rules slot's bottom — every walker
-     *  frame today. Read by layoutProfileLoyaltyRows (lib/cards/loyalty-rows.ts
-     *  loyaltyRowsRect). */
+     *  (5.13c: MDFC_WALKER_ROWS_BOTTOM_PCT). Unset = the rules slot's bottom
+     *  — every other walker frame. Read through loyaltyRowsRect
+     *  (lib/cards/loyalty-rows.ts) by the layout, both renderers' row boxes
+     *  and the crowding note; the rows' foot (loyaltyRowsFootRect) fills the
+     *  slot below it. */
     rowsBottomPct?: number;
     /** The body's own loyalty-cost badges (TODO 4.5b b3): the three shapes'
      *  art, the M15 set's geometry (LOYALTY_BADGE_ART). Unset = MSE's M15
@@ -10519,6 +10523,76 @@ const M15MDFCLANDBACK: FrameProfile = {
 };
 
 // ---------------------------------------------------------------------------
+// The modal walker bodies (TODO 5.13c; research 2026-12-05 in
+// design-backup/dfc-walkers, the owner's answers Q1–Q11 all as recommended):
+// the planeswalker faces of a modal double-faced card — STX #156 Rowan //
+// Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt. Print is the 2015
+// walker frame (m15pw: its bars, ability window, rows and shield) with the
+// modal pieces where the M15 modal frame has them: the drop housing at the
+// title bar's left (the M15 modal's moved −27 px onto the walker's bar) and
+// the flipside strip in the box's bottom-left corner on the M15 modal's own
+// rows; a back's bars dark, its box the front's. Masters: PipGlyph's own
+// derivation (scripts/build-mdfc-walker-frames.mjs, every number in
+// scripts/lib/mdfc-walker.mjs): the published m15pw masters with the
+// published m15mdfcfront / m15mdfcback pieces grafted in. Measured at
+// 1500 × 2100:
+//   • the name from the housing's inset (prints 247–254 px: the icon face's
+//     DFC_ICON_FACE_TITLE_LEFT_PCT), ending where m15pw's does;
+//   • the ability ROWS end at the strip's top (owner Q6, rect): on every
+//     print the box's window ends at 1866 px over the strip and its last
+//     row's badge (~1778–1823) and text (above ~1850) end above it —
+//     `loyaltyRows.rowsBottomPct`, which both renderers' row boxes and the
+//     creator's crowding note read (lib/cards/loyalty-rows.ts
+//     loyaltyRowsRect); the last row's stripe still runs on to the window's
+//     bottom right of the strip, as print's does (the renderers' rows foot,
+//     loyaltyRowsFootRect);
+//   • the strip's two texts as on the plain modal bodies (MDFC_FLIPSIDE_*:
+//     white on the front's dark strip, dark on the back's light one) and the
+//     strip RIDER in the other face's colour — the plain modal bodies' own
+//     pieces (the strip's pixels inside the rider cut are theirs, byte for
+//     byte; the builder proves it);
+//   • a back: WHITE name and type ink on the dark bars (STX #153 b Lukka),
+//     its cost printed (a modal back keeps it), no colour indicator (no
+//     modal back prints one), the shield and rows the front's.
+// No crown (a walker prints none), no pairs (4.6's walker pairs, then
+// 5.13g), no holofoil stamp (m15pw's notch would paint over the strip's
+// chevron; no modal body has one yet). Declared bodies (`dfc.walker`) with
+// no row in lib/cards/dfc.ts's tables yet: the editor's walker faces (5.13d)
+// bring the rows, so nothing is offered before them. Additions: no stored
+// card sits on them, no bump.
+// ---------------------------------------------------------------------------
+
+/** Where the modal walker bodies' ability rows END, %H (owner Q6): the
+ *  painted strip's keep-out top — its top outline at 1866 px less 4 px of
+ *  air for the lines' descenders (MDFC_STRIP_KEEP_OUT). */
+export const MDFC_WALKER_ROWS_BOTTOM_PCT = MDFC_STRIP_KEEP_OUT.topPct;
+
+const M15PWMDFCFRONT: FrameProfile = {
+  ...M15PW,
+  label: "Modal walker front",
+  dfc: { layout: "modal", role: "front", well: "left", walker: true },
+  title: {
+    ...M15PW.title,
+    rect: {
+      ...M15PW.title.rect,
+      leftPct: DFC_ICON_FACE_TITLE_LEFT_PCT,
+      widthPct: M15PW.title.rect.leftPct + M15PW.title.rect.widthPct - DFC_ICON_FACE_TITLE_LEFT_PCT,
+    },
+  },
+  loyaltyRows: { ...M15PW.loyaltyRows!, rowsBottomPct: MDFC_WALKER_ROWS_BOTTOM_PCT },
+  flipside: MDFC_FLIPSIDE_FRONT,
+};
+
+const M15PWMDFCBACK: FrameProfile = {
+  ...M15PWMDFCFRONT,
+  label: "Modal walker back",
+  dfc: { layout: "modal", role: "back", well: "left", walker: true },
+  title: { ...M15PWMDFCFRONT.title, colorHex: DFC_BACK_INK },
+  type: { ...M15PW.type, colorHex: DFC_BACK_INK },
+  flipside: MDFC_FLIPSIDE_BACK,
+};
+
+// ---------------------------------------------------------------------------
 // The borderless double-faced bodies (TODO 5.7): the DARK (`inverted`)
 // borderless look — 98 of the 134 plain borderless transform / modal
 // printings (Scryfall 2026-10-14: ECL #285–291, FIN #317–399 / #525–544,
@@ -11246,6 +11320,23 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   },
   m15mdfclandfront: { ...M15MDFCLANDFRONT, collector: M15_COLLECTOR, overlays: [MDFC_STRIP_RIDER_LAND_FRONT] },
   m15mdfclandback: { ...M15MDFCLANDBACK, collector: M15_COLLECTOR, overlays: [MDFC_STRIP_RIDER_LAND_BACK] },
+  // The modal walker bodies (TODO 5.13c): m15pw's entry — the see-through
+  // colourless walker as ONE picture under the frame, its collector line
+  // with the © slot on line 2 — with the plain modal bodies' strip riders
+  // (the strip's pixels inside the rider cut are theirs: the published
+  // pieces lie on these masters 1:1). No stamp, no crown, no pairs.
+  m15pwmdfcfront: {
+    ...M15PWMDFCFRONT,
+    underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
+    overlays: [MDFC_STRIP_RIDER_FRONT],
+    collector: M15PW_COLLECTOR,
+  },
+  m15pwmdfcback: {
+    ...M15PWMDFCBACK,
+    underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: UNDER_FRAME_RECT },
+    overlays: [MDFC_STRIP_RIDER_BACK],
+    collector: M15PW_COLLECTOR,
+  },
   // The borderless double-faced bodies (TODO 5.7): m15borderless's crowned
   // twins and split pairs, grafted (scripts/lib/dfc-borderless.mjs).
   m15borderlessdfcfront: { ...M15BORDERLESSDFCFRONT, crownMasters: true, twoColorMasters: ["split"] },

@@ -93,6 +93,9 @@ const TABLE: Record<FrameTemplate, [string, string, number]> = {
   ixalanlandback: ["1232x848", "3:2", 1.45],
   m15mdfcfront: ["1184x864", "4:3", 1.365],
   m15mdfcback: ["1184x864", "4:3", 1.365],
+  // The modal walker bodies (TODO 5.13c): m15pw's slot.
+  m15pwmdfcfront: ["880x1168", "3:4", 0.755],
+  m15pwmdfcback: ["880x1168", "3:4", 0.755],
   m15mdfclandfront: ["1184x864", "4:3", 1.365],
   m15mdfclandback: ["1184x864", "4:3", 1.365],
   m15borderlessdfcfront: ["896x1168", "3:4", 0.774],

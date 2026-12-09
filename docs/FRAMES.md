@@ -16113,9 +16113,107 @@ list, the seed list and everything ticked).
 - **The rows' bottom** (owner Q6): `FrameProfile.loyaltyRows.rowsBottomPct`
   ends the ability rows above the rules slot's bottom
   (`LoyaltyRowsInput.rowsBottomPct`, `loyaltyRowsRect`) — the modal walker
-  bodies' rows stop at the flipside strip's top. No frame declares it: 5.13c
-  declares it with both renderers' row boxes reading `loyaltyRowsRect` (a
-  test fails on a declaration until then).
+  bodies' rows stop at the flipside strip's top. The modal walker bodies
+  declare it (5.13c, below), with both renderers' row boxes reading
+  `loyaltyRowsRect` (a test holds every other frame to none).
+
+### The modal walker bodies (5.13c)
+
+TODO 5.13c, 2026-12-09 (`feat/dfc-walker-modal`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"). Two templates for the PLANESWALKER faces of a modal
+double-faced card — `m15pwmdfcfront` and `m15pwmdfcback` — declared walker
+bodies (`dfc: { layout: "modal", role, well: "left", walker: true }`) with
+NO row in `lib/cards/dfc.ts`'s tables yet: the editor's walker faces (5.13d)
+bring the rows, the chips and the gates' admission together, so nothing is
+offered and nothing moves before them, ticked or not (0 px on every other
+card; no bump, no sweep, no badge). The compare page and the walk-through
+reach them already: a back body's paired front is found by the printing's
+front type (`frontBodyFor` — a walker front the walker front body), a walker
+back is compared with the printing's back scan although the import still
+drops that face (5.13e).
+
+**Print** (Scryfall PNGs at 745 × 1040 resized to 1500 × 2100; the research's
+`measurements.json` "modal"): STX #156 Rowan // Will, STX #153 Mila // Lukka,
+KHM #114 Valki // Tibalt and their prerelease / List reprints are the 2015
+walker frame — m15pw's bars (title 77–192, type 1180–1295), its ability
+window, rows and shield — with the modal pieces where the M15 modal frame
+has them: the drop HOUSING at the title bar's left (m15mdfc's moved +1…+4,
+−27…−28), the flipside STRIP in the box's bottom-left corner on m15mdfc's
+rows (dy 0 ± 1, the chevron's tip ≈ 700), the window ending at 1866 over the
+strip and at 1920 right of it, the last row's badge (~1778–1823) and text
+(above ~1850) ending above the strip, and a BACK's bars dark with its box
+the front's (INR #230 / #197 read the same box on both faces).
+
+**The masters** are PipGlyph's own derivation
+(`scripts/build-mdfc-walker-frames.mjs`, every number in
+`scripts/lib/mdfc-walker.mjs`; bucket only): the published `m15pw/<key>`
+master with, in order,
+
+| step | what | numbers |
+|---|---|---|
+| back's bars | m15pw's title and type bars (CC's walker Title / Type masks) × the MODAL back's own dark ratio per channel (CC's modal back over its front — a per-channel multiply of one texture, interquartile ≤ 0.023 but `m`'s blue 0.05) × `MDFC_BACK_TONES`' bar gain | `MODAL_DARK_RATIO`, `BACK_BAR_RAMP_LO` (the gain fades from 10 luma above each key's bar face to none at 255, so the bevel's light top line keeps part of its light, as CC's back does) |
+| housing | the published `m15mdfcfront/<key>` (front) or `m15mdfcback/<key>` (back) drop moved (+2, −27): its disc to the rim band's outer edge (centre 139.5, 160.5 in the modal master, r 72), its tip (the band's measured left edge row by row), and on the bar's rows its outline and concave shade to r 86, faded over 8 px into the walker's bar; the drop's LOWER band flat in its own colour (the modal master paints the M15 window's corner there) | `HOUSING` |
+| rim bend | the walker's left rim leaves the DROP on print, not the bar's end: rows 176–231, from x 60, the master's own frame 70 rows lower — its silver as it is, its straight rim moved sideways onto print's outline (the median of six faces, 20 px right of the master's at row 200, on it again from ~230) — faded into the master over 6 rows; rows 150–175 left of the drop the border's black (print's drop meets the border there) | `RIM_BEND` |
+| strip | the same modal master's tab through CC's Flipside mask (`img/frames/modal/regular/reminder.svg`) on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar: the walker's rounded box corner dips 1–2 px below the strip there) | `FOOT` |
+
+Every pixel outside the graft rects (`GRAFT_RECTS`) is m15pw's byte for byte
+but a back's bars (the run refuses anything else), and inside the 5.1c
+rider cut the strip is the modal master's own — so the published strip
+riders `m15mdfcfront/strip/<key>` and `m15mdfcback/strip/<key>` lie on these
+masters 1:1 and the profiles draw THOSE pieces (no new rider objects). The
+back's bars land on the published `m15mdfcback` bars within 1 per channel
+(r 193,75,45: STX #153 b Lukka reads 100–108 luma on its bars, ours 98 — the
+spell modal backs' tone). Keys w u b r g m from their own masters; `c` the
+see-through colourless walker (`m15pw/c`) with the see-through modal frame's
+pieces (`m15mdfc*/c`, 5.11a) — a stand-in, no colourless modal walker was
+printed (its band is the modal frame's opaque grey over the walker's
+translucent rim). No pairs (4.6's walker pairs, then 5.13g), no crown (a
+walker prints none). 28 objects (14 PNG + 14 WebP), each WebP's alpha its
+PNG's.
+
+**The profiles** (`lib/cards/template-layout.ts` `M15PWMDFCFRONT` /
+`M15PWMDFCBACK`): M15PW — its slots, sizes, shield (`m15pw/loyalty/<key>`,
+the master's own shield is untouched), stripes, the see-through `c` as ONE
+picture, `M15PW_COLLECTOR` — with the name from the housing's inset
+(`DFC_ICON_FACE_TITLE_LEFT_PCT`; prints 247–254 px) to m15pw's right edge,
+the strip's texts (`MDFC_FLIPSIDE_FRONT` / `_BACK`: white on the front's dark
+strip, dark on the back's light one), the strip riders, and on the back
+WHITE name and type ink on the dark bars, its cost printed (a modal back
+keeps it), no indicator (no modal back prints one).
+
+**The rows end at the strip's top** (owner Q6, `rect`):
+`loyaltyRows.rowsBottomPct` = `MDFC_STRIP_KEEP_OUT`'s top (88.67 %H — the
+strip's top outline at 1866 px less 4 px of air). The rows are laid out,
+drawn and judged in `loyaltyRowsRect` alone: both renderers' row boxes (its
+bottom-right corner square), the foil stripes' sheens, the badges
+(card-absolute, from the cut box) and the creator's crowding note (one-line
+rows meet at 5 here, 6 on m15pw — `tests/unit/creator/walker-crowding
+.test.ts`). Print's LAST stripe still runs on to the window's bottom beside
+the strip (the band right of the chevron reads the last row's colour): both
+renderers draw it as the rows' FOOT (`loyaltyRowsFootRect`, the slot below
+the rows' box, in `lastLoyaltyStripeHex`) UNDER the frame, right after the
+art, so the master's strip and rims clip it to the window — never above the
+strip (a stripe over the strip would wash it). Every other frame has no rows
+bottom and draws exactly as before. Parity cases `m15pwmdfcfront/r/
+planeswalker-long` and `m15pwmdfcback/r/mdfc-short@strip`; the foot carries
+no foil sheen of its own (the full-card sheen covers it, as the art).
+
+**References** (`frame-references.json`): front `r` STX #156 a Rowan (+ its
+prerelease), back `r` STX #153 b Lukka (+ prerelease, The List); every other
+combo null — STX #156 b Will (u) prints the TALL box (5.13f) and KHM #114 b
+Tibalt is a B|R pair (5.13g). The pin check takes a walker-face printing on a
+walker body (a planeswalker on the face under test; any other face is
+refused by name) and the signature test holds their references to that
+until the registry names the bodies (5.13e). The rest are ticked by eye on
+the review sheet (owner Q11; `design-backup/dfc-walkers/5.13c/`).
+
+**What waits:** the editor (5.13d: the table rows, the chips, the front's
+row editor keyed by the face type, the back's row editor as a view of its
+rules text — Q4), the import and registry (5.13e), the tall twins (5.13f),
+the pairs (5.13g), the holofoil stamp (m15pw's notch would paint over the
+strip's chevron: a notch cut from these masters is its own piece — an owner
+question), and the borderless faces (5.13x).
 
 ### The editor (5.2)
 

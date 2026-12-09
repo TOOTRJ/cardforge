@@ -17832,6 +17832,283 @@
       "the oval sits 7 px higher than M15's (45.54/91.39/8.94×3.2 %: 683–817 × 1919–1986), where CC's walker piece holds its hologram; cut to transparent plus 2 px like M15's"
     ]
   },
+  "m15pwmdfcback": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mdfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with the published m15mdfcback masters' housing and flipside strip grafted in (Card Conjurer imports: see \"m15mdfcback\"), the bars darkened by Card Conjurer's modal back's own per-channel dark ratio times MDFC_BACK_TONES",
+    "output": "1500x2100, the walker master's corners, webp q90 with the PNG's alpha exactly",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "m15mdfcback/w.png@b7719dd5078d (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/w.png@eb5062a43b8e (dark ratio)",
+        "cc:img/frames/modal/regular/wb.png@7683db5bd3fd (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "m15mdfcback/u.png@614d4ac5ee3a (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/u.png@ba9a7f474b8f (dark ratio)",
+        "cc:img/frames/modal/regular/ub.png@1316a9791b0e (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "m15mdfcback/b.png@920c5fdef966 (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/b.png@ca71d843cce7 (dark ratio)",
+        "cc:img/frames/modal/regular/bb.png@6b659ab48cb8 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "m15mdfcback/r.png@98edbac641a6 (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/r.png@974cf298eef6 (dark ratio)",
+        "cc:img/frames/modal/regular/rb.png@e57cc13a43d5 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "m15mdfcback/g.png@da8ce5890100 (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/g.png@61e66b9146c0 (dark ratio)",
+        "cc:img/frames/modal/regular/gb.png@7ad3287de354 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "m15mdfcback/m.png@457d534614bb (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/m.png@c92088393f85 (dark ratio)",
+        "cc:img/frames/modal/regular/mb.png@82a6f4791357 (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "c": [
+        "m15pw/c.png@8836e8a11bf7",
+        "m15mdfcback/c.png@c873bca773bf (housing, strip)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png@6adffdc39465 (mask)",
+        "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png@6c060445df7c (mask)",
+        "cc:img/frames/modal/regular/a.png@436ac615d9d9 (dark ratio)",
+        "cc:img/frames/modal/regular/ab.png@9c08d48a166a (dark ratio)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "bars": 306792,
+        "housing": 18352,
+        "rimBend": 2310,
+        "border": 183,
+        "strip": 51225
+      },
+      "u": {
+        "bars": 306818,
+        "housing": 18427,
+        "rimBend": 2324,
+        "border": 183,
+        "strip": 51223
+      },
+      "b": {
+        "bars": 306807,
+        "housing": 18360,
+        "rimBend": 2417,
+        "border": 183,
+        "strip": 51216
+      },
+      "r": {
+        "bars": 306817,
+        "housing": 18385,
+        "rimBend": 2380,
+        "border": 183,
+        "strip": 51225
+      },
+      "g": {
+        "bars": 306823,
+        "housing": 18436,
+        "rimBend": 2343,
+        "border": 183,
+        "strip": 51220
+      },
+      "m": {
+        "bars": 306816,
+        "housing": 18542,
+        "rimBend": 2326,
+        "border": 183,
+        "strip": 51225
+      },
+      "c": {
+        "bars": 306756,
+        "housing": 19870,
+        "rimBend": 2538,
+        "border": 183,
+        "strip": 51224
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/modal/regular/a.png",
+      "cc:img/frames/modal/regular/ab.png",
+      "cc:img/frames/modal/regular/b.png",
+      "cc:img/frames/modal/regular/bb.png",
+      "cc:img/frames/modal/regular/g.png",
+      "cc:img/frames/modal/regular/gb.png",
+      "cc:img/frames/modal/regular/m.png",
+      "cc:img/frames/modal/regular/mb.png",
+      "cc:img/frames/modal/regular/r.png",
+      "cc:img/frames/modal/regular/rb.png",
+      "cc:img/frames/modal/regular/reminder.svg",
+      "cc:img/frames/modal/regular/u.png",
+      "cc:img/frames/modal/regular/ub.png",
+      "cc:img/frames/modal/regular/w.png",
+      "cc:img/frames/modal/regular/wb.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerMaskTitle.png",
+      "cc:img/frames/planeswalker/regular/planeswalkerMaskType.png",
+      "m15mdfcback/b.png",
+      "m15mdfcback/c.png",
+      "m15mdfcback/g.png",
+      "m15mdfcback/m.png",
+      "m15mdfcback/r.png",
+      "m15mdfcback/u.png",
+      "m15mdfcback/w.png",
+      "m15pw/b.png",
+      "m15pw/c.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; its title and type bars (Card Conjurer's walker Title and Type masks) multiplied per channel by the modal back's dark ratio (MODAL_DARK_RATIO: Card Conjurer's modal back over its front, the bar face's median) times MDFC_BACK_TONES' bar gain, faded to ×1 between BACK_BAR_RAMP_LO (10 luma above the key's bar face) and 255 luma; the m15mdfcback master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print (RIM_BEND: rows 176–231, the master's own frame 70 rows lower — its silver as it is, its straight rim moved sideways onto the prints' outline — faded over the last 6 rows), and on rows 150–175 the border's black left of the drop (the walker's silver and outline there, as print's drop meets the border); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
+    "notes": [
+      "modal walker back: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700), the bars dark (STX #153 b Lukka's red 100 luma, ours 98), the ability box the front's",
+      "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
+      "the strip's pixels inside the 5.1c rider cut are m15mdfcback's own (checked by the run), so the published m15mdfcback/strip/<key> riders draw on these masters 1:1 — no pieces of their own",
+      "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key>"
+    ]
+  },
+  "m15pwmdfcfront": {
+    "source": "pipglyph",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "converter": "scripts/build-mdfc-walker-frames.mjs",
+    "derivedFrom": "the published m15pw masters of the frames bucket (Card Conjurer imports: see \"m15pw\") with the published m15mdfcfront masters' housing and flipside strip grafted in (Card Conjurer imports: see \"m15mdfcfront\")",
+    "output": "1500x2100, the walker master's corners, webp q90 with the PNG's alpha exactly",
+    "colors": {
+      "w": [
+        "m15pw/w.png@f632518e3aba",
+        "m15mdfcfront/w.png@6674303e036a (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "u": [
+        "m15pw/u.png@7a57a3615695",
+        "m15mdfcfront/u.png@2f32e057e9ec (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "b": [
+        "m15pw/b.png@a74e6d0c64ec",
+        "m15mdfcfront/b.png@41a0abdd6da7 (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "r": [
+        "m15pw/r.png@41f5763269a3",
+        "m15mdfcfront/r.png@1316b8491ceb (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "g": [
+        "m15pw/g.png@ee7fad65f579",
+        "m15mdfcfront/g.png@c65d083637a9 (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "m": [
+        "m15pw/m.png@afa182a713d7",
+        "m15mdfcfront/m.png@854bbfb45953 (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ],
+      "c": [
+        "m15pw/c.png@8836e8a11bf7",
+        "m15mdfcfront/c.png@a42754388c8d (housing, strip)",
+        "cc:img/frames/modal/regular/reminder.svg@66f11866d0ea (mask)"
+      ]
+    },
+    "changedPixels": {
+      "w": {
+        "housing": 18042,
+        "rimBend": 2311,
+        "border": 183,
+        "strip": 51491
+      },
+      "u": {
+        "housing": 18296,
+        "rimBend": 2324,
+        "border": 183,
+        "strip": 51491
+      },
+      "b": {
+        "housing": 18466,
+        "rimBend": 2417,
+        "border": 183,
+        "strip": 51482
+      },
+      "r": {
+        "housing": 18401,
+        "rimBend": 2380,
+        "border": 183,
+        "strip": 51493
+      },
+      "g": {
+        "housing": 18430,
+        "rimBend": 2343,
+        "border": 183,
+        "strip": 51485
+      },
+      "m": {
+        "housing": 18280,
+        "rimBend": 2326,
+        "border": 183,
+        "strip": 51493
+      },
+      "c": {
+        "housing": 19870,
+        "rimBend": 2538,
+        "border": 183,
+        "strip": 51492
+      }
+    },
+    "sourceFiles": [
+      "cc:img/frames/modal/regular/reminder.svg",
+      "m15mdfcfront/b.png",
+      "m15mdfcfront/c.png",
+      "m15mdfcfront/g.png",
+      "m15mdfcfront/m.png",
+      "m15mdfcfront/r.png",
+      "m15mdfcfront/u.png",
+      "m15mdfcfront/w.png",
+      "m15pw/b.png",
+      "m15pw/c.png",
+      "m15pw/g.png",
+      "m15pw/m.png",
+      "m15pw/r.png",
+      "m15pw/u.png",
+      "m15pw/w.png"
+    ],
+    "transforms": "native 1500x2100, no resample: the published m15pw master whole; the m15mdfcfront master's HOUSING moved (+2, -27) onto the walker's bar: the drop's disc (centre 139.5, 160.5, radius 72 — its rim band's outer edge), its tip (the band's measured left edge), and on the bar's rows its outline and concave shade to radius 86, fading over 8 px; a premultiplied lerp; the lower band of the drop flat (its own colour, below row 180.5 within 40 px of the centre's column, r 61.5–72: the M15 frame's window corner sits there on the modal master); the walker's left rim under the housing bent onto print (RIM_BEND: rows 176–231, the master's own frame 70 rows lower — its silver as it is, its straight rim moved sideways onto the prints' outline — faded over the last 6 rows), and on rows 150–175 the border's black left of the drop (the walker's silver and outline there, as print's drop meets the border); the same master's flipside STRIP through img/frames/modal/regular/reminder.svg on its own rows, and the box's foot under it left of the chevron (x 44–650 × y 1950–1976, the black bottom bar)",
+    "notes": [
+      "modal walker front: the walker frame (m15pw) with the modal double-faced pieces where print has them — STX #156 Rowan // Will, STX #153 Mila // Lukka, KHM #114 Valki // Tibalt and their promos (research 2026-12-05, design-backup/dfc-walkers): the housing m15mdfc's moved (+1…+4, −27…−28), the strip on m15mdfc's rows (dy 0 ± 1, chevron tip ≈ 700)",
+      "c = the see-through colourless walker (m15pw/c) with the see-through modal frame's pieces (m15mdfc*/c, TODO 5.11a) — a stand-in, no colourless modal walker was printed; no pairs and no crown",
+      "the strip's pixels inside the 5.1c rider cut are m15mdfcfront's own (checked by the run), so the published m15mdfcfront/strip/<key> riders draw on these masters 1:1 — no pieces of their own",
+      "the loyalty shield is the walker master's, untouched: the profile draws m15pw/loyalty/<key>"
+    ]
+  },
   "m15snow": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

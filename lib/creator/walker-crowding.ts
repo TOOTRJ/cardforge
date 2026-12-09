@@ -17,7 +17,10 @@
 // With EQUAL one-line abilities, each with a cost, it starts where the rows
 // are closer than a "+" badge's rim is tall (108 px at HD): from 6 rows on
 // m15pw and the regular borderless walker (a 594 px box: 99 px each), 7 on
-// the tall borderless one (732 px: 105). MIXED rows reach it from about 5
+// the tall borderless one (732 px: 105), 5 on the modal walker bodies, whose
+// rows end at the flipside strip's top (TODO 5.13c, owner Q6: a 537 px box —
+// the frame's rows bottom, which layoutProfileLoyaltyRows reads, so the note
+// judges the rows the bake draws). MIXED rows reach it from about 5
 // (a long ability takes the room its short neighbours' badges need) — which
 // is why the card's own rows are laid out rather than a count compared. No
 // printed walker has that many rows.

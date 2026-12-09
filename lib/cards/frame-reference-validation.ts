@@ -229,11 +229,21 @@ export function validateReferenceForCombo(
 
   if (isDfcBackBody(template)) {
     const dropped = droppedFaceOf(card);
+    // A WALKER back body (TODO 5.13c, the modal walker back) IS a
+    // planeswalker back: the import still drops that face (until 5.13e), but
+    // the printing's back scan is what the row compares — and any other
+    // back is no reference for it.
+    const walkerBody = dfcBodyOf(template)?.walker === true;
+    const backIsWalker = parseTypeLine(card.card_faces?.[1]?.type_line).card_type === "planeswalker";
     if (!hasBackFaceImage(card)) {
       errors.push(
         `${card.name} has no second face with its own scan; the ${label} frame is a back face, compared with the printing's back.`,
       );
-    } else if (dropped) {
+    } else if (walkerBody && !backIsWalker) {
+      errors.push(
+        `${card.card_faces?.[1]?.name ?? card.name} isn't a planeswalker; the ${label} frame is a planeswalker back.`,
+      );
+    } else if (dropped && !(walkerBody && dropped === "walker-face")) {
       // The import keeps only the front of a double-faced token or a Role
       // card (TODO 1.23) — and of a printing with a planeswalker face (5.4;
       // the walker bodies wait, 5.13): there is no stored back for the row
@@ -378,6 +388,11 @@ export function validateReferenceForCombo(
     // master standing in (D2); the land pair's `c` is its one master.
     errors.push(`${card.name} isn't an Artifact; the colourless ${label} row is the artifact master standing in and verifies against an artifact print only.`);
   }
+  // A WALKER front body (TODO 5.13c, the modal walker front) dresses a
+  // planeswalker front face only.
+  if (dfcBodyOf(template)?.walker === true && frontFaceType(card).cardType !== "planeswalker") {
+    errors.push(`${card.card_faces?.[0]?.name ?? card.name} isn't a planeswalker; the ${label} frame is a planeswalker front.`);
+  }
 
   // A transform / modal printing is the double-faced kind (TODO 5.4): on a
   // double-faced body of that very kind it fits; on any other template it
@@ -395,7 +410,11 @@ export function validateReferenceForCombo(
   } else if (
     !templateSupportsKind(template, kind) &&
     !dfcFrontDressesKind(template, kind) &&
-    !(dfcLayoutForKind(kind) && dfcKindFor(template) === kind)
+    !(dfcLayoutForKind(kind) && dfcKindFor(template) === kind) &&
+    // A walker FRONT body (TODO 5.13c) dresses a planeswalker front face —
+    // what the import reads a walker-faced printing as until it lands
+    // walker faces (5.13e); the Modal kind takes it with the editor (5.13d).
+    !(kind === "planeswalker" && dfcBodyOf(template)?.walker === true && dfcBodyOf(template)?.role === "front")
   ) {
     if (resolvedTemplate === template && !KIND_DEFS[kind].layoutTemplates) {
       warnings.push(

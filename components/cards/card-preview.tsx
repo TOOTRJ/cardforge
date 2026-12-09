@@ -53,9 +53,12 @@ import {
   type FoilArtSource,
 } from "@/lib/cards/foil-finish";
 import {
+  lastLoyaltyStripeHex,
   layoutProfileLoyaltyRows,
   loyaltyBadgesDrawing,
   loyaltyRowsDrawing,
+  loyaltyRowsFootRect,
+  loyaltyRowsRect,
   type LoyaltyRowsLayout,
 } from "@/lib/cards/loyalty-rows";
 import { gapBefore, hangIndentPx, pipTopOf, wordWidthPx, type RulesBlock, type RulesLayout, type RulesMetrics } from "@/lib/cards/rules-layout";
@@ -1213,6 +1216,24 @@ function CardFace({
     () => (showsHintRows ? layoutProfileLoyaltyRows(layout, EDITOR_LOYALTY_HINT, aspect, rowsStamp) : null),
     [showsHintRows, layout, aspect, rowsStamp],
   );
+  // The box the rows fill (lib/cards/loyalty-rows.ts loyaltyRowsRect): the
+  // rules slot, ended at the frame's rows bottom where it declares one (the
+  // modal walker bodies, at the strip's top — TODO 5.13c, owner Q6), and
+  // below it the last stripe's FOOT, drawn under the frame — the bake's twin.
+  const rowsRect = loyaltyRowsRect(layout);
+  const rowsSlot = rowsRect === layout.rules.rect ? layout.rules : { ...layout.rules, rect: rowsRect };
+  const rowsFootRect = loyaltyRowsFootRect(layout);
+  const rowsDrawnCount = textless || layout.chapters || !layout.loyaltyRows
+    ? 0
+    : loyaltyRowsLayout
+      ? loyaltyAbilities.length
+      : hintRowsLayout
+        ? EDITOR_LOYALTY_HINT.length
+        : 0;
+  const rowsFoot =
+    rowsFootRect && layout.loyaltyRows && rowsDrawnCount > 0
+      ? { rect: rowsFootRect, hex: lastLoyaltyStripeHex(layout.loyaltyRows, rowsDrawnCount) }
+      : null;
   // Saga chapter rail content — same structured-first resolution — and the
   // printed rail laid out for it (lib/cards/saga-rail.ts sagaRail: the
   // reminder block, the content-sized rows, the badge stacks), drawn at the
@@ -1511,6 +1532,14 @@ function CardFace({
           painted ring overlaps its edge (the bake's twin). */}
       {basicSymbolPlan && basicSymbolPlan.slot.style === "disc" ? (
         <BasicSymbolDisc plan={basicSymbolPlan} colorKey={colorKey} aspect={aspect} />
+      ) : null}
+
+      {/* The ability rows' foot (TODO 5.13c, loyaltyRowsFootRect): the last
+          stripe below a rows box that ends above the slot — under the frame,
+          so the master's strip clips it to the window; the bake's twin.
+          Nothing on any other frame. */}
+      {rowsFoot ? (
+        <div aria-hidden data-rows-foot="" style={{ ...rectStyle(rowsFoot.rect), zIndex: 0, background: rowsFoot.hex }} />
       ) : null}
 
       {/* Frame PNG — above the art so its painted slot border is on top. */}
@@ -2022,7 +2051,8 @@ function CardFace({
       ) : layout.loyaltyRows && loyaltyRowsLayout ? (
         <LoyaltyRows
           pipOverrides={pipOverrides}
-          slot={layout.rules}
+          slot={rowsSlot}
+          footed={rowsFoot !== null}
           rows={layout.loyaltyRows}
           abilities={loyaltyAbilities}
           rowsLayout={loyaltyRowsLayout}
@@ -2034,7 +2064,8 @@ function CardFace({
         // black box. Never rendered in the gallery or the bake.
         <LoyaltyRows
           pipOverrides={pipOverrides}
-          slot={layout.rules}
+          slot={rowsSlot}
+          footed={rowsFoot !== null}
           rows={layout.loyaltyRows}
           abilities={EDITOR_LOYALTY_HINT}
           rowsLayout={hintRowsLayout}
@@ -4102,8 +4133,13 @@ function LoyaltyRows({
   pipOverrides = null,
   placeholder = false,
   foil = null,
+  footed = false,
 }: {
   slot: TextSlot;
+  /** The last stripe runs on below the box (loyaltyRowsFootRect, TODO
+   *  5.13c): the box's bottom-right corner is square, so stripe and foot
+   *  meet flush. */
+  footed?: boolean;
   rows: NonNullable<FrameProfile["loyaltyRows"]>;
   abilities: LoyaltyAbility[];
   rowsLayout: LoyaltyRowsLayout;
@@ -4140,6 +4176,7 @@ function LoyaltyRows({
         fontFamily: CARD_FONT,
         color: slot.colorHex,
         borderRadius: "1.2cqw",
+        ...(footed ? { borderBottomRightRadius: 0 } : {}),
       }}
     >
       {abilities.map((ab, i) => (

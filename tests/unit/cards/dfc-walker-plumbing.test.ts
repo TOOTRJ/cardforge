@@ -26,7 +26,7 @@ import { anatomyOn } from "@/lib/cards/anatomy";
 import { dfcIconOf } from "@/lib/cards/faces";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { layoutLoyaltyRows, layoutProfileLoyaltyRows, loyaltyRowsRect, rowsRectAbove } from "@/lib/cards/loyalty-rows";
-import { DFC_ICON_RIDER, getFrameProfile } from "@/lib/cards/template-layout";
+import { DFC_ICON_RIDER, MDFC_FLIPSIDE_FRONT, getFrameProfile } from "@/lib/cards/template-layout";
 import {
   TALL_WALKER_MIN_ROWS,
   WALKER_ROW_TWINS,
@@ -80,12 +80,16 @@ describe("the walker face kind", () => {
     expect(transformBackBodyFor("arrows", "planeswalker")).toBeNull();
   });
 
-  it("no profile declares a walker body yet, and the face kind of every body is its land / spell flag", () => {
+  it("the modal walker bodies (5.13c) are the only walker bodies declared — with no table row yet — and the face kind of every body is its land / walker / spell flag", () => {
+    const walkers = FRAME_TEMPLATE_VALUES.filter((template) => dfcBodyOf(template)?.walker);
+    expect(walkers).toEqual(["m15pwmdfcfront", "m15pwmdfcback"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const body = dfcBodyOf(template);
-      expect(body?.walker, template).toBeUndefined();
-      expect(dfcBodyFaceKind(template), template).toBe(body ? (body.land ? "land" : "spell") : null);
+      expect(dfcBodyFaceKind(template), template).toBe(body ? (body.land ? "land" : body.walker ? "walker" : "spell") : null);
     }
+    // Declared, never named by the body tables until the editor's walker
+    // faces (5.13d): no face derives them, so nothing is offered.
+    for (const template of walkers) expect(isDeclaredDfcBody(template), template).toBe(false);
   });
 
   it("a face type HAS a body when any look and family has one for the layout and role — the six do, the planeswalker not yet", () => {
@@ -116,10 +120,15 @@ describe("the walker face kind", () => {
     for (const template of FRAME_TEMPLATE_VALUES) expect(dfcFrontDressesKind(template, "planeswalker"), template).toBe(false);
   });
 
-  it("a back body's paired front for a walker front face: the spell front, as before (no walker front exists)", () => {
+  it("a back body's paired front for a walker front face: the transform's spell front (no transform walker front exists); the modal walker front since 5.13c", () => {
     expect(frontBodyFor("m15dfcback", "planeswalker")).toBe("m15dfcfront");
     expect(frontBodyFor("m15dfcbackleft", "planeswalker", "sunmoon")).toBe("m15dfcfront");
-    expect(frontBodyFor("m15mdfcback", "planeswalker")).toBe("m15mdfcfront");
+    // (The compare page and the walk-through pair a modal back with the
+    // front its printing's front face wears: a walker front the walker body.)
+    expect(frontBodyFor("m15mdfcback", "planeswalker")).toBe("m15pwmdfcfront");
+    expect(frontBodyFor("m15mdfcback", "creature")).toBe("m15mdfcfront");
+    expect(frontBodyFor("m15pwmdfcback", "creature")).toBe("m15mdfcfront");
+    expect(frontBodyFor("m15pwmdfcback", "planeswalker")).toBe("m15pwmdfcfront");
     expect(frontBodyFor("m15dfclandback", "land")).toBe("m15dfclandfront");
   });
 });
@@ -303,17 +312,22 @@ describe("the walker box's two heights, keyed by template (owner Q5)", () => {
   });
 });
 
-describe("the rows' bottom (owner Q6) — read by the layout, declared by no frame until 5.13c", () => {
+describe("the rows' bottom (owner Q6) — read by the layout, declared by the modal walker bodies (5.13c)", () => {
   const ABILITIES = [
     { cost: "+1", text: "Draw a card." },
     { cost: "−2", text: "Deal 3 damage to any target." },
     { cost: "−7", text: "You get an emblem with a long text that wraps over a few lines of the box." },
   ];
 
-  it("no profile declares one — 5.13c declares it WITH both renderers' row boxes reading loyaltyRowsRect", () => {
+  it("only the modal walker bodies declare one — at the strip's top, both renderers' row boxes reading loyaltyRowsRect (tests/unit/render/mdfc-walker-rows-bake.test.tsx)", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       const rows = getFrameProfile(template).loyaltyRows;
       if (!rows) continue;
+      if (template === "m15pwmdfcfront" || template === "m15pwmdfcback") {
+        expect(rows.rowsBottomPct, template).toBe(MDFC_FLIPSIDE_FRONT.keepOut.topPct);
+        expect(loyaltyRowsRect(getFrameProfile(template)).heightPct, template).toBeLessThan(getFrameProfile(template).rules.rect.heightPct);
+        continue;
+      }
       expect(rows.rowsBottomPct, template).toBeUndefined();
       expect(loyaltyRowsRect(getFrameProfile(template)), template).toBe(getFrameProfile(template).rules.rect);
     }

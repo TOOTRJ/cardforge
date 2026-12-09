@@ -347,6 +347,34 @@ export function loyaltyRowsRect(layout: Pick<FrameProfile, "rules" | "loyaltyRow
   return rowsRectAbove(layout.rules.rect, layout.loyaltyRows?.rowsBottomPct);
 }
 
+/**
+ * The rows' FOOT (TODO 5.13c): where a frame ends its ability rows above its
+ * rules slot's bottom (`loyaltyRows.rowsBottomPct` — the modal walker bodies,
+ * at the flipside strip's top, owner Q6), print's LAST stripe still runs on
+ * below them to the window's bottom wherever the window is open beside the
+ * strip (STX #156 a, STX #153 b: the band right of the strip's chevron reads
+ * the last row's colour). The rect from the rows' bottom to the slot's
+ * bottom, across the slot — both renderers draw it in the last row's stripe
+ * colour UNDER the frame (after the art), so the master's strip and rims
+ * clip it to the window; null on every frame without a rows bottom, which
+ * draws nothing new.
+ */
+export function loyaltyRowsFootRect(layout: Pick<FrameProfile, "rules" | "loyaltyRows">): Rect | null {
+  const rows = loyaltyRowsRect(layout);
+  const slot = layout.rules.rect;
+  if (rows === slot) return null;
+  const rowsBottom = rows.topPct + rows.heightPct;
+  const slotBottom = slot.topPct + slot.heightPct;
+  if (!(rowsBottom < slotBottom)) return null;
+  return { ...slot, topPct: rowsBottom, heightPct: slotBottom - rowsBottom };
+}
+
+/** The stripe colour of the last of `count` ability rows (rows alternate
+ *  A, B, A … from the first). */
+export function lastLoyaltyStripeHex(rows: Pick<NonNullable<FrameProfile["loyaltyRows"]>, "stripeAHex" | "stripeBHex">, count: number): string {
+  return (count - 1) % 2 === 0 ? rows.stripeAHex : rows.stripeBHex;
+}
+
 /** The box the frame's starting-loyalty shield is drawn in: its plate's
  *  (plateRect), else the value's own rect. null for a frame without one. */
 export function loyaltyShieldRect(layout: Pick<FrameProfile, "loyalty">): Rect | null {
@@ -689,7 +717,7 @@ export function layoutProfileLoyaltyRows(
     ...(stamp ? { stamp } : {}),
     ...(layout.symbolStyle ? { symbolStyle: layout.symbolStyle } : {}),
     // (The modal walker bodies' rows end at the strip's top, TODO 5.13a /
-    // 5.13c, owner Q6; no frame declares a rows bottom yet.)
+    // 5.13c, owner Q6 — the one frame family that declares a rows bottom.)
     ...(layout.loyaltyRows?.rowsBottomPct !== undefined ? { rowsBottomPct: layout.loyaltyRows.rowsBottomPct } : {}),
   });
 }

@@ -320,7 +320,10 @@ Rules and gotchas:
   (a planeswalker face derived the spell body by accident before 5.13a).
   `DFC_FACE_TYPES` holds the planeswalker; what a gate admits and a chip
   offers is the subset with a body (`dfcFaceTypeHasBody`, any look or
-  family) — so until a walker body exists (5.13b transform, 5.13c modal) a
+  family: a ROW of `bodyFor`'s tables — a body DECLARED on its profile but
+  in no row, as the modal walker bodies `m15pwmdfcfront` / `m15pwmdfcback`
+  are until the editor's walker faces, 5.13d, offers nothing) — so until a
+  walker body has its row a
   planeswalker face is refused as a TYPE in the old words and has no chip
   (not even while a back holds the type), and a walker body dresses a
   planeswalker face only (`dfcFrontTypeError`, `resolveDfcBackFace`) — a
@@ -2813,7 +2816,13 @@ Rules and gotchas:
   badges touch on its frame gets a note under its rows
   (`lib/creator/walker-crowding.ts`: read from `layoutProfileLoyaltyRows`,
   never a count compared — 9 one-line rows on `m15pw`, 11 on the tall
-  borderless box; nothing is blocked, no renderer reads it).
+  borderless box; nothing is blocked, no renderer reads it). A frame whose
+  rows END above its rules slot (`loyaltyRows.rowsBottomPct`: the modal
+  walker bodies, at the flipside strip's top — TODO 5.13c, owner Q6) is
+  laid out, drawn and judged in `loyaltyRowsRect` alone — both renderers'
+  row boxes and the note — and the last stripe runs on under the frame
+  beside the strip (`loyaltyRowsFootRect`); never size a row box from
+  `rules.rect` directly.
 - Creator fields and chips for a keyboard and a screen reader (TODO 3b.10 /
   3b.19 / 3b.24): a `FieldGroup` (`components/creator/field-group.tsx`) has
   ONE of three shapes, all the same look. `field` (default): one text input /

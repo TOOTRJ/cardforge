@@ -444,6 +444,11 @@ const PICKS: readonly Pick[] = [
   { from: "m15borderlessdfcback/u/transform-long", why: "borderless transform back: the ▼ well in the master, the indicator, white ink on the dark bars" },
   { from: "m15borderlessmdfcfront/wu/mdfc-long@pair-crown", why: "borderless modal front: the split pinline's crowned twin, the housing, the strip's white texts" },
   { from: "m15borderlessmdfcback/g/mdfc-long", why: "borderless modal back: its own cost, the light strip's dark texts, through the flip" },
+  // The modal walker bodies (TODO 5.13c): the ability rows end at the strip's
+  // top (loyaltyRowsRect, owner Q6) and the last stripe's FOOT runs on under
+  // the frame beside the strip (loyaltyRowsFootRect) — both renderers.
+  { from: "m15pwmdfcfront/r/planeswalker-long", why: "modal walker front (5.13c): the housing on the walker bar, the rows ending at the strip's top, the last stripe's foot under the frame, the strip's white texts" },
+  { from: "m15pwmdfcback/r/mdfc-short@strip", why: "modal walker back (5.13c): white ink on the dark bars, the rows' foot, the strip rider in the front's colour, through the flip" },
   { from: "m15tokentext/g/token-long", why: "token with a text box" },
   // Double-sided tokens (TODO 5.5 (c)): the back on its own token template
   // and colour, in the front's design — through the flip.

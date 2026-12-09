@@ -192,10 +192,13 @@ import {
   type FoilArtSource,
 } from "@/lib/cards/foil-finish";
 import {
+  lastLoyaltyStripeHex,
   layoutProfileLoyaltyRows,
   rowsStampKeepOut,
   loyaltyBadgesDrawing,
   loyaltyRowsDrawing,
+  loyaltyRowsFootRect,
+  loyaltyRowsRect,
   type LoyaltyRowsLayout,
 } from "@/lib/cards/loyalty-rows";
 import {
@@ -830,6 +833,17 @@ function CardImage({
   // (The borderless walkers' stamp arch, TODO 4.9d: the last row's text
   // keeps above it — rowsStampKeepOut.)
   const loyaltyLayout = layoutProfileLoyaltyRows(layout, loyaltyAbilities, aspect, rowsStampKeepOut(holoStamp));
+  // The box the rows fill (loyaltyRowsRect): the rules slot, ended at the
+  // frame's rows bottom where it declares one (the modal walker bodies, at
+  // the strip's top — TODO 5.13c, owner Q6), and below it the last stripe's
+  // FOOT, drawn under the frame — the preview's twin.
+  const rowsRect = loyaltyRowsRect(layout);
+  const rowsSlot = rowsRect === layout.rules.rect ? layout.rules : { ...layout.rules, rect: rowsRect };
+  const rowsFootRect = loyaltyRowsFootRect(layout);
+  const rowsFoot =
+    rowsFootRect && layout.loyaltyRows && !textless && !layout.chapters && loyaltyAbilities.length > 0
+      ? { rect: rowsFootRect, hex: lastLoyaltyStripeHex(layout.loyaltyRows, loyaltyAbilities.length) }
+      : null;
   // Saga chapter rail content — same structured-first resolution — and the
   // printed rail laid out for it (lib/cards/saga-rail.ts sagaRail: the
   // reminder block, the content-sized rows, the badge stacks), then its px
@@ -1164,6 +1178,12 @@ function CardImage({
       {basicSymbolPlan && basicSymbolPlan.slot.style === "disc"
         ? BasicSymbolDiscBake({ plan: basicSymbolPlan, colorKey, cardWidth: width, cardHeight: height })
         : null}
+
+      {/* The ability rows' foot (TODO 5.13c, loyaltyRowsFootRect): the last
+          stripe below a rows box that ends above the slot — after the art,
+          before the frame, so the master's strip clips it to the window;
+          the preview's twin. Nothing on any other frame. */}
+      {rowsFoot ? <div style={{ ...slotBox(rowsFoot.rect), display: "flex", background: rowsFoot.hex }} /> : null}
 
       {/* Frame PNG — above the art. A two-colour split frame draws its two
           halves as FrameSlice boxes instead (the preview's FrameLayer clips
@@ -1642,7 +1662,8 @@ function CardImage({
           : null
         : layout.loyaltyRows && loyaltyAbilities.length > 0
           ? LoyaltyRowsBake({
-              slot: layout.rules,
+              slot: rowsSlot,
+              footed: rowsFoot !== null,
               rows: layout.loyaltyRows,
               abilities: loyaltyAbilities,
               rowsLayout: loyaltyLayout,
@@ -3681,8 +3702,13 @@ function LoyaltyRowsBake({
   pipOverrides,
   symbols,
   foil = null,
+  footed = false,
 }: {
   slot: TextSlot;
+  /** The last stripe runs on below the box (loyaltyRowsFootRect, TODO
+   *  5.13c): the box's bottom-right corner is square — the preview's
+   *  twin. */
+  footed?: boolean;
   rows: NonNullable<FrameProfile["loyaltyRows"]>;
   abilities: LoyaltyAbility[];
   rowsLayout: LoyaltyRowsLayout;
@@ -3714,7 +3740,7 @@ function LoyaltyRowsBake({
   // already clips the preview's).
   const sheenCorners = (i: number) => ({
     ...(i === 0 ? { borderTopLeftRadius: radius, borderTopRightRadius: radius } : {}),
-    ...(i === last ? { borderBottomLeftRadius: radius, borderBottomRightRadius: radius } : {}),
+    ...(i === last ? { borderBottomLeftRadius: radius, borderBottomRightRadius: footed ? 0 : radius } : {}),
   });
   // The printed badges and colons (layout v75): card-absolute, in a layer
   // of their own after the rows — they straddle the frame's edge, outside
@@ -3733,6 +3759,7 @@ function LoyaltyRowsBake({
         color: slot.colorHex,
         zIndex: 20,
         borderRadius: radius,
+        ...(footed ? { borderBottomRightRadius: 0 } : {}),
       }}
     >
       {abilities.map((ab, i) => (

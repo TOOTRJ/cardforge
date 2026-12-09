@@ -6,7 +6,7 @@ import { frameMatchFromScryfall, frontFacePairFromScryfall, printsTwoColorFrame 
 import { TWO_COLOR_PAIRS, frameComboKey, framePairReferenceOptions } from "@/lib/cards/frame-reference-registry";
 import { withVerification } from "@/lib/creator/frame-resolve";
 import { validateReferenceForCombo } from "@/lib/cards/frame-reference-validation";
-import { backBodyFor, dfcIconFamilyFromEffects, dfcLookOf, templateHasBackFace } from "@/lib/cards/dfc";
+import { backBodyFor, dfcBodyOf, dfcIconFamilyFromEffects, dfcLookOf, templateHasBackFace } from "@/lib/cards/dfc";
 import { parseTypeLine } from "@/lib/scryfall/import-mapper";
 import type { FrameTemplate } from "@/types/card";
 
@@ -101,6 +101,16 @@ describe("frame registry references vs the signature registry (TODO 1.4 (c))", (
     const match = frameMatchFromScryfall(card);
     const { errors } = validateReferenceForCombo(card, row.template, row.colour);
     expect(errors, row.combo).toEqual([]);
+    // The modal walker bodies (TODO 5.13c): no row of lib/cards/dfc.ts's
+    // tables names them and the signature registry doesn't either until the
+    // editor and the import take walker faces (5.13d / 5.13e) — so their
+    // references are held to what they are: a modal printing whose face
+    // under test is a planeswalker.
+    if (dfcBodyOf(row.template)?.walker) {
+      expect(card.layout, row.combo).toBe("modal_dfc");
+      expect(parseTypeLine(card.card_faces?.[row.ref.face ?? 0]?.type_line).card_type, row.combo).toBe("planeswalker");
+      return;
+    }
     if (row.ref.face === 1) {
       // A back body's reference (TODO 5.1a; the pin check holds the same,
       // folded into 5.0b's back-body rules): the printing's FRONT resolves
