@@ -310,7 +310,9 @@ function lintDesign(
 ) {
   const lint = symbolMeanings ? lintCardDesign(card, { symbolMeanings }) : lintCardDesign(card);
   if (!layout) return lint;
-  const own = isAiDfcKind(layout) ? lintDfcDesign(card, layout, dfcFrame) : lintLayoutDesign(card, layout);
+  const own = isAiDfcKind(layout)
+    ? lintDfcDesign(card, layout, dfcFrame)
+    : lintLayoutDesign(card, layout, symbolMeanings ? { symbolMeanings } : {});
   return { errors: [...lint.errors, ...own.errors], warnings: [...lint.warnings, ...own.warnings] };
 }
 

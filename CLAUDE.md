@@ -2451,7 +2451,11 @@ Rules and gotchas:
   `frame_style.firstPartColor` (frame data, never read for behaviour; the
   gate reads `frameGateColors`). Imports and AI remixes take the look on
   only where both parts are verified (`partColourVerdict`, M1) — else off,
-  never a refused save after the art.
+  never a refused save after the art. The AI dialog's PAGE kinds
+  (adventure, Prepare, Omen — `LAYOUT_PAGE_KINDS`, owner 2026-12-06) are
+  never M2: the card is its CREATURE's colour, the spell's page its own, as
+  an import keeps them (`pageKindColourProblem`; the fit holds the spell to
+  the card's colour where its page isn't verified).
   Split / aftermath draw the second part's master past a hard seam in the
   masters' black gutter (`partColorSeam`, `cardFrameSplit` — the
   twoColorSplit machinery on an axis, both renderers, both finish masks,

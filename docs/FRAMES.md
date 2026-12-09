@@ -5473,8 +5473,8 @@ shuffle this card.)" when the effect already shuffles). The lint holds the
 spell to it as ERRORS ("Omen" its subtype, never "Adventure"; ONE shuffle
 reminder in print's wording, ending the text, and no other parenthetical or
 sentence about shuffling this card — `omenReminderProblem`), on top of every
-two-part rule (its own name and cost, no P/T, the whole card's colours
-covering both parts — M2); the autofix sets "Omen" as its subtype (an
+two-part rule (its own name and cost, no P/T; its colours are the page
+kinds', below); the autofix sets "Omen" as its subtype (an
 "Adventure" taken off) and repairs the reminder (`withOmenReminder`). Every
 parenthetical that is a shuffle reminder — print's, or a near miss about
 this card / the Omen / the spell, or "it" into its owner's library,
@@ -5494,12 +5494,13 @@ every probed near miss and a 6,000-text fuzz in
 two-part rule, so every other kind's prompts are main's. The plan's fit is
 the Prepare page's (`layoutFitOf`: the kind gate, the page in its own colour
 where both are verified, else off, the frame gated in the card's colour),
-refused at plan time otherwise. As every two-part kind, the WHOLE card's
-colour covers both parts (M2): a Stormbrood-shaped design (a green creature,
-a black spell) is gold and lands only where `omen/m` is verified — an import
-of a Stormbrood stays in its creature's colour, its page in the spell's
-(owner 2026-12-06: kept in this PR; the page kinds keeping each part's
-colour as imports do is a follow-up, TODO 4.27). A
+refused at plan time otherwise. Its colours are the page kinds' (owner
+2026-12-06, from #878's Q1 — built as its own PR, "Each part in its own
+colour (4.26)" → "The AI's page kinds"): the card is its CREATURE's colour
+and the spell's page its own, as an import keeps them — a Stormbrood-shaped
+design (a green creature, a black spell) is green with a black page on
+`omen/g`, where the first cut made it gold (M2) and refused it with `omen/m`
+unticked. A
 remix of an Omen printing lands where its import lands (it did since #856);
 a remix of an own Omen keeps the frame and the spell on its page where the
 save's gates pass (keptOwnFrame).
@@ -6753,11 +6754,42 @@ colours are verified on the frame (the first half's master, the second's —
 a Prepare page's colour, a pair's gold key) and the landing is then verified
 in the first part's colour; short of it the card lands with the look OFF
 (`printed_part_color: false`, an own remix's `part_color_off`) in its whole
-colour — main's landing. The creator's "Second part's colour" row offers a
+colour — main's landing. The AI dialog's layout fill judges its plan the
+same way (`layoutFitOf`, before any credit is reserved). The creator's "Second part's colour" row offers a
 colour only where the frame is verified in it (aria-disabled with its
 reason), the cost never fills an unverified one, a colour the cost filled
 never crosses onto a double-faced body (nor a back's onto the part tab, L3),
 and a refused save's message shows at the row.
+
+**The AI's page kinds** (owner 2026-12-06, from #878's Q1;
+`lib/ai/layout-design.ts`, `LAYOUT_PAGE_KINDS`): an adventure, Prepare or
+Omen design keeps EACH PART's colour as its import does — the card in its
+CREATURE's colour (the first part's own cost and rules symbols, the maker's
+own symbols counted), the spell's page in its own (`back_face.color_identity`
+= `partColorFromCost` of its cost). The designer is told so in place of
+M2's "covers BOTH parts" (`PAGE_KIND_COLOR_RULE`; with the card's colour
+kept, also the colours the page is published in); the lint's ERROR is a
+card colour that names a colour only the spell names — M2's whole card, gold
+for a green creature and a black spell (`pageKindColourProblem`); the
+autofix gives the card its creature's colour (none: colourless, as the
+one-faced autofix). The plan's fit (`layoutFitOf`) puts the page in its own
+colour where both are verified; short of the spell's, the look goes OFF and
+the page prints in the card's colour, so the spell is HELD to it — a spell
+whose cost names a colour the card's doesn't cover (the maker's bare gold
+covers any, M2's rule) is no fit, redone once with why, then refused before
+any credit is reserved. A spell cost the MAKER keeps (a fill with Cost
+unticked: `second_part_cost_kept`) no design can recolour, so there the plan
+takes main's answer instead — the card's colour covering both parts (M2),
+the look off — where that is verified (#891's check: a kept `{1}{B}` beside
+a `{2}{G}` creature with `omen/b` unticked is gold, as main made it), and
+refuses before any charge, naming the kept cost, only where it isn't (or
+where the card's colour is kept too). The card's colour is not judged
+against the spell there (it may be the maker's own). Split, aftermath and
+flip keep M2.
+`tests/unit/ai/page-kind-part-colour-imports.test.ts` runs every captured
+adventure, Prepare and Omen printing (151) through the engine as M2 had
+designed it: the card's colour becomes the import's, the page the import's
+`back_face.color_identity`.
 
 **References part by part** (owner 2026-12-05, the #864 answers): a frame
 drawn in each part's colour past a seam — split, aftermath, the Room and
