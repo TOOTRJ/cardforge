@@ -15,7 +15,7 @@ import { serveStandInFrames, type StandInFrames } from "@/tests/stubs/stand-in-f
 // in CI as one file, on one worker — the longest file of the unit suite once
 // the art-window masters were split (art-window-masters.ts), and so the floor
 // of its shard. Template i of TITLE_ROOM_TEMPLATES belongs to part
-// (i mod PARTS) + 1: with four templates and four parts, one template a file.
+// (i mod PARTS) + 1: with six templates and four parts, one or two a file.
 // The union of the parts is held by title-room-scaled-pips-bake.test.tsx.
 // ---------------------------------------------------------------------------
 
@@ -24,8 +24,10 @@ import { serveStandInFrames, type StandInFrames } from "@/tests/stubs/stand-in-f
 export const TITLE_ROOM_BAKE_PARTS = 4;
 
 /** Every template that draws its cost in a box of its own (…and the MH2
- *  sketch walker since a 4.67 follow-up: m15pw's box on the tall walker). */
-export const TITLE_ROOM_TEMPLATES = ["modern", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw"] as const;
+ *  sketch walker since a 4.67 follow-up: m15pw's box on the tall walker;
+ *  …and the transform planeswalker front, TODO 5.13b: m15pw's box after a
+ *  name that starts past the icon well). */
+export const TITLE_ROOM_TEMPLATES = ["modern", "m15pw", "m15borderlesspw", "m15borderlesspwtall", "mh2sketchpw", "m15pwdfcfront"] as const;
 const HD_W = 1500;
 /** Long enough to be cut at the floor before any cost. */
 const LONG = "Elesh Norn, Grand Cenobite of the Machine Orthodoxy and Its Praetors";

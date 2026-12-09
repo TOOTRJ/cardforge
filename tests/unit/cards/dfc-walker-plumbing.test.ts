@@ -12,6 +12,7 @@ import {
   dfcBodyOf,
   dfcFaceKindOf,
   dfcFaceTypeHasBody,
+  dfcFaceTypeOffered,
   dfcFamilyFitsBack,
   dfcIconFamilyForBackBody,
   dfcIconFamilyFromEffects,
@@ -19,9 +20,20 @@ import {
   isDeclaredDfcBody,
   isDfcIconFamily,
   transformBackBodyFor,
+  WALKER_FACES_IN_CREATOR,
 } from "@/lib/cards/dfc";
 import { DFC_ICON_GLYPHS, dfcIconGlyph } from "@/lib/cards/dfc-icons";
-import { DFC_BACK_TYPE_REFUSED, DFC_FRONT_TYPE_REFUSED, dfcFamilyOf, dfcFrontTypeError, resolveDfcBackFace } from "@/lib/cards/dfc-gate";
+import {
+  DFC_BACK_TYPE_REFUSED,
+  DFC_COLORLESS_WALKER,
+  DFC_FRONT_TYPE_REFUSED,
+  DFC_FRONT_WALKER_MISMATCH,
+  DFC_SPARK_NEEDS_WALKER_BACK,
+  dfcFamilyOf,
+  dfcFrontColorError,
+  dfcFrontTypeError,
+  resolveDfcBackFace,
+} from "@/lib/cards/dfc-gate";
 import { anatomyOn } from "@/lib/cards/anatomy";
 import { dfcIconOf } from "@/lib/cards/faces";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
@@ -51,10 +63,15 @@ import { FRAME_TEMPLATE_VALUES, SAVABLE_DFC_ICON_FAMILY_VALUES, type FrameTempla
 // TODO 5.13a — the PLUMBING for double-faced planeswalker faces (research
 // 2026-12-05, design-backup/dfc-walkers; the owner took every recommendation):
 // the walker face kind, the spark family, the row twins keyed by template
-// and the rows' bottom — with no walker body declared, so nothing is
-// offered and nothing moves (the replay in the PR: every fixture printing's
-// import, remix and Bulk Customize / Re-art plan byte-identical to main's).
+// and the rows' bottom. 5.13a declared no walker body; since TODO 5.13b the
+// TRANSFORM walker bodies exist (m15pwdfcfront and the three backs — the
+// modal ones are 5.13c's), so a planeswalker face has a body on a bordered
+// transform card, the spark family a back, and the gates admit a walker face
+// where its body is verified — while the creator still offers no walker
+// face (WALKER_FACES_IN_CREATOR, the editor's own item, 5.13d).
 // ---------------------------------------------------------------------------
+
+const WALKER_BACKS = { arrows: "m15pwdfcback", sunmoon: "m15pwdfcbackleft", moon: "m15pwdfcbackleft", compass: "m15pwdfcbackleft", fan: "m15pwdfcbackleft", spark: "m15pwdfcbackspark" } as const;
 
 const LAYOUTS = ["transform", "modal"] as const;
 const ROLES = ["front", "back"] as const;
@@ -67,33 +84,46 @@ describe("the walker face kind", () => {
     for (const type of ["creature", "artifact", "enchantment", "instant", "sorcery", null, undefined, ""]) {
       expect(dfcFaceKindOf(type), String(type)).toBe("spell");
     }
-    // No walker body is declared yet (5.13b's transform bodies, 5.13c's
-    // modal ones): a planeswalker face has no body anywhere — REFUSED, never
-    // drawn on the spell body.
-    for (const layout of LAYOUTS)
-      for (const role of ROLES)
-        for (const look of LOOKS)
-          for (const family of DFC_ICON_FAMILY_VALUES) {
-            expect(bodyFor(layout, role, "planeswalker", family, look), `${layout}/${role}/${family}/${look}`).toBeNull();
-          }
-    expect(backBodyFor("transform", { cardType: "planeswalker", supertype: "Legendary" })).toBeNull();
-    expect(transformBackBodyFor("arrows", "planeswalker")).toBeNull();
+    // The transform walker bodies (5.13b): a planeswalker face draws on them
+    // on a bordered transform card — the front one body, the back by family
+    // (owner Q2) — and has no body on a modal card (5.13c) or the borderless
+    // look (Q9: later); never the spell body.
+    for (const family of DFC_ICON_FAMILY_VALUES) {
+      expect(bodyFor("transform", "front", "planeswalker", family, "bordered"), family).toBe("m15pwdfcfront");
+      expect(bodyFor("transform", "back", "planeswalker", family, "bordered"), family).toBe(WALKER_BACKS[family]);
+      for (const role of ROLES) {
+        expect(bodyFor("modal", role, "planeswalker", family, "bordered"), `modal/${role}/${family}`).toBeNull();
+        for (const layout of LAYOUTS) expect(bodyFor(layout, role, "planeswalker", family, "borderless"), `${layout}/${role}/${family}/borderless`).toBeNull();
+      }
+    }
+    expect(backBodyFor("transform", { cardType: "planeswalker", supertype: "Legendary" })).toBe("m15pwdfcback");
+    expect(transformBackBodyFor("arrows", "planeswalker")).toBe("m15pwdfcback");
+    expect(transformBackBodyFor("spark", "planeswalker")).toBe("m15pwdfcbackspark");
   });
 
-  it("no profile declares a walker body yet, and the face kind of every body is its land / spell flag", () => {
+  it("the transform walker bodies declare `walker` (5.13b), and the face kind of every body is its land / walker / spell flag", () => {
+    expect(FRAME_TEMPLATE_VALUES.filter((t) => dfcBodyOf(t)?.walker)).toEqual(["m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"]);
     for (const template of FRAME_TEMPLATE_VALUES) {
       const body = dfcBodyOf(template);
-      expect(body?.walker, template).toBeUndefined();
-      expect(dfcBodyFaceKind(template), template).toBe(body ? (body.land ? "land" : "spell") : null);
+      expect(dfcBodyFaceKind(template), template).toBe(body ? (body.land ? "land" : body.walker ? "walker" : "spell") : null);
     }
   });
 
-  it("a face type HAS a body when any look and family has one for the layout and role — the six do, the planeswalker not yet", () => {
+  it("a face type HAS a body when any look and family has one for the layout and role — the six do, the planeswalker on a transform card (5.13b)", () => {
     for (const layout of LAYOUTS)
       for (const role of ROLES) {
         for (const type of DFC_NON_WALKER_FACE_TYPES) expect(dfcFaceTypeHasBody(layout, role, type), `${layout}/${role}/${type}`).toBe(true);
-        expect(dfcFaceTypeHasBody(layout, role, "planeswalker")).toBe(false);
+        expect(dfcFaceTypeHasBody(layout, role, "planeswalker"), `${layout}/${role}`).toBe(layout === "transform");
         for (const type of ["battle", "token", "emblem", "spell", null, undefined, ""]) expect(dfcFaceTypeHasBody(layout, role, type)).toBe(false);
+      }
+  });
+
+  it("the creator offers no walker face yet: its chips wait for the walker face's editor (TODO 5.13d)", () => {
+    expect(WALKER_FACES_IN_CREATOR).toBe(false);
+    for (const layout of LAYOUTS)
+      for (const role of ROLES) {
+        expect(dfcFaceTypeOffered(layout, role, "planeswalker"), `${layout}/${role}`).toBe(false);
+        for (const type of DFC_NON_WALKER_FACE_TYPES) expect(dfcFaceTypeOffered(layout, role, type), `${layout}/${role}/${type}`).toBe(true);
       }
   });
 
@@ -104,21 +134,26 @@ describe("the walker face kind", () => {
     }
     expect(DFC_FRONT_TYPES.transform).toEqual(DFC_NON_WALKER_FACE_TYPES);
     expect(DFC_FRONT_TYPES.mdfc).toEqual(DFC_NON_WALKER_FACE_TYPES);
-    // The Transform / Modal kinds' templates have no loyalty slot until a
-    // walker FRONT body exists (5.13b / 5.13d): their card types stay the six
+    // The walker FRONT body exists (5.13b) but is no template of the kinds
+    // yet — the editor (5.13d) puts it there: their card types stay the six
     // (layout-kind-card-types.test.ts holds the slot rule) …
     expect(LAYOUT_KIND_CARD_TYPES.transform).toEqual(DFC_NON_WALKER_FACE_TYPES);
     expect(LAYOUT_KIND_CARD_TYPES.mdfc).toEqual(DFC_NON_WALKER_FACE_TYPES);
-    // … no front body is offered for it, and no front body dresses the
-    // planeswalker kind (the spell front never did).
-    for (const kind of ["transform", "mdfc"] as const)
-      for (const look of LOOKS) expect(dfcFrontBodyFor(kind, "planeswalker", look), `${kind}/${look}`).toBeNull();
+    // … the front body a planeswalker face derives is the walker front on a
+    // bordered transform card, none on a modal one or the borderless look,
+    // and no front body dresses the planeswalker kind.
+    expect(dfcFrontBodyFor("transform", "planeswalker", "bordered")).toBe("m15pwdfcfront");
+    expect(dfcFrontBodyFor("transform", "planeswalker", "borderless")).toBeNull();
+    for (const look of LOOKS) expect(dfcFrontBodyFor("mdfc", "planeswalker", look), `mdfc/${look}`).toBeNull();
     for (const template of FRAME_TEMPLATE_VALUES) expect(dfcFrontDressesKind(template, "planeswalker"), template).toBe(false);
   });
 
-  it("a back body's paired front for a walker front face: the spell front, as before (no walker front exists)", () => {
-    expect(frontBodyFor("m15dfcback", "planeswalker")).toBe("m15dfcfront");
-    expect(frontBodyFor("m15dfcbackleft", "planeswalker", "sunmoon")).toBe("m15dfcfront");
+  it("a back body's paired front: the walker front for a walker front face on a transform card (5.13b), the spell front on a modal one; a walker back's for a creature front, the spell front (ORI)", () => {
+    expect(frontBodyFor("m15dfcback", "planeswalker")).toBe("m15pwdfcfront");
+    expect(frontBodyFor("m15dfcbackleft", "planeswalker", "sunmoon")).toBe("m15pwdfcfront");
+    expect(frontBodyFor("m15pwdfcback", "planeswalker")).toBe("m15pwdfcfront");
+    expect(frontBodyFor("m15pwdfcbackspark", "creature", "spark")).toBe("m15dfcfront");
+    expect(frontBodyFor("m15pwdfcbackleft", "planeswalker", "sunmoon")).toBe("m15pwdfcfront");
     expect(frontBodyFor("m15mdfcback", "planeswalker")).toBe("m15mdfcfront");
     expect(frontBodyFor("m15dfclandback", "land")).toBe("m15dfclandfront");
   });
@@ -131,12 +166,12 @@ describe("the spark family (owner Q3: a walker back's alone)", () => {
     expect(DFC_ICON_GLYPHS.spark).toEqual({ front: "spark", back: "planeswalker" });
     for (const role of ["front", "back"] as const) expect(DFC_ICON_RIDER.keys).toContain(dfcIconGlyph("spark", role));
     expect([...DFC_NON_WALKER_ICON_FAMILIES]).toEqual(DFC_ICON_FAMILY_VALUES.filter((family) => family !== "spark"));
-    // …but a stored or sent "spark" reads as none until a spark back body
-    // exists: draws, edits and remixes as before 5.13a (as arrows).
-    expect(isDfcIconFamily("spark")).toBe(false);
-    expect(dfcFamilyOf("spark")).toBe(DEFAULT_DFC_ICON);
-    expect(dfcIconOf({ frameStyle: { template: "m15dfcfront", dfcIcon: "spark" } })).toBe(DEFAULT_DFC_ICON);
-    expect(anatomyOn({ dfcIcon: "spark" }, "dfcIcon")).toBe(false);
+    // Since the spark back body (5.13b) a stored or sent "spark" reads as the
+    // spark family (before, as arrows).
+    expect(isDfcIconFamily("spark")).toBe(true);
+    expect(dfcFamilyOf("spark")).toBe("spark");
+    expect(dfcIconOf({ frameStyle: { template: "m15dfcfront", dfcIcon: "spark" } })).toBe("spark");
+    expect(anatomyOn({ dfcIcon: "spark" }, "dfcIcon")).toBe(true);
   });
 
   it("is read from ORI's `originpwdfc` (the import's walker-face drop still keeps it off every card until 5.13e)", () => {
@@ -155,11 +190,15 @@ describe("the spark family (owner Q3: a walker back's alone)", () => {
     }
     expect(dfcFamilyFitsBack("spark", "planeswalker")).toBe(true);
     // The front is the spell front (ORI's creature fronts); no spell or land
-    // back wears the spark; no body names it a back's family yet.
+    // back wears the spark; the walker back does — the spark back (5.13b).
     expect(bodyFor("transform", "front", "creature", "spark")).toBe("m15dfcfront");
     expect(bodyFor("transform", "back", "creature", "spark")).toBeNull();
     expect(bodyFor("transform", "back", "land", "spark")).toBeNull();
-    for (const template of FRAME_TEMPLATE_VALUES) expect(dfcIconFamilyForBackBody(template), template).not.toBe("spark");
+    expect(bodyFor("transform", "back", "planeswalker", "spark")).toBe("m15pwdfcbackspark");
+    for (const template of FRAME_TEMPLATE_VALUES) if (template !== "m15pwdfcbackspark") expect(dfcIconFamilyForBackBody(template), template).not.toBe("spark");
+    expect(dfcIconFamilyForBackBody("m15pwdfcbackspark")).toBe("spark");
+    expect(dfcIconFamilyForBackBody("m15pwdfcback")).toBe("arrows");
+    expect(dfcIconFamilyForBackBody("m15pwdfcbackleft")).toBe("sunmoon");
   });
 
   it("the save takes the families a transform back body exists for — the spark joins once a walker back does", () => {
@@ -167,32 +206,60 @@ describe("the spark family (owner Q3: a walker back's alone)", () => {
       LOOKS.some((look) => DFC_FACE_TYPES.some((type) => bodyFor("transform", "back", type, family, look) !== null)),
     );
     expect([...SAVABLE_DFC_ICON_FAMILY_VALUES]).toEqual(withABack);
-    expect(SAVABLE_DFC_ICON_FAMILY_VALUES).not.toContain("spark");
+    expect(SAVABLE_DFC_ICON_FAMILY_VALUES).toContain("spark");
   });
 });
 
-describe("the gates (no walker body: every walker face refused as before)", () => {
+describe("the gates (5.13b: a walker face on its bodies, where verified)", () => {
   const VERIFIED = new Set(FRAME_TEMPLATE_VALUES.flatMap((t) => ["w", "u", "b", "r", "g", "c", "m"].map((k) => frameComboKey(t, k))));
   const FRONTS = FRAME_TEMPLATE_VALUES.filter((t) => dfcBodyOf(t)?.role === "front");
   const BACK = { title: "Gideon, Battle-Forged", card_type: "planeswalker", supertype: "Legendary", subtypes: ["Gideon"], loyalty: "3", rules_text: "+2: Up.\n+1: Hit.\n0: Become." };
 
-  it("a planeswalker front on every front body: the type refused, in the words it always had", () => {
+  it("a planeswalker front: on the walker front body; another transform front's body is the wrong one; on a modal front the type refused, in the words it always had", () => {
     for (const front of FRONTS) {
       const body = dfcBodyOf(front)!;
       if (body.battle || body.saga) continue;
-      expect(dfcFrontTypeError(front, "planeswalker"), front).toBe(DFC_FRONT_TYPE_REFUSED);
+      const expected = body.walker ? null : body.layout === "transform" ? DFC_FRONT_WALKER_MISMATCH : DFC_FRONT_TYPE_REFUSED;
+      expect(dfcFrontTypeError(front, "planeswalker"), front).toBe(expected);
     }
+    // …and no other face type on the walker front.
+    for (const type of DFC_NON_WALKER_FACE_TYPES) expect(dfcFrontTypeError("m15pwdfcfront", type), type).toBe(DFC_FRONT_WALKER_MISMATCH);
   });
 
-  it("a planeswalker back under every front body — with a body named, with none (a battle's legacy back too): the type refused, in the words it always had", () => {
+  it("a planeswalker back: on a bordered transform card the walker back its family derives (owner Q2), never a spell body named for it; on a modal card the type refused as it always was; a battle's body-less one refused (a legacy back is never a new one)", () => {
     for (const front of FRONTS)
       for (const family of DFC_NON_WALKER_ICON_FAMILIES)
-        for (const back of [BACK, { ...BACK, frame_style: { template: "m15dfcback" } }] as (typeof BACK & { frame_style?: { template: string } })[]) {
-          for (const skipVerification of [false, true]) {
-            const result = resolveDfcBackFace({ frontTemplate: front, back, family, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, skipVerification });
-            expect(result, `${front}/${family}/${back.frame_style?.template ?? "none"}`).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
+        for (const skipVerification of [false, true]) {
+          const body = dfcBodyOf(front)!;
+          const none = resolveDfcBackFace({ frontTemplate: front, back: BACK, family, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, skipVerification });
+          const spell = resolveDfcBackFace({ frontTemplate: front, back: { ...BACK, frame_style: { template: "m15dfcback" } }, family, frontColorIdentity: ["white"], verifiedKeys: VERIFIED, skipVerification });
+          const at = `${front}/${family}/${skipVerification}`;
+          expect(spell.ok, at).toBe(false);
+          if (body.layout === "modal") {
+            expect(none, at).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
+            expect(spell, at).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
+            continue;
           }
+          if (body.battle) {
+            expect(none, at).toEqual({ ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED });
+            continue;
+          }
+          if (body.look === "borderless") {
+            expect(none.ok, at).toBe(false);
+            continue;
+          }
+          const derived = bodyFor("transform", "back", "planeswalker", family);
+          expect(none.ok && none.back?.frame_style, at).toEqual({ template: derived });
         }
+    // The battle's walker back NAMING its body takes the path every back
+    // does: the ▼ walker back (a battle wears no family; MOM #239 prints it).
+    expect(resolveDfcBackFace({ frontTemplate: "battle", back: { ...BACK, frame_style: { template: "m15pwdfcback" } }, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED }).ok).toBe(true);
+  });
+
+  it("a walker back is never colourless — the bodies have no colourless master (no colourless walker double-faced card was printed)", () => {
+    const result = resolveDfcBackFace({ frontTemplate: "m15pwdfcfront", back: { ...BACK, color_identity: ["colorless"], supertype: "Legendary Artifact" }, family: "arrows", frontColorIdentity: ["white"], verifiedKeys: VERIFIED, skipVerification: true });
+    expect(result).toEqual({ ok: false, field: "back_face.color_identity", message: DFC_COLORLESS_WALKER });
+    expect(dfcFrontColorError("m15pwdfcfront", { cardType: "planeswalker", supertype: "Legendary Artifact" }, ["colorless"], null)).toBe(DFC_COLORLESS_WALKER);
   });
 
   it("a battle that already HOLDS a legacy planeswalker back keeps it — on an edit (its stored back) and in a remix (its parent's) — as before 5.13a", () => {
@@ -250,16 +317,18 @@ describe("the gates (no walker body: every walker face refused as before)", () =
     expect(resolveDfcBackFace({ frontTemplate: "battle", back: creatureBack, family: null, frontColorIdentity: ["white"], verifiedKeys: VERIFIED }).ok).toBe(true);
   });
 
-  it("a stored or sent \"spark\" family reads as arrows on every transform front, as before 5.13a — the Q3 refusal waits for a spark back body", () => {
+  it("the spark family (owner Q3) since its back exists: refused over a creature or land back, the spark back over a walker back", () => {
     const creature = { title: "Werewolf", card_type: "creature", power: "3", toughness: "3" };
     for (const front of FRONTS) {
-      if (dfcBodyOf(front)!.layout !== "transform") continue;
+      const body = dfcBodyOf(front)!;
+      if (body.layout !== "transform" || body.battle) continue;
       for (const back of [creature, { ...creature, card_type: "land" }]) {
         const spark = resolveDfcBackFace({ frontTemplate: front, back, family: "spark", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
-        const arrows = resolveDfcBackFace({ frontTemplate: front, back, family: "arrows", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
-        expect(spark, `${front}/${back.card_type}`).toEqual(arrows);
+        expect(spark, `${front}/${back.card_type}`).toEqual({ ok: false, field: "back_face.frame_style", message: DFC_SPARK_NEEDS_WALKER_BACK });
       }
     }
+    const ori = resolveDfcBackFace({ frontTemplate: "m15dfcfront", back: BACK, family: "spark", frontColorIdentity: ["white"], verifiedKeys: VERIFIED });
+    expect(ori.ok && ori.back?.frame_style).toEqual({ template: "m15pwdfcbackspark" });
   });
 });
 
@@ -342,10 +411,11 @@ describe("the rows' bottom (owner Q6) — read by the layout, declared by no fra
   });
 });
 
-describe("isDeclaredDfcBody is unchanged (no walker row)", () => {
+describe("isDeclaredDfcBody names the declared bodies — the walker rows' too (5.13b)", () => {
   it("names exactly the declared bodies", () => {
     for (const template of FRAME_TEMPLATE_VALUES) {
       if (isDeclaredDfcBody(template)) expect(dfcBodyOf(template), template).not.toBeNull();
     }
+    for (const template of ["m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback"] as const) expect(isDeclaredDfcBody(template), template).toBe(true);
   });
 });

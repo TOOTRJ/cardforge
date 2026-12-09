@@ -145,7 +145,10 @@ describe("the `dfcIcon` key (lib/cards/anatomy.ts)", () => {
     expect(anatomyOn({ dfcIcon: "fan" }, "dfcIcon")).toBe(true);
     expect(anatomyOn({}, "dfcIcon")).toBe(false);
     expect(anatomyOn(null, "dfcIcon")).toBe(false);
-    expect(anatomyOn({ dfcIcon: "spark" as never }, "dfcIcon")).toBe(false);
+    // (The spark since its walker back exists, TODO 5.13b; a word that is no
+    // family never.)
+    expect(anatomyOn({ dfcIcon: "spark" }, "dfcIcon")).toBe(true);
+    expect(anatomyOn({ dfcIcon: "comet" as never }, "dfcIcon")).toBe(false);
     expect(anatomyOn({ dfcIcon: true as never }, "dfcIcon")).toBe(false);
     expect("dfcIcon" in NEW_CARD_ANATOMY).toBe(false);
     // The declared transform FRONT (m15 here) stamps the default family; a
@@ -188,7 +191,8 @@ describe("faces.ts with a body (the twins)", () => {
   it("the family: the stored key, else arrows", () => {
     expect(dfcIconOf(card())).toBe("sunmoon");
     expect(dfcIconOf(card({ frameStyle: { template: "m15" } }))).toBe("arrows");
-    expect(dfcIconOf(card({ frameStyle: { template: "m15", dfcIcon: "spark" as never } }))).toBe("arrows");
+    expect(dfcIconOf(card({ frameStyle: { template: "m15", dfcIcon: "spark" } }))).toBe("spark");
+    expect(dfcIconOf(card({ frameStyle: { template: "m15", dfcIcon: "comet" as never } }))).toBe("arrows");
   });
 
   it("the front carries the layout, its role, the family and the BACK's tab data; the card is otherwise untouched", () => {

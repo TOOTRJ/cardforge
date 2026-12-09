@@ -427,6 +427,15 @@ const PICKS: readonly Pick[] = [
   // keyline over the art's torn edge, the type line centred on the banner.
   { from: "ixalanlandback/u/transform-short", why: "Ixalan parchment land back (5.8): the centred small-caps name, the set symbol centred under it with a black keyline, the centred banner type line, through the flip" },
   { from: "ixalanlandback/wub/transform-long", why: "Ixalan parchment land back (5.8): the gold rims of an any-colour land, a long legendary name, dense rules and a flavour line" },
+  // The transform planeswalker bodies (TODO 5.13b): the walker rider 27.6 px
+  // above the M15 one, the left icon face's name band, the rows from plain
+  // text on every face, a back's indicator, white or dark band ink by its
+  // bars — and the spark family's glyphs re-cut onto print (owner Q7).
+  { from: "m15pwdfcfront/g/transform-long", why: "transform walker front (5.13b): the walker rider, the inset name, four rows and the shield, the box's wash into the rim notch" },
+  { from: "m15pwdfcbackspark/w/transform-short", why: "spark walker back (5.13b): the light bars' dark ink, the planeswalker glyph at print's size, the indicator, the rows from the back's text, through the flip" },
+  { from: "m15pwdfcbackleft/g/transform-long", why: "2016–22 walker back (5.13b): white ink on the dark bars, the moon in the left well, a long name from the inset" },
+  { from: "m15pwdfcback/wu/transform-short", why: "▼ walker back (5.13b): the name band to the well, the two-colour indicator, white ink on the dark gold bars" },
+  { from: "m15dfcfront/r/transform-short@spark", why: "the spark re-cut onto print (5.13b, owner Q7): its disc toned per colour on ORI's creature front" },
   { from: "m15mdfcfront/w/mdfc-long@strip-u", why: "modal front: the flipside strip in the other face's colour" },
   { from: "m15mdfcback/g/mdfc-long", why: "modal back: the strip on a back, through the flip" },
   // The colourless modal card (TODO 5.11a, STX #6 Wandering Archaic): the

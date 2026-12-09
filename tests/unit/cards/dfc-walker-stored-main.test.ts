@@ -18,6 +18,14 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 // fixtures/dfc-walker-stored-main-outcomes.json was recorded on origin/main
 // 3a4c6cc27 by this file with DFC_WALKER_STORED_CAPTURE set to the base
 // (re-record there, never on a branch).
+// TODO 5.13b moves the outcomes it was built to move, and no other
+// (MOVED_BY_5_13B): the spark family is a family the save takes since its
+// walker back exists — owner Q3's refusal is live, so a crafted spark row
+// whose back is no planeswalker saves an edit of its back only once it
+// leaves the spark (the refusal says so), and a family patch naming the
+// spark is taken; the enum's words name the spark; and a battle's legacy
+// walker back that an edit names a body for lands on the walker back body
+// it derives (m15pwdfcback, where it is verified), as any legacy back does.
 // ---------------------------------------------------------------------------
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -55,6 +63,7 @@ vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 
 import { updateCardAction } from "@/lib/cards/actions";
+import { DFC_SPARK_NEEDS_WALKER_BACK } from "@/lib/cards/dfc-gate";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 
@@ -159,6 +168,33 @@ async function outcomes(): Promise<Record<string, unknown>> {
 }
 
 const FIXTURE = path.join(process.cwd(), "tests/unit/cards/fixtures/dfc-walker-stored-main-outcomes.json");
+
+/** The outcomes TODO 5.13b moves on purpose (see the header). */
+const MOVED_BY_5_13B = [
+  "spark-stored|anat-arrows",
+  "spark-stored|anat-spark",
+  "spark-stored|anat-comet",
+  "spark-stored|fs-spark",
+  "spark-stored|backtype-creature",
+  "spark-stored|backtype-land",
+  "spark-stored|backtype-planeswalker",
+  "spark-stored|backtype-sorcery",
+  "spark-stored|backtype-artifact",
+  "spark-stored|back-rules5",
+  "spark-stored|back-rules3",
+  "spark-stored|backtpl-m15borderlesspw",
+  "spark-stored|backtpl-m15borderlesspwtall",
+  "spark-stored|backtpl-m15dfcback",
+  "spark-stored|backtpl-m15dfcbackleft",
+  "spark-stored|back-retitle",
+  "battle-legacy-walker-back|anat-spark",
+  "battle-legacy-walker-back|anat-comet",
+  "battle-legacy-walker-back|fs-spark",
+  "battle-legacy-walker-back|backtpl-m15borderlesspw",
+  "battle-legacy-walker-back|backtpl-m15borderlesspwtall",
+  "battle-legacy-walker-back|backtpl-m15dfcback",
+  "battle-legacy-walker-back|backtpl-m15dfcbackleft",
+];
 const capture = process.env.DFC_WALKER_STORED_CAPTURE;
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 
@@ -169,16 +205,35 @@ describe.skipIf(!capture)("recording (on origin/main)", () => {
   }, 120_000);
 });
 
-describe.skipIf(Boolean(capture))("a stored spark family and a battle's legacy walker back edit as on main (TODO 5.13a)", () => {
-  it("every edit's outcome — saved or refused, and what is written — is main's", async () => {
+describe.skipIf(Boolean(capture))("a stored spark family and a battle's legacy walker back edit as on main (TODO 5.13a) — but what 5.13b's walker bodies move", () => {
+  it("every edit's outcome — saved or refused, and what is written — is main's, but the list 5.13b moves", async () => {
     const main = JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { outcomes: Record<string, string> };
     const out = await outcomes();
     expect(Object.keys(out).sort()).toEqual(Object.keys(main.outcomes).sort());
     const differ = Object.entries(out).filter(([key, value]) => hash(value) !== main.outcomes[key]).map(([key]) => key);
-    expect(differ).toEqual([]);
+    expect([...differ].sort()).toEqual([...MOVED_BY_5_13B].sort());
+    // What they moved to.
+    const spark = { ok: false, fieldErrors: { "back_face.frame_style": DFC_SPARK_NEEDS_WALKER_BACK } };
+    for (const key of MOVED_BY_5_13B.filter((k) => k.startsWith("spark-stored|back"))) {
+      if (key === "spark-stored|backtype-planeswalker") continue;
+      expect(out[key], key).toMatchObject({ result: spark });
+    }
+    // (A walker back can't come in through a type edit: the stored body is
+    // set, as for any back.)
+    expect(out["spark-stored|backtype-planeswalker"]).toMatchObject({ result: { ok: false, fieldErrors: { "back_face.card_type": expect.any(String) } } });
+    expect(out["spark-stored|fs-spark"]).toMatchObject({ result: spark });
+    expect(out["spark-stored|anat-arrows"]).toMatchObject({ result: { ok: true }, written: { frame_style: { dfcIcon: "arrows" } } });
+    expect(out["spark-stored|anat-spark"]).toMatchObject({ result: { ok: true }, written: { frame_style: { dfcIcon: "spark" } } });
+    for (const key of ["spark-stored|anat-comet", "battle-legacy-walker-back|anat-comet"]) {
+      expect(out[key], key).toMatchObject({ result: { ok: false, fieldErrors: { frame_anatomy: expect.stringContaining("\"spark\"") } } });
+    }
+    for (const template of ["m15borderlesspw", "m15borderlesspwtall", "m15dfcback", "m15dfcbackleft"]) {
+      expect(out[`battle-legacy-walker-back|backtpl-${template}`], template).toMatchObject({ result: { ok: true }, written: { back_face: { frame_style: { template: "m15pwdfcback" } } } });
+    }
     // (The edits that moved on #876's first head: the spark row's back
-    // edits and its frame_anatomy → arrows, among the cases above.)
-    expect(out["spark-stored|backtype-creature"]).toMatchObject({ result: { ok: true } });
+    // edits and its frame_anatomy → arrows, among the cases above — since
+    // 5.13b the back edits are the spark's refusal above.)
+    expect(out["spark-stored|backtype-creature"]).toMatchObject({ result: spark });
     expect(out["battle-legacy-walker-back|back-retitle"]).toMatchObject({ result: { ok: true } });
   }, 120_000);
 });

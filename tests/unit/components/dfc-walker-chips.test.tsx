@@ -10,11 +10,14 @@ import type { DfcLayout } from "@/lib/cards/dfc";
 
 // ---------------------------------------------------------------------------
 // TODO 5.13a — nothing is offered: the planeswalker is a double-faced face
-// type and the spark an icon family, yet with no walker body the Card step
-// shows neither, exactly as before — no Planeswalker chip on the Front face
-// or Back face rows (not even while the back HOLDS that type: a split's right
-// half carried onto Battle / Transform, where no chip is picked and the row
-// reads "Creature"), no Spark chip on the Transform icons row.
+// type and the spark an icon family, yet the Card step shows neither, exactly
+// as before — no Planeswalker chip on the Front face or Back face rows (not
+// even while the back HOLDS that type: a split's right half carried onto
+// Battle / Transform, where no chip is picked and the row reads "Creature").
+// Since TODO 5.13b the transform walker bodies exist, but the chips wait for
+// the walker face's editor (5.13d, WALKER_FACES_IN_CREATOR); the Spark chip
+// shows over a planeswalker back (owner Q3: 5.13d passes the type) or where a
+// card already holds the family.
 // ---------------------------------------------------------------------------
 
 afterEach(cleanup);
@@ -75,16 +78,17 @@ describe("the Card step's double-faced rows offer no walker piece", () => {
     }
   });
 
-  it("the Transform icons row: the five pairs — never the spark until a spark back body exists, whatever the back or the stored key", () => {
+  it("the Transform icons row: the five pairs; the spark only over a planeswalker back (owner Q3) or where the card holds it", () => {
     const onChange = vi.fn();
     for (const backFaceType of [undefined, "creature", "planeswalker"]) {
       for (const family of ["arrows", "spark"]) {
         render(<DfcIconFamilySection family={family} onChange={onChange} backFaceType={backFaceType} />);
         const names = chips("Transform icon family");
-        expect(names, `${backFaceType}/${family}`).toHaveLength(5);
-        expect(names.some((name) => /spark/i.test(name)), `${backFaceType}/${family}`).toBe(false);
-        // A stored "spark" reads as arrows, as before 5.13a.
-        expect(names.filter((name) => name.endsWith("*")), `${backFaceType}/${family}`).toEqual([expect.stringMatching(/^Arrows/)]);
+        const spark = backFaceType === "planeswalker" || family === "spark";
+        expect(names, `${backFaceType}/${family}`).toHaveLength(spark ? 6 : 5);
+        expect(names.some((name) => /spark/i.test(name)), `${backFaceType}/${family}`).toBe(spark);
+        // A stored "spark" reads as the spark since its back exists (5.13b).
+        expect(names.filter((name) => name.endsWith("*")), `${backFaceType}/${family}`).toEqual([expect.stringMatching(family === "spark" ? /^Spark/ : /^Arrows/)]);
         cleanup();
       }
     }

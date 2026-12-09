@@ -16084,8 +16084,8 @@ list, the seed list and everything ticked).
 
 - **The walker face kind.** `DfcFaceKind` is `land | spell | walker`
   (`dfcFaceKindOf`: a planeswalker face is a walker face); a body declares
-  `DfcProfile.walker` (none does yet — 5.13b's transform bodies, 5.13c's
-  modal ones) and dresses a planeswalker face only, as a land body a land
+  `DfcProfile.walker` (none did in 5.13a — 5.13b's transform bodies, below,
+  5.13c's modal ones) and dresses a planeswalker face only, as a land body a land
   (`dfcBodyFaceKind`). `bodyFor` keys its tables by the face kind, so a
   planeswalker face has NO body until a `…/walker` row exists — before
   5.13a the key read every type but a land as a spell, and a planeswalker
@@ -16150,6 +16150,133 @@ list, the seed list and everything ticked).
   bodies' rows stop at the flipside strip's top. No frame declares it: 5.13c
   declares it with both renderers' row boxes reading `loyaltyRowsRect` (a
   test fails on a declaration until then).
+
+### The transform planeswalker bodies (5.13b)
+
+TODO 5.13b, 2026-12-09 (`feat/dfc-walker-transform`; research 2026-12-05 in
+`design-backup/dfc-walkers`, the owner's answers Q1–Q11 all "as
+recommended"; the review sheet `design-backup/dfc-walkers/5.13b/`). The
+walker faces of a TRANSFORM card — four bodies (`dfc.walker` on their
+`PROFILES` entries; `bodyFor`'s `transform/*/walker` rows). Additions under
+the owner rule: no stored card changes, no bump, no sweep, no badge; nothing
+is offered until the owner ticks each colour, and the creator offers no
+walker face until its editor (5.13d, `WALKER_FACES_IN_CREATOR`).
+
+| template | print | masters |
+|---|---|---|
+| `m15pwdfcfront` | the walker FRONT (V17 #9 / INR #197 Garruk, ECL #61 Oko): the icon well at the title bar's left end, the rim notch on the box's right edge — EMPTY on every print (no reverse loyalty) | m15pw + the walker 'Transform (Front)' well and notch |
+| `m15pwdfcbackspark` | the spark family's back (ORI ×5, M19's Bolas): the colour's LIGHT walker bars (owner Q2), the planeswalker glyph in the left well | m15pw + the well |
+| `m15pwdfcbackleft` | every other left family's back (SOI / MID / V17 Arlinn, V17 Garruk's moon): DARK bars, white ink | m15pw + the well, the bars toned dark |
+| `m15pwdfcback` | the ▼ family's back since 2022 (MH3, INR, MOM, ECL): DARK bars, white ink, the ▼ at the right | m15pw + the well mirrored with m15dfcback's ▼ disc, the bars toned dark |
+
+**The masters** are PipGlyph's own derivation
+(`scripts/build-dfc-walker-frames.mjs`, every number in
+`scripts/lib/dfc-walker.mjs`): the published `m15pw/<key>` master (Card
+Conjurer's regular walker frame byte for byte but its card-corner cut) with
+- the WELL and the NOTCH: Card Conjurer's walker FRONT's own pixels wherever
+  it differs from its regular walker frame by more than 6 levels inside the
+  well rect (40–250 × 40–264) and the notch rect (1370–1472 × 1636–1884),
+  dilated 3 px — the rest of the two files is the same image, so no edge
+  shows (the build refuses a seam). Card Conjurer's front cuts the box's
+  see-through window INTO the notch's point (to x ≈ 1429), where print runs
+  the box's wash: the build paints it with M15PW's first ability stripe,
+  rgba(244, 238, 226, 0.78) (`NOTCH_WASH`; our rows' stripes end at the
+  rules slot, 1380 px), and the front's art slot reaches 95.4 %W so the art
+  is under it (layout v35's coverage rule);
+- the DARK bars: the regular bars times Card Conjurer's own dark ratio (its
+  walker back over its regular walker, per channel, the bars' median —
+  `DARK_RATIO`) times `DFC_BACK_TONES`' bars gain (5.1a's tone pass: Card
+  Conjurer's walker back bars ARE its non-walker transform back's), through
+  the pack's title mask with the well's concave cut (`transform/title.svg`)
+  and the walker type mask; the box untouched (INR #230 / #197: a dark back
+  darkens its bars only);
+- the ▼ well: the front's left well MIRRORED onto the bar's right end — the
+  walker frame is mirror-symmetric (its masks match their mirror images
+  within a few edge pixels), so the mirrored well's rim runs into the
+  frame's right rim and stem as the prints' does; its frame-body pixels the
+  base's own texture with the well's shading carried over (never a mirrored
+  texture) — with the published `m15dfcback`'s ▼ disc in it, moved up 27.5
+  px (`V_DISC`). Its centre is the mirrored front well's, (1355.5, 133.5):
+  4.5 px right of the walker prints' ▼ (1351.0, 133.7 on six, within 1 px) —
+  the same 4–6 px Card Conjurer's wells sit outward of print on every body
+  (the front's left well 5.5 px left of print, `m15dfcback`'s ▼ 4–6 px
+  right; both kept). The plan's ▼ well (`m15dfcback`'s whole well moved
+  (−4.5, −27.5)) drew M15's rim over the walker frame — its circle stood out
+  on the frame body and the walker bar's corners showed beyond it — so the
+  build mirrors the walker's own well instead;
+- the SHIELD: the front publishes its own (`m15pwdfcfront/loyalty/<key>`,
+  cut as m15pw's: it carries the notch's black beside it); a back's cut is
+  m15pw's to the byte (the build checks it) and its profile draws m15pw's.
+
+Keys w u b r g m only — no colourless or artifact walker double-faced card
+was printed (`colorlessFaceAllowed` refuses `c` on a walker body,
+`DFC_COLORLESS_WALKER`); the pairs are 5.13g, the tall twins 5.13f. Each
+WebP's alpha equals its PNG's (the build checks it;
+`tests/unit/frames/dfc-walker-masters.test.ts` holds the published masters
+to m15pw's pixels outside the pieces).
+
+**The riders, re-cut onto print** (owner Q7; `dfcicon/spark` and
+`dfcicon/planeswalker` were published but drawn by no profile):
+`dfcicon/spark/<key>` (w u b r g m, and `a` for the artifact stand-in of the
+bodies that dress one) — Card Conjurer's spark glyph ~18 % smaller each way
+(print's ink 67–70 × 61–63 px against its 83 × 75, at the same luma
+threshold) on a disc TONED to print's (the frame's colour darkened, never
+black: the medians of ORI #23 / #60 / #106 / #135 / #189 and M19 #218, the
+tint ending 3.5 px inside the ring as print's; `a` a least-squares line
+through the six — no print); `dfcicon/planeswalker/print` — the glyph at
+print's 63 × 74 px (Card Conjurer's 74 × 93: ~30 % less area), the disc
+black. The rider slot's `glyphKeys` (`DFC_ICON_PRINT_GLYPH_KEYS`) maps a
+glyph to its re-cut key, `{color}` the face's colour key
+(`dfcIconRiderColorKey`: a pair master's FIRST colour — the rim round the
+well — an artifact as its artifact master); every other glyph keys by its
+name as before. The spark is drawn on any front the family dresses — ORI's
+creature fronts are `m15dfcfront`.
+
+**The profiles** (`lib/cards/template-layout.ts`): M15PW's slots, rows,
+stripes, type band and shield whole, with `dfc` (`walker: true`); the
+rider `DFC_WALKER_ICON_RIDER` (the M15 rider 27.6 px up: the walker's title
+bar sits 26–27 px above M15's, Card Conjurer's walker disc at (143.5,
+133.5)); the name from the left icon face's inset on the left-well faces
+(5.1a's 16.45 %W: print's ink at 246–254 px) and from M15PW's 8.5 % to
+82.0 %W on the ▼ back (print's ink 130–132); on a back no cost, the colour
+indicator (5.1a's module as it is — owner Q8), white name and type ink on
+the dark backs, M15PW's dark ink on the light spark back; M15PW's
+collector line on every face, the holofoil stamp's notch on the FRONT only
+(INR #197 and ECL #61 print it). The box and the rows are the walker's on
+every face; the back's rows are parsed from its rules text (owner Q4: no
+`face_content` on a back).
+
+**The gates.** `bodyFor` names a walker body for a planeswalker face on a
+bordered transform card (front: `m15pwdfcfront`; back by family:
+`arrows` → `m15pwdfcback`, `spark` → `m15pwdfcbackspark`, the other left
+families → `m15pwdfcbackleft`), so the server admits one where its body is
+verified in its colour; a modal walker face (5.13c) and a borderless one
+(owner Q9: later) are refused as before. The spark family is savable now
+(`SAVABLE_DFC_ICON_FAMILY_VALUES`: a back body exists for it), so a stored
+"spark" reads as the spark and owner Q3's refusal is live
+(`DFC_SPARK_NEEDS_WALKER_BACK` over a creature or land back). A battle's
+body-less planeswalker back is still refused (never a new legacy back); one
+that names its body takes the path every back does. The creator's face-type
+chips read `dfcFaceTypeOffered` (`WALKER_FACES_IN_CREATOR` is off until
+5.13d), so no Planeswalker chip shows on either face and the spark chip
+(offered only with a walker back) with it.
+
+**The admin tools.** A walker back body pins its printing's walker back
+(`frame-reference-validation.ts`: the walker-face drop no longer refuses a
+walker back body's row) and the compare view draws that face on it;
+ORI's fronts compare with their spark (`withPrintedFamily`). The front body
+has no signature yet (`TEMPLATES_WITHOUT_PRINTED_SIGNATURE`: the import
+drops a walker face until 5.13e), so its rows are allowlisted in
+`frame-reference-signatures.test.ts`. References (`frame-references.json`):
+`m15pwdfcfront` g V17 #9 / INR #197, u ECL #61; `m15pwdfcbackspark` w u b r
+g ORI #23 / #60 / #106 / #135 / #189 (face 1); every other combo has no
+mono print (pairs and tall boxes only) — ticked by eye on the sheet (owner
+Q11).
+
+**What waits:** the editor (5.13d: the chips, the back's loyalty and row
+view, the kinds' layout templates), the walker import (5.13e), the tall
+twins (5.13f) and the pairs (5.13g), the modal bodies (5.13c), the
+borderless walker DFC bodies (Q9), the crown on a walker frame.
 
 ### The editor (5.2)
 
@@ -17521,12 +17648,12 @@ of your own card copies nothing.
 ## Text sizes on the M15-era family
 
 TODO 4.20, layout v32. The M15-era family (`M15_FAMILY_TEMPLATES` in
-`lib/cards/m15-family.ts`: 120 templates — the 23 of v32's frozen scope in
+`lib/cards/m15-family.ts`: 124 templates — the 23 of v32's frozen scope in
 `lib/cards/layout-version.ts`, plus the two text-box tokens and their two
 tall-box twins (4.55), the six
 full-art tokens, 4.33's two borderless planeswalkers, 4.34's borderless
 land, the emblem, 5.1a's five transform bodies and 5.8's Ixalan parchment land back, 5.1b's four modal
-bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), new templates that joined without a bump, and the battle, which
+bodies, 4.5c's Vehicle frame, 4.7's Nyx dress, 4.27a's two station frames and its two Spacecraft dresses (step 2), 4.25's three Universes Beyond frames, their two extended-art dresses and their Vehicle (a 4.25 follow-up), extended art's land dress (4.7, owner Round 63) and its Nyx and snow dresses (4.72), 4.40 / 4.41's three older full-art basics, 4.25 / 4.39's Universes Beyond full-art basic, 5.7's four borderless double-faced bodies and 5.5 (b)'s double-faced saga front and back, and 4.51's six Nyx dresses of the full-art tokens, 4.27's Prepare frame and 4.27b's extended-art Prepare dress, 4.27's Omen frame, 4.5e's leveler frame, 4.7's mutate frame and its Prototype frame, 4.11's 2015 Expeditions, and 4.11 wave 2's D&D Sourcebook, New Capenna Art Deco, MKM dossier, Enchanting Tales, Dominaria United Stained Glass, Strixhaven Mystical Archive, Doctor Who TARDIS and OTJ Breaking News, and 4.61's Ravnica City, and 4.5d's saga creature and its double-faced back and its textured saga, and 5.9's Innistrad: Double Feature frame and its land dress, and 4.37's borderless light box, and 4.37's borderless textless frame, and 4.36's source-material frame, and 4.67's Modern Horizons 2 sketch showcase and its artifact dress and its sketch aftermath, saga and walker, and 4.5e's Class and Case frames and their textured looks (PR 3), and 5.13b's four transform planeswalker bodies, new templates that joined without a bump, and the battle, which
 joined WITH one — layout v43, on its Card Conjurer master, the family's
 one landscape member: its sizes are the constants through
 `displayPct(…, "landscape")`, the same px on the card — and the Lord of

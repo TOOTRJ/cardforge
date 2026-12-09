@@ -321,16 +321,22 @@ Rules and gotchas:
   dresses — `DfcProfile.land` / `.walker`, `dfcBodyFaceKind`), and `bodyFor`
   keys its tables by the kind — never read every non-land type as a spell
   (a planeswalker face derived the spell body by accident before 5.13a).
-  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits and a chip
-  offers is the subset with a body (`dfcFaceTypeHasBody`, any look or
-  family) — so until a walker body exists (5.13b transform, 5.13c modal) a
-  planeswalker face is refused as a TYPE in the old words and has no chip
-  (not even while a back holds the type), and a walker body dresses a
-  planeswalker face only (`dfcFrontTypeError`, `resolveDfcBackFace`) — a
-  BATTLE's planeswalker back too, body named or none, but where the battle
-  already holds one as a legacy back (its stored back on an edit; in a remix
-  the parent's, when the parent IS a battle and the sent back is that very
-  back, its words folded: `DfcBackGateInput.parent`), which it keeps. The AI never designs a walker face and the Q3 move
+  `DFC_FACE_TYPES` holds the planeswalker; what a gate admits is the subset
+  with a body (`dfcFaceTypeHasBody`, any look or family) — the TRANSFORM
+  walker bodies exist since 5.13b (`m15pwdfcfront`; the backs by family,
+  owner Q2: `m15pwdfcbackspark` the spark's LIGHT bars, `m15pwdfcbackleft`
+  the other left families' dark bars, `m15pwdfcback` the ▼; PipGlyph's own
+  masters, `scripts/build-dfc-walker-frames.mjs`, w u b r g m only — a
+  walker face is never colourless, `DFC_COLORLESS_WALKER`), the modal ones
+  are 5.13c's: a modal walker face is refused as a TYPE in the old words —
+  and what a CHIP offers is `dfcFaceTypeOffered`: no planeswalker chip on
+  either face until its editor (`WALKER_FACES_IN_CREATOR`, 5.13d). A walker
+  body dresses a planeswalker face only (`dfcFrontTypeError`,
+  `resolveDfcBackFace`); a BATTLE's planeswalker back that names no body is
+  refused (never a new legacy back) but where the battle already holds one
+  as a legacy back (its stored back on an edit; in a remix the parent's,
+  when the parent IS a battle and the sent back is that very back, its words
+  folded: `DfcBackGateInput.parent`), which it keeps. The AI never designs a walker face and the Q3 move
   never adopts one (`DFC_NON_WALKER_FACE_TYPES`, owner Q10). The `spark`
   family (ORI's `originpwdfc`, `dfcIconFamilyFromEffects`) is a walker
   back's ALONE (owner Q3, `dfcFamilyFitsBack`): no spell or land back for it
@@ -338,9 +344,15 @@ Rules and gotchas:
   (`DFC_SPARK_NEEDS_WALKER_BACK`), the creator's icon row offers it only with
   a planeswalker back, the save takes only `SAVABLE_DFC_ICON_FAMILY_VALUES`
   (the families a back body exists for — a test holds it to `bodyFor`) and
-  the AI jobs never (`DFC_NON_WALKER_ICON_FAMILIES`); until a spark back body
-  exists a STORED "spark" reads as arrows (`isDfcIconFamily` asks the
-  savable list — every reader of the key goes through it). A walker box's two
+  the AI jobs never (`DFC_NON_WALKER_ICON_FAMILIES`); every reader of the
+  key goes through `isDfcIconFamily` (the savable list — the spark joined it
+  with its back, 5.13b). Its glyphs draw RE-CUT onto print (owner Q7): the
+  spark on a disc toned per colour key (`dfcicon/spark/<key>`, a pair's
+  first colour, an artifact's `a`) and the walker back's planeswalker glyph
+  at print's size (`dfcicon/planeswalker/print`) — the rider slot's
+  `glyphKeys` (`DFC_ICON_PRINT_GLYPH_KEYS`), never Card Conjurer's own
+  `spark` / `planeswalker`; a walker body's rider is
+  `DFC_WALKER_ICON_RIDER` (the M15 rider 27.6 px up). A walker box's two
   heights are TWINS keyed by TEMPLATE (`lib/cards/walker-row-twins.ts`
   `WALKER_ROW_TWINS`, owner Q5; the creator's kind-keyed `ROW_DRESSES` is
   derived from it): the back gate moves a STORED back body onto the height

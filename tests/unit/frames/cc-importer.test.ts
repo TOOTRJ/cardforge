@@ -69,6 +69,7 @@ import {
   RETRO_GOLD_MSE,
 } from "@/scripts/lib/cc-frames.mjs";
 import { DFC_BORDERLESS_TEMPLATES } from "@/scripts/lib/dfc-borderless.mjs";
+import { DFC_WALKER_TEMPLATES } from "@/scripts/lib/dfc-walker.mjs";
 import { TOKEN_NYX_RECIPE } from "@/scripts/lib/token-nyx.mjs";
 import { FRAME_TEMPLATE_VALUES } from "@/types/card";
 import { TWO_COLOR_PAIRS } from "@/lib/cards/frame-reference-registry";
@@ -2319,6 +2320,14 @@ describe("provenance and hygiene", () => {
         "classnyx",
         "casenyx",
         "caseseethrough",
+        // …and the transform planeswalker bodies and the spark family's
+        // re-cut riders (TODO 5.13b): PipGlyph's own derivation (scripts/
+        // build-dfc-walker-frames.mjs) of the published m15pw masters with
+        // Card Conjurer's walker transform pieces at the pinned commit; their
+        // own test: tests/unit/frames/dfc-walker-masters.test.ts.
+        ...Object.keys(DFC_WALKER_TEMPLATES),
+        "dfcicon/spark",
+        "dfcicon/planeswalker",
       ].sort(),
     );
     expect(provenance.classholostamp.source).toBe("pipglyph");

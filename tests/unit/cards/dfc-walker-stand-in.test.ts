@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 // TODO 5.13a — what the plumbing answers ONCE a walker body exists and the
 // spark is savable, on STAND-INS (never the real PROFILES or the real list):
 //   • `m15pw` declared as a transform walker FRONT body and
-//     `m15borderlesspw` as a transform walker BACK body (the body tables
-//     still have no walker row — 5.13b adds those);
-//   • the spark in SAVABLE_DFC_ICON_FAMILY_VALUES (5.13b's day).
+//     `m15borderlesspw` as a transform walker BACK body (the body tables'
+//     walker rows are 5.13b's REAL bodies, which no stand-in replaces);
+//   • the spark in SAVABLE_DFC_ICON_FAMILY_VALUES (since 5.13b the real
+//     list holds it too).
 // The real-profile half is dfc-walker-plumbing.test.ts.
 // ---------------------------------------------------------------------------
 
@@ -33,7 +34,6 @@ vi.mock("@/types/card", async (importOriginal) => {
 import { dfcBodyFaceKind, dfcIconFamilyForBackBody, frontBodyFor, isDfcIconFamily } from "@/lib/cards/dfc";
 import {
   DFC_FRONT_BODY_MISMATCH,
-  DFC_FRONT_TYPE_REFUSED,
   DFC_FRONT_WALKER_MISMATCH,
   DFC_SPARK_NEEDS_WALKER_BACK,
   dfcFamilyOf,
@@ -60,16 +60,18 @@ describe("a walker body (stand-in)", () => {
     }
     expect(dfcFrontTypeError("m15dfcfront", "land")).toBe(DFC_FRONT_BODY_MISMATCH);
     expect(dfcFrontTypeError("m15dfclandfront", "creature")).toBe(DFC_FRONT_BODY_MISMATCH);
-    // A planeswalker face still has no walker row in the body tables (5.13b):
-    // refused as a TYPE, on the walker body and the spell body alike.
-    expect(dfcFrontTypeError("m15pw", "planeswalker")).toBe(DFC_FRONT_TYPE_REFUSED);
-    expect(dfcFrontTypeError("m15dfcfront", "planeswalker")).toBe(DFC_FRONT_TYPE_REFUSED);
+    // Since 5.13b a planeswalker face has its walker rows: a walker body
+    // dresses it, and the spell body sends it to its own frame.
+    expect(dfcFrontTypeError("m15pw", "planeswalker")).toBeNull();
+    expect(dfcFrontTypeError("m15dfcfront", "planeswalker")).toBe(DFC_FRONT_WALKER_MISMATCH);
   });
 
   it("pairs a back body with the front of its face's kind: a walker front for a walker face, the spell front otherwise", () => {
-    expect(frontBodyFor("m15borderlesspw", "planeswalker")).toBe("m15pw");
+    // (The walker front is the body table's — 5.13b's real m15pwdfcfront —
+    // never a stand-in no row names.)
+    expect(frontBodyFor("m15borderlesspw", "planeswalker")).toBe("m15pwdfcfront");
     expect(frontBodyFor("m15dfcback", "creature")).toBe("m15dfcfront");
-    expect(frontBodyFor("m15dfcback", "planeswalker")).toBe("m15pw");
+    expect(frontBodyFor("m15dfcback", "planeswalker")).toBe("m15pwdfcfront");
     // (No family derives the stand-in walker back: no table row names it.)
     expect(dfcIconFamilyForBackBody("m15borderlesspw")).toBeNull();
   });

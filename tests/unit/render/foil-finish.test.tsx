@@ -521,6 +521,12 @@ describe("foil backdrops — which frames have one", () => {
       "m15tokenartifact",
       "m15borderlesspw",
       "m15borderlesspwtall",
+      // …and the transform planeswalker bodies (TODO 5.13b): NEW templates
+      // on m15pw's box.
+      "m15pwdfcfront",
+      "m15pwdfcbackspark",
+      "m15pwdfcbackleft",
+      "m15pwdfcback",
       // …and the MH2 sketch walker (a 4.67 follow-up): a NEW template with
       // the walker's see-through box and its own wash.
       "mh2sketchpw",

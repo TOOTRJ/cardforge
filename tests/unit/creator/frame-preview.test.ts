@@ -142,6 +142,13 @@ describe("walkthroughKindFor", () => {
         expect(templateSupportsKind(template, kind), template).toBe(false);
         continue;
       }
+      // The transform planeswalker FRONT (TODO 5.13b) walks as a Transform
+      // card too — no kind's gallery lists it until the editor (5.13d).
+      if (template === "m15pwdfcfront") {
+        expect(kind, template).toBe("transform");
+        expect(templateSupportsKind(template, kind), template).toBe(false);
+        continue;
+      }
       expect(templateSupportsKind(template, kind), template).toBe(true);
     }
     expect(walkthroughKindFor("m15dfcfront")).toBe("transform");

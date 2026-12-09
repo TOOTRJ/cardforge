@@ -38,7 +38,7 @@ import {
 // ---------------------------------------------------------------------------
 
 describe("the detached-cost templates", () => {
-  it("are these five — every profile that places a cost it draws in its own box", () => {
+  it("are these six — every profile that places a cost it draws in its own box", () => {
     const detached = FRAME_TEMPLATE_VALUES.filter((t) => {
       const p = getFrameProfile(t);
       // (A cost box off the name's rows takes none of its room — the OTJ

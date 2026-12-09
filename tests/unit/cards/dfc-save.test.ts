@@ -8,7 +8,8 @@ import { called, chainClient, payloadOf, type ChainAnswer } from "@/tests/stubs/
 //   • createCardAction / updateCardAction drop `dfcIcon` at the save on
 //     every template (normalizeAnatomy: nothing draws it), whether it comes
 //     in frame_style or in an edit's frame_anatomy; a value outside the
-//     five families is refused outright by the schema;
+//     families a save takes (six since 5.13b's spark) is refused outright
+//     by the schema;
 //   • backFaceSchema takes the back's own body and colour (strict: an extra
 //     key is refused) — and the actions refuse ANY body today, since no
 //     front has a back face (lib/cards/dfc.ts backBodyError), on create and
@@ -163,7 +164,9 @@ describe("the schema: a back face's own body and colour", () => {
   it("the front's frame_style and the edit's frame_anatomy take a family, and nothing but a family", () => {
     expect(createCardSchema.safeParse(payload({ frame_style: { template: "m15", dfcIcon: "sunmoon" } })).success).toBe(true);
     expect(updateCardSchema.safeParse({ frame_anatomy: { dfcIcon: "compass" } }).success).toBe(true);
-    for (const bad of ["spark", "Arrows", "", true, 1, null, ["arrows"], { family: "arrows" }]) {
+    // (The spark is a family a save takes since 5.13b — its walker back exists.)
+    expect(createCardSchema.safeParse(payload({ frame_style: { template: "m15", dfcIcon: "spark" } })).success).toBe(true);
+    for (const bad of ["meld", "Arrows", "", true, 1, null, ["arrows"], { family: "arrows" }]) {
       expect(createCardSchema.safeParse(payload({ frame_style: { template: "m15", dfcIcon: bad } })).success, String(bad)).toBe(false);
       expect(updateCardSchema.safeParse({ frame_anatomy: { dfcIcon: bad } }).success, String(bad)).toBe(false);
     }
@@ -191,9 +194,9 @@ describe("createCardAction", () => {
     expect(written(stub, "insert")?.frame_style).not.toHaveProperty("dfcIcon");
   });
 
-  it("refuses a family outside the five and writes nothing", async () => {
+  it("refuses a family outside the six and writes nothing", async () => {
     const stub = db();
-    const result = await createCardAction(payload({ frame_style: { template: "m15", dfcIcon: "spark" } }));
+    const result = await createCardAction(payload({ frame_style: { template: "m15", dfcIcon: "meld" } }));
     expect(result.ok).toBe(false);
     expect(result.ok ? null : result.fieldErrors).toHaveProperty("frame_style");
     expect(written(stub, "insert")).toBeUndefined();
@@ -243,10 +246,10 @@ describe("updateCardAction", () => {
     expect(written(stub, "update")?.frame_style).toEqual({ template: "m15borderless", finish: "regular" });
   });
 
-  it("refuses a crafted frame_anatomy family outside the five, and writes nothing", async () => {
+  it("refuses a crafted frame_anatomy family outside the six, and writes nothing", async () => {
     state.existing = stored();
     const stub = db();
-    const result = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "spark" } });
+    const result = await updateCardAction(CARD, { frame_anatomy: { dfcIcon: "meld" } });
     expect(result.ok).toBe(false);
     expect(written(stub, "update")).toBeUndefined();
   });
@@ -350,7 +353,8 @@ describe("every template today", () => {
     const { normalizeAnatomy } = await import("@/lib/cards/anatomy");
     for (const template of FRAME_TEMPLATE_VALUES) {
       // (…and the double-faced saga front, TODO 5.5 (b): NEO's fans.)
-      const front = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront";
+      // (…and the transform planeswalker front, TODO 5.13b.)
+      const front = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront" || template === "m15pwdfcfront";
       expect(normalizeAnatomy({ template, dfcIcon: "arrows" }, template, "creature"), template).toEqual(front ? { template, dfcIcon: "arrows" } : { template });
     }
     // …and since 5.1d the crown and the two-colour switch survive where the

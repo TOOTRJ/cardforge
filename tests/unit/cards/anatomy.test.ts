@@ -713,7 +713,10 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
     "mh2sketchpw",
     // …and the Class and Case frames' (TODO 4.5e PR 2): the black border
     // risen into the frame's foot (and their textured looks', PR 3).
-    "class", "case", "classnyx", "casenyx"];
+    "class", "case", "classnyx", "casenyx",
+    // …and the transform planeswalker FRONT (TODO 5.13b): m15pw's notch
+    // (INR #197 / ECL #61 print it); its backs carry none.
+    "m15pwdfcfront"];
 
   it("the stamp's notch on exactly the seven wave-1 entries (4.9c): the M15 family's bordered frames and the walker, never a token, an emblem or a profile that spreads them", () => {
     expect(FRAME_TEMPLATE_VALUES.filter((t) => frameAnatomyOf(t).stamp)).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => STAMP_TEMPLATES.includes(t)));
@@ -733,7 +736,8 @@ describe("what the templates draw (4.6a: the crown; 4.6b: the pair masters; 4.6f
       // …and the transform icon family's default (`arrows`, TODO 5.2) on the
       // two transform FRONT bodies, the templates that draw it.
       // (…and the double-faced saga front, TODO 5.5 (b).)
-      const family = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront" ? { dfcIcon: "arrows" as const } : {};
+      // (…and the transform planeswalker front, TODO 5.13b.)
+      const family = template === "m15dfcfront" || template === "m15dfclandfront" || template === "m15borderlessdfcfront" || template === "sagadfcfront" || template === "m15pwdfcfront" ? { dfcIcon: "arrows" as const } : {};
       // …and each part in its own colour (TODO 4.26) on split, aftermath
       // and the Prepare frame (…and the Omen page and the Room's doors, TODO 4.27).
       // (…and the Modern Horizons 2 sketch aftermath, TODO 4.67 follow-up.)

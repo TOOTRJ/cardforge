@@ -103,8 +103,16 @@ const GLYPH: Record<DfcIconFamily, { front: string; back: string }> = {
 /** The bodies whose well the rider fills: the two left-well faces and the
  *  land front. The ▼-right back's ▼ is in its master and the land back has
  *  no well. */
-// (…and the double-faced saga front, TODO 5.5 (b): the transform front's well.)
-const RIDER_BODIES: readonly string[] = ["m15dfcfront", "m15dfcbackleft", "m15dfclandfront", "m15borderlessdfcfront", "sagadfcfront"];
+// (…and the double-faced saga front, TODO 5.5 (b): the transform front's well;
+// the transform planeswalker bodies' left wells, TODO 5.13b.)
+const RIDER_BODIES: readonly string[] = ["m15dfcfront", "m15dfcbackleft", "m15dfclandfront", "m15borderlessdfcfront", "sagadfcfront", "m15pwdfcfront", "m15pwdfcbackspark", "m15pwdfcbackleft"];
+
+/** The rider KEY a glyph draws under (TODO 5.13b, owner Q7: the spark
+ *  family's glyphs re-cut onto print — the spark per colour key, the
+ *  planeswalker at print's size); every other glyph keys by its name. */
+function riderKey(glyph: string, colourKey: string): string {
+  return glyph === "spark" ? `spark/${colourKey}` : glyph === "planeswalker" ? "planeswalker/print" : glyph;
+}
 
 /** The icon rider a face draws from the data a renderer is HANDED — the
  *  bake's own reading (lib/render/card-image.tsx anatomyFactsOf: the `dfc`
@@ -214,7 +222,7 @@ describe("every double-faced reference of the registry, on the face its row comp
     // absent key, so a ▲ / ▼ reference's style is what it was.
     expect(preview.frameStyle?.dfcIcon, row.combo).toBe(family && family !== "arrows" ? family : undefined);
     expect(iconRiderOf(preview), row.combo).toBe(
-      family && RIDER_BODIES.includes(row.template) ? GLYPH[family][body.role] : null,
+      family && RIDER_BODIES.includes(row.template) ? riderKey(GLYPH[family][body.role], row.colour) : null,
     );
   });
 
@@ -264,8 +272,8 @@ describe("one family on both faces, viewed from either", () => {
     const back = (await payloadOf(printing.id, backBody, "back")).preview;
     expect(front.dfc).toMatchObject({ layout: "transform", role: "front", icon: family });
     expect(back.dfc).toMatchObject({ layout: "transform", role: "back", icon: family });
-    expect(iconRiderOf(front)).toBe(GLYPH[family].front);
-    expect(iconRiderOf(back)).toBe(RIDER_BODIES.includes(backBody) ? GLYPH[family].back : null);
+    expect(iconRiderOf(front)).toBe(riderKey(GLYPH[family].front, pickFrameColorKey(front.colorIdentity)));
+    expect(iconRiderOf(back)).toBe(RIDER_BODIES.includes(backBody) ? riderKey(GLYPH[family].back, pickFrameColorKey(back.colorIdentity)) : null);
 
     // The front body's `?face=back` view is a LEGACY back (the back's
     // content on the front's frame, no block): nothing is drawn from the
@@ -355,13 +363,16 @@ describe("every family, as a pinned printing would bring it", () => {
     expect((await payloadOf(admirer.id, "m15dfcfront")).preview.frameStyle?.dfcIcon).toBe("sunmoon");
   });
 
-  it("ORI #60's walker back (the import drops it, 5.13): the front keeps the plain ▲ — `originpwdfc` names no wave-1 family", async () => {
+  it("ORI #60's walker back (the import drops it until 5.13e): since its spark back exists (5.13b) the front prints the spark on its blue disc (owner Q7), the back the planeswalker glyph at print's size", async () => {
     const front = (await payloadOf(imported("ori-60").id, "m15dfcfront")).preview;
-    expect(front.dfc).toMatchObject({ layout: "transform", role: "front", icon: "arrows" });
+    expect(front.dfc).toMatchObject({ layout: "transform", role: "front", icon: "spark" });
     // A walker back prints no P/T: the tab stays empty.
     expect(front.dfc?.otherFace.printsPt).toBe(false);
-    expect(front.frameStyle?.dfcIcon).toBeUndefined();
-    expect(iconRiderOf(front)).toBe("default");
+    expect(front.frameStyle?.dfcIcon).toBe("spark");
+    expect(iconRiderOf(front)).toBe("spark/u");
+    const back = (await payloadOf(imported("ori-60").id, "m15pwdfcbackspark", "back")).preview;
+    expect(back.dfc).toMatchObject({ layout: "transform", role: "back", icon: "spark" });
+    expect(iconRiderOf(back)).toBe("planeswalker/print");
   });
 
   it("a family rides on a TRANSFORM body only: the same printings on a plain frame, and on a modal body, name none", async () => {
