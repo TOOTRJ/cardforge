@@ -46,6 +46,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import {
+  SCRYFALL_ACTION_WORDS,
   SCRYFALL_LIMITS,
   SCRYFALL_PAID_LIMITS,
   checkScryfallRateLimit,
@@ -116,5 +117,36 @@ describe("the Settings usage panel's limits", () => {
     state.paid = true;
     expect((await getScryfallUsageSnapshot()).limits.import_art).toEqual({ perMinute: 100, perDay: 600 });
     expect((await getScryfallUsageSnapshot()).limits.search).toEqual(SCRYFALL_LIMITS.search);
+  });
+});
+
+describe("the refusal's words (owner 2026-12-09: plain words)", () => {
+  it("say what was counted, the limit and when to try again — never the action's code name", async () => {
+    state.minute = 10;
+    expect(await checkScryfallRateLimit(USER, "import_art")).toEqual({
+      ok: false,
+      reason: "per_minute",
+      retryAfterSeconds: 60,
+      message: "Too many art imports at once — up to 10 a minute. Try again in a minute.",
+    });
+    state.minute = 0;
+    state.day = 150;
+    expect(await checkScryfallRateLimit(USER, "import_art")).toMatchObject({
+      message: "You've reached today's limit of 150 art imports. Try again tomorrow.",
+    });
+    state.paid = true;
+    state.day = 600;
+    expect(await checkScryfallRateLimit(USER, "import_art")).toMatchObject({
+      message: "You've reached today's limit of 600 art imports. Try again tomorrow.",
+    });
+    state.day = SCRYFALL_LIMITS.search.perDay;
+    expect(await checkScryfallRateLimit(USER, "search")).toMatchObject({
+      message: "You've reached today's limit of 2000 card searches. Try again tomorrow.",
+    });
+  });
+
+  it("every action has its words, and none is a code name", () => {
+    expect(Object.keys(SCRYFALL_ACTION_WORDS).sort()).toEqual(Object.keys(SCRYFALL_LIMITS).sort());
+    for (const words of Object.values(SCRYFALL_ACTION_WORDS)) expect(words).not.toMatch(/_/);
   });
 });

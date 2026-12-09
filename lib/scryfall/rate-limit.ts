@@ -76,6 +76,31 @@ export const SCRYFALL_PAID_LIMITS: Partial<Record<ScryfallActionLabel, ActionLim
   import_art: { perMinute: 100, perDay: 600 },
 };
 
+/** What each action counts, in the words a refusal says (owner 2026-12-09:
+ *  plain words, never the action's code name). */
+export const SCRYFALL_ACTION_WORDS: Record<ScryfallActionLabel, string> = {
+  search: "card searches",
+  named: "card lookups",
+  import_art: "art imports",
+  deck_import: "decklist imports",
+  deck_import_commit: "decklists added to a deck",
+  deck_tokens: "token lookups",
+  collection_import: "collection import batches",
+  restyle_art: "art restyles",
+};
+
+/** The refusal a user reads when a window is full. */
+export function scryfallLimitMessage(
+  action: ScryfallActionLabel,
+  window: "per_minute" | "per_day",
+  limits: ActionLimits,
+): string {
+  const words = SCRYFALL_ACTION_WORDS[action];
+  return window === "per_minute"
+    ? `Too many ${words} at once — up to ${limits.perMinute} a minute. Try again in a minute.`
+    : `You've reached today's limit of ${limits.perDay} ${words}. Try again tomorrow.`;
+}
+
 /** Every action's limits on a free or a paid plan. */
 export function scryfallLimitsFor(paid: boolean): Record<ScryfallActionLabel, ActionLimits> {
   return paid ? { ...SCRYFALL_LIMITS, ...SCRYFALL_PAID_LIMITS } : { ...SCRYFALL_LIMITS };
@@ -131,7 +156,7 @@ export async function checkScryfallRateLimit(
       ok: false,
       reason: "per_minute",
       retryAfterSeconds: 60,
-      message: `Slow down — you've hit ${limits.perMinute} ${action} calls in the last minute.`,
+      message: scryfallLimitMessage(action, "per_minute", limits),
     };
   }
   if (dayCount >= limits.perDay) {
@@ -139,7 +164,7 @@ export async function checkScryfallRateLimit(
       ok: false,
       reason: "per_day",
       retryAfterSeconds: 60 * 60,
-      message: `Daily quota reached (${limits.perDay} ${action}/day).`,
+      message: scryfallLimitMessage(action, "per_day", limits),
     };
   }
 
