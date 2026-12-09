@@ -3276,7 +3276,10 @@ shows.
   so it ends past the slot's end — 5 px on a 16-letter text, 8 px on one
   cut at the slot's full width (12 px at most), still 14 px inside the card
   — the same rounding the mark has on every frame. On main that text was set at the END of the credit line, in the
-  credit's face; at 70 px it would run into the P/T.
+  credit's face; at 70 px it would run into the P/T. On Unlimited's white
+  border (4.30b) the slot takes ONE flat dark ink, mark and text alike,
+  and moves 6 px down with the frame ([the white border on the 1993
+  frame](#the-white-border-on-the-1993-frame-430b)).
 - **The symbols** (`symbolStyle: "original"`, 4.24): the five colour symbols
   are the 1993 DRAWINGS — the ringed twelve-ray sun; the drop, skull, flame
   and tree drawn to fill their pale discs — as IMAGES, Card Conjurer's
@@ -13611,8 +13614,9 @@ bump, no sweep, no badge.
   the creator's switch is a Black | White | Gold chip row: [the gold
   border](#the-gold-border-469).)
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — declared on
-  those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases. Not
-  the 1993 pair (below), not the 2015 frames.
+  those four `PROFILES` entries, never on the `RETRO` / `MODERN` bases — and
+  since TODO 4.30b `agclassic` / `alphaland`, Unlimited's, on its own recipe
+  ([below](#the-white-border-on-the-1993-frame-430b)). Not the 2015 frames.
 - **What is drawn** (`lib/cards/white-border.ts`): ONE inline SVG of two
   flat rings, stretched over the whole card right after the frame master
   and its overlays, under both finishes and every text layer — the same
@@ -13668,8 +13672,9 @@ bump, no sweep, no badge.
   that: a profile may declare `whiteBorder` only beside a `copyrightSlot`
   whose line, like every text slot, ends above the keyline
   (`tests/unit/cards/white-border.test.ts`). A frame whose mark sits ON the
-  border (the 1993 pair) must give the mark the brand's dark single-ink
-  treatment before it declares the piece.
+  border (the 1993 pair) gives the mark the brand's dark single-ink
+  treatment instead (`CopyrightSlot.whiteBorderInkHex`, 4.30b — held by
+  `white-border-1993.test.ts`).
 - **Corners, print, finishes.**
   - The white runs to the PNG's edge; the bake's corner cut rounds it
     (`applyCardCornerMask`) and the display clip does on screen.
@@ -13702,8 +13707,9 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every yellow border,
-  stays `nearest` (gold on these two frames is drawn since 4.69: [the gold
+  white border on the 2015 frame, and every yellow border, stays `nearest`
+  (Unlimited's white on the 1993 frame is drawn since 4.30b, its later
+  drawings keep a gap of their own; gold on these two frames is drawn since 4.69: [the gold
   border](#the-gold-border-469); silver since 4.78, on these and the 2015
   frame: [the silver border](#the-silver-border-478)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
@@ -13720,15 +13726,8 @@ bump, no sweep, no badge.
   (`tests/unit/render/white-border-bake.test.tsx`). A white-bordered
   reference printing is compared with its border drawn
   (`previewDataFromPatch`).
-- **Not built: the 1993 pair.** Unlimited, Revised, Fourth Edition and
-  Chronicles were measured with the rest (33 prints) and need their own
-  step: the line there is OUTSIDE the frame box, 7 px wide and dark grey
-  (2ED / 3ED); the frame sits 6 px higher than Alpha's (85 px of white
-  below it, 98 px of black on our master); Revised and Fourth Edition are
-  other drawings — flat, no bevel, Fourth Edition on a larger box with a
-  thinner, fainter line; and the mark sits on that frame's border in
-  silver. `agclassic` and `alphaland` declare nothing, the switch is not
-  offered there, and their white-bordered printings import `nearest`.
+- **The 1993 pair** is its own recipe, built in 4.30b (Unlimited only):
+  [the white border on the 1993 frame](#the-white-border-on-the-1993-frame-430b).
 - **Tests:** `white-border.test.ts` (the rules), `white-border-save.test.ts`
   (the actions), `white-border-bake.test.tsx` (real bakes: the rings, the
   frame inside them unchanged, square corners, bleeds, finishes, and no
@@ -13736,6 +13735,89 @@ bump, no sweep, no badge.
   `white-border-preview.test.tsx` (the preview's image, the creator's
   switch, the tile's backing), `white-border-import.test.ts`; 23 visual
   cases (`@white…`).
+
+### The white border on the 1993 frame (4.30b)
+
+TODO 4.30b (owner 2026-12-09: **Unlimited only** — the Alpha drawing with a
+white border, the one honest match for the `agclassic` / `alphaland`
+masters; never Revised, Summer Magic, Fourth Edition or Chronicles, which
+are other, flat drawings on a larger box with no masters). The same switch
+as 4.30 (`frame_style.border: "white"`, Black | White in the creator, a new
+card black, an import following its printing) on its own recipe. An
+addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
+
+- **Measured** (2026-12-09; 49 Scryfall 2ED scans, 47 3ED, and the
+  black-bordered Alpha / Beta controls, 97; numbers as data in
+  `scripts/lib/white-border-1993.mjs`, scans never committed):
+  - the white ends 86.7 px in on top, 84.6 below, 71.2 on the left and 70.3
+    on the right — the same on every scan: Scryfall's template, as 4.30
+    found;
+  - between it and the frame a dark grey LINE ≈ 7 px wide (6.8 on top, 7.4
+    on the left; Revised's 7.0–7.5 all round), **outside** the frame —
+    the reverse of the 1997 / 2003 keyline, printed over the frame. Its
+    core is `#272320` (the mean of 35 light-framed cards, luma 23–53);
+  - the frame — the Alpha drawing at its size: its box is 1912.2 px tall on
+    the scans and on the masters — sits ≈ **5 px LOWER** on the card than on
+    the Alpha / Beta prints the masters were cut to: its own top edge
+    93.5 px down against 88.4, its bottom edge 94 px up against 99.4. (The
+    era-e8 proof's "6 px higher" was this, read the other way up: less
+    border below.) Read by the frame's inner structure instead — a 2-D
+    registration of title band, art window and text box on the master of
+    each card's colour — the move is smaller, +2 px (median, −4…+9 from
+    card to card): the line also covers the frame's outermost few px, and
+    the frame's place under the fixed template varies by ±5 px from card to
+    card. The build follows the edges (what the eye reads: the white, the
+    line, where the frame starts); that is the owner's question on the PR.
+- **What is drawn.** `ALPHA_WHITE_BORDER` on the two `PROFILES` entries
+  (never the `AGCLASSIC` base `ALPHALAND` spreads):
+  - the frame **and everything drawn on it** — the art, every line of text,
+    both finishes — **6 px DOWN** (`WhiteBorderSlot.frameDyPx`: even, so 3
+    whole px at 750). `cardBorderFrameDyPx` (`lib/cards/card-border.ts`) is
+    the one answer; the bake draws the face in ONE wrapper that far down
+    (`shiftedFace`, `lib/render/card-image.tsx`: never a Fragment, and
+    every other card's tree never passes through it), the preview
+    translates the face's root `0.4cqw` (`components/cards/card-preview.tsx`);
+  - the border image, inside the moved face, drawn as far back UP (and its
+    rect in both finish masks: `cardBorderRectIn`), so it stays on the
+    card's edge — the white ring from the edge to 86 / 70 / 85 / 71 px and
+    the line ring from there to the moved masters' black border (93 / 77 /
+    92 / 78: every one of the fifteen masters' black border is 87 / 77 /
+    98 / 78), `keylinePx` 7 in `keylineHex` `#272320` — the same two rings
+    and the same `data:` URL in the preview, the bake and both finish masks
+    as on the 1997 / 2003 frames. Inside the line a white card is the black
+    card moved down, pixel for pixel (`white-border-1993-bake.test.tsx`);
+  - the © slot is the border here (the 1993 card has one line in its
+    strip), so on the white it takes ONE flat ink: the pipglyph.com mark in
+    the brand's single-ink treatment and a clean download's footer text,
+    both `#17120c` (`CopyrightSlot.whiteBorderInkHex`; `copyrightSlotLayout`
+    takes the border both renderers draw). It moves with the face: its
+    baseline lands at 2065 px, inside the 85 px white band.
+- **Two whites, corners, finishes** as 4.30: `#ececea` on display, pure
+  `#ffffff` in a print file (the line the same grey in both — it is ink);
+  square corners and a bleed white; the print path composites the full
+  resolution art in the MOVED window (Satori hands back the box where the
+  wrapper put it). Foil and etched sheens move with the face, so the white
+  border's top 6 px (3 at 750) carry no sheen — on a foil white card only.
+- **Imports** (owner's answer): an Unlimited printing (2ED, all 302) is
+  `exact` on its frame and imports with the border white; every LATER
+  white-bordered printing on the frame — Revised, Summer Magic, Fourth
+  Edition, Chronicles, the starter sets, the 1995 media promos — keeps
+  landing `nearest` and imports BLACK as before, now by a gap of its own
+  (`later-white-1993`, TODO 4.30c: the `border` gap is drawn on the pair
+  now; `ALPHA_WHITE_BORDER_SETS` = `2ed`, read by SET, never a date —
+  `printedBorderOf` names no border for them). A logged `era/1993+border`
+  row from 2ED reads answered on the admin page; Revised's and later stay
+  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
+  built.
+- **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
+  and the masters in git, the drawing, the © slot's ink and box, every
+  text slot inside the moved frame), `white-border-1993-bake.test.tsx`
+  (real bakes on the git masters: the rings, the face moved pixel for pixel
+  at HD and 750, the mark and the footer text, black cards byte for byte,
+  print, bleed, the print art's box, foil), `white-border-1993-preview
+  .test.tsx`, `white-border-1993-import.test.ts`; 13 visual cases
+  (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
+  (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
 ### The gold border (4.69)
 
