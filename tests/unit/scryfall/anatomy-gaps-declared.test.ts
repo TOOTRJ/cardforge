@@ -18,9 +18,10 @@ vi.mock("@/lib/cards/template-layout", async (importOriginal) => {
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { frameMatchFromScryfall } from "@/lib/scryfall/import-mapper";
 import printings from "./fixtures/anatomy-printings.json";
+import { WALKER_PAIR_PRINTINGS } from "../frames/walker-pair-printings";
 
 const P = Object.fromEntries(
-  Object.entries(printings).map(([key, raw]) => [key, scryfallCardSchema.parse(raw) as ScryfallCard]),
+  Object.entries({ ...printings, ...WALKER_PAIR_PRINTINGS }).map(([key, raw]) => [key, scryfallCardSchema.parse(raw) as ScryfallCard]),
 );
 const match = (key: string) => frameMatchFromScryfall(P[key]);
 

@@ -7,7 +7,7 @@ import { M15PW_HOLO_STAMP, getFrameProfile } from "@/lib/cards/template-layout";
 import { importedAnatomy, plateKeyFor, resolveFrameOverlays, resolveTwoColor } from "@/lib/cards/anatomy";
 import { scryfallCardSchema, type ScryfallCard } from "@/lib/scryfall/client";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
-import printings from "../scryfall/fixtures/anatomy-printings.json";
+import { WALKER_PAIR_PRINTINGS as printings } from "./walker-pair-printings";
 import manifestJson from "@/lib/frames/frame-manifest.json";
 import {
   CC_TEMPLATES,
