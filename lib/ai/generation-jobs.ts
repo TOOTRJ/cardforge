@@ -1629,7 +1629,10 @@ async function createLayoutFillJob(
     const hints = layoutColorHints(layout, verifiedKeys);
     if (hints.length > 0) colorHint = hints[Math.floor(Math.random() * hints.length)];
   }
-  const brief = layoutFrameBrief(layout, wantsColors ? layoutColorKeys(layout, verifiedKeys) : undefined);
+  // (A page kind's spell is told the colours its page is published in where
+  // the card's colour is pinned — the spell's colour is its own.)
+  const frameKeys = layoutColorKeys(layout, verifiedKeys);
+  const brief = layoutFrameBrief(layout, wantsColors ? frameKeys : undefined, frameKeys);
 
   await logAiCall(userId, "fill_card");
   // The maker's own live symbols, only while the tool is open to them (new
@@ -1709,8 +1712,10 @@ async function createLayoutFillJob(
   const fit = fitOf(designed);
   const fields: CardFillResult = { ...designed.fields };
   // Each part in its own colour (TODO 4.26) — on where both parts' colours
-  // are verified on the frame, else off (the whole colour; never a save the
-  // gate refuses). The card's colour_identity stays the WHOLE card's (M2).
+  // are verified on the frame, else off (the card's colour; never a save the
+  // gate refuses). The card's colour_identity stays the WHOLE card's on a
+  // split / aftermath card (M2), its creature's on a page kind (adventure,
+  // Prepare, Omen — owner 2026-12-06), whose page is the spell's own.
   if (fit.partColour.on !== undefined) {
     fields.part_color = fit.partColour.on;
     if (fit.partColour.first) fields.first_part_color = fit.partColour.first;

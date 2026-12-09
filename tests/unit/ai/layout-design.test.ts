@@ -17,8 +17,12 @@ import {
   layoutPrecheckError,
   lintLayoutDesign,
   mergedSecondPart,
+  LAYOUT_PAGE_KINDS,
   OMEN_ALSO_REMINDER,
   OMEN_REMINDER,
+  PAGE_KIND_COLOR_RULE,
+  layoutColoursEachPart,
+  pageKindColourProblem,
   omenReminderProblem,
   withOmenReminder,
   normalizeLayoutDesign,
@@ -153,13 +157,35 @@ describe("what the designer is told", () => {
     // The Omen (TODO 4.27) and the prototype (TODO 4.7): their frames' AI PR.
     expect(layoutFrameBrief("omen")).toContain('subtypes are ["Omen"]');
     expect(layoutFrameBrief("omen")).toContain(OMEN_REMINDER);
-    expect(layoutFrameBrief("omen")).toContain("color_identity covers BOTH parts");
+    // The page kinds (owner 2026-12-06, #878's Q1): the card is its
+    // creature's colour, the spell's page its own — never M2's whole card.
+    for (const kind of LAYOUT_PAGE_KINDS) {
+      expect(layoutFrameBrief(kind), kind).toContain(PAGE_KIND_COLOR_RULE);
+      expect(layoutFrameBrief(kind), kind).not.toContain("BOTH parts");
+    }
     expect(layoutFrameBrief("prototype")).toContain("its FIRST line is the Prototype line, word for word");
     expect(layoutFrameBrief("prototype")).toContain('supertype "Artifact"');
     expect(layoutFrameBrief("prototype", ["w", "u"])).toContain("Its color must be white or blue");
     expect(layoutFrameBrief("prototype")).not.toContain("BOTH parts");
     expect(layoutFrameBrief("split")).toContain("color_identity covers BOTH parts");
+    expect(layoutFrameBrief("split")).not.toContain(PAGE_KIND_COLOR_RULE);
+    expect(layoutFrameBrief("aftermath")).toContain("color_identity covers BOTH parts");
+    expect(layoutFrameBrief("flip")).toContain("color_identity covers BOTH parts");
     expect(layoutFrameBrief("split", ["r", "u"])).toContain("Each part's color must be red or blue");
+    // A page kind with its colour FREE: every part held to the frame's
+    // colours, as before; with the card's colour PINNED, the spell alone is
+    // told the colours its page is published in (or the creature's).
+    expect(layoutFrameBrief("omen", ["w", "u", "b", "r", "g"], ["w", "u", "b", "r", "g"])).toContain(
+      "Each part's color must be white or blue or black or red or green",
+    );
+    expect(layoutFrameBrief("omen", ["w", "u", "b", "r", "g"], ["w", "u", "b", "r", "g"])).not.toContain("The spell's color");
+    expect(layoutFrameBrief("omen", undefined, ["w", "u", "b", "r", "g"])).toContain(
+      "The spell's color (its mana cost's) must be white or blue or black or red or green, or the creature's — its page is published in no other.",
+    );
+    expect(layoutFrameBrief("omen", undefined, COLOURS)).not.toContain("The spell's color");
+    // …never on a kind whose colour is the whole card's.
+    expect(layoutFrameBrief("split", undefined, ["r", "u"])).toBe(layoutFrameBrief("split"));
+    expect(layoutFrameBrief("saga", undefined, ["g"])).toBe(layoutFrameBrief("saga"));
     expect(layoutFrameBrief("saga", ["g"])).toContain("Its color must be green");
     expect(layoutFrameBrief("saga", COLOURS)).not.toContain("color must be");
   });
@@ -353,6 +379,130 @@ describe("the fit — every gate the save runs, at plan time", () => {
     for (const current of [undefined, null, "prepare", "m15", "extendedart"]) {
       expect(layoutFrameFitOf("prepare", face, dress, current)).toEqual({ ...layoutFitOf("prepare", face, dress), template: "prepare" });
     }
+  });
+});
+
+// The page kinds' colours (owner 2026-12-06, from #878's Q1): an adventure,
+// Prepare or Omen design keeps EACH PART's colour as its import does — the
+// card in the creature's colour, the spell's page in its own (4.26's part
+// colour), on where both are verified, else off with the spell held to the
+// creature's colour. Split, aftermath and flip keep M2.
+describe("the page kinds: the card in its creature's colour, the spell's page in its own", () => {
+  /** TDM #178 Disruptive Stormbrood // Petty Revenge's shape: a green
+   *  creature, a black Omen. */
+  const stormbrood = (colors: string[] = ["green"]) =>
+    ({
+      ...card("omen"),
+      color_identity: colors,
+      second_part: {
+        ...card("omen").second_part!,
+        cost: "{1}{B}",
+        rules_text: `Destroy target creature with mana value 3 or less. ${OMEN_REMINDER}`,
+      },
+    }) as LayoutDesignCard;
+  /** The same shape on the other page kinds. */
+  const blackPage = (kind: "adventure" | "prepare", colors: string[]) =>
+    ({
+      ...card(kind),
+      color_identity: colors,
+      second_part: { ...card(kind).second_part!, cost: "{1}{B}", rules_text: "Target opponent discards a card." },
+    }) as LayoutDesignCard;
+  const without = (...keys: string[]) => new Set([...EVERY].filter((key) => !keys.includes(key)));
+
+  it("are adventure, Prepare and Omen — the kinds whose frame draws the spell's PAGE in its own colour (never a seam)", () => {
+    expect([...LAYOUT_PAGE_KINDS]).toEqual(["adventure", "prepare", "omen"]);
+    for (const kind of AI_LAYOUT_KINDS) {
+      const template = LAYOUT_TEMPLATE[kind];
+      const page = (getFrameProfile(template).overlays ?? []).some((slot) => slot.anatomy === "partPage") && getFrameProfile(template).partColorSeam === undefined;
+      expect(layoutColoursEachPart(kind), kind).toBe(page);
+    }
+  });
+
+  it("the lint: a card colour that is the spell's (M2's whole card) is an error; the creature's is clean", () => {
+    // Gold for a green creature and a black spell: the M2 habit.
+    expect(lintLayoutDesign(stormbrood(["black", "green", "multicolor"]), "omen").errors.map((e) => [e.field, e.message])).toEqual([
+      ["color_identity", "An Omen card is its creature's color (green): the spell on its page is printed in its own color, its mana cost's — so color_identity names the creature's mana symbols only, never the spell's black."],
+    ]);
+    // …the creator's bare gold too, and the spell's colour alone.
+    expect(pageKindColourProblem(stormbrood(["multicolor"]), "omen")).not.toBeNull();
+    expect(pageKindColourProblem(stormbrood(["black"]), "omen")).not.toBeNull();
+    expect(lintLayoutDesign(blackPage("adventure", ["black", "green", "multicolor"]), "adventure").errors[0]!.message).toMatch(/^An Adventure card is its creature's color \(green\)/);
+    expect(lintLayoutDesign(blackPage("prepare", ["black", "white", "multicolor"]), "prepare").errors[0]!.message).toMatch(/^A Prepare card is its creature's color \(white\)/);
+    // The creature's colour: clean — the spell's own colour is no error.
+    expect(lintLayoutDesign(stormbrood(), "omen")).toEqual({ errors: [], warnings: [] });
+    expect(lintLayoutDesign(blackPage("adventure", ["green"]), "adventure")).toEqual({ errors: [], warnings: [] });
+    expect(lintLayoutDesign(blackPage("prepare", ["white"]), "prepare")).toEqual({ errors: [], warnings: [] });
+    // A gold creature is gold: a spell of one of its colours, or of a third.
+    const goldCreature = { ...stormbrood(["black", "green", "multicolor"]), cost: "{3}{B}{G}" };
+    expect(pageKindColourProblem(goldCreature, "omen")).toBeNull();
+    expect(pageKindColourProblem({ ...goldCreature, second_part: { ...goldCreature.second_part!, cost: "{1}{R}" } }, "omen")).toBeNull();
+    // A colourless creature (HOB #170's shape) is colourless.
+    const colourless = { ...stormbrood(["black"]), cost: "{4}" };
+    expect(pageKindColourProblem(colourless, "omen")).toMatch(/creature's color \(colorless\)/);
+    expect(pageKindColourProblem({ ...colourless, color_identity: ["colorless"] }, "omen")).toBeNull();
+    // The maker's own symbols: the creature's {*CODE} counts its colour.
+    const own = { ...stormbrood(["black"]), cost: "{3}{*NIGHT}" };
+    expect(pageKindColourProblem(own, "omen")).not.toBeNull();
+    expect(pageKindColourProblem(own, "omen", { NIGHT: { manaValue: 1, baseColor: "B" } })).toBeNull();
+    expect(lintLayoutDesign(own, "omen", { symbolMeanings: { NIGHT: { manaValue: 1, baseColor: "B" } } }).errors).toEqual([]);
+    // The plan's fit leaves it out (the colour may be the maker's own).
+    expect(lintLayoutDesign(stormbrood(["multicolor"]), "omen", { creatureColour: false }).errors).toEqual([]);
+    // Split keeps M2: the whole card covers both halves.
+    expect(pageKindColourProblem(card("split"), "split")).toBeNull();
+    expect(lintLayoutDesign({ ...card("split"), color_identity: ["red"] }, "split").errors[0]!.message).toMatch(/^The second part's mana symbols use U/);
+  });
+
+  it("the autofix: the card is its creature's colour — never the spell's — and the spell's part untouched", () => {
+    const fixed = autofixLayoutParts(stormbrood(["black", "green", "multicolor"]), "omen");
+    expect(fixed.color_identity).toEqual(["green"]);
+    expect(fixed.second_part).toEqual(stormbrood().second_part);
+    expect(lintLayoutDesign(fixed, "omen").errors).toEqual([]);
+    expect(autofixLayoutParts(blackPage("adventure", ["black", "green", "multicolor"]), "adventure").color_identity).toEqual(["green"]);
+    expect(autofixLayoutParts(blackPage("prepare", ["black"]), "prepare").color_identity).toEqual(["white"]);
+    // A colourless creature: colourless (the one-faced autofix's rule).
+    expect(autofixLayoutParts({ ...stormbrood(["black"]), cost: "{4}" }, "omen").color_identity).toEqual(["colorless"]);
+    // The maker's own symbols count.
+    expect(autofixLayoutParts({ ...stormbrood(["green"]), cost: "{3}{*NIGHT}" }, "omen", { NIGHT: { manaValue: 1, baseColor: "B" } }).color_identity).toEqual(["black"]);
+    // Split and aftermath: M2's whole card, as before.
+    expect(autofixLayoutParts({ ...card("split"), color_identity: ["red"] }, "split").color_identity).toEqual(["red", "blue", "multicolor"]);
+  });
+
+  it("the fit: the page in the spell's own colour where both are verified — the card in the creature's", () => {
+    expect(layoutFitOf("omen", faceOf(stormbrood()), EVERY)).toEqual({ ok: true, reason: null, partColour: { on: true, second: ["black"] } });
+    expect(layoutFitOf("adventure", faceOf(blackPage("adventure", ["green"])), EVERY)).toMatchObject({ ok: true, partColour: { on: true, second: ["black"] } });
+    expect(layoutFitOf("prepare", faceOf(blackPage("prepare", ["white"])), EVERY)).toMatchObject({ ok: true, partColour: { on: true, second: ["black"] } });
+    // Production's Omen ticks (w u b r g, gold not): the Stormbrood lands —
+    // M2 made it gold and refused it.
+    expect(layoutFitOf("omen", faceOf(stormbrood()), without("omen/m", "omen/c"))).toMatchObject({ ok: true, partColour: { on: true, second: ["black"] } });
+    // A spell of no colour (a generic cost) prints in the card's.
+    const generic = { ...stormbrood(), second_part: { ...stormbrood().second_part!, cost: "{2}" } };
+    expect(layoutFitOf("omen", faceOf(generic), EVERY).partColour).toEqual({ on: true, second: [] });
+  });
+
+  it("the spell's colour not verified: the look OFF and the spell HELD to the creature's colour — a spell of another colour is no fit, told why", () => {
+    const noBlackPage = without("omen/b");
+    expect(layoutFitOf("omen", faceOf(stormbrood()), noBlackPage)).toEqual({
+      ok: false,
+      reason: "The spell's own color (black) isn't published on the Omen frame's page yet, so the spell would be printed in the creature's color (green): give the spell a mana cost of the creature's color.",
+      partColour: {},
+    });
+    // A spell of the creature's colour fits whatever else is unticked.
+    expect(layoutFitOf("omen", faceOf(card("omen")), without("omen/b", "omen/m"))).toMatchObject({ ok: true, partColour: { on: true, second: ["green"] } });
+    // A gold creature (its colours named): its own colours' spell is held
+    // (off: the page gold), a third colour's is not.
+    const gold = { ...stormbrood(["black", "green", "multicolor"]), cost: "{3}{B}{G}" };
+    expect(layoutFitOf("omen", faceOf(gold), noBlackPage)).toMatchObject({ ok: true, partColour: { on: false, second: [] } });
+    const red = { ...gold, second_part: { ...gold.second_part!, cost: "{1}{R}" } };
+    expect(layoutFitOf("omen", faceOf(red), without("omen/r"))).toMatchObject({ ok: false, reason: expect.stringContaining("The spell's own color (red)") });
+    // The maker's bare gold (a kept two-colour card) covers any spell (M2's rule).
+    expect(layoutFitOf("adventure", { ...faceOf(blackPage("adventure", ["green"])), color_identity: ["multicolor"] }, without("adventure/b"))).toMatchObject({
+      ok: true,
+      partColour: { on: false, second: [] },
+    });
+    // The card's own colour unticked: the frame gate's words, as before.
+    expect(layoutFitOf("omen", faceOf(stormbrood()), without("omen/g"))).toMatchObject({ ok: false, reason: expect.stringContaining("isn't available in green") });
+    // A split's half not verified: the look off, the whole card's colour, no hold (M2).
+    expect(layoutFitOf("split", faceOf(card("split")), without("split/u"))).toMatchObject({ ok: true, partColour: { on: false, second: [] } });
   });
 });
 

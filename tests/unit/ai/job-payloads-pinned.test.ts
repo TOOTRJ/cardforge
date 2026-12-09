@@ -197,7 +197,27 @@ const MEANT_CHANGES: Record<string, (record: unknown) => unknown> = {
     (record as { lastFrame?: unknown }).lastFrame = "m20tokenartifacttext";
     return labelsWaitForTheStep(record);
   },
+  // feat(ai), the page kinds keep EACH PART's colour (owner 2026-12-06,
+  // from #878's Q1): an adventure's and a Prepare card's designer is told
+  // the card is its CREATURE's colour and the spell's page its own, in place
+  // of M2's "covers BOTH parts" (split / aftermath / flip keep it). The
+  // fixtures' designs are one colour, so the plan's fields, frame and
+  // credits are main's — only that sentence of the design prompt moves.
+  "layout fill plan · adventure": (record) => labelsWaitForTheStep(withPageKindColourRule(record)),
+  "layout fill plan · prepare": (record) => labelsWaitForTheStep(withPageKindColourRule(record)),
 };
+
+/** main's two-part colour sentence → the page kinds' (PAGE_KIND_COLOR_RULE,
+ *  spelled out: this file imports nothing the change added). */
+function withPageKindColourRule(record: unknown): unknown {
+  const row = record as { prompts: string[] };
+  const M2 = "color_identity covers BOTH parts' mana symbols (the whole card).";
+  const PAGE =
+    "color_identity is the CREATURE's color: the mana symbols of the first part's own cost and rules text, never the spell's. The spell on its page is printed in its own color — its mana cost's — whether or not that is the creature's.";
+  expect(row.prompts.every((prompt) => prompt.split(M2).length === 2)).toBe(true);
+  row.prompts = row.prompts.map((prompt) => prompt.replace(M2, PAGE));
+  return record;
+}
 
 /** fix(ai), the job's text waits for its paid step (lib/ai/job-privacy.ts,
  *  migration 0163): a single-card or fill job's step is stored under a
