@@ -30,6 +30,8 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // Its `mutate-printings.json` rows (TODO 4.7's mutate, #862: a fixture file
 // main didn't have) were recorded the same way on 3a4c6cc27 with that one
 // file copied in, and inserted — main's import of them (m15 throughout);
+// and its `arch-token-crown-printings.json` rows (TODO 4.53b) the same way
+// on d62e96ab9 — main's import of them, the arch with the crown's gap;
 // every other row is as recorded.
 // ---------------------------------------------------------------------------
 
@@ -90,10 +92,17 @@ const preselectionOf = (plan: ImportFramePlan): string =>
  *  frame (its finalized match's frame or landing), and the rows whose
  *  printing names a frame made after the recording (the fuse dress, TODO
  *  4.7's fuse: main had no such frame to preselect). */
-function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string> } {
+function record(): { rows: Record<string, string>; named: Set<string>; newFrame: Set<string>; coloured: Map<string, string>; archCrown: Set<string> } {
   const rows: Record<string, string> = {};
   const named = new Set<string>();
   const newFrame = new Set<string>();
+  // A gold- or silver-bordered printing's row → the frame it lands on.
+  const coloured = new Map<string, string>();
+  // TODO 4.53b: a legendary arch token printing (Scryfall's `legendary`
+  // effect) lands on the arch, which draws its crown now — exact where its
+  // colour is ticked, so no chooser shows (arch-token-crown-imports.test.ts
+  // pins them).
+  const archCrown = new Set<string>();
   const cards = printings();
   for (const [policy, ticks] of Object.entries(POLICIES)) {
     const keys = ticks();
@@ -104,9 +113,11 @@ function record(): { rows: Record<string, string>; named: Set<string>; newFrame:
       const match = patch.frame_match;
       if (match && [match.template, match.landOn].some((t) => t !== undefined && isPickOnlyFrame(t))) named.add(key);
       if (match && [match.template, match.landOn].some((t) => t !== undefined && NEW_FRAMES.has(t))) newFrame.add(key);
+      if (["gold", "silver"].includes((card.border_color ?? "").toLowerCase())) coloured.set(key, patch.frame_template ?? "");
+      if (patch.card_type === "token" && (card.frame_effects ?? []).includes("legendary") && String(patch.frame_template ?? "").startsWith("m15token")) archCrown.add(key);
     }
   }
-  return { rows, named, newFrame };
+  return { rows, named, newFrame, coloured, archCrown };
 }
 
 const FIXTURE = path.join(__dirname, "fixtures", "import-chooser-main-preselections.json");
@@ -222,10 +233,11 @@ describe("the import chooser never preselects a frame that is a pick only", () =
 
   it("changes no other preselection: every fixture printing under the seed, everything and production's snapshot, against main", () => {
     const main = flatten((JSON.parse(fs.readFileSync(FIXTURE, "utf8")) as { rows: Nested }).rows);
-    const { rows: head, named, newFrame } = record();
+    const { rows: head, named, newFrame, coloured, archCrown } = record();
     expect(Object.keys(head).sort()).toEqual(Object.keys(main).sort());
     let pickOnlyOnMain = 0;
     let same = 0;
+    let borderNowExact = 0;
     for (const [key, before] of Object.entries(main)) {
       const after = head[key]!;
       // A printing that NAMES a pick-only frame (the MH2 sketch walkers, the
@@ -236,11 +248,25 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       // A printing that names a frame made after the recording (the fuse
       // dress) is that frame's own tests' too.
       if (newFrame.has(key)) continue;
-      // The World Championship printings (TODO 4.69) import EXACT on their
-      // frame now that the gold border is drawn, so no chooser opens for
-      // them (main opened it with the same frame preselected): their own
-      // test pins the plan (tests/unit/scryfall/gold-border-import.test.ts).
-      if (key.includes("|gold-border-printings.json#")) continue;
+      // A gold-bordered (TODO 4.69) or silver-bordered (4.78) printing that
+      // imports EXACT on its frame now that its border is drawn opens no
+      // chooser (main opened it with the same frame preselected) — the ONE
+      // change allowed, and only on those rows; every other coloured row is
+      // held to main below. Their own tests pin the plans
+      // (tests/unit/scryfall/gold-border-import.test.ts,
+      // silver-border-import.test.ts).
+      if (coloured.has(key) && after !== before) {
+        expect(after, key).toBe("none");
+        expect(before, key).toBe(coloured.get(key));
+        borderNowExact += 1;
+        continue;
+      }
+      // A legendary arch token whose crown the arch draws now (TODO 4.53b)
+      // imports exact once ticked: no chooser, else main's preselection.
+      if (archCrown.has(key)) {
+        expect(["none", before], key).toContain(after);
+        continue;
+      }
       // …and no other printing is preselected onto one.
       expect(REPRINT.has(after), key).toBe(false);
       if (before !== "keep" && before !== "-" && before !== "none" && before !== "reject" && isPickOnlyFrame(before as FrameTemplate)) {
@@ -254,6 +280,7 @@ describe("the import chooser never preselects a frame that is a pick only", () =
       same += 1;
     }
     expect(same).toBeGreaterThan(9000);
+    expect(borderNowExact).toBeGreaterThan(0);
     // (Recorded on main: how many rows main preselected a pick-only frame.)
     expect(pickOnlyOnMain).toBeGreaterThanOrEqual(0);
   }, 300_000);

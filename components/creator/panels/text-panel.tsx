@@ -21,7 +21,7 @@ import {
 } from "@/components/creator/field-group";
 import { ChipGroup, type ChipOption } from "@/components/ui/chip-group";
 import type { FormValues } from "@/lib/creator/form-types";
-import { frameAnatomyOf } from "@/lib/cards/anatomy";
+import { frameAnatomyOf, frameStyleWithPick } from "@/lib/cards/anatomy";
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { StationEditor } from "@/components/creator/panels/station-editor";
@@ -187,7 +187,7 @@ export function TextPanel({ rulesTextRef, onInsertSymbol, openedRulesText = null
  *  rules and the flavour text of whichever face is being edited. Nothing
  *  where the frame does not offer the choice. */
 export function RulesAlignChoice() {
-  const { control, setValue } = useFormContext<FormValues>();
+  const { control, setValue, getValues, formState } = useFormContext<FormValues>();
   const template = useWatch({ control, name: "frame_style.template" });
   const rulesAlign = useWatch({ control, name: "frame_style.rulesAlign" });
   // The frame offers the choice (its CODE profile, like every switch).
@@ -208,7 +208,17 @@ export function RulesAlignChoice() {
             layout="wrap"
             size="sm"
             value={rulesAlign === "center" ? "center" : "left"}
-            onChange={(next) => setValue("frame_style.rulesAlign", next, { shouldDirty: true })}
+            // The chip shown as picked is no change (ChipGroup fires
+            // onChange for it too); Left on a card the form opened without
+            // the key takes the key back out (frameStyleWithPick).
+            onChange={(next) => {
+              if (next === (rulesAlign === "center" ? "center" : "left")) return;
+              setValue(
+                "frame_style",
+                frameStyleWithPick(getValues("frame_style"), "rulesAlign", next, formState.defaultValues?.frame_style?.rulesAlign),
+                { shouldDirty: true },
+              );
+            }}
             options={RULES_ALIGN_OPTIONS}
           />
           <p id="rules-align-help" className="text-xs leading-5 text-muted">{RULES_ALIGN_HELP}</p>

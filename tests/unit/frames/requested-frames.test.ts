@@ -413,20 +413,21 @@ describe("a borderless printing's row on its BORDERED landing is answered once t
 });
 
 describe("a \"+border\" row: the white and gold borders are drawn on the 1997 and 2003 frames, read off the row's set", () => {
-  it("answered on the admin page for a white- or gold-bordered set (TODO 4.69), open for a silver one", () => {
+  it("answered on the admin page for a white-, gold- or silver-bordered set (TODO 4.69, 4.78), open for any other", () => {
     expect(printedBorderOfRowSet("6ed")).toBe("white");
     expect(printedBorderOfRowSet("9ED")).toBe("white");
     expect(printedBorderOfRowSet("wc97")).toBe("gold");
-    expect(printedBorderOfRowSet("unh")).toBeUndefined();
+    expect(printedBorderOfRowSet("unh")).toBe("silver");
+    expect(printedBorderOfRowSet("zzz")).toBeUndefined();
     expect(signatureDrawnOn("era/1997+border", "retro", "white")).toBe(true);
     expect(signatureDrawnOn("era/2003+border", "modern", "white")).toBe(true);
     expect(signatureDrawnOn("era/1997+border", "retro", "gold")).toBe(true);
-    expect(signatureDrawnOn("era/1997+border", "retro", "silver")).toBe(false);
+    expect(signatureDrawnOn("era/1997+border", "retro", "yellow")).toBe(false);
     expect(frameRequestAnswered(row("era/1997+border", "retro", "6ed"), NONE)).toBe(true);
     expect(frameRequestAnswered(row("era/2003+border", "modern", "8ed"), NONE)).toBe(true);
     expect(frameRequestAnswered(row("era/1997+border", "retro", "wc99"), NONE)).toBe(true);
     expect(frameRequestAnswered(row("era/1993+border", "agclassic", "wc99"), NONE)).toBe(false);
-    expect(frameRequestAnswered(row("era/2003+border", "modern", "unh"), NONE)).toBe(false);
+    expect(frameRequestAnswered(row("era/2003+border", "modern", "zzz"), NONE)).toBe(false);
     // No frame draws a white border on the 2015 frame.
     expect(frameRequestAnswered(row("era/2015+border", "m15", "8ed"), ALL_VERIFIED)).toBe(false);
   });

@@ -73,6 +73,21 @@ export function supertypeFromTypes(typed: string, cardType: CardType | "" | null
 }
 
 /**
+ * The words a face's `supertype` holds that its typed Types text does NOT
+ * print (TODO 4.53b's checks): where an import wrote them so, the printed
+ * line leaves them out ON PURPOSE — T2XM #28 / TCM2 #15 Tuktuk the
+ * Returned, legendary by its crown, its line "Artifact Creature"
+ * (lib/scryfall/import-mapper.ts legendaryTokenSupertype). Nothing without a
+ * typed text (`printedTypes` not a string): the line is then built from the
+ * supertype and prints every word. Words in the supertype's order.
+ */
+export function wordsLineLeavesOut(facts: TypeFacts & { printedTypes?: string | null }): string[] {
+  if (typeof facts.printedTypes !== "string") return [];
+  const printed = supertypeWords(supertypeFromTypes(facts.printedTypes, facts.cardType)).map((word) => word.toLowerCase());
+  return supertypeWords(facts.supertype).filter((word) => !printed.includes(word.toLowerCase()));
+}
+
+/**
  * The `printed_types` a save STORES for a typed Types text: its words
  * single-spaced — or null when nobody typed one, on an emblem, and when the
  * typed line is exactly the line the card builds from its `supertype` and

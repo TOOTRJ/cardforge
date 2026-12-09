@@ -101,8 +101,12 @@ describe("the profile", () => {
 
   it("is m15's slots and sizes with its own masters, plates and crown — and no art under the frame", () => {
     const { pt: nyxPt, label: nyxLabel, overlays: nyxOverlays, ...restNyx } = nyx;
-    const { pt: m15Pt, label: m15Label, overlays: m15Overlays, underFrameArt, ...restM15 } = m15;
+    // (m15's silver border, TODO 4.78, is m15's alone: no silver printing
+    // lands on the Nyx dress.)
+    const { pt: m15Pt, label: m15Label, overlays: m15Overlays, underFrameArt, silverBorder, ...restM15 } = m15;
     expect(restNyx).toEqual(restM15);
+    expect(silverBorder).toBeDefined();
+    expect(nyx.silverBorder).toBeUndefined();
     expect(nyxLabel).toBe("M15 Nyx");
     expect(m15Label).toBe("M15");
     expect(nyxPt).toEqual({ ...m15Pt, plateAssetPathTemplate: "/frames/m15nyx/pt/{color}.png" });
@@ -130,7 +134,8 @@ describe("the profile", () => {
   });
 
   it("declares every piece m15 declares: the crown, both two-colour dresses, the collector line, the stamp, the text alignment", () => {
-    expect(frameAnatomyOf("m15nyx")).toEqual(frameAnatomyOf("m15"));
+    // All but m15's silver border (TODO 4.78: no silver printing on the dress).
+    expect(frameAnatomyOf("m15nyx")).toEqual({ ...frameAnatomyOf("m15"), border: false });
     expect(nyx.twoColorMasters).toEqual(["split", "hybrid"]);
     expect(nyx.collector).toEqual(m15.collector);
     expect(M15_FAMILY_TEMPLATES).toContain("m15nyx");

@@ -64,10 +64,11 @@ describe("where the gold border is declared", () => {
     expect(gold).toEqual(FRAME_TEMPLATE_VALUES.filter((t) => getFrameProfile(t).whiteBorder));
     for (const t of ["agclassic", "alphaland", "retroreprint", "retrolandreprint", "m15", "m15land", "split"]) {
       expect(getFrameProfile(t).goldBorder, t).toBeUndefined();
-      expect(frameBorderColorsOf(t), t).toEqual([]);
+      expect(frameBorderColorsOf(t), t).not.toContain("gold");
     }
     for (const t of SCOPE) {
-      expect(frameBorderColorsOf(t), t).toEqual(["white", "gold"]);
+      // (…and silver since TODO 4.78: silver-border.test.ts.)
+      expect(frameBorderColorsOf(t).slice(0, 2), t).toEqual(["white", "gold"]);
       expect(frameAnatomyOf(t).border, t).toBe(true);
     }
   });
@@ -189,7 +190,7 @@ describe("the drawing", () => {
   it("is drawn for exactly \"gold\" on a profile that declares it", () => {
     const modern = getFrameProfile("modern");
     expect(resolveGoldBorder(modern, { border: "gold" })).toBe(modern.goldBorder);
-    for (const style of [undefined, null, {}, { border: "black" }, { border: "Gold" }, { border: "silver" }, { border: true }]) {
+    for (const style of [undefined, null, {}, { border: "black" }, { border: "Gold" }, { border: "yellow" }, { border: true }]) {
       expect(resolveGoldBorder(modern, style as never), JSON.stringify(style)).toBeNull();
       expect(resolveCardBorder(modern, style as never), JSON.stringify(style)).toBeNull();
       expect(wantsGoldBorder(style as never)).toBe(false);
@@ -200,10 +201,10 @@ describe("the drawing", () => {
   });
 
   it("names its colours in ONE list", () => {
-    expect(CARD_BORDER_COLORS).toEqual(["white", "gold"]);
-    expect(CARD_BORDER_VALUES).toEqual(["black", "white", "gold"]);
-    expect(["white", "gold", "black", "silver", null].map(isCardBorderColor)).toEqual([true, true, false, false, false]);
-    expect(profileBorderColors(getFrameProfile("retro"))).toEqual(["white", "gold"]);
+    expect(CARD_BORDER_COLORS.slice(0, 2)).toEqual(["white", "gold"]);
+    expect(CARD_BORDER_VALUES.slice(0, 3)).toEqual(["black", "white", "gold"]);
+    expect(["white", "gold", "black", "yellow", null].map(isCardBorderColor)).toEqual([true, true, false, false, false]);
+    expect(profileBorderColors(getFrameProfile("retro")).slice(0, 2)).toEqual(["white", "gold"]);
     expect(profileBorderColors({ goldBorder: RETRO_GOLD })).toEqual(["gold"]);
     expect(profileDrawsBorder({ whiteBorder: getFrameProfile("retro").whiteBorder }, "gold")).toBe(false);
   });
@@ -252,7 +253,7 @@ describe("the choice", () => {
       expect(frameStyleSchema.safeParse({ template: "retro", border: ok }).success, ok).toBe(true);
       expect(frameAnatomyPatchSchema.safeParse({ border: ok }).success, ok).toBe(true);
     }
-    for (const bad of ["silver", "yellow", "Gold", true, null, "#a7884b"]) {
+    for (const bad of ["yellow", "Gold", true, null, "#a7884b"]) {
       expect(frameStyleSchema.safeParse({ template: "retro", border: bad }).success, String(bad)).toBe(false);
       expect(frameAnatomyPatchSchema.safeParse({ border: bad }).success, String(bad)).toBe(false);
     }

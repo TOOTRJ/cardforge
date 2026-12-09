@@ -73,13 +73,13 @@ describe("the preview draws the bake's full-art token crown", () => {
     expect(container.querySelector("[data-frame-key]")!.nextElementSibling).toBe(crown.parentElement);
   });
 
-  it("draws nothing where the bake draws nothing: absent (every stored token), off, not Legendary, the 2014–19 arch", () => {
+  // (The 2014–19 arch draws its own gold band since TODO 4.53b:
+  // tests/unit/components/arch-token-crown-preview.test.tsx.)
+  it("draws nothing where the bake draws nothing: absent (every stored token), off, not Legendary", () => {
     for (const data of [
       token({ frameStyle: { template: "m20token" } }),
       token({ frameStyle: { template: "m20token", crown: false } }),
       token({ supertype: "Creature" }),
-      token({ colorIdentity: ["white"], frameStyle: { template: "m15token", crown: true } }),
-      token({ colorIdentity: ["white"], rulesText: "Flying", frameStyle: { template: "m15tokentext", crown: true } }),
     ]) {
       expect(bakeOverlays(data), JSON.stringify(data.frameStyle)).toEqual([]);
       const { container } = render(<CardPreview {...data} />);

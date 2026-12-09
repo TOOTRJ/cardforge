@@ -135,6 +135,20 @@ describe("planCustomizedCard — the look", () => {
     }
   });
 
+  it("puts a silver border on (TODO 4.78) on today's frame too, and nowhere it isn't drawn", () => {
+    const result = plan("Shock", "m21", { border: "silver" });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.frame_style.border).toBe("silver");
+    expect(result.changes).toContain("border");
+    // The borderless look draws no border: the plan stands, without silver.
+    const borderless = plan("Shock", "m21", { look: "borderless", border: "silver" });
+    expect(borderless.ok).toBe(true);
+    if (!borderless.ok) return;
+    expect(borderless.payload.frame_style.template).toBe("m15borderless");
+    expect(borderless.payload.frame_style.border).toBeUndefined();
+  });
+
   it("keeps the printing's frame with a note when the look's frame isn't verified", () => {
     // Every combo but the 1997 frame's (frameComboKey: "<template>/<colour>").
     const verified = new Set([...VERIFIED].filter((key) => !key.startsWith("retro/")));

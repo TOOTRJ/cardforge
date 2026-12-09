@@ -116,7 +116,7 @@ import {
   FORM_SCROLL_TARGET_ID,
 } from "@/components/creator/start-with-hero";
 import { IdentityPanel } from "@/components/creator/panels/identity-panel";
-import { useTypesFieldSync } from "@/components/creator/types-field";
+import { useTypesFieldSync, useWrittenTypesHold, writtenTypesOf } from "@/components/creator/types-field";
 import { BorrowedWordSeedsProvider, useBorrowedWordSeedsOwner } from "@/components/creator/borrowed-words";
 import { sharedTypeLineOf } from "@/lib/creator/shared-type-line";
 import { BackIsOwnFaceContext, DerivedBackBodyContext, LegendaryFrameContext } from "@/components/creator/panels/legendary-variation";
@@ -1882,8 +1882,12 @@ export function CardCreatorForm({
   // controls that write a face's type words — a token's toggles, a borrowed
   // frame's Artifact word, a kind change — and never while revising the
   // front (its type words are locked; the field edits the printed line).
-  useTypesFieldSync("front", !isRevise, { control, getValues, setValue });
-  useTypesFieldSync("back", true, { control, getValues, setValue });
+  // …but never the type line an IMPORT just wrote (TODO 4.53b's independent
+  // check): the printing's own words stand, "Legendary" kept where its line
+  // doesn't print it (T2XM #28 / TCM2 #15) — handleScryfallImport holds it.
+  const importedTypes = useWrittenTypesHold();
+  useTypesFieldSync("front", !isRevise, { control, getValues, setValue }, importedTypes);
+  useTypesFieldSync("back", true, { control, getValues, setValue }, importedTypes);
 
   // The token kind (TODO 3b.15). Both follow real edits only (isDirty, a
   // change this session) — a loaded card keeps its stored frame and name —
@@ -4200,6 +4204,10 @@ export function CardCreatorForm({
       { art: Boolean(importedArtUrl), collector: Boolean(patch.collector) },
     );
     openImportBaseline(importBaselineOf(landed, leftOver.length > 0));
+    // The type line each face now holds is the printing's (TODO 4.53b): the
+    // Types-field sync leaves it as written (useTypesFieldSync's `held`).
+    importedTypes.hold("front", writtenTypesOf("front", getValues));
+    importedTypes.hold("back", patch.back_face ? writtenTypesOf("back", getValues) : null);
     return notice;
   };
 

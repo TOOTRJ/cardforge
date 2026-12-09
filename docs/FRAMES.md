@@ -13171,9 +13171,10 @@ bump, no sweep, no badge.
   printing is `exact` on its frame and imports with the switch on
   (`printed_border`), its black-bordered foil twin imports black, and a
   later gap still holds beside it (a 2021+ reprint: `reprint-colours`). A
-  white border on the 1993 or the 2015 frame, and every silver or yellow
-  border, stays `nearest` (gold on these two frames is drawn since 4.69:
-  [the gold border](#the-gold-border-469)). A `…+border` request row logged before
+  white border on the 1993 or the 2015 frame, and every yellow border,
+  stays `nearest` (gold on these two frames is drawn since 4.69: [the gold
+  border](#the-gold-border-469); silver since 4.78, on these and the 2015
+  frame: [the silver border](#the-silver-border-478)). A `…+border` request row logged before
   4.30 stays open (the row doesn't say which border it was). The rule
   reads the frame and the border, never the set, so the white-bordered
   printings outside that list land the same way: Starter 2000 (S00, 1997
@@ -13313,6 +13314,120 @@ no sweep, no badge.
   `gold-border-import.test.ts` (with `fixtures/gold-border-printings.json`);
   23 visual cases (`@gold…`) and two parity cases
   (`retro/w/creature-short@gold`, `modern/c/creature-short@gold`).
+
+### The silver border (4.78)
+
+TODO 4.78 (owner, 2026-12-07: approved). The printed border of the
+**Un-sets** — Unglued (1998, the 1997 frame), Unhinged (2004, the 2003
+frame), Unstable (2017) and Unsanctioned (2020) on the 2015 frame, and the
+silver printings of The List, Secret Lair and the promos — as a fourth value
+of the card's border beside white and gold. An addition: opt-in per card, no
+layout bump, no sweep, no badge, no migration.
+
+- **The choice.** `frame_style.border: "silver"`, through the same door as
+  white and gold (`lib/cards/card-border.ts`); a new card starts black, an
+  import follows `border_color: "silver"`, a remix keeps its parent's; the
+  save keeps it only on a template whose `PROFILES` entry declares
+  `silverBorder`.
+- **Where.** `retro`, `retroland`, `modern`, `modernland` (as white and
+  gold) and the 2015 frame's `m15`, `m15artifact`, `m15land` — the frames
+  the silver printings land on. On the 2015 frame silver is the only
+  coloured border, so the creator's Border row there reads Black | Silver —
+  on every M15 card, and on a legacy card with no template (it reads as
+  `m15`, as the renderers do); on the old frames Black | White | Gold |
+  Silver. Not the tokens, the walkers, the borderless or the two-part
+  frames (their silver printings land as before and the save drops the
+  key). A re-picked chip is no edit (#883's check, H2, and its re-check):
+  the chip SHOWN as picked writes nothing — the form may hold a colour the
+  frame doesn't draw (a white- or gold-bordered printing landed on the 2015
+  frame keeps `border: "white"` / `"gold"`, shown as Black) — Black on a
+  card the form opened without a border key takes the key back out
+  (`frameStyleWithPick`; on a card that opened with a colour it writes
+  `"black"`, the value that takes the colour off), and the import baseline
+  reads the border and the alignment as the SAVE stores them
+  (`withoutImplicitAnatomy`: `"black"`, `"left"` and a colour the template
+  doesn't draw are no key). So no click on the row turns an untouched
+  import into an "Edited" card that saves; the alignment row the same.
+- **What is drawn** (`lib/cards/silver-border.ts`), one inline SVG per card,
+  the same `data:` URL in the preview (`[data-silver-border]`), the bake and
+  both finish masks, two shapes:
+  - **`ring`** (1997 / 2003) — the WHITE border's own two rings in silver:
+    its insets and its black keyline (3 px on 1997, 4 px on 2003). The
+    keyline is a CHOICE: between the silver and the frame Scryfall's
+    Unglued / Unhinged images dip to luma 32–50 on 1997 (a white card's
+    keyline 49–74, a gold card 130) and to 13–21 over 4 px on 2003 (a white
+    card's 14–38) — but every silver border on Scryfall is its own synthetic
+    template (below), so that line is Scryfall's mask, not a measured print.
+  - **`m15`** (2015) — a traced shape: the frame's black border on the
+    published `m15` master, eroded by 4 px — the dark line the prints keep
+    round the frame — with the BOTTOM border left black under the collector
+    line on a curved "foot" (from the card's side at y ≈ 1586 to x ≈ 71 at
+    y 1824, measured on 29 Unstable / Unsanctioned scans — the same edge on
+    each — Scryfall's mask, as the 4 px line is: every scan's border is its
+    synthetic template). A legendary card that draws its crown takes the
+    CROWNED shape: the
+    `m15crown` band rises 17 px into the border, and the silver keeps the
+    same 4 px line round it (`resolveFrameOverlays` says whether the crown is
+    drawn; both renderers ask). `scripts/build-silver-border-path.mjs`
+    traces both paths off the masters in the bucket into
+    `lib/cards/silver-border-m15.ts` (generated; `--check` in the unit
+    suite when the frame cache is present). The outline's corners on the
+    canvas edge are PINNED through the simplification (#883's check, H1:
+    unpinned, the left edge became a slant from (1, 0) to (0, 1586) — a dark
+    sliver down the card's left side and its left bleed), and the run
+    RASTERISES the two paths and judges them over all 61 masters of the
+    three templates (colours, pairs, hybrid dresses), plain and under each
+    one's own crown band (all 19 keys): no frame pixel touched, the dark
+    line kept, the border silver out to the card's edge but the foot, the
+    foot black — it refuses to write otherwise. One shape serves the three
+    templates. The master's black border is 58 px on the left and 57 on the
+    right (with a dark anti-aliased edge pixel), so the silver is 54 px on
+    the left and 53 on the right: it follows the master, never the frame.
+    Not built: the foot's last ~20 px. Scryfall's Unstable / Unsanctioned
+    images run the silver down to y ≈ 1830–1840 (ours ends at ≈ 1816)
+    because the PRINTS turn the frame's bottom corner on a slimmer curve
+    than the published `m15` master — the black-bordered ones too (DOM
+    #168, M19 #180): near y 1790–1830 the master's frame sits 5–8 px further
+    out, and the silver keeps its 4 px off the master's frame. Following the
+    prints would paint silver and the dark line over the master's frame, or
+    correct the master's corner (a correction: a sweep) — the owner's
+    question on the PR (sheet `silver-2015-foot-shoulder.png`).
+- **The colour** is a choice, not a measurement, as white's and gold's are:
+  Scryfall regenerates silver borders too. Its 2015-frame scans share one
+  template, (162, 173, 182) σ ≈ 2 — a scanned light, bluish silver —
+  `#a2adb6` is its mean. Its Unglued / Unhinged non-foil scans carry a flat
+  synthetic grey (128, 128, 128 with monochrome noise: a placeholder), its
+  Unhinged foils a third template (150, 166, 179). ONE silver on every frame
+  and in print (ink, not bare stock); the old frames' Scryfall grey is the
+  owner's question on the PR.
+- **Corners, bleeds, tiles.** A ring reaches all four corners: a square
+  output fills them silver. The 2015 shape reaches the TOP two only; the
+  bottom two keep the border black (`cardBorderCorners`,
+  `squareCornerFillsOf`). A bleed copies the trim edge out. A gallery tile
+  backs a ring's picture with `bg-[#a2adb6]` and a 2015 card's with silver
+  over its top half and the card black below (`cardBorderBackdropClass`).
+- **Imports.** Census over the 667 `border:silver` printings: 584 go from
+  `nearest` to `exact` on the same template (83 `retro`, 170 `modern`, 2
+  `modernland`, 247 `m15`, 73 `m15artifact`, 9 `m15land`); 51 keep another
+  gap (host / augment layouts, the tombstone, a reprint's colours) and
+  import silver; the rest land as before, and where a silver printing
+  stays nearest on its border (a token, a walker, another 2015 skin) the
+  gap names silver's own item, 4.78 (`gapItemFor`), never the white
+  border's 4.30. Four printings already in the suite's other fixtures
+  change, all silver ones — one through the deck remix (an Unhinged host,
+  `signature-printings.json` `unh-120`, whose remix lands on `m15` and now
+  saves silver: the 2015 shape on a 2003-frame printing). Where `retro` /
+  `modern` aren't verified an Unglued / Unhinged import falls back to `m15`
+  and saves silver there too. Re-art and the deck remix save an Un-set
+  printing silver, as the import does.
+- **Tests:** `silver-border.test.ts` (the rules; the generator's `--check`,
+  which judges every master), `silver-border-save.test.ts`,
+  `silver-border-bake.test.tsx` (the card's edge columns and the bleeds are
+  silver: H1), `silver-border-preview.test.tsx`, `silver-border-import.test.ts`
+  (with `fixtures/silver-border-printings.json`),
+  `silver-border-reart-remix.test.ts`, `creator-border-no-op.test.tsx` (H2,
+  through the real form); 36 visual cases (`@silver…`, `@crown-silver`) and
+  two parity cases.
 
 ### Double-faced cards (TODO 5; the 5.0a plumbing)
 
@@ -17397,6 +17512,115 @@ each WebP's alpha the PNG's; provenance `source: "pipglyph"`).
   layout bump, no sweep, no badge; every existing Visual case is
   byte-identical, the new ones join the baseline.
 
+### The arch token's crown (4.53b)
+
+TODO 4.53b (owner approved the build 2026-12-07). An ADDITION
+([Additions vs corrections](#additions-vs-corrections)): a switch on the card
+(`frame_style.crown`), on for a new card, absent — off — on every arch token
+stored before it, named by an import only where the print has it; no layout
+bump, no sweep, no badge.
+
+- **What prints** (Scryfall 2026-12-06: every 2015-frame token printing with
+  the `legendary` frame effect released before Core Set 2020 — seven, eight
+  faces): TDOM #10 Karox Bladewing (red, text box), TCM2 #15 Tuktuk the
+  Returned (the colourless artifact dress, text box — its line says no
+  "Legendary"; the import writes the word, `legendaryTokenSupertype`), TUMA
+  #6 and TMH1 #6 Marit Lage (black, text box), TWAR #17 Voja, Friend to
+  Elves and TGK1 #11 Voja (G|W) and GS1 #T1 Mowu (green, both faces of a
+  double-sided token). ONE crown, always GOLD, whatever the token's colour;
+  the textless and text-box heights and the artifact dress wear the same
+  crown at the same place (no legendary tall-box arch token was printed: the
+  tall pair draws the same band). The legendary tokens printed before
+  Dominaria (TAER #2 Ragavan, TORI #7 Ashaya and its List reprint, V16 #16
+  and PCSP #1 Marit Lage, TA25 #14 Stangg Twin) print none.
+- **Its shape is the full-art token's.** The crown is Card Conjurer's
+  floating crown round the name pill — the band 4.48 publishes,
+  `m20tokencrown/m` (TNEO #14 Mechtitan prints the very same gold crown on
+  the full-art design). The arch's name pill is M15's title bar, as the
+  full-art token's is, so the band's hole IS the arch's pill: it clears the
+  art window on all 42 arch masters and repaints only the pill's rim and
+  ends, as print's crown carries them. Card Conjurer has no crown in its
+  bordered M15 token packs (its token group offers the floating crowns as an
+  add-on).
+- **Its place is the band's as drawn.** The crown's gold, fitted to the band
+  over the arch master (best IoU over ±8 px), sits +1 … +4 px right — the
+  scans' own offset, which the frame's border reads the same — and
+  −5 … +2 px down (median −3); its top edge 6–13 px above the pill's top
+  line where the band draws it 10 px above. Within the scans' error, like
+  4.48's crown (+2.5 px, used as drawn; TNEO #14 reads −4 here too). Nothing
+  is moved.
+- **Its tone is print's deeper gold.** Card Conjurer's gold crown body reads
+  243, 219, 132 — what TNEO #14's M20 crown prints (237, 216, 133) — where
+  the arch prints read 216–249 / 174–226 / 39–123 (median 234, 195, 98).
+  Read per card against the same card's name ink (owner Rounds 59 / 61) and
+  set against the gold name the arch draws (#fde367, 4.53's 49-print median)
+  that is 239, 199, 83. So `m15tokencrown/m` is PipGlyph's own TONE of the
+  published band (`scripts/build-token-arch-crown.mjs`, the numbers in
+  `scripts/lib/token-arch-crown.mjs`; bucket only, provenance `source:
+  "pipglyph"`): `toneSourceRegions` from 243, 219, 132 to 239, 199, 83 over
+  every pixel (the colour × to ÷ from, fading toward white so the bevel
+  keeps its hue), every alpha the parent's. The build refuses a parent whose
+  gold body isn't the one measured, or with ink over the pill.
+- **The slot** (`ARCH_TOKEN_CROWN`, `lib/cards/template-layout.ts`): rows
+  0–259 (M20_TOKEN_CROWN's rect), `tokens: true` (a Legendary TOKEN draws
+  it), ONE key `m` and a `keyMap` sending every colour key to it — never a
+  band per colour, never a pair (the arch draws no pair masters). Declared
+  on the six arch PROFILES entries (`m15token`, `m15tokentext`,
+  `m15tokentall` and their artifact dresses), never on the bases they
+  spread. The crown is each face's own: a double-sided token's legendary
+  back on the arch wears it too (GS1 #T1), a plain back doesn't (TGK1 #11's
+  Saproling).
+- **Creator.** The Variations "Legendary" chip and the anatomy panel's
+  switch read the profile like any frame's (`legendaryVariationOf`,
+  `crownsTokens`): a token on the arch is offered the chip, and picking it
+  on a new token puts "Legendary" first in its type words. A new token
+  starts with the switch on (`anatomyDefaults`), so a legendary arch token
+  is crowned unless its maker turns it off.
+- **Imports.** The seven printings' `printed_crown` was `true` already; the
+  arch now draws it, so the `crown` gap drops there (`gapDrawnBy`): TDOM
+  #10, TCM2 #15, TUMA #6, TMH1 #6 and GS1 #T1 import `exact`; TWAR #17 and
+  TGK1 #11 stay `nearest` on the `two-colour` gap (print splits their frame
+  G|W; the arch draws gold). A legendary token printed WITHOUT the crown now
+  imports with the switch OFF (`crownSwitchFromPrinting`: a token qualifies,
+  both token designs drawing a crown) — the six above, which took the
+  new-card default before; nothing else of any token printing moves (3,222
+  token printings through the registry, before and after). The request
+  log's `era/2015+crown` rows on the arch (GS1 #T1, TGK1 #11) read as
+  answered (`signatureDrawnOn`). The switch follows the PRINTING wherever
+  it lands: one of those six moved onto the full-art design (a Variations
+  pick, the import chooser) keeps its crown off there too, where main drew
+  4.48's crown on the new-card default.
+- **The word the line doesn't print.** TCM2 #15 (and T2XM #28 on the
+  full-art design, owner Round 69) imports "Legendary" in `supertype` with
+  its line as printed in `printed_types` ("Artifact Creature"). The
+  creator's Types-field sync re-read the supertype from that line when the
+  import turned the form's card type into a token, and the card saved
+  crownless (`import_unchanged: true` all the same) — main's bug on the
+  full-art design too. The type line an import writes now stands
+  (`useTypesFieldSync`'s `held`, set by `handleScryfallImport`: only that
+  state is skipped; the next change, the maker's own card-type change
+  included, syncs as before) — `creator-import-legendary-token.test.tsx`,
+  through the deck pre-fill and the import dialog. The word such a line
+  leaves out ON PURPOSE (`wordsLineLeavesOut`, remembered from the import)
+  stays out of the line and on the card through every later sync: a token
+  type word on or off moves only its own word in the line, never writing
+  "Legendary" into it; the Legendary chip off and on moves only the
+  supertype (on then off returns to the import); a Types-field edit or a
+  card-type change keeps the word the card had. It stops being left out
+  when the maker types it into the line, and is forgotten with the text.
+- **Remixes.** A remix of a stored legendary arch token (no crown key) takes
+  the new-card default, the crown ON — as every crowned frame's remix does
+  (`storedAnatomyOf` keeps only an explicit switch); so does the paused AI
+  deck remix of an own card.
+- **References** (`CROWN_REFERENCES`): `m15token` g GS1 #T1, m TWAR #17;
+  `m15tokentext` r TDOM #10, b TMH1 #6; `m15tokenartifacttext` c TCM2 #15.
+  No legendary arch token was printed white, blue, colourless outside the
+  artifact dress, or on the tall box.
+- **Cases.** Visual: `@crown` on every arch template (green, gold and the
+  see-through `c` textless; red and black on the text box, at HD and on
+  foil; the tall box; the artifact dresses) — new cases, every stored case
+  byte-identical. Parity: `m15tokentext/r/token-short@crown`.
+
 ### Type words
 
 A token's card types are WORDS in `supertype` (`card_type` stays `token`):
@@ -17624,9 +17848,10 @@ dress 7, the arch's tall box 21).
   colourless), CC's silver A crown (the artifact templates map `c` → `a`:
   TNEO #16 Tamiyo's Notebook) and the ten pairs (the two crowns across the
   token's split: TDMU #21). The slot says `tokens: true`: a Legendary TOKEN
-  qualifies for this crown only (`qualifiesForCrown(facts, tokens)`,
-  `crownsTokens`) — every other crown is never a token's, and the 2014–19
-  arch draws none (its crown would be 4.6f's).
+  qualifies for a token design's own crown only (`qualifiesForCrown(facts,
+  tokens)`, `crownsTokens`) — this one, and since 4.53b the 2014–19 arch's
+  gold band ([The arch token's crown](#the-arch-tokens-crown-453b)); every
+  other crown is never a token's.
 - **The two-colour split** (`twoColorMasters: ["split"]`, `<pair>.png` on
   all six templates): 32 two-colour prints measured (all ten pairs, three
   heights, 2019 → 2026) split the name pill, the rims, the box and the

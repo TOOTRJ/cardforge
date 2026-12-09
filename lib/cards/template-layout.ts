@@ -139,6 +139,7 @@ import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { GoldBorderSlot } from "@/lib/cards/gold-border";
+import type { SilverBorderSlot } from "@/lib/cards/silver-border";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
 
@@ -1039,6 +1040,14 @@ export type FrameProfile = {
    *  `whiteBorder` (the same © slot rule holds), never on a base. Code-owned
    *  (the override schema refuses it). */
   goldBorder?: GoldBorderSlot;
+  /** The printed SILVER BORDER a card switches on (TODO 4.78; FrameStyle.
+   *  border "silver", opt-in per card): the Un-sets' — on the 1997 and 2003
+   *  frames the white border's geometry and keyline in silver (`ring`), on
+   *  the 2015 frame the traced shape of lib/cards/silver-border-m15.ts
+   *  (`m15`: the bottom border stays black). Drawn by both renderers from
+   *  lib/cards/silver-border.ts. Set only on PROFILES entries, never on a
+   *  base another profile spreads. Code-owned. */
+  silverBorder?: SilverBorderSlot;
   pt?: StatSlot;
   loyalty?: StatSlot;
   defense?: StatSlot;
@@ -3920,6 +3929,18 @@ const RETRO_GOLD_BORDER: GoldBorderSlot = { insetPx: { top: 82, right: 74, botto
  *  into the frame, ending where the black of the same card's black-bordered
  *  printing ends. */
 const MODERN_GOLD_BORDER: GoldBorderSlot = { insetPx: { top: 72, right: 72, bottom: 72, left: 72 } };
+/** The old frames' SILVER border (TODO 4.78): Unglued (1997) and Unhinged
+ *  (2003) print the white border's black keyline inside the silver (the
+ *  luma between the silver and the frame dips to 32–50 on 1997 and to 13–21
+ *  on 2003, as a white card's keyline does) — so the white border's own
+ *  geometry, in silver. */
+const RETRO_SILVER_BORDER: SilverBorderSlot = { shape: "ring", ...RETRO_WHITE_BORDER };
+const MODERN_SILVER_BORDER: SilverBorderSlot = { shape: "ring", ...MODERN_WHITE_BORDER };
+/** The 2015 frame's (Unstable, Unsanctioned): the traced shape — the black
+ *  border eroded by 4 px, the bottom border left black on its foot
+ *  (scripts/build-silver-border-path.mjs). The same on m15, m15artifact and
+ *  m15land: their borders trace within a pixel of each other. */
+const M15_SILVER_BORDER: SilverBorderSlot = { shape: "m15" };
 
 // Modern land — the 2003 land frame: the same geometry, no mana cost. `c` is
 // the plain land, w–g the basics' coloured frames, `m` the gold land. One
@@ -8121,6 +8142,33 @@ export const M20_TOKEN_CROWN: FrameOverlaySlot = {
   keys: ["w", "u", "b", "r", "g", "m", "c", "a", "wu", "wb", "ub", "ur", "br", "bg", "rg", "rw", "gw", "gu"],
 };
 
+/**
+ * The legendary 2014–19 arch token's crown (TODO 4.53b): ONE gold band,
+ * `m15tokencrown/m.png` (1500 × 260 over rows 0–259, M20_TOKEN_CROWN's
+ * rect) — the full-art token's floating crown round the name pill (the arch's
+ * pill is M15's title bar, as the full-art token's is), its gold TONED onto
+ * print's deeper gold (scripts/build-token-arch-crown.mjs, the numbers in
+ * scripts/lib/token-arch-crown.mjs: TDOM #10, TCM2 #15, TUMA #6, TMH1 #6,
+ * TWAR #17, TGK1 #11, GS1 #T1 — every legendary arch printing with Scryfall's
+ * `legendary` effect). Print's crown is GOLD whatever the token's colour, so
+ * every colour key maps to `m` (keyMap): no band per colour, no pair. A
+ * Legendary TOKEN draws it (`tokens`, qualifiesForCrown); set on the six arch
+ * PROFILES entries only (never M15TOKEN / M15TOKENTEXT / M15TOKENTALL, which
+ * those entries spread). An ADDITION: opt-in per card (FrameStyle.crown), no
+ * stored card names the switch on these templates — declaring it changes no
+ * stored card.
+ */
+export const ARCH_TOKEN_CROWN: FrameOverlaySlot = {
+  anatomy: "crown",
+  tokens: true,
+  rect: M20_TOKEN_CROWN.rect,
+  assetPathTemplate: "/frames/m15tokencrown/{key}.png",
+  // ARCH_TOKEN_CROWN_RECIPE.keys in scripts/lib/token-arch-crown.mjs (a unit
+  // test holds them together).
+  keys: ["m"],
+  keyMap: { w: "m", u: "m", b: "m", r: "m", g: "m", c: "m" },
+};
+
 /** The full-art token templates' anatomy (TODO 4.48): the crown band and
  *  the split pair masters, whose cards set the P/T on the colourless plate
  *  (the plain templates' `m15/pt/c`, the artifact ones' `m15artifact/pt/c`). */
@@ -10407,6 +10455,8 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split", "hybrid"],
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SLOT,
+    // The silver border (TODO 4.78): Unstable / Unsanctioned.
+    silverBorder: M15_SILVER_BORDER,
   },
   // A land's crown is its colour (NEO #266–278); a colourless land's the
   // land grey "l" (UMA #241 Dark Depths).
@@ -10419,6 +10469,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorForLands: true,
     collector: M15_COLLECTOR,
     nickname: NICKNAME_LAND_SLOT,
+    silverBorder: M15_SILVER_BORDER,
   },
   // The collector line (TODO 4.9b, M15_COLLECTOR) is set on each wave-1
   // entry here, like the crown — never on the M15 / M15LAND / M15TOKEN /
@@ -10439,12 +10490,16 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     collector: M15_COLLECTOR,
     nickname: NICKNAME_LAND_SLOT,
   },
+  // TODO 4.53b: every arch entry draws the legendary arch token's gold crown
+  // (ARCH_TOKEN_CROWN — an ADDITION, opt-in per card), declared here on the
+  // six entries, never on the bases they spread.
   // Colourless creature tokens print a see-through frame (BFZ, MH1, WAR).
   // Its window is 4 px wider each side than the opaque masters' (TODO 4.53
   // (e)): the master's own window slot (TOKEN_WIDE_ART_SLOT).
   m15token: {
     ...M15TOKEN,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: TOKEN_WIDE_ART_SLOT },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // The artifact token's plate is M15's artifact set (TODO 4.49 (a)): CC's
@@ -10457,6 +10512,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     artSlot: TOKEN_WIDE_ART_SLOT,
     label: "M15 Artifact Token",
     pt: { ...M15TOKEN.pt!, plateAssetPathTemplate: "/frames/m15artifact/pt/{color}.png" },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // TODO 4.49 (b): the text-box token; its colourless master is see-through
@@ -10465,6 +10521,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15tokentext: {
     ...M15TOKENTEXT,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: TOKEN_TEXT_WIDE_ART_SLOT },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   m15tokenartifacttext: {
@@ -10472,6 +10529,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     artSlot: TOKEN_TEXT_WIDE_ART_SLOT,
     label: "M15 Artifact Token, text box",
     pt: { ...M15TOKENTEXT.pt!, plateAssetPathTemplate: "/frames/m15artifact/pt/{color}.png" },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // TODO 4.55: the tall box, its see-through `c` and its artifact dress as
@@ -10479,6 +10537,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   m15tokentall: {
     ...M15TOKENTALL,
     underFrameArt: { rect: UNDER_FRAME_RECT, colors: ["c"], artSlot: TOKEN_TALL_WIDE_ART_SLOT },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   m15tokenartifacttall: {
@@ -10486,6 +10545,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     artSlot: TOKEN_TALL_WIDE_ART_SLOT,
     label: "M15 Artifact Token, tall text box",
     pt: { ...M15TOKENTALL.pt!, plateAssetPathTemplate: "/frames/m15artifact/pt/{color}.png" },
+    overlays: [ARCH_TOKEN_CROWN],
     collector: M15_COLLECTOR,
   },
   // TODO 4.52: the emblem (M20 design); its collector line (E, the © slot
@@ -10523,6 +10583,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     twoColorMasters: ["split"],
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SLOT,
+    silverBorder: M15_SILVER_BORDER,
   },
   // The station frame (TODO 4.27a; owner rounds 2026-10-13 and 54): Edge of
   // Eternities' Spacecraft and Planets. PipGlyph's own masters — the
@@ -11366,7 +11427,7 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // black border (the white covers exactly it); `keylinePx` the prints'.
   // The gold border (TODO 4.69; `goldBorder`) beside it on the same four:
   // the World Championship decks' (no keyline).
-  retro: { ...RETRO, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER },
+  retro: { ...RETRO, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER, silverBorder: RETRO_SILVER_BORDER },
   // Two colours on the old frames (TODO 4.6h; `twoColorMasters`, opt-in per
   // card — FrameStyle.twoColor, as on m15): declared on these three PROFILES
   // entries only, never on the RETRO / MODERN bases. The pair masters are
@@ -11384,14 +11445,14 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   // `retro` declares none: the 1997 frame printed ONE gold card, whatever
   // its colours. No hybrid dress on any of them (a 2003 hybrid card splits
   // the frame body itself: not built).
-  retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER },
+  retroland: { ...withPairInk(RETROLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: RETRO_WHITE_BORDER, goldBorder: RETRO_GOLD_BORDER, silverBorder: RETRO_SILVER_BORDER },
   // The 1997 frame's reprint look (TODO 4.10e): the land frame's two-colour
   // pairs as retroland's (Ravnica Remastered's twenty duals), no white
   // border (no reprint prints one).
   retroreprint: RETROREPRINT,
   retrolandreprint: { ...withPairInk(RETROLANDREPRINT, "c"), twoColorMasters: ["split"], twoColorForLands: true },
-  modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER },
-  modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER },
+  modern: { ...withPairInk(MODERN, "m"), twoColorMasters: ["split"], whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER, silverBorder: MODERN_SILVER_BORDER },
+  modernland: { ...withPairInk(MODERNLAND, "c"), twoColorMasters: ["split"], twoColorForLands: true, whiteBorder: MODERN_WHITE_BORDER, goldBorder: MODERN_GOLD_BORDER, silverBorder: MODERN_SILVER_BORDER },
   future: FUTURE,
   futureland: FUTURELAND,
 };

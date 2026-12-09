@@ -11,8 +11,8 @@
 //     the card would draw it with the switch on and the word on its type
 //     line (the card type prints one — never a planeswalker, battle or
 //     emblem, and a token only on a frame whose crown is a token design's
-//     own, the full-art token's, TODO 4.48 — and the crown is published in
-//     the colour it would paint);
+//     own, the full-art token's, TODO 4.48, or the 2014–19 arch's gold one,
+//     TODO 4.53b — and the crown is published in the colour it would paint);
 //   • is it SELECTED — the switch is exactly `true` AND a face draws the
 //     crown now (the word is there). So a card that is not legendary never
 //     reads as selected, whatever its switch holds (a new card starts with

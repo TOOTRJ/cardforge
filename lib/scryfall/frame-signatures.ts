@@ -826,11 +826,14 @@ type Text = string | ((ctx: Ctx) => string);
  *  row's template (lib/frames/frame-requests.ts signatureBlockedBy). */
 export type BlockedBy = string | ((template: FrameTemplate | null) => string);
 
-/** A gap's TODO item for this printing: the gap's own, but a GOLD border's
- *  gap names gold's own item (TODO 4.69 — what is left of it: the 1993
- *  frame, after 4.30b's ask-first), never the white border's 4.30. */
+/** A gap's TODO item for this printing: the gap's own, but a GOLD or SILVER
+ *  border's gap names that colour's own item, never the white border's 4.30
+ *  — gold's TODO 4.69 (what is left of it: the 1993 frame, after 4.30b's
+ *  ask-first), silver's 4.78 (the frames it isn't drawn on yet: tokens,
+ *  walkers, the other 2015 skins). */
 function gapItemFor(gap: GapKey | null | undefined, item: BlockedBy | undefined, border: string): BlockedBy | undefined {
-  return gap === "border" && border === "gold" ? "4.69" : item;
+  if (gap !== "border") return item;
+  return border === "gold" ? "4.69" : border === "silver" ? "4.78" : item;
 }
 
 /** `blockedBy` for the frame a match landed on. */
@@ -1798,13 +1801,13 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
     blockedBy: "4.28",
   },
   // The border (TODO 4.30): white — and since TODO 4.69 gold — is drawn on
-  // the 1997 and 2003 frames — no gap there (gapDrawnBy) — and nowhere else
-  // yet (the 1993 frame's white and gold wait on 4.30b's ask-first); silver
-  // and yellow are 4.78's / 4.15's.
+  // the 1997 and 2003 frames, silver (4.78) on those and m15 / m15artifact /
+  // m15land — no gap there (gapDrawnBy) — and nowhere else yet (the 1993
+  // frame's white and gold wait on 4.30b's ask-first); yellow is 4.15's.
   border: {
     match: { borders: Object.keys(BORDER_WORD) },
     reason: ({ border }) =>
-      border === "white" || border === "gold"
+      border === "white" || border === "gold" || border === "silver"
         ? `PipGlyph doesn't print a ${border} border on this frame yet`
         : `PipGlyph doesn't print a ${BORDER_WORD[border] ?? border} border yet`,
     blockedBy: "4.30",

@@ -16862,6 +16862,31 @@
       "coloured artifact tokens = the silver token frame + border and box, the colour through CC's Title, Type and Pinline masks (TC16 #9, TC18 #8 Thopter print a blue pinline and pill on the silver frame and box)"
     ]
   },
+  "m15tokencrown": {
+    "source": "pipglyph",
+    "converter": "scripts/build-token-arch-crown.mjs",
+    "kind": "overlay",
+    "derivedFrom": "the published m20tokencrown/m band of the frames bucket (itself a Card Conjurer import: see \"m20tokencrown\")",
+    "output": "1500x260 overlay band: rows 0–259 of a 1500x2100 card, webp q90 with the PNG's alpha exactly",
+    "recipe": {
+      "tone": "243, 219, 132 → 239, 199, 83 on every pixel (toneSourceRegions: the colour × to ÷ from, the colour part fading toward white); alpha untouched",
+      "keys": "m alone: the arch token's crown is gold on every colour (the profile's keyMap sends every colour key to it)"
+    },
+    "colors": {
+      "m": [
+        "m20tokencrown/m.png (published, sha256 c665e826bcf4)",
+        "gold toned 243, 219, 132 → 239, 199, 83 (toneSourceRegions over every pixel: hue kept toward white; 75617 px; the parent's gold body read 243, 219, 132); alpha the parent's, byte for byte"
+      ]
+    },
+    "sourceFiles": [
+      "m20tokencrown/m.png"
+    ],
+    "notes": [
+      "PipGlyph's own tone (TODO 4.53b): every legendary 2014–19 arch token prints ONE gold crown — the full-art token's floating crown round the name pill, the band m20tokencrown publishes (TODO 4.48) — whatever the token's colour (TDOM #10 red, TUMA #6 / TMH1 #6 black, GS1 #T1 green, TWAR #17 and TGK1 #11 G|W, TCM2 #15 the colourless artifact). Nothing is drawn, moved or synthesised: every alpha is the parent band's, and the place is the band's as drawn (the scans read it within their own offset).",
+      "The one tone: print's gold is deeper than Card Conjurer's (and than the M20 tokens' print of it, TNEO #14): the crown body read per card against the same card's name ink, × the arch's name gold #fde367, gives 239, 199, 83 against the band's 243, 219, 132. The numbers are scripts/lib/token-arch-crown.mjs (eight faces measured 2026-12-06); no scan is read by the build.",
+      "One key: `m`. No pairs (print splits no arch crown) and no colour of its own."
+    ]
+  },
   "m15tokentall": {
     "source": "pipglyph",
     "converter": "scripts/build-token-tall-frames.mjs",
