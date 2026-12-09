@@ -233,11 +233,14 @@ export function validateReferenceForCombo(
       errors.push(
         `${card.name} has no second face with its own scan; the ${label} frame is a back face, compared with the printing's back.`,
       );
-    } else if (dropped) {
+    } else if (dropped && !(dropped === "walker-face" && dfcBodyOf(template)?.walker)) {
       // The import keeps only the front of a double-faced token or a Role
-      // card (TODO 1.23) — and of a printing with a planeswalker face (5.4;
-      // the walker bodies wait, 5.13): there is no stored back for the row
-      // to compare.
+      // card (TODO 1.23) — and of a printing with a planeswalker face (5.4,
+      // until the walker import, 5.13e): there is no stored back for the row
+      // to compare. A WALKER back body (TODO 5.13b) is compared with exactly
+      // that face — the compare view draws the printing's back on it
+      // (lib/scryfall/reference-preview.ts) — and the family rule below
+      // holds the printing to the body.
       const what =
         dropped === "role"
           ? "a Role card"
@@ -395,7 +398,11 @@ export function validateReferenceForCombo(
   } else if (
     !templateSupportsKind(template, kind) &&
     !dfcFrontDressesKind(template, kind) &&
-    !(dfcLayoutForKind(kind) && dfcKindFor(template) === kind)
+    !(dfcLayoutForKind(kind) && dfcKindFor(template) === kind) &&
+    // A walker FRONT body (TODO 5.13b) is verified against a printing whose
+    // front is a planeswalker — the face it dresses — although no kind lists
+    // it until the walker face's editor (5.13d).
+    !(kind === "planeswalker" && dfcBodyOf(template)?.walker === true && dfcBodyOf(template)?.role === "front")
   ) {
     if (resolvedTemplate === template && !KIND_DEFS[kind].layoutTemplates) {
       warnings.push(

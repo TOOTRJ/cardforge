@@ -193,6 +193,10 @@ export const DFC_COLORLESS_NEEDS_ARTIFACT =
   "A colourless back face needs “Artifact” on its type line — pick a colour.";
 export const DFC_COLORLESS_FRONT_NEEDS_ARTIFACT =
   "A colourless double-faced card needs “Artifact” on its type line — pick a colour.";
+/** A colourless face on a WALKER body (TODO 5.13b): no colourless or
+ *  artifact walker double-faced card was printed, and the bodies have no
+ *  colourless master. */
+export const DFC_COLORLESS_WALKER = "A planeswalker face on a double-faced card is never colourless — pick a colour.";
 /** A colourless face with no Artifact word on a body whose `c` is the
  *  see-through frame (TODO 5.11a) while that frame isn't published yet. */
 export const DFC_SEE_THROUGH_UNVERIFIED =
@@ -273,6 +277,7 @@ export function dfcFrontColorError(
   if (dfcBodyOf(front)?.role !== "front") return null;
   if (pickFrameColorKey(colorIdentity) !== "c") return null;
   if (colorlessFaceAllowed(front, face, verifiedKeys)) return null;
+  if (dfcBodyOf(front)?.walker) return DFC_COLORLESS_WALKER;
   return colorlessFaceFits(front, face) ? DFC_SEE_THROUGH_UNVERIFIED : DFC_COLORLESS_FRONT_NEEDS_ARTIFACT;
 }
 
@@ -286,6 +291,7 @@ export function dfcColorlessRefusal(
   role: "front" | "back",
 ): string | null {
   if (colorlessFaceAllowed(template, face, verifiedKeys)) return null;
+  if (dfcBodyOf(template)?.walker) return DFC_COLORLESS_WALKER;
   if (colorlessFaceFits(template, face)) return DFC_SEE_THROUGH_UNVERIFIED;
   return role === "front" ? DFC_COLORLESS_FRONT_NEEDS_ARTIFACT : DFC_COLORLESS_NEEDS_ARTIFACT;
 }
@@ -344,14 +350,16 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
     if (!back) return { ok: true, back: null, layout };
     const storedBattleBody = input.stored?.back?.frame_style?.template;
     if (!back.frame_style?.template && !(storedBattleBody && isDfcBackBody(storedBattleBody))) {
-      // A PLANESWALKER back with no walker body to wear (TODO 5.13a) is
-      // refused here as on every other path, with the words it always had —
-      // before 5.13a the creator named the ▼ back for it (the spell body,
-      // bodyFor's old key) and this gate refused that; with no body named it
-      // would have slipped through as a legacy back. A battle that already
-      // HAS such a back (imported before the walker-face drop) keeps it on
-      // an edit and in a remix, as it always did.
-      if (walkerFaceWithoutBody(back.card_type) && !keepsLegacyWalkerBack(input, back)) {
+      // A body-less PLANESWALKER back is refused here, with the words it
+      // always had (TODO 5.13a) — before 5.13a the creator named the ▼ back
+      // for it (the spell body, bodyFor's old key) and this gate refused
+      // that; with no body named it would have slipped through as a legacy
+      // back. Since the walker bodies (5.13b) a walker back that NAMES its
+      // body takes the path below like any back; one that names none is
+      // still a legacy back, never a new one. A battle that already HAS such
+      // a back (imported before the walker-face drop) keeps it on an edit
+      // and in a remix, as it always did.
+      if (isWalkerFaceType(back.card_type) && !keepsLegacyWalkerBack(input, back)) {
         return { ok: false, field: "back_face.card_type", message: DFC_BACK_TYPE_REFUSED };
       }
       // (Its colour is never drawn — a legacy back draws on the battle's
@@ -501,7 +509,7 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   const colourless = pickFrameColorKey(colour) === "c";
   const typeWords = { cardType: backType, supertype: back.supertype };
   if (colourless && !colorlessFaceFits(template, typeWords)) {
-    return { ok: false, field: "back_face.color_identity", message: DFC_COLORLESS_NEEDS_ARTIFACT };
+    return { ok: false, field: "back_face.color_identity", message: dfcBodyOf(template)?.walker ? DFC_COLORLESS_WALKER : DFC_COLORLESS_NEEDS_ARTIFACT };
   }
   if (!input.skipVerification) {
     // An update re-checks only a changed body or colour (the front's
@@ -545,10 +553,9 @@ export function resolveDfcBackFace(input: DfcBackGateInput): DfcBackGateResult {
   };
 }
 
-/** A face typed as a planeswalker while no walker back body exists
- *  (TODO 5.13a: none until 5.13b / 5.13c) — refused on every back. */
-function walkerFaceWithoutBody(cardType: unknown): boolean {
-  return typeof cardType === "string" && dfcFaceKindOf(cardType) === "walker" && !dfcFaceTypeHasBody("transform", "back", cardType);
+/** A face typed as a planeswalker (TODO 5.13a). */
+function isWalkerFaceType(cardType: unknown): boolean {
+  return typeof cardType === "string" && dfcFaceKindOf(cardType) === "walker";
 }
 
 /** A body-less planeswalker back — a legacy walker back. */

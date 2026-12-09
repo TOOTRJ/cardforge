@@ -267,10 +267,10 @@ type DfcBodyKey = `${DfcLayout}/${DfcRole}/${DfcFaceKind}`;
  *  modal face's body follows its face kind alone (the housing's ▲ / ▲▼ is
  *  in the masters; no family). The spark family (owner Q3) has no spell or
  *  land back — it is a walker back's alone — so `bodyFor` answers null for
- *  it there. The WALKER rows (`…/walker`: the transform walker bodies are
- *  5.13b's, the modal ones 5.13c's) are none yet: a planeswalker face has no
- *  body, never the spell body (it had one by accident before 5.13a — the
- *  key read every type but a land as a spell). */
+ *  it there. The WALKER rows (`…/walker`) are the transform walker bodies
+ *  (5.13b; the modal ones are 5.13c's): a planeswalker face draws on them
+ *  and nothing else does, never the spell body (it had one by accident
+ *  before 5.13a — the key read every type but a land as a spell). */
 const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcIconFamily, FrameTemplate>>>> = {
   "transform/front/spell": "m15dfcfront",
   "transform/front/land": "m15dfclandfront",
@@ -287,6 +287,18 @@ const DFC_BODIES: Partial<Record<DfcBodyKey, FrameTemplate | Partial<Record<DfcI
   // Ixalan's parchment back (the arrows family) has no source: its imports
   // stay nearest here.
   "transform/back/land": "m15dfclandback",
+  // The transform WALKER bodies (TODO 5.13b): a planeswalker face's — the
+  // front one body, the back by family (owner Q2: the spark family's LIGHT
+  // back, every other left family's dark left-well back, the arrows' ▼).
+  "transform/front/walker": "m15pwdfcfront",
+  "transform/back/walker": {
+    arrows: "m15pwdfcback",
+    sunmoon: "m15pwdfcbackleft",
+    moon: "m15pwdfcbackleft",
+    compass: "m15pwdfcbackleft",
+    fan: "m15pwdfcbackleft",
+    spark: "m15pwdfcbackspark",
+  },
   // The modal bodies (TODO 5.1b): the spell pair and the land pair, by the
   // face's kind — a modal back keeps its cost and has no family.
   "modal/front/spell": "m15mdfcfront",
@@ -336,6 +348,23 @@ export function dfcFaceTypeHasBody(layout: DfcLayout, role: DfcRole, faceType: s
   return [DFC_BODIES[key], DFC_BORDERLESS_BODIES[key]].some(
     (entry) => entry !== undefined && (typeof entry === "string" || Object.keys(entry).length > 0),
   );
+}
+
+/** Whether the CREATOR offers a planeswalker face on the double-faced kinds.
+ *  The transform walker bodies exist since TODO 5.13b and the server's gates
+ *  admit a walker face where its body is verified in its colour — but the
+ *  creator's Planeswalker chips (either face) wait for the walker face's
+ *  editor, TODO 5.13d (the front's rows keyed by the face type, the back's
+ *  loyalty and its row view of the rules text, owner Q4), which turns this
+ *  on. Until then the face-type rows offer what they offered before. */
+export const WALKER_FACES_IN_CREATOR = false;
+
+/** The face types the creator's chip rows offer for a layout and role: the
+ *  types with a body (dfcFaceTypeHasBody), the planeswalker only once its
+ *  editor exists (WALKER_FACES_IN_CREATOR). */
+export function dfcFaceTypeOffered(layout: DfcLayout, role: DfcRole, faceType: string | null | undefined): boolean {
+  if (!dfcFaceTypeHasBody(layout, role, faceType)) return false;
+  return WALKER_FACES_IN_CREATOR || dfcFaceKindOf(faceType) !== "walker";
 }
 
 /** The templates `bodyFor` can answer: the declared bodies. A template that
@@ -682,7 +711,11 @@ export function colorlessFaceAllowed(
   face: FrameTypeInfo | null | undefined,
   verifiedKeys: ReadonlySet<string> | null,
 ): boolean {
-  if (!dfcBodyOf(template)) return true;
+  const body = dfcBodyOf(template);
+  if (!body) return true;
+  // A WALKER body (TODO 5.13b) has no colourless master at all: no
+  // colourless or artifact walker double-faced card was printed.
+  if (body.walker) return false;
   if (getFrameProfile(template ?? undefined).artifactMasterKeys?.c !== "a") return true;
   if (isArtifactFrameType(face)) return true;
   if (!hasSeeThroughColorless(template)) return false;

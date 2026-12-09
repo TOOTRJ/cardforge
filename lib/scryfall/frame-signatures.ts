@@ -5319,8 +5319,12 @@ function gapDrawnOnOwnFrame(rule: Rule, key: GapKey, on: FrameTemplate, border: 
  *  every edge-to-edge frame, it is never an import's landing (Scryfall's art
  *  crop is the window, 1.18): a maker's pick only. (The double-faced saga
  *  BACK, TODO 5.5 (b) PR 2, is a back body like the others: a Saga back's
- *  printing resolves to its front.) */
-export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback"];
+ *  printing resolves to its front.) The transform PLANESWALKER bodies (TODO
+ *  5.13b): the three backs as every back body; the FRONT because the import
+ *  still drops a printing's walker face (droppedFaceOf's `walker-face`) and
+ *  lands a walker front where it always has, until the walker import, TODO
+ *  5.13e, gives it its signature. */
+export const TEMPLATES_WITHOUT_PRINTED_SIGNATURE: readonly FrameTemplate[] = ["m15dfcback", "m15dfcbackleft", "m15dfclandback", "m15mdfcback", "m15mdfclandback", "m15borderlessstation", "m15borderlessdfcback", "m15borderlessmdfcback", "sagadfcback", "sagacreaturedfcback", "ixalanlandback", "m15pwdfcbackspark", "m15pwdfcbackleft", "m15pwdfcback", "m15pwdfcfront"];
 
 /** Signatures whose edge-to-edge frame is ANOTHER design than the
  *  printing's own (2026-11-30): the borderless textless basics, nearest the

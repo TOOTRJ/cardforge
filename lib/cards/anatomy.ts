@@ -900,6 +900,26 @@ export type HoloStampFacts = Pick<AnatomyFacts, "cardType"> & {
 };
 
 /**
+ * The colour key of a colour-keyed icon rider (TODO 5.13b: the spark
+ * front's disc, the frame's colour darkened on print): the face's frame
+ * colour key — a pair master's FIRST colour (the rim round the well is
+ * the first colour's on the pair masters), an artifact dressed as the
+ * template's artifact master (`artifactMasterKeys`: `c` → `a`) — remapped
+ * by the slot's `glyphColorKeyMap`.
+ */
+export function dfcIconRiderColorKey(
+  profile: AnatomyProfile,
+  slot: Extract<FrameOverlaySlot, { anatomy: "dfcIcon" }>,
+  style: FrameAnatomyStyle | null | undefined,
+  facts: AnatomyFacts & { colorKey: string },
+): string {
+  const look = resolveTwoColor(profile, style, facts);
+  const dressed = profile.artifactMasterKeys?.[facts.colorKey as FrameColorKey];
+  const base = look ? look.pair.slice(0, 1) : dressed && isArtifactFrameType(facts) ? dressed : facts.colorKey;
+  return slot.glyphColorKeyMap?.[base] ?? base;
+}
+
+/**
  * The overlays one card face draws over its frame master, in order — the ONE
  * rule the preview (FrameOverlayLayer), the bake, both finish masks and the
  * bake's preload (frameAssetPathsFor) share. Per anatomy (the slot's
@@ -947,6 +967,10 @@ export function resolveFrameOverlays(
       const role = profile.dfc?.role ?? facts.dfc?.role;
       if (!family || !role) continue;
       key = dfcIconGlyph(family, role);
+      // A glyph re-cut onto print under a key of its own (TODO 5.13b, owner
+      // Q7): the spark's toned disc per colour, the planeswalker's size.
+      const pattern = slot.glyphKeys?.[key];
+      if (pattern) key = pattern.replace("{color}", dfcIconRiderColorKey(profile, slot, style, facts));
     } else if (slot.anatomy === "partPage") {
       const page = drawnPartPageKey(profile, slot, style, facts);
       if (page === null) continue;
