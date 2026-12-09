@@ -63,6 +63,7 @@ import { isTreatmentBody } from "@/lib/creator/frame-picker";
 import { qualifiesForCrown, twoColorDressOf, twoColorPairOf, type TwoColorPair } from "@/lib/cards/anatomy";
 import { supertypeHasWord } from "@/lib/cards/card-display";
 import {
+  ALPHA_WHITE_BORDER_SETS,
   FULL_ART_BASIC_2022_SETS,
   FUTURE_REDRAWN_FROM,
   isM20DesignPrinting,
@@ -1525,9 +1526,15 @@ export function starOfPrinting(card: Pick<ScryfallCard, "finishes">): true | und
 /** The border a printing prints, as the import names it (TODO 4.30 white,
  *  4.69 gold, 4.78 silver): the key only for those three colours — black,
  *  borderless and yellow name none (the black border is absent; yellow is
- *  drawn nowhere yet, the registry's `border` gap). */
-export function printedBorderOf(card: Pick<ScryfallCard, "border_color">): { printed_border?: "white" | "gold" | "silver" } {
+ *  drawn nowhere yet, the registry's `border` gap). On the 1993 frame the
+ *  white is UNLIMITED's (TODO 4.30b, owner 2026-12-09): a white-bordered
+ *  printing of any other set (ALPHA_WHITE_BORDER_SETS — Revised, Summer
+ *  Magic, Fourth Edition, Chronicles, the starter sets: other drawings, the
+ *  registry's `later-white-1993` gap) names none and imports black, as it
+ *  always has. */
+export function printedBorderOf(card: Pick<ScryfallCard, "border_color" | "frame" | "set">): { printed_border?: "white" | "gold" | "silver" } {
   const border = (card.border_color ?? "").trim().toLowerCase();
+  if (border === "white" && card.frame === "1993" && !ALPHA_WHITE_BORDER_SETS.includes((card.set ?? "").trim().toLowerCase())) return {};
   return border === "white" || border === "gold" || border === "silver" ? { printed_border: border } : {};
 }
 

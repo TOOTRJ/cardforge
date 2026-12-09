@@ -30,6 +30,7 @@ import {
   WHITE_BORDER_RECT,
   resolveWhiteBorder,
   whiteBorderDataUrl,
+  whiteBorderFrameDyPx,
   whiteBorderRgb,
   type WhiteBorderMedium,
   type WhiteBorderSlot,
@@ -117,3 +118,20 @@ export function cardBorderBackdropClass(border: DrawnCardBorder): string {
 
 /** The full-card rect the border image is stretched over. */
 export const CARD_BORDER_RECT = WHITE_BORDER_RECT;
+
+/** How far DOWN the card's frame — and everything drawn on it: art, text,
+ *  finishes — is drawn under this border, in HD px of the card's width
+ *  (1500 on a portrait card): the 1993 frame's white border moves it 6 px
+ *  (TODO 4.30b, `WhiteBorderSlot.frameDyPx`); 0 for every other border and
+ *  for none. Both renderers draw the border itself where it is. */
+export function cardBorderFrameDyPx(border: DrawnCardBorder | null): number {
+  return border?.color === "white" ? whiteBorderFrameDyPx(border.slot) : 0;
+}
+
+/** The rect the border image is stretched over INSIDE a face moved `dyPct`
+ *  % of the card's height down (cardBorderFrameDyPx): the card itself, so
+ *  the border stays where it is. The very CARD_BORDER_RECT when nothing
+ *  moves. */
+export function cardBorderRectIn(dyPct: number): { topPct: number; leftPct: number; widthPct: number; heightPct: number } {
+  return dyPct ? { ...CARD_BORDER_RECT, topPct: -dyPct } : CARD_BORDER_RECT;
+}
