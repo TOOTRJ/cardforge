@@ -13,6 +13,7 @@ import {
   getScryfallAdminUsageSnapshot,
   type ScryfallAdminUsageSnapshot,
 } from "@/lib/scryfall/admin-usage-queries";
+import { SCRYFALL_PAID_LIMITS } from "@/lib/scryfall/rate-limit";
 
 // ---------------------------------------------------------------------------
 // Admin — app-wide Scryfall API usage.
@@ -86,6 +87,8 @@ function PerActionTable({
       <tbody>
         {snapshot.perAction.map((row) => {
           const limits = snapshot.limits[row.action];
+          // A paid plan's own cap, where it differs (owner 2026-12-09).
+          const paid = SCRYFALL_PAID_LIMITS[row.action];
           return (
             <tr key={row.action} className="border-t border-border/40">
               <td className="py-2 text-foreground">
@@ -99,6 +102,11 @@ function PerActionTable({
               </td>
               <td className="py-2 text-right text-xs text-muted">
                 {limits.perMinute}/min · {limits.perDay}/day
+                {paid ? (
+                  <span className="block">
+                    paid {paid.perMinute}/min · {paid.perDay}/day
+                  </span>
+                ) : null}
               </td>
             </tr>
           );

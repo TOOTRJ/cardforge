@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
 // lib/media/upload-rate-limit.ts — the per-user upload limit (owner decision
-// 2026-09-29): 30 a minute, 300 a rolling day, admins exempt. The counting
+// 2026-09-29): 30 a minute, 300 a rolling day, admins exempt — 60 and 600 on
+// a paid plan (owner 2026-12-09, lib/billing/paid-plan.ts). The counting
 // itself is migration 0127's hit_upload_limit() (its SQL behaviour — the
 // 31st refused and not counted, the day cap, the admin exemption — is pinned
 // in tests/unit/db/media-url-guards-migration.test.ts and proved on the CI
@@ -20,7 +21,11 @@ const state = vi.hoisted(() => ({
     error: unknown;
   },
   throws: false,
+  paid: false,
 }));
+
+// The plan is paid-plan.ts's answer (its own tests read the profile).
+vi.mock("@/lib/billing/paid-plan", () => ({ hasPaidPlan: async () => state.paid }));
 
 vi.mock("@/lib/supabase/admin", () => ({
   isAdminConfigured: () => state.configured,
@@ -49,14 +54,30 @@ beforeEach(() => {
   state.calls.length = 0;
   state.throws = false;
   state.answer = { data: [{ allowed: true, retry_after_seconds: 0, limited_by: null }], error: null };
+  state.paid = false;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("checkUploadRateLimit", () => {
-  it("asks the database for 30 a minute and 300 a day, for the authenticated user", async () => {
-    expect(UPLOAD_RATE_LIMITS).toEqual({ perMinute: 30, perDay: 300 });
+  it("asks the database for 30 a minute and 300 a day on a free plan, for the authenticated user", async () => {
+    expect(UPLOAD_RATE_LIMITS).toEqual({
+      free: { perMinute: 30, perDay: 300 },
+      paid: { perMinute: 60, perDay: 600 },
+    });
     expect(await checkUploadRateLimit(USER)).toEqual({ ok: true });
     expect(state.calls).toEqual([
       { fn: "hit_upload_limit", args: { p_user_id: USER, p_per_minute: 30, p_per_day: 300 } },
+    ]);
+  });
+
+  it("asks for 60 a minute and 600 a day on a paid plan (owner 2026-12-09)", async () => {
+    state.paid = true;
+    expect(await checkUploadRateLimit(USER)).toEqual({ ok: true });
+    expect(state.calls).toEqual([
+      { fn: "hit_upload_limit", args: { p_user_id: USER, p_per_minute: 60, p_per_day: 600 } },
     ]);
   });
 

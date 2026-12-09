@@ -213,7 +213,9 @@ Rules and gotchas:
   chunks… dropped at the container level, pixels + ICC kept byte-exact). A
   new upload path does the same; a client-side strip never counts. It also
   calls `checkUploadRateLimit()` first (30 per 60 s, 300 per 24 h, sliding;
-  admins exempt; fail-closed), and a picture URL column only takes the
+  60 / 600 on a paid plan — `hasPaidPlan`, `lib/billing/paid-plan.ts`, as
+  the Scryfall art import's 100 / 600 against 10 / 100; admins exempt;
+  fail-closed), and a picture URL column only takes the
   caller's own storage objects (0127 `media_url_allowed`; a remix copies its
   parent's) on an origin in `storage_origins` — production's in the
   migration, every other database's own registered by the app

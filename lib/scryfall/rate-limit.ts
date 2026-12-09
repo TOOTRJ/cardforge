@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { hasPaidPlan } from "@/lib/billing/paid-plan";
 
 // ---------------------------------------------------------------------------
 // Per-user windowed quota for the Scryfall proxy. Mirrors the AI rate-limit
@@ -12,7 +13,10 @@ import { createClient } from "@/lib/supabase/server";
 //   - art import is bounded by the user's storage quota anyway
 //
 // `import_art` has a tighter cap than `search`/`named` because it pulls a
-// few hundred KB across the wire each time.
+// few hundred KB across the wire each time — on a free plan. A PAID plan
+// imports 100 a minute and 600 a day (owner 2026-12-09: a Bulk Customize of
+// a 100-card deck spent a free day's 100 at once; SCRYFALL_PAID_LIMITS,
+// lib/billing/paid-plan.ts — a profile that can't be read counts as free).
 // ---------------------------------------------------------------------------
 
 const MINUTE_MS = 60_000;
@@ -52,7 +56,7 @@ export const SCRYFALL_LIMITS = {
   // One row per real card's ART a model repaints (Re-art deck's restyle,
   // migration 0213; lib/scryfall/art-crop.ts): the art crop is read from
   // Scryfall's image CDN and never stored. Its own action — NOT import_art,
-  // whose 100 a day is sized for pictures a maker keeps in their folder: a
+  // whose 100 a day (free) is sized for pictures a maker keeps: a
   // run restyles up to 150 cards (two pictures for a two-faced one), and
   // counted there it stopped near the hundredth card and spent the
   // creator's own art import for the day. Each of these is one credit, so
@@ -61,9 +65,20 @@ export const SCRYFALL_LIMITS = {
   restyle_art: { perMinute: 30, perDay: 500 },
 } as const;
 
-const LIMITS = SCRYFALL_LIMITS;
+export type ScryfallActionLabel = keyof typeof SCRYFALL_LIMITS;
 
-export type ScryfallActionLabel = keyof typeof LIMITS;
+type ActionLimits = { perMinute: number; perDay: number };
+
+/** A paid plan's limits where they differ from SCRYFALL_LIMITS (the free
+ *  plan's); every other action is the same for everyone. */
+export const SCRYFALL_PAID_LIMITS: Partial<Record<ScryfallActionLabel, ActionLimits>> = {
+  import_art: { perMinute: 100, perDay: 600 },
+};
+
+/** Every action's limits on a free or a paid plan. */
+export function scryfallLimitsFor(paid: boolean): Record<ScryfallActionLabel, ActionLimits> {
+  return paid ? { ...SCRYFALL_LIMITS, ...SCRYFALL_PAID_LIMITS } : { ...SCRYFALL_LIMITS };
+}
 
 export type ScryfallRateLimitResult =
   | { ok: true }
@@ -104,7 +119,11 @@ export async function checkScryfallRateLimit(
 
   const minuteCount = minuteResult.count ?? 0;
   const dayCount = dayResult.count ?? 0;
-  const limits = LIMITS[action];
+  // The plan is read only for an action whose limits differ by plan.
+  const limits =
+    action in SCRYFALL_PAID_LIMITS && (await hasPaidPlan(userId))
+      ? scryfallLimitsFor(true)[action]
+      : SCRYFALL_LIMITS[action];
 
   if (minuteCount >= limits.perMinute) {
     return {
