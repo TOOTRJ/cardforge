@@ -5130,7 +5130,7 @@ export const FRAME_SIGNATURE_RULES: readonly Rule[] = [
   // A planeswalker on the plain 2015 frame with four printed ability rows or
   // more (walkerRowCount — a loyalty ability is a row, a run of statics
   // shares one; Teferi, Master of Time M21 #75, Liliana, Dreadhorde General
-  // WAR #97, The Wandering Emperor NEO #33) prints the TALL box: the type
+  // WAR #97, The Wandering Emperor NEO #42) prints the TALL box: the type
   // bar and the box's top 138 px higher. The type bar of all 999
   // black-bordered one-faced 2015-frame walker printings was read on
   // Scryfall's scans (2026-12-09): every plain one prints the box its rows

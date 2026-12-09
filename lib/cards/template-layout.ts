@@ -3503,7 +3503,7 @@ const M15BORDERLESSPWTALL: FrameProfile = {
 // (packPlaneswalkerTall.js) — m15pw's drawing with the type bar and the
 // ability window's top TALL_WALKER_SHIFT_PCT higher, for four printed
 // ability rows or more, as the prints set them (Teferi, Master of Time M21
-// #75; Liliana, Dreadhorde General WAR #97; The Wandering Emperor NEO #33).
+// #75; Liliana, Dreadhorde General WAR #97; The Wandering Emperor NEO #42).
 // The title bar, the barrel window's top, the rail, the shield, the foot
 // and the bottom bar are m15pw's rows; the type slot, the set symbol and the
 // rules box's top move up with the bar (the tall borderless walker's
