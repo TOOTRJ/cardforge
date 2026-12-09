@@ -890,6 +890,11 @@ export type LayoutFace = {
   power: string | null | undefined;
   toughness: string | null | undefined;
   second_part?: SecondPartDesign | null;
+  /** The second part's cost is the MAKER's (a fill with Cost unticked on a
+   *  card that holds one: secondPartCostKept) — no design can change it. */
+  second_part_cost_kept?: boolean;
+  /** The card's colour is the MAKER's (a fill with Colors unticked). */
+  color_kept?: boolean;
 };
 
 export type LayoutPartColour = {
@@ -910,6 +915,13 @@ export type LayoutFit = {
   /** Why not, for the log. */
   reason: string | null;
   partColour: LayoutPartColour;
+  /** The card's colour the fit settled on where it is not the face's: a
+   *  page kind whose KEPT spell cost can't print on its own page — main's
+   *  answer (M2), the card's colour covering both parts, the look off. */
+  colors?: ColorIdentity[];
+  /** No design can mend the refusal: it is the maker's kept spell cost
+   *  (its words name it — what the plan tells the maker). */
+  keptCost?: true;
 };
 
 /** A split / aftermath half's own colour where it is not the whole card's
@@ -988,9 +1000,32 @@ export function layoutFitOf(
   if (pageKind && partColour.on === false) {
     const spell = deriveColorLetters(face.second_part?.cost, null);
     if (!colourCovers(whole, spell)) {
-      const own = pickFrameColorKey(partColorFromCost(face.second_part?.cost));
-      return no(
-        `The spell's own color (${colorWord(own)}) isn't published on the ${KIND_DEFS[kind].label} frame's page yet, so the spell would be printed in the creature's color (${colorWord(pickFrameColorKey(whole))}): give the spell a mana cost of the creature's color.`,
+      const own = colorWord(pickFrameColorKey(partColorFromCost(face.second_part?.cost)));
+      const label = KIND_DEFS[kind].label;
+      if (!face.second_part_cost_kept) {
+        return no(
+          `The spell's own color (${own}) isn't published on the ${label} frame's page yet, so the spell would be printed in the creature's color (${colorWord(pickFrameColorKey(whole))}): give the spell a mana cost of the creature's color.`,
+        );
+      }
+      // The spell's cost is the MAKER's, so no design can give it the
+      // creature's colour: main's answer (M2) where its frame is verified —
+      // the card's colour covering both parts, the look off.
+      const cost = face.second_part?.cost ?? "";
+      const keptNo = (reason: string): LayoutFit => ({ ok: false, reason, partColour: {}, keptCost: true });
+      if (face.color_kept) {
+        return keptNo(
+          `The spell's mana cost you kept (${cost}) is ${own}: the ${label} frame's page isn't published in ${own} yet, and the card's color you kept (${colorWord(pickFrameColorKey(whole))}) doesn't cover it.`,
+        );
+      }
+      const second = face.second_part!;
+      const both = colorWordsFromLetters(
+        [...new Set([...colorLettersFromWords(whole), ...deriveColorLetters(second.cost, second.rules_text)])].sort(),
+      );
+      if (frameGateError(template, both, verifiedKeys) === null) {
+        return { ok: true, reason: null, partColour: { on: false, second: [] }, colors: both };
+      }
+      return keptNo(
+        `The spell's mana cost you kept (${cost}) is ${own}: the ${label} frame's page isn't published in ${own} yet, and the frame isn't published in both parts' colors (${colorWord(pickFrameColorKey(both))}) either.`,
       );
     }
   }
@@ -1074,6 +1109,13 @@ function keptUnit(unit: SecondPartUnit, want: readonly string[], locked: LockedS
   if (want.includes(UNIT_FIELD[unit])) return false;
   if (unit === "stats") return Boolean(locked?.power?.trim() || locked?.toughness?.trim());
   return Boolean(locked?.[unit]?.trim());
+}
+
+/** True when a fill keeps the maker's second-part cost (Cost unticked on a
+ *  card that holds one, a frame that draws it) — the fit's
+ *  `second_part_cost_kept`. */
+export function secondPartCostKept(kind: AiLayoutKind, want: readonly string[], locked: LockedSecondPart | undefined): boolean {
+  return secondPartDrawsCost(kind) && keptUnit("cost", want, locked);
 }
 
 /** Whether the frame draws the unit on the second part. */

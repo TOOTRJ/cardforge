@@ -501,6 +501,26 @@ describe("the page kinds: the card in its creature's colour, the spell's page in
     });
     // The card's own colour unticked: the frame gate's words, as before.
     expect(layoutFitOf("omen", faceOf(stormbrood()), without("omen/g"))).toMatchObject({ ok: false, reason: expect.stringContaining("isn't available in green") });
+    // A spell cost the MAKER keeps (#891's check): no design can give it the
+    // creature's colour — main's answer (M2: the card's colour covering both
+    // parts, the look off) where that is verified, else a refusal no design
+    // can mend, in words naming the kept cost.
+    const kept = { ...faceOf(stormbrood()), second_part_cost_kept: true };
+    expect(layoutFitOf("omen", kept, noBlackPage)).toEqual({ ok: true, reason: null, partColour: { on: false, second: [] }, colors: ["black", "green", "multicolor"] });
+    expect(layoutFitOf("omen", kept, without("omen/b", "omen/m"))).toEqual({
+      ok: false,
+      reason: "The spell's mana cost you kept ({1}{B}) is black: the Omen frame's page isn't published in black yet, and the frame isn't published in both parts' colors (multicolor) either.",
+      partColour: {},
+      keptCost: true,
+    });
+    // …the card's colour kept too: nothing to fall back to.
+    expect(layoutFitOf("omen", { ...kept, color_kept: true }, noBlackPage)).toMatchObject({
+      ok: false,
+      keptCost: true,
+      reason: "The spell's mana cost you kept ({1}{B}) is black: the Omen frame's page isn't published in black yet, and the card's color you kept (green) doesn't cover it.",
+    });
+    // …where the page IS verified, the kept cost changes nothing: the page its own.
+    expect(layoutFitOf("omen", kept, EVERY)).toEqual(layoutFitOf("omen", faceOf(stormbrood()), EVERY));
     // A split's half not verified: the look off, the whole card's colour, no hold (M2).
     expect(layoutFitOf("split", faceOf(card("split")), without("split/u"))).toMatchObject({ ok: true, partColour: { on: false, second: [] } });
   });

@@ -6777,8 +6777,15 @@ colour where both are verified; short of the spell's, the look goes OFF and
 the page prints in the card's colour, so the spell is HELD to it — a spell
 whose cost names a colour the card's doesn't cover (the maker's bare gold
 covers any, M2's rule) is no fit, redone once with why, then refused before
-any credit is reserved. The card's colour is not judged against the spell
-there (it may be the maker's own). Split, aftermath and flip keep M2.
+any credit is reserved. A spell cost the MAKER keeps (a fill with Cost
+unticked: `second_part_cost_kept`) no design can recolour, so there the plan
+takes main's answer instead — the card's colour covering both parts (M2),
+the look off — where that is verified (#891's check: a kept `{1}{B}` beside
+a `{2}{G}` creature with `omen/b` unticked is gold, as main made it), and
+refuses before any charge, naming the kept cost, only where it isn't (or
+where the card's colour is kept too). The card's colour is not judged
+against the spell there (it may be the maker's own). Split, aftermath and
+flip keep M2.
 `tests/unit/ai/page-kind-part-colour-imports.test.ts` runs every captured
 adventure, Prepare and Omen printing (151) through the engine as M2 had
 designed it: the card's colour becomes the import's, the page the import's

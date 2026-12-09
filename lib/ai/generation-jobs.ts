@@ -86,6 +86,7 @@ import {
   layoutPrecheckError,
   layoutSteerType,
   secondHalfSharesPicture,
+  secondPartCostKept,
   mergedSecondPart,
   type AiLayoutKind,
   type LayoutFit,
@@ -1656,6 +1657,11 @@ async function createLayoutFillJob(
         power: designedOver(f.power, input.locked.power),
         toughness: designedOver(f.toughness, input.locked.toughness),
         second_part: mergedSecondPart(layout, result.second_part, input.want, input.locked.back_face),
+        // (A page kind's spell cost and the card's colour the MAKER keeps:
+        // a kept cost its own page can't print falls back to main's whole
+        // card where that is verified — layoutFitOf.)
+        second_part_cost_kept: secondPartCostKept(layout, input.want, input.locked.back_face),
+        color_kept: !wants("color_identity"),
       },
       verifiedKeys,
       input.layoutSkin,
@@ -1663,6 +1669,9 @@ async function createLayoutFillJob(
   };
   let designs = 0;
   let redoNote: string | null = null;
+  // A refusal no design can mend — the maker's kept spell cost — said in
+  // its own words when the plan refuses (no credits used).
+  let keptCostNote: string | null = null;
   let designed: DesignedFill;
   try {
     designed = await designFreshly(
@@ -1688,6 +1697,7 @@ async function createLayoutFillJob(
       {
         acceptable: (result) => {
           const fit = fitOf(result);
+          if (!fit.ok && fit.keptCost) keptCostNote = fit.reason;
           if (!fit.ok && designs === 1) {
             redoNote = `YOUR LAST DESIGN COULD NOT BE PUT ON THIS FRAME: ${fit.reason ?? "it broke a frame rule."} This time follow every frame rule above exactly.`;
           }
@@ -1699,6 +1709,9 @@ async function createLayoutFillJob(
   } catch (error) {
     if (error instanceof DesignNotUsableError) {
       console.warn(`[ai:design] card_fill didn't fit ${LAYOUT_TEMPLATE[layout]} twice`);
+      if (keptCostNote) {
+        return { ok: false, error: `${keptCostNote} Tick Cost so the AI writes the spell's cost, or keep a cost in a color its page is published in. No credits were used.`, code: "frame_unfit" };
+      }
       return unfit();
     }
     // (A request that names the card's current text beside the card type —
@@ -1711,6 +1724,9 @@ async function createLayoutFillJob(
 
   const fit = fitOf(designed);
   const fields: CardFillResult = { ...designed.fields };
+  // A page kind's kept spell cost its own page can't print: the card's
+  // colour covering both parts (main's, M2), the look off (layoutFitOf).
+  if (fit.colors) fields.color_identity = fit.colors;
   // Each part in its own colour (TODO 4.26) — on where both parts' colours
   // are verified on the frame, else off (the card's colour; never a save the
   // gate refuses). The card's colour_identity stays the WHOLE card's on a
