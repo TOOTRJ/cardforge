@@ -1060,7 +1060,9 @@ Rules and gotchas:
   An ADDITION: a new Vehicle follows its subtype onto it where it is
   verified (`subtypeFrameFor`: the creator's effect, `resolveGeneratedFrame`),
   a stored Vehicle keeps its frame, an import names it once verified
-  (`vehicle/2015`, `onceVerified`) — no bump, no sweep, no badge. The saga
+  (`vehicle/2015`, `onceVerified`) — a plain Universes Beyond Vehicle names
+  `m15ubvehicle` instead (`ub/vehicle`, the rule before it; the Universes
+  Beyond bullet) — no bump, no sweep, no badge. The saga
   body still draws no P/T: the printed saga creature (FIN 2025) is another
   body, 4.5d's. `docs/FRAMES.md` "The Vehicle frame".
 - The Nyx dress (`m15nyx`; TODO 4.7): the printed ENCHANTMENT frame — the
@@ -1730,8 +1732,9 @@ Rules and gotchas:
   fill's new sagas too; stored sagas keep theirs; imports `saga/nyx/2015`
   (nearest on `saga` until verified, then exact). `docs/FRAMES.md` "The
   textured saga (4.5d)".
-- The Universes Beyond frames (`m15ub`, `m15ubartifact`, `m15ubland`; TODO
-  4.25): STORED templates of their own (owner 2026-10-13), skins of m15 /
+- The Universes Beyond frames (`m15ub`, `m15ubartifact`, `m15ubland` and
+  the Vehicle's `m15ubvehicle`; TODO 4.25): STORED templates of their own
+  (owner 2026-10-13), skins of m15 /
   m15artifact / m15land under Variations — never a render-time pick, never
   a new card's default, never an era standard. Card Conjurer's accurate
   'Universes Beyond' pack (the M15 pack's geometry and masks, smooth
@@ -1765,9 +1768,10 @@ Rules and gotchas:
   the frame's own shape. An ADDITION: no bump, no sweep, no badge; an
   import names one only once verified in the colour (`ub/2015`:
   `security_stamp: triangle`, released 2021-11-01 or later, a plain
-  black-bordered spell, artifact or land — never a Vehicle, a layout, a
-  colourless non-artifact spell or the etched run, which keep their frame
-  with the `universes-beyond` gap). `docs/FRAMES.md` "The Universes Beyond
+  black-bordered spell, artifact or land — never a layout or the etched
+  run, which keep their frame with the `universes-beyond` gap; a colourless
+  non-artifact spell takes it on the see-through `m15ub/c`; a Vehicle has a
+  frame of its own, below). `docs/FRAMES.md` "The Universes Beyond
   frames". Their EXTENDED-ART dress (`extendedartub`, `extendedartubland`;
   4.25, 2026-11-25) is extendedart / extendedartland's slots over Card
   Conjurer's 1500-native UB extended pack (the REGULAR M15 masks,
@@ -1786,7 +1790,31 @@ Rules and gotchas:
   coloured artifact, a colourless non-artifact non-land, a Vehicle, a
   Station card, the Nyx field, an etched or inverted printing, a layout or
   a double-faced card); `docs/FRAMES.md` "The Universes Beyond extended-art
-  frames".
+  frames". Their VEHICLE (`m15ubvehicle`, a 4.25 follow-up, owner
+  2026-12-07) is `m15vehicle`'s recipe over the pack (its bronze `v.png`
+  under the colour's bars, box and pinline; the ten split pairs) with the
+  pack's ONE brown plate (`m15/ub/pt/v.png`) under every key, TONED onto
+  print before the first tick (`UB_VEHICLE_PLATE_TONE`, the Vehicle plate's
+  hue-keeping method) and white digits, on `m15ubartifact`'s profile (the
+  UB crown and triangle notch, c → a). A subtype dress that is a PICK
+  (`SUBTYPE_DRESSES` `follow: false`, base `m15ubartifact`): no new Vehicle
+  follows onto it, no random or AI draw lands there. Its import is
+  `ub/vehicle` (`UB_VEHICLE_DRAWS`: the 44 plain triangle-stamped
+  Vehicles, the rule before `vehicle/2015`), exact on it once verified in
+  the colour; until then MAIN'S landing — the Vehicle frame where that is
+  verified — through the rule's own `Outcome.onceVerifiedFallback`. A rule
+  may now name the frame that stands in for its `onceVerified` one; the
+  M20+ Nyx token's fallback stays derived. A named fallback `waits`: the
+  frame is built and only waits for its tick, so the answer says "isn't
+  verified in <colour> yet" and is `unverified` (the request log's "Not yet
+  verified") — never the plain "not yet verified in …", which a second
+  finalize pass reads as an exact match downgraded. The rows the 44 logged
+  before (`vehicle/2015+universes-beyond`) are answered once the frame is
+  verified in every printed colour (`TAKEN_OVER`,
+  `lib/frames/frame-requests.ts`). The extended-art, borderless, etched and
+  double-faced UB Vehicles keep their rules (the extended-art ones
+  `m15vehicle` as their stand-in); `docs/FRAMES.md` "The Universes Beyond
+  Vehicle".
 - The source-material frame (`sourcematerial`; TODO 4.36 part A): every
   `promo_types: sourcematerial` printing's look (MAR, TLE, FCA, PZA) — the
   name, cost, type line, rules and P/T on edge-to-edge art in white with a
@@ -2142,6 +2170,27 @@ Rules and gotchas:
   black. The player's signature on a World Championship card's art is the
   picture's, never drawn. Never a sweep or a bump; `docs/FRAMES.md` "The
   white border", "The gold border (4.69)" and "The silver border (4.78)".
+- The List's stamp (TODO 4.76): `frame_style.listStamp` (`true` or absent; an
+  edit's patch also says `false`) — the white planeswalker symbol The List
+  (`set:plst`) prints in the bottom-left corner of its reprints, on the 1997 /
+  2003 / Future Sight frames over a black tab cut into the frame's corner. An
+  ADDITION: a new card starts OFF (never a default), an import of a `plst`
+  printing turns it on (`printed_list_stamp`, `listStampOfPrinting`), a remix
+  keeps its parent's; every save keeps it only on a template that declares it.
+  ONE module, `lib/cards/list-stamp.ts`: the glyph is mana-font's
+  `planeswalker` path (never a Card Conjurer file), ONE inline SVG the preview
+  and the bake draw from the same `data:` URL ABOVE both sheens (with the
+  holofoil oval), the FRONT face only (`withoutListStamp` for a back:
+  `backPreviewData`, the preview's back props), never with a coloured border —
+  white, gold or silver, `resolveCardBorder` (`resolveListStamp`). Declared
+  through its lists (set right after the PROFILES literal in
+  template-layout.ts): `LIST_STAMP_M15_TEMPLATES` (every portrait front of the
+  black-bordered 2015 frame — a test holds each master #000 under the stamp),
+  `LIST_STAMP_TAB_TEMPLATES` (the old frames' looks) — every other template in
+  `LIST_STAMP_LEFT_OUT` with its reason: a NEW template is a decision (the
+  test fails on one in no list). The Mystery Booster List's own look
+  (2019-11-07 / 2020-03-13 printings) and the landscape cards are not built.
+  `docs/FRAMES.md` "The List's stamp (4.76)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never
   stored) — a card's own choice on EVERY frame with plain rules boxes

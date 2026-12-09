@@ -787,7 +787,9 @@ describe("the per-master parts are, together, every template × colour master", 
     expect(new Set(whole).size).toBe(whole.length);
     expect(split).toHaveLength(whole.length);
     expect(sorted(split)).toEqual(sorted(whole));
-  });
+    // Every template × colour master planned twice: seconds on a busy CI
+    // runner — never vitest's 5 s default.
+  }, 120_000);
 
   it("every master there is — each manifest entry and each git file of a template × key — is checked by exactly one part", () => {
     // Derived again from the manifest and public/frames, not through
@@ -814,7 +816,7 @@ describe("the per-master parts are, together, every template × colour master", 
     expect(new Set(checked).size).toBe(checked.length);
     expect(sorted([...checked, ...unavailable])).toEqual(sorted(expected));
     if (STRICT) expect(unavailable).toEqual([]);
-  });
+  }, 120_000);
 
   it("each part has its file, the file registers its own part and nothing else, and nothing else registers one", () => {
     const dir = path.join(ROOT, "tests", "unit", "render");

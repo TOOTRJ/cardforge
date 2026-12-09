@@ -100,6 +100,9 @@ export function previewFromImportPatch(
       // flavour-name printing prints it, where the frame draws it — the
       // switch a new card starts with there (anatomyDefaults).
       ...(patch.nickname && frameAnatomyOf(template).nicknamePlate ? { nicknamePlate: true } : {}),
+      // …and The List's stamp (TODO 4.76): a List reference printing is
+      // compared with the stamp drawn, where the frame draws it.
+      ...(patch.printed_list_stamp && frameAnatomyOf(template).listStamp ? { listStamp: true } : {}),
     },
     backFace: backFaceFromPatch(patch.back_face),
   };

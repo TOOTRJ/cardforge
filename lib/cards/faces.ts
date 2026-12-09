@@ -52,6 +52,7 @@ import {
 } from "@/lib/cards/dfc";
 import type { CardFace } from "@/lib/cards/card-face";
 import { isTokenPairBack } from "@/lib/cards/token-faces";
+import { withoutListStamp } from "@/lib/cards/list-stamp";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import type { CardBackFace, CardType, ColorIdentity, FrameTemplate } from "@/types/card";
 
@@ -329,6 +330,8 @@ export function backPreviewData(card: CardPreviewData): CardPreviewData | null {
     return {
       ...card,
       ...content,
+      // The List's stamp is the FRONT's (TODO 4.76): no List back prints it.
+      ...(card.frameStyle && "listStamp" in card.frameStyle ? { frameStyle: withoutListStamp(card.frameStyle) } : {}),
       faceContent: null,
       watermark: null,
       setCode: null,
@@ -340,7 +343,7 @@ export function backPreviewData(card: CardPreviewData): CardPreviewData | null {
   return {
     ...card,
     ...content,
-    frameStyle: { ...(card.frameStyle ?? {}), template: body.template },
+    frameStyle: { ...withoutListStamp(card.frameStyle ?? {}), template: body.template },
     colorIdentity: body.colorIdentity ?? card.colorIdentity ?? [],
     // Structured rows on a back wait for the walker bodies (5.13); the
     // card's watermark and collector line print on both faces (D8, D18).

@@ -243,7 +243,9 @@ describe("FrameThumb — art-first and opted-in tiles draw a sample art under th
     //   no sample).
     // + the split frame's fuse dress (TODO 4.7's fuse: split's opaque bodies
     //   round their windows, no sample).
-    expect(FRAME_TEMPLATE_VALUES).toHaveLength(130);
+    // + the Universes Beyond Vehicle (a 4.25 follow-up: m15ubartifact's opaque
+    //   window with the bronze frame, no sample).
+    expect(FRAME_TEMPLATE_VALUES).toHaveLength(131);
     expect(FRAME_TEMPLATE_VALUES.filter((t) => drawn.has(t))).toEqual(SAMPLED);
   });
 

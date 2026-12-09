@@ -139,6 +139,7 @@ import type { SymbolStyle } from "@/lib/cards/symbol-style";
 import type { TextOutline } from "@/lib/cards/text-outline";
 import type { WhiteBorderSlot } from "@/lib/cards/white-border";
 import type { GoldBorderSlot } from "@/lib/cards/gold-border";
+import { LIST_STAMP_M15_TEMPLATES, LIST_STAMP_TAB_TEMPLATES, type ListStampSlot } from "@/lib/cards/list-stamp";
 import type { SilverBorderSlot } from "@/lib/cards/silver-border";
 import type { MastheadSpec } from "@/lib/cards/masthead";
 import { TYPE_FACES, typeFace, type SlotFace } from "@/lib/cards/type-faces";
@@ -1040,6 +1041,14 @@ export type FrameProfile = {
    *  `whiteBorder` (the same © slot rule holds), never on a base. Code-owned
    *  (the override schema refuses it). */
   goldBorder?: GoldBorderSlot;
+  /** The List's stamp a card switches on (TODO 4.76; FrameStyle.listStamp
+   *  `true`, opt-in per card: declaring it changes no stored card): the
+   *  white planeswalker symbol in the bottom-left corner, on the old frames
+   *  over a black tab cut into the frame's corner — drawn by both renderers
+   *  from lib/cards/list-stamp.ts. Declared through the lists there
+   *  (set after the PROFILES literal), never on a base another profile spreads.
+   *  Code-owned (the override schema refuses it). */
+  listStamp?: ListStampSlot;
   /** The printed SILVER BORDER a card switches on (TODO 4.78; FrameStyle.
    *  border "silver", opt-in per card): the Un-sets' — on the 1997 and 2003
    *  frames the white border's geometry and keyline in silver (`ring`), on
@@ -10857,6 +10866,25 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
     collector: M15_COLLECTOR,
     nickname: NICKNAME_SLOT,
   },
+  // The Universes Beyond Vehicle (TODO 4.25 follow-up, owner approval
+  // 2026-12-07): the pack's bronze 'Vehicle Frame' where m15ubartifact has
+  // its silver one, under the same bars, box and pinline — so
+  // m15ubartifact's slots, crown (a colourless Vehicle's the artifact
+  // silver "a", as m15vehicle's), triangle notch and collector line — and
+  // the pack's ONE brown plate (`m15/ub/pt/v.png`) under every colour key
+  // with WHITE digits, as m15vehicle draws m15PTV: 44 plain printings, 40K
+  // 2022 → FIN 2025. Its two-colour dress is m15ubartifact's split over the
+  // bronze frame (ACR #58 Jackdaw), no hybrid. An ADDITION: a new template
+  // no stored card sits on.
+  m15ubvehicle: {
+    ...M15ARTIFACT,
+    label: "M15 Universes Beyond Vehicle",
+    pt: { ...M15ARTIFACT.pt!, plateAssetPathTemplate: "/frames/m15ubvehicle/pt/{color}.png", colorHex: VEHICLE_PT_INK },
+    overlays: [{ ...UB_CROWN, keyMap: { c: "a" } }, { ...M15UB_HOLO_STAMP, keyMap: { c: "a" } }],
+    twoColorMasters: ["split"],
+    collector: M15_COLLECTOR,
+    nickname: NICKNAME_SLOT,
+  },
   // A land creature (Dryad Arbor's kind) draws the spell frame's plates.
   m15ubland: {
     ...M15LAND,
@@ -11456,6 +11484,52 @@ const PROFILES: Record<FrameTemplate, FrameProfile> = {
   future: FUTURE,
   futureland: FUTURELAND,
 };
+
+/** The List's stamp (TODO 4.76; lib/cards/list-stamp.ts), as print draws it
+ *  — measured on Scryfall's PNGs at 1500 × 2100 (the mean of each look's
+ *  printings). The 2015 frame's stamp: the symbol alone, in the M15 family's white ink
+ *  (INK_LIGHT, the collector line's beside it). Fitted on the mean of 67
+ *  printings dated 2020-09-01 → 2026-10-19: scale 1.99 (1.989 fitted with a
+ *  free scale), ink 53.5–89.0 × 1966.7–2030.4 px. */
+export const M15_LIST_STAMP: ListStampSlot = {
+  glyph: { leftPx: 39.4, topPx: 1966.7, scale: 1.99 },
+  fillHex: INK_LIGHT,
+};
+
+/** The 2003 frame's (and the Future Sight frame's, whose List printings put
+ *  it on the same pixels): the tab and the symbol in the frame's footer
+ *  white (MODERN_FOOTER_WHITE). 33 + 5 printings: the tab's right edge
+ *  115.25, its top 1957, radius 38 (rms 0.21 px on 72 rows); the symbol at
+ *  scale 2.48, ink 56.2–100.4 × 1967.4–2046.8 px. */
+export const MODERN_LIST_STAMP: ListStampSlot = {
+  glyph: { leftPx: 38.6, topPx: 1967.4, scale: 2.48 },
+  fillHex: MODERN_FOOTER_WHITE,
+  tab: { rightPx: 115.25, topPx: 1957, radiusPx: 38 },
+};
+
+/** The 1997 frame's: the tab and the symbol in the frame's white
+ *  (RETRO_WHITE). 19 printings: the tab's right edge 118.5, its top 1943,
+ *  radius 42.5 (rms 0.56 px on 74 rows); the symbol at scale 2.48 (2.474
+ *  fitted), ink 59.3–103.5 × 1955.4–2034.8 px. */
+export const RETRO_LIST_STAMP: ListStampSlot = {
+  glyph: { leftPx: 41.7, topPx: 1955.4, scale: 2.48 },
+  fillHex: RETRO_WHITE,
+  tab: { rightPx: 118.5, topPx: 1943, radiusPx: 42.5 },
+};
+
+/**
+ * The List's stamp (TODO 4.76), declared on the PROFILES entries its lists
+ * name (lib/cards/list-stamp.ts): M15_LIST_STAMP on every portrait front of
+ * the black-bordered 2015 frame, the 1997 / 2003 / Future Sight looks on
+ * their own entries — never on a base another profile spreads. An
+ * addition: no stored card names the switch, so the declaration draws
+ * nothing on any of them until a card switches it on. Set once, here, as
+ * the module loads (nothing reads PROFILES before this).
+ */
+for (const template of LIST_STAMP_M15_TEMPLATES) PROFILES[template] = { ...PROFILES[template], listStamp: M15_LIST_STAMP };
+for (const [template, look] of Object.entries(LIST_STAMP_TAB_TEMPLATES) as [FrameTemplate, "1997" | "2003"][]) {
+  PROFILES[template] = { ...PROFILES[template], listStamp: look === "1997" ? RETRO_LIST_STAMP : MODERN_LIST_STAMP };
+}
 
 /** Resolve a frame profile, defaulting to M15 for unknown/legacy templates
  *  (e.g. the retired "regular" placeholder on older saved cards). */

@@ -17757,6 +17757,203 @@
       "no plates of its own: a land creature draws the UB spell frame's plates (the profile's plateAssetPathTemplate)"
     ]
   },
+  "m15ubvehicle": {
+    "source": "cardconjurer",
+    "repo": "Investigamer/cardconjurer",
+    "commit": "2fcddba8966156d484cedf54d8214996748dd5e1",
+    "pack": "packUBNew.js 'Universes Beyond' (groupAccurate.js): the accurate M15 pack's masks and text layout over the m15/new/ub files; its 'Vehicle Frame' + 'Vehicle Power/Toughness' (creator-23.js cardFrameProperties draws a Vehicle this way)",
+    "converter": "scripts/import-cc-frames.mjs",
+    "output": "1500x2100, corners rounded to 64.5px, webp q90",
+    "colors": {
+      "w": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/w.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/w.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/w.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/w.png through img/frames/m15/new/pinline.png"
+      ],
+      "u": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/u.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/u.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/u.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/u.png through img/frames/m15/new/pinline.png"
+      ],
+      "b": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/b.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/b.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/b.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/b.png through img/frames/m15/new/pinline.png"
+      ],
+      "r": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/r.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/r.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/r.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/r.png through img/frames/m15/new/pinline.png"
+      ],
+      "g": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/g.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/g.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/g.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/g.png through img/frames/m15/new/pinline.png"
+      ],
+      "c": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/a.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/a.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/a.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/a.png through img/frames/m15/new/pinline.png"
+      ],
+      "m": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/pinline.png"
+      ],
+      "wu": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/w.png | img/frames/m15/new/ub/u.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/w.png | img/frames/m15/new/ub/u.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "wb": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/w.png | img/frames/m15/new/ub/b.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/w.png | img/frames/m15/new/ub/b.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "ub": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/u.png | img/frames/m15/new/ub/b.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/u.png | img/frames/m15/new/ub/b.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "ur": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/u.png | img/frames/m15/new/ub/r.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/u.png | img/frames/m15/new/ub/r.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "br": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/b.png | img/frames/m15/new/ub/r.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/b.png | img/frames/m15/new/ub/r.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "bg": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/b.png | img/frames/m15/new/ub/g.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/b.png | img/frames/m15/new/ub/g.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "rg": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/r.png | img/frames/m15/new/ub/g.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/r.png | img/frames/m15/new/ub/g.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "rw": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/r.png | img/frames/m15/new/ub/w.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/r.png | img/frames/m15/new/ub/w.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "gw": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/g.png | img/frames/m15/new/ub/w.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/g.png | img/frames/m15/new/ub/w.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ],
+      "gu": [
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/border.png",
+        "img/frames/m15/new/ub/v.png through img/frames/m15/new/frame.png",
+        "(img/frames/m15/new/ub/g.png | img/frames/m15/new/ub/u.png across procedural:ramp(45→57 %W)) through img/frames/m15/new/rules.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/title.png",
+        "img/frames/m15/new/ub/m.png through img/frames/m15/new/type.png",
+        "(img/frames/m15/new/ub/g.png | img/frames/m15/new/ub/u.png across procedural:ramp(40→60 %W)) through img/frames/m15/new/pinline.png"
+      ]
+    },
+    "plates": {
+      "w": "img/frames/m15/ub/pt/v.png",
+      "u": "img/frames/m15/ub/pt/v.png",
+      "b": "img/frames/m15/ub/pt/v.png",
+      "r": "img/frames/m15/ub/pt/v.png",
+      "g": "img/frames/m15/ub/pt/v.png",
+      "c": "img/frames/m15/ub/pt/v.png",
+      "m": "img/frames/m15/ub/pt/v.png"
+    },
+    "plateTone": {
+      "luma": 1.333,
+      "saturation": 0.794
+    },
+    "sourceTones": {
+      "img/frames/m15/new/ub/g.png": {
+        "table": "UB_PRINT_TONES.g",
+        "title": "through img/frames/m15/new/title.png: × 1.087 / 1.000 / 1.085 (173, 211, 165 → 188, 211, 179), fading to × 1.021 on every channel at white",
+        "type": "through img/frames/m15/new/type.png: × 1.071 / 1.000 / 1.068 (170, 209, 162 → 182, 209, 173), fading to × 1.017 on every channel at white"
+      },
+      "img/frames/m15/new/ub/m.png": {
+        "table": "UB_PRINT_TONES.m",
+        "title": "through img/frames/m15/new/title.png: × 0.992 / 0.969 / 0.860 (241, 227, 157 → 239, 220, 135), fading to × 0.969 on every channel at white",
+        "type": "through img/frames/m15/new/type.png: × 0.988 / 0.969 / 0.857 (241, 226, 154 → 238, 219, 132), fading to × 0.968 on every channel at white",
+        "rules": "through img/frames/m15/new/rules.png: × 0.980 / 0.967 / 0.925 (249, 242, 213 → 244, 234, 197), fading to × 0.967 on every channel at white"
+      }
+    },
+    "sourceFiles": [
+      "img/frames/m15/new/border.png",
+      "img/frames/m15/new/frame.png",
+      "img/frames/m15/new/pinline.png",
+      "img/frames/m15/new/rules.png",
+      "img/frames/m15/new/title.png",
+      "img/frames/m15/new/type.png",
+      "img/frames/m15/new/ub/a.png",
+      "img/frames/m15/new/ub/b.png",
+      "img/frames/m15/new/ub/g.png",
+      "img/frames/m15/new/ub/m.png",
+      "img/frames/m15/new/ub/r.png",
+      "img/frames/m15/new/ub/u.png",
+      "img/frames/m15/new/ub/v.png",
+      "img/frames/m15/new/ub/w.png",
+      "img/frames/m15/ub/pt/v.png"
+    ],
+    "notes": [
+      "every key = the pack's bronze 'Vehicle Frame' (new/ub/v.png) through CC's Border and Frame masks, then the colour's pinline, title bar, type bar and text box through CC's accurate-M15 masks (colourless: the pack's artifact frame, new/ub/a.png; gold for two colours or more, new/ub/m.png) — m15vehicle's recipe over the UB files, m15ubartifact's with v.png for a.png",
+      "plates = the pack's one brown Vehicle plate (m15/ub/pt/v.png, 282x154) under every colour key (pt/<k>.png, seven names, one image), as m15vehicle draws m15PTV under every key; the profile draws WHITE digits on it",
+      "the plate is TONED onto the prints (plateTone: luma x 1.333, saturation x 0.794 about each pixel's own luminance — hue kept, alpha untouched): CC's face reads 73/43/21, the prints' median 92/58/37 over 27 digital printings (WHO, PIP, ACR, FIN, FIC, LTR); 90/59/35 after",
+      "measured 2026-12-06 against the 44 plain printings (median |ΔRGB| over the master's opaque, non-black pixels, the plate drawn, best offset within ±3 px): 5.3–17 on the digital printings and 10–26 on 40K's scans, against m15vehicle's 13.3–40 — closer on 40 of 44 (the other four are scans: 40K #158★ / #162★, PF23 #4, PFIN #60s); the bronze rims 4.3–10.7 against m15vehicle's 22.7–26 on the digital printings",
+      "toned onto the prints before the first tick (owner Round 57, 2026-10-14; UB_PRINT_TONES through CC_SOURCE_TONES, recorded under sourceTones): the pack's green bars (g.png, lg.png), its gold bars and gold text box (m.png, lm.png) and its land-grey bars and text box (l.png) are multiplied by a per-channel gain through the pack's Title, Type and Rules masks as the FILE is loaded, so every master drawn from one of them — the gold-split and artifact pairs' gold bars, the hybrids' and the two-colour lands' grey bars — carries the same pixels; the frame field, the pinline, the border, the plates, the crowns and every other colour as Card Conjurer drew them",
+      "two-colour pair masters (TODO 4.25): 4.6b's recipe (twoColorRecipe; the untilted ramps of scripts/lib/pair-ramp.mjs) over the Universes Beyond pack's own files, through the accurate M15 masks the pack shares. <pair> = the bronze Vehicle frame + border, GOLD title and type bars (m.png), the split text box and pinline — m15ubartifact's pair recipe with v.png for a.png — drawn with the same brown plate (ACR #58 Jackdaw); no hybrid dress"
+    ]
+  },
   "m15vehicle": {
     "source": "cardconjurer",
     "repo": "Investigamer/cardconjurer",

@@ -16,7 +16,10 @@
 // the World Championship decks' gold border and since 4.78 the Un-sets'
 // silver, each on a frame whose profile declares it, lib/cards/card-border.ts; a new card starts BLACK — a
 // coloured border is a printing choice, never a default — and an import
-// follows its printing).
+// follows its printing) and, since TODO 4.76, The List's stamp
+// (`listStamp`: `true` or absent — the white planeswalker symbol The List
+// prints in the bottom-left corner of its reprints, lib/cards/list-stamp.ts;
+// a new card starts OFF and an import of a `plst` printing turns it on).
 //
 // THE OWNER RULE (2026-09-29, docs/FRAMES.md "Additions vs corrections"):
 // these are ADDITIONS, so each is OPT-IN PER CARD, stored as card data in
@@ -99,6 +102,7 @@ import {
 } from "@/types/card";
 import { dfcIconGlyph, type DfcIconRole } from "@/lib/cards/dfc-icons";
 import { isCardBorderColor, profileBorderColors, profileDrawsBorder, type CardBorderColor } from "@/lib/cards/card-border";
+import { wantsListStamp } from "@/lib/cards/list-stamp";
 
 /** The transform family a card wears when it names none (lib/cards/dfc.ts
  *  DEFAULT_DFC_ICON — repeated here, not imported: dfc.ts reads
@@ -118,8 +122,9 @@ export { TWO_COLOR_PAIRS, type TwoColorPair, type TwoColorDress };
  *  stored style ("left" only in the creator's form and an edit's patch) —
  *  and the border (4.30, 4.69, 4.78) — `border` is "white", "gold",
  *  "silver" or absent in a stored style ("black" only in the creator's form
- *  and an edit's patch). */
-export const FRAME_ANATOMY_KEYS = ["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate"] as const;
+ *  and an edit's patch) — and The List's stamp (4.76) — `listStamp` is
+ *  `true` or absent in a stored style (`false` only in an edit's patch). */
+export const FRAME_ANATOMY_KEYS = ["crown", "twoColor", "collector", "star", "stamp", "dfcIcon", "rulesAlign", "border", "partColor", "nicknamePlate", "listStamp"] as const;
 export type FrameAnatomyKey = (typeof FRAME_ANATOMY_KEYS)[number];
 
 /** The form-only values that MEAN the absent key — the black border (4.30)
@@ -206,6 +211,9 @@ export type FrameAnatomy = {
   /** The borderless nickname plate (TODO 6.3a): a floating `nickname`
    *  slot — named only where declared, as `partColor`. */
   nicknamePlate?: true;
+  /** The List's stamp (TODO 4.76): FrameProfile.listStamp — named only
+   *  where declared, so every other template's anatomy reads as it did. */
+  listStamp?: true;
 };
 
 type AnatomyProfile = Pick<
@@ -227,6 +235,7 @@ type AnatomyProfile = Pick<
   | "partColorSeam"
   | "artifactMasterKeys"
   | "nickname"
+  | "listStamp"
 >;
 
 /** The switches a NEW card starts with (the creator's create and remix
@@ -305,6 +314,8 @@ export function frameAnatomyOfProfile(profile: AnatomyProfile): FrameAnatomy {
     // The borderless nickname plate (6.3a): a floating slot. (The bordered
     // frames' plate, 6.3, is no switch: always drawn.)
     ...(profile.nickname?.floating !== undefined ? { nicknamePlate: true as const } : {}),
+    // The List's stamp (4.76): a profile that declares it.
+    ...(profile.listStamp !== undefined ? { listStamp: true as const } : {}),
   };
 }
 
@@ -344,6 +355,8 @@ export function anatomyDrawn(anatomy: FrameAnatomy, key: FrameAnatomyKey): boole
       return anatomy.partColor === true;
     case "nicknamePlate":
       return anatomy.nicknamePlate === true;
+    case "listStamp":
+      return anatomy.listStamp === true;
     default:
       return anatomy.collector;
   }
@@ -391,6 +404,7 @@ export function anatomyOn(
   if (key === "dfcIcon") return isDfcIconFamily(style?.dfcIcon);
   if (key === "rulesAlign") return style?.rulesAlign === "center";
   if (key === "border") return isCardBorderColor(style?.border);
+  if (key === "listStamp") return wantsListStamp(style);
   return style?.[key] === true;
 }
 
@@ -407,7 +421,8 @@ export function anatomyOn(
  *  NEVER the text alignment (4.21e, owner 2026-10-07: "New cards start
  *  left. Imports stay left.") — absent is left, so nothing is stamped —
  *  and NEVER a coloured border (4.30, 4.69, 4.78): a new card starts black, and
- *  absent is black. */
+ *  absent is black — nor The List's stamp (4.76): a reprint marker is a
+ *  printing's, never a default, and absent is off. */
 export function anatomyDefaults(
   template: FrameTemplate | string | null | undefined,
 ): FrameAnatomyStyle {
@@ -439,7 +454,8 @@ export function anatomyDefaults(
  * form's "left" — and anything else — is dropped on every template, so a
  * stored frame_style never names the default. The border (4.30, 4.69, 4.78) the
  * same way: "white", "gold" or "silver" on a template that draws that
- * colour, or not at all.
+ * colour, or not at all — and The List's stamp (4.76): `true` on a template
+ * that declares it, or not at all.
  * Everything else is kept as it is. Returns the input itself when nothing is
  * dropped.
  */
@@ -463,7 +479,9 @@ export function normalizeAnatomy<T extends FrameAnatomyStyle>(
           ? anatomy.rulesAlign && frameStyle.rulesAlign === "center"
           : key === "border"
             ? profileDrawsBorder(profile, frameStyle.border)
-            : anatomyDrawn(anatomy, key);
+            : key === "listStamp"
+              ? anatomy.listStamp === true && frameStyle.listStamp === true
+              : anatomyDrawn(anatomy, key);
     if (key in frameStyle && !drawn) {
       if (out === frameStyle) out = { ...frameStyle };
       delete out[key];
@@ -552,6 +570,7 @@ export function storedAnatomyOf(frameStyle: unknown): FrameAnatomyStyle {
   if (isCardBorderColor(stored.border)) out.border = stored.border;
   if (typeof stored.partColor === "boolean") out.partColor = stored.partColor;
   if (typeof stored.nicknamePlate === "boolean") out.nicknamePlate = stored.nicknamePlate;
+  if (stored.listStamp === true) out.listStamp = true;
   if (isPartColorList(stored.firstPartColor)) out.firstPartColor = [...stored.firstPartColor];
   if (stored.plainLandMaster === true) out.plainLandMaster = true;
   return out;
@@ -1206,6 +1225,10 @@ export type FrameAnatomyPatch = {
   /** The borderless nickname plate (TODO 6.3a): `true` switches it on,
    *  `false` off; the save drops it on a frame without the floating plate. */
   nicknamePlate?: boolean;
+  /** The List's stamp (TODO 4.76): `true` sets it, `false` takes a stored
+   *  one off (the stored key is `true` or absent); the save drops it on a
+   *  frame that declares none. */
+  listStamp?: boolean;
   /** The colour pair a stored multicolour card is given when its owner
    *  switches the two-colour frame on — pre-filled from the cost in the
    *  editor, confirmed by the owner. */
@@ -1256,6 +1279,8 @@ export function applyFrameAnatomyPatch(
   else if (patch.rulesAlign === "left") delete merged.rulesAlign;
   if (isCardBorderColor(patch.border)) merged.border = patch.border;
   else if (patch.border === "black") delete merged.border;
+  if (patch.listStamp === true) merged.listStamp = true;
+  else if (patch.listStamp === false) delete merged.listStamp;
   // CARDNAME / `~` (TODO 6.2): "name" takes migration 0142's flag off.
   if (patch.selfName === "name") delete merged.selfName;
   const frameStyle = normalizeAnatomy(merged as FrameAnatomyStyle, template, stored.cardType) as Record<
@@ -1343,6 +1368,10 @@ export type ImportedAnatomyFacts = {
    *  draws the plain land master `c` (FrameStyle.plainLandMaster), its
    *  colour stays `color_identity`'s. Absent otherwise. */
   printed_plain_land_master?: true;
+  /** `true` for a printing on The List (TODO 4.76; Scryfall's `plst`), else
+   *  absent: the card's List-stamp switch follows the printing. The save
+   *  keeps it only where the landed frame declares the stamp. */
+  printed_list_stamp?: true;
 };
 
 /**
@@ -1399,6 +1428,9 @@ export function importedAnatomy(
   // …and a two-colour Expedition's plain-land frame (4.11): dropped at the
   // save on a frame that declares no stand-in.
   if (patch.printed_plain_land_master === true) style.plainLandMaster = true;
+  // …and The List's stamp (4.76): on for a `plst` printing; dropped at the
+  // save on a frame that declares none.
+  if (patch.printed_list_stamp === true) style.listStamp = true;
   const drawsPairs = frameAnatomyOf(landedTemplate).twoColor.length > 0;
   const colorIdentity =
     drawsPairs && twoColourPrinting && patch.color_pair
@@ -1423,7 +1455,7 @@ export function importedAnatomy(
  */
 export function importedFormAnatomy(
   style: FrameAnatomyStyle,
-): Required<Pick<FrameAnatomyStyle, "crown" | "twoColor" | "collector" | "stamp">> & Pick<FrameAnatomyStyle, "star" | "dfcIcon" | "border" | "partColor" | "firstPartColor" | "plainLandMaster"> {
+): Required<Pick<FrameAnatomyStyle, "crown" | "twoColor" | "collector" | "stamp">> & Pick<FrameAnatomyStyle, "star" | "dfcIcon" | "border" | "partColor" | "firstPartColor" | "plainLandMaster" | "listStamp"> {
   return {
     crown: style.crown ?? NEW_CARD_ANATOMY.crown,
     twoColor: style.twoColor ?? NEW_CARD_ANATOMY.twoColor,
@@ -1440,5 +1472,8 @@ export function importedFormAnatomy(
     ...(style.partColor === false ? { partColor: false } : {}),
     ...(style.firstPartColor ? { firstPartColor: [...style.firstPartColor] } : {}),
     ...(style.plainLandMaster === true ? { plainLandMaster: true as const } : {}),
+    // The List's stamp (4.76): the printing's, on for a `plst` one; cleared
+    // — off — for any other.
+    ...(style.listStamp === true ? { listStamp: true } : {}),
   };
 }

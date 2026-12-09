@@ -359,6 +359,8 @@ const EXPECTED_FLOOR_CLIPS: readonly [consumers: readonly string[], texts: reado
       "m15nyx/main",
       // 4.25's Universes Beyond frames: their M15 twins' boxes.
       "m15ub/main", "m15ubartifact/main", "m15ubland/main",
+      // …and the Universes Beyond Vehicle (a 4.25 follow-up): m15ubartifact's box.
+      "m15ubvehicle/main",
       // …and their extended-art dress: the extended frames' boxes.
       "extendedartub/main", "extendedartubland/main",
       // …and extended art's Nyx and snow dresses (4.72): the extended frame's box.

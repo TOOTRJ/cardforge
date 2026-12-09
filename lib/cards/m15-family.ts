@@ -54,6 +54,9 @@ export const M15_FAMILY_TEMPLATES: readonly FrameTemplate[] = [
   "m15ub",
   "m15ubartifact",
   "m15ubland",
+  // …and its Vehicle (TODO 4.25 follow-up): a new template, no stored card
+  // — m15ubartifact's slots and sizes — so it joined without a bump.
+  "m15ubvehicle",
   "m15snow",
   "m15devoid",
   "m15borderless",

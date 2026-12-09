@@ -13,6 +13,7 @@ import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
 import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 import fixture from "./fixtures/mutate-printings.json";
+import { LIST_STAMP_KEYS } from "./list-stamp-keys";
 
 // ---------------------------------------------------------------------------
 // TODO 4.7's mutate — a mutate printing REMIXES exactly as on origin/main,
@@ -64,10 +65,13 @@ const STATES: Record<string, ReadonlySet<string>> = {
 /** JSON with its keys sorted: the same outcome however its object was built. */
 function canonical(value: unknown): string {
   return (
-    JSON.stringify(value, (_key, v: unknown) =>
-      v && typeof v === "object" && !Array.isArray(v)
-        ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-        : v,
+    JSON.stringify(value, (key, v: unknown) =>
+      // The List's stamp's keys (TODO 4.76) are list-stamp-landings-main.test.ts's.
+      LIST_STAMP_KEYS.has(key)
+        ? undefined
+        : v && typeof v === "object" && !Array.isArray(v)
+          ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+          : v,
     ) ?? "null"
   );
 }

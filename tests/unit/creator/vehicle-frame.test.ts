@@ -90,10 +90,11 @@ describe("the subtype dress", () => {
     // Planet's dress — tests/unit/creator/station-frame-gate.test.ts.)
     // (…and the Spacecraft's two dresses, 4.27a step 2.)
     // (…and the Class and Case frames, TODO 4.5e: the Enchantment kind's.)
-    expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(["m15vehicle", "m15station", "m15stationland", "m15borderlessstation", "class", "case", "extendedartstation"]);
+    // (…and the Universes Beyond Vehicle, TODO 4.25 follow-up: a pick.)
+    expect(FRAME_TEMPLATE_VALUES.filter(isSubtypeDress)).toEqual(["m15vehicle", "m15station", "m15stationland", "m15ubvehicle", "m15borderlessstation", "class", "case", "extendedartstation"]);
     expect(subtypeDressOf("m15vehicle")).toBe("Vehicle");
     expect(subtypeDressOf("m15artifact")).toBeNull();
-    expect(TEMPLATE_SKIN_VARIANTS.m15artifact).toEqual(["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact"]);
+    expect(TEMPLATE_SKIN_VARIANTS.m15artifact).toEqual(["m15borderlessartifact", "m15vehicle", "m15station", "m15borderlessstation", "m15ubartifact", "m15ubvehicle"]);
     expect(subtypeDressReason("m15vehicle")).toBe("The Vehicle frame is for Vehicles");
     expect(subtypeDressReason("m15")).toBeNull();
   });

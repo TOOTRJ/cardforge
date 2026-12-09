@@ -88,6 +88,8 @@ describe("the switch values", () => {
       "m15ub",
       "m15ubartifact",
       "m15ubland",
+      // …and the Universes Beyond Vehicle (TODO 4.25 follow-up).
+      "m15ubvehicle",
       // The Zendikar Rising hedron showcase (TODO 4.11).
       "fullart",
       "m15snow",

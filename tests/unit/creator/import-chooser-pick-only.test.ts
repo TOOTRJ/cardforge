@@ -30,8 +30,11 @@ import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
 // Its `mutate-printings.json` rows (TODO 4.7's mutate, #862: a fixture file
 // main didn't have) were recorded the same way on 3a4c6cc27 with that one
 // file copied in, and inserted — main's import of them (m15 throughout);
-// and its `arch-token-crown-printings.json` rows (TODO 4.53b) the same way
-// on d62e96ab9 — main's import of them, the arch with the crown's gap;
+// so are its `list-stamp-printings.json` rows (TODO 4.76's The List
+// printings), on d62e96ab9, its `arch-token-crown-printings.json` rows
+// (TODO 4.53b) the same way on d62e96ab9 — main's import of them, the arch
+// with the crown's gap — and its `ub-vehicle-printings.json` rows (the
+// Universes Beyond Vehicle, a 4.25 follow-up) the same way on d62e96ab9;
 // every other row is as recorded.
 // ---------------------------------------------------------------------------
 
@@ -147,8 +150,11 @@ const REPRINT = new Set<string>(["retroreprint", "retrolandreprint"]);
  *  tests/unit/scryfall/fuse-dress-imports.test.ts; the mutate frame, TODO
  *  4.7's mutate — a mutate printing lands on it once it is verified in the
  *  card's colour, where main had no such frame and preselected M15:
- *  tests/unit/scryfall/mutate-imports.test.ts). */
-const NEW_FRAMES = new Set<string>(["fuse", "m15mutate"]);
+ *  tests/unit/scryfall/mutate-imports.test.ts; the Universes Beyond
+ *  Vehicle, a 4.25 follow-up — its 44 printings land on it once it is
+ *  verified, main's Vehicle frame until then:
+ *  tests/unit/scryfall/ub-vehicle-imports.test.ts). */
+const NEW_FRAMES = new Set<string>(["fuse", "m15mutate", "m15ubvehicle"]);
 
 const printing = (over: Partial<ScryfallCard>) =>
   scryfallCardSchema.parse({

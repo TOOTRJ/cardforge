@@ -133,6 +133,7 @@ import {
 } from "@/lib/cards/copyright-slot";
 import { flavorBarArt } from "@/lib/cards/flavor-bar";
 import { CARD_BORDER_RECT, cardBorderDataUrl, resolveCardBorder } from "@/lib/cards/card-border";
+import { listStampDataUrl, resolveListStamp, withoutListStamp } from "@/lib/cards/list-stamp";
 import { cardStationLayout, stationDrawing, type StationDrawing, type StationPiece } from "@/lib/cards/station-layout";
 import { cardClassCase } from "@/lib/cards/class-layout";
 import { cardLeveler } from "@/lib/cards/leveler-layout";
@@ -660,6 +661,10 @@ export function CardPreview(rawProps: CardPreviewProps) {
       }
     : null;
   const backBodyTemplate = normalizeFrameTemplate(backBodyData?.frameStyle?.template);
+  // The switches a BACK face draws with: the card's, The List's stamp taken
+  // off (TODO 4.76 — print stamps the front only). The same object on every
+  // card that names none.
+  const backAnatomy: FrameStyle | null = frameStyle && "listStamp" in frameStyle ? withoutListStamp(frameStyle) : (frameStyle ?? null);
   const backBodyFaceProps = backBodyData
     ? ({
         template: backBodyTemplate,
@@ -673,7 +678,7 @@ export function CardPreview(rawProps: CardPreviewProps) {
         pipOverrides: pipOverrides ?? null,
         footerWatermark: footerWatermark ?? null,
         brandMark,
-        anatomy: frameStyle ?? null,
+        anatomy: backAnatomy,
         dfc: backBodyData.dfc ?? null,
       } as const)
     : null;
@@ -718,6 +723,10 @@ export function CardPreview(rawProps: CardPreviewProps) {
     anatomy: frameStyle ?? null,
     dfc: frontDfc,
   } as const;
+  // A legacy back (no body) is drawn on the front's props — but never with
+  // The List's stamp, the front's alone (TODO 4.76; lib/cards/faces.ts
+  // backPreviewData, the bake's twin).
+  const legacyBackFaceProps = backAnatomy === (frameStyle ?? null) ? faceProps : { ...faceProps, anatomy: backAnatomy };
 
   return (
     <div
@@ -770,7 +779,7 @@ export function CardPreview(rawProps: CardPreviewProps) {
     >
       {showFlip && flipBackFace && swapsShape ? (
         currentFace === "back" ? (
-          <CardFace face={flipBackFace} {...(backBodyFaceProps ?? faceProps)} />
+          <CardFace face={flipBackFace} {...(backBodyFaceProps ?? legacyBackFaceProps)} />
         ) : (
           <CardFace face={frontFace} {...faceProps} />
         )
@@ -805,7 +814,7 @@ export function CardPreview(rawProps: CardPreviewProps) {
             >
               <CardFace
                 face={flipBackFace}
-                {...(backCardFaceProps ?? backBodyFaceProps ?? faceProps)}
+                {...(backCardFaceProps ?? backBodyFaceProps ?? legacyBackFaceProps)}
               />
             </div>
           </div>
@@ -1012,6 +1021,12 @@ function CardFace({
   for (const overlay of allOverlays) if (overlay.anatomy === "crown") crownDrawn = true;
   const borderHref = cardBorder ? cardBorderDataUrl(cardBorder, layout.orientation === "landscape", "screen", crownDrawn) : null;
   const borderMaskOverlays = borderHref ? [{ href: borderHref, rect: CARD_BORDER_RECT }] : [];
+  // The List's stamp (TODO 4.76): one inline SVG over the sheens, the same
+  // bytes the bake draws (lib/cards/list-stamp.ts) — null on every card
+  // whose switch is off, whose frame declares none, or that is drawn with
+  // a coloured border.
+  const listStamp = resolveListStamp(layout, anatomy);
+  const listStampHref = listStamp ? listStampDataUrl(listStamp) : null;
   // The holofoil stamp (TODO 4.9c): its notch is one of the overlays; the
   // oval is our bitmap over the sheens (HoloStampOval), and its arch keeps
   // the rules lines out while drawn — the bake's twins.
@@ -1628,6 +1643,21 @@ function CardFace({
       {/* The holofoil stamp's oval (TODO 4.9c): our silver oval bitmap over
           the notch and above the sheens, at the bake's rect. */}
       {holoStamp && !holoStamp.aboveRows ? <HoloStampOval stamp={holoStamp} /> : null}
+
+      {/* The List's stamp (TODO 4.76): the symbol (over its tab on the old
+          frames) above the sheens with the oval, under every text layer —
+          the bake's twin. The display clip (.card-corners) rounds the tab. */}
+      {listStampHref ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          aria-hidden
+          alt=""
+          data-list-stamp=""
+          src={listStampHref}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          style={{ zIndex: 7 }}
+        />
+      ) : null}
 
       {/* The station frame's ink over its pieces (TODO 4.27a): each
           badge's "N+" and the plate's P/T — the bake's twin. */}

@@ -208,6 +208,10 @@ export function frameAnatomyPatchFor(
   const border = isCardBorderColor(values.frame_style.border) ? values.frame_style.border : "black";
   const storedBorder = isCardBorderColor(storedStyle.border) ? storedStyle.border : "black";
   if (border !== storedBorder) patch.border = border;
+  // The List's stamp (TODO 4.76): the stored key is `true` or absent —
+  // `false` is sent only to take a stored `true` off.
+  const listed = values.frame_style.listStamp === true;
+  if (listed !== (storedStyle.listStamp === true)) patch.listStamp = listed;
   // CARDNAME / `~` (TODO 6.2): a flagged card (migration 0142) whose owner
   // switched the name on — the form dropped the key; one way only.
   if (storedStyle.selfName === "literal" && values.frame_style.selfName !== "literal") patch.selfName = "name";
