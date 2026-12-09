@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
+import { hasPaidPlan } from "@/lib/billing/paid-plan";
 
 // ---------------------------------------------------------------------------
 // Per-user windowed quota for the Scryfall proxy. Mirrors the AI rate-limit
@@ -12,7 +13,11 @@ import { createClient } from "@/lib/supabase/server";
 //   - art import is bounded by the user's storage quota anyway
 //
 // `import_art` has a tighter cap than `search`/`named` because it pulls a
-// few hundred KB across the wire each time.
+// few hundred KB across the wire each time — 10 a minute and 150 a day on a
+// free plan (100 a day until 2026-12-09). A PAID plan imports 100 a minute
+// and 600 a day (owner 2026-12-09: a Bulk Customize of a 100-card deck spent
+// a free day's 100 at once; SCRYFALL_PAID_LIMITS,
+// lib/billing/paid-plan.ts — a profile that can't be read counts as free).
 // ---------------------------------------------------------------------------
 
 const MINUTE_MS = 60_000;
@@ -24,7 +29,7 @@ const DAY_MS = 24 * 60 * 60_000;
 export const SCRYFALL_LIMITS = {
   search: { perMinute: 60, perDay: 2000 },
   named: { perMinute: 30, perDay: 500 },
-  import_art: { perMinute: 10, perDay: 100 },
+  import_art: { perMinute: 10, perDay: 150 },
   // One row per decklist-import RUN (a run itself makes ≤ a handful of
   // collection calls), so these numbers are runs, not API calls.
   deck_import: { perMinute: 10, perDay: 50 },
@@ -52,7 +57,7 @@ export const SCRYFALL_LIMITS = {
   // One row per real card's ART a model repaints (Re-art deck's restyle,
   // migration 0213; lib/scryfall/art-crop.ts): the art crop is read from
   // Scryfall's image CDN and never stored. Its own action — NOT import_art,
-  // whose 100 a day is sized for pictures a maker keeps in their folder: a
+  // whose 150 a day (free) is sized for pictures a maker keeps: a
   // run restyles up to 150 cards (two pictures for a two-faced one), and
   // counted there it stopped near the hundredth card and spent the
   // creator's own art import for the day. Each of these is one credit, so
@@ -61,9 +66,45 @@ export const SCRYFALL_LIMITS = {
   restyle_art: { perMinute: 30, perDay: 500 },
 } as const;
 
-const LIMITS = SCRYFALL_LIMITS;
+export type ScryfallActionLabel = keyof typeof SCRYFALL_LIMITS;
 
-export type ScryfallActionLabel = keyof typeof LIMITS;
+type ActionLimits = { perMinute: number; perDay: number };
+
+/** A paid plan's limits where they differ from SCRYFALL_LIMITS (the free
+ *  plan's); every other action is the same for everyone. */
+export const SCRYFALL_PAID_LIMITS: Partial<Record<ScryfallActionLabel, ActionLimits>> = {
+  import_art: { perMinute: 100, perDay: 600 },
+};
+
+/** What each action counts, in the words a refusal says (owner 2026-12-09:
+ *  plain words, never the action's code name). */
+export const SCRYFALL_ACTION_WORDS: Record<ScryfallActionLabel, string> = {
+  search: "card searches",
+  named: "card lookups",
+  import_art: "art imports",
+  deck_import: "decklist imports",
+  deck_import_commit: "decklists added to a deck",
+  deck_tokens: "token lookups",
+  collection_import: "collection import batches",
+  restyle_art: "art restyles",
+};
+
+/** The refusal a user reads when a window is full. */
+export function scryfallLimitMessage(
+  action: ScryfallActionLabel,
+  window: "per_minute" | "per_day",
+  limits: ActionLimits,
+): string {
+  const words = SCRYFALL_ACTION_WORDS[action];
+  return window === "per_minute"
+    ? `Too many ${words} at once — up to ${limits.perMinute} a minute. Try again in a minute.`
+    : `You've reached today's limit of ${limits.perDay} ${words}. Try again tomorrow.`;
+}
+
+/** Every action's limits on a free or a paid plan. */
+export function scryfallLimitsFor(paid: boolean): Record<ScryfallActionLabel, ActionLimits> {
+  return paid ? { ...SCRYFALL_LIMITS, ...SCRYFALL_PAID_LIMITS } : { ...SCRYFALL_LIMITS };
+}
 
 export type ScryfallRateLimitResult =
   | { ok: true }
@@ -104,14 +145,18 @@ export async function checkScryfallRateLimit(
 
   const minuteCount = minuteResult.count ?? 0;
   const dayCount = dayResult.count ?? 0;
-  const limits = LIMITS[action];
+  // The plan is read only for an action whose limits differ by plan.
+  const limits =
+    action in SCRYFALL_PAID_LIMITS && (await hasPaidPlan(userId))
+      ? scryfallLimitsFor(true)[action]
+      : SCRYFALL_LIMITS[action];
 
   if (minuteCount >= limits.perMinute) {
     return {
       ok: false,
       reason: "per_minute",
       retryAfterSeconds: 60,
-      message: `Slow down — you've hit ${limits.perMinute} ${action} calls in the last minute.`,
+      message: scryfallLimitMessage(action, "per_minute", limits),
     };
   }
   if (dayCount >= limits.perDay) {
@@ -119,7 +164,7 @@ export async function checkScryfallRateLimit(
       ok: false,
       reason: "per_day",
       retryAfterSeconds: 60 * 60,
-      message: `Daily quota reached (${limits.perDay} ${action}/day).`,
+      message: scryfallLimitMessage(action, "per_day", limits),
     };
   }
 

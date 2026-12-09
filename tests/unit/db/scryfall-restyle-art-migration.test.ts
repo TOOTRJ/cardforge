@@ -7,10 +7,11 @@ import { SCRYFALL_LIMITS } from "@/lib/scryfall/rate-limit";
 // Migration 0213 — scryfall_calls takes the restyle's own action.
 //
 // A real card's art read for a model to repaint (Re-art deck's restyle) is
-// counted apart from the art a maker imports and keeps: `import_art` is 100
-// a day, and a run restyles up to 150 cards. Counted there, a big deck's run
-// stopped near its hundredth card with nothing said first, and spent the
-// creator's own art import for the day (the independent check of #819).
+// counted apart from the art a maker imports and keeps: `import_art` was 100
+// a day (150 on a free plan since 2026-12-09), and a run restyles up to 150
+// cards. Counted there, a big deck's run stopped near its hundredth card
+// with nothing said first, and spent the creator's own art import for the
+// day (the independent check of #819).
 // Found by NAME, never by number.
 // ---------------------------------------------------------------------------
 
@@ -57,6 +58,6 @@ describe("0213 scryfall_calls: the restyle's own action", () => {
     expect(SCRYFALL_LIMITS.restyle_art.perDay).toBeGreaterThanOrEqual(300);
     expect(SCRYFALL_LIMITS.restyle_art.perDay).toBeGreaterThan(SCRYFALL_LIMITS.import_art.perDay);
     // The art a maker keeps is counted as it always was.
-    expect(SCRYFALL_LIMITS.import_art).toEqual({ perMinute: 10, perDay: 100 });
+    expect(SCRYFALL_LIMITS.import_art).toEqual({ perMinute: 10, perDay: 150 });
   });
 });

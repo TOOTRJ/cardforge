@@ -92,8 +92,8 @@ export async function POST(request: Request) {
   if (!limit.ok) {
     return rateLimitedResponse(limit);
   }
-  // The upload limit too (30 a minute / 300 a day per user,
-  // lib/media/upload-rate-limit.ts): this stores a file in the user's folder.
+  // The upload limit too (per user and plan, lib/media/upload-rate-limit.ts):
+  // this stores a file in the user's folder.
   const uploadLimit = await checkUploadRateLimit(user.id);
   if (!uploadLimit.ok) {
     return rateLimitedResponse(uploadLimit);

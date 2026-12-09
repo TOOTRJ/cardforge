@@ -1,11 +1,14 @@
 import "server-only";
 
 import { createAdminClient, isAdminConfigured } from "@/lib/supabase/admin";
+import { hasPaidPlan } from "@/lib/billing/paid-plan";
 import type { RateLimitDenied } from "@/lib/api/responses";
 
 // ---------------------------------------------------------------------------
 // The per-user UPLOAD rate limit (owner decision 2026-09-29, TODO 3.14b):
-// 30 uploads a minute and 300 a rolling day per user; admins exempt.
+// 30 uploads a minute and 350 a rolling day per user (300 until
+// 2026-12-09); admins exempt. A PAID plan gets 60 and 600 (owner 2026-12-09; lib/billing/paid-plan.ts — a
+// profile that can't be read counts as free).
 //
 // Every action that writes a user's file into their storage folder
 // (lib/media/user-storage.ts) calls checkUploadRateLimit() right after its
@@ -17,9 +20,9 @@ import type { RateLimitDenied } from "@/lib/api/responses";
 // renders, card-renders) and AI art (`persistGeneratedArt` — every image is
 // paid for in credits, and every AI call, the FREE deck-cover step
 // included, first passes checkAiRateLimit: 40 a minute, 500 a day,
-// lib/ai/rate-limit.ts; a 100-card deck alone is 100 images, so 300 a day
-// would stop a Pro user's third deck). Owner decision 2026-09-29: AI art
-// stays EXEMPT — no bucket of its own here.
+// lib/ai/rate-limit.ts; a 100-card deck alone is 100 images, so even a paid
+// plan's 600 a day would stop a Pro user's sixth deck). Owner decision
+// 2026-09-29: AI art stays EXEMPT — no bucket of its own here.
 //
 // The counter is migration 0127's public.upload_hits, written ONLY by
 // hit_upload_limit() (service role): one row per counted upload, sliding
@@ -37,7 +40,11 @@ import type { RateLimitDenied } from "@/lib/api/responses";
 // with the typed UPLOAD_RATE_LIMITED error and a one-minute wait.
 // ---------------------------------------------------------------------------
 
-export const UPLOAD_RATE_LIMITS = { perMinute: 30, perDay: 300 } as const;
+/** Uploads a minute and a rolling day, by plan (`hasPaidPlan`). */
+export const UPLOAD_RATE_LIMITS = {
+  free: { perMinute: 30, perDay: 350 },
+  paid: { perMinute: 60, perDay: 600 },
+} as const;
 
 /** The code every refused upload carries, so a UI can tell it apart. */
 export const UPLOAD_RATE_LIMITED = "UPLOAD_RATE_LIMITED" as const;
@@ -102,10 +109,11 @@ export function uploadRateLimitFailure(denied: UploadRateLimitDenied): {
 export async function checkUploadRateLimit(userId: string): Promise<UploadRateLimitResult> {
   if (!userId || !isAdminConfigured()) return { ok: true };
   try {
+    const limits = UPLOAD_RATE_LIMITS[(await hasPaidPlan(userId)) ? "paid" : "free"];
     const { data, error } = await createAdminClient().rpc("hit_upload_limit", {
       p_user_id: userId,
-      p_per_minute: UPLOAD_RATE_LIMITS.perMinute,
-      p_per_day: UPLOAD_RATE_LIMITS.perDay,
+      p_per_minute: limits.perMinute,
+      p_per_day: limits.perDay,
     });
     if (error) {
       if (FUNCTION_MISSING.has(String(error.code ?? ""))) return { ok: true };

@@ -1,8 +1,9 @@
 import "server-only";
 
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getCurrentUser } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { SCRYFALL_LIMITS } from "@/lib/scryfall/rate-limit";
+import { SCRYFALL_LIMITS, scryfallLimitsFor } from "@/lib/scryfall/rate-limit";
+import { hasPaidPlan } from "@/lib/billing/paid-plan";
 
 // ---------------------------------------------------------------------------
 // Scryfall usage snapshot (Phase 11 chunk 15).
@@ -13,11 +14,13 @@ import { SCRYFALL_LIMITS } from "@/lib/scryfall/rate-limit";
 // specific action is closest to its cap. The chunk doc scopes
 // "per-action breakdown beyond high-level split" out, but we keep the
 // quota labels because each action's cap is meaningfully different
-// (search = 2000/day, named = 500/day, import_art = 100/day) and a
-// single combined limit would be misleading.
+// (search = 2000/day, named = 500/day, import_art = 150/day — 600 on a
+// paid plan) and a single combined limit would be misleading.
 //
 // Limits come straight from lib/scryfall/rate-limit.ts (single source of
 // truth); re-exported here so existing consumers keep their import path.
+// The snapshot carries the VIEWER's plan's limits (a paid plan imports more
+// art, SCRYFALL_PAID_LIMITS); SCRYFALL_USAGE_LIMITS is the free plan's.
 // ---------------------------------------------------------------------------
 
 export const SCRYFALL_USAGE_LIMITS = SCRYFALL_LIMITS;
@@ -45,7 +48,8 @@ export type ScryfallUsageSnapshot = {
   perAction: ScryfallActionUsage[];
   /** Combined 30-day trend (all actions). */
   daily: DailyCount[];
-  limits: typeof SCRYFALL_USAGE_LIMITS;
+  /** The viewer's plan's limits (scryfallLimitsFor). */
+  limits: Record<ScryfallAction, { perMinute: number; perDay: number }>;
 };
 
 const EMPTY_SNAPSHOT: ScryfallUsageSnapshot = {
@@ -62,6 +66,8 @@ export async function getScryfallUsageSnapshot(): Promise<ScryfallUsageSnapshot>
   if (!isSupabaseConfigured()) return EMPTY_SNAPSHOT;
   try {
     const supabase = await createClient();
+    const user = await getCurrentUser();
+    const limits = scryfallLimitsFor(user ? await hasPaidPlan(user.id) : false);
     const now = Date.now();
     const sinceMinute = new Date(now - MINUTE_MS).toISOString();
     const sinceDay = new Date(now - DAY_MS).toISOString();
@@ -107,7 +113,7 @@ export async function getScryfallUsageSnapshot(): Promise<ScryfallUsageSnapshot>
       minuteTotal,
       perAction,
       daily,
-      limits: SCRYFALL_USAGE_LIMITS,
+      limits,
     };
   } catch {
     return EMPTY_SNAPSHOT;
