@@ -85,6 +85,16 @@ export function isClassReminderLine(line: string): boolean {
   return folded(line) === REMINDER_FOLDED;
 }
 
+/** A line read as a level line (the grammar's LEVEL_LINE, whatever its place
+ *  in the text): its cost as written ("" when it has none yet) and the
+ *  number it holds — or null for any other line. The AI's lint, its fill
+ *  and the remix's guard read a Class's level lines through it
+ *  (lib/ai/class-case-design.ts). */
+export function classLevelLineOf(line: string): { cost: string; level: number } | null {
+  const match = LEVEL_LINE.exec(line.trim());
+  return match ? { cost: match[1] ?? "", level: Number(match[2]) } : null;
+}
+
 /** Rules text → the reminder and the levels (the grammar above). */
 export function parseClassText(rulesText: string | null | undefined): ClassText {
   const lines = (rulesText ?? "").split(LINE_BREAK);

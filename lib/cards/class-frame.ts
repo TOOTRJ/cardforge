@@ -1,5 +1,5 @@
 import { normalizeFrameTemplate } from "@/lib/cards/card-display";
-import { FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
+import type { FrameTemplate } from "@/types/card";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { caseTextFits, classTextFits } from "@/lib/cards/class-case";
 
@@ -36,54 +36,17 @@ export function isClassCaseFrame(template: string | null | undefined): boolean {
 }
 
 /** The subtype words the Class and Case frames dress (SUBTYPE_DRESSES in
- *  lib/creator/card-kinds.ts; a test holds the two together). Until TODO
- *  4.5e PR 4 (the AI designer and its lint) the AI is taught NEITHER frame
- *  (the #858 check): never offered one (lib/ai/frame-choices.ts
- *  aiFrameOptions), never told to use or avoid the words in another frame's
- *  brief (lib/ai/frame-brief.ts — every brief is main's), and no per-field
- *  fill writes a Class's or a Case's rules text (CLASS_CASE_UNFILLED_FIELDS,
- *  lib/ai/card-fill-shared.ts). resolveGeneratedFrame's guard
- *  (classFrameFits) still keeps a text outside the grammar off them. */
+ *  lib/creator/card-kinds.ts; a test holds the two together). Since TODO
+ *  4.5e PR 4 (the AI designer and its lint, owner answers 2026-12-09) the AI
+ *  is taught both frames: the dialog offers them as the Enchantment kind's
+ *  frames (lib/ai/frame-choices.ts), their briefs tell print's grammar
+ *  (lib/ai/class-case-design.ts), and every OTHER frame's brief names these
+ *  words only where saying one would really move the card onto a frame
+ *  published in a colour the design may have (owner Q3 (a); lib/ai/
+ *  frame-brief.ts) — the M15 frame and the Nyx dress of an enchantment.
+ *  resolveGeneratedFrame's guard (classFrameFits) keeps a text outside the
+ *  grammar off them. */
 export const CLASS_CASE_WORDS: readonly string[] = ["Class", "Case"];
-
-/** The verified combos with the Class and Case frames' left out — what an
- *  AI path lands a card by until TODO 4.5e PR 4 (the #858 check, round 3:
- *  no AI path puts a card on either frame in PR 1 — the card job, the deck
- *  AI, a fill, a remix of a printing; the design stays on the frame main
- *  gave it). resolveGeneratedFrame and remixFrameFor read through it; a
- *  remix of the user's OWN card on one keeps it only through the save's own
- *  gates (ownCardRemixFrame). */
-export function withoutClassCaseFrames(verifiedKeys: ReadonlySet<string>): ReadonlySet<string> {
-  // Hot: every generated frame and every remix reads it, over a list of up
-  // to every template × key (the #858 check, round 4: through the profiles
-  // per key it put seconds on CI's sweeps). The templates are known once;
-  // a key is tested by its prefix; a list holding none comes back as it is,
-  // and one that does is filtered once per list.
-  const templates = classCaseTemplates();
-  let found = false;
-  for (const key of verifiedKeys) {
-    if (templates.has(key.slice(0, key.indexOf("/")))) {
-      found = true;
-      break;
-    }
-  }
-  if (!found) return verifiedKeys;
-  const cached = WITHOUT_CLASS_CASE.get(verifiedKeys);
-  if (cached) return cached;
-  const out = new Set([...verifiedKeys].filter((key) => !templates.has(key.slice(0, key.indexOf("/")))));
-  WITHOUT_CLASS_CASE.set(verifiedKeys, out);
-  return out;
-}
-
-/** The Class and Case templates (the profiles with `classText`), read once. */
-let CLASS_CASE_TEMPLATES: ReadonlySet<string> | null = null;
-function classCaseTemplates(): ReadonlySet<string> {
-  CLASS_CASE_TEMPLATES ??= new Set(FRAME_TEMPLATE_VALUES.filter((template) => getFrameProfile(template).classText));
-  return CLASS_CASE_TEMPLATES;
-}
-/** withoutClassCaseFrames' answer per list (a list is not changed in place:
- *  the verified keys are built once and read). */
-const WITHOUT_CLASS_CASE = new WeakMap<ReadonlySet<string>, ReadonlySet<string>>();
 
 /** The TEXTURED (starfield) look of each plain Class / Case frame (TODO
  *  4.5e PR 3, owner decision 11a): stored templates of their own, the plain

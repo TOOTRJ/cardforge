@@ -1641,18 +1641,25 @@ Rules and gotchas:
   verified, the plain Class / Case meanwhile where THAT is (nearest, the
   starfield its gap: `FrameMatch.onceVerifiedFallback`), else main's M15; the
   colourless Case (MKM #1) exact on the see-through `case/c` once verified
-  (`case/2015`). The AI is taught
-  NEITHER frame until PR 4 and no AI path LANDS a card on one: never
-  offered (`aiFrameOptions`), never named in another frame's brief
-  (`CLASS_CASE_WORDS` out of `frameBrief`: every brief is main's), no
-  per-field fill of their rules text (`CLASS_CASE_UNFILLED_FIELDS`), and
-  `resolveGeneratedFrame` / `remixFrameFor` read the verified combos without
-  them (`withoutClassCaseFrames`: every landing is main's,
-  `tests/unit/ai/fixtures/class-case-ai-main.json`); a remix of the maker's
-  OWN Class / Case keeps it only through the save's gates and the grammar
-  (`ownCardRemixFrame`), and a Card Idea with free text moves a new card to
-  the base frame — never free text as level 1. The guard `classFrameFits`
-  stays for PR 4. No bump, no sweep, no badge. PR 2 (additions each card
+  (`case/2015`). The AI (PR 4, owner Q1–Q16 2026-12-09,
+  `lib/ai/class-case-design.ts`): the four frames are the Enchantment kind's
+  FRAMES in the dialog, in print's colours (`classLookColourFits`: no gold
+  Case, a textured look one colour); print's grammar is told in THEIR brief
+  alone, and a slot on one (`DesignSlot.classFrame`) is spelt
+  (`repairClassCaseText` — never a level, cost or section made up), linted
+  and judged in it — every other slot's prompt is main's; another frame's
+  brief names Class / Case only where the word would really move the card
+  (an enchantment on M15 / Nyx, the dress published in a colour it may
+  have). `resolveGeneratedFrame` / `remixFrameFor` read them like any frame
+  (`classFrameFits`, no Creature word, print's colours; a new card on the
+  textured look where verified, a plain look asked for by name sticks;
+  a printing's remix where its import lands); the rules fill keeps the
+  structure byte for byte (`class_text` / `case_text`, an odd one refused at
+  plan time: `CLASS_CASE_TEXT_UNFIT`), the remix's renaming never touches it
+  (`REMIX_CLASS_CASE_SHAPE_LOST`). A Card Idea with free text still moves a
+  new card to the base frame — never free text as level 1. Every AI landing
+  that moved from main's is held to a move onto a Class / Case look
+  (`tests/unit/ai/class-case-ai.test.ts`). No bump, no sweep, no badge. PR 2 (additions each card
   opts into, decision 10a): the Class's ten gold-split pairs
   (`class/<pair>`, `twoColorMasters: ["split"]` on the class entry alone;
   `classPairLayers` in `scripts/lib/cc-frames.mjs`: the gold master, the
@@ -1719,10 +1726,9 @@ Rules and gotchas:
   gate, import landing or AI reads `case/c` until it is ticked again. The
   template sign-off judges a SCORE the same way (`signOffStatus` passes the
   colour), so Publish never re-ticks a replaced master on the old one's score.
-  v79 is verification-neutral for every other Case colour. The AI is taught
-  none of the three new looks until PR 4. They are Class / Case frames by
-  profile (`classText`), so `aiFrameOptions`, `withoutClassCaseFrames` and the
-  fill guard cover them. The AI designer and lint are PR 4. `docs/FRAMES.md`
+  v79 is verification-neutral for every other Case colour. They are Class /
+  Case frames by profile (`classText`), so the AI reads them with the plain
+  ones (PR 4, above). `docs/FRAMES.md`
   "The Class and
   Case frames (4.5e)".
 - The Ixalan parchment land back (`ixalanlandback`; TODO 5.8, owner

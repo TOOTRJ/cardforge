@@ -56,7 +56,8 @@ import { archTallStandIn, isM20TokenTemplate } from "@/lib/cards/token-height";
 import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
-import { classFrameFits, withoutClassCaseFrames } from "@/lib/cards/class-frame";
+import { classFrameFits, isClassCaseFrame, isTexturedClassLook, plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
+import { classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
 import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
 import { parseStationText } from "@/lib/cards/station";
@@ -180,17 +181,17 @@ export function resolveGeneratedFrame(input: {
   // An artifact reads a frame that dresses its colour as the artifact
   // master (Double Feature, TODO 5.9) as published only once that master's
   // review is ticked too — the save's gate (artifactMasterReviewKey).
-  // …and never the Class or Case frames until TODO 4.5e PR 4 teaches the
-  // designer their shape (withoutClassCaseFrames: no AI path lands a card on
-  // either; a design that says Class stays on the frame main gave it).
-  // …nor the mutate frame until its AI PR teaches the designer the Mutate
+  // (The Class and Case frames — TODO 4.5e PR 4 taught the designer their
+  // shape — are in the list: a design lands on one only with a text in its
+  // grammar and in a colour print has, below.)
+  // …and never the mutate frame until its AI PR teaches the designer the Mutate
   // line (TODO 4.7's mutate, withoutMutateFrame: never drawn at random,
   // never landed on by name — the request falls back as for a frame that
   // isn't published) — nor the fuse dress until its AI PR (TODO 4.7's fuse,
   // lib/cards/fuse-frame.ts). (The Prototype frame is the Prototype kind's
   // alone — no other kind's design lands on it — and lands one only with a
   // text in its shape, prototypeFrameFits below: the frame's AI PR.)
-  const verifiedKeys = withoutMutateFrame(withoutFuseFrames(withoutClassCaseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype }))));
+  const verifiedKeys = withoutMutateFrame(withoutFuseFrames(verifiedKeysForType(input.verifiedKeys, { cardType, supertype: face?.supertype })));
   // A land asked onto the extended-art frame means its land dress, as the
   // picker and the import put it there (TODO 4.7, owner Round 63).
   const requested: FrameTemplate | "random" =
@@ -248,14 +249,18 @@ export function resolveGeneratedFrame(input: {
       // back as every dress does — to the base (the Artifact / Land frame,
       // where the P/T has its corner), asked for by name or at random.
       stationFrameFits(choice.template, face?.rulesText) &&
-      // …and the Class and Case frames (TODO 4.5e; PR 1 holds the AI to
-      // print's shape, PR 4 teaches it) only for a text that draws as one:
-      // a Class with a level line, a Case with To solve and Solved — a
-      // generated "Enchantment — Class" with plain text lands on its base.
+      // …and the Class and Case frames (TODO 4.5e; PR 4 teaches the
+      // designer print's shape) only for a text that draws as one: a Class
+      // with a level line, a Case with To solve and Solved — a generated
+      // "Enchantment — Class" with plain text lands on its base.
       classFrameFits(choice.template, face?.rulesText) &&
       // …and never for a card whose words say Creature (classCaseFrameFits:
       // the frames print no P/T).
       classCaseFrameFits(choice.template, type) &&
+      // …and in a colour print has (owner Q16 (a)): a Case one colour or
+      // colourless, never gold; a textured look one colour only
+      // (classLookColourFits).
+      classLookColourFits(choice.template, colorKey) &&
       // …and the Prototype frame (TODO 4.7) only for a text whose Prototype
       // line it can draw — the band, its cost box and its plate (the kind
       // gate already keeps every design of another kind off it).
@@ -274,6 +279,25 @@ export function resolveGeneratedFrame(input: {
       walkerRowsFrameFits(kind, choice.template, rows),
   );
   const has = (template: FrameTemplate) => typed.some((choice) => choice.template === template);
+  // A plain Class / Case frame stands for its textured look too (TODO 4.5e
+  // PR 4, owner Q5 (a) — the creator's new-card switch, classLookAvailable):
+  // the subtype follow takes a card there where EITHER look is in the pool.
+  // Every other template: `has`.
+  const hasLook = (template: FrameTemplate) => {
+    const textured = texturedClassLookOf(template);
+    return has(template) || (textured !== null && has(textured));
+  };
+  // …and the look a Class / Case lands on (classLookFor): its TEXTURED look
+  // where `preferTextured` asks for it and it is in the pool — a new card
+  // the follow or a draw put there (owner Q5 (a)) — else the frame itself
+  // where IT is, else the textured look where that alone is. A plain look
+  // asked for by name sticks. Every other template as it is.
+  const classLook = (template: FrameTemplate, preferTextured: boolean): FrameTemplate => {
+    const textured = texturedClassLookOf(template);
+    if (!textured) return template;
+    if (preferTextured && has(textured)) return textured;
+    return has(template) || !has(textured) ? template : textured;
+  };
   // A token's RANDOM frame — a random request, or the fallback of a request
   // that can't dress it — is one of the token's own designs (owner
   // 2026-11-25): the 2014–19 arch or the full-art design, its Nyx dress
@@ -305,12 +329,16 @@ export function resolveGeneratedFrame(input: {
   const dressed = (boxed.length > 0 ? boxed : drawable).filter((choice) => {
     // A pick-only dress (the Spacecraft's extended-art and borderless ones,
     // TODO 4.27a step 2) is never drawn at random: asked for by name only.
-    if (isPickOnlyDress(choice.template)) return false;
+    // (A textured Class / Case look is drawn through its plain frame —
+    // classLook below — and stands in for it only where that is not in the
+    // pool: TODO 4.5e PR 4.)
+    const texturedStandIn = isTexturedClassLook(choice.template) && !has(plainClassLookOf(choice.template)!);
+    if (isPickOnlyDress(choice.template) && !texturedStandIn) return false;
     // …nor is a frame that is a pick only (PICK_ONLY_FRAMES: the MH2 sketch
     // walker, TODO 4.67 follow-up).
     if (isPickOnlyFrame(choice.template)) return false;
     const dress = subtypeFrameFor(choice.template, face?.subtypes);
-    if (dress !== choice.template && has(dress)) return false;
+    if (dress !== choice.template && hasLook(dress)) return false;
     const nyx = enchantmentFrameFor(kind, choice.template, type, colorKey);
     if (nyx !== choice.template && has(nyx)) return false;
     // …and so does the base of a snow dress for a card whose words say Snow
@@ -351,7 +379,7 @@ export function resolveGeneratedFrame(input: {
     // frame the subtype rule named (an Enchantment Artifact asked onto the
     // Vehicle frame lands on the artifact frame, as it did before the Nyx
     // frame).
-    const bySubtype = subtypeFrameFor(requested, face?.subtypes, has);
+    const bySubtype = subtypeFrameFor(requested, face?.subtypes, hasLook);
     // …the Nyx dress before the artifact frame an Artifact Creature borrows
     // (owner 2026-10-14): an Enchantment Artifact Creature prints on Nyx.
     // A token's dress is read on the frame its words and text pick first
@@ -367,8 +395,8 @@ export function resolveGeneratedFrame(input: {
     // (or a Nyx dress) asked for by name stays.
     const byDress = wordDressFor(kind, nyxBase, type, has, colorKey);
     const byWords = byDress !== nyxBase ? byDress : artifactCreatureFrameFor(kind, bySubtype, type);
-    const vehicle = has(byWords) ? byWords : bySubtype;
-    const wanted = has(vehicle) && vehicle !== requested
+    const vehicle = hasLook(byWords) ? byWords : bySubtype;
+    const wanted = hasLook(vehicle) && vehicle !== requested
       ? vehicle
       : walkerRowsFrameFor(kind, tokenFrameFor(kind, requested, tokenFace), rows);
     const asked = walkerRowsFrameFor(kind, typeWordFrameFor(kind, requested, face?.supertype), rows);
@@ -377,8 +405,12 @@ export function resolveGeneratedFrame(input: {
     // would hide it (the textless height) or leave an empty box — the pool
     // below picks a published frame the text fits.
     const standIn = archTallStandIn(wanted);
+    // A Class / Case lands on its textured look where it is published
+    // (owner Q5 (a)) — but a PLAIN Class / Case asked for by name sticks,
+    // and so does the look it wore when the words move it to the other one.
+    const look = classLook(wanted, !(isClassCaseFrame(requested) && !isTexturedClassLook(requested)));
     const match =
-      typed.find((choice) => choice.template === wanted) ??
+      typed.find((choice) => choice.template === look) ??
       (standIn ? typed.find((choice) => choice.template === standIn) : undefined) ??
       (isM20TokenTemplate(asked) ? undefined : typed.find((choice) => choice.template === asked));
     // A frame that prints no text (a `textless` profile — the textless promo
@@ -395,7 +427,9 @@ export function resolveGeneratedFrame(input: {
 
   if (pool.length === 0) return null;
   const rng = input.random ?? Math.random;
-  return pool[Math.floor(rng() * pool.length) % pool.length].template;
+  // (A Class / Case drawn lands on its textured look where that is
+  // published: the creator's new-card switch, owner Q5 (a).)
+  return classLook(pool[Math.floor(rng() * pool.length) % pool.length].template, true);
 }
 
 /** What an AI DECK card asks resolveGeneratedFrame for (owner 2026-10-14):

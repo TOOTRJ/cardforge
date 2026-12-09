@@ -182,6 +182,12 @@ const requestSchema = z.discriminatedUnion("kind", [
         // frame's AI PR): its rules text as it stands, whose Prototype line
         // a fill of the rules text keeps. Never clipped, as the others.
         prototype_text: z.string().max(4000).optional().catch(undefined),
+        // …and a card on a Class / Case frame keeping its kind (TODO 4.5e
+        // PR 4): its rules text as it stands, whose structure (the reminder
+        // and level lines, the To solve / Solved words) a fill of the rules
+        // text keeps byte for byte. Never clipped, as the others.
+        class_text: z.string().max(4000).optional().catch(undefined),
+        case_text: z.string().max(4000).optional().catch(undefined),
         // A mutate card's current text (TODO 4.7's mutate): its Mutate line
         // is kept and the fill writes the box under it. Never clipped.
         mutate_text: z.string().max(4000).optional().catch(undefined),
@@ -627,15 +633,20 @@ export async function POST(request: Request) {
       ...(assembled ? { assembled: { artStyle: assembled.artStyle, styleArt: assembled.styleArt } } : {}),
     });
     if (!result.ok) {
-      // A station fill whose empty tier came back empty, a leveler's or a
-      // prototype's text out of its shape, and a design that didn't fit the
-      // frame its maker picked (twice), are expected outcomes (422), not
-      // gateway faults; every other refusal stays 502.
+      // A station fill whose empty tier came back empty, a leveler's, a
+      // prototype's, a Class's or a Case's text out of its shape, and a
+      // design that didn't fit the frame its maker picked (twice), are
+      // expected outcomes (422), not gateway faults; every other refusal
+      // stays 502.
       return NextResponse.json(
         { ok: false, error: result.error, ...(result.code ? { code: result.code } : {}) },
         {
           status:
-            result.code === "STATION_TIER_UNFILLED" || result.code === "LEVELER_TEXT_UNFIT" || result.code === "PROTOTYPE_TEXT_UNFIT" || result.code === "frame_unfit"
+            result.code === "STATION_TIER_UNFILLED" ||
+            result.code === "LEVELER_TEXT_UNFIT" ||
+            result.code === "PROTOTYPE_TEXT_UNFIT" ||
+            result.code === "CLASS_CASE_TEXT_UNFIT" ||
+            result.code === "frame_unfit"
               ? 422
               : 502,
         },
