@@ -3435,7 +3435,12 @@ export function visualCases(): VisualCase[] {
   // or silver — draws none: the bake test holds it byte-identical.)
   const LIST = { listStamp: true };
   const listTemplates = [...LIST_STAMP_M15_TEMPLATES, ...(Object.keys(LIST_STAMP_TAB_TEMPLATES) as FrameTemplate[])];
-  const listColour = (template: FrameTemplate) => VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
+  // (A walker double-faced body is never colourless — TODO 5.13b: its turn
+  // on `c` takes green.)
+  const listColour = (template: FrameTemplate) => {
+    const colour = VISUAL_COLOURS[listTemplates.indexOf(template) % VISUAL_COLOURS.length]!;
+    return colour === "c" && dfcBodyOf(template)?.walker ? "g" : colour;
+  };
   for (const template of listTemplates) {
     const primary = (hosted.get(template) ?? ["creature"])[0];
     add(template, primary, listColour(template), "short", { suffix: "@list", style: LIST });
