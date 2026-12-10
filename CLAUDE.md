@@ -2419,6 +2419,16 @@ Rules and gotchas:
   `LIST_STAMP_LEFT_OUT` with its reason: a NEW template is a decision (the
   test fails on one in no list). The Mystery Booster List's own look
   (2019-11-07 / 2020-03-13 printings) and the landscape cards are not built.
+  Its COLLECTOR LINE is the SOURCE's (the 4.76 follow-up): Scryfall numbers
+  a List printing `<source code>-<source number>` and the card prints the
+  source's line ("174/285 C" over "KHM • EN", the 2015 style) — so its
+  collector fields and style are the import of the source printing's, read
+  from the SOURCE set (`listSourceOfPrinting`; `collectorSetCodeOf` names the ONE
+  set an import fetches — never `card.set` for the line), never "PLST",
+  the List number or the List date's style; the language and the ★ stay
+  the List printing's own; no source set → no fields, and a style only
+  where the List date settles it. A test holding outcomes to an origin/main
+  recording maps through `tests/unit/scryfall/list-line-main.ts`.
   `docs/FRAMES.md` "The List's stamp (4.76)".
 - Text alignment (TODO 4.21e): `frame_style.rulesAlign` (`"center"` or
   absent = left; the form and an edit's patch also say `"left"`, never

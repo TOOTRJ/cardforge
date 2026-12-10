@@ -14138,23 +14138,28 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   Customize's looks, Re-art, the deck remix) and the frame-compare preview
   (`importedWhiteDrawn`) leave any other printing's white off there, and keep
   it on the 1997 and 2003 frames exactly as main: a Revised card put on the 1997 frame is
-  white, a Seventh Edition card put on the 1993 frame is black. (Not yet a hand switch on the Frame step AFTER the creator's import has
-  landed — TODO 4.30d: the creator keeps no copy of the printing, so the
-  form's border stays what the landing gave it. A Revised-era card landed
-  black on the 1993 frame stays black when switched to the 1997 / 2003
-  frames, where main kept a white it held; a 5ED–9ED white card switched
-  onto the 1993 frame shows and saves Unlimited's white there, where main
-  drew black.) A logged `era/1993+border`
+  white, a Seventh Edition card put on the 1993 frame is black. So does a
+  frame change AFTER the creator's import has landed (TODO 4.30d,
+  `useImportedBorderFollow`, `components/creator/use-imported-border.ts`):
+  a NEW card keeps the printing's two facts from the import and, on every
+  frame move (a Frame-step pick, a kind change), sets the border
+  `importedAnatomy` gives the new frame (through `frameStyleWithPick`) —
+  never at the landing itself (an untouched import stays the import), never
+  on an edit or a remix; a pick on the Border row (it sticks), Start over,
+  another card, an idea or AI fill that names the card and the next import
+  forget it. A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
-  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
-  built.
+  open. The 1993 frame's GOLD (the Pro Tour Collector Set) is not built
+  (owner 2026-12-10): the set prints Fourth Edition's drawing, not the
+  Alpha drawing these masters are — it comes with 4.30c's masters.
 - **Tests:** `white-border-1993.test.ts` (the slot against the proof's data
   and the masters in git, the drawing, the © slot's ink and box, every
   text slot inside the moved frame), `white-border-1993-bake.test.tsx`
   (real bakes on the git masters: the rings, the face moved pixel for pixel
   at HD and 750, the mark and the footer text, black cards byte for byte,
   print, bleed, the print art's box, foil), `white-border-1993-preview
-  .test.tsx`, `white-border-1993-import.test.ts`; 12 visual cases
+  .test.tsx`, `white-border-1993-import.test.ts`,
+  `creator-import-border-frame-switch.test.tsx` (4.30d); 12 visual cases
   (`agclassic/…@white…`, `alphaland/…@white…`) and two parity cases
   (`agclassic/r/creature-short@white`, `alphaland/g/land-short@white`).
 
@@ -14182,8 +14187,9 @@ no sweep, no badge.
 - **Where.** `retro`, `retroland`, `modern`, `modernland` — the four that
   declare `whiteBorder`. Not the 1993 pair (the 1996 Pro Tour Collector
   Set prints gold on it — Collectors' and International Edition are
-  black-bordered on Scryfall; 4.30b's ask-first holds the 1993 frame's
-  coloured borders, and the border gap names gold's own item there, 4.69)
+  black-bordered on Scryfall; not built, owner 2026-12-10: the set prints
+  Fourth Edition's drawing, not the Alpha drawing of these masters — 4.30c;
+  the border gap still names 4.69 there)
   and not the reprint
   look (`retroreprint`, `retrolandreprint`: no reprint prints a coloured
   border).
@@ -14360,6 +14366,69 @@ badge.
   printing's import, AI remix, Bulk Customize and Re-art outcome is
   `origin/main`'s once the List-stamp keys are taken out
   (`tests/unit/scryfall/list-stamp-landings-main.test.ts`).
+- **The collector line** (the 4.76 follow-up, 2026-12-10). A List printing
+  is its SOURCE card reprinted with the stamp, and the line under the stamp
+  is the SOURCE's, character for character — Scryfall numbers it
+  `<source code>-<source number>` (`KHM-174`), and the card prints
+  `174/285 C` over `KHM • EN` in the 2015 style (KHM is 2021), never
+  `PLST`, the List number or its List date's style (read on Scryfall's
+  scans — 50 List printings beside their sources and 4.76's 155-scan
+  corner sample: tokens `001/019 T` over
+  `AFR` for TAFR-1, an emblem `008/009 E` over `STX`, pre-ZNC commander
+  decks `043/342`, oversize numbers alone `264 U`, a 2023+ source `U 0013`
+  over `MOM • EN` on a 2024 List card). So the import writes what the
+  import of the SOURCE printing writes (`lib/scryfall/import-mapper.ts`:
+  `listSourceOfPrinting`, `collectorFieldsFromPrinting`,
+  `collectorStyleOfPrinting`): its set code, its number in its era's form
+  and its style, read from the SOURCE SET — `collectorSetCodeOf` names it,
+  the one set the creator's import (`/api/scryfall/named`) and Bulk
+  Customize (`importPatchOf`) fetch, cached a day as before — and the AI
+  deck remix's step (`lib/ai/generation-jobs.ts`), for a List entry alone,
+  so a List remix keeps its source's style as the import does. Its number
+  is split by ONE parser, `listNumberParts` (`lib/scryfall/frame-signatures
+  .ts`), which the registry's `listSources` read too. Before, the
+  import wrote `PLST` and `KHM-174` and the style of the List date: 1,457
+  of the 3,853 2015-frame List printings (List dates from 2023-03-26 on that
+  reprint an older card) drew the 2023 line they don't print.
+  - Measured on all 5,742 (`set:plst`): 5,737 sources are on Scryfall; the
+    List printing's fields and style equal the source import's on 5,735 of
+    them. The two others are judged on their SET's release date where the
+    source CARD is dated later — SLX-18 (a 2023-09-08 card in a set of
+    2022-03-03: prints `M 0018`, imports the 2015 style — WORSE than main,
+    whose List-date rule happened to give it the 2023 style) and ALA-250 (a
+    2022 card in a 2008 set: prints `250`, imports `250/249` where the
+    source's own import stores `250`). Owner question: leave them (2 of
+    5,742), or fetch the source CARD (a second call per List import).
+  - The language stays the List printing's own (five aren't English), and
+    so does the ★ (`starOfPrinting` on the List printing's finishes): on 44
+    scans whose finishes differ from the source's, the List's own call was
+    right on 29, the source's on 15 — Wizards re-set the separator both
+    ways (DDS-1 prints `•` where its source prints `★`, BLC-6 keeps `★`).
+  - Without the source's set (Scryfall didn't answer; the reference
+    preview and the remix estimate fetch none) the import fills no collector
+    fields, and names a style only where the List printing's own date
+    settles it — a List printing released before the first 2023-style
+    product (`COLLECTOR_2023_STYLE_EARLY_FROM`) reprints a 2015-style line;
+    the old frames stay "off"; anything later names none (the save's
+    new-card default). Main named the List date's style there.
+  - What a List printing's line inherits from the source import is 4.9a's
+    — the gaps too: a set Scryfall holds no printed size for stores the
+    number alone (ELD, THB, KHM, CMR print `021/269`…), the duel decks,
+    Guild Kits, Game Nights, Planechase, Archenemy, Spellbook and From the
+    Vault sets print `N/size` that 4.9a stores alone (`003/080` for DDP),
+    and a token set's size is its `card_count` where it prints its
+    `printed_size` (TAFR-1 prints `001/019`, imports `1/22`). A direct
+    import of those printings stores the same; a correction of 4.9a's
+    table is its own item.
+  - Bulk Customize's "printing" set symbol reads the printed set code
+    (`printingSetSymbolCode`): a List card now wears its source's symbol,
+    as it prints (there is no Keyrune glyph for `plst`, so it had none).
+  - Tests: `tests/unit/scryfall/list-collector-line.test.ts` (the source,
+    the line on the fixture printings read off their scans, without the
+    set), the route's and `importPatchOf`'s set fetch. The tests that hold
+    every fixture printing's outcome to a recording made on origin/main map
+    through `tests/unit/scryfall/list-line-main.ts`, which puts a List
+    printing's two collector keys back to main's — so nothing else moves.
 - **Not built** (owner questions): the Mystery Booster List's own look
   (1,788 printings dated 2019-11-07 and 2020-03-13 print a symbol 20 %
   larger and 17 px further left, and on the old frames a narrow tab of

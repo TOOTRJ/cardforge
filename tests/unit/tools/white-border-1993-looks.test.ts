@@ -8,8 +8,9 @@ import { describe, expect, it, vi } from "vitest";
 // black on the 1993 frame, as on main; an Unlimited printing is white there.
 // Over every look Bulk Customize offers (keep / 1993 / 1997 / 2003), the
 // import's frame chooser (importedAnatomy per frame: the tile, and the frame
-// the pick lands on) and the deck remix — not a hand frame switch after the
-// import lands (TODO 4.30d) — for an Unlimited (2ED), a Revised
+// the pick lands on) and the deck remix — a hand frame switch after the
+// import lands is the creator's (TODO 4.30d,
+// creator-import-border-frame-switch.test.tsx) — for an Unlimited (2ED), a Revised
 // (3ED), a Fourth Edition (4ED) and a Seventh Edition (7ED, the 1997 frame)
 // printing. (`main` below is what origin/main gave each, read 2026-12-09.)
 // ---------------------------------------------------------------------------
@@ -92,8 +93,8 @@ describe("the import's frame chooser — importedAnatomy per frame (each option,
   ] as const)("%s", (_name, printing, byFrame) => {
     for (const [template, border] of Object.entries(byFrame)) expect(chosen(printing, template), template).toBe(border);
     // A pick moved from one option to another follows the printing on the new
-    // frame (the chooser re-reads it): 1993 ↔ 1997 both ways. (A hand switch
-    // on the Frame step AFTER the import lands does not re-read it: TODO 4.30d.)
+    // frame (the chooser re-reads it): 1993 ↔ 1997 both ways. (So does a hand
+    // switch on the Frame step AFTER the import lands since TODO 4.30d.)
     expect([chosen(printing, "agclassic"), chosen(printing, "retro")]).toEqual([byFrame.agclassic, byFrame.retro]);
     // The import names the printing's white whatever the frame, as main; only
     // an Unlimited printing carries the mark the 1993 pair asks for.

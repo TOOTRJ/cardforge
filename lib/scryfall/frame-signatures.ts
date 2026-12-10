@@ -980,13 +980,23 @@ function contextOf(card: ScryfallCard, facts: PrintingFacts): Ctx {
 const hasAny = (set: ReadonlySet<string>, list: readonly string[]) =>
   list.some((value) => set.has(value));
 
-/** The SOURCE set of a printing on The List (`plst`): Scryfall numbers each
- *  one after the printing it reprints ("TMP-280", "UGL-84", "TSB-119"), in
- *  that set's own code. Null for any other set or a number without one. */
-export function listSourceOf(set: string, collector: string): string | null {
+/** A number on The List (`plst`) split into its SOURCE's code and number:
+ *  Scryfall numbers each List printing after the printing it reprints
+ *  ("TMP-280", "UGL-84", "TSB-119", "M19-185j"), the code as that set's
+ *  own, the number everything after the first hyphen. Null for any other
+ *  set or a number without a code. The ONE parser of a List number: the
+ *  registry's `listSources` (listSourceOf, below) and the import's collector
+ *  line (lib/scryfall/import-mapper.ts listSourceOfPrinting) both read it. */
+export function listNumberParts(set: string, collector: string): { code: string; number: string } | null {
   if (set.trim().toLowerCase() !== "plst") return null;
-  const source = /^([A-Za-z0-9]+)-/.exec(collector.trim());
-  return source ? source[1].toUpperCase() : null;
+  const parts = /^([A-Za-z0-9]+)-([\s\S]*)$/.exec(collector.trim());
+  return parts ? { code: parts[1]!, number: parts[2]! } : null;
+}
+
+/** The SOURCE set of a printing on The List (`plst`), upper-case
+ *  (listNumberParts' code). Null for any other set or a number without one. */
+export function listSourceOf(set: string, collector: string): string | null {
+  return listNumberParts(set, collector)?.code.toUpperCase() ?? null;
 }
 
 /** True when the front face's cost prints the hybrid two-colour dress

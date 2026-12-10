@@ -1,0 +1,355 @@
+{
+ "source": "Scryfall /sets/<code>, 2026-12-10 \u2014 the SOURCE set of every List printing in list-stamp-printings.json (TODO 4.76 follow-up: a List printing prints its source's collector line)",
+ "sets": {
+  "aer": {
+   "code": "aer",
+   "name": "Aether Revolt",
+   "set_type": "expansion",
+   "released_at": "2017-01-20",
+   "card_count": 194,
+   "printed_size": 184
+  },
+  "afr": {
+   "code": "afr",
+   "name": "Adventures in the Forgotten Realms",
+   "set_type": "expansion",
+   "released_at": "2021-07-23",
+   "card_count": 402,
+   "printed_size": 281
+  },
+  "akh": {
+   "code": "akh",
+   "name": "Amonkhet",
+   "set_type": "expansion",
+   "released_at": "2017-04-28",
+   "card_count": 287,
+   "printed_size": 269
+  },
+  "apc": {
+   "code": "apc",
+   "name": "Apocalypse",
+   "set_type": "expansion",
+   "released_at": "2001-06-04",
+   "card_count": 143,
+   "printed_size": 143
+  },
+  "bfz": {
+   "code": "bfz",
+   "name": "Battle for Zendikar",
+   "set_type": "expansion",
+   "released_at": "2015-10-02",
+   "card_count": 299,
+   "printed_size": 274
+  },
+  "bro": {
+   "code": "bro",
+   "name": "The Brothers' War",
+   "set_type": "expansion",
+   "released_at": "2022-11-18",
+   "card_count": 387,
+   "printed_size": 287
+  },
+  "c15": {
+   "code": "c15",
+   "name": "Commander 2015",
+   "set_type": "commander",
+   "released_at": "2015-11-13",
+   "card_count": 342
+  },
+  "chk": {
+   "code": "chk",
+   "name": "Champions of Kamigawa",
+   "set_type": "expansion",
+   "released_at": "2004-10-01",
+   "card_count": 307,
+   "printed_size": 306
+  },
+  "cmd": {
+   "code": "cmd",
+   "name": "Commander 2011",
+   "set_type": "commander",
+   "released_at": "2011-06-17",
+   "card_count": 318
+  },
+  "cmr": {
+   "code": "cmr",
+   "name": "Commander Legends",
+   "set_type": "draft_innovation",
+   "released_at": "2020-11-20",
+   "card_count": 718
+  },
+  "dd1": {
+   "code": "dd1",
+   "name": "Duel Decks: Elves vs. Goblins",
+   "set_type": "duel_deck",
+   "released_at": "2007-11-16",
+   "card_count": 62
+  },
+  "ddd": {
+   "code": "ddd",
+   "name": "Duel Decks: Garruk vs. Liliana",
+   "set_type": "duel_deck",
+   "released_at": "2009-10-30",
+   "card_count": 63
+  },
+  "dgm": {
+   "code": "dgm",
+   "name": "Dragon's Maze",
+   "set_type": "expansion",
+   "released_at": "2013-05-03",
+   "card_count": 156,
+   "printed_size": 156
+  },
+  "dka": {
+   "code": "dka",
+   "name": "Dark Ascension",
+   "set_type": "expansion",
+   "released_at": "2012-02-03",
+   "card_count": 158,
+   "printed_size": 158
+  },
+  "dmr": {
+   "code": "dmr",
+   "name": "Dominaria Remastered",
+   "set_type": "masters",
+   "released_at": "2023-01-13",
+   "card_count": 457
+  },
+  "dom": {
+   "code": "dom",
+   "name": "Dominaria",
+   "set_type": "expansion",
+   "released_at": "2018-04-27",
+   "card_count": 280,
+   "printed_size": 269
+  },
+  "dsk": {
+   "code": "dsk",
+   "name": "Duskmourn: House of Horror",
+   "set_type": "expansion",
+   "released_at": "2024-09-27",
+   "card_count": 417
+  },
+  "eld": {
+   "code": "eld",
+   "name": "Throne of Eldraine",
+   "set_type": "expansion",
+   "released_at": "2019-10-04",
+   "card_count": 397
+  },
+  "eoe": {
+   "code": "eoe",
+   "name": "Edge of Eternities",
+   "set_type": "expansion",
+   "released_at": "2025-08-01",
+   "card_count": 399
+  },
+  "eve": {
+   "code": "eve",
+   "name": "Eventide",
+   "set_type": "expansion",
+   "released_at": "2008-07-25",
+   "card_count": 180,
+   "printed_size": 180
+  },
+  "fut": {
+   "code": "fut",
+   "name": "Future Sight",
+   "set_type": "expansion",
+   "released_at": "2007-05-04",
+   "card_count": 180,
+   "printed_size": 180
+  },
+  "grn": {
+   "code": "grn",
+   "name": "Guilds of Ravnica",
+   "set_type": "expansion",
+   "released_at": "2018-10-05",
+   "card_count": 273,
+   "printed_size": 259
+  },
+  "hou": {
+   "code": "hou",
+   "name": "Hour of Devastation",
+   "set_type": "expansion",
+   "released_at": "2017-07-14",
+   "card_count": 209,
+   "printed_size": 199
+  },
+  "iko": {
+   "code": "iko",
+   "name": "Ikoria: Lair of Behemoths",
+   "set_type": "expansion",
+   "released_at": "2020-04-24",
+   "card_count": 387,
+   "printed_size": 274
+  },
+  "khm": {
+   "code": "khm",
+   "name": "Kaldheim",
+   "set_type": "expansion",
+   "released_at": "2021-02-05",
+   "card_count": 407
+  },
+  "lgn": {
+   "code": "lgn",
+   "name": "Legions",
+   "set_type": "expansion",
+   "released_at": "2003-02-03",
+   "card_count": 145,
+   "printed_size": 145
+  },
+  "mh1": {
+   "code": "mh1",
+   "name": "Modern Horizons",
+   "set_type": "draft_innovation",
+   "released_at": "2019-06-14",
+   "card_count": 255,
+   "printed_size": 254
+  },
+  "ori": {
+   "code": "ori",
+   "name": "Magic Origins",
+   "set_type": "core",
+   "released_at": "2015-07-17",
+   "card_count": 288,
+   "printed_size": 272
+  },
+  "p07": {
+   "code": "p07",
+   "name": "Magic Player Rewards 2007",
+   "set_type": "promo",
+   "released_at": "2007-01-01",
+   "card_count": 7
+  },
+  "pls": {
+   "code": "pls",
+   "name": "Planeshift",
+   "set_type": "expansion",
+   "released_at": "2001-02-05",
+   "card_count": 146,
+   "printed_size": 143
+  },
+  "roe": {
+   "code": "roe",
+   "name": "Rise of the Eldrazi",
+   "set_type": "expansion",
+   "released_at": "2010-04-23",
+   "card_count": 248,
+   "printed_size": 248
+  },
+  "sok": {
+   "code": "sok",
+   "name": "Saviors of Kamigawa",
+   "set_type": "expansion",
+   "released_at": "2005-06-03",
+   "card_count": 165,
+   "printed_size": 165
+  },
+  "sos": {
+   "code": "sos",
+   "name": "Secrets of Strixhaven",
+   "set_type": "expansion",
+   "released_at": "2026-04-24",
+   "card_count": 368
+  },
+  "tafr": {
+   "code": "tafr",
+   "name": "Adventures in the Forgotten Realms Tokens",
+   "set_type": "token",
+   "released_at": "2021-07-23",
+   "card_count": 22,
+   "printed_size": 19,
+   "parent_set_code": "afr"
+  },
+  "tblb": {
+   "code": "tblb",
+   "name": "Bloomburrow Tokens",
+   "set_type": "token",
+   "released_at": "2024-08-02",
+   "card_count": 30,
+   "parent_set_code": "blb"
+  },
+  "tgrn": {
+   "code": "tgrn",
+   "name": "Guilds of Ravnica Tokens",
+   "set_type": "token",
+   "released_at": "2018-10-05",
+   "card_count": 8,
+   "parent_set_code": "grn"
+  },
+  "thb": {
+   "code": "thb",
+   "name": "Theros Beyond Death",
+   "set_type": "expansion",
+   "released_at": "2020-01-24",
+   "card_count": 358
+  },
+  "ths": {
+   "code": "ths",
+   "name": "Theros",
+   "set_type": "expansion",
+   "released_at": "2013-09-27",
+   "card_count": 249,
+   "printed_size": 249
+  },
+  "tnph": {
+   "code": "tnph",
+   "name": "New Phyrexia Tokens",
+   "set_type": "token",
+   "released_at": "2011-05-13",
+   "card_count": 5,
+   "parent_set_code": "nph"
+  },
+  "tsb": {
+   "code": "tsb",
+   "name": "Time Spiral Timeshifted",
+   "set_type": "expansion",
+   "released_at": "2006-10-06",
+   "card_count": 121,
+   "printed_size": 121,
+   "parent_set_code": "tsp"
+  },
+  "tstx": {
+   "code": "tstx",
+   "name": "Strixhaven: School of Mages Tokens",
+   "set_type": "token",
+   "released_at": "2021-04-23",
+   "card_count": 9,
+   "printed_size": 9,
+   "parent_set_code": "stx"
+  },
+  "ugl": {
+   "code": "ugl",
+   "name": "Unglued",
+   "set_type": "funny",
+   "released_at": "1998-08-11",
+   "card_count": 88,
+   "printed_size": 88
+  },
+  "unh": {
+   "code": "unh",
+   "name": "Unhinged",
+   "set_type": "funny",
+   "released_at": "2004-11-19",
+   "card_count": 168,
+   "printed_size": 141
+  },
+  "xln": {
+   "code": "xln",
+   "name": "Ixalan",
+   "set_type": "expansion",
+   "released_at": "2017-09-29",
+   "card_count": 289,
+   "printed_size": 279
+  },
+  "znr": {
+   "code": "znr",
+   "name": "Zendikar Rising",
+   "set_type": "expansion",
+   "released_at": "2020-09-25",
+   "card_count": 391,
+   "printed_size": 280
+  }
+ }
+}
