@@ -321,7 +321,10 @@ export type ScryfallImportPatch = {
   /** The collector line THIS printing prints (TODO 4.9b, owner 2026-09-29:
    *  imports follow the printing): "2015" or "2023" for a 2015-frame
    *  printing (collectorStyleOfPrinting), "off" for an older frame, which
-   *  prints "Illus." in its box and no collector line. */
+   *  prints "Illus." in its box and no collector line. A List printing's is
+   *  its SOURCE's style (TODO 4.76 follow-up), read from the source's set:
+   *  absent when the caller fetched none and the List printing's own date
+   *  can't settle it — never a guess. */
   printed_collector?: CollectorSwitch;
   /** `true` for a foil-only printing (`finishes` = ["foil"]: the ★
    *  separator, KLD #265 "KLD★EN" — also an etched-only one, ONC #29
@@ -435,7 +438,8 @@ export type ScryfallImportPatch = {
    *  the printing shows (a 2015-era expansion's "107/281", a 2023-era
    *  "1") and the language, for cards.set_code / collector_number / lang
    *  (collectorFieldsFromPrinting). Absent when the printing's SET data
-   *  was needed (a token set's parent, a 2015-era size) and the caller had
+   *  was needed (a token set's parent, a 2015-era size — and, for a List
+   *  printing, its SOURCE's set: collectorSetCodeOf) and the caller had
    *  none: the form keeps its fields and the editor offers "Fill from the
    *  printing". No frame_style key travels here (4.9b / 4.9c write theirs). */
   collector?: ImportedCollectorFields;
@@ -1481,11 +1485,25 @@ export const COLLECTOR_2023_STYLE_EARLY_FROM = "2023-02-10";
  * COLLECTOR_2023_STYLE_EARLY released from COLLECTOR_2023_STYLE_EARLY_FROM
  * on. A printing with no release date takes the current style, as
  * storedCollectorNumber does.
+ *
+ * A List printing (TODO 4.76 follow-up) prints its SOURCE's line, so its
+ * style is the source's: judged on the source's set and number with the
+ * source SET's release date (`set`: the object collectorSetCodeOf names).
+ * Without it the List printing's own date settles only an older source —
+ * a List printing released before the first 2023-style product reprints a
+ * 2015-style line — and anything later is undefined: no style is named.
  */
 export function collectorStyleOfPrinting(
   card: Pick<ScryfallCard, "frame" | "released_at" | "set" | "collector_number">,
-): CollectorSwitch {
+  set?: ScryfallSet | null,
+): CollectorSwitch | undefined {
   if ((card.frame ?? "").trim() !== "2015") return "off";
+  if (listStampOfPrinting(card)) {
+    const source = listSourcePrintingOf(card, set);
+    if (source) return collectorStyleOfPrinting(source);
+    const released = (card.released_at ?? "").trim();
+    return released && released < COLLECTOR_2023_STYLE_EARLY_FROM ? "2015" : undefined;
+  }
   if (isCollector2023Style(card.released_at)) return "2023";
   // Before the first early product nothing prints the 2023 style, whatever
   // its set and number (SLD #9995–9999, 2022).
@@ -1554,6 +1572,77 @@ export function listStampOfPrinting(card: Pick<ScryfallCard, "set">): true | und
   return (card.set ?? "").trim().toLowerCase() === "plst" ? true : undefined;
 }
 
+// ---------------------------------------------------------------------------
+// The List's collector line (TODO 4.76 follow-up, research 2026-12-10,
+// scratch: listcl). A List printing is its SOURCE card reprinted with the
+// stamp — and the line under it is the SOURCE's, character for character:
+// Scryfall numbers it "<source code>-<source number>" ("KHM-174"), and the
+// card prints "174/285 C" over "KHM • EN" in the 2015 style (KHM is 2021),
+// never "PLST" or the List's own date's style. Read on Scryfall's scans (50
+// List printings beside their sources, and 4.76's 155-scan corner sample
+// across every frame family; tokens
+// "001/019 T" over "AFR", emblems "008/009 E" over "STX", pre-ZNC commander
+// decks "043/342", oversize numbers alone "264 U", 2023+ sources "U 0013"
+// over "MOM • EN" on a 2024 List card, SLX-18 "M 0018"). So the collector
+// fields and the style are what the import of the SOURCE printing writes,
+// read from the source SET (its set type, release date, printed size and
+// parent code — one cached call, the budget the import already has): of
+// the 5,742 List printings, 5,737 sources are on Scryfall and the set's
+// release date is the source card's on all but 4, two of which change the
+// line: SLX-18, dated 2023-09-08 in a set of 2022-03-03, and ALA-250, a
+// 2022 printing in a 2008 set — their style / size are judged on the set's
+// date. The language stays the List printing's own (5 non-English ones).
+// The ★ stays the List printing's own finishes (starOfPrinting): on 44
+// scans whose finishes differ from the source's, the List's own call was
+// right on 29, the source's on 15 — Wizards re-set it both ways.
+// ---------------------------------------------------------------------------
+
+/** A List printing's number: the source's code, a hyphen, its number. */
+const LIST_SOURCE_NUMBER = /^([A-Za-z0-9]{2,10})-(\S+)$/;
+
+/** The SOURCE printing a List printing reprints (`set` lower-case,
+ *  `collector_number` as Scryfall numbers it), from its List number — or
+ *  null for a printing that is not on The List or whose number names none. */
+export function listSourceOf(
+  card: Pick<ScryfallCard, "set" | "collector_number">,
+): { set: string; collector_number: string } | null {
+  if (!listStampOfPrinting(card)) return null;
+  const match = LIST_SOURCE_NUMBER.exec((card.collector_number ?? "").trim());
+  return match ? { set: match[1].toLowerCase(), collector_number: match[2] } : null;
+}
+
+/** The List printing as its SOURCE prints its collector line: the source's
+ *  set and number, the source SET's type and release date, everything else
+ *  the List printing's own (its frame, language and finishes) — or null
+ *  without the source's set object. */
+function listSourcePrintingOf<C extends Pick<ScryfallCard, "set" | "collector_number" | "released_at">>(
+  card: C,
+  set: ScryfallSet | null | undefined,
+): (C & Pick<ScryfallCard, "set_type">) | null {
+  const source = listSourceOf(card);
+  if (!source || !set || set.code.trim().toLowerCase() !== source.set) return null;
+  return {
+    ...card,
+    set: source.set,
+    collector_number: source.collector_number,
+    set_type: set.set_type ?? null,
+    released_at: set.released_at ?? null,
+  };
+}
+
+/**
+ * The set whose object a printing's collector fields read (TODO 4.9a; the
+ * callers fetch it with getScryfallSet, cached a day): a List printing's
+ * SOURCE set (always — its type, date and size decide the line), else the
+ * printing's own when needsScryfallSet says so; null when none is needed —
+ * or for a List printing whose number names no source, which fills nothing.
+ */
+export function collectorSetCodeOf(card: ScryfallCard): string | null {
+  if (listStampOfPrinting(card)) return listSourceOf(card)?.set ?? null;
+  const code = (card.set ?? "").trim().toLowerCase();
+  return code && needsScryfallSet(card) ? code : null;
+}
+
 /** Set types whose printings print their PARENT set's code (TDOM #1 prints
  *  "DOM • EN", TFDN #24 "FDN • EN"). */
 const PARENT_CODE_SET_TYPES: ReadonlySet<string> = new Set(["token", "memorabilia", "promo"]);
@@ -1610,12 +1699,16 @@ export function isCollector2023Style(releasedAt: string | null | undefined): boo
   return !date || date >= COLLECTOR_2023_FROM;
 }
 
-/** Whether the collector fields of this printing need its SET object: the
+/** Whether the collector fields of this printing need a SET object: the
  *  parent code of a token / memorabilia / promo set (unless an exception
  *  names the printed code), or the size of a 2015-era expansion-type,
- *  token or commander printing. A 2023-era expansion, a promo or a box set
- *  needs no call at all. */
+ *  token or commander printing — and, always, a List printing (its
+ *  SOURCE's set: collectorSetCodeOf says which set to fetch). A 2023-era
+ *  expansion, a promo or a box set needs no call at all. */
 export function needsScryfallSet(card: ScryfallCard): boolean {
+  // A List printing's fields are its SOURCE's: they always need that set
+  // (collectorSetCodeOf names it — never the List's own).
+  if (listStampOfPrinting(card)) return true;
   const set = (card.set ?? "").trim().toLowerCase();
   const setType = (card.set_type ?? "").trim().toLowerCase();
   const needsParent = PARENT_CODE_SET_TYPES.has(setType) && !PRINTED_SET_CODE_EXCEPTIONS[set];
@@ -1688,15 +1781,22 @@ function withPrintedSize(number: string, card: ScryfallCard, set: ScryfallSet | 
 
 /**
  * The collector fields a Scryfall printing fills (cards.set_code /
- * collector_number / lang). `set` is the printing's set object when the
- * caller fetched one (the /named route does when needsScryfallSet says
- * so); undefined when the fields NEED it and it is missing — the caller
- * then writes nothing, never a guessed parent or size.
+ * collector_number / lang). `set` is the set object collectorSetCodeOf
+ * names when the caller fetched one (the /named route does); undefined
+ * when the fields NEED it and it is missing — the caller then writes
+ * nothing, never a guessed parent or size. A List printing's are its
+ * SOURCE's (listSourcePrintingOf).
  */
 export function collectorFieldsFromPrinting(
   card: ScryfallCard,
   set: ScryfallSet | null | undefined,
 ): ImportedCollectorFields | undefined {
+  // A List printing (TODO 4.76 follow-up): its SOURCE's fields, read from
+  // the source's set — nothing without it (never "PLST" or "KHM-174").
+  if (listStampOfPrinting(card)) {
+    const source = listSourcePrintingOf(card, set);
+    return source ? collectorFieldsFromPrinting(source, set) : undefined;
+  }
   if (needsScryfallSet(card) && !set) return undefined;
   return {
     set_code: printedSetCode(card, set ?? null),
@@ -2521,8 +2621,9 @@ export function mapScryfallToFormPatch(
   card: ScryfallCard,
   options: {
     artPreviewUrl?: string | null;
-    /** The printing's set object (getScryfallSet), when the caller fetched
-     *  one for the collector fields (needsScryfallSet). */
+    /** The set object the collector fields read (getScryfallSet of
+     *  collectorSetCodeOf: the printing's own, or a List printing's
+     *  SOURCE's), when the caller fetched one. */
     set?: ScryfallSet | null;
     /** Oracle's rules text as written — never the flavour-name printing's
      *  `~` (TODO 6.2): the AI deck remix drops the nickname and renames the
@@ -2665,7 +2766,7 @@ export function mapScryfallToFormPatch(
     ...(kind === "prototype" ? { printed_prototype_main: prototypeImportFallbackOf(card) } : {}),
     // The collector line as the printing prints it (TODO 4.9b): its style
     // (or "off" for a pre-2015 frame) and the ★ of a foil-only printing.
-    printed_collector: collectorStyleOfPrinting(card),
+    printed_collector: collectorStyleOfPrinting(card, options.set),
     printed_star: starOfPrinting(card),
     // …and the holofoil stamp it carries (TODO 4.9c).
     printed_stamp: stampOfPrinting(card),
