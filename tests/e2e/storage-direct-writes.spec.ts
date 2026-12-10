@@ -15,10 +15,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 //     layout_version: writable like any other column of your own card — now
 //     cards_guard_render_columns lets an API role only clear them.
 //
-// Card art (TODO 6.10, migration 0131) is the one file a browser sends to
-// Storage itself: too big for a Vercel Function's body, it goes to a signed
-// URL the server mints for ONE object in the PRIVATE `card-art-incoming`
-// bucket. The last test holds that bucket to it: no direct write, one
+// Card art, profile pictures and covers (TODO 6.10, migration 0131) are the
+// files a browser sends to Storage itself: too big for a Vercel Function's
+// body, each goes to a signed URL the server mints for ONE purpose-bound
+// object in the PRIVATE `card-art-incoming` bucket (lib/media/staged-
+// upload.ts). The last test holds that bucket to it: no direct write, one
 // object per token, nobody but the service role reads it back, and the
 // bucket's own size / type limits apply.
 //
@@ -121,7 +122,7 @@ test.describe("direct client writes (migration 0126)", () => {
     };
 
     // The user's own client PUTs to the URL the server minted — no policy,
-    // just the token (what lib/cards/art-upload-client.ts does).
+    // just the token (what lib/media/staged-upload-client.ts does).
     const { key, token } = await sign(`${run}.upload`);
     const put = await user.storage.from(bucket).uploadToSignedUrl(key, token, png(), { contentType: "image/png" });
     expect(put.error).toBeNull();

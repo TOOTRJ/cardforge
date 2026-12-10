@@ -180,6 +180,15 @@ type CardSetupPanelProps = {
    *  orchestrator's onColorIdentityChange). Absent: each tile shows the
    *  card's own frame, offered where that is verified. */
   colorFrameFor?: (colorKey: string) => FrameTemplate | null;
+  /** Another face that wears the front's colour (a two-faced saga's back
+   *  with no colour of its own, TODO 3b.39): the body it would wear in the
+   *  picked colours — a colour that body isn't verified in is off, as the
+   *  back's save gate refuses it. Absent / null: none. */
+  colorOtherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
+  /** Why Colorless is off for a reason the panel can't see (a two-faced
+   *  saga whose back takes the front's colour, TODO 3b.39) — wins over the
+   *  panel's own; absent / null: the panel's. */
+  colorlessRefusal?: string | null;
   /** Lands only: Basic (big symbol, no text) vs Nonbasic (rules text) —
    *  rendered as the Land kind's first Variation. */
   landMode?: LandMode;
@@ -244,6 +253,8 @@ export function CardSetupPanel({
   onPairTouched,
   onColorPicked,
   colorFrameFor,
+  colorOtherFaceFor,
+  colorlessRefusal = null,
   landMode,
   landBasicDisabledReason = null,
   onLandModeChange,
@@ -892,11 +903,12 @@ export function CardSetupPanel({
             // (TODO 4.25: the Universes Beyond extended-art frame), only an
             // artifact may be colourless — the server's rule too.
             colorlessDisabledReason={
-              dfcLayoutForKind(kind)
+              colorlessRefusal ??
+              (dfcLayoutForKind(kind)
                 ? dfcColorlessRefusal(normalizeFrameTemplate(watchedTemplate), frameType, verifiedKeys, "front")
                 : colorlessFrameFits(normalizeFrameTemplate(watchedTemplate), "c", frameType)
                   ? null
-                  : colorlessFrameReason(normalizeFrameTemplate(watchedTemplate))
+                  : colorlessFrameReason(normalizeFrameTemplate(watchedTemplate)))
             }
             onPairTouched={onPairTouched}
             selection={(field.value ?? []) as ColorIdentity[]}
@@ -911,6 +923,7 @@ export function CardSetupPanel({
             verifiedKeys={verifiedKeys}
             frameType={frameType}
             frameFor={colorFrameFor}
+            otherFaceFor={colorOtherFaceFor}
             plainLandMaster={plainLandMaster === true ? true : undefined}
           />
         )}

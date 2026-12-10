@@ -1638,7 +1638,9 @@ const GAPS: Record<GapKey, { match: Match; reason: Text; blockedBy: string }> = 
   // from before its look began imports without the switch, or as the plain
   // land: lib/scryfall/import-mapper.ts printsTwoColorFrame /
   // landFrameColors) and `retro`'s gold-split is no gap at all (the 1997
-  // frame printed one gold card: GOLD_PAIR_TEMPLATES). What is left is the
+  // frame printed one gold card: GOLD_PAIR_TEMPLATES); the walker pairs
+  // (2026-12-09) draw both dresses on m15pw, the 2015 planeswalker (its rim
+  // split, the hybrid's frame field too). What is left is the
   // rest of wave 2 (4.6f: extended art, sagas / adventures) — and the tails
   // it names (the hybrid artifact dress 4.6e, token pairs 4.48, the 2003
   // frame's HYBRID cards, whose print splits the frame body).

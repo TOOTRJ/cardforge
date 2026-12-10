@@ -16,6 +16,7 @@ import { SetupSection } from "@/components/creator/panels/setup-section";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { frameAnatomyOf, pairColorIdentity, twoColorPairOf } from "@/lib/cards/anatomy";
 import { frameGateColors } from "@/lib/cards/part-color";
+import { colorChoiceOf } from "@/lib/creator/color-choice";
 import { TwoColorPairRow } from "@/components/creator/panels/anatomy-panel";
 import { COLOR_IDENTITY_VALUES, type ColorIdentity, type FrameTemplate } from "@/types/card";
 
@@ -47,6 +48,7 @@ export function ColorSection({
   verifiedKeys,
   frameType,
   frameFor,
+  otherFaceFor,
   colorlessDisabledReason = null,
   plainLandMaster,
   autoClose = true,
@@ -71,6 +73,10 @@ export function ColorSection({
    *  default switch's pick, CardSetupPanelProps.colorFrameFor); null = no
    *  frame of it is verified there. Absent: the card's own frame. */
   frameFor?: (colorKey: string) => FrameTemplate | null;
+  /** Another face that wears the picked colour too (a two-faced saga's
+   *  back with no colour of its own): the body it would wear in it — a
+   *  colour that body isn't verified in is off (colorChoiceOf). */
+  otherFaceFor?: (colors: readonly ColorIdentity[]) => FrameTemplate | null;
   /** Why the Colorless chip is disabled on this face (a double-faced back
    *  whose `c` is the artifact stand-in — design D2), else null. */
   colorlessDisabledReason?: string | null;
@@ -88,7 +94,6 @@ export function ColorSection({
   // Nowhere else the row shows.
   const drawsPairs = frameAnatomyOf(template).twoColor.length > 0;
   const pair = twoColorPairOf(selection);
-  const currentKey = pickFrameColorKey([...selection]);
   // The master a colour paints on a frame — its own key, but a two-colour
   // Expedition's plain land master `c` (TODO 4.11): the chip is gated in it
   // and its tile shows it.
@@ -113,14 +118,15 @@ export function ColorSection({
 
   const options: ChipOption<ColorIdentity>[] = COLOR_IDENTITY_VALUES.map(
     (color) => {
-      const key = IDENTITY_COLOR_KEY[color];
       // The card's own colour keeps the card's frame (picking it again
-      // changes nothing); another colour, the frame a pick lands on.
-      const there = frameFor && key !== currentKey ? frameFor(key) : template;
+      // changes nothing); another colour, the frame a pick lands on — the
+      // cost prompt's "Switch" reads the same rule (colorChoiceOf, TODO
+      // 3b.39).
+      const choice = colorChoiceOf({ template, selection, colors: [color], frameFor, otherFaceFor, verifiedKeys, plainLandMaster });
+      const there = choice.frame;
       const refused = color === "colorless" && colorlessDisabledReason !== null;
-      const drawn = drawnKeyOn(there ?? template, [color]);
-      const reachable =
-        !refused && there !== null && isFrameComboAvailable(there, drawn, verifiedKeys);
+      const drawn = choice.drawnKey;
+      const reachable = !refused && choice.reachable;
       return {
         value: color,
         label: color,

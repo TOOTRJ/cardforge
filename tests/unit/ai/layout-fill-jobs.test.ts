@@ -16,7 +16,9 @@ import { PROTOTYPE_REMINDER } from "@/lib/cards/prototype";
 //   - a saga's rows come back as its rules text; a two-part card's second
 //     part as the creator's back_face fields, only those its frame draws;
 //   - each part in its own colour where the frame draws it (on where both
-//     colours are verified, off where not); color_identity the WHOLE card's;
+//     colours are verified, off where not); color_identity the WHOLE card's
+//     on a split / aftermath card (M2), the CREATURE's on a page kind —
+//     adventure, Prepare, Omen (owner 2026-12-06): its spell's page its own;
 //   - ONE picture, one credit.
 // ---------------------------------------------------------------------------
 
@@ -608,14 +610,119 @@ describe("an Omen card, planned", () => {
     expect(plan().fields.back_face).toMatchObject({ subtypes: ["Omen"], rules_text: "Create a 3/3 green Beast creature token. (Then shuffle this card into its owner's library.)" });
   });
 
-  it("a page of another colour than the creature: the whole card gold (M2), off the frame where gold isn't verified — refused at plan time", async () => {
-    s.verified = EVERY.filter((key) => key !== "omen/m");
-    const twoColour = structuredClone(LAYOUT_DESIGNS.omen);
-    twoColour.second_part = { ...twoColour.second_part!, cost: "{1}{B}", rules_text: "Destroy target creature with power 3 or less. (Then shuffle this card into its owner's library.)" };
-    twoColour.color_identity = ["black", "green", "multicolor"];
-    s.answers = [[twoColour], [structuredClone(twoColour)]];
+  // Owner 2026-12-06 (#878's Q1): the page kinds keep EACH PART's colour,
+  // as their imports do. Before, this design was gold (M2) and refused where
+  // `omen/m` isn't verified — production's ticks.
+  const stormbrood = (colors: string[]) => {
+    const design = structuredClone(LAYOUT_DESIGNS.omen);
+    design.second_part = { ...design.second_part!, cost: "{1}{B}", rules_text: "Destroy target creature with power 3 or less. (Then shuffle this card into its owner's library.)" };
+    design.color_identity = colors;
+    return design;
+  };
+
+  it("a page of another colour than the creature (TDM #178's shape): the card in the creature's colour, the page in the spell's — on production's ticks, gold unticked", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/m" && key !== "omen/c");
+    s.answers = [[stormbrood(["green"])]];
+    const out = await fill("omen");
+    expect(out.ok).toBe(true);
+    expect(designPrompts()).toHaveLength(1);
+    expect(plan().frame_template).toBe("omen");
+    expect(plan().fields).toMatchObject({ color_identity: ["green"], part_color: true, back_face: { cost: "{1}{B}", color_identity: ["black"] } });
+    expect((plan() as { art_face?: { color_identity?: string[] } }).art_face?.color_identity).toEqual(["green"]);
+    // …and what the step hands the creator.
+    const step = await stepOf(plan());
+    expect(step.fill).toMatchObject({ color_identity: ["green"], part_color: true, back_face: { color_identity: ["black"] }, frame_template: "omen" });
+  });
+
+  it("a design that makes it gold (M2's habit): the lint names it, the judge is asked, the autofix gives the creature's colour", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/m" && key !== "omen/c");
+    const gold = stormbrood(["black", "green", "multicolor"]);
+    s.answers = [[gold], [structuredClone(gold)]];
+    const out = await fill("omen");
+    expect(out.ok).toBe(true);
+    expect(s.prompts.some((prompt) => prompt.includes("An Omen card is its creature's color (green)"))).toBe(true);
+    expect(plan().fields).toMatchObject({ color_identity: ["green"], part_color: true, back_face: { color_identity: ["black"] } });
+  });
+
+  it("the spell's colour not verified: redone once, told to hold the spell to the creature's colour — then kept with a spell of the creature's colour (its page on)", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/b");
+    s.answers = [[stormbrood(["green"])], [structuredClone(LAYOUT_DESIGNS.omen)]];
+    const out = await fill("omen");
+    expect(out.ok).toBe(true);
+    expect(designPrompts()).toHaveLength(2);
+    expect(designPrompts()[1]).toContain(
+      "YOUR LAST DESIGN COULD NOT BE PUT ON THIS FRAME: The spell's own color (black) isn't published on the Omen frame's page yet, so the spell would be printed in the creature's color (green): give the spell a mana cost of the creature's color.",
+    );
+    expect(plan().fields).toMatchObject({ color_identity: ["green"], part_color: true, back_face: { color_identity: ["green"] } });
+  });
+
+  it("…twice: refused with frame_unfit at plan time — no job, nothing reserved", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/b");
+    s.answers = [[stormbrood(["green"])], [stormbrood(["green"])]];
     const out = await fill("omen");
     expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
     expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  // #891's check: a spell cost the MAKER keeps (Cost unticked) can't be
+  // given the creature's colour by any design — where its own page isn't
+  // verified the plan falls back to main's answer (M2: the card's colour
+  // covering both parts, the look off) where THAT is verified, and refuses
+  // in its own words, before any charge, only where it isn't either.
+  const keptSpellCost = { want: ["card_type", "color_identity", "title", "rules_text", "art"], locked: { cost: "{2}{G}", back_face: { cost: "{1}{B}" } } };
+
+  it("a KEPT spell cost whose page isn't verified, the colour the AI's: main's whole card, the look off — where gold is verified (one design, no refusal)", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/b");
+    s.answers = [[stormbrood(["green"])]];
+    const out = await fill("omen", keptSpellCost);
+    expect(out.ok).toBe(true);
+    expect(designPrompts()).toHaveLength(1);
+    expect(plan().frame_template).toBe("omen");
+    expect(plan().fields).toMatchObject({ color_identity: ["black", "green", "multicolor"], part_color: false, back_face: { color_identity: [] } });
+    expect(plan().fields.back_face).not.toHaveProperty("cost");
+    expect((plan() as { art_face?: { color_identity?: string[] } }).art_face?.color_identity).toEqual(["black", "green", "multicolor"]);
+  });
+
+  it("…and where gold isn't verified either: refused at plan time, naming the kept cost — no job, nothing reserved", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/b" && key !== "omen/m");
+    s.answers = [[stormbrood(["green"])], [stormbrood(["green"])]];
+    const out = await fill("omen", keptSpellCost);
+    expect(out).toMatchObject({ ok: false, code: "frame_unfit" });
+    expect(!out.ok && out.error).toBe(
+      "The spell's mana cost you kept ({1}{B}) is black: the Omen frame's page isn't published in black yet, and the frame isn't published in both parts' colors (multicolor) either. Tick Cost so the AI writes the spell's cost, or keep a cost in a color its page is published in. No credits were used.",
+    );
+    expect(s.inserted).toEqual([]);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
+  it("a KEPT colour: the spell's page its own where verified (M2 refused it), and the designer told the page's colours", async () => {
+    s.verified = EVERY.filter((key) => key !== "omen/m" && key !== "omen/c");
+    s.answers = [[stormbrood(["green"])]];
+    const out = await fill("omen", { want: ["card_type", "title", "cost", "rules_text", "art"], locked: { color_identity: ["green"] } });
+    expect(out.ok).toBe(true);
+    expect(designPrompts()[0]).toContain("The spell's color (its mana cost's) must be white or blue or black or red or green, or the creature's — its page is published in no other.");
+    expect(plan().fields).not.toHaveProperty("color_identity");
+    expect(plan().fields).toMatchObject({ part_color: true, back_face: { color_identity: ["black"] } });
+  });
+});
+
+describe("the other page kinds keep each part's colour too; split keeps M2", () => {
+  it.each(["adventure", "prepare"] as const)("%s: a black spell beside the creature — the card the creature's colour, the page black", async (kind) => {
+    const design = structuredClone(LAYOUT_DESIGNS[kind]);
+    design.second_part = { ...design.second_part!, cost: "{1}{B}", rules_text: "Target opponent discards a card." };
+    s.answers = [[design]];
+    const out = await fill(kind);
+    expect(out.ok).toBe(true);
+    expect(designPrompts()).toHaveLength(1);
+    expect(plan().fields).toMatchObject({ color_identity: design.color_identity, part_color: true, back_face: { color_identity: ["black"] } });
+  });
+
+  it("split: the whole card's colour covers both halves (M2), as before", async () => {
+    s.answers = [[structuredClone(SPLIT)]];
+    const out = await fill("split");
+    expect(out.ok).toBe(true);
+    expect(plan().fields).toMatchObject({ color_identity: ["red", "blue", "multicolor"], part_color: true, first_part_color: ["red"], back_face: { color_identity: ["blue"] } });
+    expect(designPrompts()[0]).toContain("color_identity covers BOTH parts' mana symbols (the whole card).");
   });
 });

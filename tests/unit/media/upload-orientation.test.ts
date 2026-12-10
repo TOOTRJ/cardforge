@@ -11,7 +11,15 @@ import {
   upright,
   type FixtureFormat,
 } from "@/tests/stubs/exif-fixtures";
-import { claimRpc, forgetStaged, resetStaging, stagingBucketApi, uploadCardArtViaStaging } from "@/tests/stubs/card-art-staging";
+import {
+  claimRpc,
+  forgetStaged,
+  resetStaging,
+  stagingBucketApi,
+  uploadCardArtViaStaging,
+  uploadCoverViaStaging,
+  uploadProfileMediaViaStaging,
+} from "@/tests/stubs/card-art-staging";
 
 // ---------------------------------------------------------------------------
 // TODO 3.14 — EXIF orientation at UPLOAD. Every human upload path stores
@@ -99,8 +107,6 @@ import {
   swapsAxes,
 } from "@/lib/media/orientation";
 import { uploadWatermarkServerAction } from "@/lib/cards/upload-watermark-server";
-import { uploadCoverServerAction } from "@/lib/media/upload-cover-server";
-import { uploadProfileMediaServerAction } from "@/lib/profile/upload-server";
 import { saveCustomPipAction } from "@/lib/pips/actions";
 import { restyleImage } from "@/lib/ai/image-gen";
 
@@ -230,12 +236,12 @@ describe("every upload path stores upright pixels", () => {
   });
 
   it("deck cover / set icon (JPEG, orientation 3)", async () => {
-    expect((await uploadCoverServerAction(form(await storedAs(3, "jpeg"), "jpeg"))).ok).toBe(true);
+    expect((await uploadCoverViaStaging(await storedAs(3, "jpeg"), MIME.jpeg)).ok).toBe(true);
     await expectUprightUntagged(lastUpload("set-covers").body, "jpeg");
   });
 
   it("profile avatar (WebP, orientation 6) — stored as the tag means, so every browser shows it the same", async () => {
-    expect((await uploadProfileMediaServerAction("avatar", form(await storedAs(6, "webp"), "webp"))).ok).toBe(true);
+    expect((await uploadProfileMediaViaStaging("avatar", await storedAs(6, "webp"), MIME.webp)).ok).toBe(true);
     await expectUprightUntagged(lastUpload("profile-media").body, "webp");
   });
 

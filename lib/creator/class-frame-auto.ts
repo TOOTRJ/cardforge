@@ -30,7 +30,7 @@
 // ---------------------------------------------------------------------------
 
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
-import { plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
+import { classFrameSections, plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
 import type { FrameTemplate } from "@/types/card";
 
 /** The colour keys a textured look is printed in: one colour only. */
@@ -40,6 +40,21 @@ const TEXTURED_COLOR_KEYS: ReadonlySet<string> = new Set(["w", "u", "b", "r", "g
  *  textured Class / Case look at all (a one-colour card). */
 export function texturedClassLookFits(colorKey: string): boolean {
   return TEXTURED_COLOR_KEYS.has(colorKey);
+}
+
+/** True when a card of frame colour key `colorKey` may land on `template`
+ *  as far as the Class / Case looks' colours go — the AI's rule (TODO 4.5e
+ *  PR 4, owner Q16 (a)), as print: a textured look in one colour only
+ *  (texturedClassLookFits — its `m` and `c` are stand-ins, never
+ *  referenced); a Case in one colour or colourless, never gold (no
+ *  two-colour Case is printed: `case/m` is a documented null); a Class in
+ *  any colour (a two-colour one on its gold-split pair); every other frame
+ *  in any colour. resolveGeneratedFrame, the AI dialog's frame colours and
+ *  the frame brief read it. */
+export function classLookColourFits(template: string | null | undefined, colorKey: string): boolean {
+  if (plainClassLookOf(template)) return texturedClassLookFits(colorKey);
+  // (The colour first: this runs per frame of every AI landing.)
+  return colorKey !== "m" || classFrameSections(template) !== "solve";
 }
 
 /** The plain Class / Case frame of a Class / Case look (`classnyx` →

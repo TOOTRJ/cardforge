@@ -60,7 +60,6 @@ import {
   type CardKind,
   type FrameColorKey,
 } from "@/lib/creator/card-kinds";
-import { withoutClassCaseFrames } from "@/lib/cards/class-frame";
 import { isFuseFrame, withoutFuseFrames } from "@/lib/cards/fuse-frame";
 
 // ---------------------------------------------------------------------------
@@ -1455,10 +1454,11 @@ export function remixFrameFor(
   // match (an older caller, a test fixture) passes through untouched.
   // (An artifact on a frame that dresses its colour as the artifact master
   // needs that master's review too, TODO 5.9 — the save's gate.)
-  // …and never onto the Class or Case frames until TODO 4.5e PR 4 (the
-  // #858 check: no AI path lands a card on either) — a Class printing's
-  // remix lands where main's did, M15.
-  // …nor onto the mutate frame until its AI PR (TODO 4.7's mutate,
+  // (A Class or Case printing — TODO 4.5e PR 4, owner Q14 (a) — lands
+  // where its import lands: `class/2015` / `case/2015` and the textured
+  // looks' rules once verified in its colour, M15 short of it; the step
+  // holds the renamed text to its structure, sameClassCaseShape.)
+  // …and never onto the mutate frame until its AI PR (TODO 4.7's mutate,
   // withoutMutateFrame; a mutate printing's remix lands as main's import,
   // mutateMainPatch above) — nor onto the Prototype frames (TODO 4.7) —
   // nor onto the fuse dress until its AI PR (TODO 4.7's fuse,
@@ -1466,7 +1466,7 @@ export function remixFrameFor(
   // Customize, Re-art — lands where main's did, the split frame, from the
   // static match (fuseMainPatch).
   patch = fuseMainPatch(patch);
-  verifiedKeys = withoutMutateFrame(withoutFuseFrames(withoutClassCaseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype }))));
+  verifiedKeys = withoutMutateFrame(withoutFuseFrames(verifiedKeysForType(verifiedKeys, { cardType: patch.card_type, supertype: patch.supertype })));
   patch = finalizeImportMatch(patch, verifiedKeys);
   // A printing with no modelled card type (the mapper found neither) keeps
   // none; its frame resolves as a creature's, which is the default frame.

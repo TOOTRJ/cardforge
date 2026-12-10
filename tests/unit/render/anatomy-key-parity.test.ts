@@ -122,7 +122,8 @@ describe("bake path = preview path", () => {
     // …and the futureshifted 2024 redrawing's 20 (TODO 4.15d: the rim split
     // and the hybrid split).
     // …and the Universes Beyond Vehicle's 10 (a 4.25 follow-up: m15ubartifact's split).
-    expect(pairKeys).toBe(690);
+    // …and the 2015 planeswalker's 20 (the walker pairs: the rim split, gold and hybrid).
+    expect(pairKeys).toBe(710);
     // …and the borderless double-faced bodies' 18 crowned twins each (TODO
     // 5.7: the seven colour keys, the artifact stand-in's `a`, ten pairs).
     // …and the New Capenna Art Deco's 7 (TODO 4.11 wave 2: its pack's
@@ -392,7 +393,7 @@ describe("bake path = preview path", () => {
     // …and the modal walker bodies' 9 each (TODO 5.13c: the spell bodies' slots).
     expect(strips).toBe(9 + 9 + 7 + 7 + 7 + 7 + 9 + 9);
     // Not vacuous: 9 bar keys + the 10 pairs (the 4.9c follow-up) × the eight
-    // M15-family entries (the Vehicle frame's since 4.5c, the Nyx dress's since 4.7) + the walker's 7 — and none on a DFC body, the
+    // M15-family entries (the Vehicle frame's since 4.5c, the Nyx dress's since 4.7) + the walker's 7 (+ its 10 pairs since the walker pairs, 2026-12-09) — and none on a DFC body, the
     // transform (5.1a) and modal (5.1b) bodies alike (no holoStamp on a back
     // body, ever; the fronts take it as their own addition later).
     // …and the station frame's two entries (TODO 4.27a): the parents' notch
@@ -452,7 +453,7 @@ describe("bake path = preview path", () => {
     // their textured looks' (PR 3): the same one key each.
     // …and the Universes Beyond Vehicle's (a 4.25 follow-up): the Universes
     // Beyond slot whole, its 9 bar keys + 10 pairs.
-    expect(notches).toBe((9 + 10) * 14 + 7 + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
+    expect(notches).toBe((9 + 10) * 14 + (7 + 10) + (9 + 10) * 3 + (8 + 10) * 2 + (7 + 10) + 7 + 7 * 2 + 8 + 7 + 8 + 7 + 7 + 7 + 7 + 7 + (7 + 10) + 7 + 7 + (7 + 10) + (7 + 10) + (7 + 10) + (8 + 10) + (9 + 10) + (7 + 20) * 2 + (8 + 10) * 2 + 8 + (7 + 10) + 7 + 1 + 7 + (7 + 10) + 1 + (7 + 10) * 2 + (7 + 7 * 6) + (7 + 10) + 1 * 4 + (9 + 10));
     for (const template of [
       "m15dfcfront", "m15dfcback", "m15dfcbackleft", "m15dfclandfront", "m15dfclandback",
       "m15mdfcfront", "m15mdfcback", "m15mdfclandfront", "m15mdfclandback",

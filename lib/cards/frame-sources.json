@@ -17741,6 +17741,96 @@
       ],
       "m": [
         "img/frames/planeswalker/regular/planeswalkerFrameM.png"
+      ],
+      "wu": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameW.png | img/frames/planeswalker/regular/planeswalkerFrameU.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "wb": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameW.png | img/frames/planeswalker/regular/planeswalkerFrameB.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "ub": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameU.png | img/frames/planeswalker/regular/planeswalkerFrameB.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "ur": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameU.png | img/frames/planeswalker/regular/planeswalkerFrameR.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "br": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameB.png | img/frames/planeswalker/regular/planeswalkerFrameR.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "bg": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameB.png | img/frames/planeswalker/regular/planeswalkerFrameG.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "rg": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameR.png | img/frames/planeswalker/regular/planeswalkerFrameG.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "rw": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameR.png | img/frames/planeswalker/regular/planeswalkerFrameW.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "gw": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameG.png | img/frames/planeswalker/regular/planeswalkerFrameW.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "gu": [
+        "img/frames/planeswalker/regular/planeswalkerFrameM.png",
+        "(img/frames/planeswalker/regular/planeswalkerFrameG.png | img/frames/planeswalker/regular/planeswalkerFrameU.png across procedural:ramp(44.5→56.25 %W)) through img/frames/planeswalker/regular/planeswalkerMaskPinline.png"
+      ],
+      "wu-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameW.png | img/frames/planeswalker/regular/planeswalkerFrameU.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "wb-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameW.png | img/frames/planeswalker/regular/planeswalkerFrameB.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "ub-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameU.png | img/frames/planeswalker/regular/planeswalkerFrameB.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "ur-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameU.png | img/frames/planeswalker/regular/planeswalkerFrameR.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "br-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameB.png | img/frames/planeswalker/regular/planeswalkerFrameR.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "bg-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameB.png | img/frames/planeswalker/regular/planeswalkerFrameG.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "rg-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameR.png | img/frames/planeswalker/regular/planeswalkerFrameG.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "rw-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameR.png | img/frames/planeswalker/regular/planeswalkerFrameW.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "gw-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameG.png | img/frames/planeswalker/regular/planeswalkerFrameW.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
+      ],
+      "gu-h": [
+        "(img/frames/planeswalker/regular/planeswalkerFrameG.png | img/frames/planeswalker/regular/planeswalkerFrameU.png across procedural:ramp(44.5→56.25 %W))",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskTitle.png with its alpha ×1.3351 (clamped at 1)",
+        "img/frames/planeswalker/regular/planeswalkerFrameA.png with its colour × 0.913 / 0.886 / 0.858 through img/frames/planeswalker/regular/planeswalkerMaskType.png with its alpha ×1.3351 (clamped at 1)"
       ]
     },
     "shield": {
@@ -17761,11 +17851,15 @@
       "img/frames/planeswalker/regular/planeswalkerFrameM.png",
       "img/frames/planeswalker/regular/planeswalkerFrameR.png",
       "img/frames/planeswalker/regular/planeswalkerFrameU.png",
-      "img/frames/planeswalker/regular/planeswalkerFrameW.png"
+      "img/frames/planeswalker/regular/planeswalkerFrameW.png",
+      "img/frames/planeswalker/regular/planeswalkerMaskPinline.png",
+      "img/frames/planeswalker/regular/planeswalkerMaskTitle.png",
+      "img/frames/planeswalker/regular/planeswalkerMaskType.png"
     ],
     "notes": [
       "colourless planeswalker = CC's artifact planeswalker frame",
-      "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes"
+      "the loyalty shield is the master's own pixels cut out through CC's maskLoyalty.png (loyalty/<colour>.png), drawn above the ability stripes",
+      "two-colour pair masters (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): Card Conjurer has no two-colour walker recipe, so 4.6b's carried onto the walker pack's own masks (walkerPairLayers), the rim split across 44.5→56.25 %W (PAIR_RAMPS.walkerRim: 10 / 50 / 90 % at 45.7 / 50.4 / 55.1 on 84 two-colour 2015-frame walker designs, KTK 2014 → MBC 2026) — gold-split <pair> = planeswalkerFrameM.png whole with the rim (Pinline) split, as the 90 gold two-colour designs print; hybrid <pair>-h = the two colour frames lerped whole across the same ramp (the stone and the rim split, as WAR #227–236 print) with GREY bars: the artifact walker's (planeswalkerFrameA.png) through Title and Type, its alpha lifted to opaque (× 255/191) and its colour toned onto the prints' neutral grey (× 0.913 / 0.886 / 0.858: 188,187,184); the loyalty shield cut out of each pair master (loyalty/<pair>.png, loyalty/<pair>-h.png); first canonical colour on the left"
     ]
   },
   "m15pwholostamp": {
@@ -17811,6 +17905,56 @@
         "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
         "rim tinted to m15pw/c.png's bar (182,182,182) sampled at x 750, rows 1932–1935",
         "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "wu": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/wu.png's bar across x 659–840 (rows 1932–1935; 252,254,255 at x 659 → 133,190,224 at x 750 → 5,120,191 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/wu-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "wb": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/wb.png's bar across x 659–840 (rows 1932–1935; 252,254,255 at x 659 → 152,152,152 at x 750 → 43,42,40 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/wb-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "ub": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/ub.png's bar across x 659–840 (rows 1932–1935; 0,117,190 at x 659 → 18,80,118 at x 750 → 38,40,39 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/ub-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "ur": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/ur.png's bar across x 659–840 (rows 1932–1935; 0,117,190 at x 659 → 112,88,119 at x 750 → 234,57,42 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/ur-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "br": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/br.png's bar across x 659–840 (rows 1932–1935; 39,38,36 at x 659 → 133,46,37 at x 750 → 235,56,39 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/br-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "bg": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/bg.png's bar across x 659–840 (rows 1932–1935; 39,38,36 at x 659 → 21,78,51 at x 750 → 1,121,66 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/bg-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "rg": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/rg.png's bar across x 659–840 (rows 1932–1935; 239,56,39 at x 659 → 127,88,52 at x 750 → 5,122,66 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/rg-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "rw": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/rw.png's bar across x 659–840 (rows 1932–1935; 239,56,39 at x 659 → 245,149,141 at x 750 → 252,250,251 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/rw-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "gw": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/gw.png's bar across x 659–840 (rows 1932–1935; 0,123,67 at x 659 → 119,185,155 at x 750 → 247,251,251 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/gw-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
+      ],
+      "gu": [
+        "img/frames/planeswalker/holo/u.png (the arch's geometry: bevel, rim and black) at 43.94/90.15/12.14×5.1 %",
+        "rim tinted per column to m15pw/gu.png's bar across x 659–840 (rows 1932–1935; 0,123,67 at x 659 → 0,120,125 at x 750 → 0,117,188 at x 840 — the walker rim's procedural:ramp(44.5→56.25 %W)), the same bar on m15pw/gu-h.png",
+        "the oval 45.54/91.39/8.94×3.2 % plus 2 px cut to transparent"
       ]
     },
     "cut": {
@@ -17829,7 +17973,8 @@
     "notes": [
       "the planeswalker's notch (TODO 4.9c): CC's walker arch — a flat rim under a black line, no bevel, as the walker's box prints — at CC's bounds 43.94/90.15/12.14×5.1 % (659–841 × 1893–2000 px, 1:1 at HD)",
       "the same recipe as m15holostamp over the walker masters' bars (x 750, rows 1928–1935): CC's own walker rims match them exactly, so w u b r g m reproduce CC's pieces outside the cut; c — the colourless walker's grey (181,181,181), which CC has no piece for — is sampled like the rest",
-      "the oval sits 7 px higher than M15's (45.54/91.39/8.94×3.2 %: 683–817 × 1919–1986), where CC's walker piece holds its hologram; cut to transparent plus 2 px like M15's"
+      "the oval sits 7 px higher than M15's (45.54/91.39/8.94×3.2 %: 683–817 × 1919–1986), where CC's walker piece holds its hologram; cut to transparent plus 2 px like M15's",
+      "the ten two-colour PAIR keys (the walker pairs, the prerequisite of TODO 5.13g, 2026-12-09): the same geometry with the rim tinted PER COLUMN to the pair master's own bottom rim — the two colour masters lerped across the untilted 44.5→56.25 %W ramp (PAIR_RAMPS.walkerRim), which the notch's 659–841 px straddle — read off m15pw/<pair>.png at rows 1932–1935 for every column of the piece's bounds, so the arch runs through the split as the rim does (Teferi, Hero of Dominaria DOM #207 and Ral, Storm Conduit WAR #211 print it so); one piece per pair serves m15pw/<pair>-h too (its bottom rim is the same lerp), checked against the sample at every column"
     ]
   },
   "m15pwmdfcback": {
