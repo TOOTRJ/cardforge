@@ -13913,10 +13913,20 @@ addition: opt-in per card, no layout bump, no sweep, no badge, no migration.
   `exact` on its frame and imports with the border white; every LATER
   white-bordered printing on the frame — Revised, Summer Magic, Fourth
   Edition, Chronicles, the starter sets, the 1995 media promos — keeps
-  landing `nearest` and imports BLACK as before, now by a gap of its own
-  (`later-white-1993`, TODO 4.30c: the `border` gap is drawn on the pair
-  now; `ALPHA_WHITE_BORDER_SETS` = `2ed`, read by SET, never a date —
-  `printedBorderOf` names no border for them). A logged `era/1993+border`
+  landing `nearest` and imports BLACK there as before, now by a gap of its
+  own (`later-white-1993`, TODO 4.30c: the `border` gap is drawn on the
+  pair now; `ALPHA_WHITE_BORDER_SETS` = `2ed`, read by SET, never a date).
+  The white is decided PER LANDING (the #894 check): the import still names
+  every white printing's white (`printed_border`, as main) and names the
+  1993 pair in `printed_border_not_on` for every white printing but
+  Unlimited's — `importedAnatomy` (the creator's landing, the import's frame
+  chooser, Bulk Customize's looks, Re-art, the deck remix) and the
+  frame-compare preview leave the white off there, and keep it on the 1997
+  and 2003 frames exactly as main: a Revised card put on the 1997 frame is
+  white, a Seventh Edition card put on the 1993 frame is black. (A card the
+  creator landed on the 1993 frame black stays black if its frame is
+  switched afterwards on the Frame step: the form holds no white there,
+  where main held a white the frame didn't draw.) A logged `era/1993+border`
   row from 2ED reads answered on the admin page; Revised's and later stay
   open. The 1993 frame's GOLD (the Pro Tour Collector Set) is 4.69's, not
   built.

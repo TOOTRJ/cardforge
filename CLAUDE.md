@@ -2276,8 +2276,11 @@ Rules and gotchas:
   (`whiteBorder` / `goldBorder`: `retro`, `retroland`, `modern`,
   `modernland`; `whiteBorder` also on the 1993 pair, UNLIMITED's (TODO
   4.30b, owner 2026-12-09 — never Revised / Fourth Edition / Chronicles,
-  other drawings: their imports keep landing nearest and black, gap
-  `later-white-1993`, read by SET — `ALPHA_WHITE_BORDER_SETS`);
+  other drawings: their imports keep landing nearest and black there, gap
+  `later-white-1993`, read by SET — `ALPHA_WHITE_BORDER_SETS`; the white is
+  judged PER LANDING: `printed_border_not_on` names the 1993 pair for every
+  white printing but Unlimited's, read by `importedAnatomy` and the compare
+  preview, so its white stays on the 1997 / 2003 frames as before);
   `silverBorder`: the four and `m15`, `m15artifact`, `m15land`; never the
   reprint look). ONE door, `lib/cards/card-border.ts`
   (`resolveCardBorder`, `cardBorderDataUrl`, `cardBorderRgb`,

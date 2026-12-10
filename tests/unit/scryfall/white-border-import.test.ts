@@ -82,9 +82,13 @@ describe("what stays a gap", () => {
       blockedBy: "4.30c",
       gaps: ["later-white-1993"],
     });
+    // The import names its white (as main) and the 1993 pair as a frame that
+    // doesn't draw it as printed: black there, white on the 1997 frame.
     const patch = mapScryfallToFormPatch(revised);
-    expect("printed_border" in patch).toBe(false);
+    expect(patch.printed_border).toBe("white");
+    expect(patch.printed_border_not_on).toEqual(["agclassic", "alphaland"]);
     expect("border" in newCardFrameStyle({ template: "agclassic", ...importedAnatomy(patch, "agclassic").style }, "creature")).toBe(false);
+    expect(newCardFrameStyle({ template: "retro", ...importedAnatomy(patch, "retro").style }, "creature").border).toBe("white");
   });
 
   it("a white border on the 2015 frame: nearest", () => {

@@ -8,7 +8,7 @@ import { ALPHA_WHITE_BORDER_SETS, signatureDrawnOn } from "@/lib/scryfall/frame-
 import { frameMatchFromScryfall, mapScryfallToFormPatch, printedBorderOf } from "@/lib/scryfall/import-mapper";
 import { DEFAULT_BULK_CHOICES } from "@/lib/tools/bulk-customize/model";
 import { planCustomizedCard } from "@/lib/tools/bulk-customize/planner";
-import printings from "./fixtures/white-border-1993/printings.json";
+import printings from "./fixtures/white-border-1993-printings.json";
 
 // ---------------------------------------------------------------------------
 // TODO 4.30b — imports of the 1993 frame's white border (owner 2026-12-09:
@@ -18,8 +18,9 @@ import printings from "./fixtures/white-border-1993/printings.json";
 // the starter sets — is another drawing and lands as it always has: nearest,
 // now by its own gap (`later-white-1993`, TODO 4.30c — the border gap is
 // drawn on the pair now), and imported BLACK. Fixtures: real Scryfall
-// printings, trimmed (in a folder of their own, outside the suite-wide
-// fixture set: tests/unit/scryfall/fixture-printings.ts).
+// printings, trimmed — part of the suite-wide fixture set
+// (tests/unit/scryfall/fixture-printings.ts), so the "nothing else moves"
+// guards (list-stamp-landings-main.test.ts) hold them to main's too.
 // ---------------------------------------------------------------------------
 
 const P = printings as unknown as Record<string, ScryfallCard>;
@@ -56,7 +57,7 @@ describe("Unlimited (2ED): exact on the pair, the border white", () => {
   });
 });
 
-describe("a later white-bordered printing: nearest by its own gap, imported black as before", () => {
+describe("a later white-bordered printing: nearest by its own gap, black on the 1993 frame, white elsewhere — as main", () => {
   it.each(["3ed-40", "3ed-291", "sum-40", "4ed-50", "chr-2", "itp-65"])("%s", (key) => {
     const card = P[key];
     expect(card.border_color).toBe("white");
@@ -65,19 +66,31 @@ describe("a later white-bordered printing: nearest by its own gap, imported blac
     expect(m).toMatchObject({ status: "nearest", signature: "era/1993+later-white-1993", blockedBy: "4.30c" });
     expect(m.gaps?.[0]).toBe("later-white-1993");
     expect(m.template === "agclassic" || m.template === "alphaland").toBe(true);
+    // The import names its white (as main) and the 1993 pair as frames
+    // that don't draw it as printed (TODO 4.30b, per landing): black there,
+    // white on the 1997 / 2003 frames.
     const patch = mapScryfallToFormPatch(card);
-    expect("printed_border" in patch).toBe(false);
+    expect(patch.printed_border).toBe("white");
+    expect(patch.printed_border_not_on).toEqual(["agclassic", "alphaland"]);
     expect("border" in importedAnatomy(patch, m.template).style).toBe(false);
+    const elsewhere = m.template === "alphaland" ? ["retroland", "modernland"] : ["retro", "modern"];
+    for (const t of elsewhere) expect(importedAnatomy(patch, t).style.border, t).toBe("white");
   });
 
   it("the rule reads the SET, never a date: a trimmed later printing with no date stays nearest and black", () => {
     const undated = { ...P["4ed-50"], released_at: undefined } as ScryfallCard;
     expect(frameMatchFromScryfall(undated)).toMatchObject({ status: "nearest", gaps: ["later-white-1993"] });
-    expect(printedBorderOf(undated)).toEqual({});
+    expect(printedBorderOf(undated)).toEqual({ printed_border: "white", printed_border_not_on: ["agclassic", "alphaland"] });
     expect(ALPHA_WHITE_BORDER_SETS).toEqual(["2ed"]);
     // …and the white of the 1997 / 2003 frames, and every gold and silver,
     // are read as before.
-    for (const [frame, set, border] of [["1997", "5ed", "white"], ["2003", "9ed", "white"], ["1997", "wc99", "gold"], ["1993", "ptc", "gold"], ["2015", "ust", "silver"]] as const) {
+    // The 1997 / 2003 core sets: white, the 1993 pair named (a 7ED card put
+    // on the 1993 frame is black, as main); gold and silver as before; an
+    // Unlimited printing names no frame.
+    for (const [frame, set] of [["1997", "5ed"], ["2003", "9ed"]] as const) {
+      expect(printedBorderOf({ frame, set, border_color: "white" } as ScryfallCard), `${frame} ${set}`).toEqual({ printed_border: "white", printed_border_not_on: ["agclassic", "alphaland"] });
+    }
+    for (const [frame, set, border] of [["1997", "wc99", "gold"], ["1993", "ptc", "gold"], ["2015", "ust", "silver"], ["1993", "2ed", "white"]] as const) {
       expect(printedBorderOf({ frame, set, border_color: border } as ScryfallCard), `${frame} ${set}`).toEqual({ printed_border: border });
     }
   });

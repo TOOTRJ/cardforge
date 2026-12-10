@@ -1359,6 +1359,11 @@ export type ImportedAnatomyFacts = {
    *  never "black". The save drops it on a frame that draws no such
    *  border. */
   printed_border?: "white" | "gold" | "silver";
+  /** The frames that draw that colour but not as this printing printed it
+   *  (TODO 4.30b: the 1993 pair, whose white is Unlimited's, for a white
+   *  printing of any other set): no border there — the card lands black on
+   *  them, and keeps its white on every other frame that draws one. */
+  printed_border_not_on?: readonly string[];
   /** The FIRST part's own frame colour (TODO 4.26, M2): a split or
    *  aftermath printing's first half, from its own cost — where it is not
    *  the card's whole colour (`color_identity`, which stays both halves').
@@ -1425,8 +1430,10 @@ export function importedAnatomy(
   // body; dropped at the save anywhere else.
   if (patch.printed_dfc_icon !== undefined) style.dfcIcon = patch.printed_dfc_icon;
   // …and the border (4.30, 4.69, 4.78): white, gold or silver as printed; dropped at the
-  // save on a frame that draws none.
-  if (isCardBorderColor(patch.printed_border)) style.border = patch.printed_border;
+  // save on a frame that draws none — and left off a frame that draws the
+  // colour but not as this printing printed it (4.30b: the 1993 pair's white
+  // is Unlimited's alone).
+  if (isCardBorderColor(patch.printed_border) && !patch.printed_border_not_on?.includes(String(landedTemplate))) style.border = patch.printed_border;
   // …and each part in its own colour (4.26): the first part's own colour
   // where it is not the card's, and the look OFF where a part's colour is
   // not verified on the frame (the default — on — otherwise).
