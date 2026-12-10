@@ -14,7 +14,9 @@ import {
   classDesignProblems,
   classDesignWarnings,
   classTextProblems,
+  generatedClassFrameFits,
   isClassStructureLine,
+  splitSolveReminder,
   repairCaseText,
   repairClassText,
   sameClassCaseShape,
@@ -187,6 +189,32 @@ describe("the per-field fill of the rules text (owner Q6 (a))", () => {
     expect(classCaseFillText(ownOrder, "solve", DESIGNED_CASE)).toBe("When this Case enters, draw a card.\nSolved -- Scry 2.\nTo solve -- You control four enchantments.");
   });
 
+  it("an empty stored condition: the written one and the kept reminder with ONE space between (the #893 check)", () => {
+    const own = `Old own.\nTo solve — ${CASE_SOLVE_REMINDER}\nSolved — Old payoff.`;
+    expect(classCaseFillText(own, "solve", DESIGNED_CASE)).toBe(`When this Case enters, draw a card.\nTo solve — You control four enchantments. ${CASE_SOLVE_REMINDER}\nSolved — Scry 2.`);
+  });
+
+  it("section words with no space after them keep their words and gain one space before the text (never \"Solved —NEW\")", () => {
+    const own = `Old own.\nTo solve —Old condition.\nSolved —`;
+    expect(classCaseFillText(own, "solve", DESIGNED_CASE)).toBe("When this Case enters, draw a card.\nTo solve — You control four enchantments.\nSolved — Scry 2.");
+  });
+
+  it("a solve reminder with odd inner spacing is kept as stored — never taken for the condition and dropped", () => {
+    const odd = "(If  unsolved,  solve at the beginning of your end step.)";
+    const own = `Old own.\nTo solve — Old condition.  ${odd}\nSolved — Old payoff.`;
+    expect(classCaseFillText(own, "solve", DESIGNED_CASE)).toBe(`When this Case enters, draw a card.\nTo solve — You control four enchantments.  ${odd}\nSolved — Scry 2.`);
+    expect(splitSolveReminder(`X.  ${odd}`)).toEqual({ condition: "X.", reminder: `  ${odd}` });
+    expect(splitSolveReminder(odd)).toEqual({ condition: "", reminder: odd });
+    expect(splitSolveReminder("X. (Something else.)")).toEqual({ condition: "X. (Something else.)", reminder: "" });
+  });
+
+  it("a Case whose stored text has its own ability never loses it to an answer with none — refused (null)", () => {
+    const noOwn = DESIGNED_CASE.split("\n").slice(1).join("\n");
+    expect(classCaseFillText(GATEWAY, "solve", noOwn)).toBeNull();
+    // (A Case that had none may stay so.)
+    expect(classCaseFillText(GATEWAY.split("\n").slice(1).join("\n"), "solve", noOwn)).toBe(`To solve — You control four enchantments. ${CASE_SOLVE_REMINDER}\nSolved — Scry 2.`);
+  });
+
   it("no structure yet: the designed text whole — repaired into print's spelling", () => {
     expect(classCaseFillText("", "levels", "Draw.\nLevel 2: {1}{W}\nScry.\nLevel 3: {2}{W}\nGain 1.")).toBe(`${CLASS_REMINDER}\nDraw.\n{1}{W}: Level 2\nScry.\n{2}{W}: Level 3\nGain 1.`);
     expect(classCaseFillText("", "solve", "Draw.\nSolved: Scry.\nTo solve: X.")).toBe(`Draw.\nTo solve — X. ${CASE_SOLVE_REMINDER}\nSolved — Scry.`);
@@ -204,6 +232,23 @@ describe("the per-field fill of the rules text (owner Q6 (a))", () => {
     expect(classCaseFillNote(CLERIC, "levels")).toContain('"{3}{W}: Level 2" and "{4}{W}: Level 3"');
     expect(classCaseFillNote(`${CLASS_REMINDER}\n: Level 2\n{4}{W}: Level 3`, "levels")).toContain("giving a cost only to a level line that has none");
     expect(classCaseFillNote(GATEWAY, "solve")).toContain('already has its "To solve —" and "Solved —" lines');
+  });
+});
+
+describe("the AI's landing gate (the #893 check): print's grammar, stricter than the creator's", () => {
+  it("a Class / Case frame takes a generated text only with no lint error; any other frame any text", () => {
+    expect(generatedClassFrameFits("class", CLERIC)).toBe(true);
+    expect(generatedClassFrameFits("classnyx", CLERIC)).toBe(true);
+    // A fourth level (its line read as level 4's text by the frame), a level
+    // line with no cost, a level with no ability: off the frame.
+    expect(generatedClassFrameFits("class", `${CLERIC}\n{7}{W}: Level 4\nWin the game.`)).toBe(false);
+    expect(generatedClassFrameFits("class", CLERIC.replace("{3}{W}: Level 2", ": Level 2"))).toBe(false);
+    expect(generatedClassFrameFits("class", `${CLASS_REMINDER}\nDraw.\n{1}{W}: Level 2`)).toBe(false);
+    // A Case with an empty To solve, or two Solved lines.
+    expect(generatedClassFrameFits("case", GATEWAY)).toBe(true);
+    expect(generatedClassFrameFits("case", `Draw.\nTo solve — ${CASE_SOLVE_REMINDER}\nSolved — Scry.`)).toBe(false);
+    expect(generatedClassFrameFits("case", `${GATEWAY}\nSolved — Again.`)).toBe(false);
+    expect(generatedClassFrameFits("m15", "Flying")).toBe(true);
   });
 });
 

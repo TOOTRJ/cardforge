@@ -1654,7 +1654,10 @@ Rules and gotchas:
   brief names Class / Case only where the word would really move the card
   (an enchantment on M15 / Nyx, the dress published in a colour it may
   have). `resolveGeneratedFrame` / `remixFrameFor` read them like any frame
-  (`classFrameFits`, no Creature word, print's colours; a new card on the
+  (a GENERATED text only in print's grammar — `generatedClassFrameFits`,
+  no lint error, stricter than the creator's `classFrameFits` — no Creature
+  word, print's colours; the frame-first fill redoes a text out of it with
+  its problems, then keeps it off the frame with the reason; a new card on the
   textured look where verified, a plain look asked for by name sticks;
   a printing's remix where its import lands); the rules fill keeps the
   structure byte for byte (`class_text` / `case_text`, an odd one refused at

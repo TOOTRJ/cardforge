@@ -7,7 +7,7 @@ import { CLASS_CASE_WORDS, isClassCaseFrame } from "@/lib/cards/class-frame";
 import { subtypeDressOf } from "@/lib/creator/card-kinds";
 import { frameComboKey } from "@/lib/cards/frame-reference-registry";
 import { CARD_TYPE_VALUES, FRAME_TEMPLATE_VALUES, type FrameTemplate } from "@/types/card";
-import { resolveGeneratedFrame } from "@/lib/creator/frame-random";
+import { colorHintsForFrame, resolveDeckCardFrame, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { finalizeImportMatch, remixFrameFor } from "@/lib/creator/frame-resolve";
 import { mapScryfallToFormPatch } from "@/lib/scryfall/import-mapper";
 import type { ScryfallCard } from "@/lib/scryfall/client";
@@ -228,6 +228,57 @@ describe("the AI landings move only on purpose (main's: fixtures/class-case-ai-m
     expect(frameFitOf({ template: "case", cardType: "enchantment", colorIdentity: ["white", "blue", "multicolor"], verifiedKeys: ALL, face: kase }).notice).toBe(
       "A Case is one color or colorless, so it's on Standard.",
     );
+  });
+});
+
+describe("the AI's landing holds a design to PRINT's grammar (the #893 check)", () => {
+  const REMINDER = "(Gain the next level as a sorcery to add its ability.)";
+  const PRINT = `${REMINDER}\nDraw.\n{1}{W}: Level 2\nScry 1.\n{3}{W}: Level 3\nDraw two.`;
+  const face = (rulesText: string, subtypes = ["Class"]) => ({ cardType: "enchantment" as const, subtypes, supertype: null, title: "X", rulesText });
+  const OUT_OF_GRAMMAR: Record<string, [string, string[]]> = {
+    "a fourth level": [`${PRINT}\n{7}{W}: Level 4\nWin.`, ["Class"]],
+    "a level line with no cost": [PRINT.replace("{1}{W}: Level 2", ": Level 2"), ["Class"]],
+    "an empty To solve": ["Draw.\nTo solve — (If unsolved, solve at the beginning of your end step.)\nSolved — Scry.", ["Case"]],
+  };
+  it.each(Object.keys(OUT_OF_GRAMMAR))("%s: the card job (by name, at random) and the deck card step keep it off the Class / Case frame", (name) => {
+    const [text, subtypes] = OUT_OF_GRAMMAR[name]!;
+    const word = subtypes[0]!.toLowerCase();
+    for (const requested of [word, `${word}nyx`, "m15", "random"] as const) {
+      const landed = resolveGeneratedFrame({ cardType: "enchantment", requested: requested as FrameTemplate, colorIdentity: ["white"], verifiedKeys: ALL, face: face(text, subtypes), random: () => 0 });
+      expect(isClassCaseFrame(landed), `${requested} → ${landed}`).toBe(false);
+    }
+    expect(resolveDeckCardFrame({ cardType: "enchantment", colorIdentity: ["white"], verifiedKeys: ALL, face: face(text, subtypes) })).toBe("m15");
+    // (The creator's own gate is the looser one, unchanged: a maker sees the editor's notes.)
+    expect(resolveDeckCardFrame({ cardType: "enchantment", colorIdentity: ["white"], verifiedKeys: ALL, face: face(PRINT) })).toBe("classnyx");
+  });
+});
+
+describe("the notice names each reason (the #893 check) — it is the redo's note too", () => {
+  const PRINT = "(Gain the next level as a sorcery to add its ability.)\nDraw.\n{1}{W}: Level 2\nScry 1.\n{3}{W}: Level 3\nDraw two.";
+  const fit = (template: string, cardType: string, colorIdentity: string[], over: Record<string, unknown> = {}) =>
+    frameFitOf({ template: template as FrameTemplate, cardType: cardType as never, colorIdentity: colorIdentity as never, verifiedKeys: ALL, face: { cardType: cardType as never, subtypes: ["Class"], supertype: null, title: "X", rulesText: PRINT, ...over } });
+
+  it("a gold Class picked on the textured look lands on the plain Class: the colour", () => {
+    expect(fit("classnyx", "enchantment", ["white", "blue", "multicolor"])).toEqual({ frame: "class", exact: false, notice: "The textured look is printed in one color only, so it's on Class." });
+  });
+  it("a card type the frame doesn't dress: the card type, never the colour", () => {
+    expect(fit("class", "creature", ["white", "blue", "multicolor"], { power: "2", toughness: "2" }).notice).toMatch(/^A Class is an enchantment, so it's on /);
+    expect(fit("case", "instant", ["white"], { subtypes: ["Case"] }).notice).toMatch(/^A Case is an enchantment, so it's on /);
+    expect(fit("case", "enchantment", ["white", "blue", "multicolor"], { subtypes: ["Case"], supertype: "Creature", power: "1", toughness: "1" }).notice).toMatch(/^A Case is never a creature, so it's on /);
+  });
+  it("the text: no level lines, or levels out of print's shape", () => {
+    expect(fit("class", "enchantment", ["white"], { rulesText: "Draw." }).notice).toBe("Its text has no level lines, so it's on Standard.");
+    expect(fit("class", "enchantment", ["white"], { rulesText: `${PRINT}\n{7}{W}: Level 4\nWin.` }).notice).toBe("Its levels aren't print's three, each with its cost and ability, so it's on Standard.");
+    expect(fit("case", "enchantment", ["white"], { subtypes: ["Case"], rulesText: "Draw.\nTo solve — (If unsolved, solve at the beginning of your end step.)\nSolved — Scry." }).notice).toBe("Its To solve and Solved aren't each written once, so it's on Standard.");
+  });
+});
+
+describe("a frame's colour hints are print's colours (the #893 check)", () => {
+  it("a Case never gold, a textured look one colour — as the dialog and the resolver", () => {
+    expect(colorHintsForFrame("enchantment", "case", ALL)).toEqual(["white", "blue", "black", "red", "green", "colorless"]);
+    expect(colorHintsForFrame("enchantment", "classnyx", ALL)).toEqual(["white", "blue", "black", "red", "green"]);
+    expect(colorHintsForFrame("enchantment", "class", ALL)).toContain("multicolor");
+    expect(colorHintsForFrame("enchantment", "m15", ALL)).toContain("multicolor");
   });
 });
 

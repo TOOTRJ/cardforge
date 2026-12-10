@@ -245,6 +245,43 @@ describe("the AI dialog's Class / Case frame picked (owner Q2 (a))", () => {
     expect(s.spend).not.toHaveBeenCalled();
   });
 
+  // The #893 check: each of these was planned ON the frame with no notice,
+  // its credit charged at the step, and the creator's own save then blocked
+  // the last two. Now: redone once with the problems, then kept on Standard
+  // with the reason — at plan time, nothing charged there.
+  const OUT_OF_GRAMMAR: Record<string, { frame: string; answer: ReturnType<typeof design>; notice: string; problem: string }> = {
+    "a 4-level Class (its last level line printed as level 4's text)": {
+      frame: "class",
+      answer: design({ rules_text: `${LEVELS}\n{7}{W}: Level 4\nYou win the game.` }),
+      notice: "Its levels aren't print's three, each with its cost and ability, so it's on Standard.",
+      problem: "A Class has exactly three levels",
+    },
+    "a level line with no cost": {
+      frame: "class",
+      answer: design({ rules_text: LEVELS.replace("{1}{W}: Level 2", ": Level 2") }),
+      notice: "Its levels aren't print's three, each with its cost and ability, so it's on Standard.",
+      problem: '": Level 2" needs its cost before it',
+    },
+    "an empty To solve": {
+      frame: "case",
+      answer: design({ subtypes: ["Case"], rules_text: `When this Case enters, scry 2.\nTo solve — ${CASE_SOLVE_REMINDER}\nSolved — At the beginning of your upkeep, draw a card.` }),
+      notice: "Its To solve and Solved aren't each written once, so it's on Standard.",
+      problem: '"To solve —" has no condition',
+    },
+  };
+  it.each(Object.keys(OUT_OF_GRAMMAR))("%s: redone once with the problems, then kept OFF the frame with the reason — nothing charged at plan time", async (name) => {
+    const { frame, answer, notice, problem } = OUT_OF_GRAMMAR[name]!;
+    s.answers = Array.from({ length: 8 }, () => [structuredClone(answer)]);
+    const out = await pick(frame);
+    expect(out.ok).toBe(true);
+    expect(designCalls()).toHaveLength(2);
+    expect(designCalls()[1]!.prompt).toContain("Its rules text must be fixed:");
+    expect(designCalls()[1]!.prompt).toContain(problem);
+    expect(plan()!.frame_template).toBe("m15");
+    expect(plan()!.frame_notice).toBe(notice);
+    expect(s.spend).not.toHaveBeenCalled();
+  });
+
   it("a gold Case is never kept on the Case frame (owner Q16 (a))", async () => {
     const gold = design({ subtypes: ["Case"], rules_text: SOLVE.replace("scry 2", "add {U}"), color_identity: ["white", "blue", "multicolor"], cost: "{W}{U}" });
     s.answers = [[gold], [gold], [gold], [gold], [gold], [gold]];

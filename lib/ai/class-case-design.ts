@@ -42,7 +42,8 @@
 // text of a card on one: every other prompt is what it always was. The
 // lint's errors are those frames' alone (a slot's `classFrame`,
 // lib/ai/card-design.ts); a generated card lands on a frame only with a
-// text in its grammar (resolveGeneratedFrame's classFrameFits).
+// text in print's grammar (resolveGeneratedFrame's generatedClassFrameFits,
+// stricter than the creator's classFrameFits — the #893 check).
 // ---------------------------------------------------------------------------
 
 import {
@@ -70,6 +71,7 @@ import {
   type CaseDocSection,
 } from "@/lib/cards/class-case";
 import { colorLettersFromWords, deriveColorLetters, parseManaCost, type LintIssue } from "@/lib/ai/mtg-rules";
+import { classFrameSections } from "@/lib/cards/class-frame";
 import type { CardType, ColorIdentity } from "@/types/card";
 
 /** Which of the two grammars a frame draws (classFrameSections). */
@@ -389,6 +391,22 @@ export function classCaseTextProblems(rulesText: string | null | undefined, sect
   return sections === "levels" ? classTextProblems(rulesText) : caseTextProblems(rulesText);
 }
 
+/** True when a GENERATED card may land on `template` as far as the Class /
+ *  Case frames go (TODO 4.5e PR 4, the #893 check): any other frame, or a
+ *  Class / Case frame for a text in PRINT's grammar — no error of the lint
+ *  (classCaseTextProblems: exactly two level lines, each with its cost and
+ *  number, every level with its ability; a Case's two sections, once each,
+ *  each filled in). Stricter than classFrameFits (lib/cards/class-frame.ts:
+ *  a level line, or both section words), which stays the creator's and the
+ *  import's: a maker on the frame sees the editor and its notes, a job
+ *  saves with nobody looking — the station's stationFrameFits pattern.
+ *  resolveGeneratedFrame (the card job, the deck AI, a fill, the frame-first
+ *  fit) reads it. */
+export function generatedClassFrameFits(template: string | null | undefined, rulesText: string | null | undefined): boolean {
+  const sections = classFrameSections(template);
+  return !sections || classCaseTextProblems(rulesText, sections).length === 0;
+}
+
 // ---------------------------------------------------------------------------
 // The per-field fill of the rules text on a card on a Class / Case frame
 // ---------------------------------------------------------------------------
@@ -447,6 +465,29 @@ export function classCaseFillNote(current: string | null | undefined, sections: 
   return `${shape}This card is on the Case frame and already has its "To solve —" and "Solved —" lines: keep those words; write its own ability, the To solve condition and what it does once solved.`;
 }
 
+/** Spacing and case aside — hasSolveReminder's reading. */
+const foldSpaces = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** A To solve section's text as its CONDITION and the solve reminder that
+ *  ends it (with the space before it), read as hasSolveReminder reads it —
+ *  spacing and case aside — so a reminder with odd inner spacing is never
+ *  taken for the condition and dropped; `reminder` "" when it has none. */
+export function splitSolveReminder(body: string): { condition: string; reminder: string } {
+  const target = foldSpaces(CASE_SOLVE_REMINDER);
+  for (let at = body.lastIndexOf("("); at >= 0; at = at === 0 ? -1 : body.lastIndexOf("(", at - 1)) {
+    if (foldSpaces(body.slice(at)) === target) {
+      const condition = body.slice(0, at).replace(/\s+$/, "");
+      return { condition, reminder: body.slice(condition.length) };
+    }
+  }
+  return { condition: body, reminder: "" };
+}
+
+/** A section's text as the merge writes it after the section's words: a
+ *  space between them where the words end without one ("Solved —" at a
+ *  line's end), never "Solved —NEW". The words themselves are kept. */
+const afterHead = (head: string, text: string) => (text && !/\s$/.test(head) && !/^\s/.test(text) ? ` ${text}` : text);
+
 /** A part's lines with its text set to `value` — the part kept as it was
  *  when the value is its own text. */
 const partWith = (part: ReturnType<typeof classDocOf>["first"], value: string, eol: string) =>
@@ -494,19 +535,24 @@ export function classCaseFillText(current: string | null | undefined, sections: 
   }
   const doc = caseDocOf(now);
   const got = parseCaseText(repaired);
+  // A Case whose stored text has its own ability keeps one: an answer with
+  // none would empty the maker's lines — refused (the #893 check).
+  if (docPartText(doc.text).trim() !== "" && got.text.trim() === "") return null;
   // To solve's box is its condition WITHOUT the solve reminder: the card's
-  // own reminder (or none) is part of its structure and passes as stored
-  // (mapClassCaseParts' reading).
+  // own reminder (or none) is part of its structure and passes as stored —
+  // with ONE space between it and a condition written before it (an empty
+  // stored condition: "To solve — (If unsolved…)" → "To solve — X. (If
+  // unsolved…)", never "X.(If").
   const toSolve = (section: CaseDocSection | null): CaseDocSection | null => {
     if (!section) return section;
-    const body = docPartText(section.lines);
-    const box = hasSolveReminder(body) ? withSolveReminder(body, false) : body;
-    const next = withSolveReminder(got.toSolve ?? "", false);
-    if (next === box) return section;
-    return { ...section, lines: withDocPartText(section.lines, next + body.slice(box.length), doc.eol) ?? section.lines };
+    const { condition, reminder } = splitSolveReminder(docPartText(section.lines));
+    const next = splitSolveReminder(got.toSolve ?? "").condition.trim();
+    if (next === condition) return section;
+    const text = reminder === "" ? next : /^\s/.test(reminder) ? next + reminder : `${next} ${reminder}`;
+    return { ...section, lines: withDocPartText(section.lines, afterHead(section.head, text), doc.eol) ?? section.lines };
   };
   const solved = (section: CaseDocSection | null): CaseDocSection | null =>
-    section ? { ...section, lines: partWith(section.lines, got.solved ?? "", doc.eol) ?? section.lines } : section;
+    section ? { ...section, lines: partWith(section.lines, afterHead(section.head, got.solved ?? ""), doc.eol) ?? section.lines } : section;
   const out = caseDocText({ ...doc, text: partWith(doc.text, got.text, doc.eol), toSolve: toSolve(doc.toSolve), solved: solved(doc.solved) });
   return caseTextFits(out) ? out : null;
 }

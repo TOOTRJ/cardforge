@@ -6072,8 +6072,14 @@ subtype, a Case without both sections or with two colours; warnings: the
 reminders, a level cost off the card's colours, a level 3 no dearer) and
 judged with `CLASS_CASE_JUDGE_RULE`. Every other slot's prompt, lint and
 judge are main's. `withoutClassCaseFrames` is gone: `resolveGeneratedFrame`
-lands a design on a Class / Case frame only with a text in the grammar
-(`classFrameFits`), no Creature word and print's colours, and a NEW card on
+lands a design on a Class / Case frame only with a text in PRINT's grammar
+(`generatedClassFrameFits`: no error of the lint — stricter than the
+creator's and the import's `classFrameFits`; the #893 check: a fourth
+level, a level line with no cost or an empty To solve stays off the
+frame, and the frame-first fill redoes it once with the problems, then
+keeps it on its base with the reason — `frameMoveNotice` names the card
+type, the colour or the text, whichever kept it off), no Creature word and
+print's colours, and a NEW card on
 its TEXTURED look where verified in its one colour (Q5, the creator's
 switch) — a plain look asked for by name sticks. Another frame's brief
 names Class / Case only where the word would really move the card (Q3: an
@@ -6084,9 +6090,12 @@ the structure (a Class's reminder and two level lines, a Case's words, order
 and solve reminder) is kept byte for byte and the parts are written — a
 level line with no cost yet takes the designed one — and a card with one
 level line, three or more, or one Case section of the two, or an answer out
-of shape after the judge, is refused at PLAN time (`CLASS_CASE_TEXT_UNFIT`,
-nothing charged); the form sets print typography on the parts alone
-(`mapClassCaseParts`). A remix of a printing lands where its import lands
+of shape after the judge — or one with no own ability for a Case whose
+stored text has one — is refused at PLAN time (`CLASS_CASE_TEXT_UNFIT`,
+nothing charged); a written condition sits one space before the kept solve
+reminder, read with its spacing folded (`splitSolveReminder`), and a
+section's words with no space after them gain one before the text; the
+form sets print typography on the parts alone (`mapClassCaseParts`). A remix of a printing lands where its import lands
 (Q14, `remixFrameFor`); the renaming never touches a Class's reminder or
 level lines (`isClassStructureLine`) and a renamed text whose structure
 moved — a Case's section words included — fails the step before the art,

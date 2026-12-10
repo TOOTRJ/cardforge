@@ -56,7 +56,8 @@ import { archTallStandIn, isM20TokenTemplate } from "@/lib/cards/token-height";
 import { tokenDesignOf } from "@/lib/cards/token-faces";
 import { frameHidesRulesBoxText } from "@/lib/creator/frame-resolve";
 import { isStationFrame } from "@/lib/cards/station-frame";
-import { classFrameFits, isClassCaseFrame, isTexturedClassLook, plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
+import { isClassCaseFrame, isTexturedClassLook, plainClassLookOf, texturedClassLookOf } from "@/lib/cards/class-frame";
+import { generatedClassFrameFits } from "@/lib/ai/class-case-design";
 import { classLookColourFits } from "@/lib/creator/class-frame-auto";
 import { prototypeFrameFits } from "@/lib/cards/prototype-frame";
 import { withoutFuseFrames } from "@/lib/cards/fuse-frame";
@@ -250,10 +251,13 @@ export function resolveGeneratedFrame(input: {
       // where the P/T has its corner), asked for by name or at random.
       stationFrameFits(choice.template, face?.rulesText) &&
       // …and the Class and Case frames (TODO 4.5e; PR 4 teaches the
-      // designer print's shape) only for a text that draws as one: a Class
-      // with a level line, a Case with To solve and Solved — a generated
-      // "Enchantment — Class" with plain text lands on its base.
-      classFrameFits(choice.template, face?.rulesText) &&
+      // designer print's shape) only for a text in PRINT's grammar
+      // (generatedClassFrameFits, the #893 check: two level lines with their
+      // costs and abilities; both Case sections, each filled in) — stricter
+      // than the creator's classFrameFits: a generated "Enchantment — Class"
+      // with plain text, a fourth level or a level line with no cost lands
+      // on its base, the station's pattern.
+      generatedClassFrameFits(choice.template, face?.rulesText) &&
       // …and never for a card whose words say Creature (classCaseFrameFits:
       // the frames print no P/T).
       classCaseFrameFits(choice.template, type) &&
@@ -565,7 +569,10 @@ export function colorHintsForFrame(
     c: "colorless",
     m: "multicolor",
   };
+  // (A Class / Case look in print's colours only — classLookColourFits, the
+  // dialog's and the resolver's rule: TODO 4.5e PR 4.)
   return choice.availableColorKeys
+    .filter((key) => classLookColourFits(template, key))
     .map((key) => byKey[key])
     .filter((word): word is ColorIdentity => Boolean(word));
 }

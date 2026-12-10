@@ -19,10 +19,11 @@ export function classFrameOption(template: string | null | undefined): { classFr
 }
 
 /** True when the card's text may stand on `template` as far as the Class
- *  and Case frames go — the AI guard (owner decision: PR 1 holds the AI to
- *  the shape, PR 4 teaches it): a Class frame takes a text with at least one
- *  level line, a Case frame one with To solve and Solved; every other frame
- *  any text. */
+ *  and Case frames go — the creator's, the import's and an own card's
+ *  remix's test: a Class frame takes a text with at least one level line, a
+ *  Case frame one with To solve and Solved; every other frame any text. A
+ *  GENERATED card is held to print's grammar instead (TODO 4.5e PR 4, the
+ *  #893 check: lib/ai/class-case-design.ts generatedClassFrameFits). */
 export function classFrameFits(template: string | null | undefined, rulesText: string | null | undefined): boolean {
   const sections = classFrameSections(template);
   if (sections === "levels") return classTextFits(rulesText);
@@ -44,8 +45,8 @@ export function isClassCaseFrame(template: string | null | undefined): boolean {
  *  words only where saying one would really move the card onto a frame
  *  published in a colour the design may have (owner Q3 (a); lib/ai/
  *  frame-brief.ts) — the M15 frame and the Nyx dress of an enchantment.
- *  resolveGeneratedFrame's guard (classFrameFits) keeps a text outside the
- *  grammar off them. */
+ *  resolveGeneratedFrame's guard (generatedClassFrameFits) keeps a text
+ *  outside print's grammar off them. */
 export const CLASS_CASE_WORDS: readonly string[] = ["Class", "Case"];
 
 /** The TEXTURED (starfield) look of each plain Class / Case frame (TODO

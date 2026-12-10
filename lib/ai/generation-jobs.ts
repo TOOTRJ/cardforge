@@ -145,7 +145,7 @@ import { withCreditedStep } from "@/lib/ai/credited-step";
 import { StationGapUnfilledError, sameStationShape, stationSaveFields } from "@/lib/ai/station-design";
 import { LevelerTextUnfitError, isLevelerStructureLine, sameLevelerShape } from "@/lib/ai/leveler-design";
 import { PrototypeTextUnfitError, isPrototypeStructureLine, samePrototypeShape } from "@/lib/ai/prototype-design";
-import { ClassCaseTextUnfitError, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
+import { ClassCaseTextUnfitError, classCaseTextProblems, isClassStructureLine, sameClassCaseShape } from "@/lib/ai/class-case-design";
 import { classFrameSections } from "@/lib/cards/class-frame";
 import { printsPowerToughness, withSupertypeWord } from "@/lib/cards/card-display";
 import { isStationFrame } from "@/lib/cards/station-frame";
@@ -1425,10 +1425,21 @@ export async function createCardFillJob(
               // give it (Nyx for an Enchantment Creature, the text box for a
               // token with text) and the maker is told (frame_notice); one
               // no frame can dress is refused. All before any charge.
+              // …and on a Class / Case frame (TODO 4.5e PR 4, the #893
+              // check) only a text in PRINT's grammar — no error of the
+              // lint (classCaseTextProblems; the landing gate reads the
+              // same, generatedClassFrameFits): the redo is told the
+              // problems, and a design still out of it is kept off the frame
+              // with the reason, or refused — at plan time, before any charge.
               acceptable: (result: DesignedFill) => {
                 const fit = fitOf(result.fields);
-                if (!fit.exact && designs === 1) redoNote = frameRedoNote(pickedFrame, fit.notice);
-                return fit.exact;
+                const problems = pickedClassFrame ? classCaseTextProblems(faceOf(result.fields).rulesText, pickedClassFrame) : [];
+                const exact = fit.exact && problems.length === 0;
+                if (!exact && designs === 1) {
+                  redoNote = frameRedoNote(pickedFrame, fit.notice);
+                  if (problems.length > 0) redoNote = `${redoNote} Its rules text must be fixed: ${problems.join(" ")}`;
+                }
+                return exact;
               },
               fallbackAcceptable: (result: DesignedFill) => fitOf(result.fields).frame !== null,
             }

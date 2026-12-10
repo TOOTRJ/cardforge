@@ -39,9 +39,10 @@ import { eraForTemplate } from "@/lib/creator/frame-picker";
 import { frameChoicesForType, resolveGeneratedFrame } from "@/lib/creator/frame-random";
 import { isFrameComboAvailable } from "@/lib/cards/frame-availability";
 import { isStationFrame } from "@/lib/cards/station-frame";
-import { CLASS_CASE_WORDS, classFrameFits, classFrameSections } from "@/lib/cards/class-frame";
+import { CLASS_CASE_WORDS, classFrameSections } from "@/lib/cards/class-frame";
+import { caseTextFits, classTextFits } from "@/lib/cards/class-case";
 import { classLookAvailable, classLookColourFits } from "@/lib/creator/class-frame-auto";
-import { classCaseShapeRules } from "@/lib/ai/class-case-design";
+import { classCaseShapeRules, classCaseTextProblems } from "@/lib/ai/class-case-design";
 import { getFrameProfile } from "@/lib/cards/template-layout";
 import { tokenHeightOf } from "@/lib/cards/token-height";
 import { FRAME_ERA_LABELS, FRAME_TEMPLATE_LABELS, type CardType, type FrameEra, type FrameTemplate } from "@/types/card";
@@ -245,29 +246,20 @@ export function frameMoveNotice(input: {
   picked: FrameTemplate;
   landed: FrameTemplate;
   cardType: CardType;
-  /** The designed card's subtypes and text, and its frame colour key —
+  /** The designed card's type words and text, and its frame colour key —
    *  read only when a Class / Case frame was picked (TODO 4.5e PR 4): the
-   *  reason may be the text's grammar or a gold Case, never the subtype the
-   *  card does say. */
-  face?: { subtypes?: readonly string[] | null; rulesText?: string | null };
+   *  reason may be its card type, the colour or the text's grammar, never
+   *  the subtype the card does say. The sentence is the redo's note too, so
+   *  it names what the model must fix. */
+  face?: { supertype?: string | null; subtypes?: readonly string[] | null; rulesText?: string | null };
   colorKey?: string;
 }): string | null {
   const { picked, landed, cardType } = input;
   if (picked === landed) return null;
   const kind = kindFromCard(cardType, undefined);
   const where = `so it's on ${FRAME_TEMPLATE_LABELS[landed]}.`;
-  // A Class / Case picked, the card saying its word but kept elsewhere:
-  // the colour (no gold Case) or the text's grammar is why.
-  const classSections = classFrameSections(picked);
-  const classWord = subtypeDressOf(picked);
-  if (classSections && classWord && !classFrameSections(landed) && input.face && subtypesSay(input.face.subtypes, classWord)) {
-    if (input.colorKey && !classLookColourFits(picked, input.colorKey)) {
-      return classSections === "solve" ? `A Case is one color or colorless, ${where}` : `That look is printed in one color only, ${where}`;
-    }
-    if (!classFrameFits(picked, input.face.rulesText)) {
-      return classSections === "levels" ? `Its text has no level lines, ${where}` : `Its text has no To solve and Solved, ${where}`;
-    }
-  }
+  const classReason = classCaseMoveReason(input, where);
+  if (classReason) return classReason;
   const kindWord = kind === "token" ? "token" : (cardType[0]!.toUpperCase() + cardType.slice(1));
   const pickedWords = dressWordsOf(kind, picked);
   const landedWords = dressWordsOf(kind, landed);
@@ -300,6 +292,29 @@ export function frameMoveNotice(input: {
   if (picked === "m15borderlesspwtall") return `It has fewer than four loyalty abilities, ${where}`;
   if (getFrameProfile(picked).textless && !getFrameProfile(landed).textless) return `It has rules text, ${where}`;
   return `Its words call for another frame, ${where}`;
+}
+
+/** Why a design for a Class / Case frame picked was kept elsewhere — each
+ *  in its own words (TODO 4.5e PR 4; the #893 check), in the order the
+ *  gates read them: its card type (an enchantment, never a creature), its
+ *  colour (no gold Case; a textured look one colour), then its text's
+ *  grammar (classCaseTextProblems, the AI's landing gate). Null for any
+ *  other pick, or a card that doesn't say the frame's word (the generic
+ *  notice: "Designed without the Class subtype"). */
+function classCaseMoveReason(input: Parameters<typeof frameMoveNotice>[0], where: string): string | null {
+  const { picked, landed, cardType, face, colorKey } = input;
+  const sections = classFrameSections(picked);
+  const word = subtypeDressOf(picked);
+  if (!sections || !word || !face) return null;
+  if (cardType !== "enchantment") return `A ${word} is an enchantment, ${where}`;
+  if (/(^|\s)creature(\s|$)/i.test(face.supertype ?? "")) return `A ${word} is never a creature, ${where}`;
+  if (!subtypesSay(face.subtypes, word)) return null;
+  if (colorKey && !classLookColourFits(picked, colorKey)) {
+    return sections === "solve" && colorKey === "m" ? `A Case is one color or colorless, ${where}` : `The textured look is printed in one color only, ${where}`;
+  }
+  if (classFrameSections(landed) || classCaseTextProblems(face.rulesText, sections).length === 0) return null;
+  if (sections === "levels") return classTextFits(face.rulesText) ? `Its levels aren't print's three, each with its cost and ability, ${where}` : `Its text has no level lines, ${where}`;
+  return caseTextFits(face.rulesText) ? `Its To solve and Solved aren't each written once, ${where}` : `Its text has no To solve and Solved, ${where}`;
 }
 
 /** Why the last design missed the frame, for the redo's stronger brief. */
@@ -350,7 +365,7 @@ export function frameFitOf(input: {
       cardType: input.cardType,
       // (Read only for a Class / Case picked: TODO 4.5e PR 4.)
       ...(classFrameSections(input.template)
-        ? { face: { subtypes: input.face?.subtypes, rulesText: input.face?.rulesText }, colorKey: pickFrameColorKey(input.colorIdentity) }
+        ? { face: { supertype: input.face?.supertype, subtypes: input.face?.subtypes, rulesText: input.face?.rulesText }, colorKey: pickFrameColorKey(input.colorIdentity) }
         : {}),
     }),
   };
